@@ -5,7 +5,7 @@
 use nethacked_arena::{ActorId, ActorRecord, ActorSex, MApType};
 use nethacked_data::role_tables::{rank_of, role_stats};
 use nethacked_data::{mondata, pmname, MonGender, MonsterDef, MonsterSpeciesId, Ruleset, WornMask};
-use nethacked_i18n::monnam::{MonsterView, Sex};
+use nethacked_i18n::monnam::{self, MonsterView, Sex};
 
 use crate::world::SimulationWorld;
 
@@ -113,6 +113,12 @@ impl SimulationWorld {
         let near = crate::props::effects::dist2(mon.coord, self.hero_coord()) <= 2;
         view.concealed = high_cleric && astral && !near && !self.hallucination();
         view
+    }
+
+    /// C `mon_nam(mon)` for the texts of the engine: "the newt", "it", "Fido".
+    // C: do_name.c mon_nam
+    pub(crate) fn mon_nam(&self, mon: &ActorRecord) -> String {
+        monnam::mon_nam(&self.view_of_record(mon), self.locale)
     }
 
     /// C `minimal_monnam(mon, ckloc)`: "tame kitten <5,7>", for a debugging

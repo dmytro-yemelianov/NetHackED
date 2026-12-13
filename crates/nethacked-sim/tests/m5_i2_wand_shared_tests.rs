@@ -404,11 +404,15 @@ fn anger_preserves_elbereth_draw_alignment_engraving_and_localized_event_order()
                 _ => None,
             })
             .collect();
+        let giant_ant = match locale {
+            nethacked_types::Locale::En => "the giant ant".to_string(),
+            _ => nethacked_i18n::t_monster("giant ant", locale),
+        };
         assert_eq!(logs[0], nethacked_i18n::Messages::feel_hypocrite(locale));
         assert_eq!(logs[1], nethacked_i18n::Messages::engraving_fades(locale));
         assert_eq!(
             logs[2],
-            nethacked_i18n::Messages::gets_angry("giant ant", true, locale)
+            nethacked_i18n::Messages::gets_angry(&giant_ant, locale)
         );
         assert_eq!(world.rng.next_u64(), expected_rng.next_u64());
     }

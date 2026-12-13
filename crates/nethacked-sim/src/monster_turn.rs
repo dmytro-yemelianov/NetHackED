@@ -376,7 +376,7 @@ impl SimulationWorld {
                         // dochug before the move/attack phases
                         // (monmove.c:753): the gaze is not the
                         // monster's action, mattacku still follows.
-                        self.monster_gazes(mon_id, &mon.name, gaze, events);
+                        self.monster_gazes(mon_id, gaze, events);
                         break;
                     }
                 }

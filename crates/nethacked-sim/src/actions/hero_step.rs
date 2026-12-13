@@ -5,11 +5,12 @@ use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::sokoban::PushOutcome;
 use nethacked_dungeon::RoomType;
+use nethacked_i18n::monnam::swapped_nam;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, Tile, TrapType};
 
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The energy one hero step costs: a steed's speed sets it, as
@@ -58,18 +59,18 @@ impl SimulationWorld {
         to: Coord,
         move_cost: u32,
     ) -> Vec<GameEvent> {
-        let pet_name = self
-            .arena
-            .actors
-            .get(pet_id)
-            .map(|a| a.name.clone())
-            .unwrap_or_else(|| "pet".into());
         let mut events = self.swap_hero_with(pet_id, from, to).to_vec();
-        events.push(GameEvent::LogMessage {
-            text: Messages::displace_pet(&pet_name, self.locale),
-        });
+        self.say_swapped_with(pet_id, &mut events);
         self.scheduler.hero_act(move_cost);
         events
+    }
+
+    /// "You swap places with your kitten.", said after the swap. Not modelled:
+    /// "frighten", of a monster that is not peaceful (hack.c:2169).
+    // C: part of `domove_swap_with_pet` (hack.c)
+    pub(super) fn say_swapped_with(&self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let who = swapped_nam(&self.monster_view(mon), true, self.locale);
+        say(events, &Messages::swap_places_with(&who, self.locale));
     }
 
     /// A boulder lying on the floor at `c`.

@@ -53,11 +53,8 @@ impl SimulationWorld {
             }
             return hit(0);
         }
-        let article = crate::peace::monnam_article(&self.ruleset, &nurse.name);
-        say(
-            events,
-            &Messages::nurse_hits(&nurse.name, article, self.locale),
-        );
+        let who = self.mon_nam(nurse);
+        say(events, &Messages::nurse_hits(&who, self.locale));
         let goaway = self.nurse_heal_hp();
         if self.rn2(3) == 0 {
             self.exercise(Attr::Str, true, events);

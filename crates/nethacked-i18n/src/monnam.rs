@@ -170,18 +170,25 @@ pub fn x_monnam(
     }
 }
 
-/// C `x_monnam`'s name of a monster the hero cannot spot: "it", or where that
-/// is `augmented` "someone" for a humanoid with a mind and "something" for
-/// the rest. Ukrainian says "щось" for "it", which keeps its form as a subject
-/// and as an object.
+/// C `x_monnam`'s "it" (do_name.c:880): a monster the hero does not spot.
+/// Ukrainian says "щось", which keeps its form as a subject and as an object.
+pub fn unseen_monster(locale: Locale) -> &'static str {
+    match locale {
+        Locale::En => "it",
+        Locale::Uk => "щось",
+    }
+}
+
+/// [`unseen_monster`], or where that is `augmented` "someone" for a humanoid
+/// with a mind and "something" for the rest.
 // C: part of `x_monnam` (do_name.c)
 fn unseen(someone: bool, augmented: bool, locale: Locale) -> &'static str {
     match (locale, someone, augmented) {
-        (Locale::En, _, false) => "it",
+        (_, _, false) => unseen_monster(locale),
         (Locale::En, true, true) => "someone",
         (Locale::En, false, true) => "something",
         (Locale::Uk, true, true) => "хтось",
-        (Locale::Uk, ..) => "щось",
+        (Locale::Uk, false, true) => "щось",
     }
 }
 
@@ -380,6 +387,36 @@ pub fn noit_monnam_cap(view: &MonsterView, locale: Locale) -> String {
 // C: do_name.c Some_Monnam
 pub fn some_monnam_cap(view: &MonsterView, locale: Locale) -> String {
     capitalize_first(&some_mon_nam(view, locale))
+}
+
+/// C `xkilled`'s name of whom the hero kills (mon.c:3507): "it", "the jackal",
+/// "the poor kitten", "poor Fido".
+// C: part of `xkilled` (mon.c)
+pub fn victim_nam(view: &MonsterView, locale: Locale) -> String {
+    if !view.spotted && !view.engulfer {
+        return unseen_monster(locale).into();
+    }
+    if !view.tame {
+        return mon_nam(view, locale);
+    }
+    let article = match view.given_name {
+        Some(_) => Article::None,
+        None => Article::The,
+    };
+    x_monnam(view, article, Some("poor"), no_saddle(view), false, locale)
+}
+
+/// C `domove_swap_with_pet`'s name of a `peaceful` monster that the hero swaps
+/// places with (hack.c:2169): "your kitten", "the peaceful gnome".
+// C: part of `domove_swap_with_pet` (hack.c)
+pub fn swapped_nam(view: &MonsterView, peaceful: bool, locale: Locale) -> String {
+    let article = match (view.tame, &view.given_name, view.proper_name) {
+        (true, ..) => Article::Your,
+        (false, None, false) => Article::The,
+        _ => Article::None,
+    };
+    let adjective = (peaceful && !view.tame).then_some("peaceful");
+    x_monnam(view, article, adjective, no_saddle(view), false, locale)
 }
 
 /// [`mon_nam`] under the name of X1's seam.

@@ -325,7 +325,7 @@ fn a_confusing_gaze_stops_the_occupation() {
     let gazer = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
     searching(&mut w);
     let mut events = Vec::new();
-    w.monster_gazes(gazer, "jackal", GazeType::Confusion, &mut events);
+    w.monster_gazes(gazer, GazeType::Confusion, &mut events);
     assert!(
         lines(&events).iter().any(|l| l == "You stop searching."),
         "{events:?}"

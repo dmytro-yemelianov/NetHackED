@@ -163,18 +163,8 @@ impl SimulationWorld {
         let mask = self.worn.owornmask(obj);
         let weapon = mask.intersects(WornMask::W_WEAPONS);
         let accessory = mask.intersects(WornMask::W_ACCESSORY);
-        // not modelled: some_mon_nam's AUGMENT_IT, "Someone" for a thief the
-        // hero cannot see (vision); iflags.last_msg, read by steal's "She
-        // stole" line (M5)
-        let article = crate::peace::monnam_article(&self.ruleset, &mon.name);
-        let name = nethacked_i18n::mon_nam(&mon.name, article, loc);
-        let mut chars = name.chars();
-        let monnam: String = chars
-            .next()
-            .into_iter()
-            .flat_map(char::to_uppercase)
-            .chain(chars)
-            .collect();
+        // not modelled: iflags.last_msg, read by steal's "She stole" line (M5)
+        let monnam = nethacked_i18n::monnam::some_monnam_cap(&self.view_of_record(mon), loc);
         let line = Messages::mon_removes_worn(&monnam, weapon, accessory, &objbuf, loc);
         say(events, &line);
         self.remove_worn_item(obj, events);

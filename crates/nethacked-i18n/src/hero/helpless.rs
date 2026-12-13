@@ -1,6 +1,6 @@
 //! Hunger, fainting and coming round (C eat.c newuhs; hack.c unmul; end.c
 //! savelife). Owned by the sim lane (M2).
-use crate::{an, monnam, t_monster, tn, Messages};
+use crate::{an, capitalize_first, t_monster, Messages};
 use nethacked_types::Locale;
 
 impl Messages {
@@ -94,18 +94,15 @@ impl Messages {
 
 /// Monster hits that slow, freeze, starve or heal the hero (C mhitu.c
 /// u_slow_down; uhitm.c mhitm_ad_plys, mhitm_ad_famn, mhitm_ad_heal).
-/// `name` is the monster's C name, `article` whether C puts "the" before
-/// it (not a unique monster).
 impl Messages {
     /// C `mhitm_ad_plys`: `You("are frozen!")` when blind (`who` is
     /// `None`), else `You("are frozen by %s!", mon_nam(magr))`.
-    pub fn frozen_by(who: Option<(&str, bool)>, locale: Locale) -> String {
+    pub fn frozen_by(who: Option<&str>, locale: Locale) -> String {
         match (who, locale) {
             (None, Locale::En) => "You are frozen!".into(),
             (None, Locale::Uk) => "Вас знерухомлено!".into(),
-            (Some((name, true)), Locale::En) => format!("You are frozen by the {name}!"),
-            (Some((name, false)), Locale::En) => format!("You are frozen by {name}!"),
-            (Some((name, _)), Locale::Uk) => format!("Вас знерухомлює {}!", tn(name, locale)),
+            (Some(name), Locale::En) => format!("You are frozen by {name}!"),
+            (Some(name), Locale::Uk) => format!("Вас знерухомлює {name}!"),
         }
     }
 
@@ -129,8 +126,8 @@ impl Messages {
     }
 
     /// C `mhitm_ad_famn`: "%s reaches out, and your body shrivels."
-    pub fn body_shrivels(name: &str, article: bool, locale: Locale) -> String {
-        let who = monnam(name, article, locale);
+    pub fn body_shrivels(who: &str, locale: Locale) -> String {
+        let who = capitalize_first(who);
         match locale {
             Locale::En => format!("{who} reaches out, and your body shrivels."),
             Locale::Uk => format!("{who} простягає руку, і ваше тіло зсихається."),
@@ -138,8 +135,8 @@ impl Messages {
     }
 
     /// C `mhitm_ad_deth`: "%s reaches out with its deadly touch."
-    pub fn deadly_touch(name: &str, article: bool, locale: Locale) -> String {
-        let who = monnam(name, article, locale);
+    pub fn deadly_touch(who: &str, locale: Locale) -> String {
+        let who = capitalize_first(who);
         match locale {
             Locale::En => format!("{who} reaches out with its deadly touch."),
             Locale::Uk => format!("{who} простягає свій смертельний дотик."),
@@ -179,8 +176,8 @@ impl Messages {
     }
 
     /// C `mhitm_ad_heal`: "%s hits!  (I hope you don't mind.)"
-    pub fn nurse_hits(name: &str, article: bool, locale: Locale) -> String {
-        let who = monnam(name, article, locale);
+    pub fn nurse_hits(who: &str, locale: Locale) -> String {
+        let who = capitalize_first(who);
         match locale {
             Locale::En => format!("{who} hits!  (I hope you don't mind.)"),
             Locale::Uk => format!("{who} б'є!  (Сподіваюся, ви не проти.)"),

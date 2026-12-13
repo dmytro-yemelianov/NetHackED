@@ -195,8 +195,8 @@ pub(super) fn killed<E>(
     award_experience(&defender, hero, session)?;
     let def = session.ruleset.monster_for_actor(&defender);
     let spotted = !session.unspotted.contains(&defender_id);
-    let text = crate::combat::you_kill(&defender, def, spotted, session.locale);
-    events.push(GameEvent::LogMessage { text });
+    let view = crate::monnam::view_of(session.ruleset, &defender, spotted);
+    crate::world::say(events, &crate::combat::you_kill(&view, def, session.locale));
     if defender_id == player {
         return Ok(());
     }
@@ -365,12 +365,11 @@ pub(super) fn anger<E>(
         -1
     };
     hero.adjust_alignment(delta, limit)?;
+    let spotted = !session.unspotted.contains(&target_id);
+    let who = crate::monnam::view_of(session.ruleset, &target, spotted);
+    let who = nethacked_i18n::monnam::mon_nam(&who, session.locale);
     events.push(GameEvent::LogMessage {
-        text: nethacked_i18n::Messages::gets_angry(
-            &target.name,
-            crate::peace::monnam_article(session.ruleset, &target.name),
-            session.locale,
-        ),
+        text: nethacked_i18n::Messages::gets_angry(&who, session.locale),
     });
     let quest = nethacked_core::get_role_quest_config_or_default(hero.role_name()?);
     if target.name.eq_ignore_ascii_case(quest.leader_name) {
