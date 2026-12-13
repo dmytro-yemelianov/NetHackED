@@ -431,6 +431,11 @@ mod tests {
     #[test]
     fn count_digits_repeat_a_command() {
         let mut s = wizard();
+        // alone, or a monster that comes near stops the search
+        let mut w = s.session.world().clone();
+        w.arena.actors.retain(|id, _| id == w.player_id);
+        w.moveloop.debug_mongen = true;
+        s.session = nethacked_agent::AgentSession::new_with_world(w).unwrap();
         let key = |k: &str| command_for_key_json(k);
         assert_eq!(key("s"), "\"search\"");
         assert!(key("z").contains("zap"));
