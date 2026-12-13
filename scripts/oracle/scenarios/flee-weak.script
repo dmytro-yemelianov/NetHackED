@@ -1,0 +1,13 @@
+; flee-weak: monsters with 1 hit point flee (monflee, distfleeck): a gnome lord, a hill orc and a jackal, and a dwarf at full strength
+@turns
+@calls m_move onscary mfndpos
+@cap 600
+setup
+probe
+log on
+monset gnome_lord hp 1
+monset hill_orc hp 1
+monset jackal hp 1
+repeat 20 keys ms
+log off
+probe

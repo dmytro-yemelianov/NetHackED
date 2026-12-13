@@ -1,0 +1,1457 @@
+/* Oracle kit (scripts/oracle), O5: the state lines of a monster trace.
+   build.sh copies this file to src/oraclestate.h of its C copy; the patch
+   includes it at the end of src/rnd.c (RNGLOG builds only), so it sees the
+   game's globals and the log of rnglog.
+
+   It writes `level`, `sq`, `mon`, `mongone`, `hero`, `vitals` lines (the
+   whole state, then only what changed), and wraps twelve functions so that
+   `call`, `poss` and `ret` lines surround each call. The format is in
+   tests/oracle/README.md. Nothing here draws from the RNG or changes the
+   game. Switches, all from the environment record.py sets:
+     NH_ORACLE_STATE=1      state lines at `log on` and at the marks of newgame
+     NH_ORACLE_TURNS=1      changed lines before each command (moveloop_core)
+     NH_ORACLE_CALLS=a,b    the functions whose calls are recorded           */
+
+#include <ctype.h>
+
+/* ---- a growable string ------------------------------------------------ */
+typedef struct { char *p; size_t n, cap; } OSB;
+
+static void
+osb_put(OSB *b, const char *s)
+{
+    size_t l = strlen(s);
+
+    if (b->n + l + 1 > b->cap) {
+        b->cap = (b->n + l + 1) * 2 + 256;
+        b->p = (char *) realloc(b->p, b->cap);
+    }
+    memcpy(b->p + b->n, s, l + 1);
+    b->n += l;
+}
+
+static void
+osb_f(OSB *b, const char *fmt, ...)
+{
+    char tmp[512], *big;
+    va_list ap, ap2;
+    int n;
+
+    va_start(ap, fmt);
+    va_copy(ap2, ap);
+    n = vsnprintf(tmp, sizeof tmp, fmt, ap);
+    va_end(ap);
+    if (n >= (int) sizeof tmp) {
+        big = (char *) malloc((size_t) n + 1);
+        vsnprintf(big, (size_t) n + 1, fmt, ap2);
+        osb_put(b, big);
+        free(big);
+    } else
+        osb_put(b, tmp);
+    va_end(ap2);
+}
+
+static void
+osb_clear(OSB *b)
+{
+    b->n = 0;
+    if (b->p)
+        b->p[0] = '\0';
+}
+
+/* a JSON string */
+static void
+osb_str(OSB *b, const char *s)
+{
+    osb_put(b, "\"");
+    for (; s && *s; s++) {
+        unsigned char c = (unsigned char) *s;
+
+        if (c == '"' || c == '\\')
+            osb_f(b, "\\%c", c);
+        else if (c < 0x20 || c >= 0x7f)
+            osb_f(b, "\\u%04x", c);
+        else
+            osb_f(b, "%c", c);
+    }
+    osb_put(b, "\"");
+}
+
+/* ---- switches and shadows --------------------------------------------- */
+static int orc_state_on, orc_turns_on, orc_ready;
+static char orc_calls[256];
+static OSB orc_line;                       /* scratch for one line */
+static char *orc_sq[COLNO][ROWNO];         /* last `sq` line text per square */
+static char *orc_planes[ROWNO];            /* last row planes (not diffed) */
+static xint16 orc_dnum = -1, orc_dlevel = -1;
+static char *orc_hero;
+struct orc_mon { unsigned id; char *text; int seen; };
+static struct orc_mon *orc_mons;
+static int orc_nmons, orc_capmons;
+static struct { uchar born, died, flags; } orc_vit[NUMMONS + 1];
+static int orc_vit_init;
+
+static void
+orc_init(void)
+{
+    static int done;
+    const char *e;
+
+    if (done)
+        return;
+    done = 1;
+    orc_state_on = getenv("NH_ORACLE_STATE") != NULL;
+    orc_turns_on = getenv("NH_ORACLE_TURNS") != NULL;
+    if ((e = getenv("NH_ORACLE_CALLS")) != NULL) {
+        orc_state_on = 1;
+        snprintf(orc_calls, sizeof orc_calls, ",%s,", e);
+    }
+    if (orc_turns_on)
+        orc_state_on = 1;
+}
+
+static int
+orc_call_on(const char *fn)
+{
+    char key[64];
+
+    orc_init();
+    if (!orc_ready || !rnglog_enabled || !orc_calls[0])
+        return 0;
+    snprintf(key, sizeof key, ",%s,", fn);
+    return strstr(orc_calls, key) != NULL;
+}
+
+static FILE *orc_tab; /* a table's file (`table` items), else the log */
+
+static void
+orc_emit(const char *s)
+{
+    fprintf(orc_tab ? orc_tab : rnglog_out(), "%s\n", s);
+}
+
+/* ---- objects ----------------------------------------------------------- */
+static void
+orc_obj(OSB *b, struct obj *o)
+{
+    struct obj *c;
+
+    osb_f(b, "{\"o_id\":%u,\"otyp\":%d,\"quan\":%ld,\"spe\":%d,\"corpsenm\":%d",
+          o->o_id, (int) o->otyp, o->quan, (int) o->spe, o->corpsenm);
+    osb_f(b, ",\"owt\":%u", o->owt);
+#define OF(f) if (o->f) osb_f(b, ",\"" #f "\":%ld", (long) o->f)
+    OF(oartifact); OF(cursed); OF(blessed); OF(oeroded); OF(oeroded2);
+    OF(oerodeproof); OF(greased); OF(lamplit); OF(known); OF(dknown);
+    OF(bknown); OF(rknown); OF(cknown); OF(lknown); OF(tknown);
+    OF(olocked); OF(obroken); OF(otrapped); OF(globby); OF(unpaid);
+    OF(no_charge); OF(recharged); OF(oeaten); OF(age); OF(usecount);
+    OF(owornmask); OF(invlet); OF(timed); OF(nomerge); OF(opoisoned);
+#undef OF
+    if (has_oname(o)) {
+        osb_put(b, ",\"oname\":");
+        osb_str(b, ONAME(o));
+    }
+    if (o->cobj) {
+        osb_put(b, ",\"contents\":[");
+        for (c = o->cobj; c; c = c->nobj) {
+            orc_obj(b, c);
+            if (c->nobj)
+                osb_put(b, ",");
+        }
+        osb_put(b, "]");
+    }
+    osb_put(b, "}");
+}
+
+/* a chain linked by nobj (pack) or nexthere (floor pile) */
+static void
+orc_chain(OSB *b, struct obj *first, boolean here)
+{
+    struct obj *o;
+
+    osb_put(b, "[");
+    for (o = first; o; o = here ? o->nexthere : o->nobj) {
+        orc_obj(b, o);
+        if (here ? o->nexthere : o->nobj)
+            osb_put(b, ",");
+    }
+    osb_put(b, "]");
+}
+
+/* ---- one square -------------------------------------------------------- */
+static void
+orc_sq_text(OSB *b, int x, int y)
+{
+    struct rm *lev = &levl[x][y];
+    struct trap *t;
+    struct engr *e;
+
+    osb_clear(b);
+    osb_f(b, "sq %d %d typ=%d flags=%d lit=%d", x, y, (int) lev->typ,
+          (int) lev->flags, (int) lev->lit);
+    if ((t = t_at(x, y)) != 0) {
+        osb_f(b, " trap={\"ttyp\":%d,\"seen\":%d,\"once\":%d,\"madeby_u\":%d,"
+                 "\"dnum\":%d,\"dlevel\":%d,\"launch\":[%d,%d]}",
+              (int) t->ttyp, (int) t->tseen, (int) t->once,
+              (int) t->madeby_u, (int) t->dst.dnum, (int) t->dst.dlevel,
+              (int) t->launch.x, (int) t->launch.y);
+    }
+    for (e = head_engr; e; e = e->nxt_engr)
+        if (e->engr_x == x && e->engr_y == y) {
+            osb_put(b, " engr={\"text\":");
+            osb_str(b, e->engr_txt[actual_text]);
+            osb_f(b, ",\"type\":%d,\"guardobjects\":%d,\"nowipeout\":%d,"
+                     "\"time\":%ld}",
+                  (int) e->engr_type, (int) e->guardobjects,
+                  (int) e->nowipeout, e->engr_time);
+            break;
+        }
+    {
+        NhRegion *reg = visible_region_at(x, y);
+
+        if (reg)
+            osb_f(b, " region={\"gas\":%d,\"glyph\":%d,\"ttl\":%ld}",
+                  reg->glyph == cmap_to_glyph(S_poisoncloud), reg->glyph,
+                  reg->ttl);
+    }
+    if (svl.level.objects[x][y]) {
+        osb_put(b, " pile=");
+        orc_chain(b, svl.level.objects[x][y], TRUE);
+    }
+}
+
+
+/* ---- partial lines ------------------------------------------------------
+   A `sq`, `mon` or `hero` line written after the first one for the same
+   square, monster or hero lists only the fields whose value changed; a field
+   that is gone is written with the zero of its kind (0, "", [] or {}). */
+struct orc_kv { char *k, *v; };
+
+/* split "head k=v k=v" into its head (the words before the first field) and
+   its fields; the text is copied */
+static int
+orc_split(const char *text, char **head, struct orc_kv *kv, int max)
+{
+    char *t = strdup(text), *p = t, *start;
+    int n = 0, depth = 0, quoted = 0, esc = 0;
+
+    *head = NULL;
+    while (*p) {
+        start = p;
+        for (; *p; p++) {
+            if (quoted) {
+                if (esc)
+                    esc = 0;
+                else if (*p == '\\')
+                    esc = 1;
+                else if (*p == '"')
+                    quoted = 0;
+                continue;
+            }
+            if (*p == '"')
+                quoted = 1;
+            else if (*p == '[' || *p == '{')
+                depth++;
+            else if (*p == ']' || *p == '}')
+                depth--;
+            else if (*p == ' ' && depth == 0)
+                break;
+        }
+        if (*p)
+            *p++ = '\0';
+        {
+            char *eq = strchr(start, '=');
+            int isfield = eq && eq > start;
+            char *c;
+
+            for (c = start; isfield && c < eq; c++)
+                if (!isalnum((unsigned char) *c) && *c != '_')
+                    isfield = 0;
+            if (isfield && n < max) {
+                *eq = '\0';
+                kv[n].k = start;
+                kv[n++].v = eq + 1;
+            } else if (!isfield && n == 0) {
+                /* a word of the head: keep the text up to here */
+                if (!*head)
+                    *head = start;
+                else
+                    start[-1] = ' ';
+            }
+        }
+    }
+    if (!*head)
+        *head = t;
+    kv[n].k = NULL;
+    (void) t;
+    return n;
+}
+
+static const char *
+orc_zero(const char *v)
+{
+    return *v == '[' ? "[]" : *v == '{' ? "{}" : *v == '"' ? "\"\"" : "0";
+}
+
+/* the line to write for `now`, given `old` (the last full text, or NULL);
+   NULL when nothing differs. Returns a malloc'd string. */
+static char *
+orc_delta(const char *now, const char *old)
+{
+    struct orc_kv nk[256], ok[256];
+    char *nh, *oh;
+    OSB b = { 0, 0, 0 };
+    int nn, on, i, j, any = 0;
+
+    if (!old)
+        return strdup(now);
+    if (!strcmp(now, old))
+        return NULL;
+    nn = orc_split(now, &nh, nk, 255);
+    on = orc_split(old, &oh, ok, 255);
+    osb_put(&b, nh);
+    for (i = 0; i < nn; i++) {
+        for (j = 0; j < on && strcmp(ok[j].k, nk[i].k); j++)
+            ;
+        if (j == on || strcmp(ok[j].v, nk[i].v)) {
+            osb_f(&b, " %s=%s", nk[i].k, nk[i].v);
+            any = 1;
+        }
+    }
+    for (j = 0; j < on; j++) {
+        for (i = 0; i < nn && strcmp(ok[j].k, nk[i].k); i++)
+            ;
+        if (i == nn) {
+            osb_f(&b, " %s=%s", ok[j].k, orc_zero(ok[j].v));
+            any = 1;
+        }
+    }
+    if (!any) {
+        free(b.p);
+        return NULL;
+    }
+    return b.p;
+}
+
+/* ---- the level block --------------------------------------------------- */
+static const char orc_b64[] =
+    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+/";
+
+/* one plane of a row: each square's value as 2 base-64 characters, a run of
+   3 or more equal values as the value and `{n}` */
+static void
+orc_plane(OSB *b, const char *name, int y, int (*val)(int, int))
+{
+    int x, run;
+
+    osb_f(b, " %s=", name);
+    for (x = 0; x < COLNO; x += run) {
+        int v = val(x, y) & 4095;
+
+        for (run = 1; x + run < COLNO && (val(x + run, y) & 4095) == v;
+             run++)
+            ;
+        osb_f(b, "%c%c", orc_b64[v >> 6], orc_b64[v & 63]);
+        if (run >= 3)
+            osb_f(b, "{%d}", run);
+        else if (run == 2)
+            osb_f(b, "%c%c", orc_b64[v >> 6], orc_b64[v & 63]);
+    }
+}
+
+static int orc_v_typ(int x, int y) { return levl[x][y].typ + 128; }
+static int orc_v_flg(int x, int y) { return levl[x][y].flags; }
+static int orc_v_sv(int x, int y) { return levl[x][y].seenv; }
+static int orc_v_rm(int x, int y) { return levl[x][y].roomno; }
+static int
+orc_v_bit(int x, int y)
+{
+    struct rm *l = &levl[x][y];
+
+    return l->horizontal | (l->lit << 1) | (l->waslit << 2) | (l->edge << 3)
+           | (l->candig << 4);
+}
+
+static void
+orc_level_flags(OSB *b)
+{
+    struct levelflags *f = &svl.level.flags;
+
+    osb_f(b, "{\"noteleport\":%d,\"hardfloor\":%d,\"nommap\":%d,"
+             "\"shortsighted\":%d,\"has_temple\":%d,\"has_shop\":%d,"
+             "\"has_vault\":%d,\"has_zoo\":%d,\"has_court\":%d,"
+             "\"has_morgue\":%d,\"has_beehive\":%d,\"has_barracks\":%d,"
+             "\"has_swamp\":%d,\"has_town\":%d,\"sokoban_rules\":%d,"
+             "\"is_maze_lev\":%d,\"is_cavernous_lev\":%d,\"arboreal\":%d,"
+             "\"rndmongen\":%d,\"deathdrops\":%d,\"graveyard\":%d,"
+             "\"noautosearch\":%d,\"fumaroles\":%d,\"stormy\":%d,"
+             "\"temperature\":%d,\"nfountains\":%d,\"nsinks\":%d,"
+             "\"debug_mongen\":%d}",
+          f->noteleport, f->hardfloor, f->nommap, f->shortsighted,
+          f->has_temple, f->has_shop, f->has_vault, f->has_zoo, f->has_court,
+          f->has_morgue, f->has_beehive, f->has_barracks, f->has_swamp,
+          f->has_town, f->sokoban_rules, f->is_maze_lev, f->is_cavernous_lev,
+          f->arboreal, f->rndmongen, f->deathdrops, f->graveyard,
+          f->noautosearch, f->fumaroles, f->stormy, (int) f->temperature,
+          (int) f->nfountains, (int) f->nsinks, (int) iflags.debug_mongen);
+}
+
+/* forget the squares and monsters of the level that was left */
+static void
+orc_reset_level(void)
+{
+    int x, y, i;
+
+    for (x = 0; x < COLNO; x++)
+        for (y = 0; y < ROWNO; y++) {
+            free(orc_sq[x][y]);
+            orc_sq[x][y] = NULL;
+        }
+    for (i = 0; i < orc_nmons; i++)
+        free(orc_mons[i].text);
+    orc_nmons = 0;
+}
+
+static void
+orc_level_block(void)
+{
+    OSB *b = &orc_line;
+    int x, y, i;
+    stairway *st;
+
+    orc_reset_level();
+    osb_clear(b);
+    osb_f(b, "level begin dnum=%d dlevel=%d depth=%d ledger=%d cols=%d "
+             "rows=%d nroom=%d flags=",
+          (int) u.uz.dnum, (int) u.uz.dlevel, (int) depth(&u.uz),
+          (int) ledger_no(&u.uz), COLNO, ROWNO, (int) svn.nroom);
+    orc_level_flags(b);
+    osb_f(b, " special={\"rogue\":%d,\"water\":%d,\"air\":%d,\"fire\":%d,"
+             "\"earth\":%d,\"astral\":%d,\"stronghold\":%d,\"knox\":%d,"
+             "\"medusa\":%d,\"oracle\":%d,\"valley\":%d,\"sanctum\":%d,"
+             "\"wiz1\":%d,\"bigroom\":%d,\"juiblex\":%d,\"mineend\":%d,"
+             "\"sokoban\":%d,\"endgame\":%d,\"hell\":%d,\"quest\":%d,"
+             "\"mines\":%d,\"wtower\":%d,\"vtower\":%d,\"invocation\":%d}",
+          Is_rogue_level(&u.uz), Is_waterlevel(&u.uz), Is_airlevel(&u.uz),
+          Is_firelevel(&u.uz), Is_earthlevel(&u.uz), Is_astralevel(&u.uz),
+          Is_stronghold(&u.uz), Is_knox(&u.uz), Is_medusa_level(&u.uz),
+          Is_oracle_level(&u.uz), Is_valley(&u.uz), Is_sanctum(&u.uz),
+          Is_wiz1_level(&u.uz), Is_bigroom(&u.uz), Is_juiblex_level(&u.uz),
+          Is_mineend_level(&u.uz), In_sokoban(&u.uz), In_endgame(&u.uz),
+          Inhell, In_quest(&u.uz), In_mines(&u.uz), On_W_tower_level(&u.uz),
+          In_V_tower(&u.uz), Invocation_lev(&u.uz));
+    orc_emit(b->p);
+    for (y = 0; y < ROWNO; y++) {
+        osb_clear(b);
+        osb_f(b, "level row %d", y);
+        orc_plane(b, "typ", y, orc_v_typ);
+        orc_plane(b, "flags", y, orc_v_flg);
+        orc_plane(b, "bits", y, orc_v_bit);
+        orc_plane(b, "seenv", y, orc_v_sv);
+        orc_plane(b, "roomno", y, orc_v_rm);
+        orc_emit(b->p);
+    }
+    for (i = 0; i < svn.nroom; i++) {
+        struct mkroom *r = &svr.rooms[i];
+
+        osb_clear(b);
+        osb_f(b, "level room %d rtype=%d lx=%d hx=%d ly=%d hy=%d rlit=%d "
+                 "irregular=%d doorct=%d nsubrooms=%d",
+              i, (int) r->rtype, (int) r->lx, (int) r->hx, (int) r->ly,
+              (int) r->hy, (int) r->rlit, (int) r->irregular,
+              (int) r->doorct, (int) r->nsubrooms);
+        orc_emit(b->p);
+    }
+    for (st = gs.stairs; st; st = st->next) {
+        osb_clear(b);
+        osb_f(b, "level stair %d,%d up=%d ladder=%d to=%d,%d traversed=%d",
+              (int) st->sx, (int) st->sy, (int) st->up, (int) st->isladder,
+              (int) st->tolev.dnum, (int) st->tolev.dlevel,
+              (int) st->u_traversed);
+        orc_emit(b->p);
+    }
+    orc_dnum = u.uz.dnum;
+    orc_dlevel = u.uz.dlevel;
+}
+
+/* ---- monsters ---------------------------------------------------------- */
+static void
+orc_mon_text(OSB *b, struct monst *m, int offlevel)
+{
+    int i;
+
+    osb_clear(b);
+    osb_f(b, "mon %u mnum=%d species=%d cham=%d x=%d y=%d mux=%d muy=%d "
+             "mhp=%d mhpmax=%d m_lev=%d movement=%d mtame=%d mpeaceful=%d "
+             "malign=%d mcansee=%d mcanmove=%d",
+          m->m_id, (int) m->mnum, (int) monsndx(m->data), (int) m->cham,
+          (int) m->mx, (int) m->my, (int) m->mux, (int) m->muy, m->mhp,
+          m->mhpmax, (int) m->m_lev, (int) m->movement, (int) m->mtame,
+          (int) m->mpeaceful, (int) m->malign, (int) m->mcansee,
+          (int) m->mcanmove);
+    osb_put(b, " mtrack=[");
+    for (i = 0; i < MTSZ; i++)
+        osb_f(b, "%s[%d,%d]", i ? "," : "", (int) m->mtrack[i].x,
+              (int) m->mtrack[i].y);
+    osb_put(b, "]");
+#define MF(f) if (m->f) osb_f(b, " " #f "=%ld", (long) m->f)
+    MF(mappearance); MF(m_ap_type); MF(mintrinsics); MF(mextrinsics);
+    MF(seen_resistance); MF(mspec_used); MF(female); MF(minvis);
+    MF(invis_blkd); MF(perminvis); MF(mcan); MF(mburied); MF(mundetected);
+    MF(mspeed); MF(permspeed); MF(mrevived); MF(mcloned); MF(mavenge);
+    MF(mflee); MF(mfleetim); MF(msleeping); MF(mblinded); MF(mstun);
+    MF(mfrozen); MF(mconf); MF(mtrapped); MF(mleashed); MF(isshk);
+    MF(isminion); MF(isgd); MF(ispriest); MF(iswiz); MF(wormno);
+    MF(mtemplit); MF(meverseen); MF(mspotted); MF(mwandexp); MF(mgenmklev);
+    MF(mstrategy); MF(mtrapseen); MF(mlstmv); MF(mstate); MF(migflags);
+    MF(misc_worn_check); MF(weapon_check); MF(meating);
+#undef MF
+    if (m->mgoal.x || m->mgoal.y)
+        osb_f(b, " mgoal=[%d,%d]", (int) m->mgoal.x, (int) m->mgoal.y);
+    if (m->mw)
+        osb_f(b, " mw=%u", m->mw->o_id);
+    if (offlevel)
+        osb_put(b, " offlevel=1");
+    if (m->mextra) {
+        if (has_mgivenname(m)) {
+            osb_put(b, " mgivenname=");
+            osb_str(b, MGIVENNAME(m));
+        }
+        osb_f(b, " mcorpsenm=%d", MCORPSENM(m));
+        if (has_edog(m)) {
+            struct edog *e = EDOG(m);
+
+            osb_f(b, " edog={\"droptime\":%ld,\"dropdist\":%u,\"apport\":%d,"
+                     "\"whistletime\":%ld,\"hungrytime\":%ld,"
+                     "\"ogoal\":[%d,%d],\"abuse\":%d,\"revivals\":%d,"
+                     "\"mhpmax_penalty\":%d,\"killed_by_u\":%d}",
+                  e->droptime, e->dropdist, e->apport, e->whistletime,
+                  e->hungrytime, (int) e->ogoal.x, (int) e->ogoal.y,
+                  e->abuse, e->revivals, e->mhpmax_penalty,
+                  (int) e->killed_by_u);
+        }
+        if (has_epri(m))
+            osb_f(b, " epri={\"shralign\":%d,\"shroom\":%d,\"shrpos\":[%d,%d],"
+                     "\"shrdnum\":%d,\"shrdlevel\":%d}",
+                  (int) EPRI(m)->shralign, (int) EPRI(m)->shroom,
+                  (int) EPRI(m)->shrpos.x, (int) EPRI(m)->shrpos.y,
+                  (int) EPRI(m)->shrlevel.dnum,
+                  (int) EPRI(m)->shrlevel.dlevel);
+        if (has_eshk(m))
+            osb_f(b, " eshk={\"following\":%d,\"shk\":[%d,%d],\"shd\":[%d,%d],"
+                     "\"shoptype\":%d,\"shoproom\":%d,\"billct\":%d}",
+                  (int) ESHK(m)->following, (int) ESHK(m)->shk.x,
+                  (int) ESHK(m)->shk.y, (int) ESHK(m)->shd.x,
+                  (int) ESHK(m)->shd.y, ESHK(m)->shoptype,
+                  (int) ESHK(m)->shoproom, ESHK(m)->billct);
+        if (has_emin(m))
+            osb_f(b, " emin={\"min_align\":%d,\"renegade\":%d}",
+                  (int) EMIN(m)->min_align, (int) EMIN(m)->renegade);
+    }
+    if (m->minvent) {
+        osb_put(b, " minvent=");
+        orc_chain(b, m->minvent, FALSE);
+    }
+}
+
+static struct orc_mon *
+orc_find_mon(unsigned id)
+{
+    int i;
+
+    for (i = 0; i < orc_nmons; i++)
+        if (orc_mons[i].id == id)
+            return &orc_mons[i];
+    return NULL;
+}
+
+static struct orc_mon *
+orc_add_mon(unsigned id)
+{
+    if (orc_nmons == orc_capmons) {
+        orc_capmons = orc_capmons ? orc_capmons * 2 : 64;
+        orc_mons = (struct orc_mon *) realloc(orc_mons,
+                                              orc_capmons * sizeof *orc_mons);
+    }
+    orc_mons[orc_nmons].id = id;
+    orc_mons[orc_nmons].text = NULL;
+    orc_mons[orc_nmons].seen = 0;
+    return &orc_mons[orc_nmons++];
+}
+
+/* ---- the hero ---------------------------------------------------------- */
+static void
+orc_hero_text(OSB *b)
+{
+    int i, c = 0;
+    int tcnt, tpnt;
+    coord *tr;
+
+    osb_clear(b);
+    osb_f(b, "hero x=%d y=%d dnum=%d dlevel=%d hp=%d hpmax=%d "
+             "ulevel=%d str=%d luck=%d uluck=%d moreluck=%d align=%d "
+             "alignrecord=%d alignabuse=%d uhave=%d moves=%ld ident=%u "
+             "umovement=%d utrap=%u utraptype=%u uswallow=%d ustuck=%u "
+             "usteed=%u uundetected=%d uinvulnerable=%d umonnum=%d "
+             "umonster=%d ac=%d nv_range=%d xray_range=%d uhunger=%d uhs=%u "
+             "role=%d race=%d gold=%ld ux0=%d uy0=%d uz0=%d,%d uinwater=%d "
+             "ulycn=%d mfemale=%d uexp=%ld uen=%d uenmax=%d usleep=%d "
+             "qexpelled=%d udemigod=%d invoked=%d verbose=%d in_mklev=%d "
+             "no_of_wizards=%d debug_mongen=%d",
+          (int) u.ux, (int) u.uy, (int) u.uz.dnum, (int) u.uz.dlevel,
+          u.uhp, u.uhpmax, u.ulevel,
+          (int) acurr(A_STR), (int) Luck, (int) u.uluck, (int) u.moreluck,
+          (int) u.ualign.type, (int) u.ualign.record, (int) u.ualign.abuse,
+          (int) (u.uhave.amulet | u.uhave.bell << 1 | u.uhave.book << 2
+                 | u.uhave.menorah << 3 | u.uhave.questart << 4),
+          svm.moves, svc.context.ident, (int) u.umovement, u.utrap,
+          u.utraptype, (int) u.uswallow, u.ustuck ? u.ustuck->m_id : 0,
+          u.usteed ? u.usteed->m_id : 0, (int) u.uundetected,
+          (int) u.uinvulnerable, u.umonnum, u.umonster, u.uac, u.nv_range,
+          u.xray_range, u.uhunger, u.uhs, (int) gu.urole.mnum,
+          (int) gu.urace.mnum, money_cnt(gi.invent), (int) u.ux0, (int) u.uy0,
+          (int) u.uz0.dnum, (int) u.uz0.dlevel, (int) u.uinwater, u.ulycn,
+          (int) u.mfemale, (long) u.uexp, u.uen, u.uenmax, (int) u.usleep,
+          (int) u.uevent.qexpelled, (int) u.uevent.udemigod,
+          (int) u.uevent.invoked, (int) flags.verbose, (int) gi.in_mklev,
+          (int) svc.context.no_of_wizards, (int) iflags.debug_mongen);
+    /* [property, extrinsic, blocked, intrinsic] for each that is set */
+    osb_put(b, " props=[");
+    for (i = 1; i <= LAST_PROP; i++) {
+        struct prop *p = &u.uprops[i];
+
+        if (p->extrinsic || p->blocked || p->intrinsic) {
+            osb_f(b, "%s[%d,%ld,%ld,%ld]", c++ ? "," : "", i, p->extrinsic,
+                  p->blocked, p->intrinsic);
+        }
+    }
+    osb_put(b, "]");
+    oracle_track(&tcnt, &tpnt, &tr);
+    osb_f(b, " track={\"cnt\":%d,\"pnt\":%d,\"sq\":[", tcnt, tpnt);
+    for (i = 0; i < tcnt; i++) {
+        /* newest last: the ring read from its oldest square */
+        int k = (tpnt - tcnt + i + 100 * 2) % 100;
+
+        osb_f(b, "%s[%d,%d]", i ? "," : "", (int) tr[k].x, (int) tr[k].y);
+    }
+    osb_put(b, "]}");
+    osb_put(b, " pack=");
+    orc_chain(b, gi.invent, FALSE);
+}
+
+/* ---- full state and changes -------------------------------------------- */
+static void
+orc_vitals(int all)
+{
+    int i;
+    char buf[96];
+
+    if (!orc_vit_init || all) {
+        for (i = LOW_PM; i < NUMMONS; i++) {
+            orc_vit[i].born = orc_vit[i].died = 0;
+            orc_vit[i].flags = (uchar) (mons[i].geno & G_NOCORPSE);
+        }
+        orc_vit_init = 1;
+    }
+    for (i = LOW_PM; i < NUMMONS; i++) {
+        struct mvitals *v = &svm.mvitals[i];
+
+        if (v->born != orc_vit[i].born || v->died != orc_vit[i].died
+            || v->mvflags != orc_vit[i].flags) {
+            snprintf(buf, sizeof buf, "vitals %d born=%d died=%d flags=%d", i,
+                     (int) v->born, (int) v->died, (int) v->mvflags);
+            orc_emit(buf);
+            orc_vit[i].born = v->born;
+            orc_vit[i].died = v->died;
+            orc_vit[i].flags = v->mvflags;
+        }
+    }
+}
+
+/* write the lines that differ from what was written last; `all` first
+   starts a level block: the level, every square with something on it, every
+   monster, the hero and the vitals */
+static void
+orc_diff(int all)
+{
+    OSB *b = &orc_line;
+    int x, y, i;
+    struct monst *m;
+
+    if (!all && (u.uz.dnum != orc_dnum || u.uz.dlevel != orc_dlevel))
+        all = 1;
+    if (all) {
+        orc_level_block();
+        free(orc_hero);
+        orc_hero = NULL;
+    }
+    for (y = 0; y < ROWNO; y++)
+        for (x = 1; x < COLNO; x++) {
+            orc_sq_text(b, x, y);
+            if (all) {
+                /* the rows of the block hold the terrain; a square with a
+                   trap, an engraving or objects is written as well */
+                orc_sq[x][y] = strdup(b->p);
+                if (strstr(b->p, " trap=") || strstr(b->p, " engr=")
+                    || strstr(b->p, " region=") || strstr(b->p, " pile="))
+                    orc_emit(b->p);
+            } else {
+                char *d = orc_delta(b->p, orc_sq[x][y]);
+
+                if (d) {
+                    free(orc_sq[x][y]);
+                    orc_sq[x][y] = strdup(b->p);
+                    orc_emit(d);
+                    free(d);
+                }
+            }
+        }
+    for (i = 0; i < orc_nmons; i++)
+        orc_mons[i].seen = 0;
+    for (m = fmon; m; m = m->nmon) {
+        struct orc_mon *o = orc_find_mon(m->m_id);
+
+        orc_mon_text(b, m, 0);
+        if (!o)
+            o = orc_add_mon(m->m_id);
+        o->seen = 1;
+        {
+            char *d = orc_delta(b->p, o->text);
+
+            if (d) {
+                free(o->text);
+                o->text = strdup(b->p);
+                orc_emit(d);
+                free(d);
+            }
+        }
+    }
+    for (i = 0; i < orc_nmons;) {
+        if (!orc_mons[i].seen) {
+            char buf[48];
+
+            snprintf(buf, sizeof buf, "mongone %u", orc_mons[i].id);
+            orc_emit(buf);
+            free(orc_mons[i].text);
+            orc_mons[i] = orc_mons[--orc_nmons];
+        } else
+            i++;
+    }
+    orc_hero_text(b);
+    {
+        char *d = orc_delta(b->p, orc_hero);
+
+        if (d) {
+            free(orc_hero);
+            orc_hero = strdup(b->p);
+            orc_emit(d);
+            free(d);
+        }
+    }
+    orc_vitals(all);
+    fflush(rnglog_out());
+}
+
+/* ---- entry points ------------------------------------------------------ */
+void
+oracle_full(void)
+{
+    orc_init();
+    if (!orc_state_on || !rnglog_enabled)
+        return;
+    orc_diff(1);
+    orc_ready = 1;
+}
+
+void
+oracle_changed(void)
+{
+    orc_init();
+    if (!orc_ready || !rnglog_enabled)
+        return;
+    orc_diff(0);
+}
+
+/* the log was switched on: the first block, unless a block was written */
+void
+oracle_log_on(void)
+{
+    orc_init();
+    if (orc_state_on && program_state.in_moveloop)
+        oracle_full();
+}
+
+/* a mark of newgame(): the whole state at makedog, changes at later ones */
+void
+oracle_step(const char *name)
+{
+    orc_init();
+    if (!orc_state_on)
+        return;
+    if (!strcmp(name, "makedog"))
+        oracle_full();
+    else
+        oracle_changed();
+}
+
+/* right before rhack(0) in moveloop_core */
+void
+oracle_turn(void)
+{
+    orc_init();
+    if (orc_turns_on)
+        oracle_changed();
+}
+
+/* ---- calls ------------------------------------------------------------- */
+static void
+orc_call_begin(const char *fn, struct monst *m, const char *args)
+{
+    char buf[512];
+
+    oracle_changed();
+    snprintf(buf, sizeof buf, "call %s %u%s%s", fn, m ? m->m_id : 0,
+             args[0] ? " " : "", args);
+    if (!m)
+        snprintf(buf, sizeof buf, "call %s -%s%s", fn, args[0] ? " " : "",
+                 args);
+    orc_emit(buf);
+}
+
+static void
+orc_call_end(const char *fn, const char *ret)
+{
+    char buf[128];
+
+    oracle_changed();
+    snprintf(buf, sizeof buf, "ret %s %s", fn, ret);
+    orc_emit(buf);
+    fflush(rnglog_out());
+}
+
+static const char *
+orc_sp(struct permonst *p, char *buf)
+{
+    if (!p)
+        return "-";
+    snprintf(buf, 16, "%d", (int) monsndx(p));
+    return buf;
+}
+
+/* the real functions: the patch renames their definitions */
+extern int postmov(struct monst *, struct permonst *, coordxy, coordxy, int,
+                   unsigned, boolean, boolean, boolean);
+extern int mfndpos_real(struct monst *, struct mfndposdata *, long);
+extern void set_apparxy_real(struct monst *);
+extern int m_move_real(struct monst *, int);
+extern int postmov_real(struct monst *, struct permonst *, coordxy, coordxy,
+                        int, unsigned, boolean, boolean, boolean);
+extern int dog_move_real(struct monst *, int);
+extern void m_dowear_real(struct monst *, boolean);
+extern int mon_wield_item_real(struct monst *);
+extern boolean mpickstuff_real(struct monst *);
+extern boolean onscary_real(coordxy, coordxy, struct monst *);
+extern struct monst *makemon_real(struct permonst *, coordxy, coordxy,
+                                  mmflags_nht);
+extern int newcham_real(struct monst *, struct permonst *, unsigned);
+extern void mon_arrive_real(struct monst *, int);
+
+int
+mfndpos(struct monst *mon, struct mfndposdata *data, long flag)
+{
+    char a[96], r[24];
+    int on = orc_call_on("mfndpos"), n, i;
+
+    if (on) {
+        snprintf(a, sizeof a, "flag=0x%lx", (unsigned long) flag);
+        orc_call_begin("mfndpos", mon, a);
+    }
+    n = mfndpos_real(mon, data, flag);
+    if (on) {
+        oracle_changed();
+        for (i = 0; i < data->cnt; i++) {
+            snprintf(a, sizeof a, "poss %d,%d info=0x%lx",
+                     (int) data->poss[i].x, (int) data->poss[i].y,
+                     (unsigned long) data->info[i]);
+            orc_emit(a);
+        }
+        snprintf(r, sizeof r, "%d", n);
+        orc_call_end("mfndpos", r);
+    }
+    return n;
+}
+
+void
+set_apparxy(struct monst *mtmp)
+{
+    int on = orc_call_on("set_apparxy");
+
+    if (on)
+        orc_call_begin("set_apparxy", mtmp, "");
+    set_apparxy_real(mtmp);
+    if (on)
+        orc_call_end("set_apparxy", "-");
+}
+
+int
+m_move(struct monst *mtmp, int after)
+{
+    char a[32], r[24];
+    int on = orc_call_on("m_move"), n;
+
+    if (on) {
+        snprintf(a, sizeof a, "after=%d", after);
+        orc_call_begin("m_move", mtmp, a);
+    }
+    n = m_move_real(mtmp, after);
+    if (on) {
+        snprintf(r, sizeof r, "%d", n);
+        orc_call_end("m_move", r);
+    }
+    return n;
+}
+
+int
+postmov(struct monst *mtmp, struct permonst *ptr, coordxy omx, coordxy omy,
+        int mmoved, unsigned seenflgs, boolean can_tunnel,
+        boolean can_unlock, boolean can_open)
+{
+    char a[256], r[24], sp[16];
+    int on = orc_call_on("postmov"), n;
+
+    if (on) {
+        snprintf(a, sizeof a,
+                 "ptr=%s omx=%d omy=%d mmoved=%d seenflgs=%u can_tunnel=%d "
+                 "can_unlock=%d can_open=%d",
+                 orc_sp(ptr, sp), (int) omx, (int) omy, mmoved, seenflgs,
+                 (int) can_tunnel, (int) can_unlock, (int) can_open);
+        orc_call_begin("postmov", mtmp, a);
+    }
+    n = postmov_real(mtmp, ptr, omx, omy, mmoved, seenflgs, can_tunnel,
+                     can_unlock, can_open);
+    if (on) {
+        snprintf(r, sizeof r, "%d", n);
+        orc_call_end("postmov", r);
+    }
+    return n;
+}
+
+int
+dog_move(struct monst *mtmp, int after)
+{
+    char a[32], r[24];
+    int on = orc_call_on("dog_move"), n;
+
+    if (on) {
+        snprintf(a, sizeof a, "after=%d", after);
+        orc_call_begin("dog_move", mtmp, a);
+    }
+    n = dog_move_real(mtmp, after);
+    if (on) {
+        snprintf(r, sizeof r, "%d", n);
+        orc_call_end("dog_move", r);
+    }
+    return n;
+}
+
+void
+m_dowear(struct monst *mon, boolean creation)
+{
+    char a[32];
+    int on = orc_call_on("m_dowear");
+
+    if (on) {
+        snprintf(a, sizeof a, "creation=%d", (int) creation);
+        orc_call_begin("m_dowear", mon, a);
+    }
+    m_dowear_real(mon, creation);
+    if (on)
+        orc_call_end("m_dowear", "-");
+}
+
+int
+mon_wield_item(struct monst *mon)
+{
+    char r[24];
+    int on = orc_call_on("mon_wield_item"), n;
+
+    if (on)
+        orc_call_begin("mon_wield_item", mon, "");
+    n = mon_wield_item_real(mon);
+    if (on) {
+        snprintf(r, sizeof r, "%d", n);
+        orc_call_end("mon_wield_item", r);
+    }
+    return n;
+}
+
+boolean
+mpickstuff(struct monst *mtmp)
+{
+    char r[24];
+    int on = orc_call_on("mpickstuff");
+    boolean n;
+
+    if (on)
+        orc_call_begin("mpickstuff", mtmp, "");
+    n = mpickstuff_real(mtmp);
+    if (on) {
+        snprintf(r, sizeof r, "%d", (int) n);
+        orc_call_end("mpickstuff", r);
+    }
+    return n;
+}
+
+boolean
+onscary(coordxy x, coordxy y, struct monst *mtmp)
+{
+    char a[48], r[24];
+    int on = orc_call_on("onscary");
+    boolean n;
+
+    if (on) {
+        snprintf(a, sizeof a, "x=%d y=%d", (int) x, (int) y);
+        orc_call_begin("onscary", mtmp, a);
+    }
+    n = onscary_real(x, y, mtmp);
+    if (on) {
+        snprintf(r, sizeof r, "%d", (int) n);
+        orc_call_end("onscary", r);
+    }
+    return n;
+}
+
+struct monst *
+makemon(struct permonst *ptr, coordxy x, coordxy y, mmflags_nht mmflags)
+{
+    char a[96], r[24], sp[16];
+    int on = orc_call_on("makemon");
+    struct monst *m;
+
+    if (on) {
+        snprintf(a, sizeof a, "ptr=%s x=%d y=%d mmflags=0x%lx",
+                 orc_sp(ptr, sp), (int) x, (int) y, (unsigned long) mmflags);
+        orc_call_begin("makemon", NULL, a);
+    }
+    m = makemon_real(ptr, x, y, mmflags);
+    if (on) {
+        snprintf(r, sizeof r, "%u", m ? m->m_id : 0);
+        orc_call_end("makemon", r);
+    }
+    return m;
+}
+
+int
+newcham(struct monst *mtmp, struct permonst *mdat, unsigned ncflags)
+{
+    char a[96], r[24], sp[16];
+    int on = orc_call_on("newcham"), n;
+
+    if (on) {
+        snprintf(a, sizeof a, "mdat=%s ncflags=0x%x", orc_sp(mdat, sp),
+                 ncflags);
+        orc_call_begin("newcham", mtmp, a);
+    }
+    n = newcham_real(mtmp, mdat, ncflags);
+    if (on) {
+        snprintf(r, sizeof r, "%d", n);
+        orc_call_end("newcham", r);
+    }
+    return n;
+}
+
+void
+mon_arrive(struct monst *mtmp, int when)
+{
+    char a[32];
+    int on = orc_call_on("mon_arrive");
+
+    if (on) {
+        oracle_changed();
+        orc_mon_text(&orc_line, mtmp, 1);
+        orc_emit(orc_line.p);
+        snprintf(a, sizeof a, "when=%d", when);
+        orc_call_begin("mon_arrive", mtmp, a);
+    }
+    mon_arrive_real(mtmp, when);
+    if (on)
+        orc_call_end("mon_arrive", "-");
+}
+
+/* ---- tables (script item `table <name> ...`, written to NH_ORACLE_TABLE) */
+static void
+orc_table_open(void)
+{
+    if (!orc_tab) {
+        const char *p = getenv("NH_ORACLE_TABLE");
+
+        orc_tab = p ? fopen(p, "w") : stderr;
+        orc_diff(1);
+    }
+}
+
+/* one plane of 0/1 values of row y: runs of 3 or more as `c{n}` */
+static void
+orc_bplane(OSB *b, const char *name, int y, int (*val)(int, int))
+{
+    int x, run;
+
+    osb_f(b, " %s=", name);
+    for (x = 0; x < COLNO; x += run) {
+        int v = val(x, y) ? 1 : 0;
+
+        for (run = 1; x + run < COLNO && (val(x + run, y) ? 1 : 0) == v;
+             run++)
+            ;
+        if (run >= 3)
+            osb_f(b, "%d{%d}", v, run);
+        else
+            osb_f(b, "%s", run == 2 ? (v ? "11" : "00") : (v ? "1" : "0"));
+    }
+}
+
+static int orc_s_could(int x, int y) { return x >= 1 && couldsee(x, y); }
+static int orc_s_can(int x, int y) { return x >= 1 && cansee(x, y); }
+static int orc_s_lit(int x, int y) { return x >= 1 && levl[x][y].lit; }
+static int orc_s_temp(int x, int y) { return x >= 1 && templit(x, y); }
+
+/* the rows of the four planes; a row with no bit set is left out */
+static void
+orc_sight_rows(OSB *b)
+{
+    int x, y;
+
+    for (y = 0; y < ROWNO; y++) {
+        int any = 0;
+
+        for (x = 1; x < COLNO; x++)
+            any |= orc_s_could(x, y) | orc_s_can(x, y) | orc_s_lit(x, y)
+                   | orc_s_temp(x, y);
+        if (!any)
+            continue;
+        osb_clear(b);
+        osb_f(b, "row %d", y);
+        orc_bplane(b, "couldsee", y, orc_s_could);
+        orc_bplane(b, "cansee", y, orc_s_can);
+        orc_bplane(b, "lit", y, orc_s_lit);
+        orc_bplane(b, "templit", y, orc_s_temp);
+        orc_emit(b->p);
+    }
+}
+
+static void
+orc_sight_group(int n, int x, int y, const char *cond)
+{
+    OSB *b = &orc_line;
+    struct obj *lamp = 0, *boulder = 0;
+    int dx, dy, bx = 0, by = 0;
+
+    u_on_newpos(x, y);
+    if (!strcmp(cond, "blind")) {
+        HBlinded = 1000L;
+    } else if (!strcmp(cond, "pit")) {
+        u.utrap = 5;
+        u.utraptype = TT_PIT;
+    } else if (!strcmp(cond, "lamp")) {
+        lamp = mksobj(OIL_LAMP, TRUE, FALSE);
+        lamp->age = 1000;
+        lamp = addinv(lamp);
+        begin_burn(lamp, FALSE);
+    } else if (!strcmp(cond, "boulder")) {
+        for (dx = 1; dx >= -1 && !boulder; dx--)
+            for (dy = 0; dy >= -1 || dy == 0; dy = dy == 0 ? 1 : dy - 2) {
+                if ((dx || dy) && isok(x + dx, y + dy)
+                    && ACCESSIBLE(levl[x + dx][y + dy].typ)
+                    && !OBJ_AT(x + dx, y + dy)) {
+                    bx = x + dx, by = y + dy;
+                    boulder = mksobj_at(BOULDER, bx, by, TRUE, FALSE);
+                    block_point(bx, by);
+                    break;
+                }
+                if (dy == -1)
+                    break;
+            }
+    }
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
+    osb_clear(b);
+    osb_f(b, "group %d at=%d,%d cond=%s", n, x, y, cond);
+    orc_emit(b->p);
+    if (boulder) {
+        orc_sq_text(b, bx, by);
+        orc_emit(b->p);
+    }
+    orc_hero_text(b);
+    orc_emit(b->p);
+    orc_sight_rows(b);
+    if (boulder) {
+        delobj(boulder);
+        unblock_point(bx, by);
+    }
+    if (lamp) {
+        end_burn(lamp, TRUE);
+        freeinv(lamp);
+        obfree(lamp, (struct obj *) 0);
+    }
+    HBlinded = 0L;
+    u.utrap = 0;
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
+}
+
+static void
+orc_table_sight(const char *args)
+{
+    static const char *conds[] = { "normal", "blind", "pit", "lamp",
+                                   "boulder" };
+    char buf[512], *tok;
+    int n = 0, i, x, y;
+
+    orc_table_open();
+    snprintf(buf, sizeof buf, "%s", args);
+    for (tok = strtok(buf, " "); tok; tok = strtok(NULL, " "))
+        if (sscanf(tok, "%d,%d", &x, &y) == 2)
+            for (i = 0; i < 5; i++)
+                orc_sight_group(n++, x, y, conds[i]);
+    fflush(orc_tab);
+}
+
+/* the names of one monster: x_monnam over every article, with and without
+   an adjective, every mask the wrappers use, called or not; then each
+   wrapper */
+static void
+orc_name_row(OSB *b, struct monst *m, const char *what, const char *text)
+{
+    osb_clear(b);
+    osb_f(b, "name %u %s text=", m->m_id, what);
+    osb_str(b, text);
+    orc_emit(b->p);
+}
+
+static void
+orc_names_of(struct monst *m, const char *label)
+{
+    static const int masks[] = { 0, SUPPRESS_SADDLE, SUPPRESS_IT,
+                                 SUPPRESS_IT | SUPPRESS_SADDLE, AUGMENT_IT,
+                                 AUGMENT_IT | SUPPRESS_SADDLE,
+                                 SUPPRESS_NAME, EXACT_NAME };
+    OSB *b = &orc_line;
+    char what[160], tmp[BUFSZ];
+    int art, adj, mk, called;
+
+    osb_clear(b);
+    osb_f(b, "group %s mon=%u", label, m->m_id);
+    orc_emit(b->p);
+    orc_hero_text(b);
+    orc_emit(b->p);
+    orc_mon_text(b, m, 0);
+    orc_emit(b->p);
+    for (art = 0; art <= 3; art++)
+        for (adj = 0; adj <= 1; adj++)
+            for (mk = 0; mk < 8; mk++)
+                for (called = 0; called <= 1; called++) {
+                    snprintf(what, sizeof what,
+                             "x_monnam article=%d adjective=%s suppress=0x%x "
+                             "called=%d", art, adj ? "\"big\"" : "\"\"",
+                             masks[mk], called);
+                    orc_name_row(b, m, what,
+                                 x_monnam(m, art, adj ? "big" : (char *) 0,
+                                          masks[mk], called));
+                }
+#define W(nm, call) orc_name_row(b, m, "wrapper=" nm, call)
+#define A(nm, art) do { snprintf(tmp, sizeof tmp, "wrapper=" nm " article=%d", \
+                                 art); \
+        orc_name_row(b, m, tmp, noname_monnam(m, art)); } while (0)
+    W("l_monnam", l_monnam(m));
+    W("mon_nam", mon_nam(m));
+    W("Monnam", Monnam(m));
+    W("noit_mon_nam", noit_mon_nam(m));
+    W("noit_Monnam", noit_Monnam(m));
+    W("some_mon_nam", some_mon_nam(m));
+    W("Some_Monnam", Some_Monnam(m));
+    for (art = 0; art <= 3; art++)
+        A("noname_monnam", art);
+    W("m_monnam", m_monnam(m));
+    W("y_monnam", y_monnam(m));
+    W("YMonnam", YMonnam(m));
+    W("Adjmonnam adjective=\"big\"", Adjmonnam(m, "big"));
+    W("a_monnam", a_monnam(m));
+    W("Amonnam", Amonnam(m));
+    W("distant_monnam article=0", distant_monnam(m, 0, tmp));
+    W("distant_monnam article=1", distant_monnam(m, 1, tmp));
+#undef W
+#undef A
+}
+
+static struct monst *
+orc_stage(int mndx, int x, int y)
+{
+    return makemon_real(&mons[mndx], (coordxy) x, (coordxy) y,
+                        MM_NOGRP | MM_NOMSG | MM_NONAME | MM_ADJACENTOK);
+}
+
+/* `table names x,y` x10: the squares of seen, unseen, named, invisible,
+   saddled, tame, peaceful, unique, disguised as an object, disguised as a
+   monster */
+static void
+orc_table_names(const char *args)
+{
+    char buf[512], *tok;
+    int xs[10], ys[10], n = 0, i;
+    struct monst *m[10];
+    struct obj *sad;
+
+    snprintf(buf, sizeof buf, "%s", args);
+    for (tok = strtok(buf, " "); tok && n < 10; tok = strtok(NULL, " "))
+        if (sscanf(tok, "%d,%d", &xs[n], &ys[n]) == 2)
+            n++;
+    if (n < 10)
+        return;
+    m[0] = orc_stage(PM_JACKAL, xs[0], ys[0]);
+    m[1] = orc_stage(PM_JACKAL, xs[1], ys[1]);
+    m[2] = orc_stage(PM_JACKAL, xs[2], ys[2]);
+    m[3] = orc_stage(PM_JACKAL, xs[3], ys[3]);
+    m[4] = orc_stage(PM_PONY, xs[4], ys[4]);
+    m[5] = orc_stage(PM_LITTLE_DOG, xs[5], ys[5]);
+    m[6] = orc_stage(PM_GNOME, xs[6], ys[6]);
+    m[7] = orc_stage(PM_MEDUSA, xs[7], ys[7]);
+    m[8] = orc_stage(PM_GIANT_MIMIC, xs[8], ys[8]);
+    m[9] = orc_stage(PM_GIANT_MIMIC, xs[9], ys[9]);
+    for (i = 0; i < 10; i++)
+        if (!m[i])
+            return;
+    for (i = 0; i < 10; i++)
+        if (m[i]->mpeaceful && i != 6 && i != 5)
+            m[i]->mpeaceful = 0;
+    christen_monst(m[2], "Fang");
+    mon_set_minvis(m[3], FALSE);
+    m[3]->minvis = 1;
+    sad = mksobj(SADDLE, TRUE, FALSE);
+    mpickobj(m[4], sad);
+    sad->owornmask = W_SADDLE;
+    m[4]->misc_worn_check |= W_SADDLE;
+    newedog(m[5]);
+    initedog(m[5], TRUE);
+    m[6]->mpeaceful = 1;
+    /* the second mimic pretends to be a monster, the first an object */
+    m[8]->m_ap_type = M_AP_OBJECT;
+    m[8]->mappearance = BOULDER;
+    m[9]->m_ap_type = M_AP_MONSTER;
+    m[9]->mappearance = PM_JACKAL;
+    orc_table_open();
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
+    orc_diff(0);
+    {
+        static const char *labels[] = { "seen", "unseen", "named", "invisible",
+                                        "saddled", "tame", "peaceful",
+                                        "unique", "disguised_object",
+                                        "disguised_monster" };
+        for (i = 0; i < 10; i++)
+            orc_names_of(m[i], labels[i]);
+    }
+    fflush(orc_tab);
+}
+
+/* `table mondata`: every predicate of include/mondata.h that X0 generated
+   (orcmondata.h) over every species, tab separated, one row per species,
+   the raw value of the macro (a mask for infravision and the like) */
+static void
+orc_table_mondata(const char *args)
+{
+    const char *path = getenv("NH_ORACLE_TABLE");
+    FILE *f = path ? fopen(path, "w") : stderr;
+    int i;
+    struct permonst *ptr;
+
+    (void) args;
+    fprintf(f, "species\tname");
+#define P(n) fprintf(f, "\t%s", #n);
+#include "orcmondata.h"
+#undef P
+    fprintf(f, "\n");
+    for (i = LOW_PM; i < NUMMONS; i++) {
+        ptr = &mons[i];
+        fprintf(f, "%d\t%s", i, ptr->pmnames[NEUTRAL]
+                                    ? ptr->pmnames[NEUTRAL]
+                                    : ptr->pmnames[MALE]);
+#define P(n) fprintf(f, "\t%ld", (long) (n(ptr)));
+#include "orcmondata.h"
+#undef P
+        fprintf(f, "\n");
+    }
+    fclose(f);
+}
+
+/* the driver's `mkmon <mndx|-> <x> <y> <flags>` item: one call of makemon
+   from the script, outside any game command (makemon-all, makemon-random) */
+void
+oracle_mkmon(int mndx, int x, int y, unsigned long flags)
+{
+    (void) makemon(mndx < 0 ? (struct permonst *) 0 : &mons[mndx],
+                   (coordxy) x, (coordxy) y, (mmflags_nht) flags);
+}
+
+/* the driver's `makedog` item: the pet of the options, as at the start */
+void
+oracle_makedog(void)
+{
+    (void) makedog();
+}
+
+/* the driver's `hungry N` item: each pet's hungrytime is moves + N */
+void
+oracle_hungry(int n)
+{
+    struct monst *m;
+
+    for (m = fmon; m; m = m->nmon)
+        if (m->mtame && has_edog(m))
+            EDOG(m)->hungrytime = svm.moves + n;
+}
+
+/* the driver's `monset NAME FIELD VALUE` item: change every monster of the species NAME
+   (underscores for spaces): hp, hpmax, tame (VALUE 1: tamedog), peaceful, traps (mtrapseen) */
+void
+oracle_monset(const char *args)
+{
+    char nm[64], f[32], *c;
+    long v = 0;
+    int mndx;
+    struct monst *m;
+
+    if (sscanf(args, "%63s %31s %ld", nm, f, &v) < 2)
+        return;
+    for (c = nm; *c; c++)
+        if (*c == '_')
+            *c = ' ';
+    mndx = name_to_mon(nm, (int *) 0);
+    if (mndx < 0)
+        return;
+    for (m = fmon; m; m = m->nmon) {
+        if (monsndx(m->data) != mndx)
+            continue;
+        if (!strcmp(f, "hp"))
+            m->mhp = (int) v;
+        else if (!strcmp(f, "hpmax"))
+            m->mhpmax = (int) v;
+        else if (!strcmp(f, "tame"))
+            (void) tamedog(m, (struct obj *) 0, FALSE);
+        else if (!strcmp(f, "peaceful"))
+            m->mpeaceful = (unsigned) v;
+        else if (!strcmp(f, "traps"))
+            m->mtrapseen = (unsigned long) v;
+    }
+}
+
+/* the driver's `table <name> <args>` item */
+void
+oracle_table(const char *what)
+{
+    if (!strncmp(what, "sight", 5))
+        orc_table_sight(what + 5);
+    else if (!strncmp(what, "names", 5))
+        orc_table_names(what + 5);
+    else if (!strncmp(what, "mondata", 7))
+        orc_table_mondata(what + 7);
+}

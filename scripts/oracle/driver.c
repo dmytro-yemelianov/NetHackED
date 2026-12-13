@@ -15,6 +15,12 @@
      yn $         the last letter the prompt offers: "[de or ?*]" gives e
                   (the item a scenario added last; the starting kit varies)
      log on|off   start or stop logging RNG draws
+   mkmon M X Y F  call makemon(&mons[M] or NULL for "-", X, Y, flags F in hex)
+                  without any game command: `cmd mkmon ...`, then the draws
+   makedog        call makedog(): the starting pet (option pettype) next to the hero
+   monset NAME FIELD N  change every monster NAME (_ for space): hp, hpmax, tame (1), peaceful, traps
+   hungry N       every pet's hungrytime = moves + N (N may be negative)
+   table NAME ..  write a table to $NH_ORACLE_TABLE (sight, names, mondata)
      mark NAME    write "=== mark NAME" into the log
      yn-default X answer X to every later yn prompt the script does not
                   answer itself (endings: "Die?" and the DYWYPI questions)
@@ -41,6 +47,12 @@ typedef void (*shim_cb)(const char *name, void *ret_ptr, const char *fmt, ...);
 void shim_graphics_set_callback(shim_cb cb);
 extern int rnglog_enabled;
 void rnglog_note(const char *);
+void oracle_log_on(void);
+void oracle_table(const char *);
+void oracle_mkmon(int, int, int, unsigned long);
+void oracle_makedog(void);
+void oracle_hungry(int);
+void oracle_monset(const char *);
 
 struct ext_func_tab {
     unsigned char key;
@@ -95,10 +107,36 @@ static const char *next_item(void) {
         if (!strcmp(it, "log on")) rnglog_enabled = 1;
         else if (!strcmp(it, "log off")) rnglog_enabled = 0;
         else if (!strncmp(it, "yn-default ", 11)) yn_default = it[11];
+        else if (!strncmp(it, "table ", 6)) oracle_table(it + 6);
+        else if (!strncmp(it, "monset ", 7)) {
+            note("cmd", it);
+            oracle_monset(it + 7);
+        }
+        else if (!strncmp(it, "hungry ", 7)) {
+            note("cmd", it);
+            oracle_hungry(atoi(it + 7));
+        }
+        else if (!strcmp(it, "makedog")) {
+            note("cmd", it);
+            oracle_makedog(); /* the starting pet, next to the hero */
+        }
+        else if (!strncmp(it, "mkmon ", 6)) {
+            int m, x, y;
+            unsigned long fl;
+            char sp[16];
+
+            if (sscanf(it + 6, "%15s %d %d %lx", sp, &x, &y, &fl) == 4) {
+                m = sp[0] == '-' ? -1 : atoi(sp);
+                note("cmd", it); /* the item, so the trace shows what asked */
+                oracle_mkmon(m, x, y, fl);
+            }
+        }
         else if (strncmp(it, "mark ", 5)) {
             if (strncmp(it, "pick? ", 6)) return it;
         }
         note("===", it);
+        if (!strcmp(it, "log on"))
+            oracle_log_on(); /* the first state lines, if the scenario asks */
         pos++;
     }
     note("===", "script done");

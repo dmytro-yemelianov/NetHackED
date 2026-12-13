@@ -136,7 +136,9 @@ fn wishes(t: &Trace) -> (Vec<Asked>, Vec<String>) {
             }
             TraceEvent::Probe(p) => asked.last_mut().unwrap().probe = Some(p.clone()),
             TraceEvent::Menu(row) => pack.push(row.clone()),
-            TraceEvent::Step { .. } | TraceEvent::Draws(_) => panic!("{event:?}"),
+            TraceEvent::Step { .. } | TraceEvent::Draws(_) | TraceEvent::State { .. } => {
+                panic!("{event:?}")
+            }
         }
     }
     (asked, pack)

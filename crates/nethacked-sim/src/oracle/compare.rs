@@ -1,0 +1,330 @@
+//! The end of a call of `replay_calls`: run the Rust function on the clone
+//! and compare what it did with what C did.
+
+use std::any::Any;
+use std::collections::{BTreeSet, HashMap};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_types::Coord;
+use serde_json::Value;
+
+use super::calls::{
+    CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Capture, Diff, DiffKind, Touched,
+};
+use super::hero::{compare_hero, hero_fields};
+use super::level::sq_diff;
+use super::loader::{mon_by_id, Loader};
+use super::monsters::{compare_mon, mon_fields};
+use super::state::Fields;
+use super::TapeMiss;
+use crate::events::GameEvent;
+use crate::world::SimulationWorld;
+
+fn diff(kind: DiffKind, text: String) -> Diff {
+    Diff { kind, text }
+}
+
+/// Runs one captured call and files it in the report.
+pub(super) fn finish_call<F>(
+    report: &mut CallReport,
+    f: &mut F,
+    l: &Loader,
+    c: Capture,
+    ret: Option<String>,
+) where
+    F: FnMut(&mut SimulationWorld, &CallArgs) -> CallOutcome,
+{
+    let call = report.calls;
+    report.calls += 1;
+    let mut world = c.before.clone();
+    let args = c.args(&world);
+    world.attach_soft_tape(c.draws.clone());
+    world.take_entered_stubs();
+    let run = catch_unwind(AssertUnwindSafe(|| f(&mut world, &args)));
+    let entered: Vec<String> = world
+        .take_entered_stubs()
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    let (taken, left) = (world.tape_taken(), world.tape_left());
+    let diffs = match run {
+        Err(payload) => vec![unwound(payload)],
+        Ok(out) => {
+            let mut d = compare_outcome(&out, &world, &c, ret.as_deref(), left);
+            d.extend(compare_state(&world, l, &c.touched));
+            d
+        }
+    };
+    if diffs.is_empty() {
+        report.agreed += 1;
+        return;
+    }
+    let d = CallDiff {
+        call,
+        event: c.event,
+        entered: entered.clone(),
+        draws_agreed: taken,
+        diffs,
+    };
+    for name in entered.iter().collect::<BTreeSet<_>>() {
+        report
+            .entered
+            .entry(name.clone())
+            .or_default()
+            .push(d.clone());
+    }
+    if entered.is_empty() {
+        report.differed.push(d);
+    }
+}
+
+/// What a call that unwound says: a draw that is not C's, or a panic.
+pub(super) fn unwound(payload: Box<dyn Any + Send>) -> Diff {
+    if let Some(m) = payload.downcast_ref::<TapeMiss>() {
+        let c = m.c.as_ref().map_or("no draw left".to_string(), |d| {
+            format!("{}({:?})={} at {}", d.func, d.args, d.result, d.site)
+        });
+        return diff(DiffKind::Draw, format!("Rust drew {}; C: {c}", m.rust));
+    }
+    let text = payload.downcast_ref::<String>().cloned();
+    let text = text.or_else(|| payload.downcast_ref::<&str>().map(|s| s.to_string()));
+    diff(DiffKind::Panic, text.unwrap_or_else(|| "a panic".into()))
+}
+
+fn compare_outcome(
+    out: &CallOutcome,
+    w: &SimulationWorld,
+    c: &Capture,
+    ret: Option<&str>,
+    left: usize,
+) -> Vec<Diff> {
+    let mut d = Vec::new();
+    let got = match out.ret {
+        CallRet::Void => "-".to_string(),
+        CallRet::Int(n) => n.to_string(),
+        CallRet::Mon(None) => "0".to_string(),
+        CallRet::Mon(Some(id)) => w
+            .arena
+            .actors
+            .get(id)
+            .map_or("?".into(), |a| a.mon.m_id.to_string()),
+    };
+    if ret != Some(got.as_str()) {
+        d.push(diff(
+            DiffKind::Return,
+            format!("C returned {}, Rust {got}", ret.unwrap_or("nothing")),
+        ));
+    }
+    if left > 0 {
+        d.push(diff(
+            DiffKind::Draw,
+            format!("C made {left} draws Rust did not"),
+        ));
+    }
+    let rust_msgs: Vec<&str> = out
+        .events
+        .iter()
+        .filter_map(|e| match e {
+            GameEvent::LogMessage { text } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    if rust_msgs != c.msgs.iter().map(String::as_str).collect::<Vec<_>>() {
+        d.push(diff(
+            DiffKind::Message,
+            format!("C {:?}, Rust {rust_msgs:?}", c.msgs),
+        ));
+    }
+    if let Some(poss) = &out.poss {
+        if *poss != c.poss {
+            d.push(diff(
+                DiffKind::Poss,
+                format!("C {:?}, Rust {poss:?}", c.poss),
+            ));
+        }
+    }
+    d
+}
+
+/// The things Rust changed that the expected world does not have, and the
+/// things the call's lines name.
+#[derive(Default)]
+struct Changes {
+    mons: BTreeSet<u32>,
+    sqs: BTreeSet<(usize, usize)>,
+    hero: bool,
+    vitals: BTreeSet<i64>,
+}
+
+enum Owner {
+    Mon(u32),
+    Hero,
+    Sq(Coord),
+}
+
+fn owner(w: &SimulationWorld, item: &ItemRecord) -> Option<Owner> {
+    let mut at = item.location.clone();
+    while let ItemLocation::InContainer(p) = at {
+        at = w.arena.items.get(p)?.location.clone();
+    }
+    match at {
+        ItemLocation::CarriedBy(a) if a == w.player_id => Some(Owner::Hero),
+        ItemLocation::CarriedBy(a) => Some(Owner::Mon(w.arena.actors.get(a)?.mon.m_id)),
+        ItemLocation::Floor(c) => Some(Owner::Sq(c)),
+        _ => None,
+    }
+}
+
+fn note(ch: &mut Changes, o: Option<Owner>) {
+    match o {
+        Some(Owner::Mon(m)) => drop(ch.mons.insert(m)),
+        Some(Owner::Hero) => ch.hero = true,
+        Some(Owner::Sq(c)) => drop(ch.sqs.insert((c.x, c.y))),
+        None => {}
+    }
+}
+
+fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes) {
+    let by_id = |w: &SimulationWorld| -> HashMap<u32, ItemRecord> {
+        let all = w.arena.items.iter().filter(|(_, i)| i.obj.o_id != 0);
+        all.map(|(_, i)| (i.obj.o_id, i.clone())).collect()
+    };
+    let (g, e) = (by_id(got), by_id(exp));
+    for (id, item) in &g {
+        if e.get(id) != Some(item) {
+            note(ch, owner(got, item));
+        }
+    }
+    for (id, item) in &e {
+        if !g.contains_key(id) {
+            note(ch, owner(exp, item));
+        }
+    }
+}
+
+fn changed_squares(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes) {
+    let (g, e) = (&got.level, &exp.level);
+    for x in 0..g.tiles.len() {
+        for y in 0..g.tiles[x].len() {
+            let c = Coord::new_unchecked(x, y);
+            let differ = g.tiles[x][y] != e.tiles[x][y]
+                || g.lit_at(c) != e.lit_at(c)
+                || g.traps.get(&c) != e.traps.get(&c)
+                || g.engravings.get(&c) != e.engravings.get(&c);
+            if differ {
+                ch.sqs.insert((x, y));
+            }
+        }
+    }
+}
+
+fn changes(got: &SimulationWorld, exp: &SimulationWorld, t: &Touched) -> Changes {
+    let mut ch = Changes {
+        mons: t.mons.clone(),
+        sqs: t.sqs.clone(),
+        hero: t.hero,
+        ..Default::default()
+    };
+    ch.vitals.extend(&t.vitals);
+    let id_of = |w: &SimulationWorld| -> HashMap<u32, nethacked_arena::ActorRecord> {
+        let all = w.arena.actors.iter().filter(|(id, _)| *id != w.player_id);
+        all.map(|(_, a)| (a.mon.m_id, a.clone())).collect()
+    };
+    let (g, e) = (id_of(got), id_of(exp));
+    ch.mons.extend(
+        g.iter()
+            .filter(|(m, a)| e.get(m) != Some(a))
+            .map(|(m, _)| *m),
+    );
+    ch.mons.extend(e.keys().filter(|m| !g.contains_key(m)));
+    changed_items(got, exp, &mut ch);
+    changed_squares(got, exp, &mut ch);
+    ch.hero |= hero_fields(got) != hero_fields(exp);
+    for (k, v) in got.births.iter().chain(exp.births.iter()) {
+        let _ = v;
+        if got.births.get(k) != exp.births.get(k)
+            || got.ending.died.get(k) != exp.ending.died.get(k)
+        {
+            ch.vitals.insert(k.0 as i64);
+        }
+    }
+    ch
+}
+
+fn fmt(f: &Fields, k: &str) -> String {
+    f.get(k).map_or("0".to_string(), Value::to_string)
+}
+
+fn kind_of(field: &str) -> DiffKind {
+    if field.contains('[') || field.ends_with(".len") {
+        DiffKind::Object
+    } else {
+        DiffKind::Mon
+    }
+}
+
+fn mon_diffs(got: &SimulationWorld, l: &Loader, m: u32) -> Vec<Diff> {
+    let want = l.mons.get(&m);
+    let have = mon_by_id(got, m).map(|id| mon_fields(got, id));
+    match (want, have) {
+        (None, None) => vec![],
+        (Some(_), None) => vec![diff(
+            DiffKind::Mon,
+            format!("mon {m}: C has it, Rust has not"),
+        )],
+        (None, Some(_)) => vec![diff(
+            DiffKind::Mon,
+            format!("mon {m}: Rust has it, C has not"),
+        )],
+        (Some(w), Some(g)) => compare_mon(&g, w)
+            .into_iter()
+            .map(|n| {
+                diff(
+                    kind_of(&n),
+                    format!("mon {m} {n}: C {}, Rust {}", fmt(w, &n), fmt(&g, &n)),
+                )
+            })
+            .collect(),
+    }
+}
+
+/// What differs between `got` and the world the lines of the trace made
+/// (`l`): the entities the lines name, and every one Rust changed.
+pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> Vec<Diff> {
+    let ch = changes(got, &l.world, t);
+    let mut out = Vec::new();
+    for m in &ch.mons {
+        out.extend(mon_diffs(got, l, *m));
+    }
+    for (x, y) in &ch.sqs {
+        let model = l.sq_model(*x, *y);
+        for n in sq_diff(got, Coord::new_unchecked(*x, *y), &model) {
+            let kind = if n.contains('[') {
+                DiffKind::Object
+            } else {
+                DiffKind::Square
+            };
+            out.push(diff(kind, format!("sq {x},{y} {n}")));
+        }
+    }
+    if ch.hero && !l.hero.is_empty() {
+        for n in compare_hero(&hero_fields(got), &l.hero) {
+            out.push(diff(DiffKind::Hero, format!("hero {n}")));
+        }
+    }
+    for s in &ch.vitals {
+        let key = nethacked_data::MonsterSpeciesId(*s as u16);
+        let (e, g) = (
+            (l.world.births.get(&key), l.world.ending.died.get(&key)),
+            (got.births.get(&key), got.ending.died.get(&key)),
+        );
+        if e != g {
+            out.push(diff(
+                DiffKind::Vitals,
+                format!("vitals {s}: C {e:?}, Rust {g:?}"),
+            ));
+        }
+    }
+    out
+}

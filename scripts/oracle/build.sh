@@ -6,6 +6,8 @@
 #   nh/       copy of $NETHACK_SRC with rnglog.patch applied
 #   driver    the trace driver linked against nh's libnh.a
 #   play/     the playground record.py runs scenarios in
+# ORACLE_COVERAGE=1 compiles and links with clang's coverage flags (coverage.sh does,
+# in a kit folder of its own).
 # $NETHACK_SRC defaults to the NetHack-5.0.0 link in the repository root.
 set -eu
 
@@ -21,6 +23,12 @@ ORACLE=${NETHACKED_ORACLE:-$HOME/.cache/nethacked-oracle}
 NH=$ORACLE/nh
 PLAY=$ORACLE/play
 LUA=lua-5.4.8
+COVFLAGS=
+CCARG=
+if [ -n "${ORACLE_COVERAGE:-}" ]; then
+    COVFLAGS="-fprofile-instr-generate -fcoverage-mapping"
+    CCARG="CC=cc $COVFLAGS"
+fi
 
 [ -f "$SRC/include/hack.h" ] || { echo "build.sh: no NetHack source at $SRC" >&2; exit 1; }
 mkdir -p "$ORACLE"
@@ -47,14 +55,23 @@ if [ ! -f "$NH/.oracle-patch" ] || [ "$(cat "$NH/.oracle-patch")" != "$stamp" ];
     echo "$stamp" > "$NH/.oracle-patch"
 fi
 
+# 1b. the state code is a file of the kit: copy it when it changed; rnd.c
+#     includes it, so touch that file to have it compiled again
+for f in oraclestate.h orcmondata.h; do
+    if ! cmp -s "$KIT/$f" "$NH/src/$f" 2> /dev/null; then
+        cp "$KIT/$f" "$NH/src/$f"
+        touch "$NH/src/rnd.c"
+    fi
+done
+
 # 2. Lua sources (network, once)
 [ -d "$NH/lib/$LUA" ] || (cd "$NH" && make fetch-lua > "$ORACLE/fetch-lua.log" 2>&1) ||
     { echo "build.sh: make fetch-lua failed, see $ORACLE/fetch-lua.log" >&2; exit 1; }
 
 # 3. build libnh.a; the first -j8 run races on include/nhlua.h, so run twice
 log=$ORACLE/build.log
-(cd "$NH" && make -j8 WANT_LIBNH=1 HACKDIR="$PLAY" all > "$log" 2>&1) || true
-(cd "$NH" && make WANT_LIBNH=1 HACKDIR="$PLAY" all >> "$log" 2>&1) ||
+(cd "$NH" && make -j8 WANT_LIBNH=1 HACKDIR="$PLAY" ${CCARG:+"$CCARG"} all > "$log" 2>&1) || true
+(cd "$NH" && make WANT_LIBNH=1 HACKDIR="$PLAY" ${CCARG:+"$CCARG"} all >> "$log" 2>&1) ||
     { echo "build.sh: make failed, see $log" >&2; exit 1; }
 
 # 4. link fixes: libnhmain.c lags unixmain.c in 5.0. unixmain.o would bring a
@@ -65,7 +82,7 @@ cp "$NH/src/libnh.a" "$lib"
 ar d "$lib" unixmain.o
 ar d "$lib" "liblua-5.4.8.a" 2> /dev/null || true
 ranlib "$lib"
-cc -g -O1 -o "$ORACLE/driver" "$KIT/driver.c" "$NH/src/date.o" "$lib" \
+cc -g -O1 $COVFLAGS -o "$ORACLE/driver" "$KIT/driver.c" "$NH/src/date.o" "$lib" \
     "$NH/src/hacklib.a" "$NH/lib/lua/liblua-5.4.8.a" \
     -lm -lncurses -framework Foundation
 

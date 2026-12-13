@@ -7,6 +7,35 @@ use std::collections::{BTreeMap, VecDeque};
 use crate::progress::{A_CHA, A_CON, A_DEX, A_INT, A_STR, A_WIS};
 use crate::world::SimulationWorld;
 
+mod adapters;
+mod block;
+mod calls;
+mod compare;
+mod hero;
+mod level;
+mod loader;
+mod mon_fields;
+mod monsters;
+mod objects;
+mod state;
+mod tables;
+mod turns;
+
+pub use adapters::stub_call;
+pub use block::block_of;
+pub use calls::{
+    replay_calls, CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Diff, DiffKind,
+};
+pub use hero::{hero_fields, SKIPPED_HERO_FIELDS};
+pub use level::sq_fields;
+pub use loader::{mon_by_id, world_from_trace, world_with_skipped, Loader};
+pub use mon_fields::SKIPPED_MON_FIELDS;
+pub use monsters::{mon_diff, mon_fields, MonLine};
+pub use objects::SKIPPED_OBJ_FIELDS;
+pub use state::{Fields, StateLine};
+pub use tables::{load_table, SightRow, Table, TableGroup};
+pub use turns::{replay_turns, TurnReport};
+
 /// A parsed trace: `# key: value` header (the `end-` keys go to `end`, with
 /// the prefix removed) and the body in C's order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -39,7 +68,19 @@ pub enum TraceEvent {
     /// `probe <text>`: a line the kit's Lua printed (a type's look and
     /// knowledge, a pack object's fields); `key=value` pairs.
     Probe(String),
+    /// A state line of the monster oracle (O5): `level sq mon mongone hero
+    /// vitals call poss ret`. `tag` is the first word, `text` the rest,
+    /// untouched; the loader (X3) gives each tag its types.
+    State {
+        tag: String,
+        text: String,
+    },
 }
+
+/// The tags of [`TraceEvent::State`].
+pub const STATE_TAGS: [&str; 9] = [
+    "level", "sq", "mon", "mongone", "hero", "vitals", "call", "poss", "ret",
+];
 
 /// `rng <func>(<args>)=<result> @<caller> <file>:<line>`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -111,6 +152,10 @@ fn parse_line(t: &mut Trace, line: &str) -> Result<(), String> {
         "step" => parse_step(&text).ok_or("bad step line")?,
         "draws" => TraceEvent::Draws(text.parse().map_err(|_| "bad draws line")?),
         "probe" => TraceEvent::Probe(text),
+        t if STATE_TAGS.contains(&t) => TraceEvent::State {
+            tag: t.to_string(),
+            text,
+        },
         _ => return Err("unknown line".into()),
     };
     t.events.push(event);
@@ -267,6 +312,20 @@ pub(crate) struct Tape {
     draws: Option<VecDeque<Draw>>,
     /// The world's own generator goes on after the last draw.
     open: bool,
+    /// A draw that does not match unwinds with a [`TapeMiss`] instead of
+    /// panicking (no message), for a replay that reports it.
+    soft: bool,
+    /// The draws taken so far.
+    taken: usize,
+}
+
+/// What a soft tape unwinds with when Rust's draw is not C's next one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TapeMiss {
+    /// The Rust draw and the place it was made.
+    pub rust: String,
+    /// C's next draw, `None` when C has none left.
+    pub c: Option<Draw>,
 }
 
 impl Tape {
@@ -285,9 +344,17 @@ impl Tape {
         let at = std::panic::Location::caller();
         let rust = format!("{func}({})", join(args));
         let Some(d) = draws.pop_front() else {
+            if self.soft {
+                let rust = format!("{rust} at {at}");
+                std::panic::resume_unwind(Box::new(TapeMiss { rust, c: None }));
+            }
             panic!("tape: Rust drew {rust} at {at}; C has no draw left");
         };
         if d.func != func || d.args != args {
+            if self.soft {
+                let rust = format!("{rust} at {at}");
+                std::panic::resume_unwind(Box::new(TapeMiss { rust, c: Some(d) }));
+            }
             panic!(
                 "tape: Rust drew {rust} at {at}; C drew {}={} at {}",
                 d.call(),
@@ -295,6 +362,7 @@ impl Tape {
                 d.site
             );
         }
+        self.taken += 1;
         Some(d.result)
     }
 }
@@ -332,7 +400,21 @@ impl SimulationWorld {
         self.replay.tape = Tape {
             draws: Some(draws.into()),
             open: false,
+            soft: false,
+            taken: 0,
         };
+    }
+
+    /// [`Self::attach_tape`] that does not panic on a draw that is not C's:
+    /// the call unwinds with a [`TapeMiss`] (`std::panic::catch_unwind`).
+    pub fn attach_soft_tape(&mut self, draws: Vec<Draw>) {
+        self.attach_tape(draws);
+        self.replay.tape.soft = true;
+    }
+
+    /// The draws the attached tape has given so far.
+    pub fn tape_taken(&self) -> usize {
+        self.replay.tape.taken
     }
 
     /// [`Self::attach_tape`], and the world's own draws after the last one: for
@@ -349,147 +431,4 @@ impl SimulationWorld {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const THREE: &str = "# scenario: door-open-07\n\
-        # end-moves: 2\n\
-        rng rnl(20)=16 @doopen_indir lock.c:904\n\
-        msg The door resists!\n\
-        msg\n\
-        cmd yn l\n";
-
-    #[test]
-    fn parses_header_end_keys_draws_and_text() {
-        let t = parse(THREE).unwrap();
-        assert_eq!(t.header["scenario"], "door-open-07");
-        assert_eq!(t.end["moves"], "2");
-        let rnl = Draw {
-            func: "rnl".into(),
-            args: vec![20],
-            result: 16,
-            site: "doopen_indir lock.c:904".into(),
-        };
-        assert_eq!(rnl.file(), "lock.c");
-        assert_eq!(draws(&t), [rnl]);
-        assert_eq!(messages(&t), ["The door resists!", ""]);
-        assert_eq!(t.events[3], TraceEvent::Cmd("yn l".into()));
-    }
-
-    #[test]
-    fn parses_two_argument_draws_and_rejects_unknown_lines() {
-        let t = parse("rng d(2,6)=7 @dmgval weapon.c:283").unwrap();
-        assert_eq!(draws(&t)[0].args, [2, 6]);
-        assert!(parse("rng rn2(5)").is_err());
-        assert!(parse("bogus").unwrap_err().contains("line 1"));
-    }
-
-    #[test]
-    fn parses_step_marks_draw_counts_and_probe_lines() {
-        let t = parse(
-            "step init_objects ident=2\nrng rn2(2)=1 @randomize_gem_colors o_init.c:89\n\
-             step role_init ident=2\ndraws 12\n\
-             probe type 5 name=\"long sword\" descr=\"\" quan=2\n",
-        )
-        .unwrap();
-        assert_eq!(
-            steps(&t),
-            [
-                ("init_objects".to_string(), 2),
-                ("role_init".to_string(), 2)
-            ]
-        );
-        assert_eq!(t.events[3], TraceEvent::Draws(12));
-        let p = &probes(&t)[0];
-        assert_eq!(probe_field(p, "name"), Some("long sword"));
-        assert_eq!(probe_field(p, "descr"), Some(""));
-        assert_eq!(probe_field(p, "quan"), Some("2"));
-        assert_eq!(probe_field(p, "color"), None);
-        assert!(parse("step init_objects").is_err());
-        assert!(parse("draws many").is_err());
-    }
-
-    #[test]
-    fn every_stored_trace_parses() {
-        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle/traces");
-        let mut n = 0;
-        for e in std::fs::read_dir(dir).unwrap() {
-            let path = e.unwrap().path();
-            if path.extension().is_some_and(|x| x == "trace") {
-                let text = std::fs::read_to_string(&path).unwrap();
-                parse(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-                n += 1;
-            }
-        }
-        assert!(n >= 60, "only {n} traces");
-    }
-
-    #[test]
-    fn a_startup_trace_marks_the_steps_of_newgame() {
-        let t = load("startup-wizard-01");
-        let names: Vec<String> = steps(&t).into_iter().map(|(n, _)| n).collect();
-        assert_eq!(
-            names,
-            [
-                "init_objects",
-                "role_init",
-                "init_dungeons",
-                "init_artifacts",
-                "u_init_misc",
-                "mklev",
-                "makedog",
-                "u_init_inventory_attrs",
-                "u_init_skills_discoveries"
-            ]
-        );
-        // the kept steps keep their draws; the others give one count each
-        let counts = t
-            .events
-            .iter()
-            .filter(|e| matches!(e, TraceEvent::Draws(_)))
-            .count();
-        assert_eq!(counts, 6);
-        assert!(draws(&t).iter().any(|d| d.site.starts_with("shuffle ")));
-        // every type and the kit, as probe lines
-        let probes = probes(&t);
-        let types = probes.iter().filter(|p| p.starts_with("type ")).count();
-        assert_eq!(types, 480);
-        let pack = probes.iter().find(|p| p.starts_with("pack ")).unwrap();
-        assert_eq!(probe_field(pack, "name"), Some("quarterstaff"));
-    }
-
-    #[test]
-    fn strength_reads_as_x_prints_it() {
-        let got: Vec<i32> = ["3", "18", "18/03", "18/**", "19", "25"]
-            .map(strength)
-            .into();
-        assert_eq!(got, [3, 18, 21, 118, 119, 125]);
-    }
-
-    #[test]
-    fn a_tape_returns_c_results_and_counts_down() {
-        let mut w = SimulationWorld::new_with_seed(5);
-        let t = parse("rng rnl(20)=16 @a lock.c:1\nrng rn2(19)=3 @b attrib.c:2").unwrap();
-        w.attach_tape(draws(&t));
-        assert_eq!(w.rnl(20), 16);
-        assert_eq!(w.tape_left(), 1);
-        assert_eq!(w.rn1(19, 10), 13);
-        assert_eq!(w.tape_left(), 0);
-    }
-
-    #[test]
-    #[should_panic(expected = "C drew rnl(20)=16 at a lock.c:1")]
-    fn a_tape_panics_on_another_call() {
-        let mut w = SimulationWorld::new_with_seed(5);
-        w.attach_tape(draws(&parse("rng rnl(20)=16 @a lock.c:1").unwrap()));
-        w.rn2(20);
-    }
-
-    #[test]
-    #[should_panic(expected = "C has no draw left")]
-    fn a_used_up_tape_panics() {
-        let mut w = SimulationWorld::new_with_seed(5);
-        w.attach_tape(Vec::new());
-        w.rnd(6);
-    }
-}
+mod tests;

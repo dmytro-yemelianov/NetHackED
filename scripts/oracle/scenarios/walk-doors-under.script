@@ -1,0 +1,10 @@
+; walk-doors-under: a fog cloud and a brown pudding behind a closed door; amorphous ones flow under it (can_fog, can_ooze)
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 25 keys ms
+log off
+probe

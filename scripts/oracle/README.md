@@ -67,6 +67,22 @@ Environment:
 
 Game rules are untouched.
 
+## The state code (O5)
+
+`oraclestate.h` is a file of the kit, not of the patch: `build.sh` copies it to
+`src/oraclestate.h` of its C copy when it changed, and `rnd.c` (patched)
+includes it. It writes the state lines and wraps the twelve functions of
+`@calls`: the patch renames each definition to `<name>_real` (`postmov` stops
+being `staticfn`) and the wrapper of the same name in `oraclestate.h` writes
+the lines around the real call. The switches are the environment variables
+`NH_ORACLE_STATE`, `NH_ORACLE_TURNS` and `NH_ORACLE_CALLS`, which `record.py`
+sets from the keys above; without them the kit writes what it wrote before.
+The hooks are `oracle_step` (in `rnglog_step`), `oracle_log_on` (the driver, at
+`log on`) and `oracle_turn` (`moveloop_core`). To change the patch: copy the
+C tree twice (`cp -R NetHack-5.0.0/ a; cp -R a b`, remove the link
+`NetHack-5.0.0` inside each, `patch -p1 < rnglog.patch` in `b`), edit `b`, and
+`scripts/oracle/mkpatch.sh a b > rnglog.patch`.
+
 ## Adding a scenario
 
 A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
@@ -95,6 +111,11 @@ The script, one line each (`;` starts a comment):
 | `yn $` | the last letter the prompt offers, i.e. the item added last (starting kits vary, so letters do) |
 | `yn-default X` | the answer to every later prompt the script does not answer |
 | `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
+| `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
+| `makedog` | call `makedog()`: the pet of `@pet`, beside the hero |
+| `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `peaceful`, `traps` (`mtrapseen` bits). The change shows in the next state lines. `des.monster` has no hit points or tameness |
+| `hungry N` | each pet's `hungrytime` becomes `moves + N` (N may be negative: a hungry pet) |
+| `table NAME ARGS` | write a table (see `@table`) |
 | `repeat N LINE` | LINE, N times |
 | `run NAME` | `#wizloadlua NAME.lua`: a Lua file of the scenarios directory, run at that point (inside the recorded part its draws are logged and its `nh.pline("@probe ...")` lines become `probe` lines) |
 | `pick? LETTERS` | like `pick`, but a letter with no row is skipped and a menu that never comes is forgotten (a scroll of identify) |
@@ -110,6 +131,10 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@want REGEX` | rerun until the trace matches (`identify-scroll`) |
 | `@retry N` | how often a failed or unwanted run is retried |
 | `@cap KB` | the trace's size cap (default 200); a longer one is cut |
+| `@state` | the state lines of a monster trace (`level`, `sq`, `mon`, `hero`, `vitals`): the whole state at `log on` (with `@log start`: at the mark `makedog`, before the pet is made) and the changes at the next marks. See *Monster state lines* in the traces README |
+| `@turns` | `@state`, and the changed lines each time C is about to take the hero's next command (`moveloop_core`, before `rhack(0)`, allmain.c:536): they follow everything the last command caused. Such a scenario presses single keys, no counts |
+| `@calls f g ...` | `@state`, and a record around each call of the named C functions: changed lines, `call`, the draws and messages of the call, changed lines, `ret`. Functions: `mfndpos set_apparxy m_move postmov dog_move m_dowear mon_wield_item mpickstuff onscary makemon newcham mon_arrive`. Calls before the first state is written (the level's own creation at startup) are not recorded |
+| `@pet dog\|cat\|none` | the starting pet (option `pettype`); default `none` |
 | `@table grammar` | no trace: write `tests/oracle/grammar/cases.jsonl` from the `@probe g` lines |
 
 A Lua file may say `--@include NAME` on a line of its own: `record.py` pastes
@@ -170,3 +195,24 @@ that is expected to hang or crash C, `stops.py <name>` runs
 `tests/oracle/stops/<name>.log`; `stops.py --check` repeats every run and
 compares the exit class with each script's `; expect:` line. It does not
 change the stack size. See [tests/oracle](../../tests/oracle/README.md).
+
+## Coverage of the C functions (O5, part 2)
+
+`scripts/oracle/coverage.sh [scenario...]` tells which lines of the C functions of the monster
+cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `llvm-cov`.
+
+- It builds a second copy of the kit with `-fprofile-instr-generate -fcoverage-mapping`
+  (`ORACLE_COVERAGE=1 build.sh`) in `$NETHACKED_ORACLE/cov` (default `~/.cache/nethacked-oracle/cov`),
+  runs the scenarios there (default: every `walk-`, `makemon-`, `startup-pet-`, `items-`, `sleep-`,
+  `flee-`, `shape-`, `death-`, `pet-`, `sight-` scenario, `names` and `mondata`), merges the counters and
+  writes `tests/oracle/coverage.tsv`.
+- `record.py` writes under `$NETHACKED_OUT` when it is set (`cov/out` here), so a coverage run never
+  changes a stored trace. (A trace is not reproducible by a second recording anyway: the seed is the
+  system's, so each recording is a new game and the coverage of one run is a sample.)
+- The counters are written when the driver exits (`exit(0)` at the end of a script, also when the hero
+  dies); a driver killed by the watchdog (`_exit(4)`) writes none, and the tool says so.
+- `coverage.tsv`: card, function, file, executable lines, lines reached, the ranges not reached.
+  The functions are those on the `**Ports**` lines of
+  `docs/superpowers/plans/2026-12-13-m5a-monsters.md` (read with `scripts/plan/engine_map.py`), their
+  ranges those of `data/nethack-5.0/logic-index.json`. The counters are of the patched copy;
+  `coverage.py` maps each line to the real tree `NetHack-5.0.0` by a diff of the two files.

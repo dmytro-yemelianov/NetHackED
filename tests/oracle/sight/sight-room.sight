@@ -1,0 +1,589 @@
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{22}0O{54} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{18}2420{55} flags=0O{4}0801{20}080O{54} bits=00{5}07{20}00{55} seenv=00{5}0G0G0W10{17}00{55} roomno=00{80}
+level row 3 typ=20{5}212P{18}2120{55} flags=0O{4}080100{18}02080O{54} bits=00{5}06{20}00{55} seenv=00{5}0G0G0W10{17}00{55} roomno=00{80}
+level row 4 typ=20{5}212P{18}2120{55} flags=0O{4}080100{18}02080O{54} bits=00{5}06{20}00{55} seenv=00{5}08083/20{17}00{55} roomno=00{80}
+level row 5 typ=20{5}212P{6}212P{11}2120{55} flags=0O{4}080100{18}02080O{54} bits=00{5}06{8}02{5}06{7}00{55} seenv=00{5}04040201{5}00{5}01{7}00{55} roomno=00{80}
+level row 6 typ=20{5}212P{6}212P{11}2120{55} flags=0O{4}080100{18}02080O{54} bits=00{5}06{8}02{11}0600{55} seenv=00{5}04040201{5}00{11}0100{55} roomno=00{80}
+level row 7 typ=20{5}212P{18}2120{55} flags=0O{4}080100{18}02080O{54} bits=00{5}06{9}02{11}00{55} seenv=00{5}04040201{6}00{66} roomno=00{80}
+level row 8 typ=20{5}212P{18}2120{55} flags=0O{4}080100{8}0100{9}02080O{54} bits=00{5}06{11}02{9}00{55} seenv=00{5}04040201{8}00{64} roomno=00{80}
+level row 9 typ=20{5}212P{18}2120{55} flags=0O{4}080100{18}02080O{54} bits=00{5}06{13}02{7}00{55} seenv=00{5}04040201{10}00{62} roomno=00{80}
+level row 10 typ=20{5}2522{4}2N22{6}2N22{6}2620{55} flags=0O{4}080102{11}0402{6}01080O{54} bits=00{5}07{14}03{6}00{55} seenv=00{5}04040201{11}00{61} roomno=00{80}
+level row 11 typ=20{80} flags=0O{4}08{22}0O{54} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 14,8 up=1 ladder=0 to=7,5 traversed=0
+hero x=7 y=4 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=45 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+group 0 at=7,4 cond=normal
+hero x=7 y=4 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=45 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}0{5}1{7}0{55} cansee=0{5}1{8}0{5}1{7}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{8}0{11}10{55} cansee=0{5}1{8}0{11}10{55} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{11}0{64} cansee=0{5}1{11}0{64} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{13}0{62} cansee=0{5}1{13}0{62} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{14}0{61} cansee=0{5}1{14}0{61} lit=0{5}1{20}0{55} templit=0{80}
+group 1 at=7,4 cond=blind
+hero x=7 y=4 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=45 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}0{5}1{7}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{8}0{11}10{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{9}0{66} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{11}0{64} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{13}0{62} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{14}0{61} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 2 at=7,4 cond=pit
+hero x=7 y=4 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=45 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{6}1{3}0{71} cansee=0{6}1{3}0{71} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{6}1{3}0{71} cansee=0{6}1{3}0{71} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{6}1{3}0{71} cansee=0{6}1{3}0{71} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 3 at=7,4 cond=lamp
+hero x=7 y=4 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=47 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":45,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"lamplit":1,"known":1,"age":150,"invlet":101,"timed":1}]
+row 2 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{5}1{5}0{70}
+row 3 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{5}1{6}0{69}
+row 4 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{5}1{6}0{69}
+row 5 couldsee=0{5}1{8}0{5}1{7}0{55} cansee=0{5}1{8}0{5}1{7}0{55} lit=0{5}1{20}0{55} templit=0{5}1{6}0{69}
+row 6 couldsee=0{5}1{8}0{11}10{55} cansee=0{5}1{8}0{11}10{55} lit=0{5}1{20}0{55} templit=0{5}1{5}0{70}
+row 7 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{6}1{3}0{71}
+row 8 couldsee=0{5}1{11}0{64} cansee=0{5}1{11}0{64} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{13}0{62} cansee=0{5}1{13}0{62} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{14}0{61} cansee=0{5}1{14}0{61} lit=0{5}1{20}0{55} templit=0{80}
+group 4 at=7,4 cond=boulder
+sq 8 4 typ=25 flags=0 lit=1 pile=[{"o_id":47,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=7 y=4 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=48 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{6}0{69} cansee=0{5}1{6}0{69} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{5}0{70} cansee=0{5}1{5}0{70} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{4}0{71} cansee=0{5}1{4}0{71} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{5}0{70} cansee=0{5}1{5}0{70} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{11}0{64} cansee=0{5}1{11}0{64} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{13}0{62} cansee=0{5}1{13}0{62} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{14}0{61} cansee=0{5}1{14}0{61} lit=0{5}1{20}0{55} templit=0{80}
+group 5 at=11,5 cond=normal
+hero x=11 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=48 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{12}0{63} cansee=0{5}1{12}0{63} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{11}0{64} cansee=0{5}1{11}0{64} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{80}
+group 6 at=11,5 cond=blind
+hero x=11 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=48 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{12}0{63} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{11}0{64} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{9}0{66} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}0{67} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{8}0{67} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{7}0{68} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{8}0{67} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{8}0{67} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{9}0{66} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 7 at=11,5 cond=pit
+hero x=11 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=48 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{10}1{3}0{67} cansee=0{10}1{3}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{10}1{3}0{67} cansee=0{10}1{3}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{10}1{3}0{67} cansee=0{10}1{3}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 8 at=11,5 cond=lamp
+hero x=11 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=50 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":48,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"lamplit":1,"known":1,"age":150,"invlet":102,"timed":1}]
+row 2 couldsee=0{5}1{12}0{63} cansee=0{5}1{12}0{63} lit=0{5}1{20}0{55} templit=0{10}1{3}0{67}
+row 3 couldsee=0{5}1{11}0{64} cansee=0{5}1{11}0{64} lit=0{5}1{20}0{55} templit=0{9}1{5}0{66}
+row 4 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{8}1{6}0{66}
+row 5 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{8}1{5}0{67}
+row 6 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{8}1{5}0{67}
+row 7 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{9}1{3}0{68}
+row 8 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{10}1{3}0{67}
+row 9 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{80}
+group 9 at=11,5 cond=boulder
+sq 12 4 typ=25 flags=0 lit=1 pile=[{"o_id":50,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=11 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=52 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{80}
+group 10 at=13,5 cond=normal
+hero x=13 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=52 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{8}1{17}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{9}1{16}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{13}1{12}0{55} cansee=0{13}1{12}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 11 at=13,5 cond=blind
+hero x=13 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=52 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{12}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{12}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{13}1{12}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{12}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{12}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{11}1{14}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 12 at=13,5 cond=pit
+hero x=13 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=52 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{12}1{3}0{65} cansee=0{12}1{3}0{65} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{12}1{3}0{65} cansee=0{12}1{3}0{65} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{12}1{3}0{65} cansee=0{12}1{3}0{65} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 13 at=13,5 cond=lamp
+hero x=13 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=54 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":52,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"lamplit":1,"known":1,"age":150,"invlet":103,"timed":1}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{8}1{17}0{55} lit=0{5}1{20}0{55} templit=0{12}1{3}0{65}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{9}1{16}0{55} lit=0{5}1{20}0{55} templit=0{11}1{5}0{64}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{11}1{6}0{63}
+row 5 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{12}1{5}0{63}
+row 6 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{12}1{5}0{63}
+row 7 couldsee=0{13}1{12}0{55} cansee=0{13}1{12}0{55} lit=0{5}1{20}0{55} templit=0{13}1{3}0{64}
+row 8 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{12}1{3}0{65}
+row 9 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 14 at=13,5 cond=boulder
+sq 14 5 typ=25 flags=0 lit=1 pile=[{"o_id":54,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=13 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=56 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{8}1{11}0{61} cansee=0{8}1{11}0{61} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{9}0{62} cansee=0{9}1{9}0{62} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{5}0{64} cansee=0{11}1{5}0{64} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{12}1{3}0{65} cansee=0{12}1{3}0{65} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{12}1{4}0{64} cansee=0{12}1{4}0{64} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{13}1{5}0{62} cansee=0{13}1{5}0{62} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{12}1{8}0{60} cansee=0{12}1{8}0{60} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{12}1{10}0{58} cansee=0{12}1{10}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{11}1{12}0{57} cansee=0{11}1{12}0{57} lit=0{5}1{20}0{55} templit=0{80}
+group 15 at=12,7 cond=normal
+hero x=12 y=7 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=56 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{6}0{3}1{11}0{55} cansee=0{5}1{6}0{3}1{11}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{6}0{3}1{11}0{55} cansee=0{5}1{6}0{3}1{11}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{6}0{3}1{11}0{55} cansee=0{5}1{6}0{3}1{11}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{7}01{12}0{55} cansee=0{5}1{7}01{12}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 16 at=12,7 cond=blind
+hero x=12 y=7 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=56 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{6}0{3}1{11}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{6}0{3}1{11}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{6}0{3}1{11}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{7}01{12}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 17 at=12,7 cond=pit
+hero x=12 y=7 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=56 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{11}1{3}0{66} cansee=0{11}1{3}0{66} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{11}1{3}0{66} cansee=0{11}1{3}0{66} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{11}1{3}0{66} cansee=0{11}1{3}0{66} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 18 at=12,7 cond=lamp
+hero x=12 y=7 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=58 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":56,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"lamplit":1,"known":1,"age":150,"invlet":104,"timed":1}]
+row 2 couldsee=0{5}1{6}0{3}1{11}0{55} cansee=0{5}1{6}0{3}1{11}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{6}0{3}1{11}0{55} cansee=0{5}1{6}0{3}1{11}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{6}0{3}1{11}0{55} cansee=0{5}1{6}0{3}1{11}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{7}01{12}0{55} cansee=0{5}1{7}01{12}0{55} lit=0{5}1{20}0{55} templit=0{10}110110{65}
+row 6 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{9}1{7}0{64}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{9}1{7}0{64}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{9}1{7}0{64}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{10}1{5}0{65}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{11}1{3}0{66}
+group 19 at=12,7 cond=boulder
+sq 13 7 typ=25 flags=0 lit=1 pile=[{"o_id":58,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=12 y=7 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=60 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{6}0{3}1{8}0{58} cansee=0{5}1{6}0{3}1{8}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{6}0{3}1{7}0{59} cansee=0{5}1{6}0{3}1{7}0{59} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{6}0{3}1{5}0{61} cansee=0{5}1{6}0{3}1{5}0{61} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{7}01{4}0{63} cansee=0{5}1{7}01{4}0{63} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{10}0{65} cansee=0{5}1{10}0{65} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{10}0{65} cansee=0{5}1{10}0{65} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{12}0{63} cansee=0{5}1{12}0{63} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{13}0{62} cansee=0{5}1{13}0{62} lit=0{5}1{20}0{55} templit=0{80}
+group 20 at=20,8 cond=normal
+hero x=20 y=8 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=60 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{8}1{17}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{9}1{16}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}10{6}1{13}0{55} cansee=0{5}10{6}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{5}001{13}0{55} cansee=0{5}1{5}001{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 21 at=20,8 cond=blind
+hero x=20 y=8 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=60 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}10{6}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{5}001{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 22 at=20,8 cond=pit
+hero x=20 y=8 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=60 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{19}1{3}0{58} cansee=0{19}1{3}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{19}1{3}0{58} cansee=0{19}1{3}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{19}1{3}0{58} cansee=0{19}1{3}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 23 at=20,8 cond=lamp
+hero x=20 y=8 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=62 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":60,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"lamplit":1,"known":1,"age":150,"invlet":105,"timed":1}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{8}1{17}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{9}1{16}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}10{6}1{13}0{55} cansee=0{5}10{6}1{13}0{55} lit=0{5}1{20}0{55} templit=0{19}1{3}0{58}
+row 6 couldsee=0{5}1{5}001{13}0{55} cansee=0{5}1{5}001{13}0{55} lit=0{5}1{20}0{55} templit=0{18}1{5}0{57}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{17}1{7}0{56}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{17}1{7}0{56}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{17}1{7}0{56}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{18}1{5}0{57}
+group 24 at=20,8 cond=boulder
+sq 21 8 typ=25 flags=0 lit=1 pile=[{"o_id":62,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=20 y=8 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=63 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{8}1{17}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{9}1{16}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}10{6}1{13}0{55} cansee=0{5}10{6}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{5}001{13}0{55} cansee=0{5}1{5}001{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{18}0{57} cansee=0{5}1{18}0{57} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{17}0{58} cansee=0{5}1{17}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{18}0{57} cansee=0{5}1{18}0{57} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{19}0{56} cansee=0{5}1{19}0{56} lit=0{5}1{20}0{55} templit=0{80}
+group 25 at=23,3 cond=normal
+hero x=23 y=3 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=63 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{4}0{3}1{13}0{55} cansee=0{5}1{4}0{3}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}10{6}1{13}0{55} cansee=0{5}10{6}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{8}1{17}0{55} cansee=0{8}1{17}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 26 at=23,3 cond=blind
+hero x=23 y=3 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=63 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{4}0{3}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}10{6}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{11}1{14}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{8}1{17}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 27 at=23,3 cond=pit
+hero x=23 y=3 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=63 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{22}1{3}0{55} cansee=0{22}1{3}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{22}1{3}0{55} cansee=0{22}1{3}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{22}1{3}0{55} cansee=0{22}1{3}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 28 at=23,3 cond=lamp
+hero x=23 y=3 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=64 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":63,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"lamplit":1,"known":1,"age":150,"invlet":106,"timed":1}]
+row 2 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{20}1{5}0{55}
+row 3 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{20}1{5}0{55}
+row 4 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{20}1{5}0{55}
+row 5 couldsee=0{5}1{4}0{3}1{13}0{55} cansee=0{5}1{4}0{3}1{13}0{55} lit=0{5}1{20}0{55} templit=0{21}1{4}0{55}
+row 6 couldsee=0{5}10{6}1{13}0{55} cansee=0{5}10{6}1{13}0{55} lit=0{5}1{20}0{55} templit=0{22}1{3}0{55}
+row 7 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{8}1{17}0{55} cansee=0{8}1{17}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 29 at=23,3 cond=boulder
+sq 23 4 typ=25 flags=0 lit=1 pile=[{"o_id":64,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=23 y=3 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=66 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{4}0{3}1{11}0{57} cansee=0{5}1{4}0{3}1{11}0{57} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}10{6}1{10}0{58} cansee=0{5}10{6}1{10}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{11}1{11}0{58} cansee=0{11}1{11}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{8}1{13}0{59} cansee=0{8}1{13}0{59} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{16}0{59} cansee=0{5}1{16}0{59} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{16}0{59} cansee=0{5}1{16}0{59} lit=0{5}1{20}0{55} templit=0{80}
+group 30 at=10,9 cond=normal
+hero x=10 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=66 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{9}01{10}0{55} cansee=0{5}1{9}01{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{8}001{10}0{55} cansee=0{5}1{8}001{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{7}0{3}1{10}0{55} cansee=0{5}1{7}0{3}1{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}01{11}0{55} cansee=0{5}1{8}01{11}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 31 at=10,9 cond=blind
+hero x=10 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=66 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{9}01{10}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{8}001{10}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{7}0{3}1{10}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}01{11}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 32 at=10,9 cond=pit
+hero x=10 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=66 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{5}1{20}0{55} templit=0{80}
+group 33 at=10,9 cond=lamp
+hero x=10 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=68 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":66,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"lamplit":1,"known":1,"age":150,"invlet":107,"timed":1}]
+row 2 couldsee=0{5}1{9}01{10}0{55} cansee=0{5}1{9}01{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{8}001{10}0{55} cansee=0{5}1{8}001{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{7}0{3}1{10}0{55} cansee=0{5}1{7}0{3}1{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}01{11}0{55} cansee=0{5}1{8}01{11}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{9}1{3}0{68}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{8}1{5}0{67}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{7}1{7}0{66}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{7}1{7}0{66}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{7}1{7}0{66}
+group 34 at=10,9 cond=boulder
+sq 11 9 typ=25 flags=0 lit=1 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=10 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=69 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{9}01{9}0{56} cansee=0{5}1{9}01{9}0{56} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{8}001{8}0{57} cansee=0{5}1{8}001{8}0{57} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{7}0{3}1{6}0{59} cansee=0{5}1{7}0{3}1{6}0{59} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}01{5}0{61} cansee=0{5}1{8}01{5}0{61} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{12}0{63} cansee=0{5}1{12}0{63} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{10}0{65} cansee=0{5}1{10}0{65} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+group 35 at=17,9 cond=normal
+hero x=17 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=69 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{10}1{15}0{55} cansee=0{10}1{15}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}10{5}1{14}0{55} cansee=0{5}10{5}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}110{5}1{13}0{55} cansee=0{5}110{5}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{4}0{3}1{13}0{55} cansee=0{5}1{4}0{3}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{6}01{13}0{55} cansee=0{5}1{6}01{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 36 at=17,9 cond=blind
+hero x=17 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=69 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{10}1{15}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}10{5}1{14}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}110{5}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{4}0{3}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{6}01{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 37 at=17,9 cond=pit
+hero x=17 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=69 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{16}1{3}0{61} cansee=0{16}1{3}0{61} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{16}1{3}0{61} cansee=0{16}1{3}0{61} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{16}1{3}0{61} cansee=0{16}1{3}0{61} lit=0{5}1{20}0{55} templit=0{80}
+group 38 at=17,9 cond=lamp
+hero x=17 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=71 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":69,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"blessed":1,"lamplit":1,"known":1,"age":150,"invlet":108,"timed":1}]
+row 2 couldsee=0{10}1{15}0{55} cansee=0{10}1{15}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}10{5}1{14}0{55} cansee=0{5}10{5}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}110{5}1{13}0{55} cansee=0{5}110{5}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{4}0{3}1{13}0{55} cansee=0{5}1{4}0{3}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{6}01{13}0{55} cansee=0{5}1{6}01{13}0{55} lit=0{5}1{20}0{55} templit=0{16}1{3}0{61}
+row 7 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{15}1{5}0{60}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{14}1{7}0{59}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{14}1{7}0{59}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{14}1{7}0{59}
+group 39 at=17,9 cond=boulder
+sq 18 9 typ=25 flags=0 lit=1 pile=[{"o_id":71,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=17 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=73 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{10}1{15}0{55} cansee=0{10}1{15}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}10{5}1{14}0{55} cansee=0{5}10{5}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}110{5}1{13}0{55} cansee=0{5}110{5}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{4}0{3}1{13}0{55} cansee=0{5}1{4}0{3}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{6}01{12}0{56} cansee=0{5}1{6}01{12}0{56} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{17}0{58} cansee=0{5}1{17}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{15}0{60} cansee=0{5}1{15}0{60} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{14}0{61} cansee=0{5}1{14}0{61} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{14}0{61} cansee=0{5}1{14}0{61} lit=0{5}1{20}0{55} templit=0{80}
+group 40 at=10,10 cond=normal
+hero x=10 y=10 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=73 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{9}01{10}0{55} cansee=0{5}1{9}01{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{8}001{10}0{55} cansee=0{5}1{8}001{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{7}001{9}0{57} cansee=0{5}1{7}001{9}0{57} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}01{7}0{59} cansee=0{5}1{8}01{7}0{59} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{14}0{61} cansee=0{5}1{14}0{61} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{12}0{63} cansee=0{5}1{12}0{63} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{6}1{9}0{65} cansee=0{6}1{9}0{65} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{8}1{5}0{67} cansee=0{8}1{5}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 11 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{80} templit=0{80}
+group 41 at=10,10 cond=blind
+hero x=10 y=10 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=73 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{9}01{10}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{8}001{10}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{7}001{9}0{57} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}01{7}0{59} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{14}0{61} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{12}0{63} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{6}1{9}0{65} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{8}1{5}0{67} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{9}1{3}0{68} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 11 couldsee=0{9}1{3}0{68} cansee=0{80} lit=0{80} templit=0{80}
+group 42 at=10,10 cond=pit
+hero x=10 y=10 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=73 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 11 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{80} templit=0{80}
+group 43 at=10,10 cond=lamp
+hero x=10 y=10 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=75 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":73,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"blessed":1,"lamplit":1,"known":1,"age":150,"invlet":109,"timed":1}]
+row 2 couldsee=0{5}1{9}01{10}0{55} cansee=0{5}1{9}01{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{8}001{10}0{55} cansee=0{5}1{8}001{10}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{7}001{9}0{57} cansee=0{5}1{7}001{9}0{57} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{8}01{7}0{59} cansee=0{5}1{8}01{7}0{59} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{14}0{61} cansee=0{5}1{14}0{61} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{12}0{63} cansee=0{5}1{12}0{63} lit=0{5}1{20}0{55} templit=0{9}1{3}0{68}
+row 8 couldsee=0{6}1{9}0{65} cansee=0{6}1{9}0{65} lit=0{5}1{20}0{55} templit=0{8}1{5}0{67}
+row 9 couldsee=0{8}1{5}0{67} cansee=0{8}1{5}0{67} lit=0{5}1{20}0{55} templit=0{8}1{5}0{67}
+row 10 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{5}1{20}0{55} templit=0{9}1{3}0{68}
+row 11 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{80} templit=0{9}1{3}0{68}
+group 44 at=10,10 cond=boulder
+sq 11 9 typ=25 flags=0 lit=1 pile=[{"o_id":75,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=10 y=10 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=77 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{5}1{9}0{66} cansee=0{5}1{9}0{66} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{5}1{8}0{67} cansee=0{5}1{8}0{67} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{5}1{7}0{68} cansee=0{5}1{7}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{6}1{5}0{69} cansee=0{6}1{5}0{69} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{8}1{4}0{68} cansee=0{8}1{4}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{5}1{20}0{55} templit=0{80}
+row 11 couldsee=0{9}1{3}0{68} cansee=0{9}1{3}0{68} lit=0{80} templit=0{80}
+group 45 at=15,6 cond=normal
+hero x=15 y=6 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=77 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{8}1{17}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{9}1{16}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{9}1{16}0{55} cansee=0{9}1{16}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 46 at=15,6 cond=blind
+hero x=15 y=6 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=77 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536],[15,0,0,1000]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{12}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{12}1{13}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{9}1{16}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 47 at=15,6 cond=pit
+hero x=15 y=6 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=77 umovement=12 utrap=5 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{14}1{3}0{63} cansee=0{14}1{3}0{63} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{14}1{3}0{63} cansee=0{14}1{3}0{63} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{14}1{3}0{63} cansee=0{14}1{3}0{63} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{80} cansee=0{80} lit=0{5}1{20}0{55} templit=0{80}
+group 48 at=15,6 cond=lamp
+hero x=15 y=6 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=79 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":77,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"lamplit":1,"known":1,"age":150,"invlet":110,"timed":1}]
+row 2 couldsee=0{8}1{17}0{55} cansee=0{8}1{17}0{55} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{16}0{55} cansee=0{9}1{16}0{55} lit=0{5}1{20}0{55} templit=0{14}1{3}0{63}
+row 4 couldsee=0{11}1{14}0{55} cansee=0{11}1{14}0{55} lit=0{5}1{20}0{55} templit=0{13}1{5}0{62}
+row 5 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{12}1{7}0{61}
+row 6 couldsee=0{12}1{13}0{55} cansee=0{12}1{13}0{55} lit=0{5}1{20}0{55} templit=0{12}1{7}0{61}
+row 7 couldsee=0{9}1{16}0{55} cansee=0{9}1{16}0{55} lit=0{5}1{20}0{55} templit=0{12}1{7}0{61}
+row 8 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{13}1{5}0{62}
+row 9 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{14}1{3}0{63}
+row 10 couldsee=0{5}1{20}0{55} cansee=0{5}1{20}0{55} lit=0{5}1{20}0{55} templit=0{80}
+group 49 at=15,6 cond=boulder
+sq 16 6 typ=25 flags=0 lit=1 pile=[{"o_id":79,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=15 y=6 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=81 umovement=12 utrap=0 utraptype=2 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":40,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+row 2 couldsee=0{8}1{15}0{57} cansee=0{8}1{15}0{57} lit=0{5}1{20}0{55} templit=0{80}
+row 3 couldsee=0{9}1{13}0{58} cansee=0{9}1{13}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 4 couldsee=0{11}1{9}0{60} cansee=0{11}1{9}0{60} lit=0{5}1{20}0{55} templit=0{80}
+row 5 couldsee=0{12}1{6}0{62} cansee=0{12}1{6}0{62} lit=0{5}1{20}0{55} templit=0{80}
+row 6 couldsee=0{12}1{5}0{63} cansee=0{12}1{5}0{63} lit=0{5}1{20}0{55} templit=0{80}
+row 7 couldsee=0{9}1{9}0{62} cansee=0{9}1{9}0{62} lit=0{5}1{20}0{55} templit=0{80}
+row 8 couldsee=0{5}1{15}0{60} cansee=0{5}1{15}0{60} lit=0{5}1{20}0{55} templit=0{80}
+row 9 couldsee=0{5}1{17}0{58} cansee=0{5}1{17}0{58} lit=0{5}1{20}0{55} templit=0{80}
+row 10 couldsee=0{5}1{18}0{57} cansee=0{5}1{18}0{57} lit=0{5}1{20}0{55} templit=0{80}

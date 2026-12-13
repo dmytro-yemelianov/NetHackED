@@ -16,10 +16,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stateline  # noqa: E402
+
 KIT = Path(__file__).resolve().parent
 SCENARIOS = KIT / "scenarios"
-TRACES = KIT.parent.parent / "tests" / "oracle" / "traces"
-GRAMMAR = KIT.parent.parent / "tests" / "oracle" / "grammar"
+# NETHACKED_OUT: write traces and tables under this folder instead of tests/oracle
+# (coverage.sh does, so that a coverage run changes no stored trace)
+OUT = Path(os.environ.get("NETHACKED_OUT", KIT.parent.parent / "tests" / "oracle"))
+TRACES = OUT / "traces"
+GRAMMAR = OUT / "grammar"
 C_SRC = Path(os.environ.get("NETHACK_SRC", KIT.parent.parent / "NetHack-5.0.0"))
 ORACLE = Path(os.environ.get("NETHACKED_ORACLE",
                              Path.home() / ".cache" / "nethacked-oracle"))
@@ -28,15 +34,16 @@ DRIVER = ORACLE / "driver"
 LOGS = ORACLE / "logs"
 CAP = 200 * 1024
 
-OPTIONS = ("pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,"
+OPTIONS = ("!autopickup,!legacy,!splash_screen,!news,!mail,"
            "!timed_delay,!tutorial,number_pad:0,toptenwin")
 META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
         "until": "", "lua": "", "cap": "200", "retry": "1", "want": "", "table": "",
-        "from": "", "min": "1"}
+        "from": "", "min": "1", "state": "", "turns": "", "calls": "",
+        "pet": "none"}
 # the steps of newgame() whose draws a trace keeps; any other step keeps one
 # `draws <n>` line, so a startup trace stays small
-KEEP_STEPS = {"init_objects", "u_init_inventory_attrs",
+KEEP_STEPS = {"init_objects", "makedog", "u_init_inventory_attrs",
               "u_init_skills_discoveries"}
 STATE = ["St", "Dx", "Co", "In", "Wi", "Ch", "hp", "hpmax", "pw", "pwmax",
          "xl", "exp", "dlvl", "nutrition", "moves", "luck", "encumbrance"]
@@ -51,8 +58,9 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick) .*"
-    r"|probe .*|step \S+ ident=\d+|draws \d+)$")
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon|makedog|hungry|monset)( .*)?"
+    r"|probe .*|step \S+ ident=\d+|draws \d+"
+    r"|(level|sq|mon|mongone|hero|vitals|call|poss|ret)( .*)?)$")
 
 
 class RecordError(Exception):
@@ -69,7 +77,7 @@ def expand(name, path):
             continue
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
-            meta[key] = value.strip()
+            meta[key] = value.strip() or ("1" if key in ("state", "turns") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -180,12 +188,21 @@ def run_driver(name, trace, meta, items):
     reset_playground(name)
     script, log = LOGS / f"{trace}.script", LOGS / f"{trace}.log"
     script.write_text("\n".join(items) + "\n")
-    opts = (f"{OPTIONS},role:{meta['role']},race:{meta['race']},"
+    if meta["pet"] not in ("dog", "cat", "none"):
+        raise RecordError(f"@pet {meta['pet']}: dog, cat or none")
+    opts = (f"pettype:{meta['pet']},{OPTIONS},role:{meta['role']},race:{meta['race']},"
             f"gender:{meta['gender']},align:{meta['align']}")
     env = dict(os.environ, NETHACKOPTIONS=opts, NH_RNGLOG=str(log),
                NH_DRIVER_TIMEOUT=meta["timeout"])
     if meta["log"] == "start":
         env["NH_RNGLOG_ON"] = "1"
+    # the state lines of a monster trace (oraclestate.h)
+    if meta["state"] or meta["turns"] or meta["calls"]:
+        env["NH_ORACLE_STATE"] = "1"
+    if meta["turns"]:
+        env["NH_ORACLE_TURNS"] = "1"
+    if meta["calls"]:
+        env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     done = subprocess.run([str(DRIVER), str(script), "-u", "Oracle", "-D"],
                           cwd=PLAY, env=env, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -299,6 +316,9 @@ def collapse_steps(body):
 
 
 def build_trace(trace, name, meta, lines):
+    broken = [ln for ln in lines if "Lua error" in ln and ln.startswith("msg")]
+    if broken and not meta.get("allow_lua_error"):
+        raise RecordError(f"C reports a Lua error: {broken[0][:120]}")
     probes, body = split_log(lines, meta["log"] == "start")
     lua = meta["lua"] or name
     starts = [p for p, after in probes if not after]
@@ -360,6 +380,37 @@ def record_grammar(name, meta, items):
           f"{len(text.encode())} bytes")
 
 
+TABLES = {"sight": ("sight", ".sight"), "names": ("names", ".names"),
+          "mondata": ("mondata", ".tsv")}
+
+
+def record_table(name, meta, items):
+    """Run a scenario whose `table` item makes the C driver write a table
+    (sight, names, mondata) to $NH_ORACLE_TABLE; keep it in
+    tests/oracle/<kind>/<name>.<ext>, its state lines checked."""
+    import tempfile
+    kind, ext = TABLES[meta["table"]]
+    out = Path(tempfile.mkdtemp(prefix="oracle-table-")) / "table"
+    os.environ["NH_ORACLE_TABLE"] = str(out)
+    try:
+        run_driver(name, name, meta, items)
+    finally:
+        os.environ.pop("NH_ORACLE_TABLE", None)
+    if not out.exists():
+        raise RecordError(f"{name}: the driver wrote no table")
+    text = out.read_text()
+    for n, ln in enumerate(text.splitlines(), 1):
+        if ln.split(" ", 1)[0] in stateline.TAGS:
+            try:
+                stateline.parse(ln)
+            except ValueError as e:
+                raise RecordError(f"{name}:{n}: {e}: {ln[:80]}")
+    dest = OUT / kind
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / f"{name}{ext}").write_text(text)
+    print(f"{kind}/{name}{ext} {len(text.encode())} bytes")
+
+
 def record(name):
     path = SCENARIOS / f"{name}.script"
     if not path.exists():
@@ -367,6 +418,8 @@ def record(name):
     meta, items = expand(name, path)
     if meta["table"] == "grammar":
         return record_grammar(name, meta, items)
+    if meta["table"] in TABLES:
+        return record_table(name, meta, items)
     runs = int(meta["runs"])
     first = int(meta["from"] or 1)
     # `@from N` numbers the traces from N and leaves the files of that name
@@ -429,6 +482,11 @@ def check(path):
             keys.append(m.group(1))
         elif BODY_RE.match(ln):
             kind = ln.split(" ", 1)[0]
+            if kind in stateline.TAGS:
+                try:
+                    stateline.parse(ln)
+                except ValueError as e:
+                    raise RecordError(f"{path.name}:{n}: {e}: {ln[:80]}")
             kinds[kind] = kinds.get(kind, 0) + 1
         else:
             raise RecordError(f"{path.name}:{n}: bad body line: {ln}")

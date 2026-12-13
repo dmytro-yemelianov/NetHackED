@@ -1,0 +1,197 @@
+//! The loader of the state lines: [`Loader`] holds a world and applies each
+//! line to it in order, partial lines merged (README, *Partial lines*).
+//! Every field of a line is applied, compared (see the writers) or named in
+//! [`Loader::skipped`]; a field the loader does not know stops it.
+
+use std::collections::{BTreeSet, HashMap};
+
+use nethacked_arena::ActorId;
+use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
+use nethacked_types::{Alignment, Locale};
+use serde_json::Value;
+
+use super::state::{Fields, StateLine};
+use super::{Trace, TraceEvent};
+use crate::world::SimulationWorld;
+
+/// A world that follows the state lines of a trace.
+#[derive(Clone)]
+pub struct Loader {
+    pub world: SimulationWorld,
+    /// The fields the engine cannot hold, `tag.field`, seen so far.
+    pub skipped: BTreeSet<String>,
+    /// The merged fields of each square, monster and the hero.
+    pub(super) sq: HashMap<(usize, usize), Fields>,
+    pub(super) mons: HashMap<u32, Fields>,
+    pub(super) hero: Fields,
+    /// A level block is being read: its new monsters are spawned in the end,
+    /// last line first, because the block lists `fmon` head first.
+    pub(super) block: bool,
+    pub(super) fresh: Vec<(u32, Fields)>,
+    /// The monsters on no level (`offlevel=1`), by `m_id`.
+    pub(super) off: HashMap<u32, Fields>,
+    /// The planes of each `level row`, by y.
+    pub(super) rows: HashMap<usize, HashMap<String, Vec<u32>>>,
+}
+
+fn role(word: &str) -> RoleId {
+    match word {
+        "Wizard" => RoleId::Wizard,
+        "Knight" => RoleId::Knight,
+        "Rogue" => RoleId::Rogue,
+        _ => RoleId::Valkyrie,
+    }
+}
+
+fn alignment(word: &str) -> Alignment {
+    match word {
+        "lawful" => Alignment::Lawful,
+        "chaotic" => Alignment::Chaotic,
+        _ => Alignment::Neutral,
+    }
+}
+
+/// The hero of the trace's header on an empty level: no pet, no pack, no
+/// monsters, stone everywhere.
+pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
+    let h = |k: &str| t.header.get(k).map_or("", String::as_str);
+    let config = CharacterConfig {
+        name: "wizard".into(),
+        role: role(h("role")),
+        race: RaceId::Human,
+        gender: if h("gender") == "male" {
+            Gender::Male
+        } else {
+            Gender::Female
+        },
+        alignment: alignment(h("align")),
+        pettype: Default::default(),
+    };
+    let mut w = SimulationWorld::new_with_character(1, config);
+    w.set_locale(Locale::En);
+    let pid = w.player_id;
+    w.arena.actors.retain(|id, _| id == pid);
+    w.arena.items.retain(|_, _| false);
+    w.worn = Default::default();
+    w.level = nethacked_dungeon::level::DungeonLevel::new_solid(nethacked_types::Tile::Stone);
+    if t.header.contains_key("hp") {
+        super::hero_from_header(&mut w, t);
+    }
+    w
+}
+
+impl Loader {
+    /// A loader over the bare world of the trace's header.
+    pub fn new(t: &Trace) -> Self {
+        Self::over(bare_world(t))
+    }
+
+    pub(super) fn over(world: SimulationWorld) -> Self {
+        Self {
+            world,
+            skipped: BTreeSet::new(),
+            sq: HashMap::new(),
+            mons: HashMap::new(),
+            hero: Fields::new(),
+            block: false,
+            fresh: Vec::new(),
+            off: HashMap::new(),
+            rows: HashMap::new(),
+        }
+    }
+
+    /// The actor with C's `m_id`, if it is in the world.
+    pub fn actor(&self, m_id: u32) -> Option<ActorId> {
+        mon_by_id(&self.world, m_id)
+    }
+
+    /// Applies one state line. `level` `sq` `mon` `mongone` `hero` `vitals`
+    /// change the world; `call`, `poss` and `ret` are the caller's.
+    ///
+    /// # Panics
+    ///
+    /// Panics on a field it does not know, so that nothing is dropped silently.
+    pub fn apply(&mut self, line: &StateLine) {
+        match line.tag.as_str() {
+            "level" => self.level_line(line),
+            "sq" => self.sq_line(line),
+            "mon" => self.mon_line(line),
+            "mongone" => self.mongone(line),
+            "hero" => self.hero_line(line),
+            "vitals" => self.vitals_line(line),
+            "call" | "poss" | "ret" => {}
+            other => panic!("not a state tag: {other}"),
+        }
+    }
+
+    /// Applies a `State` event of a trace.
+    pub fn apply_event(&mut self, e: &TraceEvent) -> Option<StateLine> {
+        let TraceEvent::State { tag, text } = e else {
+            self.end_group();
+            return None;
+        };
+        let line = StateLine::parse(tag, text).unwrap_or_else(|m| panic!("{tag} {text}: {m}"));
+        self.apply(&line);
+        Some(line)
+    }
+
+    /// The lines of one group have all come: the monsters of a block are made
+    /// now, the last line first, so that the first line is the newest.
+    pub fn end_group(&mut self) {
+        self.block = false;
+        for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {
+            self.spawn_mon(id, &fields);
+        }
+    }
+
+    /// Notes a field this loader leaves out.
+    pub(super) fn skip(&mut self, tag: &str, field: &str) {
+        self.skipped.insert(format!("{tag}.{field}"));
+    }
+}
+
+/// The actor with C's `m_id`.
+pub fn mon_by_id(world: &SimulationWorld, m_id: u32) -> Option<ActorId> {
+    let mut actors = world.arena.actors.iter();
+    actors.find_map(|(id, a)| (a.mon.m_id == m_id && id != world.player_id).then_some(id))
+}
+
+/// Merges the fields of a partial line into the whole.
+pub(super) fn merge(whole: &mut Fields, part: &Fields) {
+    for (k, v) in part {
+        whole.insert(k.clone(), v.clone());
+    }
+}
+
+/// The integer of a field, or 0.
+pub(super) fn int(f: &Fields, key: &str) -> i64 {
+    f.get(key).and_then(Value::as_i64).unwrap_or(0)
+}
+
+/// `world_from_trace`: the world of the first block of state lines of the
+/// trace (its level, floor objects, hero and monsters with their packs and C
+/// ids, in C's order), and the fields it had to leave out.
+///
+/// # Panics
+///
+/// Panics if the trace has no `level begin` line or a line does not parse.
+pub fn world_with_skipped(t: &Trace) -> (SimulationWorld, BTreeSet<String>) {
+    let mut l = Loader::new(t);
+    let start = t
+        .events
+        .iter()
+        .position(|e| matches!(e, TraceEvent::State { tag, text } if tag == "level" && text.starts_with("begin")))
+        .expect("the trace has no level block");
+    for e in &t.events[start..] {
+        if l.apply_event(e).is_none() {
+            break;
+        }
+    }
+    l.end_group();
+    (l.world, l.skipped)
+}
+
+/// The world the trace starts with: see [`world_with_skipped`].
+pub fn world_from_trace(t: &Trace) -> SimulationWorld {
+    world_with_skipped(t).0
+}

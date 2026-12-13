@@ -1,0 +1,11 @@
+; walk-room: hostiles awake in a lit room; the hero waits 12 turns (`m` `s`: a bare `s` refuses next to a monster);
+; the changed lines come before each command (@turns), the calls of the
+; walk (mfndpos, set_apparxy, m_move, postmov, onscary) around their draws
+@turns
+@calls mfndpos set_apparxy m_move postmov onscary
+setup
+probe
+log on
+repeat 12 keys ms
+log off
+probe

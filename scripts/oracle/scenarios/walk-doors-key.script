@@ -1,0 +1,13 @@
+; walk-doors-key: a kobold lord with a skeleton key, a gnome with a lock pick and a jackal behind a locked door;
+; only the first two can unlock it (monhaskey)
+@want unlocks
+@retry 12
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 25 keys ms
+log off
+probe

@@ -1,0 +1,5 @@
+; sight-room: the rows of couldsee, cansee and lit squares from ten squares,
+; each normal, blind, in a pit, with a lit lamp and next to a boulder
+@table sight
+setup
+table sight 7,4 11,5 13,5 12,7 20,8 23,3 10,9 17,9 10,10 15,6

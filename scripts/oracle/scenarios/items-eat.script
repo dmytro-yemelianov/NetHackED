@@ -1,0 +1,13 @@
+; items-eat: the dog eats what lies about (dog_eat, dog_invent); 80 turns
+@pet dog
+@turns
+@calls dog_move
+@cap 4000
+@timeout 120
+setup
+hungry -400
+probe
+log on
+repeat 80 keys ms
+log off
+probe

@@ -1,0 +1,13 @@
+; sleep-noise: the hero applies a tin whistle (a noise that wakes the sleepers
+; near her, wake_nearby), then waits 8 turns (`s`)
+@turns
+@calls m_move set_apparxy postmov
+@cap 1000
+setup
+probe
+log on
+key a
+yn $
+repeat 8 keys ms
+log off
+probe

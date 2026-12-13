@@ -1,0 +1,16 @@
+; death-wraith: the little dog fights newts and eats the wraith corpse a newt left (grow_up by kills and by the corpse)
+@pet dog
+@want grows up into
+@retry 12
+@turns
+@calls dog_move
+@cap 1200
+@timeout 120
+setup
+probe
+log on
+monset little_dog hpmax 40
+monset little_dog hp 40
+repeat 50 keys ms
+log off
+probe

@@ -1,0 +1,10 @@
+; items-meat-metal: a rock mole and a rust monster eat the metal objects lying in their way (meatmetal, m_consume_obj), a gnome ignores them
+@turns
+@calls m_move mpickstuff m_dowear mon_wield_item postmov
+@cap 600
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

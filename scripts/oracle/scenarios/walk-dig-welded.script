@@ -1,0 +1,11 @@
+; walk-dig-welded: dwarves that want to dig in solid rock with a weapon welded to the hand (a cursed axe), with a battle-axe and a shield, and a plain one with only an axe
+; (m_digweapon_check, mon_wield_item NEED_PICK_OR_AXE, NEED_AXE)
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 800
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

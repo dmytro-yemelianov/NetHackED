@@ -1,0 +1,322 @@
+//! `replay_turns`: plays the hero's commands of a trace on a world made from
+//! its first block, with C's draws of each command on a tape, and compares
+//! the world, when `step_player_action` returns, with the lines C wrote
+//! before the next `cmd` (README, *Monster state lines*).
+
+use std::collections::BTreeSet;
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+use nethacked_core::ActionAst;
+use nethacked_types::{Coord, Direction};
+
+use super::calls::{DiffKind, Touched};
+use super::compare::compare_state;
+use super::loader::Loader;
+use super::{Draw, Trace, TraceEvent};
+use crate::events::GameEvent;
+use crate::world::SimulationWorld;
+
+/// The first difference of a replay.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TurnDiff {
+    /// The command, from 0: a group of keys (`m`, `s`) is one.
+    pub command: usize,
+    /// The game turn (`moves`) the command began in.
+    pub turn: i64,
+    /// The C `m_id` of the first monster that differs, if one does.
+    pub monster: Option<u32>,
+    pub kind: DiffKind,
+    pub text: String,
+}
+
+/// The result of [`replay_turns`].
+#[derive(Debug, Clone, Default)]
+pub struct TurnReport {
+    /// The commands of the trace (debug commands included).
+    pub commands: usize,
+    /// The hero's commands played and compared.
+    pub played: usize,
+    /// Those that agreed in everything.
+    pub agreed: usize,
+    pub difference: Option<TurnDiff>,
+    /// Why the replay stopped without a difference: a key the table has no
+    /// action for.
+    pub stopped: Option<String>,
+    /// The fields of the trace the engine cannot hold.
+    pub skipped: BTreeSet<String>,
+}
+
+impl TurnReport {
+    /// The report as text.
+    pub fn summary(&self) -> String {
+        let mut s = format!(
+            "{} commands, {} played, {} agreed\n",
+            self.commands, self.played, self.agreed
+        );
+        if let Some(d) = &self.difference {
+            s += &format!(
+                "  first difference: command {} (turn {}) monster {:?} {:?}: {}\n",
+                d.command, d.turn, d.monster, d.kind, d.text
+            );
+        }
+        if let Some(why) = &self.stopped {
+            s += &format!("  stopped: {why}\n");
+        }
+        s + &format!("  skipped fields: {:?}\n", self.skipped)
+    }
+}
+
+/// The step of the hero's key in C's direction letters.
+fn direction(key: &str) -> Option<(Direction, (i64, i64))> {
+    Some(match key {
+        "h" => (Direction::West, (-1, 0)),
+        "j" => (Direction::South, (0, 1)),
+        "k" => (Direction::North, (0, -1)),
+        "l" => (Direction::East, (1, 0)),
+        "y" => (Direction::NorthWest, (-1, -1)),
+        "u" => (Direction::NorthEast, (1, -1)),
+        "b" => (Direction::SouthWest, (-1, 1)),
+        "n" => (Direction::SouthEast, (1, 1)),
+        _ => return None,
+    })
+}
+
+/// The prefix keys: `m` (move without fighting), `F` (fight) and the digits of a count.
+fn is_prefix(key: &str) -> bool {
+    key == "m" || key == "F" || key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
+}
+
+/// The commands of the driver, not of the hero: the world takes the lines.
+fn is_setup(cmd: &str) -> bool {
+    ["mkmon ", "monset ", "hungry "]
+        .iter()
+        .any(|p| cmd.starts_with(p))
+}
+
+fn is_answer(cmd: &str) -> bool {
+    ["yn ", "pick ", "line ", "ext "]
+        .iter()
+        .any(|p| cmd.starts_with(p))
+}
+
+/// The recorded keys of one command as the engine's action; the count (digits) is returned too.
+fn action_of(keys: &[&str], hero: Coord) -> Result<(ActionAst, u32), String> {
+    let count: String = keys
+        .iter()
+        .take_while(|k| is_prefix(k) && **k != "m" && **k != "F")
+        .copied()
+        .collect();
+    let rest: Vec<&str> = keys
+        .iter()
+        .copied()
+        .skip_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
+        .collect();
+    let count = count.parse().unwrap_or(0);
+    let (fight, rest) = match rest.split_first() {
+        Some((&"F", r)) => (true, r),
+        Some((&"m", r)) => (false, r),
+        _ => (false, &rest[..]),
+    };
+    let Some(&key) = rest.last() else {
+        return Err("no key".into());
+    };
+    if let Some((dir, (dx, dy))) = direction(key) {
+        let at = Coord::new_unchecked((hero.x as i64 + dx) as usize, (hero.y as i64 + dy) as usize);
+        return Ok((
+            if fight {
+                ActionAst::MeleeAttack(at)
+            } else {
+                ActionAst::Move(dir)
+            },
+            count,
+        ));
+    }
+    let action = match key {
+        "s" => ActionAst::Search,
+        "." => ActionAst::Wait,
+        ">" => ActionAst::Descend,
+        "<" => ActionAst::Ascend,
+        "," => ActionAst::PickUp,
+        other => return Err(format!("key {other:?} has no action in replay_turns")),
+    };
+    Ok((action, count))
+}
+
+struct Turns {
+    exp: Loader,
+    actual: Option<SimulationWorld>,
+    group: Vec<String>,
+    draws: Vec<Draw>,
+    msgs: Vec<String>,
+    touched: Touched,
+    report: TurnReport,
+}
+
+impl Turns {
+    fn turn(&self) -> i64 {
+        self.exp
+            .hero
+            .get("moves")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0)
+    }
+
+    /// The group is over: play it and compare.
+    fn close(&mut self) -> bool {
+        if self.group.is_empty() {
+            return true;
+        }
+        let command = self.report.commands;
+        self.report.commands += 1;
+        let group = std::mem::take(&mut self.group);
+        let turn = self.turn();
+        let actual = self.actual.get_or_insert_with(|| self.exp.world.clone());
+        if group.iter().any(|g| is_setup(g)) {
+            *actual = self.exp.world.clone();
+            return true;
+        }
+        let keys: Vec<&str> = group
+            .iter()
+            .filter_map(|g| g.strip_prefix("key "))
+            .collect();
+        let (action, count) = match action_of(&keys, actual.hero_coord()) {
+            Ok(a) => a,
+            Err(e) => {
+                self.report.stopped = Some(format!("command {command}: {e}"));
+                return false;
+            }
+        };
+        self.report.played += 1;
+        let (draws, msgs) = (
+            std::mem::take(&mut self.draws),
+            std::mem::take(&mut self.msgs),
+        );
+        let found = play(
+            actual,
+            action,
+            count,
+            draws,
+            &msgs,
+            &self.exp,
+            &self.touched,
+        );
+        self.touched = Touched::default();
+        match found {
+            None => self.report.agreed += 1,
+            Some((monster, kind, text)) => {
+                self.report.difference = Some(TurnDiff {
+                    command,
+                    turn,
+                    monster,
+                    kind,
+                    text,
+                });
+                return false;
+            }
+        }
+        true
+    }
+}
+
+type Found = Option<(Option<u32>, DiffKind, String)>;
+
+/// Plays one action on `actual` and compares it with the expected world.
+fn play(
+    actual: &mut SimulationWorld,
+    action: ActionAst,
+    count: u32,
+    draws: Vec<Draw>,
+    msgs: &[String],
+    exp: &Loader,
+    touched: &Touched,
+) -> Found {
+    actual.attach_soft_tape(draws);
+    actual.take_entered_stubs();
+    actual.moveloop.multi = count;
+    let run = catch_unwind(AssertUnwindSafe(|| actual.step_player_action(action)));
+    let events = match run {
+        Ok(e) => e,
+        Err(p) => {
+            let d = super::compare::unwound(p);
+            return Some((None, d.kind, d.text));
+        }
+    };
+    if actual.tape_left() > 0 {
+        return Some((
+            None,
+            DiffKind::Draw,
+            format!("C made {} draws Rust did not", actual.tape_left()),
+        ));
+    }
+    let rust: Vec<&str> = (events.iter())
+        .filter_map(|e| match e {
+            GameEvent::LogMessage { text } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    if rust != msgs.iter().map(String::as_str).collect::<Vec<_>>() {
+        return Some((
+            None,
+            DiffKind::Message,
+            format!("C {msgs:?}, Rust {rust:?}"),
+        ));
+    }
+    let diffs = compare_state(actual, exp, touched);
+    diffs.into_iter().next().map(|d| {
+        let id = d
+            .text
+            .strip_prefix("mon ")
+            .and_then(|t| t.split(' ').next());
+        (id.and_then(|i| i.parse().ok()), d.kind, d.text)
+    })
+}
+
+/// Plays the hero's commands of the trace and compares the world after each
+/// with the lines C wrote before the next `cmd`. It stops at the first
+/// difference, which it reports with its command, turn and monster.
+///
+/// The world follows C's lines for the driver's own commands (`mkmon`,
+/// `monset`, `hungry`). The table of keys has the moves, `F` and `m` with a
+/// direction, `s`, `.`, `<`, `>` and `,`; another key stops the replay (`stopped`).
+///
+/// # Panics
+///
+/// Never for a panic of the engine: that is a difference. It panics if a state
+/// line of the trace does not parse.
+pub fn replay_turns(t: &Trace) -> TurnReport {
+    let mut s = Turns {
+        exp: Loader::new(t),
+        actual: None,
+        group: Vec::new(),
+        draws: Vec::new(),
+        msgs: Vec::new(),
+        touched: Touched::default(),
+        report: TurnReport::default(),
+    };
+    for e in &t.events {
+        if let TraceEvent::Cmd(c) = e {
+            let last_is_prefix = s
+                .group
+                .last()
+                .is_some_and(|g| g.strip_prefix("key ").is_some_and(is_prefix));
+            if !is_answer(c) && !last_is_prefix && !s.close() {
+                break;
+            }
+            s.group.push(c.clone());
+            continue;
+        }
+        match s.exp.apply_event(e) {
+            Some(line) => s.touched.note(&line),
+            None => match e {
+                TraceEvent::Rng(d) if !s.group.is_empty() => s.draws.push(d.clone()),
+                TraceEvent::Msg(m) if !s.group.is_empty() => s.msgs.push(m.clone()),
+                _ => {}
+            },
+        }
+    }
+    if s.report.difference.is_none() && s.report.stopped.is_none() {
+        s.close();
+    }
+    s.report.skipped = s.exp.skipped.clone();
+    s.report
+}
