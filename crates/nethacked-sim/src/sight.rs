@@ -13,11 +13,14 @@ use nethacked_types::{BranchId, Coord};
 use crate::world::SimulationWorld;
 
 mod block;
+mod plight;
 mod recalc;
 mod spot;
 
+pub use plight::{HeroPlight, UTrapType};
 pub use spot::{
     MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
+    MONSEEN_XRAYVIS,
 };
 
 /// What the hero can see for the moment (C `viz_array`, `gv.vision_full_recalc`).
@@ -56,6 +59,7 @@ pub struct ViewKey {
     pub things: Squares,
     /// The lit objects: where, and how far they shine.
     pub lamps: Vec<(Coord, usize)>,
+    pub plight: HeroPlight,
 }
 
 impl SimulationWorld {
@@ -65,7 +69,7 @@ impl SimulationWorld {
         if self.vision.computed_for.as_ref() == Some(&self.view_key()) {
             Cow::Borrowed(&self.vision)
         } else {
-            Cow::Owned(self.view_from_here(false))
+            Cow::Owned(self.view_from_here())
         }
     }
 
@@ -78,7 +82,7 @@ impl SimulationWorld {
         }
         let due = self.vision.full_recalc || self.vision.glowing != self.glowing_monsters();
         let view = match due {
-            true => Cow::Owned(self.view_from_here(false)),
+            true => Cow::Owned(self.view_from_here()),
             false => self.view(),
         };
         let monsters = self.arena.actors.iter();

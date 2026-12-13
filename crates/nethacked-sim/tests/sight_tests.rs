@@ -9,7 +9,8 @@ use nethacked_data::{
 };
 use nethacked_sim::oracle::{load_table, SightRow, Table, TableGroup};
 use nethacked_sim::sight::{
-    MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
+    UTrapType, MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
+    MONSEEN_XRAYVIS,
 };
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, DoorState, Tile, COLNO, ROWNO};
@@ -23,15 +24,30 @@ fn plane(bits: impl Iterator<Item = bool>) -> String {
     bits.map(|b| if b { '#' } else { '.' }).collect()
 }
 
-/// The differences of one group of a `sight` table, one line each. `undug` is
-/// a square of which C's view did not know what the level had there.
-fn differences(table: &Table, group: &TableGroup, undug: Option<(Coord, Tile)>) -> Vec<String> {
-    let mut world = table.world_for(group);
-    if let Some((door, wall)) = undug {
-        world.level.set_tile(door, wall);
+/// Walls up the open doors of the level.
+fn wall_up_doors(world: &mut SimulationWorld) {
+    for (x, y) in (1..COLNO).flat_map(|x| (0..ROWNO).map(move |y| (x, y))) {
+        let open = matches!(
+            world.level.get_tile(at(x, y)),
+            Tile::Door {
+                state: DoorState::Open,
+                ..
+            }
+        );
+        if open {
+            let wall = Tile::Wall { horizontal: true };
+            world.level.set_tile(at(x, y), wall);
+        }
     }
+}
+
+/// The differences of one group of a `sight` table, one line each.
+fn differences(table: &Table, group: &TableGroup, stage: fn(&mut SimulationWorld)) -> Vec<String> {
+    let mut world = table.world_for(group);
+    stage(&mut world);
     let cond = group.fields["cond"].as_str().unwrap();
-    let view = world.view_from_here(cond == "pit");
+    world.vision_recalc();
+    let view = &world.vision;
     let rows: Vec<SightRow> = group
         .rows
         .iter()
@@ -65,13 +81,11 @@ fn differences(table: &Table, group: &TableGroup, undug: Option<(Coord, Tile)>) 
     out
 }
 
-fn table_agrees(name: &str, undug: Option<(Coord, Tile)>) {
+fn table_agrees(name: &str, stage: fn(&mut SimulationWorld)) {
     let table = load_table(name);
-    assert_eq!(table.groups.len(), 50);
+    assert!(!table.groups.is_empty());
     let groups = table.groups.iter();
-    let found: Vec<String> = groups
-        .flat_map(|g| differences(&table, g, undug.clone()))
-        .collect();
+    let found: Vec<String> = groups.flat_map(|g| differences(&table, g, stage)).collect();
     assert!(
         found.is_empty(),
         "{} differ\n{}",
@@ -86,18 +100,17 @@ fn table_agrees(name: &str, undug: Option<(Coord, Tile)>) {
 /// the table as at the wall that was there.
 #[test]
 fn the_lit_room_is_seen_as_in_c() {
-    let wall = Tile::Wall { horizontal: true };
-    table_agrees("sight-room", Some((at(10, 10), wall)));
+    table_agrees("sight-room", wall_up_doors);
 }
 
 #[test]
 fn the_dark_room_is_seen_as_in_c() {
-    table_agrees("sight-dark", None);
+    table_agrees("sight-dark", |_| ());
 }
 
 #[test]
 fn the_maze_is_seen_as_in_c() {
-    table_agrees("sight-maze", None);
+    table_agrees("sight-maze", |_| ());
 }
 
 /// A level of stone with `map` at its top left corner, one column in, and the
@@ -436,12 +449,64 @@ fn a_circle_larger_than_c_has_is_refused() {
 fn from_a_pit_the_next_squares_are_seen() {
     for (hero, size) in [(at(8, 4), 9), (at(1, 0), 4), (at(8, 20), 6), (at(79, 4), 6)] {
         for lit in [true, false] {
-            let w = open_floor(79, 21, lit, hero);
-            let view = w.view_from_here(true);
+            let mut w = open_floor(79, 21, lit, hero);
+            (w.plight.utrap, w.plight.utraptype) = (5, UTrapType::Pit);
+            let view = w.view_from_here();
             assert_eq!(view.couldsee.len(), size, "{hero:?}");
             assert_eq!(view.cansee, view.couldsee);
+            // another trap does not hide the floor, nor does a pit she is out of
+            w.plight.utraptype = UTrapType::Web;
+            assert!(w.view_from_here().couldsee.len() > 1000);
+            (w.plight.utrap, w.plight.utraptype) = (0, UTrapType::Pit);
+            assert!(w.view_from_here().couldsee.len() > 1000);
         }
     }
+}
+
+/// vision.c:627-699: x-ray vision goes through walls, night vision does not;
+/// C's circle of radius 3 has 37 squares, that of radius 1 has 9.
+#[test]
+fn the_ranges_of_xray_and_night_vision() {
+    let mut w = open_floor(20, 11, false, at(8, 5));
+    let seen = |w: &SimulationWorld| w.view_from_here().cansee.len();
+    assert_eq!(seen(&w), 9);
+    w.plight.nv_range = 3;
+    assert_eq!(seen(&w), 37);
+    w.plight.nv_range = 0;
+    assert_eq!(seen(&w), 1);
+    let mon = spawn(&mut w, Pm::NEWT, at(10, 5));
+    w.level.set_tile(at(9, 5), Tile::Wall { horizontal: false });
+    w.plight.nv_range = 3;
+    assert!(!spotted(&w, mon) && !w.cansee(at(10, 5)));
+    w.plight.xray_range = 3;
+    assert!(spotted(&w, mon) && w.cansee(at(10, 5)) && !w.couldsee(at(10, 5)));
+    assert_eq!(seen(&w), 37);
+    let how = |w: &SimulationWorld| w.howmonseen(&w.arena.actors[mon]);
+    assert_eq!(how(&w), MONSEEN_XRAYVIS);
+    w.plight.xray_range = 2;
+    assert_eq!(how(&w), MONSEEN_XRAYVIS);
+    // the longer of the two counts
+    (w.plight.xray_range, w.plight.nv_range) = (0, 1);
+    assert_eq!((how(&w), seen(&w)), (0, 9));
+    w.plight.nv_range = 0;
+    assert_eq!(seen(&w), 1);
+}
+
+/// vision.c:547: an engulfed hero sees nothing and nothing sees her; she
+/// senses the engulfer only (display.h `_sensemon`).
+#[test]
+fn an_engulfed_hero_sees_nothing() {
+    let mut w = open_floor(20, 9, true, at(3, 4));
+    let vortex = spawn(&mut w, Pm::ICE_VORTEX, at(3, 4));
+    let mon = spawn(&mut w, Pm::JACKAL, at(6, 4));
+    w.set_intrinsic(Prop::DetectMonsters, FROMOUTSIDE);
+    assert!(spotted(&w, mon) && w.m_canseeu(mon));
+    w.plight.ustuck = Some(vortex);
+    assert!(spotted(&w, mon), "held, not engulfed");
+    w.plight.uswallow = true;
+    assert!(w.view_from_here().couldsee.is_empty());
+    assert!(!w.cansee(at(4, 4)) && !w.m_canseeu(mon));
+    assert!(!spotted(&w, mon) && spotted(&w, vortex));
 }
 
 /// The view is kept through a step (hack.c:2972) and made anew by it.

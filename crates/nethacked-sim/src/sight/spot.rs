@@ -16,6 +16,8 @@ pub const MONSEEN_SEEINVIS: u32 = 0x0002;
 pub const MONSEEN_INFRAVIS: u32 = 0x0004;
 /// C `MONSEEN_TELEPAT` (vision.h): via telepathy.
 pub const MONSEEN_TELEPAT: u32 = 0x0008;
+/// C `MONSEEN_XRAYVIS` (vision.h): via Xray vision.
+pub const MONSEEN_XRAYVIS: u32 = 0x0010;
 /// C `MONSEEN_DETECT` (vision.h): via extended monster detection.
 pub const MONSEEN_DETECT: u32 = 0x0020;
 
@@ -61,11 +63,20 @@ impl SimulationWorld {
     }
 
     /// C `sensemon(mon)`: monster detection, or telepathy. Neither asks
-    /// whether the monster is invisible, hiding or disguised. Not modelled:
-    /// being engulfed or underwater (M5b, M6) and Warn_of_mon (M7).
+    /// whether the monster is invisible, hiding or disguised. An engulfed
+    /// hero senses the engulfer only. Not modelled: being underwater (M6) and
+    /// Warn_of_mon (M7).
     // C: display.h _sensemon
     pub(crate) fn sensemon(&self, mon: &ActorRecord) -> bool {
-        self.detect_monsters() || self.tp_sensemon(mon)
+        (!self.plight.uswallow || self.is_stuck_to(mon))
+            && (self.detect_monsters() || self.tp_sensemon(mon))
+    }
+
+    /// C `mon == u.ustuck`: `mon` holds or has engulfed the hero, or she
+    /// holds it.
+    pub(crate) fn is_stuck_to(&self, mon: &ActorRecord) -> bool {
+        let stuck = self.plight.ustuck.and_then(|id| self.arena.actors.get(id));
+        stuck.is_some_and(|stuck| stuck.mon.birth == mon.mon.birth)
     }
 
     /// C `tp_sensemon(mon)`: a monster with a mind, sensed while blind
@@ -89,8 +100,9 @@ impl SimulationWorld {
         let view = self.view();
         let useemon = self.seen_in(&view, mon);
         let minvis = mon.mon.minvis;
-        // not modelled: a worm's tail (M5b); MONSEEN_XRAYVIS (M7);
-        // MONSEEN_WARNMON (Warn_of_mon, M7)
+        // not modelled: a worm's tail (M5b); MONSEEN_WARNMON (Warn_of_mon, M7)
+        let xray = i64::from(self.plight.xray_range.max(0)).pow(2);
+        let near = dist2(mon.coord, self.hero_coord()) <= xray;
         let in_view = view.cansee.contains(mon.coord) && view.couldsee.contains(mon.coord);
         let ways = [
             (in_view && self.mon_visible(mon) && !minvis, MONSEEN_NORMAL),
@@ -100,6 +112,7 @@ impl SimulationWorld {
                 MONSEEN_INFRAVIS,
             ),
             (self.tp_sensemon(mon), MONSEEN_TELEPAT),
+            (useemon && xray > 0 && near, MONSEEN_XRAYVIS),
             (self.detect_monsters(), MONSEEN_DETECT),
         ];
         ways.iter()

@@ -9,10 +9,6 @@ use super::{ViewKey, Vision};
 use crate::actions::equipment::resolve_item_def;
 use crate::world::SimulationWorld;
 
-/// C `u.nv_range`: the night vision of a hero (u_init.c:1019). Nothing in C's
-/// rules changes it.
-const NV_RANGE: usize = 1;
-
 impl SimulationWorld {
     /// What a view computed now depends on.
     pub(super) fn view_key(&self) -> ViewKey {
@@ -24,6 +20,7 @@ impl SimulationWorld {
             blind: self.blind(),
             things: self.blocking_things(),
             lamps: items.filter_map(|item| self.lamp_light(item)).collect(),
+            plight: self.plight.clone(),
         }
     }
 
@@ -35,23 +32,27 @@ impl SimulationWorld {
         if self.in_mklev {
             return;
         }
-        // not modelled: u.utrap (M6), so the hero is never in a pit
-        self.vision = self.view_from_here(false);
+        self.vision = self.view_from_here();
         // not modelled: notice_all_mons (V2)
     }
 
-    /// What the hero sees from where she is; `in_pit` is C's `u.utrap &&
-    /// u.utraptype == TT_PIT`. C redraws each square that changes; here the
-    /// frontends draw the map from the result.
+    /// What the hero sees from where she is. C redraws each square that
+    /// changes, or shows a new side of its wall (`levl[x][y].seenv`); here
+    /// the frontends draw the map from the result.
     // C: part of `vision_recalc` (vision.c)
-    pub fn view_from_here(&self, in_pit: bool) -> Vision {
+    pub fn view_from_here(&self) -> Vision {
         let mut view = Vision::default();
         let key = self.view_key();
         let (at, blind) = (key.hero, key.blind);
         let grid = self.clear_grid(&key.things);
-        // not modelled: u.uswallow (M5b: she sees nothing), the Rogue level
-        // (`rogue_vision`, M8), Underwater (M6)
-        if in_pit && !blind {
+        view.glowing = self.glowing_monsters();
+        if key.plight.uswallow {
+            // she sees nothing, and nothing sees her
+            view.computed_for = Some(key);
+            return view;
+        }
+        // not modelled: the Rogue level (`rogue_vision`, M8), Underwater (M6)
+        if key.plight.in_pit() && !blind {
             let next = next_to(at);
             view.couldsee = next.collect();
             view.cansee = view.couldsee;
@@ -59,11 +60,13 @@ impl SimulationWorld {
             // also for a blind hero, so that monsters can see her
             view_from(&grid, at, 0, &mut |c| view.couldsee.insert(c));
         }
-        view.glowing = self.glowing_monsters();
         if !blind {
-            // not modelled: u.xray_range (the Eyes of the Overworld, M7)
-            let near = circle_squares(at, NV_RANGE).filter(|c| view.couldsee.contains(*c));
-            near.for_each(|c| view.cansee.insert(c));
+            let (xray, night) = (key.plight.xray_range, key.plight.nv_range);
+            within(at, xray).for_each(|c| view.cansee.insert(c));
+            if xray < night {
+                let near = within(at, night).filter(|c| night == 0 || view.couldsee.contains(*c));
+                near.for_each(|c| view.cansee.insert(c));
+            }
             do_light_sources(&mut view, at, &grid, &key.lamps);
             self.see_what_is_lit(&mut view, at, &grid);
         }
@@ -179,6 +182,15 @@ fn towards(c: Coord, at: Coord) -> Coord {
         std::cmp::Ordering::Greater => from - 1,
     };
     Coord::new_unchecked(step(c.x, at.x), step(c.y, at.y))
+}
+
+/// The squares of C's circle of radius `range` around `at`: `at` alone for 0,
+/// none for less.
+fn within(at: Coord, range: i32) -> impl Iterator<Item = Coord> {
+    let range = usize::try_from(range).ok();
+    let circle = range.filter(|r| *r > 0).map(|r| circle_squares(at, r));
+    let middle = (range == Some(0)).then_some(at);
+    circle.into_iter().flatten().chain(middle)
 }
 
 /// `at` and the squares around it.
