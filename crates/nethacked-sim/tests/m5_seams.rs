@@ -208,3 +208,22 @@ fn a_stub_records_its_name_and_changes_nothing() {
     assert_eq!(sim.take_entered_stubs(), ["mintrap", "find_misc"]);
     assert!(events.is_empty());
 }
+
+#[test]
+fn the_traits_of_a_corpse_hold_no_weapon() {
+    // C mkobj.c:2176 MON_NOWEP: a corpse remembers its monster, not its weapon.
+    let mut sim = world();
+    let id = spawn(
+        &mut sim,
+        MonsterSpeciesId::JACKAL,
+        Coord::new_unchecked(10, 10),
+    );
+    let weapon = sim.arena.spawn_item(create_item_record(
+        ItemKindId::DAGGER,
+        ItemLocation::CarriedBy(id),
+        Buc::Uncursed,
+    ));
+    sim.arena.actors.get_mut(id).unwrap().mon.mw = Some(weapon);
+    let traits = nethacked_arena::SavedMonsterTraits::from_actor(&sim.arena.actors[id], 1);
+    assert_eq!(traits.actor.mon.mw, None);
+}
