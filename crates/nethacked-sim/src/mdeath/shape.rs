@@ -41,4 +41,19 @@ impl SimulationWorld {
         self.entered_stub("pm_to_cham");
         None
     }
+
+    /// C `decide_to_shapeshift(mon)` (mon.c): a shapeshifter picks a new
+    /// shape, or goes back to its own. Stub (D2): nothing.
+    // C: mon.c decide_to_shapeshift
+    pub fn decide_to_shapeshift(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("decide_to_shapeshift");
+    }
+
+    /// C `vamprises(mon)` (mon.c): a vampire killed in another shape rises.
+    /// True when it did. Stub (D2): false.
+    // C: mon.c vamprises
+    pub fn vamprises(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) -> bool {
+        self.entered_stub("vamprises");
+        false
+    }
 }

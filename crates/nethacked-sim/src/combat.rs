@@ -309,27 +309,6 @@ impl SimulationWorld {
         }
     }
 
-    /// Defender AC as the sim models `find_mac`/`u.uac`.
-    ///
-    /// For the hero (`self.player_id`), `defender.ac` is maintained by
-    /// [`SimulationWorld::recompute_hero_ac`]. For monsters, returns base AC minus
-    /// the enchantment of carried armor (C `find_mac`, `worn.c:717`).
-    pub(crate) fn defender_ac(&self, defender_id: ActorId, defender: &ActorRecord) -> i32 {
-        if defender_id == self.player_id {
-            defender.ac
-        } else {
-            let armor_ench: i32 = self
-                .arena
-                .items_carried_by(defender_id)
-                .into_iter()
-                .filter_map(|id| self.arena.items.get(id))
-                .filter(|it| it.class == nethacked_types::ItemClass::Armor)
-                .map(|a| a.enchantment as i32)
-                .sum();
-            defender.ac - armor_ench
-        }
-    }
-
     /// A monster's full melee attack round against the hero (C `mattacku`,
     /// `mhitu.c:491`) or another monster (C `mattackm`, `mhitm.c:293`).
     ///
@@ -368,16 +347,16 @@ impl SimulationWorld {
             .monster_for_actor(&attacker)
             .map(|arch| arch.attacks.as_slice())
             .unwrap_or(&fallback_slice);
-        let def_ac = self.defender_ac(defender_id, &defender);
         let hero_defender = defender_id == self.player_id;
+        let def_ac = hero_defender
+            .then_some(defender.ac)
+            .unwrap_or_else(|| self.find_mac(defender_id));
         let m_lev = attacker.level as i32;
         // C mhitu.c:709: tmp = AC_VALUE(u.uac) + 10 + m_lev, computed once.
         let hero_tmp = if hero_defender {
-            let ac_roll = if def_ac < 0 {
-                self.rnd(def_ac.unsigned_abs())
-            } else {
-                1
-            };
+            let ac_roll = (def_ac < 0)
+                .then(|| self.rnd(def_ac.unsigned_abs()))
+                .unwrap_or(1);
             Some(monster_to_hit_value(m_lev, def_ac, ac_roll))
         } else {
             None

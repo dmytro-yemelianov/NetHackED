@@ -29,7 +29,9 @@ impl SimulationWorld {
         let after = match shape {
             QuickMimicShape::Monster(pm) => (MApType::Monster, u32::from(pm.0)),
             QuickMimicShape::Furniture(sym) => (MApType::Furniture, sym as u32),
-            QuickMimicShape::Object(kind) => (MApType::Object, u32::from(kind.obj_index().0)),
+            QuickMimicShape::Object(kind) => {
+                (MApType::Object, u32::from(kind.obj_index().c_otyp()))
+            }
         };
         let m = &mut self.arena.actors[mon].mon;
         (m.m_ap_type, m.mappearance) = after;

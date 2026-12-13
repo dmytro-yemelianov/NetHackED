@@ -35,7 +35,7 @@ const WIELD: [&str; 10] = [
 fn every_recorded_mon_wield_item_agrees() {
     let r = replay::replay("mon_wield_item", &WIELD);
     // the rest needs the sight of lane `sight`
-    r.agrees_but_for(&["can_touch_safely", "couldsee", "monster_view"]);
+    r.agrees_but_for(&[]);
 }
 
 fn check(w: &mut SimulationWorld, mon: ActorId, wants: u8) {
@@ -600,7 +600,6 @@ fn sunsword_shines_while_it_is_wielded() {
 
 // C: weapon.c:924-927
 #[test]
-#[ignore = "waits for lane sight (S1): canseemon of an invisible monster"]
 fn an_unseen_hand_takes_sunsword() {
     let mut w = hero();
     let (orc, sword) = sunsword(&mut w);

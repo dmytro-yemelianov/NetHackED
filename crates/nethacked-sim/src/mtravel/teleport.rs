@@ -1,6 +1,8 @@
 //! A monster moves to another place (V1; C teleport.c `rloc`, `mnexto`, `tele_restrict`).
+#![allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
 
 use nethacked_arena::ActorId;
+use nethacked_types::Coord;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -38,5 +40,19 @@ impl SimulationWorld {
             );
         }
         self.level.no_teleport
+    }
+
+    /// C `deal_with_overcrowding(mon)` (mon.c): `mon` has no room, so it goes
+    /// to wait to come back. Stub (V1): nothing.
+    // C: mon.c deal_with_overcrowding
+    pub fn deal_with_overcrowding(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("deal_with_overcrowding");
+    }
+
+    /// C `rloc_to(mon, x, y)` (teleport.c): `mon` goes to `c`. Stub (V1):
+    /// nothing.
+    // C: teleport.c rloc_to
+    pub fn rloc_to(&mut self, _mon: ActorId, _c: Coord, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("rloc_to");
     }
 }

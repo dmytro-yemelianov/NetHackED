@@ -14,6 +14,7 @@ use super::flags::{ALLOW_M, ALLOW_MDISP, ALLOW_ROCK, ALLOW_U, NOTONL};
 use super::goal::Aim;
 use crate::events::GameEvent;
 use crate::mon_types::{DoorTools, MAttk, MMove, MTrap, MonSquare};
+use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 
@@ -95,7 +96,7 @@ impl SimulationWorld {
     // C: monmove.c m_move
     fn does_not_move(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Option<MMove> {
         if self.arena.actors[mon].mon.mtrapped {
-            match self.mintrap(mon, events) {
+            match self.mintrap(mon, NO_TRAP_FLAGS, events) {
                 MTrap::Killed => return Some(MMove::Died),
                 MTrap::Caught => return Some(MMove::Nothing),
                 _ => {}

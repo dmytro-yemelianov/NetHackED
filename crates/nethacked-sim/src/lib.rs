@@ -39,7 +39,7 @@ mod monster_generation;
 mod monster_turn;
 pub mod monsters;
 pub mod moveloop;
-mod mtrap;
+pub mod mtrap;
 mod mtravel;
 mod mturn;
 mod muse;

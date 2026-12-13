@@ -111,8 +111,7 @@ impl SimulationWorld {
             .actors
             .get(self.player_id)
             .map_or(1, |p| p.level as i32);
-        let mut tmp =
-            -1 + self.player_luck + self.defender_ac(mon, defender) + self.progress.uhitinc + level;
+        let mut tmp = -1 + self.player_luck + self.find_mac(mon) + self.progress.uhitinc + level;
         let dex = self.acurr(Attr::Dex);
         tmp += match dex {
             ..4 => -3,

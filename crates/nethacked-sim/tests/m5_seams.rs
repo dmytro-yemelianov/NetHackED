@@ -206,7 +206,11 @@ fn a_stub_records_its_name_and_changes_nothing() {
     sim.take_entered_stubs();
     let mut events = Vec::new();
     assert_eq!(
-        sim.mintrap(id, &mut events),
+        sim.mintrap(
+            id,
+            nethacked_sim::mtrap::mintrapflags::NO_TRAP_FLAGS,
+            &mut events
+        ),
         nethacked_sim::mon_types::MTrap::NotCaught
     );
     assert!(!sim.find_misc(id));

@@ -170,6 +170,8 @@ fn a_blessed_object_detection_shows_every_object() {
 /// The lines of a cursed potion of levitation, with the hero's first draw.
 fn rise(set: impl Fn(&mut SimulationWorld), draw: u64) -> (SimulationWorld, Vec<String>, bool) {
     let mut w = hero();
+    // a monster that the level makes in the turn is not what is tested
+    w.moveloop.debug_mongen = true;
     w.arena.actors[w.player_id].hp = 16;
     w.arena.actors[w.player_id].max_hp = 16;
     set(&mut w);

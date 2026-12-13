@@ -21,10 +21,10 @@ const WEAR: [&str; 14] = [
     "items-wear",
     "items-wear-mithril",
     "items-wear-magic",
+    "items-wear-mummy",
     "items-meat-metal",
     "items-pickup",
     "items-wield",
-    "items-wield-giant",
     "items-wield-silver",
     "items-wield-throw",
     "death-belongings",
@@ -37,8 +37,7 @@ const WEAR: [&str; 14] = [
 #[test]
 fn every_recorded_m_dowear_agrees() {
     let r = replay::replay("m_dowear", &WEAR);
-    // the rest needs the sight and the names of lane `sight`
-    r.agrees_but_for(&["cansee", "monster_view"]);
+    r.agrees_but_for(&[]);
 }
 
 /// The monster dresses in its turn; what the hero is told. It is over at once.
@@ -424,7 +423,6 @@ fn a_cloak_of_invisibility_and_a_wrapping_change_who_is_seen() {
 
 // C: worn.c:994-997; canseemon does not look at `minvis` before S1
 #[test]
-#[ignore = "waits for lane sight (S1): canseemon of an invisible monster"]
 fn a_cloak_of_invisibility_hides_the_orc_and_is_known() {
     let mut w = hero();
     let orc = monster(&mut w, "hill orc", 11);

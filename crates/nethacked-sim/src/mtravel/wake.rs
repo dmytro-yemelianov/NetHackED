@@ -34,4 +34,40 @@ impl SimulationWorld {
     pub fn maybe_unhide_at(&mut self, _c: Coord, _events: &mut Vec<GameEvent>) {
         self.entered_stub("maybe_unhide_at");
     }
+
+    /// C `restrap(mon)` (mon.c): an unwatched hider may hide again. True when
+    /// it did. Stub (V2): false.
+    // C: mon.c restrap
+    pub fn restrap(&mut self, _mon: ActorId) -> bool {
+        self.entered_stub("restrap");
+        false
+    }
+
+    /// C `aggravate()` (wizard.c): every monster of the level wakes, and the
+    /// frozen are freed with `rn2(5)`. Stub (V2): nothing.
+    // C: wizard.c aggravate
+    pub fn aggravate(&mut self, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("aggravate");
+    }
+
+    /// C `wake_msg(mon, interesting)` (mon.c): the line that says `mon` has
+    /// awoken. Stub (V2): nothing.
+    // C: mon.c wake_msg
+    pub fn wake_msg(&mut self, _mon: ActorId, _interesting: bool, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("wake_msg");
+    }
+
+    /// C `wake_nearto(x, y, distance)` (mon.c): the monsters within
+    /// `distance` (squared) of `c` wake. Stub (V2): nothing.
+    // C: mon.c wake_nearto
+    pub fn wake_nearto(&mut self, _c: Coord, _distance: i32, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("wake_nearto");
+    }
+
+    /// C `seemimic(mon)` (mon.c): a mimic stops looking like what it
+    /// mimicked. Stub (V2): nothing.
+    // C: mon.c seemimic
+    pub fn seemimic(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("seemimic");
+    }
 }

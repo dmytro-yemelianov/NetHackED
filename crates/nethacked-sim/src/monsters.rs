@@ -72,13 +72,7 @@ impl SimulationWorld {
             return false;
         }
         // mhitu.c:709 AC_VALUE(u.uac): rnd(-u.uac) when u.uac < 0.
-        let hero_ac = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .cloned()
-            .map(|p| self.defender_ac(self.player_id, &p))
-            .unwrap_or(10);
+        let hero_ac = self.arena.actors.get(self.player_id).map_or(10, |p| p.ac); // C u.uac
         if hero_ac < 0 {
             let _ac_value = self.rnd(hero_ac.unsigned_abs());
         }
@@ -214,7 +208,7 @@ impl SimulationWorld {
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return events;
         };
-        let hero_ac = self.defender_ac(self.player_id, &player);
+        let hero_ac = player.ac /* C u.uac */;
         let chance = self.rn2(20);
         let (rnd10, ac_roll) = if chance == 0 {
             (self.rnd(10), 1)

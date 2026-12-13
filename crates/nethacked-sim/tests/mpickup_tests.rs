@@ -19,7 +19,7 @@ use nethacked_sim::{Buc, SimulationWorld};
 use pack_hero::{hero, new_object};
 
 /// Every trace with a call of C `mpickstuff`.
-const PICK_UP: [&str; 11] = [
+const PICK_UP: [&str; 10] = [
     "items-meat-corpse",
     "items-meat-cube",
     "items-meat-metal",
@@ -27,25 +27,17 @@ const PICK_UP: [&str; 11] = [
     "items-wear",
     "items-wear-mithril",
     "items-wear-mummy",
-    "items-wield-giant",
     "items-wield-throw",
     "pet-cat",
     "pet-dog",
 ];
 
-/// What other lanes fill: what a monster wants, touches, reaches and carries
-/// (`walk`), what the hero sees and how it is named (`sight`), what a meal does
-/// to a monster (`death`) and who hid there (wave 2).
-const STUBS: [&str; 11] = [
-    "can_carry",
-    "can_touch_safely",
-    "cansee",
-    "could_reach_item",
+/// What other lanes fill: what a meal does to a monster (`death`) and who hid
+/// there (wave 2).
+const STUBS: [&str; 5] = [
     "grow_up",
     "healmon",
     "maybe_unhide_at",
-    "mon_would_take_item",
-    "monster_view",
     "newcham",
     "pm_to_cham",
 ];
@@ -273,7 +265,6 @@ fn a_monster_leaves_the_goods_of_a_shop_mostly_alone() {
 // C: mon.c:1888-1895, 2026: without hands it carries one of a stack, and the
 // line names what is left of it
 #[test]
-#[ignore = "waits for lane walk (W1): can_carry"]
 fn a_unicorn_takes_one_ruby_of_five() {
     let mut w = hero();
     let unicorn = monster(&mut w, "white unicorn", 11);
@@ -797,7 +788,6 @@ fn the_flesh_of_a_stalker_makes_the_eater_invisible() {
 
 // C: mon.c:1809
 #[test]
-#[ignore = "waits for lane sight (S1): canspotmon of an invisible monster"]
 fn the_eater_of_a_stalker_vanishes() {
     let mut w = hero();
     let ghoul = monster(&mut w, "ghoul", 11);
@@ -885,6 +875,22 @@ fn a_pet_eats_a_mimic() {
         ["You see a tripe ration appear where your housecat was!"]
     );
     assert_eq!(w.tape_left(), 0);
+}
+
+// C: dogmove.c:1496-1498: `mappearance` is the object's number in C's table,
+// the one that sight and the loader read
+#[test]
+fn a_pet_that_looks_like_an_object_carries_the_number_of_c() {
+    let mut w = hero();
+    let pet = at_table(&mut w, "housecat");
+    tape(&mut w, &[("rn2", 9, 8)]);
+    w.quickmimic(pet, &mut Vec::new());
+    let m = &w.arena.actors[pet].mon;
+    assert_eq!(m.m_ap_type, MApType::Object);
+    assert_eq!(
+        m.mappearance,
+        u32::from(K::TRIPE_RATION.obj_index().c_otyp())
+    );
 }
 
 // Every line of this file in Ukrainian
