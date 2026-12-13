@@ -66,6 +66,21 @@ class BriefTests(unittest.TestCase):
         b = brief("--card", "S3", "--lane", "sim", "--model", "opus", "--base", "x").stdout
         self.assertEqual(a, b)
 
+    def test_a_card_without_c_functions_has_no_map_and_no_usage_error(self):
+        plan = REPO / "docs/superpowers/plans/2026-12-13-m5a-monsters.md"
+        if not plan.exists():
+            self.skipTest("no M5a plan on this branch")
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, str(BRIEF), "--plan", str(plan), "--card", "X0", "--lane", "sim",
+                                "--model", "sonnet", "--base", "abc"], capture_output=True, text=True, cwd=REPO,
+                               env=dict(os.environ, HOME=tmp))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("usage:", r.stdout)
+        self.assertNotIn("name --functions", r.stdout)
+        self.assertIn("Card X0 ports no C function: no engine map, no size table.", r.stdout)
+        self.assertNotIn("Size of the batch", r.stdout)
+        self.assertNotIn("lines of the map:", r.stdout)
+
 
 class PartsTests(unittest.TestCase):
     """M5 ships in parts: a plan `2026-12-13-m5a-monsters.md` and lanes of new names."""

@@ -198,8 +198,13 @@ def main():
     maps = cache / "maps"
     maps.mkdir(parents=True, exist_ok=True)
     map_path = maps / f"{joined}.md"
-    parts = []
+    parts, ported = [], []
     for c in cards:
+        sz = run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", c, "--plan", str(plan)]).stdout
+        if re.search(rf"^\| {re.escape(c)} \| 0 \|", sz, re.M):
+            parts.append(f"# Engine map: card {c}\n\nCard {c} ports no C function: no engine map.\n")
+            continue
+        ported.append(c)
         r = run([sys.executable, str(HERE / "engine_map.py"), "--card", c, "--plan", str(plan)])
         parts.append(f"# Engine map: card {c}\n\n" + (r.stdout if r.returncode == 0 else f"(no engine map: {r.stderr.strip()})\n"))
     variants = run([sys.executable, str(HERE / "api_map.py")]).stdout
@@ -211,7 +216,8 @@ def main():
         parts.append(f"# API flow: Command::{cmd}\n\n" + r.stdout)
     map_text = "\n".join(parts)
     map_path.write_text(map_text)
-    size = run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", ",".join(cards), "--plan", str(plan)]).stdout.rstrip()
+    size = (run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", ",".join(ported), "--plan", str(plan)]).stdout.rstrip()
+            if ported else "")
     head = "\n".join(map_text.splitlines()[:MAP_LINES])
 
     out = []
@@ -230,10 +236,14 @@ def main():
     if named:
         w("API flows appended to the map (key, `Command`, plan arm, prompts, answers, `ActionAst`, sim handler): "
           + ", ".join(f"`{n}`" for n in named) + ". Run `python3 scripts/plan/api_map.py --flow <Command>` again after you change one.\n")
-    w("Size of the batch:\n")
-    w(size + "\n")
-    w(f"First {MAP_LINES} lines of the map:\n")
-    w("```\n" + head + "\n```\n")
+    if ported:
+        w("Size of the batch:\n")
+        w(size + "\n")
+    else:
+        w(f"Card{'s' if len(cards) > 1 else ''} {', '.join(cards)} port{'' if len(cards) > 1 else 's'} no C function: no engine map, no size table.\n")
+    if ported:
+        w(f"First {MAP_LINES} lines of the map:\n")
+        w("```\n" + head + "\n```\n")
     w("## Read once\n")
     w("- `docs/workflow.md`.")
     for s in SECTIONS:
