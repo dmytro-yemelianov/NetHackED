@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 447 | 229 |
+| all | 5099 | 1661 | 456 | 244 |
 
 ## By area
 
@@ -18,9 +18,9 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 57 | 23 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 39 | 21 |
-| items | 1303 | 541 | 209 | 116 |
-| levelgen | 586 | 122 | 6 | 3 |
-| monsters | 462 | 184 | 54 | 18 |
+| items | 1303 | 541 | 212 | 118 |
+| levelgen | 586 | 122 | 7 | 3 |
+| monsters | 462 | 184 | 59 | 31 |
 | world | 648 | 322 | 55 | 32 |
 
 ## By file
@@ -33,7 +33,7 @@ Referenced is not the same as ported exactly.
 | artifact.c | items | 76 | 23 | 1 | 0 |
 | attrib.c | hero | 34 | 13 | 10 | 8 |
 | ball.c | world | 17 | 7 | 0 | 0 |
-| bones.c | levelgen | 16 | 6 | 1 | 1 |
+| bones.c | levelgen | 16 | 6 | 2 | 1 |
 | botl.c | interface | 76 | 9 | 0 | 0 |
 | calendar.c | interface | 11 | 0 | 0 | 0 |
 | cfgfiles.c | interface | 92 | 5 | 0 | 0 |
@@ -75,7 +75,7 @@ Referenced is not the same as ported exactly.
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 3 | 2 |
 | mail.c | interface | 9 | 4 | 0 | 0 |
-| makemon.c | monsters | 41 | 18 | 13 | 3 |
+| makemon.c | monsters | 41 | 18 | 15 | 13 |
 | mcastu.c | combat | 26 | 24 | 2 | 1 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
 | mhitm.c | combat | 22 | 17 | 4 | 2 |
@@ -84,7 +84,7 @@ Referenced is not the same as ported exactly.
 | mklev.c | levelgen | 57 | 22 | 2 | 1 |
 | mkmap.c | levelgen | 14 | 3 | 0 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 1 | 0 |
-| mkobj.c | items | 99 | 23 | 12 | 8 |
+| mkobj.c | items | 99 | 23 | 12 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 0 | 0 |
 | mon.c | monsters | 129 | 47 | 17 | 6 |
 | mondata.c | monsters | 59 | 3 | 0 | 0 |
@@ -92,7 +92,7 @@ Referenced is not the same as ported exactly.
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
 | mthrowu.c | combat | 28 | 16 | 3 | 1 |
-| muse.c | monsters | 44 | 25 | 3 | 0 |
+| muse.c | monsters | 44 | 25 | 6 | 3 |
 | music.c | items | 14 | 9 | 0 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
@@ -111,7 +111,7 @@ Referenced is not the same as ported exactly.
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
 | questpgr.c | hero | 21 | 3 | 0 | 0 |
-| read.c | items | 62 | 39 | 11 | 8 |
+| read.c | items | 62 | 39 | 12 | 9 |
 | rect.c | levelgen | 10 | 1 | 0 | 0 |
 | region.c | world | 33 | 6 | 0 | 0 |
 | report.c | interface | 10 | 1 | 0 | 0 |
@@ -125,7 +125,7 @@ Referenced is not the same as ported exactly.
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
 | shk.c | items | 137 | 47 | 1 | 1 |
-| shknam.c | items | 17 | 7 | 0 | 0 |
+| shknam.c | items | 17 | 7 | 1 | 0 |
 | sit.c | items | 7 | 7 | 2 | 2 |
 | sounds.c | interface | 28 | 15 | 0 | 0 |
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
@@ -156,7 +156,7 @@ Referenced is not the same as ported exactly.
 | worm.c | combat | 27 | 3 | 0 | 0 |
 | worn.c | items | 27 | 3 | 1 | 0 |
 | write.c | items | 4 | 1 | 0 | 0 |
-| zap.c | items | 85 | 53 | 17 | 9 |
+| zap.c | items | 85 | 53 | 18 | 9 |
 
 ## Regex-fallback files
 

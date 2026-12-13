@@ -11,7 +11,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Damage types (AD_*) | 47 | 43 | 91% |
 | Objects: wands | 25 | 12 | 48% |
 | Objects: potions | 26 | 6 | 23% |
-| Objects: scrolls | 23 | 3 | 13% |
+| Objects: scrolls | 23 | 2 | 8% |
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
@@ -159,7 +159,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SCR_ENCHANT_ARMOR` | scroll of enchant armor | ❌ |
 | `SCR_DESTROY_ARMOR` | scroll of destroy armor | ❌ |
 | `SCR_CONFUSE_MONSTER` | scroll of confuse monster | ❌ |
-| `SCR_SCARE_MONSTER` | scroll of scare monster | ✅ |
+| `SCR_SCARE_MONSTER` | scroll of scare monster | ❌ |
 | `SCR_REMOVE_CURSE` | scroll of remove curse | ✅ |
 | `SCR_ENCHANT_WEAPON` | scroll of enchant weapon | ❌ |
 | `SCR_CREATE_MONSTER` | scroll of create monster | ❌ |

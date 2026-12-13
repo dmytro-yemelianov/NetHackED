@@ -345,6 +345,18 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
             out.push(diff(kind, format!("sq {x},{y} {n}")));
         }
     }
+    // the level's own parts: its rooms, stairs and teleport ban
+    let (g, e) = (&got.level, &l.world.level);
+    for (name, same) in [
+        ("rooms", g.rooms == e.rooms),
+        ("stairs_up", g.stairs_up == e.stairs_up),
+        ("stairs_down", g.stairs_down == e.stairs_down),
+        ("noteleport", g.no_teleport == e.no_teleport),
+    ] {
+        if !same {
+            out.push(diff(DiffKind::Square, format!("level {name}")));
+        }
+    }
     out.extend(ch.orphans.iter().map(|t| diff(DiffKind::Object, t.clone())));
     if ch.hero && !l.hero.is_empty() {
         for n in compare_hero(&hero_fields(got), &l.hero) {
