@@ -589,18 +589,7 @@ impl SimulationWorld {
             && self.vibrating_square == Some(player.coord)
         {
             if nethacked_core::is_sanctum_accessible(self.ritual_progress) {
-                let from_depth = self.depth;
-                self.pack_current_level();
-                self.depth = 6;
-                let gen_events = self.unpack_or_generate_level(BranchId::Gehennom, 6);
-                events.extend(gen_events);
-
-                self.arrive_at(self.level.stairs_up, &mut events);
-
-                events.push(GameEvent::LevelChanged {
-                    from_depth,
-                    to_depth: self.depth,
-                });
+                self.goto_level(BranchId::Gehennom, 6, true, &mut events);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::portal_moloch_sanctum(self.locale).into(),
                 });
@@ -651,18 +640,7 @@ impl SimulationWorld {
                     }
                 }
 
-                let from_depth = self.depth;
-                self.pack_current_level();
-                self.depth += 1;
-                let gen_events = self.unpack_or_generate_level(self.current_branch, self.depth);
-                events.extend(gen_events);
-
-                self.arrive_at(self.level.stairs_up, &mut events);
-
-                events.push(GameEvent::LevelChanged {
-                    from_depth,
-                    to_depth: self.depth,
-                });
+                self.goto_level(self.current_branch, self.depth + 1, true, &mut events);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::descend_deeper(self.shown_level(), self.locale),
                 });
@@ -673,19 +651,7 @@ impl SimulationWorld {
                 level,
                 up: false,
             } => {
-                let from_depth = self.depth;
-                self.pack_current_level();
-                self.current_branch = branch;
-                self.depth = level;
-                let gen_events = self.unpack_or_generate_level(branch, level);
-                events.extend(gen_events);
-
-                self.arrive_at(self.level.stairs_up, &mut events);
-
-                events.push(GameEvent::LevelChanged {
-                    from_depth,
-                    to_depth: self.depth,
-                });
+                self.goto_level(branch, level, true, &mut events);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::enter_branch(
                         &format!("{branch:?}"),
@@ -769,19 +735,7 @@ impl SimulationWorld {
                             _ => None,
                         };
                         if let Some(pushed_depth) = pushed.filter(|&p| p != self.depth) {
-                            let from_depth = self.depth;
-                            self.pack_current_level();
-                            self.depth = pushed_depth;
-                            let gen_events =
-                                self.unpack_or_generate_level(BranchId::Gehennom, self.depth);
-                            events.extend(gen_events);
-
-                            self.arrive_at(self.level.stairs_up, &mut events);
-
-                            events.push(GameEvent::LevelChanged {
-                                from_depth,
-                                to_depth: self.depth,
-                            });
+                            self.goto_level(BranchId::Gehennom, pushed_depth, true, &mut events);
                             events.push(GameEvent::LogMessage {
                                 text: nethacked_i18n::Messages::mysterious_force_pushes(
                                     pushed_depth,
@@ -793,18 +747,7 @@ impl SimulationWorld {
                         }
                     }
 
-                    let from_depth = self.depth;
-                    self.pack_current_level();
-                    self.depth -= 1;
-                    let gen_events = self.unpack_or_generate_level(self.current_branch, self.depth);
-                    events.extend(gen_events);
-
-                    self.arrive_at(self.level.stairs_down, &mut events);
-
-                    events.push(GameEvent::LevelChanged {
-                        from_depth,
-                        to_depth: self.depth,
-                    });
+                    self.goto_level(self.current_branch, self.depth - 1, false, &mut events);
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::ascend_to_level(
                             self.shown_level(),
@@ -838,19 +781,7 @@ impl SimulationWorld {
                         branch: self.current_branch,
                         depth: self.depth,
                     }) {
-                        let from_depth = self.depth;
-                        self.pack_current_level();
-                        self.current_branch = parent.branch;
-                        self.depth = parent.depth;
-                        let gen_events = self.unpack_or_generate_level(parent.branch, parent.depth);
-                        events.extend(gen_events);
-
-                        self.arrive_at(self.level.stairs_down, &mut events);
-
-                        events.push(GameEvent::LevelChanged {
-                            from_depth,
-                            to_depth: self.depth,
-                        });
+                        self.goto_level(parent.branch, parent.depth, false, &mut events);
                         events.push(GameEvent::LogMessage {
                             text: nethacked_i18n::Messages::return_to_branch_level(
                                 &format!("{:?}", parent.branch),
@@ -885,19 +816,7 @@ impl SimulationWorld {
                     }
                 }
 
-                let from_depth = self.depth;
-                self.pack_current_level();
-                self.current_branch = branch;
-                self.depth = level;
-                let gen_events = self.unpack_or_generate_level(branch, level);
-                events.extend(gen_events);
-
-                self.arrive_at(self.level.stairs_down, &mut events);
-
-                events.push(GameEvent::LevelChanged {
-                    from_depth,
-                    to_depth: self.depth,
-                });
+                self.goto_level(branch, level, false, &mut events);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::return_to_branch_level(
                         &format!("{branch:?}"),
@@ -919,6 +838,7 @@ impl SimulationWorld {
 }
 
 mod arrive;
+mod goto;
 mod room_loot;
 
 #[cfg(all(test, feature = "oracle"))]
