@@ -641,3 +641,40 @@ fn an_object_made_without_an_id_is_a_difference_on_the_floor_and_in_a_pack() {
         assert_eq!(r.agreed, 0, "pack {in_pack}: {}", r.summary());
     }
 }
+
+// A trap's `seen` and an engraving's `type`, and the trap types of the engine.
+
+/// A world with one lit room square carrying `extra` on a `sq` line.
+fn world_with_sq(extra: &str) -> nethacked_sim::SimulationWorld {
+    let text = format!("level begin depth=1 cols=80 rows=21 nroom=0 flags={{}}\nsq 5 5 typ=25 flags=0 lit=1 {extra}");
+    world_from_trace(&oracle::parse(&text).expect("lines"))
+}
+
+fn sq_fields_of(text: &str) -> oracle::Fields {
+    let line = StateLine::parse("sq", &format!("5 5 {text}")).expect("a line");
+    line.fields
+}
+
+#[test]
+fn a_trap_seen_or_not_and_an_engravings_type_are_compared() {
+    use nethacked_types::Coord;
+    let c = Coord::new_unchecked(5, 5);
+    let w = world_with_sq(r#"trap={"ttyp":11,"seen":0}"#);
+    let mut want = sq_fields_of(r#"typ=25 flags=0 lit=1 trap={"ttyp":11,"seen":1}"#);
+    assert_eq!(oracle::sq_diff(&w, c, &want), vec!["trap".to_string()]);
+    want = sq_fields_of(r#"typ=25 flags=0 lit=1 trap={"ttyp":11,"seen":0}"#);
+    assert!(oracle::sq_diff(&w, c, &want).is_empty());
+    let w = world_with_sq(r#"engr={"text":"x","type":1}"#);
+    let want = sq_fields_of(r#"typ=25 flags=0 lit=1 engr={"text":"x","type":3}"#);
+    assert_eq!(oracle::sq_diff(&w, c, &want), vec!["engr".to_string()]);
+}
+
+#[test]
+fn sleeping_gas_and_polymorph_traps_are_placed() {
+    use nethacked_types::{Coord, TrapType};
+    for (ttyp, kind) in [(8, TrapType::SleepingGas), (22, TrapType::Polymorph)] {
+        let w = world_with_sq(&format!(r#"trap={{"ttyp":{ttyp},"seen":0}}"#));
+        let t = w.level.traps.get(&Coord::new_unchecked(5, 5)).expect("the trap is placed");
+        assert_eq!(t.trap_type, kind);
+    }
+}

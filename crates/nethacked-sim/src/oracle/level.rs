@@ -18,10 +18,11 @@ use crate::world::SimulationWorld;
 const SQ_KEYS: [&str; 7] = ["typ", "flags", "lit", "trap", "engr", "pile", "region"];
 
 /// C `ttyp` and the engine's trap type (trap.h:60-81).
-const TRAPS: [(i64, TrapType); 11] = [
+const TRAPS: [(i64, TrapType); 13] = [
     (1, TrapType::Arrow),
     (2, TrapType::Dart),
     (3, TrapType::RockFall),
+    (8, TrapType::SleepingGas),
     (9, TrapType::Rust),
     (10, TrapType::Fire),
     (11, TrapType::Pit),
@@ -30,6 +31,7 @@ const TRAPS: [(i64, TrapType); 11] = [
     (16, TrapType::LevelTeleport),
     (18, TrapType::Web),
     (21, TrapType::AntiMagic),
+    (22, TrapType::Polymorph),
 ];
 
 fn align_mask(a: Alignment) -> i64 {
@@ -335,7 +337,12 @@ impl Loader {
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_string();
-        let medium = match e.get("type").and_then(Value::as_i64).unwrap_or(1) {
+        let kind = e.get("type").and_then(Value::as_i64).unwrap_or(1);
+        if kind > 4 {
+            // C's ENGR_BLOOD and HEADSTONE: the engine has dust, carved, burned and marked
+            self.skip("sq", "engr.type (blood and headstone are held as dust)");
+        }
+        let medium = match kind {
             2 => EngravingMedium::Carved(0),
             3 => EngravingMedium::Burned,
             4 => EngravingMedium::Marked(0),
@@ -395,7 +402,7 @@ pub fn sq_fields(w: &SimulationWorld, c: Coord) -> Fields {
 /// The names of the fields of a square that differ from its model: the
 /// terrain by `Tile` (not by C's number), the trap and engraving by what the
 /// engine holds of them.
-pub(super) fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
+pub fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     let got = sq_fields(w, c);
     let mut out = Vec::new();
     let up = c == w.level.stairs_up;
@@ -412,9 +419,14 @@ pub(super) fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<Stri
         if zero(g) && zero(m) {
             return true;
         }
+        let (g, m) = (g.unwrap_or(&Value::Null), m.unwrap_or(&Value::Null));
+        let of = |v: &Value, f: &str| v.get(f).cloned().unwrap_or(0.into());
         match k {
-            "trap" => g.and_then(|g| g.get("ttyp")) == m.and_then(|m| m.get("ttyp")),
-            _ => g.and_then(|g| g.get("text")) == m.and_then(|m| m.get("text")),
+            "trap" => ["ttyp", "seen"].iter().all(|f| of(g, f) == of(m, f)),
+            _ => {
+                let held = |v: &Value| of(v, "type").as_i64().map_or(1, |t| if t > 4 { 1 } else { t });
+                of(g, "text") == of(m, "text") && held(g) == held(m)
+            }
         }
     };
     out.extend(
