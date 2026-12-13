@@ -13,7 +13,7 @@ des.map({ x = 5, y = 2, map = [[
 |.........|
 |.........|
 -----------
-         ]] });
+           ]] });
 des.region({ region = {1,1,9,5}, lit = 1, type = "ordinary", irregular = false });
 des.teleport_region({ region = {7,5,7,5}, region_islev = true, dir = "both" });
 des.finalize_level();
