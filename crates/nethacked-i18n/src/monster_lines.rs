@@ -3,9 +3,11 @@
 //! for what they pick up and eat.
 
 mod create;
+mod death;
 mod gear;
 mod meal;
 
 pub use create::Near;
+pub use death::GolemEnd;
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use meal::{Fading, MealGift, MealSound};

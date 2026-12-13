@@ -191,11 +191,19 @@ pub(super) fn killed<E>(
     let Some(defender) = actors.actor(defender_id)? else {
         return Ok(());
     };
-    hero.record_kill()?;
-    award_experience(&defender, hero, session)?;
     let def = session.ruleset.monster_for_actor(&defender);
     let spotted = !session.unspotted.contains(&defender_id);
     let view = crate::monnam::view_of(session.ruleset, &defender, spotted);
+    if objects.defers_kill_drops() && defender_id != player {
+        // the hero's world: C's xkilled, after the zap and without this line
+        crate::world::say(events, &crate::combat::you_kill(&view, def, session.locale));
+        return Ok(objects.defer_kill_drop(KillDrop {
+            defender,
+            artifact: None,
+        })?);
+    }
+    hero.record_kill()?;
+    award_experience(&defender, hero, session)?;
     crate::world::say(events, &crate::combat::you_kill(&view, def, session.locale));
     if defender_id == player {
         return Ok(());
@@ -209,7 +217,6 @@ pub(super) fn killed<E>(
         || def.is_some_and(|m| m.msound == MonsterSound::Guardian);
     let priest =
         def.is_some_and(|m| m.is_priest()) || defender.name.to_ascii_lowercase().contains("priest");
-    let mut quest_artifact = None;
     let limit = alignlim(clock.turn()?);
     let alignment = actors
         .actor(player)?
@@ -247,9 +254,7 @@ pub(super) fn killed<E>(
             "healer" => ItemKindId::ART_STAFF_OF_AESCULAPIUS,
             _ => ItemKindId::ART_ORB_OF_DETECTION,
         };
-        if objects.defers_kill_drops() {
-            quest_artifact = Some(artifact);
-        } else if let Some(item) = session.ruleset.create_item_record_by_id(
+        if let Some(item) = session.ruleset.create_item_record_by_id(
             artifact,
             ItemLocation::Floor(defender.coord),
             Buc::Blessed,
@@ -263,14 +268,6 @@ pub(super) fn killed<E>(
                 session.locale,
             ),
         });
-    }
-    if objects.defers_kill_drops() {
-        // the hero's world makes the nemesis's artifact and the corpse
-        // with `mksobj`, once the zap is over
-        return Ok(objects.defer_kill_drop(KillDrop {
-            defender,
-            artifact: quest_artifact,
-        })?);
     }
     let (ctx, monster_ctx) = birth_context(
         actors.actor(player)?.as_ref(),

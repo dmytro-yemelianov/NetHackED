@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 pub use nethacked_types::{ActorId, ItemDefinition, ItemId, LevelId};
 
 mod mon_state;
-pub use mon_state::{fmon_order, spawn_newest, Edog, MApType, MCoord, MSpeed, MonState};
+pub use mon_state::*; // the state, fmon's order, MON_DETACH
 mod obj_state;
 pub use obj_state::{HowLost, ObjState};
 mod slots;
@@ -203,12 +203,12 @@ impl SavedMonsterTraits {
     /// C mkobj.c:2157–2193 keeps zero HP and clamps a drained maximum/current HP.
     pub fn from_actor(actor: &ActorRecord, base_level: u32) -> Self {
         let mut actor = actor.clone();
-        // C MON_NOWEP (mkobj.c:2176) and MON_DETACH (mkobj.c:2192): no handle
-        actor.mon.mw = None;
+        actor.mon.mw = None; // C MON_NOWEP (mkobj.c:2176): no handle
         if actor.max_hp <= base_level {
             actor.max_hp = base_level.saturating_add(1);
         }
         actor.hp = actor.hp.min(actor.max_hp);
+        actor.mon.mstate &= !MON_DETACH; // mkobj.c:2192
         Self { actor }
     }
 }

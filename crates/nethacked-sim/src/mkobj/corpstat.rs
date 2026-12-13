@@ -1,14 +1,14 @@
 //! Objects made for a place or a monster (C `mkobj.c`): gold, oil, corpses
 //! and statues.
 
-use nethacked_arena::{ActorRecord, ItemId, ItemLocation, SavedMonsterTraits};
+use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation, SavedMonsterTraits};
 use nethacked_core::level_depth;
 use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
 use nethacked_data::monsters::CorpseTimeoutPolicy;
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as M};
 use nethacked_types::{Coord, ItemClass};
 
-use super::species::Mndx;
+use super::species::{Mndx, TAINT_AGE};
 use super::MAX_OIL_IN_FLASK;
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
 use crate::world::SimulationWorld;
@@ -132,25 +132,27 @@ impl SimulationWorld {
         id
     }
 
-    /// What a kill leaves where the monster stood: its corpse, or a gold
-    /// golem's gold. `None` for a species that leaves nothing. Not modelled:
-    /// the special drops of dragons, unicorns, the other golems and the long
-    /// worm, `oname` of a given name, `bypass_obj`, burying, and `stackobj`
-    /// (M5, K1).
+    /// C `make_corpse(mtmp, CORPSTAT_NONE)`: what the dead monster `mon`
+    /// leaves where it stood: its corpse, a zombie's or mummy's old one of its
+    /// living kind, or a gold golem's gold. `None` for a species that leaves
+    /// nothing. Not modelled: the special drops of dragons, unicorns, the other
+    /// golems, the puddings and the long worm, `oname` of a given name,
+    /// `bypass_obj`, burying, and `stackobj` (M5b, M6).
     // C: mon.c make_corpse
-    pub(crate) fn make_corpse(&mut self, mtmp: &ActorRecord) -> Option<ItemId> {
+    pub fn make_corpse(&mut self, mon: ActorId) -> Option<ItemId> {
+        let mtmp = self.arena.actors.get(mon)?.clone();
         let rules = std::sync::Arc::clone(&self.ruleset);
-        let def = rules.monster_for_actor(mtmp)?;
+        let def = rules.monster_for_actor(&mtmp)?;
         let id = if def.id == Some(M::GOLD_GOLEM) {
             // good luck gives more coins
             let amount = 200 - self.rnl(101);
             self.mkgold(amount, mtmp.coord)
         } else {
-            self.kill_corpse(mtmp, def)?
+            self.kill_corpse(&mtmp, def)?
         };
         // an unseen monster's corpse stays unseen. What mksobj made is unseen
         // already; the gold may have joined a pile that the hero knows
-        if self.blind() && !self.sensemon(mtmp) {
+        if self.blind() && !self.sensemon(&mtmp) {
             self.clear_dknown(id);
         }
         Some(id)
@@ -184,6 +186,12 @@ impl SimulationWorld {
             Some(mtmp.coord),
             flags,
         );
+        if undead {
+            // this is an *OLD* corpse
+            let item = &mut self.arena.items[id];
+            item.obj.age -= TAINT_AGE + 1;
+            item.corpse_age += TAINT_AGE as u32 + 1;
+        }
         Some(id)
     }
 
@@ -203,13 +211,22 @@ impl SimulationWorld {
         Some(id)
     }
 
-    /// A kill that a wand made, applied after the zap: the nemesis's
-    /// artifact, then the corpse.
-    pub(crate) fn leave_kill_drop(&mut self, drop: crate::actions::wand::ports::KillDrop) {
-        if let Some(art) = drop.artifact {
-            self.drop_nemesis_artifact(art, drop.defender.coord);
+    /// A kill that a wand made, after the zap: C's `xkilled`, without its
+    /// line, which the zap gave. The monster is the one of the same birth.
+    // C: zap.c bhitm (killed)
+    pub(crate) fn leave_kill_drop(
+        &mut self,
+        drop: crate::actions::wand::ports::KillDrop,
+        events: &mut Vec<crate::events::GameEvent>,
+    ) {
+        let birth = drop.defender.mon.birth;
+        let mon = self
+            .fmon()
+            .into_iter()
+            .find(|id| self.arena.actors[*id].mon.birth == birth);
+        if let Some(mon) = mon {
+            self.xkilled(mon, crate::mdeath::XKILL_NOMSG, events);
         }
-        self.make_corpse(&drop.defender);
     }
 
     /// The species its caller wants instead of the drawn one; a corpse that

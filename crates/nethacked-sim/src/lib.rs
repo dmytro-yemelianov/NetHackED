@@ -27,7 +27,7 @@ mod killer;
 mod lregion;
 pub mod makemon;
 mod mattack;
-mod mdeath;
+pub mod mdeath;
 mod memory;
 pub mod mgear;
 mod mhitu_effects;

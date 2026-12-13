@@ -6,12 +6,9 @@ use nethacked_core::{
         is_melee_attack, mattacku_die, mhitm_to_hit, monster_attack_damage, monster_attack_hits,
         monster_hit_damage, monster_to_hit_value, resisted,
     },
-    mines::clamp_luck,
-    peace::{adjalign, alignlim, A_NONE},
-    religion::clamp_favor,
-    QuestProgress,
+    peace::{adjalign, alignlim},
 };
-use nethacked_data::{monsters::MonsterSound, ItemKindId};
+use nethacked_data::monsters::MonsterSound;
 use nethacked_i18n::monnam::{mon_nam, monnam_cap, MonsterView};
 use nethacked_types::{Attack, AttackType, DamageType, Locale};
 
@@ -144,6 +141,8 @@ impl SimulationWorld {
             }
         } else if lethal {
             self.on_actor_killed(attacker_id, defender_id, events);
+            // an amulet may have saved it
+            lethal = self.arena.actors[defender_id].hp == 0;
         }
         self.attacked_hero(defender_id, events);
         lethal
@@ -185,127 +184,28 @@ impl SimulationWorld {
         }
     }
 
-    /// Centralized actor death resolution (C `mon.c:3676-3726`).
-    ///
-    /// Handles conduct kill tracking, quest leader / nemesis / guardian kill
-    /// penalties and rewards, temple priest divine protection cancellation,
-    /// tame / peaceful / hostile alignment adjustments via C `adjalign`,
-    /// quest artifact generation, corpse spawning, then the hero's experience.
+    /// A blow, a missile or a spell of `attacker` killed `defender`: C's
+    /// `xkilled` when the hero struck, else `monkilled` (mhitm.c
+    /// `mdamagem`), after which the killer may grow up.
+    // C: uhitm.c hmon_hitmon_msg_hit; mhitm.c mdamagem
     pub fn on_actor_killed(
         &mut self,
         attacker_id: ActorId,
         defender_id: ActorId,
         events: &mut Vec<GameEvent>,
     ) {
-        let Some(defender) = self.arena.actors.get(defender_id).cloned() else {
+        if self.arena.actors.get(defender_id).is_none() || defender_id == self.player_id {
             return;
-        };
-        if attacker_id == self.player_id {
-            nethacked_core::conducts::record_kill(&mut self.conducts);
-        }
-        self.say_killed(attacker_id, &defender, events);
-        self.record_monster_death(&defender);
-        if defender_id != self.player_id {
-            let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-            let mdef = self.ruleset.monster_for_actor(&defender);
-            // C mon.c:3684 tests `m_id == quest_status.leader_m_id`: only the
-            // hero's own quest leader, not any MS_LEADER monster (the Tourist
-            // nemesis, Master of Thieves, is MS_LEADER).
-            let is_leader = defender.name.eq_ignore_ascii_case(quest_cfg.leader_name);
-            let is_nemesis = defender.name.eq_ignore_ascii_case(quest_cfg.nemesis_name)
-                || mdef.is_some_and(|m| m.msound == MonsterSound::Nemesis);
-            // C mon.c:3691/3694 classify the alignment adjustment by `msound`
-            // alone, so the MS_LEADER Tourist nemesis gets no "Real good!" bonus.
-            let align_nemesis = mdef.is_some_and(|m| m.msound == MonsterSound::Nemesis);
-            let is_guardian = defender.name.eq_ignore_ascii_case(quest_cfg.guardian_name)
-                || mdef.is_some_and(|m| m.msound == MonsterSound::Guardian);
-            let is_priest = mdef.is_some_and(|m| m.is_priest())
-                || defender.name.to_ascii_lowercase().contains("priest");
-
-            if attacker_id == self.player_id {
-                let lim = alignlim(self.scheduler.turn);
-                let hero_align = self.hero_alignment();
-
-                if is_leader {
-                    // REAL BAD! mon.c:3678
-                    let penalty = -(self.alignment_record + lim / 2);
-                    self.alignment_record = adjalign(self.alignment_record, penalty, lim);
-                    self.divine_state.favor = clamp_favor(self.divine_state.favor - 7);
-                    self.player_luck = clamp_luck(self.player_luck - 20);
-                    self.quest_state.killed_leader = true;
-                    let probably = self.quest_state.progress == QuestProgress::Completed;
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::bad_idea(probably, self.locale).into(),
-                    });
-                    self.anger_quest_guardians();
-                } else if align_nemesis {
-                    // Real good! mon.c:3691
-                    if !self.quest_state.killed_leader {
-                        self.alignment_record = adjalign(self.alignment_record, lim / 4, lim);
-                    }
-                } else if is_guardian {
-                    // Bad mon.c:3689
-                    self.alignment_record = adjalign(self.alignment_record, -(lim / 8), lim);
-                    self.divine_state.favor = clamp_favor(self.divine_state.favor - 1);
-                    self.player_luck = clamp_luck(self.player_luck - 4);
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::bad_idea(true, self.locale).into(),
-                    });
-                } else if is_priest {
-                    // C mon.c:3697-3705
-                    let coaligned = defender.alignment == hero_align;
-                    let adj = if coaligned { -2 } else { 2 };
-                    self.alignment_record = adjalign(self.alignment_record, adj, lim);
-                    if coaligned {
-                        self.divine_protection = 0;
-                    }
-                    let maligntyp = mdef.map(|m| m.maligntyp).unwrap_or(0);
-                    if maligntyp == A_NONE || defender.name.to_ascii_lowercase().contains("moloch")
-                    {
-                        self.alignment_record = adjalign(self.alignment_record, lim / 4, lim);
-                    }
-                } else if defender.is_tame {
-                    // C mon.c:3706
-                    self.alignment_record = adjalign(self.alignment_record, -15, lim);
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::distant_thunder(self.locale).into(),
-                    });
-                } else if defender.is_peaceful {
-                    // C mon.c:3722
-                    self.alignment_record = adjalign(self.alignment_record, -5, lim);
-                }
-
-                // C mon.c:3725: malign was already adjusted for u.ualign.type and randomization
-                self.alignment_record = adjalign(self.alignment_record, defender.malign, lim);
-            }
-
-            if is_nemesis {
-                nethacked_core::attack_nemesis(&mut self.quest_state, 9999);
-                let art_id = match quest_cfg.role_name.to_lowercase().as_str() {
-                    "valkyrie" => ItemKindId::ART_ORB_OF_FATE,
-                    "wizard" => ItemKindId::ART_EYE_OF_THE_AETHIOPICA,
-                    "barbarian" => ItemKindId::ART_HEART_OF_AHRIMAN,
-                    "knight" => ItemKindId::ART_MAGIC_MIRROR_OF_MERLIN,
-                    "monk" => ItemKindId::ART_EYES_OF_THE_OVERWORLD,
-                    "rogue" => ItemKindId::ART_MASTER_KEY_OF_THIEVERY,
-                    "tourist" => ItemKindId::ART_YENDORIAN_EXPRESS_CARD,
-                    "healer" => ItemKindId::ART_STAFF_OF_AESCULAPIUS,
-                    _ => ItemKindId::ART_ORB_OF_DETECTION,
-                };
-                self.drop_nemesis_artifact(art_id, defender.coord);
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::quest_nemesis_defeat(
-                        quest_cfg.nemesis_name,
-                        quest_cfg.artifact_name,
-                        self.locale,
-                    ),
-                });
-            }
-
-            self.make_corpse(&defender);
         }
         if attacker_id == self.player_id {
-            self.award_kill_experience(&defender, events); // C xkilled: after the corpse
+            self.xkilled(defender_id, crate::mdeath::XKILL_GIVEMSG, events);
+            return;
+        }
+        let how = crate::mdeath::KilledHow::Attack(DamageType::Phys);
+        self.monkilled(defender_id, Some(""), how, events);
+        let dead = self.arena.actors[defender_id].hp == 0;
+        if dead && attacker_id != defender_id && self.arena.actors.get(attacker_id).is_some() {
+            self.grow_up(attacker_id, Some(defender_id), events);
         }
     }
 
