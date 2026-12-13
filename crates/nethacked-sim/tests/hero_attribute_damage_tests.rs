@@ -126,9 +126,13 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                         // exercise(A_DEX) each draw rn2(19).
                         let _ = expected_rng.random_range(0..19u32);
                         let roll = expected_rng.random_range(1..=20u32);
-                        world.arena.actors.get_mut(target).unwrap().ac = roll as i32
-                            - (1 + 3 + enchant + skill_hit + abon + hitbon)
+                        // C `find_mac` reads the armor class of the species (F1):
+                        // the to-hit sum is brought to the roll by `u.uhitinc`
+                        let want = roll as i32 - (1 + 3 + enchant + skill_hit + abon + hitbon)
                             + i32::from(hit);
+                        let species = world.ruleset.monster_for_actor(&world.arena.actors[target]);
+                        let own = species.map_or(0, |d| d.ac);
+                        world.progress.uhitinc = want - own;
                         let damage = if hit {
                             let _ = expected_rng.random_range(0..19u32);
                             // dmgval clamps a negative enchantment's die at 0
@@ -211,7 +215,9 @@ fn polymorphed_hero_does_not_receive_stored_strength_damage() {
         max_hp: 20,
         duration: 100,
     });
-    world.arena.actors.get_mut(target).unwrap().ac = 30;
+    // a sure hit as against armor class 30: `find_mac` reads the species' (F1)
+    let species = world.ruleset.monster_for_actor(&world.arena.actors[target]);
+    world.progress.uhitinc = 30 - species.map_or(0, |d| d.ac);
     world.rng = SeedableRng::seed_from_u64(37);
     let mut expected_rng = world.rng.clone();
     let _ = expected_rng.random_range(1..=20u32);
