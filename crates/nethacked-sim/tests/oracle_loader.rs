@@ -494,3 +494,61 @@ fn an_artifact_keeps_its_number() {
         "Sunsword is artifact 20"
     );
 }
+
+// A field that a later line does not list has not changed.
+
+#[test]
+fn a_pack_line_without_mw_keeps_the_weapon_in_the_monsters_hand() {
+    let t = oracle::load("items-wear-mithril");
+    let mut l = oracle::Loader::new(&t);
+    let hand = |l: &oracle::Loader| {
+        let id = l.actor(65)?;
+        let w = l.world.arena.actors[id].mon.mw?;
+        Some(l.world.arena.items[w].obj.o_id)
+    };
+    let mut checked = 0;
+    for e in &t.events {
+        let before = hand(&l);
+        l.apply_event(e);
+        let TraceEvent::State { tag, text } = e else {
+            continue;
+        };
+        if tag == "mon"
+            && text.starts_with("65 ")
+            && text.contains("minvent=")
+            && !text.contains("mw=")
+        {
+            if let Some(o_id) = before {
+                assert_eq!(hand(&l), Some(o_id), "{text}");
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 0, "the trace has such a line");
+}
+
+#[test]
+fn a_hero_pack_line_leaves_the_slots_on_the_items_of_the_new_pack() {
+    use nethacked_data::WornMask;
+    let t = oracle::load("walk-unseen");
+    let mut l = oracle::Loader::new(&t);
+    let mut packs = 0;
+    for e in &t.events {
+        l.apply_event(e);
+        if matches!(e, TraceEvent::State { tag, text } if tag == "hero" && text.contains("pack=")) {
+            packs += 1;
+            let sword = l
+                .world
+                .worn()
+                .slot(WornMask::W_WEP)
+                .expect("the wielded weapon");
+            assert_eq!(l.world.arena.items[sword].obj.o_id, 51);
+            let carried = l.world.arena.items_carried_by(l.world.player_id);
+            assert!(
+                carried.contains(&sword),
+                "the slot holds an item of the pack"
+            );
+        }
+    }
+    assert!(packs >= 2, "the trace replaces the pack more than once");
+}
