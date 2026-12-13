@@ -219,10 +219,7 @@ impl SimulationWorld {
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
 
-        let mut actor_map = std::collections::HashMap::new();
-        for (old, m) in stored.monsters {
-            actor_map.insert(old, self.arena.spawn_actor(m));
-        }
+        let actor_map = self.restore_monsters(stored.monsters);
         let mut item_map = std::collections::HashMap::new();
         let mut spawned = Vec::with_capacity(stored.items.len());
         // oldest first, so that each pile and pack keeps its order
@@ -249,6 +246,7 @@ impl SimulationWorld {
                 };
             }
         }
+        self.restore_wielded_by_monsters(actor_map.values().copied());
         for (old, cost) in stored.unpaid_items {
             if let Some(new) = item_map.get(&old) {
                 self.unpaid_items.push((*new, cost));

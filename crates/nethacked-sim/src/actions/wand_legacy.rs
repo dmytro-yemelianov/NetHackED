@@ -215,7 +215,7 @@ impl Actors for LegacyActors<'_> {
             .collect()
     }
     fn spawn_initialized(&mut self, actor: ActorRecord) -> ActorId {
-        self.actors.insert(actor)
+        nethacked_arena::spawn_newest(self.actors, actor)
     }
     fn force_hostile_malign(&mut self, id: ActorId, malign: i32) {
         if let Some(actor) = self.actors.get_mut(id) {

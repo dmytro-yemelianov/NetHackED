@@ -15,6 +15,7 @@ pub mod end;
 pub mod events;
 mod exercise;
 mod experience;
+pub mod fmon;
 pub mod helpless;
 mod hunger;
 mod identify;

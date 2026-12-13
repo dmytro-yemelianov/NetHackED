@@ -701,6 +701,7 @@ fn unknown_original_identity_still_allocates_existing_speed_zero_actor_normally(
     actor.speed = 0;
     actor.movement = 0;
     let id = w.arena.spawn_actor(actor.clone());
+    actor.mon.birth = w.arena.actors[id].mon.birth; // new at its spawn (M5a X1)
     let mut oracle = w.rng.clone();
     allocations(&mut oracle, 1, &w);
     zap(&mut w);

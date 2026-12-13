@@ -739,12 +739,13 @@ fn canonical_and_custom_display_renames_keep_owned_effects_and_witnesses() {
             custom,
             "wand of create monster cold death secret door",
         );
-        let witness = a
+        let mut witness = a
             .ruleset
             .monster_by_id(M::GIANT_ANT)
             .unwrap()
             .create_record_with_hp(Coord::new_unchecked(22, 10), 77, 77, 1);
         let target = a.arena.spawn_actor(witness.clone());
+        witness.mon.birth = a.arena.actors[target].mon.birth; // new at its spawn (M5a X1)
         let mut b = load(&a);
         b.arena.items[id].name = if custom { "Pack ROD" } else { "Owned rod" }.into();
         let action = selected(&a, id, true);

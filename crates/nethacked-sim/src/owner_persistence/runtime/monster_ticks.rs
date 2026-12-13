@@ -1122,7 +1122,7 @@ impl Domain for ActorsState {
             }
         }
         for spawned in &result.spawned_actors {
-            next.actors.insert(spawned.clone());
+            nethacked_arena::spawn_newest(&mut next.actors, spawned.clone());
         }
         let events = result
             .events

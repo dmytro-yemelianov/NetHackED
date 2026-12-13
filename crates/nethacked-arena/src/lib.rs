@@ -293,9 +293,15 @@ impl EntityArena {
         }
     }
 
-    /// Insert an actor into the arena.
+    /// Insert an actor into the arena. It gets the next birth number: it is
+    /// the newest, at the head of C's `fmon`.
     pub fn spawn_actor(&mut self, actor: ActorRecord) -> ActorId {
-        self.actors.insert(actor)
+        spawn_newest(&mut self.actors, actor)
+    }
+
+    /// The actors in C's `fmon` order, newest birth first.
+    pub fn fmon_order(&self) -> Vec<ActorId> {
+        fmon_order(&self.actors)
     }
 
     /// Safely remove an item.
