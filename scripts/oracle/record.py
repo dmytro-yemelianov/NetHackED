@@ -21,8 +21,11 @@ import stateline  # noqa: E402
 
 KIT = Path(__file__).resolve().parent
 SCENARIOS = KIT / "scenarios"
-TRACES = KIT.parent.parent / "tests" / "oracle" / "traces"
-GRAMMAR = KIT.parent.parent / "tests" / "oracle" / "grammar"
+# NETHACKED_OUT: write traces and tables under this folder instead of tests/oracle
+# (coverage.sh does, so that a coverage run changes no stored trace)
+OUT = Path(os.environ.get("NETHACKED_OUT", KIT.parent.parent / "tests" / "oracle"))
+TRACES = OUT / "traces"
+GRAMMAR = OUT / "grammar"
 C_SRC = Path(os.environ.get("NETHACK_SRC", KIT.parent.parent / "NetHack-5.0.0"))
 ORACLE = Path(os.environ.get("NETHACKED_ORACLE",
                              Path.home() / ".cache" / "nethacked-oracle"))
@@ -402,7 +405,7 @@ def record_table(name, meta, items):
                 stateline.parse(ln)
             except ValueError as e:
                 raise RecordError(f"{name}:{n}: {e}: {ln[:80]}")
-    dest = KIT.parent.parent / "tests" / "oracle" / kind
+    dest = OUT / kind
     dest.mkdir(parents=True, exist_ok=True)
     (dest / f"{name}{ext}").write_text(text)
     print(f"{kind}/{name}{ext} {len(text.encode())} bytes")

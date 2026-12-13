@@ -194,3 +194,24 @@ that is expected to hang or crash C, `stops.py <name>` runs
 `tests/oracle/stops/<name>.log`; `stops.py --check` repeats every run and
 compares the exit class with each script's `; expect:` line. It does not
 change the stack size. See [tests/oracle](../../tests/oracle/README.md).
+
+## Coverage of the C functions (O5, part 2)
+
+`scripts/oracle/coverage.sh [scenario...]` tells which lines of the C functions of the monster
+cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `llvm-cov`.
+
+- It builds a second copy of the kit with `-fprofile-instr-generate -fcoverage-mapping`
+  (`ORACLE_COVERAGE=1 build.sh`) in `$NETHACKED_ORACLE/cov` (default `~/.cache/nethacked-oracle/cov`),
+  runs the scenarios there (default: every `walk-`, `makemon-`, `startup-pet-`, `items-`, `sleep-`,
+  `flee-`, `shape-`, `death-`, `pet-`, `sight-` scenario, `names` and `mondata`), merges the counters and
+  writes `tests/oracle/coverage.tsv`.
+- `record.py` writes under `$NETHACKED_OUT` when it is set (`cov/out` here), so a coverage run never
+  changes a stored trace. (A trace is not reproducible by a second recording anyway: the seed is the
+  system's, so each recording is a new game and the coverage of one run is a sample.)
+- The counters are written when the driver exits (`exit(0)` at the end of a script, also when the hero
+  dies); a driver killed by the watchdog (`_exit(4)`) writes none, and the tool says so.
+- `coverage.tsv`: card, function, file, executable lines, lines reached, the ranges not reached.
+  The functions are those on the `**Ports**` lines of
+  `docs/superpowers/plans/2026-12-13-m5a-monsters.md` (read with `scripts/plan/engine_map.py`), their
+  ranges those of `data/nethack-5.0/logic-index.json`. The counters are of the patched copy;
+  `coverage.py` maps each line to the real tree `NetHack-5.0.0` by a diff of the two files.
