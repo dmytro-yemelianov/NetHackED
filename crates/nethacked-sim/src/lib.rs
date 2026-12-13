@@ -33,7 +33,7 @@ mod mgear;
 mod mhitu_effects;
 mod mkobj;
 pub mod mon_types;
-mod monmove;
+pub mod monmove;
 mod monnam;
 mod monster_generation;
 mod monster_turn;

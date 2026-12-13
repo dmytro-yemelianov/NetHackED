@@ -10,7 +10,7 @@ use crate::world::SimulationWorld;
 
 /// C `msize` (monflag.h `MZ_TINY`..`MZ_GIGANTIC`).
 // C: monflag.h MZ_GIGANTIC
-fn msize(size: MonsterSize) -> u32 {
+pub(crate) fn msize(size: MonsterSize) -> u32 {
     match size {
         MonsterSize::Tiny => 0,
         MonsterSize::Small => 1,

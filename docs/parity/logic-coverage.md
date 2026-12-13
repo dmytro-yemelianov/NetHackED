@@ -9,18 +9,18 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 441 | 229 |
+| all | 5099 | 1661 | 446 | 238 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 57 | 23 |
+| combat | 251 | 169 | 57 | 24 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 38 | 21 |
 | items | 1303 | 541 | 209 | 116 |
 | levelgen | 586 | 122 | 6 | 3 |
-| monsters | 462 | 184 | 50 | 18 |
+| monsters | 462 | 184 | 55 | 26 |
 | world | 648 | 322 | 54 | 32 |
 
 ## By file
@@ -86,12 +86,12 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 1 | 0 |
 | mkobj.c | items | 99 | 23 | 12 | 8 |
 | mkroom.c | levelgen | 30 | 12 | 0 | 0 |
-| mon.c | monsters | 129 | 47 | 17 | 6 |
-| mondata.c | monsters | 59 | 3 | 0 | 0 |
-| monmove.c | monsters | 52 | 21 | 8 | 2 |
+| mon.c | monsters | 129 | 47 | 17 | 7 |
+| mondata.c | monsters | 59 | 3 | 2 | 2 |
+| monmove.c | monsters | 52 | 21 | 11 | 7 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
-| mthrowu.c | combat | 28 | 16 | 3 | 1 |
+| mthrowu.c | combat | 28 | 16 | 3 | 2 |
 | muse.c | monsters | 44 | 25 | 3 | 0 |
 | music.c | items | 14 | 9 | 0 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |

@@ -336,6 +336,9 @@ pub struct SimulationWorld {
     /// What the hero sees for the moment; not saved, stale by default.
     #[serde(skip)]
     pub vision: crate::sight::Vision,
+    /// C `struct you`: how far the hero sees, and what holds her.
+    #[serde(default, skip_serializing_if = "crate::sight::HeroPlight::is_default")]
+    pub plight: crate::sight::HeroPlight,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -555,6 +558,7 @@ impl SimulationWorld {
             startingpet_mid: 0,
             in_mklev: false,
             vision: Default::default(),
+            plight: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

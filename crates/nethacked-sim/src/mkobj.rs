@@ -18,6 +18,8 @@ mod select;
 pub(crate) mod species;
 mod weight;
 
+pub(crate) use weight::msize;
+
 use std::sync::Arc;
 
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation, ItemRecord, ObjState};

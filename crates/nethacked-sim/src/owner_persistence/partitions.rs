@@ -209,6 +209,7 @@ impl NativePartitions {
             startingpet_mid: _,
             in_mklev: _,
             vision: _,
+            plight: _,
             #[cfg(feature = "oracle")]
                 replay: _,
         } = world;
@@ -424,6 +425,7 @@ impl NativePartitions {
             startingpet_mid: 0,
             in_mklev: false,
             vision: Default::default(),
+            plight: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

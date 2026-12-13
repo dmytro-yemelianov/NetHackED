@@ -121,11 +121,9 @@ fn mon_diff_names_a_monster_the_world_lacks() {
 // A card replaces `stub_call(..)` with a closure that calls its Rust function.
 
 #[test]
-fn mfndpos_replays_over_walk_room_and_enters_its_stub() {
+fn mfndpos_replays_over_walk_room_and_agrees() {
     let r = report("mfndpos", "walk-room");
-    assert!(r.entered.contains_key("mfndpos"));
-    let first = r.first_difference().expect("the stub differs");
-    assert!(first.diffs.iter().any(|d| d.kind == DiffKind::Return));
+    assert_eq!(r.agreed, r.calls, "{}", r.summary());
 }
 
 #[test]
@@ -206,7 +204,7 @@ fn mon_arrive_replays_over_pet_stairs() {
     report("mon_arrive", "pet-stairs");
 }
 
-/// The trace of `walk-room` (no monster is scared there, so the stub of `onscary`
+/// The trace of `walk-room` (no monster is scared there, so `onscary`
 /// agrees everywhere) with `edit` applied inside its first `onscary` call; what the
 /// report says then.
 fn planted(edit: impl Fn(&mut Vec<TraceEvent>, usize, usize)) -> CallReport {
