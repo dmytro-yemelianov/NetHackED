@@ -4,8 +4,6 @@
 //! `zapyourself`, `zap_updown`, `zap_steed`, `bhito`, `bhitpile`, and the other
 //! wands of `zapnodir`, `bhitm` and `zap_map`.
 pub(super) mod creation;
-#[cfg(feature = "owner-runtime")]
-pub(crate) use creation::{spawn_at, tile_placement};
 mod effects;
 pub mod ports;
 mod usage_fee;
@@ -223,16 +221,6 @@ pub fn try_zap_with_survivor<E>(
                 &mut events,
             )?;
         }
-        // A zero-charge wand reaches the creation only after a wrest (the
-        // zero-fail branch returns below).
-        let ordinary_creation = wand.buc == Buc::Uncursed
-            && (wand.enchantment > 0 || (wand.enchantment == 0 && prescribed))
-            && resolved_id == Some(ItemKindId::WAN_CREATE_MONSTER)
-            && !hero.polymorphed()?
-            && !matches!(
-                geography.tile(player.coord)?,
-                Tile::Pool { frozen: false } | Tile::Moat
-            );
         let charge = if prescribed {
             // C `zappable` (zap.c:2514-2522): `rn2(WAND_WREST_CHANCE)` is
             // drawn only when spe == 0 (zap.c:2516, hack.h:1411).
@@ -337,18 +325,8 @@ pub fn try_zap_with_survivor<E>(
             geography.disclose(Disclosure::Wishing)?;
             return Ok(());
         }
-        if ordinary_creation {
-            match creation::try_create_by_hero(
-                player_id, objects, actors, geography, hero, clock, rng, session,
-            )? {
-                Ok(made) => {
-                    for id in made {
-                        geography.disclose(Disclosure::Created(id))?;
-                    }
-                }
-                Err(text) => events.extend(message(text)),
-            }
-            clock.hero_act()?;
+        if resolved_id == Some(ItemKindId::WAN_CREATE_MONSTER) {
+            geography.disclose(Disclosure::CreateMonster)?;
             return Ok(());
         }
         if resolved_id == Some(ItemKindId::WAN_SECRET_DOOR_DETECTION) {

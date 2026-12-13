@@ -96,6 +96,7 @@ fn replayed(name: &str) -> Replayed {
             w.event_log.push(GameEvent::LogMessage { text });
         }
         nth += 1;
+        w.vision_recalc(); // the loader leaves the view to its first reader
         let species = a.mndx(w, "ptr");
         let at = (a.int("x") != 0 || a.int("y") != 0).then(|| a.at());
         let flags = MmFlags(a.int("mmflags") as u32);
@@ -147,6 +148,7 @@ fn replayed(name: &str) -> Replayed {
 fn every_species_is_made_as_c_makes_it() {
     let r = replayed("makemon-all");
     println!("{} calls, {} whole, until {:?}", r.calls, r.whole, r.until);
+    assert!(r.calls > 0);
     assert!(
         r.wrong.is_empty(),
         "{} wrong: {:#?}",
@@ -160,6 +162,7 @@ fn every_species_is_made_as_c_makes_it() {
 fn a_random_monster_comes_as_c_makes_it() {
     let r = replayed("makemon-random");
     println!("{} calls, {} whole, until {:?}", r.calls, r.whole, r.until);
+    assert!(r.calls > 0);
     assert!(
         r.wrong.is_empty(),
         "{} wrong: {:#?}",

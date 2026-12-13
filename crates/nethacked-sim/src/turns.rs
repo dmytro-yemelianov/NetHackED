@@ -68,7 +68,7 @@ impl SimulationWorld {
     fn new_turn(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
         // C mvl_wtcap: the burden after the monsters moved, for the turn.
         let wtcap = self.hero_encumbrance();
-        self.allot_movement(wtcap);
+        self.allot_movement(wtcap, events);
         self.scheduler.turn += 1;
         self.age_corpses();
         events.push(GameEvent::TurnAdvanced {
@@ -105,7 +105,11 @@ impl SimulationWorld {
     /// Once-round distress, movement for the monsters, the random monster,
     /// then the hero's movement (C mcalcdistress, mcalcmove,
     /// maybe_generate_rnd_mon, u_calc_moveamt).
-    fn allot_movement(&mut self, wtcap: nethacked_core::inventory::EncumbranceTier) {
+    fn allot_movement(
+        &mut self,
+        wtcap: nethacked_core::inventory::EncumbranceTier,
+        events: &mut Vec<GameEvent>,
+    ) {
         // Once-round distress precedes allocation, never once per action.
         // C mon.c: both walks follow `fmon`, newest first
         let monsters = self.fmon();
@@ -123,7 +127,7 @@ impl SimulationWorld {
                 actor.movement = actor.movement.saturating_add(gain);
             }
         }
-        self.maybe_generate_rnd_mon();
+        self.maybe_generate_rnd_mon(events);
         let (fast, very_fast) = (self.fast(), self.very_fast());
         // C: allmain.c u_calc_moveamt
         let gain = hero_movement_gain(self.scheduler.hero_speed, fast, very_fast, wtcap, |bound| {

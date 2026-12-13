@@ -3,6 +3,7 @@
 
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::{create_item_record, create_monster_record, ItemKindId, MonsterSpeciesId};
+use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::{ActionAst, Buc, SimulationWorld};
 use nethacked_types::{Coord, DoorState, Tile};
 
@@ -117,8 +118,9 @@ fn a_random_monster_is_first_in_fmon() {
         MonsterSpeciesId::JACKAL,
         Coord::new_unchecked(10, 10),
     );
+    let at = Some(Coord::new_unchecked(12, 10));
     let id = sim
-        .spawn_random_monster_at(Coord::new_unchecked(12, 10))
+        .makemon(None, at, MmFlags::NOGRP, &mut Vec::new())
         .unwrap();
     assert_eq!(sim.fmon()[0], id);
 }

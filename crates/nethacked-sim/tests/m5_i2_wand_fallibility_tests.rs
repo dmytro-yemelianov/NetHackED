@@ -4,10 +4,7 @@ use nethacked_arena::{
     ItemStorage,
 };
 use nethacked_core::{engraving::Engraving, QuestProgress, QuestState};
-use nethacked_data::{
-    ruleset::{MonsterDef, Ruleset},
-    ItemKindId, RaceId, RoleId,
-};
+use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_sim::{
     actions::wand::{self, ports::*, Selection, WandError, WandFailure},
     object_timers::*,
@@ -72,8 +69,6 @@ struct Trace {
 struct Port {
     state: Rc<RefCell<State>>,
     trace: Rc<RefCell<Trace>>,
-    role: Option<RoleId>,
-    race: RaceId,
 }
 impl Port {
     fn enter(&self, name: &'static str) -> Result<(), Error> {
@@ -114,19 +109,6 @@ impl TryObjectFacts<Error> for Port {
                 buc: item.buc,
                 enchantment: item.enchantment,
             }))
-    }
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, ruleset: &Ruleset) -> Result<bool, Error> {
-        self.enter("objects.floor_kind")?;
-        Ok(self.state.borrow().items.iter().any(|(_, item)| {
-            item.location == ItemLocation::Floor(coord)
-                && ruleset.item(&item.name).is_some_and(|d| d.id == Some(kind))
-        }))
-    }
-    fn has_amulet(&self, actor: ActorId) -> Result<bool, Error> {
-        self.enter("objects.has_amulet")?;
-        Ok(self.state.borrow().items.iter().any(|(_, item)| {
-            item.location == ItemLocation::CarriedBy(actor) && item.name == "Amulet of Yendor"
-        }))
     }
 }
 impl TryObjects<Error> for Port {
@@ -228,19 +210,6 @@ impl TryActors<Error> for Port {
             })
             .map(|(id, _)| id)
             .collect())
-    }
-    fn spawn_initialized(&mut self, actor: ActorRecord) -> Result<ActorId, Error> {
-        self.enter("actors.spawn_initialized")?;
-        Ok(self.state.borrow_mut().actors.insert(actor))
-    }
-    fn force_hostile_malign(&mut self, id: ActorId, malign: i32) -> Result<(), Error> {
-        self.enter("actors.force_hostile_malign")?;
-
-        if let Some(a) = self.state.borrow_mut().actors.get_mut(id) {
-            a.is_peaceful = false;
-            a.malign = malign;
-        };
-        Ok(())
     }
     fn gain_level(&mut self, id: ActorId, hp: u32, level: u32) -> Result<(), Error> {
         self.enter("actors.gain_level")?;
@@ -379,17 +348,9 @@ impl TryClock<Error> for Port {
     }
 }
 impl TryHeroFacts<Error> for Port {
-    fn role_id(&self) -> Result<Option<RoleId>, Error> {
-        self.enter("hero.role_id")?;
-        Ok(self.role)
-    }
     fn role_name(&self) -> Result<&str, Error> {
         self.enter("hero.role_name")?;
         Ok("valkyrie")
-    }
-    fn race(&self) -> Result<RaceId, Error> {
-        self.enter("hero.race")?;
-        Ok(self.race)
     }
     fn alignment_record(&self) -> Result<i32, Error> {
         self.enter("hero.alignment_record")?;
@@ -593,8 +554,6 @@ impl Fixture {
             port: Port {
                 state: Rc::new(RefCell::new(state)),
                 trace: Default::default(),
-                role: world.role_id,
-                race: world.hero_race,
             },
             ruleset: Arc::new(ruleset),
             player: world.player_id,

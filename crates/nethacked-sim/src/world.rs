@@ -416,7 +416,7 @@ impl SimulationWorld {
             MonsterGenContext {
                 hero_level: hero_level.min(i32::MAX as u32) as i32,
                 level_difficulty: difficulty,
-                in_hell: branch == BranchId::Gehennom,
+                in_hell: crate::placement::hellish(branch),
                 align: if branch == BranchId::GnomishMines {
                     DungeonAlign::Lawful
                 } else {

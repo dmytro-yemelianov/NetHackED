@@ -12,6 +12,7 @@ use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::mkobj::Birthplace;
+use crate::mon_types::MmFlags;
 use crate::world::{SimulationWorld, StoredLevel};
 
 use room_loot::Script;
@@ -25,16 +26,6 @@ pub fn clamp_mysterious_force(pushed: usize, sanctum_open: bool) -> usize {
     } else {
         pushed.min(SANCTUM_DEPTH - 1)
     }
-}
-
-/// Resolve a quest leader/nemesis display name (from `get_role_quest_config`,
-/// C `role.c` `urole[]`) to its ruleset species, so spawning and the
-/// nemesis-kill name check in combat can never disagree. Returns None if missing without panic.
-pub(crate) fn quest_species_by_name(
-    ruleset: &nethacked_data::ruleset::Ruleset,
-    name: &str,
-) -> Option<MonsterSpeciesId> {
-    ruleset.monster(name).and_then(|m| m.id)
 }
 
 impl SimulationWorld {
@@ -229,6 +220,8 @@ impl SimulationWorld {
             self.restore_stored_level(branch, depth, stored);
         } else {
             self.in_mklev = true; // C gi.in_mklev, until run_object_timers
+            let from = (self.current_branch, self.depth);
+            (self.current_branch, self.depth) = (branch, depth); // C u.uz
             let place = Birthplace {
                 branch,
                 depth,
@@ -262,14 +255,14 @@ impl SimulationWorld {
                     let layout = nethacked_dungeon::generate_minetown_level(&mut self.rng);
                     self.level = layout.level;
 
-                    self.spawn_monster_near(MonsterSpeciesId::ALIGNED_CLERIC, layout.priest_coord);
+                    self.create_priest(layout.priest_coord, &mut events);
 
                     for wc in layout.watchmen_coords {
-                        self.spawn_monster_near(MonsterSpeciesId::WATCHMAN, wc);
+                        self.create_species(MonsterSpeciesId::WATCHMAN, wc, &mut events);
                     }
 
                     for sc in layout.shopkeeper_coords {
-                        self.spawn_monster_near(MonsterSpeciesId::SHOPKEEPER, sc);
+                        self.create_shopkeeper(sc, &mut events);
                     }
 
                     events.push(GameEvent::LogMessage {
@@ -286,17 +279,8 @@ impl SimulationWorld {
                     let (stone, at) = (ItemKindId::LUCKSTONE, luckstone_coord);
                     self.create_object(stone, at, Script::PRIZE, place);
 
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::SILVER_DRAGON
-                            } else {
-                                MonsterSpeciesId::VAMPIRE
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
+                    let by_turns = [MonsterSpeciesId::SILVER_DRAGON, MonsterSpeciesId::VAMPIRE];
+                    self.inhabit_rooms(by_turns, &mut events);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::reach_mines_end(self.locale).into(),
@@ -307,17 +291,8 @@ impl SimulationWorld {
                     let lvl = nethacked_dungeon::generate_mines_cavern_level(&mut self.rng, d);
                     self.level = lvl;
 
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::GNOME
-                            } else {
-                                MonsterSpeciesId::DWARF
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
+                    let by_turns = [MonsterSpeciesId::GNOME, MonsterSpeciesId::DWARF];
+                    self.inhabit_rooms(by_turns, &mut events);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::descend_gnomish_mines(self.locale).into(),
@@ -328,17 +303,8 @@ impl SimulationWorld {
                     let lvl = generate_valley_of_the_dead(&mut self.rng);
                     self.level = lvl;
 
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::SKELETON
-                            } else {
-                                MonsterSpeciesId::VAMPIRE
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
+                    let by_turns = [MonsterSpeciesId::SKELETON, MonsterSpeciesId::VAMPIRE];
+                    self.inhabit_rooms(by_turns, &mut events);
 
                     // Bell of Opening in Valley of the Dead (C: the nemesis
                     // has it, makemon.c:1379)
@@ -355,12 +321,7 @@ impl SimulationWorld {
                     self.level = lvl;
                     self.vibrating_square = vs;
 
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            self.spawn_monster_near(MonsterSpeciesId::SILVER_DRAGON, center);
-                        }
-                    }
+                    self.inhabit_rooms([MonsterSpeciesId::SILVER_DRAGON; 2], &mut events);
 
                     // Invocation items on free floor reachable from the up stairs
                     let vs_avoid: Vec<Coord> = self.vibrating_square.into_iter().collect();
@@ -410,23 +371,12 @@ impl SimulationWorld {
                     // C `priestini` makes the high priest peaceful; `intemple` (priest.c:449-456)
                     // turns him hostile when the hero enters, with no alignment penalty
                     // (`set_malign`). No temple-entry hook: applied on arrival (divergence).
-                    let priest = self.spawn_monster_near(
-                        MonsterSpeciesId::ALIGNED_CLERIC,
-                        self.level.stairs_down,
-                    );
+                    let priest = self.create_priest(self.level.stairs_down, &mut events);
                     // `set_malign` (priest.c:456) reads the shrine alignment
                     // `EPRI->shralign`, which is A_NONE here, not the species'.
-                    let hero_align = self.hero_alignment();
-                    if let Some(m) = priest.and_then(|id| self.arena.actors.get_mut(id)) {
-                        m.is_peaceful = false;
-                        m.malign = nethacked_core::calculate_malign(
-                            nethacked_core::peace::A_NONE,
-                            hero_align,
-                            false,
-                            false,
-                            false,
-                            false,
-                        );
+                    if let Some(id) = priest {
+                        self.arena.actors[id].is_peaceful = false;
+                        self.set_malign_as(id, Some(nethacked_core::peace::A_NONE));
                     }
 
                     // C: the high priest has it (`priestini`)
@@ -451,17 +401,8 @@ impl SimulationWorld {
                     let (lvl, _) = generate_gehennom_maze_level(&mut self.rng, d, false);
                     self.level = lvl;
 
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::SILVER_DRAGON
-                            } else {
-                                MonsterSpeciesId::VAMPIRE
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
+                    let by_turns = [MonsterSpeciesId::SILVER_DRAGON, MonsterSpeciesId::VAMPIRE];
+                    self.inhabit_rooms(by_turns, &mut events);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::delve_gehennom(d, self.locale),
@@ -476,13 +417,12 @@ impl SimulationWorld {
 
                     let quest_cfg =
                         nethacked_core::get_role_quest_config_or_default(&self.role_name);
-                    if let Some(leader_species) =
-                        quest_species_by_name(&self.ruleset, quest_cfg.leader_name)
-                    {
-                        // Leader and guardians: M2_PEACEFUL, MS_LEADER / MS_GUARDIAN: peaceful.
-                        self.spawn_monster_near(leader_species, layout.leader_coord);
-                    } else if self
-                        .spawn_monster_by_name(quest_cfg.leader_name, layout.leader_coord)
+                    // Leader and guardians: M2_PEACEFUL, MS_LEADER / MS_GUARDIAN: peaceful.
+                    // not modelled: STRAT_WAITFORU of the script, their things (M7)
+                    let leader = self.species_named(quest_cfg.leader_name);
+                    let at = layout.leader_coord;
+                    if leader
+                        .and_then(|m| self.create_monster(m, at, MmFlags::NONE, &mut events))
                         .is_none()
                     {
                         events.push(GameEvent::LogMessage {
@@ -494,15 +434,9 @@ impl SimulationWorld {
                     }
 
                     // C role.c `guardnum`: one guardian species per role.
-                    if let Some(guardian_species) =
-                        quest_species_by_name(&self.ruleset, quest_cfg.guardian_name)
-                    {
+                    if let Some(guardian) = self.species_named(quest_cfg.guardian_name) {
                         for gc in layout.guardian_coords {
-                            self.spawn_monster_near(guardian_species, gc);
-                        }
-                    } else {
-                        for gc in layout.guardian_coords {
-                            self.spawn_monster_by_name(quest_cfg.guardian_name, gc);
+                            self.create_monster(guardian, gc, MmFlags::NONE, &mut events);
                         }
                     }
 
@@ -518,17 +452,8 @@ impl SimulationWorld {
                     let lvl = nethacked_dungeon::generate_quest_locate_level(&mut self.rng, 2);
                     self.level = lvl;
 
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::GIANT_ANT
-                            } else {
-                                MonsterSpeciesId::SKELETON
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
+                    let by_turns = [MonsterSpeciesId::GIANT_ANT, MonsterSpeciesId::SKELETON];
+                    self.inhabit_rooms(by_turns, &mut events);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::labyrinth_quest_trial(self.locale).into(),
@@ -543,28 +468,17 @@ impl SimulationWorld {
 
                     let quest_cfg =
                         nethacked_core::get_role_quest_config_or_default(&self.role_name);
-                    let nemesis_id = if let Some(nemesis_species) =
-                        quest_species_by_name(&self.ruleset, quest_cfg.nemesis_name)
+                    let nemesis = self.species_named(quest_cfg.nemesis_name);
+                    let at = layout.nemesis_coord;
+                    if let Some(id) =
+                        nemesis.and_then(|m| self.create_monster(m, at, MmFlags::NONE, &mut events))
                     {
-                        self.spawn_monster_near(nemesis_species, layout.nemesis_coord)
-                    } else {
-                        self.spawn_monster_by_name(quest_cfg.nemesis_name, layout.nemesis_coord)
-                    };
-                    if let Some(id) = nemesis_id {
                         // The Tourist nemesis is the (M2_PEACEFUL) Master of Thieves;
                         // the quest goal level creates it with `peaceful = 0`
                         // (Tou-goal.lua:117). Every other nemesis is M2_HOSTILE.
                         // sp_lev.c:2127-2130: changing `mpeaceful` re-runs `set_malign`.
-                        let rs = std::sync::Arc::clone(&self.ruleset);
-                        if let Some(mut a) = self.arena.actors.get(id).cloned() {
-                            a.is_peaceful = false;
-                            if let Some(def) = rs.monster_for_actor(&a) {
-                                self.set_monster_malign(&mut a, def);
-                            }
-                            if let Some(slot) = self.arena.actors.get_mut(id) {
-                                *slot = a;
-                            }
-                        }
+                        self.arena.actors[id].is_peaceful = false;
+                        self.set_malign(id);
                     }
 
                     events.push(GameEvent::LogMessage {
@@ -632,21 +546,7 @@ impl SimulationWorld {
 
                     self.level = new_level;
 
-                    // C mklev.c fill_ordinary_room (973-975): a random monster in 1/3 of the
-                    // rooms (always with the Amulet); the first and the last stay empty here.
-                    let has_amulet = self.hero_has_amulet();
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i == 0 || i == centers.len() - 1 {
-                            continue;
-                        }
-                        if !has_amulet && self.rn2(3) != 0 {
-                            continue;
-                        }
-                        // C mklev.c:975 sets MM_NOGRP: groups stay suppressed; one owned
-                        // fixed-coordinate owner selects and initializes.
-                        self.spawn_random_monster_at_on_level(center, branch, depth);
-                    }
+                    self.fill_rooms_with_monsters(&mut events);
 
                     // C mklev.c fill_ordinary_room: the rooms' random objects.
                     self.fill_rooms_with_objects(place);
@@ -664,6 +564,7 @@ impl SimulationWorld {
                     }
                 }
             }
+            (self.current_branch, self.depth) = from;
         }
 
         // C do.c:1816-1823: catch up after delivery and reference restoration.
@@ -694,11 +595,7 @@ impl SimulationWorld {
                 let gen_events = self.unpack_or_generate_level(BranchId::Gehennom, 6);
                 events.extend(gen_events);
 
-                let new_coord = self.level.stairs_up;
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.coord = new_coord;
-                }
-                self.place_steed_with_hero();
+                self.arrive_at(self.level.stairs_up, &mut events);
 
                 events.push(GameEvent::LevelChanged {
                     from_depth,
@@ -760,11 +657,7 @@ impl SimulationWorld {
                 let gen_events = self.unpack_or_generate_level(self.current_branch, self.depth);
                 events.extend(gen_events);
 
-                let new_coord = self.level.stairs_up;
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.coord = new_coord;
-                }
-                self.place_steed_with_hero();
+                self.arrive_at(self.level.stairs_up, &mut events);
 
                 events.push(GameEvent::LevelChanged {
                     from_depth,
@@ -787,11 +680,7 @@ impl SimulationWorld {
                 let gen_events = self.unpack_or_generate_level(branch, level);
                 events.extend(gen_events);
 
-                let new_coord = self.level.stairs_up;
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.coord = new_coord;
-                }
-                self.place_steed_with_hero();
+                self.arrive_at(self.level.stairs_up, &mut events);
 
                 events.push(GameEvent::LevelChanged {
                     from_depth,
@@ -887,11 +776,7 @@ impl SimulationWorld {
                                 self.unpack_or_generate_level(BranchId::Gehennom, self.depth);
                             events.extend(gen_events);
 
-                            let new_coord = self.level.stairs_up;
-                            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                p.coord = new_coord;
-                            }
-                            self.place_steed_with_hero();
+                            self.arrive_at(self.level.stairs_up, &mut events);
 
                             events.push(GameEvent::LevelChanged {
                                 from_depth,
@@ -914,11 +799,7 @@ impl SimulationWorld {
                     let gen_events = self.unpack_or_generate_level(self.current_branch, self.depth);
                     events.extend(gen_events);
 
-                    let new_coord = self.level.stairs_down;
-                    if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                        p.coord = new_coord;
-                    }
-                    self.place_steed_with_hero();
+                    self.arrive_at(self.level.stairs_down, &mut events);
 
                     events.push(GameEvent::LevelChanged {
                         from_depth,
@@ -964,11 +845,7 @@ impl SimulationWorld {
                         let gen_events = self.unpack_or_generate_level(parent.branch, parent.depth);
                         events.extend(gen_events);
 
-                        let new_coord = self.level.stairs_down;
-                        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                            p.coord = new_coord;
-                        }
-                        self.place_steed_with_hero();
+                        self.arrive_at(self.level.stairs_down, &mut events);
 
                         events.push(GameEvent::LevelChanged {
                             from_depth,
@@ -1015,11 +892,7 @@ impl SimulationWorld {
                 let gen_events = self.unpack_or_generate_level(branch, level);
                 events.extend(gen_events);
 
-                let new_coord = self.level.stairs_down;
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.coord = new_coord;
-                }
-                self.place_steed_with_hero();
+                self.arrive_at(self.level.stairs_down, &mut events);
 
                 events.push(GameEvent::LevelChanged {
                     from_depth,
@@ -1045,6 +918,7 @@ impl SimulationWorld {
     }
 }
 
+mod arrive;
 mod room_loot;
 
 #[cfg(all(test, feature = "oracle"))]

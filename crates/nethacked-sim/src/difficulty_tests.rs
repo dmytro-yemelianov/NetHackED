@@ -3,6 +3,7 @@
 
 use super::*;
 use crate::mkobj::Birthplace;
+use crate::mon_types::MmFlags;
 use crate::oracle::Draw;
 use crate::{EndHow, Killer};
 use nethacked_arena::ItemLocation;
@@ -197,7 +198,8 @@ fn species_follow_the_difficulty() {
         hardest.0 = hardest.0.max(w.ruleset.monsters[m].difficulty);
         let at = w.level.rooms[0].center();
         let at = Coord::new_unchecked(at.x + 1, at.y);
-        let born = w.spawn_random_monster_at_on_level(at, BranchId::Gehennom, 5);
+        (w.current_branch, w.depth) = (BranchId::Gehennom, 5);
+        let born = w.makemon(None, Some(at), MmFlags::NOGRP, &mut Vec::new());
         if let Some(id) = born {
             let def = w.ruleset.monster_for_actor(&w.arena.actors[id]);
             hardest.1 = hardest.1.max(def.expect("vanilla").difficulty);

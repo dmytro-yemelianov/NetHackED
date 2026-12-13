@@ -33,6 +33,12 @@ fn m_in_air(mdat: &MonsterDef) -> bool {
     mondata::is_flyer(mdat) || mondata::is_floater(mdat)
 }
 
+/// Whether the dungeon has the `hellish` flag (dungeon.lua): Gehennom with the
+/// Wizard's Tower, and not Vlad's.
+pub(crate) fn hellish(branch: BranchId) -> bool {
+    matches!(branch, BranchId::Gehennom | BranchId::WizardsTower)
+}
+
 impl SimulationWorld {
     /// C `m_at(x, y)`: the monster on the square. The hero is none, and the
     /// steed she rides is not on the map.
@@ -254,10 +260,7 @@ impl SimulationWorld {
     /// not hellish (dungeon.lua).
     // C: dungeon.c In_hell
     pub(crate) fn inhell(&self) -> bool {
-        matches!(
-            self.current_branch,
-            BranchId::Gehennom | BranchId::WizardsTower
-        )
+        hellish(self.current_branch)
     }
 
     /// C `sobj_at(otyp, x, y)`: whether an object of the type is on the floor.

@@ -1,8 +1,9 @@
 //! P10a independent literals/native draw fixtures, released C 16ff5911.
 //! Oracles never call the production HP/level/spawn/placement helpers.
-use nethacked_arena::{ActorSex, ActorSpecies, ItemLocation};
+use nethacked_arena::{ActorId, ActorSex, ActorSpecies, ItemLocation};
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::{CharacterConfig, MonsterSpeciesId as M, Ruleset};
+use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{BranchId, Buc, Coord, Tile};
 use rand::{Rng, RngCore, SeedableRng};
@@ -20,6 +21,11 @@ impl RngCore for ZeroRng {
     fn fill_bytes(&mut self, dest: &mut [u8]) {
         dest.fill(0);
     }
+}
+
+/// A random monster without its group, as a room of a new level gets it.
+fn born(w: &mut SimulationWorld, at: Coord) -> Option<ActorId> {
+    w.makemon(None, Some(at), MmFlags::NOGRP, &mut Vec::new())
 }
 
 const DEST: Coord = Coord::new_unchecked(20, 10);
@@ -112,7 +118,7 @@ fn public_exact_location_sampled_custom_and_renamed_native_order_no_groups() {
         let _ = expected.random_range(0..1u32); // single owned reservoir candidate
         let _ = expected.random_range(0..2u32); // next_ident BEFORE HP
         let hp = native_hp(&mut expected, 3); // base2, depth7, hero2 -> adjusted3
-        let id = w.spawn_random_monster_at(DEST).unwrap();
+        let id = born(&mut w, DEST).unwrap();
         let actor = &w.arena.actors[id];
         assert_eq!(
             (actor.coord, actor.level, actor.hp, actor.max_hp),
@@ -141,7 +147,7 @@ fn public_fixed_policy_keeps_level_hp_without_discarded_hp_or_allocation_draws()
     let mut expected = w.rng.clone();
     let _ = expected.random_range(0..1u32);
     let _ = expected.random_range(0..2u32);
-    let id = w.spawn_random_monster_at(DEST).unwrap();
+    let id = born(&mut w, DEST).unwrap();
     let a = &w.arena.actors[id];
     assert_eq!((a.level, a.hp, a.max_hp, a.movement), (2, 17, 19, 0));
     assert_eq!(a.sex, Some(ActorSex::Female));
@@ -170,7 +176,7 @@ fn public_custom_random_sex_then_short_circuit_peace_draw() {
         ActorSex::Female
     };
     let _ = expected.random_range(0..1u32);
-    let id = w.spawn_random_monster_at(DEST).unwrap();
+    let id = born(&mut w, DEST).unwrap();
     assert_eq!(w.arena.actors[id].hp, hp);
     assert_eq!(w.arena.actors[id].sex, Some(sex));
     assert!(!w.arena.actors[id].is_peaceful);
@@ -182,7 +188,7 @@ fn public_exact_stairs_and_owned_boulder_terrain_acceptance() {
     let mut w = world(rules(true, false));
     w.level.stairs_down = DEST;
     w.level.set_tile(DEST, Tile::Stairs { up: false });
-    let id = w.spawn_random_monster_at(DEST).unwrap();
+    let id = born(&mut w, DEST).unwrap();
     assert_eq!(w.arena.actors[id].coord, DEST); // no generic stairs rejection
     let boulder = w
         .ruleset
@@ -205,7 +211,7 @@ fn public_exact_stairs_and_owned_boulder_terrain_acceptance() {
     let mut expected = w.rng.clone();
     let _ = expected.random_range(0..1u32);
     let _ = expected.random_range(0..2u32);
-    let id = w.spawn_random_monster_at(OTHER).unwrap();
+    let id = born(&mut w, OTHER).unwrap();
     assert_eq!(w.arena.actors[id].coord, OTHER);
     assert_eq!(w.rng, expected);
 }
@@ -243,27 +249,33 @@ fn public_occupied_hero_column_zero_no_eligible_and_genocide_reject_without_init
             DEST
         };
         let before = w.rng.clone();
-        assert_eq!(w.spawn_random_monster_at(dest), None);
+        assert_eq!(born(&mut w, dest), None);
         assert_eq!(w.rng, before);
         assert_eq!(w.arena.actors.len(), 1);
     }
     let mut w = world(rules(false, true));
-    let id = w.spawn_random_monster_at(DEST).unwrap();
+    let id = born(&mut w, DEST).unwrap();
     let before = w.rng.clone();
-    assert_eq!(w.spawn_random_monster_at(DEST), None);
-    assert_eq!(w.spawn_random_monster_at(Coord::new_unchecked(0, 10)), None);
+    assert_eq!(born(&mut w, DEST), None);
+    assert_eq!(born(&mut w, Coord::new_unchecked(0, 10)), None);
     assert_eq!(
-        w.spawn_random_monster_at(Coord {
-            x: nethacked_types::COLNO,
-            y: 10
-        }),
+        born(
+            &mut w,
+            Coord {
+                x: nethacked_types::COLNO,
+                y: 10
+            }
+        ),
         None
     );
     assert_eq!(
-        w.spawn_random_monster_at(Coord {
-            x: 20,
-            y: nethacked_types::ROWNO
-        }),
+        born(
+            &mut w,
+            Coord {
+                x: 20,
+                y: nethacked_types::ROWNO
+            }
+        ),
         None
     );
     assert_eq!(w.rng, before);
@@ -285,7 +297,7 @@ fn public_source_51st_selection_accepts_without_goodpos_and_never_moves_leader()
         }
         let _ = expected.random_range(0..2u32);
         let hp = native_hp(&mut expected, 3);
-        let id = w.spawn_random_monster_at(DEST).unwrap();
+        let id = born(&mut w, DEST).unwrap();
         assert_eq!(w.arena.actors[id].coord, DEST);
         assert_eq!(w.arena.actors[id].hp, hp);
         assert_eq!(w.rng, expected);
@@ -315,7 +327,7 @@ fn public_difficulty_min_max_boundaries_and_gen_flags_remain_owned() {
         def.frequency = frequency;
         def.gen_flags = flags.into_iter().map(str::to_owned).collect();
         let mut w = world(rs);
-        assert_eq!(w.spawn_random_monster_at(DEST).is_some(), accepted);
+        assert_eq!(born(&mut w, DEST).is_some(), accepted);
         assert_eq!(w.arena.actors.len(), if accepted { 2 } else { 1 });
     }
 }
@@ -323,13 +335,13 @@ fn public_difficulty_min_max_boundaries_and_gen_flags_remain_owned() {
 #[test]
 fn public_full_save_native_continuation_and_legacy_no_new_state_or_load_rng() {
     let mut direct = world(rules(true, true));
-    direct.spawn_random_monster_at(DEST).unwrap();
+    born(&mut direct, DEST).unwrap();
     let before_load = direct.rng.clone();
     let mut restored = load(&direct);
     assert_eq!(restored.rng, before_load);
     assert_eq!(canonical_save(&direct), canonical_save(&restored));
-    let a = direct.spawn_random_monster_at(OTHER).unwrap();
-    let b = restored.spawn_random_monster_at(OTHER).unwrap();
+    let a = born(&mut direct, OTHER).unwrap();
+    let b = born(&mut restored, OTHER).unwrap();
     assert_eq!(a, b);
     assert_eq!(canonical_save(&direct), canonical_save(&restored));
     assert_eq!(direct.rng.next_u64(), restored.rng.next_u64());
@@ -526,11 +538,9 @@ fn public_random_spawn_noncanonical_actor_removals_preserve_full_save_ids_and_na
     let hero = direct.arena.actors[direct.player_id].clone();
     direct.arena.actors = Default::default();
     direct.player_id = direct.arena.spawn_actor(hero);
-    let first = direct.spawn_random_monster_at(DEST).unwrap();
-    let middle = direct.spawn_random_monster_at(OTHER).unwrap();
-    let last = direct
-        .spawn_random_monster_at(Coord::new_unchecked(22, 10))
-        .unwrap();
+    let first = born(&mut direct, DEST).unwrap();
+    let middle = born(&mut direct, OTHER).unwrap();
+    let last = born(&mut direct, Coord::new_unchecked(22, 10)).unwrap();
     assert_eq!(direct.arena.actors.len(), 4);
     assert!(direct.arena.actors.remove(last).is_some());
     assert!(direct.arena.actors.remove(first).is_some());
@@ -546,8 +556,8 @@ fn public_random_spawn_noncanonical_actor_removals_preserve_full_save_ids_and_na
     let _ = expected.random_range(0..1u32); // one candidate
     let _ = expected.random_range(0..2u32); // next_ident
     let hp = native_hp(&mut expected, 3); // literal adjusted3, female/hostile
-    let a = direct.spawn_random_monster_at(DEST).unwrap();
-    let b = restored.spawn_random_monster_at(DEST).unwrap();
+    let a = born(&mut direct, DEST).unwrap();
+    let b = born(&mut restored, DEST).unwrap();
     for (w, id) in [(&direct, a), (&restored, b)] {
         let actor = &w.arena.actors[id];
         assert_eq!(

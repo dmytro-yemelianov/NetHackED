@@ -61,12 +61,6 @@ impl TryObjectFacts<Error> for Objects<'_, '_> {
             _ => Err(Error::Protocol),
         }
     }
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, _: &Ruleset) -> Result<bool, Error> {
-        self.boolean(ObjectQuery::Floor { coord, kind })
-    }
-    fn has_amulet(&self, a: ActorId) -> Result<bool, Error> {
-        self.boolean(ObjectQuery::Amulet(a))
-    }
 }
 impl Objects<'_, '_> {
     fn boolean(&self, q: ObjectQuery) -> Result<bool, Error> {
@@ -200,19 +194,6 @@ impl TryActors<Error> for Actors<'_, '_> {
             FactValue::Actors(v) => Ok(v),
             _ => Err(Error::Protocol),
         }
-    }
-    fn spawn_initialized(&mut self, actor: ActorRecord) -> Result<ActorId, Error> {
-        match self.0.command(WandOwnerCommand::Actors(
-            ActorOperation::PublishInitialized { actor },
-        ))? {
-            OperationResult::Actor { id } => Ok(id),
-            _ => Err(Error::Protocol),
-        }
-    }
-    fn force_hostile_malign(&mut self, target: ActorId, malign: i32) -> Result<(), Error> {
-        applied(self.0.command(WandOwnerCommand::Actors(
-            ActorOperation::ForceHostileMalign { target, malign },
-        ))?)
     }
     fn gain_level(&mut self, target: ActorId, hp: u32, level: u32) -> Result<(), Error> {
         applied(
@@ -356,24 +337,8 @@ impl Hero<'_, '_> {
     }
 }
 impl TryHeroFacts<Error> for Hero<'_, '_> {
-    fn role_id(&self) -> Result<Option<RoleId>, Error> {
-        match self
-            .invocation
-            .read(WandQuery::Command(CommandQuery::Session))?
-            .facts
-        {
-            WandFacts::Command(CommandFacts::Session { role_id, .. }) => Ok(role_id),
-            _ => Err(Error::Protocol),
-        }
-    }
     fn role_name(&self) -> Result<&str, Error> {
         Ok(&self.role)
-    }
-    fn race(&self) -> Result<RaceId, Error> {
-        match self.facts()? {
-            CommandFacts::Hero { race, .. } => Ok(race),
-            _ => Err(Error::Protocol),
-        }
     }
     fn alignment_record(&self) -> Result<i32, Error> {
         match self.facts()? {

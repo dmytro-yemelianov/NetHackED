@@ -5,6 +5,7 @@
 //! - `nature`: what its species and class bring at birth;
 //! - `company`: the group it brings, and `create_critters`;
 //! - `weapons`, `belongings`: what it carries;
+//! - `rooms`: the monsters a level is made with;
 //! - `births`: how many of a species there were; `appears`: the line.
 
 use std::sync::Arc;
@@ -30,6 +31,7 @@ mod hp;
 mod mimic;
 mod nature;
 mod place;
+mod rooms;
 mod staging;
 mod weapons;
 

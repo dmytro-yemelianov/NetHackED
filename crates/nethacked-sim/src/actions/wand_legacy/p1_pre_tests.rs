@@ -5,6 +5,7 @@
 use super::*;
 use crate::billing::UsageDebit;
 use crate::progress::{A_CON, A_STR, A_WIS};
+use nethacked_data::ItemKindId;
 use nethacked_data::{CharacterConfig, MonsterSpeciesId};
 use nethacked_dungeon::room::{Rect, Room};
 use nethacked_dungeon::RoomType;
