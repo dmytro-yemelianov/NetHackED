@@ -3,8 +3,8 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 18/03
-# Dx: 10
+# St: 18/01
+# Dx: 12
 # Co: 18
 # In: 9
 # Wi: 9
@@ -22,13 +22,13 @@
 # encumbrance: Unencumbered
 # setup: items-meat-corpse.lua
 # debug_flags: mongen=on hunger=off
-# end-St: 18/03
-# end-Dx: 10
+# end-St: 18/01
+# end-Dx: 12
 # end-Co: 18
 # end-In: 9
 # end-Wi: 9
 # end-Ch: 8
-# end-hp: 900
+# end-hp: 899
 # end-hpmax: 900
 # end-pw: 2
 # end-pwmax: 2
@@ -45,8 +45,8 @@ level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=0
 level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
 level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
 level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
-level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{19}3/2000{54} roomno=00{80}
-level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{4}0100{14}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{19}020100{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}0801000100{17}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{19}3/2000{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{19}020100{54} roomno=00{80}
 level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{19}020100{54} roomno=00{80}
 level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{19}020100{54} roomno=00{80}
 level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
@@ -61,999 +61,917 @@ level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
-level stair 10,6 up=1 ladder=0 to=7,5 traversed=0
-sq 11 4 typ=25 flags=0 lit=1 pile=[{"o_id":53,"otyp":265,"quan":1,"spe":0,"corpsenm":326,"owt":10,"known":1,"age":1}]
-sq 15 4 typ=25 flags=0 lit=1 pile=[{"o_id":58,"otyp":265,"quan":1,"spe":0,"corpsenm":64,"owt":300,"known":1,"age":1,"timed":1}]
-sq 10 5 typ=25 flags=0 lit=1 pile=[{"o_id":52,"otyp":265,"quan":1,"spe":0,"corpsenm":322,"owt":10,"known":1,"age":1,"timed":1}]
-sq 12 5 typ=25 flags=0 lit=1 pile=[{"o_id":54,"otyp":265,"quan":1,"spe":0,"corpsenm":28,"owt":10,"known":1,"age":1,"timed":1}]
-sq 14 5 typ=25 flags=0 lit=1 pile=[{"o_id":56,"otyp":265,"quan":1,"spe":0,"corpsenm":10,"owt":30,"known":1,"age":1,"timed":1}]
-sq 16 5 typ=25 flags=0 lit=1 pile=[{"o_id":60,"otyp":265,"quan":1,"spe":0,"corpsenm":6,"owt":30,"known":1,"age":1,"timed":1}]
-sq 17 5 typ=25 flags=0 lit=1 pile=[{"o_id":61,"otyp":265,"quan":1,"spe":0,"corpsenm":208,"owt":400,"known":1,"age":1,"timed":1}]
-sq 13 6 typ=25 flags=0 lit=1 pile=[{"o_id":55,"otyp":265,"quan":1,"spe":0,"corpsenm":230,"owt":0,"known":1,"age":1,"timed":1}]
-mon 63 mnum=113 species=113 cham=-1 x=8 y=6 mux=0 muy=0 mhp=41 mhpmax=41 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-mon 62 mnum=246 species=246 cham=-1 x=8 y=4 mux=0 muy=0 mhp=9 mhpmax=9 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-hero x=24 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=65 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=24 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":45,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":47,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":50,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+level stair 7,5 up=1 ladder=0 to=7,5 traversed=0
+sq 11 4 typ=25 flags=0 lit=1 pile=[{"o_id":59,"otyp":265,"quan":1,"spe":0,"corpsenm":326,"owt":10,"known":1,"age":1}]
+sq 15 4 typ=25 flags=0 lit=1 pile=[{"o_id":65,"otyp":265,"quan":1,"spe":0,"corpsenm":64,"owt":300,"known":1,"age":1,"timed":1}]
+sq 18 4 typ=25 flags=0 lit=1 pile=[{"o_id":69,"otyp":265,"quan":1,"spe":0,"corpsenm":220,"owt":800,"known":1,"age":1,"timed":1}]
+sq 10 5 typ=25 flags=0 lit=1 pile=[{"o_id":57,"otyp":265,"quan":1,"spe":0,"corpsenm":322,"owt":10,"known":1,"age":1,"timed":1}]
+sq 12 5 typ=25 flags=0 lit=1 pile=[{"o_id":61,"otyp":265,"quan":1,"spe":0,"corpsenm":28,"owt":10,"known":1,"age":1,"timed":1}]
+sq 14 5 typ=25 flags=0 lit=1 pile=[{"o_id":64,"otyp":265,"quan":1,"spe":0,"corpsenm":10,"owt":30,"known":1,"age":1,"timed":1}]
+sq 16 5 typ=25 flags=0 lit=1 pile=[{"o_id":67,"otyp":265,"quan":1,"spe":0,"corpsenm":6,"owt":30,"known":1,"age":1,"timed":1}]
+sq 17 5 typ=25 flags=0 lit=1 pile=[{"o_id":68,"otyp":265,"quan":1,"spe":0,"corpsenm":208,"owt":400,"known":1,"age":1,"timed":1}]
+sq 19 5 typ=25 flags=0 lit=1 pile=[{"o_id":71,"otyp":265,"quan":1,"spe":0,"corpsenm":326,"owt":10,"known":1,"age":1}]
+sq 13 6 typ=25 flags=0 lit=1 pile=[{"o_id":63,"otyp":265,"quan":1,"spe":0,"corpsenm":230,"owt":0,"known":1,"age":1,"timed":1}]
+mon 74 mnum=113 species=113 cham=-1 x=8 y=6 mux=0 muy=0 mhp=28 mhpmax=28 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 72 mnum=246 species=246 cham=-1 x=8 y=4 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=24 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=76 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=53 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":52,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":53,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":54,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":55,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 113 born=1 died=0 flags=0
 vitals 246 born=1 died=0 flags=16
 cmd key m
 cmd key s
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=54 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=40 @moveloop_core allmain.c:360
+mon 74 movement=12
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=12 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=3 track={"cnt":2,"pnt":2,"sq":[[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 62 mux=24 muy=5 movement=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 74 mux=24 muy=5 movement=0
 hero umovement=0
-call m_move 62 after=0
-mon 62 x=9 y=5 mtrack=[[8,4],[0,0],[0,0],[0,0]]
-call postmov 62 ptr=246 omx=8 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 74 after=0
+mon 74 x=9 y=5 mtrack=[[8,6],[0,0],[0,0],[0,0]]
+call postmov 74 ptr=113 omx=8 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
 ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=7 @moveloop_core allmain.c:360
-hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[24,5],[24,5],[24,5]]}
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=49 @moveloop_core allmain.c:360
+hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=54 @moveloop_core allmain.c:360
-mon 63 movement=12
-mon 62 movement=12
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=71 @moveloop_core allmain.c:360
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=18 @moveloop_core allmain.c:360
 hero moves=5 track={"cnt":4,"pnt":4,"sq":[[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=64 @moveloop_core allmain.c:360
+mon 74 movement=12
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
-mon 63 mux=24 muy=5 movement=0
+mon 74 movement=0
 hero umovement=0
-call m_move 63 after=0
-mon 63 x=9 mtrack=[[8,6],[0,0],[0,0],[0,0]]
-call postmov 63 ptr=113 omx=8 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 62 movement=0
-call m_move 62 after=0
-rng rn2(28)=23 @m_move_real monmove.c:1963
-mon 62 x=10 mtrack=[[9,5],[8,4],[0,0],[0,0]]
-call postmov 62 ptr=246 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-msg The ghoul eats a newt corpse!
-rng rn2(100)=98 @obj_resists zap.c:1469
+call m_move 74 after=0
+rng rn2(28)=25 @m_move_real monmove.c:1963
+mon 74 x=10 mtrack=[[9,5],[8,6],[0,0],[0,0]]
+call postmov 74 ptr=113 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+msg The baby purple worm eats a newt corpse!
+rng rn2(100)=39 @obj_resists zap.c:1469
 sq 10 5 pile=[]
-call mpickstuff 62
+call mpickstuff 74
 ret mpickstuff 0
 ret postmov 1
 ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=55 @moveloop_core allmain.c:360
-rng rn2(31)=11 @moveloop_core allmain.c:415
-hero moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=57 @moveloop_core allmain.c:360
-mon 63 movement=12
-mon 62 movement=12
-hero moves=7 track={"cnt":6,"pnt":6,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 63 movement=0
-hero umovement=0
-call m_move 63 after=0
-rng rn2(28)=27 @m_move_real monmove.c:1963
-mon 63 y=5 mtrack=[[9,6],[8,6],[0,0],[0,0]]
-call postmov 63 ptr=113 omx=9 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 62 movement=0
-call m_move 62 after=0
-mon 62 x=11 y=4 mtrack=[[10,5],[9,5],[8,4],[0,0]]
-call postmov 62 ptr=246 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-msg The ghoul eats a lizard corpse!
-rng rn2(100)=2 @obj_resists zap.c:1469
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=17 @moveloop_core allmain.c:360
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=7 @moveloop_core allmain.c:360
+mon 74 movement=12
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 74 movement=0
+hero umovement=0
+call m_move 74 after=0
+rng rn2(32)=22 @m_move_real monmove.c:1963
+mon 74 x=11 y=4 mtrack=[[10,5],[9,5],[8,6],[0,0]]
+call postmov 74 ptr=113 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+msg The baby purple worm eats a lizard corpse!
+rng rn2(100)=76 @obj_resists zap.c:1469
 rng rn2(1)=0 @corpse_intrinsic eat.c:1363
 rng rn2(15)=10 @should_givit eat.c:988
 sq 11 4 pile=[]
-call mpickstuff 62
+call mpickstuff 74
 ret mpickstuff 0
 ret postmov 1
 ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=62 @moveloop_core allmain.c:360
-hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=25 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=9 track={"cnt":8,"pnt":8,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=72 @moveloop_core allmain.c:360
+mon 72 movement=12
+hero moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 72 mux=24 muy=5 movement=0
 hero umovement=0
-call m_move 62 after=0
-rng rn2(32)=1 @m_move_real monmove.c:1963
-mon 62 x=12 y=5 mtrack=[[11,4],[10,5],[9,5],[8,4]]
-call postmov 62 ptr=246 omx=11 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-msg The ghoul eats a floating eye corpse!
-rng rn2(100)=50 @obj_resists zap.c:1469
-rng rn2(1)=0 @corpse_intrinsic eat.c:1363
-rng rn2(1)=0 @should_givit eat.c:988
-sq 12 5 pile=[]
-call mpickstuff 62
-ret mpickstuff 0
+call m_move 72 after=0
+mon 72 x=9 y=5 mtrack=[[8,4],[0,0],[0,0],[0,0]]
+call postmov 72 ptr=246 omx=8 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(19)=11 @exercise attrib.c:509
-rng rn2(70)=4 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(76)=24 @moveloop_core allmain.c:360
+mon 72 movement=12
 hero moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 72 movement=0
 hero umovement=0
-call m_move 62 after=0
-rng rn2(32)=9 @m_move_real monmove.c:1963
-mon 62 x=13 y=6 mtrack=[[12,5],[11,4],[10,5],[9,5]]
-call postmov 62 ptr=246 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-msg The ghoul eats a wraith corpse!
-rng rn2(100)=0 @obj_resists zap.c:1469
-rng rnd(8)=6 @grow_up makemon.c:2103
-sq 13 6 pile=[]
-mon 62 mhp=15 mhpmax=15 m_lev=3
-call mpickstuff 62
-ret mpickstuff 0
+call m_move 72 after=0
+rng rn2(32)=30 @m_move_real monmove.c:1963
+mon 72 x=10 mtrack=[[9,5],[8,4],[0,0],[0,0]]
+call postmov 72 ptr=246 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=43 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=70 @moveloop_core allmain.c:360
 hero moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 62 movement=0
-hero umovement=0
-call m_move 62 after=0
-rng rn2(32)=20 @m_move_real monmove.c:1963
-mon 62 x=14 y=5 mtrack=[[13,6],[12,5],[11,4],[10,5]]
-call postmov 62 ptr=246 omx=13 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=4 @moveloop_core allmain.c:360
-mon 63 movement=12
-mon 62 movement=12
-hero moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=8 @moveloop_core allmain.c:360
+mon 72 movement=12
+hero moves=12 track={"cnt":11,"pnt":11,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 63 movement=0
+mon 72 movement=0
 hero umovement=0
-call m_move 63 after=0
-rng rn2(28)=16 @m_move_real monmove.c:1963
-rng rn2(32)=22 @m_move_real monmove.c:1963
-mon 63 x=10 mtrack=[[9,5],[9,6],[8,6],[0,0]]
-call postmov 63 ptr=113 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+call m_move 72 after=0
+rng rn2(28)=18 @m_move_real monmove.c:1963
+mon 72 x=11 mtrack=[[10,5],[9,5],[8,4],[0,0]]
+call postmov 72 ptr=246 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 62 movement=0
-call m_move 62 after=0
-rng rn2(32)=5 @m_move_real monmove.c:1963
-mon 62 x=15 y=4 mtrack=[[14,5],[13,6],[12,5],[11,4]]
-call postmov 62 ptr=246 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-msg The ghoul eats a small mimic corpse!
-rng rn2(100)=43 @obj_resists zap.c:1469
-sq 15 4 pile=[]
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=51 @moveloop_core allmain.c:360
-mon 63 movement=12
-mon 62 movement=12
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=21 @moveloop_core allmain.c:360
 hero moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 63 movement=0
-hero umovement=0
-call m_move 63 after=0
-rng rn2(32)=11 @m_move_real monmove.c:1963
-rng rn2(28)=25 @m_move_real monmove.c:1963
-mon 63 x=11 mtrack=[[10,5],[9,5],[9,6],[8,6]]
-call postmov 63 ptr=113 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 62 movement=0
-call m_move 62 after=0
-rng rn2(32)=17 @m_move_real monmove.c:1963
-mon 62 x=16 y=5 mtrack=[[15,4],[14,5],[13,6],[12,5]]
-call postmov 62 ptr=246 omx=15 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=30 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=25 @moveloop_core allmain.c:360
+mon 74 movement=12
+hero moves=14 track={"cnt":13,"pnt":13,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 74 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 74 after=0
+rng rn2(28)=1 @m_move_real monmove.c:1963
+mon 74 x=12 y=5 mtrack=[[11,4],[10,5],[9,5],[8,6]]
+call postmov 74 ptr=113 omx=11 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+msg The baby purple worm eats a floating eye corpse!
+rng rn2(100)=14 @obj_resists zap.c:1469
+rng rn2(1)=0 @corpse_intrinsic eat.c:1363
+rng rn2(1)=0 @should_givit eat.c:988
+sq 12 5 pile=[]
+call mpickstuff 74
 ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=5 @mcalcmove mon.c:1164
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=60 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=50 @moveloop_core allmain.c:360
+rng rn2(31)=0 @moveloop_core allmain.c:415
+mon 72 movement=12
 hero moves=15 umovement=12 track={"cnt":14,"pnt":14,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 72 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
+call m_move 72 after=0
+rng rn2(28)=27 @m_move_real monmove.c:1963
+mon 72 x=12 y=6 mtrack=[[11,5],[10,5],[9,5],[8,4]]
+call postmov 72 ptr=246 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=7 @moveloop_core allmain.c:360
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=51 @moveloop_core allmain.c:360
+mon 72 movement=12
 hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=4 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=17 track={"cnt":16,"pnt":16,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 72 movement=0
+hero umovement=0
+call m_move 72 after=0
+rng rn2(28)=5 @m_move_real monmove.c:1963
+mon 72 x=13 mtrack=[[12,6],[11,5],[10,5],[9,5]]
+call postmov 72 ptr=246 omx=12 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+msg The ghoul eats a wraith corpse!
+rng rn2(100)=67 @obj_resists zap.c:1469
+rng rnd(8)=7 @grow_up makemon.c:2103
+sq 13 6 pile=[]
+mon 72 mhp=14 mhpmax=14 m_lev=3
+call mpickstuff 72
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=26 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 72 movement=12
+hero moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 62 movement=0
-hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=7 @mcalcmove mon.c:1164
+mon 74 movement=0
+hero umovement=0
+call m_move 74 after=0
+rng rn2(28)=7 @m_move_real monmove.c:1963
+mon 74 x=13 y=4 mtrack=[[12,5],[11,4],[10,5],[9,5]]
+call postmov 74 ptr=113 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 72 movement=0
+call m_move 72 after=0
+rng rn2(32)=27 @m_move_real monmove.c:1963
+mon 72 x=14 y=5 mtrack=[[13,6],[12,6],[11,5],[10,5]]
+call postmov 72 ptr=246 omx=13 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=17 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=19 @moveloop_core allmain.c:360
+mon 72 movement=12
 hero moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 72 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 72 after=0
+rng rn2(28)=12 @m_move_real monmove.c:1963
+mon 72 x=15 y=4 mtrack=[[14,5],[13,6],[12,6],[11,5]]
+call postmov 72 ptr=246 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+msg The ghoul eats a small mimic corpse!
+rng rn2(100)=85 @obj_resists zap.c:1469
+sq 15 4 pile=[]
+call mpickstuff 72
 ret mpickstuff 0
-ret postmov 3
-ret m_move 3
+ret postmov 1
+ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=29 @moveloop_core allmain.c:360
-mon 63 movement=12
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=23 @moveloop_core allmain.c:360
 hero moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 63 movement=0
-hero umovement=0
-call m_move 63 after=0
-rng rn2(32)=23 @m_move_real monmove.c:1963
-mon 63 x=12 mtrack=[[11,5],[10,5],[9,5],[9,6]]
-call postmov 63 ptr=113 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(19)=6 @exercise attrib.c:509
-rng rn2(70)=54 @moveloop_core allmain.c:360
-mon 63 movement=12
-mon 62 movement=12
-hero moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 63 movement=0
-hero umovement=0
-call m_move 63 after=0
-rng rn2(32)=5 @m_move_real monmove.c:1963
-mon 63 x=13 mtrack=[[12,5],[11,5],[10,5],[9,5]]
-call postmov 63 ptr=113 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 62 movement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=18 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 62 movement=0
-hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=36 @moveloop_core allmain.c:360
-hero moves=22 umovement=12 track={"cnt":21,"pnt":21,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(76)=42 @moveloop_core allmain.c:360
+hero moves=20 track={"cnt":19,"pnt":19,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
+rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=45 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=37 @moveloop_core allmain.c:360
+hero moves=21 track={"cnt":20,"pnt":20,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=14 @moveloop_core allmain.c:360
+hero moves=22 track={"cnt":21,"pnt":21,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=26 @moveloop_core allmain.c:360
 hero moves=23 track={"cnt":22,"pnt":22,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 62 movement=0
-hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=59 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=24 umovement=12 track={"cnt":23,"pnt":23,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 62 movement=0
-hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=52 @moveloop_core allmain.c:360
-mon 63 movement=12
-mon 62 movement=12
-hero moves=25 umovement=12 track={"cnt":24,"pnt":24,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 63 movement=0
-hero umovement=0
-call m_move 63 after=0
-rng rn2(32)=8 @m_move_real monmove.c:1963
-mon 63 x=14 mtrack=[[13,5],[12,5],[11,5],[10,5]]
-call postmov 63 ptr=113 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-call mpickstuff 63
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 62 movement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=61 @moveloop_core allmain.c:360
-hero moves=26 umovement=12 track={"cnt":25,"pnt":25,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=47 @moveloop_core allmain.c:360
+hero moves=24 track={"cnt":23,"pnt":23,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=55 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=36 @moveloop_core allmain.c:360
+mon 72 movement=12
+hero moves=25 track={"cnt":24,"pnt":24,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 72 movement=0
+hero umovement=0
+call m_move 72 after=0
+rng rn2(32)=6 @m_move_real monmove.c:1963
+mon 72 x=16 y=5 mtrack=[[15,4],[14,5],[13,6],[12,6]]
+call postmov 72 ptr=246 omx=15 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=56 @moveloop_core allmain.c:360
+hero moves=26 umovement=12 track={"cnt":25,"pnt":25,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=17 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 72 movement=12
 hero moves=27 track={"cnt":26,"pnt":26,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 74 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 74 after=0
+rng rn2(32)=28 @m_move_real monmove.c:1963
+mon 74 x=14 y=5 mtrack=[[13,4],[12,5],[11,4],[10,5]]
+call postmov 74 ptr=113 omx=13 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+call mpickstuff 74
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 72 movement=0
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=0 @moveloop_core allmain.c:360
-rng rnd(3)=2 @moveloop_core allmain.c:361
-mon 63 movement=12
-mon 62 movement=12
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=52 @moveloop_core allmain.c:360
+mon 72 movement=12
 hero moves=28 umovement=12 track={"cnt":27,"pnt":27,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 63 movement=0
-hero umovement=0
-call m_move 63 after=0
-rng rn2(32)=13 @m_move_real monmove.c:1963
-mon 63 x=15 mtrack=[[14,5],[13,5],[12,5],[11,5]]
-call postmov 63 ptr=113 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-mon 62 movement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+mon 72 movement=0
+hero umovement=0
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=62 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=13 @moveloop_core allmain.c:360
+mon 72 movement=12
 hero moves=29 umovement=12 track={"cnt":28,"pnt":28,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 72 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(19)=5 @exercise attrib.c:509
-rng rn2(70)=43 @moveloop_core allmain.c:360
-mon 63 movement=12
-mon 62 movement=12
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(76)=33 @moveloop_core allmain.c:360
+rng rn2(31)=7 @moveloop_core allmain.c:415
+mon 72 movement=12
 hero moves=30 umovement=12 track={"cnt":29,"pnt":29,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 63 movement=0
+mon 72 movement=0
 hero umovement=0
-call m_move 63 after=0
-rng rn2(28)=25 @m_move_real monmove.c:1963
-mon 63 x=16 y=4 mtrack=[[15,5],[14,5],[13,5],[12,5]]
-call postmov 63 ptr=113 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 62 movement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=52 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=23 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 72 movement=12
 hero moves=31 umovement=12 track={"cnt":30,"pnt":30,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-mon 62 movement=0
+mon 74 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 74 after=0
+rng rn2(32)=25 @m_move_real monmove.c:1963
+mon 74 x=15 mtrack=[[14,5],[13,4],[12,5],[11,4]]
+call postmov 74 ptr=113 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 72 movement=0
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=55 @moveloop_core allmain.c:360
-rng rn2(31)=20 @moveloop_core allmain.c:415
-mon 63 movement=12
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=38 @moveloop_core allmain.c:360
 hero moves=32 umovement=12 track={"cnt":31,"pnt":31,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 63 movement=0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=13 @moveloop_core allmain.c:360
+mon 74 movement=12
+hero moves=33 track={"cnt":32,"pnt":32,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 74 movement=0
 hero umovement=0
-call m_move 63 after=0
-rng rn2(28)=6 @m_move_real monmove.c:1963
-mon 63 x=17 y=5 mtrack=[[16,4],[15,5],[14,5],[13,5]]
-call postmov 63 ptr=113 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+call m_move 74 after=0
+rng rn2(28)=7 @m_move_real monmove.c:1963
+mon 74 x=16 y=4 mtrack=[[15,5],[14,5],[13,4],[12,5]]
+call postmov 74 ptr=113 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=35 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 72 movement=12
+hero moves=34 umovement=12 track={"cnt":33,"pnt":33,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 74 movement=0
+hero umovement=0
+call m_move 74 after=0
+rng rn2(28)=26 @m_move_real monmove.c:1963
+mon 74 x=17 y=5 mtrack=[[16,4],[15,5],[14,5],[13,4]]
+call postmov 74 ptr=113 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
 msg The baby purple worm eats a green slime corpse!
-rng rn2(100)=73 @obj_resists zap.c:1469
+rng rn2(100)=12 @obj_resists zap.c:1469
 rng rn2(1)=0 @corpse_intrinsic eat.c:1363
 rng rn2(2)=0 @corpse_intrinsic eat.c:1363
-rng rn2(15)=7 @should_givit eat.c:988
+rng rn2(15)=4 @should_givit eat.c:988
 sq 17 5 pile=[]
-call mpickstuff 63
+call mpickstuff 74
 ret mpickstuff 0
 ret postmov 1
 ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=58 @moveloop_core allmain.c:360
-hero moves=33 umovement=12 track={"cnt":32,"pnt":32,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=47 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=34 track={"cnt":33,"pnt":33,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 62 movement=0
-hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 72 movement=0
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=56 @moveloop_core allmain.c:360
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=36 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 72 movement=12
 hero moves=35 umovement=12 track={"cnt":34,"pnt":34,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=55 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=36 track={"cnt":35,"pnt":35,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 74 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 74 after=0
+rng rn2(28)=12 @m_move_real monmove.c:1963
+mon 74 x=18 mtrack=[[17,5],[16,4],[15,5],[14,5]]
+call postmov 74 ptr=113 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 72 movement=0
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=3 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=19 @moveloop_core allmain.c:360
+mon 72 movement=12
+hero moves=36 umovement=12 track={"cnt":35,"pnt":35,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 72 movement=0
+hero umovement=0
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
+ret mpickstuff 0
+ret postmov 3
+ret m_move 3
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=24 @moveloop_core allmain.c:360
+mon 74 movement=12
 hero moves=37 umovement=12 track={"cnt":36,"pnt":36,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=60 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=38 track={"cnt":37,"pnt":37,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
-mon 62 movement=0
+mon 74 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 74 after=0
+rng rn2(32)=22 @m_move_real monmove.c:1963
+mon 74 x=19 mtrack=[[18,5],[17,5],[16,4],[15,5]]
+call postmov 74 ptr=113 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+msg The baby purple worm eats a lizard corpse!
+rng rn2(100)=54 @obj_resists zap.c:1469
+rng rn2(1)=0 @corpse_intrinsic eat.c:1363
+rng rn2(15)=1 @should_givit eat.c:988
+sq 19 5 pile=[]
+call mpickstuff 74
 ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=8 @moveloop_core allmain.c:360
-hero moves=39 umovement=12 track={"cnt":38,"pnt":38,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=21 @moveloop_core allmain.c:360
+hero moves=38 umovement=12 track={"cnt":37,"pnt":37,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=13 @moveloop_core allmain.c:360
+hero moves=39 track={"cnt":38,"pnt":38,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(19)=2 @exercise attrib.c:509
-rng rn2(70)=59 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(76)=20 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 72 movement=12
 hero moves=40 track={"cnt":39,"pnt":39,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 74 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 74 after=0
+rng rn2(32)=2 @m_move_real monmove.c:1963
+mon 74 x=20 mtrack=[[19,5],[18,5],[17,5],[16,4]]
+call postmov 74 ptr=113 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 72 movement=0
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=69 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=31 @moveloop_core allmain.c:360
 hero moves=41 umovement=12 track={"cnt":40,"pnt":40,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 62 movement=0
-hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=55 @moveloop_core allmain.c:360
-hero moves=42 umovement=12 track={"cnt":41,"pnt":41,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=57 @moveloop_core allmain.c:360
+hero moves=42 track={"cnt":41,"pnt":41,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=12 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=29 @moveloop_core allmain.c:360
+mon 72 movement=12
 hero moves=43 track={"cnt":42,"pnt":42,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 72 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
-rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=51 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=3 @moveloop_core allmain.c:360
 hero moves=44 umovement=12 track={"cnt":43,"pnt":43,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=49 @moveloop_core allmain.c:360
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=3 @moveloop_core allmain.c:360
 hero moves=45 track={"cnt":44,"pnt":44,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
+rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=13 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=24 @moveloop_core allmain.c:360
 hero moves=46 track={"cnt":45,"pnt":45,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 62 movement=0
-hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=43 @moveloop_core allmain.c:360
-hero moves=47 umovement=12 track={"cnt":46,"pnt":46,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=36 @moveloop_core allmain.c:360
+hero moves=47 track={"cnt":46,"pnt":46,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=8 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=4 @moveloop_core allmain.c:360
+mon 74 movement=12
 hero moves=48 track={"cnt":47,"pnt":47,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 74 movement=0
+hero umovement=0
+call m_move 74 after=0
+rng rn2(32)=10 @m_move_real monmove.c:1963
+mon 74 x=21 mtrack=[[20,5],[19,5],[18,5],[17,5]]
+call postmov 74 ptr=113 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=61 @moveloop_core allmain.c:360
-hero moves=49 track={"cnt":48,"pnt":48,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=44 @moveloop_core allmain.c:360
+hero moves=49 umovement=12 track={"cnt":48,"pnt":48,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(19)=6 @exercise attrib.c:509
-rng rn2(70)=62 @moveloop_core allmain.c:360
+rng rn2(76)=20 @moveloop_core allmain.c:360
+mon 72 movement=12
 hero moves=50 track={"cnt":49,"pnt":49,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=68 @moveloop_core allmain.c:360
-mon 62 movement=12
-hero moves=51 track={"cnt":50,"pnt":50,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-mon 62 movement=0
+mon 72 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=71 @moveloop_core allmain.c:360
+mon 72 movement=12
+hero moves=51 umovement=12 track={"cnt":50,"pnt":50,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 72 movement=0
+hero umovement=0
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
+ret mpickstuff 0
+ret postmov 3
+ret m_move 3
+rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=33 @moveloop_core allmain.c:360
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=70 @moveloop_core allmain.c:360
+rng rn2(31)=19 @moveloop_core allmain.c:415
 hero moves=52 umovement=12 track={"cnt":51,"pnt":51,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=41 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=26 @moveloop_core allmain.c:360
+mon 72 movement=12
 hero moves=53 track={"cnt":52,"pnt":52,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 72 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=6 @moveloop_core allmain.c:360
-mon 63 movement=12
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=59 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 72 movement=12
 hero moves=54 umovement=12 track={"cnt":53,"pnt":53,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 63 movement=0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 74 movement=0
 hero umovement=0
-call m_move 63 after=0
-rng rn2(28)=25 @m_move_real monmove.c:1963
-mon 63 x=18 mtrack=[[17,5],[16,4],[15,5],[14,5]]
-call postmov 63 ptr=113 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+call m_move 74 after=0
+rng rn2(32)=11 @m_move_real monmove.c:1963
+mon 74 x=22 mtrack=[[21,5],[20,5],[19,5],[18,5]]
+call postmov 74 ptr=113 omx=21 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
 ret postmov 1
 ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=44 @moveloop_core allmain.c:360
-mon 62 movement=12
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 72 movement=0
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
+ret mpickstuff 0
+ret postmov 3
+ret m_move 3
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=63 @moveloop_core allmain.c:360
+mon 74 movement=12
 hero moves=55 umovement=12 track={"cnt":54,"pnt":54,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 74 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=29 @moveloop_core allmain.c:360
-mon 62 movement=12
+call m_move 74 after=0
+rng rn2(32)=7 @m_move_real monmove.c:1963
+mon 74 x=23 mtrack=[[22,5],[21,5],[20,5],[19,5]]
+call postmov 74 ptr=113 omx=22 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=61 @moveloop_core allmain.c:360
 hero moves=56 umovement=12 track={"cnt":55,"pnt":55,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 62 movement=0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=62 @moveloop_core allmain.c:360
+hero moves=57 track={"cnt":56,"pnt":56,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=25 @moveloop_core allmain.c:360
+mon 72 movement=12
+hero moves=58 track={"cnt":57,"pnt":57,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 72 movement=0
 hero umovement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
+call m_move 72 after=0
+call postmov 72 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 72
 ret mpickstuff 0
 ret postmov 3
 ret m_move 3
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=36 @moveloop_core allmain.c:360
-mon 63 movement=12
-hero moves=57 umovement=12 track={"cnt":56,"pnt":56,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=75 @moveloop_core allmain.c:360
+hero moves=59 umovement=12 track={"cnt":58,"pnt":58,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(76)=2 @moveloop_core allmain.c:360
+mon 74 movement=12
+hero moves=60 track={"cnt":59,"pnt":59,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-mon 63 movement=0
-hero umovement=0
-call m_move 63 after=0
-rng rn2(32)=16 @m_move_real monmove.c:1963
-mon 63 x=19 mtrack=[[18,5],[17,5],[16,4],[15,5]]
-call postmov 63 ptr=113 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=47 @moveloop_core allmain.c:360
-hero moves=58 umovement=12 track={"cnt":57,"pnt":57,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The baby purple worm bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=15 @moveloop_core allmain.c:360
-mon 63 movement=12
-mon 62 movement=12
-hero moves=59 track={"cnt":58,"pnt":58,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 63 movement=0
-hero umovement=0
-call m_move 63 after=0
-rng rn2(32)=7 @m_move_real monmove.c:1963
-mon 63 x=20 mtrack=[[19,5],[18,5],[17,5],[16,4]]
-call postmov 63 ptr=113 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 62 movement=0
-call m_move 62 after=0
-call postmov 62 ptr=246 omx=16 omy=5 mmoved=3 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 62
-ret mpickstuff 0
-ret postmov 3
-ret m_move 3
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(19)=18 @exercise attrib.c:509
-rng rn2(70)=0 @moveloop_core allmain.c:360
-rng rnd(3)=1 @moveloop_core allmain.c:361
-hero moves=60 umovement=12 track={"cnt":59,"pnt":59,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
 rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=41 @moveloop_core allmain.c:360
-hero moves=61 track={"cnt":60,"pnt":60,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(76)=73 @moveloop_core allmain.c:360
+hero hp=899 moves=61 track={"cnt":60,"pnt":60,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}

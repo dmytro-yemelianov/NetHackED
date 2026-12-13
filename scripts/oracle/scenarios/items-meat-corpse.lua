@@ -25,5 +25,7 @@ des.object({ id = "corpse", x = 14, y = 5, montype = "cockatrice" });
 des.object({ id = "corpse", x = 15, y = 4, montype = "small mimic" });
 des.object({ id = "corpse", x = 16, y = 5, montype = "acid blob" });
 des.object({ id = "corpse", x = 17, y = 5, montype = "green slime" });
+des.object({ id = "corpse", montype = "troll", x = 18, y = 4 });
+des.object({ id = "corpse", montype = "lizard", x = 19, y = 5 });
 des.monster({ id = "ghoul", x = 8, y = 4, peaceful = 0, asleep = 0 });
 des.monster({ id = "baby purple worm", x = 8, y = 6, peaceful = 0, asleep = 0 });
