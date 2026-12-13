@@ -584,6 +584,7 @@ Also, of `do_attack`, the block for a safe monster (uhitm.c:462-509).
 - [ ] `mon_break_armor` (worn.c:1184): a big form bursts armor, cloak and shirt; a small one slips out of them; then gloves, shield, helmet and boots for hands, horns and feet. A mummy wrapping stays on where C lets it. The steed's part is M7.
 - [ ] Every writer of a monster's species goes through `set_mon_data`. Name the ones that do not in the report.
 - [ ] From wave 1: `grow_up` and `newcham` already have callers: `m_consume_obj` in `mgear/meal.rs` (G3; `grow_up` sets the species before `mondied`, as C) and `makemon/nature.rs` with `pm_to_cham` (C1). When they are real, take `OTHERS` out of `makemon_tests.rs`, the rule "pm_to_cham" out of its `waits_for`, and the `#[ignore]` of each test that names D2. The engine's own line of a polymorphed monster (`actions/wand.rs`, "The monster turns into a {name}!") gives way to `newcham`'s lines of C.
+- [ ] From gate 1: `step_tests.rs` excuses `set_apparxy` call 8 of `walk-doors-stuff`: the chameleon's `female` is C's 1 and the engine's 0 (`newcham`, `mgender_from_permonst`). Take the excuse out.
 - [ ] Not modelled, with their comment: an engulfer that changes shape around the hero, were creatures (M5b); the Rogue level (M6); long worms (M5b); the steed and the leash (M7).
 - [ ] Tests: every call of the `shape-*`, `death-growup`, `death-vampire` and `death-wraith` traces; `a_kitten_grows_into_a_housecat`; `a_pet_grows_one_level_at_a_time`; `a_genocided_adult_kills_the_young_one`; `a_chameleon_changes_and_keeps_its_share_of_points`; `a_vampire_rises_from_its_bat`; `armor_bursts_on_a_giant_and_falls_off_a_mouse`; `protection_from_shape_changers_shows_the_true_form`; and the two ignored tests of `mpickup_tests` that wait for this card.
 - [ ] Goldens may move where pets and shifters live long enough. Give the cause.
@@ -667,6 +668,7 @@ Also, of `domonnoise` (sounds.c:689), its head, its tail and the sounds of anima
 - [ ] `aggravate` wakes the level and frees the frozen with `rn2(5)`; T2's shrieker calls it (mon.c:4104); its other callers (a potion, a spell, prayer) are named in the report if the engine has them. `hide_monst` runs for each monster of a level the hero comes back to, with its square taken out of the hero's sight for that call, and a mimic tries twice (mon.c:4806).
 - [ ] The notices of `notice_mon` depend on an option that is off by default (`a11y.mon_notices`). The two functions stand behind it; the option itself is M8.
 - [ ] From wave 1: a hero who hides is `w.plight.uundetected` (lane walk). Who moves a door, a boulder or a mimic calls `block_point`, `unblock_point` or `recalc_block_point` (lane sight): `seemimic` does.
+- [ ] From gate 1: `step_tests.rs` excuses `m_move` call 17 of `walk-angry`: C's `mfndpos` gives 5 squares there and the engine 8 (`rn2(20)` at monmove.c:1963 against `rn2(32)`). Find whether the anger of this card explains it; then take the excuse out, or report the call.
 - [ ] Not modelled, with their comment: priests and shopkeepers that pursue, guards and the watch, the quest guardians (M5c); buried zombies (M6); the camera (M7); the hero who hides (M7).
 - [ ] Tests: the traces `sleep-noise`, `sleep-room`, `walk-hider` and those of O6 for hiders and sleepers; `a_struck_sleeper_wakes_and_growls`; `noise_wakes_the_near_and_not_the_far`; `paralysis_is_not_sleep`; `striking_from_elbereth_costs_alignment_and_the_engraving`; `a_peaceful_gnome_flees_when_its_friend_is_struck`; `a_snake_hides_under_a_rock_and_is_found_when_it_is_taken`; `a_mimic_takes_its_shape_again_unseen`; `a_found_door_mimic_no_longer_blocks_the_view`.
 - [ ] Goldens may move: sleepers wake by noise. Give the cause.
@@ -674,6 +676,8 @@ Also, of `domonnoise` (sounds.c:689), its head, its tail and the sounds of anima
 ### Task F2: Gate 2 fixtures and cross-lane tests (Sonnet, main checkout)
 
 Every `walk-*`, `sleep-*`, `flee-*`, `items-*`, `shape-*`, `death-*` and `pet-*` trace replays by turns. The stubs left are those of M5b and M6.
+
+- [ ] `the_minimal_name_is_for_debugging` (`monnam_tests.rs`) makes its tail case itself again, without depending on which monster `actor_at` finds first (F96).
 
 ## Later waves
 
