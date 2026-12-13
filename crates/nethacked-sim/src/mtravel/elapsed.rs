@@ -5,11 +5,9 @@ use std::collections::HashSet;
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{carnivorous, herbivorous, hides_under, regenerates};
+use nethacked_types::LARGEST_INT;
 
 use crate::world::SimulationWorld;
-
-/// C `LARGEST_INT` (global.h:135).
-const LARGEST_INT: i64 = 32767;
 
 /// C's countdown that ends one turn short, for `movemon` to take the last.
 fn shorten(left: &mut u8, imv: i32) {
@@ -61,7 +59,7 @@ impl SimulationWorld {
     // not modelled: a leash (M7)
     // C: dog.c mon_catchup_elapsed_time
     pub fn mon_catchup_elapsed_time(&mut self, mon: ActorId, nmv: i64) {
-        let imv = nmv.min(LARGEST_INT - 1) as i32;
+        let imv = nmv.min(i64::from(LARGEST_INT) - 1) as i32;
         let m = &mut self.arena.actors[mon].mon;
         shorten(&mut m.mblinded, imv);
         shorten(&mut m.mfrozen, imv);

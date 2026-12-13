@@ -41,7 +41,7 @@ name-test crates/nethacked-sim/src/monster_turn.rs peaceful_wanders  # M5: shopk
 name-test crates/nethacked-sim/src/monsters.rs feed_companion_pet  # a pack's own pet species and an actor of an old save without a species key: after the match on MonsterSpeciesId failed, the name picks the tier
 name-test crates/nethacked-sim/src/o_init.rs role_named  # Role_if of Priest and Samurai, the only callers: RoleId has nine roles and neither is one, so the role's name is the only identity until the ids are added
 name-test crates/nethacked-sim/src/peace.rs set_monster_malign  # M6: the quest (C quest.c and mon.c ask the hero's quest_status and its leader_m_id; the engine finds the quest people by their names until M6 builds quest state)
-name-test crates/nethacked-sim/src/peace.rs setmangry  # M6: the quest (C quest.c and mon.c ask the hero's quest_status and its leader_m_id; the engine finds the quest people by their names until M6 builds quest state)
+name-test crates/nethacked-sim/src/mtravel/anger.rs qst_guardians_respond  # M6: the quest (C quest.c and mon.c ask the hero's quest_status and its leader_m_id; the engine finds the quest people by their names until M6 builds quest state)
 name-test crates/nethacked-sim/src/props.rs prop_named  # maps the spelling of a property in a table (attrib.c *_abil[] and an old Intrinsics field), not the name of an object
 name-test crates/nethacked-sim/src/wear/names.rs gloves_name  # C's own test: objnam.c gloves_simple_name looks at the gloves' actual name for "gauntlets"
 name-test crates/nethacked-sim/src/wear/names.rs suit_name  # C's own test: objnam.c suit_simple_name looks at the suit's actual name for ' mail' and ' jacket'
