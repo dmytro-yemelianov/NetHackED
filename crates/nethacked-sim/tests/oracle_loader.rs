@@ -313,7 +313,12 @@ fn replay_turns_gives_the_first_difference_with_its_turn() {
         .difference
         .as_ref()
         .expect("the order of walks is not in this tree");
-    assert!(d.turn >= 1 && d.command == 0, "{d:?}");
+    assert_eq!(
+        d.turn,
+        world_from_trace(&oracle::load("walk-room")).scheduler.turn as i64,
+        "{d:?}"
+    );
+    assert_eq!(d.command, 0);
 }
 
 #[test]
@@ -553,4 +558,44 @@ fn a_hero_pack_line_leaves_the_slots_on_the_items_of_the_new_pack() {
         }
     }
     assert!(packs >= 2, "the trace replaces the pack more than once");
+}
+
+// replay_turns starts from the world before the command.
+
+/// The trace of a world's block followed by `tail`.
+fn block_then(name: &str, tail: &[&str]) -> Trace {
+    let mut text = block_of(&world_from_trace(&oracle::load(name)));
+    text.extend(tail.iter().map(|s| s.to_string()));
+    oracle::parse(&text.join("\n")).expect("a trace")
+}
+
+#[test]
+fn the_first_command_starts_from_the_world_before_it() {
+    // the lines after `cmd key s` are what the command changed
+    let t = block_then("walk-room", &["cmd key s", "hero moves=2"]);
+    let r = replay_turns(&t);
+    let first = r.difference.as_ref().expect("the world does not agree");
+    let start = world_from_trace(&t).scheduler.turn;
+    assert_eq!(first.turn, start as i64, "{}", r.summary());
+    assert_eq!(first.command, 0);
+}
+
+#[test]
+fn the_draws_of_a_setup_command_are_not_the_next_commands() {
+    let t = block_then(
+        "walk-room",
+        &[
+            "cmd mkmon 0 2 1 10",
+            "rng rn2(5)=1 @leak_marker a.c:1",
+            "rng rn2(5)=1 @leak_marker a.c:1",
+            "msg leaked message",
+            "cmd key s",
+            "rng rn2(70)=1 @search_marker a.c:2",
+            "hero moves=2",
+        ],
+    );
+    let r = replay_turns(&t);
+    let text = r.summary();
+    assert!(!text.contains("leak_marker"), "{text}");
+    assert!(!text.contains("leaked message"), "{text}");
 }
