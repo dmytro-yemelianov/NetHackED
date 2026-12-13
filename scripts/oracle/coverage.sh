@@ -30,8 +30,13 @@ mkdir -p "$COV/prof" "$COV/out"
 n=0
 for s in $scen; do
     before=$(/bin/ls "$COV/prof" | wc -l)
-    NETHACKED_ORACLE=$COV NETHACKED_OUT=$COV/out LLVM_PROFILE_FILE="$COV/prof/%p.profraw" \
-        python3 "$KIT/record.py" "$s" > /dev/null || echo "coverage.sh: $s failed" >&2
+    # a recording can fail by chance (the game is random): try three times
+    ok=0
+    for try in 1 2 3; do
+        if NETHACKED_ORACLE=$COV NETHACKED_OUT=$COV/out LLVM_PROFILE_FILE="$COV/prof/%p.profraw" \
+            python3 "$KIT/record.py" "$s" > /dev/null 2>&1; then ok=1; break; fi
+    done
+    [ $ok = 1 ] || echo "coverage.sh: $s failed three times" >&2
     after=$(/bin/ls "$COV/prof" | wc -l)
     # a killed driver writes no counters: say so
     [ "$after" -gt "$before" ] || echo "coverage.sh: $s left no counters (driver killed?)" >&2
