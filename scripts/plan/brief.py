@@ -164,9 +164,10 @@ def main():
         plan = REPO / plan
     if not plan.exists():
         fail(f"no plan {a.plan}")
-    mm = re.search(r"-(m\d+)-", plan.name)
+    mm = re.search(r"-(m\d+[a-z]?)-", plan.name)
     if not mm:
-        fail("cannot read the milestone from the plan's file name")
+        fail(f"cannot read the milestone from the plan's file name {plan.name}: "
+             "it must look like 2026-12-13-m5a-monsters.md (-m<number>[<part letter>]-)")
     milestone = mm.group(1)
     cards = [c for c in a.card.split(",") if c]
     lines = plan.read_text().splitlines()
@@ -178,6 +179,10 @@ def main():
 
     cache = Path.home() / ".cache" / f"nethacked-{milestone}"
     reports = Path(os.path.expanduser(a.reports)) if a.reports else cache / "reports"
+    # A milestone in parts (m5a, m5b, m5c) keeps one cache folder per part, so card ids that repeat between
+    # parts do not overwrite each other's maps and reports; the handoffs of the other parts are read too.
+    number = re.match(r"m(\d+)", milestone).group(1)
+    others = [] if a.reports else sorted(d / "reports" for d in cache.parent.glob(f"nethacked-m{number}[a-z]") if d != cache)
     joined = "".join(cards)
     name = batch_name(lines, cards, a.lane)
     wt = MAIN / ".worktrees" / a.lane
@@ -193,8 +198,13 @@ def main():
     maps = cache / "maps"
     maps.mkdir(parents=True, exist_ok=True)
     map_path = maps / f"{joined}.md"
-    parts = []
+    parts, ported = [], []
     for c in cards:
+        sz = run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", c, "--plan", str(plan)]).stdout
+        if re.search(rf"^\| {re.escape(c)} \| 0 \|", sz, re.M):
+            parts.append(f"# Engine map: card {c}\n\nCard {c} ports no C function: no engine map.\n")
+            continue
+        ported.append(c)
         r = run([sys.executable, str(HERE / "engine_map.py"), "--card", c, "--plan", str(plan)])
         parts.append(f"# Engine map: card {c}\n\n" + (r.stdout if r.returncode == 0 else f"(no engine map: {r.stderr.strip()})\n"))
     variants = run([sys.executable, str(HERE / "api_map.py")]).stdout
@@ -206,7 +216,8 @@ def main():
         parts.append(f"# API flow: Command::{cmd}\n\n" + r.stdout)
     map_text = "\n".join(parts)
     map_path.write_text(map_text)
-    size = run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", ",".join(cards), "--plan", str(plan)]).stdout.rstrip()
+    size = (run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", ",".join(ported), "--plan", str(plan)]).stdout.rstrip()
+            if ported else "")
     head = "\n".join(map_text.splitlines()[:MAP_LINES])
 
     out = []
@@ -225,10 +236,14 @@ def main():
     if named:
         w("API flows appended to the map (key, `Command`, plan arm, prompts, answers, `ActionAst`, sim handler): "
           + ", ".join(f"`{n}`" for n in named) + ". Run `python3 scripts/plan/api_map.py --flow <Command>` again after you change one.\n")
-    w("Size of the batch:\n")
-    w(size + "\n")
-    w(f"First {MAP_LINES} lines of the map:\n")
-    w("```\n" + head + "\n```\n")
+    if ported:
+        w("Size of the batch:\n")
+        w(size + "\n")
+    else:
+        w(f"Card{'s' if len(cards) > 1 else ''} {', '.join(cards)} port{'' if len(cards) > 1 else 's'} no C function: no engine map, no size table.\n")
+    if ported:
+        w(f"First {MAP_LINES} lines of the map:\n")
+        w("```\n" + head + "\n```\n")
     w("## Read once\n")
     w("- `docs/workflow.md`.")
     for s in SECTIONS:
@@ -239,7 +254,7 @@ def main():
     for c in dict.fromkeys(card_text[c] for c in cards):
         w(c + "\n")
     w("## Handoffs\n")
-    hand = report_handoffs(reports, cards, a.lane)
+    hand = [h for d in [reports, *others] for h in report_handoffs(d, cards, a.lane)]
     if not hand:
         w("None found in the reports.\n")
     for path, ln, body in hand:
@@ -260,7 +275,7 @@ def main():
     w("- No save migration.")
     w("- If goldens move, run `python3 scripts/update-goldens.py` and prove the cause by reverting the change that moved them.")
     w("- Batch rhythm: after each card, run the touched crates' tests, `cargo fmt` and `cargo clippy -p <crate> --all-targets -- -D warnings`, then commit. "
-      "Run `bash scripts/check-all.sh` once at the end, with `run_in_background`; the batch is done only when it passes. "
+      "Run `bash scripts/check-lane.sh` once at the end, on a clean tree (commit first), with `run_in_background`; the batch is done only when it passes. It checks the crates you changed and their dependents; `check-all.sh` runs on the merged tree at the gate, not in your lane. "
       "After any merge, run `scripts/regen-generated.sh`. No command may run longer than five minutes in the foreground.")
     w("- Stop only what you started, by its task id (TaskStop) or its PID. Never `pkill`, `killall` or a kill by name or pattern: "
       "other lanes and other projects run the same commands on this machine.")
@@ -291,7 +306,7 @@ def main():
     w("- `findings:` the ids of tracker findings this batch closes (`F33, F56`), or `none`. Not a `rows:` line.")
     w("- `gaps:` each with C and Rust file:line")
     w("- `handoff:` for the next batch (at most 20 lines)\n")
-    w("Your final message is at most 15 lines: the batch result, the commits, the check-all result, and the report path.")
+    w("Your final message is at most 15 lines: the batch result, the commits, the check-lane result, and the report path.")
     text = "\n".join(out) + "\n"
     if a.out:
         Path(a.out).write_text(text)
