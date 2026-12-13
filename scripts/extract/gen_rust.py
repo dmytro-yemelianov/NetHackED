@@ -65,7 +65,10 @@ RESIST = {"fire": "fire_resistance", "cold": "cold_resistance", "sleep": "sleep_
           "poison": "poison_resistance", "elec": "shock_resistance", "disint": "disintegration_resistance",
           "acid": "acid_resistance", "stone": None}
 RACE = ["elf", "dwarf", "gnome", "orc", "human"]  # C race flag precedence (M2_*)
-SOUND = {"leader": "Leader", "guardian": "Guardian", "nemesis": "Nemesis"}
+SOUND = {n: n.capitalize() for n in (
+    "silent bark mew roar bellow growl sqeek sqawk chirp hiss buzz grunt neigh moo wail gurgle burble trumpet "
+    "shriek bones laugh mumble imitate were orc humanoid arrest soldier guard djinni nurse seduce vampire bribe "
+    "cuss rider leader nemesis guardian sell oracle priest spell boast groan").split()}  # C MS_*, monflag.h:10
 BREATH = {"fire": "Fire", "cold": "Cold", "elec": "Shock", "slee": "Sleep", "drst": "Poison",
           "disn": "Disintegration"}
 GAZE = {"plys": "Paralysis", "ston": "Petrification", "conf": "Confusion"}

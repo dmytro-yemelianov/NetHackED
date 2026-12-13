@@ -46,16 +46,64 @@ pub enum AiBehavior {
     CompanionPet,
 }
 
-/// C `msound`, reduced to the values `peace_minded` tests
-/// (`makemon.c:2276-2279`: `MS_LEADER`, `MS_GUARDIAN`, `MS_NEMESIS`); every
-/// other `MS_*` is [`MonsterSound::Other`].
+/// C `msound` (`enum ms_sounds`, include/monflag.h:10-60): every `MS_*` in C's order. `Other` is for a pack
+/// that names no sound. `MS_ANIMAL` (17) is a bound, not a sound: see [`MonsterSound::is_animal_noise`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub enum MonsterSound {
+    Silent,
+    Bark,
+    Mew,
+    Roar,
+    Bellow,
+    Growl,
+    Sqeek,
+    Sqawk,
+    Chirp,
+    Hiss,
+    Buzz,
+    Grunt,
+    Neigh,
+    Moo,
+    Wail,
+    Gurgle,
+    Burble,
+    Trumpet,
+    Shriek,
+    Bones,
+    Laugh,
+    Mumble,
+    Imitate,
+    Were,
+    Orc,
+    Humanoid,
+    Arrest,
+    Soldier,
+    Guard,
+    Djinni,
+    Nurse,
+    Seduce,
+    Vampire,
+    Bribe,
+    Cuss,
+    Rider,
     Leader,
-    Guardian,
     Nemesis,
+    Guardian,
+    Sell,
+    Oracle,
+    Priest,
+    Spell,
+    Boast,
+    Groan,
     Other,
+}
+
+impl MonsterSound {
+    /// C `msound <= MS_ANIMAL` (monflag.h:29): the noises of animals, up to the trumpet.
+    pub fn is_animal_noise(self) -> bool {
+        !matches!(self, Self::Other) && (self as u8) <= Self::Trumpet as u8
+    }
 }
 
 /// C monster size (`MZ_*`, include/monflag.h:174-180).

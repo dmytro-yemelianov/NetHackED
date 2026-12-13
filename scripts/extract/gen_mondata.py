@@ -27,7 +27,6 @@ EXCLUDED = {
     "pm_resistance": "takes a mask as its second argument; use `MResist::intersects` on `resists`",
     "grounded": "reads game state (`has_ceiling(&u.uz)`)",
     "has_horns": "calls `num_horns`, a function of mondata.c, not a macro",
-    "is_silent": "tests `MS_SILENT`; `MonsterDef.msound` keeps only the sounds `peace_minded` reads",
     "your_race": "reads the hero's race (`gu.urace.selfmask`)",
     "race_hostile": "reads the hero's race (`gu.urace.hatemask`); see `roles::race_hostile`",
     "race_peaceful": "reads the hero's race (`gu.urace.lovemask`); see `roles::race_peaceful`",
@@ -190,6 +189,8 @@ class Gen:
             if sym is None:
                 raise Unsupported(f"unknown class {name}")
             return gen_rust.rs_char(sym), "cls"
+        if name.startswith("MS_"):
+            return f"MonsterSound::{gen_rust.pick(gen_rust.SOUND, name[3:].lower(), name)}", "snd"
         if name.startswith("AT_") and name != "AT_ANY":
             return f"AttackType::{gen_rust.pick(gen_rust.AT, name[3:].lower(), name)}", "at"
         if name.startswith("AD_"):
@@ -270,6 +271,8 @@ class Gen:
             return f"m.flags{field[-1]}", "word"
         if field == "msize":
             return "m.size", "size"
+        if field == "msound":
+            return "m.msound", "snd"
         if field == "mlet":
             return "m.glyph", "cls"
         if field == "geno":
@@ -334,7 +337,7 @@ class Gen:
             return (found if op == "==" else f"!{found}"), "bool"
         if ta in ("bool",) and cb == "0" and op in ("!=", "=="):  # `attacktype(..) != 0`: already a truth value
             return (ca if op == "!=" else f"!{ca}"), "bool"
-        if ta == tb and ta in ("size", "cls", "at", "ad") or ta in ("word", "int") and tb in ("num", "word", "int"):
+        if ta == tb and ta in ("size", "cls", "at", "ad", "snd") or ta in ("word", "int") and tb in ("num", "word", "int"):
             return f"({ca} {CMP[op]} {cb})", "bool"
         if ta == "num" and tb in ("word", "int"):
             return f"({ca} {CMP[op]} {cb})", "bool"
@@ -436,7 +439,7 @@ def build(data):
             "//! that count (`eyecount`, `emits_light`) return `i32`. Left out, and why:\n//!\n"
             + "".join(f"//! - `{n}`: {why}.\n" for n, why in EXCLUDED.items())
             + "\nuse nethacked_types::{AttackType, DamageType};\n\n"
-            "use crate::mflags;\nuse crate::monsters::{MonsterSize, MonsterSpeciesId};\nuse crate::ruleset::MonsterDef;\n\n")
+            "use crate::mflags;\nuse crate::monsters::{MonsterSize, MonsterSound, MonsterSpeciesId};\nuse crate::ruleset::MonsterDef;\n\n")
     return head + "\n".join(bodies)
 
 

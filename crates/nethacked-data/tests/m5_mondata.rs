@@ -166,3 +166,15 @@ fn circles_of_sight_are_c_tables() {
     // MAX_RADIUS + 1 ends the table
     assert_eq!(*CIRCLE_DATA.last().unwrap(), 16);
 }
+
+#[test]
+fn sounds_are_c_ms() {
+    // C monsters.h: jackal MS_BARK, shrieker MS_SHRIEK, lichen MS_SILENT, kitten MS_MEW.
+    use nethacked_data::MonsterSound as Ms;
+    assert_eq!(def(Pm::JACKAL).msound, Ms::Bark);
+    assert_eq!(def(Pm::SHRIEKER).msound, Ms::Shriek);
+    assert_eq!(def(Pm::KITTEN).msound, Ms::Mew);
+    assert!(mondata::is_silent(&def(Pm::LICHEN)));
+    assert!(!mondata::is_silent(&def(Pm::JACKAL)));
+    assert!(Ms::Trumpet.is_animal_noise() && !Ms::Shriek.is_animal_noise());
+}

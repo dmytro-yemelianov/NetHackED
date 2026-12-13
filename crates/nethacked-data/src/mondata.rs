@@ -9,7 +9,6 @@
 //! - `pm_resistance`: takes a mask as its second argument; use `MResist::intersects` on `resists`.
 //! - `grounded`: reads game state (`has_ceiling(&u.uz)`).
 //! - `has_horns`: calls `num_horns`, a function of mondata.c, not a macro.
-//! - `is_silent`: tests `MS_SILENT`; `MonsterDef.msound` keeps only the sounds `peace_minded` reads.
 //! - `your_race`: reads the hero's race (`gu.urace.selfmask`).
 //! - `race_hostile`: reads the hero's race (`gu.urace.hatemask`); see `roles::race_hostile`.
 //! - `race_peaceful`: reads the hero's race (`gu.urace.lovemask`); see `roles::race_peaceful`.
@@ -21,7 +20,7 @@
 use nethacked_types::{AttackType, DamageType};
 
 use crate::mflags;
-use crate::monsters::{MonsterSize, MonsterSpeciesId};
+use crate::monsters::{MonsterSize, MonsterSound, MonsterSpeciesId};
 use crate::ruleset::MonsterDef;
 
 /// C `verysmall(ptr)` (include/mondata.h:11).
@@ -187,6 +186,12 @@ pub fn flaming(m: &MonsterDef) -> bool {
         || (m.id == Some(MonsterSpeciesId::FLAMING_SPHERE))
         || (m.id == Some(MonsterSpeciesId::FIRE_ELEMENTAL))
         || (m.id == Some(MonsterSpeciesId::SALAMANDER))
+}
+
+/// C `is_silent(ptr)` (include/mondata.h:62).
+// C: mondata.h is_silent
+pub fn is_silent(m: &MonsterDef) -> bool {
+    m.msound == MonsterSound::Silent
 }
 
 /// C `unsolid(ptr)` (include/mondata.h:63).
