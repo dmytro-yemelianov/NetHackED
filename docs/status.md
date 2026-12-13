@@ -13,6 +13,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | X0 → X1 → X2 | sim | Sonnet | done | 8545b214 | batch Seams |
 | O5 | oracle | Sonnet | done | 0d3d2a9f | batch Oracle |
 | X3 | oracle | Sonnet | running | 0d3d2a9f | batch Loader; a fix for the hero's properties is on its way |
+| O6 | oracle | Sonnet | todo |  | beside wave 1, after X3 |
 | Gate 0 |  |  | todo |  |  |
 | S1 → N1 | sight | Opus | running |  | batch Sight, 1,876 C lines |
 | W1 → W2 | walk | Opus | running |  | batch Walk, 2,091 |
