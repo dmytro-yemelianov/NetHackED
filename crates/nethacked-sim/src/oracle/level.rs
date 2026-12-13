@@ -223,7 +223,10 @@ impl Loader {
         let (x, y): (i64, i64) = (at.0.parse().unwrap_or(0), at.1.parse().unwrap_or(0));
         let up = int(&line.fields, "up") != 0;
         let c = coord(x, y);
-        self.world.level.set_tile(c, Tile::Stairs { up });
+        // a scenario may have filled the square of the stairs with water
+        if matches!(self.world.level.get_tile(c), Tile::Stairs { .. }) {
+            self.world.level.set_tile(c, Tile::Stairs { up });
+        }
         if up {
             self.world.level.stairs_up = c;
         } else {

@@ -13,7 +13,7 @@ use nethacked_sim::monmove::traps::{ttyp, ALL_TRAPS, NO_TRAP};
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{BranchId, Buc, Coord, DoorState, Locale, MResist, Tile, TrapType};
 
-#[path = "support/replay.rs"]
+#[path = "support/replay_traces.rs"]
 mod replay;
 #[path = "support/walk.rs"]
 mod walk;

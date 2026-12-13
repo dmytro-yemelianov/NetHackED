@@ -3,7 +3,7 @@
 //! reaches, by the C source.
 #![cfg(feature = "oracle")]
 
-#[path = "support/replay.rs"]
+#[path = "support/replay_traces.rs"]
 mod replay;
 
 use replay::replay_all;
