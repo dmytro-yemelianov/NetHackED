@@ -19,4 +19,8 @@ des.stair("up", 28, 5);
 des.door("closed", 34, 5);
 des.finalize_level();
 u.uhp = 300; u.uhpmax = 300;
-
+des.object({ id = "dagger", x = 10, y = 3 });
+des.object({ id = "dagger", x = 10, y = 3 });
+des.object({ id = "apple", x = 12, y = 4 });
+des.object({ id = "gold piece", x = 14, y = 5 });
+des.object({ id = "boulder", x = 16, y = 3 });
