@@ -2,7 +2,7 @@
 """Generate the prompt of a batch agent from a plan, so every brief is complete and the same shape.
 
   brief.py --plan docs/superpowers/plans/<plan>.md --card S3,S4 --lane sim --model opus
-           [--reports DIR] [--base COMMIT] [--out FILE]
+           [--reports DIR] [--base COMMIT] [--handoff IDS] [--out FILE]
 
 Prints Markdown with, in order: task line, where, engine or API map, read once, handoffs,
 open findings, rules, report. The report's `rows:` lines have the strict form that
@@ -97,8 +97,25 @@ def batch_name(lines, cards, lane):
     return lane.capitalize()
 
 
-def report_handoffs(reports, cards, lane):
-    """Report sections that hand something to these cards (or are the batch's own earlier report)."""
+def cards_before(card_text, extra):
+    """The cards whose handoff this batch needs: those its titles come after (`### Task X1: ... (Sonnet,
+    lane `sim`, after X0)`) and those named with --handoff."""
+    ids = set(extra)
+    for text in card_text:
+        m = re.search(r"\bafter ((?:[A-Z][A-Za-z]?\d+[a-z]?(?:,| and|, and)? ?)+)", text.split("\n", 1)[0])
+        if m:
+            ids.update(re.findall(r"[A-Z][A-Za-z]?\d+[a-z]?", m.group(1)))
+    return ids
+
+
+def report_cards(path):
+    """`X1X2.md`, `X1-X2.md` -> {X1, X2}: the cards a report is about."""
+    return set(re.findall(r"[A-Z][A-Za-z]?\d+[a-z]?", path.stem))
+
+
+def report_handoffs(reports, cards, lane, before=()):
+    """Report sections that hand something to these cards: those that name one of them or the lane, every
+    handoff of a card in `before`, and the batch's own earlier report."""
     own = "".join(cards) + ".md"
     id_re = re.compile(r"\b(" + "|".join(map(re.escape, cards)) + r")\b")
     lane_re = re.compile(r"\b" + re.escape(lane) + r"\b")
@@ -118,10 +135,11 @@ def report_handoffs(reports, cards, lane):
             if i in taken or "handoff" not in line.lower() or re.match(r"#+\s", line):
                 continue
             j = i + 1
-            while j < len(text) and (text[j].startswith((" ", "\t", "- ")) and text[j].strip()):
+            while j < len(text) and (text[j].startswith((" ", "\t", "- ", "* ")) and text[j].strip()):
                 j += 1
             block = text[i:j]
-            if id_re.search("\n".join(block)) or path.name == own:
+            if id_re.search("\n".join(block)) or path.name == own or (
+                    report_cards(path) & set(before) and re.match(r"[-* `]*handoff", line.lower())):
                 found.append((path, i + 1, block))
                 taken.update(range(i, j))
     return found
@@ -155,6 +173,7 @@ def main():
     ap.add_argument("--lane", required=True)
     ap.add_argument("--model", required=True, choices=sorted(MODELS))
     ap.add_argument("--reports")
+    ap.add_argument("--handoff", default="", help="cards whose handoff goes into the brief too, as X1,X2")
     ap.add_argument("--base")
     ap.add_argument("--out")
     a = ap.parse_args()
@@ -254,7 +273,8 @@ def main():
     for c in dict.fromkeys(card_text[c] for c in cards):
         w(c + "\n")
     w("## Handoffs\n")
-    hand = [h for d in [reports, *others] for h in report_handoffs(d, cards, a.lane)]
+    before = cards_before([card_text[c] for c in cards], [c for c in a.handoff.split(",") if c])
+    hand = [h for d in [reports, *others] for h in report_handoffs(d, cards, a.lane, before)]
     if not hand:
         w("None found in the reports.\n")
     for path, ln, body in hand:
