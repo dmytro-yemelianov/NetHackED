@@ -880,10 +880,14 @@ generation_weight = {weight}
             .generation_weight_missing
     );
     assert_eq!(ruleset_hash(&rules), pack.hash);
-    // A seed whose depth 4 holds the custom item (31 since M5a C1's births draw as C's).
+    // A seed whose depth 4 holds the custom item (31 since M5a C1's births draw as C's),
+    // with no pet, whose draws at the start would move it.
     let mut world = SimulationWorld::new_with_character_and_ruleset(
         31,
-        CharacterConfig::default(),
+        CharacterConfig {
+            pettype: nethacked_data::PetType::None,
+            ..CharacterConfig::default()
+        },
         rules.clone(),
         reference.clone(),
     );

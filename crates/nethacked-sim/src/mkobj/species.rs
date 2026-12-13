@@ -25,7 +25,7 @@ use crate::world::SimulationWorld;
 pub(crate) type Mndx = usize;
 
 /// C `MAX_EGG_HATCH_TIME` (timeout.c).
-const MAX_EGG_HATCH_TIME: u32 = 200;
+pub(crate) const MAX_EGG_HATCH_TIME: u32 = 200;
 /// C `ROT_AGE` (hack.h): a corpse rots away after this many turns.
 const ROT_AGE: i64 = 250;
 /// C `TAINT_AGE` (hack.h).

@@ -15,8 +15,8 @@ use super::goal::Aim;
 use crate::events::GameEvent;
 use crate::mon_types::{DoorTools, MAttk, MMove, MTrap, MonSquare};
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
-use crate::mturn::post::{SEEN, SPOTTED};
 use crate::mtravel::RLOC_MSG;
+use crate::mturn::post::{SEEN, SPOTTED};
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 

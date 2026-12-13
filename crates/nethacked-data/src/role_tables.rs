@@ -1,6 +1,7 @@
 //! C role and race tables (`roles[]`, `races[]` in src/role.c), generated
 //! by scripts/extract/gen_rust.py.
 
+use crate::monsters::MonsterSpeciesId;
 use crate::roles::{RaceId, RoleId};
 
 /// C `struct RoleAdvance` (you.h:23): HP or energy gained at creation
@@ -36,6 +37,9 @@ pub struct RoleStats {
     /// Experience level where advancement switches from `lo*` to `hi*`.
     pub xlev: u32,
     pub initial_record: i32,
+    /// C `petnum`: the pet the role always starts with; `None` is `NON_PM`,
+    /// the player's choice or chance.
+    pub pet: Option<MonsterSpeciesId>,
 }
 
 /// Per-race attribute limits and advancement from C `races[]`.

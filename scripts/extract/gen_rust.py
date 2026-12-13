@@ -339,11 +339,12 @@ def render_roles(roles, races):
             die(f"{r['src']}: {r['name']} has {len(r['ranks'])} ranks")
         ranks = ", ".join(f"Rank {{ male: {rs(k['male'])}, female: {opt(k.get('female'))} }}" for k in r["ranks"])
         both = "role_male" in r["allow"] and "role_female" in r["allow"]
+        pet = f"Some(MonsterSpeciesId::{r['pet']})" if r.get("pet") else "None"
         out += (f"    RoleStats {{ name: {rs(r['name'])}, name_female: {opt(r.get('name_female'))}, "
                 f"both_genders: {str(both).lower()}, ranks: [{ranks}], abilities: {abilities(r)}, "
                 f"attr_base: {arr(r['attr_base'])}, attr_dist: {arr(r['attr_dist'])}, "
                 f"hp: {advance(r['hp_advance'])}, energy: {advance(r['energy_advance'])}, xlev: {r['xlev']}, "
-                f"initial_record: {r['initial_record']} }},\n")
+                f"initial_record: {r['initial_record']}, pet: {pet} }},\n")
     out += "];\n\n/// C `races[]` (src/role.c): attribute limits and advancement.\npub static RACE_STATS: &[RaceStats] = &[\n"
     for r in races:
         out += (f"    RaceStats {{ noun: {rs(r['noun'])}, adjective: {rs(r['adjective'])}, abilities: {abilities(r)}, "

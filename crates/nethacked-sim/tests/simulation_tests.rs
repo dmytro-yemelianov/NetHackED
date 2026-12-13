@@ -78,7 +78,14 @@ fn test_movement_into_wall_logs_bump() {
 
 #[test]
 fn test_door_open_close_kick_lifecycle() {
-    let mut sim = SimulationWorld::new_with_seed(1);
+    // no pet: it would stand in the doorway of this seed
+    let mut sim = SimulationWorld::new_with_character(
+        1,
+        nethacked_data::CharacterConfig {
+            pettype: nethacked_data::PetType::None,
+            ..Default::default()
+        },
+    );
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let door_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
 
@@ -1126,7 +1133,7 @@ fn test_magic_spellcasting_and_mana() {
         race: RaceId::Elf,
         gender: Gender::Male,
         alignment: Alignment::Chaotic,
-        pettype: Default::default(),
+        pettype: nethacked_data::PetType::None, // the seed's rolls without a pet
     };
     let mut sim = SimulationWorld::new_with_character(999, config);
     // C u_init newpw(): Wizard 4 + rnd(3), elf 2. Two casts follow.
@@ -3530,7 +3537,14 @@ fn test_quest_nemesis_boss_fight_and_completion() {
 
 #[test]
 fn test_hero_polymorph_potion_and_damage_reversion() {
-    let mut sim = SimulationWorld::new_with_seed(1024);
+    // no pet: the rolls of this seed are the ones without its draws
+    let mut sim = SimulationWorld::new_with_character(
+        1024,
+        nethacked_data::CharacterConfig {
+            pettype: nethacked_data::PetType::None,
+            ..Default::default()
+        },
+    );
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {

@@ -1,0 +1,366 @@
+//! P2: a pet's turn (C dogmove.c `dog_move`, `dog_goal`, `dog_invent`,
+//! `dog_eat`, `dog_hunger`).
+
+use std::collections::BTreeMap;
+
+use nethacked_arena::ItemLocation;
+use nethacked_sim::oracle::{replay_calls, stub_call, CallArgs, CallOutcome};
+use nethacked_sim::SimulationWorld;
+
+#[path = "support/replay_traces.rs"]
+mod replay_traces;
+use replay_traces::{traces_of, unknown_traps};
+
+/// The loader puts the objects of a level on the floor square by square; C's
+/// floor list `fobj` is newest first, which for objects that never moved is
+/// the order of their `o_id`. `dog_goal` walks that list. Each pile keeps
+/// C's order: an object is newer than those under it.
+fn fobj_by_o_id(w: &mut SimulationWorld) {
+    let mut piles: BTreeMap<(usize, usize), Vec<_>> = BTreeMap::new();
+    for (id, i) in w.arena.items.iter() {
+        if let ItemLocation::Floor(c) = i.location {
+            piles.entry((c.x, c.y)).or_default().push(id);
+        }
+    }
+    let mut keyed = Vec::new();
+    for (xy, _) in piles {
+        let c = nethacked_sim::Coord::new_unchecked(xy.0, xy.1);
+        let mut newest = 0;
+        // from the bottom of the pile up
+        for (n, id) in w.arena.items_at_floor(c).into_iter().rev().enumerate() {
+            newest = newest.max(w.arena.items[id].obj.o_id);
+            keyed.push(((newest, n), id, c));
+        }
+    }
+    keyed.sort_by_key(|(key, _, _)| *key);
+    for (_, id, c) in keyed {
+        w.arena.set_location(id, ItemLocation::Floor(c));
+    }
+}
+
+fn dog_move(w: &mut SimulationWorld, a: &CallArgs) -> CallOutcome {
+    fobj_by_o_id(w);
+    stub_call("dog_move")(w, a)
+}
+
+/// Why a call of `t` may differ: C's pet avoids a trap of a type the engine
+/// does not have, which the loader leaves out (M6).
+fn excuse(t: &nethacked_sim::oracle::Trace, d: &nethacked_sim::oracle::CallDiff) -> bool {
+    let trap_draw = d
+        .diffs
+        .first()
+        .is_some_and(|x| x.text.contains("dog_move dogmove.c:1206"));
+    trap_draw && !unknown_traps(t).is_empty()
+}
+
+/// Every `dog_move` of the traces (and the `dog_goal`, `dog_invent`,
+/// `dog_eat` and `dogfood` inside): each agrees, enters a stub of another
+/// card, or meets a trap the engine does not have.
+#[test]
+fn every_dog_move_of_the_traces() {
+    let (mut calls, mut agreed, mut bad) = (0, 0, Vec::new());
+    let mut held: BTreeMap<String, usize> = BTreeMap::new();
+    for (name, t) in traces_of("dog_move") {
+        let r = replay_calls(&t, "dog_move", dog_move);
+        (calls, agreed) = (calls + r.calls, agreed + r.agreed);
+        for (stub, c) in &r.entered {
+            *held.entry(stub.clone()).or_default() += c.len();
+        }
+        let odd = r.differed.iter().filter(|d| !excuse(&t, d));
+        bad.extend(odd.map(|d| format!("{name}: call {}: {:?}", d.call, d.diffs)));
+    }
+    println!("dog_move: {calls} calls, {agreed} agreed, held back by {held:?}");
+    assert!(calls > 0);
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+    // the stubs of other cards: P3, M5b, D1, D2, V2
+    let others = [
+        "pet_ranged_attk",
+        "best_target",
+        "mattackm",
+        "mattacku",
+        "relobj",
+        "mondead",
+        "mondied",
+        "grow_up",
+        "pm_to_cham",
+        "maybe_unhide_at",
+    ];
+    assert!(
+        held.keys().all(|k| others.contains(&k.as_str())),
+        "{held:?}"
+    );
+}
+
+// ---- the turns of a pet, in the room of `walk` ----
+
+#[path = "support/walk.rs"]
+mod walk;
+use nethacked_arena::ActorId;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_sim::oracle::Draw;
+use nethacked_sim::{Buc, Coord, GameEvent};
+use nethacked_types::Locale;
+use nethacked_types::{DoorState, Tile};
+use rand::SeedableRng;
+use walk::{at, drop_at, room, HERO};
+
+/// A tame `species` with its extension at `c`.
+fn pet(w: &mut SimulationWorld, species: M, c: Coord) -> ActorId {
+    let mon = walk::spawn(w, species, c);
+    let m = &mut w.arena.actors[mon];
+    (m.is_tame, m.tameness) = (false, 0);
+    w.newedog(mon);
+    w.initedog(mon, true);
+    mon
+}
+
+fn lines(ev: &[GameEvent]) -> Vec<String> {
+    let text = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    };
+    ev.iter().filter_map(text).collect()
+}
+
+fn draw(func: &str, arg: i64, result: i64, site: &str) -> Draw {
+    Draw {
+        func: func.into(),
+        args: vec![arg],
+        result,
+        site: site.into(),
+    }
+}
+
+/// An object on the floor that the hero knows nothing of.
+fn drop_unknown(w: &mut SimulationWorld, c: Coord, kind: K) -> nethacked_arena::ItemId {
+    let id = drop_at(w, c, kind);
+    let o = &mut w.arena.items[id].obj;
+    (o.known, o.bknown) = (false, false);
+    id
+}
+
+fn english_room() -> SimulationWorld {
+    let mut w = room();
+    w.set_locale(Locale::En);
+    w
+}
+
+// C: dogmove.c dog_invent (dogmove.c:416-470)
+#[test]
+fn a_dog_fetches_and_drops_near_its_master() {
+    let mut w = english_room();
+    let here = at(HERO.0 + 3, HERO.1);
+    let dog = pet(&mut w, M::LITTLE_DOG, here);
+    w.arena.actors[dog].mon.edog.as_mut().unwrap().apport = 10;
+    let dagger = drop_unknown(&mut w, here, K::DAGGER);
+    let mut ev = Vec::new();
+    // dogfood draws obj_resists; rn2(20) < apport + 3; rn2(udist) is not 0
+    w.attach_tape(vec![
+        draw("rn2", 100, 50, "obj_resists zap.c:1469"),
+        draw("rn2", 20, 5, "dog_invent dogmove.c:446"),
+        draw("rn2", 9, 4, "dog_invent dogmove.c:447"),
+    ]);
+    assert_eq!(w.dog_invent(dog, 9, &mut ev), 0);
+    assert_eq!(w.tape_left(), 0);
+    assert_eq!(lines(&ev), ["The little dog picks up a dagger."]);
+    assert_eq!(w.minvent(dog), [dagger]);
+    // next to her it drops it: rn2(udist + 1) is 0, rn2(10) < apport
+    w.arena.actors[dog].coord = at(HERO.0 + 1, HERO.1);
+    w.scheduler.turn = 40;
+    w.take_entered_stubs();
+    w.attach_tape(vec![
+        draw("rn2", 2, 0, "dog_invent dogmove.c:418"),
+        draw("rn2", 10, 3, "dog_invent dogmove.c:419"),
+    ]);
+    w.dog_invent(dog, 1, &mut ev);
+    assert_eq!(w.tape_left(), 0);
+    assert!(
+        w.take_entered_stubs().contains(&"relobj"),
+        "the drop is D1's relobj"
+    );
+    let edog = w.arena.actors[dog].mon.edog.clone().unwrap();
+    assert_eq!((edog.apport, edog.dropdist, edog.droptime), (9, 1, 40));
+}
+
+// C: dogmove.c dog_goal (dogmove.c:527-575)
+#[test]
+fn a_hungry_dog_goes_for_food_before_its_master() {
+    let mut w = english_room();
+    let dog = pet(&mut w, M::LITTLE_DOG, at(HERO.0 + 3, HERO.1));
+    let tripe = at(HERO.0 + 6, HERO.1);
+    drop_at(&mut w, tripe, K::TRIPE_RATION);
+    let goal = w.dog_goal(dog, false, 9, false).expect("a goal");
+    assert_eq!((goal.at.x as usize, goal.at.y as usize), (tripe.x, tripe.y));
+    assert_eq!(goal.appr, 1);
+    let mut ev = Vec::new();
+    w.dog_move(dog, false, &mut ev);
+    assert_eq!(
+        w.arena.actors[dog].coord,
+        at(HERO.0 + 4, HERO.1),
+        "a step to the food"
+    );
+}
+
+// C: dogmove.c dog_move (dogmove.c:1288-1310)
+#[test]
+fn a_dog_steps_reluctantly_on_a_cursed_thing() {
+    let mut w = english_room();
+    // a corridor: the dog's only way is over the dagger
+    for x in 5..=30 {
+        for y in 5..=15 {
+            if y != HERO.1 || x < 8 {
+                w.level.set_tile(at(x, y), Tile::Stone);
+            }
+        }
+    }
+    let dog = pet(&mut w, M::LITTLE_DOG, at(8, HERO.1));
+    let dagger = drop_unknown(&mut w, at(9, HERO.1), K::DAGGER);
+    w.arena.items[dagger].buc = Buc::Cursed;
+    w.update_memory();
+    let mut ev = Vec::new();
+    assert_eq!(
+        w.dog_move(dog, false, &mut ev),
+        nethacked_sim::mon_types::MMove::Moved
+    );
+    assert_eq!(w.arena.actors[dog].coord, at(9, HERO.1));
+    assert_eq!(
+        lines(&ev),
+        ["Your little dog steps reluctantly onto a dagger."]
+    );
+}
+
+// C: dogmove.c dog_hunger, dog_starve
+#[test]
+fn a_starving_pet_weakens_then_dies() {
+    let mut w = english_room();
+    let dog = pet(&mut w, M::LITTLE_DOG, at(HERO.0 + 2, HERO.1));
+    let hungrytime = w.arena.actors[dog].mon.edog.as_ref().unwrap().hungrytime;
+    let maxhp = w.arena.actors[dog].max_hp;
+    let mut ev = Vec::new();
+    w.scheduler.turn = (hungrytime + 500) as u64;
+    assert!(!w.dog_hunger(dog, &mut ev), "not yet past DOG_WEAK");
+    w.scheduler.turn += 1;
+    assert!(!w.dog_hunger(dog, &mut ev));
+    let m = &w.arena.actors[dog];
+    assert!(m.mon.mconf);
+    assert_eq!(m.max_hp, maxhp / 3);
+    assert_eq!(
+        m.mon.edog.as_ref().unwrap().mhpmax_penalty,
+        (maxhp - maxhp / 3) as i32
+    );
+    assert_eq!(lines(&ev), ["The little dog is confused from hunger."]);
+    w.scheduler.turn = (hungrytime + 751) as u64;
+    let mut ev = Vec::new();
+    assert!(w.dog_hunger(dog, &mut ev));
+    assert_eq!(lines(&ev), ["The little dog starves."]);
+    assert_eq!(w.arena.actors[dog].hp, 0);
+}
+
+// C: dogmove.c dog_invent, dog_eat, dog_nutrition; monmove.c m_move
+#[test]
+fn a_full_kitten_eats_for_its_turns() {
+    let mut w = english_room();
+    let here = at(HERO.0 + 2, HERO.1);
+    let kitten = pet(&mut w, M::KITTEN, here);
+    w.arena.actors[kitten].mon.edog.as_mut().unwrap().hungrytime = 5000; // not hungry
+    drop_unknown(&mut w, here, K::TRIPE_RATION);
+    let mut ev = Vec::new();
+    assert_eq!(w.dog_invent(kitten, 4, &mut ev), 1);
+    assert_eq!(lines(&ev), ["Your kitten eats a tripe ration."]);
+    assert!(w.arena.items_at_floor(here).is_empty());
+    // the delay of a tripe ration
+    assert_eq!(w.arena.actors[kitten].mon.meating, 2);
+    let edog = w.arena.actors[kitten].mon.edog.as_ref().unwrap();
+    assert_eq!(
+        edog.hungrytime,
+        5000 + 200 * 6,
+        "a small pet gets six times"
+    );
+    for left in [1, 0] {
+        let done = w.m_move(kitten, false, &mut ev);
+        assert_eq!(done, nethacked_sim::mon_types::MMove::Done);
+        assert_eq!(w.arena.actors[kitten].mon.meating, left);
+    }
+}
+
+/// Whether `dog_move` attacked, over `n` games of chance.
+fn attacks(w: &SimulationWorld, dog: ActorId, n: u64) -> usize {
+    (0..n)
+        .filter(|seed| {
+            let mut w = w.clone();
+            w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(*seed);
+            w.take_entered_stubs();
+            w.dog_move(dog, false, &mut Vec::new());
+            w.take_entered_stubs().contains(&"mattackm")
+        })
+        .count()
+}
+
+// C: dogmove.c dog_move (dogmove.c:1105-1123)
+#[test]
+fn a_pet_leaves_a_stronger_monster_alone() {
+    let mut w = english_room();
+    let dog = pet(&mut w, M::LITTLE_DOG, at(HERO.0 + 2, HERO.1));
+    let owlbear = walk::spawn(&mut w, M::OWLBEAR, at(HERO.0 + 3, HERO.1));
+    assert_eq!(
+        attacks(&w, dog, 20),
+        0,
+        "its level is the dog's balk or more"
+    );
+    w.arena.actors[owlbear].level = 1;
+    assert_eq!(attacks(&w, dog, 20), 20, "a weak one is fought");
+}
+
+// C: dogmove.c dog_move (dogmove.c:1125-1136)
+#[test]
+fn a_pet_does_not_touch_a_floating_eye_often() {
+    let mut w = english_room();
+    let dog = pet(&mut w, M::LITTLE_DOG, at(HERO.0 + 2, HERO.1));
+    walk::spawn(&mut w, M::FLOATING_EYE, at(HERO.0 + 3, HERO.1));
+    let n = attacks(&w, dog, 300);
+    assert!(
+        (10..=50).contains(&n),
+        "rn2(10) is 0 one time in ten: {n} of 300"
+    );
+    // a blind pet does not fear its gaze
+    w.arena.actors[dog].mon.mcansee = false;
+    assert_eq!(attacks(&w, dog, 20), 20);
+}
+
+// C: dogmove.c dog_goal (dogmove.c:601-631), wantdoor
+#[test]
+fn a_pet_in_the_next_room_comes_through_the_door() {
+    let mut w = english_room();
+    for y in 5..=15 {
+        w.level
+            .set_tile(at(18, y), Tile::Wall { horizontal: false });
+    }
+    let door = at(18, 14);
+    w.level.set_tile(
+        door,
+        Tile::Door {
+            state: DoorState::Open,
+            trapped: false,
+        },
+    );
+    walk::put_hero(&mut w, at(24, 14));
+    let dog = pet(&mut w, M::LITTLE_DOG, at(10, 8));
+    // a goal of its own was given up once (C's `ogoal.x = 0`); a new pet's
+    // -1 would be taken for one (dog.c:66)
+    w.arena.actors[dog].mon.edog.as_mut().unwrap().ogoal.x = 0;
+    assert!(!w.couldsee(at(10, 8)));
+    let udist = 14 * 14 + 6 * 6;
+    let goal = w.dog_goal(dog, false, udist, false).expect("a goal");
+    assert!(goal.at.x >= 18, "at the door or past it: {goal:?}");
+    let edog = w.arena.actors[dog].mon.edog.as_ref().unwrap();
+    assert_eq!(edog.ogoal, goal.at, "remembered for the next turn");
+    // it walks there, turn after turn, and gets through
+    for _ in 0..12 {
+        w.dog_move(dog, false, &mut Vec::new());
+    }
+    assert!(
+        w.arena.actors[dog].coord.x >= 18,
+        "{:?}",
+        w.arena.actors[dog].coord
+    );
+}

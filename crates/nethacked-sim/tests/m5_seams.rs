@@ -113,6 +113,8 @@ fn a_wielded_weapon_survives_a_level_change() {
 #[test]
 fn a_random_monster_is_first_in_fmon() {
     let mut sim = world();
+    // the pet of the start stands on the square the test wants
+    sim.arena.actors.retain(|_, a| !a.is_tame);
     spawn(
         &mut sim,
         MonsterSpeciesId::JACKAL,
@@ -185,14 +187,16 @@ fn a_corridor_is_dark_and_a_lit_room_with_its_walls_is_not() {
     assert!(level.lit_at(Coord::new_unchecked(room.x1, room.y1)));
 }
 
+/// The design's decision 5 (P1): a new game has a pet, by C's own choice.
 #[test]
-fn a_new_game_by_default_has_no_pet() {
-    assert!(nethacked_data::CharacterConfig::default().pettype.is_none());
+fn a_new_game_by_default_has_its_pet() {
+    let pettype = nethacked_data::CharacterConfig::default().pettype;
+    assert_eq!(pettype, nethacked_data::PetType::Any);
     let sim = world();
     let json = sim.to_save_json().unwrap();
     assert!(!json.contains("pettype"));
-    assert!(!json.contains("startingpet_mid"));
-    assert!(sim.arena.actors.values().all(|a| !a.is_tame));
+    assert!(json.contains("startingpet_mid"));
+    assert_eq!(sim.arena.actors.values().filter(|a| a.is_tame).count(), 1);
 }
 
 #[test]

@@ -59,7 +59,7 @@ impl Messages {
     /// mon.c:4192-4196: a peaceful who sees the hero strike gasps, or
     /// exclaims what it says (`exclaims`). The caller ends the sentence.
     // C: mon.c peacefuls_respond
-    pub fn gasps(mon: &str, exclaims: Option<&str>, locale: Locale) -> String {
+    pub fn peaceful_gasps(mon: &str, exclaims: Option<&str>, locale: Locale) -> String {
         let mon = capitalize_first(mon);
         match (locale, exclaims) {
             (Locale::En, None) => format!("{mon} gasps"),

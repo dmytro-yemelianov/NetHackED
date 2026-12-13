@@ -184,7 +184,8 @@ impl SimulationWorld {
                 let gasps = gasp
                     .get(..4)
                     .is_some_and(|g| g.eq_ignore_ascii_case("gasp"));
-                buf = Messages::gasps(&who, (!gasps).then_some(gasp.as_str()), self.locale);
+                buf =
+                    Messages::peaceful_gasps(&who, (!gasps).then_some(gasp.as_str()), self.locale);
                 (exclaimed, needpunct) = (true, gasps);
             }
         }

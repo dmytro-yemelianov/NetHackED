@@ -35,8 +35,8 @@ pub use gait::Gait;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::{
-    ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift, MealSound,
-    MonGender, MonHand, Near, Shines, Welded,
+    AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
+    MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
 pub use nethacked_types::Locale;

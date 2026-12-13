@@ -219,8 +219,10 @@ impl SimulationWorld {
                 self.mongone(djinni, events);
                 self.makewish(giver, events);
             }
-            // not modelled: tamedog (M7), so the grateful one is peaceful
-            1 | 2 => self.set_djinni_peace(djinni, true),
+            1 => {
+                self.tamedog(djinni, None, false, events);
+            }
+            2 => self.set_djinni_peace(djinni, true),
             3 => {
                 if seen {
                     say(events, Messages::djinni_vanishes(locale));
