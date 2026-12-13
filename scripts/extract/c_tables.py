@@ -1373,8 +1373,28 @@ def shop_types(oid):
     return out
 
 
-def monster_tables(objs, maps):
-    """The weapon, mimic, ghost and shop tables of M5a (weapon.c, makemon.c, do_name.c, shknam.c)."""
+def quick_mimics(oid, pms, mapids):
+    """C `qm[]` (dogmove.c:1429): what a pet that ate a mimic may look like. `species` or `class` names the pets
+    of a row; the last row has neither and fits any."""
+    rows = table_rows(C / "src" / "dogmove.c", "} qm[] =", ["pm", "mlet", "shape", "ap"], ["obj"] * 4, terminator=False)
+    known = {"M_AP_MONSTER": ("monster", {"PM_" + p for p in pms}), "M_AP_OBJECT": ("object", oid),
+             "M_AP_FURNITURE": ("furniture", mapids)}
+    out = []
+    for r in rows:
+        pm, mlet, shape, ap, where = r["pm"], r["mlet"], r["shape"], r["ap"], r["src"]
+        if pm != "0" and pm[3:] not in pms or mlet != "0" and mlet not in MONSYM or pm != "0" != mlet:
+            die(f"{where}: unsupported pets {pm}, {mlet}")
+        if ap not in known or shape not in known[ap][1]:
+            die(f"{where}: unsupported shape {shape}, {ap}")
+        row = {"species": pm[3:]} if pm != "0" else {"class": MONSYM[mlet][1]} if mlet != "0" else {}
+        out.append({**row, "as": known[ap][0], "shape": shape.removeprefix("PM_"), "src": where})
+    if any("species" not in r and "class" not in r for r in out[:-1]) or "species" in out[-1] or "class" in out[-1]:
+        die("dogmove.c: the row for any pet is not the last of qm[]")
+    return out
+
+
+def monster_tables(objs, maps, mons):
+    """The weapon, mimic, ghost and shop tables of M5a (weapon.c, makemon.c, do_name.c, shknam.c, dogmove.c)."""
     src, oid = C / "src", {o["id"] for o in objs}
 
     def objs_of(path, decl):
@@ -1413,6 +1433,7 @@ def monster_tables(objs, maps):
         "furnsyms": furn,
         "ghostnames": table_rows(src / "do_name.c", "*const ghostnames[]", ["value"], ["str"], terminator=False),
         "shtype": shop_types(oid),
+        "quick_mimic": quick_mimics(oid, {m["id"] for m in mons}, mapids),
     }
 
 
@@ -1502,7 +1523,8 @@ def main():
         "monster_flags.toml": to_toml("flag", monster_flag_bits(), "M1_*, M2_*, M3_* and MR_* bits of include/monflag.h"),
         "mondata.toml": to_toml("macro", mondata_macros(), "function-like macros of include/mondata.h"),
         "monster_tables.toml": to_toml_tables(
-            "monster tables of weapon.c, makemon.c, do_name.c and shknam.c", *monster_tables(objs, map_syms).items()),
+            "monster tables of weapon.c, makemon.c, do_name.c, shknam.c and dogmove.c",
+            *monster_tables(objs, map_syms, mons).items()),
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
         **u_init_files(objs, mons, arts),
     }
