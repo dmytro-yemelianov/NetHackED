@@ -157,7 +157,7 @@ impl Loader {
             }
         }
         // C mon_leaving_level takes a dead monster off the map: it has no square
-        a.is_dead = a.hp <= 0;
+        a.is_dead = a.hp == 0;
         let neuter = rules
             .monster_by_id(MonsterSpeciesId(species_of(a).max(0) as u16))
             .is_some_and(nethacked_data::mondata::is_neuter);
