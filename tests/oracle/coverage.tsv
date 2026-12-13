@@ -49,7 +49,7 @@ O5	pickup	pickup.c	187	30	686-688,694,706,713-719,730,735-738,740-747,754-757,75
 O5	postmov	monmove.c	183	132	1492-1495,1502-1505,1515-1516,1545-1547,1561-1562,1570-1573,1579-1580,1587,1603-1604,1612-1615,1620,1628-1637,1639-1641,1646,1651-1654,1666,1672,1677,1686
 O5	rhack	cmd.c	158	89	3640,3644-3647,3651,3656,3662,3666-3671,3683,3691-3692,3696-3700,3708-3715,3717-3723,3729,3746,3766-3768,3777,3782-3784,3787,3793-3802,3813,3830-3831,3833-3838,3840-3842
 O5	set_apparxy	monmove.c	51	44	2221,2227,2246-2249,2257
-O5	x_monnam	do_name.c	149	121	844,847,902,920,923-936,971,973-980,1002
+O5	x_monnam	do_name.c	149	122	847,902,920,923-936,971,973-980,1002
 S1	_q1_path	vision.c	0	0	
 S1	_q2_path	vision.c	0	0	
 S1	_q3_path	vision.c	0	0	
@@ -59,7 +59,7 @@ S1	clear_path	vision.c	22	22
 S1	do_clear_area	vision.c	32	6	2118-2121,2125-2126,2128-2147
 S1	do_light_sources	light.c	50	46	215,217,222,224
 S1	does_block	vision.c	37	36	176
-S1	howmonseen	vision.c	22	0	2153-2156,2162-2165,2167-2168,2170-2171,2173-2174,2176-2177,2179-2180,2182-2183,2185-2186
+S1	howmonseen	vision.c	22	16	2168,2171,2174,2177,2180,2183
 S1	left_side	vision.c	106	102	1933-1935,1968
 S1	recalc_block_point	vision.c	6	6	
 S1	right_side	vision.c	110	106	1773-1775,1833
@@ -72,12 +72,12 @@ N1	Monnam	do_name.c	5	5
 N1	Some_Monnam	do_name.c	5	5	
 N1	YMonnam	do_name.c	5	5	
 N1	a_monnam	do_name.c	4	4	
-N1	alreadynamed	do_name.c	32	0	159-160,162-170,172-173,175-176,178-180,182-195
+N1	alreadynamed	do_name.c	32	21	163-169,182,191-193
 N1	bogusmon	do_name.c	14	13	1378
 N1	christen_monst	do_name.c	16	11	141-144,150
 N1	distant_monnam	do_name.c	10	8	1180-1181
-N1	do_mgivenname	do_name.c	65	0	200-205,207-216,218-227,230-231,233-237,239-244,246-248,250-251,253-255,265-282
-N1	free_mgivenname	do_name.c	6	3	54-56
+N1	do_mgivenname	do_name.c	65	47	208-210,215,220,231,233-237,270-274,277-278
+N1	free_mgivenname	do_name.c	6	6	
 N1	gender	mondata.c	5	5	
 N1	l_monnam	do_name.c	4	4	
 N1	m_monnam	do_name.c	3	3	
@@ -86,7 +86,7 @@ N1	mon_nam	do_name.c	4	4
 N1	mon_nam_too	do_name.c	24	17	1203-1206,1210-1212
 N1	mon_pmname	do_name.c	3	3	
 N1	monverbself	do_name.c	19	10	1234,1236-1237,1239-1243,1246
-N1	new_mgivenname	do_name.c	12	7	39-40,44-46
+N1	new_mgivenname	do_name.c	12	9	44-46
 N1	noit_Monnam	do_name.c	5	5	
 N1	noit_mon_nam	do_name.c	6	6	
 N1	noname_monnam	do_name.c	3	3	
@@ -95,7 +95,7 @@ N1	pmname	do_name.c	5	5
 N1	pronoun_gender	mondata.c	12	12	
 N1	rndmonnam	do_name.c	19	19	
 N1	some_mon_nam	do_name.c	6	6	
-N1	x_monnam	do_name.c	149	121	844,847,902,920,923-936,971,973-980,1002
+N1	x_monnam	do_name.c	149	122	847,902,920,923-936,971,973-980,1002
 N1	y_monnam	do_name.c	9	9	
 W1	accessible	monmove.c	4	4	
 W1	bad_rock	hack.c	7	7	

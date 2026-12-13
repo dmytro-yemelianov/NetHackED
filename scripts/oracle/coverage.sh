@@ -22,7 +22,7 @@ if [ $# -gt 0 ]; then
     scen="$*"
 else
     scen=$(cd "$KIT/scenarios" && /bin/ls | sed -n 's/\.script$//p' |
-        grep -E '^(walk-|makemon-|startup-pet-|items-|sleep-|flee-|shape-|death-|pet-|sight-|names$|mondata$)')
+        grep -E '^(walk-|makemon-|startup-pet-|items-|sleep-|flee-|shape-|death-|pet-|sight-|names$|names-monster$|mondata$)')
 fi
 
 rm -rf "$COV/prof" "$COV/out"
