@@ -6,6 +6,7 @@ use nethacked_data::MonsterSpeciesId;
 use nethacked_types::Coord;
 use serde_json::{json, Value};
 
+use super::hero_state::{apply_held, compare_held, held_fields};
 use super::loader::{int, merge, Loader};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
 use super::state::{Fields, StateLine};
@@ -94,47 +95,63 @@ const NUMS2: [(&str, Get, Set); 2] = [
     ),
 ];
 
-/// Fields of the `hero` line the engine cannot hold yet: neither applied nor compared.
-pub const SKIPPED_HERO_FIELDS: [&str; 30] = [
+/// Fields of the `hero` line the engine cannot hold yet: neither applied nor
+/// compared, and every report names them. Each has a note: who needs it
+/// (the C reader) and what the engine lacks.
+pub const SKIPPED_HERO_FIELDS: [&str; 20] = [
+    // u.uz: the engine has `depth` (applied from `level begin`) and a
+    // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
     "dlevel",
+    // u.uluck vs u.moreluck: the engine keeps only Luck (`luck`, held);
+    // clone_mon makemon.c:912 reads u.uluck (C1/C2 `clone_mon`)
     "uluck",
     "moreluck",
-    "align",
+    // u.ualign.abuse: no place; peace_minded makemon.c:2281, adj_erinys mon.c:5964
     "alignabuse",
+    // u.uhave: no flags; makemon.c:1332, :1389, peace_minded :2294, levl_follower
+    // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack, M6
     "uhave",
+    // u.utrap, u.utraptype: no trap state; vision_recalc vision.c:609 (S1), M6 traps
     "utrap",
     "utraptype",
+    // u.uswallow, u.ustuck: no state; mon_allowflags mon.c:2107 (W1 `mfndpos`),
+    // dog_move dogmove.c:1057, x_monnam do_name.c:851 (N1), M5b (engulfing, holding)
     "uswallow",
     "ustuck",
-    "usteed",
+    // u.uundetected: no state; m_move monmove.c:1867 (W2), namefloorobj
+    // do_name.c:692 (N1), m_lined_up mthrowu.c:1386 (M5b), M7 (hiding hero)
     "uundetected",
+    // u.uinvulnerable: no state; m_poisongas_ok mon.c:353, mattacku (M5b), M8
     "uinvulnerable",
-    "umonnum",
-    "umonster",
-    "ac",
+    // u.nv_range, u.xray_range: no state; vision_recalc vision.c:631,670 and
+    // howmonseen vision.c:2155 (S1 must add them; infravision is M6)
     "nv_range",
     "xray_range",
-    "uhs",
-    "role",
-    "race",
+    // u.ux0, u.uy0, u.uz0: the square before the last move; no state;
+    // m_postmove_effect monmove.c:675, postmov monmove.c:1651 (T1), mon_arrive dog.c:565 (P)
     "ux0",
     "uy0",
     "uz0",
+    // u.uinwater: no state; create_critters makemon.c:1578 (C1)
     "uinwater",
+    // u.ulycn: `Hero.lycanthropy.species` is the engine's own id, with no map to
+    // C's PM_ numbers; resists_drli mondata.c:207 (M7)
     "ulycn",
+    // u.mfemale: the sex of a polymorphed hero (not flags.female); Mgender
+    // do_name.c:1294, namefloorobj :724 (N1 reads it only when Upolyd, M7)
     "mfemale",
-    "usleep",
-    "props",
 ];
 
 /// More of them: C's flags that are not the hero's.
-const SKIPPED_HERO_FLAGS: [&str; 6] = [
+const SKIPPED_HERO_FLAGS: [&str; 4] = [
+    // u.uevent.qexpelled, udemigod, invoked: the engine's QuestState and
+    // RitualProgress are other shapes; mon_arrive dog.c:564 (P), M6 quest, M8
     "qexpelled",
     "udemigod",
     "invoked",
-    "verbose",
-    "in_mklev",
+    // svc.context.no_of_wizards: no state; makemon makemon.c:1371 (C1),
+    // mon_escape muse.c:783 (M5b), M8 (Wizard of Yendor)
     "no_of_wizards",
 ];
 
@@ -151,7 +168,8 @@ fn is_known(key: &str) -> bool {
     all_nums().any(|n| n.0 == key)
         || SKIPPED_HERO_FIELDS.contains(&key)
         || SKIPPED_HERO_FLAGS.contains(&key)
-        || ["debug_mongen", "track", "pack"].contains(&key)
+        || super::hero_state::HELD.contains(&key)
+        || ["track", "pack"].contains(&key)
 }
 
 impl Loader {
@@ -167,10 +185,13 @@ impl Loader {
             }
         }
         for key in line.fields.keys() {
-            let flag = SKIPPED_HERO_FLAGS.contains(&key.as_str()) || key == "debug_mongen";
+            let flag = SKIPPED_HERO_FLAGS.contains(&key.as_str());
             if flag || SKIPPED_HERO_FIELDS.contains(&key.as_str()) {
                 self.skip("hero", key);
             }
+        }
+        for left in apply_held(&mut self.world, &line.fields) {
+            self.skip("hero", &left);
         }
         if let Some(list) = line.fields.get("pack").and_then(Value::as_array) {
             let pid = self.world.player_id;
@@ -200,7 +221,38 @@ impl Loader {
         );
         self.world.births.insert(m, born);
         self.world.ending.died.insert(m, died);
-        self.skip("vitals", "flags");
+        set_vflags(&mut self.world, m, int(&line.fields, "flags"));
+        // G_KNOWN (4) and MV_KNOWS_EGG (8): no place; mkobj egg naming (M5b), makemon (C1)
+        if int(&line.fields, "flags") & 12 != 0 {
+            self.skip("vitals", "flags G_KNOWN, MV_KNOWS_EGG");
+        }
+    }
+}
+
+/// C `mvitals[m].mvflags` as the engine holds it: G_EXTINCT 1, G_GENOD 2 and
+/// G_NOCORPSE 16 (the last is the species' own, `mons[].geno`).
+pub(super) fn vflags(w: &SimulationWorld, m: MonsterSpeciesId) -> i64 {
+    let Some(def) = w.ruleset.monster_by_id(m) else {
+        return 0;
+    };
+    let genod = w.actor_is_genocided(&def.name);
+    let nocorpse = def.gen_flags.iter().any(|f| f == "nocorpse");
+    i64::from(w.extinct.contains(&m)) | i64::from(genod) << 1 | i64::from(nocorpse) << 4
+}
+
+fn set_vflags(w: &mut SimulationWorld, m: MonsterSpeciesId, flags: i64) {
+    let Some(name) = w.ruleset.monster_by_id(m).map(|d| d.name.to_lowercase()) else {
+        return;
+    };
+    if flags & 1 != 0 {
+        w.extinct.insert(m);
+    } else {
+        w.extinct.remove(&m);
+    }
+    if flags & 2 != 0 {
+        w.genocide_registry.genocided_species.insert(name);
+    } else {
+        w.genocide_registry.genocided_species.remove(&name);
     }
 }
 
@@ -228,6 +280,7 @@ pub fn hero_fields(w: &SimulationWorld) -> Fields {
     for (name, get, _) in all_nums() {
         f.insert((*name).into(), get(w).into());
     }
+    f.extend(held_fields(w));
     let pack = chain_fields(w, &ItemLocation::CarriedBy(w.player_id));
     f.insert("pack".into(), pack.into());
     let u = &w.level.utrack;
@@ -254,6 +307,7 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             out.push(key);
         }
     }
+    out.extend(compare_held(got, want));
     if got.get("track") != want.get("track") && want.contains_key("track") {
         out.push("track".into());
     }
