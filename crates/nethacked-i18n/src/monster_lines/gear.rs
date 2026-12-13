@@ -3,7 +3,7 @@
 
 use nethacked_types::Locale;
 
-use crate::grammar::{cap_the, otense, s_suffix};
+use crate::grammar::{cap_the, makeplural, otense, s_suffix, the};
 use crate::monnam::{mon_nam, monnam_cap, MonsterView};
 use crate::{capitalize_first, Messages};
 
@@ -101,6 +101,66 @@ impl MonHand {
             Self::Paw => "у лапі",
             Self::Claw | Self::Foreclaw => "у пазурах",
             _ => "у кінцівці",
+        }
+    }
+}
+
+/// C `pronoun_gender` (mondata.c): which of `genders[]` a monster is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(missing_docs)]
+pub enum MonGender {
+    Male,
+    Female,
+    Neuter,
+    /// For a hallucinating hero.
+    Group,
+}
+
+/// A weapon that is welded to a monster's hand.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Welded {
+    /// C `is_plural` of the weapon.
+    pub plural: bool,
+    /// For C `mhis(mon)`.
+    pub his: MonGender,
+    /// What holds it.
+    pub hand: MonHand,
+    /// C `bimanual`: it takes both hands.
+    pub both: bool,
+}
+
+impl Welded {
+    /// C `mon_hand`, plural for a two-handed weapon.
+    fn hand_en(self) -> String {
+        if self.both {
+            makeplural(self.hand.en())
+        } else {
+            self.hand.en().to_owned()
+        }
+    }
+
+    /// C `welded_buf`: "is welded to his hand".
+    fn phrase_en(self) -> String {
+        let his = match self.his {
+            MonGender::Male => "his",
+            MonGender::Female => "her",
+            MonGender::Neuter => "its",
+            MonGender::Group => "their",
+        };
+        let are = otense(self.plural, "are");
+        format!("{are} welded to {his} {}", self.hand_en())
+    }
+
+    /// "to the hand", in Ukrainian.
+    fn hand_uk(self) -> &'static str {
+        match (self.hand, self.both) {
+            (MonHand::Hand, false) => "руки",
+            (MonHand::Hand, true) => "рук",
+            (MonHand::Paw, false) => "лапи",
+            (MonHand::Paw, true) => "лап",
+            (MonHand::Claw | MonHand::Foreclaw, _) => "пазурів",
+            (_, false) => "кінцівки",
+            (_, true) => "кінцівок",
         }
     }
 }
@@ -250,6 +310,142 @@ impl Messages {
                 let who = mon_nam(mon, locale);
                 format!("Здається, {who} рухається {much}повільніше.")
             }
+        }
+    }
+
+    /// C `possibly_unwield` (weapon.c:764): "The orc drops an orcish dagger."
+    pub fn mon_drops(mon: &MonsterView, item: &str, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} drops {item}."),
+            Locale::Uk => format!("{who} впускає {item}."),
+        }
+    }
+
+    /// C `mon_wield_item` (weapon.c:896): "The orc wields a scimitar!", with a
+    /// full stop for one that only wants to dig.
+    pub fn mon_wields(mon: &MonsterView, item: &str, exclaim: bool, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        let end = if exclaim { '!' } else { '.' };
+        match locale {
+            Locale::En => format!("{who} wields {item}{end}"),
+            Locale::Uk => format!("{who} бере до рук {item}{end}"),
+        }
+    }
+
+    /// C `mon_wield_item` (weapon.c:900); `item` is `xname(obj)`.
+    pub fn mon_secures_tether(mon: &MonsterView, item: &str, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} secures the tether on {}.", the(item)),
+            Locale::Uk => format!("{who} закріплює прив'язь: {item}."),
+        }
+    }
+
+    /// C `mon_wield_item` (weapon.c:917): "The long sword welds itself to the
+    /// orc's hand!". `item` is `Tobjnam(obj, 0)`.
+    pub fn mon_weapon_welds(
+        mon: &MonsterView,
+        item: &str,
+        welded: Welded,
+        locale: Locale,
+    ) -> String {
+        let who = mon_nam(mon, locale);
+        match locale {
+            Locale::En => {
+                let weld = otense(welded.plural, "weld");
+                let itself = if welded.plural {
+                    "themselves"
+                } else {
+                    "itself"
+                };
+                let (whose, hand) = (s_suffix(&who), welded.hand_en());
+                format!("{item} {weld} {itself} to {whose} {hand}!")
+            }
+            Locale::Uk => {
+                let hand = welded.hand_uk();
+                format!("{item} прикипає до {hand} істоти ({who})!")
+            }
+        }
+    }
+
+    /// C `mon_wield_item` (weapon.c:863-866): what it holds is welded to its
+    /// hand, and it wants a pick-axe. `several` adds the "s" of "weapons",
+    /// `pick` is `xname(obj)`.
+    pub fn mon_cannot_wield_pick(
+        mon: &MonsterView,
+        several: bool,
+        welded: Welded,
+        pick: &str,
+        locale: Locale,
+    ) -> [String; 2] {
+        let who = mon_nam(mon, locale);
+        match locale {
+            Locale::En => {
+                let s = if several { "s" } else { "" };
+                let (whose, stuck) = (s_suffix(&who), welded.phrase_en());
+                [
+                    format!("Since {whose} weapon{s} {stuck},"),
+                    format!("{who} cannot wield that {pick}."),
+                ]
+            }
+            Locale::Uk => [
+                format!("Зброя істоти ({who}) прикипіла до {},", welded.hand_uk()),
+                format!("тож {who} не може взяти до рук {pick}."),
+            ],
+        }
+    }
+
+    /// C `mon_wield_item` (weapon.c:868-869): "The orc tries to wield a
+    /// scimitar." and "The orc's dagger is welded to his hand!". `held` is
+    /// `Yname2(mw_tmp)`.
+    pub fn mon_tries_to_wield(
+        mon: &MonsterView,
+        item: &str,
+        held: &str,
+        welded: Welded,
+        locale: Locale,
+    ) -> [String; 2] {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => [
+                format!("{who} tries to wield {item}."),
+                format!("{held} {}!", welded.phrase_en()),
+            ],
+            Locale::Uk => [
+                format!("{who} намагається взяти до рук {item}."),
+                format!("{held}: зброя прикипіла до {}!", welded.hand_uk()),
+            ],
+        }
+    }
+
+    /// C `mon_wield_item` (weapon.c:927): "The Sunsword shines brightly in the
+    /// orc's hand!". `item` is `Tobjnam(obj, 0)`.
+    pub fn mon_weapon_shines(
+        mon: &MonsterView,
+        item: &str,
+        plural: bool,
+        light: ArtiLight,
+        hand: MonHand,
+        locale: Locale,
+    ) -> String {
+        let (who, how) = (mon_nam(mon, locale), light.word(locale));
+        match locale {
+            Locale::En => {
+                let shine = otense(plural, "shine");
+                format!("{item} {shine} {how} in {} {}!", s_suffix(&who), hand.en())
+            }
+            Locale::Uk => format!("{item} {how} сяє {} істоти ({who})!", hand.in_uk()),
+        }
+    }
+
+    /// C `mon_wield_item` (weapon.c:932): nobody is seen to hold it.
+    pub fn light_begins_shining(nearby: bool, locale: Locale) -> &'static str {
+        match (locale, nearby) {
+            (Locale::En, true) => "Light begins shining nearby.",
+            (Locale::En, false) => "Light begins shining in the distance.",
+            (Locale::Uk, true) => "Поруч спалахує світло.",
+            (Locale::Uk, false) => "Удалині спалахує світло.",
         }
     }
 }

@@ -29,7 +29,7 @@ pub mod makemon;
 mod mattack;
 mod mdeath;
 mod memory;
-mod mgear;
+pub mod mgear;
 mod mhitu_effects;
 mod mkobj;
 pub mod mon_types;

@@ -3,4 +3,4 @@
 
 mod gear;
 
-pub use gear::{ArtiLight, MonHand, Shines};
+pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};

@@ -8,7 +8,13 @@ mod pack;
 mod pickup;
 mod props;
 mod saddle;
+mod select;
 pub(crate) mod species;
 mod wear_lines;
 mod wield;
 mod worn;
+
+pub use wield::{
+    NEED_AXE, NEED_HTH_WEAPON, NEED_PICK_AXE, NEED_PICK_OR_AXE, NEED_RANGED_WEAPON, NEED_WEAPON,
+    NO_WEAPON_WANTED,
+};

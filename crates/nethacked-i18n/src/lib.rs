@@ -31,7 +31,7 @@ pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
 pub use equipment::Fixture;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
-pub use monster_lines::{ArtiLight, MonHand, Shines};
+pub use monster_lines::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;
