@@ -374,6 +374,37 @@ def record_grammar(name, meta, items):
           f"{len(text.encode())} bytes")
 
 
+TABLES = {"sight": ("sight", ".sight"), "names": ("names", ".names"),
+          "mondata": ("mondata", ".tsv")}
+
+
+def record_table(name, meta, items):
+    """Run a scenario whose `table` item makes the C driver write a table
+    (sight, names, mondata) to $NH_ORACLE_TABLE; keep it in
+    tests/oracle/<kind>/<name>.<ext>, its state lines checked."""
+    import tempfile
+    kind, ext = TABLES[meta["table"]]
+    out = Path(tempfile.mkdtemp(prefix="oracle-table-")) / "table"
+    os.environ["NH_ORACLE_TABLE"] = str(out)
+    try:
+        run_driver(name, name, meta, items)
+    finally:
+        os.environ.pop("NH_ORACLE_TABLE", None)
+    if not out.exists():
+        raise RecordError(f"{name}: the driver wrote no table")
+    text = out.read_text()
+    for n, ln in enumerate(text.splitlines(), 1):
+        if ln.split(" ", 1)[0] in stateline.TAGS:
+            try:
+                stateline.parse(ln)
+            except ValueError as e:
+                raise RecordError(f"{name}:{n}: {e}: {ln[:80]}")
+    dest = KIT.parent.parent / "tests" / "oracle" / kind
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / f"{name}{ext}").write_text(text)
+    print(f"{kind}/{name}{ext} {len(text.encode())} bytes")
+
+
 def record(name):
     path = SCENARIOS / f"{name}.script"
     if not path.exists():
@@ -381,6 +412,8 @@ def record(name):
     meta, items = expand(name, path)
     if meta["table"] == "grammar":
         return record_grammar(name, meta, items)
+    if meta["table"] in TABLES:
+        return record_table(name, meta, items)
     runs = int(meta["runs"])
     first = int(meta["from"] or 1)
     # `@from N` numbers the traces from N and leaves the files of that name

@@ -49,10 +49,12 @@ fi
 
 # 1b. the state code is a file of the kit: copy it when it changed; rnd.c
 #     includes it, so touch that file to have it compiled again
-if ! cmp -s "$KIT/oraclestate.h" "$NH/src/oraclestate.h" 2> /dev/null; then
-    cp "$KIT/oraclestate.h" "$NH/src/oraclestate.h"
-    touch "$NH/src/rnd.c"
-fi
+for f in oraclestate.h orcmondata.h; do
+    if ! cmp -s "$KIT/$f" "$NH/src/$f" 2> /dev/null; then
+        cp "$KIT/$f" "$NH/src/$f"
+        touch "$NH/src/rnd.c"
+    fi
+done
 
 # 2. Lua sources (network, once)
 [ -d "$NH/lib/$LUA" ] || (cd "$NH" && make fetch-lua > "$ORACLE/fetch-lua.log" 2>&1) ||

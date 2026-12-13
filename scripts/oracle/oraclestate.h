@@ -111,10 +111,12 @@ orc_call_on(const char *fn)
     return strstr(orc_calls, key) != NULL;
 }
 
+static FILE *orc_tab; /* a table's file (`table` items), else the log */
+
 static void
 orc_emit(const char *s)
 {
-    fprintf(rnglog_out(), "%s\n", s);
+    fprintf(orc_tab ? orc_tab : rnglog_out(), "%s\n", s);
 }
 
 /* ---- objects ----------------------------------------------------------- */
@@ -935,4 +937,321 @@ mon_arrive(struct monst *mtmp, int when)
     mon_arrive_real(mtmp, when);
     if (on)
         orc_call_end("mon_arrive", "-");
+}
+
+/* ---- tables (script item `table <name> ...`, written to NH_ORACLE_TABLE) */
+static void
+orc_table_open(void)
+{
+    if (!orc_tab) {
+        const char *p = getenv("NH_ORACLE_TABLE");
+
+        orc_tab = p ? fopen(p, "w") : stderr;
+        orc_diff(1);
+    }
+}
+
+/* one plane of 0/1 values of row y: runs of 3 or more as `c{n}` */
+static void
+orc_bplane(OSB *b, const char *name, int y, int (*val)(int, int))
+{
+    int x, run;
+
+    osb_f(b, " %s=", name);
+    for (x = 0; x < COLNO; x += run) {
+        int v = val(x, y) ? 1 : 0;
+
+        for (run = 1; x + run < COLNO && (val(x + run, y) ? 1 : 0) == v;
+             run++)
+            ;
+        if (run >= 3)
+            osb_f(b, "%d{%d}", v, run);
+        else
+            osb_f(b, "%s", run == 2 ? (v ? "11" : "00") : (v ? "1" : "0"));
+    }
+}
+
+static int orc_s_could(int x, int y) { return x >= 1 && couldsee(x, y); }
+static int orc_s_can(int x, int y) { return x >= 1 && cansee(x, y); }
+static int orc_s_lit(int x, int y) { return x >= 1 && levl[x][y].lit; }
+static int orc_s_temp(int x, int y) { return x >= 1 && templit(x, y); }
+
+/* the rows of the four planes; a row with no bit set is left out */
+static void
+orc_sight_rows(OSB *b)
+{
+    int x, y;
+
+    for (y = 0; y < ROWNO; y++) {
+        int any = 0;
+
+        for (x = 1; x < COLNO; x++)
+            any |= orc_s_could(x, y) | orc_s_can(x, y) | orc_s_lit(x, y)
+                   | orc_s_temp(x, y);
+        if (!any)
+            continue;
+        osb_clear(b);
+        osb_f(b, "row %d", y);
+        orc_bplane(b, "couldsee", y, orc_s_could);
+        orc_bplane(b, "cansee", y, orc_s_can);
+        orc_bplane(b, "lit", y, orc_s_lit);
+        orc_bplane(b, "templit", y, orc_s_temp);
+        orc_emit(b->p);
+    }
+}
+
+static void
+orc_sight_group(int n, int x, int y, const char *cond)
+{
+    OSB *b = &orc_line;
+    struct obj *lamp = 0, *boulder = 0;
+    int dx, dy, bx = 0, by = 0;
+
+    u_on_newpos(x, y);
+    if (!strcmp(cond, "blind")) {
+        HBlinded = 1000L;
+    } else if (!strcmp(cond, "pit")) {
+        u.utrap = 5;
+        u.utraptype = TT_PIT;
+    } else if (!strcmp(cond, "lamp")) {
+        lamp = mksobj(OIL_LAMP, TRUE, FALSE);
+        lamp->age = 1000;
+        lamp = addinv(lamp);
+        begin_burn(lamp, FALSE);
+    } else if (!strcmp(cond, "boulder")) {
+        for (dx = 1; dx >= -1 && !boulder; dx--)
+            for (dy = 0; dy >= -1 || dy == 0; dy = dy == 0 ? 1 : dy - 2) {
+                if ((dx || dy) && isok(x + dx, y + dy)
+                    && ACCESSIBLE(levl[x + dx][y + dy].typ)
+                    && !OBJ_AT(x + dx, y + dy)) {
+                    bx = x + dx, by = y + dy;
+                    boulder = mksobj_at(BOULDER, bx, by, TRUE, FALSE);
+                    block_point(bx, by);
+                    break;
+                }
+                if (dy == -1)
+                    break;
+            }
+    }
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
+    osb_clear(b);
+    osb_f(b, "group %d at=%d,%d cond=%s", n, x, y, cond);
+    orc_emit(b->p);
+    if (boulder) {
+        orc_sq_text(b, bx, by);
+        orc_emit(b->p);
+    }
+    orc_hero_text(b);
+    orc_emit(b->p);
+    orc_sight_rows(b);
+    if (boulder) {
+        delobj(boulder);
+        unblock_point(bx, by);
+    }
+    if (lamp) {
+        end_burn(lamp, TRUE);
+        freeinv(lamp);
+        obfree(lamp, (struct obj *) 0);
+    }
+    HBlinded = 0L;
+    u.utrap = 0;
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
+}
+
+static void
+orc_table_sight(const char *args)
+{
+    static const char *conds[] = { "normal", "blind", "pit", "lamp",
+                                   "boulder" };
+    char buf[512], *tok;
+    int n = 0, i, x, y;
+
+    orc_table_open();
+    snprintf(buf, sizeof buf, "%s", args);
+    for (tok = strtok(buf, " "); tok; tok = strtok(NULL, " "))
+        if (sscanf(tok, "%d,%d", &x, &y) == 2)
+            for (i = 0; i < 5; i++)
+                orc_sight_group(n++, x, y, conds[i]);
+    fflush(orc_tab);
+}
+
+/* the names of one monster: x_monnam over every article, with and without
+   an adjective, every mask the wrappers use, called or not; then each
+   wrapper */
+static void
+orc_name_row(OSB *b, struct monst *m, const char *what, const char *text)
+{
+    osb_clear(b);
+    osb_f(b, "name %u %s text=", m->m_id, what);
+    osb_str(b, text);
+    orc_emit(b->p);
+}
+
+static void
+orc_names_of(struct monst *m, const char *label)
+{
+    static const int masks[] = { 0, SUPPRESS_SADDLE, SUPPRESS_IT,
+                                 SUPPRESS_IT | SUPPRESS_SADDLE, AUGMENT_IT,
+                                 AUGMENT_IT | SUPPRESS_SADDLE,
+                                 SUPPRESS_NAME, EXACT_NAME };
+    OSB *b = &orc_line;
+    char what[160], tmp[BUFSZ];
+    int art, adj, mk, called;
+
+    osb_clear(b);
+    osb_f(b, "group %s mon=%u", label, m->m_id);
+    orc_emit(b->p);
+    orc_hero_text(b);
+    orc_emit(b->p);
+    orc_mon_text(b, m, 0);
+    orc_emit(b->p);
+    for (art = 0; art <= 3; art++)
+        for (adj = 0; adj <= 1; adj++)
+            for (mk = 0; mk < 8; mk++)
+                for (called = 0; called <= 1; called++) {
+                    snprintf(what, sizeof what,
+                             "x_monnam article=%d adjective=%s suppress=0x%x "
+                             "called=%d", art, adj ? "\"big\"" : "\"\"",
+                             masks[mk], called);
+                    orc_name_row(b, m, what,
+                                 x_monnam(m, art, adj ? "big" : (char *) 0,
+                                          masks[mk], called));
+                }
+#define W(nm, call) orc_name_row(b, m, "wrapper=" nm, call)
+#define A(nm, art) do { snprintf(tmp, sizeof tmp, "wrapper=" nm " article=%d", \
+                                 art); \
+        orc_name_row(b, m, tmp, noname_monnam(m, art)); } while (0)
+    W("l_monnam", l_monnam(m));
+    W("mon_nam", mon_nam(m));
+    W("Monnam", Monnam(m));
+    W("noit_mon_nam", noit_mon_nam(m));
+    W("noit_Monnam", noit_Monnam(m));
+    W("some_mon_nam", some_mon_nam(m));
+    W("Some_Monnam", Some_Monnam(m));
+    for (art = 0; art <= 3; art++)
+        A("noname_monnam", art);
+    W("m_monnam", m_monnam(m));
+    W("y_monnam", y_monnam(m));
+    W("YMonnam", YMonnam(m));
+    W("Adjmonnam adjective=\"big\"", Adjmonnam(m, "big"));
+    W("a_monnam", a_monnam(m));
+    W("Amonnam", Amonnam(m));
+    W("distant_monnam article=0", distant_monnam(m, 0, tmp));
+    W("distant_monnam article=1", distant_monnam(m, 1, tmp));
+#undef W
+#undef A
+}
+
+static struct monst *
+orc_stage(int mndx, int x, int y)
+{
+    return makemon_real(&mons[mndx], (coordxy) x, (coordxy) y,
+                        MM_NOGRP | MM_NOMSG | MM_NONAME | MM_ADJACENTOK);
+}
+
+/* `table names x,y` x10: the squares of seen, unseen, named, invisible,
+   saddled, tame, peaceful, unique, disguised as an object, disguised as a
+   monster */
+static void
+orc_table_names(const char *args)
+{
+    char buf[512], *tok;
+    int xs[10], ys[10], n = 0, i;
+    struct monst *m[10];
+    struct obj *sad;
+
+    snprintf(buf, sizeof buf, "%s", args);
+    for (tok = strtok(buf, " "); tok && n < 10; tok = strtok(NULL, " "))
+        if (sscanf(tok, "%d,%d", &xs[n], &ys[n]) == 2)
+            n++;
+    if (n < 10)
+        return;
+    m[0] = orc_stage(PM_JACKAL, xs[0], ys[0]);
+    m[1] = orc_stage(PM_JACKAL, xs[1], ys[1]);
+    m[2] = orc_stage(PM_JACKAL, xs[2], ys[2]);
+    m[3] = orc_stage(PM_JACKAL, xs[3], ys[3]);
+    m[4] = orc_stage(PM_PONY, xs[4], ys[4]);
+    m[5] = orc_stage(PM_LITTLE_DOG, xs[5], ys[5]);
+    m[6] = orc_stage(PM_GNOME, xs[6], ys[6]);
+    m[7] = orc_stage(PM_MEDUSA, xs[7], ys[7]);
+    m[8] = orc_stage(PM_GIANT_MIMIC, xs[8], ys[8]);
+    m[9] = orc_stage(PM_GIANT_MIMIC, xs[9], ys[9]);
+    for (i = 0; i < 10; i++)
+        if (!m[i])
+            return;
+    for (i = 0; i < 10; i++)
+        if (m[i]->mpeaceful && i != 6 && i != 5)
+            m[i]->mpeaceful = 0;
+    christen_monst(m[2], "Fang");
+    mon_set_minvis(m[3], FALSE);
+    m[3]->minvis = 1;
+    sad = mksobj(SADDLE, TRUE, FALSE);
+    mpickobj(m[4], sad);
+    sad->owornmask = W_SADDLE;
+    m[4]->misc_worn_check |= W_SADDLE;
+    newedog(m[5]);
+    initedog(m[5], TRUE);
+    m[6]->mpeaceful = 1;
+    /* the second mimic pretends to be a monster, the first an object */
+    m[8]->m_ap_type = M_AP_OBJECT;
+    m[8]->mappearance = BOULDER;
+    m[9]->m_ap_type = M_AP_MONSTER;
+    m[9]->mappearance = PM_JACKAL;
+    orc_table_open();
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
+    orc_diff(0);
+    {
+        static const char *labels[] = { "seen", "unseen", "named", "invisible",
+                                        "saddled", "tame", "peaceful",
+                                        "unique", "disguised_object",
+                                        "disguised_monster" };
+        for (i = 0; i < 10; i++)
+            orc_names_of(m[i], labels[i]);
+    }
+    fflush(orc_tab);
+}
+
+/* `table mondata`: every predicate of include/mondata.h that X0 generated
+   (orcmondata.h) over every species, tab separated, one row per species,
+   the raw value of the macro (a mask for infravision and the like) */
+static void
+orc_table_mondata(const char *args)
+{
+    const char *path = getenv("NH_ORACLE_TABLE");
+    FILE *f = path ? fopen(path, "w") : stderr;
+    int i;
+    struct permonst *ptr;
+
+    (void) args;
+    fprintf(f, "species\tname");
+#define P(n) fprintf(f, "\t%s", #n);
+#include "orcmondata.h"
+#undef P
+    fprintf(f, "\n");
+    for (i = LOW_PM; i < NUMMONS; i++) {
+        ptr = &mons[i];
+        fprintf(f, "%d\t%s", i, ptr->pmnames[NEUTRAL]
+                                    ? ptr->pmnames[NEUTRAL]
+                                    : ptr->pmnames[MALE]);
+#define P(n) fprintf(f, "\t%ld", (long) (n(ptr)));
+#include "orcmondata.h"
+#undef P
+        fprintf(f, "\n");
+    }
+    fclose(f);
+}
+
+/* the driver's `table <name> <args>` item */
+void
+oracle_table(const char *what)
+{
+    if (!strncmp(what, "sight", 5))
+        orc_table_sight(what + 5);
+    else if (!strncmp(what, "names", 5))
+        orc_table_names(what + 5);
+    else if (!strncmp(what, "mondata", 7))
+        orc_table_mondata(what + 7);
 }

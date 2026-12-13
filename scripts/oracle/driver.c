@@ -42,6 +42,7 @@ void shim_graphics_set_callback(shim_cb cb);
 extern int rnglog_enabled;
 void rnglog_note(const char *);
 void oracle_log_on(void);
+void oracle_table(const char *);
 
 struct ext_func_tab {
     unsigned char key;
@@ -96,6 +97,7 @@ static const char *next_item(void) {
         if (!strcmp(it, "log on")) rnglog_enabled = 1;
         else if (!strcmp(it, "log off")) rnglog_enabled = 0;
         else if (!strncmp(it, "yn-default ", 11)) yn_default = it[11];
+        else if (!strncmp(it, "table ", 6)) oracle_table(it + 6);
         else if (strncmp(it, "mark ", 5)) {
             if (strncmp(it, "pick? ", 6)) return it;
         }
