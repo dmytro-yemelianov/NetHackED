@@ -236,15 +236,12 @@ impl Capture {
     /// Notes what a state line inside the call changed.
     fn touch(&mut self, line: &StateLine) {
         self.touched.note(line);
-        match line.tag.as_str() {
-            "poss" => {
-                let at = line.words.first().and_then(|w| w.split_once(','));
-                let (x, y) = at.map_or((0, 0), |(x, y)| {
-                    (x.parse().unwrap_or(0), y.parse().unwrap_or(0))
-                });
-                self.poss.push((x, y, line.int("info")));
-            }
-            _ => {}
+        if line.tag == "poss" {
+            let at = line.words.first().and_then(|w| w.split_once(','));
+            let (x, y) = at.map_or((0, 0), |(x, y)| {
+                (x.parse().unwrap_or(0), y.parse().unwrap_or(0))
+            });
+            self.poss.push((x, y, line.int("info")));
         }
     }
 

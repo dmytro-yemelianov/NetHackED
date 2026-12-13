@@ -279,7 +279,10 @@ nommap shortsighted has_temple has_shop has_vault has_zoo has_court has_morgue
 has_beehive has_barracks has_swamp has_town sokoban_rules is_maze_lev
 is_cavernous_lev arboreal rndmongen deathdrops graveyard noautosearch
 fumaroles stormy temperature nfountains nsinks`) and `debug_mongen`
-(`iflags.debug_mongen`: when 1 `makemon` makes nothing).
+(`iflags.debug_mongen`: when 1 `makemon` makes nothing). After the flags comes
+`special={rogue water air fire earth astral stronghold knox medusa oracle
+valley sanctum wiz1 bigroom juiblex mineend sokoban endgame hell quest mines wtower vtower invocation}`,
+one 0/1 for each kind of special level the level is (`oraclestate.h`; `stateline.py` keeps it as one JSON object).
 
 **`level row <y>`**: one line per row 0 to 20 with the planes `typ flags bits
 seenv roomno`, each the value of squares x=0 to 79 (x=0 is never used). A value
@@ -302,7 +305,9 @@ traversed=`**, one per `gs.stairs` entry.
 
 **`sq <x> <y> typ= flags= lit=`** and, when present, `trap={ttyp,seen,once,
 madeby_u,dnum,dlevel,launch:[x,y]}`, `engr={text,type,guardobjects,nowipeout,
-time}`, `pile=[objects]` (the floor pile, top first, as `svl.level.objects`).
+time}`, `region={gas,glyph,ttl}` (the visible region on the square, a gas cloud
+or not, `visible_region_at`), `pile=[objects]` (the floor pile, top first, as
+`svl.level.objects`).
 A block writes only the squares that have a trap, an engraving or a pile; the
 rows hold the rest. A `sq` line is the whole state of that square apart from
 `seenv`, `roomno` and the bits of `bits`. Example:
@@ -352,7 +357,11 @@ nv_range xray_range uhunger uhs role race` (`urole.mnum`, `urace.mnum`) `gold`,
 the three words not 0 (the numbers are `include/prop.h`'s; `Blind`, `Displaced`,
 `Conflict`, `Stealth`, `Protection_from_shape_changers` are read from them with
 C's macros in `include/youprop.h`), `track={cnt,pnt,sq:[[x,y]...]}` (the hero's
-track, oldest first, `settrack` in track.c) and `pack=[objects]`.
+track, oldest first, `settrack` in track.c) and `pack=[objects]`. The line has
+also `ux0 uy0 uz0=<dnum>,<dlevel>` (the position before the last move),
+`uinwater ulycn mfemale uexp uen uenmax usleep`, the quest and ending flags
+`qexpelled udemigod invoked`, and the game flags `verbose in_mklev
+no_of_wizards debug_mongen` (`oraclestate.h`, the `hero` writer).
 
 **`vitals <species> born= died= flags=`**: `svm.mvitals[species]` for each
 species whose three values differ from the start (0, 0, and `geno &
