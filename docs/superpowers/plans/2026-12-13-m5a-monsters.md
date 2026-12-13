@@ -152,17 +152,19 @@ Inputs the spec implies and a person will meet. Each has a test in the card in b
 
 X0 extracts and generates. It ports no logic and moves no golden.
 
-**Files:** `scripts/extract/c_tables.py`, `scripts/extract/gen_rust.py`, the new `scripts/extract/gen_mondata.py` and its test under `scripts/tests/`; TOML files in `data/nethack-5.0/`; `crates/nethacked-data/src/generated/`, the new `crates/nethacked-data/src/mondata.rs`, `crates/nethacked-data/src/ruleset.rs` (`MonsterDef` and its constructor only), `crates/nethacked-data/src/lib.rs`; the new `crates/nethacked-data/tests/m5_mondata.rs`.
+**Files:** `scripts/extract/c_tables.py`, `scripts/extract/gen_rust.py`, the new `scripts/extract/gen_mondata.py` and its test under `scripts/tests/`; TOML files in `data/nethack-5.0/`; `crates/nethacked-data/src/generated/`, the new `crates/nethacked-data/src/mondata.rs`, `crates/nethacked-data/src/ruleset.rs` (`MonsterDef` and its constructor only), `crates/nethacked-data/src/lib.rs`; the new `crates/nethacked-types/src/circles.rs` (generated) and `crates/nethacked-types/src/lib.rs` (its `mod` line); the new `crates/nethacked-data/tests/m5_mondata.rs`.
 
 **Interfaces produced:**
 - `MonsterDef` gains `mr: u8`, `resists: MResist`, `conveys: MResist` and `color`, and `flags1`, `flags2`, `flags3` as words with C's bits. The text flags stay for packs; a pack's definition gets its words from them.
 - `nethacked_data::mondata`: one function per macro of `include/mondata.h` that takes only a `permonst *`, with C's name in snake case, as `fn nohands(m: &MonsterDef) -> bool`. Macros that take a `struct monst *` or read game state (`grounded` reads `has_ceiling`) are not generated; the file's head lists them, for the cards that need them.
 - `nethacked_data::monster_tables`: `RWEP`, `PWEP`, `ARWEP` (weapon.c:498-514), `HWEP` (weapon.c:691), `MIMIC_SYMS` and `FURNSYMS` (C `syms` and `furnsyms`, makemon.c:2385, makemon.c:2491), `GHOSTNAMES` (do_name.c:759). C's `grownups` is there already (`nethacked_data::object_tables::GROWNUPS`, from M4): use that one.
+- `SHTYPES` in the same module: C `shtypes` (shknam.c:209), with each shop's name, class, share and its list of goods. C2 reads it for a mimic in a shop; shops themselves are M5c.
+- `CIRCLE_DATA` and `CIRCLE_START` (C `circle_data`, vision.c:27; `circle_start`, vision.c:53) in a generated file of `nethacked-types`, beside `crates/nethacked-types/src/c_defines.rs`, because the dungeon crate reads them and does not depend on `nethacked-data`.
 
 - [ ] Extend the extraction with `c_array`.
 - [ ] Write the generator. It parses the macro's body: flag tests on `mflags1..3`, `msize`, `mlet`, comparisons with `&mons[PM_X]`, `attacktype` and `dmgtype`, calls of other macros, `&&`, `||`, `!`, `?:`. It stops with the macro's name on anything else; nothing is guessed.
 - [ ] `--check` of each generator passes and runs in `scripts/check-all.sh` beside the others.
-- [ ] Tests (`m5_mondata.rs`): C's `mr` of a titan (70), a rock mole (20) and a grid bug (0); a grid bug resists shock and poison; `nohands` is true for a jackal and false for an orc; `tunnels` and `needspick` for a dwarf and a rock mole differ in `needspick`; `HWEP` starts with a corpse and ends with a worm tooth. X3 compares every predicate with C's own answers.
+- [ ] Tests (`m5_mondata.rs`): C's `mr` of a titan (70), a rock mole (20) and a grid bug (0); a grid bug resists shock and poison; `nohands` is true for a jackal and false for an orc; `tunnels` and `needspick` for a dwarf and a rock mole differ in `needspick`; `HWEP` starts with a corpse and ends with a worm tooth; `SHTYPES` starts with the general store; the circle of radius 1 is 1, 1. X3 compares every predicate with C's own answers.
 - **Report handoff:** the list of generated predicates, the macros left out, each table's name.
 
 ### Task X1: State, order and seams (Sonnet, lane `sim`, after X0)
