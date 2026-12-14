@@ -313,6 +313,42 @@ fn a_full_kitten_eats_for_its_turns() {
     }
 }
 
+// C: dogmove.c dog_eat -> mon.c m_consume_obj (mlevelgain: a wraith
+// corpse) -> makemon.c grow_up(mtmp, NULL): rnd(8) more points and a level
+// each meal; at the dog's level 4 the little dog grows up into one (makemon.c
+// grow_up, "%s %s %s.")
+#[test]
+fn a_pet_grows_up_on_wraith_corpses() {
+    let mut w = english_room();
+    let here = at(HERO.0 + 2, HERO.1);
+    let dog = pet(&mut w, M::LITTLE_DOG, here);
+    assert_eq!(w.arena.actors[dog].level, 2);
+    let mut seen = Vec::new();
+    for want in [3, 4] {
+        let corpse = w
+            .ruleset
+            .create_corpse_record("wraith", ItemLocation::Floor(here));
+        let corpse = w.arena.spawn_item(corpse.unwrap());
+        let max_hp = w.arena.actors[dog].max_hp;
+        let mut ev = Vec::new();
+        assert_eq!(w.dog_eat(dog, corpse, here, false, true, &mut ev), 1);
+        seen.extend(lines(&ev));
+        let m = &w.arena.actors[dog];
+        assert_eq!(m.level, want);
+        assert!(
+            (max_hp + 1..=max_hp + 8).contains(&m.max_hp),
+            "{max_hp} -> {}",
+            m.max_hp
+        );
+    }
+    assert!(
+        seen.contains(&"Your little dog grows up into a dog.".to_string()),
+        "{seen:?}"
+    );
+    let def = w.ruleset.monster_for_actor(&w.arena.actors[dog]);
+    assert_eq!(def.and_then(|d| d.id), Some(M::DOG));
+}
+
 /// Whether `dog_move` attacked, over `n` games of chance.
 fn attacks(w: &SimulationWorld, dog: ActorId, n: u64) -> usize {
     (0..n)

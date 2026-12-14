@@ -1546,31 +1546,65 @@ fn test_companion_pet_buc_reluctance() {
 #[test]
 fn test_companion_pet_feeding_and_growth() {
     let mut sim = SimulationWorld::new_with_seed(42);
+    let hero = sim.arena.actors.get(sim.player_id).unwrap().coord;
+    let at = Coord::new_unchecked(hero.x + 1, hero.y);
+    sim.level.set_tile(at, Tile::Room);
     let pet_id = sim.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::LITTLE_DOG,
-        Coord::new_unchecked(5, 5),
+        at,
         &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     ));
+    // a pet, as tamedog makes one: tame, peaceful, with its edog
+    sim.newedog(pet_id);
+    sim.initedog(pet_id, true);
 
     // Little dog starts at level 2; seeded 2d8 samples 13 HP.
     assert_eq!(sim.arena.actors.get(pet_id).unwrap().name, "little dog");
     assert_eq!(sim.arena.actors.get(pet_id).unwrap().max_hp, 13);
 
-    // Feed nutrition to reach level 4 -> promotes to dog
+    // Food makes it tamer, never bigger: C dog_eat (dogmove.c) gives no level
+    let tame = sim.arena.actors[pet_id].tameness;
     let events1 = sim.feed_companion_pet(pet_id, 100);
-    assert!(events1
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("grows into a dog"))));
-    assert_eq!(sim.arena.actors.get(pet_id).unwrap().name, "dog");
-    assert_eq!(sim.arena.actors.get(pet_id).unwrap().max_hp, 24);
+    let grows =
+        |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text.contains("grows"));
+    assert!(!events1.iter().any(grows), "{events1:?}");
+    let pet = sim.arena.actors.get(pet_id).unwrap();
+    assert_eq!((pet.name.as_str(), pet.level), ("little dog", 2));
+    assert_eq!(pet.tameness, tame + 1);
 
-    // Feed further nutrition to reach level 7 -> promotes to large dog
-    let events2 = sim.feed_companion_pet(pet_id, 150);
-    assert!(events2.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("grows into a large dog"))
-    ));
-    assert_eq!(sim.arena.actors.get(pet_id).unwrap().name, "large dog");
-    assert_eq!(sim.arena.actors.get(pet_id).unwrap().max_hp, 45);
+    // A pet grows by grow_up: each wraith corpse it eats is a level (mon.c
+    // m_consume_obj, makemon.c grow_up); at the dog's level 4 it grows into
+    // a dog, at the large dog's 6 into a large dog (little_to_big)
+    let mut said = Vec::new();
+    for _ in 0..4 {
+        let at = sim.arena.actors[pet_id].coord;
+        let corpse = sim
+            .ruleset
+            .create_corpse_record("wraith", ItemLocation::Floor(at));
+        let corpse = sim.arena.spawn_item(corpse.unwrap());
+        let mut events = Vec::new();
+        assert_eq!(sim.dog_eat(pet_id, corpse, at, false, true, &mut events), 1);
+        said.extend(events);
+    }
+    let lines: Vec<_> = said
+        .iter()
+        .filter_map(|e| match e {
+            GameEvent::LogMessage { text } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        lines.contains(&"Your little dog grows up into a dog."),
+        "{lines:?}"
+    );
+    assert!(
+        lines.contains(&"Your dog grows up into a large dog."),
+        "{lines:?}"
+    );
+    let pet = sim.arena.actors.get(pet_id).unwrap();
+    assert_eq!(pet.level, 6);
+    let def = sim.ruleset.monster_for_actor(pet).and_then(|d| d.id);
+    assert_eq!(def, Some(MonsterSpeciesId::LARGE_DOG));
 }
 
 #[test]

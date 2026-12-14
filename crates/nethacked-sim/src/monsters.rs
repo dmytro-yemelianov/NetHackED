@@ -271,100 +271,23 @@ impl SimulationWorld {
         events
     }
 
-    /// Feeds a companion pet, increasing loyalty and potentially promoting its species.
+    /// Feeds a companion pet: it grows tamer (C dog_eat, dogmove.c). Food
+    /// gives it no level and no new species: a pet grows by `grow_up`, from
+    /// its kills and from a wraith corpse (makemon.c grow_up, mon.c
+    /// m_consume_obj).
     pub fn feed_companion_pet(&mut self, pet_id: ActorId, nutrition: u32) -> Vec<GameEvent> {
-        let mut events = Vec::new();
         let Some(pet) = self.arena.actors.get_mut(pet_id) else {
-            return events;
+            return Vec::new();
         };
         if !pet.is_tame {
-            return events;
+            return Vec::new();
         }
-
         // C dog_eat (dogmove.c): a meal makes it tamer, up to 20
         if pet.tameness < 20 {
             pet.tameness += 1;
         }
         pet.hp = (pet.hp + nutrition / 20).min(pet.max_hp);
-
-        // Check for level advancement and promotion
-        let exp_gain = nutrition / 50 + 1;
-        let new_level = pet.level + exp_gain;
-        pet.level = new_level;
-
-        let tier_by_name = |name: &str| match name.to_lowercase().as_str() {
-            "little dog" => Some(nethacked_core::PetSpeciesTier::LittleDog),
-            "dog" => Some(nethacked_core::PetSpeciesTier::Dog),
-            "large dog" => Some(nethacked_core::PetSpeciesTier::LargeDog),
-            "kitten" => Some(nethacked_core::PetSpeciesTier::Kitten),
-            "housecat" => Some(nethacked_core::PetSpeciesTier::Housecat),
-            "large cat" => Some(nethacked_core::PetSpeciesTier::LargeCat),
-            _ => None,
-        };
-        let cur_tier = self
-            .ruleset
-            .monster_for_actor(pet)
-            .and_then(|def| match def.id {
-                Some(nethacked_data::MonsterSpeciesId::LITTLE_DOG) => {
-                    Some(nethacked_core::PetSpeciesTier::LittleDog)
-                }
-                Some(nethacked_data::MonsterSpeciesId::DOG) => {
-                    Some(nethacked_core::PetSpeciesTier::Dog)
-                }
-                Some(nethacked_data::MonsterSpeciesId::LARGE_DOG) => {
-                    Some(nethacked_core::PetSpeciesTier::LargeDog)
-                }
-                Some(nethacked_data::MonsterSpeciesId::KITTEN) => {
-                    Some(nethacked_core::PetSpeciesTier::Kitten)
-                }
-                Some(nethacked_data::MonsterSpeciesId::HOUSECAT) => {
-                    Some(nethacked_core::PetSpeciesTier::Housecat)
-                }
-                Some(nethacked_data::MonsterSpeciesId::LARGE_CAT) => {
-                    Some(nethacked_core::PetSpeciesTier::LargeCat)
-                }
-                None => tier_by_name(&def.name),
-                _ => None,
-            })
-            .or_else(|| {
-                pet.species
-                    .is_none()
-                    .then(|| tier_by_name(&pet.name))
-                    .flatten()
-            });
-
-        if let Some(tier) = cur_tier {
-            let promoted = nethacked_core::promote_pet(tier, pet.level);
-            if promoted != tier {
-                let old_name = pet.name.clone();
-                let (new_name, new_max_hp, new_id) = match promoted {
-                    nethacked_core::PetSpeciesTier::Dog => {
-                        ("dog", 24, nethacked_data::MonsterSpeciesId::DOG)
-                    }
-                    nethacked_core::PetSpeciesTier::LargeDog => {
-                        ("large dog", 45, nethacked_data::MonsterSpeciesId::LARGE_DOG)
-                    }
-                    nethacked_core::PetSpeciesTier::Housecat => {
-                        ("housecat", 20, nethacked_data::MonsterSpeciesId::HOUSECAT)
-                    }
-                    nethacked_core::PetSpeciesTier::LargeCat => {
-                        ("large cat", 40, nethacked_data::MonsterSpeciesId::LARGE_CAT)
-                    }
-                    _ => unreachable!("promotion only advances to an adult tier"),
-                };
-                pet.species = Some(nethacked_arena::ActorSpecies::Vanilla(
-                    new_id.c_name().into(),
-                ));
-                pet.name = new_name.into();
-                pet.max_hp = new_max_hp;
-                pet.hp = new_max_hp;
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::pet_grows(&old_name, new_name, self.locale),
-                });
-            }
-        }
-
-        events
+        Vec::new()
     }
 }
 

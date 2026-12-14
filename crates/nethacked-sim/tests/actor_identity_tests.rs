@@ -155,27 +155,43 @@ fn pet_promotion_updates_identity_even_with_renamed_owned_definitions() {
     pet.is_tame = true;
     pet.level = 3;
     world.arena.actors[id] = pet;
-    world.feed_companion_pet(id, 0);
+    world.newedog(id);
+    world.initedog(id, true);
+    // a pet grows by grow_up, here from a wraith corpse (mon.c m_consume_obj,
+    // makemon.c grow_up): rnd(8) points and a level, the dog's 4
+    let eat_a_wraith = |world: &mut SimulationWorld| {
+        let corpse = world
+            .ruleset
+            .create_corpse_record("wraith", nethacked_arena::ItemLocation::Floor(MON));
+        let corpse = world.arena.spawn_item(corpse.unwrap());
+        let before = world.arena.actors[id].max_hp;
+        let mut ev = Vec::new();
+        assert_eq!(world.dog_eat(id, corpse, MON, false, true, &mut ev), 1);
+        before
+    };
+    let before = eat_a_wraith(&mut world);
     let pet = &world.arena.actors[id];
     assert_eq!(pet.species, Some(ActorSpecies::Vanilla("DOG".into())));
-    assert_eq!((pet.name.as_str(), pet.hp, pet.max_hp), ("dog", 24, 24));
+    assert!((before + 1..=before + 8).contains(&pet.max_hp));
     assert_eq!(
         world.ruleset.monster_for_actor(pet).unwrap().name,
         "Owned adult"
     );
+    // a bigger form the ruleset does not have: grow_up finds no species for
+    // little_to_big, so it stays a dog, whose definition is still found
     let mut rules = (*world.ruleset).clone();
     rules.monsters.retain(|def| def.id != Some(M::LARGE_DOG));
     rules.reindex();
     world.ruleset = Arc::new(rules);
     world.arena.actors[id].level = 6;
-    world.feed_companion_pet(id, 0);
+    eat_a_wraith(&mut world);
     let pet = &world.arena.actors[id];
-    assert_eq!(pet.species, Some(ActorSpecies::Vanilla("LARGE_DOG".into())));
+    assert_eq!(pet.level, 7);
+    assert_eq!(pet.species, Some(ActorSpecies::Vanilla("DOG".into())));
     assert_eq!(
-        (pet.name.as_str(), pet.hp, pet.max_hp),
-        ("large dog", 45, 45)
+        world.ruleset.monster_for_actor(pet).unwrap().name,
+        "Owned adult"
     );
-    assert!(world.ruleset.monster_for_actor(pet).is_none());
 }
 
 #[test]
