@@ -15,6 +15,9 @@ use rand::{rngs::StdRng, SeedableRng};
 #[path = "support/pack.rs"]
 mod pack;
 use pack::{act, floor, hero, set_look, steps, Step, HERE};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const PECULIAR: &str = "You have a peculiar feeling for a moment, then it passes.";
 const STRANGE: &str = "You have a strange feeling for a moment, then it passes.";

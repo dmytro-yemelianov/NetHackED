@@ -14,6 +14,9 @@ use nethacked_sim::{ActionAst, Buc, Coord, GameEvent, Ruleset, SimulationWorld, 
 use nethacked_sim::{Gender, ALL_WORN};
 use nethacked_types::{Attack, AttackType, DamageType, Direction, DoorState, Locale, RingHand};
 use nethacked_types::{TrapRecord, TrapState, TrapType};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A naked Valkyrie alone, carrying nothing, on a floor tile.
 fn naked() -> SimulationWorld {
@@ -23,7 +26,7 @@ fn naked() -> SimulationWorld {
         gender: Gender::Female,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(11, config);
+    let mut w = one_hero::with(11, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

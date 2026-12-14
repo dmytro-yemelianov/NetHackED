@@ -16,7 +16,7 @@ pub fn hero() -> SimulationWorld {
         role: RoleId::Valkyrie,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(3, config);
+    let mut w = crate::one_hero::with(3, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

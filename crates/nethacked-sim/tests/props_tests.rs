@@ -5,6 +5,9 @@
 use nethacked_data::props::intrinsic::{FROMEXPER, FROMOUTSIDE, FROMRACE, TIMEOUT};
 use nethacked_data::{CharacterConfig, Gender, Prop, RaceId, RoleId, WornMask};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction, GameEvent, SimulationWorld, Tile};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERE: Coord = Coord::new_unchecked(10, 10);
 
@@ -17,7 +20,7 @@ fn hero(role: RoleId, race: RaceId, alignment: Alignment) -> SimulationWorld {
         alignment,
         pettype: Default::default(),
     };
-    let mut w = SimulationWorld::new_with_character(3, config);
+    let mut w = one_hero::with(3, config);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     w.arena

@@ -12,6 +12,9 @@ use nethacked_sim::oracle::Draw;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Locale, Tile};
 use walk::{at, give, grant, room, spawn, HERO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn draw(func: &str, arg: i64, result: i64, site: &str) -> Draw {
     Draw {

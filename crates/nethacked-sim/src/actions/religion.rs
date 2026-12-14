@@ -136,7 +136,7 @@ impl SimulationWorld {
         }
     }
 
-    /// `at_your_feet` for a god's gift. Not modelled: an engulfer (M5) and
+    /// `at_your_feet` for a god's gift. Not modelled: an engulfer (M5b) and
     /// the feet of another form (M7).
     // part of C `bestow_artifact` and `at_your_feet` (pray.c)
     fn gift_lands(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {

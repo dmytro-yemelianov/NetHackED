@@ -76,7 +76,7 @@ impl SimulationWorld {
             self.arena.items[otmp].obj.wishedfor = true;
         }
         // not modelled: "slip" and "out of your reach", on the air level, in
-        // the water (M6) and inside a monster (M5)
+        // the water (M6) and inside a monster (M5b)
         let away = self.no_floor_here();
         let verb = Messages::wish_falls_verb(away, deadly, self.locale);
         let it = self.aobjnam_observe(otmp, Some(verb));
@@ -151,7 +151,7 @@ impl SimulationWorld {
     /// The magic lamp's part of C's `dorub`: one time in three the djinni
     /// comes out, else smoke or nothing. `_buc` is the lamp's, which the
     /// djinni reads himself. Not modelled: wielding the lamp first and a
-    /// shop's fee (`wield_tool`, `check_unpaid_usage`, M5), and a lit lamp
+    /// shop's fee (`wield_tool`, `check_unpaid_usage`, M5c), and a lit lamp
     /// that burns on as oil (`begin_burn`, M7).
     pub(super) fn rub_magic_lamp(&mut self, lamp: ItemId, _buc: Buc) -> Vec<GameEvent> {
         let mut events = Vec::new();

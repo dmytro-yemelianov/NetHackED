@@ -10,6 +10,9 @@ use nethacked_sim::SimulationWorld;
 #[path = "support/replay_traces.rs"]
 mod replay_traces;
 use replay_traces::{traces_of, unknown_traps};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// C's floor list `fobj` is newest first: `place_object` puts an object at
 /// its head (mkobj.c place_object). The loader puts the objects of a level on

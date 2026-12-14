@@ -11,6 +11,9 @@ use nethacked_core::ActionAst;
 use nethacked_data::{create_monster_record, MonsterSpeciesId};
 use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, Direction, Tile};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 #[test]
 fn test_peaceful_monsters_spawn_peaceful_and_never_attack_over_50_turns() {
@@ -310,7 +313,7 @@ use nethacked_types::Alignment;
 use rand::Rng;
 
 fn sim_with(race: RaceId, alignment: Alignment, role: RoleId, seed: u64) -> SimulationWorld {
-    let mut sim = SimulationWorld::new_with_character(
+    let mut sim = one_hero::with(
         seed,
         CharacterConfig {
             name: "Hero".into(),

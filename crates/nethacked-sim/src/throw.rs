@@ -303,7 +303,10 @@ impl SimulationWorld {
     /// Not modelled: `notake` forms (M7) and the count prefix's `multi`.
     // C: dothrow.c ok_to_throw
     fn ok_to_throw(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        if self.youmonst_data().is_some_and(|d| d.has_flag("nohands")) {
+        if self
+            .youmonst_data()
+            .is_some_and(nethacked_data::mondata::nohands)
+        {
             say(events, Messages::cannot_throw_form(true, self.locale));
             return false;
         }

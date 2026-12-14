@@ -32,9 +32,9 @@ fn msize(size: MonsterSize) -> i32 {
 impl SimulationWorld {
     /// `obj` flies at `mon`: to-hit, then the hit or the miss. Returns
     /// whether the object is gone. Not modelled: an engulfer's sure hit
-    /// (M5); the quest leader catching the quest artifact (M7); the heavy
+    /// (M5b); the quest leader catching the quest artifact (M7); the heavy
     /// iron ball and a boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
-    /// on a non-weapon, M5); a potion's `potionhit` (M7); `passive_obj`
+    /// on a non-weapon, M5b); a potion's `potionhit` (M7); `passive_obj`
     /// (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
@@ -178,7 +178,7 @@ impl SimulationWorld {
         let orc = self
             .ruleset
             .monster_for_actor(defender)
-            .is_some_and(|d| d.has_flag("orc"));
+            .is_some_and(nethacked_data::mondata::is_orc);
         if orc && self.hero_race == RaceId::Elf {
             tmp += 1;
         }
@@ -236,7 +236,7 @@ impl SimulationWorld {
     }
 
     /// How easy `mon` is to hit with `obj`. Not modelled: a sleeping or
-    /// paralysed monster (the engine has no such state, M5), so no
+    /// paralysed monster (the engine has no such state, M5b), so no
     /// `rn2(10)` wake-up draw; the heavy iron ball and a boulder (M6, M7).
     // C: dothrow.c omon_adj
     fn omon_adj(
@@ -271,7 +271,7 @@ impl SimulationWorld {
     ) {
         let name = self.obj_name_observe(obj.id);
         let ordinal = shot.ordinal(obj.otyp);
-        // not modelled: a mimic that looks like an object or furniture (M5)
+        // not modelled: a mimic that looks like an object or furniture (M5b)
         let line = if self.canseemon(mon) {
             let target = self.mon_nam(mon);
             Messages::missile_misses(name.obj(), ordinal, &target, self.locale)

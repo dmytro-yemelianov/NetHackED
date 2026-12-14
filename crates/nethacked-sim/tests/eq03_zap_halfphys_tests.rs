@@ -13,9 +13,12 @@ use nethacked_sim::world::{
 };
 use nethacked_sim::{Buc, GameEvent, SimulationWorld, Tile};
 use nethacked_types::{Locale, PolymorphForm};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
-    let mut world = SimulationWorld::new_with_seed(42);
+    let mut world = one_hero::new(42);
     world.locale = Locale::En;
     world
 }
@@ -372,7 +375,7 @@ fn f_eq03_09_polymorphed_rehumanize_under_s5_guard() {
                 .is_some_and(|id| usize::from(id.0) == form.monster_id)
         })
         .expect("goblin definition");
-    assert!(!def.has_flag("noeyes"));
+    assert!(nethacked_data::mondata::haseyes(def));
     assert_eq!(w.hero.afflictions.transient.blinded, 0);
     assert!(!w.blind());
 

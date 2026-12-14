@@ -1,5 +1,8 @@
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{PetrificationState, SlimingState, TransientAfflictions};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The blindness runs out while the hero still hallucinates: C nh_timeout
 /// handles BLINDED (15) before HALLUC (23), so make_blinded's line is the
@@ -12,7 +15,7 @@ const RECOVERIES: [&str; 4] = [
 ];
 
 fn isolated_world() -> SimulationWorld {
-    let mut world = SimulationWorld::new_with_seed(100);
+    let mut world = one_hero::new(100);
     let player_id = world.player_id;
     world.arena.actors.retain(|id, _| id == player_id);
     world

@@ -17,6 +17,9 @@ use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{Coord, Direction, DoorState, Tile};
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERO: (usize, usize) = (40, 10);
 
@@ -39,7 +42,7 @@ fn door(state: DoorState) -> Tile {
 /// A world whose only actor is the hero at (40, 10), standing in a room
 /// (x 30..=50, y 5..=15) free of traps, engravings and floor items.
 fn arena(seed: u64) -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(seed);
+    let mut w = one_hero::new(seed);
     w.set_locale(Locale::En);
     let others: Vec<ActorId> = w
         .arena

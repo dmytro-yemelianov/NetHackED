@@ -4,12 +4,15 @@ use nethacked_sim::{ActionAst, GameEvent, SimulationWorld, Tile};
 use nethacked_types::Coord;
 use rand::RngCore;
 use std::sync::Arc;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERO: Coord = Coord::new_unchecked(10, 10);
 const MON: Coord = Coord::new_unchecked(11, 10);
 
 fn world(custom: bool) -> (SimulationWorld, nethacked_arena::ActorId) {
-    let mut world = SimulationWorld::new_with_seed(413);
+    let mut world = one_hero::new(413);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.setworn(None, nethacked_sim::ALL_WORN);

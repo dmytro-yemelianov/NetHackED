@@ -16,6 +16,9 @@ use nethacked_types::{Alignment, ItemClass, RingHand, WaterType};
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use pack_hero::{act, call_nothing, carry_spe, hero, index, lines};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The lines that still hold a true name: the trial, the kind, and the card
 /// or milestone that removes the line, or why it may stay.

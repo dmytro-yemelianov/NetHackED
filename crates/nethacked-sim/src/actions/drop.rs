@@ -12,7 +12,7 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// `d`: drops the object at `idx` of the pack, or `count` of it: getobj
     /// splits that many off the stack first. A count of 0 cancels. Not
-    /// modelled: `sellobj_state` (M5) and `reset_occupations` (M7).
+    /// modelled: `sellobj_state` (M5c) and `reset_occupations` (M7).
     // C: do.c dodrop
     pub(crate) fn dodrop(&mut self, idx: usize, count: Option<u32>) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -49,7 +49,7 @@ impl SimulationWorld {
         // not modelled: better_not_try_to_drop_that's question about a
         // cockatrice corpse (M7)
         self.leave_slots(obj);
-        // not modelled: u.uswallow, "You drop %s into %s." (M5), dosinkring
+        // not modelled: u.uswallow, "You drop %s into %s." (M5b), dosinkring
         // (M7) and finesse_ahriman (M7)
         if !self.can_reach_floor() {
             self.say_drop(obj, events);
@@ -107,7 +107,7 @@ impl SimulationWorld {
     pub(crate) fn dropy(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.leave_slots(obj);
         // not modelled: flooreffects (M6), container_impact_dmg,
-        // impact_disturbs_zombies and sellobj (M5)
+        // impact_disturbs_zombies and sellobj (M5c)
         let here = self.hero_coord();
         self.place_object(obj, here);
         events.push(GameEvent::ItemDropped {

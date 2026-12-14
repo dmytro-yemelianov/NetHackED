@@ -11,6 +11,9 @@ use nethacked_data::ItemKindId as K;
 use nethacked_sim::{SimulationWorld, SortLoot};
 use nethacked_types::Buc;
 use support::{carry, hero};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A carried object, changed by `with`.
 fn made(w: &mut SimulationWorld, kind: K, with: impl Fn(&mut ItemRecord)) -> ItemId {

@@ -163,7 +163,7 @@ impl SimulationWorld {
         let mask = self.worn.owornmask(obj);
         let weapon = mask.intersects(WornMask::W_WEAPONS);
         let accessory = mask.intersects(WornMask::W_ACCESSORY);
-        // not modelled: iflags.last_msg, read by steal's "She stole" line (M5)
+        // not modelled: iflags.last_msg, read by steal's "She stole" line (M5b)
         let monnam = nethacked_i18n::monnam::some_monnam_cap(&self.view_of_record(mon), loc);
         let line = Messages::mon_removes_worn(&monnam, weapon, accessory, &objbuf, loc);
         say(events, &line);
@@ -182,7 +182,7 @@ impl SimulationWorld {
         if mask.bits() == 0 {
             return;
         }
-        // not modelled: obj->in_use, which Gloves_off reads for on_purpose (M5, theft)
+        // not modelled: obj->in_use, which Gloves_off reads for on_purpose (M5b, theft)
         if mask.intersects(WornMask::W_ARMOR) {
             // not modelled: uskin, a polymorphed dragon's scales (M7)
             if let Some(slot) = self.armcat(obj) {

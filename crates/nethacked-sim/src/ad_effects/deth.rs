@@ -36,7 +36,7 @@ impl SimulationWorld {
             }
             5..=19 => {
                 say(events, Messages::life_force_draining(self.locale));
-                // not modelled: mhm->permdmg, hitmu's drain of u.uhpmax (M5)
+                // not modelled: mhm->permdmg, hitmu's drain of u.uhpmax (M5b)
                 dmg
             }
             _ => {
@@ -54,7 +54,7 @@ impl SimulationWorld {
         let dmg = 50 + self.d(8, 6) as i32;
         let drain = dmg / 2;
         say(events, Messages::feel_drained(self.locale));
-        // not modelled: death_inflicted_by's " inflicted by <monster>" (M5)
+        // not modelled: death_inflicted_by's " inflicted by <monster>" (M5b)
         let kbuf = "the touch of death";
         let Some(hero) = self.arena.actors.get(self.player_id) else {
             return;

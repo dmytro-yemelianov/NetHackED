@@ -10,6 +10,9 @@ use nethacked_types::Buc;
 use rand::RngCore;
 use std::sync::Arc;
 
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 #[path = "support/turn.rs"]
 mod turn;
 
@@ -57,7 +60,7 @@ fn assert_same_state(world: &SimulationWorld, wait: &SimulationWorld, refusal: &
 }
 
 fn world() -> SimulationWorld {
-    let mut world = SimulationWorld::new_with_seed(413);
+    let mut world = one_hero::new(413);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.set_uwep(None);

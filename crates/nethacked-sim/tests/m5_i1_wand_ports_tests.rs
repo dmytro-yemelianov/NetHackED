@@ -6,9 +6,12 @@ use nethacked_sim::SimulationWorld;
 use nethacked_types::Buc;
 use rand::RngCore;
 use std::{fs, process::Command};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn fixture() -> (SimulationWorld, ItemId, ItemId) {
-    let mut world = SimulationWorld::new_with_seed(804);
+    let mut world = one_hero::new(804);
     world.hero.skills.skills.clear();
     world.arena.items.clear();
     world.setworn(None, nethacked_sim::ALL_WORN);

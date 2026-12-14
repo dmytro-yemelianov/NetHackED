@@ -132,7 +132,7 @@ fn vanquished_line(w: &SimulationWorld, name: &str, n: u32) -> String {
     let shown = t_monster(name, loc);
     let en = loc == Locale::En;
     let buf = if def.is_some_and(|d| d.is_unique) {
-        let the = if en && !def.is_some_and(|d| d.has_flag("pname")) {
+        let the = if en && !def.is_some_and(nethacked_data::mondata::type_is_pname) {
             "the "
         } else {
             ""

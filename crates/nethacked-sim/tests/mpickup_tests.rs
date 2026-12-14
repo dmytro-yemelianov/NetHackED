@@ -17,6 +17,9 @@ use nethacked_sim::mgear::EatResult::{Ate, Died, Nothing};
 use nethacked_sim::oracle::{CallArgs, CallOutcome, CallRet};
 use nethacked_sim::{Buc, SimulationWorld};
 use pack_hero::{hero, new_object};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// Every trace with a call of C `mpickstuff`.
 const PICK_UP: [&str; 10] = [

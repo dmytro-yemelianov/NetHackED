@@ -8,6 +8,9 @@ use nethacked_types::{Buc, PetrificationState, PolymorphForm, SlimingState};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 #[path = "support/turn.rs"]
 mod turn;
 
@@ -15,7 +18,7 @@ const HERE: Coord = Coord::new_unchecked(10, 10);
 const EAST: Coord = Coord::new_unchecked(11, 10);
 
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(413);
+    let mut w = one_hero::new(413);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
     w.set_uwep(None);

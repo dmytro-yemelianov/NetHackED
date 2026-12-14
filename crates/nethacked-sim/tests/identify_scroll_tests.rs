@@ -16,6 +16,9 @@ use nethacked_types::{Alignment, Locale};
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use pack_hero::{act, carry_spe, hero, index};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// Gives the type of `kind` the look `look`, which another type had.
 fn show(w: &mut SimulationWorld, kind: K, look: &str) {

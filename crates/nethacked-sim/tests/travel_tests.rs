@@ -14,6 +14,9 @@ mod replay;
 mod walk;
 
 use walk::{at, give, room, spawn, HERO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A pet of the hero with `m_id`, fed until turn 1000.
 fn pet(w: &mut SimulationWorld, species: M, c: Coord, m_id: u32) -> ActorId {

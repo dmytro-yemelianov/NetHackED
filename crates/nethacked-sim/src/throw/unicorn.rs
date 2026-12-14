@@ -18,7 +18,7 @@ impl SimulationWorld {
     pub(super) fn is_gift_to_unicorn(&self, mon: &ActorRecord, obj: &WeaponObj) -> bool {
         let def = self.ruleset.monster_for_actor(mon);
         // likes_gems is M2_JEWELS
-        let unicorn = def.is_some_and(|d| d.glyph == 'u' && d.has_flag("jewels"));
+        let unicorn = def.is_some_and(|d| d.glyph == 'u' && nethacked_data::mondata::likes_gems(d));
         unicorn
             && obj.class == ItemClass::Gem
             && self.material_of(obj.id) != Some(Material::Mineral)
@@ -37,7 +37,7 @@ impl SimulationWorld {
         obj: ItemId,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        // not modelled: a helpless unicorn, whom the gem misses (M5)
+        // not modelled: a helpless unicorn, whom the gem misses (M5b)
         let tame = self.arena.actors[mon].is_tame;
         self.observe_for_name(obj);
         let what = self.the_xname(obj);
@@ -88,7 +88,7 @@ impl SimulationWorld {
         };
         let taken = gift != GemGift::Junk;
         if taken {
-            // not modelled: check_shop_obj, a gift of a shop's goods (M5)
+            // not modelled: check_shop_obj, a gift of a shop's goods (M5c)
             self.mpickobj(mon, obj, events);
         }
         if !self.blind() {

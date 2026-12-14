@@ -6,11 +6,14 @@ use nethacked_data::props::intrinsic::{FROMFORM, FROMOUTSIDE};
 use nethacked_data::{Prop, WornMask};
 use nethacked_sim::{oracle, Attr, SimulationWorld};
 use nethacked_types::MountState;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A hero on foot with no property and no affliction, on a fifth move that
 /// is no tenth one: only the status checks can draw.
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(1);
+    let mut w = one_hero::new(1);
     w.hero_props = Default::default();
     w.hero.afflictions = Default::default();
     w.progress.attr_base = [10; 6];

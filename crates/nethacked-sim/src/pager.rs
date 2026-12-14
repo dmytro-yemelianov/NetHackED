@@ -6,7 +6,7 @@
 //! makes an object up for the look, with the draws of `mksobj`, and frees it.
 //! `#name` and the far look of `;` and `/` (the agent's look.rs) ask here.
 // not modelled: the list of nearby objects (`look_all`, no card); a mimic
-// (`mhidden_description`, `that_is_a_mimic`; M5)
+// (`mhidden_description`, `that_is_a_mimic`; M5b)
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, ObjIdx};
@@ -56,7 +56,7 @@ impl SimulationWorld {
         }
         // not modelled: an object the map still shows and that is gone: the
         // memory has its symbol, not its type (M6); buried objects (M7); a
-        // mimic (M5)
+        // mimic (M5b)
         let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == shown;
         let id = self.arena.items_at_floor(at).into_iter().find(is_shown)?;
         if self.hallucination() {
@@ -163,7 +163,7 @@ impl SimulationWorld {
     // C: part of `look_at_object` (pager.c)
     pub(crate) fn describe_object(&mut self, glyph: ObjGlyph, at: Coord) -> String {
         let obj = self.object_from_map(glyph, at);
-        // not modelled: doname_with_price, what a shop asks (M5)
+        // not modelled: doname_with_price, what a shop asks (M5c)
         let func: fn(&ObjView, Locale) -> String = match obj.view.dknown {
             true => objnam::doname,
             false => objnam::doname_vague_quan,

@@ -142,7 +142,7 @@ impl SimulationWorld {
         // not modelled: u.uinvulnerable (prayer, M7)
         if self.teleportation() && self.rn2(85) == 0 {
             self.tele(events);
-            // not modelled: check_leash when the hero moved (leashes, M5);
+            // not modelled: check_leash when the hero moved (leashes, M7);
             // cmdq_clear (the agent keeps no command queue)
         }
         // not modelled: the delayed mvl_change, lycanthropy's rn2(80 - 20 *
@@ -178,7 +178,7 @@ impl SimulationWorld {
     /// unless blind or sensing herself.
     // C: display.h canspotself
     pub fn canspotself(&self) -> bool {
-        // not modelled: u.uswallow, u.uundetected (M5, M7)
+        // not modelled: u.uswallow, u.uundetected (M5b, M7)
         let canseeself = self.blind() || !self.invisible();
         let senseself = self.unblind_telepat() || self.h_or_e(Prop::DetectMonsters);
         canseeself || senseself

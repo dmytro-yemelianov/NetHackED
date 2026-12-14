@@ -21,7 +21,7 @@ impl SimulationWorld {
             Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. }
         );
         // not modelled: u_rooted (forms, M7), climbing out of a pit (M6),
-        // stucksteed and u.ustuck (M7, M5), before the load
+        // stucksteed and u.ustuck (M7, M5b), before the load
         if !up || self.hero_encumbrance() <= EncumbranceTier::Burdened {
             return false;
         }
@@ -56,7 +56,7 @@ impl SimulationWorld {
     /// C `can_reach_floor(check_pit)`: a levitating hero cannot.
     // C: engrave.c can_reach_floor
     pub fn can_reach_floor(&self) -> bool {
-        // not modelled: engulfed or held in a hug (M5), the Planes of Air
+        // not modelled: engulfed or held in a hug (M5b), the Planes of Air
         // and Water (M6), an unskilled rider (M7), a hiding ceiling
         // clinger (M7), and, unless flying or huge, the edge of a seen pit
         // or an escaped shaft (M6)

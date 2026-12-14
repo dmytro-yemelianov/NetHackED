@@ -187,7 +187,7 @@ impl AgentSession {
 }
 
 /// The rows of `docallcmd`'s menu, with C's letters and second keys. Not
-/// modelled: `m`, a monster's name (`do_mgivenname`, M5); `a`, the note on a
+/// modelled: `m`, a monster's name (`do_mgivenname`, M7); `a`, the note on a
 /// level (`donamelevel`, M8); the option `lootabc` (M8).
 // C: part of `docallcmd` (do_name.c)
 fn name_rows(w: &SimulationWorld) -> Vec<Row<NameWhat>> {

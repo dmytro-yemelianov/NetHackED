@@ -14,13 +14,16 @@ use nethacked_sim::{ActionAst, Buc, Coord, GameEvent, MonsterSpeciesId, Simulati
 use nethacked_types::Locale;
 use rand::{RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERE: Coord = Coord::new_unchecked(10, 10);
 const EAST: Coord = Coord::new_unchecked(11, 10);
 
 /// The hero alone in a room, at full HP and Pw, with C's quiet debug flags.
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(413);
+    let mut w = one_hero::new(413);
     w.set_locale(Locale::En);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();

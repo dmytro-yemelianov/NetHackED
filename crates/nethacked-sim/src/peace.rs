@@ -43,7 +43,7 @@ pub(crate) fn peace_input(
         hero_alignment: alignment_type(hero_alignment),
         hero_align_record,
         hero_has_amulet,
-        is_minion: arch.has_flag("minion"),
+        is_minion: nethacked_data::mondata::is_minion(arch),
     }
 }
 
@@ -178,7 +178,7 @@ mod tests {
     /// The species with C's `M2_MINION`, from the generated monster data.
     fn minions(w: &SimulationWorld) -> Vec<MonsterSpeciesId> {
         let defs = MonsterSpeciesId::all().filter_map(|id| w.ruleset.monster_by_id(id));
-        defs.filter(|d| d.has_flag("minion"))
+        defs.filter(|d| nethacked_data::mondata::is_minion(d))
             .filter_map(|d| d.id)
             .collect()
     }

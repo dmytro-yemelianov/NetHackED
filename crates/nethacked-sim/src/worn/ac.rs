@@ -103,7 +103,7 @@ impl SimulationWorld {
                 Some((K::AMULET_OF_GUARDING, _))
             );
         }
-        // not modelled: a monster's minvent, protects() and the high/aligned clerics and minions (M5)
+        // not modelled: a monster's minvent, protects() and the high/aligned clerics and minions (M5b)
         if gotprot {
             mc += if via_amul { 2 } else { 1 };
             mc = mc.min(3);

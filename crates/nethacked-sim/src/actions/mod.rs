@@ -210,7 +210,7 @@ impl SimulationWorld {
     // C: detect.c dosearch0
     pub(crate) fn dosearch0(&mut self, _aflag: bool, events: &mut Vec<GameEvent>) {
         // not modelled: u.uswallow's "What are you looking for? The exit?"
-        // (engulfing, M5) and a wielded artifact's SPFX_SEARCH (M7)
+        // (engulfing, M5b) and a wielded artifact's SPFX_SEARCH (M7)
         let lenses = self.otyp(self.worn.ublindf) == Some(ItemKindId::LENSES);
         let fund = if lenses && !self.blind() { 2 } else { 0 };
         let here = self.hero_coord();
@@ -241,7 +241,7 @@ impl SimulationWorld {
             return;
         }
         // not modelled: SCORR (the engine has no hidden corridors, M6); with
-        // !aflag, mfind0 on a hiding monster and unmap_invisible (M5)
+        // !aflag, mfind0 on a hiding monster and unmap_invisible (M5b)
         let Some(trap) = self
             .level
             .traps

@@ -23,7 +23,7 @@ impl AgentSession {
     /// `,`: one object is picked up at once, of a pile the hero picks. With a
     /// count before the command, `n_or_more`: the stacks that have so many,
     /// and that many of one. The engine says what stops her. Not modelled:
-    /// `all_but_uchain` (M6), the belongings of an engulfer (M5), the old
+    /// `all_but_uchain` (M6), the belongings of an engulfer (M5b), the old
     /// style interface (M8).
     // C: hack.c dopickup; pickup.c pickup, n_or_more
     pub(crate) fn pick_up(&mut self, answers: &mut Answers) -> Arm {
@@ -53,7 +53,7 @@ impl AgentSession {
             Objlist::Picked(picked) => picked,
             Objlist::Nothing => Vec::new(),
             // not modelled: touching the corpse turns the hero to stone
-            // (look_here's feel_cockatrice, M5)
+            // (look_here's feel_cockatrice, M5b)
             Objlist::Cockatrice => return Ok(Plan::Tell(self.look_here())),
         };
         if picked.is_empty() {
@@ -68,7 +68,7 @@ impl AgentSession {
     }
 
     /// `d`: the count typed at the prompt drops a part of the stack. Not
-    /// modelled: the sale in a shop (`sellobj_state`, M5).
+    /// modelled: the sale in a shop (`sellobj_state`, M5c).
     // C: do.c dodrop
     pub(super) fn drop_item(&self, answers: &mut Answers) -> Arm {
         Ok(Plan::Act(

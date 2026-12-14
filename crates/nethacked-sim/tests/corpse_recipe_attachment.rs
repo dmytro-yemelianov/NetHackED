@@ -12,12 +12,15 @@ use nethacked_sim::{
 };
 use nethacked_types::{BranchId, Buc, Tile};
 use rand::RngCore;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
     world_with_seed(831)
 }
 fn world_with_seed(seed: u64) -> SimulationWorld {
-    let mut world = SimulationWorld::new_with_seed(seed);
+    let mut world = one_hero::new(seed);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.setworn(None, nethacked_sim::ALL_WORN);

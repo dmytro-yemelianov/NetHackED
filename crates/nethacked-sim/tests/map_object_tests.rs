@@ -12,6 +12,9 @@ use nethacked_sim::{ActionAst, Buc, Coord, SimulationWorld, Tile};
 #[allow(dead_code)]
 mod pack_hero;
 use pack_hero::{act, hero, new_object};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn at(x: usize, y: usize) -> Coord {
     Coord::new_unchecked(x, y)

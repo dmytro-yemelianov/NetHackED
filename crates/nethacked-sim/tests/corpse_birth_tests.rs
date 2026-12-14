@@ -16,6 +16,9 @@ use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
 
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 #[path = "support/turn.rs"]
 mod turn;
 
@@ -27,7 +30,7 @@ fn after_turns(rng: &ChaCha8Rng, w: &SimulationWorld, t0: u64) -> ChaCha8Rng {
 }
 
 fn world(seed: u64) -> SimulationWorld {
-    let mut world = SimulationWorld::new_with_seed(seed);
+    let mut world = one_hero::new(seed);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.setworn(None, nethacked_sim::ALL_WORN);

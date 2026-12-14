@@ -11,6 +11,9 @@ use nethacked_sim::oracle::{replay_turns, DiffKind, Draw, Trace, TraceEvent, Tur
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Coord, Tile};
 use walk::{at, drop_at, give, put_hero, room, spawn, HERO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn draw(func: &str, arg: i64, result: i64) -> Draw {
     Draw {

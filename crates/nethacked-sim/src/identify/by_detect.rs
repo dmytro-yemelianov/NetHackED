@@ -34,11 +34,11 @@ impl SimulationWorld {
             self.rn1(100, 100) // C: rn2(100) + 100
         };
         self.incr_itimeout(Prop::DetectMonsters, i);
-        // not modelled: the remembered, unseen monsters go from the map (M5)
+        // not modelled: the remembered, unseen monsters go from the map (M5b)
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id); // not on C's map
         let mut monsters = self.arena.actors.iter();
         let someone = monsters.any(|(id, m)| !m.is_player && !m.is_dead && Some(id) != steed);
-        // not modelled: a hero swallowed (M5) or underwater (M6), who goes on
+        // not modelled: a hero swallowed (M5b) or underwater (M6), who goes on
         // with monster_detect
         if !someone {
             say(events, Messages::you_feel_lonely(self.locale));

@@ -13,6 +13,9 @@ use nethacked_types::Buc;
 #[path = "support/pack.rs"]
 mod pack;
 use pack::{act, floor, hero, steps, HERE};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const BEGIN: &str = "You begin to memorize the runes.";
 const DUST: &str = "The spellbook crumbles to dust!";

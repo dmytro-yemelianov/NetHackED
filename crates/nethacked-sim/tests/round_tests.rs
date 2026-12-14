@@ -9,6 +9,9 @@ use nethacked_data::MonsterSpeciesId as M;
 use nethacked_sim::oracle::Draw;
 use nethacked_sim::{ActionAst, SimulationWorld};
 use walk::{at, room, spawn};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn draw(func: &str, arg: i64, result: i64) -> Draw {
     Draw {

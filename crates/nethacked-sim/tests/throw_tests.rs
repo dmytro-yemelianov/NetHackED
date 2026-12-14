@@ -14,6 +14,9 @@ use nethacked_types::{Buc, Coord, Direction, Locale, Skill, SkillLevel, Tile};
 
 #[path = "support/aim.rs"]
 mod aim;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERE: Coord = Coord::new_unchecked(10, 5);
 const EAST: Coord = Coord::new_unchecked(11, 5);
@@ -25,7 +28,7 @@ fn hero(role: RoleId) -> SimulationWorld {
         role,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(3, config);
+    let mut w = one_hero::with(3, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

@@ -10,6 +10,9 @@ use nethacked_i18n::monnam::{
 use nethacked_sim::oracle::{load_table, StateLine};
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, Direction, Locale, Tile, COLNO, ROWNO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const EN: Locale = Locale::En;
 
@@ -92,7 +95,7 @@ fn at(x: usize, y: usize) -> Coord {
 /// A lit level of floor with the hero alone at (5, 5).
 fn hall() -> SimulationWorld {
     // no pet: its draws at the start would change the fights' rolls
-    let mut w = SimulationWorld::new_with_character(
+    let mut w = one_hero::with(
         11,
         nethacked_data::CharacterConfig {
             pettype: nethacked_data::PetType::None,

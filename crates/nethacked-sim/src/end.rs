@@ -314,7 +314,9 @@ impl SimulationWorld {
         let lower = pkiller.to_ascii_lowercase();
         let has_article = ["the ", "an ", "a "].iter().any(|a| lower.starts_with(a));
         match self.ruleset.monster(pkiller) {
-            Some(d) if d.is_unique && !d.has_flag("pname") => Killer::by(format!("the {pkiller}")),
+            Some(d) if d.is_unique && !nethacked_data::mondata::type_is_pname(d) => {
+                Killer::by(format!("the {pkiller}"))
+            }
             Some(d) if d.is_unique => Killer::by(pkiller),
             _ if has_article => Killer::by(pkiller),
             _ => Killer::an(pkiller),

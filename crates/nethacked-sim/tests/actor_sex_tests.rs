@@ -4,10 +4,13 @@ use nethacked_sim::{SimulationWorld, StoredLevel, Tile};
 use nethacked_types::Coord;
 use rand::{Rng, RngCore, SeedableRng};
 use std::sync::Arc;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 const SPOT: Coord = Coord::new_unchecked(10, 10);
 
 fn world() -> SimulationWorld {
-    let mut world = SimulationWorld::new_with_character(
+    let mut world = one_hero::with(
         19,
         CharacterConfig {
             gender: Gender::Male,

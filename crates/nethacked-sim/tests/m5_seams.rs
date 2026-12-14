@@ -6,9 +6,12 @@ use nethacked_data::{create_item_record, create_monster_record, ItemKindId, Mons
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::{ActionAst, Buc, SimulationWorld};
 use nethacked_types::{Coord, DoorState, Tile};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
-    SimulationWorld::new_with_seed(11)
+    one_hero::new(11)
 }
 
 fn spawn(sim: &mut SimulationWorld, species: MonsterSpeciesId, c: Coord) -> ActorId {
@@ -192,7 +195,8 @@ fn a_corridor_is_dark_and_a_lit_room_with_its_walls_is_not() {
 fn a_new_game_by_default_has_its_pet() {
     let pettype = nethacked_data::CharacterConfig::default().pettype;
     assert_eq!(pettype, nethacked_data::PetType::Any);
-    let sim = world();
+    // the default game, not the fixture of a hero alone
+    let sim = SimulationWorld::new_with_seed(11);
     let json = sim.to_save_json().unwrap();
     assert!(!json.contains("pettype"));
     assert!(json.contains("startingpet_mid"));

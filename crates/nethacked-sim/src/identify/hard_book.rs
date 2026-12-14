@@ -80,7 +80,7 @@ impl SimulationWorld {
             }
             1 => {
                 say(events, Messages::you_feel_threatened(false, self.locale));
-                // not modelled: aggravate(), which wakes the monsters (M5)
+                self.aggravate(events);
             }
             2 => {
                 self.hero.afflictions.transient.blinded += self.rn1(100, 250) as u32;

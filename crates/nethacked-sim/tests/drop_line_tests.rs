@@ -6,11 +6,14 @@ use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld};
 use nethacked_types::{Alignment, Locale, Tile};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The hero alone on `tile`, with a potion of sleeping she has not seen
 /// yet, in her pack or at her feet, and its look.
 fn world(tile: Tile, carried: bool) -> (SimulationWorld, ItemId, String) {
-    let mut w = SimulationWorld::new_with_seed(3);
+    let mut w = one_hero::new(3);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

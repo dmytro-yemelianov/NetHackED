@@ -18,6 +18,9 @@ use nethacked_sim::oracle::{sq_diff, sq_fields};
 use nethacked_sim::{Buc, Coord, SimulationWorld};
 use nethacked_types::DamageType;
 use pack_hero::hero;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A line of the hero's kill.
 fn is_kill(m: &str) -> bool {

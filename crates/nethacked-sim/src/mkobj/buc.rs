@@ -2,8 +2,8 @@
 //! are the caller's, before the change.
 //!
 //! Not modelled in all of them: a lit artifact's changed light
-//! (`arti_light_radius`, `maybe_adjust_light`, M5) and the Luck of a carried
-//! luck item (`confers_luck`, `set_moreluck`, M5). C's new weight of a bag of
+//! (`arti_light_radius`, `maybe_adjust_light`, M7) and the Luck of a carried
+//! luck item (`confers_luck`, `set_moreluck`, M7). C's new weight of a bag of
 //! holding needs no write: the record keeps the bag's own weight, and
 //! `weight` reads the blessing.
 
@@ -14,7 +14,7 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `bless(otmp)`. Coins are never blessed. Not modelled: stopping a
-    /// figurine's transformation (M5).
+    /// figurine's transformation (M7).
     // C: mkobj.c bless
     pub fn bless(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
@@ -25,9 +25,9 @@ impl SimulationWorld {
 
     /// C `curse(otmp)`. Coins are never cursed. Not modelled: the alternate
     /// weapon slipping from the hand in two-weapon combat (`drop_uswapwep`,
-    /// M5, with the first curse of a wielded object), a carried figurine's
-    /// transformation (M5) and the interruption of a book being read
-    /// (`book_cursed`, M5).
+    /// M7, with the first curse of a wielded object), a carried figurine's
+    /// transformation (M7) and the interruption of a book being read
+    /// (`book_cursed`, M7).
     // C: mkobj.c curse
     pub fn curse(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
@@ -57,7 +57,7 @@ impl SimulationWorld {
         }
     }
     /// C `unbless(otmp)`. Not modelled: the Luck of a carried item and an
-    /// artifact's light, as in [`Self::bless`] (M5).
+    /// artifact's light, as in [`Self::bless`] (M7).
     // C: mkobj.c unbless
     pub fn unbless(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
@@ -67,7 +67,7 @@ impl SimulationWorld {
     }
 
     /// C `uncurse(otmp)`. Not modelled: the Luck of a carried item, an
-    /// artifact's light and a figurine's transformation (M5).
+    /// artifact's light and a figurine's transformation (M7).
     // C: mkobj.c uncurse
     pub fn uncurse(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];

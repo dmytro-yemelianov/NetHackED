@@ -10,6 +10,9 @@ use nethacked_sim::oracle::Draw;
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Coord, Direction, Tile, TrapType};
 use walk::{at, room, set_trap, spawn, HERO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn draw(func: &str, arg: i64, result: i64) -> Draw {
     Draw {

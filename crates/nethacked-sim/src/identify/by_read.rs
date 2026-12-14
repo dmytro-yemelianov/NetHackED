@@ -132,8 +132,8 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: the steed's saddle (M7), unpunish (M5), a buried
-        // ball (M6), the price of unpaid water (M5)
+        // not modelled: the steed's saddle (M7), unpunish (M7), a buried
+        // ball (M6), the price of unpaid water (M5c)
     }
 
     /// Whether `seffect_remove_curse` counts `obj` as in use: worn or
@@ -159,7 +159,7 @@ impl SimulationWorld {
         } else {
             true
         };
-        // not modelled: a leash in use, obj->leashmon (M5)
+        // not modelled: a leash in use, obj->leashmon (M7)
         (worn && counts) || otyp == K::LOADSTONE
     }
 

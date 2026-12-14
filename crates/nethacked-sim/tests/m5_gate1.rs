@@ -24,6 +24,9 @@ mod pack;
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use gear::{give_worn, monster};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 // ---- the traces, whole ----
 

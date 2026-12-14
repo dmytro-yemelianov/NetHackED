@@ -2,7 +2,7 @@
 //! named. The forms the engine can mark are the unique monster, the
 //! temple priest (C `ispriest`: the aligned cleric) and the ghost of a
 //! bones file (its name "ghost of <hero>"). Not modelled: the shopkeeper
-//! (no shopkeeper names, M5), invisible and named monsters (M5),
+//! (no shopkeeper names, M5c), invisible and named monsters (M5b),
 //! imitators and the hallucinated form.
 
 use nethacked_arena::{ActorRecord, ActorSex};
@@ -33,7 +33,9 @@ impl SimulationWorld {
             return Killer::an(self.priestname(mon));
         }
         match def {
-            Some(d) if d.is_unique && !d.has_flag("pname") => Killer::by(format!("the {name}")),
+            Some(d) if d.is_unique && !nethacked_data::mondata::type_is_pname(d) => {
+                Killer::by(format!("the {name}"))
+            }
             Some(d) if d.is_unique => Killer::by(name),
             _ => Killer::an(name),
         }

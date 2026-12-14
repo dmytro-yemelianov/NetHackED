@@ -15,6 +15,9 @@ use nethacked_sim::{ActionAst, Attr, Buc, Coord, GameEvent, Ruleset, SimulationW
 use nethacked_sim::{Gender, ALL_WORN};
 use nethacked_types::{Attack, AttackType, DamageType, Locale, RingHand};
 use rand::SeedableRng;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn hero(role: RoleId) -> SimulationWorld {
     let config = CharacterConfig {
@@ -23,7 +26,7 @@ fn hero(role: RoleId) -> SimulationWorld {
         gender: Gender::Female,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(3, config);
+    let mut w = one_hero::with(3, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

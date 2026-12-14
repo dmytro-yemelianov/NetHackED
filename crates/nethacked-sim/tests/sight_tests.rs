@@ -14,6 +14,9 @@ use nethacked_sim::sight::{
 };
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, DoorState, Tile, COLNO, ROWNO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn at(x: usize, y: usize) -> Coord {
     Coord::new_unchecked(x, y)
@@ -118,7 +121,7 @@ fn the_maze_is_seen_as_in_c() {
 /// closed door, `'` an open one, `.` floor; the squares of the map are lit or
 /// not.
 fn staged(map: &[&str], lit: bool, hero: Coord) -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(11);
+    let mut w = one_hero::new(11);
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Stone);
     let mut light = vec![vec![false; ROWNO]; COLNO];
     for (y, row) in map.iter().enumerate() {

@@ -15,7 +15,7 @@ use crate::world::SimulationWorld;
 pub const DEFAULT_CHARISMA: i32 = 10;
 
 /// C's `shkp->m_id`, by which shopkeepers differ in what they offer for what
-/// the hero does not know: the engine's monsters have no `m_id` (M5).
+/// the hero does not know: the engine's monsters have no `m_id` (M5c).
 const SHK_M_ID: u32 = 1;
 
 /// The two real gems one of which a glass gem is priced as, from

@@ -11,6 +11,9 @@ use rand_chacha::ChaCha8Rng;
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use pack_hero::{act, carry_spe, hero, index, lines};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn carry(w: &mut SimulationWorld, kind: K, buc: Buc) -> ItemId {
     carry_spe(w, kind, buc, 0)

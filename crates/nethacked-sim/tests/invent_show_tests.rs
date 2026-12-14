@@ -10,6 +10,9 @@ use nethacked_i18n::Messages;
 use nethacked_sim::{oracle, InvRow, InvView, SimulationWorld};
 use nethacked_types::{ItemClass, Locale};
 use support::{carry, floor, hero, letters, set_look, steps, texts, HERE};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The rows of the whole pack.
 fn menu(w: &SimulationWorld) -> Vec<InvRow> {

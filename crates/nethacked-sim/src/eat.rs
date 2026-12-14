@@ -115,7 +115,7 @@ impl SimulationWorld {
     /// C `touchfood`: one of a stack is split off, and untouched food gets
     /// its whole nutrition, `full`, as what is left of it. The piece goes back
     /// into the pack under a letter of its own, or to the floor when every
-    /// letter is taken. Not modelled: `costly_alteration` (M5).
+    /// letter is taken. Not modelled: `costly_alteration` (M5c).
     // C: eat.c touchfood
     fn touchfood(&mut self, otmp: ItemId, full: u32, events: &mut Vec<GameEvent>) -> ItemId {
         let stack = self.arena.items[otmp].quantity > 1;

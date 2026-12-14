@@ -14,6 +14,9 @@ use nethacked_types::{Coord, Tile};
 mod walk;
 
 use walk::{at, room, spawn, HERO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn said(events: &[GameEvent], text: &str) -> bool {
     events
