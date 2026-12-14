@@ -71,7 +71,7 @@ impl DijkstraField {
 
         while let Some(current) = queue.pop_front() {
             let cur_dist = self.distances[Self::idx(current)];
-            for neighbor in current.neighbors() {
+            for neighbor in current.neighbor_iter() {
                 let n_idx = Self::idx(neighbor);
                 if is_passable(neighbor) && self.distances[n_idx] == Self::UNREACHABLE {
                     self.distances[n_idx] = cur_dist + 1;
@@ -124,7 +124,7 @@ impl DijkstraField {
 
         while let Some(current) = queue.pop_front() {
             let cur_dist = self.distances[Self::idx(current)];
-            for neighbor in current.neighbors() {
+            for neighbor in current.neighbor_iter() {
                 let n_idx = Self::idx(neighbor);
                 if is_passable(neighbor)
                     && self.distances[n_idx] == Self::UNREACHABLE
@@ -167,7 +167,7 @@ impl DijkstraField {
         let mut best_coord = None;
         let mut best_dist = cur_dist;
 
-        for neighbor in from.neighbors() {
+        for neighbor in from.neighbor_iter() {
             let nd = self.distance(neighbor);
             if nd < best_dist {
                 best_dist = nd;
@@ -193,7 +193,7 @@ impl DijkstraField {
         let mut best_coord = None;
         let mut best_dist = cur_dist;
 
-        for neighbor in from.neighbors() {
+        for neighbor in from.neighbor_iter() {
             let nd = self.distance(neighbor);
             if nd < best_dist && can_step(from, neighbor) {
                 best_dist = nd;
@@ -218,7 +218,7 @@ impl DijkstraField {
         let mut best_coord = None;
         let mut best_dist = cur_dist;
 
-        for neighbor in from.neighbors() {
+        for neighbor in from.neighbor_iter() {
             let nd = self.distance(neighbor);
             if nd != Self::UNREACHABLE && nd > best_dist && can_step(from, neighbor) {
                 best_dist = nd;
@@ -239,7 +239,7 @@ impl DijkstraField {
         let mut best_coord = None;
         let mut best_dist = cur_dist;
 
-        for neighbor in from.neighbors() {
+        for neighbor in from.neighbor_iter() {
             let nd = self.distance(neighbor);
             if nd != Self::UNREACHABLE && nd > best_dist {
                 best_dist = nd;
