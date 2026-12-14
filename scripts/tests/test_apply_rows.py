@@ -75,7 +75,23 @@ class Apply(unittest.TestCase):
         self.assertIn("| 🟡 PARTIAL | low.rs | really lower |", self.table())
         again = self.report("c.md", '- hero.md "Potions" -> 🟡 | first | first.rs')
         later = self.report("d.md", '- hero.md "Potions" -> done | second | second.rs')
-        self.assertEqual(self.run_tool(again, later).returncode, 0)
+        self.assertEqual(self.run_tool(again, later, "--later-wins").returncode, 0)
+        self.assertIn("| Potions | quaff | ✅ PRESENT | second.rs | second |", self.table())
+
+    def test_two_reports_on_one_row_are_refused_unless_later_wins(self):
+        a = self.report("c.md", '- hero.md "Potions" -> 🟡 | first | first.rs')
+        b = self.report("d.md", '- hero.md "Potions" -> done | second | second.rs')
+        before = self.table()
+        r = self.run_tool(a, b)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Potions: written by c.md:4 and d.md:4", r.stderr)
+        self.assertEqual(self.table(), before)
+        # other rows of the same two reports are no clash
+        c = self.report("e.md", '- hero.md "Scrolls" -> done | s | s.rs')
+        self.assertEqual(self.run_tool(a, c).returncode, 0)
+        # the same report twice is no second report
+        self.assertEqual(self.run_tool(c, c).returncode, 0)
+        self.assertEqual(self.run_tool(a, b, "--later-wins").returncode, 0)
         self.assertIn("| Potions | quaff | ✅ PRESENT | second.rs | second |", self.table())
 
     def test_refuses_and_writes_nothing(self):

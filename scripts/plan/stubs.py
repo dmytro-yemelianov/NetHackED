@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The stubs of a plan against the code: which are missing, which still stand, whose they are.
 
-usage: stubs.py --plan PLAN [--root DIR] [--card S1,W1] [--gone S1,W1]
+usage: stubs.py --plan PLAN [--root DIR] [--card S1,W1] [--gone S1,W1] [--tests]
 
 A plan that splits a port between lanes has a table `| Stub | Card | ... |`. Its first column names the
 functions in backticks (`mfndpos(mon, flag) -> Vec<MonSquare>`), the second the card that replaces them. In
@@ -10,6 +10,9 @@ the code a stub's body starts with `self.entered_stub("<name>")`.
 Prints one line per function: the card, `stub`, `done`, `unmarked` or `MISSING`, the name, the file, the
 signature. `unmarked` is a function of the i18n crate: it has no world to report to, so look for yourself.
 A stub in the code that the table does not name is listed as `UNLISTED`: no card would be asked for it.
+--tests adds, under each function, the tests that assert it was entered (`take_entered_stubs()` compared
+with or `.contains(&\"<name>\")`), as `file:line`: a card that makes the stub real must change them to assert
+what the port does.
 Exit code 1 if a function of the table is nowhere, if a stub is not listed, or if a card named with --gone
 still has a stub.
 """
@@ -49,6 +52,38 @@ def sources(root):
     return out
 
 
+def test_files(root):
+    """[path below root] of the Rust test files of the crates: `tests/*.rs` and `*_tests.rs` or `tests.rs` in src."""
+    out = []
+    for crate in CRATES:
+        base = root / "crates" / crate
+        for p in sorted(base.rglob("*.rs")):
+            rel = p.relative_to(root).as_posix()
+            if "/tests/" in rel or re.search(r"(^|[/_])tests\.rs$", rel):
+                out.append(rel)
+    return out
+
+
+def asserting_tests(root, names):
+    """{stub name: [file:line]} of the lines of tests that read `take_entered_stubs()` and name the stub in quotes
+    (on that line or the two after it). A bare call that only clears the list names nothing."""
+    found = {}
+    for rel in test_files(root):
+        lines = (root / rel).read_text(errors="replace").splitlines()
+        for i, line in enumerate(lines):
+            if "take_entered_stubs()" not in line or re.fullmatch(r"\s*[\w.]+\.take_entered_stubs\(\);\s*", line):
+                continue
+            window = [line]
+            for nxt in lines[i + 1:i + 3]:
+                if "take_entered_stubs()" in nxt:
+                    break
+                window.append(nxt)
+            for name in dict.fromkeys(re.findall(r'"(\w+)"', " ".join(window))):
+                if name in names:
+                    found.setdefault(name, []).append(f"{rel}:{i + 1}")
+    return found
+
+
 def definitions(src, name):
     """[(is a stub, file, signature)] of the public functions called `name`."""
     found = []
@@ -81,11 +116,23 @@ def check(plan, root, cards=(), gone=()):
     return rows, bad
 
 
+def stub_tests(plan, root):
+    """{card: [(function, file:line)]}: the tests that assert the table's functions were entered."""
+    entries = table(plan)
+    at = asserting_tests(root, {name for _, name in entries})
+    out = {}
+    for card, name in entries:
+        for where in at.get(name, []):
+            out.setdefault(card, []).append((name, where))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plan", required=True)
     ap.add_argument("--root", default=str(REPO), help="the checkout to look at (default: this one)")
     ap.add_argument("--card", default="", help="only these cards")
+    ap.add_argument("--tests", action="store_true", help="under each function, the tests that assert it was entered")
     ap.add_argument("--gone", default="", help="cards that must have no stub left")
     a = ap.parse_args()
     plan = Path(a.plan) if Path(a.plan).is_absolute() else REPO / a.plan
@@ -93,8 +140,11 @@ def main():
     rows, bad = check(plan.read_text(), Path(a.root), *names)
     if not rows:
         sys.exit(f"stubs.py: {a.plan} has no table `| Stub | Card |`" + (f" with the cards {a.card}" if a.card else ""))
+    at = asserting_tests(Path(a.root), {r[2] for r in rows}) if a.tests else {}
     for card, state, name, rel, sig in rows:
         print(f"{card:4} {state:8} {name:22} {rel:44} {sig}".rstrip())
+        for where in at.get(name, []):
+            print(f"       test {where}")
     left = {}
     for card, state, *_ in rows:
         if state == "stub":
