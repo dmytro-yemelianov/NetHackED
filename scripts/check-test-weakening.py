@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""Refuse a commit that weakens a test without saying so (docs/findings.md F98).
+
+  check-test-weakening.py --base REV [--head REV]
+  check-test-weakening.py --staged --message-file PATH      (what the commit-msg hook runs)
+
+For each commit in base..head (head defaults to HEAD), in `*.rs` files, it finds:
+  - a `#[test]` function that is gone (by name, per file; a test that appears in another
+    file of the same commit is moved, not gone),
+  - a new `#[ignore`,
+  - an `assert*!` / `prop_assert*!` of a test function that is removed or turned into a comment,
+  - an `assert_eq!` / `assert_ne!` of a test function whose expected side (second argument)
+    changed.
+Each must be named in a trailer of the commit that made it, one per test:
+    Test-change: <test name>: <reason>
+Exit 1 and `<commit> <file>:<line> <test>: <what>` for each one not named; 0 otherwise.
+A merge commit is checked against its first parent; the trailers of the commits it brings in
+count for it. Exit 2 on a fault of the script. Standard library and `git` only.
+"""
+import argparse
+import re
+import subprocess
+import sys
+
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+ASSERT_RE = re.compile(r"\b(?:prop_|debug_)?assert(?:_eq|_ne)?!\s*[(\[{]")
+FN_RE = re.compile(r"((?:[ \t\r\n]*#\[[^\]]*\])+)[ \t\r\n]*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+(\w+)")
+TEST_ATTR_RE = re.compile(r"#\[\s*(?:\w+::)*test\b")
+
+
+def git(*args, check=True):
+    p = subprocess.run(["git", *args], capture_output=True, text=True, errors="replace")
+    if check and p.returncode:
+        raise RuntimeError(f"git {' '.join(args)}: {p.stderr.strip()}")
+    return p.stdout
+
+
+TOKEN_RE = re.compile(
+    r"""(?P<lc>//[^\n]*)
+      |(?P<bc>/\*)
+      |(?P<raw>(?<![A-Za-z0-9_])b?r(?P<h>\#*)")
+      |(?P<str>b?"(?:[^"\\]|\\.)*")
+      |(?P<chr>'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^\\'\n])')""",
+    re.X | re.S)
+
+
+def lex(src):
+    """-> (code, shape, comments): `code` has comments blanked, `shape` also string contents."""
+    code, shape, comments = list(src), list(src), []
+
+    def blank(arr, a, b):
+        for k in range(a, b):
+            if arr[k] != "\n":
+                arr[k] = " "
+
+    pos = 0
+    while True:
+        m = TOKEN_RE.search(src, pos)
+        if not m:
+            break
+        a, kind = m.start(), m.lastgroup
+        if kind == "h":
+            kind = "raw"
+        if m.group("lc") is not None:
+            b = m.end(); comments.append(m.group()); blank(code, a, b); blank(shape, a, b)
+        elif m.group("bc") is not None:
+            depth, b = 1, a + 2
+            while b < len(src) and depth:
+                if src.startswith("/*", b): depth += 1; b += 2
+                elif src.startswith("*/", b): depth -= 1; b += 2
+                else: b += 1
+            comments.append(src[a:b]); blank(code, a, b); blank(shape, a, b)
+        elif m.group("raw") is not None:
+            h = len(m.group("h"))
+            end = src.find('"' + "#" * h, m.end())
+            b = len(src) if end < 0 else end + 1 + h
+            blank(shape, m.end(), max(m.end(), b - 1 - h))
+        elif m.group("str") is not None:
+            b = m.end(); blank(shape, a + 1, b - 1)
+        else:
+            b = m.end(); blank(shape, a + 1, b - 1)
+        pos = b
+    return "".join(code), "".join(shape), comments
+
+
+def match_close(shape, i, o, c):
+    depth = 0
+    for j in range(i, len(shape)):
+        if shape[j] == o: depth += 1
+        elif shape[j] == c:
+            depth -= 1
+            if depth == 0: return j
+    return len(shape) - 1
+
+
+def norm(s):
+    s = re.sub(r"\s+", "", s)
+    return re.sub(r",([)\]}])", r"\1", s)
+
+
+def split_args(inner):
+    args, depth, cur = [], 0, []
+    for ch in inner:
+        if ch in "([{": depth += 1
+        elif ch in ")]}": depth -= 1
+        if ch == "," and depth == 0:
+            args.append("".join(cur)); cur = []
+        else:
+            cur.append(ch)
+    args.append("".join(cur))
+    return [a for a in args if a.strip()]
+
+
+def parse(src):
+    """-> {name: [ {line, ignore, test, asserts:[(norm, line, macro, args)], comments:str} ]}"""
+    code, shape, comments = lex(src)
+    out = {}
+    for m in FN_RE.finditer(shape):
+        attrs = m.group(1)
+        if not TEST_ATTR_RE.search(attrs):
+            continue
+        name = m.group(2)
+        open_ = shape.find("{", m.end())
+        semi = shape.find(";", m.end())
+        if open_ < 0 or (0 <= semi < open_):
+            continue
+        close = match_close(shape, open_, "{", "}")
+        body_code = code[open_:close + 1]
+        asserts = []
+        for a in ASSERT_RE.finditer(body_code):
+            o = a.end() - 1
+            pair = {"(": ")", "[": "]", "{": "}"}[body_code[o]]
+            e = match_close(body_code, o, body_code[o], pair)
+            stmt = body_code[a.start():e + 1]
+            macro = body_code[a.start():o].strip().rstrip("!").strip()
+            args = [norm(x) for x in split_args(body_code[o + 1:e])]
+            line = src.count("\n", 0, open_ + a.start()) + 1
+            asserts.append((norm(stmt), line, macro, args))
+        out.setdefault(name, []).append({
+            "line": src.count("\n", 0, m.start(2)) + 1,
+            "ignore": bool(re.search(r"#\[\s*ignore\b", attrs)),
+            "asserts": asserts,
+            "span": (open_, close),
+        })
+    return out, comments, code
+
+
+def comment_text_in(src, span):
+    """Normalised text of the comments inside src[span]."""
+    code, _, _ = lex(src)
+    a, b = span
+    return norm("".join(ch if code[k] == " " and src[k] != " " else " " for k, ch in enumerate(src[a:b + 1], a)))
+
+
+def compare(old_src, new_src, path):
+    """Findings of one file: [(line, test, what)] plus gone and new-test names for the move check."""
+    old = parse(old_src)[0] if old_src is not None else {}
+    new = parse(new_src)[0] if new_src is not None else {}
+    found, gone = [], []
+    for name, olds in old.items():
+        news = new.get(name, [])
+        for k, o in enumerate(olds):
+            if k >= len(news):
+                gone.append((o["line"], name))
+                continue
+            n = news[k]
+            if n["ignore"] and not o["ignore"]:
+                found.append((n["line"], name, "new #[ignore"))
+            found += compare_asserts(o, n, name, new_src)
+    for name, news in new.items():
+        olds = old.get(name, [])
+        for k, n in enumerate(news):
+            if n["ignore"] and k >= len(olds):
+                found.append((n["line"], name, "new #[ignore"))
+    added = [name for name, news in new.items() if len(news) > len(old.get(name, []))]
+    return found, gone, added
+
+
+def compare_asserts(o, n, name, new_src):
+    out = []
+    pool = [a for a in n["asserts"]]
+    removed = []
+    for a in o["asserts"]:
+        hit = next((p for p in pool if p[0] == a[0]), None)
+        if hit:
+            pool.remove(hit)
+        else:
+            removed.append(a)
+    commented = comment_text_in(new_src, n["span"]) if removed else ""
+    for a in removed:
+        twin = next((p for p in pool if p[2] == a[2] and a[2].endswith(("_eq", "_ne")) and len(p[3]) >= 2
+                     and len(a[3]) >= 2 and p[3][0] == a[3][0] and p[3][1] != a[3][1]), None)
+        if twin:
+            pool.remove(twin)
+            out.append((a[1], name, f"the expected side of {a[2]}! changed"))
+        elif a[0] in commented:
+            out.append((a[1], name, f"{a[2]}! turned into a comment"))
+        else:
+            out.append((a[1], name, f"{a[2]}! removed"))
+    return out
+
+
+def trailers(message):
+    names = set()
+    for line in message.splitlines():
+        m = re.match(r"^Test-change:\s*(.+?):\s+(\S.*)$", line)
+        if m:
+            names.add(m.group(1).strip())
+    return names
+
+
+def named(test, names):
+    return test in names or any(x.endswith("::" + test) for x in names)
+
+
+_BATCH = []
+
+
+def blob(rev, path):
+    """Text of rev:path (rev "" is the index), None if it does not exist. One `git cat-file --batch`."""
+    if not _BATCH:
+        _BATCH.append(subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE,
+                                       stdout=subprocess.PIPE))
+    pr = _BATCH[0]
+    pr.stdin.write(f"{rev}:{path}\n".encode()); pr.stdin.flush()
+    head = pr.stdout.readline().split()
+    if len(head) < 3:
+        return None
+    data = pr.stdout.read(int(head[2]) + 1)[:-1]
+    return data.decode(errors="replace")
+
+
+def check_diff(old_rev, new_rev, names, label, staged=False):
+    """Unnamed findings of one diff: [(label, file, line, test, what)]."""
+    args = ["diff", "--name-status", "-z", "--no-renames"]
+    args += ["--cached", old_rev] if staged else [old_rev, new_rev]
+    args += ["--", "*.rs"]
+    toks = git(*args).split("\0")
+    files, k = [], 0
+    while k + 1 < len(toks):
+        files.append((toks[k][0], toks[k + 1])); k += 2
+    found, gone, added = [], [], {}
+    for st, path in files:
+        old_src = None if st == "A" else blob(old_rev, path)
+        new_src = None
+        if st != "D":
+            new_src = blob("" if staged else new_rev, path)
+        f, g, a = compare(old_src, new_src, path)
+        found += [(path, *x) for x in f]
+        gone += [(path, *x) for x in g]
+        for t in a:
+            added.setdefault(t, set()).add(path)
+    for path, line, name in gone:
+        if added.get(name, set()) - {path}:
+            continue
+        found.append((path, line, name, "test is gone"))
+    return [(label, p, l, t, w) for p, l, t, w in sorted(found, key=lambda x: (x[0], x[1])) if not named(t, names)]
+
+
+def parents(rev):
+    return git("rev-list", "--parents", "-n", "1", rev).split()[1:]
+
+
+def check_range(base, head):
+    bad = []
+    for c in git("rev-list", "--reverse", f"{base}..{head}").split():
+        ps = parents(c)
+        old = ps[0] if ps else EMPTY_TREE
+        msg = git("show", "-s", "--format=%B", c)
+        if len(ps) > 1:
+            msg += git("log", "--format=%B", f"{ps[0]}..{c}")
+        bad += check_diff(old, c, trailers(msg), c[:12])
+    return bad
+
+
+def check_staged(message_file):
+    head = git("rev-parse", "-q", "--verify", "HEAD", check=False).strip() or EMPTY_TREE
+    msg = open(message_file, errors="replace").read()
+    mh = git("rev-parse", "--git-path", "MERGE_HEAD").strip()
+    try:
+        side = open(mh).read().strip()
+    except OSError:
+        side = ""
+    if side and head != EMPTY_TREE:
+        msg += git("log", "--format=%B", f"{head}..{side}", check=False)
+    return check_diff(head, None, trailers(msg), "staged", staged=True)
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--base")
+    ap.add_argument("--head", default="HEAD")
+    ap.add_argument("--staged", action="store_true")
+    ap.add_argument("--message-file")
+    a = ap.parse_args(argv)
+    try:
+        if a.staged:
+            if not a.message_file:
+                ap.error("--staged needs --message-file")
+            bad = check_staged(a.message_file)
+        elif a.base:
+            bad = check_range(a.base, a.head)
+        else:
+            ap.error("--base or --staged is needed")
+    except (RuntimeError, OSError) as e:
+        print(f"check-test-weakening: {e}", file=sys.stderr)
+        return 2
+    for c, p, l, t, w in bad:
+        print(f"{c} {p}:{l} {t}: {w}")
+    if bad:
+        print("name each test in a trailer of the commit that changed it, one per test:\n"
+              "    Test-change: <test name>: <reason>\n"
+              "(docs/workflow.md, Guards)", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

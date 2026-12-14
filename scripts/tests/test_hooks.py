@@ -23,7 +23,7 @@ class Hooks(unittest.TestCase):
         self.git("init", "-q", "-b", "main")
         (self.repo / "scripts").mkdir()
         shutil.copytree(SCRIPTS / "hooks", self.repo / "scripts/hooks")
-        for f in ("check-code-shape.py", "setup-hooks.sh"):
+        for f in ("check-code-shape.py", "check-test-weakening.py", "setup-hooks.sh"):
             shutil.copy(SCRIPTS / f, self.repo / "scripts" / f)
         (self.repo / "scripts/code-shape-exempt.txt").write_text("")
         (self.repo / "crates/c1/src").mkdir(parents=True)
@@ -132,6 +132,88 @@ class Hooks(unittest.TestCase):
         p = subprocess.run(["bash", "scripts/setup-hooks.sh"], cwd=self.repo, capture_output=True, text=True)
         self.assertNotEqual(p.returncode, 0)
         self.assertEqual(self.git("config", "core.hooksPath").stdout.strip(), "elsewhere")
+
+    def test_commit_msg_wants_the_trailer(self):
+        t = "crates/c1/tests/t.rs"
+        (self.repo / "crates/c1/tests").mkdir()
+        (self.repo / t).write_text("#[test]\nfn t1() {\n    assert!(true);\n}\n")
+        self.assertEqual(self.commit().returncode, 0)
+        (self.repo / t).write_text("#[test]\nfn t1() {\n}\n")
+        p = self.commit("weaker")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("without a trailer", p.stderr)
+        self.assertIn("t1: assert! removed", p.stderr)
+        self.assertEqual(self.commit("weaker\n\nTest-change: t1: it asserted nothing").returncode, 0)
+
+    def test_commit_msg_fault_only_warns(self):
+        (self.repo / "scripts/check-test-weakening.py").write_text("import sys\nsys.exit(2)\n")
+        (self.repo / "crates/c1/tests").mkdir()
+        (self.repo / "crates/c1/tests/t.rs").write_text("#[test]\nfn t1() {}\n")
+        p = self.commit()
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("commit-msg: warning", p.stderr)
+
+    def remote(self):
+        bare = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, bare, True)
+        subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+        self.git("remote", "add", "origin", str(bare))
+        return bare
+
+    def push(self, ref, **env):
+        e = dict(os.environ, **env)
+        return subprocess.run(["git", "-C", str(self.repo), "push", "-q", "origin", ref],
+                              capture_output=True, text=True, env=e)
+
+    def stamp(self):
+        common = Path(self.git("rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip())
+        d = common / "nethacked-checked"
+        d.mkdir(exist_ok=True)
+        (d / self.git("rev-parse", "HEAD").stdout.strip()).write_text("now\n")
+
+    def test_pre_push_refuses_gate_and_release_tags(self):
+        bare = self.remote()
+        for tag in ("m5-gate-3", "v0.9.0"):
+            self.git("tag", tag)
+            p = self.push(f"refs/tags/{tag}")
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("NETHACKED_TAG_PUSH=1", p.stderr)
+            self.assertEqual(self.push(f"refs/tags/{tag}", NETHACKED_TAG_PUSH="1").returncode, 0)
+            self.assertIn(tag, subprocess.run(["git", "-C", str(bare), "tag"], capture_output=True, text=True).stdout)
+
+    def test_pre_push_other_tags_pass(self):
+        self.remote()
+        self.git("tag", "scratch")
+        self.assertEqual(self.push("refs/tags/scratch").returncode, 0)
+
+    def test_pre_push_refuses_unchecked_head(self):
+        self.remote()
+        self.git("branch", "feat/x")
+        p = self.push("feat/x")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("no stamp", p.stderr)
+        self.assertIn("NETHACKED_PUSH_UNCHECKED=1", p.stderr)
+        p = self.push("main")
+        self.assertNotEqual(p.returncode, 0)
+
+    def test_pre_push_accepts_a_stamped_head_or_the_variable(self):
+        self.remote()
+        self.git("branch", "feat/x")
+        self.assertEqual(self.push("feat/x", NETHACKED_PUSH_UNCHECKED="1").returncode, 0)
+        (self.repo / "README.md").write_text("x\n")
+        self.commit("more")
+        self.assertNotEqual(self.push("main").returncode, 0)
+        self.stamp()
+        self.assertEqual(self.push("main").returncode, 0)
+
+    def test_pre_push_lane_branches_need_no_stamp(self):
+        self.remote()
+        self.git("branch", "lane/x")
+        self.assertEqual(self.push("lane/x").returncode, 0)
+
+    def test_setup_installs_the_new_hooks(self):
+        for h in ("commit-msg", "pre-push"):
+            self.assertTrue(os.access(self.repo / "scripts/hooks" / h, os.X_OK), h)
 
 
 if __name__ == "__main__":

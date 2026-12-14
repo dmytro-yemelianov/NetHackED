@@ -7,6 +7,9 @@
 #   scripts/check-all.sh --from N   resume at step N (the numbers of the table)
 #   scripts/check-all.sh --list     print the steps and stop
 #
+# A full run (no --fast, no --from) in which every step passed on a clean tree writes the stamp
+# <git common dir>/nethacked-checked/<sha>; scripts/hooks/pre-push wants it for a push to main or feat/*.
+#
 # Skipped as CI-only: the Lean job, `git fetch`, toolchain, cache and checkout steps.
 # It keeps going after a failure and ends with a one-line PASS/FAIL table;
 # the exit status is non-zero if any step failed.
@@ -19,7 +22,7 @@ while [ $# -gt 0 ]; do
     --fast) fast=1 ;;
     --from) shift; from="${1:?--from needs a step number}" ;;
     --list) list=1 ;;
-    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -56,3 +59,12 @@ echo
 echo "$line"
 if [ "$failed" -gt 0 ]; then echo "check-all: $failed step(s) failed"; exit 1; fi
 echo "check-all: all steps passed"
+if [ "$fast" = 0 ] && [ "$from" = 1 ]; then
+  if [ -z "$(git status --porcelain 2>/dev/null)" ]; then
+    stamps=$(git rev-parse --path-format=absolute --git-common-dir)/nethacked-checked
+    mkdir -p "$stamps" && printf '%s\n%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$line" > "$stamps/$(git rev-parse HEAD)" \
+      && echo "check-all: stamp written for $(git rev-parse --short=12 HEAD)"
+  else
+    echo "check-all: the tree is not clean, no stamp written"
+  fi
+fi
