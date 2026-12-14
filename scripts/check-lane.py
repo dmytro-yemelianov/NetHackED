@@ -40,12 +40,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import ci_steps  # noqa: E402
 import milestones  # noqa: E402
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 
 WORKFLOW = ".github/workflows/lean_action_ci.yml"
 ALL_FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rust-toolchain")
 ALL_PREFIXES = (".cargo/",)
 # Folders that no crate reads unless a crate's sources name a path inside them.
-NO_CRATE_TOP = {"docs", "scripts", "web", ".github", "deploy", "NetHack-5.0.0", "tools", "schemas"}
+NO_CRATE_TOP = {"docs", "scripts", "web", ".github", "deploy", nhv.DEFAULT_TREE, "tools", "schemas"}
 PAGE_TESTS = "node --test web/play/*.test.mjs web/js/*.test.mjs"
 
 

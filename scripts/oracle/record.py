@@ -20,6 +20,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stateline  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 
 KIT = Path(__file__).resolve().parent
 SCENARIOS = KIT / "scenarios"
@@ -28,7 +30,7 @@ SCENARIOS = KIT / "scenarios"
 OUT = Path(os.environ.get("NETHACKED_OUT", KIT.parent.parent / "tests" / "oracle"))
 TRACES = OUT / "traces"
 GRAMMAR = OUT / "grammar"
-C_SRC = Path(os.environ.get("NETHACK_SRC", KIT.parent.parent / "NetHack-5.0.0"))
+C_SRC = nhv.tree(KIT.parent.parent)
 ORACLE = Path(os.environ.get("NETHACKED_ORACLE",
                              Path.home() / ".cache" / "nethacked-oracle"))
 PLAY = ORACLE / "play"

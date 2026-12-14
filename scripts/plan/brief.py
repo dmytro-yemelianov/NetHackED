@@ -19,6 +19,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.path.insert(0, str(REPO / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 MAIN = Path("/Users/dmytro/github/NetRust")
 MODELS = {"opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"}
 SESSION = "https://claude.ai/code/session_015s78VYcau5WVGVEWUUWyEE"
@@ -246,7 +248,7 @@ def main():
     w(f"Run cards {', '.join(cards)} of `{plan_rel}` in this order, one after the other, and commit after each.\n")
     w("## Where\n")
     w(f"- Worktree `{wt}`, branch `lane/{a.lane}`, base commit `{base}`.")
-    w("- The C tree `NetHack-5.0.0` is read-only.")
+    w(f"- The C tree `{nhv.DEFAULT_TREE}` is read-only.")
     w("- Work only there.\n")
     w("## Engine map\n" if not named else "## Engine and API map\n")
     w(f"Map file: `{map_path}` ({len(map_text.splitlines())} lines). Read it first and edit at those places. "
@@ -290,7 +292,7 @@ def main():
     w("")
     w("## Rules\n")
     w("- No C fact from memory. Card and sheet each C function with `python3 scripts/extract/c_logic.py --card <function>` and `--sheet <function>`. "
-      "Take every text from `data/nethack-5.0/logic-messages.tsv`; it squeezes double spaces, so check each text against C with `sed`.")
+      f"Take every text from `data/{nhv.data_name(root=REPO)}/logic-messages.tsv`; it squeezes double spaces, so check each text against C with `sed`.")
     w("- Prompts and texts come from the engine and i18n, never from a frontend.")
     w("- No save migration.")
     w("- If goldens move, run `python3 scripts/update-goldens.py` and prove the cause by reverting the change that moved them.")
@@ -300,7 +302,7 @@ def main():
     w("- Stop only what you started, by its task id (TaskStop) or its PID. Never `pkill`, `killall` or a kill by name or pattern: "
       "other lanes and other projects run the same commands on this machine.")
     w("- A waiting loop ends by a PID or by a file that your own command writes, never by `pgrep -f cargo`: the other lanes keep such a loop alive forever.")
-    w("- `ls` is an alias of a program that can hang here: call `/bin/ls`. `NetHack-5.0.0` is a symlink to the one real C tree: never write through it, and copy it only with `cp -RL`.")
+    w(f"- `ls` is an alias of a program that can hang here: call `/bin/ls`. `{nhv.DEFAULT_TREE}` is a symlink to the one real C tree: never write through it, and copy it only with `cp -RL`.")
     w(f"- Scratch files go to a folder of your own, `<scratchpad>/{joined.lower()}/`: every agent of this session shares the scratchpad, and two lost a log to another's file of the same name.")
     w("- Commit in the worktree; do not push. Do not touch `docs/status.md`, the parity tables, `docs/findings.md` or the hub.")
     w("- Commit subjects start with `feat:`, `fix:`, `split:`, `test:` or `docs:` and end with:")

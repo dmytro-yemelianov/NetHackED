@@ -6,7 +6,7 @@
 # in $NETHACKED_ORACLE/cov (default ~/.cache/nethacked-oracle/cov), runs the scenarios there
 # (traces go to cov/out, not to tests/oracle), and writes tests/oracle/coverage.tsv:
 # card, function, file, executable lines, lines reached, line ranges not reached (lines of the
-# real tree NetHack-5.0.0). The functions are those of the **Ports** lines of the plan.
+# real C tree, scripts/nhversion.py). The functions are those of the **Ports** lines of the plan.
 set -eu
 
 KIT=$(cd "$(dirname "$0")" && pwd)

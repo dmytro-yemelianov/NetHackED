@@ -131,6 +131,22 @@ archive. The reasons are in
 - Frontend and test cards stage state with the `stage` text action (dev mode: `AgentSession::set_dev`, terminal `--dev` or `NETHACKED_DEV=1`, web `?dev=1`): `{"items":[{"name":"dagger","qty":3,"buc":"uncursed","spe":0,"worn":"wield|quiver|armor|ring_left|ring_right|amulet"}],"intrinsics":[{"prop":"Strangled","timeout":N}],"monsters":[{"name":"jackal","dx":3,"dy":0,"peaceful":false}],"skills":{"dagger":"Basic","slots":3},"hp":N,"level":N,"question":{"kind":"lift|identify|wish|call","prompt":"text","items":[carried indices]}}`, every field optional. A staged `question` sets the pending question (`lift`: yes/no/quit about a dagger put under the hero, `identify`: menu of the `items`, `wish` and `call`: a line); answer it with the `answer` action (`text`: y/n/q, the line, or `row[:count]` words) or `answer_quit`.
 - Review: after each gate's merge, a find-then-refute Workflow reviews only that gate's diff (`git diff <milestone>-gate-<n-1>..<milestone>-gate-<n>`); confirmed findings become work at once, a step in a next-wave task or a repair task (owner, 2026-12-11). The milestone's final pass is a short whole-branch review. Reviewers wrote none of the code. Reviews run on Opus until 2026-12-18, then on Fable (owner, 2026-12-12).
 
+## A new version of NetHack
+
+The port keeps C 5.0.0's behaviour. **It moves to a new NetHack version only by the owner's decision, and in one release** (owner, 2026-12-13): no lane follows upstream on its own, and no release mixes two versions of C. This section only makes the move cheap: the work comes as a list, not as a search.
+
+One place names the C version: `scripts/nhversion.py`. Every tool takes the C tree from it (`$NETHACK_SRC`, else the link `NetHack-5.0.0` in the repository root) and the data folder from the version in the tree's `include/patchlevel.h` (`data/nethack-<major>.<minor>`). `python3 scripts/nhversion.py tree|data|data-name|tag` prints them for a shell script.
+
+The steps, once the owner decides:
+
+1. **The new tree.** Put it beside the old one (read-only, `cp -RL` to copy) and point `NETHACK_SRC` at it for the steps below. The old tree stays the default until step 7.
+2. **The list.** `python3 scripts/plan/upstream_diff.py <old tree> <new tree>` prints a Markdown work list and edits nothing: the C functions changed, added and removed (found by name, with each tree's own line ranges, so a function that only moved is no change), grouped by the cards that ported them, each with the Rust files that cite it, its tests, the oracle traces that call it and whether `coverage.tsv` says the changed lines are reached, and the parity rows whose evidence names them; then the changed texts, the changed data tables (`c_tables.py` run on both trees) and the changed macros of `include/` with the functions that use them. Read it before anything else: its size is the cost of the move.
+3. **The kit.** `scripts/oracle/build.sh` on the new tree. A hunk of `rnglog.patch` that does not apply is named with its C function (`patch_report.py`), and the build stops there; fix the hunks (`scripts/oracle/mkpatch.sh` makes the patch from two trees) until it builds.
+4. **The generators.** `scripts/extract/c_tables.py`, `gen_rust.py`, `gen_mondata.py` and `c_logic.py --build --messages` on the new tree, then `scripts/regen-generated.sh`. The diff of `data/` and the generated Rust files is the second list: a counted table (`EXPECT_*` in `c_tables.py`) that no longer matches stops there on purpose.
+5. **The repair cards.** One wave of cards from the list of step 2, written as any plan is (`## Writing a plan`), a card for each group of functions that one card ported, with the changed lines in its brief. A function the list names and no card ported goes to the card of its area.
+6. **The traces.** Record the scenarios again (`scripts/oracle/record.py`) and run `scripts/oracle/coverage.sh`. A trace that moved is read, not accepted: it is the new C's answer or a bug of ours.
+7. **The goldens.** `scripts/update-goldens.py`, with the new NetHack version named as the cause in the commit message, and only after steps 5 and 6 explain every move. Then `nhversion.py`'s default tree and the data folder change, in the same release.
+
 ## Report
 
 Reply with this and nothing else, at most 15 lines plus the handoff:

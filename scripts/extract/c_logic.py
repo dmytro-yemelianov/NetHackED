@@ -8,9 +8,9 @@ messages, prompts) and which of them Rust code already cites.
   --sheet F   port sheet of function F: its events in source order (needs clang and C)
   --card T    what a command function, function or file reaches, at most 40 lines
   --stubs P   Rust handler stubs and a dispatch match for the functions named P*
-  --messages  write data/nethack-5.0/logic-messages.tsv (every message call and its text)
+  --messages  write data/<version>/logic-messages.tsv (every message call and its text)
 
-Standard library only. C tree: $NETHACK_SRC, else ROOT/NetHack-5.0.0.
+Standard library only. C tree: $NETHACK_SRC, else the default of scripts/nhversion.py.
 """
 import argparse
 import bisect
@@ -26,8 +26,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-INDEX = ROOT / "data" / "nethack-5.0" / "logic-index.json"
-MESSAGES = ROOT / "data" / "nethack-5.0" / "logic-messages.tsv"
+sys.path.insert(0, str(ROOT / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
+INDEX = nhv.data_dir(ROOT) / "logic-index.json"
+MESSAGES = nhv.data_dir(ROOT) / "logic-messages.tsv"
 COVERAGE = ROOT / "docs" / "parity" / "logic-coverage.md"
 CACHE = ROOT / "target" / "c-logic-cache"
 FORMAT = 2  # bump to invalidate the per-file cache
@@ -665,7 +667,7 @@ def sheet_lines(function, src=None, index=None, path=None, mech=None):
 
 
 def numbered_sheet(function, src=None, index=None, path=None, mech=None):
-    src = src or os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0")
+    src = src or str(nhv.tree(ROOT))
     if path is None:
         path, function = locate(function, index, src)
     nodes = function_nodes(path, src, function)
@@ -833,7 +835,7 @@ def main(argv=None):
         g.add_argument("--" + k, metavar=k.upper()[:4])
     ap.add_argument("--messages-file", default=str(MESSAGES))
     ap.add_argument("--files", help="comma-separated .c names; limits --build")
-    ap.add_argument("--src", default=os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0"))
+    ap.add_argument("--src", default=str(nhv.tree(ROOT)))
     ap.add_argument("--index", default=str(INDEX))
     ap.add_argument("--coverage", default=str(COVERAGE))
     ap.add_argument("--crates", default=str(ROOT / "crates"))

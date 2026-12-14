@@ -4,9 +4,9 @@
 usage: coverage.py <lcov> <out.tsv>   (coverage.sh makes the lcov file)
 
 The lcov file is of the patched copy of the C tree; its lines are mapped to the real tree
-(NetHack-5.0.0) by a diff of each file against the patched one, and the functions come from
+(the tree of scripts/nhversion.py) by a diff of each file against the patched one, and the functions come from
 the **Ports** lines of the monster plan, as scripts/plan/engine_map.py reads them, with their
-line ranges from data/nethack-5.0/logic-index.json.
+line ranges from data/<version>/logic-index.json.
 """
 import difflib
 import json
@@ -15,13 +15,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "scripts" / "plan"))
 sys.path.insert(0, str(ROOT / "scripts" / "extract"))
 import engine_map  # noqa: E402
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 
 PLAN = ROOT / "docs/superpowers/plans/2026-12-13-m5a-monsters.md"
-INDEX = ROOT / "data/nethack-5.0/logic-index.json"
-REAL = ROOT / "NetHack-5.0.0"
+INDEX = nhv.data_dir(ROOT) / "logic-index.json"
+REAL = nhv.tree(ROOT)
 
 
 def cards():
