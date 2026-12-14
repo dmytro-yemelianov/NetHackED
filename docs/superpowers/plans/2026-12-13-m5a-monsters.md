@@ -101,6 +101,7 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Guards | `guard` | K1 | – | Sonnet | after gate 2 |
 | 3 | Metrics | `metrics` | K2 | – | Sonnet | after gate 2 |
 | 3 | Integration | `integrate` | K3 | – | Sonnet | after gate 2 |
+| 3 | Tests | main checkout | K4 | – | Sonnet | at gate 3, after the lanes P3, V3, A1, Z1 are merged |
 
 F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gate.
 
@@ -805,6 +806,15 @@ At gate 2, 21 tests failed after the merges; about ten were one seed shift (ever
 - [ ] **`brief.py`:** the batch rhythm ends with the commit and the report; the agent does not run `check-lane.sh` (the orchestrator runs it and sends back what fails). The report goes to `<worktree>/.reports/<card ids>.md` (git-ignored through the common `info/exclude`, which the script adds), not to the home folder, which one agent could not write.
 - [ ] **Measure, then decide:** (a) the link time of the 129 test binaries of `nethacked-sim` against one binary made of them as modules, on a copy, timed cold and after a one-line change in `nethacked-sim`; (b) why the compiler cache has no hits (`sccache --show-stats` before and after a build of one worktree, with and without `CARGO_INCREMENTAL=0`). Report both with numbers; change nothing for (a) or (b) in this card.
 - [ ] Tests in `scripts/tests/` for `trial_merge.sh` (two toy lanes in a temporary repository: one clean, one in conflict), `stubs.py --tests`, `apply_rows.py` (two reports on one row, with and without `--later-wins`), `brief.py` (the new rhythm and report path).
+
+### Task K4: One test binary for the engine (Sonnet, main checkout, at gate 3)
+
+K3 measured it on a copy (2026-12-15): the 141 test binaries of `nethacked-sim` against one binary with a module per file: a cold build 33.6 s against 19.1 s, a rebuild after a one-line change in the crate 12.8 to 13.8 s against 2.7 s, the build folder 2.9 GB against 0.87 GB; no test needed a change. Every agent rebuilds the crate's tests after each edit, so this is the largest saving of the pipeline. It moves every test file, so it runs at gate 3, after the lanes that add tests to the crate (P3, V3, A1, Z1) are merged and before the next wave branches.
+
+- [ ] `crates/nethacked-sim/tests/*.rs` move into `crates/nethacked-sim/tests/all/` as modules of one new main file in that folder (the folder `support/` stays a module they share); the names of the tests stay as they are, so a test is found by `cargo test -p nethacked-sim --test all <file>::<test>`.
+- [ ] Every tool and document that names a test file or runs `--test <file>` follows: `scripts/check-lane.py`, `brief.py` (its test commands), the paths that `c_logic.py --join`, `behaviour-coverage.py`, `find-name-tests.py`, `check-parity-evidence.py` and the parity tables read (a test named by its file keeps working), `docs/workflow.md`, `tests/oracle/README.md`. `grep -rn -- '--test ' docs scripts` names nothing that no longer exists.
+- [ ] Measured on the merged tree, before and after: `cargo test -p nethacked-sim --no-run` cold and after a one-line change in `crates/nethacked-sim/src/lib.rs`, the size of `target/debug`, and the whole `cargo test --workspace` time. In the report and in `docs/pipeline-metrics.md`.
+- [ ] `check-all.sh` passes; the number of tests that run is the same before and after (`gate_metrics.py`).
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 

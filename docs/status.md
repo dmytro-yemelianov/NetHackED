@@ -40,6 +40,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | K1 | guard | Sonnet | todo |  | guards: weakened tests, pushes of red heads and of tags (F98) |
 | K2 | metrics | Sonnet | todo |  | tokens and cache rewrites, idle by cause, every agent, `gate_metrics.py` |
 | K3 | integrate | Sonnet | todo |  | `trial_merge.sh`, the tests of stubs, rows from two reports, the check outside the agent |
+| K4 | main | Sonnet | todo |  | one test binary for the engine, at gate 3 (K3 measured: a rebuild 13 s -> 2.7 s) |
 | Gate 3 |  |  | todo |  |  |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
 
