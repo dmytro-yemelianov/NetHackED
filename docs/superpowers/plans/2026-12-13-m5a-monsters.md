@@ -98,6 +98,9 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Frontends | `terminal`, `browser` | T3 · B1 | – | Sonnet | after A2's commit |
 | 3 | Cleanup | `sim` | Z1 | – | Sonnet | after P3's commit |
 | 3 | Versions | `tools` | U1 | – | Sonnet | after gate 2 |
+| 3 | Guards | `guard` | K1 | – | Sonnet | after gate 2 |
+| 3 | Metrics | `metrics` | K2 | – | Sonnet | after gate 2 |
+| 3 | Integration | `integrate` | K3 | – | Sonnet | after gate 2 |
 
 F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gate.
 
@@ -123,6 +126,7 @@ As in the [M4 plan](2026-12-11-m4-identification.md) (*Tick*, *Cross-lane edge*,
 - Merge: `bash scripts/plan/merge-lane.sh <lane> "<what>" <trailers file>`.
 - Gate 0 compares with `main`.
 - At most five batch agents at once, at most four finders and four refuters in a review.
+- When two or more lanes of a wave are done: `bash scripts/plan/trial_merge.sh <last gate tag> lane/<a> lane/<b> ...` (K3), and the failures go to the lanes while their agents still know their code.
 - A batch may begin as soon as its *Starts* condition holds, also while another batch of the earlier wave is still open. Nothing waits for a review.
 - After each gate: goldens explained cause by cause, rows through `apply_rows.py`, `pipeline_metrics.py` into `docs/pipeline-metrics.md`, build directories freed with `clean_targets.py`.
 
@@ -683,7 +687,7 @@ Every `walk-*`, `sleep-*`, `flee-*`, `items-*`, `shape-*`, `death-*` and `pet-*`
 
 ## Wave 3
 
-Written at gate 2 from the C sheets and the handoffs of wave 2. The lanes `turn`, `agent`, `terminal`, `browser`, `sim` and `tools` share no file: P3, V3 and A1 run one after the other in `turn`; A2 needs A1's commit; T3 and B1 need A2's; Z1 and U1 run beside them.
+Written at gate 2 from the C sheets and the handoffs of wave 2. The lanes `turn`, `agent`, `terminal`, `browser`, `sim` and `tools` share no file: P3, V3 and A1 run one after the other in `turn`; A2 needs A1's commit; T3 and B1 need A2's; Z1, U1, K1, K2 and K3 run beside them (lanes guard, metrics and integrate: scripts and docs only; K3's `brief.py` and U1's touch different parts). From wave 3 on, one agent runs one card: P3, V3 and A1 are three agents one after the other, each with the report of the one before; the agent commits and reports, and the orchestrator runs `check-lane.sh` and sends back what fails (the owner, 2026-12-14: a batch agent of two cards grew to 870k tokens of context and wrote its whole cache again after each wait).
 
 ### Task P3: Whom a pet attacks, and monsters against monsters (Opus, lane `turn`)
 
@@ -754,6 +758,7 @@ Written at gate 2 from the C sheets and the handoffs of wave 2. The lanes `turn`
 - [ ] Every `(M5)` mark in `crates/` answered: done, or a later milestone (M5b, M5c, M6, M7; the hatching of eggs is M7; in `hero_turn` the sounds of a level M5c and M6, lycanthropy M5b, polymorph M7); leashes re-labelled M7.
 - [ ] Hand-written species tests (`has_flag`, glyph comparisons) replaced by X0's predicates; the old spawn helpers gone if nothing calls them (`can_see_tile` went with T19).
 - [ ] `nasties[]` (wizard.c:31) extracted into the generated tables, and D2's `pick_nasty` reads it instead of its fallback (D2's gap).
+- [ ] Fixtures of one hero: the test helpers that build a world for a hero alone (`world()`, `room()`, `arena_world` and the like in `crates/nethacked-sim/tests/`) take `PetType::None` from one shared helper in `tests/support/`, so a change to the new game's draws does not move them (gate 2: about ten tests moved by `makedog`).
 - [ ] `find-data-copies.py --check`, `check-no-static-tables.sh` pass.
 
 ### Task U1: A new version of NetHack (Sonnet, lane `tools`)
@@ -766,6 +771,40 @@ The owner asked for it on 2026-12-13: when NetHack releases a new version, the w
 - [ ] Tests (in `scripts/tests/`): on a copy of `NetHack-5.0.0` with one planted change (the fix of NetHack#1787 in `mpickstuff`: `distant_name(otmp3, doname)`), `upstream_diff.py` lists `mpickstuff`, `crates/nethacked-sim/src/mgear/pickup.rs`, the test `mpickup_tests`, the traces that reach the line, and the changed text; on two equal trees it prints nothing to do. A copy where a function moves inside its file lists no change for it.
 - [ ] `docs/workflow.md` gains a short section *A new version of NetHack*: the steps (new tree, `upstream_diff.py`, the kit, the generators, a wave of repair cards from the list, the traces recorded again, goldens with the version as their cause) and the owner's rule that the port moves to a new version only by the owner's decision, in one release.
 - [ ] Report: the list for the commits of NetHack's `NetHack-5.0` branch since 5.0.0 that touch `src/` (read-only from GitHub, `gh api`), as a measure of what a 5.0.1 would cost: changed functions in ported areas, by milestone.
+
+### Task K1: Guards that hold for any agent (Sonnet, lane `guard`)
+
+Gate 2 showed what an agent outside the plan does to a red tree: it deleted three tests, ignored three more, commented out an assert, pushed `feat/m5` with CI red and pushed a gate tag (`8e10a501` took it back). A brief binds only the agents we start; these checks bind every commit.
+
+- [ ] **`scripts/check-test-weakening.py --base <rev> [--head <rev>]`.** For each commit in the range it finds, in `*.rs` files: a `#[test]` function that is gone (by name, per file; a test moved to another file is not gone), a new `#[ignore`, an `assert*!`/`prop_assert*!` line removed or turned into a comment, and an `assert_eq!`/`assert_ne!` whose expected side changed in a test function. Each one must be named in a trailer of the commit that made it: `Test-change: <test name>: <reason>` (one per test). Exit 1 with `<commit> <file>:<line> <test>: <what>` for each one that is not named. A merge commit is checked against its first parent. Standard library and `git` only.
+- [ ] **Hooks.** `scripts/hooks/commit-msg` runs it on the staged diff with the message being written (`--staged --message-file <path>`); `scripts/setup-hooks.sh` installs it beside `pre-commit`. `scripts/hooks/pre-push` refuses: a push of any `refs/tags/m5-gate-*` or `refs/tags/v*` (tags are the owner's and the orchestrator's, made by hand with `NETHACKED_TAG_PUSH=1`), and a push to `refs/heads/feat/*` or `main` whose new head has no stamp of a passed `check-all.sh` (below), unless `NETHACKED_PUSH_UNCHECKED=1`. Both hooks print how to pass them; both warn and pass on a fault of their own, as `pre-commit` does.
+- [ ] **The stamp.** `scripts/check-all.sh`, when every step passed on a clean tree, writes `<git common dir>/nethacked-checked/<sha>` (the date and the steps); `--fast` writes none.
+- [ ] **CI.** The test step of `.github/workflows/lean_action_ci.yml` runs with `--no-fail-fast` (so CI and `check-all.sh` show every failing test in one run), and a new step runs `check-test-weakening.py --base <merge base with origin/main>` on a push and a pull request. Hooks can be skipped with `--no-verify`; CI cannot.
+- [ ] Tests in `scripts/tests/test_check_test_weakening.py` on a temporary repository: a deleted test, a test moved to another file (passes), a new `#[ignore]`, a commented assert, a changed expected value, each with and without its trailer; a merge commit. `scripts/tests/test_hooks.py` gains the two new hooks (the tag push refused, the unchecked push refused, the stamp accepted, both variables).
+- [ ] `docs/workflow.md`, section *Guards*: what each check refuses and the trailer; `CLAUDE.md` is not touched (the owner's).
+
+### Task K2: Metrics that answer the questions (Sonnet, lane `metrics`)
+
+At gate 2 the answers came from reading transcripts by hand: cache rewrites after every wait, 62% idle of unknown cause, 21 failures that one change explained. `pipeline_metrics.py` should print them.
+
+- [ ] **Tokens per agent:** input, cache read, cache write, output; the peak context of one request; the number of full cache rewrites (a request whose cache write is more than half its context) and the gap before each (`pipeline_metrics.py`, new columns and the JSON fields; one assistant message is counted once, by its id).
+- [ ] **Idle by cause:** a usage limit (a gap that ends at or after a line of the harness about the limit, or a run of `rate_limit`/`overloaded` errors), waiting on its own background command, waiting on a coordinator message, unexplained. The table keeps `idle` and adds one column per cause.
+- [ ] **Every agent, not only the batches:** the main session's own transcript (`<session>.jsonl` beside `subagents/`) as one row `orchestrator`, and the agents of workflows (`subagents/workflows/*/agent-*.jsonl` or wherever the harness keeps them: find them, do not guess), each with its workflow's name.
+- [ ] **`scripts/plan/gate_metrics.py <previous gate tag> <head> [--test-log <file>]`:** tests at both refs (count of `#[test]`, `#[ignore`), tests removed and ignored in between (by name, with the commit); from a `cargo test` log: failing tests grouped by binary, the ten slowest binaries with their time and test count, the total time; from the stamps of K1 (if present) the `check-all.sh` runs and their times. Markdown on stdout.
+- [ ] **Outcome per card:** tokens per C line (the card's lines from `engine_map.py --size --card`), the agreement lines that trace tests print (`N calls, M agreed`, collected from a test log by a pattern the tests already use), the stubs left per card (`stubs.py`).
+- [ ] Tests in `scripts/tests/test_pipeline_metrics.py` and a new `test_gate_metrics.py` on small hand-made transcripts and logs: a rewrite after a 12-minute gap, a limit gap, a background wait, a workflow agent, a removed and an ignored test.
+- [ ] `docs/pipeline-metrics.md` gets a short *How to read* header naming each column; the table of gate 2 is written with the new columns.
+
+### Task K3: Integration before the gate (Sonnet, lane `integrate`)
+
+At gate 2, 21 tests failed after the merges; about ten were one seed shift (every game got a pet), five were `dmonsfree`, two asserted a stub that another lane had made real. All were visible the moment the lanes were done.
+
+- [ ] **`scripts/plan/trial_merge.sh <base> <lane>...`:** a temporary worktree at `<base>`, merges the lanes' heads in the order given (stops and names the first conflict), runs `cargo test --workspace --no-fail-fast` and prints the failing tests by binary, then removes the worktree (also when stopped). The orchestrator runs it when two or more lanes of a wave are done, before the gate.
+- [ ] **`stubs.py --tests`:** for each stub of the plan's table, the tests that assert it was entered (`take_entered_stubs().contains(&"<name>")` and the like) with file:line; `brief.py` lists, for each card, the tests that assert its stubs: the card must change them to assert what the port does.
+- [ ] **`apply_rows.py` refuses a row that two reports of one call write** (`<row>: written by <a>:<line> and <b>:<line>`), exit 1, unless `--later-wins` (today's behaviour). A gate writes such a row itself, from both.
+- [ ] **`brief.py`:** the batch rhythm ends with the commit and the report; the agent does not run `check-lane.sh` (the orchestrator runs it and sends back what fails). The report goes to `<worktree>/.reports/<card ids>.md` (git-ignored through the common `info/exclude`, which the script adds), not to the home folder, which one agent could not write.
+- [ ] **Measure, then decide:** (a) the link time of the 129 test binaries of `nethacked-sim` against one binary made of them as modules, on a copy, timed cold and after a one-line change in `nethacked-sim`; (b) why the compiler cache has no hits (`sccache --show-stats` before and after a build of one worktree, with and without `CARGO_INCREMENTAL=0`). Report both with numbers; change nothing for (a) or (b) in this card.
+- [ ] Tests in `scripts/tests/` for `trial_merge.sh` (two toy lanes in a temporary repository: one clean, one in conflict), `stubs.py --tests`, `apply_rows.py` (two reports on one row, with and without `--later-wins`), `brief.py` (the new rhythm and report path).
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 

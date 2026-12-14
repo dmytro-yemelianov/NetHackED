@@ -1,6 +1,6 @@
 # Status
 
-**M5a — Living monsters, part 1** (v0.8.0) is in work. Updated: 2026-12-13.
+**M5a — Living monsters, part 1** (v0.8.0) is in work. Updated: 2026-12-14.
 Latest release: v0.7.0. Branch `feat/m5`.
 Design: [m5a design](superpowers/specs/2026-12-13-m5a-monsters-design.md).
 Plan: [m5a plan](superpowers/plans/2026-12-13-m5a-monsters.md).
@@ -29,13 +29,17 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | V1 → V2 | travel | Opus | done | 5512f17a | batch Travel, 1,753 |
 | Repair walk | walkfix | Opus | done | 43e2abba | F94: the kit's view was stale, not the port; merge at gate 2 |
 | Review of gate 1 | orchestrator | Opus | running |  | five areas, `~/.cache/nethacked-m5a/reports/GR1.json` |
-| F2 | main | Sonnet | running |  | with the merges and joins of gate 2, the goldens, the rows and the speed of the turn |
-| Gate 2 |  |  | running |  | lanes turn, death, pets, travel, walkfix, free (T19, F96 by a free model), upstream |
-| P3 → V3 → A1 | turn | Opus | todo |  | batch Fight, 776; cards written at gate 2 |
+| F2 | main | Sonnet, Opus | done | 838407ea | the merges and joins of gate 2 (Sonnet, stopped by the usage limit); an agent outside the plan took the tree overnight (F98), `8e10a501` took its changes back; the repair (Opus): 21 failing tests, the seams (`relobj` droppables, `grow_up`, `wary_dog`, `newcham` `mon_moving`), goldens deterministic and rebuilt |
+| F97 speed | speed | Sonnet, free model | done | 6cfcaa60 | measured; `from_c_name` by a hash map and the neighbours without a `Vec` (opencode/hy4-flash-free): the round test 520 -> 202 ms; the view cache stays open |
+| Gate 2 |  |  | running |  | lanes turn, death, pets, travel, walkfix, free (T19, F96 by a free model), upstream, speed; rows in the gate's order |
+| P3 → V3 → A1 | turn | Opus | todo |  | 776 C lines; one agent per card from wave 3 |
 | A2 | agent | Sonnet | todo |  |  |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
 | Z1 | sim | Sonnet | todo |  |  |
 | U1 | tools | Sonnet | todo |  | a new version of NetHack: one place for the version, `upstream_diff.py`, the kit's patch |
+| K1 | guard | Sonnet | todo |  | guards: weakened tests, pushes of red heads and of tags (F98) |
+| K2 | metrics | Sonnet | todo |  | tokens and cache rewrites, idle by cause, every agent, `gate_metrics.py` |
+| K3 | integrate | Sonnet | todo |  | `trial_merge.sh`, the tests of stubs, rows from two reports, the check outside the agent |
 | Gate 3 |  |  | todo |  |  |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
 

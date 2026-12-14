@@ -217,3 +217,25 @@ What this says:
 - The four Opus batches took 380 minutes for 7,854 C lines: 47% model, 22% crate tests, 13% reading code, 9% full checks. One whole-workspace test run in all.
 - The first edit came after 3 to 11 minutes (target: 5). Create, the largest batch (2,172 C lines, three cards), was the slowest to start and to finish: it also repaired the tests of four other crates that its draws moved.
 - The gate itself (five merges, F1, goldens, rows, `check-all.sh`) took 65 minutes on Sonnet. `check-all.sh` ran four times, because `cargo test` stops at the first failing test binary and the fixtures that `find_mac` broke showed up one family at a time. A `cargo test --no-fail-fast` before the full check would show them in one run.
+
+## Wave 2 of M5a and gate 2 (2026-12-13 to 2026-12-14)
+
+`pipeline_metrics.py` over the agents' transcripts (minutes), with the tokens and the cache counted by hand from the same transcripts (card K2 makes the script print them).
+
+| agent | model | wall | active | model time | idle | tool calls | output (k) | cache read (M) | cache write (k) | peak context (k) | full cache rewrites |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M5 batch Turn: T1,T2 | opus | 312 | 101 | 55 | 211 | 507 | 362 | 276 | 2,179 | 872 | 2 |
+| M5 batch Death: D1,D2 | opus | 285 | 83 | 44 | 202 | 407 | 295 | 186 | 1,176 | 765 | 1 |
+| M5 batch Pets: P1,P2 | opus | 323 | 121 | 39 | 202 | 378 | 266 | 166 | 4,416 | 717 | 6 |
+| M5 batch Travel: V1,V2 | opus | 313 | 111 | 37 | 202 | 357 | 254 | 134 | 898 | 582 | 1 |
+| M5 repair walk: F94 | opus | 224 | 22 | 18 | 202 | 399 | 103 | 83 | 494 | 271 | – |
+| M5 gate 2 merge, joins and F2 | sonnet | 299 | 24 | 7 | 275 | 105 | 51 | 15 | 431 | 226 | – |
+| M5 repair main (gate 2) | opus | 236 | 236 | 162 | 0 | 368 | 219 | 128 | 2,440 | 578 | 4 |
+| Speed F97 measure | sonnet | 6 | 6 | 1 | 0 | 21 | 18 | | | | |
+
+What this says:
+- Idle was 62% of the wall time (1,294 of 2,091 minutes): the usage limit stopped every agent twice (about 16:00 and 23:50), and an agent outside the plan held gate 2 overnight (F98). The script cannot yet tell these causes apart.
+- A batch agent of two cards reads 134 to 276 million cached tokens for 250 to 360 thousand written, and its context grows to 580 to 870 thousand. Every wait of more than five minutes (12 of 12) was followed by a full rewrite of the cache, because the cache of a subagent lived five minutes: Pets wrote 3.7 of its 4.4 million cache tokens that way. From 2026-12-14 the subagents' cache lives an hour (`subagentPromptCacheTtl`), and from wave 3 one agent runs one card and does not wait for `check-lane.sh`.
+- The repair after the merges took 236 Opus minutes for 21 failing tests: about ten were one seed shift (every new game has a pet), five were `dmonsfree`, two asserted stubs that another lane had made real, and three were the seams the handoffs named. A trial merge when the lanes were done would have shown all of them while their agents still knew the code (card K3).
+- One `cargo test --workspace` ran 299 test binaries for 1,910 seconds; 222 of them take less than a second, and the golden test took 694 seconds in one debug run and 31 in another. CI showed one failure of 21 because its test step stops at the first failing binary (card K1 adds `--no-fail-fast`).
+- The turn was ten times slower after T2 (F97); two lookups fixed by a free model brought the round test from 520 to 202 ms.
