@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 544 | 312 |
+| all | 5099 | 1661 | 544 | 314 |
 
 ## By area
 
@@ -20,7 +20,7 @@ Referenced is not the same as ported exactly.
 | interface | 1620 | 233 | 52 | 27 |
 | items | 1303 | 541 | 223 | 126 |
 | levelgen | 586 | 122 | 7 | 4 |
-| monsters | 462 | 184 | 115 | 80 |
+| monsters | 462 | 184 | 115 | 82 |
 | world | 648 | 322 | 62 | 35 |
 
 ## By file
@@ -86,7 +86,7 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 1 | 0 |
 | mkobj.c | items | 99 | 23 | 13 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 0 | 0 |
-| mon.c | monsters | 129 | 47 | 38 | 28 |
+| mon.c | monsters | 129 | 47 | 38 | 29 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 12 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
@@ -131,7 +131,7 @@ Referenced is not the same as ported exactly.
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
 | spell.c | items | 43 | 20 | 6 | 5 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
-| steal.c | monsters | 16 | 12 | 6 | 4 |
+| steal.c | monsters | 16 | 12 | 6 | 5 |
 | steed.c | monsters | 15 | 10 | 2 | 1 |
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
