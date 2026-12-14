@@ -23,15 +23,15 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | Repair loader | loader | Sonnet | done | 03816321 | GR4-26 to GR4-32, the audit of every applied field, the sex of a neuter species |
 | F1 | main | Sonnet | done | db42de55 | the merges of gate 1, `find_mac`, `mintrapflags`, 23 stubs of wave 2, goldens, 20 parity rows |
 | Gate 1 |  |  | done | 70d9f59b | tag `m5-gate-1`; `check-all.sh` green on db42de55; goldens: runs, logs and combat (sight, create, `find_mac`) |
-| T1 → T2 | turn | Opus | running |  | batch Turn, 1,877 |
-| D1 → D2 | death | Opus | running |  | batch Death, 2,007 |
-| P1 → P2 | pets | Opus | running |  | batch Pets, 1,972 |
-| V1 → V2 | travel | Opus | running |  | batch Travel, 1,753 |
+| T1 → T2 | turn | Opus | done | ee4fff75 | batch Turn, 1,877 |
+| D1 → D2 | death | Opus | done | 4649f79e | batch Death, 2,007 |
+| P1 → P2 | pets | Opus | done | ed3d3cf4 | batch Pets, 1,972 |
+| V1 → V2 | travel | Opus | done | 5512f17a | batch Travel, 1,753 |
 | Repair walk | walkfix | Opus | done | 43e2abba | F94: the kit's view was stale, not the port; merge at gate 2 |
 | Review of gate 1 | orchestrator | Opus | running |  | five areas, `~/.cache/nethacked-m5a/reports/GR1.json` |
-| F2 | main | Sonnet | todo |  | at gate 2 |
-| Gate 2 |  |  | todo |  |  |
-| P3 → V3 → A1 | turn | Opus | todo |  | batch Fight, 776 |
+| F2 | main | Sonnet | running |  | with the merges and joins of gate 2, the goldens, the rows and the speed of the turn |
+| Gate 2 |  |  | running |  | lanes turn, death, pets, travel, walkfix, free (T19, F96 by a free model), upstream |
+| P3 → V3 → A1 | turn | Opus | todo |  | batch Fight, 776; cards written at gate 2 |
 | A2 | agent | Sonnet | todo |  |  |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
 | Z1 | sim | Sonnet | todo |  |  |

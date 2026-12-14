@@ -681,26 +681,80 @@ Every `walk-*`, `sleep-*`, `flee-*`, `items-*`, `shape-*`, `death-*` and `pet-*`
 
 - [ ] `the_minimal_name_is_for_debugging` (`monnam_tests.rs`) makes its tail case itself again, without depending on which monster `actor_at` finds first (F96).
 
-## Later waves
+## Wave 3
 
-Only the function lists are fixed here. The full cards are written at the gate before them.
+Written at gate 2 from the C sheets and the handoffs of wave 2. The lanes `turn`, `agent`, `terminal`, `browser`, `sim` and `tools` share no file: P3, V3 and A1 run one after the other in `turn`; A2 needs A1's commit; T3 and B1 need A2's; Z1 and U1 run beside them.
 
 ### Task P3: Whom a pet attacks, and monsters against monsters (Opus, lane `turn`)
 
 **Ports** `score_targ`, `best_target`, `find_targ`, `find_friends`, `pet_ranged_attk`, `fightm`, `mdisplacem`.
 
+**Files:** `crates/nethacked-sim/src/pets/dogmove.rs` (the stubs of `best_target` and `pet_ranged_attk` that F1 made) and the new `pets/target.rs`; `crates/nethacked-sim/src/mturn/fight.rs` (the stub of `mdisplacem`, and `fightm`); the new `crates/nethacked-i18n/src/monster_lines/fight.rs`; tests in the new `crates/nethacked-sim/tests/target_tests.rs`.
+
+- [ ] `score_targ` (dogmove.c:738): the score of each case is C's, in C's order: the quest leader and guardians -5000; a peaceful of the pet's own faith; a target next to the pet; the hero or a tame monster; a friend behind the target (`find_friends` with 15); then the level and attack modifiers, the vampire shifter's level with its draw `rn2(m_lev / 2 + 1)` (dogmove.c:813), `rnd(5)` (830). A confused pet draws `rn2(3)` at the start (748) and again at the end (832); a pet that is not confused draws neither.
+- [ ] `find_targ` (dogmove.c:663) walks C's line from the pet and stops where C stops: off the map, out of the pet's sight, at the square where the pet believes the hero is, at a monster it can see (not invisible unless it perceives, not hidden). `find_friends` (706) walks past the target the same way.
+- [ ] `best_target` (845): none for a blind pet; every direction, the best score; with `forced` false a best score below 0 gives none.
+- [ ] `pet_ranged_attk` (889): a hungry pet attacks one time in five (`rn2(5)`, 907; a minion is never hungry); the hero is attacked through `mattacku`, a monster through `mattackm` (both stubs of M5b: their answers decide only `MMOVE_DIED`, `MMOVE_DONE`, `MMOVE_NOTHING`); the target answers back if hit and alive, `rn2(4)` and it can see (934-948); a forced pet that missed makes its noise (`domonnoise`, 965).
+- [ ] `fightm` (mhitm.c:106): under conflict, after `resist_conflict` and `itsstuck`, the first neighbour that is alive is attacked; the holder lets the hero go one time in four ("%s releases you!", 135); a second blow if the first hit, `rn2(4)` and the defender has more movement than `rn2(NORMAL_SPEED)` (156).
+- [ ] `mdisplacem` (mhitm.c:179): fails one time in seven (`rn2(7)`, 199) and for a grid bug on a diagonal; a hider is uncovered, a mimic's disguise dropped (`seemimic`), and the one pushed wakes, stops waiting and stops eating (mhitm.c:206-214); a cockatrice turns the one who pushes to stone unless it wears gloves (`mon_to_stone`, `monstone`: stubs of M5b where they are not real); "%s moves %s out of %s way!" when seen; the two swap squares as C does.
+- [ ] Every `dog_move` call of the `pet-*` traces that stopped at `best_target` or `pet_ranged_attk` (P2's report) now goes further; those that stop at `mattackm` or `mattacku` name M5b. The two `m_move` calls held back by `mdisplacem` (W2's report) agree.
+- [ ] Not modelled, with their comment: the attacks themselves (M5b); a quest leader's anger (M7); the Astral Plane's priests (M8).
+- **Tests:** `a_pet_scores_targets_as_c_does`, `a_pet_never_picks_the_quest_leader`, `a_confused_pet_draws_twice`, `a_hungry_pet_attacks_from_afar_one_time_in_five`, `conflict_makes_neighbours_fight`, `a_monster_fails_to_push_past_one_time_in_seven`, `a_cockatrice_cannot_be_pushed_bare_handed`, and the replays above.
+- **Goldens:** may move, if a game of the goldens has a pet with a ranged attack or conflict. Prove the cause.
+
 ### Task V3: What the hero finds (Opus, lane `turn`, after P3)
 
 **Ports** `attack_checks`, `stumble_onto_mimic`, `that_is_a_mimic`, `map_invisible`, `unmap_invisible`, `mfind0`, `warnreveal`.
 
-Walking into a mimic or an unseen monster, the mark it leaves on the map, and finding a hidden one by searching. Its places in the engine: `do_attack` in `crates/nethacked-sim/src/actions/doors.rs`, `search_spot` in `crates/nethacked-sim/src/actions/mod.rs`, `crates/nethacked-sim/src/{moveloop,pager}.rs`, `crates/nethacked-sim/src/identify/by_detect.rs`. Tests: `walking_into_a_mimic_names_it_and_costs_the_turn`, `an_unseen_monster_leaves_its_mark`, `searching_finds_a_hidden_monster`.
+**Files:** `do_attack` in `crates/nethacked-sim/src/actions/doors.rs`, `search_spot` in `crates/nethacked-sim/src/actions/mod.rs`, `crates/nethacked-sim/src/{moveloop,pager}.rs`, `crates/nethacked-sim/src/identify/by_detect.rs`; the new `crates/nethacked-sim/src/uhit/checks.rs`; `crates/nethacked-i18n/src/monster_lines/fight.rs`; tests in the new `crates/nethacked-sim/tests/find_tests.rs`.
 
-### Tasks A1, A2, T3, B1, Z1
+- [ ] `attack_checks` (uhitm.c:189), in C's order: no attack from inside an engulfer; `F` fights whatever is there; a monster the hero cannot spot: "Wait! There's %s there you can't see!" (233), the remembered mark is set and the turn is spent, a sticky mimic holds her; a disguised monster is uncovered (`stumble_onto_mimic`); a hidden one: "Wait! There's a hidden monster there!" (290), or "Wait! There's %s hiding under %s!" (292), or the hallucinated line (286); a peaceful one asks "Really attack %s?" when `confirm` is set (uhitm.c:318, `paranoid_query`). Each `return` of C is a return here.
+- [ ] `stumble_onto_mimic` (uhitm.c:6284) and `that_is_a_mimic` (6201): the line of C for each kind of disguise (furniture, an object, a trapped chest, a monster), blind or not, invisible or not; a sleeping or frozen mimic is named "a sleeping %s" (uhitm.c:6259-6264, which C marks BUG for a paralyzed one: keep C's text).
+- [ ] `map_invisible` (display.c:380) and `unmap_invisible` (390): the remembered `I` is set where a monster was felt and cleared where none is; the hero's own square never has one.
+- [ ] `mfind0` (detect.c:1965) and `warnreveal` (2114): searching beside a hidden monster or a mimic finds it ("You find %s.", 2008; "You feel an unseen monster!", 2005); a warning finds it with "Your danger sense causes you to take a second %s." (1985); each call of C's `exercise` is made.
+- [ ] The traces `walk-mimic`, `walk-hidden`, `walk-unseen-bump` and `pet-swap` (O6) replay by turns.
+- [ ] Not modelled, with their comment: the steed (M7); the hero who hides or is polymorphed (M7); a displaced image (M5b).
+- **Tests:** `walking_into_a_mimic_names_it_and_costs_the_turn`, `an_unseen_monster_leaves_its_mark`, `searching_finds_a_hidden_monster`, `attacking_a_peaceful_asks_first`, `a_hidden_monster_under_an_object_is_named`, `the_mark_goes_when_nothing_is_there`.
+- **Goldens:** may move (a search that finds a monster). Prove the cause.
 
-- **A1** (Opus): the prompt, refusals and lines of naming a monster (`C` `m`), what `look` and `;` say of a monster.
-- **A2** (Sonnet, lane `agent`): `#name` and `C` in every interface, the pet as an argument of a new game, `stage` for a sleeping, tame, hidden, disguised, armed or fleeing monster; the status line that gives way in Ukrainian (finding F90).
-- **T3** (Sonnet, `crates/nethacked-tui`) and **B1** (Sonnet, `web/play`, `crates/nethacked-wasm`): tame, remembered and disguised monsters on the map, the pet's choice, the headless smoke test.
-- **Z1** (Sonnet, lane `sim`): every `(M5)` mark answered (done, M5b, M5c, M6, M7; the hatching of eggs is M7; in `hero_turn` the sounds of a level M5c and M6, lycanthropy M5b, polymorph M7); leashes re-labelled M7; hand-written species tests (`has_flag`, glyph comparisons) replaced by X0's predicates; `fov.rs` and the old spawn helpers gone if nothing calls them.
+### Task A1: What the hero is told about a monster (Opus, lane `turn`, after V3)
+
+**Ports** the monster parts of pager.c: `look_at_monster` (pager.c:422) and the monster branch of `lookat` (657), what `;` and `:` say; the lines and refusals of naming a monster that N1's `mgivenname_prompt` and `do_mgivenname` do not give yet.
+
+**Files:** `crates/nethacked-sim/src/pager.rs`; `crates/nethacked-i18n/src/monnam/` (lines only); `crates/nethacked-agent/src/look.rs` (only to call the engine instead of its own text); tests in the new `crates/nethacked-sim/tests/pager_tests.rs`.
+
+- [ ] `look_at_monster` gives C's text in C's order (pager.c:433-475): "tail of " for a long worm's tail, the health word of `monhealthdescr`, "tame " or "peaceful ", the name from N1's `x_monnam`, then ", swallowing you" or ", engulfing you", ", being held" or ", holding you", ", can't move (paralyzed or sleeping or busy)", ", asleep", ", meditating", ", leashed to you", ", trapped in %s"; and `monbuf`, how the hero perceives it (pager.c:489-552): "normal vision", "see invisible", "infravision", "telepathy", "astral vision", "monster detection", "paranoid delusion", "warned of %s". Read it in C (`sed -n 422,560p NetHack-5.0.0/src/pager.c`): the function is static and has no card in the logic index.
+- [ ] `lookat` for a monster's square, for the remembered mark `I` ("remembered, unseen, creature") and for a warning; `;` (farlook) and `:` use them through the engine. Every text in English and Ukrainian.
+- [ ] The rest of naming: the refusals and lines of `docallcmd`'s monster row that N1 did not port (A2 wires the key).
+- **Tests:** `farlook_tells_a_tame_monster`, `farlook_tells_how_the_hero_sees_it`, `farlook_on_the_mark_of_an_unseen_monster`, `naming_a_unique_monster_is_refused`.
+- **Goldens:** none move (text only).
+
+### Task A2: Monsters in the API (Sonnet, lane `agent`, after A1's commit)
+
+**Files:** `crates/nethacked-agent/src/` (`command.rs`, `arms/naming.rs`, `stage.rs`, `status.rs`, the new-game parameters), its tests.
+
+- [ ] `#name` and `C` reach `do_mgivenname` and N1's prompt from the agent API and its JSON and GraphQL forms; a refusal comes back as the engine's line.
+- [ ] A new game takes the pet: `CharacterConfig.pettype` (dog, cat, horse, none, or C's choice, the default since P1) from the API; the names of the pet (`dogname`, `catname`, `horsename`) are not options yet.
+- [ ] `stage` can place a monster sleeping, tame, peaceful, hidden, disguised as an object or furniture, armed (a weapon from the item list) or fleeing (with its turns), for the tests of T3 and B1.
+- [ ] The first status line gives way in Ukrainian before it passes 80 columns (finding F90).
+- **Tests:** in `crates/nethacked-agent/tests/`, one for each step; `scripts/plan/api_map.py --flow Call` lists every arm.
+
+### Task T3: The terminal (Sonnet, lane `terminal`, after A2's commit) and Task B1: The page (Sonnet, lane `browser`, after A2's commit)
+
+**Files:** T3: `crates/nethacked-tui/src/` and its tests. B1: `web/play/`, `crates/nethacked-wasm/src/`, `scripts/web-smoke/steps.mjs`.
+
+- [ ] A tame monster is drawn as C's `hilite_pet` draws it (an inverse or underlined glyph, as the terminal can); the remembered `I`; a disguised monster as its disguise.
+- [ ] The pet's choice at a new game: T3 a command-line argument `--pet dog|cat|horse|none|random`; B1 a row of the new-game form. Both default to C's choice.
+- [ ] `C` and `#name` with the engine's prompt and refusals.
+- [ ] B1: `scripts/web-smoke.sh` gains steps for the pet and for naming it. Every browser run is `--headless=new` with its own `--user-data-dir`; never a window, never the owner's Chrome.
+- **Tests:** T3 `flow_tests.rs` (a tame monster's glyph, `--pet none`, naming); B1 the page tests and the smoke test.
+
+### Task Z1: Cleanup (Sonnet, lane `sim`)
+
+- [ ] Every `(M5)` mark in `crates/` answered: done, or a later milestone (M5b, M5c, M6, M7; the hatching of eggs is M7; in `hero_turn` the sounds of a level M5c and M6, lycanthropy M5b, polymorph M7); leashes re-labelled M7.
+- [ ] Hand-written species tests (`has_flag`, glyph comparisons) replaced by X0's predicates; the old spawn helpers gone if nothing calls them (`can_see_tile` went with T19).
+- [ ] `nasties[]` (wizard.c:31) extracted into the generated tables, and D2's `pick_nasty` reads it instead of its fallback (D2's gap).
+- [ ] `find-data-copies.py --check`, `check-no-static-tables.sh` pass.
 
 ### Task U1: A new version of NetHack (Sonnet, lane `tools`)
 
