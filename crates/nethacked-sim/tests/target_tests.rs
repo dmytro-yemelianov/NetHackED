@@ -37,9 +37,9 @@ fn push(r: i64) -> Draw {
     draw("rn2", 7, r, "mdisplacem mhitm.c:199")
 }
 
-/// `resist_conflict`'s `rnd(20)` (mondata.c:1611).
+/// `resist_conflict`'s `rnd(20)` (mondata.c:1612).
 fn resist(r: i64) -> Draw {
-    draw("rnd", 20, r, "resist_conflict mondata.c:1611")
+    draw("rnd", 20, r, "resist_conflict mondata.c:1612")
 }
 
 fn lines(ev: &[GameEvent]) -> Vec<String> {
@@ -356,7 +356,7 @@ fn a_holder_under_conflict_lets_the_hero_go_one_time_in_four() {
     let a = foe(&mut w, M::JACKAL, at(10, 8), 0, 1000);
     let b = foe(&mut w, M::JACKAL, at(11, 8), 0, 1000);
     w.plight.ustuck = Some(a);
-    let rn2_4 = |r: i64| draw("rn2", 4, r, "fightm mhitm.c:132");
+    let rn2_4 = |r: i64| draw("rn2", 4, r, "fightm mhitm.c:133");
     let mut ev = Vec::new();
     w.attach_open_tape(vec![resist(1), rn2_4(2)]);
     assert!(!w.fightm(a, &mut ev));
