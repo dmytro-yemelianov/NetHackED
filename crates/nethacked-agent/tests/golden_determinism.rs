@@ -100,6 +100,18 @@
 //! "the gnome lady", "the woman-at-arms" (a Valkyrie's rank). The events are
 //! the same 25908 before and after, 7043 of them differ, all in the text of a
 //! line (7 of 9 logs, 1062 of 1149 fights). Runs are unchanged.
+//! All three families were rebaselined on 2026-12-14 at M5a gate 2, where
+//! the lanes of wave 2 meet (the file held D1's values): death (D1: a kill's
+//! gift on rn2(6), corpse_chance, the pack that falls), the monsters' turn
+//! (T2: dochug, m_move, distfleeck, mcalcmove), travel (V1 rloc in C's order,
+//! combat; V2 hiders on return, runs[1..3], and setmangry, combat), pets (P1:
+//! a new game has its pet; P2: it moves through dog_move), each proven on its
+//! lane, and the gate's own: movemon's dmonsfree (fb39f02f) moves runs[1..3],
+//! logs 0, 2-6, 8 and combat (proven: without the call exactly those
+//! differ), and a pet that drops through relobj's droppables (f1ae3b4c)
+//! moves all 16 (proven: with relobj's old pet stub all 16 differ).
+//! newcham's mon_moving block (b4346f09) moves none (taken out, all 16 are
+//! the same). Five runs in five processes give the same values.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -145,10 +157,10 @@ const DIRS: [Direction; 8] = [
 // of two corpses it took the one in the higher arena slot, which a reused
 // slot made the older one (first case: turn 150, (48,8), seed 2).
 const EXPECTED_RUNS: [u64; 4] = [
-    18_310_877_967_430_170_749,
-    8_246_432_663_124_144_094,
-    9_229_396_656_810_279_590,
-    7_934_288_581_751_086_964,
+    14_367_555_076_271_369_834,
+    7_334_373_549_810_946_127,
+    12_829_239_781_187_217_411,
+    5_968_267_920_332_645_246,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -158,15 +170,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    12_749_340_811_542_474_390,
-    8_089_553_164_480_604_484,
-    18_295_295_345_355_764_655,
-    5_809_748_061_419_072_763,
-    18_225_074_131_805_413_998,
-    5_104_737_369_037_383_026,
-    6_305_783_402_130_509_678,
-    10_595_748_019_163_017_432,
-    12_151_809_372_447_616_727,
+    12_877_810_056_720_389_159,
+    13_246_211_039_067_281_303,
+    13_432_804_503_443_805_782,
+    532_471_173_943_892_475,
+    459_348_079_138_916_492,
+    2_810_949_118_632_613_686,
+    14_617_797_776_392_870_219,
+    15_961_854_381_421_794_731,
+    17_280_585_609_208_834_418,
 ];
 
 #[test]
@@ -272,9 +284,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    13_750_136_493_158_936_742,
-    9_930_806_083_461_061_005,
-    621_903_684_169_527_781,
+    13_195_130_688_463_252_573,
+    16_708_064_641_714_102_363,
+    885_638_570_956_074_888,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
