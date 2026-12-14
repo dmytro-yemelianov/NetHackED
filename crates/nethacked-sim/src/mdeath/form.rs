@@ -254,7 +254,7 @@ impl SimulationWorld {
     }
 
     /// C `pick_nasty(difcap)`: not modelled, the table `nasties[]` is not
-    /// extracted (M5c); the caller takes a random form instead.
+    /// extracted (Z1); the caller takes a random form instead.
     // C: wizard.c pick_nasty
     pub(crate) fn pick_nasty(&mut self, _difcap: M) -> Option<Mndx> {
         self.entered_stub("pick_nasty");
