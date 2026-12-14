@@ -46,8 +46,6 @@ pub struct KillDrop {
     pub defender: ActorRecord,
     /// The quest artifact of a nemesis (C carries it from the level).
     pub artifact: Option<ItemKindId>,
-    /// The wand's o_id, transferred to the corpse (C's bhitm -> killed -> xkilled -> make_corpse).
-    pub wand_oid: Option<u32>,
 }
 
 pub trait ObjectFacts {

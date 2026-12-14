@@ -13,14 +13,9 @@ impl SimulationWorld {
     /// object after another, on its square.
     // C: steal.c relobj
     pub fn relobj(&mut self, mon: ActorId, _show: i32, is_pet: bool, events: &mut Vec<GameEvent>) {
-        self.entered_stub("relobj");
         // not modelled: a vault guard's gold, which vanishes (M5c)
         if is_pet {
-            // Pet drops its inventory (C's droppables logic is in dog_invent,
-            // here we just drop what the pet carries).
-            while let Some(&otmp) = self.minvent(mon).first() {
-                self.mdrop_obj(mon, otmp, false, events);
-            }
+            // not modelled: droppables, what a pet lets go of (P2)
             return;
         }
         while let Some(&otmp) = self.minvent(mon).first() {

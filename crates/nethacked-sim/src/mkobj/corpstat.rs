@@ -4,9 +4,8 @@
 use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation, SavedMonsterTraits};
 use nethacked_core::level_depth;
 use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
-use nethacked_data::mondata;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
-use nethacked_data::{AttackType, ItemKindId as K, MonsterDef, MonsterSpeciesId as M};
+use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as M};
 use nethacked_types::{Coord, ItemClass};
 
 use super::species::{Mndx, TAINT_AGE};
@@ -159,63 +158,6 @@ impl SimulationWorld {
         Some(id)
     }
 
-    /// Create a corpse from an actor record (for wand kills where the monster
-    /// is already gone from the arena).
-    pub fn make_corpse_from_record(&mut self, mtmp: &ActorRecord) -> Option<ItemId> {
-        let rules = std::sync::Arc::clone(&self.ruleset);
-        let def = rules.monster_for_actor(mtmp);
-        let def = def?;
-        // Check corpse_chance (C's corpse_chance logic)
-        // C: G_NOCORPSE gen flag checked first
-        let rules = std::sync::Arc::clone(&self.ruleset);
-        let mndx = rules.monsters.iter().position(|d| std::ptr::eq(d, def));
-        if mndx.is_some_and(|m| self.no_corpse(m)) {
-            return None;
-        }
-        let mcloned = mtmp.mon.mcloned;
-        let big = mondata::bigmonst(def) || def.id == Some(M::LIZARD);
-        let corpse_chance = if def.id == Some(M::VLAD_THE_IMPALER) || def.glyph == 'L' {
-            false
-        } else if let Some(boom) = def.attacks.iter().find(|a| a.at == AttackType::Boom) {
-            let (n, d) = match (boom.n, boom.d) {
-                (0, 0) => (0, 0),
-                (0, d) => (def.level + 1, u32::from(d)),
-                (n, d) => (u32::from(n), u32::from(d)),
-            };
-            if d > 0 {
-                let _tmp = self.d(n, d);
-            }
-            false
-        } else if (big && !mcloned)
-            || mondata::is_golem(def)
-            || mondata::is_mplayer(def)
-            || mondata::is_rider(def)
-            || mtmp.mon.isshk
-        {
-            true
-        } else {
-            let rare = u32::from(def.frequency < 2);
-            let tmp = 2 + rare + u32::from(mondata::verysmall(def));
-            self.rn2(tmp) == 0
-        };
-        if !corpse_chance {
-            return None;
-        }
-        let id = if def.id == Some(M::GOLD_GOLEM) {
-            // good luck gives more coins
-            let amount = 200 - self.rnl(101);
-            self.mkgold(amount, mtmp.coord)
-        } else {
-            self.kill_corpse(mtmp, def)?
-        };
-        // an unseen monster's corpse stays unseen. What mksobj made is unseen
-        // already; the gold may have joined a pile that the hero knows
-        if self.blind() && !self.sensemon(mtmp) {
-            self.clear_dknown(id);
-        }
-        Some(id)
-    }
-
     /// The corpse of `make_corpse`'s default and undead cases, through
     /// `mkcorpstat`.
     // C: mon.c make_corpse
@@ -275,11 +217,16 @@ impl SimulationWorld {
     pub(crate) fn leave_kill_drop(
         &mut self,
         drop: crate::actions::wand::ports::KillDrop,
-        _events: &mut [crate::events::GameEvent],
+        events: &mut Vec<crate::events::GameEvent>,
     ) {
-        // The monster is already gone from the arena (killed by the wand),
-        // so create the corpse directly from the stored defender record.
-        self.make_corpse_from_record(&drop.defender);
+        let birth = drop.defender.mon.birth;
+        let mon = self
+            .fmon()
+            .into_iter()
+            .find(|id| self.arena.actors[*id].mon.birth == birth);
+        if let Some(mon) = mon {
+            self.xkilled(mon, crate::mdeath::XKILL_NOMSG, events);
+        }
     }
 
     /// The species its caller wants instead of the drawn one; a corpse that

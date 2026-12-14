@@ -344,11 +344,6 @@ pub struct SimulationWorld {
     #[cfg(feature = "oracle")]
     #[serde(skip)]
     pub(crate) replay: crate::oracle::Replay,
-    /// Track which monsters have had corpse_chance called this turn to avoid
-    /// duplicate RNG draws (C calls corpse_chance twice in xkilled but only
-    /// draws once).
-    #[serde(skip)]
-    pub(crate) corpse_chance_called: std::collections::HashSet<ActorId>,
 }
 
 fn is_zero_u32(value: &u32) -> bool {
@@ -548,7 +543,6 @@ impl SimulationWorld {
             plight: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
-            corpse_chance_called: Default::default(),
         };
         sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
         sim.fill_first_level();
