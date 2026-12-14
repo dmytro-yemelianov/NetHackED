@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::hero_state::{apply_held, compare_held, held_fields, rebuild_worn};
 use super::loader::{int, merge, Loader};
-use super::objects::{chain_fields, compare_chain, spawn_chain};
+use super::objects::{chain_fields, compare_chain, spawn_chain, sync_corpse_ages};
 use super::state::{Fields, StateLine};
 use crate::progress::A_STR;
 use crate::world::SimulationWorld;
@@ -169,6 +169,9 @@ impl Loader {
             if let Some(v) = line.fields.get(*name).and_then(Value::as_i64) {
                 set(&mut self.world, v);
             }
+        }
+        if line.fields.contains_key("moves") {
+            sync_corpse_ages(&mut self.world);
         }
         for key in line.fields.keys() {
             let flag = SKIPPED_HERO_FLAGS.contains(&key.as_str());

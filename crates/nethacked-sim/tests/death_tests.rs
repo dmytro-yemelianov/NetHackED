@@ -155,6 +155,31 @@ fn the_pack_falls_before_the_corpse() {
     assert_eq!(w.arena.items[helm.unwrap()].obj.owornmask, 0);
 }
 
+// C: steal.c:892-893 (relobj: a pet lets go of its droppables only,
+// dogmove.c droppables), steal.c:836 ("%s drops %s.", flags.verbose)
+#[test]
+fn a_pet_lets_go_of_all_but_what_it_wears_and_wields() {
+    let (mut w, orc) = hero_and("hill orc");
+    let at = w.arena.actors[orc].coord;
+    let helm = K::ORCISH_HELM;
+    give_worn(&mut w, orc, helm, Buc::Uncursed, 0, WornMask::W_ARMH);
+    let dagger = K::ORCISH_DAGGER;
+    give_worn(&mut w, orc, dagger, Buc::Uncursed, 0, WornMask::W_WEP);
+    gear::give(&mut w, orc, K::APPLE, Buc::Uncursed, 0);
+    gear::give(&mut w, orc, K::FORTUNE_COOKIE, Buc::Uncursed, 0);
+    let lines = said(&mut w, |w, ev| w.relobj(orc, 0, true, ev));
+    let mut pile = floor(&w, at);
+    pile.sort();
+    let mut want = vec![Some(K::APPLE), Some(K::FORTUNE_COOKIE)];
+    want.sort();
+    assert_eq!(pile, want);
+    let kept: Vec<_> = (w.minvent(orc).into_iter()).map(|i| w.otyp(i)).collect();
+    assert_eq!(kept.len(), 2, "{kept:?}");
+    assert!(kept.contains(&Some(helm)) && kept.contains(&Some(dagger)));
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert!(lines.contains(&"The hill orc drops an apple.".to_string()));
+}
+
 /// Draws of the shape of [`gear::tape`].
 fn w_tape(draws: &[(&str, i64, i64)]) -> Vec<nethacked_sim::oracle::Draw> {
     let draw = |(func, arg, result): &(&str, i64, i64)| nethacked_sim::oracle::Draw {

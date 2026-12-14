@@ -243,6 +243,29 @@ fn finish_object(
         spawn_chain(w, list, &ItemLocation::InContainer(id), skipped);
     }
     w.set_own_weight(id);
+    let moves = w.scheduler.turn as i64;
+    sync_corpse_age(&mut w.arena.items[id], moves);
+}
+
+/// C keeps the turn a corpse was made (`age`) and asks `moves - age`
+/// (mkobj.c peek_at_iced_corpse_age); the engine keeps the turns it lay
+/// (`corpse_age`), which each turn advances. The loader sets it from C's
+/// `age` and `moves` whenever either comes.
+// not modelled: a corpse in an ice box, whose C `age` is the turns it lay
+// before it went in (no trace has one)
+fn sync_corpse_age(item: &mut ItemRecord, moves: i64) {
+    let boxed = matches!(item.location, ItemLocation::InContainer(_));
+    if item.is_corpse() && !boxed {
+        item.corpse_age = (moves - item.obj.age).max(0) as u32;
+    }
+}
+
+/// [`sync_corpse_age`] of every corpse, when `moves` comes.
+pub(super) fn sync_corpse_ages(w: &mut SimulationWorld) {
+    let moves = w.scheduler.turn as i64;
+    for (_, item) in w.arena.items.iter_mut() {
+        sync_corpse_age(item, moves);
+    }
 }
 
 /// C's `struct obj` of an item as a state line writes it: `o_id otyp quan

@@ -11,36 +11,57 @@ use nethacked_sim::SimulationWorld;
 mod replay_traces;
 use replay_traces::{traces_of, unknown_traps};
 
-/// The loader puts the objects of a level on the floor square by square; C's
-/// floor list `fobj` is newest first, which for objects that never moved is
-/// the order of their `o_id`. `dog_goal` walks that list. Each pile keeps
-/// C's order: an object is newer than those under it.
-fn fobj_by_o_id(w: &mut SimulationWorld) {
-    let mut piles: BTreeMap<(usize, usize), Vec<_>> = BTreeMap::new();
-    for (id, i) in w.arena.items.iter() {
-        if let ItemLocation::Floor(c) = i.location {
-            piles.entry((c.x, c.y)).or_default().push(id);
-        }
-    }
-    let mut keyed = Vec::new();
-    for (xy, _) in piles {
-        let c = nethacked_sim::Coord::new_unchecked(xy.0, xy.1);
-        let mut newest = 0;
-        // from the bottom of the pile up
-        for (n, id) in w.arena.items_at_floor(c).into_iter().rev().enumerate() {
-            newest = newest.max(w.arena.items[id].obj.o_id);
-            keyed.push(((newest, n), id, c));
-        }
-    }
-    keyed.sort_by_key(|(key, _, _)| *key);
-    for (_, id, c) in keyed {
-        w.arena.set_location(id, ItemLocation::Floor(c));
-    }
+/// C's floor list `fobj` is newest first: `place_object` puts an object at
+/// its head (mkobj.c place_object). The loader puts the objects of a level on
+/// the floor square by square, so the replay of a trace keeps the order
+/// itself. At the first call it is the order of `o_id`, which is C's for
+/// objects that never moved, each pile in C's order (an object is newer than
+/// those under it). At each later call an object that lies where it did not
+/// lie at the call before (dropped, moved or made since) is newer than every
+/// object that stayed. `dog_goal` walks that list.
+#[derive(Default)]
+struct Fobj {
+    /// The `o_id`s on the floor, oldest first.
+    order: Vec<u32>,
+    /// Where each lay at the call before.
+    at: BTreeMap<u32, (usize, usize)>,
 }
 
-fn dog_move(w: &mut SimulationWorld, a: &CallArgs) -> CallOutcome {
-    fobj_by_o_id(w);
-    stub_call("dog_move")(w, a)
+impl Fobj {
+    fn relink(&mut self, w: &mut SimulationWorld) {
+        let mut piles: BTreeMap<(usize, usize), Vec<_>> = BTreeMap::new();
+        for (id, i) in w.arena.items.iter() {
+            if let ItemLocation::Floor(c) = i.location {
+                piles.entry((c.x, c.y)).or_default().push(id);
+            }
+        }
+        let (mut keyed, mut now) = (Vec::new(), BTreeMap::new());
+        for (xy, _) in piles {
+            let c = nethacked_sim::Coord::new_unchecked(xy.0, xy.1);
+            let mut newest = 0;
+            // from the bottom of the pile up
+            for (n, id) in w.arena.items_at_floor(c).into_iter().rev().enumerate() {
+                let o_id = w.arena.items[id].obj.o_id;
+                newest = newest.max(o_id);
+                keyed.push(((newest, n), o_id));
+                now.insert(o_id, (id, xy));
+            }
+        }
+        keyed.sort_by_key(|(key, _)| *key);
+        let at = std::mem::take(&mut self.at);
+        let stayed = |o: &u32| at.get(o) == now.get(o).map(|(_, xy)| xy);
+        self.order.retain(stayed);
+        let placed: Vec<u32> = (keyed.iter().map(|(_, o)| *o))
+            .filter(|o| !self.order.contains(o))
+            .collect();
+        self.order.extend(placed);
+        self.at = now.iter().map(|(o, (_, xy))| (*o, *xy)).collect();
+        for o in &self.order {
+            let (id, (x, y)) = now[o];
+            let c = nethacked_sim::Coord::new_unchecked(x, y);
+            w.arena.set_location(id, ItemLocation::Floor(c));
+        }
+    }
 }
 
 /// Why a call of `t` may differ: C's pet avoids a trap of a type the engine
@@ -61,6 +82,11 @@ fn every_dog_move_of_the_traces() {
     let (mut calls, mut agreed, mut bad) = (0, 0, Vec::new());
     let mut held: BTreeMap<String, usize> = BTreeMap::new();
     for (name, t) in traces_of("dog_move") {
+        let mut fobj = Fobj::default();
+        let dog_move = |w: &mut SimulationWorld, a: &CallArgs| -> CallOutcome {
+            fobj.relink(w);
+            stub_call("dog_move")(w, a)
+        };
         let r = replay_calls(&t, "dog_move", dog_move);
         (calls, agreed) = (calls + r.calls, agreed + r.agreed);
         for (stub, c) in &r.entered {
@@ -172,12 +198,16 @@ fn a_dog_fetches_and_drops_near_its_master() {
         draw("rn2", 2, 0, "dog_invent dogmove.c:418"),
         draw("rn2", 10, 3, "dog_invent dogmove.c:419"),
     ]);
+    let mut ev = Vec::new();
     w.dog_invent(dog, 1, &mut ev);
     assert_eq!(w.tape_left(), 0);
-    assert!(
-        w.take_entered_stubs().contains(&"relobj"),
-        "the drop is D1's relobj"
-    );
+    // relobj(mtmp, minvis, TRUE) lets go of the droppables (steal.c:892),
+    // each with its line (steal.c:836)
+    assert!(!w.take_entered_stubs().contains(&"relobj"));
+    assert_eq!(lines(&ev), ["The little dog drops a dagger."]);
+    assert!(w.minvent(dog).is_empty());
+    let floor = w.arena.items_at_floor(at(HERO.0 + 1, HERO.1));
+    assert_eq!(floor, [dagger]);
     let edog = w.arena.actors[dog].mon.edog.clone().unwrap();
     assert_eq!((edog.apport, edog.dropdist, edog.droptime), (9, 1, 40));
 }

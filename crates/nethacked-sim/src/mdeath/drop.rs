@@ -10,16 +10,20 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `relobj(mon, show, is_pet)`: `mon` lets go of what it carries, one
-    /// object after another, on its square.
+    /// object after another, on its square; a pet keeps what it wears and
+    /// wields and the tools it uses (`droppables`), and says what it drops.
     // C: steal.c relobj
     pub fn relobj(&mut self, mon: ActorId, _show: i32, is_pet: bool, events: &mut Vec<GameEvent>) {
         // not modelled: a vault guard's gold, which vanishes (M5c)
-        if is_pet {
-            // not modelled: droppables, what a pet lets go of (P2)
-            return;
-        }
-        while let Some(&otmp) = self.minvent(mon).first() {
-            self.mdrop_obj(mon, otmp, false, events);
+        loop {
+            let otmp = if is_pet {
+                self.droppables(mon)
+            } else {
+                self.minvent(mon).first().copied()
+            };
+            let Some(otmp) = otmp else { break };
+            // flags.verbose: the engine is always verbose
+            self.mdrop_obj(mon, otmp, is_pet, events);
         }
         // not modelled: newsym, the map is drawn from the world
     }
