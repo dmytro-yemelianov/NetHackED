@@ -15,10 +15,10 @@ for f in "$legacy"/*; do
   [ -x "$f" ] || continue
   h=$(basename "$f"); case "$h" in *.sample) continue ;; esac
   case "$h" in
-    pre-commit|pre-merge-commit) echo "existing hook $f is kept: it runs after the shape check" ;;
+    pre-commit|pre-merge-commit|commit-msg|pre-push) echo "existing hook $f is kept: it runs after the new hook of that name" ;;
     *) echo "WARNING: $f stops running (core.hooksPath replaces .git/hooks); copy it into scripts/hooks" >&2 ;;
   esac
 done
-chmod +x scripts/hooks/pre-commit scripts/hooks/pre-merge-commit
+chmod +x scripts/hooks/pre-commit scripts/hooks/pre-merge-commit scripts/hooks/commit-msg scripts/hooks/pre-push
 git config core.hooksPath scripts/hooks
 echo "core.hooksPath = $(git config core.hooksPath)"
