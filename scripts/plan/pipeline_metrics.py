@@ -14,7 +14,21 @@ and splits every agent's wall time into:
   arrives late). Not idle: a gap that ends when a background command it started
   reports back, one that runs while such a command is still running, and one
   that ends the result of its own test, clippy, fmt, build or doc-check run.
-  `active` is wall minus idle.
+  `active` is wall minus idle. Idle is split by cause, in this order: `limit` (the gap ends at or
+  after a harness line about a usage limit, or after a run of `rate_limit`/`overloaded` errors),
+  `bg` (a background command it started is still pending and never reports), `msg` (the gap ends in
+  a message from the coordinator, after the agent had stopped), `unexpl` (nothing explains it).
+
+Tokens: input, cache read, cache write and output tokens, counted once per assistant message (by its
+id; one message is written to the transcript as several lines), the peak context of one request
+(input + cache read + cache write) and the full cache rewrites: a request whose cache write is more
+than half its context, with the gap before it (the time the agent stood still since its previous
+message).
+
+Every agent: the agents of `SUBAGENTS_DIR/agent-*.jsonl`, the agents of workflows
+(`SUBAGENTS_DIR/workflows/<run>/agent-*.jsonl`, their workflow's name in front of the description)
+and the main session's own transcript (`<session>.jsonl` beside `subagents/`) as the row
+`orchestrator`.
 
 Bash commands are sorted into kinds by what they run (the whole-workspace test
 run, crate tests, clippy, fmt, wasm, doc checks, the C logic map, reading C,
@@ -26,7 +40,7 @@ calls and output tokens.
 
 Usage:
   pipeline_metrics.py SUBAGENTS_DIR [--since 2026-12-11T00:00] [--match M3]
-                      [--json]
+                      [--json] [--no-main]
 """
 
 import argparse
@@ -44,6 +58,10 @@ def ts(s):
 
 
 IDLE_MIN = 10
+LIMIT_LINE = re.compile(r"hit your [^.]{0,60}limit|usage limit|limit[^.]{0,60}reset", re.I)
+LIMIT_ERRORS = ("rate_limit", "overloaded", "overloaded_error")
+PROMPT_LIMIT = re.compile(r"usage limit (stopped|has reset|was reached|refused)|limit is reset|limit has reset", re.I)
+CAUSES = ("limit", "bg", "msg", "unexpl")
 PY_WRITE = re.compile(r"write_text|write_bytes|\.write\(|open\([^)]*['\"][wa]|os\.replace|shutil\.(copy|move)")
 SHELL_EDIT = re.compile(
     r"\bsed\s+(-[A-Za-z]*i|--in-place)|\bperl\s+-[A-Za-z]*i|\bawk\s+-i\s+inplace|\btee\b|apply_patch|git\s+apply|"
@@ -132,56 +150,108 @@ def explained(ev, before, uses, bg, notify_at):
     return False
 
 
-def analyse(path):
+def ctx_of(u):
+    return u["in"] + u["cr"] + u["cw"]
+
+
+def usage_of(msg):
+    u = msg.get("usage") or {}
+    return {"in": u.get("input_tokens") or 0, "cr": u.get("cache_read_input_tokens") or 0,
+            "cw": u.get("cache_creation_input_tokens") or 0, "out": u.get("output_tokens") or 0}
+
+
+def idle_cause(events, i, uses, bg, notify_at):
+    """Why an idle gap that ends at events[i] was idle: a usage limit, a background command that never
+    reports, a coordinator message after the agent had stopped, or nothing we can see."""
+    prev, ev = events[i - 1], events[i]
+    if (prev[0] == "assistant" and prev[4]["limit"]) or (ev[0] == "assistant" and ev[4]["limit"]) \
+            or (ev[0] == "prompt" and PROMPT_LIMIT.search(ev[4][:400])):
+        return "limit"
+    for cid in bg:
+        if uses[cid][0] <= prev[1] and cid not in notify_at:
+            return "bg"
+    if ev[0] == "prompt" and not (prev[0] == "assistant" and prev[4]["err"]):
+        return "msg"
+    return "unexpl"
+
+
+def analyse(path, name=None, workflow=""):
     meta_path = path[: -len(".jsonl")] + ".meta.json"
-    meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
+    meta = {}
+    if os.path.exists(meta_path):
+        with open(meta_path) as mf:
+            meta = json.load(mf)
     events = []
     uses = {}
     bg = {}
+    seen_ids = set()
+    usage_by_id = {}
     with open(path) as f:
-        for line in f:
-            try:
-                d = json.loads(line)
-            except ValueError:
-                continue
-            t = d.get("type")
-            if "timestamp" not in d:
-                continue
-            if t == "attachment":
-                # a finished background command arrives as a queued command, not as a user message
-                a = d.get("attachment") or {}
-                text = a.get("prompt") if isinstance(a.get("prompt"), str) else ""
-                if a.get("type") == "queued_command" and "<task-notification>" in text:
-                    m = re.search(r"<tool-use-id>([^<]+)</tool-use-id>", text)
-                    events.append(("notify", ts(d["timestamp"]), m.group(1) if m else None, None))
-                continue
-            if t not in ("assistant", "user"):
-                continue
-            when = ts(d["timestamp"])
-            msg = d.get("message") or {}
-            content = msg.get("content")
-            if t == "assistant":
-                out = (msg.get("usage") or {}).get("output_tokens", 0)
-                calls = []
-                for c in content or []:
-                    if c.get("type") == "tool_use":
-                        inp = c.get("input") or {}
-                        kind = tool_kind(c.get("name", ""), inp)
-                        uses[c["id"]] = (when, kind, c.get("name"), inp)
-                        if c.get("name") == "Bash" and inp.get("run_in_background"):
-                            bg[c["id"]] = kind
-                        calls.append(c["id"])
-                events.append(("assistant", when, out, calls))
+        lines = f.readlines()
+    for line in lines:  # one message is several lines with the same id: its usage is counted once
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        m = d.get("message") if d.get("type") == "assistant" else None
+        if isinstance(m, dict) and m.get("id"):
+            cur = usage_by_id.setdefault(m["id"], {"in": 0, "cr": 0, "cw": 0, "out": 0})
+            for k, v in usage_of(m).items():
+                cur[k] = max(cur[k], v)
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        t = d.get("type")
+        if "timestamp" not in d:
+            continue
+        if t == "attachment":
+            # a finished background command arrives as a queued command, not as a user message
+            a = d.get("attachment") or {}
+            text = a.get("prompt") if isinstance(a.get("prompt"), str) else ""
+            if a.get("type") == "queued_command" and "<task-notification>" in text:
+                m = re.search(r"<tool-use-id>([^<]+)</tool-use-id>", text)
+                events.append(("notify", ts(d["timestamp"]), m.group(1) if m else None, None, None))
+            continue
+        if t not in ("assistant", "user"):
+            continue
+        when = ts(d["timestamp"])
+        msg = d.get("message") or {}
+        content = msg.get("content")
+        if t == "assistant":
+            mid = msg.get("id")
+            first = mid is None or mid not in seen_ids
+            seen_ids.add(mid)
+            use = usage_by_id.get(mid) or usage_of(msg)
+            out = use["out"] if first else 0
+            texts = " ".join(c.get("text", "") for c in content or [] if isinstance(c, dict)
+                             and c.get("type") == "text") if isinstance(content, list) else ""
+            err = d.get("error") if d.get("isApiErrorMessage") else None
+            limit = bool(err in LIMIT_ERRORS or (
+                (err or msg.get("model") == "<synthetic>") and LIMIT_LINE.search(texts)))
+            info = {"first": first and not err and msg.get("model") != "<synthetic>", "usage": use,
+                    "limit": limit, "err": bool(err)}
+            calls = []
+            for c in content or []:
+                if c.get("type") == "tool_use":
+                    inp = c.get("input") or {}
+                    kind = tool_kind(c.get("name", ""), inp)
+                    uses[c["id"]] = (when, kind, c.get("name"), inp)
+                    if c.get("name") == "Bash" and inp.get("run_in_background"):
+                        bg[c["id"]] = kind
+                    calls.append(c["id"])
+            events.append(("assistant", when, out, calls, info))
+        else:
+            if isinstance(content, list) and content and content[0].get("type") == "tool_result":
+                events.append(("result", when, content[0].get("tool_use_id"), None, None))
             else:
-                if isinstance(content, list) and content and content[0].get("type") == "tool_result":
-                    events.append(("result", when, content[0].get("tool_use_id"), None))
+                text = content if isinstance(content, str) else json.dumps(content)
+                m = re.search(r"<tool-use-id>([^<]+)</tool-use-id>", text or "")
+                if "<task-notification>" in (text or ""):
+                    events.append(("notify", when, m.group(1) if m else None, None, None))
                 else:
-                    text = content if isinstance(content, str) else json.dumps(content)
-                    m = re.search(r"<tool-use-id>([^<]+)</tool-use-id>", text or "")
-                    if "<task-notification>" in (text or ""):
-                        events.append(("notify", when, m.group(1) if m else None, None))
-                    else:
-                        events.append(("prompt", when, None, None))
+                    events.append(("prompt", when, None, None, text or ""))
     events.sort(key=lambda e: e[1])
     if not events:
         return None
@@ -192,6 +262,11 @@ def analyse(path):
     buckets = collections.Counter()
     idle = 0.0
     idle_at = []  # (event index, seconds)
+    idle_by = collections.Counter()
+    tot = collections.Counter()
+    peak = 0
+    rewrites = []  # the gap in seconds before each full cache rewrite
+    last_asst = None
     first_rs_idx = None
     model_by = collections.Counter()
     tokens_by = collections.Counter()
@@ -204,6 +279,18 @@ def analyse(path):
         kind, when = ev[0], ev[1]
         if kind == "assistant":
             tokens += ev[2]
+            info = ev[4]
+            if info["first"] and ctx_of(info["usage"]) > 0:
+                u = info["usage"]
+                tot["in"] += u["in"]
+                tot["cr"] += u["cr"]
+                tot["cw"] += u["cw"]
+                peak = max(peak, ctx_of(u))
+                if last_asst is not None and u["cw"] * 2 > ctx_of(u):
+                    prev_ev = events[i - 1]
+                    rewrites.append(0.0 if prev_ev[0] == "assistant"
+                                    else (prev_ev[1] - last_asst).total_seconds())
+            last_asst = when
             nxt_t = "text"
             for ev2 in events[i:]:
                 if ev2[0] != "assistant":
@@ -232,6 +319,7 @@ def analyse(path):
         if gap > IDLE_MIN * 60 and not explained(ev, events[i - 1][1], uses, bg, notify_at):
             idle += gap
             idle_at.append((i, gap))
+            idle_by[idle_cause(events, i, uses, bg, notify_at)] += gap
             buckets["idle"] += gap
             continue
         if kind == "assistant":
@@ -259,7 +347,8 @@ def analyse(path):
     start, end = events[0][1], events[-1][1]
     return {
         "agent": os.path.basename(path)[len("agent-"):-len(".jsonl")],
-        "desc": meta.get("description", ""),
+        "workflow": workflow,
+        "desc": name or (workflow + ": " if workflow else "") + meta.get("description", ""),
         "model": meta.get("model", ""),
         "start": start.isoformat(timespec="minutes"),
         "wall_min": round((end - start).total_seconds() / 60, 1),
@@ -272,6 +361,13 @@ def analyse(path):
         "tool_calls": tool_calls,
         "graph_calls": graph_calls,
         "output_tokens": tokens,
+        "input_tokens": tot["in"],
+        "cache_read_tokens": tot["cr"],
+        "cache_write_tokens": tot["cw"],
+        "peak_context": peak,
+        "cache_rewrites": len(rewrites),
+        "rewrite_gaps_min": [round(g / 60, 1) for g in rewrites],
+        "idle_by_cause_min": {c: round(idle_by[c] / 60, 1) for c in CAUSES},
         "buckets_min": {k: round(v / 60, 1) for k, v in buckets.most_common()},
         "model_before_min": {k: round(v / 60, 1) for k, v in model_by.most_common()},
         "tokens_before": dict(tokens_by.most_common()),
@@ -304,27 +400,59 @@ def grouped(b):
     return out
 
 
+def workflow_name(sessiondir, run):
+    """The name a workflow's script gives itself (`export const meta = {name: '...'`), else its run id."""
+    try:
+        with open(os.path.join(sessiondir, "workflows", run + ".json")) as wf:
+            script = json.load(wf).get("script", "")
+        m = re.search(r"\bname:\s*['\"]([^'\"]+)['\"]", script)
+        if m:
+            return m.group(1)
+    except (OSError, ValueError, AttributeError):
+        pass
+    return run
+
+
+def collect(subdir, main=True):
+    """Every agent under a `subagents/` directory: the agents of the session, the agents of workflows
+    (`workflows/<run>/agent-*.jsonl`) and, beside the directory, the session's own transcript."""
+    rows = []
+    for p in sorted(glob.glob(os.path.join(subdir, "agent-*.jsonl"))):
+        rows.append(analyse(p))
+    sessiondir = os.path.dirname(os.path.abspath(subdir.rstrip("/")))
+    for p in sorted(glob.glob(os.path.join(subdir, "workflows", "*", "agent-*.jsonl"))):
+        run = os.path.basename(os.path.dirname(p))
+        rows.append(analyse(p, workflow=workflow_name(sessiondir, run)))
+    session = sessiondir + ".jsonl"
+    if main and os.path.exists(session):
+        r = analyse(session, name="orchestrator")
+        if r:
+            r["agent"] = "orchestrator"
+            rows.append(r)
+    return [r for r in rows if r]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("dir")
     ap.add_argument("--since", default="")
     ap.add_argument("--match", default="")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--no-main", action="store_true", help="leave out the main session's transcript")
     a = ap.parse_args()
-    rows = []
-    for p in sorted(glob.glob(os.path.join(a.dir, "agent-*.jsonl"))):
-        r = analyse(p)
-        if not r or (a.since and r["start"] < a.since) or (a.match and a.match not in r["desc"]):
-            continue
-        rows.append(r)
+    rows = [r for r in collect(a.dir, main=not a.no_main)
+            if not ((a.since and r["start"] < a.since) or (a.match and a.match not in r["desc"]))]
     rows.sort(key=lambda r: r["start"])
     if a.json:
         json.dump(rows, sys.stdout, indent=1)
         return
     heads = [g for g, _ in GROUPS]
-    print("| agent | model | start | wall | active | " + " | ".join(heads)
-          + " | ws test runs | to 1st .rs edit | graph calls | tool calls | out tokens |")
-    print("|" + "---|" * (5 + len(heads) + 5))
+    cause_heads = ["idle " + c for c in CAUSES]
+    tok_heads = ["in k", "cache read M", "cache write k", "out k", "peak ctx k", "rewrites", "rewrite gaps min"]
+    cols = (["agent", "model", "start", "wall", "active"] + heads + cause_heads
+            + ["ws test runs", "to 1st .rs edit", "graph calls", "tool calls"] + tok_heads)
+    print("| " + " | ".join(cols) + " |")
+    print("|" + "---|" * len(cols))
     tot = collections.Counter()
     for r in rows:
         g = grouped(r["buckets_min"])
@@ -333,16 +461,22 @@ def main():
         for k, v in g.items():
             tot[k] += v
         tot["ws"] += r["workspace_test_runs"]
+        ic = r["idle_by_cause_min"]
+        gaps = ",".join(f"{x:g}" for x in r["rewrite_gaps_min"])
         print(f"| {r['desc']} | {r['model']} | {r['start'][5:16]} | {r['wall_min']} | {r['active_min']} | "
-              + " | ".join(f"{g[h]:.0f}" for h in heads)
+              + " | ".join(f"{g[h]:.0f}" for h in heads) + " | " + " | ".join(f"{ic[c]:.0f}" for c in CAUSES)
               + f" | {r['workspace_test_runs']} | {r['to_first_rs_edit_min']} | "
-              f"{r['graph_calls']} | {r['tool_calls']} | {r['output_tokens']} |")
+              f"{r['graph_calls']} | {r['tool_calls']} | {r['input_tokens'] / 1e3:.0f} | "
+              f"{r['cache_read_tokens'] / 1e6:.1f} | {r['cache_write_tokens'] / 1e3:.0f} | "
+              f"{r['output_tokens'] / 1e3:.0f} | {r['peak_context'] / 1e3:.0f} | {r['cache_rewrites']} | {gaps} |")
     if rows and tot["wall"]:
         print()
         print(f"Total wall {tot['wall']:.0f} min over {len(rows)} agents, of which active {tot['active']:.0f}; "
               f"whole-workspace test runs: {tot['ws']}.")
         for h in heads:
             print(f"- {h}: {tot[h]:.0f} min ({tot[h] / tot['wall']:.0%})")
+        by = {c: sum(r["idle_by_cause_min"][c] for r in rows) for c in CAUSES}
+        print("- idle by cause: " + ", ".join(f"{c} {by[c]:.0f} min" for c in CAUSES))
 
 
 if __name__ == "__main__":
