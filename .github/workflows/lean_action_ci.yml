@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: python3 scripts/check-test-weakening.py --base "$(git merge-base origin/main HEAD)"
+      - run: python3 scripts/check-test-weakening.py --base "$(git merge-base origin/main HEAD)" --since-file scripts/test-weakening-since
 
   clippy:
     name: clippy

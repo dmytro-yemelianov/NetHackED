@@ -2,6 +2,7 @@
 """Refuse a commit that weakens a test without saying so (docs/findings.md F98).
 
   check-test-weakening.py --base REV [--head REV]
+  check-test-weakening.py --base REV --since-file scripts/test-weakening-since   (what CI runs)
   check-test-weakening.py --staged --message-file PATH      (what the commit-msg hook runs)
 
 For each commit in base..head (head defaults to HEAD), in `*.rs` files, it finds:
@@ -286,10 +287,30 @@ def check_staged(message_file):
     return check_diff(head, None, trailers(msg), "staged", staged=True)
 
 
+def later_base(base, since_file):
+    """The later of base and the commit of since_file (the one that descends from the other);
+    base when neither is an ancestor of the other or the file names nothing usable."""
+    sha = ""
+    for line in open(since_file):
+        line = line.strip()
+        if line and not line.startswith("#"):
+            sha = line.split()[0]
+            break
+    since = git("rev-parse", "-q", "--verify", f"{sha}^{{commit}}", check=False).strip() if sha else ""
+    if not since:
+        return base
+    def anc(a, b):
+        return subprocess.run(["git", "merge-base", "--is-ancestor", a, b], capture_output=True).returncode == 0
+    if anc(base, since):
+        return since
+    return base
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--base")
     ap.add_argument("--head", default="HEAD")
+    ap.add_argument("--since-file", help="a file with one commit SHA: the base becomes the later of --base and it")
     ap.add_argument("--staged", action="store_true")
     ap.add_argument("--message-file")
     a = ap.parse_args(argv)
@@ -299,7 +320,8 @@ def main(argv):
                 ap.error("--staged needs --message-file")
             bad = check_staged(a.message_file)
         elif a.base:
-            bad = check_range(a.base, a.head)
+            base = later_base(a.base, a.since_file) if a.since_file else a.base
+            bad = check_range(base, a.head)
         else:
             ap.error("--base or --staged is needed")
     except (RuntimeError, OSError) as e:

@@ -175,6 +175,30 @@ class Weakening(unittest.TestCase):
         msg.write_text("work\n\nTest-change: keeps_one: gone in C\n")
         self.assertEqual(run().returncode, 0)
 
+    def test_since_file_skips_older_commits(self):
+        self.change(BASE.replace("    assert!(x > 0);\n", ""))  # old weakening, no trailer
+        self.write("scripts-since", "# the rule starts here\n" + self.rev() + "\n")
+        self.commit("since")
+        since = ["--since-file", str(self.repo / "scripts-since")]
+        self.assertEqual(self.check(*since), (0, ""))
+        self.assertEqual(self.check()[0], 1)
+        self.change(BASE.replace("    assert!(x > 0);\n", "").replace("assert_eq!(2 + 2, 4);", ""))
+        code, out = self.check(*since)
+        self.assertEqual(code, 1)
+        self.assertIn("keeps_two: assert_eq! removed", out)
+        self.assertNotIn("keeps_one", out)
+
+    def test_since_file_not_a_descendant_uses_base(self):
+        self.git("checkout", "-q", "-b", "other")
+        self.write(B, "fn x() {}\n")
+        self.commit("other")
+        sha = self.rev()
+        self.git("checkout", "-q", "main")
+        self.change(BASE.replace("    assert!(x > 0);\n", ""))
+        self.write("since", sha + "\n")
+        code, _ = self.check("--since-file", str(self.repo / "since"))
+        self.assertEqual(code, 1)
+
     def test_non_rust_files_are_ignored(self):
         self.write("notes.md", "#[ignore]\n")
         self.commit("notes")
