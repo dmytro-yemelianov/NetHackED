@@ -1423,24 +1423,34 @@ fn test_companion_pet_attacks_hostile() {
         pet_coord,
         &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     ));
+    // a pet has its edog: dog_move moves no tame monster without one but a
+    // minion (dogmove.c:1004-1006, "dog_move for non-pet?")
+    sim.newedog(_pet_id);
+    sim.initedog(_pet_id, true);
     let goblin_id = sim.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::GOBLIN,
         enemy_coord,
         &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     ));
 
-    // Deterministic setup: AC 20 guarantees the dog's d20 attack lands.
-    sim.arena.actors.get_mut(goblin_id).unwrap().ac = 20;
+    // Deterministic setup: a pet's blow hits when find_mac(goblin) + m_lev
+    // beats rnd(20) (mhitm.c:321, 441); find_mac reads the species' AC, 10
+    // for a goblin, and its armor, not the record's `ac`: a dog of level 12
+    // always hits.
+    sim.arena.actors[_pet_id].level = 12;
     let goblin_initial_hp = sim.arena.actors.get(goblin_id).unwrap().hp;
 
     // Player waits, allowing monster turn to tick
     sim.arena.actors[_pet_id].movement = 12;
     let _events = sim.step_player_action(ActionAst::Wait);
 
-    // Goblin should have taken combat damage from little dog
-    let goblin_after = sim.arena.actors.get(goblin_id).unwrap();
+    // Goblin should have taken combat damage from little dog; movemon ends
+    // with dmonsfree (mon.c:1340), so a killed goblin is gone
     assert!(
-        goblin_after.hp < goblin_initial_hp || goblin_after.is_dead,
+        sim.arena
+            .actors
+            .get(goblin_id)
+            .is_none_or(|g| g.hp < goblin_initial_hp || g.is_dead),
         "Pet must attack adjacent hostile monster"
     );
     // Player was not attacked by pet
@@ -1468,6 +1478,9 @@ fn test_companion_pet_buc_reluctance() {
         pet_coord,
         &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     ));
+    // a pet has its edog (dogmove.c:1004-1006)
+    sim.newedog(pet_id);
+    sim.initedog(pet_id, true);
 
     // Place cursed item directly in the path between pet and player
     let cursed_sword = sim.arena.spawn_item(create_item_record(
@@ -1476,24 +1489,51 @@ fn test_companion_pet_buc_reluctance() {
         Buc::Cursed,
     ));
 
-    // Wait turn: pet desires to move towards player, but detects cursed item!
+    // The hero sees the corridor: it is lit
+    let mut lit: Vec<Vec<bool>> = (0..nethacked_types::COLNO)
+        .map(|x| {
+            (0..nethacked_types::ROWNO)
+                .map(|y| sim.level.lit_at(Coord::new_unchecked(x, y)))
+                .collect()
+        })
+        .collect();
+    for y in 10..=15 {
+        lit[10][y] = true;
+    }
+    sim.level.lit = Some(lit);
+    sim.vision_recalc();
+
+    // Wait turn: pet desires to move towards player, but detects cursed item.
+    // C dog_move eschews a cursed pile only while it has an uncursed square
+    // to go to (dogmove.c:1237-1239, `uncursedcnt > 0`); in this corridor it
+    // has none, so it steps onto the pile, reluctantly, and the hero who sees
+    // it is told (dogmove.c:1298-1311). She has no memory of an object there
+    // (the test puts the sword down unseen): "something".
     sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     sim.arena.actors[pet_id].movement = 12;
     let events = sim.step_player_action(ActionAst::Wait);
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("whimpering") || text.contains("backs away"))));
+    let reluctant = |events: &[GameEvent]| {
+        events.iter().any(|e| {
+            matches!(e, GameEvent::LogMessage { text }
+                if text == "Your little dog steps reluctantly onto something.")
+        })
+    };
+    assert!(reluctant(&events), "{events:?}");
     assert_eq!(
         sim.arena.actors.get(pet_id).unwrap().coord,
-        pet_coord,
-        "Pet must not step onto cursed item floor tile"
+        cursed_tile,
+        "with no other way, the pet steps onto the cursed item"
     );
 
-    // Cleanse/un-curse the item
+    // Cleanse/un-curse the item, and the pet starts again
     if let Some(it) = sim.arena.items.get_mut(cursed_sword) {
         it.buc = Buc::Uncursed;
     }
+    sim.arena.actors[pet_id].coord = pet_coord;
 
     // Next turn: pet now willingly steps onto the uncursed item tile
-    let _events2 = sim.step_player_action(ActionAst::Wait);
+    let events2 = sim.step_player_action(ActionAst::Wait);
+    assert!(!reluctant(&events2), "{events2:?}");
     // M5a X2: the draws follow C's `fmon`, so this pet's speed credit buys it
     // two steps this turn: it crosses the tile instead of stopping on it.
     let at = sim.arena.actors.get(pet_id).unwrap().coord;
@@ -5273,7 +5313,9 @@ fn test_kill_quest_guardian_penalties() {
             name: "Indy3".to_string(),
             gender: Gender::Male,
             alignment: Alignment::Neutral,
-            pettype: Default::default(),
+            // the seed's rolls without a pet (makedog's draws, P1): the
+            // peaceful's rn2(2) below is 0 (mon.c:3664)
+            pettype: nethacked_data::PetType::None,
         },
     );
     sim.alignment_record = 10;

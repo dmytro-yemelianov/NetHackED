@@ -158,6 +158,22 @@ fn food_is_named_by_food_xname() {
     for _ in 0..10 {
         said.extend(act(&mut w, ActionAst::Wait));
     }
+    // C's turn makes monsters (allmain.c:162-168 maybe_generate_rnd_mon), and
+    // one that comes next to her stops the meal (allmain.c:505-507
+    // monster_nearby, stop_occupation: "You stop eating the newt corpse."):
+    // the hero eats on
+    for _ in 0..5 {
+        if said.contains(&"You finish eating the newt corpse.".to_string()) {
+            break;
+        }
+        let Some(idx) = w.invent().iter().position(|i| *i == corpse) else {
+            break;
+        };
+        said.extend(act(&mut w, ActionAst::Eat(idx)));
+        for _ in 0..10 {
+            said.extend(act(&mut w, ActionAst::Wait));
+        }
+    }
     assert!(
         said.contains(&"You finish eating the newt corpse.".to_string()),
         "{said:?}"

@@ -495,6 +495,10 @@ fn pet_following_hero_does_not_cut_door_diagonal() {
         c(38, 7),
         &mut rng(),
     ));
+    // a pet has its edog: dog_move moves no tame monster without one but a
+    // minion (dogmove.c:1004-1006, "dog_move for non-pet?")
+    w.newedog(pet);
+    w.initedog(pet, true);
     let mut steps = Vec::new();
     for _ in 0..60 {
         let events = w.step_player_action(ActionAst::Wait);

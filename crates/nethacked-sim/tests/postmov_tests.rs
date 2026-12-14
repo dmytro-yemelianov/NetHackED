@@ -280,7 +280,10 @@ fn a_trapped_door_explodes_under_a_monster() {
     let orc = spawn(&mut w, M::HILL_ORC, at(DOOR.0, DOOR.1));
     let dagger = drop_at(&mut w, at(DOOR.0, DOOR.1), K::DAGGER);
     w.arena.actors[orc].hp = 3;
-    tape(&mut w, &[("rnd", &[15], 3)]);
+    // mb_trapped's rnd(15) kills it, then mondied's corpse_chance draws
+    // rn2(2) for a hill orc (monmove.c:67, mon.c:3247-3248: not big, G_FREQ
+    // 2, not very small): no corpse on 1
+    tape(&mut w, &[("rnd", &[15], 3), ("rn2", &[2], 1)]);
     let (r, _) = after_step(&mut w, orc, BEHIND, MMove::Moved, hands());
     assert_eq!(r, MMove::Died);
     assert!(w.arena.actors[orc].is_dead);

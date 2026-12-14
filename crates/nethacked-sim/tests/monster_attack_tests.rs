@@ -16,7 +16,12 @@ const HERO_HP: i32 = 5000;
 /// A world with only the hero at `HERO` (AC 10, so no `rnd(-AC)` absorption),
 /// a clear room around it and a huge HP pool.
 fn arena_world(seed: u64) -> SimulationWorld {
-    let mut sim = SimulationWorld::new_with_seed(seed);
+    // the hero alone: the seeds give the draws of a game without makedog's
+    let config = nethacked_data::CharacterConfig {
+        pettype: nethacked_data::PetType::None,
+        ..Default::default()
+    };
+    let mut sim = SimulationWorld::new_with_character(seed, config);
     let pid = sim.player_id;
     sim.arena.actors.retain(|id, _| id == pid);
     sim.arena.items.clear();
@@ -218,7 +223,11 @@ fn pet_uses_mhitm_to_hit_without_plus_ten() {
     let pet_at = Coord::new_unchecked(10, 11);
     let foe_at = east(1);
     let dog = spawn(&mut sim, MonsterSpeciesId::LITTLE_DOG, pet_at);
-    sim.arena.actors.get_mut(dog).unwrap().is_tame = true;
+    // a pet, as tamedog makes one: tame, peaceful, with its edog. A tame
+    // monster that is not peaceful attacks the hero (monmove.c dochug), and
+    // dog_move moves none without an edog (dogmove.c:1004-1006)
+    sim.newedog(dog);
+    sim.initedog(dog, true);
     let goblin = spawn(&mut sim, MonsterSpeciesId::GOBLIN, foe_at);
     // C `find_mac` reads the species (goblin 10) and what it wears: a +4 plate
     // mail (7 + 4) makes it AC -1
@@ -260,8 +269,13 @@ fn pet_uses_mhitm_to_hit_without_plus_ten() {
         .mon
         .misc_worn_check = 0;
     sim.arena.actors.get_mut(dog).unwrap().level = 12;
-    let mut hits = 0;
+    let (mut hits, mut goblin) = (0, goblin);
     for _ in 0..40 {
+        // movemon ends with dmonsfree (mon.c:1340): a goblin the dog killed
+        // is gone, another stands in its place
+        if sim.arena.actors.get(goblin).is_none() {
+            goblin = spawn(&mut sim, MonsterSpeciesId::GOBLIN, foe_at);
+        }
         reset(&mut sim, goblin, foe_at);
         reset(&mut sim, dog, pet_at);
         let events = sim.step_player_action(ActionAst::Wait);

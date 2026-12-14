@@ -11,9 +11,14 @@ use rand_chacha::ChaCha8Rng;
 const HERO: Coord = Coord::new_unchecked(20, 10);
 const NEXT: Coord = Coord::new_unchecked(21, 10);
 
-/// A hero alone in an open room with an empty pack.
+/// A hero alone in an open room with an empty pack. She has no pet: the
+/// seeds below give C's draws without makedog's (P1).
 fn world(seed: u64) -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(seed);
+    let config = nethacked_data::CharacterConfig {
+        pettype: nethacked_data::PetType::None, // she is alone
+        ..Default::default()
+    };
+    let mut w = SimulationWorld::new_with_character(seed, config);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, nethacked_sim::ALL_WORN);
