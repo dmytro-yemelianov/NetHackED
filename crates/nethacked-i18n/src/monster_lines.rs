@@ -1,9 +1,11 @@
 //! The lines of what monsters do (M5a), one file per lane: `create` for a
 //! monster that comes into being, `gear` for what they wear and wield, `meal`
-//! for what they pick up and eat, `turn` for their turn, `pets` for pets.
+//! for what they pick up and eat, `turn` for their turn, `pets` for pets,
+//! `fight` for monsters against monsters.
 
 mod create;
 mod death;
+mod fight;
 mod gear;
 mod meal;
 mod pets;

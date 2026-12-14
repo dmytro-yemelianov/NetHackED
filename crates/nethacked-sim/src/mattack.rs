@@ -21,7 +21,9 @@ impl SimulationWorld {
 
     /// C `mattackm(attacker, defender)` (mhitm.c): one monster attacks
     /// another; the `M_ATTK_*` bits say what happened. Stub (M5b): today's
-    /// attack code, its result read from the two records.
+    /// attack code, its result read from the two records; at range it is a
+    /// miss, as C's melee attacks are skipped there (mhitm.c:429) and its
+    /// ranged ones (`thrwmm`, `breamm`, `spitmm`, `gazemm`) are M5b's.
     // C: mhitm.c mattackm
     pub fn mattackm(
         &mut self,
@@ -30,6 +32,10 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> MAttk {
         self.entered_stub("mattackm");
+        let (a, d) = (&self.arena.actors[attacker], &self.arena.actors[defender]);
+        if a.coord.chebyshev_distance(d.coord) > 1 {
+            return MAttk::MISS; // a pet's ranged attack (pet_ranged_attk)
+        }
         let (round, _) = self.resolve_monster_attacks(attacker, defender);
         let landed = round
             .iter()

@@ -6,7 +6,7 @@
 //! - `tame`: taming, a pet made wary, a pet abused; `sounds`: their noises;
 //! - `eat`: a pet's meal; `hunger`: its hunger; `pack`: what it carries
 //!   and fetches; `goal`: where it goes; `fight`: whom it fights;
-//!   `dogmove`: its turn.
+//!   `target`: whom it shoots at (P3); `dogmove`: its turn.
 
 mod dogmove;
 mod eat;
@@ -19,3 +19,4 @@ mod pack;
 mod race;
 mod sounds;
 mod tame;
+mod target;

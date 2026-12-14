@@ -2,9 +2,7 @@
 //! invent.c).
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
-use nethacked_data::mondata::{
-    can_teleport, control_teleport, haseyes, is_giant, is_golem, telepathic,
-};
+use nethacked_data::mondata::{can_teleport, control_teleport, haseyes, is_giant, telepathic};
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as Pm, Prop};
 use nethacked_i18n::{Fading, MealGift, Messages};
 use nethacked_types::DamageType;
@@ -147,11 +145,7 @@ impl SimulationWorld {
     /// The monster ate the flesh of a cockatrice or of Medusa.
     // C: part of m_consume_obj (mon.c); mondata.c poly_when_stoned
     fn eats_stoning(&mut self, mon: ActorId, vis: bool, events: &mut Vec<GameEvent>) {
-        let stone_golem = self.ruleset.monster_by_id(Pm::STONE_GOLEM);
-        let genod = stone_golem.is_some_and(|d| self.actor_is_genocided(&d.name));
-        let data = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
-        let other_golem = data.is_some_and(|d| is_golem(d) && d.id != Some(Pm::STONE_GOLEM));
-        if other_golem && !genod {
+        if self.poly_when_stoned(mon) {
             // not modelled: mon_to_stone (mon.c:3748): it solidifies; no golem
             // eats (M5b)
             return;

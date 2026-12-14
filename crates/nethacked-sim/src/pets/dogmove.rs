@@ -367,27 +367,4 @@ impl SimulationWorld {
             m.mon.mappearance = 0;
         }
     }
-
-    /// C `best_target(mon, forced)` (dogmove.c): the monster that a pet would
-    /// shoot at. Stub (P3): none.
-    // C: dogmove.c best_target
-    pub fn best_target(&mut self, _mon: ActorId, _forced: bool) -> Option<ActorId> {
-        self.entered_stub("best_target");
-        None
-    }
-
-    /// C `pet_ranged_attk(mon, forced)` (dogmove.c): a pet considers a ranged
-    /// attack, and makes it. `MMOVE_DIED` when it died, else `MMOVE_NOTHING`
-    /// (C's 0). Stub (P3): nothing.
-    // C: dogmove.c pet_ranged_attk
-    #[allow(clippy::ptr_arg)] // the stub keeps C's `events` vector for P3
-    pub fn pet_ranged_attk(
-        &mut self,
-        _mon: ActorId,
-        _forced: bool,
-        _events: &mut Vec<GameEvent>,
-    ) -> MMove {
-        self.entered_stub("pet_ranged_attk");
-        MMove::Nothing
-    }
 }

@@ -6,9 +6,11 @@ use nethacked_arena::{ActorId, MApType, MSpeed};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::{is_hider, regenerates};
 use nethacked_data::props::intrinsic::I_SPECIAL;
+use nethacked_types::BOLT_LIM;
 
 use super::post::MON_FLOOR;
 use crate::events::GameEvent;
+use crate::props::effects::dist2;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -39,9 +41,8 @@ impl SimulationWorld {
 
     /// C `movemon_singlemon(mon)`: the dead and those off the map, the effect
     /// of every turn, its movement, the liquid, armor to put on, hiders and
-    /// eels, then its turn.
-    // not modelled: a vault guard parked at <0,0> (gd_move, M5c); conflict,
-    // fightm (P3)
+    /// eels, a fight under conflict, then its turn.
+    // not modelled: a vault guard parked at <0,0> (gd_move, M5c)
     // C: mon.c movemon_singlemon
     fn movemon_singlemon(
         &mut self,
@@ -73,7 +74,26 @@ impl SimulationWorld {
         if self.stays_hidden(mon, events) {
             return;
         }
+        // fightm must be last: the monster may have died
+        if self.fights_in_conflict(mon, events) {
+            return;
+        }
         self.dochugw(mon, true, events);
+    }
+
+    /// Under conflict a monster that sees the hero, where she sees it and
+    /// within `BOLT_LIM`, fights its neighbour (`fightm`). Conflict does not
+    /// take effect in the first round: a monster that steps into the area
+    /// gets to swing at the hero. True when it attacked (it may have died).
+    // C: mon.c movemon_singlemon
+    fn fights_in_conflict(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let m = &self.arena.actors[mon];
+        if !self.conflict() || m.mon.iswiz || !self.m_canseeu(mon) {
+            return false;
+        }
+        let at = m.coord;
+        let near = dist2(at, self.hero_coord()) <= i64::from(BOLT_LIM * BOLT_LIM);
+        self.cansee(at) && near && self.fightm(mon, events)
     }
 
     /// After losing equipment it tries to put on a replacement; a hostile
