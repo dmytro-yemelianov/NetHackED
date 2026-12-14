@@ -6,7 +6,7 @@ use nethacked_core::level_depth;
 use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
 use nethacked_data::mondata;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
-use nethacked_data::{AttackType, DamageType, ItemKindId as K, MonsterDef, MonsterSpeciesId as M};
+use nethacked_data::{AttackType, ItemKindId as K, MonsterDef, MonsterSpeciesId as M};
 use nethacked_types::{Coord, ItemClass};
 
 use super::species::{Mndx, TAINT_AGE};
@@ -275,7 +275,7 @@ impl SimulationWorld {
     pub(crate) fn leave_kill_drop(
         &mut self,
         drop: crate::actions::wand::ports::KillDrop,
-        _events: &mut Vec<crate::events::GameEvent>,
+        _events: &mut [crate::events::GameEvent],
     ) {
         // The monster is already gone from the arena (killed by the wand),
         // so create the corpse directly from the stored defender record.
