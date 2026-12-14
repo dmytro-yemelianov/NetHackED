@@ -65,6 +65,41 @@ class StubsTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("UNLISTED meatbox", r.stdout)
 
+    def test_tests_lists_what_asserts_a_stub_was_entered(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "crates" / "nethacked-sim" / "src"
+            tests = root / "crates" / "nethacked-sim" / "tests"
+            src.mkdir(parents=True)
+            tests.mkdir(parents=True)
+            (src / "a.rs").write_text(CODE)
+            (tests / "t.rs").write_text(
+                "fn a() {\n    w.take_entered_stubs();\n    assert!(!w.take_entered_stubs().contains(&\"couldsee\"));\n}\n"
+                "fn b() {\n    assert_eq!(sim.take_entered_stubs(), [\"m_move\", \"other\"]);\n}\n"
+                "fn c() {\n    let s = w.take_entered_stubs();\n    assert!(s.contains(&\"cansee\"));\n}\n"
+                "fn d() { let x = \"cansee\"; }\n")
+            plan = root / "plan.md"
+            plan.write_text(PLAN)
+            r = subprocess.run([sys.executable, str(TOOL), "--plan", str(plan), "--root", tmp, "--tests"],
+                               capture_output=True, text=True)
+            lines = r.stdout.splitlines()
+            self.assertIn("       test crates/nethacked-sim/tests/t.rs:3", lines)
+            self.assertIn("       test crates/nethacked-sim/tests/t.rs:6", lines)
+            self.assertIn("       test crates/nethacked-sim/tests/t.rs:9", lines)  # the name on the line after the call
+            self.assertEqual(sum(l.startswith("       test") for l in lines), 3)
+            at = next(i for i, l in enumerate(lines) if "couldsee" in l and l.startswith("S1"))
+            self.assertEqual(lines[at + 1], "       test crates/nethacked-sim/tests/t.rs:3")
+            plain = subprocess.run([sys.executable, str(TOOL), "--plan", str(plan), "--root", tmp],
+                                   capture_output=True, text=True)
+            self.assertNotIn("       test ", plain.stdout)
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("stubs_mod", TOOL)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            self.assertEqual(mod.stub_tests(PLAN, root), {
+                "S1": [("couldsee", "crates/nethacked-sim/tests/t.rs:3"), ("cansee", "crates/nethacked-sim/tests/t.rs:9")],
+                "W2": [("m_move", "crates/nethacked-sim/tests/t.rs:6")]})
+
     def test_a_plan_without_a_table_says_so(self):
         r = self.run_tool("--card", "Z9")
         self.assertEqual(r.returncode, 1)

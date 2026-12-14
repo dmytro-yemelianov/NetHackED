@@ -5,7 +5,10 @@
            [--reports DIR] [--base COMMIT] [--handoff IDS] [--out FILE]
 
 Prints Markdown with, in order: task line, where, engine or API map, read once, handoffs,
-open findings, rules, report. The report's `rows:` lines have the strict form that
+open findings, rules, report. The batch ends with the commit and the report: the agent does not run
+check-lane.sh (the orchestrator runs it on the commit and sends back what fails). The report goes to
+`<worktree>/.reports/<card ids>.md`, which the common `info/exclude` ignores (the script adds the line).
+For each card, the tests that assert its stubs were entered are listed (stubs.py --tests): the card changes them. The report's `rows:` lines have the strict form that
 apply_rows.py reads: `- <table file> "<row's first cell>" -> done | 🟡 | lower: 🟡 | <note> | <evidence>`. Side effect: the engine map goes to
 ~/.cache/nethacked-<m>/maps/<cards>.md. An unknown card exits 2.
 Deterministic apart from the base commit. Standard library only.
@@ -19,6 +22,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import stubs  # noqa: E402
 MAIN = Path("/Users/dmytro/github/NetRust")
 MODELS = {"opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"}
 SESSION = "https://claude.ai/code/session_015s78VYcau5WVGVEWUUWyEE"
@@ -26,6 +31,23 @@ SECTIONS = ["Global Constraints", "Batching", "Engine map before each batch", "R
 MAP_LINES = 40
 HANDOFF_CAP = 60
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
+
+
+def exclude_reports(wt):
+    """Add `.reports/` to the common info/exclude of the worktree's repository (once)."""
+    r = run(["git", "rev-parse", "--git-common-dir"], cwd=wt)
+    if r.returncode != 0:
+        return
+    common = Path(r.stdout.strip())
+    common = common if common.is_absolute() else wt / common
+    exclude = common / "info" / "exclude"
+    try:
+        text = exclude.read_text() if exclude.exists() else ""
+        if ".reports/" not in text.splitlines():
+            exclude.parent.mkdir(parents=True, exist_ok=True)
+            exclude.write_text(text + ("" if not text or text.endswith("\n") else "\n") + ".reports/\n")
+    except OSError:
+        pass
 
 
 def fail(msg):
@@ -272,6 +294,11 @@ def main():
     w("\nThe full text of your cards (do not re-read the plan for them):\n")
     for c in dict.fromkeys(card_text[c] for c in cards):
         w(c + "\n")
+    at = stubs.stub_tests(plan.read_text(), wt if wt.is_dir() else REPO)
+    for c in cards:
+        if at.get(c):
+            w(f"Tests that assert the stubs of card {c} were entered: the card changes them to assert what the port does.\n")
+            w("\n".join(f"- `{name}`: {where}" for name, where in at[c]) + "\n")
     w("## Handoffs\n")
     before = cards_before([card_text[c] for c in cards], [c for c in a.handoff.split(",") if c])
     hand = [h for d in [reports, *others] for h in report_handoffs(d, cards, a.lane, before)]
@@ -295,7 +322,7 @@ def main():
     w("- No save migration.")
     w("- If goldens move, run `python3 scripts/update-goldens.py` and prove the cause by reverting the change that moved them.")
     w("- Batch rhythm: after each card, run the touched crates' tests, `cargo fmt` and `cargo clippy -p <crate> --all-targets -- -D warnings`, then commit. "
-      "Run `bash scripts/check-lane.sh` once at the end, on a clean tree (commit first), with `run_in_background`; the batch is done only when it passes. It checks the crates you changed and their dependents; `check-all.sh` runs on the merged tree at the gate, not in your lane. "
+      "The batch ends with the last commit and the report. Do not run `scripts/check-lane.sh`: the orchestrator runs it on your commit and sends you what fails, if anything; `check-all.sh` runs on the merged tree at the gate. "
       "After any merge, run `scripts/regen-generated.sh`. No command may run longer than five minutes in the foreground.")
     w("- Stop only what you started, by its task id (TaskStop) or its PID. Never `pkill`, `killall` or a kill by name or pattern: "
       "other lanes and other projects run the same commands on this machine.")
@@ -309,7 +336,10 @@ def main():
     w(f"Claude-Session: {SESSION}")
     w("```\n")
     w("## Report\n")
-    w(f"Write the full report to `{reports}/{joined}.md`, one section per card ({', '.join(cards)}) with:")
+    report_path = wt / ".reports" / f"{joined}.md"
+    if wt.is_dir():
+        exclude_reports(wt)
+    w(f"Write the full report to `{report_path}` (git-ignored; make the folder), one section per card ({', '.join(cards)}) with:")
     w("- `commits:` sha and subject")
     w("- `tests:` command and passed/failed counts")
     w("- `goldens:` what moved and why")
@@ -326,7 +356,7 @@ def main():
     w("- `findings:` the ids of tracker findings this batch closes (`F33, F56`), or `none`. Not a `rows:` line.")
     w("- `gaps:` each with C and Rust file:line")
     w("- `handoff:` for the next batch (at most 20 lines)\n")
-    w("Your final message is at most 15 lines: the batch result, the commits, the check-lane result, and the report path.")
+    w("Your final message is at most 15 lines: the batch result, the commits, and the report path. Commit, write the report, and stop.")
     text = "\n".join(out) + "\n"
     if a.out:
         Path(a.out).write_text(text)

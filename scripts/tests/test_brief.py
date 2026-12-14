@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests of scripts/plan/brief.py against the M3 plan."""
+import importlib.util
 import os
 import subprocess
 import sys
@@ -31,7 +32,8 @@ class BriefTests(unittest.TestCase):
         self.assertIn("## Rules", out)
         self.assertIn("scripts/update-goldens.py", out)
         rules = out.split("## Rules")[1].split("## Report")[0]
-        self.assertIn("bash scripts/check-lane.sh", rules)
+        self.assertIn("Do not run `scripts/check-lane.sh`", rules)
+        self.assertNotIn("Run `bash scripts/check-lane.sh`", rules)
         self.assertNotIn("Run `bash scripts/check-all.sh`", rules)
         for rule in ("pgrep -f cargo", "/bin/ls", "cp -RL", "<scratchpad>/s3s4/"):
             self.assertIn(rule, rules)
@@ -80,6 +82,64 @@ class BriefTests(unittest.TestCase):
         self.assertIn("Card X0 ports no C function: no engine map, no size table.", r.stdout)
         self.assertNotIn("Size of the batch", r.stdout)
         self.assertNotIn("lines of the map:", r.stdout)
+
+
+class RhythmTests(unittest.TestCase):
+    """The batch ends with the commit and the report; the report is in the worktree, git-ignored."""
+
+    def test_report_path_in_the_worktree_and_no_check_lane(self):
+        r = brief("--card", "S3,S4", "--lane", "sim", "--model", "opus", "--base", "abc1234")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rules, report = r.stdout.split("## Rules")[1].split("## Report")
+        self.assertIn("/.worktrees/sim/.reports/S3S4.md", report)
+        self.assertNotIn("nethacked-m3/reports/S3S4.md", report)
+        self.assertIn("(git-ignored", report)
+        self.assertIn("orchestrator runs it on your commit", rules)
+        self.assertNotIn("check-lane result", report)
+        self.assertIn("Commit, write the report, and stop.", report)
+
+    def test_the_report_folder_is_ignored_through_the_common_exclude(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q",
+                            "--allow-empty", "-m", "x"], check=True)
+            wt = Path(tmp) / "wt"
+            subprocess.run(["git", "-C", repo, "worktree", "add", "-q", wt], check=True)
+            spec = importlib.util.spec_from_file_location("brief_mod", BRIEF)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            mod.exclude_reports(wt)
+            mod.exclude_reports(wt)  # once
+            exclude = (repo / ".git" / "info" / "exclude").read_text().splitlines()
+            self.assertEqual(exclude.count(".reports/"), 1)
+            (wt / ".reports").mkdir()
+            (wt / ".reports" / "X.md").write_text("r\n")
+            status = subprocess.run(["git", "-C", wt, "status", "--porcelain"], capture_output=True, text=True).stdout
+            self.assertEqual(status, "")
+
+
+class StubTestsInBriefTests(unittest.TestCase):
+    def test_a_card_lists_the_tests_that_assert_its_stubs(self):
+        plan = REPO / "docs/superpowers/plans/2026-12-13-m5a-monsters.md"
+        if not plan.exists():
+            self.skipTest("no M5a plan on this branch")
+        spec = importlib.util.spec_from_file_location("stubs_mod", REPO / "scripts" / "plan" / "stubs.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        at = mod.stub_tests(plan.read_text(), REPO)
+        card = next((c for c in ("D1", "P1", "T2") if at.get(c)), None)
+        if card is None:
+            self.skipTest("no test of this checkout asserts a stub of D1, P1 or T2")
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, str(BRIEF), "--plan", str(plan), "--card", card, "--lane", "sim",
+                                "--model", "sonnet", "--base", "abc"], capture_output=True, text=True, cwd=REPO,
+                               env=dict(os.environ, HOME=tmp))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        name, where = at[card][0]
+        self.assertIn(f"Tests that assert the stubs of card {card} were entered", r.stdout)
+        self.assertIn(f"- `{name}`: {where}", r.stdout)
 
 
 class PartsTests(unittest.TestCase):
