@@ -7,8 +7,10 @@ record comes out as a brace tree with symbolic names intact. Nothing is
 compiled or executed. Every symbol is validated against the identifiers the C
 headers define; an unknown symbol aborts with its source line.
 
-Usage: c_tables.py [--check]   (writes data/nethack-5.0/*.toml: objects, monsters, ...,
-                                 and the display symbols of include/defsym.h)
+Usage: c_tables.py [--check] [--out DIR]
+    writes data/<version>/*.toml (objects, monsters, ..., and the display symbols of
+    include/defsym.h; the version folder and the C tree come from scripts/nhversion.py), or into DIR,
+    which scripts/plan/upstream_diff.py uses to compare two C trees without touching the repository
 """
 import os
 import re
@@ -17,11 +19,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# the C tree: $NETHACK_SRC (as the oracle kit reads it), else the link in the repo root
-C = Path(os.environ.get("NETHACK_SRC") or ROOT / "NetHack-5.0.0")
+sys.path.insert(0, str(ROOT / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
+# the C tree: $NETHACK_SRC (as the oracle kit reads it), else the link in the repo root (scripts/nhversion.py)
+C = nhv.tree(ROOT)
 INC = C / "include"
-OUT = ROOT / "data" / "nethack-5.0"
-C_TAG = "NetHack-5.0.0_Released"  # github.com/NetHack/NetHack tag the tree must match
+OUT = nhv.data_dir(ROOT, C)
+C_TAG = nhv.tag(C)  # github.com/NetHack/NetHack tag the tree must match
 DEFINES = ["MAIL_STRUCTURES"]  # unconditional in include/global.h
 EXPECT_OBJECTS = 463  # objects[] minus strange object, generics and terminator
 EXPECT_MONSTERS = 383
@@ -1529,14 +1533,15 @@ def main():
         **u_init_files(objs, mons, arts),
     }
     check = "--check" in sys.argv
+    out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else OUT
     stale = []
     for name, text in files.items():
-        p = OUT / name
+        p = out / name
         if check:
             if not p.exists() or p.read_text() != text:
                 stale.append(name)
         else:
-            OUT.mkdir(parents=True, exist_ok=True)
+            out.mkdir(parents=True, exist_ok=True)
             p.write_text(text)
     print(f"objects: {len(objs)}  monsters: {len(mons)}  artifacts: {len(arts)}")
     if stale:

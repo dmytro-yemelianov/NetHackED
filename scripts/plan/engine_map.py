@@ -37,10 +37,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.path.insert(0, str(REPO / "scripts"))
 sys.path.insert(0, str(REPO / "scripts" / "extract"))
 sys.path.insert(0, str(HERE))
 import c_expr  # noqa: E402
 import c_logic  # noqa: E402
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 
 DEFAULT_PLAN = "docs/superpowers/plans/2026-12-11-m3-equipment.md"
 CALLER_CAP = 15
@@ -291,10 +293,10 @@ def text_files(root, rel):
 class EngineMap:
     def __init__(self, root=REPO, src=None, index=None, messages=None, cmap=None):
         self.root = Path(root)
-        src = src or os.environ.get("NETHACK_SRC") or str(self.root / "NetHack-5.0.0")
-        self.c = CTree(self.root, src, index or self.root / "data" / "nethack-5.0" / "logic-index.json")
+        src = src or str(nhv.tree(self.root))
+        self.c = CTree(self.root, src, index or nhv.data_dir(self.root, src) / "logic-index.json")
         self.engine = Engine(self.root)
-        self.msgs = load_messages(messages or self.root / "data" / "nethack-5.0" / "logic-messages.tsv")
+        self.msgs = load_messages(messages or nhv.data_dir(self.root, src) / "logic-messages.tsv")
         mp = self.root / "scripts" / "plan" / "c_rust_map.toml"
         self.cmap = cmap or (c_expr.CMap(mp, self.root) if mp.exists() else c_expr.CMap())
         self._i18n = None
@@ -577,7 +579,7 @@ def main(argv=None):
                     help="with --card ID[,ID...]: a table of C functions, C lines (end - line + 1), with and without engine counterpart")
     ap.add_argument("--plan", default=DEFAULT_PLAN, help="the plan file --card reads (relative to --root)")
     ap.add_argument("--root", default=str(REPO), help="the tree to read (default: this repo)")
-    ap.add_argument("--src", default=None, help="the C tree (default NETHACK_SRC, else ROOT/NetHack-5.0.0)")
+    ap.add_argument("--src", default=None, help="the C tree (default NETHACK_SRC, else the default of scripts/nhversion.py)")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
     em = EngineMap(root, a.src)

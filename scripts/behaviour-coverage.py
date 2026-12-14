@@ -21,6 +21,8 @@ except ImportError:
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 sys.path.insert(0, str(ROOT / "scripts" / "extract"))
 import gen_rust  # noqa: E402  (C vocabulary -> Rust variant maps)
 
@@ -101,7 +103,7 @@ def engine_text():
 
 
 def main():
-    data = ROOT / "data" / "nethack-5.0"
+    data = nhv.data_dir(ROOT)
     mons = tomllib.loads((data / "monsters.toml").read_text())["monster"]
     objs = tomllib.loads((data / "objects.toml").read_text())["object"]
     code = engine_text()

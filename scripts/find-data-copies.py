@@ -32,6 +32,8 @@ import milestones  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 GENERATED = "crates/nethacked-data/src/generated/"
 ALLOWED = HERE / "data-copies-allowed.txt"
 MIN_ENTRIES = 4
@@ -523,14 +525,14 @@ def fmt(f):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=str(ROOT))
-    ap.add_argument("--c-root", default=None, help="NetHack-5.0.0 (default: <root>/NetHack-5.0.0)")
+    ap.add_argument("--c-root", default=None, help="the C tree (default: $NETHACK_SRC, else <root>/NetHack-5.0.0)")
     ap.add_argument("--allowed", default=str(ALLOWED))
     ap.add_argument("--by-lane", action="store_true")
     ap.add_argument("--trunk", default=None, help="default: the branch of the main checkout")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     root = Path(a.root)
-    found = find(root, Path(a.c_root) if a.c_root else root / "NetHack-5.0.0")
+    found = find(root, Path(a.c_root) if a.c_root else nhv.tree(root))
     allowed, problems = read_allowed(a.allowed)
     used = {(r, f, n) for r, f, _, n, _ in found} & allowed
     found = [f for f in found if (f[0], f[1], f[3]) not in allowed]

@@ -23,8 +23,8 @@ line without `-framework Foundation`.
 
 Environment:
 
-- `NETHACK_SRC`: the C tree (default: the `NetHack-5.0.0` link in the
-  repository root). It is only read.
+- `NETHACK_SRC`: the C tree (default: the tree `scripts/nhversion.py` names, the
+  `NetHack-5.0.0` link in the repository root). It is only read.
 - `NETHACKED_ORACLE`: the work directory (default `~/.cache/nethacked-oracle`):
   `nh/` (patched copy), `driver`, `play/` (playground), `logs/` (the raw log
   and expanded script of each trace's last recording), `build.log`.
@@ -32,7 +32,9 @@ Environment:
 `build.sh` does, in order:
 
 1. Copy `$NETHACK_SRC` to `nh/`, apply `rnglog.patch`, run
-   `sys/unix/setup.sh hints/macOS.500`. A changed patch starts this over.
+   `sys/unix/setup.sh hints/macOS.500`. A changed patch starts this over. Before it
+   applies the patch, `patch_report.py` tries each hunk alone: on a new C tree, every
+   hunk that does not apply is named with its C function and the build stops.
 2. `make fetch-lua`, once.
 3. `make -j8 WANT_LIBNH=1 all`, then `make` again: the parallel run races on
    the generated `include/nhlua.h`.

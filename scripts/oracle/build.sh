@@ -8,7 +8,9 @@
 #   play/     the playground record.py runs scenarios in
 # ORACLE_COVERAGE=1 compiles and links with clang's coverage flags (coverage.sh does,
 # in a kit folder of its own).
-# $NETHACK_SRC defaults to the NetHack-5.0.0 link in the repository root.
+# $NETHACK_SRC defaults to the C tree scripts/nhversion.py names (the link in the repository root).
+# On a new tree whose lines moved, the patch is checked hunk by hunk first (patch_report.py): each hunk
+# that does not apply is named with its C function, and the build stops there.
 set -eu
 
 if [ "$(uname -s)" != Darwin ]; then
@@ -18,7 +20,7 @@ fi
 
 KIT=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$KIT/../.." && pwd)
-SRC=${NETHACK_SRC:-$ROOT/NetHack-5.0.0}
+SRC=$(python3 "$ROOT/scripts/nhversion.py" --root "$ROOT" tree)
 ORACLE=${NETHACKED_ORACLE:-$HOME/.cache/nethacked-oracle}
 NH=$ORACLE/nh
 PLAY=$ORACLE/play
@@ -49,6 +51,8 @@ if [ ! -f "$NH/.oracle-patch" ] || [ "$(cat "$NH/.oracle-patch")" != "$stamp" ];
     echo "build.sh: copying $SRC"
     cp -R "$SRC/" "$NH"
     chmod -R u+w "$NH"   # the C tree itself is kept read-only
+    python3 "$KIT/patch_report.py" "$NH" "$KIT/rnglog.patch" ||
+        { rm -rf "$NH"; echo "build.sh: rnglog.patch does not apply to $SRC (hunks above)" >&2; exit 1; }
     (cd "$NH" && patch -s -p1 < "$KIT/rnglog.patch")
     (cd "$NH/sys/unix" && sh setup.sh hints/macOS.500 > "$ORACLE/setup.log" 2>&1)
     if [ -n "$lua_keep" ]; then
