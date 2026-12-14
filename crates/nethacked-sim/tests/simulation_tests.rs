@@ -171,8 +171,12 @@ fn test_melee_attack_action() {
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::AttackLanded { target, .. } if *target == mon_id)));
-    let mon_after = sim.arena.actors.get(mon_id).unwrap();
-    assert!(mon_after.hp < 5 || mon_after.is_dead);
+    // `movemon` ends with dmonsfree (mon.c:1340): the dead are gone
+    assert!(sim
+        .arena
+        .actors
+        .get(mon_id)
+        .is_none_or(|m| m.hp < 5 || m.is_dead));
 }
 
 #[test]
@@ -241,8 +245,8 @@ fn test_zap_wand_beam_propagation_and_damage() {
     assert!(events.iter().any(
         |e| matches!(e, GameEvent::AttackLanded { target, lethal: true, .. } if *target == mon_id)
     ));
-    let mon_after = sim.arena.actors.get(mon_id).unwrap();
-    assert!(mon_after.is_dead);
+    // `movemon` ends with dmonsfree (mon.c:1340): the dead are gone
+    assert!(sim.arena.actors.get(mon_id).is_none_or(|m| m.is_dead));
 }
 
 #[test]
@@ -810,7 +814,16 @@ fn test_monster_dijkstra_hunting() {
 
 #[test]
 fn test_floor_engraving_and_smudge() {
-    let mut sim = SimulationWorld::new_with_seed(110);
+    // no pet: a monster that is not asleep wipes the dust under it each
+    // turn (C monmove.c:734 dochug), and this seed's pet steps on the square
+    // the hero leaves
+    let mut sim = SimulationWorld::new_with_character(
+        110,
+        CharacterConfig {
+            pettype: nethacked_data::PetType::None,
+            ..Default::default()
+        },
+    );
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     let events = sim.step_player_action(ActionAst::Engrave {

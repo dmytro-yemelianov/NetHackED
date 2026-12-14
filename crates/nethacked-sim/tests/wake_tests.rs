@@ -6,7 +6,7 @@ use nethacked_arena::{ActorId, ItemLocation, MApType};
 use nethacked_core::{Engraving, EngravingMedium};
 use nethacked_data::symbols::cmap::S_hcdoor;
 use nethacked_data::{create_item_record, ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_sim::oracle::{self, replay_calls, stub_call};
+use nethacked_sim::oracle::{self, replay_calls, stub_call, Draw};
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
 use nethacked_types::{Coord, Tile};
 
@@ -85,8 +85,10 @@ fn a_struck_sleeper_wakes_and_growls() {
     assert!(said(&events, "wakes up!"), "{events:?}");
     let m = &w.arena.actors[dog];
     assert!(!m.mon.msleeping && !m.is_peaceful);
-    // the growl is P1's (sounds.c growl), and a jackal is no humanoid
-    assert!(w.take_entered_stubs().contains(&"growl"));
+    // a sleeper struck growls (mon.c wakeup -> sounds.c growl): a jackal
+    // barks, MS_BARK's verb is "growl" (growl_sound), "%s %s!" (sounds.c:416)
+    assert!(said(&events, "The jackal growls!"), "{events:?}");
+    assert!(!w.take_entered_stubs().contains(&"growl"));
 }
 
 #[test]
@@ -138,15 +140,36 @@ fn a_peaceful_gnome_flees_when_its_friend_is_struck() {
     let struck = peaceful(&mut w, M::GNOME, at(HERO.0 + 1, HERO.1));
     let friend = peaceful(&mut w, M::GNOME, at(HERO.0 + 3, HERO.1 + 2));
     w.take_entered_stubs();
+    // C's draws of peacefuls_respond for the friend (mon.c:4187, 4213,
+    // 4217): no gasp (`!rn2(5)`), `rn2(10)` beats its level 1, it flees
+    // `rn2(50) + 25` turns. The seed of `room()` no longer gives them since
+    // a new game makes its pet (P1, makedog's draws).
+    let draw = |func: &str, arg: i64, result: i64| Draw {
+        func: func.into(),
+        args: vec![arg],
+        result,
+        site: String::new(),
+    };
+    let draws = vec![draw("rn2", 5, 1), draw("rn2", 10, 5), draw("rn2", 50, 3)];
+    w.attach_tape(draws);
     let mut events = Vec::new();
     w.wakeup(struck, true, &mut events);
+    assert_eq!(w.tape_left(), 0);
     assert!(said(&events, "gets angry!"), "{events:?}");
     assert!(!w.arena.actors[struck].is_peaceful);
-    // the friend saw it: it flees when `rn2(10)` beats its level 1 (monflee,
-    // T2), and it is angry too, each costing the hero one point
+    // the friend saw it: it flees (monmove.c monflee, "%s turns to flee."),
+    // and it is angry too, each costing the hero one point; the line of
+    // monflee is its exclamation, so it does not say it gets angry
     assert!(!w.arena.actors[friend].is_peaceful);
     assert_eq!(w.alignment_record, 8);
-    assert!(w.take_entered_stubs().contains(&"monflee"));
+    let f = &w.arena.actors[friend];
+    assert!(f.is_fleeing && f.mon.mfleetim == 28, "{events:?}");
+    assert!(said(&events, "The gnome turns to flee."), "{events:?}");
+    let angry = (events.iter())
+        .filter(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("gets angry!")))
+        .count();
+    assert_eq!(angry, 1, "{events:?}");
+    assert!(!w.take_entered_stubs().contains(&"monflee"));
 }
 
 #[test]

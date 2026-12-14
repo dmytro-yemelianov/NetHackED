@@ -303,7 +303,12 @@ fn ranged_kill_gives_experience_once() {
     let m = w.arena.actors.get_mut(newt).unwrap();
     (m.coord, m.hp, m.level, m.ac) = (east, 1, 0, 8);
     let events = w.step_player_action(ActionAst::Fire(Direction::East));
-    assert!(w.arena.actors[newt].is_dead, "{:?}", lines(&events));
+    // `movemon` ends with dmonsfree (mon.c:1340): the dead are gone
+    assert!(
+        w.arena.actors.get(newt).is_none_or(|m| m.is_dead),
+        "{:?}",
+        lines(&events)
+    );
     // C experience(): 1 + m_lev^2 for a newt; u.urexp gains 4 per point.
     assert_eq!((w.progress.exp, w.progress.urexp), (1, 4));
 }
@@ -333,7 +338,7 @@ fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
         (m.coord, m.hp, m.is_peaceful, m.level, m.ac) = (east, 1, false, 5, -1);
         let urexp0 = w.progress.urexp;
         for _ in 0..100 {
-            if w.arena.actors[eel].is_dead {
+            if w.arena.actors.get(eel).is_none_or(|m| m.is_dead) {
                 break;
             }
             let pid = w.player_id;
@@ -342,7 +347,10 @@ fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
             (w.hero.base_hp, w.hero.base_max_hp) = (500, 500);
             w.step_player_action(ActionAst::MeleeAttack(east));
         }
-        assert!(w.arena.actors[eel].is_dead, "the eel lives");
+        assert!(
+            w.arena.actors.get(eel).is_none_or(|m| m.is_dead),
+            "the eel lives"
+        );
         let want = if breathing { 50 } else { 1050 };
         // more_experienced: u.urexp gains 4 per point (pluslvl caps u.uexp).
         assert_eq!(w.progress.urexp - urexp0, 4 * want, "breathing {breathing}");
