@@ -11,11 +11,9 @@ use nethacked_i18n::{InLava, Messages};
 use nethacked_types::Tile;
 
 use crate::events::GameEvent;
+use crate::mdeath::XKILL_NOMSG;
 use crate::monmove::{RLOC_MSG, RLOC_NOMSG};
 use crate::world::{say, SimulationWorld};
-
-/// C `XKILL_NOMSG` (hack.h): no "You kill it!".
-const XKILL_NOMSG: u32 = 0x01;
 
 /// Where the monster is, as C `minliquid_core` asks.
 #[derive(Debug, Clone, Copy)]

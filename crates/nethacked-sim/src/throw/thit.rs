@@ -10,14 +10,12 @@ use nethacked_types::{ItemClass, Skill};
 use super::Shot;
 use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
+use crate::makemon::STRAT_WAITMASK;
 use crate::mon_types::DogFood;
 use crate::uhitm::Hmon;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_missile, is_weptool, Target, WeaponObj};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
-
-/// C `STRAT_WAITMASK` (monst.h:179): `STRAT_CLOSE | STRAT_WAITFORU`.
-const STRAT_WAITMASK: u32 = 0x1000_0000 | 0x2000_0000;
 
 /// C `msize` (MZ_TINY 0 .. MZ_HUGE 4, MZ_GIGANTIC 7).
 fn msize(size: MonsterSize) -> i32 {

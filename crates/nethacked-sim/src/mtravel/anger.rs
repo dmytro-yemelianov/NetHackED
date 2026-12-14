@@ -7,8 +7,8 @@ use nethacked_data::mondata::{humanoid, mindless};
 use nethacked_data::{MonsterSpeciesId as M, Prop};
 use nethacked_i18n::Messages;
 
-use super::wake::STRAT_WAITMASK;
 use crate::events::GameEvent;
+use crate::makemon::STRAT_WAITMASK;
 use crate::mkobj::species::little_to_big;
 use crate::peace::is_temple_priest;
 use crate::world::{say, SimulationWorld};

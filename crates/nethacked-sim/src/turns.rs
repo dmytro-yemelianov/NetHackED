@@ -53,6 +53,9 @@ impl SimulationWorld {
     /// Both sides are out of movement: allot it again and run the turn
     /// (C allmain.c moveloop_core, "once-per-turn things").
     fn new_turn(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
+        // Clear corpse_chance_called at the start of each turn (C resets
+        // the corpse chance state each turn).
+        self.corpse_chance_called.clear();
         // C mvl_wtcap: the burden after the monsters moved, for the turn.
         let wtcap = self.hero_encumbrance();
         self.allot_movement(wtcap, events);

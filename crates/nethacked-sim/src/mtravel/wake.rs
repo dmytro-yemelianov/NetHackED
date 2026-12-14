@@ -8,13 +8,10 @@ use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 
 use crate::events::GameEvent;
-use crate::makemon::{STRAT_APPEARMSG, STRAT_CLOSE, STRAT_WAITFORU};
+use crate::makemon::{STRAT_APPEARMSG, STRAT_WAITFORU, STRAT_WAITMASK};
 use crate::props::effects::dist2;
 use crate::sight::is_lightblocker_mappear;
 use crate::world::{say, SimulationWorld};
-
-/// C `STRAT_WAITMASK` (monst.h:179): it waits for the hero.
-pub(crate) const STRAT_WAITMASK: u32 = STRAT_CLOSE | STRAT_WAITFORU;
 
 impl SimulationWorld {
     /// C `wakeup(mtmp, via_attack)` (mon.c:4333): `mon` wakes with its line,

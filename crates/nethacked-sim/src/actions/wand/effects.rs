@@ -200,6 +200,7 @@ pub(super) fn killed<E>(
         return Ok(objects.defer_kill_drop(KillDrop {
             defender,
             artifact: None,
+            wand_oid: None,
         })?);
     }
     hero.record_kill()?;
