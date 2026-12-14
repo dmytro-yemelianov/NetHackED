@@ -269,6 +269,21 @@ def run_tables(tree, out):
     return None if p.returncode == 0 else (p.stderr.strip().splitlines() or p.stdout.strip().splitlines() or ["failed"])[-1]
 
 
+SRC_REF = re.compile(r"^([\w/.-]+\.[ch]):\d+(?:-\d+)?$")
+
+
+def plain(v):
+    """The value without the line numbers of its `file.c:123` references: a table moves when C lines move."""
+    if isinstance(v, str):
+        m = SRC_REF.match(v)
+        return m.group(1) if m else v
+    if isinstance(v, list):
+        return [plain(x) for x in v]
+    if isinstance(v, dict):
+        return {k: plain(x) for k, x in v.items()}
+    return v
+
+
 def rows_by_key(table):
     out = {}
     for i, r in enumerate(table):
@@ -287,13 +302,20 @@ def data_changes(old_dir, new_dir, cap=40):
             continue
         if po.read_bytes() == pn.read_bytes():
             continue
-        do, dn = tomllib.loads(po.read_text()), tomllib.loads(pn.read_text())
+        do, dn = plain(tomllib.loads(po.read_text())), plain(tomllib.loads(pn.read_text()))
+        if do == dn:
+            continue  # only the line numbers of the C references moved
         lines = []
         for key in sorted(set(do) | set(dn)):
             vo, vn = do.get(key), dn.get(key)
             if vo == vn:
                 continue
             if isinstance(vo, list) and isinstance(vn, list) and all(isinstance(r, dict) for r in vo + vn):
+                if not all("id" in r or "name" in r for r in vo + vn):  # rows without a key: a row added or removed
+                    ro, rn = [json.dumps(r, sort_keys=True) for r in vo], [json.dumps(r, sort_keys=True) for r in vn]
+                    lines += [f"[{key}] removed: {r[:90]}" for r in ro if r not in rn]
+                    lines += [f"[{key}] added: {r[:90]}" for r in rn if r not in ro]
+                    continue
                 ro, rn = rows_by_key(vo), rows_by_key(vn)
                 for k in sorted(set(ro) | set(rn)):
                     if k not in rn:
