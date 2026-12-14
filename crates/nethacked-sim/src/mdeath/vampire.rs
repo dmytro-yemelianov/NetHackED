@@ -52,7 +52,9 @@ impl SimulationWorld {
         super::save::set_mon_min_mhpmax(m, 10);
         (m.hp, m.is_dead) = (m.max_hp, false);
         // not modelled: a vampire that holds or engulfs the hero (M5b)
-        if !self.newcham(mon, Some(mndx), 0, events) {
+        // not modelled: a vampire killed in the monsters' turn rises with
+        // svc.context.mon_moving (mondead has no flag)
+        if !self.newcham(mon, Some(mndx), 0, false, events) {
             return (self.arena.actors[mon].hp > 0, false);
         }
         let now = self.monsndx(mon);

@@ -85,8 +85,15 @@ impl SimulationWorld {
 
     /// C `m_consume_obj(mon, otmp)`: `mon` consumes an object; it may heal,
     /// grow up, change its shape or die of it. `meating` is not changed.
+    /// `mon_moving` is C's `svc.context.mon_moving`, for [`Self::newcham`].
     // C: mon.c m_consume_obj
-    pub fn m_consume_obj(&mut self, mon: ActorId, otmp: ItemId, events: &mut Vec<GameEvent>) {
+    pub fn m_consume_obj(
+        &mut self,
+        mon: ActorId,
+        otmp: ItemId,
+        mon_moving: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         let m = &self.arena.actors[mon];
         let ispet = m.is_tame;
         // non-pet: Heal up to the object's weight in hp
@@ -105,7 +112,7 @@ impl SimulationWorld {
             let mut all = self.ruleset.monsters.iter();
             let to = all.position(|d| d.id == slime).filter(|_| meal.slimer);
             let flags = if vis { NC_SHOW_MSG } else { NO_NC_FLAGS };
-            self.newcham(mon, to, flags, events);
+            self.newcham(mon, to, flags, mon_moving, events);
         }
         if meal.grow {
             let m = &self.arena.actors[mon];

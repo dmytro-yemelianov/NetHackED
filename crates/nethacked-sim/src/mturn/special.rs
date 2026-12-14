@@ -257,7 +257,7 @@ impl SimulationWorld {
         let meating = self.eaten_stat(0, otmp);
         self.arena.actors[mon].mon.meating = meating as i32;
         self.extract_from_minvent(mon, otmp, true, true, events);
-        self.m_consume_obj(mon, otmp, events);
+        self.m_consume_obj(mon, otmp, true, events);
         0
     }
 

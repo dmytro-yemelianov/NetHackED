@@ -219,7 +219,7 @@ X1 adds state and seams. Every default keeps today's behaviour; no golden moves.
 | `mpickstuff(mon, events) -> bool`; `meatmetal`, `meatobj`, `meatcorpse`, `meatbox` (C: 0, 1 or 2; 2 is a dead monster; meatbox takes the box) | G3 | `false` |
 | `mondead(mon, events)`, `mondied(mon, events)`, `xkilled(mon, flags, events)`, `mongone(mon, events)` | D1 | today's death; today's removal |
 | `healmon(mon, amt, overheal)` | D1 | adds up to the maximum |
-| `newcham(mon, to: Option<Mndx>, flags, events) -> bool`, `grow_up(mon, victim, events)`, `pm_to_cham(species) -> Option<Mndx>` | D2 | `false`, nothing, `None` |
+| `newcham(mon, to: Option<Mndx>, flags, mon_moving, events) -> bool`, `grow_up(mon, victim, events)`, `pm_to_cham(species) -> Option<Mndx>` | D2 | `false`, nothing, `None` |
 | `rloc(mon, flags, events) -> bool`, `mnexto(mon, flags, events)` | V1 | today's `teleport_theft_attacker` |
 | `tele_restrict(mon, events) -> bool` | V1 | today's, moved from `throw/unicorn.rs` |
 | `wakeup(mon, via_attack, events)`, `hideunder(mon, events) -> bool`, `maybe_unhide_at(c, events)` | V2 | today's anger; `false`; nothing |

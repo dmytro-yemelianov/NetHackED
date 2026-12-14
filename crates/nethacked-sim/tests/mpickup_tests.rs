@@ -569,7 +569,7 @@ fn from_another_eater_the_contents_spill_out() {
     let mut w = hero();
     let orc = monster(&mut w, "hill orc", 11);
     let sack = lay_sack(&mut w, orc);
-    let lines = said(&mut w, |w, ev| w.m_consume_obj(orc, sack, ev));
+    let lines = said(&mut w, |w, ev| w.m_consume_obj(orc, sack, true, ev));
     assert_eq!(lines, ["The sack's contents spill out onto the floor."]);
     assert_eq!(floor(&w, orc), [K::DAGGER, K::ARROW].map(Some));
 }
@@ -623,7 +623,7 @@ fn consume(w: &mut SimulationWorld, name: &str, kind: K, species: Option<&str>) 
     let m = &mut w.arena.actors[mon];
     (m.hp, m.max_hp) = (3, 40);
     (m.mon.mcansee, m.mon.mblinded) = (false, 9);
-    let lines = said(w, |w, ev| w.m_consume_obj(mon, id, ev));
+    let lines = said(w, |w, ev| w.m_consume_obj(mon, id, true, ev));
     assert!(!w.arena.items.contains_key(id));
     Meal { mon, lines }
 }
@@ -867,7 +867,7 @@ fn a_pet_eats_a_mimic() {
     let pet = at_table(&mut w, "housecat");
     let id = lay_corpse(&mut w, pet, "SMALL_MIMIC");
     tape(&mut w, &[FRAIL, ("rn2", 9, 8)]);
-    let lines = said(&mut w, |w, ev| w.m_consume_obj(pet, id, ev));
+    let lines = said(&mut w, |w, ev| w.m_consume_obj(pet, id, true, ev));
     assert_eq!(
         lines,
         ["You see a tripe ration appear where your housecat was!"]
@@ -903,7 +903,7 @@ fn the_lines_are_ukrainian_too() {
         lay(w, orc, K::DAGGER);
         w.mpickstuff(orc, ev);
         let sack = lay_sack(w, orc);
-        w.m_consume_obj(orc, sack, ev);
+        w.m_consume_obj(orc, sack, true, ev);
         for prop in [
             Prop::FireRes,
             Prop::ColdRes,
@@ -918,7 +918,7 @@ fn the_lines_are_ukrainian_too() {
             w.arena.actors[orc].mon.mblinded,
         ) = (false, 9);
         let carrot = lay(w, orc, K::CARROT);
-        w.m_consume_obj(orc, carrot, ev);
+        w.m_consume_obj(orc, carrot, true, ev);
     });
     lines.extend(eats_stalker(&mut w, orc));
     assert_eq!(lines.len(), 10, "{lines:?}");

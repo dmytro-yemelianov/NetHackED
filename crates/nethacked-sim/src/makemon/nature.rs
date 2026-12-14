@@ -92,7 +92,9 @@ impl SimulationWorld {
             let own = self.ruleset.monsters[cham].actor_species();
             self.arena.actors[mon].mon.cham = Some(own);
             // Vlad stays in his normal shape so he can carry the Candelabrum
-            if !vlad && self.newcham(mon, None, 0, events) {
+            // not modelled: a shapeshifter made in the monsters' turn
+            // (msummon, M5c), which sees svc.context.mon_moving
+            if !vlad && self.newcham(mon, None, 0, false, events) {
                 birth.allow_minvent = false;
             }
         } else if def.id == Some(M::WIZARD_OF_YENDOR) {

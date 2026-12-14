@@ -61,8 +61,9 @@ impl SimulationWorld {
 
     /// C `dog_eat(mtmp, obj, x, y, devour)`: `mon` eats `obj`, which lies
     /// where it stands; `from` is where it stood at the start of its turn.
-    /// One of a stack of food, all of anything else. 2 if it died of it, else
-    /// 1.
+    /// One of a stack of food, all of anything else. 2 if it died of it,
+    /// else 1. `mon_moving` is C's `svc.context.mon_moving`: its own move,
+    /// or the hero's food that tames it.
     // not modelled: the price of eaten goods (costly_alteration, "That %s
     // will cost you", M5c)
     // C: dogmove.c dog_eat
@@ -72,6 +73,7 @@ impl SimulationWorld {
         obj: ItemId,
         from: Coord,
         devour: bool,
+        mon_moving: bool,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         let moves = self.scheduler.turn as i64;
@@ -95,7 +97,7 @@ impl SimulationWorld {
             obj
         };
         self.tell_meal(mon, obj, from, devour, events);
-        self.after_meal(mon, obj, events);
+        self.after_meal(mon, obj, mon_moving, events);
         if self.arena.actors[mon].hp == 0 {
             2
         } else {
@@ -177,7 +179,13 @@ impl SimulationWorld {
     /// After the line: a rust monster spits out what does not rust, any other
     /// pet eats it; its training grows by food the hero handled.
     // C: dogmove.c dog_eat
-    fn after_meal(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+    fn after_meal(
+        &mut self,
+        mon: ActorId,
+        obj: ItemId,
+        mon_moving: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         let rust = self.mdat(mon).and_then(|d| d.id) == Some(M::RUST_MONSTER);
         if rust && self.arena.items[obj].proofed {
             // the object's rustproofing is gone now
@@ -204,6 +212,6 @@ impl SimulationWorld {
                 }
             }
         }
-        self.m_consume_obj(mon, obj, events);
+        self.m_consume_obj(mon, obj, mon_moving, events);
     }
 }

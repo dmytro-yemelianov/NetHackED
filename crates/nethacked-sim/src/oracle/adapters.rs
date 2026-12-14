@@ -127,7 +127,8 @@ fn makemon(w: &mut SimulationWorld, a: &CallArgs) -> CallOutcome {
 fn newcham(w: &mut SimulationWorld, a: &CallArgs) -> CallOutcome {
     let mut ev = Vec::new();
     let to = a.mndx(w, "mdat");
-    let r = w.newcham(mon(a), to, a.int("ncflags") as u32, &mut ev);
+    // the trace does not say svc.context.mon_moving
+    let r = w.newcham(mon(a), to, a.int("ncflags") as u32, false, &mut ev);
     done(CallRet::Int(r as i64), ev)
 }
 

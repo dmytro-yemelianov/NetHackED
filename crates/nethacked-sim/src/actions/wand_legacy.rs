@@ -797,7 +797,7 @@ fn polymorph_after_zap(
     });
     let flags = crate::mdeath::NC_SHOW_MSG | crate::mdeath::NC_VIA_WAND_OR_SPELL;
     for mon in changed.collect::<Vec<_>>() {
-        world.newcham(mon, None, flags, events);
+        world.newcham(mon, None, flags, false, events); // the hero's zap
     }
 }
 

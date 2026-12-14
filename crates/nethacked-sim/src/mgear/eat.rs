@@ -114,7 +114,7 @@ impl SimulationWorld {
             }
             let owt = self.arena.items[otmp].weight;
             self.arena.actors[mon].mon.meating = (owt / 2 + 1) as i32;
-            self.m_consume_obj(mon, otmp, events);
+            self.m_consume_obj(mon, otmp, true, events); // in its own move
             if self.arena.actors[mon].is_dead {
                 return EatResult::Died;
             }
@@ -251,7 +251,7 @@ impl SimulationWorld {
         } else {
             self.you_hear_a_meal(MealSound::Slurping, events);
         }
-        self.m_consume_obj(mon, otmp, events);
+        self.m_consume_obj(mon, otmp, true, events); // in its own move
     }
 
     /// C `meatcorpse(mon)`: a purple worm or another corpse eater eats one
@@ -289,7 +289,7 @@ impl SimulationWorld {
             } else {
                 self.you_hear_a_meal(MealSound::Masticating, events);
             }
-            self.m_consume_obj(mon, otmp, events);
+            self.m_consume_obj(mon, otmp, true, events); // in its own move
             return EatResult::Ate;
         }
         EatResult::Nothing

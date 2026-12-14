@@ -145,7 +145,7 @@ impl SimulationWorld {
         self.place_object(obj, at);
         // eating might have killed it, which does not matter here: the object
         // is gone
-        self.dog_eat(mon, obj, at, false, events);
+        self.dog_eat(mon, obj, at, false, false, events); // the hero's food
         true
     }
 
@@ -192,7 +192,7 @@ impl SimulationWorld {
             let at = self.arena.actors[mon].coord;
             self.place_object(food, at);
             // it might grow into a larger, genocided monster
-            if self.dog_eat(mon, food, at, true, events) == 2 {
+            if self.dog_eat(mon, food, at, true, false, events) == 2 {
                 return true; // oops, it died
             }
         }

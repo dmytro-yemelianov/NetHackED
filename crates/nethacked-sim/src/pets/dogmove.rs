@@ -321,7 +321,7 @@ impl SimulationWorld {
         self.mon_track_add(mon, om);
         // it must know that it eats before it moves, and eats after
         if let Some(obj) = c.eat {
-            if self.dog_eat(mon, obj, om, false, events) == 2 {
+            if self.dog_eat(mon, obj, om, false, true, events) == 2 {
                 return MMove::Died;
             }
         }

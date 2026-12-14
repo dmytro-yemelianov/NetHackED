@@ -41,15 +41,16 @@ impl SimulationWorld {
     /// random (20 tries); its sex may change, its points keep their share,
     /// then light, invisibility, hiding, the armor that bursts, falls off
     /// or stays, the weapon it can no longer hold. False when nothing
-    /// changed. Not modelled: `context.mon_moving`, a new form's look for
-    /// the hero and its fear (set_apparxy, monflee), as the engine always
-    /// changes a monster as in the hero's move.
+    /// changed. `mon_moving` is C's `svc.context.mon_moving`: in the
+    /// monsters' turn the new form looks for the hero again and may fear
+    /// her square.
     // C: mon.c newcham
     pub fn newcham(
         &mut self,
         mon: ActorId,
         to: Option<Mndx>,
         flags: u32,
+        mon_moving: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let Some(olddata) = self.monsndx(mon) else {
@@ -92,7 +93,27 @@ impl SimulationWorld {
             self.newcham_line(mon, oldname, before.seenorsensed, events);
         }
         self.newcham_after(mon, mdat, &before, events);
+        if mon_moving {
+            self.newcham_takes_stock(mon, events);
+        }
         true
+    }
+
+    /// C `newcham` in the monsters' turn: the old form might not have been
+    /// affected by Elbereth but perhaps the new form is.
+    // C: part of newcham (mon.c)
+    fn newcham_takes_stock(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        // give it a new chance to pinpoint the hero's location
+        if self.mux(mon) != self.hero_coord() {
+            self.set_apparxy(mon);
+        }
+        // if the hero is on Elbereth or a scare monster scroll, the new form
+        // might become scared
+        let mu = self.mux(mon);
+        if !self.arena.actors[mon].is_peaceful && self.onscary(mu, mon) && self.monnear(mon, mu) {
+            let fleetime = self.rn1(9, 2); // 2..10 turns
+            self.monflee(mon, fleetime, true, true, events);
+        }
     }
 
     /// C `newcham`'s refusals for one that is no shapeshifter: a Rider, a
@@ -274,7 +295,9 @@ impl SimulationWorld {
         } else {
             false
         };
-        if dochng && self.newcham(mon, ptr, NC_SHOW_MSG, events) && self.is_vampshifter(mon) {
+        // m_calcdistress runs after the monsters' turn: mon_moving is off
+        if dochng && self.newcham(mon, ptr, NC_SHOW_MSG, false, events) && self.is_vampshifter(mon)
+        {
             // for vampshift, override the 10% chance for sex change
             let d = self.mon_data(mon).expect("a species");
             if !mondata::is_male(d) && !mondata::is_female(d) && !mondata::is_neuter(d) {
@@ -331,7 +354,9 @@ impl SimulationWorld {
     pub fn normal_shape(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if let Some(mcham) = self.cham_of(mon) {
             let mcan = self.arena.actors[mon].is_cancelled;
-            self.newcham(mon, Some(mcham), NC_SHOW_MSG, events);
+            // rescham and restore_cham are the hero's (her protection, her
+            // arrival); not modelled: a monster's cancellation (M5b)
+            self.newcham(mon, Some(mcham), NC_SHOW_MSG, false, events);
             self.arena.actors[mon].mon.cham = None;
             // newcham() may uncancel a polymorphing monster; override that
             if mcan {

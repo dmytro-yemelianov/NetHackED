@@ -186,7 +186,7 @@ impl SimulationWorld {
         }
         let flags = if domsg { NC_SHOW_MSG } else { NO_NC_FLAGS };
         // display_nhwindow(WIN_MESSAGE): the line is shown at once anyway
-        self.newcham(mon, Some(to), flags, events)
+        self.newcham(mon, Some(to), flags, true, events) // in its own move
     }
 
     /// C's `ptr` at the meals: what the species eats and whether it hides.

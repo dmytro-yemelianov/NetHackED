@@ -165,7 +165,7 @@ impl SimulationWorld {
         if (edible <= DogFood::Cadaver || (starving && edible == DogFood::Accfood))
             && self.could_reach_item(mon, here)
         {
-            return self.dog_eat(mon, obj, here, false, events);
+            return self.dog_eat(mon, obj, here, false, true, events);
         }
         let carryamt = self.can_carry(mon, obj);
         let cursed = self.arena.items[obj].buc == Buc::Cursed;

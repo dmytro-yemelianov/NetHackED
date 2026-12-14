@@ -89,18 +89,52 @@ fn a_chameleon_changes_and_keeps_its_share_of_points() {
     (m.hp, m.max_hp) = (6, 12);
     let to = mndx(&w, Pm::JACKAL);
     let lines = said(&mut w, |w, ev| {
-        assert!(w.newcham(cham, Some(to), NC_SHOW_MSG, ev))
+        assert!(w.newcham(cham, Some(to), NC_SHOW_MSG, false, ev))
     });
     assert_eq!(lines, ["The chameleon turns into a jackal!"]);
     assert_eq!(species(&w, cham), Pm::JACKAL);
     let m = &w.arena.actors[cham];
     assert_eq!(m.hp, m.max_hp / 2, "half of {}", m.max_hp);
     assert!(m.mon.cham.is_some(), "it is still a chameleon");
-    assert!(
-        !said(&mut w, |w, ev| assert!(!w.newcham(cham, Some(to), 0, ev)))
-            .iter()
-            .any(|_| true)
-    );
+    assert!(!said(&mut w, |w, ev| assert!(!w.newcham(
+        cham,
+        Some(to),
+        0,
+        false,
+        ev
+    )))
+    .iter()
+    .any(|_| true));
+}
+
+// C: mon.c:5520-5532 (in the monsters' turn, `svc.context.mon_moving`, the
+// new form looks for the hero again and may fear her square: monflee for
+// rn1(9, 2) turns, "%s turns to flee."); in the hero's move it does not
+#[test]
+fn a_new_form_fears_elbereth_in_its_own_move() {
+    for mon_moving in [false, true] {
+        let mut w = hero();
+        let here = w.hero_coord();
+        let elbereth =
+            nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust(8));
+        w.level.set_engraving(here, elbereth);
+        // a human is not scared of Elbereth; a jackal is (monmove.c onscary)
+        let man = monster(&mut w, "Woodland-elf", 11);
+        let m = &mut w.arena.actors[man].mon;
+        (m.mux, m.muy) = (here.x as i16, here.y as i16);
+        let to = mndx(&w, Pm::JACKAL);
+        let lines = said(&mut w, |w, ev| {
+            assert!(w.newcham(man, Some(to), 0, mon_moving, ev))
+        });
+        let m = &w.arena.actors[man];
+        if mon_moving {
+            assert!(m.is_fleeing, "{lines:?}");
+            assert!((2..=10).contains(&m.mon.mfleetim), "{}", m.mon.mfleetim);
+            assert_eq!(lines, ["The jackal turns to flee."]);
+        } else {
+            assert!(!m.is_fleeing && lines.is_empty(), "{lines:?}");
+        }
+    }
 }
 
 // C: mon.c:2899-2941 vamprises
@@ -130,14 +164,18 @@ fn armor_bursts_on_a_giant_and_falls_off_a_mouse() {
     w.arena.actors[orc].sex = Some(nethacked_arena::ActorSex::Male);
     let mail = give_worn(&mut w, orc, K::RING_MAIL, Buc::Uncursed, 0, WornMask::W_ARM);
     let to = mndx(&w, Pm::HILL_GIANT);
-    let lines = said(&mut w, |w, ev| assert!(w.newcham(orc, Some(to), 0, ev)));
+    let lines = said(&mut w, |w, ev| {
+        assert!(w.newcham(orc, Some(to), 0, false, ev))
+    });
     assert_eq!(lines, ["The hill giant breaks out of his armor!"]);
     assert!(w.arena.items.get(mail).is_none(), "the armor is gone");
 
     let orc = monster(&mut w, "hill orc", 12);
     let mail = give_worn(&mut w, orc, K::RING_MAIL, Buc::Uncursed, 0, WornMask::W_ARM);
     let to = mndx(&w, Pm::SEWER_RAT);
-    let lines = said(&mut w, |w, ev| assert!(w.newcham(orc, Some(to), 0, ev)));
+    let lines = said(&mut w, |w, ev| {
+        assert!(w.newcham(orc, Some(to), 0, false, ev))
+    });
     assert_eq!(lines, ["The sewer rat's armor falls around it!"]);
     let at = w.arena.actors[orc].coord;
     assert_eq!(
@@ -161,7 +199,9 @@ fn a_mummy_wrapping_stays_on_a_giant() {
         WornMask::W_ARMC,
     );
     let to = mndx(&w, Pm::HILL_GIANT);
-    said(&mut w, |w, ev| assert!(w.newcham(mummy, Some(to), 0, ev)));
+    said(&mut w, |w, ev| {
+        assert!(w.newcham(mummy, Some(to), 0, false, ev))
+    });
     assert_eq!(w.arena.items[wrap].obj.owornmask, WornMask::W_ARMC.bits());
 }
 
