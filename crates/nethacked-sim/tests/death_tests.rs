@@ -280,6 +280,37 @@ fn an_amulet_saves_a_monster_once() {
     assert_eq!(w.arena.actors[orc].hp, 0);
 }
 
+// C: mon.c:2870-2871 (lifesaved_monster: a saved pet is wary, wary_dog),
+// dog.c:1319, 1336 wary_dog (its master killed it, edog->killed_by_u: no longer tame;
+// abuse 0, so !rn2(1) leaves it peaceful)
+#[test]
+fn a_pet_its_master_killed_is_wary_when_its_amulet_saves_it() {
+    let (mut w, orc) = hero_and("hill orc");
+    w.newedog(orc);
+    w.initedog(orc, true);
+    give_worn(
+        &mut w,
+        orc,
+        K::AMULET_OF_LIFE_SAVING,
+        Buc::Uncursed,
+        0,
+        WornMask::W_AMUL,
+    );
+    let lines = said(&mut w, |w, ev| w.xkilled(orc, XKILL_GIVEMSG, ev));
+    let m = &w.arena.actors[orc];
+    assert!(m.hp > 0 && !m.is_dead, "{lines:?}");
+    assert_eq!((m.tameness, m.is_tame, m.is_peaceful), (0, false, true));
+    let tail = &lines[lines.len() - 2..];
+    assert_eq!(
+        tail,
+        [
+            "The hill orc seems unable to look you in the eye.",
+            "The hill orc is no longer tame.",
+        ],
+        "{lines:?}"
+    );
+}
+
 // C: mon.c:2875-2881 (a genocided species dies again), mon.c:3557-3560
 // ("Maybe not..." only for one the hero does not see)
 #[test]
