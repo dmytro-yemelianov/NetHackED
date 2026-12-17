@@ -21,6 +21,9 @@ use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 #[cfg(feature = "owner-runtime")]
 use serde_json::Value;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// Capacity with Str 16 / Con 16: `25 * (16 + 16) + 50` (hack.c weight_cap).
 const CAP: u32 = 850;
@@ -28,7 +31,7 @@ const CAP: u32 = 850;
 /// Unpolymorphed hero under `Locale::En` carrying exactly one item of weight
 /// 0, so the tier starts (and was last reported) unencumbered.
 fn world() -> (SimulationWorld, ItemId) {
-    let mut world = SimulationWorld::new_with_seed(2649);
+    let mut world = one_hero::new(2649);
     world.locale = Locale::En;
     world.hero.polymorph = None;
     world.arena.items.clear();

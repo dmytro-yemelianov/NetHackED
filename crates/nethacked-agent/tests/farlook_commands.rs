@@ -14,6 +14,9 @@ use nethacked_types::{Coord, DoorState, ItemClass, Locale};
 #[allow(dead_code)] // the pile of `object-menus` is not for these tests
 mod object_menus;
 use object_menus::{hero, new_object, said, show};
+#[allow(dead_code)]
+#[path = "../../nethacked-sim/tests/support/one_hero.rs"]
+mod one_hero;
 
 fn at(x: usize, y: usize) -> Coord {
     Coord::new_unchecked(x, y)

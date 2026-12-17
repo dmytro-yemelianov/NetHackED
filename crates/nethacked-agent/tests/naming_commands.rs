@@ -18,6 +18,9 @@ mod object_menus;
 use object_menus::{
     ask, counted, hero, new_object, of_prompt, packed, pick, said, show, shown, stage,
 };
+#[allow(dead_code)]
+#[path = "../../nethacked-sim/tests/support/one_hero.rs"]
+mod one_hero;
 
 const CALL: Command = Command::Call;
 

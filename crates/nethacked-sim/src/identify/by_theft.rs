@@ -59,7 +59,7 @@ impl SimulationWorld {
     /// objects it takes.
     // C: the lines of `mcast_spell` (mcastu.c) and `rndcurse` (sit.c)
     pub(crate) fn pack_is_cursed(&self, events: &mut Vec<GameEvent>) {
-        // not modelled: Magicbane, and how many objects rndcurse takes (M5)
+        // not modelled: Magicbane, and how many objects rndcurse takes (M5b)
         for line in Messages::pack_is_cursed(self.locale) {
             say(events, line);
         }

@@ -9,12 +9,15 @@ use nethacked_types::{BranchId, Buc, Coord, Tile, COLNO, ROWNO};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 const ORIGIN: Coord = Coord::new_unchecked(20, 10);
 #[path = "support/turn.rs"]
 mod turn;
 
 fn world(seed: u64) -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(seed);
+    let mut w = one_hero::new(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
     w.setworn(None, nethacked_sim::ALL_WORN);

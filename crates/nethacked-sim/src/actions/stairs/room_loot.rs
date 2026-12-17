@@ -122,7 +122,7 @@ impl SimulationWorld {
     ///
     /// Not modelled: its owner (the nemesis, Vlad, Moloch's high priest),
     /// without whom it lies on the floor (M6), and what `mongets` does for
-    /// demons, lawful minions, princes and players' doubles (M5). That port is
+    /// demons, lawful minions, princes and players' doubles (M5b). That port is
     /// still to do, so this one is not cited as it.
     pub(super) fn mongets_on_floor(
         &mut self,

@@ -55,7 +55,7 @@ fn shk_your(o: &ObjView, whose: Whose) -> &'static str {
     match o.monster.as_ref().filter(|_| o.typ.kind == ObjKind::Corpse) {
         Some(m) if m.pname => "", // "Medusa's corpse"
         Some(m) if m.unique => "the ",
-        // not modelled: shk_owns, mon_owns: "Foobar's " (M5)
+        // not modelled: shk_owns, mon_owns: "Foobar's " (M5c)
         _ if whose.carried => "your ",
         _ => "the ",
     }

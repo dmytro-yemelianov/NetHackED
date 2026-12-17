@@ -10,6 +10,9 @@ use nethacked_sim::oracle::{self, Trace};
 use nethacked_sim::{ActionAst, Attr, Buc, GameEvent, ItemClass, SimulationWorld, ALL_WORN};
 use nethacked_sim::{Coord, Gender, Tile, WornMask};
 use nethacked_types::{Alignment, Locale, RingHand};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A hero of `role` alone with nothing worn or wielded.
 fn naked_as(role: RoleId, gender: Gender) -> SimulationWorld {
@@ -19,7 +22,7 @@ fn naked_as(role: RoleId, gender: Gender) -> SimulationWorld {
         gender,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(11, config);
+    let mut w = one_hero::with(11, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

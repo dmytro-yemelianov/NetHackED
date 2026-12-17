@@ -9,11 +9,14 @@ use nethacked_sim::{
 use nethacked_types::{Buc, Coord, Direction, Locale, PolymorphForm, Tile};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const ORIGIN: Coord = Coord::new_unchecked(20, 10);
 const TARGET: Coord = Coord::new_unchecked(21, 10);
 fn fixture(wand: &str, target: Option<&str>) -> (SimulationWorld, ItemId, Option<ActorId>) {
-    let mut world = SimulationWorld::new_with_seed(53);
+    let mut world = one_hero::new(53);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.unpaid_items.clear();

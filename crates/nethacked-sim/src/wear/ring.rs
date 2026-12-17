@@ -71,8 +71,7 @@ impl SimulationWorld {
             | ItemKindId::RIN_INCREASE_ACCURACY
             | ItemKindId::RIN_INCREASE_DAMAGE
             | ItemKindId::RIN_PROTECTION => self.ring_charge(obj, otyp, 1),
-            // not modelled: rescham, chameleons keep their shape (M5)
-            ItemKindId::RIN_PROTECTION_FROM_SHAPE_CHAN => {}
+            ItemKindId::RIN_PROTECTION_FROM_SHAPE_CHAN => self.rescham(events),
             // not a ring: C's switch has no other case
             _ => {}
         }
@@ -169,8 +168,12 @@ impl SimulationWorld {
             | ItemKindId::RIN_INCREASE_ACCURACY
             | ItemKindId::RIN_INCREASE_DAMAGE
             | ItemKindId::RIN_PROTECTION => self.ring_charge(obj, otyp, -1),
-            // not modelled: restartcham, chameleons change again (M5)
-            ItemKindId::RIN_PROTECTION_FROM_SHAPE_CHAN => {}
+            // C: no longer protected (a second ring or #wizintrinsic may still protect)
+            ItemKindId::RIN_PROTECTION_FROM_SHAPE_CHAN => {
+                if !self.protection_from_shape_changers() {
+                    self.restartcham();
+                }
+            }
             // not a ring: C's switch has no other case
             _ => {}
         }

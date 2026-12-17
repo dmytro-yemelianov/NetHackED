@@ -1428,7 +1428,13 @@ def monster_tables(objs, maps, mons):
     for r in furn:
         if r["value"] not in mapids:
             die(f"{r['src']}: unknown map symbol {r['value']}")
+    nasties = table_rows(src / "wizard.c", "int nasties[]", ["pm"], ["obj"], terminator=False)
+    for r in nasties:
+        if not r["pm"].startswith("PM_") or r["pm"][3:] not in {m["id"] for m in mons}:
+            die(f"{r['src']}: unknown monster {r['pm']}")
+        r["pm"] = r["pm"][3:]
     return {
+        "nasties": nasties,
         "rwep": objs_of(src / "weapon.c", "int rwep[]"),
         "pwep": objs_of(src / "weapon.c", "int pwep[]"),
         "arwep": arwep,
@@ -1527,7 +1533,7 @@ def main():
         "monster_flags.toml": to_toml("flag", monster_flag_bits(), "M1_*, M2_*, M3_* and MR_* bits of include/monflag.h"),
         "mondata.toml": to_toml("macro", mondata_macros(), "function-like macros of include/mondata.h"),
         "monster_tables.toml": to_toml_tables(
-            "monster tables of weapon.c, makemon.c, do_name.c, shknam.c and dogmove.c",
+            "monster tables of weapon.c, makemon.c, do_name.c, shknam.c, dogmove.c and wizard.c",
             *monster_tables(objs, map_syms, mons).items()),
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
         **u_init_files(objs, mons, arts),

@@ -13,6 +13,9 @@ use nethacked_sim::{
     ActionAst, Attr, Buc, Coord, GameEvent, Gender, SimulationWorld, Tile, WornMask,
 };
 use nethacked_types::{Alignment, DoorState, Locale, COLNO, ROWNO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERE: Coord = Coord::new_unchecked(40, 10);
 
@@ -35,7 +38,7 @@ fn config() -> CharacterConfig {
 /// room over the map's middle, with C's debug flags (no random monsters,
 /// no hunger) and no clairvoyance due.
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_character(1, config());
+    let mut w = one_hero::with(1, config());
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

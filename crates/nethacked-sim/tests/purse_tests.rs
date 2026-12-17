@@ -13,6 +13,9 @@ use nethacked_sim::progress::A_DEX;
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, Tile};
 use stacks::{act, carry, floor, hero, HERE};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn rich(gold: u32) -> SimulationWorld {
     let mut w = hero();

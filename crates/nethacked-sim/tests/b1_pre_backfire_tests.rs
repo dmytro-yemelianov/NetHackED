@@ -20,6 +20,9 @@ use nethacked_sim::{ActionAst, GameEvent, ObjectTimerKind, ObjectTimerTarget, Si
 use nethacked_types::{Buc, Coord, Direction, Locale, PolymorphForm, Tile};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERO: Coord = Coord::new_unchecked(20, 10);
 const REFUSAL: &str = "You cannot zap that wand: its accounting is inconsistent.";
@@ -27,7 +30,7 @@ const REFUSAL: &str = "You cannot zap that wand: its accounting is inconsistent.
 /// Unpolymorphed hero at 50/50 HP, Str/Con 16 (capacity 850), AEXE 0, turn
 /// 1, nothing carried, no monsters, plain room, outside any shop.
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_character(33, CharacterConfig::default());
+    let mut w = one_hero::with(33, CharacterConfig::default());
     let pid = w.player_id;
     w.locale = Locale::En;
     w.arena.actors.retain(|id, _| id == pid);

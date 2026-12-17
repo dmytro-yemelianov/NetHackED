@@ -39,7 +39,7 @@ impl SimulationWorld {
         result
     }
 
-    /// Not modelled: `no_charge` and `picked_container` (M5), `other_obj`
+    /// Not modelled: `no_charge` and `picked_container` (M5c), `other_obj`
     /// (`!fixinv`, an option), `loot_reset_justpicked` (only `#loot` sets it,
     /// which the engine does not have: M7), an object that exploded (none has
     /// `LOST_EXPLODING`) and `carry_obj_effects` (a cursed figurine's timer,
@@ -109,7 +109,7 @@ impl SimulationWorld {
     /// The side effects of `obj` once it is in the pack.
     // C: invent.c addinv_core2
     pub(crate) fn addinv_core2(&mut self, _obj: ItemId) {
-        // not modelled: confers_luck, set_moreluck (M5)
+        // not modelled: confers_luck, set_moreluck (M7)
         // not modelled: an Archeologist deciphers a scroll's label, "You
         // decipher the label on %s." (the plan's open owner question A)
     }
@@ -264,7 +264,7 @@ impl SimulationWorld {
     }
 
     /// What the hero loses with `obj`. `u.uhave` is read from the pack. Not
-    /// modelled: an artifact's intrinsics (M7), `confers_luck` (M5), the
+    /// modelled: an artifact's intrinsics (M7), `confers_luck` (M7), the
     /// figurine's timer and the tin being opened (M7).
     // C: invent.c freeinv_core
     fn freeinv_core(&mut self, obj: ItemId) {

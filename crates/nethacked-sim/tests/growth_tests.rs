@@ -17,6 +17,9 @@ use nethacked_sim::mdeath::KilledHow;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::DamageType;
 use pack_hero::hero;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// [`AFTER`] without `grow_up`: the growth is the death's here.
 fn after_growth() -> Vec<&'static str> {

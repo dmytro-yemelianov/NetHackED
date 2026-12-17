@@ -261,7 +261,7 @@ impl SimulationWorld {
                 Some(id) => obj_pmname(kind, item.enchantment, id).to_string(),
                 None => m.name.clone(),
             },
-            pname: m.has_flag("pname"),
+            pname: nethacked_data::mondata::type_is_pname(m),
             unique: the_unique_pm(m),
             vegetarian: vegetarian(m),
             nonrotting: matches!(
@@ -413,7 +413,7 @@ fn obj_pmname(kind: ObjKind, spe: i8, mndx: Pm) -> &'static str {
 /// C `the_unique_pm(ptr)`: "the Oracle", but not "the Medusa".
 // C: objnam.c the_unique_pm
 pub(crate) fn the_unique_pm(m: &MonsterDef) -> bool {
-    if m.has_flag("pname") {
+    if nethacked_data::mondata::type_is_pname(m) {
         return false;
     }
     match m.id {

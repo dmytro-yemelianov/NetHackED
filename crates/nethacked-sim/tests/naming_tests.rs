@@ -13,6 +13,9 @@ use nethacked_types::{Locale, RingHand};
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use pack_hero::{act, carry_spe, hero, index, new_object};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// Gives the type of `kind` the look `look`, which another type had.
 fn show(w: &mut SimulationWorld, kind: K, look: &str) {
@@ -93,7 +96,7 @@ const NOT_COMPARED: [(&str, usize, &str); 19] = [
     // the letters of C's filters and the menu of `C` are the agent's (A1): its
     // test `naming_commands` replays them from the same trace
     ("ask What do you want to name?", 14, "A1: docallcmd"),
-    ("menu a monster", 14, "M5: do_mgivenname"),
+    ("menu a monster", 14, "M7: do_mgivenname"),
     ("menu a particular object in inventory", 14, "A1: docallcmd"),
     (
         "menu the type of an object in inventory",

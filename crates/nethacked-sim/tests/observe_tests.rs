@@ -6,6 +6,9 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{create_item_record, CharacterConfig, ItemKindId as K, RoleId};
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, Locale, Tile};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERE: Coord = Coord::new_unchecked(10, 5);
 
@@ -16,7 +19,7 @@ fn hero() -> SimulationWorld {
         role: RoleId::Valkyrie,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(3, config);
+    let mut w = one_hero::with(3, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

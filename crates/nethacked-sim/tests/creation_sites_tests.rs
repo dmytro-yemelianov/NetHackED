@@ -7,6 +7,9 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, GameEvent, SimulationWorld, Tile};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERO: Coord = Coord::new_unchecked(20, 10);
 const NEXT: Coord = Coord::new_unchecked(21, 10);
@@ -18,7 +21,7 @@ fn world(seed: u64) -> SimulationWorld {
         pettype: nethacked_data::PetType::None, // she is alone
         ..Default::default()
     };
-    let mut w = SimulationWorld::new_with_character(seed, config);
+    let mut w = one_hero::with(seed, config);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, nethacked_sim::ALL_WORN);

@@ -9,6 +9,9 @@ use nethacked_sim::{ActionAst, Attr, Buc, Coord, Direction, SimulationWorld, Wor
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use pack_hero::{act, call_nothing, carry_spe, hero, index, new_object};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const DISAPPEARS: &str = "As you read the scroll, it disappears.";
 

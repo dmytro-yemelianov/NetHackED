@@ -141,7 +141,7 @@ impl SimulationWorld {
     // C: teleport.c teleds
     fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
         // not modelled: the buried ball, the ball and chain (M7),
-        // reset_utrap (traps, M6), set_ustuck (M5), hideunder and mimics (M7)
+        // reset_utrap (traps, M6), set_ustuck (M5b), hideunder and mimics (M7)
         let old = self.hero_coord();
         self.u_on_newpos(c);
         self.place_steed_with_hero();
@@ -150,7 +150,7 @@ impl SimulationWorld {
         self.nomul();
         let same = c == old;
         say(events, Messages::materialize(same, self.locale));
-        // not modelled: switch_terrain (M6), the vault guard (M5),
+        // not modelled: switch_terrain (M6), the vault guard (M5c),
         // spoteffects (traps, pools and pickup where she lands, M6) and
         // invocation_message (M7)
     }

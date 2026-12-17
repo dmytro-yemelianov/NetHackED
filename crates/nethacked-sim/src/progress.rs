@@ -354,7 +354,7 @@ impl SimulationWorld {
             victim.ac,
             def.speed,
             &def.attacks,
-            def.has_flag("nasty"),
+            nethacked_data::mondata::extra_nasty(def),
             def.id == Some(nethacked_data::MonsterSpeciesId::MAIL_DAEMON),
         );
         // C exper.c experience: `tmp2 == AD_WRAP && ptr->mlet == S_EEL &&
@@ -382,7 +382,7 @@ impl SimulationWorld {
             let id = nethacked_data::MonsterSpeciesId(u16::try_from(f.monster_id).ok()?);
             self.ruleset.monster_by_id(id)
         });
-        breathing || form.is_some_and(|d| d.has_flag("amphibious"))
+        breathing || form.is_some_and(nethacked_data::mondata::amphibious)
     }
 }
 

@@ -11,6 +11,9 @@ use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::{ActionAst, Attr, Buc, GameEvent, SimulationWorld, ALL_WORN};
 use nethacked_sim::{Coord, Gender, Tile};
 use nethacked_types::{Alignment, Locale};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A Valkyrie alone with nothing worn or wielded, on C's draws from a seed.
 fn naked() -> SimulationWorld {
@@ -19,7 +22,7 @@ fn naked() -> SimulationWorld {
         race: RaceId::Human,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(11, config);
+    let mut w = one_hero::with(11, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

@@ -23,7 +23,7 @@ impl SimulationWorld {
             self.arena.items[id].buc = Buc::Uncursed;
         } else {
             // not modelled: an object that lands in a monster's move, which
-            // breaks no conduct (M5)
+            // breaks no conduct (M5b)
             record_altar_action(&mut self.conducts);
         }
         let buc = self.arena.items[id].buc;

@@ -15,6 +15,9 @@ mod pack_hero;
 mod replay;
 use gear::{give, give_worn, monster, said, worn};
 use pack_hero::hero;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// Every trace with a call of C `m_dowear`.
 const WEAR: [&str; 14] = [

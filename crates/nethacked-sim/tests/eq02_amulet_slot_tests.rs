@@ -20,11 +20,14 @@ use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 #[cfg(feature = "owner-runtime")]
 use std::sync::Arc;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 // ---- helpers copied from equipment_occupation_tests.rs ----
 
 fn world() -> SimulationWorld {
-    let mut sim = SimulationWorld::new_with_character(
+    let mut sim = one_hero::with(
         42,
         CharacterConfig {
             role: RoleId::Valkyrie,
@@ -97,7 +100,7 @@ fn set_polymorphed(world: &mut SimulationWorld, form: (i32, i32), base: (i32, i3
 
 #[cfg(feature = "owner-runtime")]
 fn clean_world(seed: u64) -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(seed);
+    let mut w = one_hero::new(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
     w.setworn(None, nethacked_sim::ALL_WORN);

@@ -11,6 +11,9 @@ use nethacked_sim::oracle::{self, Draw, TraceEvent};
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::Buc;
 use stacks::{act, carry, floor, hero, hero_with_kit, pack, HERE};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn yes() -> ActionAst {
     ActionAst::Answer(Reply::Yes)
@@ -85,7 +88,7 @@ fn pickup_partial_replays() {
     assert_eq!(pack(&w)[1], ('b', 282));
 }
 
-// C: invent.c currency (not C's line: addtobill is M5)
+// C: invent.c currency (not C's line: addtobill is M5c)
 #[test]
 fn the_shopkeeper_asks_for_one_zorkmid() {
     for (base, cost, sum) in [(1, 1, "1 zorkmid"), (3, 4, "4 zorkmids")] {

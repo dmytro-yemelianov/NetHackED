@@ -9,6 +9,9 @@ use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, Prop};
 use nethacked_sim::{ActionAst, Alignment, Coord, GameEvent, Intrinsics, SimulationWorld, Tile};
 use nethacked_types::{Buc, Direction, ItemClass, MonsterAbility, MonsterSpell, SlimingState};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERO: Coord = Coord::new_unchecked(10, 10);
 const HERO_HP: i32 = 5000;
@@ -21,7 +24,7 @@ fn arena_world(seed: u64) -> SimulationWorld {
         pettype: nethacked_data::PetType::None,
         ..Default::default()
     };
-    let mut sim = SimulationWorld::new_with_character(seed, config);
+    let mut sim = one_hero::with(seed, config);
     let pid = sim.player_id;
     sim.arena.actors.retain(|id, _| id == pid);
     sim.arena.items.clear();

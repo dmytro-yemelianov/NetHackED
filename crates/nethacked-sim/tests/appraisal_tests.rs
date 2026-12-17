@@ -7,6 +7,9 @@ use nethacked_sim::{ActionAst, Buc, Coord};
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use pack_hero::{carry_spe, hero, index, lines};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The shopkeeper's line for one `kind` in the pack of a game of `seed`.
 fn appraised(seed: u64, kind: K, known: bool) -> String {

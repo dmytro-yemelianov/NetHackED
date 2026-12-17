@@ -20,7 +20,7 @@ pub fn hero() -> SimulationWorld {
         alignment: Alignment::Neutral,
         pettype: nethacked_data::PetType::None, // she is alone
     };
-    let mut w = SimulationWorld::new_with_character(5, config);
+    let mut w = crate::one_hero::with(5, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

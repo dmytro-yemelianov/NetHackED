@@ -9,6 +9,9 @@ use nethacked_arena::{EntityArena, ItemId, ItemLocation};
 use nethacked_data::ItemKindId as K;
 use nethacked_sim::{ActionAst, SimulationWorld};
 use stacks::{act, carry, floor, hero, HERE};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The slot of a key: its debug form is `ItemId(<slot>v<version>)`.
 fn slot(id: ItemId) -> String {

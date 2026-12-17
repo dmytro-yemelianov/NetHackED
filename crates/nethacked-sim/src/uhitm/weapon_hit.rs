@@ -90,7 +90,7 @@ impl SimulationWorld {
     }
 
     /// Not modelled: the Healer's anatomy bonus with a knife, the Rogue's
-    /// backstab and a two-hander shattering the target's weapon (M5);
+    /// backstab and a two-hander shattering the target's weapon (M7);
     /// poison (U-61). The Samurai's ya from a yumi is not an engine role.
     // C: uhitm.c hmon_hitmon_weapon_melee
     fn hmon_hitmon_weapon_melee(

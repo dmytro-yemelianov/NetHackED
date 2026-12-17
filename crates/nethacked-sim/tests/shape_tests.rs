@@ -18,6 +18,9 @@ use nethacked_sim::mdeath::{NC_SHOW_MSG, XKILL_GIVEMSG};
 use nethacked_sim::oracle::{CallDiff, Diff, DiffKind, Trace, TraceEvent};
 use nethacked_sim::{Buc, SimulationWorld};
 use pack_hero::hero;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// Whether the call of event `at` made a long worm, whose tail C places
 /// (`initworm`, mon.c:5452).

@@ -12,9 +12,12 @@ use nethacked_sim::world::{
 use nethacked_sim::{GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld, WornMask};
 use nethacked_types::{BranchId, Buc, Coord, Tile};
 use rand::RngCore;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_character(33, CharacterConfig::default());
+    let mut w = one_hero::with(33, CharacterConfig::default());
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
     w.unpaid_items.clear();

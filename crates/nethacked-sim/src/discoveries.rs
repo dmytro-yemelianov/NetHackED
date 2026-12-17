@@ -276,7 +276,7 @@ fn disco_output(mut rows: Vec<SortedLine>, order: char) -> Vec<DiscoLine> {
 /// short, not the look in parentheses behind it.
 // C: o_init.c disco_append_typename
 pub(crate) fn disco_append_typename(typename: &str, room: usize) -> String {
-    // not modelled: append_price_quote, the prices shopkeepers named (M5)
+    // not modelled: append_price_quote, the prices shopkeepers named (M5c)
     let len = typename.chars().count();
     if len <= room {
         return typename.to_string();

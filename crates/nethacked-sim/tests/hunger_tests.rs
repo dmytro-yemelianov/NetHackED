@@ -9,6 +9,9 @@ use nethacked_sim::{
 };
 use nethacked_types::Locale;
 use rand::SeedableRng;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The hero alone on her level.
 fn alone(seed: u64, role: RoleId) -> SimulationWorld {
@@ -16,7 +19,7 @@ fn alone(seed: u64, role: RoleId) -> SimulationWorld {
         role,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(seed, config);
+    let mut w = one_hero::with(seed, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     let others: Vec<_> = w.arena.actors.iter().map(|(id, _)| id).collect();

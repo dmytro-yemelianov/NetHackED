@@ -11,6 +11,9 @@ use nethacked_core::ActionAst;
 use nethacked_data::{create_item_record, CharacterConfig, ItemKindId, RoleId};
 use nethacked_sim::{Alignment, Direction, SimulationWorld, Tile};
 use nethacked_types::{Buc, ItemClass};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 #[test]
 fn test_fresh_valkyrie_starts_with_plus_three_small_shield_at_ac_6() {
@@ -39,7 +42,7 @@ fn test_fresh_valkyrie_starts_with_plus_three_small_shield_at_ac_6() {
 
 /// A new Valkyrie without her kit's armor (C's +3 small shield): AC 10.
 fn naked_valkyrie() -> SimulationWorld {
-    let mut sim = SimulationWorld::new_with_character(
+    let mut sim = one_hero::with(
         42,
         CharacterConfig {
             role: RoleId::Valkyrie,

@@ -9,9 +9,12 @@ use nethacked_types::{Attack, AttackType, DamageType};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
-    let mut sim = SimulationWorld::new_with_character(
+    let mut sim = one_hero::with(
         42,
         CharacterConfig {
             role: RoleId::Valkyrie,

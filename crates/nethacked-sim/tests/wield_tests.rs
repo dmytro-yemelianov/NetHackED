@@ -15,6 +15,9 @@ use nethacked_types::{Buc, Coord, Locale, Tile};
 
 #[path = "support/aim.rs"]
 mod aim;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const HERE: Coord = Coord::new_unchecked(10, 5);
 const EAST: Coord = Coord::new_unchecked(11, 5);
@@ -26,7 +29,7 @@ fn hero(role: RoleId) -> SimulationWorld {
         role,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(3, config);
+    let mut w = one_hero::with(3, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
@@ -414,8 +417,8 @@ fn wield_cursed_trace_replays() {
 
 /// The trace's draws at the sites the engine models in `x`, `X` and one
 /// `F` attack: the golem's movement (`mcalcmove`), but not its turn (it is
-/// held still here: its attacks are M5b's), no `passive` (M5) and no
-/// `known_hitum` flight roll (M5).
+/// held still here: its attacks are M5b's), no `passive` (M5b) and no
+/// `known_hitum` flight roll (M5b).
 fn engine_draws(t: &Trace) -> Vec<oracle::Draw> {
     let kept = [
         "mcalcmove",

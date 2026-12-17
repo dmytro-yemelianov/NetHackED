@@ -12,6 +12,9 @@ use nethacked_types::Locale;
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use pack_hero::{act, carry_spe, hero, index, lines};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A hostile `name` that stands still with one hit point, `far` squares east
 /// of the hero.

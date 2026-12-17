@@ -103,7 +103,7 @@ impl SimulationWorld {
 
     /// C `add_to_container(container, obj)`: into the container, or into a
     /// stack there; returns the object that holds it. Not modelled:
-    /// `obj_no_longer_held` of what leaves a hand (M5).
+    /// `obj_no_longer_held` of what leaves a hand (M7).
     // C: mkobj.c add_to_container
     pub fn add_to_container(&mut self, container: ItemId, obj: ItemId) -> ItemId {
         for otmp in self.arena.items_in_container(container) {

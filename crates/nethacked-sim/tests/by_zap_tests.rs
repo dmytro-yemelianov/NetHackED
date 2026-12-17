@@ -9,13 +9,16 @@ use nethacked_types::DoorState;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 #[path = "support/turn.rs"]
 mod turn;
 
 const HERO: Coord = Coord::new_unchecked(20, 10);
 const NEXT: Coord = Coord::new_unchecked(21, 10);
 /// One square past the range of `zap`: the engine's zap bounces off a nearer
-/// closed door. not modelled: bhit's own range and its stop at a door (M5)
+/// closed door. not modelled: bhit's own range and its stop at a door (M7)
 const DOOR: Coord = Coord::new_unchecked(27, 10);
 
 /// A Valkyrie, who knows no wand, alone in an open room with an empty pack.
@@ -24,7 +27,7 @@ fn hero() -> SimulationWorld {
         role: RoleId::Valkyrie,
         ..Default::default()
     };
-    let mut w = SimulationWorld::new_with_character(5, config);
+    let mut w = one_hero::with(5, config);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, ALL_WORN);
@@ -142,7 +145,7 @@ fn zapping_herself_is_not_weffects() {
     let (urexp, t0) = (w.progress.urexp, w.scheduler.turn);
     let mut rng = w.rng.clone();
     zap(&mut w, id, Direction::None);
-    // not modelled: zapyourself (M5); no ray flew and nothing was exercised
+    // not modelled: zapyourself (M7); no ray flew and nothing was exercised
     assert!(!w.oc_name_known(K::WAN_FIRE));
     assert_eq!(w.progress.urexp, urexp);
     turn::hero_turns(&mut rng, &w, t0, w.scheduler.turn - t0);

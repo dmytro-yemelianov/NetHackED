@@ -14,6 +14,9 @@ use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use stacks::{act, carry, floor, hero, index, lines, pack, HERE};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 const LEARN: &str = "You learn more about your items by comparing them.";
 

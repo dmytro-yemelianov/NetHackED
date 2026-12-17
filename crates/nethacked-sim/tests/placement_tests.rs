@@ -15,10 +15,13 @@ use rand_chacha::ChaCha8Rng;
 #[path = "support/pack.rs"]
 mod pack;
 use pack::{act, floor, hero, HERE};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 // ---- all that the replay of `wish-djinni-*` leaves out ----
 
-/// M5: the turn that C's `dorub` takes to wield the lamp, with this line; its
+/// M7: the turn that C's `dorub` takes to wield the lamp, with this line; its
 /// draws come before `dorub`'s first.
 const WIELDED: &str = "You now wield a lamp.";
 /// For good: the farlook that names the square, from this key on.

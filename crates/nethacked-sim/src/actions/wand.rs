@@ -1,6 +1,6 @@
 //! Shared implementation of the currently supported selected and legacy wands.
 //! Authorities expose bounded domain facts and legal wand operations separately.
-//! Not modelled (M5): `learnwand` for the effects the engine lacks: `zap_dig`,
+//! Not modelled (M7): `learnwand` for the effects the engine lacks: `zap_dig`,
 //! `zapyourself`, `zap_updown`, `zap_steed`, `bhito`, `bhitpile`, and the other
 //! wands of `zapnodir`, `bhitm` and `zap_map`.
 pub(super) mod creation;
@@ -310,7 +310,7 @@ pub fn try_zap_with_survivor<E>(
             });
             return Ok(());
         }
-        // C dozap: "." with a directional wand is `zapyourself` (M5), every
+        // C dozap: "." with a directional wand is `zapyourself` (M7), every
         // other zap is `weffects`, which starts with `exercise(A_WIS, TRUE)`
         // (zap.c:3436). The wand of nothing's direction is drawn per game
         // (o_init.c:234); the route carries it.
@@ -357,7 +357,7 @@ pub fn try_zap_with_survivor<E>(
         }
         let path = geography.trajectory(player.coord, dir, energy)?;
         events.push(GameEvent::BeamPropagated { path: path.clone() });
-        // not modelled: the wand of digging, a ray too, for its zap_dig (M5)
+        // not modelled: the wand of digging, a ray too, for its zap_dig (M7)
         let ray = oc_dir == Some(WandDir::Ray) && resolved_id != Some(ItemKindId::WAN_DIGGING);
         if ray && dir != Direction::None {
             geography.disclose(Disclosure::Ray)?;
@@ -414,7 +414,7 @@ pub fn try_zap_with_survivor<E>(
                             || resolved_id == Some(ItemKindId::WAN_TELEPORTATION)
                         {
                             // not modelled: bhitm of a wand of teleportation,
-                            // u_teleport_mon (M5); zap_dig has no line
+                            // u_teleport_mon (M7); zap_dig has no line
                         } else if resolved_id == Some(ItemKindId::WAN_POLYMORPH) {
                             if !target.is_unique && !target.is_player && objects.defers_kill_drops()
                             {

@@ -888,7 +888,7 @@ fn award_kill_experience(
         victim.ac,
         def.speed,
         &def.attacks,
-        def.has_flag("nasty"),
+        nethacked_data::mondata::extra_nasty(def),
         def.id == Some(nethacked_data::MonsterSpeciesId::MAIL_DAEMON),
     );
     gain_experience(rng, a, h, sess, exp, events);

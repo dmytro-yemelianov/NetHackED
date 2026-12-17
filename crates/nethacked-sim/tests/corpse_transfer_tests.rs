@@ -13,6 +13,9 @@ use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
 
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 #[path = "support/turn.rs"]
 mod turn;
 
@@ -24,7 +27,7 @@ fn after_turns(rng: &ChaCha8Rng, w: &SimulationWorld, t0: u64) -> ChaCha8Rng {
 }
 
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(61);
+    let mut w = one_hero::new(61);
     w.arena.actors.retain(|id, _| id == w.player_id);
     // Use a fresh allocator to isolate fixture handles from initial equipment.
     w.arena.items = Default::default();

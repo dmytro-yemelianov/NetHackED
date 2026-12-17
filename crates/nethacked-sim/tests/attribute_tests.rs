@@ -8,9 +8,12 @@ use nethacked_sim::{
     attr_text, ActionAst, Attr, Buc, GameEvent, ItemClass, Killer, SimulationWorld,
 };
 use nethacked_types::Locale;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(1);
+    let mut w = one_hero::new(1);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     let others: Vec<_> = w.arena.actors.iter().map(|(id, _)| id).collect();

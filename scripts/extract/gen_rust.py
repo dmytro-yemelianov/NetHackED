@@ -734,6 +734,9 @@ def render_monster_tables(t, objs, maps):
                     [mimic(r) for r in t["mimic_syms"]])
     out += slice_of("FURNSYMS", f"C `furnsyms[]` ({where('furnsyms')}): the furniture a mimic may look like, by `cmap` index.",
                     "usize", [f"cmap::{r['value']}" for r in t["furnsyms"]])
+    out += slice_of("NASTIES", f"C `nasties[]` ({where('nasties')}): what `pick_nasty` chooses from, in C order: "
+                    "20 neutral, 14 chaotic, 10 lawful.", "MonsterSpeciesId",
+                    [f"MonsterSpeciesId::{r['pm']}" for r in t["nasties"]])
     out += slice_of("GHOSTNAMES", f"C `ghostnames[]` ({where('ghostnames')}).", "&str", [rs(r["value"]) for r in t["ghostnames"]])
 
     def goods(g):
@@ -840,7 +843,7 @@ GRAMMAR_TABLES = ["special_subjs", "one_off", "as_is", "already_plural", "ch_k",
                   "shirt_msgs", "hawaiian_motifs", "apron_msgs"]
 OBJECT_TABLES = ["japanese_items", "wrp", "wrpsym", "o_ranges", "spellings", "shuffle_classes", "shuffle_types",
                  "uniq_objs", "def_inv_order", "dknowns", "grownups", "alt_names"]
-MONSTER_TABLES = ["rwep", "pwep", "arwep", "hwep", "mimic_syms", "furnsyms", "ghostnames", "shtype", "quick_mimic"]
+MONSTER_TABLES = ["nasties", "rwep", "pwep", "arwep", "hwep", "mimic_syms", "furnsyms", "ghostnames", "shtype", "quick_mimic"]
 COLORS = {}  # set by main(): C colour name -> index
 
 

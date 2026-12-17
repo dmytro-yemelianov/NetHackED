@@ -242,7 +242,7 @@ impl WornParts<'_> {
                     if let Some(p) = self.oprop(oobj) {
                         clear(&mut self.props.get_mut(p).extrinsic, wp);
                     }
-                    // not modelled: monstunseesu_prop(p), monsters' seenres (M5)
+                    // not modelled: monstunseesu_prop(p), monsters' seenres (M5b)
                     if let Some(p) = self.w_blocks(oobj, mask) {
                         clear(&mut self.props.get_mut(p).blocked, wp);
                     }
@@ -294,7 +294,7 @@ impl WornParts<'_> {
             if let Some(p) = self.oprop(obj) {
                 clear(&mut self.props.get_mut(p).extrinsic, wp);
             }
-            // not modelled: monstunseesu_prop(p) (M5); set_artifact_intrinsic(obj, 0, w_mask) (M7)
+            // not modelled: monstunseesu_prop(p) (M5b); set_artifact_intrinsic(obj, 0, w_mask) (M7)
             if let Some(p) = self.w_blocks(obj, wp) {
                 clear(&mut self.props.get_mut(p).blocked, wp);
             }

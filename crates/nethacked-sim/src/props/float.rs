@@ -19,7 +19,7 @@ impl SimulationWorld {
         // not modelled: disp.botl (the frontends draw each step)
         // not modelled: u.utrap, the pit, lava, floor, buried ball, web and
         // bear trap lines (M6); u.uinwater's spoteffects (M6); u.uswallow,
-        // floating away from an engulfer (M5); the Plane of Air's "You gain
+        // floating away from an engulfer (M5b); the Plane of Air's "You gain
         // control over your movements." (M6)
         let text = Messages::start_to_float(self.hallucination(), self.locale);
         say(events, text);
@@ -64,8 +64,8 @@ impl SimulationWorld {
             }
         }
         // not modelled: u.uswallow, "You float down, but you are still
-        // engulfed." (M5); Punished, the ball's pool or pit (M7); u.ustuck
-        // let go (M5); drown() and lava_effects() below (M6)
+        // engulfed." (M5b); Punished, the ball's pool or pit (M7); u.ustuck
+        // let go (M5b); drown() and lava_effects() below (M6)
         self.float_down_landing(emask, events);
         self.encumber_msg(events);
         // not modelled: the trap below (dotrap) and pickup(1) (M6)

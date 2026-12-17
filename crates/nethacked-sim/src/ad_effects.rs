@@ -73,7 +73,7 @@ impl SimulationWorld {
         let animal = self
             .ruleset
             .monster_for_actor(attacker)
-            .is_some_and(|def| def.has_flag("animal"));
+            .is_some_and(nethacked_data::mondata::is_animal);
         let hero_seductive = self
             .hero
             .polymorph
@@ -247,7 +247,7 @@ impl SimulationWorld {
                         DamageType::DrainCon => crate::progress::A_CON,
                         _ => crate::progress::A_STR,
                     };
-                    // not modelled: MON_WEP(magr), monsters wield nothing yet (M5)
+                    // not modelled: MON_WEP(magr), monsters wield nothing yet (M5b)
                     // `poisoned` speaks English only (M5b)
                     let view = self.view_of_record(attacker);
                     let monnam = monnam::monnam_cap(&view, Locale::En);

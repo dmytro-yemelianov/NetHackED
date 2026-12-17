@@ -19,7 +19,7 @@ pub fn doname(o: &ObjView, locale: Locale) -> String {
     }
 }
 
-// not modelled: doname_with_price, what a shop asks (M5)
+// not modelled: doname_with_price, what a shop asks (M5c)
 
 /// C `doname_vague_quan(obj)`: "some" for a stack seen only from afar.
 // C: objnam.c doname_vague_quan
@@ -66,7 +66,7 @@ fn doname_base(o: &ObjView, vague: bool) -> String {
     class_words(o, poisoned, &mut prefix, &mut bp);
     // not modelled: wizard mode's gender and weight of an object
     bp.push_str(&worn_suffix(o));
-    // not modelled: the unpaid mark and the price in a shop, objnam.c:1654 (M5)
+    // not modelled: the unpaid mark and the price in a shop, objnam.c:1654 (M5c)
     match prefix.strip_prefix("a ") {
         Some(rest) => an(&format!("{rest}{bp}")),
         None => format!("{prefix}{bp}"),

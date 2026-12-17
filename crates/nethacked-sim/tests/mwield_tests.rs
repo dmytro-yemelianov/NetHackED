@@ -16,6 +16,9 @@ use nethacked_sim::mon_types::Launcher;
 use nethacked_sim::oracle::Draw;
 use nethacked_sim::{Buc, SimulationWorld};
 use pack_hero::hero;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// Every trace with a call of C `mon_wield_item`.
 const WIELD: [&str; 10] = [

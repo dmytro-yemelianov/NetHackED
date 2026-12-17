@@ -21,6 +21,9 @@ mod walk;
 
 use replay::{gas, hero_field, replay_all, terrain};
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 #[test]
 fn every_set_apparxy_of_the_traces() {

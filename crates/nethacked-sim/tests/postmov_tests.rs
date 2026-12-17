@@ -8,6 +8,9 @@ mod replay;
 use std::collections::BTreeMap;
 
 use nethacked_sim::oracle::{self, replay_calls, stub_call, CallDiff, Trace};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The traces of doors, digging, boulders and meals. None has a trap, so
 /// `mintrap` (M6) holds back nothing in them.

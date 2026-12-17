@@ -8,6 +8,9 @@ use nethacked_data::{objclass_of, CharacterConfig, ItemKindId as K, Prop, RaceId
 use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld, Tile, WornMask, ALL_WORN};
 use nethacked_types::{Locale, RingHand};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn hero(role: RoleId) -> SimulationWorld {
     hero_of(11, role)
@@ -19,7 +22,7 @@ fn hero_of(seed: u64, role: RoleId) -> SimulationWorld {
         race: RaceId::Human,
         ..CharacterConfig::default()
     };
-    SimulationWorld::new_with_character(seed, config)
+    one_hero::with(seed, config)
 }
 
 fn ac(w: &SimulationWorld) -> i32 {

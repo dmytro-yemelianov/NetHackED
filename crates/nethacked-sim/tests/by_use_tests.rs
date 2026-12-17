@@ -11,6 +11,9 @@ use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{attr_text, ActionAst, Attr, Buc, GameEvent, SimulationWorld, ALL_WORN};
 use nethacked_sim::{Coord, Direction, Gender, Tile, WornMask};
 use nethacked_types::{Alignment, ItemClass, Locale, RingHand};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A Valkyrie with an empty pack, alone on a lit floor, who has discovered
 /// nothing.
@@ -23,7 +26,7 @@ fn hero() -> SimulationWorld {
         alignment: Alignment::Neutral,
         pettype: Default::default(),
     };
-    let mut w = SimulationWorld::new_with_character(5, config);
+    let mut w = one_hero::with(5, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

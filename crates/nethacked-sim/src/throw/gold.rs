@@ -65,7 +65,7 @@ impl SimulationWorld {
     // C: dothrow.c throw_gold
     fn throw_gold(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) {
         self.freeinv(obj);
-        // not modelled: u.uswallow, "The gold disappears into %s." (M5)
+        // not modelled: u.uswallow, "The gold disappears into %s." (M5b)
         let mut shot = Shot::new(dir, self.hero_coord());
         if shot.dz < 0 {
             self.gold_falls_back(events);
@@ -85,7 +85,7 @@ impl SimulationWorld {
             say(events, &Messages::gold_hits(surface, self.locale));
         }
         self.place_object(obj, shot.bhitpos);
-        // not modelled: sellobj, a shopkeeper's credit for it (M5)
+        // not modelled: sellobj, a shopkeeper's credit for it (M5c)
         self.stackobj(obj, events);
     }
 
@@ -124,7 +124,7 @@ impl SimulationWorld {
             is_shopkeeper(&self.ruleset, &mon),
             is_temple_priest(&self.ruleset, &mon),
         );
-        // not modelled: a vault's guard (M5)
+        // not modelled: a vault's guard (M5c)
         if !flag("greedy") && !shk && !priest && !flag("merc") {
             self.wakeup(mtmp, true, events);
             let name = self.obj_name_observe(gold);
@@ -136,7 +136,7 @@ impl SimulationWorld {
             return false;
         }
         // not modelled: a monster that cannot move, "The %s harmlessly %s %s.",
-        // and one that sleeps, "awakens and catches the gold." (M5)
+        // and one that sleeps, "awakens and catches the gold." (M5b)
         let value = i64::from(self.arena.items[gold].quantity);
         if self.rn2(4) == 0 {
             self.setmangry(mtmp, true, events); // not always pleasing
@@ -148,11 +148,13 @@ impl SimulationWorld {
         self.mpickobj(mtmp, gold, events);
         let peaceful = self.arena.actors[mtmp].is_peaceful;
         let thanks = match (data, peaceful) {
-            // not modelled: what she robbed, and her credit (M5)
+            // not modelled: what she robbed, and her credit (M5c)
             (_, true) if shk => return true,
             (_, true) if priest => GoldThanks::Contribution,
             (_, false) if shk || priest => GoldThanks::Scum,
-            (Some(data), _) if data.has_flag("merc") => self.bribe_soldier(mtmp, &data, value),
+            (Some(data), _) if nethacked_data::mondata::is_mercenary(&data) => {
+                self.bribe_soldier(mtmp, &data, value)
+            }
             _ => return true,
         };
         say(events, Messages::gold_thanks(thanks, self.locale));

@@ -19,6 +19,9 @@ mod pack_hero;
 mod walk;
 use pack_hero::{act, index, new_object};
 use walk::{at, room, HERO};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 // ---- the traces ----
 

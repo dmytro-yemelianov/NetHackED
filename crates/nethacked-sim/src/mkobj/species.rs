@@ -44,7 +44,7 @@ pub enum TinForce {
     Random,
     /// An index of `tintxts[]`.
     Variety(i8),
-    // not modelled: HEALTHY_TIN, a health food shop's tin (M5)
+    // not modelled: HEALTHY_TIN, a health food shop's tin (M5c)
 }
 
 /// C `little_to_big(m)`: what `m` grows up to, one step; itself if it is
@@ -213,7 +213,7 @@ impl SimulationWorld {
         if matches!(id, Some(M::KILLER_BEE | M::GARGOYLE)) {
             return Some(m);
         }
-        if !self.ruleset.monsters[m].has_flag("oviparous") {
+        if !nethacked_data::mondata::lays_eggs(&self.ruleset.monsters[m]) {
             return None;
         }
         // C BREEDER_EGG: a queen's or a winged gargoyle's own kind, 1 in 77
@@ -240,11 +240,11 @@ impl SimulationWorld {
     pub(super) fn corpstat_gender(&mut self, m: Mndx) -> i8 {
         let (female, male, neuter) = (1, 2, 3);
         let def = &self.ruleset.monsters[m];
-        if def.has_flag("neuter") {
+        if nethacked_data::mondata::is_neuter(def) {
             neuter
-        } else if def.has_flag("female") {
+        } else if nethacked_data::mondata::is_female(def) {
             female
-        } else if def.has_flag("male") {
+        } else if nethacked_data::mondata::is_male(def) {
             male
         } else if self.rn2(2) != 0 {
             female
@@ -255,7 +255,7 @@ impl SimulationWorld {
 
     /// C `set_corpsenm(obj, id)`: the species, the weight it gives, and the
     /// timer of a corpse or an egg. Not modelled: the transformation timer of
-    /// a carried figurine (`FIG_TRANSFORM`, M5).
+    /// a carried figurine (`FIG_TRANSFORM`, M7).
     // C: mkobj.c set_corpsenm
     pub(crate) fn set_corpsenm(&mut self, id: ItemId, m: Option<Mndx>, place: Birthplace) {
         self.cancel_object_timers(ObjectTimerTarget::Active(id));
@@ -332,7 +332,7 @@ impl SimulationWorld {
     pub(crate) fn attach_egg_hatch_timeout(&mut self, _egg: ItemId) {
         let first = MAX_EGG_HATCH_TIME - 50 + 1;
         let _when = (first..=MAX_EGG_HATCH_TIME).find(|&i| self.rnd(i) > 150);
-        // not modelled: the HATCH_EGG timer (M5, with the monster it hatches)
+        // not modelled: the HATCH_EGG timer (M7, with the monster it hatches)
     }
 
     /// C `nonrotting_corpse(m)`: a lizard, a lichen, a Rider or an acid blob.

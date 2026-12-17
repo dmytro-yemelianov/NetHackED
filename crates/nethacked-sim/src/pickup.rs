@@ -63,7 +63,7 @@ impl SimulationWorld {
     /// Picks up the objects of `picks`, in this order. Not modelled: the menu
     /// itself (A2), the class questions of the old style interface (the engine
     /// has no `menustyle`), autopickup and `n_or_more`'s menu, an engulfer's
-    /// belongings (M5), `notake` and `hideunder` (M7).
+    /// belongings (M5b), `notake` and `hideunder` (M7).
     // C: hack.c dopickup; pickup.c pickup
     fn pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
         // C pickup_checks takes no time
@@ -78,7 +78,7 @@ impl SimulationWorld {
         self.menu_pickup(picks, events);
     }
 
-    /// What `,` says where no object lies. Not modelled: an engulfer (M5);
+    /// What `,` says where no object lies. Not modelled: an engulfer (M5b);
     /// water and lava, which the hero cannot stand over yet (M6); a throne, a
     /// sink, a grave and a fountain, which no tile is (M7).
     // C: part of `pickup_checks` (hack.c)
@@ -132,7 +132,7 @@ impl SimulationWorld {
     }
 
     /// Picks up `count` of `obj` from the floor, 0 for all of it. Not modelled:
-    /// `uchain` (M6), an engulfer's belongings (M5), `touch_artifact` (M7),
+    /// `uchain` (M6), an engulfer's belongings (M5b), `touch_artifact` (M7),
     /// `rider_corpse_revival` (M7), `fix_ghostly_obj` (M6).
     // C: pickup.c pickup_object
     pub(crate) fn pickup_object(
@@ -191,7 +191,7 @@ impl SimulationWorld {
                 let quan = scroll.quantity;
                 say(events, Messages::scroll_turns_to_dust(quan, self.locale));
                 self.trycall(obj);
-                // not modelled: useupf's bill in a shop (M5)
+                // not modelled: useupf's bill in a shop (M5c)
                 self.useupall(obj);
                 true
             }
@@ -295,7 +295,7 @@ impl SimulationWorld {
     /// ended up in. Gold goes into the hero's purse (`addinv`).
     // C: pickup.c pick_obj, out_container
     pub(crate) fn take_in(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
-        // not modelled: addtobill, remote_burglary (M5), pick_pick (M5)
+        // not modelled: addtobill, remote_burglary (M5c), pick_pick (M5c)
         let frozen = self.corpse_freeze_snapshot(obj);
         self.arena.items[obj].location = ItemLocation::Limbo;
         self.apply_corpse_freeze_transitions(frozen);

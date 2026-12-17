@@ -11,6 +11,9 @@ use nethacked_sim::{compactify, oracle, ActionAst, AdjustSlot, InvView, Simulati
 use nethacked_sim::{SplitAmount, WornMask};
 use nethacked_types::{Buc, Locale};
 use support::{act, carry, floor, hero, pack, steps, texts, Step, HERE};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn adjust(w: &mut SimulationWorld, from: char, to: char, count: Option<u32>) -> Vec<String> {
     act(w, ActionAst::Adjust { from, to, count })

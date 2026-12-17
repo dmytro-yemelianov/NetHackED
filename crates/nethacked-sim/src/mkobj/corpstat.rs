@@ -93,7 +93,7 @@ impl SimulationWorld {
     /// statue of species `ptr` (an index into the ruleset's monsters) or of
     /// the monster `mtmp`, whose traits it keeps. Not modelled: `rloco`, the
     /// random spot of `at` `None`, which leaves it at `Limbo` (M6), and
-    /// `mkcorpstat_norevive` and `zombify`, which a death sets (M5).
+    /// `mkcorpstat_norevive` and `zombify`, which a death sets (M5b).
     // C: mkobj.c mkcorpstat
     pub fn mkcorpstat(
         &mut self,
@@ -174,7 +174,7 @@ impl SimulationWorld {
         // of unknown sex (an old save) stays unknown.
         let spe = match mtmp.sex {
             Some(nethacked_arena::ActorSex::Female) => 1,
-            Some(nethacked_arena::ActorSex::Male) if !def.has_flag("neuter") => 2,
+            Some(nethacked_arena::ActorSex::Male) if !nethacked_data::mondata::is_neuter(def) => 2,
             _ => 0,
         };
         let keep = undead || nethacked_data::corpses::keep_monster_traits(mtmp, def);

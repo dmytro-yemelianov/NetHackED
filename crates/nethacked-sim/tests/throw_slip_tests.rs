@@ -7,6 +7,9 @@ use nethacked_sim::{ActionAst, Buc, Direction};
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use pack_hero::{act, carry_spe, hero, index};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The lines of 100 throws of one `kind` after another.
 fn thrown(kind: K, buc: Buc, greased: bool, launcher: Option<K>) -> Vec<String> {

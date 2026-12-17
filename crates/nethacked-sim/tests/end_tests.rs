@@ -12,10 +12,13 @@ use nethacked_sim::{
     Ruleset, RulesetRef, SimulationWorld, Tile,
 };
 use nethacked_types::{Locale, PetrificationState, SlimingState};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A world with the hero alone on her level.
 fn alone(seed: u64) -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(seed);
+    let mut w = one_hero::new(seed);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     let others: Vec<_> = w.arena.actors.iter().map(|(id, _)| id).collect();

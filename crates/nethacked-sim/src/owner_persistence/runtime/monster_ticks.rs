@@ -265,7 +265,8 @@ pub(super) fn compute_monster_outcome(
     if actor.is_fleeing
         && rng.random_range(0..40u32) == 0
         && config.ruleset.monster_for_actor(&actor).is_some_and(|def| {
-            def.has_flag("tport") && def.id != Some(MonsterSpeciesId::WIZARD_OF_YENDOR)
+            nethacked_data::mondata::can_teleport(def)
+                && def.id != Some(MonsterSpeciesId::WIZARD_OF_YENDOR)
         })
         && !g.level.no_teleport
     {

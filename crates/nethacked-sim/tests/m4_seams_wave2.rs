@@ -8,9 +8,12 @@ use nethacked_sim::question::{
     QuestionRow, WishGiver, WishQuestion,
 };
 use nethacked_sim::{ActionAst, Buc, Direction, GameEvent, SimulationWorld};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
-    SimulationWorld::new_with_seed(9)
+    one_hero::new(9)
 }
 
 #[test]

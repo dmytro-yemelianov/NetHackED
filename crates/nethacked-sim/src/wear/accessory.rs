@@ -97,7 +97,7 @@ impl SimulationWorld {
                 say(events, Messages::blindf_off_sight(0, loc));
             }
         } else if was_blind {
-            // not modelled: gulp_blnd_check, an engulfer that blinds (M5)
+            // not modelled: gulp_blnd_check, an engulfer that blinds (M5b)
             changed = true;
             say(events, Messages::blindf_off_sight(2, loc));
         }

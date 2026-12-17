@@ -3,9 +3,12 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Ruleset};
 use nethacked_sim::{ActionAst, SimulationWorld, StoredLevel};
 use nethacked_types::{BranchId, Buc};
 use rand::RngCore;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
-    let mut world = SimulationWorld::new_with_seed(404);
+    let mut world = one_hero::new(404);
     let player = world.player_id;
     world.arena.actors.retain(|id, _| id == player);
     world

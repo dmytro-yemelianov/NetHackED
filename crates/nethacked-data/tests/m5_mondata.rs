@@ -209,3 +209,18 @@ fn flag_words_are_compared() {
     stale.sync_flag_words();
     assert_eq!(stale, jackal);
 }
+
+#[test]
+fn nasties_are_c_order() {
+    // wizard.c nasties[]: 20 neutral, then 14 chaotic, then 10 lawful, in C's order
+    use nethacked_data::monster_tables::NASTIES;
+    use nethacked_data::MonsterSpeciesId as M;
+    assert_eq!(NASTIES.len(), 44);
+    assert_eq!(
+        (NASTIES[0], NASTIES[19]),
+        (M::COCKATRICE, M::GENETIC_ENGINEER)
+    );
+    assert_eq!((NASTIES[20], NASTIES[22]), (M::BLACK_DRAGON, M::ARCH_LICH));
+    assert_eq!((NASTIES[33], NASTIES[34]), (M::GREMLIN, M::SILVER_DRAGON));
+    assert_eq!(NASTIES[43], M::BARBED_DEVIL);
+}

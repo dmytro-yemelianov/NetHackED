@@ -14,6 +14,9 @@ use nethacked_types::{Coord, Locale};
 #[allow(dead_code)] // the pile of `object-menus` is not for these tests
 mod object_menus;
 use object_menus::{ask, hero, lay, new_object, of_prompt, pick, said, Shown};
+#[allow(dead_code)]
+#[path = "../../nethacked-sim/tests/support/one_hero.rs"]
+mod one_hero;
 
 fn session(w: SimulationWorld) -> AgentSession {
     AgentSession::new_with_world(w).unwrap()
@@ -48,7 +51,7 @@ fn stage() -> SimulationWorld {
 }
 
 /// The rows of `docallcmd`'s menu that the engine leaves out: `do_mgivenname`
-/// (M5) and `donamelevel` (M8).
+/// (M7) and `donamelevel` (M8).
 const NOT_MODELLED: [&str; 2] = ["a monster", "record an annotation for the current level"];
 
 /// One command of the trace: its key, what is typed at its prompts, what C

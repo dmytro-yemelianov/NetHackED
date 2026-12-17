@@ -68,7 +68,7 @@ impl SimulationWorld {
         if self.uprop(Prop::Sleepy).intrinsic & TIMEOUT != 0 {
             self.sleep_dialogue(events);
         }
-        // not modelled: u.mtimedone (M7), u.ucreamed (M5), u.usptime (the
+        // not modelled: u.mtimedone (M7), u.ucreamed (M7), u.usptime (the
         // spell's AC; S2 keeps uspellprot at 0), u.ugallop (M7), and
         // was_flying for the FLYING case (timed Flying is #wizintrinsic only).
         for p in Prop::ALL {

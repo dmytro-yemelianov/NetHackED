@@ -156,7 +156,7 @@ impl SimulationWorld {
             return;
         };
         let oldprop = self.oldprop(gloves, WornMask::W_ARMG);
-        // not modelled: svc.context.mon_moving and in_use, a thief's removal (M5)
+        // not modelled: svc.context.mon_moving and in_use, a thief's removal (M5b)
         let on_purpose = true;
         self.worn.takeoff.mask &= !WornMask::W_ARMG.bits();
         match self.otyp(gloves) {
@@ -393,7 +393,7 @@ impl SimulationWorld {
             return;
         }
         let w = self.uprop(Prop::Displaced);
-        // not modelled: u.uswallow (M5); Detect_monsters and Unblind_telepat sight (M7)
+        // not modelled: u.uswallow (M5b); Detect_monsters and Unblind_telepat sight (M7)
         let sees = (!self.blind() && !self.invisible())
             || self.unblind_telepat()
             || (self.blind_telepat() && self.blind());

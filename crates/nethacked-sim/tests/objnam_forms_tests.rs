@@ -7,9 +7,12 @@ use nethacked_i18n::objnam::{self, Cxn};
 use nethacked_i18n::Locale;
 use nethacked_sim::{Buc, SimulationWorld};
 use nethacked_types::{Coord, Tile};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
-    SimulationWorld::new_with_seed(9)
+    one_hero::new(9)
 }
 
 /// A carried object of a known type, with every knowledge bit set.

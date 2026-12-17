@@ -92,7 +92,7 @@ impl Ruleset {
 
     /// The end of C `mk_artifact` once the artifact is chosen: `oname` and the
     /// artifact's history, no erosion, and `gen_spe` added to the charge.
-    /// Not modelled: `artifact_origin`'s reason bits (M5).
+    /// Not modelled: `artifact_origin`'s reason bits (M7).
     pub fn christen_artifact(
         &self,
         item: &mut ItemRecord,

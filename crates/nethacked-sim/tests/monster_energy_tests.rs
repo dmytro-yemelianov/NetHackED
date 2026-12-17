@@ -10,11 +10,14 @@ use nethacked_sim::{
 use rand::{RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 #[path = "support/turn.rs"]
 mod turn;
 
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(42);
+    let mut w = one_hero::new(42);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
     w.setworn(None, nethacked_sim::ALL_WORN);

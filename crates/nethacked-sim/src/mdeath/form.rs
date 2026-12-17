@@ -253,8 +253,11 @@ impl SimulationWorld {
         self.species_index(M(n))
     }
 
-    /// C `pick_nasty(difcap)`: not modelled, the table `nasties[]` is not
-    /// extracted (Z1); the caller takes a random form instead.
+    /// C `pick_nasty(difcap)`: still a stub. `nasties[]` is extracted as
+    /// `nethacked_data::monster_tables::NASTIES` (44 species in C's order:
+    /// `ROLL_FROM` is `NASTIES[rn2(NASTIES.len())]`); the body, its draws and
+    /// `big_to_little`, is C to port (wizard.c:538), and the caller takes a
+    /// random form meanwhile.
     // C: wizard.c pick_nasty
     pub(crate) fn pick_nasty(&mut self, _difcap: M) -> Option<Mndx> {
         self.entered_stub("pick_nasty");

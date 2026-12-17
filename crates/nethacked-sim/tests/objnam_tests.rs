@@ -6,9 +6,12 @@ use nethacked_i18n::objnam;
 use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, EndHow, GameEvent, Killer, SimulationWorld};
 use nethacked_types::{Direction, ItemClass, Locale};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 fn world() -> SimulationWorld {
-    SimulationWorld::new_with_seed(9)
+    one_hero::new(9)
 }
 
 /// An object the hero has not looked at, of a type nobody knows.

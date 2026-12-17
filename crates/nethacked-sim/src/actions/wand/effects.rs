@@ -22,7 +22,7 @@ fn award_experience<E>(
         victim.ac,
         def.speed,
         &def.attacks,
-        def.has_flag("nasty"),
+        nethacked_data::mondata::extra_nasty(def),
         def.id == Some(MonsterSpeciesId::MAIL_DAEMON),
     ))?;
     Ok(())

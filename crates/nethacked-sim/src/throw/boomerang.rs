@@ -47,7 +47,7 @@ impl SimulationWorld {
             };
             shot.bhitpos = next;
             if let Some(m) = self.actor_at(next).filter(|m| *m != self.player_id) {
-                // not modelled: m_respond (a shrieker's shriek, M5)
+                // not modelled: m_respond (a shrieker's shriek, M5b)
                 let was = nhits;
                 nhits -= 1;
                 if was < 0 {

@@ -8,6 +8,9 @@ use nethacked_sim::{
 };
 use nethacked_types::{Buc, Direction};
 use std::{collections::BTreeSet, sync::Mutex};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 // Kernel capture includes the process-wide cleanup identity high-water mark.
 // Serialize these tests so unrelated fresh hosts cannot alter byte witnesses.
@@ -45,7 +48,7 @@ fn guest() -> WandGuest {
     WandGuest::approve(manifest, code).unwrap()
 }
 fn fixture() -> (SimulationWorld, ItemId) {
-    let mut world = SimulationWorld::new_with_seed(724);
+    let mut world = one_hero::new(724);
     world.hero.skills.skills.clear();
     world.arena.items.clear();
     world.set_uwep(None);

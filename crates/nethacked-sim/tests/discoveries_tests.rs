@@ -13,6 +13,9 @@ use nethacked_types::{ItemClass, Locale, RingHand};
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
 use pack_hero::{act, carry_spe, hero, index};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// The trace's hero before its first `i`: what every human Valkyrie knows,
 /// and the shield of her kit, which she knows although the setup took it.

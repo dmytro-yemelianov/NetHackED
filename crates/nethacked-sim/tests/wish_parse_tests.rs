@@ -14,10 +14,13 @@ use proptest::test_runner::{Config, TestRunner};
 #[path = "support/objects.rs"]
 mod objects;
 use objects::show_at;
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
 
 /// A world whose types have C's names and the looks of objects.h, unshuffled.
 fn world() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(7);
+    let mut w = one_hero::new(7);
     w.objects = ObjClasses::new(&w.ruleset);
     w
 }
