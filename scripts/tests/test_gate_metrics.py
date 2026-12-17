@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests of scripts/plan/gate_metrics.py on a temporary repository and a small cargo test log."""
 import importlib.util
+import json
 import os
 import subprocess
 import tempfile
@@ -138,6 +139,23 @@ class GateMetrics(unittest.TestCase):
         (d / "abcdef0123456789").write_text("2026-12-14T10:00\nfmt 3s\ntests 200s\n")
         rows = gm.stamps(self.root)
         self.assertEqual(rows, [("abcdef01", "2026-12-14T10:00", 2, 203.0)])
+
+
+    def test_the_outcome_table_gives_dollars_per_1000_c_lines(self):
+        with tempfile.TemporaryDirectory() as d:
+            sub = Path(d) / "s" / "subagents"
+            sub.mkdir(parents=True)
+            line = {"type": "assistant", "timestamp": "2026-12-12T08:00:00Z", "message": {
+                "id": "m1", "model": "claude-sonnet-5-5", "content": [{"type": "text", "text": "ok"}],
+                "usage": {"input_tokens": 0, "cache_read_input_tokens": 1_000_000, "output_tokens": 0}}}
+            (sub / "agent-a.jsonl").write_text(json.dumps(line))
+            (sub / "agent-a.meta.json").write_text(json.dumps({"description": "M5 batch Walk: W1"}))
+            plan = Path(d) / "plan.md"
+            plan.write_text("### Task W1: walk\n")
+            gm.card_lines = lambda root, plan, card: 500
+            gm.stubs_left = lambda root, plan: {}
+            out = gm.outcome_section(d, str(plan), str(sub))
+        self.assertIn("| M5 batch Walk: W1 | W1 | 500 | 0 | 0 | 0.1 | 0.2 |", out)
 
 
 if __name__ == "__main__":

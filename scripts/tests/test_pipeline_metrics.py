@@ -3,6 +3,8 @@
 import datetime as dt
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,13 +46,13 @@ class Transcript:
         self.lines.append({"type": "attachment", "timestamp": self.at(minute), "attachment": {
             "type": "queued_command", "prompt": f"<task-notification><tool-use-id>{cid}</tool-use-id></task-notification>"}})
 
-    def msg(self, minute, mid, cw=0, cr=0, inp=1, out=10, content=None, lines=1):
+    def msg(self, minute, mid, cw=0, cr=0, inp=1, out=10, content=None, lines=1, model="claude-sonnet-5-5", extra=None):
         """One assistant message with token usage, written as `lines` lines with the same id."""
         for _ in range(lines):
             self.lines.append({"type": "assistant", "timestamp": self.at(minute), "message": {
-                "id": mid, "model": "claude-x",
+                "id": mid, "model": model,
                 "usage": {"input_tokens": inp, "cache_creation_input_tokens": cw,
-                          "cache_read_input_tokens": cr, "output_tokens": out},
+                          "cache_read_input_tokens": cr, "output_tokens": out, **(extra or {})},
                 "content": content or [{"type": "text", "text": "ok"}]}})
 
     def error(self, minute, text, error):
@@ -223,6 +225,94 @@ class Metrics(unittest.TestCase):
             self.assertEqual(rows["orchestrator"]["cache_write_tokens"], 30)
             self.assertEqual(rows["gate2-review: find:gear"]["cache_write_tokens"], 40)
             self.assertEqual(len(pm.collect(str(sess / "subagents"), main=False)), 2)
+
+
+class CostTests(unittest.TestCase):
+    def analyse(self, t, run=None):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "agent-x.jsonl"
+            t.write(p)
+            return pm.analyse(str(p), run=run)
+
+    def test_one_hour_and_five_minute_writes_are_priced_apart(self):
+        t = Transcript()
+        t.msg(0, "a", cw=1_000_000, inp=0, out=0,
+              extra={"cache_creation": {"ephemeral_1h_input_tokens": 400_000, "ephemeral_5m_input_tokens": 600_000}})
+        r = self.analyse(t)
+        self.assertAlmostEqual(r["cost"][1], 0.6 * 2.5 + 0.4 * 4)
+        t = Transcript()
+        t.msg(0, "b", cw=1_000_000, inp=0, out=0)  # no cache_creation object: all 5 minutes
+        self.assertAlmostEqual(self.analyse(t)["cost"][1], 2.5)
+
+    def test_a_haiku_request_over_100k_costs_five_times(self):
+        t = Transcript()
+        t.msg(0, "a", cr=100_001, inp=0, out=0, model="claude-haiku-5-5")
+        t.msg(1, "b", cr=100_000, inp=0, out=0, model="claude-haiku-5-5")
+        r = self.analyse(t)
+        self.assertAlmostEqual(r["cost"][2], 100_001 * 0.05 / 1e6 + 100_000 * 0.01 / 1e6)
+
+    def test_an_unknown_model_stops_the_run_and_a_synthetic_one_is_skipped(self):
+        t = Transcript()
+        t.msg(0, "a", model="<synthetic>")
+        self.assertEqual(self.analyse(t)["requests"], 0)
+        t.msg(1, "b", model="gpt-9")
+        with self.assertRaises(SystemExit) as e:
+            self.analyse(t)
+        self.assertEqual(e.exception.code, 2)
+
+    def test_the_unknown_model_exits_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            sub = Path(d) / "s" / "subagents"
+            sub.mkdir(parents=True)
+            t = Transcript()
+            t.msg(0, "b", model="gpt-9")
+            t.write(sub / "agent-x.jsonl")
+            r = subprocess.run([sys.executable, str(REPO / "scripts/plan/pipeline_metrics.py"), str(sub)],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("gpt-9", r.stderr)
+
+    def test_a_message_in_two_sessions_is_counted_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            for s in ("a", "b"):
+                sub = Path(d) / s / "subagents"
+                sub.mkdir(parents=True)
+                t = Transcript()
+                t.msg(0, "same", cr=1_000_000, inp=0, out=0)
+                if s == "b":
+                    t.msg(1, "own", cr=1_000_000, inp=0, out=0)
+                t.write(sub / "agent-x.jsonl")
+            run = pm.Run()
+            rows = pm.collect(str(Path(d) / "a" / "subagents"), main=False, run=run)
+            rows += pm.collect(str(Path(d) / "b" / "subagents"), main=False, run=run)
+            self.assertEqual(sum(r["requests"] for r in rows), 2)
+            self.assertAlmostEqual(sum(r["dollars"] for r in rows), 2 * 0.1)
+            self.assertEqual(run.dropped, 1)
+
+    def test_a_compaction_and_two_tool_calls_in_one_request(self):
+        t = Transcript()
+        two = [{"type": "tool_use", "id": "u1", "name": "Read", "input": {}},
+               {"type": "tool_use", "id": "u2", "name": "Read", "input": {}}]
+        t.msg(0, "a", cr=100_000, inp=0, content=two[:1])
+        t.msg(0, "a", cr=100_000, inp=0, content=two[1:])  # the transcript writes a block per line
+        t.msg(1, "b", cr=60_000, inp=0)
+        t.msg(2, "c", cr=70_000, inp=0)
+        t.msg(3, "d", cr=40_000, inp=0)
+        r = self.analyse(t)
+        self.assertEqual(r["requests"], 4)
+        self.assertEqual(r["compactions"], 2)  # 100k -> 60k, 70k -> 40k; 60k -> 70k is growth
+        self.assertAlmostEqual(r["calls_per_request"], 0.5)
+        self.assertEqual(r["first_ctx"], 100_000)
+
+    def test_rewrite_dollars_by_gap(self):
+        t = Transcript()
+        t.msg(0, "a", cw=10, cr=0, inp=0, out=0, content=[{"type": "tool_use", "id": "u", "name": "Bash",
+                                                            "input": {"command": "sleep 5000"}}])
+        t.result(90, "u")
+        t.msg(90.1, "b", cw=1_000_000, cr=0, inp=0, out=0)
+        r = self.analyse(t)
+        self.assertAlmostEqual(r["rewrite_cost"][">60 min"], 2.5)
+        self.assertEqual(r["rewrite_cost"]["<5 min"], 0)
 
 
 if __name__ == "__main__":
