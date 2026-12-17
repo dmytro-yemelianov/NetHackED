@@ -1,6 +1,6 @@
 # Status
 
-**M5a — Living monsters, part 1** (v0.8.0) is in work. Updated: 2026-12-14.
+**M5a — Living monsters, part 1** (v0.8.0) is in work. Updated: 2026-12-18.
 Latest release: v0.7.0. Branch `feat/m5`.
 Design: [m5a design](superpowers/specs/2026-12-13-m5a-monsters-design.md).
 Plan: [m5a plan](superpowers/plans/2026-12-13-m5a-monsters.md).
@@ -28,18 +28,20 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | P1 → P2 | pets | Opus | done | ed3d3cf4 | batch Pets, 1,972 |
 | V1 → V2 | travel | Opus | done | 5512f17a | batch Travel, 1,753 |
 | Repair walk | walkfix | Opus | done | 43e2abba | F94: the kit's view was stale, not the port; merge at gate 2 |
-| Review of gate 1 | orchestrator | Opus | running |  | five areas, `~/.cache/nethacked-m5a/reports/GR1.json` |
+| Review of gate 1 | orchestrator | Opus | done |  | 21 findings confirmed (sight 3, walk 4, create 3, gear 3, kit 8), 6 refuted: `~/.cache/nethacked-m5a/reports/GR1-gate1-review.json`; not yet rows of `findings.md` (prefix GR5), not yet repaired |
 | F2 | main | Sonnet, Opus | done | 838407ea | the merges and joins of gate 2 (Sonnet, stopped by the usage limit); an agent outside the plan took the tree overnight (F98), `8e10a501` took its changes back; the repair (Opus): 21 failing tests, the seams (`relobj` droppables, `grow_up`, `wary_dog`, `newcham` `mon_moving`), goldens deterministic and rebuilt |
 | F97 speed | speed | Sonnet, free model | done | 6cfcaa60 | measured; `from_c_name` by a hash map and the neighbours without a `Vec` (opencode/hy4-flash-free): the round test 520 -> 202 ms; the view cache stays open |
-| Gate 2 |  |  | running |  | lanes turn, death, pets, travel, walkfix, free (T19, F96 by a free model), upstream, speed; rows in the gate's order |
-| P3 → V3 → A1 | turn | Opus | todo |  | 776 C lines; one agent per card from wave 3 |
+| Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review has not run (`~/.cache/nethacked-m5a/review/gate2-review.js` is ready; reviews run on Fable from 2026-12-18) |
+| P3 | turn | Opus | done, not merged | 29d3bfa2 | 465 C lines; before the merge: `scripts/regen-generated.sh` (its `check-lane.sh` failed only `c_logic.py --check`) |
+| V3 → A1 | turn | Opus | todo |  | 311 and 364 C lines; one agent per card, launched as `porter` |
 | A2 | agent | Sonnet | todo |  |  |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
-| Z1 | sim | Sonnet | todo |  |  |
-| U1 | tools | Sonnet | todo |  | a new version of NetHack: one place for the version, `upstream_diff.py`, the kit's patch |
-| K1 | guard | Sonnet | todo |  | guards: weakened tests, pushes of red heads and of tags (F98) |
-| K2 | metrics | Sonnet | todo |  | tokens and cache rewrites, idle by cause, every agent, `gate_metrics.py` |
-| K3 | integrate | Sonnet | todo |  | `trial_merge.sh`, the tests of stubs, rows from two reports, the check outside the agent |
+| Z1 | sim | Sonnet | done, not merged | bca0abfe | holds P3; before the merge: a `Test-change:` trailer must name `f_eq03_09_polymorphed_rehumanize_under_s5_guard` (`check-test-weakening.py` exits 1) |
+| U1 | tools | Sonnet | done | 98c0dcee | a new version of NetHack: one place for the version, `upstream_diff.py`, the kit's patch |
+| K1 | guard | Sonnet | done | ec40b13a | guards: weakened tests, pushes of red heads and of tags (F98) |
+| K2 | metrics | Sonnet | done | c57cedc7 | tokens and cache rewrites, idle by cause, every agent, `gate_metrics.py` |
+| K3 | integrate | Sonnet | done | fafc6ef0 | `trial_merge.sh`, the tests of stubs, rows from two reports, the check outside the agent |
+| K5 | metrics | Sonnet | done | e7ab1135 | what a card costs: dollars per agent and per 1,000 C lines, each message once across sessions; agent types `porter`, `worker`, `chore` and the 250,000-token window (06e31ab0) |
 | K4 | main | Sonnet | todo |  | one test binary for the engine, at gate 3 (K3 measured: a rebuild 13 s -> 2.7 s) |
 | Gate 3 |  |  | todo |  |  |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
@@ -49,5 +51,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
+
+- `feat/m5` is ahead of its remote from 06e31ab0 on, not pushed: `check-all.sh` has not run on the new head. CI on the pushed head 3e000120 is red (the sparse checkout of the C tree had no `sys/`; b254718f fixes it).
 
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.
