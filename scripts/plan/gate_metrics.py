@@ -14,7 +14,7 @@ Usage:
   a run in which every step passed; the first line is the date, the others the steps, a step with `NNs`
   carries its time). Nothing is printed when there are none.
 - With --plan: the C lines of each card (`engine_map.py --size --card`) and the stubs left per card
-  (`stubs.py`); with --subagents too, the output tokens of each agent per C line of the cards in its name.
+  (`stubs.py`); with --subagents too, the output tokens and the dollars (list prices of pipeline_metrics.py) of each agent per C line of the cards in its name.
 """
 
 import argparse
@@ -230,8 +230,8 @@ def outcome_section(root, plan, subdir):
         spec = importlib.util.spec_from_file_location("pipeline_metrics", os.path.join(HERE, "pipeline_metrics.py"))
         pm = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(pm)
-        out += ["### Tokens per C line, by agent\n", "| agent | cards | C lines | output k | tokens per C line |",
-                "|---|---|---:|---:|---:|"]
+        out += ["### Tokens per C line, by agent\n", "| agent | cards | C lines | output k | tokens per C line | $ | $ per 1,000 C lines |",
+                "|---|---|---:|---:|---:|---:|---:|"]
         known = set(cards)
         for r in sorted(pm.collect(subdir, main=False), key=lambda r: r["start"]):
             ids = [c for c in re.findall(r"\b[A-Z][A-Za-z0-9]*\d[a-z]?\b", r["desc"]) if c in known]
@@ -239,7 +239,7 @@ def outcome_section(root, plan, subdir):
             if not ids or not n:
                 continue
             out.append(f"| {r['desc']} | {','.join(dict.fromkeys(ids))} | {n} | {r['output_tokens'] / 1e3:.0f} | "
-                       f"{r['output_tokens'] / n:.0f} |")
+                       f"{r['output_tokens'] / n:.0f} | {r['dollars']:.1f} | {1000 * r['dollars'] / n:.1f} |")
         out.append("")
     return "\n".join(out)
 

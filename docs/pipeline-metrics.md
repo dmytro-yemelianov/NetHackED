@@ -7,10 +7,13 @@ dated section here.
 
 ## How to read
 
-`python3 scripts/plan/pipeline_metrics.py <session>/subagents [--since T] [--match TEXT] [--json]` prints one row
+`python3 scripts/plan/pipeline_metrics.py <session>/subagents [--since T] [--match TEXT] [--json] [--by-model]` prints one row
 per agent: the agents of the session, the agents of workflows (`subagents/workflows/<run>/`, their workflow's
 name in front of the description) and one row `orchestrator` (the main session's own transcript, beside
-`subagents/`; `--no-main` leaves it out). Minutes unless said otherwise.
+`subagents/`; `--no-main` leaves it out). Minutes unless said otherwise. Several session directories may
+follow one another: a message that an earlier directory already gave is dropped from a later one, and the
+total line says how many requests were dropped as copies (a session continued in a new one copies its
+transcripts).
 
 - **wall**: first to last line of the transcript. **active**: wall minus idle.
 - **model, full checks, crate tests, C logic map, read C, read docs, read code, edit, oracle, other**: where
@@ -30,6 +33,18 @@ name in front of the description) and one row `orchestrator` (the main session's
   read plus cache write. **full rewrites**: requests whose cache write is more than half their context (the
   first request does not count); **gap before each**: the minutes the agent stood still before that request
   (about five or more minutes lose a five-minute cache).
+- **$, in $, write $, read $, out $**: dollars at list prices (the table `PRICES` in the script, per model
+  family of each request's `message.model`; a Haiku request over 100,000 tokens costs five times; a model
+  the table lacks stops the run, exit 2). Cache write is priced by the 5-minute and 1-hour parts of
+  `usage.cache_creation`.
+- **model, effort**: each model the agent used and each `effort` its lines carry. **requests**, **calls/req**:
+  tool calls per request. **first ctx, mean ctx** (k tokens; **peak ctx** is above). **compactions**: requests
+  whose context is under 70% of the one before. **think %**: thinking tokens
+  (`usage.output_tokens_details.thinking_tokens`) over output tokens.
+- **rewrite $ <5 min, 5-60 min, >60 min**: dollars of the cache writes of the full rewrites, by the gap before
+  them.
+- The line under the table gives the dollars and the shares of input, cache write, cache read and output;
+  `--by-model` repeats it for each model.
 
 `python3 scripts/plan/gate_metrics.py <previous gate tag> <head> [--test-log FILE] [--plan PLAN --subagents DIR]`
 prints the rest in Markdown: the `#[test]` and `#[ignore` counts at both refs, the tests removed and the tests
