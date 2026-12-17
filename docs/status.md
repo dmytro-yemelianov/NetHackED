@@ -32,11 +32,11 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | F2 | main | Sonnet, Opus | done | 838407ea | the merges and joins of gate 2 (Sonnet, stopped by the usage limit); an agent outside the plan took the tree overnight (F98), `8e10a501` took its changes back; the repair (Opus): 21 failing tests, the seams (`relobj` droppables, `grow_up`, `wary_dog`, `newcham` `mon_moving`), goldens deterministic and rebuilt |
 | F97 speed | speed | Sonnet, free model | done | 6cfcaa60 | measured; `from_c_name` by a hash map and the neighbours without a `Vec` (opencode/hy4-flash-free): the round test 520 -> 202 ms; the view cache stays open |
 | Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review has not run (`~/.cache/nethacked-m5a/review/gate2-review.js` is ready; reviews run on Fable from 2026-12-18) |
-| P3 | turn | Opus | done, not merged | 29d3bfa2 | 465 C lines; before the merge: `scripts/regen-generated.sh` (its `check-lane.sh` failed only `c_logic.py --check`) |
+| P3 | turn | Opus | done | 29d3bfa2 | 465 C lines; merged outside a gate (7f005c0e), rows 27, 59, 83 of `monsters-combat.md` applied |
 | V3 → A1 | turn | Opus | todo |  | 311 and 364 C lines; one agent per card, launched as `porter` |
 | A2 | agent | Sonnet | todo |  |  |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
-| Z1 | sim | Sonnet | done, not merged | bca0abfe | holds P3; before the merge: a `Test-change:` trailer must name `f_eq03_09_polymorphed_rehumanize_under_s5_guard` (`check-test-weakening.py` exits 1) |
+| Z1 | sim | Sonnet | done | c172b671 | merged outside a gate (ab1b0352); `pick_nasty` stays a stub for an Opus port; T19 stays open (`is_dark_at` is read by `nethacked-agent/src/arena.rs`) |
 | U1 | tools | Sonnet | done | 98c0dcee | a new version of NetHack: one place for the version, `upstream_diff.py`, the kit's patch |
 | K1 | guard | Sonnet | done | ec40b13a | guards: weakened tests, pushes of red heads and of tags (F98) |
 | K2 | metrics | Sonnet | done | c57cedc7 | tokens and cache rewrites, idle by cause, every agent, `gate_metrics.py` |
@@ -52,6 +52,6 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- Nothing new: `feat/m5` is pushed at 1b01bb6c, `check-all.sh` and CI (run 50185135357) green. Next by the plan: merge P3 and Z1 (their notes above), then V3 as `porter`.
+- Nothing new. Still to write into `findings.md`: the 21 findings of the gate 1 review (GR5) and the `gaps:` of P3 and Z1.
 
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.
