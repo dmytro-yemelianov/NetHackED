@@ -5,7 +5,10 @@
            [--reports DIR] [--base COMMIT] [--handoff IDS] [--out FILE]
 
 Prints Markdown with, in order: task line, where, engine or API map, read once, handoffs,
-open findings, rules, report. The batch ends with the commit and the report: the agent does not run
+open findings, rules, report. The task line names the agent type to launch (`.claude/agents/`: the model, the
+tools and the auto-compact window come from it). *Read once* carries the worker's sections of `docs/workflow.md`
+and the plan's common sections whole, so a worker opens neither file; the map is given as an index of its parts,
+because every skeleton prints its function's part. The batch ends with the commit and the report: the agent does not run
 check-lane.sh (the orchestrator runs it on the commit and sends back what fails). The report goes to
 `<worktree>/.reports/<card ids>.md`, which the common `info/exclude` ignores (the script adds the line).
 For each card, the tests that assert its stubs were entered are listed (stubs.py --tests): the card changes them. The report's `rows:` lines have the strict form that
@@ -28,8 +31,9 @@ sys.path.insert(0, str(REPO / "scripts"))
 import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 MAIN = Path("/Users/dmytro/github/NetRust")
 MODELS = {"opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"}
+AGENTS = {"opus": "porter", "sonnet": "worker", "haiku": "chore"}
 SECTIONS = ["Global Constraints", "Batching", "Engine map before each batch", "Review Focus"]
-MAP_LINES = 40
+WORKER_SECTIONS = ["If you are a worker", "Tests and status marks", "Code shape"]
 HANDOFF_CAP = 60
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 
@@ -80,6 +84,23 @@ def section(lines, hs, start_pos):
             end = j
             break
     return "\n".join(lines[i:end]).rstrip()
+
+
+def inlined(lines, hs, title):
+    """The section whose heading starts with `title`, its headings two levels down; None if there is none."""
+    pos = next((p for p, (_, _, t) in enumerate(hs) if t.startswith(title)), None)
+    if pos is None:
+        return None
+    start, level, _ = hs[pos]
+    end = next((j for j, lv, _ in hs[pos + 1:] if lv <= level), len(lines))
+    heads = {j for j, _, _ in hs}
+    return "\n".join("##" + line if k in heads else line for k, line in enumerate(lines[start:end], start)).rstrip()
+
+
+def map_parts(map_text):
+    """`- <line>: <part>` for each card and each C function of the map."""
+    return "\n".join(f"- {i}: `{line.lstrip('# ').strip()}`"
+                     for i, line in enumerate(map_text.splitlines(), 1) if re.match(r"#{1,2} ", line))
 
 
 def task_ids(text):
@@ -260,21 +281,21 @@ def main():
     map_path.write_text(map_text)
     size = (run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", ",".join(ported), "--plan", str(plan)]).stdout.rstrip()
             if ported else "")
-    head = "\n".join(map_text.splitlines()[:MAP_LINES])
 
     out = []
     w = out.append
     w(f"# Batch {name}: cards {', '.join(cards)} ({milestone.upper()}, lane `{a.lane}`, {model})\n")
-    w(f"Agent description: `{desc}`\n")
+    w(f"Agent type: `{AGENTS[a.model]}`. Agent description: `{desc}`\n")
     w(f"Run cards {', '.join(cards)} of `{plan_rel}` in this order, one after the other, and commit after each.\n")
     w("## Where\n")
     w(f"- Worktree `{wt}`, branch `lane/{a.lane}`, base commit `{base}`.")
     w(f"- The C tree `{nhv.DEFAULT_TREE}` is read-only.")
     w("- Work only there.\n")
     w("## Engine map\n" if not named else "## Engine and API map\n")
-    w(f"Map file: `{map_path}` ({len(map_text.splitlines())} lines). Read it first and edit at those places. "
-      "Use `python3 scripts/plan/sheet_skeleton.py <function>` for each C function: its output starts with the same map. "
-      "Grep or the code graph only for what neither gives.\n")
+    w(f"Map file: `{map_path}` ({len(map_text.splitlines())} lines). Do not read it whole: "
+      "`python3 scripts/plan/sheet_skeleton.py <function>` prints a C function's part of the map at the head of its skeleton, "
+      "so run that when you start the function and edit at those places. Open the map file only at the lines of a part no skeleton prints. "
+      "Grep only for what neither gives.\n")
     if named:
         w("API flows appended to the map (key, `Command`, plan arm, prompts, answers, `ActionAst`, sim handler): "
           + ", ".join(f"`{n}`" for n in named) + ". Run `python3 scripts/plan/api_map.py --flow <Command>` again after you change one.\n")
@@ -283,16 +304,16 @@ def main():
         w(size + "\n")
     else:
         w(f"Card{'s' if len(cards) > 1 else ''} {', '.join(cards)} port{'' if len(cards) > 1 else 's'} no C function: no engine map, no size table.\n")
-    if ported:
-        w(f"First {MAP_LINES} lines of the map:\n")
-        w("```\n" + head + "\n```\n")
+    if ported or named:
+        w("Parts of the map (line, part):\n")
+        w(map_parts(map_text) + "\n")
     w("## Read once\n")
-    w("- `docs/workflow.md`.")
-    for s in SECTIONS:
-        pos = next((p for p, (_, _, t) in enumerate(hs) if t.startswith(s)), None)
-        if pos is not None:
-            w(f"- `{plan_rel}`, section *{hs[pos][2]}*.")
-    w("\nThe full text of your cards (do not re-read the plan for them):\n")
+    w(f"What a worker needs of `docs/workflow.md` and of `{plan_rel}` is here, whole: open neither file.\n")
+    flow = (REPO / "docs" / "workflow.md").read_text().splitlines()
+    for src, src_hs, titles in ((flow, headings(flow), WORKER_SECTIONS), (lines, hs, SECTIONS)):
+        for text in filter(None, (inlined(src, src_hs, s) for s in titles)):
+            w(text + "\n")
+    w("The full text of your cards:\n")
     for c in dict.fromkeys(card_text[c] for c in cards):
         w(c + "\n")
     at = stubs.stub_tests(plan.read_text(), wt if wt.is_dir() else REPO)

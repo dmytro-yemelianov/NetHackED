@@ -100,6 +100,7 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Versions | `tools` | U1 | – | Sonnet | after gate 2 |
 | 3 | Guards | `guard` | K1 | – | Sonnet | after gate 2 |
 | 3 | Metrics | `metrics` | K2 | – | Sonnet | after gate 2 |
+| 3 | Cost | `metrics` | K5 | – | Sonnet | after K2 |
 | 3 | Integration | `integrate` | K3 | – | Sonnet | after gate 2 |
 | 3 | Tests | main checkout | K4 | – | Sonnet | at gate 3, after the lanes P3, V3, A1, Z1 are merged |
 
@@ -815,6 +816,18 @@ K3 measured it on a copy (2026-12-15): the 141 test binaries of `nethacked-sim` 
 - [ ] Every tool and document that names a test file or runs `--test <file>` follows: `scripts/check-lane.py`, `brief.py` (its test commands), the paths that `c_logic.py --join`, `behaviour-coverage.py`, `find-name-tests.py`, `check-parity-evidence.py` and the parity tables read (a test named by its file keeps working), `docs/workflow.md`, `tests/oracle/README.md`. `grep -rn -- '--test ' docs scripts` names nothing that no longer exists.
 - [ ] Measured on the merged tree, before and after: `cargo test -p nethacked-sim --no-run` cold and after a one-line change in `crates/nethacked-sim/src/lib.rs`, the size of `target/debug`, and the whole `cargo test --workspace` time. In the report and in `docs/pipeline-metrics.md`.
 - [ ] `check-all.sh` passes; the number of tests that run is the same before and after (`gate_metrics.py`).
+
+### Task K5: What a card costs (Sonnet, lane `metrics`, after K2)
+
+K2's tables rank agents by output tokens, and output is 14% of what the session of waves 2 and 3 cost at list prices: cache reads are 58% and cache writes 28% (measured 2026-12-18, `docs/pipeline-metrics.md`). A session that is continued in a new one copies its transcripts, so the same agents are counted twice. `pipeline_metrics.py` should print what a run costs and why.
+
+- [ ] **Dollars per agent**, at list prices, as input, cache write, cache read and output. One table in `pipeline_metrics.py` holds the prices per model family, in dollars per million tokens (input, 5-minute write, 1-hour write, cache read, output): Opus 5.5 4 / 5 / 8 / 0.20 / 20; Sonnet 5.5 2 / 2.50 / 4 / 0.10 / 10; Fable 5.2 8 / 10 / 16 / 0.20 / 40; Haiku 5.5 0.10 / 0.125 / 0.20 / 0.01 / 0.50, and five times that for a request whose prompt (input plus cache read plus cache write) is over 100,000 tokens. The two kinds of cache write are in the request's `usage.cache_creation` (`ephemeral_5m_input_tokens`, `ephemeral_1h_input_tokens`); a request without that object is all 5-minute. The model is `message.model` of each request, not the launch parameter. A request of a model the table does not know stops the run with the model's name and exit 2; a message without usage (the harness writes some, with the model `<synthetic>`) is skipped.
+- [ ] **What made the cost, per agent:** the model (each one, if it changed), the effort (the `effort` field of the request's line, where the harness writes one), requests, tool calls per request, the context of the first request, the mean and the peak context, compactions (a request whose context is under 70% of the one before it), the share of thinking in the output (`usage.output_tokens_details.thinking_tokens`), and the dollars of full rewrites by the gap before them: under 5 minutes, 5 to 60, over 60.
+- [ ] **No message twice:** one set of message ids for the whole run; a request whose id an earlier transcript already gave is skipped. The script takes several session directories, and the earlier one keeps the message. The output says how many requests were dropped as copies.
+- [ ] **A total line** under the table: dollars and the four shares. `--by-model` prints the same total per model.
+- [ ] **`gate_metrics.py`:** dollars per 1,000 C lines beside the tokens per C line of each card, from the same price table (imported, no second copy).
+- [ ] Tests in `scripts/tests/test_pipeline_metrics.py` and `scripts/tests/test_gate_metrics.py` on small hand-made transcripts: a 1-hour and a 5-minute write priced apart, a Haiku request over 100,000 tokens, an unknown model (exit 2), the same message id in two sessions counted once, a compaction, two tool calls in one request.
+- [ ] The *How to read* header of `docs/pipeline-metrics.md` names the new columns. The dated section with the numbers is the orchestrator's.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 

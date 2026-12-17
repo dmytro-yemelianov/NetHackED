@@ -39,10 +39,22 @@ class BriefTests(unittest.TestCase):
             self.assertIn(rule, rules)
         self.assertIn("Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", out)
         self.assertIn("M3 batch Wear S3,S4", out)
+        self.assertIn("Agent type: `porter`.", out)
         self.assertIn("branch `lane/sim`, base commit `abc1234`", out)
         for title in ("Global Constraints", "Batching", "Engine map before each batch", "Review Focus"):
             self.assertIn(title, out)
         self.assertLess(out.index("## Where"), out.index("## Read once"))
+        # the worker's part of workflow.md and the plan's common sections are in the brief, two levels down
+        once = out.split("## Read once")[1].split("### Task S3:")[0]
+        for title in ("#### If you are a worker", "#### Tests and status marks", "#### Code shape", "#### Global Constraints"):
+            self.assertIn(title, once)
+        self.assertIn("open neither file", once)
+        self.assertNotIn("#### Checks", once)
+        # the map is an index of its parts, not a copy of its head: each skeleton prints its function's part
+        engine = out.split("## Engine map")[1].split("## Read once")[0]
+        self.assertIn("Do not read it whole", engine)
+        self.assertRegex(engine, r"Parts of the map \(line, part\):\n\n- 1: `Engine map: card S3`\n- \d+: `\w+\.c:\w+`")
+        self.assertNotIn("lines of the map:", engine)
         self.assertLess(out.index("## Rules"), out.index("## Report"))
         report = out.split("## Report")[1]
         self.assertIn("-> <status> | <note> | <evidence>", report)
@@ -57,6 +69,8 @@ class BriefTests(unittest.TestCase):
         self.assertIn("API flow: Command::", mapfile.read_text())
         self.assertIn("# flow Command::", mapfile.read_text())
         self.assertIn("Claude Sonnet 5.5", r.stdout)
+        self.assertIn("Agent type: `worker`.", r.stdout)
+        self.assertIn("- 1: `Engine map: card A1`", r.stdout)
 
     def test_unknown_card_fails(self):
         r = brief("--card", "S3,ZZ9", "--lane", "sim", "--model", "opus")
@@ -128,7 +142,12 @@ class StubTestsInBriefTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("stubs_mod", REPO / "scripts" / "plan" / "stubs.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        at = mod.stub_tests(plan.read_text(), REPO)
+        # brief.py reads the tests of the lane's worktree when there is one: compare with the same tree
+        bspec = importlib.util.spec_from_file_location("brief_mod", BRIEF)
+        bmod = importlib.util.module_from_spec(bspec)
+        bspec.loader.exec_module(bmod)
+        wt = bmod.MAIN / ".worktrees" / "sim"
+        at = mod.stub_tests(plan.read_text(), wt if wt.is_dir() else REPO)
         card = next((c for c in ("D1", "P1", "T2") if at.get(c)), None)
         if card is None:
             self.skipTest("no test of this checkout asserts a stub of D1, P1 or T2")

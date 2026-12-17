@@ -42,8 +42,9 @@ archive. The reasons are in
 
 ## If you are a worker
 
-1. Read this page, the plan's *Global Constraints*, and your card. Read the
-   files and line ranges the card names, and nothing else, before you start.
+1. Your brief carries this section, the two after it, the plan's common
+   sections and your card: open neither this page nor the plan. Read the files
+   and line ranges the card names, and nothing else, before you start.
 2. Read C through port sheets: `python3 scripts/extract/c_logic.py --sheet
    <function>`. Open a C file only at the lines a sheet points to. Until
    `c_logic.py` is in your worktree (wave 0), open C only at the files and lines
@@ -55,7 +56,11 @@ archive. The reasons are in
    order, or turn it into a `// not modelled: <what> (<milestone>)` comment.
 3. If the card leaves out something you need, say so in the report. Do not
    explore the repo to fill the gap.
-4. Read a file once. Do not re-read a file you just edited. Keep command output
+4. Every turn re-reads your whole context, so its size is what the run costs
+   (2026-12-18: cache reads were 58% of the session of waves 2 and 3, output 14%). Send tool calls
+   that do not depend on each other in one response. Print a range
+   (`sed -n 'A,Bp'`), not a whole file.
+   Read a file once. Do not re-read a file you just edited. Keep command output
    short (`cargo test -q`, `| tail -20`). No command may run longer than five
    minutes: run your slice's tests (`--test <file>` or a name filter), not the
    whole workspace. Where the card names a longer command, run it with
@@ -63,8 +68,8 @@ archive. The reasons are in
    Stop only what you started, by its task id or PID. Never `pkill`, `killall`
    or a kill by name: other lanes and other projects run the same commands on
    this machine (2026-12-12: one `pkill -f 'cargo test'` ended a check here and
-   test runs of another project). A hook refuses such a
-   command (owner, 2026-12-13).
+   test runs of another project). In the owner's profile that has the hook, it
+   refuses such a command (owner, 2026-12-13); the rule holds without it.
 5. Work only in your worktree and only on files your lane owns. Never edit the
    parity tables, `docs/status.md` or, outside the engine lane, `Cargo.lock`.
 6. Commit in your worktree. Do not push. Do not call the portfolio hub and do
@@ -122,7 +127,8 @@ archive. The reasons are in
 - API and frontend batches start from `scripts/plan/api_map.py --flow <Command>` (key, `Command`, plan arm, `PromptKind`s, `Answer`s, `ActionAst`, sim handler); `--variant` and `--grep` list any of the four enums.
 - A plan that splits a port between lanes has a table `| Stub | Card |`. `python3 scripts/plan/stubs.py --plan <plan>` compares it with the code: what is missing, which stubs still stand and whose they are. It fails on a stub the table does not name; at a gate `--gone <cards>` fails if a finished card left one.
 - A milestone in parts (`2026-12-13-m5a-monsters.md`, `-m5b-`, `-m5c-`) needs no tool edit: `brief.py` keeps a cache folder per part and reads the handoffs of the other parts; `call_clusters.py` reads every plan from M2 on. It stops, naming the line, at a lane that names C functions and is in neither `ENGINE_LANES` nor `OTHER_LANES`, and at a new plan with an X-task that names functions and is not in `NOT_A_SLICE` (a seam is not a slice).
-- The orchestrator dispatches every batch with the output of `python3 scripts/plan/brief.py --plan <plan> --card <ids> --lane <lane> --model <model>`: map, cards, handoffs, findings and rules in one prompt, so no brief is written by hand.
+- The orchestrator dispatches every batch with the output of `python3 scripts/plan/brief.py --plan <plan> --card <ids> --lane <lane> --model <model>`: map, cards, handoffs, findings and rules in one prompt, so no brief is written by hand. The brief names the agent type to launch: `porter` (Opus), `worker` (Sonnet) or `chore` (Haiku), defined in `.claude/agents/`. A type carries the model, six tools (Bash, Read, Edit, Write, Monitor, TaskStop) and the auto-compact window (250,000 tokens; 100,000 for Haiku, whose price is five times higher above that), and leaves out the skills, MCP servers and instruction files of the session: such an agent starts at about 7,500 tokens, a `general-purpose` one at 30,000 or more (measured 2026-12-18). Launch no batch as `general-purpose`.
+- The orchestrator's own context costs the same way: `.claude/settings.json` sets the auto-compact window of the session to 250,000 tokens. Start a new session at each gate (the handover file and `docs/status.md` carry the state), and do not switch the model in the middle of a session: a switch re-writes the whole context (2026-12-14: 261,000 tokens, 4.18 dollars at list price).
 - Worker: its targeted tests, `cargo fmt`, and `cargo clippy -p <crate>
   --all-targets -- -D warnings` for each crate it touched; at the end of the batch `scripts/check-lane.sh`.
 - Full gate: `scripts/check-all.sh` on the merged tree, and CI, once per wave, on the milestone branch.
