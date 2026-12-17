@@ -331,8 +331,8 @@ const OURS: [&str; 22] = [
 /// Where the traces of gate 2 (items-, shape-, death-, pet-) stop, by trace
 /// and command: a stub of a later card, or a gap of wave 2 (each is in the
 /// report of F2 with C's call and the Rust one).
-const STOPS: [(&str, usize, &str); 22] = [
-    ("death-growup", 1, "best_target and score_targ of the pet's turn (P3)"),
+const STOPS: [(&str, usize, &str); 21] = [
+    ("death-growup", 1, "mattackm sets the mlstmv of a pet that shoots, mhitm.c:366 (M5b)"),
     ("death-wraith", 2, "gap: dog_eat of a wraith corpse calls grow_up (P2, D2)"),
     ("items-eat", 1, "gap: dog_goal in the order of the floor list, which no trace records (P2)"),
     ("pet-cat", 3, "gap: dog_goal in the order of the floor list, which no trace records (P2)"),
@@ -349,7 +349,6 @@ const STOPS: [(&str, usize, &str); 22] = [
     ("pet-dog", 4, "gap: dog_move draws rn2(12) once more in C per square (dogmove.c:1257): the squares or the goal differ (P2)"),
     ("pet-nowhere", 0, "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, "makelevel of the new level (M6)"),
-    ("pet-starve", 102, "score_targ of the pet's turn (P3)"),
     ("pet-swap", 2, "do_attack's rn2(7) before the swap with a pet, attack_checks (V3)"),
     ("shape-chameleon", 151, "a long worm's tail in newcham (M5b)"),
     ("death-lifesaving", 0, "the hero's blow, uhitm (M5b)"),
