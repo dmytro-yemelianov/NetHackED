@@ -94,6 +94,7 @@ jobs:
           sparse-checkout: |
             /src/
             /include/
+            /sys/
           sparse-checkout-cone-mode: false
       - run: python3 scripts/extract/c_tables.py --check
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_c_logic.py

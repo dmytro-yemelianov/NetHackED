@@ -292,10 +292,11 @@ def main():
     w(f"- The C tree `{nhv.DEFAULT_TREE}` is read-only.")
     w("- Work only there.\n")
     w("## Engine map\n" if not named else "## Engine and API map\n")
-    w(f"Map file: `{map_path}` ({len(map_text.splitlines())} lines). Do not read it whole: "
-      "`python3 scripts/plan/sheet_skeleton.py <function>` prints a C function's part of the map at the head of its skeleton, "
-      "so run that when you start the function and edit at those places. Open the map file only at the lines of a part no skeleton prints. "
-      "Grep only for what neither gives.\n")
+    if ported or named:
+        w(f"Map file: `{map_path}` ({len(map_text.splitlines())} lines). Do not read it whole: "
+          "`python3 scripts/plan/sheet_skeleton.py <function>` prints a C function's part of the map at the head of its skeleton, "
+          "so run that when you start the function and edit at those places. Open the map file only at the lines of a part no skeleton prints. "
+          "Grep only for what neither gives.\n")
     if named:
         w("API flows appended to the map (key, `Command`, plan arm, prompts, answers, `ActionAst`, sim handler): "
           + ", ".join(f"`{n}`" for n in named) + ". Run `python3 scripts/plan/api_map.py --flow <Command>` again after you change one.\n")
