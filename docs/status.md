@@ -52,6 +52,6 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- `feat/m5` is ahead of its remote from 06e31ab0 on, not pushed: `check-all.sh` has not run on the new head. CI on the pushed head 3e000120 is red (the sparse checkout of the C tree had no `sys/`; b254718f fixes it).
+- Nothing new: `feat/m5` is pushed at 1b01bb6c, `check-all.sh` and CI (run 50185135357) green. Next by the plan: merge P3 and Z1 (their notes above), then V3 as `porter`.
 
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.
