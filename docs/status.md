@@ -33,7 +33,8 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | F97 speed | speed | Sonnet, free model | done | 6cfcaa60 | measured; `from_c_name` by a hash map and the neighbours without a `Vec` (opencode/hy4-flash-free): the round test 520 -> 202 ms; the view cache stays open |
 | Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review has not run (`~/.cache/nethacked-m5a/review/gate2-review.js` is ready; reviews run on Fable from 2026-12-18) |
 | P3 | turn | Opus | done | 29d3bfa2 | 465 C lines; merged outside a gate (7f005c0e), rows 27, 59, 83 of `monsters-combat.md` applied |
-| V3 → A1 | turn | Opus | todo |  | 311 and 364 C lines; one agent per card, launched as `porter` |
+| V3 | turn | Opus | running |  | 311 C lines; launched as `porter` from 484bac05 (the first card measured with the new agent types) |
+| A1 | turn | Opus | todo |  | 364 C lines; after V3, as `porter` |
 | A2 | agent | Sonnet | todo |  |  |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
 | Z1 | sim | Sonnet | done | c172b671 | merged outside a gate (ab1b0352); `pick_nasty` stays a stub for an Opus port; T19 stays open (`is_dark_at` is read by `nethacked-agent/src/arena.rs`) |
@@ -52,6 +53,6 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- Nothing new. Still to write into `findings.md`: the 21 findings of the gate 1 review (GR5) and the `gaps:` of P3 and Z1.
+- Nothing new. `feat/m5` is pushed at 484bac05 with P3 and Z1 (`check-all.sh` and CI run 50188767532 green). Still to write into `findings.md`: the 21 findings of the gate 1 review (GR5) and the `gaps:` of P3 and Z1.
 
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.
