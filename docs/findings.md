@@ -507,6 +507,23 @@ A Fable find-then-refute review of `m5-gate-1..m5-gate-2` (the monsters' turn, d
 | GR6-16 | docs/parity/monsters-combat.md:62 | Row 31 (waking and hiding) is PRESENT with no deviation, while its code has five open `not modelled` parts for M5c and M6 (mon.c:4398 `disturb_buried_zombies`, mon.c:4344-4348, wizard.c:497-503) | low | slice Q4 of M5a |
 | GR6-17 | crates/nethacked-types/src/coord_iter.rs:25 | F97's test of `neighbor_iter` cannot fail: `neighbors()` became `neighbor_iter().collect()` in the same commit, so the test compares the function with itself | low | slice Q4 of M5a |
 
+## Gate 3 review of M5a (GR7)
+
+An Opus 5.5 find-then-refute review of `m5-gate-2..444b14e3` (wave 3 without K4's move of the engine tests), 2026-12-18, read at 444b14e3; its first run on Fable stopped on the usage limit before any finding. 13 findings: 10 confirmed, 3 refuted; two high. The ports P3 and V3, the cleanup Z1 and the repairs Q2 gave none. Not covered: the measuring and planning tools of K2, K5, K6 and U1. The C lines, repros and evidence are in `~/.cache/nethacked-m5a/reports/GR7-gate3-review.json`.
+
+| ID | Where | What | Severity | Status |
+|---|---|---|---|---|
+| GR7-1 | crates/nethacked-agent/src/screen.rs:255 | A mimic shown as a strange object (`mappearance` 0, which `set_mimic_sym` gives for 2 of its 17 shapes and in shops) is drawn as its species, an `m`, and `;` calls it a mimic: `ObjIdx::from_c_otyp` has no index below the first real object. C draws the strange object `]` (display.c:564-575; defsym.h:466) | high | slice Q7 of M5a |
+| GR7-2 | crates/nethacked-agent/src/screen.rs:178 | The cell of a mimic shown as its disguise keeps the kind Monster: `;` gives no specific name (look.rs:135; a door mimic is "a spellbook or a closed door (spellbook)", a dagger mimic "(weapon)"), the page colours it as a monster (web/play/draw.js:48), and every client sees the kind. C's `lookat` names the glyph as for the real door or object (pager.c:657) | high | slice Q7 of M5a |
+| GR7-3 | crates/nethacked-agent/src/screen.rs:243 | `shown_glyph` draws a disguised mimic as its disguise even when the hero senses it (protection from shape changers, telepathy and the like), while `;` says "giant mimic, mimicking a closed door"; C draws the monster (display.c:521-523, 588), as the engine's own `glyph_at` does (uhitm/checks.rs:46-49) | medium | slice Q7 of M5a |
+| GR7-4 | crates/nethacked-agent/src/arms/naming.rs:45 | `#name` of a monster asks for a square before it checks hallucination; C refuses at once with "You would never recognize it anyway." (do_name.c:207-210, before getpos at 213) | low | slice Q7 of M5a |
+| GR7-5 | crates/nethacked-i18n/src/monnam/look.rs:197 | The Ukrainian look line has fixed feminine forms for being held and for a monster that cannot move (lines 197, 207): "шакал, ви тримаєте її, ... (паралізована ...)"; they should agree with the name (pager.c:449-458) | low | slice Q7 of M5a |
+| GR7-6 | scripts/oracle/oraclestate.h:1118 | Q1's wrapper of `u_collide_m` writes its monster with `offlevel=1`, though C calls it only for the monster on the hero's square (do.c:1416): the loader migrates the monster (oracle/monsters.rs:62), and the worlds of `call u_collide_m` and `call mnexto` have no monster there (pet-nowhere.trace:3196) | medium | slice Q4 of M5a |
+| GR7-7 | scripts/check-test-weakening.py:121 | The guard misses most ways to weaken a test: an assert removed from a helper (607 of 13,354 asserts in `crates/*/tests` are in helpers), `#[cfg_attr(all(), ignore)]`, `#[cfg(any())]`, `#[should_panic]`, and a test moved and emptied in one commit (lines 142, 254-256) | medium | slice Q6 of M5a |
+| GR7-8 | crates/nethacked-sim/tests/dochug_tests.rs:339 | Q1 wrote four `STOPS` entries (lines 339, 342, 343, 348) that name done tasks (P3, P2, P2, T2) and have no row here: `mdamagem` draws `d(1,6)` where the engine draws `rnd(6)` (mhitm.c:1025), `dog_goal`'s apport `rn2(8)` (dogmove.c:554), `dogfood`'s `obj_resists` (dog.c:1004), `leppie_stash`'s burying (monmove.c:1169, M6's) | medium | the table: slice Q4 of M5a; the engine's part: slice Q5 of M5a |
+| GR7-9 | scripts/check-all.sh:83 | The stamp reads HEAD and the clean state only after the whole run: a commit made during the run gets the stamp, and pre-push lets that untested head through | low | slice Q6 of M5a |
+| GR7-10 | .github/workflows/lean_action_ci.yml:37 | CI's weakened-test check takes `git merge-base origin/main HEAD` as its base: on a push to main that is HEAD, so the range is empty and nothing is checked; a push should use its before-sha | low | slice Q6 of M5a |
+
 ## Oracle limits (not bugs)
 
 | ID | Scenario | Limit |

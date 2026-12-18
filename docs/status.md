@@ -37,18 +37,18 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | T3 · B1 | terminal, browser | Sonnet | done | 2e0cc688 | a pet in inverse, a mimic as its disguise, the pet picker of both frontends; merged (84e3f549); 0.51 and 1.13 dollars. The page flow tests are outside `check-all.sh` (F123); a disguise of an unidentified kind (F122) |
 | Z1 | sim | Sonnet | done | c172b671 | merged outside a gate (ab1b0352); `pick_nasty` stays a stub until Q2; T19 stays open (`is_dark_at` is read by `nethacked-agent/src/arena.rs`) |
 | U1 | tools | Sonnet | done | 98c0dcee | a new version of NetHack: one place for the version, `upstream_diff.py`, the kit's patch |
-| K1 | guard | Sonnet | done | ec40b13a | guards: weakened tests, pushes of red heads and of tags (F98) |
-| K2 | metrics | Sonnet | done | c57cedc7 | tokens and cache rewrites, idle by cause, every agent, `gate_metrics.py` |
-| K3 | integrate | Sonnet | done | fafc6ef0 | `trial_merge.sh`, the tests of stubs, rows from two reports, the check outside the agent |
+| K1 · K2 · K3 | guard, metrics, integrate | Sonnet | done | fafc6ef0 | guards: weakened tests, pushes of red heads and of tags, F98 (ec40b13a); tokens, cache rewrites, idle by cause, `gate_metrics.py` (c57cedc7); `trial_merge.sh`, the tests of stubs, rows from two reports |
 | K5 | metrics | Sonnet | done | e7ab1135 | what a card costs: dollars per agent and per 1,000 C lines, each message once across sessions; agent types `porter`, `worker`, `chore` and the 250,000-token window (06e31ab0) |
 | K6 | tools | Sonnet | done | bac7f102 | the map prints every callee of the C body, the C callers and candidates by name; the report has a `map:` line; merged (7df9a59e). Of the 179 Rust names V3 searched for, the map of its seven functions now holds 57 (26 before) |
 | K4 | sim | Sonnet | running |  | one test binary for the engine (K3 measured: a rebuild 13 s -> 2.7 s); in the worktree of lane `sim` from 444b14e3, not in the main checkout |
 | Q1 | oracle | Sonnet | done | 4ff312b8 | the kit after the gate 1 review: F107 and eight GR5 rows closed, three scenes and `death-vampire` recorded again; merged (5208533a); 3.88 dollars. The three scenes replay 0, 0 and 1 calls until M5b and M6 |
 | Q2 | turn | Opus | done | 834b5045 | the engine after the gate 1 review: twelve GR5 rows and `pick_nasty` (F103); merged (29dacd2f); 7.70 dollars. GR5-9 has no test |
 | Q3 | oracle | Sonnet | done | 485354b2 | what the repairs left: the loader replaces a monster's whole line (F128), the plural verb by the flag (F129), the page flow tests are the last step of `check-all.sh` (F123); merged (136c3619); 0.76 dollars. A skip for a missing tool still stamps (F130) |
-| Q4 | turn | Sonnet | todo |  | the checks after the gate 2 review: the turn replay fails a stopped trace, `STOPS`, two ignores, row 31, the `neighbor_iter` test; after K4's merge |
+| Q4 | turn | Sonnet | todo |  | the checks after the gate 2 and 3 reviews: the turn replay fails a stopped trace, `STOPS`, two ignores, row 31, the `neighbor_iter` test, the kit's `u_collide_m` (GR7-6); after K4's merge |
 | Q5 | turn | Opus | todo |  | the engine after the gate 2 review: twelve GR6 rows and the pets' part of GR6-15; from Q4's commit |
-| Gate 3 |  |  | todo |  | its review (four areas) stopped on the Fable limit, which resets 2026-12-25, before any finding; 7.78 dollars |
+| Q6 | tools | Sonnet | todo |  | the guards after the gate 3 review: GR7-7, GR7-9, GR7-10; beside K4, merged after it |
+| Q7 | agent | Sonnet | todo |  | the screen after the gate 3 review: a disguised mimic, `#name` while hallucinating, the Ukrainian look line (GR7-1 to GR7-5); beside K4 |
+| Gate 3 |  |  | todo |  | its review (Opus 5.5 at 444b14e3, 6 agents, 26.25 dollars; the first run on Fable stopped on the limit, 7.78): 10 confirmed, two high, 3 refuted: rows GR7-1 to GR7-10, for Q4 to Q7; P3, V3, Z1 and Q2 gave none |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
 
 ## Open, for later milestones

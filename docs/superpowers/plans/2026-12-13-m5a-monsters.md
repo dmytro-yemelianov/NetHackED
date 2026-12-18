@@ -109,6 +109,8 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Leftovers | `oracle` | Q3 | – | Sonnet | after the merge of Q1 and Q2 |
 | 3 | Checks repair | `turn` | Q4 | – | Sonnet | after K4's merge |
 | 3 | Engine repair | `turn` | Q5 | – | Opus | after Q4's commit |
+| 3 | Guards repair | `tools` | Q6 | – | Sonnet | beside K4; merged after it |
+| 3 | Screen repair | `agent` | Q7 | – | Sonnet | beside K4 |
 
 F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gate.
 
@@ -906,12 +908,13 @@ Three small things that the repairs Q1 and Q2 and card B1 found: F123, F128 and 
 
 ### Task Q4: The checks after the gate 2 review (Sonnet, lane `turn`, after K4's merge)
 
-The findings of the gate 2 review (GR6 in `docs/findings.md`) that are a test, a table of excuses or a parity row. The repro and the refuter's evidence of each are in the saved review result; the launch names the file. Q5 starts from this task's commit, so that it reads true counts.
+The findings of the gate 2 and gate 3 reviews (GR6 and GR7 in `docs/findings.md`) that are a test, a table of excuses, the kit or a parity row. The repro and the refuter's evidence of each are in the saved review result; the launch names the file. Q5 starts from this task's commit, so that it reads true counts.
 
-**Files:** the turn replay test `dochug_tests` and `equipment_occupation_tests` of `crates/nethacked-sim/tests/`, `crates/nethacked-sim/src/oracle/turns.rs`, `crates/nethacked-types/src/coord_iter.rs`.
+**Files:** the turn replay test `dochug_tests` and `equipment_occupation_tests` of `crates/nethacked-sim/tests/`, `crates/nethacked-sim/src/oracle/turns.rs`, `crates/nethacked-sim/src/oracle/monsters.rs`, `scripts/oracle/oraclestate.h`, `tests/oracle/traces/`, `crates/nethacked-types/src/coord_iter.rs`.
 
 - [ ] **GR6-1.** `the_turns_of_the_traces` fails a trace whose replay stopped (`TurnReport.stopped`), unless the stop is listed with its owner, and counts draws only up to the last played command. `replay_turns` gets the action of each first key of the seven traces (`E`, `w`, `t`, `a`, `q`) that the engine already has; a key whose action is a later milestone's is a listed stop. The test prints its new totals.
-- [ ] **GR6-15, the table.** Every entry of `STOPS` names the later task that owns it or a row of `docs/findings.md`, and `owner()` excuses at a listed command only the kind of difference the entry names. The engine's part of these entries is Q5's.
+- [ ] **GR6-15 and GR7-8, the table.** Every entry of `STOPS` names the later task that owns it or a row of `docs/findings.md`, and `owner()` excuses at a listed command only the kind of difference the entry names: the entries of the gate commit and the four Q1 wrote (lines 339, 342, 343, 348 at 444b14e3) alike; the burying of `leppie_stash` is M6's (special.rs:274). The engine's part of these entries is Q5's.
+- [ ] **GR7-6.** The wrapper of `u_collide_m` in `scripts/oracle/oraclestate.h` writes its monster as one on the map (third argument 0): C calls it only for the monster on the hero's square (do.c:1416). The traces that hold `call u_collide_m` are recorded again, and the loader's branch for it (`oracle/monsters.rs:66-74`) goes unless a trace still needs it.
 - [ ] **GR6-14.** The two ignored tests of `equipment_occupation_tests` (lines 851 and 1007 at 444b14e3): the flight of dochug (monmove.c:745-759) is checked in C's order or the test goes where `dochug_tests` already has the check; the teleport after a theft is M5b's `mattacku` (uhitm.c:4681) and its ignore says so. No ignore names work that is done.
 - [ ] **GR6-17.** The test of `neighbor_iter` compares with the eight squares written out in the order of `Direction::all_compass()`, and with the squares of a corner.
 - [ ] **GR6-16.** A `rows:` line makes row 31 of `docs/parity/monsters-combat.md` partial with its open parts: `disturb_buried_zombies` (mon.c:4398), the hider that `wakeup` uncovers under `forcefight` (mon.c:4344-4348), the priest and the shopkeeper of `wakeup`'s tail, the Wizard's Tower in `aggravate` (wizard.c:497-503).
@@ -926,8 +929,33 @@ The engine findings of the gate 2 review (GR6 in `docs/findings.md`). The C line
 - [ ] **The turn.** GR6-2: `allot_movement` calls `mcalcmove` for every monster still on `fmon`, the one that died in `mcalcdistress` too (allmain.c:228-234; mon.c:1154-1164 draws `rn2(12)`).
 - [ ] **Death.** GR6-3: no corpse of a genocided species: the corpse path reads the genocide registry (mon.c:892-893; read.c:2964 sets `G_NOCORPSE`), also for the death of `grow_up` (makemon.c:2125-2132). GR6-4: `minliquid` sets the sad feeling for a tame monster the hero does not see (mon.c:951-955), and `mondead` and `xkilled` say it (mon.c:3088, 3495). GR6-5: `vamprises` calls `mb_trapped` with its lines off (mon.c:2968-2974). GR6-6: the sounds of `mon_break_armor` and of `vamprises` go through `you_hear()` (pline.c:442; worn.c:1199-1295; mon.c:2957). GR6-8: `vamprises` passes the turn's `mon_moving` to `newcham` (mon.c:2933, 5522-5533). GR6-7: `a_pet_that_kills_grows` kills through the engine's own path and asserts max hp + 1 (makemon.c:2095).
 - [ ] **Other levels.** GR6-9: `restore_cham` is called at C's two sites, for each monster of a level the hero returns to and in `mon_arrive` (restore.c:1214-1216, dog.c:459-463). GR6-10: `migrating` keeps C's order, the newest first (mon.c:2586-2589 `relmon`; dog.c:364-400 `losedogs`), and a test with two migrants for one level gives C's order of `mon_arrive`. GR6-11: `rloc_to_core` sets `mstate` to MON_FLOOR as `place_monster` does (steed.c:929-931), so the monster `mnearto` pushed away moves again (mon.c:4046-4051). GR6-12: `exclaimed` of `peacefuls_respond` is whether the growl was the last line (mon.c:4245-4254; sounds.c:415-420). GR6-13: `mon_arrive` for `Wiz_arrive` with no room sends the monster into limbo (dog.c:615-621).
+- [ ] **GR7-8, the engine's part.** `mdamagem` draws `d(damn, damd)` as C does (mhitm.c:1025), not `rnd`; `dogfood` draws `obj_resists` for each object it rates (dog.c:1004).
 - [ ] **Pets, the engine's part of GR6-15.** `dog_move` draws `rn2(12)` per square as C does (dogmove.c:1257); `dog_goal` draws its apport `rn2(8)` before `dogfood`'s `obj_resists` (dogmove.c:554, dog.c:1004). Each `STOPS` entry of the turn replay that this repairs goes, or moves to the next difference with its owner. The revive timer of a troll corpse (mkobj.c:1389-1420 `start_corpse_timeout`) is set if the engine has the timer; else its entry names the milestone that owns it.
 - **Report handoff:** the replay counts that moved, by test; what stays excused and why.
+
+### Task Q6: The guards after the gate 3 review (Sonnet, lane `tools`, beside K4)
+
+The findings of the gate 3 review on the guards (GR7-7, GR7-9, GR7-10 in `docs/findings.md`). The repro of each is in the saved review result; the launch names the file. K4 moves 143 test files of the engine; the guard must still pass a pure move, so this task is merged after K4 and the new guard is run over K4's range at the merge.
+
+**Files:** `scripts/check-test-weakening.py` and its tests in `scripts/tests/`, `scripts/check-all.sh`, `.github/workflows/lean_action_ci.yml`. Nothing under `crates/`.
+
+- [ ] **GR7-7.** The guard sees an assert removed from a helper that a test calls, `#[cfg_attr(..., ignore)]`, `#[cfg(...)]` on a test that compiles it out, an added `#[should_panic]`, and a test moved and emptied in one commit (its asserts are compared across files). A pure move of files, as K4's, still passes. A test of the guard for each case.
+- [ ] **GR7-9.** `check-all.sh` reads HEAD and the clean state before its first step and writes the stamp only if both are the same at the end.
+- [ ] **GR7-10.** CI's check of weakened tests takes the push's before-sha as its base on a push (`github.event.before`), and the merge base with `origin/main` on a pull request; a new branch, whose before-sha is all zeros, takes the merge base.
+- **Report:** each case with the guard's answer before and after.
+
+### Task Q7: The screen after the gate 3 review (Sonnet, lane `agent`, beside K4)
+
+The findings of the gate 3 review on what the frontends show and say (GR7-1 to GR7-5 in `docs/findings.md`). The repro of each is in the saved review result; the launch names the file.
+
+**Files:** `crates/nethacked-agent/src/screen.rs`, `crates/nethacked-agent/src/look.rs`, `crates/nethacked-agent/src/arms/naming.rs`, `crates/nethacked-i18n/src/monnam/look.rs`, `web/play/draw.js`, the tests of `nethacked-agent` and `nethacked-i18n`. Nothing under `crates/nethacked-sim/tests/`.
+
+- [ ] **GR7-3, first.** The screen takes what it shows for a monster from the engine's `glyph_at` (uhitm/checks.rs). That has C's `sensed` test with `sensemon` (display.c:521-523, 588): a mimic the hero senses is drawn as the monster, and the screen and `;` agree.
+- [ ] **GR7-1.** A mimic shown as the strange object (`mappearance` 0) is drawn as the strange object `]` (display.c:564-575; defsym.h:466 `S_strange_obj`), not as its species.
+- [ ] **GR7-2.** The cell of a mimic shown as its disguise has the kind of what it shows, terrain or object, and the page colours it so (`web/play/draw.js`). On it `;` gives the terrain's explanation ("closed door") or the object's name ("dagger"), as for the real door or object, the way C's `lookat` (pager.c:657) names a glyph.
+- [ ] **GR7-4.** `#name` of a monster refuses with "You would never recognize it anyway." before it asks for a square when the hero hallucinates (do_name.c:207-210).
+- [ ] **GR7-5.** The Ukrainian parts of the look line for being held and for a monster that cannot move agree with the gender of the name (look.rs:197, 207), from the noun data the line already has or a neutral wording.
+- **Report:** each repro before and after; the page checked headless (`scripts/check-page.sh`).
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
