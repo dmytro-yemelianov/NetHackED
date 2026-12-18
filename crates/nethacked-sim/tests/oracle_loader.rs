@@ -42,6 +42,30 @@ fn report(function: &str, trace: &str) -> CallReport {
     r
 }
 
+/// o_init.c:131-146: a shuffled ring shows the toughness, color and material of
+/// the ring whose description it wears. items-meat-metal's line pairs the ring of
+/// increase damage (177) with the look of 200 (iron) and 178 with 194 (silver).
+#[test]
+fn a_shuffled_kind_has_the_color_and_material_of_its_look() {
+    use nethacked_data::{objclass, ObjIdx};
+    let w = world_from_trace(&oracle::load("items-meat-metal"));
+    for (kind, look) in [(177, 200), (178, 194)] {
+        let (k, d) = (
+            ObjIdx::from_c_otyp(kind).unwrap(),
+            ObjIdx::from_c_otyp(look).unwrap(),
+        );
+        assert_ne!(
+            objclass(k).material,
+            objclass(d).material,
+            "a kind that shows"
+        );
+        assert_eq!(w.oc_descr_idx_at(k), d);
+        assert_eq!(w.oc_material_at(k), objclass(d).material);
+        assert_eq!(w.oc_color_at(k), objclass(d).color);
+        assert_eq!(w.oc_tough_at(k), objclass(d).tough);
+    }
+}
+
 #[test]
 fn world_has_the_level_the_hero_and_the_monsters_in_c_order() {
     let t = oracle::load("walk-room");

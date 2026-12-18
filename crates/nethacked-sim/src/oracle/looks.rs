@@ -2,12 +2,16 @@
 //! (`init_objects`, o_init.c: the shuffle of descriptions and the gem colors).
 //! It lists each kind whose `oc_descr_idx` is not its own, as `otyp:descr_idx`.
 //! A name that depends on a look (`m_dowear` says "a granite ring") is wrong
-//! without it.
+//! without it. C's shuffle moves a kind's toughness and color with its description,
+//! and its material too where it shuffles a whole class (o_init.c:131-146), so
+//! the line is all the loader needs: each of the four comes from the kind whose
+//! description the shuffled kind shows.
 
 use super::loader::Loader;
 use super::state::StateLine;
 use crate::world::SimulationWorld;
-use nethacked_data::ObjIdx;
+use nethacked_data::object_tables::SHUFFLE_CLASSES;
+use nethacked_data::{objclass, ItemClass, ObjIdx};
 
 impl Loader {
     /// A `level looks` line: every kind has its own look again, then the
@@ -31,16 +35,32 @@ impl Loader {
     }
 }
 
+// C: o_init.c shuffle, randomize_gem_colors (COPY_OBJ_DESCR)
 fn apply_looks(w: &mut SimulationWorld, pairs: &[(u16, u16)]) {
+    // every kind has its own look, toughness, color and material again
     for idx in ObjIdx::all() {
+        let own = objclass(idx);
         w.set_oc_descr_idx_at(idx, idx);
+        w.set_oc_tough_at(idx, own.tough);
+        w.set_oc_color_at(idx, own.color);
+        w.set_oc_material_at(idx, own.material);
     }
     // C's numbers (`otyp`) are the engine's object index plus 18
     let kind = |c: u16| {
         ObjIdx::from_c_otyp(c).unwrap_or_else(|| panic!("level looks: {c} is not an object"))
     };
     for (kind_c, descr_c) in pairs {
-        w.set_oc_descr_idx_at(kind(*kind_c), kind(*descr_c));
+        let (k, d) = (kind(*kind_c), kind(*descr_c));
+        let (own, look) = (objclass(k), objclass(d));
+        w.set_oc_descr_idx_at(k, d);
+        w.set_oc_color_at(k, look.color);
+        // a gem that took another's look (COPY_OBJ_DESCR) keeps its toughness
+        if own.class != ItemClass::Gem {
+            w.set_oc_tough_at(k, look.tough);
+        }
+        if SHUFFLE_CLASSES.contains(&own.class) {
+            w.set_oc_material_at(k, look.material);
+        }
     }
 }
 
