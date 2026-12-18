@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 539 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1112 unported functions remain, with 1483 calls among them.
+- **Graph.** 1661 mechanics functions. 540 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1111 unported functions remain, with 1482 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (16, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4 and M5A plans (below): at most 9.5 functions and 582.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -90,12 +90,12 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M6 Dungeon breadth | 26 | 157 | 8769 | 413 | 200 | 12 | 0 | 14 |
 | M7 Content breadth | 60 | 316 | 23670 | 588 | 1393 | 45 | 13 | 2 |
 | M8 Text, flavor and meta | 11 | 55 | 3578 | 13 | 51 | 3 | 8 | 0 |
-| unassigned, first called from M5 | 31 | 192 | 11215 | 227 | 599 | 0 | 0 | 0 |
+| unassigned, first called from M5 | 31 | 191 | 11033 | 227 | 587 | 0 | 0 | 0 |
 | unassigned, first called from M6 | 1 | 5 | 468 | 15 | 15 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 15 | 107 | 7041 | 117 | 352 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 30 | 123 | 7128 | 88 | 242 | 0 | 0 | 0 |
-| all | 206 | 1112 | 72991 | 1671 | 3459 | | | |
+| all | 206 | 1111 | 72809 | 1671 | 3447 | | | |
 
 ## Calls against the milestone order
 
@@ -272,7 +272,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-78 clusters, 429 functions, 25971 C lines, 447 draws, 1208 messages.
+78 clusters, 428 functions, 25789 C lines, 447 draws, 1196 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -306,7 +306,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-26 | dbridge.c: e_at, e_died, e_missed, e_jumps, do_entity, close_drawbridge, open_drawbridge, destroy_drawbridge | 579 | 5 | 53 | M5 | U-28 | - |
 | U-27 | teleport.c: teleport_pet, dotelecmd, domagicportal, tele_trap, control_mon_tele, mtele_trap, mlevel_tele_trap, rloco | 476 | 3 | 16 | M5 | U-28 | flow-ui: ^T teleport |
 | U-28 | dig.c: fillholetyp, digactualhole, liquid_flow, dighole, dig_up_grave, unearth_objs | 488 | 7 | 27 | M5 | U-24 | - |
-| U-29 | read.c: seffect_earth, seffect_stinking_cloud, seffect_blank_paper, seffect_magic_mapping, seffect_mail, drop_boulder_on_player, drop_boulder_on_monster, do_class_genocide, do_stinking_cloud | 472 | 4 | 40 | M5 | M5-31 | - |
+| U-29 | read.c: seffect_earth, seffect_stinking_cloud, seffect_blank_paper, seffect_magic_mapping, seffect_mail, drop_boulder_on_player, drop_boulder_on_monster, do_stinking_cloud | 290 | 4 | 28 | M5 | M5-31 | - |
 | U-30 | mthrowu.c: rnd_hallublast, monmulti, monshoot, thrwmu, hit_bars | 280 | 4 | 6 | M5 | U-31 | monsters-combat: Monster throws or fires missiles (thrwmu, m_throw, monmulti) |
 | U-31 | mthrowu.c: ucatchgem, u_catch_thrown_obj, m_throw, return_from_mtoss, thrwmm, spitmm, m_lined_up | 549 | 13 | 22 | M5 | M5-31, U-30 | monsters-combat: Monster throws or fires missiles (thrwmu, m_throw, monmulti) |
 | U-32 | ball.c: ballrelease, drag_ball, drop_ball, litter, drag_down | 468 | 15 | 15 | M6 | M6-02 | - |

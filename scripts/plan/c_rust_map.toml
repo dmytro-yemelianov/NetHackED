@@ -166,6 +166,7 @@ Very_fast = { rust = "self.very_fast()", type = "bool", seen = "crates/nethacked
 Warning = { rust = "self.warning()", type = "bool", seen = "crates/nethacked-sim/src/props.rs warning" }
 Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-sim/src/props.rs wwalking" }
 
+"gm.migrating_mons" = { rust = "self.migrating", seen = "crates/nethacked-sim/src/world.rs migrating" }
 [call]
 # M4 object state (X1)
 greatest_erosion = { rust = "self.greatest_erosion({0})", args = ["struct obj *"], seen = "crates/nethacked-sim/src/obj_classes.rs greatest_erosion" }
