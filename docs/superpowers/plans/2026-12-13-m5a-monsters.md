@@ -104,6 +104,8 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Map | `tools` | K6 | – | Sonnet | after K5 and V3's report |
 | 3 | Integration | `integrate` | K3 | – | Sonnet | after gate 2 |
 | 3 | Tests | main checkout | K4 | – | Sonnet | at gate 3, after the lanes P3, V3, A1, Z1 are merged |
+| 3 | Kit repair | `oracle` | Q1 | – | Sonnet | after A1's commit |
+| 3 | Engine repair | `turn` | Q2 | 44 | Opus | after A1's commit |
 
 F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gate.
 
@@ -845,6 +847,39 @@ V3, the first card run as `porter`, spent 243 of its 287 tool calls searching an
 - [ ] **The measure.** This lane's tree does not have V3. Run the map for V3's seven functions on it and count how many of the 179 Rust names of `v3-lookups.txt` the output holds, before the change and after. The report gives both counts, and the names still missing by reason: made by V3 itself, a test, not a callee or caller of the seven, other.
 - [ ] Tests in `scripts/tests/test_engine_map.py` on its small tree: a callee that only the C body shows, a callee found by name, a macro callee, a caller the index lacks, a candidate for an unmapped name, each cap. `sheet_skeleton.py` prints the new sections at the head of a skeleton with no change of its own; its tests pass.
 - [ ] The map stays deterministic. The time of `engine_map.py --card V3` before and after goes into the report.
+
+### Task Q1: The kit after the gate 1 review (Sonnet, lane `oracle`, after A1's commit)
+
+The gate 1 review (GR5 in `docs/findings.md`) found two scenes that do not show their subject, one that does not reach its branch, and faults of the recorder, the coverage table and the loader. The C lines and the repro of each finding are in the saved review result; the launch names the file.
+
+**Files:** `scripts/oracle/`, `tests/oracle/`, `crates/nethacked-sim/src/oracle/looks.rs`, the replay support and the tests of the three scenes in `crates/nethacked-sim/tests/`, `crates/nethacked-i18n/src/monster_lines/create.rs`.
+
+- [ ] **GR5-14, `death-undead`.** The scene makes the mummies and zombies its README names by C's own species numbers (the order of `include/monsters.h`, which `data/nethack-5.0/monsters.toml` keeps), not by 192 to 199; each dies and leaves its corpse, and the README and the trace agree.
+- [ ] **GR5-15, `pet-nowhere`.** The stairs stand on floor: placed after `des.finalize_level()` or by the level's own coordinates (sp_lev.c `lspo_map`). The trace records `u_collide_m` and the `mnexto` of the gnome, and a `@calls` line asserts both.
+- [ ] **GR5-20, `pet-away-long`.** The hero stays away long enough for `mon_catchup_elapsed_time` to turn the pet wild (dog.c:691), and `@calls mon_arrive` asserts the record. If C cannot be staged so, the README says what the scene shows.
+- [ ] **GR5-17.** `record.py` gives C a HOME of its own, so no file of the account enters a recording: with NETHACKOPTIONS that is not a file name C still reads the default file, found through HOME (cfgfiles.c:309). The test of two recordings stays.
+- [ ] **GR5-21.** Only a failed `@want` takes the next seed. Any other `RecordError`, the driver's watchdog among them, fails the recording with its reason.
+- [ ] **GR5-18.** `coverage.sh` merges the profile of the attempt whose trace is stored, not of every attempt; `tests/oracle/coverage.tsv` is made again.
+- [ ] **GR5-19.** `apply_looks` gives a shuffled kind C's toughness and color with its description, and its material where C shuffles the material of the class (o_init.c:131-146); the `looks` line carries what the loader needs. A test with a kind whose material differs.
+- [ ] **F107.** The replay applies the kit's `monset tame`, so the pets of a scene are tame in the replay.
+- [ ] **GR5-10**, beside the kit: the Ukrainian line of a new monster takes the plural verb when the name is plural (makemon.c:1493-1498, `vtense`), with a test.
+- [ ] The three scenes are recorded again. Every other stored trace stays the same bytes, or the report names each that changed and why. The replay tests that read the three scenes (`death_tests.rs`, `dochug_tests.rs`) give their new counts; a call that now differs is not excused without its C line.
+- **Report handoff:** for each scene recorded again, the calls recorded and how many agree; each call that differs, with its function and C line, for the engine repair.
+
+### Task Q2: The engine after the gate 1 review, and `pick_nasty` (Opus, lane `turn`, after A1's commit)
+
+The engine findings of the gate 1 review (GR5 in `docs/findings.md`) and the one body Z1 left a stub (F103). The C lines and the repro of each finding are in the saved review result; the launch names the file. Each repair has a test that fails before it.
+
+**Files:** `crates/nethacked-sim/src/sight/`, `crates/nethacked-sim/src/monnam.rs`, `crates/nethacked-sim/src/monmove/`, `crates/nethacked-sim/src/makemon/`, `crates/nethacked-sim/src/mgear/`, `crates/nethacked-sim/src/mdeath/form.rs`, `crates/nethacked-sim/src/oracle/rooms.rs`, `crates/nethacked-arena/src/lib.rs`, `crates/nethacked-sim/tests/`.
+
+**Ports:** `pick_nasty`.
+
+- [ ] **`pick_nasty`** (wizard.c:538-581) over the generated `NASTIES`, in C's order with its draws: the second roll on the Rogue level for a species whose letter is not a capital; `big_to_little` for a species that is genocided, at or above `difcap`, or on the wrong side of Gehennom; the substitute only when it is not genocided and not a juvenile ("baby ", " hatchling", " pup", " cub"). `select_newcham_form` and `doppelganger_form` lose their fallback, and `every_recorded_newcham_agrees` gives its new count.
+- [ ] **Sight.** GR5-1: lights are placed only in `vision_recalc` (light.c:169 `do_light_sources`, called at vision.c:703), so a monster that moves with a light does not rebuild the view by itself. GR5-2: `note_point` does not take a tile change nobody announced for its caller's own (vision.c:865-907). GR5-3: the `saddled` of `view_of` follows do_name.c:943.
+- [ ] **Walk.** GR5-4 and GR5-16: the loader takes `rtype >= SHOPBASE` for a shop (`include/mkroom.h:66`), and the replays of `mpickstuff`, `m_move` and `mfndpos` in a general store give their new counts. GR5-7: the four Sokoban tests read the level's `sokoban_rules` (`include/rm.h:538`, cleared at trap.c:7082); if the engine keeps no such flag, each carries the `not modelled` note that `pickup/lift.rs` has. GR5-6: `rock()` reads the trace's `flags` plane and excuses only a square whose wall nobody digs (`may_dig`, hack.c:923).
+- [ ] **Create.** GR5-8: after `unmakemon` the artifact can be made again (makemon.c:1535, mkobj.c:2525 `discard_minvent`). GR5-9: `first_level.rs` passes RLOC_NOMSG (allmain.c:813).
+- [ ] **Gear.** GR5-11: `mon_givit` calls `should_givit` for the giant's strength too (mon.c:1817-1823, eat.c:961). GR5-12: `mpickstuff` reads the shopkeeper's own state, C's `isshk` and `inhishop` (mon.c:1853). GR5-13: `STUBS` of `mpickup_tests.rs` lists only what is still a stub, so `every_recorded_meal_agrees` can fail for a meal.
+- **Report handoff:** the replay counts that moved, by test; what stays excused and why.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
