@@ -60,8 +60,8 @@ const STOPS: [(&str, usize, &str); 4] = [
     ),
     (
         "pet-swap",
-        2,
-        "gap: monset tame records nothing before the next key (oracle)",
+        5,
+        "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)",
     ),
 ];
 

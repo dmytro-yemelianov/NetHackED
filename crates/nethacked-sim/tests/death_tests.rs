@@ -83,7 +83,8 @@ fn every_xkilled_of_the_death_traces_agrees() {
             replayed += 1;
         }
     }
-    assert!(replayed >= 15, "{replayed} kills replayed");
+    // the kills of the four traces, the sixteen of death-undead among them
+    assert_eq!(replayed, 25, "kills replayed");
 }
 
 // C: mon.c:3377-3418 monkilled, mon.c:3253-3263 mondied
