@@ -5,11 +5,13 @@ use nethacked_agent::screen::{Cell, CellKind};
 use nethacked_agent::{AgentSession, Answer, Command, Reply};
 use nethacked_arena::MApType;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
-use nethacked_data::Prop;
+use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_types::Coord;
 use serde_json::json;
+use std::collections::HashSet;
 
-/// A giant mimic two squares east of the hero, and its square.
+/// A giant mimic two squares east of the hero (`dx` of `extra` overrides),
+/// and its square.
 fn mimic(extra: serde_json::Value) -> (AgentSession, Coord) {
     let mut s = AgentSession::new(7).unwrap();
     s.set_dev(true);
@@ -17,9 +19,10 @@ fn mimic(extra: serde_json::Value) -> (AgentSession, Coord) {
     m.as_object_mut()
         .unwrap()
         .extend(extra.as_object().unwrap().clone());
+    let dx = m["dx"].as_u64().unwrap() as usize;
     s.stage(&json!({"monsters": [m]}).to_string()).unwrap();
     let h = s.world().hero_coord();
-    (s, Coord::new_unchecked(h.x + 2, h.y))
+    (s, Coord::new_unchecked(h.x + dx, h.y))
 }
 
 fn cell(s: &AgentSession, at: Coord) -> Cell {
@@ -90,4 +93,85 @@ fn name_refuses_at_once_while_hallucinating() {
     assert!(messages
         .join(" ")
         .contains("You would never recognize it anyway."));
+}
+
+/// GR8-4: C display.c display_monster draws a disguise only for a mimic
+/// `PHYSICALLY_SEEN`, and pager.c lookat names what the map shows.
+#[test]
+fn an_invisible_door_mimic_is_the_floor_to_the_look() {
+    let (mut s, at) = mimic(json!({"disguise": "closed door"}));
+    let w = s.world_mut();
+    let id = w.actor_at(at).unwrap();
+    w.arena.actors[id].mon.minvis = true;
+    let c = cell(&s, at);
+    assert_eq!((c.ch, c.kind), ('.', CellKind::Terrain));
+    let said = glance(&mut s, at);
+    assert!(said.ends_with("(floor of a room)"), "{said}");
+}
+
+/// GR8-7: C display.c display_monster writes the disguise of a mimic in
+/// sight into the hero's memory (furniture: `levl[x][y].glyph`; an object:
+/// `map_object`), and lookat names it out of sight.
+#[test]
+fn a_mimic_out_of_sight_stays_on_the_map_as_what_it_showed() {
+    let looks = [
+        ("closed door", '+', CellKind::Terrain, "(closed door)"),
+        ("dagger", ')', CellKind::Object, "(a dagger)"),
+    ];
+    for (disguise, ch, kind, name) in looks {
+        let (mut s, at) = mimic(json!({"disguise": disguise}));
+        s.command(Command::Wait, &[]);
+        let seen = cell(&s, at);
+        assert_eq!((seen.ch, seen.kind), (ch, kind));
+        s.world_mut().hero.afflictions.transient.blinded = 100;
+        let c = cell(&s, at);
+        let remembered = (ch, seen.color, CellKind::Remembered);
+        assert_eq!((c.ch, c.color, c.kind), remembered, "{disguise}");
+        let said = glance(&mut s, at);
+        assert!(said.ends_with(name), "{said}");
+    }
+}
+
+/// GR8-8: pager.c lookat names an altar by `altarmask_at`, which reads the
+/// `MCORPSENM` of a mimic posing as one (pray.c altarmask_at).
+#[test]
+fn an_altar_mimic_has_the_god_of_its_mcorpsenm() {
+    let masks = [
+        (Some(4), "(lawful altar)"),
+        (Some(1), "(chaotic altar)"),
+        (None, "(unaligned altar)"),
+    ];
+    for (mask, name) in masks {
+        let (mut s, at) = mimic(json!({"disguise": "altar"}));
+        let w = s.world_mut();
+        let id = w.actor_at(at).unwrap();
+        w.arena.actors[id].mon.mcorpsenm = mask;
+        let said = glance(&mut s, at);
+        assert!(said.ends_with(name), "{said}");
+    }
+}
+
+/// GR8-9: pager.c object_from_map observes the made-up object of a mimic
+/// next to a hero who sees (`observe_object`): its look, and its type is met.
+#[test]
+fn a_potion_mimic_next_to_the_hero_is_seen_up_close() {
+    let (mut s, at) = mimic(json!({"dx": 1, "disguise": "potion of healing"}));
+    assert!(!s.world().oc_encountered(K::POT_HEALING));
+    let said = glance(&mut s, at);
+    assert!(
+        said.ends_with(" potion)") && !said.ends_with("(a potion)"),
+        "{said}"
+    );
+    assert!(s.world().oc_encountered(K::POT_HEALING));
+}
+
+/// GR8-9: to a hallucinating hero the map shows a random object for a
+/// mimic's (display.h obj_to_glyph), and lookat names that one.
+#[test]
+fn a_hallucinating_hero_names_a_random_object_for_a_mimic() {
+    let (mut s, at) = mimic(json!({"disguise": "dagger"}));
+    s.world_mut().hero.afflictions.transient.hallucinating = 100;
+    let said: HashSet<String> = (0..3).map(|_| glance(&mut s, at)).collect();
+    let dagger = said.iter().any(|t| t.ends_with("(a dagger)"));
+    assert!(said.len() > 1 && !dagger, "{said:?}");
 }

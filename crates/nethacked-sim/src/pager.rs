@@ -129,15 +129,16 @@ impl SimulationWorld {
                 let there = pile.into_iter().find(|id| self.obj_idx(*id) == Some(otyp));
                 match there {
                     Some(id) => self.real_object(id),
-                    None => made_up(self.view_of_type(otyp, body)),
+                    None => made_up(self.view_of_type(otyp, body, false)),
                 }
             }
         }
     }
 
-    /// One object of the type, made for its name alone.
+    /// One object of the type, made for its name alone; `near`, seen up
+    /// close (next to a hero who sees).
     // C: part of `object_from_map` (pager.c)
-    fn view_of_type(&mut self, otyp: ObjIdx, body: Option<Mndx>) -> ObjView {
+    fn view_of_type(&mut self, otyp: ObjIdx, body: Option<Mndx>, near: bool) -> ObjView {
         let id = match otyp.kind() {
             Some(kind) => self.mksobj(kind, false, false),
             // a look that the shuffle gave to no type: any object of its class
@@ -148,6 +149,9 @@ impl SimulationWorld {
         }
         if self.oclass(id) == Some(ItemClass::Coin) {
             self.arena.items[id].quantity = 2; // to force pluralization
+        }
+        if near {
+            self.observe_object(id);
         }
         let view = self.obj_view_unobserved(id);
         self.dealloc_obj(id); // with the timers that C stops
@@ -172,25 +176,42 @@ impl SimulationWorld {
         Some(self.describe_object(glyph, at))
     }
 
-    /// The object a mimic that the hero spots poses as at `at`: a made-up
-    /// one of its type, or "strange object" for `STRANGE_OBJECT`.
-    // C: pager.c look_at_object, object_from_map (`mimic_obj`)
-    // not modelled: the mimic's corpse or statue species (MCORPSENM)
+    /// The object a mimic poses as at `at`: a made-up one of its type, seen
+    /// up close next to a hero who sees, or "strange object" for
+    /// `STRANGE_OBJECT`. To a hallucinating hero, a random object.
+    // not modelled: the mimic's corpse or statue species (MCORPSENM, F132);
+    // that she saw it up close, for a later look (M_AP_F_DKNOWN, M5c)
+    // C: pager.c look_at_object, object_from_map (`mimic_obj`); display.h
+    // obj_to_glyph
     fn look_at_mimic_object(&mut self, at: Coord) -> Option<String> {
         let mon = self.m_at(at)?;
         let (MApType::Object, otyp) = self.disguise_shown(mon)? else {
             return None;
         };
+        // a statue's glyph comes first (statue_to_glyph): the mimic's statue
+        let statue = otyp == u32::from(K::STATUE.obj_index().c_otyp());
+        if self.hallucination() && !statue {
+            return Some(self.describe_object(self.random_obj_to_glyph(), at));
+        }
         let Some(otyp) = u16::try_from(otyp).ok().and_then(ObjIdx::from_c_otyp) else {
             return Some(nethacked_i18n::t_explain("strange object", self.locale));
         };
-        Some(self.describe_object(ObjGlyph::Random(otyp, None), at))
+        // C: "if located at adjacent spot, mark it as having been seen up close"
+        let near = at.is_adjacent(self.hero_coord()) && self.observes();
+        let obj = made_up(self.view_of_type(otyp, None, near));
+        Some(self.name_on_map(obj, at))
     }
 
     /// [`Self::look_at_object`] of a glyph already taken from the map.
     // C: part of `look_at_object` (pager.c)
     pub(crate) fn describe_object(&mut self, glyph: ObjGlyph, at: Coord) -> String {
         let obj = self.object_from_map(glyph, at);
+        self.name_on_map(obj, at)
+    }
+
+    /// The name of `obj`, which the map shows at `at`.
+    // C: part of `look_at_object` (pager.c)
+    fn name_on_map(&mut self, obj: MapObject, at: Coord) -> String {
         // not modelled: doname_with_price, what a shop asks (M5c)
         let func: fn(&ObjView, Locale) -> String = match obj.view.dknown {
             true => objnam::doname,

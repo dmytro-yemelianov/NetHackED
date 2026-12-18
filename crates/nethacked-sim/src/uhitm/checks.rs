@@ -62,6 +62,9 @@ impl SimulationWorld {
         let Some(glyph) = self.remembered_glyph(at) else {
             return Shown::Unexplored;
         };
+        if let Some(disguise) = self.remembered_disguise(at, glyph) {
+            return disguise;
+        }
         let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == glyph;
         if let Some(id) = self.arena.items_at_floor(at).into_iter().find(is_shown) {
             return Shown::Object(Some(id));
@@ -70,6 +73,23 @@ impl SimulationWorld {
             true => Shown::Cmap(self.seen_trap_sym(at).unwrap_or_default()),
             false => Shown::Cmap(self.terrain_sym(at)),
         }
+    }
+
+    /// What the map shows out of sight where the hero remembers what a mimic
+    /// that is still there posed as. In sight C draws what lies there.
+    // not modelled: what a mimic that has left posed as; the memory keeps a
+    // symbol, not C's glyph (M6)
+    // C: display.c display_monster, the hero's memory of a mimic
+    fn remembered_disguise(&self, at: Coord, glyph: (char, u8)) -> Option<Shown> {
+        let mon = self.m_at(at).filter(|_| !self.cansee(at))?;
+        if self.disguise_glyph(mon)? != glyph {
+            return None;
+        }
+        let m = &self.arena.actors[mon].mon;
+        Some(match m.m_ap_type {
+            MApType::Furniture => Shown::Cmap(m.mappearance as usize),
+            _ => Shown::Object(None),
+        })
     }
 
     /// C `attack_checks(mtmp, wep)`: whether the hero's attack on `mtmp` stops
