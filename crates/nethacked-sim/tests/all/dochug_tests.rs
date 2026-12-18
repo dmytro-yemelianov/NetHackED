@@ -379,12 +379,12 @@ const STOPS: [(&str, usize, DiffKind, &str, &str); 29] = [
     ("shape-chameleon", 151, DiffKind::Draw, "newcham", "a long worm's tail in newcham (M5b)"),
     ("death-lifesaving", 0, DiffKind::Message, "But wait", "the hero's blow, uhitm (M5b)"),
     ("death-undead", 8, DiffKind::Draw, "exercise", "the hero's blow, uhitm (M5b)"),
-    ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, items)"),
-    ("pet-abuse", 0, DiffKind::Hero, "owornmask", "`w -` of the hero: wield.c dowield leaves a pack slot worn in C only (M7, items)"),
-    ("sleep-noise", 0, DiffKind::Draw, "C made", "`a` of a tooled horn or whistle: C's apply draws are not drawn (M7, items)"),
-    ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (M7, items)"),
-    ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (M7, items)"),
-    ("walk-lamp", 0, DiffKind::Hero, "age", "`a` of a lamp: begin_burn's age of the lamp differs (M7, items)"),
+    ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
+    ("pet-abuse", 0, DiffKind::Hero, "owornmask", "`w -` of the hero: wield.c dowield leaves a pack slot worn in C only; wield.rs ports dowield (F134, Q5)"),
+    ("sleep-noise", 0, DiffKind::Draw, "C made", "`a` of a tooled horn or whistle: C's apply draws are not drawn (M7, music.c: M7-43)"),
+    ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
+    ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
+    ("walk-lamp", 0, DiffKind::Hero, "age", "`a` of a lamp: begin_burn's age of the lamp differs (M7, apply.c use_lamp: M7-22)"),
 ];
 
 /// Who owns the first difference of a trace's turns: the card that ports
