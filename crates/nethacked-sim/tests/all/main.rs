@@ -146,3 +146,21 @@ mod wish_parse_tests;
 mod wish_tests;
 mod worn_property_tests;
 mod worn_tests;
+
+/// A file of this folder that no `mod` line names is not built: its tests never run.
+// F131
+#[test]
+fn every_test_file_is_named_by_a_mod_line() {
+    let main = include_str!("main.rs");
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/all");
+    let missing: Vec<String> = std::fs::read_dir(dir)
+        .expect("the test folder")
+        .filter_map(|e| e.ok()?.file_name().into_string().ok())
+        .filter_map(|f| f.strip_suffix(".rs").map(str::to_string))
+        .filter(|stem| stem != "main" && !main.contains(&format!("\nmod {stem};")))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "no `mod` line in main.rs for: {missing:?}"
+    );
+}

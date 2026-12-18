@@ -3193,7 +3193,7 @@ rng rn2(2)=0 @collect_coords teleport.c:700
 mon 31 x=7 y=3 mstate=0
 ret mnexto -
 ret mon_arrive -
-mon 38 mnum=165 species=165 cham=-1 x=6 y=3 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1 mtrapseen=4096 mlstmv=15 offlevel=1
+mon 38 mnum=165 species=165 cham=-1 x=6 y=3 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1 mtrapseen=4096 mlstmv=15
 call u_collide_m 38
 rng rn2(2)=0 @u_collide_m do.c:1429
 rng rn2(8)=5 @collect_coords teleport.c:700

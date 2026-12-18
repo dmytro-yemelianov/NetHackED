@@ -97,6 +97,25 @@ fn a_fleeing_one_regains_its_courage() {
     assert_eq!(w.tape_left(), 0);
 }
 
+// C: monmove.c:745-759 (dochug)
+#[test]
+fn a_fleeing_one_that_cannot_teleport_draws_the_chance_all_the_same() {
+    // `mflee && !rn2(40)` comes before `can_teleport`, `noteleport_level`
+    // and the courage rn2(25): a newt, and a nymph on a level that holds her
+    for (species, no_teleport) in [(M::NEWT, false), (M::WOOD_NYMPH, true)] {
+        let mut w = room();
+        w.level.no_teleport = no_teleport;
+        let mon = spawn(&mut w, species, at(8, 8));
+        w.arena.actors[mon].is_fleeing = true;
+        w.attach_open_tape(vec![draw("rn2", 40, 0), draw("rn2", 25, 1)]);
+        let from = w.arena.actors[mon].coord;
+        chug(&mut w, mon);
+        assert_eq!(w.tape_left(), 0);
+        assert!(w.arena.actors[mon].is_fleeing);
+        assert!(w.arena.actors[mon].coord.chebyshev_distance(from) <= 1);
+    }
+}
+
 // C: monmove.c:327-358
 #[test]
 fn a_sleeping_monster_behind_the_wall_sleeps_on() {
@@ -331,38 +350,50 @@ const OURS: [&str; 22] = [
     "mb_trapped",
 ];
 
-/// Where the traces of gate 2 (items-, shape-, death-, pet-) stop, by trace
-/// and command: a stub of a later card, or a gap of wave 2 (each is in the
-/// report of F2 with C's call and the Rust one).
-const STOPS: [(&str, usize, &str); 22] = [
-    ("death-growup", 1, "mattackm sets the mlstmv of a pet that shoots, mhitm.c:366 (M5b)"),
-    ("death-wraith", 6, "gap: mdamagem draws d(1,6), mhitm.c:1025, of a pet's blow on a monster; the engine draws rnd(6) in combat.rs (P3)"),
-    ("items-eat", 1, "gap: dog_goal in the order of the floor list, which no trace records (P2)"),
-    ("pet-cat", 3, "gap: dog_goal in the order of the floor list, which no trace records (P2)"),
-    ("items-eat-mimic", 2, "gap: dog_goal draws apport rn2(8) first, dogmove.c:554; the engine draws obj_resists of dogfood first, dog.c:1004 (P2)"),
-    ("pet-wraith", 4, "gap: dogfood draws obj_resists of each object it rates, dog.c:1004; the engine does not (P2)"),
-    ("items-meat-corpse", 1, "gap: a troll corpse rises (revive_corpse, the timer of the corpse is not set)"),
-    ("items-meat-cube", 12, "gap: a troll corpse rises (revive_corpse, the timer of the corpse is not set)"),
-    ("items-meat-metal", 15, "monmulti of thrwmu (M5b)"),
-    ("pet-away-long", 2, "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
-    ("walk-leprechaun", 2, "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (T2)"),
-    ("walk-traps-known", 3, "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
-    ("pet-beg", 4, "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
-    ("pet-crowd", 4, "gap: the fights of the pets with the grid bug (dog_move, mattackm, M5b): C killed it (mhitm.c), the engine still moves it"),
-    ("pet-left", 2, "makelevel of the new level, mklev.c:1287 (M6)"),
-    ("pet-dog", 4, "gap: dog_move draws rn2(12) once more in C per square (dogmove.c:1257): the squares or the goal differ (P2)"),
-    ("pet-nowhere", 0, "a hole under the pet: the engine has no such trap (M6)"),
-    ("pet-stairs", 2, "makelevel of the new level (M6)"),
-    ("pet-swap", 5, "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
-    ("shape-chameleon", 151, "a long worm's tail in newcham (M5b)"),
-    ("death-lifesaving", 0, "the hero's blow, uhitm (M5b)"),
-    ("death-undead", 8, "the hero's blow, uhitm (M5b)"),
+/// Where the traces of gate 2 (items-, shape-, death-, pet-) and the seven
+/// item commands stop, by trace, command, kind of difference and a word of its
+/// text: a stub of a later card, or a gap with its owner (each is in the
+/// report of F2 with C's call and the Rust one). Q5 owns "Q5"; a row of
+/// `docs/findings.md` is named by its id.
+const STOPS: [(&str, usize, DiffKind, &str, &str); 29] = [
+    ("death-growup", 1, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that shoots, mhitm.c:366 (M5b)"),
+    ("death-wraith", 6, DiffKind::Draw, "mdamagem", "gap: mdamagem draws d(1,6), mhitm.c:1025, of a pet's blow on a monster; the engine draws rnd(6) in combat.rs (Q5, GR7-8)"),
+    ("items-eat", 1, DiffKind::Draw, "dog_goal", "gap: dog_goal in the order of the floor list, dogmove.c:527, which no trace records (Q5, GR6-15)"),
+    ("pet-cat", 3, DiffKind::Draw, "obj_resists", "gap: dog_goal in the order of the floor list, dogmove.c:527, which no trace records (Q5, GR6-15)"),
+    ("items-eat-mimic", 2, DiffKind::Draw, "dog_goal", "gap: dog_goal draws apport rn2(8) first, dogmove.c:554; the engine draws obj_resists of dogfood first, dog.c:1004 (Q5, GR7-8)"),
+    ("pet-wraith", 4, DiffKind::Draw, "obj_resists", "gap: dogfood draws obj_resists of each object it rates, dog.c:1004; the engine does not (Q5, GR7-8)"),
+    ("items-meat-corpse", 1, DiffKind::Draw, "next_ident", "gap: a troll corpse rises, the revive timer of the corpse, mkobj.c:1389-1420, is not set (Q5, GR6-15)"),
+    ("items-meat-cube", 12, DiffKind::Draw, "next_ident", "gap: a troll corpse rises, the revive timer of the corpse, mkobj.c:1389-1420, is not set (Q5, GR6-15)"),
+    ("items-meat-metal", 15, DiffKind::Draw, "monmulti", "monmulti of thrwmu (M5b)"),
+    ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
+    ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
+    ("walk-traps-known", 3, DiffKind::Message, "spider web", "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
+    ("pet-beg", 4, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
+    ("pet-crowd", 4, DiffKind::Draw, "no draw left", "the fights of the pets with the grid bug (dog_move, mattackm, M5b): C killed it (mhitm.c), the engine still moves it"),
+    ("pet-left", 2, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
+    ("pet-dog", 4, DiffKind::Draw, "dog_move", "gap: dog_move draws rn2(12) once more in C per square, dogmove.c:1257: the squares or the goal differ (Q5, GR6-15)"),
+    ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
+    ("pet-stairs", 2, DiffKind::Draw, "makelevel", "makelevel of the new level (M6)"),
+    ("pet-swap", 5, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
+    ("pet-tame", 1, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
+    ("shape-chameleon", 151, DiffKind::Draw, "newcham", "a long worm's tail in newcham (M5b)"),
+    ("death-lifesaving", 0, DiffKind::Message, "But wait", "the hero's blow, uhitm (M5b)"),
+    ("death-undead", 8, DiffKind::Draw, "exercise", "the hero's blow, uhitm (M5b)"),
+    ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
+    ("pet-abuse", 0, DiffKind::Hero, "owornmask", "`w -` of the hero: wield.c dowield leaves a pack slot worn in C only; wield.rs ports dowield (F134, Q5)"),
+    ("sleep-noise", 0, DiffKind::Draw, "C made", "`a` of a tooled horn or whistle: C's apply draws are not drawn (M7, music.c: M7-43)"),
+    ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
+    ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
+    ("walk-lamp", 0, DiffKind::Hero, "age", "`a` of a lamp: begin_burn's age of the lamp differs (M7, apply.c use_lamp: M7-22)"),
 ];
 
 /// Who owns the first difference of a trace's turns: the card that ports
 /// C's side of it.
 fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
-    if let Some((_, _, why)) = STOPS.iter().find(|(n, c, _)| *n == name && *c == d.command) {
+    let stop = |(n, c, k, word, _): &&(&str, usize, DiffKind, &str, &str)| {
+        *n == name && *c == d.command && *k == d.kind && d.text.contains(word)
+    };
+    if let Some((.., why)) = STOPS.iter().find(stop) {
         return Some(why);
     }
     let text = d.text.as_str();
@@ -436,8 +467,13 @@ fn the_turns_of_the_traces() {
         let t = nethacked_sim::oracle::load(&name);
         let r = replay_turns(&t);
         agreed += r.agreed;
-        let upto = r.difference.as_ref().map(|d| d.command);
-        draws += our_draws(&t, upto);
+        // the draws of the commands played, up to the one that differs or stopped
+        let ended = r.difference.is_some() || r.stopped.is_some();
+        draws += our_draws(&t, ended.then(|| r.commands - 1));
+        if let Some(why) = &r.stopped {
+            bad.push(format!("{name}: the replay stopped: {why}"));
+            continue;
+        }
         let Some(d) = &r.difference else {
             println!("{name}: {} commands agree", r.agreed);
             continue;

@@ -16,14 +16,36 @@ mod tests {
     use crate::{Coord, COLNO, ROWNO};
 
     #[test]
-    fn neighbor_iter_matches_neighbors_in_order() {
+    fn neighbor_iter_is_the_compass_order_and_stops_at_the_edge() {
+        // the order of `Direction::all_compass()`: N E S W NE SE SW NW
+        let middle = Coord::new_unchecked(10, 10);
+        let squares = [
+            (10, 9),
+            (11, 10),
+            (10, 11),
+            (9, 10),
+            (11, 9),
+            (11, 11),
+            (9, 11),
+            (9, 9),
+        ];
+        let written: Vec<Coord> = squares
+            .iter()
+            .map(|&(x, y)| Coord::new_unchecked(x, y))
+            .collect();
+        assert_eq!(middle.neighbor_iter().collect::<Vec<_>>(), written);
+        // a corner has three squares: E, S, SE
         let corner = Coord::new_unchecked(0, 0);
-        let far_corner = Coord::new_unchecked(COLNO - 1, ROWNO - 1);
-        let edge = Coord::new_unchecked(0, ROWNO / 2);
-        let middle = Coord::new_unchecked(COLNO / 2, ROWNO / 2);
-        for c in [corner, far_corner, edge, middle] {
-            assert_eq!(c.neighbor_iter().collect::<Vec<_>>(), c.neighbors());
-        }
-        assert_eq!(middle.neighbor_iter().count(), 8);
+        let three = [(1, 0), (0, 1), (1, 1)].map(|(x, y)| Coord::new_unchecked(x, y));
+        assert_eq!(corner.neighbor_iter().collect::<Vec<_>>(), three);
+        // the far corner has N, W, NW
+        let far = Coord::new_unchecked(COLNO - 1, ROWNO - 1);
+        let three = [
+            (COLNO - 1, ROWNO - 2),
+            (COLNO - 2, ROWNO - 1),
+            (COLNO - 2, ROWNO - 2),
+        ]
+        .map(|(x, y)| Coord::new_unchecked(x, y));
+        assert_eq!(far.neighbor_iter().collect::<Vec<_>>(), three);
     }
 }

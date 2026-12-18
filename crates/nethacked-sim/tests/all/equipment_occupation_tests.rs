@@ -848,7 +848,7 @@ fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() 
 }
 
 #[test]
-#[ignore = "models the old turn's flight; C's dochug, now in mturn/chug.rs, has its order in dochug_tests (T2); the nymph's teleport is rloc's (V1)"]
+#[ignore = "the nymph teleports after her theft in C's mattacku (uhitm.c:4681 steal), M5b: rewrite there"]
 fn ordinary_nymph_teleports_with_source_xy_draws_but_animal_or_restricted_level_does_not() {
     for (animal, restricted, teleports) in [
         (false, false, true),
@@ -1001,45 +1001,6 @@ fn fleeing_fixture(
     sim.level.no_teleport = restricted;
     sim.rng = ChaCha8Rng::seed_from_u64(seed);
     (sim, id)
-}
-
-#[test]
-#[ignore = "models the old turn's flight; C's dochug, now in mturn/chug.rs, has its order in dochug_tests (T2); the nymph's teleport is rloc's (V1)"]
-fn fleeing_source_short_circuit_chance_restriction_and_courage_order() {
-    // monmove.c:744-749 precedes 757-760. Each row prescribes C draws;
-    // full-HP courage0 resumes pursuit; injured/courage-nonzero retreats.
-    for (seed, tport, restricted, injured, chance, courage, retreat) in [
-        (27, false, false, true, 0, None, true),
-        (27, true, true, true, 0, None, true),
-        (12, true, false, true, 2, None, true),
-        (27, false, false, false, 0, Some(16), true),
-        (27, true, true, false, 0, Some(16), true),
-        (12, true, false, false, 2, Some(0), false),
-    ] {
-        let (mut sim, id) = fleeing_fixture(seed, tport, restricted, injured);
-        let from = sim.arena.actors.get(id).unwrap().coord;
-        let mut expected = sim.rng.clone();
-        assert_eq!(expected.random_range(0..40u32), chance);
-        if let Some(courage) = courage {
-            assert_eq!(expected.random_range(0..25u32), courage);
-        }
-        let events = sim.step_player_action(ActionAst::Wait);
-        let actor = sim.arena.actors.get(id).unwrap();
-        assert_eq!(actor.is_fleeing, retreat);
-        assert_eq!(
-            actor.coord.chebyshev_distance(sim.hero_coord())
-                > from.chebyshev_distance(sim.hero_coord()),
-            retreat
-        );
-        assert!(events
-            .iter()
-            .any(|event| matches!(event,GameEvent::ActorMoved{actor,..}if *actor==id)));
-        assert!(!events.iter().any(|event| matches!(
-            event,
-            GameEvent::AttackLanded { .. } | GameEvent::ItemStolen { .. }
-        )));
-        assert_eq!(sim.rng.next_u64(), expected.next_u64());
-    }
 }
 
 #[test]

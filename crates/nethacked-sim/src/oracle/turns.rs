@@ -100,7 +100,12 @@ fn is_answer(cmd: &str) -> bool {
 }
 
 /// The recorded keys of one command as the engine's action; the count (digits) is returned too.
-fn action_of(keys: &[&str], hero: Coord) -> Result<(ActionAst, u32), String> {
+fn action_of(
+    keys: &[&str],
+    answers: &[&str],
+    world: &SimulationWorld,
+) -> Result<(ActionAst, u32), String> {
+    let hero = world.hero_coord();
     let count: String = keys
         .iter()
         .take_while(|k| is_prefix(k) && **k != "m" && **k != "F")
@@ -137,9 +142,67 @@ fn action_of(keys: &[&str], hero: Coord) -> Result<(ActionAst, u32), String> {
         ">" => ActionAst::Descend,
         "<" => ActionAst::Ascend,
         "," => ActionAst::PickUp,
+        "E" | "w" | "t" | "a" | "q" => item_action(key, answers, world)?,
         other => return Err(format!("key {other:?} has no action in replay_turns")),
     };
     Ok((action, count))
+}
+
+/// The action of a group of recorded lines: its keys and the answers C was given.
+fn group_action(group: &[String], world: &SimulationWorld) -> Result<(ActionAst, u32), String> {
+    let keys: Vec<&str> = (group.iter())
+        .filter_map(|g| g.strip_prefix("key "))
+        .collect();
+    let answers: Vec<&str> = (group.iter())
+        .filter(|g| is_answer(g))
+        .map(String::as_str)
+        .collect();
+    action_of(&keys, &answers, world)
+}
+
+/// The item commands (`E`, `w`, `t`, `a`, `q`) with the answers C was given.
+// C: engrave.c doengrave; wield.c dowield; dothrow.c dothrow; apply.c doapply; potion.c dodrink
+fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
+    let letter = |a: Option<&&str>| {
+        a.and_then(|a| a.strip_prefix("yn "))
+            .and_then(|l| l.chars().next())
+    };
+    let item = |l: Option<char>| {
+        let l = l.ok_or("the item has no letter")?;
+        (world.invent().iter())
+            .position(|id| world.inv_letter(*id) == l)
+            .ok_or(format!("no item {l:?}"))
+    };
+    Ok(match key {
+        "w" if letter(answers.first()) == Some('-') => ActionAst::WieldHands,
+        "w" => ActionAst::Wield(item(letter(answers.first()))?),
+        "a" => ActionAst::Apply(item(letter(answers.first()))?),
+        "q" => ActionAst::Quaff(item(letter(answers.first()))?),
+        "t" => ActionAst::Throw {
+            item: item(letter(answers.first()))?,
+            count: None,
+            shotlimit: None,
+            dir: answers
+                .get(1)
+                .and_then(|a| a.strip_prefix("yn "))
+                .and_then(direction)
+                .map(|d| d.0),
+        },
+        "E" if letter(answers.first()) == Some('-') => {
+            let text = (answers.iter())
+                .find_map(|a| a.strip_prefix("line "))
+                .ok_or("no text")?;
+            ActionAst::Engrave {
+                text: text.to_string(),
+                medium: nethacked_core::EngravingMedium::Dust(1),
+            }
+        }
+        other => {
+            return Err(format!(
+                "key {other:?} with these answers has no action in replay_turns"
+            ))
+        }
+    })
 }
 
 struct Turns {
@@ -180,11 +243,7 @@ impl Turns {
             self.touched = Touched::default();
             return true;
         }
-        let keys: Vec<&str> = group
-            .iter()
-            .filter_map(|g| g.strip_prefix("key "))
-            .collect();
-        let (action, count) = match action_of(&keys, actual.hero_coord()) {
+        let (action, count) = match group_action(&group, actual) {
             Ok(a) => a,
             Err(e) => {
                 self.report.stopped = Some(format!("command {command}: {e}"));

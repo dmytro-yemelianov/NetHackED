@@ -1115,7 +1115,7 @@ u_collide_m(struct monst *mtmp)
 
     if (on) {
         oracle_changed();
-        orc_mon_text(&orc_line, mtmp, 1);
+        orc_mon_text(&orc_line, mtmp, 0);
         orc_emit(orc_line.p);
         orc_call_begin("u_collide_m", mtmp, "");
     }
