@@ -44,10 +44,10 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | Q7 | agent | Sonnet | done | a473bafb | the screen after the gate 3 review: GR7-1 to GR7-5 closed; the mimic's corpse species and the fake object are F132 (M5b) |
 | Gate 3 |  |  | done | 9d7a2c9b | tag `m5-gate-3`; check-all 45 steps, 3,087 tests; CI 50322991491; goldens moved by P3 and V3 only; 6 stubs (M5b 5, M6 1); its review (Opus 5.5 at 444b14e3, 6 agents, 26.25 dollars; the first run on Fable stopped on the limit, 7.78): 10 confirmed, two high, 3 refuted: rows GR7-1 to GR7-10, for Q4 to Q7; P3, V3, Z1 and Q2 gave none |
 | R | orchestrator | Opus | done |  | review of the whole branch at 04d72cd1 (Opus 5.5, 8 agents, 30.17 dollars; a first run lost to a network outage, 4.00): 18 confirmed, one high, 5 refuted: rows GR8-1 to GR8-18, for Q8 to Q11; GR8-13, 15, 16 fixed in the docs |
-| Q8 | turn | Opus | next |  | the engine after R: a worn mask no slot gives (GR8-1), the growl's last line (GR8-2) |
-| Q9 | agent | Opus | next |  | mimics after R: shown only when seen, remembered as the disguise, the altar's alignment, the observed fake object, `meverseen` (GR8-4, 7, 8, 9, 14) |
-| Q10 | tools | Sonnet | next |  | the guards after R: a lost `#[test]`, a false `cfg` on a `mod` line, an assert parked in dead code (GR8-3, 5, 6) |
-| Q11 | browser | Sonnet | next |  | the exit rows checked one by one (GR8-10 to 12), a hidden mimic in the observation (GR8-17), the pet under hallucination (GR8-18), both frontends headless with a pet, a door and a sleeper |
+| Q8 | turn | Opus | done | 66842d1b | the engine after R: a worn mask no slot gives (GR8-1), the growl's last line (GR8-2) |
+| Q9 | agent | Opus | done, lane check | 8ca13f18 | mimics after R: shown only when seen, remembered as the disguise, the altar's alignment, the observed fake object, `meverseen` (GR8-4, 7, 8, 9, 14) |
+| Q10 | tools | Sonnet | done | a5b42860 | the guards after R: a lost `#[test]`, a false `cfg` on a `mod` line, an assert parked in dead code (GR8-3, 5, 6) |
+| Q11 | browser | Sonnet | done | bd60a366 | the exit rows checked one by one (GR8-10 to 12), a hidden mimic in the observation (GR8-17), the pet under hallucination (GR8-18), both frontends headless with a pet, a door and a sleeper |
 | Release | orchestrator |  | waits |  | after Q8 to Q11: the pull request to `main` and v0.8.0 |
 
 ## Open, for later milestones

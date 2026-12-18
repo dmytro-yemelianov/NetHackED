@@ -55,7 +55,7 @@ impl SimulationWorld {
             view.computed_for = Some(key);
             return view;
         }
-        // not modelled: the Rogue level (`rogue_vision`, M8), Underwater (M6)
+        // not modelled: the Rogue level (`rogue_vision`, M6), Underwater (M6)
         if key.plight.in_pit() && !blind {
             let next = next_to(at);
             view.couldsee = next.collect();
