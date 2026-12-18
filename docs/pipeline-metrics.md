@@ -370,6 +370,8 @@ After the gate: the repairs of the gate 2 and 3 reviews.
 
 The review of the whole branch (R, Opus 5.5, 2026-12-18): 30.17 dollars over 8 agents and 729 requests for 18 confirmed findings, 1.68 dollars a finding; a first run lost to a network outage cost 4.00 more. Gate 3's review on Opus cost 26.25 for 10, gate 2's on Fable 75 for 18.
 
+The repairs after R (2026-12-18): Q8 (Opus) 1.85 dollars, Q9 (Opus) 3.50, Q10 (Sonnet) 0.31, Q11 (Sonnet) 1.13; 6.79 dollars for 16 closed findings, 0.42 a finding, against 1.68 to find one.
+
 ## K4, one test binary for the engine (2026-12-18)
 
 The 141 test files of `nethacked-sim` are modules of one binary, `crates/nethacked-sim/tests/all/main.rs`; a test is run by `cargo test -p nethacked-sim --test all <file>::<test>`. Measured on one machine, a clean `target` each time, one worktree on the base `444b14e3` and one on the commit after the move, with `RUSTC_WRAPPER=` (no sccache):
