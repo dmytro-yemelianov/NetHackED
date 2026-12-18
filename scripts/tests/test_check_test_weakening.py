@@ -151,6 +151,56 @@ class Weakening(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("keeps_two: assert_eq! removed", out)
 
+    def gone(self, text):
+        self.change(text)
+        code, out = self.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("keeps_two: test is gone", out)
+
+    def test_test_attribute_lost_is_gone(self):
+        self.gone(BASE.replace("#[test]\nfn keeps_two", "fn keeps_two"))
+
+    def test_test_attribute_replaced_by_allow_dead_code(self):
+        self.gone(BASE.replace("#[test]\nfn keeps_two", "#[allow(dead_code)]\nfn keeps_two"))
+
+    def test_test_attribute_replaced_by_cfg_attr_test(self):
+        self.gone(BASE.replace("#[test]\nfn keeps_two", "#[cfg_attr(any(), test)]\nfn keeps_two"))
+
+    def test_helper_of_the_same_name_elsewhere_does_not_excuse(self):
+        self.write(A, BASE.replace("#[test]\nfn keeps_two", "fn keeps_two"))
+        self.write(B, "fn keeps_two() {\n    assert_eq!(2 + 2, 4);\n}\n#[test]\nfn t() {\n    keeps_two();\n}\n")
+        self.commit("work")
+        code, out = self.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("keeps_two: test is gone", out)
+
+    def weakened_with_assert_in(self, tail):
+        """keeps_two loses its assert; the same assert is added in `tail`."""
+        self.write(A, BASE.replace("    assert_eq!(2 + 2, 4);\n", "") + tail)
+        self.commit("work")
+        return self.check()
+
+    def test_assert_parked_in_dead_code_is_reported(self):
+        code, out = self.weakened_with_assert_in("fn parked() {\n    assert_eq!(2 + 2, 4);\n}\n")
+        self.assertEqual(code, 1, out)
+        self.assertIn("keeps_two: assert_eq! removed", out)
+
+    def test_assert_parked_in_a_helper_nothing_calls_among_others(self):
+        code, out = self.weakened_with_assert_in(
+            "fn parked() {\n    assert_eq!(2 + 2, 4);\n}\nfn other() {\n    parked();\n}\n")
+        self.assertEqual(code, 1, out)
+
+    def test_assert_moved_to_a_helper_a_test_calls_passes(self):
+        code, out = self.weakened_with_assert_in(
+            "fn check_it() {\n    assert_eq!(2 + 2, 4);\n}\n#[test]\nfn t() {\n    check_it();\n}\n")
+        self.assertEqual((code, out), (0, ""))
+
+    def test_assert_moved_to_a_helper_two_calls_deep_passes(self):
+        code, out = self.weakened_with_assert_in(
+            "fn deep() {\n    assert_eq!(2 + 2, 4);\n}\nfn mid() {\n    deep();\n}\n"
+            "#[test]\nfn t() {\n    mid();\n}\n")
+        self.assertEqual((code, out), (0, ""))
+
     def test_pure_move_of_a_file_passes(self):
         self.git("mv", A, B)
         self.commit("move")
