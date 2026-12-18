@@ -20,7 +20,13 @@ impl Messages {
     /// the monster, or what it is disguised as, with its article; `sudden` is
     /// C's `exclaim`.
     // C: makemon.c makemon
-    pub fn monster_appears(what: &str, sudden: bool, near: Near, locale: Locale) -> String {
+    pub fn monster_appears(
+        what: &str,
+        plural: bool,
+        sudden: bool,
+        near: Near,
+        locale: Locale,
+    ) -> String {
         let end = if sudden { '!' } else { '.' };
         let name = capitalize_first(what);
         match locale {
@@ -42,7 +48,7 @@ impl Messages {
                     Near::Far => "",
                 };
                 // C vtense: "'what' might be 'gold pieces' so need plural verb"
-                let appears = if what == tn("gold piece", locale) {
+                let appears = if plural {
                     "з'являються"
                 } else {
                     "з'являється"
@@ -71,8 +77,9 @@ mod tests {
 
     #[test]
     fn the_line_of_a_new_monster() {
-        let en =
-            |what: &str, sudden, near| Messages::monster_appears(what, sudden, near, Locale::En);
+        let en = |what: &str, sudden, near| {
+            Messages::monster_appears(what, false, sudden, near, Locale::En)
+        };
         assert_eq!(
             en("a jackal", true, Near::NextToYou),
             "A jackal suddenly appears next to you!"
@@ -84,12 +91,19 @@ mod tests {
             "Gold pieces appear close by."
         );
         assert_eq!(
-            Messages::monster_appears("шакал", true, Near::CloseBy, Locale::Uk),
+            Messages::monster_appears("шакал", false, true, Near::CloseBy, Locale::Uk),
             "Шакал раптом з'являється неподалік!"
         );
         // makemon.c:1493: a mimic that plays at gold is "gold pieces", a plural subject
-        let gold = Messages::monster_appears("золоті монети", false, Near::CloseBy, Locale::Uk);
+        // (the flag of `mimic_object`, not the name: any plural name takes the plural verb)
+        let gold =
+            Messages::monster_appears("золоті монети", true, false, Near::CloseBy, Locale::Uk);
         assert_eq!(gold, "Золоті монети з'являються неподалік.");
+        let boots = Messages::monster_appears("чоботи", true, true, Near::Far, Locale::Uk);
+        assert_eq!(boots, "Чоботи раптом з'являються!");
+        // the coins' own name with the flag off is not plural: the flag decides
+        let one = Messages::monster_appears("монета", false, false, Near::Far, Locale::Uk);
+        assert_eq!(one, "Монета з'являється.");
     }
 
     #[test]

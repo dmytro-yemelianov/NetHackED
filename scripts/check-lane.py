@@ -48,6 +48,7 @@ ALL_PREFIXES = (".cargo/",)
 # Folders that no crate reads unless a crate's sources name a path inside them.
 NO_CRATE_TOP = {"docs", "scripts", "web", ".github", "deploy", nhv.DEFAULT_TREE, "tools", "schemas"}
 PAGE_TESTS = "node --test web/play/*.test.mjs web/js/*.test.mjs"
+PAGE_CRATE = "nethacked-wasm"   # the crate web/pkg is built from (scripts/build-web.sh)
 
 
 def git(*args, check=True):
@@ -181,13 +182,33 @@ def narrow(cmd, pkgs, everything):
     return "\n".join(kept)
 
 
-def page_tests_runnable():
+def page_tests_runnable(rebuild=False):
+    """-> (ok, reason). `rebuild`: web/pkg has to be built first, so wasm-pack is needed, not a built pkg."""
     if not shutil.which("node"):
         return False, "node is not installed"
+    if rebuild:
+        if not shutil.which("wasm-pack"):
+            return False, "wasm-pack is not installed"
+        return True, ""
     for t in sorted((ROOT / "web").glob("play/*.test.mjs")) + sorted((ROOT / "web").glob("js/*.test.mjs")):
         if re.search(r"""['"][^'"]*pkg/""", t.read_text()) and not (ROOT / "web" / "pkg").is_dir():
             return False, f"{t.name} needs web/pkg (a wasm build)"
     return True, ""
+
+
+def page_step(web_changed, aff):
+    """The page tests: they run when web/ changed (over the built web/pkg) and when the crate
+    the page is built from, or one it depends on, changed (after scripts/build-web.sh)."""
+    item = {"name": "page tests (node --test)", "cmd": PAGE_TESTS}
+    engine = PAGE_CRATE in aff
+    if not (web_changed or engine):
+        return dict(item, action="skip", why="neither web/ nor a crate of the page changed")
+    what = "web/ and " + PAGE_CRATE if web_changed and engine else "web/" if web_changed else PAGE_CRATE
+    ok, reason = page_tests_runnable(rebuild=engine)
+    if engine:
+        item["cmd"] = "bash scripts/build-web.sh\n" + PAGE_TESTS
+    return dict(item, action="run" if ok else "skip",
+                why=f"{what} changed" if ok else f"{what} changed, but {reason}")
 
 
 def reads_crates(cmd):
@@ -228,13 +249,7 @@ def build_plan(files, ws, trunk_steps):
             else:
                 item.update(action="skip", why="scripts/ did not change")
         plan.append(item)
-    if web_changed:
-        ok, reason = page_tests_runnable()
-        plan.append({"name": "page tests (node --test)", "cmd": PAGE_TESTS,
-                     "action": "run" if ok else "skip",
-                     "why": "web/ changed" if ok else f"web/ changed, but {reason}"})
-    else:
-        plan.append({"name": "page tests (node --test)", "cmd": PAGE_TESTS, "action": "skip", "why": "web/ did not change"})
+    plan.append(page_step(web_changed, aff))
     return aff, why, all_reason, plan
 
 

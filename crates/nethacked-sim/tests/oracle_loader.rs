@@ -1153,3 +1153,18 @@ fn a_general_store_loads_as_a_shop() {
         .expect("room 7");
     assert!(room.contains(" rtype=14"), "{room}");
 }
+
+/// dog.c:448 `mon_arrive`: the kit's line after a call is whole. It replaces the line of
+/// the monster off the level; a field it leaves out is 0, not the old value.
+#[test]
+fn a_line_after_a_call_replaces_the_line_off_the_level() {
+    let mut l = oracle::Loader::new(&oracle::load("walk-room"));
+    let head = "16 mnum=16 species=16 cham=-1 x=14 y=5 mhp=6 mhpmax=6 m_lev=1 mcansee=1 mcanmove=1";
+    let off = StateLine::parse("mon", &format!("99 {head} mstate=4 offlevel=1")).unwrap();
+    l.apply(&off);
+    assert!(l.actor(99).is_none(), "off the level");
+    l.apply(&StateLine::parse("mon", &format!("99 {head}")).unwrap());
+    let aid = l.actor(99).expect("arrived");
+    let w = &l.world;
+    assert!(!oracle::mon_fields(w, aid).contains_key("mstate"));
+}

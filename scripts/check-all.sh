@@ -10,6 +10,9 @@
 # A full run (no --fast, no --from) in which every step passed on a clean tree writes the stamp
 # <git common dir>/nethacked-checked/<sha>; scripts/hooks/pre-push wants it for a push to main or feat/*.
 #
+# After the CI steps comes one more, the page flow tests of the Pages workflow (scripts/check-page.sh);
+# it says SKIP where `node` or `wasm-pack` is absent, and --fast leaves it out.
+#
 # Skipped as CI-only: the Lean job, `git fetch`, toolchain, cache and checkout steps.
 # It keeps going after a failure and ends with a one-line PASS/FAIL table;
 # the exit status is non-zero if any step failed.
@@ -39,6 +42,7 @@ python3 scripts/ci_steps.py "$workflow" "$dir"
 total=$(ls "$dir"/step-*.sh | wc -l | tr -d ' ')
 if [ "$list" = 1 ]; then
   for f in "$dir"/step-*.sh; do b=${f%.sh}; echo "$(basename "$b" | sed 's/step-0*//'): $(cat "$b.name")  [slow=$(cat "$b.slow")]"; done
+  echo "$((total + 1)): page flow tests  [slow=1]"
   exit 0
 fi
 
@@ -52,6 +56,20 @@ for f in "$dir"/step-*.sh; do
   echo "== [$k/$total] $label"
   if bash "$f"; then table+=("$k $label PASS"); else table+=("$k $label FAIL"); failed=$((failed + 1)); echo "== FAILED: $label" >&2; fi
 done
+
+# the page flow tests: not a `run:` of lean_action_ci.yml, a job of pages.yml
+k=$((total + 1)); label="page flow tests"
+if [ "$k" -ge "$from" ]; then
+  if [ "$fast" = 1 ]; then
+    table+=("$k $label SKIP"); echo "== [$k/$k] $label: skipped (--fast)"
+  else
+    echo "== [$k/$k] $label"
+    bash scripts/check-page.sh; rc=$?
+    if [ "$rc" = 0 ]; then table+=("$k $label PASS")
+    elif [ "$rc" = 77 ]; then table+=("$k $label SKIP")
+    else table+=("$k $label FAIL"); failed=$((failed + 1)); echo "== FAILED: $label" >&2; fi
+  fi
+fi
 
 line=""
 for t in "${table[@]}"; do line="${line:+$line | }$t"; done
