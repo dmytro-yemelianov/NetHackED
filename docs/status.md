@@ -33,7 +33,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | F97 speed | speed | Sonnet, free model | done | 6cfcaa60 | measured; `from_c_name` by a hash map and the neighbours without a `Vec` (opencode/hy4-flash-free): the round test 520 -> 202 ms; the view cache stays open |
 | Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review has not run (`~/.cache/nethacked-m5a/review/gate2-review.js` is ready; reviews run on Fable from 2026-12-18) |
 | P3 | turn | Opus | done | 29d3bfa2 | 465 C lines; merged outside a gate (7f005c0e), rows 27, 59, 83 of `monsters-combat.md` applied |
-| V3 | turn | Opus | running |  | 311 C lines; launched as `porter` from 484bac05 (the first card measured with the new agent types) |
+| V3 | turn | Opus | done, not merged | 542fbb5e | 311 C lines, 1,221 Rust lines; `check-lane.sh` 43 of 45 on 2974cd8a (a name-test repaired in 542fbb5e; `c_logic.py --check` stale until the merge's regen); 14.78 dollars: [the row](pipeline-metrics.md#v3-the-first-card-run-this-way-2026-12-18) |
 | A1 | turn | Opus | todo |  | 364 C lines; after V3, as `porter` |
 | A2 | agent | Sonnet | todo |  |  |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
