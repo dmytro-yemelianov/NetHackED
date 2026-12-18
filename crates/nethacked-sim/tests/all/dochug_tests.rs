@@ -358,8 +358,8 @@ const OURS: [&str; 22] = [
 const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("death-growup", 1, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that shoots, mhitm.c:366 (M5b)"),
     ("death-wraith", 6, DiffKind::Draw, "mhitm_knockback", "mdamagem calls mhitm_knockback after its mhitm_adtyping, mhitm.c:1061, which draws rn2(3), uhitm.c:5258; the engine has no knockback (M5b)"),
-    ("items-meat-corpse", 1, DiffKind::Draw, "next_ident", "gap: a troll corpse rises, the revive timer of the corpse, mkobj.c:1389-1420, is not set (Q5, GR6-15)"),
-    ("items-meat-cube", 12, DiffKind::Draw, "next_ident", "gap: a troll corpse rises, the revive timer of the corpse, mkobj.c:1389-1420, is not set (Q5, GR6-15)"),
+    ("items-meat-corpse", 1, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
+    ("items-meat-cube", 12, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
     ("items-meat-metal", 15, DiffKind::Draw, "monmulti", "monmulti of thrwmu (M5b)"),
     ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),

@@ -10,6 +10,7 @@ use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
 use nethacked_types::{Alignment, Locale};
 use serde_json::Value;
 
+use super::risings::{risings, start_revive_timers, Rising};
 use super::state::{Fields, StateLine};
 use super::{Trace, TraceEvent};
 use crate::world::SimulationWorld;
@@ -32,6 +33,8 @@ pub struct Loader {
     pub(super) off: HashMap<u32, Fields>,
     /// The planes of each `level row`, by y.
     pub(super) rows: HashMap<usize, HashMap<String, Vec<u32>>>,
+    /// The creatures that rise from their corpses during the trace.
+    risings: Vec<Rising>,
 }
 
 fn role(word: &str) -> RoleId {
@@ -87,7 +90,11 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
 impl Loader {
     /// A loader over the bare world of the trace's header.
     pub fn new(t: &Trace) -> Self {
-        Self::over(bare_world(t))
+        let risings = risings(t);
+        Self {
+            risings,
+            ..Self::over(bare_world(t))
+        }
     }
 
     pub(super) fn over(world: SimulationWorld) -> Self {
@@ -101,6 +108,7 @@ impl Loader {
             fresh: Vec::new(),
             off: HashMap::new(),
             rows: HashMap::new(),
+            risings: Vec::new(),
         }
     }
 
@@ -140,11 +148,12 @@ impl Loader {
     }
 
     /// The lines of one group have all come: the monsters of a block are made
-    /// now, the last line first, so that the first line is the newest, and
-    /// its floor gets C's order of `fobj`.
+    /// now, the last line first, so that the first line is the newest; its
+    /// floor gets C's order of `fobj` and the revive timers of its corpses.
     pub fn end_group(&mut self) {
         if std::mem::take(&mut self.block) {
             super::objects::floor_in_age_order(&mut self.world);
+            start_revive_timers(&mut self.world, &self.risings);
         }
         for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {
             self.spawn_mon(id, &fields);

@@ -1183,3 +1183,22 @@ fn the_floor_of_a_trace_is_newest_first() {
     assert_eq!(&ids[..4], &[126, 124, 122, 120], "{ids:?}");
     assert!(ids.windows(2).all(|p| p[0] > p[1]), "{ids:?}");
 }
+
+// C mkobj.c:1418-1422 start_corpse_timeout: the troll corpse of the trace
+// was made with a revive timer, which ran out in the turn of moves 3
+#[test]
+fn a_troll_corpse_that_rises_in_the_trace_has_its_revive_timer() {
+    use nethacked_sim::{ObjectTimerKind, ObjectTimerTarget};
+    let w = world_from_trace(&oracle::load("items-meat-corpse"));
+    let troll = (w.arena.items.iter())
+        .find(|(_, i)| i.obj.o_id == 75)
+        .map(|(id, _)| id)
+        .expect("the troll corpse");
+    let timers = w.object_timers.entries();
+    let revive = timers
+        .iter()
+        .find(|t| t.target == ObjectTimerTarget::Active(troll));
+    let revive = revive.expect("a timer on the troll corpse");
+    assert_eq!(revive.kind, ObjectTimerKind::ReviveMonster);
+    assert_eq!(revive.due, 3);
+}
