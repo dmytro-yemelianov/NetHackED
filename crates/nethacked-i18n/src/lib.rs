@@ -1920,18 +1920,6 @@ impl Messages {
         }
     }
 
-    /// C `look_at_monster`: "tame " or "peaceful " before the name.
-    pub fn monster_looked(name: &str, tame: bool, peaceful: bool, locale: Locale) -> String {
-        let n = tn(name, locale);
-        match (locale, tame, peaceful) {
-            (Locale::En, true, _) => format!("tame {n}"),
-            (Locale::En, false, true) => format!("peaceful {n}"),
-            (Locale::Uk, true, _) => format!("{n} (ручна істота)"),
-            (Locale::Uk, false, true) => format!("{n} (мирна істота)"),
-            _ => n,
-        }
-    }
-
     /// C `doname` of a floor object, as far as the look commands know it:
     /// quantity and name.
     pub fn floor_object(name: &str, quantity: u32, locale: Locale) -> String {

@@ -5,9 +5,10 @@
 //! not seen, only its class; to a hero who hallucinates, any type. C then
 //! makes an object up for the look, with the draws of `mksobj`, and frees it.
 //! `#name` and the far look of `;` and `/` (the agent's look.rs) ask here.
-// not modelled: the list of nearby objects (`look_all`, no card); the look
-// of a mimic (`mhidden_description`, M5b). `that_is_a_mimic` names the
-// object a mimic plays with `mimic_object` (makemon/appears.rs)
+//! What it says of a monster, the mark `I` and a warning is in `monster`.
+// not modelled: the list of nearby objects (`look_all`, no card).
+// `that_is_a_mimic` names the object a mimic plays with `mimic_object`
+// (makemon/appears.rs)
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, ObjIdx};
@@ -19,6 +20,8 @@ use rand::Rng;
 use crate::mkobj::species::Mndx;
 use crate::throw::closed_door;
 use crate::world::SimulationWorld;
+
+mod monster;
 
 /// What the map shows at a square that an object lies on.
 #[derive(Debug, Clone, Copy)]
@@ -45,9 +48,8 @@ impl SimulationWorld {
     /// does not see herself.
     // C: glyph_at (display.h), where glyph_is_object
     pub(crate) fn object_glyph_at(&self, at: Coord) -> Option<ObjGlyph> {
-        let shown = self.remembered_glyph(at)?;
         let monster = self.actor_at(at);
-        let (cansee, monsters) = self.compute_perception();
+        let (_, monsters) = self.compute_perception();
         let is_shown = |id: ActorId| match id == self.player_id {
             true => self.canspotself(),
             false => monsters.contains(&id),
@@ -55,6 +57,13 @@ impl SimulationWorld {
         if monster.is_some_and(is_shown) {
             return None; // the map shows the monster
         }
+        self.remembered_object(at)
+    }
+
+    /// The object the hero remembers at `at`, also under a monster.
+    // C: levl[x][y].glyph, where glyph_is_object
+    pub(crate) fn remembered_object(&self, at: Coord) -> Option<ObjGlyph> {
+        let shown = self.remembered_glyph(at)?;
         // not modelled: an object the map still shows and that is gone: the
         // memory has its symbol, not its type (M6); buried objects (M7); a
         // mimic (M5b)
@@ -63,7 +72,8 @@ impl SimulationWorld {
         if self.hallucination() {
             // a statue in sight looks like a monster, and is remembered as an
             // object
-            let statue = self.otyp(id) == Some(K::STATUE) && cansee.contains(&at);
+            let cansee = || self.compute_perception().0.contains(&at);
+            let statue = self.otyp(id) == Some(K::STATUE) && cansee();
             return (!statue).then(|| self.random_obj_to_glyph());
         }
         Some(match self.map_glyph_of(id).1 {

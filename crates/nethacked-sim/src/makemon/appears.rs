@@ -73,7 +73,7 @@ impl SimulationWorld {
     // not modelled: that she has seen this shape up close, for a later look
     // (`M_AP_F_DKNOWN`, M5c)
     // C: pager.c mhidden_description, object_from_map
-    fn disguise(&mut self, mon: ActorId) -> String {
+    pub(crate) fn disguise(&mut self, mon: ActorId) -> String {
         let m = &self.arena.actors[mon];
         let (shape, look) = (m.mon.m_ap_type, m.mon.mappearance);
         let locale = self.locale;
