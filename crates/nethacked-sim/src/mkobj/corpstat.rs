@@ -167,7 +167,7 @@ impl SimulationWorld {
         // a zombie, mummy or vampire leaves its living kind's corpse
         let ptr = self.undead_to_corpse(mndx);
         let undead = ptr != mndx;
-        if !undead && self.no_corpse(mndx) {
+        if !undead && self.mv_no_corpse(mndx) {
             return None;
         }
         // C: `mtmp->female`, else male unless the species is neuter. A record

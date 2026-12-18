@@ -359,20 +359,21 @@ impl Messages {
     }
 
     /// C `vamprises` (mon.c:2959-2964): the door a risen vampire breaks.
-    pub fn door_smashed(how: DoorSmash, trapped: bool, locale: Locale) -> &'static str {
+    /// `you` opens a heard or a seen door: [`Messages::you_sense`].
+    pub fn door_smashed(you: &str, how: DoorSmash, trapped: bool, locale: Locale) -> String {
         match (locale, how, trapped) {
-            (Locale::En, DoorSmash::Heard, true) => "You hear an explosion.",
-            (Locale::En, DoorSmash::Heard, false) => "You hear a door being smashed.",
-            (Locale::En, DoorSmash::Seen, true) => "You see a door exploding.",
-            (Locale::En, DoorSmash::Seen, false) => "You see a door being smashed.",
-            (Locale::En, DoorSmash::Told, true) => "The door is smashed and it explodes!",
-            (Locale::En, DoorSmash::Told, false) => "The door is smashed.",
-            (Locale::Uk, DoorSmash::Heard, true) => "Ви чуєте вибух.",
-            (Locale::Uk, DoorSmash::Heard, false) => "Ви чуєте, як вибивають двері.",
-            (Locale::Uk, DoorSmash::Seen, true) => "Ви бачите, як вибухають двері.",
-            (Locale::Uk, DoorSmash::Seen, false) => "Ви бачите, як вибивають двері.",
-            (Locale::Uk, DoorSmash::Told, true) => "Двері вибито, і вони вибухають!",
-            (Locale::Uk, DoorSmash::Told, false) => "Двері вибито.",
+            (Locale::En, DoorSmash::Heard, true) => format!("{you} an explosion."),
+            (Locale::En, DoorSmash::Heard, false) => format!("{you} a door being smashed."),
+            (Locale::En, DoorSmash::Seen, true) => format!("{you} a door exploding."),
+            (Locale::En, DoorSmash::Seen, false) => format!("{you} a door being smashed."),
+            (Locale::En, DoorSmash::Told, true) => "The door is smashed and it explodes!".into(),
+            (Locale::En, DoorSmash::Told, false) => "The door is smashed.".into(),
+            (Locale::Uk, DoorSmash::Heard, true) => format!("{you} вибух."),
+            (Locale::Uk, DoorSmash::Heard, false) => format!("{you}, як вибивають двері."),
+            (Locale::Uk, DoorSmash::Seen, true) => format!("{you}, як вибухають двері."),
+            (Locale::Uk, DoorSmash::Seen, false) => format!("{you}, як вибивають двері."),
+            (Locale::Uk, DoorSmash::Told, true) => "Двері вибито, і вони вибухають!".into(),
+            (Locale::Uk, DoorSmash::Told, false) => "Двері вибито.".into(),
         }
     }
 
@@ -443,17 +444,18 @@ impl Messages {
         }
     }
 
-    /// C `mon_break_armor`'s `You_hear`: armor that bursts out of her sight.
-    pub fn burst_heard(sound: BurstSound, locale: Locale) -> &'static str {
+    /// C `mon_break_armor`'s `You_hear`: armor that bursts out of her sight;
+    /// `you` is [`Messages::you_sense`].
+    pub fn burst_heard(you: &str, sound: BurstSound, locale: Locale) -> String {
         match (locale, sound) {
-            (Locale::En, BurstSound::Cracking) => "You hear a cracking sound.",
-            (Locale::En, BurstSound::Ripping) => "You hear a ripping sound.",
-            (Locale::En, BurstSound::Thud) => "You hear a thud.",
-            (Locale::En, BurstSound::Clank) => "You hear a clank.",
-            (Locale::Uk, BurstSound::Cracking) => "Ви чуєте тріск.",
-            (Locale::Uk, BurstSound::Ripping) => "Ви чуєте, як щось рветься.",
-            (Locale::Uk, BurstSound::Thud) => "Ви чуєте глухий удар.",
-            (Locale::Uk, BurstSound::Clank) => "Ви чуєте брязкіт.",
+            (Locale::En, BurstSound::Cracking) => format!("{you} a cracking sound."),
+            (Locale::En, BurstSound::Ripping) => format!("{you} a ripping sound."),
+            (Locale::En, BurstSound::Thud) => format!("{you} a thud."),
+            (Locale::En, BurstSound::Clank) => format!("{you} a clank."),
+            (Locale::Uk, BurstSound::Cracking) => format!("{you} тріск."),
+            (Locale::Uk, BurstSound::Ripping) => format!("{you}, як щось рветься."),
+            (Locale::Uk, BurstSound::Thud) => format!("{you} глухий удар."),
+            (Locale::Uk, BurstSound::Clank) => format!("{you} брязкіт."),
         }
     }
 }

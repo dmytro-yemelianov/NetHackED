@@ -7,6 +7,7 @@ use nethacked_i18n::{DoorSmash, Messages};
 use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::events::GameEvent;
+use crate::mdeath::Dying;
 use crate::mkobj::species::Mndx;
 use crate::world::{say, SimulationWorld};
 
@@ -15,16 +16,17 @@ impl SimulationWorld {
     /// its own shape with at least ten points. True when it did.
     // C: mon.c vamprises
     pub fn vamprises(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        self.vamp_rises(mon, false, events).0
+        self.vamp_rises(mon, Dying::default(), events).0
     }
 
-    /// [`Self::vamprises`] with C's `gd.disintegested`; also whether the hero
-    /// was told (C `gv.vamp_rise_msg`).
+    /// [`Self::vamprises`] with C's `gd.disintegested` and
+    /// `svc.context.mon_moving`; also whether the hero was told (C
+    /// `gv.vamp_rise_msg`).
     // C: mon.c vamprises
     pub(crate) fn vamp_rises(
         &mut self,
         mon: ActorId,
-        disintegested: bool,
+        how: Dying,
         events: &mut Vec<GameEvent>,
     ) -> (bool, bool) {
         let cham = self.arena.actors[mon].mon.cham.clone();
@@ -42,7 +44,7 @@ impl SimulationWorld {
         // alternate message phrasing for some monster types
         let spec = (
             mondata::nonliving(data) || odd,
-            disintegested || odd,
+            how.disintegested || odd,
             self.unaware(),
         );
         let old = self.monster_view(mon);
@@ -52,9 +54,7 @@ impl SimulationWorld {
         super::save::set_mon_min_mhpmax(m, 10);
         (m.hp, m.is_dead) = (m.max_hp, false);
         // not modelled: a vampire that holds or engulfs the hero (M5b)
-        // not modelled: a vampire killed in the monsters' turn rises with
-        // svc.context.mon_moving (mondead has no flag)
-        if !self.newcham(mon, Some(mndx), 0, false, events) {
+        if !self.newcham(mon, Some(mndx), 0, how.mon_moving, events) {
             return (self.arena.actors[mon].hp > 0, false);
         }
         let now = self.monsndx(mon);
@@ -83,14 +83,15 @@ impl SimulationWorld {
         let trapped = matches!(self.level.get_tile(at), Tile::Door { trapped: true, .. });
         let seeit = self.cansee(at);
         let how = if !seeit {
-            Some(DoorSmash::Heard)
+            self.you_hear().map(|you| (you, DoorSmash::Heard))
         } else if !self.canspotmon(&self.arena.actors[mon]) {
-            Some(DoorSmash::Seen)
+            Some((self.you_see(), DoorSmash::Seen))
         } else {
-            (!self.unaware()).then_some(DoorSmash::Told)
+            (!self.unaware()).then_some(("", DoorSmash::Told))
         };
-        if let Some(how) = how {
-            say(events, Messages::door_smashed(how, trapped, self.locale));
+        if let Some((you, how)) = how {
+            let line = Messages::door_smashed(you, how, trapped, self.locale);
+            say(events, &line);
         }
         let door = Tile::Door {
             state: DoorState::NoDoor,
@@ -99,8 +100,8 @@ impl SimulationWorld {
         self.level.set_tile(at, door);
         self.recalc_block_point(at);
         if trapped {
-            // flags.verbose is off for mb_trapped's lines
-            let trap_killed = self.mb_trapped(mon, seeit, events);
+            // suppress mb_trapped() messages (that makes the 'seeit' arg moot)
+            let trap_killed = self.mb_trapped_as(mon, seeit, false, events);
             if trap_killed && self.canspotmon(&self.arena.actors[mon]) && !self.unaware() {
                 let view = self.monster_view(mon);
                 say(events, &Messages::mon_is_destroyed(&view, self.locale));

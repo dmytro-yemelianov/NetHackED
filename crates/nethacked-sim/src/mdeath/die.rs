@@ -23,11 +23,33 @@ pub enum KilledHow {
 }
 
 /// C's globals that a death reads: `iflags.sad_feeling` (a pet that died
-/// out of the hero's sight) and `gd.disintegested` (no corpse is left).
+/// out of the hero's sight), `gd.disintegested` (no corpse is left) and
+/// `svc.context.mon_moving` (the monsters' turn, for a vampire that rises).
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Dying {
     pub be_sad: bool,
     pub disintegested: bool,
+    pub mon_moving: bool,
+}
+
+impl Dying {
+    /// A death in water or lava: the sad feeling for a pet that died unseen.
+    pub(crate) fn in_liquid(be_sad: bool, mon_moving: bool) -> Self {
+        let disintegested = false;
+        Self {
+            be_sad,
+            disintegested,
+            mon_moving,
+        }
+    }
+
+    /// The hero's kill: no sad feeling; no corpse when `disintegested`.
+    pub(crate) fn nothing_left(disintegested: bool) -> Self {
+        Self {
+            disintegested,
+            ..Self::default()
+        }
+    }
 }
 
 impl SimulationWorld {
@@ -74,7 +96,7 @@ impl SimulationWorld {
         }
         // vampire in bat/fog/wolf form reverts to vampire instead of dying
         if self.is_vampshifter(mon) {
-            let (rose, told) = self.vamp_rises(mon, how.disintegested, events);
+            let (rose, told) = self.vamp_rises(mon, how, events);
             if rose {
                 return told;
             }
@@ -209,7 +231,7 @@ impl SimulationWorld {
 
     /// [`Self::mondied`] with C's globals of the death.
     // C: mon.c mondied
-    fn mondied_as(&mut self, mon: ActorId, how: Dying, events: &mut Vec<GameEvent>) {
+    pub(crate) fn mondied_as(&mut self, mon: ActorId, how: Dying, events: &mut Vec<GameEvent>) {
         self.mondead_as(mon, how, events);
         if self.arena.actors[mon].hp > 0 {
             return; // lifesaved
@@ -271,9 +293,12 @@ impl SimulationWorld {
         let ad = |t: DamageType| how == KilledHow::Attack(t);
         let fire_burnt = ad(DamageType::Fire) && mptr.is_some_and(burns);
         let disintegested = ad(DamageType::Digest) || how == KilledHow::Disintegrated || fire_burnt;
+        // its one caller, a monster's blow (on_actor_killed), is in movemon
+        let mon_moving = true;
         let dying = Dying {
             be_sad,
             disintegested,
+            mon_moving,
         };
         if disintegested {
             self.mondead_as(mdef, dying, events); // never leaves a corpse

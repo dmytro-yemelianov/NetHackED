@@ -255,11 +255,24 @@ impl SimulationWorld {
         canseeit: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        self.mb_trapped_as(mon, canseeit, true, events)
+    }
+
+    /// [`Self::mb_trapped`] with C's `flags.verbose`, which `vamprises`
+    /// turns off around it.
+    // C: monmove.c mb_trapped
+    pub(crate) fn mb_trapped_as(
+        &mut self,
+        mon: ActorId,
+        canseeit: bool,
+        verbose: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let at = self.arena.actors[mon].coord;
         let locale = self.locale;
-        if canseeit && !self.unaware() {
+        if verbose && canseeit && !self.unaware() {
             say(events, Messages::door_explodes(locale));
-        } else if !self.deaf() {
+        } else if verbose && !self.deaf() {
             let distant = dist2(at, self.hero_coord()) > 7 * 7;
             if let Some(you) = self.you_hear() {
                 say(

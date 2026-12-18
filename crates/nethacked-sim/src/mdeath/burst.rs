@@ -231,8 +231,8 @@ impl SimulationWorld {
                 events,
                 &Messages::armor_bursts(&view, &what, ctx.1, self.locale),
             );
-        } else if let Some(sound) = heard {
-            say(events, Messages::burst_heard(sound, self.locale));
+        } else if let (Some(sound), Some(you)) = (heard, self.you_hear()) {
+            say(events, &Messages::burst_heard(you, sound, self.locale));
         }
     }
 }
