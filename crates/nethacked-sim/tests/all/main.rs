@@ -1,6 +1,8 @@
 //! The one test binary of nethacked-sim: a module per file. Run a test by
 //! `cargo test -p nethacked-sim --test all <file>::<test>`.
 
+#![allow(clippy::duplicate_mod)] // each module takes the shared files of support/ by its own `#[path]`
+
 mod accessory_tests;
 mod actor_identity_tests;
 mod actor_sex_tests;
