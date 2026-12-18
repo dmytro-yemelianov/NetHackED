@@ -340,6 +340,25 @@ A1 is the last row of the table above.
 - **The run.** Start 9,099 tokens, mean 113 thousand, peak 178 thousand, no compaction; write 29%, read 39%, output 32% (thinking is 51% of the output); `xhigh` on Opus 5.5, 26.4 active minutes. The orchestrator's session ended 3.6 minutes into the run and stopped the agent; the resume re-wrote 97 thousand tokens for 0.50 dollars, inside the 4.75.
 - **The lane check** on A1's commit (it covers V3 too) fails one step, `c_logic.py --check`: the index is stale until the merge's `regen-generated.sh`, as for P3 and V3. Every other step passes, `find-name-tests.py` among them.
 
+## Wave 3 of M5a and gate 3 (2026-12-17 to 2026-12-18)
+
+From `scripts/plan/pipeline_metrics.py` over this session's agents, at list prices. P3, Z1 and `pick_nasty` ran in the session before and are in the V3 table above.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Ports on Opus (`porter`): V3, A1, Q2 | 3 | 27.23 | 546 | peak context 216 thousand |
+| Sonnet (`worker`): K5, K6, A2, Q1, T3, B1, Q3, K4, Q6, Q7 | 10 | 11.32 | 614 | Q1 3.88, the rest 0.29 to 1.18 each; K4 1.18 over 134 minutes, most of it builds |
+| Gate 2 review, Fable | 10 | 75.08 | 787 | 18 confirmed (17 rows), 1 refuted: 4.17 dollars a confirmed finding |
+| Gate 3 review, Fable, stopped on the limit | 4 | 7.78 | 55 | no finding |
+| Gate 3 review, Opus 5.5 (`reviewer` type) | 6 | 26.25 | 588 | 10 confirmed, 3 refuted: 2.63 dollars a confirmed finding; first request about 11 thousand tokens, against 36 thousand without the type |
+| A smoke run of the `reviewer` type | 1 | 0.12 | 2 | |
+| Agents, together | 34 | 147.78 | | |
+| The orchestrator (Fable, then Opus 5.5 from the gate 3 review) | 1 | 74.85 | 454 | peak context 364 thousand, 9 compactions |
+
+- **Reviews were three quarters of the agents' money** (109 of 148 dollars); the ports were 27, the Sonnet work 11.
+- **Fable against Opus on reviews:** the two diffs differ, so the price per finding is not a fair comparison. What the two runs show is the price of a request: 0.095 dollars on Fable, 0.045 on Opus.
+- **Sonnet work stays cheap:** ten tasks for 11 dollars, none above 4.
+
 ## K4, one test binary for the engine (2026-12-18)
 
 The 141 test files of `nethacked-sim` are modules of one binary, `crates/nethacked-sim/tests/all/main.rs`; a test is run by `cargo test -p nethacked-sim --test all <file>::<test>`. Measured on one machine, a clean `target` each time, one worktree on the base `444b14e3` and one on the commit after the move, with `RUSTC_WRAPPER=` (no sccache):
