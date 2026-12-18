@@ -45,6 +45,9 @@ def candidates(token, files, here="docs/parity"):
     if parts[0] in CRATE_SHORT and len(parts) > 1:  # `sim/naming.rs` is `crates/nethacked-sim/src/naming.rs`
         prefix, rest = f"crates/nethacked-{parts[0]}/", "/".join(parts[1:])
         found += [f for f in files if f.startswith(prefix) and (f.endswith("/" + rest) or f == rest)]
+    if not found and "tests/" in token and "tests/all/" not in token:
+        # the tests of nethacked-sim are modules of one binary: `tests/x.rs` is `tests/all/x.rs`
+        return candidates(token.replace("tests/", "tests/all/", 1), files, here)
     return found
 
 

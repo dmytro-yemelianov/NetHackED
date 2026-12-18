@@ -41,6 +41,13 @@ class EvidenceTests(unittest.TestCase):
         row = "| Call | docall | ✅ PRESENT | `sim/naming.rs:10` `docall`, `play.js:5`, `naming_tests` `a_called_type_shows_its_name`, `../plans/p.md` | - |\n"
         self.assertEqual(self.problems(row), [])
 
+    def test_a_test_file_of_the_one_binary_is_named_by_its_old_path(self):
+        self.put("crates/nethacked-sim/tests/all/throw_tests.rs", "x\n" * 20)
+        row = "| Call | c | ✅ PRESENT | `crates/nethacked-sim/tests/throw_tests.rs:20` | - |\n"
+        self.assertEqual(self.problems(row), [])
+        out = self.problems("| Call | c | ✅ PRESENT | `crates/nethacked-sim/tests/throw_tests.rs:21` | - |\n")
+        self.assertIn("past the end", out[0])
+
     def test_a_missing_file(self):
         out = self.problems("| Call | c | ✅ PRESENT | tui `menu_input.rs` | - |\n")
         self.assertEqual(len(out), 1)

@@ -62,8 +62,9 @@ archive. The reasons are in
    (`sed -n 'A,Bp'`), not a whole file.
    Read a file once. Do not re-read a file you just edited. Keep command output
    short (`cargo test -q`, `| tail -20`). No command may run longer than five
-   minutes: run your slice's tests (`--test <file>` or a name filter), not the
-   whole workspace. Where the card names a longer command, run it with
+   minutes: run your slice's tests (`-p nethacked-sim --test all <file>::<test>` for the
+   engine, whose test files are the modules of one binary, `tests/all/`; or a
+   name filter), not the whole workspace. Where the card names a longer command, run it with
    `run_in_background` and wait for the notice.
    Stop only what you started, by its task id or PID. Never `pkill`, `killall`
    or a kill by name: other lanes and other projects run the same commands on

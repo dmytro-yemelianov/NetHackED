@@ -339,3 +339,19 @@ A1 is the last row of the table above.
 - **One card again.** A1 builds text and moved no golden and no trace; V3 added a kind of question and moved both. The two rows do not tell the map from the card. The next Opus port is the third row.
 - **The run.** Start 9,099 tokens, mean 113 thousand, peak 178 thousand, no compaction; write 29%, read 39%, output 32% (thinking is 51% of the output); `xhigh` on Opus 5.5, 26.4 active minutes. The orchestrator's session ended 3.6 minutes into the run and stopped the agent; the resume re-wrote 97 thousand tokens for 0.50 dollars, inside the 4.75.
 - **The lane check** on A1's commit (it covers V3 too) fails one step, `c_logic.py --check`: the index is stale until the merge's `regen-generated.sh`, as for P3 and V3. Every other step passes, `find-name-tests.py` among them.
+
+## K4, one test binary for the engine (2026-12-18)
+
+The 141 test files of `nethacked-sim` are modules of one binary, `crates/nethacked-sim/tests/all/main.rs`; a test is run by `cargo test -p nethacked-sim --test all <file>::<test>`. Measured on one machine, a clean `target` each time, one worktree on the base `444b14e3` and one on the commit after the move, with `RUSTC_WRAPPER=` (no sccache):
+
+| Measure | Before (141 binaries) | After (1 binary) |
+|---|---:|---:|
+| `cargo test -p nethacked-sim --no-run`, cold | 35.2 s | 22.3 s |
+| the same after a one-line change in `crates/nethacked-sim/src/lib.rs` | 12.4 s | 3.1 s |
+| `target/debug` after that build | 3.0 GB (3,144,156 KB) | 0.86 GB (898,960 KB) |
+| `cargo test --workspace` (sim built, the rest cold, sccache on) | 537 s | 241 s |
+| test binaries of the workspace | 322 | 180 |
+| tests that run | 3,084 passed, 0 failed, 14 ignored | 3,084 passed, 0 failed, 14 ignored |
+
+- With sccache on, the cold build of the sim tests is no faster (30.2 s before, 32.3 s after): the cache holds the dependencies, and the 141 test crates are cheap to restore. The rebuild after an edit and the folder are the saving; they do not depend on the cache (12.4 against 2.6 s, 3.1 against 0.89 GB).
+- The binaries that share the support files of `nethacked-sim/tests/all/support/` (four test files and `object_menus.rs` of `nethacked-agent`) read them from the new folder.
