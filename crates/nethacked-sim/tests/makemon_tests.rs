@@ -23,10 +23,9 @@ mod one_hero;
 
 // ---- all that the replay of `makemon` leaves out ----
 
-/// The C functions whose draws are another card's: the tail of a long worm
-/// (worm.c, M5b), and a doppelganger's or sandestin's nasty form, whose table
-/// `nasties[]` is not extracted (wizard.c `pick_nasty`).
-const OTHERS: [&str; 2] = ["rnd_nextto_goodpos", "pick_nasty"];
+/// The C function whose draws are another card's: the tail of a long worm
+/// (worm.c, M5b).
+const OTHERS: [&str; 1] = ["rnd_nextto_goodpos"];
 
 // ---- nothing else ----
 
@@ -397,6 +396,21 @@ fn a_monster_that_is_taken_back_was_never_born() {
     let mon = make(&mut w, M::JACKAL).unwrap();
     w.unmakemon(mon, MmFlags::NOCOUNTBIRTH, &mut Vec::new());
     assert_eq!(w.births[&M::JACKAL], 1, "it was not counted at its birth");
+}
+
+// C: makemon.c:1535 unmakemon, mkobj.c:2525-2533 discard_minvent: the
+// artifact of a monster taken back may be made again
+#[test]
+fn the_artifact_of_a_monster_taken_back_was_never_made() {
+    let mut w = hero();
+    // an Archon, a lord of the angels, always carries Sunsword or Demonbane
+    let mon = make(&mut w, M::ARCHON).unwrap();
+    let mut carried = w.arena.items_carried_by(mon).into_iter();
+    let art = carried.find_map(|i| w.arena.items[i].artifact_id.clone());
+    let art = art.expect("an artifact");
+    assert!(w.arena.artifact_history.contains(&art));
+    w.unmakemon(mon, MmFlags::NONE, &mut Vec::new());
+    assert!(!w.arena.artifact_history.contains(&art), "{art}");
 }
 
 // C: makemon.c create_critters

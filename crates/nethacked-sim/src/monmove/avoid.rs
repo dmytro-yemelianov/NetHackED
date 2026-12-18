@@ -145,7 +145,7 @@ impl SimulationWorld {
             let step = (u as i32 - n as i32).signum();
             (n as i32 + step) as usize
         };
-        self.current_branch == BranchId::Sokoban
+        self.sokoban_rules()
             && self.minds_the_hero(mon)
             && dist2(c, u) == 4
             && self.sobj_at(

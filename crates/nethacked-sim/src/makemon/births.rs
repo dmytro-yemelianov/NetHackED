@@ -85,10 +85,11 @@ impl SimulationWorld {
         for obj in self.arena.items_carried_by(mon) {
             worn |= self.arena.items[obj].obj.owornmask;
             let artifact = self.arena.items[obj].artifact_id.clone();
+            // the arena records an artifact it frees as made: unmake it after
+            self.dealloc_obj(obj);
             if let Some(id) = artifact.filter(|_| uncreate) {
                 self.arena.artifact_history.remove(&id);
             }
-            self.dealloc_obj(obj);
         }
         // C extract_from_minvent clears each object's slots, not I_SPECIAL
         let m = &mut self.arena.actors[mon].mon;

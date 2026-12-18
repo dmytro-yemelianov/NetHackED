@@ -19,7 +19,10 @@ impl SimulationWorld {
             revision: self.level.revision,
             blind: self.blind(),
             things: self.blocking_things(),
-            lamps: items.filter_map(|item| self.lamp_light(item)).collect(),
+            lamps: items
+                .filter(|item| !self.carried_by_monster(item))
+                .filter_map(|item| self.lamp_light(item))
+                .collect(),
             plight: self.plight.clone(),
         }
     }
@@ -44,8 +47,9 @@ impl SimulationWorld {
         let mut view = Vision::default();
         let key = self.view_key();
         let (at, blind) = (key.hero, key.blind);
-        let grid = self.clear_grid(&key.things);
-        view.glowing = self.glowing_monsters();
+        view.opaque = self.opaque_terrain();
+        let grid = super::block::clear_grid_of(&view.opaque, &key.things);
+        view.glowing = self.moving_lights();
         if key.plight.uswallow {
             // she sees nothing, and nothing sees her
             view.computed_for = Some(key);
@@ -113,9 +117,27 @@ impl SimulationWorld {
         (range > 0).then_some((at, range))
     }
 
+    /// Whether a monster carries `item`: its light moves with the monster.
+    fn carried_by_monster(&self, item: &ItemRecord) -> bool {
+        matches!(item.location, ItemLocation::CarriedBy(who) if who != self.player_id)
+    }
+
+    /// The lights that move with the monsters: those that glow and the lit
+    /// objects they carry. C places light sources only in `vision_recalc`
+    /// (light.c:169 `do_light_sources`, vision.c:703), and `movemon` asks
+    /// for one after the monsters' turn (mon.c:1332): a monster's move does
+    /// not make the view stale.
+    // C: part of `do_light_sources` (light.c)
+    pub(super) fn moving_lights(&self) -> Vec<(Coord, usize)> {
+        let items = self.arena.items.values();
+        let carried = items.filter(|item| self.carried_by_monster(item));
+        let lamps = carried.filter_map(|item| self.lamp_light(item));
+        self.glowing_monsters().into_iter().chain(lamps).collect()
+    }
+
     /// The monsters that glow and how far (C's `LS_MONSTER` sources).
     // C: part of `do_light_sources` (light.c); mondata.h emits_light
-    pub(super) fn glowing_monsters(&self) -> Vec<(Coord, usize)> {
+    fn glowing_monsters(&self) -> Vec<(Coord, usize)> {
         // not modelled: the hero in a glowing shape (M7)
         let monsters = self.arena.actors.values();
         monsters

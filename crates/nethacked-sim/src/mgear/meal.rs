@@ -206,14 +206,15 @@ impl SimulationWorld {
     }
 
     /// C `should_givit(type, ptr)`: the corpse gives its property; the higher
-    /// the level of the dead, the more often.
+    /// the level of the dead, the more often. `None` is C's -1, a giant's
+    /// strength, which takes the default chance.
     // C: eat.c should_givit
-    pub(crate) fn should_givit(&mut self, prop: Prop, species: Mndx) -> bool {
+    pub(crate) fn should_givit(&mut self, prop: Option<Prop>, species: Mndx) -> bool {
         let ptr = &self.ruleset.monsters[species];
         let (mlevel, id) = (ptr.level, ptr.id);
         // some intrinsics are easier to get than others
         let chance = match prop {
-            Prop::PoisonRes => {
+            Some(Prop::PoisonRes) => {
                 let stings = matches!(id, Some(Pm::KILLER_BEE | Pm::SCORPION));
                 if stings && self.rn2(4) == 0 {
                     1
@@ -221,9 +222,9 @@ impl SimulationWorld {
                     15
                 }
             }
-            Prop::Teleport => 10,
-            Prop::TeleportControl => 12,
-            Prop::Telepat => 1,
+            Some(Prop::Teleport) => 10,
+            Some(Prop::TeleportControl) => 12,
+            Some(Prop::Telepat) => 1,
             _ => 15,
         };
         mlevel > self.rn2(chance)
@@ -241,10 +242,15 @@ impl SimulationWorld {
             self.eats_stalker(mon, events);
             return;
         }
-        let Some(prop) = Prop::ALL.iter().find(|p| **p as i32 == prop).copied() else {
+        if prop == 0 {
             return; // no intrinsic from this corpse
-        };
-        if self.should_givit(prop, corpse) {
+        }
+        // -1 is a giant's strength, which no monster is given
+        let prop = Prop::ALL.iter().find(|p| **p as i32 == prop).copied();
+        if !self.should_givit(prop, corpse) {
+            return; // failed die roll
+        }
+        if let Some(prop) = prop {
             self.mon_give_prop(mon, prop, events);
         }
     }

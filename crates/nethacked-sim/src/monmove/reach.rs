@@ -96,7 +96,7 @@ impl SimulationWorld {
     /// Sokoban.
     // C: hack.c bad_rock
     pub fn bad_rock(&self, mdat: &MonsterDef, c: Coord) -> bool {
-        if self.current_branch == BranchId::Sokoban && self.sobj_at(K::BOULDER, c) {
+        if self.sokoban_rules() && self.sobj_at(K::BOULDER, c) {
             return true;
         }
         let digs = tunnels(mdat) && !needspick(mdat) && self.may_dig(c);

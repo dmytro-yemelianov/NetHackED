@@ -1098,3 +1098,34 @@ fn level_looks_gives_the_descriptions_of_the_trace() {
     let again = oracle::parse(&block.join("\n")).expect("the block parses");
     assert_eq!(block_of(&world_from_trace(&again)), block);
 }
+
+// C: include/mkroom.h:66 SHOPBASE, mkroom.c:203 `SHOPBASE + i`: rtype 14 is
+// the general store, and `in_rooms(x, y, SHOPBASE)` finds it (hack.c:3505)
+#[test]
+fn a_general_store_loads_as_a_shop() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle/traces");
+    let text = std::fs::read_to_string(format!("{dir}/pet-crowd.trace")).expect("the trace");
+    let lines: Vec<&str> = text.lines().collect();
+    let begins: Vec<usize> = (0..lines.len())
+        .filter(|i| lines[*i].starts_with("level begin"))
+        .collect();
+    // its second level, whose room 7 is an armor shop, made a general store
+    let store = "level room 7 rtype=14 ";
+    let block: Vec<String> = lines[..begins[0]]
+        .iter()
+        .chain(&lines[begins[1]..])
+        .map(|l| l.replace("level room 7 rtype=15 ", store))
+        .collect();
+    let t = oracle::parse(&block.join("\n")).expect("the block parses");
+    let w = world_from_trace(&t);
+    assert_eq!(
+        w.level.rooms[7].room_type,
+        nethacked_dungeon::RoomType::Shop
+    );
+    let lines = block_of(&w);
+    let room = lines
+        .iter()
+        .find(|l| l.contains("room 7 "))
+        .expect("room 7");
+    assert!(room.contains(" rtype=14"), "{room}");
+}

@@ -80,19 +80,25 @@ impl SimulationWorld {
         is_lightblocker_mappear(mon) && !mon.is_dead && (!mon.mon.minvis || self.see_invisible())
     }
 
-    /// C `viz_clear` and its pointers for the level as it is.
-    // C: part of `vision_reset` (vision.c)
-    pub(super) fn clear_grid(&self, things: &Squares) -> ClearGrid {
-        let mut clear = Squares::default();
+    /// The squares whose terrain blocks the view: the terrain part of C's
+    /// `viz_clear`.
+    pub(super) fn opaque_terrain(&self) -> Squares {
+        let mut opaque = Squares::default();
         for y in 0..ROWNO {
             for x in 1..COLNO {
                 let c = Coord::new_unchecked(x, y);
-                if !self.terrain_blocks(c) && !things.contains(c) {
-                    clear.insert(c);
+                if self.terrain_blocks(c) {
+                    opaque.insert(c);
                 }
             }
         }
-        ClearGrid::new(clear)
+        opaque
+    }
+
+    /// C `viz_clear` and its pointers for the level as it is.
+    // C: part of `vision_reset` (vision.c)
+    pub(super) fn clear_grid(&self, things: &Squares) -> ClearGrid {
+        clear_grid_of(&self.opaque_terrain(), things)
     }
 
     /// C `block_point(x, y)` (vision.c): a door, a boulder or a mimic now
@@ -124,13 +130,20 @@ impl SimulationWorld {
     /// each recalculation, so nothing is kept here; but the caller announces
     /// the change of the square, so that the view it was seen with stays good
     /// until C recalculates (a door a monster opens shows what is behind it
-    /// after its move, not during it).
+    /// after its move, not during it). The one change of the terrain since
+    /// the view is the caller's only if it is at `c`: C never brings an older
+    /// view back (vision.c:865-907), so another one keeps the view stale.
     fn note_point(&mut self, c: Coord) {
-        let blocks = self.thing_blocks(c);
+        let (blocks, opaque) = (self.thing_blocks(c), self.terrain_blocks(c));
         let vision = &mut self.vision;
         if let Some(key) = &mut vision.computed_for {
-            if key.revision + 1 == self.level.revision {
+            let own = vision.opaque.contains(c) != opaque;
+            if key.revision + 1 == self.level.revision && own {
                 key.revision = self.level.revision;
+                match opaque {
+                    true => vision.opaque.insert(c),
+                    false => vision.opaque.remove(c),
+                }
             }
             match blocks {
                 true => key.things.insert(c),
@@ -144,6 +157,21 @@ impl SimulationWorld {
             vision.full_recalc = true;
         }
     }
+}
+
+/// The grid of the squares that neither the terrain nor a thing blocks.
+// C: part of `vision_reset` (vision.c)
+pub(super) fn clear_grid_of(opaque: &Squares, things: &Squares) -> ClearGrid {
+    let mut clear = Squares::default();
+    for y in 0..ROWNO {
+        for x in 1..COLNO {
+            let c = Coord::new_unchecked(x, y);
+            if !opaque.contains(c) && !things.contains(c) {
+                clear.insert(c);
+            }
+        }
+    }
+    ClearGrid::new(clear)
 }
 
 /// C `is_lightblocker_mappear(mon)` (monst.h).

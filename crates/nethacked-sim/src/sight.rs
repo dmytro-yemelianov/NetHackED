@@ -40,9 +40,13 @@ pub struct Vision {
     pub full_recalc: bool,
     /// What this view was computed for.
     pub computed_for: Option<ViewKey>,
-    /// The light of monsters (C `LS_MONSTER` sources) the view was computed
-    /// with: they move without making it stale, as in C, where `movemon`
-    /// asks for a recalculation after the monsters' turn.
+    /// The squares whose terrain blocked the view when it was computed, as
+    /// `block_point` and `unblock_point` have announced their changes since.
+    pub opaque: Squares,
+    /// The light of monsters (C `LS_MONSTER` sources) and of the lit objects
+    /// they carry, that the view was computed with: they move without making
+    /// it stale, as in C, where `movemon` asks for a recalculation after the
+    /// monsters' turn.
     pub glowing: Vec<(Coord, usize)>,
 }
 
@@ -58,7 +62,8 @@ pub struct ViewKey {
     pub blind: bool,
     /// The squares with a boulder or a mimic that blocks the view.
     pub things: Squares,
-    /// The lit objects: where, and how far they shine.
+    /// The lit objects on the floor or the hero's: where, and how far they
+    /// shine.
     pub lamps: Vec<(Coord, usize)>,
     pub plight: HeroPlight,
 }
@@ -81,7 +86,7 @@ impl SimulationWorld {
         if !self.arena.actors.contains_key(self.player_id) {
             return (HashSet::new(), HashSet::new());
         }
-        let due = self.vision.full_recalc || self.vision.glowing != self.glowing_monsters();
+        let due = self.vision.full_recalc || self.vision.glowing != self.moving_lights();
         let view = match due {
             true => Cow::Owned(self.view_from_here()),
             false => self.view(),

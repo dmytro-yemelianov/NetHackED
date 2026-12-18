@@ -35,15 +35,8 @@ const PICK_UP: [&str; 10] = [
     "pet-dog",
 ];
 
-/// What other lanes fill: what a meal does to a monster (`death`) and who hid
-/// there (wave 2).
-const STUBS: [&str; 5] = [
-    "grow_up",
-    "healmon",
-    "maybe_unhide_at",
-    "newcham",
-    "pm_to_cham",
-];
+/// What other lanes fill: none is left, so a meal that differs fails.
+const STUBS: [&str; 0] = [];
 
 #[test]
 fn every_recorded_mpickstuff_agrees() {
@@ -256,13 +249,31 @@ fn a_monster_leaves_the_goods_of_a_shop_mostly_alone() {
         assert_eq!(w.mpickstuff(orc, &mut Vec::new()), takes, "{tame} {roll:?}");
         assert_eq!(w.tape_left(), 0);
     }
-    // the keeper stays at the door
-    let mut w = hero();
-    shop(&mut w);
-    let keeper = monster(&mut w, "shopkeeper", 11);
-    lay(&mut w, keeper, K::DAGGER);
-    tape(&mut w, &[]);
-    assert!(!w.mpickstuff(keeper, &mut Vec::new()));
+    // the keeper stays at the door, in any shape (C `isshk`, mon.c:1853)
+    for shape in ["shopkeeper", "dwarf"] {
+        let mut w = hero();
+        shop(&mut w);
+        let keeper = monster(&mut w, shape, 11);
+        w.arena.actors[keeper].mon.isshk = true;
+        lay(&mut w, keeper, K::DAGGER);
+        tape(&mut w, &[]);
+        assert!(!w.mpickstuff(keeper, &mut Vec::new()), "{shape}");
+    }
+}
+
+// C: mon.c:1817-1823 mon_givit, eat.c:961 should_givit: a giant's strength
+// (-1) is never given to a monster, but its die is rolled
+#[test]
+fn a_giant_corpse_rolls_for_the_strength_no_monster_gets() {
+    for giant in [Pm::HILL_GIANT, Pm::FIRE_GIANT] {
+        let mut w = hero();
+        let ghoul = monster(&mut w, "ghoul", 11);
+        let g = w.ruleset.monsters.iter().position(|d| d.id == Some(giant));
+        // rn2(2) of corpse_intrinsic keeps the strength, rn2(15) is its die
+        tape(&mut w, &[("rn2", 2, 1), ("rn2", 15, 0)]);
+        w.mon_givit(ghoul, g.expect("the giant"), &mut Vec::new());
+        assert_eq!(w.tape_left(), 0, "{giant:?}");
+    }
 }
 
 // C: mon.c:1888-1895, 2026: without hands it carries one of a stack, and the

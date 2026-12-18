@@ -24,6 +24,16 @@ use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn};
 #[path = "support/one_hero.rs"]
 mod one_hero;
 
+// C: hack.c:923 may_dig: rock nobody digs is stone or a wall marked
+// W_NONDIGGABLE (rm.h:301); the wall of a room on its own can be dug
+#[test]
+fn only_rock_marked_undiggable_is_excused() {
+    let t = nethacked_sim::oracle::load("pet-crowd");
+    let rock = replay::rock(&t);
+    assert!(rock.contains(&(4, 5)), "stone at the edge, flags 8");
+    assert!(!rock.contains(&(5, 5)), "the wall of a room, flags 1");
+}
+
 #[test]
 fn every_mfndpos_of_the_traces() {
     let r = replay_all("mfndpos", |_, t, d| terrain(t, d));

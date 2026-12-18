@@ -9,7 +9,9 @@ use super::loader::{int, Loader};
 use super::state::{Fields, StateLine};
 use crate::world::SimulationWorld;
 
-/// C `SHOPBASE` and `TEMPLE` (include/mkroom.h:62-66).
+/// C `SHOPBASE` and `TEMPLE` (include/mkroom.h:62-66). `SHOPBASE` is the
+/// general store itself (mkroom.c:203 `SHOPBASE + i`, `shtypes[0]`), the
+/// engine's one kind of shop.
 const SHOPBASE: i64 = 14;
 const TEMPLE: i64 = 10;
 
@@ -43,7 +45,7 @@ impl Loader {
             TEMPLE => RoomType::Temple {
                 alignment: altar_in(&self.world, rect),
             },
-            t if t > SHOPBASE => RoomType::Shop,
+            t if t >= SHOPBASE => RoomType::Shop,
             _ => {
                 self.skip(
                     "level",
@@ -67,7 +69,7 @@ pub(super) fn room_lines(w: &SimulationWorld) -> Vec<String> {
         let rtype = match r.room_type {
             RoomType::Normal => 0,
             RoomType::Temple { .. } => TEMPLE,
-            RoomType::Shop => SHOPBASE + 1,
+            RoomType::Shop => SHOPBASE,
         };
         let mut f = Fields::new();
         for (k, v) in [

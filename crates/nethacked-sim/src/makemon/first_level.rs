@@ -28,7 +28,7 @@ impl SimulationWorld {
         self.in_mklev = false;
         self.arena.actors[self.player_id].coord = hero;
         if let Some(mon) = self.mon_at(hero) {
-            self.mnexto(mon, 0, &mut events);
+            self.mnexto(mon, crate::mtravel::RLOC_NOMSG, &mut events);
         }
     }
 

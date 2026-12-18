@@ -1,12 +1,14 @@
 //! A monster's species and the forms a shapeshifter may take (C mondata.c
 //! `set_mon_data`; mon.c `select_newcham_form`, `accept_newcham_form`,
 //! `mgender_from_permonst`, `pm_to_cham`, `pick_animal`, `mon_animal_list`,
-//! `isspecmon`, `validspecmon`; topten.c `tt_doppel`).
+//! `isspecmon`, `validspecmon`; topten.c `tt_doppel`; wizard.c `pick_nasty`).
 
 use nethacked_arena::{ActorId, ActorSex};
+use nethacked_data::monster_tables::NASTIES;
 use nethacked_data::{mondata, MonsterSpeciesId as M, WornMask};
+use nethacked_types::BranchId;
 
-use crate::mkobj::species::Mndx;
+use crate::mkobj::species::{big_to_little, Mndx};
 use crate::world::SimulationWorld;
 
 /// C `sysopt.tt_oname_maxrank`, as sys.c:70 sets it.
@@ -167,7 +169,7 @@ impl SimulationWorld {
         let mut mndx = match (cham_id, self.arena.actors[mon].mon.cham.is_some()) {
             (Some(M::SANDESTIN), _) => match self.rn2(7) {
                 0 => None,
-                _ => self.pick_nasty(M::ARCHON),
+                _ => self.pick_nasty(self.difficulty_under(M::ARCHON)),
             },
             (Some(M::DOPPELGANGER), _) => self.doppelganger_form(mon),
             (Some(M::CHAMELEON), _) => match self.rn2(3) {
@@ -193,7 +195,7 @@ impl SimulationWorld {
     // C: part of select_newcham_form (mon.c)
     fn doppelganger_form(&mut self, mon: ActorId) -> Option<Mndx> {
         if self.rn2(7) == 0 {
-            return self.pick_nasty(M::JABBERWOCK);
+            return self.pick_nasty(self.difficulty_under(M::JABBERWOCK));
         }
         if self.rn2(3) != 0 {
             return self.tt_doppel(mon); // role monsters
@@ -253,14 +255,50 @@ impl SimulationWorld {
         self.species_index(M(n))
     }
 
-    /// C `pick_nasty(difcap)`: still a stub. `nasties[]` is extracted as
-    /// `nethacked_data::monster_tables::NASTIES` (44 species in C's order:
-    /// `ROLL_FROM` is `NASTIES[rn2(NASTIES.len())]`); the body, its draws and
-    /// `big_to_little`, is C to port (wizard.c:538), and the caller takes a
-    /// random form meanwhile.
+    /// C `pick_nasty(difcap)`: a species of `nasties[]` by `ROLL_FROM`, rolled
+    /// again on the Rogue level for one whose letter is not a capital. One
+    /// that is genocided, at or above a non-zero `difcap` or out of place in
+    /// or out of Gehennom gives way to what it grew up from (`big_to_little`),
+    /// unless that one is genocided too or a juvenile.
     // C: wizard.c pick_nasty
-    pub(crate) fn pick_nasty(&mut self, _difcap: M) -> Option<Mndx> {
-        self.entered_stub("pick_nasty");
-        None
+    pub(crate) fn pick_nasty(&mut self, difcap: u32) -> Option<Mndx> {
+        let mut res = self.roll_nasty()?;
+        let rogue = self.current_branch == BranchId::RogueLevel;
+        if rogue && !self.ruleset.monsters[res].glyph.is_ascii_uppercase() {
+            res = self.roll_nasty()?;
+        }
+        let d = &self.ruleset.monsters[res];
+        let out_of_place = if self.inhell() { "nohell" } else { "hell" };
+        let mut alt = res;
+        if self.is_genod(res)
+            || (difcap > 0 && d.difficulty >= difcap)
+            || d.gen_flags.iter().any(|f| f == out_of_place)
+        {
+            let little = d.id.map(big_to_little);
+            alt = little.and_then(|m| self.species_index(m)).unwrap_or(res);
+        }
+        if alt != res && !self.is_genod(alt) {
+            let mnam = self.ruleset.monsters[alt].name.as_str();
+            let lastspace = mnam.rfind(' ').map(|i| &mnam[i..]);
+            // only non-juveniles can become alternate choice
+            let juvenile = matches!(lastspace, Some(" hatchling" | " pup" | " cub"));
+            if !mnam.starts_with("baby ") && !juvenile {
+                res = alt;
+            }
+        }
+        Some(res)
+    }
+
+    /// C `ROLL_FROM(nasties)`.
+    fn roll_nasty(&mut self) -> Option<Mndx> {
+        let n = self.rn2(NASTIES.len() as u32) as usize;
+        self.species_index(NASTIES[n])
+    }
+
+    /// C `mons[pm].difficulty - 1`, the `difcap` a shapeshifter's nasty form
+    /// stays under.
+    fn difficulty_under(&self, pm: M) -> u32 {
+        let d = self.species_index(pm).map(|m| &self.ruleset.monsters[m]);
+        d.map_or(0, |d| d.difficulty.saturating_sub(1))
     }
 }
