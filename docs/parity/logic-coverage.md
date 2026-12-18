@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 558 | 333 |
+| all | 5099 | 1661 | 559 | 334 |
 
 ## By area
 
@@ -20,7 +20,7 @@ Referenced is not the same as ported exactly.
 | interface | 1620 | 233 | 52 | 28 |
 | items | 1303 | 541 | 225 | 127 |
 | levelgen | 586 | 122 | 8 | 5 |
-| monsters | 462 | 184 | 116 | 89 |
+| monsters | 462 | 184 | 117 | 90 |
 | world | 648 | 322 | 67 | 39 |
 
 ## By file
@@ -92,7 +92,7 @@ Referenced is not the same as ported exactly.
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
 | mthrowu.c | combat | 28 | 16 | 3 | 2 |
-| muse.c | monsters | 44 | 25 | 8 | 4 |
+| muse.c | monsters | 44 | 25 | 9 | 5 |
 | music.c | items | 14 | 9 | 0 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
