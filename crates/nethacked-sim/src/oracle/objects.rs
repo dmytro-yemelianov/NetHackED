@@ -297,7 +297,7 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
         }
     }
     if item.location == ItemLocation::CarriedBy(w.player_id) {
-        // the hero's masks are her slots (worn.c setworn), not the object's
+        // the hero's masks are her slots (what setworn of worn.c keeps), not the object's
         let slots = WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0 | WornMask::W_WEAPONS.0;
         let mask = (item.obj.owornmask & !slots) | w.owornmask(id).0;
         o.remove("owornmask");
