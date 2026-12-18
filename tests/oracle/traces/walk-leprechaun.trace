@@ -72,6 +72,10 @@ mon 56 mnum=63 species=63 cham=-1 x=20 y=4 mux=0 muy=0 mhp=10 mhpmax=10 m_lev=4 
 hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=72 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=52 uy0=8 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":49,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":51,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":52,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":54,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 63 born=4 died=0 flags=0
 cmd monset leprechaun flee 0
+mon 68 mflee=1
+mon 64 mflee=1
+mon 60 mflee=1
+mon 56 mflee=1
 cmd key m
 cmd key s
 rng rn2(12)=10 @mcalcmove mon.c:1164
@@ -80,10 +84,10 @@ rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(88)=80 @moveloop_core allmain.c:360
-mon 68 movement=12 mflee=1
-mon 64 movement=12 mflee=1
-mon 60 movement=24 mflee=1
-mon 56 movement=12 mflee=1
+mon 68 movement=12
+mon 64 movement=12
+mon 60 movement=24
+mon 56 movement=12
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 cmd key m
 cmd key s

@@ -73,7 +73,9 @@ vitals 12 born=1 died=0 flags=0
 vitals 16 born=1 died=0 flags=0
 vitals 32 born=1 died=0 flags=0
 cmd monset little_dog tame 1
+mon 68 mtame=10 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":10,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
 cmd monset kitten tame 1
+mon 70 mtame=10 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":10,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
 cmd key l
 rng rn2(7)=2 @do_attack uhitm.c:474
 msg You swap places with your little dog.
@@ -83,8 +85,8 @@ rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=55 @moveloop_core allmain.c:360
 mon 71 movement=12
-mon 70 movement=12 mtame=10 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":10,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-mon 68 x=8 movement=24 mtame=10 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":10,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+mon 70 movement=12
+mon 68 x=8 movement=24
 hero x=9 moves=2 ux0=8 uy0=5 track={"cnt":1,"pnt":1,"sq":[[9,5]]}
 cmd key h
 rng rn2(7)=4 @do_attack uhitm.c:474

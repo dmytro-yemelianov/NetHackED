@@ -493,23 +493,23 @@ stored trace that lacks it. The scenes were made from the lines of
 | `walk-hidden` | a snake hides under a dagger; she walks into it (`hideunder`, `attack_checks`) | V3, V2 |
 | `walk-unseen-bump` | an invisible sleeping jackal: "Wait! There's something there you can't see!", search beside it, strike it (`map_invisible`, `mfind0`) | V3 |
 | `pet-beg` | tame dog and kitten far beyond weak with hunger, out of sight in line with her (`dog_hunger`, `beg`, `whimper`) | P1 |
-| `pet-away-long` | she goes down, waits 400 turns, comes back up; the gnome that stayed grew wild (`mon_catchup_elapsed_time`) | P1 |
+| `pet-away-long` | her tame gnome steps onto an unseen trap door and goes down alone; she waits 700 turns and follows; the gnome arrives (`mon_arrive`) after 700 turns away and `mon_catchup_elapsed_time` makes it untame (dog.c:694) | P1 |
 | `walk-shrieker` | a shrieker beside her shrieks; sleepers wake (`m_respond_shrieker`, `aggravate`) | T2, V2 |
 | `walk-mindflayer` | a peaceful flayer close by, a hostile one far away: the blast (`mind_blast`) | T2 |
 | `items-bee-jelly` | killer bees on lumps of royal jelly eat them and grow (`bee_eat_jelly`, `grow_up`) | T2 |
 | `walk-leprechaun` | leprechauns with gold, shut in a dark room, flee and teleport and bury gold (`leppie_stash`) | T2 |
 | `walk-angry` | she hits a peaceful gnome; the others see it and some get angry (`setmangry`, `peacefuls_respond`) | V2 |
-| `death-undead` | eight kinds of zombie and eight of mummy die, each by one blow, and leave what they were (`undead_to_corpse`, `zombie_form`) | D1, D2 |
+| `death-undead` | eight kinds of zombie and eight of mummy (C's species 239-247 and 187-194), asleep with one hit point each, die, each by the first blow that lands (up to three are struck), and leave what they were (`undead_to_corpse`, `zombie_form`) | D1, D2 |
 | `shape-burst` | chameleons and a doppelganger in armor of many kinds change shape; large forms burst it (`mon_break_armor`) | D2 |
 | `names-monster` | `C` on a jackal (name, empty name, rename), a jackal named "jackal", the Oracle named "Oracle" (refused), oneself (`do_mgivenname`, `alreadynamed`) | N1 |
-| `pet-nowhere` | a closet whose stairs a sleeping gnome stands on: she falls through a hole with her dog and climbs back up (`u_collide_m`, `mnexto`, the arrival of followers) | V1 |
+| `pet-nowhere` | a closet whose down stairs a sleeping gnome stands on: she falls through a hole with her dog and climbs back up the stairs, and C moves the gnome (`u_collide_m`, `mnexto`, the arrival of followers) | V1 |
 
 Not staged, and why. A follower that finds no room at all (`mon_arrive`,
 dog.c:396, `losedogs` `failed_arrivals`): the hero's own square, vacated when
 she left, always has room for the monster displaced by her arrival, and a
 level that is full of monsters cannot be made from a script without the
-monsters leaving with her; `pet-nowhere` reaches `mnexto` with the stairs
-taken and the displaced gnome. A thrown treat that tames (`tamedog`, P1): `pet-tame`
+monsters leaving with her; `pet-nowhere` records `u_collide_m` and the `mnexto` of the
+displaced gnome (its `@want` asserts both). A thrown treat that tames (`tamedog`, P1): `pet-tame`
 has it, with its want `more amiable`. Sleepers woken by a noise
 (`wake_nearto`): `sleep-noise` has it.
 

@@ -135,6 +135,17 @@
      (void) time((TIME_type) &datetime);
      return datetime;
  }
+--- a/src/do.c
++++ b/src/do.c
+@@ -1409,7 +1409,7 @@
+ /* when arriving on a level, if hero and a monster are trying to share same
+    spot, move one; extracted from goto_level(); also used by wiz_makemap() */
+ void
+-u_collide_m(struct monst *mtmp)
++u_collide_m_real(struct monst *mtmp)
+ {
+     coord cc;
+ 
 --- a/src/dog.c
 +++ b/src/dog.c
 @@ -417,7 +417,7 @@
@@ -188,6 +199,15 @@
      struct monst *mon,
      struct mfndposdata *data,
      long flag)
+@@ -3952,7 +3952,7 @@
+ /* make monster mtmp next to you (if possible);
+    might place monst on far side of a wall or boulder */
+ void
+-mnexto(struct monst *mtmp, unsigned int rlocflags)
++mnexto_real(struct monst *mtmp, unsigned int rlocflags)
+ {
+     coord mm;
+ 
 @@ -5275,7 +5275,7 @@
     (possibly self-inflicted) become a different monster;
     returns 1 if it actually changes form */

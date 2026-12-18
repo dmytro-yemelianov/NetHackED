@@ -75,7 +75,9 @@ hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 mor
 vitals 16 born=1 died=0 flags=0
 vitals 322 born=4 died=0 flags=0
 cmd monset little_dog hpmax 40
+mon 60 mhpmax=40
 cmd monset little_dog hp 40
+mon 60 mhp=40
 cmd key m
 cmd key s
 rng rn2(12)=9 @mcalcmove mon.c:1164
@@ -87,7 +89,7 @@ rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=26 @moveloop_core allmain.c:360
 mon 74 movement=12
 mon 73 movement=12
-mon 60 mhp=40 mhpmax=40 movement=12
+mon 60 movement=12
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 cmd key m
 cmd key s

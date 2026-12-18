@@ -1,7 +1,7 @@
 ; pet-nowhere: a closet of three squares: the hero jumps into a hole with her dog, climbs back by the stairs where a sleeping gnome stands, and the dog follows: no room for it (u_collide_m, mnexto, deal_with_overcrowding, mon_arrive, losedogs, failed arrivals)
-@want ^call mon_arrive .*^msg You climb up the stairs\..*^level begin dnum=0 dlevel=1 .*^call mon_arrive 
+@want ^call mon_arrive .*^msg You climb up the stairs\..*^call u_collide_m .*^call mnexto 
 @turns
-@calls mon_arrive dog_move
+@calls mon_arrive dog_move u_collide_m mnexto
 @cap 8000
 @retry 40
 @timeout 60

@@ -78,9 +78,12 @@ vitals 59 born=1 died=0 flags=0
 vitals 73 born=1 died=0 flags=0
 vitals 165 born=1 died=0 flags=0
 cmd monset gnome tame 1
+mon 49 mtame=5 mpeaceful=1 malign=-9 weapon_check=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
 cmd monset hill_orc tame 1
 msg The hill orc wields an orcish dagger!
+mon 51 mtame=5 mpeaceful=1 weapon_check=1 mw=53 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0} minvent=[{"o_id":53,"otyp":36,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":256}]
 cmd monset kobold tame 1
+mon 55 mtame=5 mpeaceful=1 weapon_check=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
 cmd key l
 rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(12)=0 @mcalcmove mon.c:1164
@@ -90,9 +93,7 @@ rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=59 @moveloop_core allmain.c:360
 mon 56 movement=12
-mon 55 movement=12 mtame=5 mpeaceful=1 weapon_check=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-mon 51 mtame=5 mpeaceful=1 weapon_check=1 mw=53 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0} minvent=[{"o_id":53,"otyp":36,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":256}]
-mon 49 mtame=5 mpeaceful=1 malign=-9 weapon_check=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+mon 55 movement=12
 mon 41 movement=24
 hero x=14 moves=2 ux0=13 uy0=5 track={"cnt":1,"pnt":1,"sq":[[14,5]]}
 cmd key s

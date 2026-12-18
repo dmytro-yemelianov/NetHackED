@@ -881,6 +881,8 @@ extern struct monst *makemon_real(struct permonst *, coordxy, coordxy,
                                   mmflags_nht);
 extern int newcham_real(struct monst *, struct permonst *, unsigned);
 extern void mon_arrive_real(struct monst *, int);
+extern void u_collide_m_real(struct monst *);
+extern void mnexto_real(struct monst *, unsigned);
 
 int
 mfndpos(struct monst *mon, struct mfndposdata *data, long flag)
@@ -1102,6 +1104,39 @@ mon_arrive(struct monst *mtmp, int when)
     mon_arrive_real(mtmp, when);
     if (on)
         orc_call_end("mon_arrive", "-");
+}
+
+/* Q1: the arrival of the hero on a square a monster holds (do.c) and the monster's move next to her
+   (mon.c): the calls a scene about a crowded stair asserts */
+void
+u_collide_m(struct monst *mtmp)
+{
+    int on = orc_call_on("u_collide_m");
+
+    if (on) {
+        oracle_changed();
+        orc_mon_text(&orc_line, mtmp, 1);
+        orc_emit(orc_line.p);
+        orc_call_begin("u_collide_m", mtmp, "");
+    }
+    u_collide_m_real(mtmp);
+    if (on)
+        orc_call_end("u_collide_m", "-");
+}
+
+void
+mnexto(struct monst *mtmp, unsigned rlocflags)
+{
+    char a[32];
+    int on = orc_call_on("mnexto");
+
+    if (on) {
+        snprintf(a, sizeof a, "rlocflags=0x%x", rlocflags);
+        orc_call_begin("mnexto", mtmp, a);
+    }
+    mnexto_real(mtmp, rlocflags);
+    if (on)
+        orc_call_end("mnexto", "-");
 }
 
 /* ---- tables (script item `table <name> ...`, written to NH_ORACLE_TABLE) */
@@ -1434,35 +1469,41 @@ oracle_hungry(int n)
     for (m = fmon; m; m = m->nmon)
         if (m->mtame && has_edog(m))
             EDOG(m)->hungrytime = svm.moves + n;
+    oracle_changed(); /* Q1: the new state is written now, before the next key */
 }
 
 /* the driver's `monset NAME FIELD VALUE` item: change every monster of the species NAME
-   (underscores for spaces): hp, hpmax, tame (VALUE 1: tamedog), peaceful, traps (mtrapseen) */
-void
+   (underscores for spaces): hp, hpmax, tame (VALUE 1: tamedog), asleep, peaceful, traps (mtrapseen).
+   Returns how many monsters it changed: the driver fails a monset that changed none */
+int
 oracle_monset(const char *args)
 {
     char nm[64], f[32], *c;
     long v = 0;
-    int mndx;
+    int mndx, n = 0;
     struct monst *m;
 
     if (sscanf(args, "%63s %31s %ld", nm, f, &v) < 2)
-        return;
+        return 0;
     for (c = nm; *c; c++)
         if (*c == '_')
             *c = ' ';
     mndx = name_to_mon(nm, (int *) 0);
     if (mndx < 0)
-        return;
+        return 0;
     for (m = fmon; m; m = m->nmon) {
-        if (monsndx(m->data) != mndx)
+        /* a shapeshifter is of its species by cham too (a vampire made as a bat or a fog cloud) */
+        if (monsndx(m->data) != mndx && m->cham != mndx)
             continue;
+        n++;
         if (!strcmp(f, "hp"))
             m->mhp = (int) v;
         else if (!strcmp(f, "hpmax"))
             m->mhpmax = (int) v;
         else if (!strcmp(f, "tame"))
             (void) tamedog(m, (struct obj *) 0, FALSE);
+        else if (!strcmp(f, "asleep")) /* Q1: msleeping = v, as des.monster's asleep */
+            m->msleeping = (unsigned) v;
         else if (!strcmp(f, "peaceful"))
             m->mpeaceful = (unsigned) v;
         else if (!strcmp(f, "traps"))
@@ -1472,6 +1513,10 @@ oracle_monset(const char *args)
             m->mfleetim = (unsigned) v;
         }
     }
+    /* Q1 (F107): the state after the change is written now, before the next key: a replay
+       that follows the lines applies it, and the first key sees the pets tame */
+    oracle_changed();
+    return n;
 }
 
 /* the driver's `table <name> <args>` item */
