@@ -12,15 +12,13 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | T23–T25 | tools | Sonnet | done | 23994964 | `check-lane.sh`, the tools follow the milestone, `web-smoke.sh` |
 | X0 → X1 → X2 | sim | Sonnet | done | 8545b214 | batch Seams |
 | O5 | oracle | Sonnet | done | 0d3d2a9f | batch Oracle |
-| X3 | oracle | Sonnet | done | 817bd4b7 | the loader and replay of monster traces |
-| O6 | oracle | Sonnet | done | a4cf9cf1 | beside wave 1; done, `check-lane.sh` green; GR4-16 to GR4-25 closed |
+| X3 · O6 | oracle | Sonnet | done | a4cf9cf1 | the loader and replay of monster traces (817bd4b7); GR4-16 to GR4-25 closed |
 | Gate 0 |  |  | done | 0d3d2a9f | tag `m5-gate-0`, `check-all.sh` 41 of 41; review: 34 findings (GR4) |
 | S1 → N1 | sight | Opus | done | db2a08d9 | batch Sight, 1,876 C lines |
 | W1 → W2 | walk | Opus | done | 936b1872 | batch Walk, 2,091; done, `check-lane.sh` green |
 | C1 → C2 → C3 | create | Opus | done | a6c5ec80 | batch Create, 2,172 |
 | G1 → G2 → G3 | gear | Opus | done | 9b97d2f3 | batch Gear, 1,715; done, `check-lane.sh` green, merge at gate 1 |
-| Repair packs | packs | Sonnet | done | 97459a17 | GR4-1 to GR4-6; pack format 2 |
-| Repair loader | loader | Sonnet | done | 03816321 | GR4-26 to GR4-32, the audit of every applied field, the sex of a neuter species |
+| Repair packs · loader | packs, loader | Sonnet | done | 03816321 | GR4-1 to GR4-6, pack format 2 (97459a17); GR4-26 to GR4-32, the audit of every applied field, the sex of a neuter species |
 | F1 | main | Sonnet | done | db42de55 | the merges of gate 1, `find_mac`, `mintrapflags`, 23 stubs of wave 2, goldens, 20 parity rows |
 | Gate 1 |  |  | done | 70d9f59b | tag `m5-gate-1`; `check-all.sh` green on db42de55; goldens: runs, logs and combat (sight, create, `find_mac`) |
 | T1 → T2 | turn | Opus | done | ee4fff75 | batch Turn, 1,877 |
@@ -31,7 +29,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | Review of gate 1 | orchestrator | Opus | done |  | 21 findings confirmed (sight 3, walk 4, create 3, gear 3, kit 8), 6 refuted: `~/.cache/nethacked-m5a/reports/GR1-gate1-review.json`; rows GR5-1 to GR5-21 of `findings.md`; GR5-5 is fixed, the rest are cards Q1 and Q2 |
 | F2 | main | Sonnet, Opus | done | 838407ea | the merges and joins of gate 2 (Sonnet, stopped by the usage limit); an agent outside the plan took the tree overnight (F98), `8e10a501` took its changes back; the repair (Opus): 21 failing tests, the seams (`relobj` droppables, `grow_up`, `wary_dog`, `newcham` `mon_moving`), goldens deterministic and rebuilt |
 | F97 speed | speed | Sonnet, free model | done | 6cfcaa60 | measured; `from_c_name` by a hash map and the neighbours without a `Vec` (opencode/hy4-flash-free): the round test 520 -> 202 ms; the view cache stays open |
-| Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review is running on Fable (2026-12-18) in `.worktrees/review` at 444b14e3: 5 finders, 5 refuters |
+| Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review (Fable, 2026-12-18, read at 444b14e3, 10 agents, 75 dollars): 18 confirmed, two of them one defect, 1 refuted, none high: rows GR6-1 to GR6-17 of findings.md, for Q4 and Q5 |
 | P3 | turn | Opus | done | 29d3bfa2 | 465 C lines; merged outside a gate (7f005c0e), rows 27, 59, 83 of `monsters-combat.md` applied |
 | V3 | turn | Opus | done | 542fbb5e | 311 C lines, 1,221 Rust lines; merged outside a gate (ca187bfa); 14.78 dollars: [the row](pipeline-metrics.md#v3-the-first-card-run-this-way-2026-12-18) |
 | A1 | turn | Opus | done | 450dda6b | 364 C lines, 669 Rust lines; merged with V3 (ca187bfa); 4.75 dollars, 126 requests per 1,000 Rust lines (V3: 231): [the row](pipeline-metrics.md#a1-the-first-card-on-the-map-of-k6-2026-12-18). Its `map:` lines do not fit the map file (F121) |
@@ -48,7 +46,9 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | Q1 | oracle | Sonnet | done | 4ff312b8 | the kit after the gate 1 review: F107 and eight GR5 rows closed, three scenes and `death-vampire` recorded again; merged (5208533a); 3.88 dollars. The three scenes replay 0, 0 and 1 calls until M5b and M6 |
 | Q2 | turn | Opus | done | 834b5045 | the engine after the gate 1 review: twelve GR5 rows and `pick_nasty` (F103); merged (29dacd2f); 7.70 dollars. GR5-9 has no test |
 | Q3 | oracle | Sonnet | done | 485354b2 | what the repairs left: the loader replaces a monster's whole line (F128), the plural verb by the flag (F129), the page flow tests are the last step of `check-all.sh` (F123); merged (136c3619); 0.76 dollars. A skip for a missing tool still stamps (F130) |
-| Gate 3 |  |  | todo |  |  |
+| Q4 | turn | Sonnet | todo |  | the checks after the gate 2 review: the turn replay fails a stopped trace, `STOPS`, two ignores, row 31, the `neighbor_iter` test; after K4's merge |
+| Q5 | turn | Opus | todo |  | the engine after the gate 2 review: twelve GR6 rows and the pets' part of GR6-15; from Q4's commit |
+| Gate 3 |  |  | todo |  | its review (four areas) stopped on the Fable limit, which resets 2026-12-25, before any finding; 7.78 dollars |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
 
 ## Open, for later milestones

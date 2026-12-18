@@ -107,6 +107,8 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Kit repair | `oracle` | Q1 | – | Sonnet | after A1's commit |
 | 3 | Engine repair | `turn` | Q2 | 44 | Opus | after A1's commit |
 | 3 | Leftovers | `oracle` | Q3 | – | Sonnet | after the merge of Q1 and Q2 |
+| 3 | Checks repair | `turn` | Q4 | – | Sonnet | after K4's merge |
+| 3 | Engine repair | `turn` | Q5 | – | Opus | after Q4's commit |
 
 F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gate.
 
@@ -901,6 +903,31 @@ Three small things that the repairs Q1 and Q2 and card B1 found: F123, F128 and 
 - [ ] **F129.** `mimic_object` passes whether the name is plural to the line of a new monster, and the Ukrainian line takes the plural verb by that flag, not by the name of the coins (makemon.c:1495, `vtense`). The test of the coins stays, and one more has another plural name.
 - [ ] **F123.** The page flow tests are a step of `check-all.sh`: `web/pkg` is built by `scripts/build-web.sh` and `node --test web/play/flows.en.test.mjs web/play/flows.uk.test.mjs` runs; where `node` or `wasm-pack` is absent the step says so, as the lane check does. The lane check runs the page tests also when a crate the page is built from changed, not only when `web/` did. The tests of the two scripts cover both.
 - **Report:** each count of a replay test that moved, with the test.
+
+### Task Q4: The checks after the gate 2 review (Sonnet, lane `turn`, after K4's merge)
+
+The findings of the gate 2 review (GR6 in `docs/findings.md`) that are a test, a table of excuses or a parity row. The repro and the refuter's evidence of each are in the saved review result; the launch names the file. Q5 starts from this task's commit, so that it reads true counts.
+
+**Files:** the turn replay test `dochug_tests` and `equipment_occupation_tests` of `crates/nethacked-sim/tests/`, `crates/nethacked-sim/src/oracle/turns.rs`, `crates/nethacked-types/src/coord_iter.rs`.
+
+- [ ] **GR6-1.** `the_turns_of_the_traces` fails a trace whose replay stopped (`TurnReport.stopped`), unless the stop is listed with its owner, and counts draws only up to the last played command. `replay_turns` gets the action of each first key of the seven traces (`E`, `w`, `t`, `a`, `q`) that the engine already has; a key whose action is a later milestone's is a listed stop. The test prints its new totals.
+- [ ] **GR6-15, the table.** Every entry of `STOPS` names the later task that owns it or a row of `docs/findings.md`, and `owner()` excuses at a listed command only the kind of difference the entry names. The engine's part of these entries is Q5's.
+- [ ] **GR6-14.** The two ignored tests of `equipment_occupation_tests` (lines 851 and 1007 at 444b14e3): the flight of dochug (monmove.c:745-759) is checked in C's order or the test goes where `dochug_tests` already has the check; the teleport after a theft is M5b's `mattacku` (uhitm.c:4681) and its ignore says so. No ignore names work that is done.
+- [ ] **GR6-17.** The test of `neighbor_iter` compares with the eight squares written out in the order of `Direction::all_compass()`, and with the squares of a corner.
+- [ ] **GR6-16.** A `rows:` line makes row 31 of `docs/parity/monsters-combat.md` partial with its open parts: `disturb_buried_zombies` (mon.c:4398), the hider that `wakeup` uncovers under `forcefight` (mon.c:4344-4348), the priest and the shopkeeper of `wakeup`'s tail, the Wizard's Tower in `aggravate` (wizard.c:497-503).
+- **Report:** the totals of the turn replay before and after; each trace that now stops, with its owner.
+
+### Task Q5: The engine after the gate 2 review (Opus, lane `turn`, after Q4's commit)
+
+The engine findings of the gate 2 review (GR6 in `docs/findings.md`). The C lines and the repro of each are in the saved review result; the launch names the file. Each repair has a test that fails before it.
+
+**Files:** `crates/nethacked-sim/src/turns.rs`, `crates/nethacked-sim/src/mdeath/`, `crates/nethacked-sim/src/mtravel/`, `crates/nethacked-sim/src/mturn/liquid.rs`, `crates/nethacked-sim/src/pets/`, `crates/nethacked-sim/tests/`.
+
+- [ ] **The turn.** GR6-2: `allot_movement` calls `mcalcmove` for every monster still on `fmon`, the one that died in `mcalcdistress` too (allmain.c:228-234; mon.c:1154-1164 draws `rn2(12)`).
+- [ ] **Death.** GR6-3: no corpse of a genocided species: the corpse path reads the genocide registry (mon.c:892-893; read.c:2964 sets `G_NOCORPSE`), also for the death of `grow_up` (makemon.c:2125-2132). GR6-4: `minliquid` sets the sad feeling for a tame monster the hero does not see (mon.c:951-955), and `mondead` and `xkilled` say it (mon.c:3088, 3495). GR6-5: `vamprises` calls `mb_trapped` with its lines off (mon.c:2968-2974). GR6-6: the sounds of `mon_break_armor` and of `vamprises` go through `you_hear()` (pline.c:442; worn.c:1199-1295; mon.c:2957). GR6-8: `vamprises` passes the turn's `mon_moving` to `newcham` (mon.c:2933, 5522-5533). GR6-7: `a_pet_that_kills_grows` kills through the engine's own path and asserts max hp + 1 (makemon.c:2095).
+- [ ] **Other levels.** GR6-9: `restore_cham` is called at C's two sites, for each monster of a level the hero returns to and in `mon_arrive` (restore.c:1214-1216, dog.c:459-463). GR6-10: `migrating` keeps C's order, the newest first (mon.c:2586-2589 `relmon`; dog.c:364-400 `losedogs`), and a test with two migrants for one level gives C's order of `mon_arrive`. GR6-11: `rloc_to_core` sets `mstate` to MON_FLOOR as `place_monster` does (steed.c:929-931), so the monster `mnearto` pushed away moves again (mon.c:4046-4051). GR6-12: `exclaimed` of `peacefuls_respond` is whether the growl was the last line (mon.c:4245-4254; sounds.c:415-420). GR6-13: `mon_arrive` for `Wiz_arrive` with no room sends the monster into limbo (dog.c:615-621).
+- [ ] **Pets, the engine's part of GR6-15.** `dog_move` draws `rn2(12)` per square as C does (dogmove.c:1257); `dog_goal` draws its apport `rn2(8)` before `dogfood`'s `obj_resists` (dogmove.c:554, dog.c:1004). Each `STOPS` entry of the turn replay that this repairs goes, or moves to the next difference with its owner. The revive timer of a troll corpse (mkobj.c:1389-1420 `start_corpse_timeout`) is set if the engine has the timer; else its entry names the milestone that owns it.
+- **Report handoff:** the replay counts that moved, by test; what stays excused and why.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
