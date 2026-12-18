@@ -77,7 +77,7 @@ const UNKNOWN = { known: false, dknown: false, bknown: false };
 const STACK = {
   items: [
     { name: 'dagger', qty: 5, ...UNKNOWN },
-    { name: 'scroll of identify', qty: 1, type_known: true },
+    { name: 'scroll of identify', qty: 1, type_known: true, buc: 'cursed' },
     { name: 'potion of water', ...UNKNOWN },
   ],
 };
@@ -324,7 +324,7 @@ export async function runFlows(lang) {
     keys('Z');
     done();
     // the scroll of identify asks a paged menu of everything unknown
-    hero({ items: [{ name: 'scroll of identify', type_known: true }, ...many.map((name) => ({ name, ...UNKNOWN }))] });
+    hero({ items: [{ name: 'scroll of identify', type_known: true, buc: 'cursed' }, ...many.map((name) => ({ name, ...UNKNOWN }))] });
     keys('r', carried().find((r) => r.class === 'Scroll').letter);
     assert.equal(state.pending.kind, 'Menu');
     assert.ok(state.pending.view.label, 'a paged menu');
