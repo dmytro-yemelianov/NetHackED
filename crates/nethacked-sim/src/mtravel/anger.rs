@@ -45,7 +45,8 @@ impl SimulationWorld {
     /// waiting; a peaceful one that is not tame turns hostile, with its line
     /// or a growl, and the others who see it respond.
     // not modelled: `u.ualign.abuse`; `context.mon_moving`, as only the
-    // hero's deeds call it
+    // hero's deeds call it; `iflags.last_msg` of a growl before setmangry,
+    // which a silent struck one leaves to `peacefuls_respond` (none)
     // C: mon.c setmangry
     pub fn setmangry(&mut self, mon: ActorId, via_attack: bool, events: &mut Vec<GameEvent>) {
         if via_attack {
@@ -71,16 +72,17 @@ impl SimulationWorld {
         };
         self.alignment_record = adjalign(self.alignment_record, delta, lim);
         let speaks = self.mdat(mon).is_some_and(humanoid) || target.mon.isshk || target.mon.isgd;
+        let mut growled = None;
         if speaks {
             if self.couldsee(target.coord) {
                 let who = self.mon_nam(&target);
                 say(events, &Messages::gets_angry(&who, self.locale));
             }
         } else {
-            self.growl(mon, events);
+            growled = self.growl(mon, events);
         }
         self.qst_guardians_respond(&target, events);
-        self.peacefuls_respond(mon, events);
+        self.peacefuls_respond(mon, growled, events);
     }
 
     /// The hypocrite of `setmangry` (mon.c:4267): the hero strikes from an
@@ -140,11 +142,17 @@ impl SimulationWorld {
     /// hero strike `mon` react in C's order: a humanoid may gasp (`rn2(5)`),
     /// flees when `rn2(10)` beats its level (`rn2(50)` turns), else is
     /// angry; an animal of `mon`'s family growls (`rn2(4)`) and flees
-    /// (`rn2(6)`, `rn2(25)` turns), one time in three.
+    /// (`rn2(6)`, `rn2(25)` turns), one time in three. `growled` is where
+    /// the last growl's line is in `events` (C `iflags.last_msg`).
     // not modelled: the watch, "Halt! You're under arrest!" (M5c); the quest
     // leader and guardians who do not flee (M5c); `flags.verbose` is on
     // C: mon.c peacefuls_respond
-    pub fn peacefuls_respond(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+    pub fn peacefuls_respond(
+        &mut self,
+        mon: ActorId,
+        mut growled: Option<usize>,
+        events: &mut Vec<GameEvent>,
+    ) {
         let Some(species) = self.mdat(mon).and_then(|d| d.id.map(|id| (id, d.glyph))) else {
             return;
         };
@@ -168,7 +176,7 @@ impl SimulationWorld {
                     .is_some_and(|id| big_little_match(species.0, id, true))
                 && self.rn2(3) == 0
             {
-                self.animal_responds(other, events);
+                self.animal_responds(other, &mut growled, events);
             }
         }
     }
@@ -237,11 +245,20 @@ impl SimulationWorld {
 
     /// An animal of the struck one's family (mon.c:4245): a growl, flight.
     // C: mon.c peacefuls_respond
-    fn animal_responds(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+    fn animal_responds(
+        &mut self,
+        mon: ActorId,
+        growled: &mut Option<usize>,
+        events: &mut Vec<GameEvent>,
+    ) {
         let mut exclaimed = false;
         if self.rn2(4) == 0 {
-            // iflags.last_msg == PLNMSG_GROWL: the growl is the last line
-            exclaimed = self.growl(mon, events);
+            // a growl that says nothing leaves iflags.last_msg as it was
+            *growled = self.growl(mon, events).or(*growled);
+            // iflags.last_msg == PLNMSG_GROWL: a later line clears it (pline.c:281)
+            let line = |e: &GameEvent| matches!(e, GameEvent::LogMessage { .. });
+            let rest = growled.and_then(|at| events.get(at + 1..));
+            exclaimed = rest.is_some_and(|rest| !rest.iter().any(line));
         }
         if self.rn2(6) != 0 {
             let m = &self.arena.actors[mon];
