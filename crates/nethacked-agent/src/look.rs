@@ -10,6 +10,7 @@
 // Patterns match C's map symbol names (`cmap::S_pool`).
 #![allow(non_upper_case_globals)]
 
+use nethacked_arena::MApType;
 use nethacked_data::symbols::cmap::*;
 use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
 use nethacked_i18n::{an, t_explain, Messages};
@@ -135,11 +136,18 @@ fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> (String, String) {
         CellKind::Monster | CellKind::Warning => String::new(),
         CellKind::Object => w.look_at_object(c).unwrap_or_default(),
         CellKind::Trap => trap_lookat(w, c),
-        CellKind::Terrain => terrain_lookat(w, c),
+        CellKind::Terrain => mimic_terrain(w, c).unwrap_or_else(|| terrain_lookat(w, c)),
         CellKind::Remembered => remembered_lookat(w, c, cell),
         CellKind::Blank => t_explain("unexplored area", loc),
     };
     (text, String::new())
+}
+
+/// C `pager.c lookat` for the map symbol a mimic shows at `c`.
+fn mimic_terrain(w: &SimulationWorld, c: Coord) -> Option<String> {
+    let (ap, sym) = w.disguise_shown(w.actor_at(c)?)?;
+    let sym = (ap == MApType::Furniture).then_some(sym as usize)?;
+    Some(t_explain(MAP_SYMS.get(sym)?.explain, w.locale))
 }
 
 /// C `pager.c self_lookat`, without the race (not kept by the world).

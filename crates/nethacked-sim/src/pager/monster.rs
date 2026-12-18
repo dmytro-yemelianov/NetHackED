@@ -24,6 +24,23 @@ use crate::world::SimulationWorld;
 const MONSEEN_WARNMON: u32 = 0x0040;
 
 impl SimulationWorld {
+    /// What a mimic that the hero spots poses as on the map: the disguise
+    /// and its C index (a map symbol, an `otyp`, a species). `None` where
+    /// the map draws the monster itself, also for a mimic she senses.
+    // C: display.c display_monster (`sensed`), display.h glyph_at
+    pub fn disguise_shown(&self, mon: ActorId) -> Option<(MApType, u32)> {
+        let m = &self.arena.actors[mon];
+        let look = m.mon.mappearance;
+        match self.glyph_at(m.coord) {
+            Shown::Cmap(_) if m.mon.m_ap_type == MApType::Furniture => {
+                Some((MApType::Furniture, look))
+            }
+            Shown::Object(None) => Some((MApType::Object, look)),
+            Shown::Monster(Some(_)) => Some((MApType::Monster, look)),
+            _ => None,
+        }
+    }
+
     /// C `lookat(x, y, buf, monbuf)` of a square that shows a creature other
     /// than the hero: what `;` says of it, and how she perceives it ("" by
     /// sight alone). `None` for any other square, which the caller names.

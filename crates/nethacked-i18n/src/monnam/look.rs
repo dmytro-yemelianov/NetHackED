@@ -194,7 +194,7 @@ fn held_text(held: Held, locale: Locale) -> &'static str {
     match held {
         Held::Swallowing => pick(locale, ", swallowing you", ", ковтає вас"),
         Held::Engulfing => pick(locale, ", engulfing you", ", поглинає вас"),
-        Held::BeingHeld => pick(locale, ", being held", ", ви тримаєте її"),
+        Held::BeingHeld => pick(locale, ", being held", ", утримується вами"),
         Held::HoldingYou => pick(locale, ", holding you", ", тримає вас"),
     }
 }
@@ -204,7 +204,7 @@ fn still_text(still: Still, locale: Locale) -> &'static str {
         Still::CantMove => pick(
             locale,
             ", can't move (paralyzed or sleeping or busy)",
-            ", не може рухатися (паралізована, спить або зайнята)",
+            ", не може рухатися (параліч, сон або зайнятість)",
         ),
         Still::Asleep => pick(locale, ", asleep", ", спить"),
         Still::Meditating => pick(locale, ", meditating", ", медитує"),
