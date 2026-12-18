@@ -107,6 +107,8 @@ struct View<'a> {
     hero: Option<(Coord, Glyph)>,
     monsters: Grid<Option<Glyph>>,
     warnings: Grid<Option<Glyph>>,
+    /// C `GLYPH_INVISIBLE`: where the level remembers an unseen monster.
+    unseen: Grid<bool>,
     objects: Grid<Option<Glyph>>,
     traps: Grid<Option<Glyph>>,
     memory: Grid<Option<Glyph>>,
@@ -135,6 +137,10 @@ impl<'a> View<'a> {
             hero: hero.map(|h| (h.coord, hero_glyph(world))),
             monsters: Grid::of(monsters, None),
             warnings: Grid::of(warnings.map(|(c, n)| (c, Some(warning_glyph(n)))), None),
+            unseen: Grid::of(
+                world.level.remembered_unseen.iter().map(|&c| (c, true)),
+                false,
+            ),
             objects: Grid::of(objects.map(|(c, g)| (c, Some(g))), None),
             traps: Grid::of(traps, None),
             memory: Grid::of(memory, None),
@@ -146,6 +152,7 @@ impl<'a> View<'a> {
         self.hero_layer(c)
             .or_else(|| self.monster_layer(c))
             .or_else(|| self.warnings.at(c).map(|g| cell(g, CellKind::Warning)))
+            .or_else(|| self.unseen_layer(c))
             .or_else(|| self.sight_layer(c))
             .or_else(|| self.memory_layer(c))
             .unwrap_or(Cell {
@@ -162,6 +169,12 @@ impl<'a> View<'a> {
 
     fn monster_layer(&self, c: Coord) -> Option<Cell> {
         self.monsters.at(c).map(|g| cell(g, CellKind::Monster))
+    }
+
+    /// C `map_invisible`: the `I` stays over what is in sight until the
+    /// hero finds the square empty (`DEF_INVISIBLE`, no colour).
+    fn unseen_layer(&self, c: Coord) -> Option<Cell> {
+        (*self.unseen.at(c)).then(|| cell(('I', NO_COLOR), CellKind::Remembered))
     }
 
     /// In sight: the top object, else a seen trap, else the terrain.

@@ -52,7 +52,7 @@ fn stage() -> SimulationWorld {
 
 /// The rows of `docallcmd`'s menu that the engine leaves out: `do_mgivenname`
 /// (M7) and `donamelevel` (M8).
-const NOT_MODELLED: [&str; 2] = ["a monster", "record an annotation for the current level"];
+const NOT_MODELLED: [&str; 1] = ["record an annotation for the current level"];
 
 /// One command of the trace: its key, what is typed at its prompts, what C
 /// shows and what it draws.

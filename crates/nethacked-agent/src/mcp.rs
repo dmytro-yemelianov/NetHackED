@@ -3,7 +3,8 @@
 use nethacked_sim::SimulationWorld;
 use serde_json::{json, Value};
 
-use crate::commands::{action_args_from_json, parse_character};
+use crate::commands::action_args_from_json;
+use crate::parse_new_game;
 use crate::rpc::{
     self, error_response, result_response, RpcRequest, INVALID_PARAMS, METHOD_NOT_FOUND,
 };
@@ -182,7 +183,7 @@ fn tools_list() -> Value {
                         "role": { "type": "string", "enum": ["valkyrie", "wizard", "barbarian", "rogue", "knight", "monk", "healer", "tourist", "archaeologist"] },
                         "race": { "type": "string", "enum": ["human", "elf", "dwarf", "gnome", "orc"] },
                         "gender": { "type": "string", "enum": ["male", "female"] },
-                        "alignment": { "type": "string", "enum": ["lawful", "neutral", "chaotic"] }
+                        "alignment": { "type": "string", "enum": ["lawful", "neutral", "chaotic"] }, "pettype": { "type": "string", "enum": ["dog", "cat", "horse", "none", "random"] }
                     }
                 }
             }
@@ -283,13 +284,7 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
                 .unwrap_or("Hero")
                 .to_string();
             let field = |k: &str| args.get(k).and_then(|v| v.as_str());
-            let config = parse_character(
-                Some(name.as_str()),
-                field("role"),
-                field("race"),
-                field("gender"),
-                field("alignment"),
-            )?;
+            let config = parse_new_game(Some(name.as_str()), field)?;
 
             session.reset(SimulationWorld::new_with_character(seed, config))?;
             let obs = session.get_observation();

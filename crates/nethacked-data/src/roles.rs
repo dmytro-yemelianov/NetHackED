@@ -220,6 +220,8 @@ pub enum PetType {
     Dog,
     /// `'c'`: a kitten.
     Cat,
+    /// `'h'`: C accepts it and `pet_type` does not honor it (a random pet).
+    Horse,
     /// `' '`, C's default: the role's own pet, or either at random.
     #[default]
     Any,

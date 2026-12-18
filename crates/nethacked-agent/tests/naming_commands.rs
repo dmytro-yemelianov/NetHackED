@@ -94,7 +94,8 @@ fn call(s: &mut AgentSession, key: &str, answers: &[Answer]) -> Reply {
     s.command(CALL, &all)
 }
 
-const ROWS: [&str; 4] = [
+const ROWS: [&str; 5] = [
+    "a monster",
     "a particular object in inventory",
     "the type of an object in inventory",
     "the type of an object upon the floor",
@@ -111,7 +112,7 @@ fn the_call_menu_has_c_s_rows_and_keys() {
         assert_eq!(p.id, "select_menu:docallcmd");
         assert_eq!(p.text, "What do you want to name?");
         assert_eq!(texts(&p), ROWS);
-        assert_eq!(keys(&p), ["iy", "on", "f,", "d\\"]);
+        assert_eq!(keys(&p), ["mC", "iy", "on", "f,", "d\\"]);
         let PromptKind::Menu { mode, .. } = p.kind else {
             unreachable!()
         };
@@ -126,8 +127,8 @@ fn the_call_menu_has_c_s_rows_and_keys() {
 #[test]
 fn an_empty_pack_hides_two_rows() {
     let p = ask(session(hero()).command(CALL, &[]));
-    assert_eq!(texts(&p), ROWS[2..]);
-    assert_eq!(keys(&p), ["f,", "d\\"]);
+    assert_eq!(texts(&p), [ROWS[0], ROWS[3], ROWS[4]]);
+    assert_eq!(keys(&p), ["mC", "f,", "d\\"]);
 }
 
 #[test]
@@ -345,7 +346,7 @@ struct Replay<'a> {
 }
 
 /// The rows of `docallcmd`'s menu that the engine leaves out.
-const NOT_MODELLED: [&str; 2] = ["a monster", "record an annotation for the current level"];
+const NOT_MODELLED: [&str; 1] = ["record an annotation for the current level"];
 
 impl<'a> Replay<'a> {
     fn new(s: &'a mut AgentSession, cmd: Command) -> Self {
