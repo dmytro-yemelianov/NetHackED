@@ -41,7 +41,13 @@ impl Messages {
                     Near::CloseBy => " неподалік",
                     Near::Far => "",
                 };
-                format!("{name}{suddenly} з'являється{near}{end}")
+                // C vtense: "'what' might be 'gold pieces' so need plural verb"
+                let appears = if what == tn("gold piece", locale) {
+                    "з'являються"
+                } else {
+                    "з'являється"
+                };
+                format!("{name}{suddenly} {appears}{near}{end}")
             }
         }
     }
@@ -81,6 +87,9 @@ mod tests {
             Messages::monster_appears("шакал", true, Near::CloseBy, Locale::Uk),
             "Шакал раптом з'являється неподалік!"
         );
+        // makemon.c:1493: a mimic that plays at gold is "gold pieces", a plural subject
+        let gold = Messages::monster_appears("золоті монети", false, Near::CloseBy, Locale::Uk);
+        assert_eq!(gold, "Золоті монети з'являються неподалік.");
     }
 
     #[test]
