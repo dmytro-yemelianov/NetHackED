@@ -270,11 +270,47 @@ fn a_growl_that_wakes_another_is_not_the_last_line() {
     let draws = [(3, 0), (4, 0), (6, 1), (25, 3)];
     w.attach_tape(draws.iter().map(|&(n, r)| draw("rn2", n, r)).collect());
     let mut events = Vec::new();
-    w.peacefuls_respond(struck, &mut events);
+    w.peacefuls_respond(struck, None, &mut events);
     assert_eq!(w.tape_left(), 0);
     assert!(said(&events, "The little dog growls!"), "{events:?}");
     assert!(said(&events, "The jackal wakes up."), "{events:?}");
     assert!(said(&events, "The little dog turns to flee."), "{events:?}");
     assert!(!said(&events, "And then starts to flee."), "{events:?}");
     assert_eq!(w.arena.actors[friend].mon.mfleetim, 18);
+}
+
+// GR8-2: mon.c:4243-4252 (exclaimed is `iflags.last_msg == PLNMSG_GROWL`);
+// a helpless kin's growl says nothing (sounds.c:406-407) and leaves
+// last_msg to the struck one's growl (mon.c:4308, sounds.c:417)
+#[test]
+fn a_paralysed_kin_after_the_struck_ones_growl_starts_to_flee() {
+    let mut w = room();
+    let struck = peaceful(&mut w, M::LITTLE_DOG, at(HERO.0 + 1, HERO.1));
+    let kin = peaceful(&mut w, M::LITTLE_DOG, at(HERO.0 + 3, HERO.1));
+    for dog in [struck, kin] {
+        w.arena.actors[dog].tameness = 0;
+    }
+    w.arena.actors[kin].mon.mcanmove = false;
+    let draw = |(n, result): (i64, i64)| Draw {
+        func: "rn2".into(),
+        args: vec![n],
+        result,
+        site: String::new(),
+    };
+    // the kin: rn2(3) of the kin, rn2(4) growls, rn2(6) flees, rn2(25)
+    w.attach_tape([(3, 0), (4, 0), (6, 1), (25, 3)].map(draw).to_vec());
+    let mut events = Vec::new();
+    w.setmangry(struck, true, &mut events);
+    assert_eq!(w.tape_left(), 0);
+    let lines: Vec<&str> = (events.iter())
+        .filter_map(|e| match e {
+            GameEvent::LogMessage { text } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        lines,
+        ["The little dog growls!", "And then starts to flee."]
+    );
+    assert_eq!(w.arena.actors[kin].mon.mfleetim, 18);
 }

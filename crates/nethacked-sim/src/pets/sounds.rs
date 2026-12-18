@@ -79,13 +79,14 @@ impl SimulationWorld {
     }
 
     /// C `growl(mtmp)`: the sound of a seriously abused pet; it wakes those
-    /// within `mlevel * 18`. A sleeping or silent one makes none. True when
-    /// its line is still the last one (C `iflags.last_msg == PLNMSG_GROWL`).
+    /// within `mlevel * 18`. A sleeping or silent one makes none. Returns
+    /// where its line is in `events` (C `iflags.last_msg = PLNMSG_GROWL`);
+    /// one that says nothing leaves `last_msg` as it was.
     // C: sounds.c growl
-    pub fn growl(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+    pub fn growl(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Option<usize> {
         let (msound, mlevel) = self.sound_of(mon);
         if self.mon_helpless(mon) || msound == Ms::Silent {
-            return false;
+            return None;
         }
         // presumably nearness and soundok checks have already been made
         let verb = if self.hallucination() {
@@ -101,9 +102,7 @@ impl SimulationWorld {
         }
         let at = self.arena.actors[mon].coord;
         self.wake_nearto(at, mlevel * 18, events);
-        // every later line clears iflags.last_msg (pline.c:280-281)
-        let line = |e: &GameEvent| matches!(e, GameEvent::LogMessage { .. });
-        growled.is_some_and(|at| !events[at + 1..].iter().any(line))
+        growled
     }
 
     /// C `yelp(mtmp)`: the sound of a mistreated pet; it wakes those within
