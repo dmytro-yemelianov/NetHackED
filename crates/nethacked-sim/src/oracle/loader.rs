@@ -140,9 +140,12 @@ impl Loader {
     }
 
     /// The lines of one group have all come: the monsters of a block are made
-    /// now, the last line first, so that the first line is the newest.
+    /// now, the last line first, so that the first line is the newest, and
+    /// its floor gets C's order of `fobj`.
     pub fn end_group(&mut self) {
-        self.block = false;
+        if std::mem::take(&mut self.block) {
+            super::objects::floor_in_age_order(&mut self.world);
+        }
         for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {
             self.spawn_mon(id, &fields);
         }

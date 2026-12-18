@@ -325,6 +325,33 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
     Value::Object(o)
 }
 
+/// C's `fobj` and each pile are newest first: mkobj.c place_object puts an
+/// object at the head of both. A trace writes the piles but not `fobj`, so
+/// the floor gets the order its objects were made in (`o_id`), each pile
+/// keeping its own.
+pub(super) fn floor_in_age_order(w: &mut SimulationWorld) {
+    let (mut seen, mut piles) = (Vec::new(), Vec::new());
+    for (_, item) in w.arena.items.iter() {
+        if let ItemLocation::Floor(c) = item.location {
+            if !seen.contains(&c) {
+                seen.push(c);
+                piles.push(w.arena.items_at_floor(c));
+            }
+        }
+    }
+    let o_id =
+        |w: &SimulationWorld, p: &Vec<ItemId>| p.last().map(|id| w.arena.items[*id].obj.o_id);
+    // the oldest first: the last object of a pile is its oldest
+    while let Some(p) = (0..piles.len())
+        .filter(|&p| !piles[p].is_empty())
+        .min_by_key(|&p| o_id(w, &piles[p]))
+    {
+        let id = piles[p].pop().expect("a pile left");
+        let at = w.arena.items[id].location.clone();
+        w.arena.set_location(id, at);
+    }
+}
+
 /// The objects at `place` in chain order, as state lines write them.
 pub(super) fn chain_fields(w: &SimulationWorld, place: &ItemLocation) -> Vec<Value> {
     let ids = nethacked_arena::chain(&w.arena.items, place);
