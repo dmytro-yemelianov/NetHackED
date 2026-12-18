@@ -355,9 +355,9 @@ const OURS: [&str; 22] = [
 /// text: a stub of a later card, or a gap with its owner (each is in the
 /// report of F2 with C's call and the Rust one). Q5 owns "Q5"; a row of
 /// `docs/findings.md` is named by its id.
-const STOPS: [(&str, usize, DiffKind, &str, &str); 29] = [
+const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("death-growup", 1, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that shoots, mhitm.c:366 (M5b)"),
-    ("death-wraith", 6, DiffKind::Draw, "mdamagem", "gap: mdamagem draws d(1,6), mhitm.c:1025, of a pet's blow on a monster; the engine draws rnd(6) in combat.rs (Q5, GR7-8)"),
+    ("death-wraith", 6, DiffKind::Draw, "mhitm_knockback", "mdamagem calls mhitm_knockback after its mhitm_adtyping, mhitm.c:1061, which draws rn2(3), uhitm.c:5258; the engine has no knockback (M5b)"),
     ("items-eat", 1, DiffKind::Draw, "dog_goal", "gap: dog_goal in the order of the floor list, dogmove.c:527, which no trace records (Q5, GR6-15)"),
     ("pet-cat", 3, DiffKind::Draw, "obj_resists", "gap: dog_goal in the order of the floor list, dogmove.c:527, which no trace records (Q5, GR6-15)"),
     ("items-eat-mimic", 2, DiffKind::Draw, "dog_goal", "gap: dog_goal draws apport rn2(8) first, dogmove.c:554; the engine draws obj_resists of dogfood first, dog.c:1004 (Q5, GR7-8)"),
@@ -380,7 +380,7 @@ const STOPS: [(&str, usize, DiffKind, &str, &str); 29] = [
     ("death-lifesaving", 0, DiffKind::Message, "But wait", "the hero's blow, uhitm (M5b)"),
     ("death-undead", 8, DiffKind::Draw, "exercise", "the hero's blow, uhitm (M5b)"),
     ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
-    ("pet-abuse", 0, DiffKind::Hero, "owornmask", "`w -` of the hero: wield.c dowield leaves a pack slot worn in C only; wield.rs ports dowield (F134, Q5)"),
+    ("pet-abuse", 2, DiffKind::Draw, "abuse_dog", "the hero's blow on her pet: hmon_hitmon_pet calls abuse_dog, uhitm.c:1595, before the pet dies; the engine's blow does not (M5b)"),
     ("sleep-noise", 0, DiffKind::Draw, "C made", "`a` of a tooled horn or whistle: C's apply draws are not drawn (M7, music.c: M7-43)"),
     ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)"),

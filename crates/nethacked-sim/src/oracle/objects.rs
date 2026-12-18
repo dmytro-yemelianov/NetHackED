@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 
 use nethacked_arena::{ItemId, ItemLocation, ItemRecord, ObjState};
-use nethacked_data::{ItemKindId as K, ObjIdx};
+use nethacked_data::{ItemKindId as K, ObjIdx, WornMask};
 use nethacked_types::{Buc, ItemClass};
 use serde_json::{Map, Value};
 
@@ -294,6 +294,15 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
     for (name, get, _) in FLAGS {
         if get(item) {
             o.insert(name.into(), 1.into());
+        }
+    }
+    if item.location == ItemLocation::CarriedBy(w.player_id) {
+        // the hero's masks are her slots (worn.c setworn), not the object's
+        let slots = WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0 | WornMask::W_WEAPONS.0;
+        let mask = (item.obj.owornmask & !slots) | w.owornmask(id).0;
+        o.remove("owornmask");
+        if mask != 0 {
+            o.insert("owornmask".into(), mask.into());
         }
     }
     let art = artifact_number(item.artifact_id.as_deref());
