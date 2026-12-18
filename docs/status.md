@@ -48,7 +48,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | Q9 | agent | Opus | done | 8ca13f18 | mimics after R: shown only when seen, remembered as the disguise, the altar's alignment, the observed fake object, `meverseen` (GR8-4, 7, 8, 9, 14) |
 | Q10 | tools | Sonnet | done | a5b42860 | the guards after R: a lost `#[test]`, a false `cfg` on a `mod` line, an assert parked in dead code (GR8-3, 5, 6) |
 | Q11 | browser | Sonnet | done | bd60a366 | the exit rows checked one by one (GR8-10 to 12), a hidden mimic in the observation (GR8-17), the pet under hallucination (GR8-18), both frontends headless with a pet, a door and a sleeper |
-| Release | orchestrator |  | next |  | Q8 to Q11 merged (515eb579), GR8 closed but GR8-10; then the pull request to `main` and v0.8.0 |
+| Release | orchestrator |  | next |  | Q8 to Q11 merged (515eb579), every GR8 row closed; 30 exit rows moved on (owner, 2026-12-18); the pull request to `main`, then v0.8.0 |
 
 ## Open, for later milestones
 
@@ -57,4 +57,3 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 ## Waiting on the owner
 
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.
-- GR8-10: 30 of the 36 exit rows are 🟡; most list only work of later milestones. After Q11, record them as moved on (as M4 did) or keep working toward ✅.

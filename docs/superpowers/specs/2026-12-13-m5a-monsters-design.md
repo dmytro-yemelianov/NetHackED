@@ -242,20 +242,33 @@ Where a lane calls another lane's function in the same wave, X1 leaves a stub wi
 
 ## Exit
 
+The targets marked *moved on* were ✅ until the review of the whole branch (GR8-10). Q11 checked each row against the code: every open item belongs to a later milestone, and the owner moved them on (2026-12-18).
+
 | Row | Target |
 |---|---|
-| monsters-combat 6–11, 14, 19–23, 25, 27–32, 34 | ✅ |
-| monsters-combat 16 "Corpse on death" | ✅ |
-| monsters-combat 59 `fightm`, 69 `wakeup` | ✅ |
-| monsters-combat 78, 80–87 (pets) | ✅ |
+| monsters-combat 8, 9, 22, 25, 69, 84 | ✅ |
+| monsters-combat 6 `rndmonst`, `mkclass` | 🟡, moved on: quest monsters M7; Oracle, Medusa and the Rogue level M6 |
+| monsters-combat 7 spawns | 🟡, moved on: one in 25 after the Wizard is killed, M7 |
+| monsters-combat 10 `m_initweap`, 11 `m_initinv` | 🟡, moved on: a minion's god M5b; shopkeeper's gold M5c; the Rogue level and the Plane of Earth M6; a candle burning down M7 |
+| monsters-combat 14 `grow_up` | 🟡, moved on: a monster's potion (muse.c) M5b; the elemental planes M7 |
+| monsters-combat 16 "Corpse on death" | 🟡, moved on: dragon, unicorn, golem, pudding and long worm drops M5b; burying and graveyards M6 |
+| monsters-combat 19 `relobj` | 🟡, moved on: the vault guard's gold M5c |
+| monsters-combat 20 `newcham` | 🟡, moved on: smell, engulfers, long worms and `mon_moving` M5b; the Rogue level M6; the steed M7 |
+| monsters-combat 21 `mcalcmove`, 23 `mpickstuff` | 🟡, moved on: a galloping steed M7; Mines and Sokoban prizes M6 |
+| monsters-combat 27 `m_move`, 28 `monflee` | 🟡, moved on: covetous tactics, spells, stoning and long worms M5b; sanctuary M5c; gas clouds M6; the gremlin and Sunsword M7 |
+| monsters-combat 29 Elbereth | 🟡, moved on: an unfinished engraving, a headstone and sanctuary M5c; guard objects M6; the elemental planes and `flees_light` M7 |
+| monsters-combat 30 doors, 31 disturb, 32 peaceful wandering | 🟡, moved on: the hider under a forced fight M5b; a shop's broken door, priests and shopkeepers in `wakeup`, `shk_move`, `gd_move`, `pri_move` M5c; iron bars, buried zombies and the Wizard's Tower M6 |
+| monsters-combat 34 invisible or displaced | 🟡, moved on: under water M6 |
+| monsters-combat 59 `fightm` | 🟡, moved on: `mattackm` and the answers to a pet's blow M5b; the row's M5c and M7 items |
+| monsters-combat 78, 80–83, 85–87 (pets) | 🟡, moved on: ranged blows, long worms, `abuse_dog` of a pet caught or sent away, the hero's blow, kick and a revived corpse M5b; the Wizard and shopkeepers who follow, eaten goods, the guardian angel, EMIN and EPRI M5c; under water, Mines and Sokoban prizes M6; the leash, the steed, god's anger and `is_home_elemental` M7; `dogname`, `catname`, `horsename` M8 |
+| flow-ui "Name a monster / pet" | 🟡, moved on: a shopkeeper's name M5c; the bones ghost M7 |
+| flow-ui "Starting pet", hero "Starting pet" | 🟡, moved on: the name options M8 |
+| objects-dungeon "Vision / line of sight" | 🟡, moved on: a worm's tail M5b; water, gas clouds and the Rogue level M6 |
 | monsters-combat 3 "MR %" | 🟡: the data is there; `resist` is M7 |
 | monsters-combat 26 "Lifesaving, vampire shifting, stoning" | 🟡: `monstone` is M5b |
 | monsters-combat 33 "digging, tunneling, ..." | 🟡: the water and lava levels are M6 |
 | monsters-combat 79 "Taming by thrown food or scroll" | 🟡: the scroll and the spell are M7 |
-| flow-ui "Name a monster / pet", "Starting pet" | ✅ |
 | flow-ui "Main turn loop" | 🟡: the monsters' side is C's; the sounds of a level come with its rooms (M5c, M6), lycanthropy is M5b, polymorph M7 |
-| hero "Starting pet" | ✅ |
-| objects-dungeon "Vision / line of sight" | ✅ |
 | objects-dungeon "Light sources" | 🟡: burning objects on the floor are M7 |
 | objects-dungeon "Teleporting monsters" | 🟡: the wand is M7 |
 
