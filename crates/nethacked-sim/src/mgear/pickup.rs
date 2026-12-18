@@ -49,7 +49,8 @@ impl SimulationWorld {
         let (at, tame) = (m.coord, m.is_tame);
         let in_shop = self.in_shop(at);
         // prevent shopkeepers from leaving the door of their shop
-        if in_shop && crate::peace::is_shopkeeper(&self.ruleset, m) {
+        // not modelled: which shop is his, ESHK's shoproom and shoplevel (M5c)
+        if m.mon.isshk && in_shop {
             return false;
         }
         // non-tame monsters normally don't go shopping
