@@ -377,6 +377,8 @@ def main():
     w("  - A row that needs no change is left out. `python3 scripts/plan/apply_rows.py <report> --check` must pass; it names the line it cannot read.")
     w("- `findings:` the ids of tracker findings this batch closes (`F33, F56`), or `none`. Not a `rows:` line.")
     w("- `gaps:` each with C and Rust file:line")
+    w("- `map:` one line for each C name you had to find by search, as `- <C name> -> <Rust expression> (<file> <symbol>)`, or `map: none`. "
+      "The orchestrator adds them to `scripts/plan/c_rust_map.toml`.")
     w("- `handoff:` for the next batch (at most 20 lines)\n")
     w("Your final message is at most 15 lines: the batch result, the commits, and the report path. Commit, write the report, and stop.")
     text = "\n".join(out) + "\n"

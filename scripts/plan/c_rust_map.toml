@@ -53,6 +53,10 @@ Unaware = { rust = "self.unaware()", type = "bool", seen = "crates/nethacked-sim
 "gl.lastinvnr" = { rust = "self.lastinvnr", place = true, seen = "crates/nethacked-sim/src/world.rs lastinvnr" }
 "gp.pickup_encumbrance" = { rust = "self.pickup_encumbrance", place = true, seen = "crates/nethacked-sim/src/world.rs pickup_encumbrance" }
 "flags.discosort" = { rust = "self.discosort", place = true, seen = "crates/nethacked-sim/src/world.rs discosort" }
+# What V3's attack_checks, mfind0 and that_is_a_mimic use (K6)
+"u.ustuck" = { rust = "self.plight.ustuck", type = "option", place = true, seen = "crates/nethacked-sim/src/sight/plight.rs ustuck" }
+STRAT_WAITMASK = { rust = "STRAT_WAITMASK", seen = "crates/nethacked-sim/src/makemon.rs STRAT_WAITMASK" }
+EXACT_NAME = { rust = "EXACT_NAME", seen = "crates/nethacked-i18n/src/monnam.rs EXACT_NAME" }
 # Time and the turn loop
 "svm.moves" = { rust = "self.scheduler.turn", place = true, seen = "crates/nethacked-sim/src/exercise.rs turn" }
 "svc.context.seer_turn" = { rust = "self.moveloop.seer_turn", place = true, seen = "crates/nethacked-sim/src/moveloop.rs seer_turn" }
@@ -172,6 +176,7 @@ ABON = { rust = "self.progress.abon[{0}]", place = true, args = ["int"], seen = 
 ATEMP = { rust = "self.progress.atemp[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs atemp" }
 ATIME = { rust = "self.progress.atime[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs atime" }
 AEXE = { rust = "self.progress.attr_exercise[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs attr_exercise" }
+M_AP_TYPE = { rust = "self.arena.actors[{0}].mon.m_ap_type", type = "m_ap_type", args = ["struct monst *"], seen = "crates/nethacked-arena/src/mon_state.rs m_ap_type" }
 # C macro expansions (no engine name needed)
 STR18 = { rust = "18 + {0}", args = ["int"], seen = "NetHack-5.0.0/include/attrib.h STR18" }
 STR19 = { rust = "100 + {0}", args = ["int"], seen = "NetHack-5.0.0/include/attrib.h STR19" }
@@ -330,6 +335,20 @@ rust_type = "ItemClass"
 ordered = false
 seen = "crates/nethacked-types/src/lib.rs ItemClass"
 values = { ILLOBJ_CLASS = "ItemClass::Illegal", WEAPON_CLASS = "ItemClass::Weapon", ARMOR_CLASS = "ItemClass::Armor", RING_CLASS = "ItemClass::Ring", AMULET_CLASS = "ItemClass::Amulet", TOOL_CLASS = "ItemClass::Tool", FOOD_CLASS = "ItemClass::Food", POTION_CLASS = "ItemClass::Potion", SCROLL_CLASS = "ItemClass::Scroll", SPBOOK_CLASS = "ItemClass::Spellbook", WAND_CLASS = "ItemClass::Wand", COIN_CLASS = "ItemClass::Coin", GEM_CLASS = "ItemClass::Gem", ROCK_CLASS = "ItemClass::Rock", BALL_CLASS = "ItemClass::Ball", CHAIN_CLASS = "ItemClass::Chain", VENOM_CLASS = "ItemClass::Venom" }
+
+[enum.m_ap_type]
+# C m_ap_types (include/monst.h:52-55): what a monster's mappearance describes; M_AP_TYPE(mon) masks m_ap_type
+rust_type = "MApType"
+ordered = false
+seen = "crates/nethacked-arena/src/mon_state.rs MApType"
+values = { M_AP_NOTHING = "MApType::Nothing", M_AP_FURNITURE = "MApType::Furniture", M_AP_OBJECT = "MApType::Object", M_AP_MONSTER = "MApType::Monster" }
+
+[enum.article]
+# C ARTICLE_* (include/hack.h:1010-1013): the article x_monnam puts before a name
+rust_type = "Article"
+ordered = false
+seen = "crates/nethacked-i18n/src/monnam.rs Article"
+values = { ARTICLE_NONE = "Article::None", ARTICLE_THE = "Article::The", ARTICLE_A = "Article::A", ARTICLE_YOUR = "Article::Your" }
 
 [enum.hunger]
 # C u.uhs values (include/hack.h:565-571). HungerState runs Starved..Satiated, the

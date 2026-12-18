@@ -114,6 +114,16 @@ class Apply(unittest.TestCase):
             self.assertIn("bad.md:", r.stderr)
             self.assertEqual(self.table(), before, bad)
 
+    def test_a_report_with_a_map_section_passes_check(self):
+        p = self.dir / "k6.md"
+        p.write_text('text\n\nrows:\n- hero.md "Potions" -> done | n | e\n\ngaps:\n- x\n\n'
+                     "map:\n- Underwater -> self.hero.underwater (crates/a/src/b.rs underwater)\n\n"
+                     "strings: none\nhandoff:\n- x\n")
+        r = self.run_tool(str(p), "--check")
+        self.assertNotIn("cannot parse", r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1: the change is pending
+        self.assertIn("Potions", r.stdout)
+
     def test_row_line_number_is_the_report_line(self):
         report = self.report("n.md", '- hero.md "Nope" -> done | n | e')
         self.assertIn("n.md:4: no row", self.run_tool(report).stderr)

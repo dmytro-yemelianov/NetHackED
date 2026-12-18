@@ -12,11 +12,15 @@ For each C function, in markdown:
   2. the engine counterparts: every Rust line of crates/ that cites it (`// C: file.c fn`,
      `file.c:LINE`, the join of scripts/extract/c_logic.py), with the enclosing Rust fn,
      and the callers of each counterpart (`git grep -w`, at most 15);
-  3. its C callees and the engine counterpart of each, or "none";
-  4. the C globals and macros it uses that scripts/plan/c_rust_map.toml maps, with the engine
-     expression, and the ones it does not map;
-  5. its messages (logic-messages.tsv) and where crates/nethacked-i18n has that exact text;
-  6. C definitions: the `#define` (with continuation lines) of every macro of include/*.h the
+  3. its C callers, found in the C source (at most 15): file:lines of the calls, engine counterpart;
+  4. its C callees: every name the C body (and the index) calls that is a C function or a
+     function-like macro of include/*.h, with the Rust that cites it, else the Rust fn of the same
+     name (`by name`), else "none" (at most 40; message, RNG and string functions left out);
+  5. the C globals and macros it uses that scripts/plan/c_rust_map.toml maps, with the engine
+     expression, and the ones it does not map, each with the engine items of the same name up to
+     case and underscores (`by name`: a place to look, not a mapping);
+  6. its messages (logic-messages.tsv) and where crates/nethacked-i18n has that exact text;
+  7. C definitions: the `#define` (with continuation lines) of every macro of include/*.h the
      function uses, and the declaration of every `u.`/`gy.`/`svc.` field, with file:line
      (at most 6 lines each).
 
@@ -57,6 +61,14 @@ DEF_VARIANTS = 3     # definitions shown for a macro defined under several #ifde
 FIELD_HEADS = ("u", "gy", "svc")
 DEFINE_RE = re.compile(r"^\s*#\s*define\s+([A-Za-z_]\w*)")
 MACRO_NAME_RE = re.compile(r"\b([A-Z][A-Za-z0-9_]*)\b")
+CALLEE_CAP = 40      # callees printed; the rest are counted
+BY_NAME_CAP = 3      # places printed for a name found by name
+STRING_FNS = set("Sprintf Snprintf Strcpy Strcat sprintf snprintf vsnprintf Vsprintf strcmp strncmp strcpy strncpy strcat "
+                 "strncat strlen strchr strrchr strstr strcasecmp strncasecmp memcpy memset memcmp memmove".split())
+ITEM_FN_RE = re.compile(r"\bfn\s+(\w+)")
+ITEM_CONST_RE = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const|static)(?:\s+mut)?\s+(\w+)\s*:")
+ITEM_OPEN_RE = re.compile(r"^(\s*)(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum)\s+\w+[^;]*\{\s*$")
+ITEM_MEMBER_RE = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(\w+)\s*(?::(?!:)|[,({=]|$)")
 FIELD_USE_RE = re.compile(r"(?<![\w.>])(u|gy|svc)\s*\.\s*([A-Za-z_]\w*)")
 
 
@@ -136,6 +148,42 @@ class Engine:
         stem = path.rsplit("/", 1)[-1][:-3]
         return ("tests" in path.split("/")[:-1] or stem.endswith(("_test", "_tests")) or stem in ("test", "tests")
                 or bool(cfg and line > cfg))
+
+    def items(self):
+        """name -> [(path, line, kind, is_test)] of the fns, consts, enum variants and struct fields of crates/ (once)."""
+        if not hasattr(self, "_items"):
+            self._items = {}
+            for path, lines in sorted(self.files.items()):
+                block = None  # indent of the open struct/enum
+                for i, text in enumerate(lines, 1):
+                    found = []
+                    m, k = ITEM_FN_RE.search(text), "fn"
+                    if not m:
+                        m, k = ITEM_CONST_RE.match(text), "const"
+                    if m:
+                        found.append((m.group(1), k))
+                    if block is not None:
+                        if text.startswith(" " * block + "}") and not text.startswith(" " * (block + 1)):
+                            block = None
+                        elif len(text) - len(text.lstrip()) == block + 4:
+                            m = ITEM_MEMBER_RE.match(text)
+                            if m and not m.group(1).startswith("_"):
+                                found.append((m.group(1), "member"))
+                    else:
+                        m = ITEM_OPEN_RE.match(text)
+                        block = len(m.group(1)) if m else None
+                    for name, kind in found:
+                        self._items.setdefault(name, []).append((path, i, kind, self.is_test(path, i)))
+        return self._items
+
+    def places(self, name, kinds=None, exact=True):
+        """Up to BY_NAME_CAP items called `name` (exact, or up to case and underscores): engine code first."""
+        norm = lambda n: n.replace("_", "").lower()  # noqa: E731
+        hits = []
+        for n, its in self.items().items():
+            if n == name if exact else norm(n) == norm(name):
+                hits += [(t, p, ln, k, n) for p, ln, k, t in its if kinds is None or k in kinds]
+        return sorted(hits)
 
     def callers(self, name):
         """-> [(path, line)] of the uses of Rust fn `name` outside its definition and comments."""
@@ -349,31 +397,94 @@ class EngineMap:
                 out += [f"    - {self.rust(p, ln)}" for p, ln in shown]
         return out
 
+    def rust_of(self, name, recs):
+        """The engine counterpart of C `name` as text: citing Rust fns, else a Rust fn `by name`, else `none`."""
+        cites = self.engine.cites(recs) if recs else self.engine.cites_by_name(name)
+        if cites:
+            seen, fns = set(), []  # one entry per Rust fn, engine code before tests
+            for p, ln, t in sorted(cites, key=lambda c: (c[2], c[0], c[1])):
+                key = (p, self.engine.enclosing(p, ln))
+                if key not in seen:
+                    seen.add(key)
+                    fns.append(self.rust(p, ln) + (" [test]" if t else ""))
+            return "; ".join(fns[:3]) + (f" (+{len(fns) - 3} more)" if len(fns) > 3 else "")
+        hits = self.engine.places(name, {"fn"})
+        if not hits:
+            return "none"
+        shown = [f"`{p}:{ln}` fn `{n}` (by name)" + (" [test]" if t else "") for t, p, ln, _, n in hits[:BY_NAME_CAP]]
+        return "; ".join(shown) + (f" (+{len(hits) - BY_NAME_CAP} more)" if len(hits) > BY_NAME_CAP else "")
+
+    def fn_macro(self, name):
+        """(rel, line) of the function-like macro `name` of include/*.h, or None."""
+        for rel, line, lines in sorted(self.c.headers()[0].get(name, [])):
+            if re.match(rf"\s*#\s*define\s+{re.escape(name)}\(", lines[0]):
+                return rel, line
+        return None
+
+    def callee_names(self, rec):
+        """Every C function or function-like macro the body calls, and the index's `calls`, minus the left-out ones."""
+        body = self.c.body(rec) or ""
+        names = set(rec.get("calls") or []) | set(c_logic.CALL_RE.findall(body))
+        names -= {rec["name"]} | c_logic.MSG | c_logic.RNG | c_logic.KEYWORDS | STRING_FNS
+        return sorted(names)
+
     def callees(self, rec):
-        names = sorted(set(rec.get("calls") or []) - {rec["name"]} - c_logic.MSG)  # messages: see Texts
         out = []
-        for n in names:
-            recs = self.c.by_name.get(n)
+        for n in self.callee_names(rec):
+            recs = self.c.resolve(n)
+            mac = None if recs else self.fn_macro(n)
             if recs:
-                cites = self.engine.cites(recs)
                 where = ",".join(sorted({f"{r['file']}:{r['line']}" for r in recs}))
-            else:  # not in the index: only a function the engine cites by name is certain
-                cites = self.engine.cites_by_name(n)
-                if not cites:
-                    continue
+            elif mac:
+                where = f"macro, {mac[0]}:{mac[1]}"
+            elif self.engine.cites_by_name(n):
                 where = "not in the index"
-            if cites:
-                seen, fns = set(), []  # one entry per Rust fn, engine code before tests
-                for p, ln, t in sorted(cites, key=lambda c: (c[2], c[0], c[1])):
-                    key = (p, self.engine.enclosing(p, ln))
-                    if key not in seen:
-                        seen.add(key)
-                        fns.append(self.rust(p, ln) + (" [test]" if t else ""))
-                shown, more = fns[:3], f" (+{len(fns) - 3} more)" if len(fns) > 3 else ""
-                out.append(f"- `{n}` ({where}): " + "; ".join(shown) + more)
             else:
-                out.append(f"- `{n}` ({where}): none")
-        return out or ["- none"]
+                continue
+            mapped = self.cmap.calls.get(n) if mac else None
+            out.append(f"- `{n}` ({where}): " + (f"`{mapped['rust']}` (c_rust_map.toml)" if mapped else self.rust_of(n, recs)))
+        shown = out[:CALLEE_CAP]
+        if len(out) > CALLEE_CAP:
+            shown.append(f"- ... {len(out) - CALLEE_CAP} more callees")
+        return shown or ["- none"]
+
+    def c_callers(self, rec):
+        """The C functions whose body calls `rec`, found in the C source: file:lines and the engine counterpart."""
+        name = rec["name"]
+        pat = re.compile(r"(?<![\w.>])" + re.escape(name) + r"\s*\(")
+        found = {}
+        for p in sorted((self.c.src / "src").glob("*.c")):
+            if name not in self.c._text(p):
+                continue
+            funcs = sorted(self.c.parsed(p.name).values(), key=lambda r: r["line"])
+            for i, text in enumerate(c_logic.strip_c(self.c._text(p)).split("\n"), 1):
+                if pat.search(text):
+                    own = next((r for r in funcs if r["line"] <= i <= r["end"]), None)
+                    if own and own["name"] != name:
+                        found.setdefault((p.name, own["name"]), []).append(i)
+        out = []
+        for (f, n), lines in sorted(found.items(), key=lambda kv: (kv[0][0], kv[1][0], kv[0][1])):
+            recs = self.c.resolve(f"{f}:{n}")
+            out.append(f"- `{n}` ({f}:{','.join(map(str, lines))}): {self.rust_of(n, recs)}")
+        shown = out[:CALLER_CAP]
+        if len(out) > CALLER_CAP:
+            shown.append(f"- ... {len(out) - CALLER_CAP} more callers")
+        return shown or ["- none"]
+
+    def candidates(self, names):
+        """Lines for the unmapped names the engine has an item for under the same name up to case and underscores."""
+        out = []
+        for u in names:
+            key = u.removesuffix("()").split(".")[-1]
+            if "." in u and len(key.replace("_", "")) < 6:
+                continue
+            hits = self.engine.places(key, exact=False)
+            if hits:
+                shown = [f"`{p}:{ln}` {k} `{n}`" + (" [test]" if t else "") for t, p, ln, k, n in hits[:BY_NAME_CAP]]
+                out.append(f"  - `{u}`: " + "; ".join(shown) + " (by name)")
+        if out:
+            out.insert(0, "- candidates for an unmapped name, found by name: places to look, not mappings")
+        return out
 
     def atoms(self, rec):
         body = self.c.body(rec)
@@ -416,6 +527,7 @@ class EngineMap:
         if un:
             more = f", ... {len(un) - ATOM_CAP} more" if len(un) > ATOM_CAP else ""
             out.append("- unmapped: " + ", ".join(f"`{u}`" for u in un[:ATOM_CAP]) + more)
+            out += self.candidates(un[:ATOM_CAP])
         return out or ["- none"]
 
     def texts(self, rec):
@@ -485,6 +597,7 @@ class EngineMap:
         out = [f"{heading} {rec['file']}:{rec['name']}", ""] if title else []
         out += [f"- C location: `{self.where(rec)}`, from the {kind}", "",
                f"{heading}# Engine counterparts and their callers", ""] + self.counterparts(rec)
+        out += ["", f"{heading}# C callers (C source)", ""] + self.c_callers(rec)
         out += ["", f"{heading}# C callees", ""] + self.callees(rec)
         out += ["", f"{heading}# C globals and macros (c_rust_map.toml)", ""] + self.atoms(rec)
         out += ["", f"{heading}# Texts (logic-messages.tsv, {I18N})", ""] + self.texts(rec)

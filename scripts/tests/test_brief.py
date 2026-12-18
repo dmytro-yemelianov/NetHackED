@@ -60,6 +60,8 @@ class BriefTests(unittest.TestCase):
         self.assertIn("-> <status> | <note> | <evidence>", report)
         self.assertIn("lower: 🟡", report)
         self.assertIn("apply_rows.py", report)
+        self.assertLess(report.index("`gaps:`"), report.index("`map:`"))  # K6: between gaps and the handoff
+        self.assertIn("- <C name> -> <Rust expression> (<file> <symbol>)", report)
 
     def test_agent_batch_has_api_flow(self):
         r = brief("--card", "A1,A2", "--lane", "agent", "--model", "sonnet")
