@@ -97,6 +97,25 @@ fn a_fleeing_one_regains_its_courage() {
     assert_eq!(w.tape_left(), 0);
 }
 
+// C: monmove.c:745-759 (dochug)
+#[test]
+fn a_fleeing_one_that_cannot_teleport_draws_the_chance_all_the_same() {
+    // `mflee && !rn2(40)` comes before `can_teleport`, `noteleport_level`
+    // and the courage rn2(25): a newt, and a nymph on a level that holds her
+    for (species, no_teleport) in [(M::NEWT, false), (M::WOOD_NYMPH, true)] {
+        let mut w = room();
+        w.level.no_teleport = no_teleport;
+        let mon = spawn(&mut w, species, at(8, 8));
+        w.arena.actors[mon].is_fleeing = true;
+        w.attach_open_tape(vec![draw("rn2", 40, 0), draw("rn2", 25, 1)]);
+        let from = w.arena.actors[mon].coord;
+        chug(&mut w, mon);
+        assert_eq!(w.tape_left(), 0);
+        assert!(w.arena.actors[mon].is_fleeing);
+        assert!(w.arena.actors[mon].coord.chebyshev_distance(from) <= 1);
+    }
+}
+
 // C: monmove.c:327-358
 #[test]
 fn a_sleeping_monster_behind_the_wall_sleeps_on() {
