@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Tests for scripts/check-test-weakening.py on a temporary repository."""
+import os
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "check-test-weakening.py"
+SCRIPT = Path(os.environ.get("CTW_SCRIPT") or Path(__file__).resolve().parents[1] / "check-test-weakening.py")
 A = "crates/c1/tests/a.rs"
 B = "crates/c1/tests/b.rs"
 
@@ -116,8 +117,49 @@ class Weakening(unittest.TestCase):
         self.assertEqual(self.check()[0], 1)
 
     def test_assert_outside_tests_is_free(self):
-        self.change(BASE + "\nfn helper() {\n    assert!(true);\n}\n")
-        self.change(BASE + "\nfn helper() {\n}\n")
+        (self.repo / "crates/c1/src").mkdir(parents=True)
+        self.write("crates/c1/src/p.rs", "fn helper() {\n    assert!(true);\n}\n")
+        self.commit("product")
+        base = self.rev()
+        self.write("crates/c1/src/p.rs", "fn helper() {\n}\n")
+        self.commit("product")
+        self.assertEqual(self.check(base=base), (0, ""))
+
+    def test_assert_removed_from_a_helper(self):
+        helper = "fn helper(x: i32) {\n    assert!(x > 0);\n    assert_eq!(x, 1);\n}\n"
+        self.change(BASE + helper)
+        self.base = self.rev()
+        self.expect(BASE + helper.replace("    assert!(x > 0);\n", ""), "assert! removed", "helper", "Test-change: helper: gone")
+
+    def test_cfg_attr_ignore(self):
+        self.expect(BASE.replace("#[test]\nfn keeps_two", "#[test]\n#[cfg_attr(all(), ignore)]\nfn keeps_two"),
+                    "new #[ignore", "keeps_two", "Test-change: keeps_two: x")
+
+    def test_cfg_compiling_a_test_out(self):
+        self.expect(BASE.replace("#[test]\nfn keeps_two", "#[test]\n#[cfg(any())]\nfn keeps_two"),
+                    "new #[cfg(any())] may compile the test out", "keeps_two", "Test-change: keeps_two: x")
+
+    def test_should_panic_added(self):
+        self.expect(BASE.replace("#[test]\nfn keeps_two", "#[test]\n#[should_panic]\nfn keeps_two"),
+                    "new #[should_panic", "keeps_two", "Test-change: keeps_two: x")
+
+    def test_moved_and_emptied(self):
+        self.write(A, BASE.split("#[test]\nfn keeps_two")[0])
+        self.write(B, "#[test]\nfn keeps_two() {\n}\n")
+        self.commit("move and empty")
+        code, out = self.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("keeps_two: assert_eq! removed", out)
+
+    def test_pure_move_of_a_file_passes(self):
+        self.git("mv", A, B)
+        self.commit("move")
+        self.assertEqual(self.check(), (0, ""))
+
+    def test_move_of_a_test_with_its_asserts_passes(self):
+        self.write(A, BASE.split("#[test]\nfn keeps_two")[0])
+        self.write(B, "#[test]\nfn keeps_two() {\n    assert_eq!(2 + 2, 4);\n}\n")
+        self.commit("move")
         self.assertEqual(self.check(), (0, ""))
 
     def test_trailer_names_the_commit_that_made_it(self):
