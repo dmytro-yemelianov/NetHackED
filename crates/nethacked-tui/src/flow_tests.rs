@@ -7,10 +7,11 @@ use crate::modals::menu_line;
 use crate::prompts::{answer_for_input, key_char, PromptInput, PromptStep};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use nethacked_agent::{
-    command_for_key, command_for_name, AgentSession, Answer, Command, MenuWindow, Prompt,
+    command_for_key, command_for_name, AgentSession, Answer, CellKind, Command, MenuWindow, Prompt,
     PromptKind, Reply,
 };
 use nethacked_data::ItemKindId;
+use nethacked_sim::Coord;
 use nethacked_types::Locale;
 use std::collections::VecDeque;
 
@@ -112,7 +113,12 @@ fn answer(prompt: &Prompt, script: &mut VecDeque<&str>, played: &mut Played) -> 
             };
         }
         PromptKind::Page { .. } => return Answer::Cancel,
-        PromptKind::Position => panic!("a position prompt: {}", prompt.id),
+        // the square as `x,y`, as the cursor would have left it
+        PromptKind::Position => {
+            let (x, y) = entry.split_once(',').expect("x,y for a position");
+            let at = Coord::new_unchecked(x.parse().unwrap(), y.parse().unwrap());
+            return Answer::Position(at);
+        }
         _ => {}
     }
     for c in entry.chars() {
@@ -466,5 +472,69 @@ fn the_wish_is_a_line_sent_as_typed() {
         p.finished();
         assert!(s.pending_question().is_none());
         assert_eq!(s.inventory().len(), before + 1, "{p:?}");
+    }
+}
+
+const NEWT: &str = r#"{"monsters":[{"name":"newt","dx":2,"dy":0,"tame":true}]}"#;
+
+/// The square `dx` east of the hero, as `x,y` for a position prompt.
+fn east_of_hero(s: &AgentSession, dx: usize) -> (Coord, String) {
+    let at = s.world().hero_coord();
+    let to = Coord::new_unchecked(at.x + dx, at.y);
+    (to, format!("{},{}", to.x, to.y))
+}
+
+#[test]
+fn a_tame_monster_is_drawn_marked_and_a_peaceful_one_is_not() {
+    let s = session(Locale::En, NEWT);
+    let (at, _) = east_of_hero(&s, 2);
+    let cell = s.screen().rows[at.y][at.x];
+    assert_eq!(
+        (cell.ch, cell.kind, cell.pet),
+        (':', CellKind::Monster, true)
+    );
+    let peaceful = r#"{"monsters":[{"name":"newt","dx":2,"dy":0,"peaceful":true}]}"#;
+    let s = session(Locale::En, peaceful);
+    assert!(!s.screen().rows[at.y][at.x].pet);
+}
+
+#[test]
+fn a_disguised_monster_is_drawn_as_its_disguise() {
+    let mimic = r#"{"monsters":[{"name":"small mimic","dx":2,"dy":0,"disguise":"boulder"}]}"#;
+    let s = session(Locale::En, mimic);
+    let (at, _) = east_of_hero(&s, 2);
+    let cell = s.screen().rows[at.y][at.x];
+    assert_eq!((cell.ch, cell.pet), ('`', false), "{cell:?}");
+}
+
+#[test]
+fn the_pet_flag_picks_the_start_and_none_leaves_the_hero_alone() {
+    let args = |v: &[&str]| {
+        crate::args::parse_args(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>()).unwrap()
+    };
+    let pets = |v: &[&str]| {
+        let config = crate::with_pet(Default::default(), &args(v));
+        let s = AgentSession::new_with_character(42, config).unwrap();
+        let w = s.world();
+        let tame = |m: &&nethacked_arena::ActorRecord| m.is_tame || m.tameness > 0;
+        w.arena.actors.values().filter(tame).count()
+    };
+    assert_eq!(pets(&["n", "--pet", "none"]), 0);
+    assert_eq!(pets(&["n", "--pet", "cat"]), 1);
+}
+
+#[test]
+fn big_c_names_a_monster_and_refuses_an_empty_square() {
+    for locale in LOCALES {
+        let mut s = session(locale, NEWT);
+        let (_, there) = east_of_hero(&s, 2);
+        let p = play(&mut s, "C", &["m", &there, "Fido"]);
+        p.finished();
+        assert_eq!(p.ids()[0], "select_menu:docallcmd", "{:?}", p.screens);
+        assert_eq!(p.ids().len(), 3, "{:?}", p.screens);
+        let (_, nothing) = east_of_hero(&s, 1);
+        let p = play(&mut s, "C", &["m", &nothing]);
+        p.finished();
+        assert!(p.refused.is_some() || !p.messages.is_empty(), "{p:?}");
     }
 }

@@ -123,6 +123,17 @@ fn open_session(
     Ok(Ok((session, greeting)))
 }
 
+/// `--pet` overrides the pet of the character; without it C's choice stays.
+fn with_pet(
+    mut config: nethacked_sim::CharacterConfig,
+    args: &TuiArgs,
+) -> nethacked_sim::CharacterConfig {
+    if let Some(pet) = args.pet {
+        config.pettype = pet;
+    }
+    config
+}
+
 fn main() -> io::Result<()> {
     let args: Vec<String> = std::env::args().collect();
     let tui_args = parse_args(&args).unwrap_or_else(|msg| fail(msg));
@@ -137,7 +148,7 @@ fn main() -> io::Result<()> {
         let mut stdout = stdout();
         let _guard = TerminalGuard::new(&mut stdout)?;
         let config = match select_character(&mut stdout, tui_args.locale, &ruleset) {
-            Ok(Some(config)) => config,
+            Ok(Some(config)) => with_pet(config, &tui_args),
             Ok(None) => return Ok(()),
             // The terminal is gone before the game: nothing to save.
             Err(e) if input::is_gone(&e) => return Ok(()),
