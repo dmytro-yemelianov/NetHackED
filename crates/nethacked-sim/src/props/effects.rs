@@ -3,7 +3,7 @@
 //! teleportitis ([`tele`]), and which monsters the hero sees, senses or is
 //! warned of.
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ActorRecord, ItemId};
 use nethacked_data::props::intrinsic::TIMEOUT;
 use nethacked_data::{objclass_of, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
@@ -184,29 +184,40 @@ impl SimulationWorld {
         canseeself || senseself
     }
 
-    /// C `display_warning` over the level: each hostile monster within
-    /// `mdistu < 100` whose `m_lev / 4` reaches the warning level, and
-    /// which the hero neither sees nor senses, shows as the digit of its
-    /// warning level (`warning_of`, at most 5).
-    // C: display.c display_warning, warning_of
+    /// C `display_warning` over the level: each monster of
+    /// [`Self::mon_warning`] which the hero neither sees nor senses shows as
+    /// the digit of its warning level ([`Self::warning_of`]).
+    // C: display.c display_warning
     pub fn warnings(&self) -> Vec<(Coord, u32)> {
         if !self.warning() {
             return Vec::new();
         }
-        let here = self.hero_coord();
         let (_, sensed) = self.compute_perception();
         // not modelled: a hallucinating hero's rn2_on_display_rng level and
         // Warn_of_mon's MATCH_WARN_OF_MON (artifacts, M7)
         let warned = self.arena.actors.iter().filter(|(id, m)| {
-            *id != self.player_id
-                && !m.is_dead
-                && !m.is_peaceful
-                && dist2(m.coord, here) < 100
-                && m.level / 4 >= WARNLEVEL
-                && !sensed.contains(id)
+            *id != self.player_id && !m.is_dead && self.mon_warning(m) && !sensed.contains(id)
         });
-        warned
-            .map(|(_, m)| (m.coord, (m.level / 4).min(MAX_WARNING)))
-            .collect()
+        warned.map(|(_, m)| (m.coord, self.warning_of(m))).collect()
+    }
+
+    /// C `mon_warning(mon)` (display.h): with Warning, a hostile monster
+    /// within `mdistu < 100` whose `m_lev / 4` reaches the warning level.
+    // C: display.h _mon_warning
+    pub(crate) fn mon_warning(&self, m: &ActorRecord) -> bool {
+        self.warning()
+            && !m.is_peaceful
+            && dist2(m.coord, self.hero_coord()) < 100
+            && m.level / 4 >= WARNLEVEL
+    }
+
+    /// C `warning_of(mon)`: its warning level, at most 5; 0 without
+    /// [`Self::mon_warning`].
+    // C: display.c warning_of
+    pub(crate) fn warning_of(&self, m: &ActorRecord) -> u32 {
+        match self.mon_warning(m) {
+            true => (m.level / 4).min(MAX_WARNING),
+            false => 0,
+        }
     }
 }

@@ -5,8 +5,9 @@
 //! not seen, only its class; to a hero who hallucinates, any type. C then
 //! makes an object up for the look, with the draws of `mksobj`, and frees it.
 //! `#name` and the far look of `;` and `/` (the agent's look.rs) ask here.
-// not modelled: the list of nearby objects (`look_all`, no card); a mimic
-// (`mhidden_description`, `that_is_a_mimic`; M5b)
+// not modelled: the list of nearby objects (`look_all`, no card); the look
+// of a mimic (`mhidden_description`, M5b). `that_is_a_mimic` names the
+// object a mimic plays with `mimic_object` (makemon/appears.rs)
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, ObjIdx};

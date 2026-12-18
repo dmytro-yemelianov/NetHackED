@@ -42,7 +42,14 @@ impl SimulationWorld {
     /// Remember every cell the hero sees now.
     // C: display.c _map_location
     pub fn update_memory(&mut self) {
-        let (seen, _) = self.compute_perception();
+        let (seen, spotted) = self.compute_perception();
+        // a monster shown in sight wipes the 'I' there (C newsym)
+        for id in spotted {
+            let at = self.arena.actors[id].coord;
+            if seen.contains(&at) {
+                self.level.remembered_unseen.remove(&at);
+            }
+        }
         self.specify_near_generics(&seen);
         let objects = self.floor_object_glyphs();
         for c in seen {

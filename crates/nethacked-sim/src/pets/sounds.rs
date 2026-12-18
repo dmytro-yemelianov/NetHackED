@@ -147,7 +147,6 @@ impl SimulationWorld {
     }
 
     /// C `beg(mtmp)`: a pet says it is hungry, by its kind of voice.
-    // not modelled: map_invisible of one the hero does not spot (V3)
     // C: sounds.c beg
     pub fn beg(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let Some(ptr) = self.mdat(mon) else {
@@ -162,6 +161,9 @@ impl SimulationWorld {
         if !silent && msound.is_animal_noise() {
             self.domonnoise(mon, events);
         } else if msound as u8 >= Ms::Humanoid as u8 && msound != Ms::Other {
+            if !self.canspotmon(&self.arena.actors[mon]) {
+                self.map_invisible(self.arena.actors[mon].coord);
+            }
             say(events, Messages::pet_says_hungry(self.locale));
         } else if self.canspotmon(&self.arena.actors[mon]) {
             let view = self.monster_view(mon);
@@ -210,7 +212,7 @@ impl SimulationWorld {
     /// (C `ECMD_TIME`).
     // not modelled: speech (the leader, a guardian of another role, a
     // shopkeeper, an orc that speaks to its kin, a hallucinated gecko that
-    // sells, and every sound beyond MS_ANIMAL; M5c); map_invisible (V3)
+    // sells, and every sound beyond MS_ANIMAL; M5c)
     // C: sounds.c domonnoise
     pub fn domonnoise(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         let Some(ptr) = self.mdat(mon) else {
@@ -223,6 +225,10 @@ impl SimulationWorld {
         }
         if msound == Ms::Moo && self.arena.actors[mon].tameness == 0 {
             msound = Ms::Bellow;
+        }
+        // before it talks: it may teleport away
+        if !self.canspotmon(&self.arena.actors[mon]) {
+            self.map_invisible(self.arena.actors[mon].coord);
         }
         if !msound.is_animal_noise() {
             return true;

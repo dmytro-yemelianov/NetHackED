@@ -208,7 +208,7 @@ impl SimulationWorld {
     /// on `!rnl(8)`. `aflag` is Searching's autosearch. Worn lenses add 2 to
     /// `fund` while she can see. C has no line for nothing found.
     // C: detect.c dosearch0
-    pub(crate) fn dosearch0(&mut self, _aflag: bool, events: &mut Vec<GameEvent>) {
+    pub(crate) fn dosearch0(&mut self, aflag: bool, events: &mut Vec<GameEvent>) {
         // not modelled: u.uswallow's "What are you looking for? The exit?"
         // (engulfing, M5b) and a wielded artifact's SPFX_SEARCH (M7)
         let lenses = self.otyp(self.worn.ublindf) == Some(ItemKindId::LENSES);
@@ -221,41 +221,65 @@ impl SimulationWorld {
                     continue;
                 };
                 // not modelled: feel_location when blind and !aflag (display)
-                self.search_spot(c, fund, events);
+                if self.search_spot(c, fund, aflag, events) {
+                    return;
+                }
             }
         }
     }
 
-    /// One spot of C `dosearch0`: a secret door, else a hidden trap.
+    /// One spot of C `dosearch0`: a secret door; else, with `!aflag` (no
+    /// autosearch), a monster that hides ([`Self::mfind0`]) or the 'I' of
+    /// one gone; else a hidden trap. Whether the search ends here.
     // C: detect.c dosearch0
-    fn search_spot(&mut self, c: Coord, fund: u32, events: &mut Vec<GameEvent>) {
+    fn search_spot(
+        &mut self,
+        c: Coord,
+        fund: u32,
+        aflag: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         if matches!(self.level.get_tile(c), Tile::SecretDoor { .. }) {
             if self.rnl(7 - fund) != 0 {
-                return;
+                return false;
             }
             self.level.get_tile_mut(c).reveal_secret_door();
             // not modelled: recalc_block_point, feel_location (display)
             self.exercise(Attr::Wis, true, events);
             self.nomul();
             say(events, Messages::find_hidden_door(self.locale));
-            return;
+            return false;
         }
-        // not modelled: SCORR (the engine has no hidden corridors, M6); with
-        // !aflag, mfind0 on a hiding monster and unmap_invisible (M5b)
+        // not modelled: SCORR (the engine has no hidden corridors, M6)
+        let mtmp = self.m_at(c);
+        if let Some(mon) = mtmp.filter(|_| !aflag) {
+            match self.mfind0(mon, false, events) {
+                -1 => return false,
+                0 => {}
+                _ => return true,
+            }
+        }
+        // an invisible monster may have moved (a blind hero's feel_location
+        // is not modelled)
+        if !aflag && mtmp.is_none() && !self.blind() {
+            self.unmap_invisible(c);
+        }
         let Some(trap) = self
             .level
             .traps
             .get(&c)
             .filter(|t| t.state == TrapState::Hidden)
         else {
-            return;
+            return false;
         };
         let kind = trap.trap_type;
         if self.rnl(8) == 0 {
             self.nomul();
-            // not modelled: a statue trap's activate_statue_trap (M6)
+            // not modelled: a statue trap's activate_statue_trap, which ends
+            // the search (M6)
             self.find_trap(c, kind, events);
         }
+        false
     }
 
     /// C `find_trap(trap)`: the trap is seen, Wis is exercised, "You find

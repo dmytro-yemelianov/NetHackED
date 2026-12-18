@@ -75,8 +75,7 @@ impl SimulationWorld {
     // C: pager.c mhidden_description, object_from_map
     fn disguise(&mut self, mon: ActorId) -> String {
         let m = &self.arena.actors[mon];
-        let (at, shape, look) = (m.coord, m.mon.m_ap_type, m.mon.mappearance);
-        let body = m.mon.mcorpsenm;
+        let (shape, look) = (m.mon.m_ap_type, m.mon.mappearance);
         let locale = self.locale;
         let a = |what: String| match locale {
             Locale::En => an(&what),
@@ -85,9 +84,23 @@ impl SimulationWorld {
         if shape == MApType::Furniture {
             return a(t_explain(MAP_SYMS[look as usize].explain, locale));
         }
+        match self.mimic_object(mon) {
+            (name, true, _) => a(name),
+            (name, false, _) => name,
+        }
+    }
+
+    /// The object that `mon` looks like, made for its name alone, which
+    /// draws its number, and seen up close next to the hero: its simple name,
+    /// whether it is one, and whether that name is plural. A look of no type
+    /// is a "strange object".
+    // C: pager.c object_from_map
+    pub(crate) fn mimic_object(&mut self, mon: ActorId) -> (String, bool, bool) {
+        let m = &self.arena.actors[mon];
+        let (at, look, body) = (m.coord, m.mon.mappearance, m.mon.mcorpsenm);
         let Some(kind) = ObjIdx::from_c_otyp(look as u16).and_then(ObjIdx::kind) else {
             self.next_ident();
-            return a(t_explain("strange object", locale));
+            return (t_explain("strange object", self.locale), true, false);
         };
         let obj = self.mksobj(kind, false, false);
         if self.oclass(obj) == Some(ItemClass::Coin) {
@@ -101,13 +114,9 @@ impl SimulationWorld {
             self.observe_object(obj);
         }
         let name = self.simpleonames(obj);
-        let one = self.arena.items[obj].quantity == 1;
+        let (one, plural) = (self.arena.items[obj].quantity == 1, self.is_plural(obj));
         self.dealloc_obj(obj);
-        if one {
-            a(name)
-        } else {
-            name
-        }
+        (name, one, plural)
     }
 
     /// C `Norep(line)`: the line, unless it is the one shown last.

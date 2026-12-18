@@ -14,7 +14,11 @@ use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
 use crate::world::SimulationWorld;
 
+mod checks;
+mod mimic;
 mod weapon_hit;
+
+pub(crate) use checks::Shown;
 
 /// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

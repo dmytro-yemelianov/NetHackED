@@ -69,14 +69,22 @@ impl SimulationWorld {
             .diagonal_door_block_between(player.coord, target_coord)
             .is_some();
         if let Some(target_id) = self.actor_at(target_coord) {
-            self.move_into_actor(
+            return self.move_into_actor(
                 target_id,
                 player.coord,
                 target_coord,
                 door_blocked,
                 move_cost,
-            )
-        } else if let Some(boulder_id) = self.floor_boulder_at(target_coord) {
+            );
+        }
+        // not modelled: iron bars and webs (M6)
+        let mut events = Vec::new();
+        if self.domove_fight_empty(target_coord, false, &mut events) {
+            self.scheduler.hero_act(move_cost);
+            return events;
+        }
+        self.unmap_invisible(target_coord);
+        if let Some(boulder_id) = self.floor_boulder_at(target_coord) {
             // Boulder pushing mechanics are modeled in Lean 4
             self.push_boulder(boulder_id, target_coord, dir, move_cost)
         } else {
@@ -86,9 +94,10 @@ impl SimulationWorld {
 
     /// The hero moves into the actor `target_id` at `to`: a safe monster
     /// (a pet or a peaceful one she spots) is passed or swapped with, any
-    /// other is attacked.
-    // not modelled: attack_checks of an unseen or unsafe pet (V3); it is
-    // swapped with as before
+    /// other is attacked ([`Self::do_attack`]) if she knows it is there or it
+    /// hides under something or in water.
+    // not modelled: a ceiling hider she does not know of, which C lets her
+    // walk under (M5b); she attacks it
     // C: hack.c domove_attackmon_at, domove_swap_with_pet
     fn move_into_actor(
         &mut self,
@@ -98,25 +107,18 @@ impl SimulationWorld {
         door_blocked: bool,
         move_cost: u32,
     ) -> Vec<GameEvent> {
-        let tame = (self.arena.actors.get(target_id)).is_some_and(crate::mturn::swap::tame);
+        let mut events = Vec::new();
         if self.is_safemon(target_id) {
-            let (events, took_time) = self.bump_safemon(target_id, from, to, door_blocked);
+            let took_time;
+            (events, took_time) = self.bump_safemon(target_id, from, to, door_blocked);
             if took_time {
                 self.scheduler.hero_act(move_cost);
             }
-            events
-        } else if tame && door_blocked {
-            Vec::new() // test_move refuses before the swap
-        } else if tame {
-            let mut events = Vec::new();
-            self.domove_swap_with_pet(target_id, from, to, &mut events);
-            self.scheduler.hero_act(move_cost);
-            events
         } else {
-            let events = self.do_attack(target_id);
+            self.do_attack(target_id, false, &mut events);
             self.scheduler.hero_act(move_cost);
-            events
         }
+        events
     }
 
     /// The hero moves onto the empty square `to`: opens a closed door, lowers
