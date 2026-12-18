@@ -1,0 +1,11 @@
+; walk-corridor: hostiles come along a bending dark corridor; 30 turns of `m` `s`
+@want ^msg (You are (hit|almost hit) by|The [\w -]+ (hits|misses|bites|throws|wields)\b)
+@seed 3463474242
+@turns
+@calls mfndpos set_apparxy m_move postmov onscary
+setup
+probe
+log on
+repeat 30 keys ms
+log off
+probe

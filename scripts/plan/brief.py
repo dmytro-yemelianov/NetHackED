@@ -2,10 +2,16 @@
 """Generate the prompt of a batch agent from a plan, so every brief is complete and the same shape.
 
   brief.py --plan docs/superpowers/plans/<plan>.md --card S3,S4 --lane sim --model opus
-           [--reports DIR] [--base COMMIT] [--out FILE]
+           [--reports DIR] [--base COMMIT] [--handoff IDS] [--out FILE]
 
 Prints Markdown with, in order: task line, where, engine or API map, read once, handoffs,
-open findings, rules, report. The report's `rows:` lines have the strict form that
+open findings, rules, report. The task line names the agent type to launch (`.claude/agents/`: the model, the
+tools and the auto-compact window come from it). *Read once* carries the worker's sections of `docs/workflow.md`
+and the plan's common sections whole, so a worker opens neither file; the map is given as an index of its parts,
+because every skeleton prints its function's part. The batch ends with the commit and the report: the agent does not run
+check-lane.sh (the orchestrator runs it on the commit and sends back what fails). The report goes to
+`<worktree>/.reports/<card ids>.md`, which the common `info/exclude` ignores (the script adds the line).
+For each card, the tests that assert its stubs were entered are listed (stubs.py --tests): the card changes them. The report's `rows:` lines have the strict form that
 apply_rows.py reads: `- <table file> "<row's first cell>" -> done | 🟡 | lower: 🟡 | <note> | <evidence>`. Side effect: the engine map goes to
 ~/.cache/nethacked-<m>/maps/<cards>.md. An unknown card exits 2.
 Deterministic apart from the base commit. Standard library only.
@@ -19,13 +25,34 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import stubs  # noqa: E402
+sys.path.insert(0, str(REPO / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 MAIN = Path("/Users/dmytro/github/NetRust")
 MODELS = {"opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"}
-SESSION = "https://claude.ai/code/session_015s78VYcau5WVGVEWUUWyEE"
+AGENTS = {"opus": "porter", "sonnet": "worker", "haiku": "chore"}
 SECTIONS = ["Global Constraints", "Batching", "Engine map before each batch", "Review Focus"]
-MAP_LINES = 40
+WORKER_SECTIONS = ["If you are a worker", "Tests and status marks", "Code shape"]
 HANDOFF_CAP = 60
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
+
+
+def exclude_reports(wt):
+    """Add `.reports/` to the common info/exclude of the worktree's repository (once)."""
+    r = run(["git", "rev-parse", "--git-common-dir"], cwd=wt)
+    if r.returncode != 0:
+        return
+    common = Path(r.stdout.strip())
+    common = common if common.is_absolute() else wt / common
+    exclude = common / "info" / "exclude"
+    try:
+        text = exclude.read_text() if exclude.exists() else ""
+        if ".reports/" not in text.splitlines():
+            exclude.parent.mkdir(parents=True, exist_ok=True)
+            exclude.write_text(text + ("" if not text or text.endswith("\n") else "\n") + ".reports/\n")
+    except OSError:
+        pass
 
 
 def fail(msg):
@@ -57,6 +84,23 @@ def section(lines, hs, start_pos):
             end = j
             break
     return "\n".join(lines[i:end]).rstrip()
+
+
+def inlined(lines, hs, title):
+    """The section whose heading starts with `title`, its headings two levels down; None if there is none."""
+    pos = next((p for p, (_, _, t) in enumerate(hs) if t.startswith(title)), None)
+    if pos is None:
+        return None
+    start, level, _ = hs[pos]
+    end = next((j for j, lv, _ in hs[pos + 1:] if lv <= level), len(lines))
+    heads = {j for j, _, _ in hs}
+    return "\n".join("##" + line if k in heads else line for k, line in enumerate(lines[start:end], start)).rstrip()
+
+
+def map_parts(map_text):
+    """`- <line>: <part>` for each card and each C function of the map."""
+    return "\n".join(f"- {i}: `{line.lstrip('# ').strip()}`"
+                     for i, line in enumerate(map_text.splitlines(), 1) if re.match(r"#{1,2} ", line))
 
 
 def task_ids(text):
@@ -97,8 +141,25 @@ def batch_name(lines, cards, lane):
     return lane.capitalize()
 
 
-def report_handoffs(reports, cards, lane):
-    """Report sections that hand something to these cards (or are the batch's own earlier report)."""
+def cards_before(card_text, extra):
+    """The cards whose handoff this batch needs: those its titles come after (`### Task X1: ... (Sonnet,
+    lane `sim`, after X0)`) and those named with --handoff."""
+    ids = set(extra)
+    for text in card_text:
+        m = re.search(r"\bafter ((?:[A-Z][A-Za-z]?\d+[a-z]?(?:,| and|, and)? ?)+)", text.split("\n", 1)[0])
+        if m:
+            ids.update(re.findall(r"[A-Z][A-Za-z]?\d+[a-z]?", m.group(1)))
+    return ids
+
+
+def report_cards(path):
+    """`X1X2.md`, `X1-X2.md` -> {X1, X2}: the cards a report is about."""
+    return set(re.findall(r"[A-Z][A-Za-z]?\d+[a-z]?", path.stem))
+
+
+def report_handoffs(reports, cards, lane, before=()):
+    """Report sections that hand something to these cards: those that name one of them or the lane, every
+    handoff of a card in `before`, and the batch's own earlier report."""
     own = "".join(cards) + ".md"
     id_re = re.compile(r"\b(" + "|".join(map(re.escape, cards)) + r")\b")
     lane_re = re.compile(r"\b" + re.escape(lane) + r"\b")
@@ -118,10 +179,11 @@ def report_handoffs(reports, cards, lane):
             if i in taken or "handoff" not in line.lower() or re.match(r"#+\s", line):
                 continue
             j = i + 1
-            while j < len(text) and (text[j].startswith((" ", "\t", "- ")) and text[j].strip()):
+            while j < len(text) and (text[j].startswith((" ", "\t", "- ", "* ")) and text[j].strip()):
                 j += 1
             block = text[i:j]
-            if id_re.search("\n".join(block)) or path.name == own:
+            if id_re.search("\n".join(block)) or path.name == own or (
+                    report_cards(path) & set(before) and re.match(r"[-* `]*handoff", line.lower())):
                 found.append((path, i + 1, block))
                 taken.update(range(i, j))
     return found
@@ -155,6 +217,7 @@ def main():
     ap.add_argument("--lane", required=True)
     ap.add_argument("--model", required=True, choices=sorted(MODELS))
     ap.add_argument("--reports")
+    ap.add_argument("--handoff", default="", help="cards whose handoff goes into the brief too, as X1,X2")
     ap.add_argument("--base")
     ap.add_argument("--out")
     a = ap.parse_args()
@@ -164,9 +227,10 @@ def main():
         plan = REPO / plan
     if not plan.exists():
         fail(f"no plan {a.plan}")
-    mm = re.search(r"-(m\d+)-", plan.name)
+    mm = re.search(r"-(m\d+[a-z]?)-", plan.name)
     if not mm:
-        fail("cannot read the milestone from the plan's file name")
+        fail(f"cannot read the milestone from the plan's file name {plan.name}: "
+             "it must look like 2026-12-13-m5a-monsters.md (-m<number>[<part letter>]-)")
     milestone = mm.group(1)
     cards = [c for c in a.card.split(",") if c]
     lines = plan.read_text().splitlines()
@@ -178,6 +242,10 @@ def main():
 
     cache = Path.home() / ".cache" / f"nethacked-{milestone}"
     reports = Path(os.path.expanduser(a.reports)) if a.reports else cache / "reports"
+    # A milestone in parts (m5a, m5b, m5c) keeps one cache folder per part, so card ids that repeat between
+    # parts do not overwrite each other's maps and reports; the handoffs of the other parts are read too.
+    number = re.match(r"m(\d+)", milestone).group(1)
+    others = [] if a.reports else sorted(d / "reports" for d in cache.parent.glob(f"nethacked-m{number}[a-z]") if d != cache)
     joined = "".join(cards)
     name = batch_name(lines, cards, a.lane)
     wt = MAIN / ".worktrees" / a.lane
@@ -193,8 +261,13 @@ def main():
     maps = cache / "maps"
     maps.mkdir(parents=True, exist_ok=True)
     map_path = maps / f"{joined}.md"
-    parts = []
+    parts, ported = [], []
     for c in cards:
+        sz = run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", c, "--plan", str(plan)]).stdout
+        if re.search(rf"^\| {re.escape(c)} \| 0 \|", sz, re.M):
+            parts.append(f"# Engine map: card {c}\n\nCard {c} ports no C function: no engine map.\n")
+            continue
+        ported.append(c)
         r = run([sys.executable, str(HERE / "engine_map.py"), "--card", c, "--plan", str(plan)])
         parts.append(f"# Engine map: card {c}\n\n" + (r.stdout if r.returncode == 0 else f"(no engine map: {r.stderr.strip()})\n"))
     variants = run([sys.executable, str(HERE / "api_map.py")]).stdout
@@ -206,40 +279,52 @@ def main():
         parts.append(f"# API flow: Command::{cmd}\n\n" + r.stdout)
     map_text = "\n".join(parts)
     map_path.write_text(map_text)
-    size = run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", ",".join(cards), "--plan", str(plan)]).stdout.rstrip()
-    head = "\n".join(map_text.splitlines()[:MAP_LINES])
+    size = (run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", ",".join(ported), "--plan", str(plan)]).stdout.rstrip()
+            if ported else "")
 
     out = []
     w = out.append
     w(f"# Batch {name}: cards {', '.join(cards)} ({milestone.upper()}, lane `{a.lane}`, {model})\n")
-    w(f"Agent description: `{desc}`\n")
+    w(f"Agent type: `{AGENTS[a.model]}`. Agent description: `{desc}`\n")
     w(f"Run cards {', '.join(cards)} of `{plan_rel}` in this order, one after the other, and commit after each.\n")
     w("## Where\n")
     w(f"- Worktree `{wt}`, branch `lane/{a.lane}`, base commit `{base}`.")
-    w("- The C tree `NetHack-5.0.0` is read-only.")
+    w(f"- The C tree `{nhv.DEFAULT_TREE}` is read-only.")
     w("- Work only there.\n")
     w("## Engine map\n" if not named else "## Engine and API map\n")
-    w(f"Map file: `{map_path}` ({len(map_text.splitlines())} lines). Read it first and edit at those places. "
-      "Use `python3 scripts/plan/sheet_skeleton.py <function>` for each C function: its output starts with the same map. "
-      "Grep or the code graph only for what neither gives.\n")
+    if ported or named:
+        w(f"Map file: `{map_path}` ({len(map_text.splitlines())} lines). Do not read it whole: "
+          "`python3 scripts/plan/sheet_skeleton.py <function>` prints a C function's part of the map at the head of its skeleton, "
+          "so run that when you start the function and edit at those places. Open the map file only at the lines of a part no skeleton prints. "
+          "Grep only for what neither gives.\n")
     if named:
         w("API flows appended to the map (key, `Command`, plan arm, prompts, answers, `ActionAst`, sim handler): "
           + ", ".join(f"`{n}`" for n in named) + ". Run `python3 scripts/plan/api_map.py --flow <Command>` again after you change one.\n")
-    w("Size of the batch:\n")
-    w(size + "\n")
-    w(f"First {MAP_LINES} lines of the map:\n")
-    w("```\n" + head + "\n```\n")
+    if ported:
+        w("Size of the batch:\n")
+        w(size + "\n")
+    else:
+        w(f"Card{'s' if len(cards) > 1 else ''} {', '.join(cards)} port{'' if len(cards) > 1 else 's'} no C function: no engine map, no size table.\n")
+    if ported or named:
+        w("Parts of the map (line, part):\n")
+        w(map_parts(map_text) + "\n")
     w("## Read once\n")
-    w("- `docs/workflow.md`.")
-    for s in SECTIONS:
-        pos = next((p for p, (_, _, t) in enumerate(hs) if t.startswith(s)), None)
-        if pos is not None:
-            w(f"- `{plan_rel}`, section *{hs[pos][2]}*.")
-    w("\nThe full text of your cards (do not re-read the plan for them):\n")
+    w(f"What a worker needs of `docs/workflow.md` and of `{plan_rel}` is here, whole: open neither file.\n")
+    flow = (REPO / "docs" / "workflow.md").read_text().splitlines()
+    for src, src_hs, titles in ((flow, headings(flow), WORKER_SECTIONS), (lines, hs, SECTIONS)):
+        for text in filter(None, (inlined(src, src_hs, s) for s in titles)):
+            w(text + "\n")
+    w("The full text of your cards:\n")
     for c in dict.fromkeys(card_text[c] for c in cards):
         w(c + "\n")
+    at = stubs.stub_tests(plan.read_text(), wt if wt.is_dir() else REPO)
+    for c in cards:
+        if at.get(c):
+            w(f"Tests that assert the stubs of card {c} were entered: the card changes them to assert what the port does.\n")
+            w("\n".join(f"- `{name}`: {where}" for name, where in at[c]) + "\n")
     w("## Handoffs\n")
-    hand = report_handoffs(reports, cards, a.lane)
+    before = cards_before([card_text[c] for c in cards], [c for c in a.handoff.split(",") if c])
+    hand = [h for d in [reports, *others] for h in report_handoffs(d, cards, a.lane, before)]
     if not hand:
         w("None found in the reports.\n")
     for path, ln, body in hand:
@@ -255,26 +340,28 @@ def main():
     w("")
     w("## Rules\n")
     w("- No C fact from memory. Card and sheet each C function with `python3 scripts/extract/c_logic.py --card <function>` and `--sheet <function>`. "
-      "Take every text from `data/nethack-5.0/logic-messages.tsv`; it squeezes double spaces, so check each text against C with `sed`.")
+      f"Take every text from `data/{nhv.data_name(root=REPO)}/logic-messages.tsv`; it squeezes double spaces, so check each text against C with `sed`.")
     w("- Prompts and texts come from the engine and i18n, never from a frontend.")
     w("- No save migration.")
     w("- If goldens move, run `python3 scripts/update-goldens.py` and prove the cause by reverting the change that moved them.")
     w("- Batch rhythm: after each card, run the touched crates' tests, `cargo fmt` and `cargo clippy -p <crate> --all-targets -- -D warnings`, then commit. "
-      "Run `bash scripts/check-all.sh` once at the end, with `run_in_background`; the batch is done only when it passes. "
+      "The batch ends with the last commit and the report. Do not run `scripts/check-lane.sh`: the orchestrator runs it on your commit and sends you what fails, if anything; `check-all.sh` runs on the merged tree at the gate. "
       "After any merge, run `scripts/regen-generated.sh`. No command may run longer than five minutes in the foreground.")
     w("- Stop only what you started, by its task id (TaskStop) or its PID. Never `pkill`, `killall` or a kill by name or pattern: "
       "other lanes and other projects run the same commands on this machine.")
     w("- A waiting loop ends by a PID or by a file that your own command writes, never by `pgrep -f cargo`: the other lanes keep such a loop alive forever.")
-    w("- `ls` is an alias of a program that can hang here: call `/bin/ls`. `NetHack-5.0.0` is a symlink to the one real C tree: never write through it, and copy it only with `cp -RL`.")
+    w(f"- `ls` is an alias of a program that can hang here: call `/bin/ls`. `{nhv.DEFAULT_TREE}` is a symlink to the one real C tree: never write through it, and copy it only with `cp -RL`.")
     w(f"- Scratch files go to a folder of your own, `<scratchpad>/{joined.lower()}/`: every agent of this session shares the scratchpad, and two lost a log to another's file of the same name.")
     w("- Commit in the worktree; do not push. Do not touch `docs/status.md`, the parity tables, `docs/findings.md` or the hub.")
     w("- Commit subjects start with `feat:`, `fix:`, `split:`, `test:` or `docs:` and end with:")
     w("```")
     w(f"Co-Authored-By: Claude {model} 5.5 <noreply@anthropic.com>")
-    w(f"Claude-Session: {SESSION}")
     w("```\n")
     w("## Report\n")
-    w(f"Write the full report to `{reports}/{joined}.md`, one section per card ({', '.join(cards)}) with:")
+    report_path = wt / ".reports" / f"{joined}.md"
+    if wt.is_dir():
+        exclude_reports(wt)
+    w(f"Write the full report to `{report_path}` (git-ignored; make the folder), one section per card ({', '.join(cards)}) with:")
     w("- `commits:` sha and subject")
     w("- `tests:` command and passed/failed counts")
     w("- `goldens:` what moved and why")
@@ -290,8 +377,10 @@ def main():
     w("  - A row that needs no change is left out. `python3 scripts/plan/apply_rows.py <report> --check` must pass; it names the line it cannot read.")
     w("- `findings:` the ids of tracker findings this batch closes (`F33, F56`), or `none`. Not a `rows:` line.")
     w("- `gaps:` each with C and Rust file:line")
+    w("- `map:` one line for each C name you had to find by search, as `- <C name> -> <Rust expression> (<file> <symbol>)`, or `map: none`. "
+      "The orchestrator adds them to `scripts/plan/c_rust_map.toml`.")
     w("- `handoff:` for the next batch (at most 20 lines)\n")
-    w("Your final message is at most 15 lines: the batch result, the commits, the check-all result, and the report path.")
+    w("Your final message is at most 15 lines: the batch result, the commits, and the report path. Commit, write the report, and stop.")
     text = "\n".join(out) + "\n"
     if a.out:
         Path(a.out).write_text(text)

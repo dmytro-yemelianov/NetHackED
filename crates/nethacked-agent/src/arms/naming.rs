@@ -3,7 +3,7 @@
 //! of what she has discovered. None of them takes time.
 
 use nethacked_i18n::{Messages, NameWhat};
-use nethacked_sim::{ActionAst, DiscoClass, DiscoLine, SimulationWorld};
+use nethacked_sim::{ActionAst, DiscoClass, DiscoLine, GameEvent, SimulationWorld};
 use nethacked_types::Coord;
 
 use super::{nothing, Arm};
@@ -28,11 +28,43 @@ impl AgentSession {
         let picked = ask.select(name_rows(w), answers)?.unwrap_or_default();
         match picked.first() {
             None => nothing(),
+            Some((NameWhat::Monster, _)) => self.name_monster(answers),
             Some((NameWhat::Object, _)) => self.name_object(answers),
             Some((NameWhat::Type, _)) => self.call_object(answers),
             Some((NameWhat::FloorType, _)) => self.call_on_floor(answers),
             Some((NameWhat::Discovery, _)) => self.rename_discovery(answers),
         }
+    }
+
+    /// C: the `m` row of `docallcmd`: getpos, then `do_mgivenname`'s question.
+    /// It passes no time and needs no action: the engine's own call names the
+    /// monster and the lines it says are told.
+    // C: do_name.c do_mgivenname
+    fn name_monster(&mut self, answers: &mut Answers) -> Arm {
+        let w = self.world();
+        if w.hallucination() {
+            // C refuses before getpos
+            let never = Messages::never_recognize_it(w.locale);
+            return Ok(Plan::Tell(vec![never.into()]));
+        }
+        let text = Messages::move_cursor_to_monster(self.world().locale);
+        let at: Coord = ask_position("call", text, answers)?;
+        let question = self.world_mut().mgivenname_prompt(at);
+        // without a question the engine says why not
+        let line = match question {
+            Some(question) => name_from_player("call", question, answers)?,
+            None => Some(String::new()),
+        };
+        let Some(line) = line else {
+            return nothing();
+        };
+        let mut events = Vec::new();
+        self.world_mut().do_mgivenname(at, &line, &mut events);
+        let said = events.into_iter().filter_map(|e| match e {
+            GameEvent::LogMessage { text } => Some(text),
+            _ => None,
+        });
+        Ok(Plan::Tell(said.collect()))
     }
 
     // C: do_name.c do_oname
@@ -187,13 +219,17 @@ impl AgentSession {
 }
 
 /// The rows of `docallcmd`'s menu, with C's letters and second keys. Not
-/// modelled: `m`, a monster's name (`do_mgivenname`, M5); `a`, the note on a
+/// modelled: `a`, the note on a
 /// level (`donamelevel`, M8); the option `lootabc` (M8).
 // C: part of `docallcmd` (do_name.c)
 fn name_rows(w: &SimulationWorld) -> Vec<Row<NameWhat>> {
-    let mut rows = vec![(NameWhat::FloorType, "f,"), (NameWhat::Discovery, "d\\")];
+    let mut rows = vec![
+        (NameWhat::Monster, "mC"),
+        (NameWhat::FloorType, "f,"),
+        (NameWhat::Discovery, "d\\"),
+    ];
     if !w.pack_is_empty() {
-        rows.splice(0..0, [(NameWhat::Object, "iy"), (NameWhat::Type, "on")]);
+        rows.splice(1..1, [(NameWhat::Object, "iy"), (NameWhat::Type, "on")]);
     }
     let row = |(what, keys)| (Some(what), line(Messages::name_what(what, w.locale), keys));
     rows.into_iter().map(row).collect()

@@ -1,0 +1,15 @@
+; items-eat-mimic: the dog eats mimic corpses (quickmimic), a lizard corpse and a floating eye corpse (m_consume_obj, mon_givit)
+@want ^msg Your little dog eats a (small|large|giant) mimic corpse
+@seed 2020577094
+@pet dog
+@turns
+@calls dog_move
+@cap 800
+@timeout 120
+setup
+probe
+log on
+hungry -400
+repeat 70 keys ms
+log off
+probe

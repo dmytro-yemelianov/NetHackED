@@ -5,7 +5,7 @@
 //! and executes actions in the generated dungeon.
 
 use nethacked_agent::AgentSession;
-use nethacked_data::roles::{CharacterConfig, Gender, RaceId, RoleId};
+use nethacked_data::roles::{CharacterConfig, Gender, RoleId};
 use nethacked_sim::{ActionAst, Direction};
 use nethacked_types::Alignment;
 
@@ -16,9 +16,9 @@ fn main() {
     let config = CharacterConfig {
         name: "Brunhilde".to_string(),
         role: RoleId::Valkyrie,
-        race: RaceId::Human,
         gender: Gender::Female,
         alignment: Alignment::Neutral,
+        ..Default::default() // the race is Human, no pet
     };
 
     let mut session =

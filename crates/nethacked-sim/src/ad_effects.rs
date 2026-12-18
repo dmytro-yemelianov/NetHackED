@@ -7,17 +7,16 @@
 //! `docs/parity/behaviour-coverage.md` lists which ones are handled.
 
 use nethacked_arena::ActorRecord;
-use nethacked_types::{Attack, DamageType};
+use nethacked_i18n::{monnam, Messages};
+use nethacked_types::{Attack, DamageType, Locale};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::peace::monnam_article;
 use crate::world::SimulationWorld;
 
 mod blnd;
 mod deth;
 mod poison;
-use nethacked_i18n::Messages;
 use poison::{mpoisons_subj, s_suffix};
 
 /// C mhitm_data carries damage and a separate attacker-done result.
@@ -74,7 +73,7 @@ impl SimulationWorld {
         let animal = self
             .ruleset
             .monster_for_actor(attacker)
-            .is_some_and(|def| def.has_flag("animal"));
+            .is_some_and(nethacked_data::mondata::is_animal);
         let hero_seductive = self
             .hero
             .polymorph
@@ -97,7 +96,7 @@ impl SimulationWorld {
                 attacker_done: false,
             };
         } else if !animal && hero_seductive {
-            self.teleport_theft_attacker(attacker_id, events);
+            self.rloc_unless_restricted(attacker_id, events);
             return HeroAttackEffect {
                 damage: dmg,
                 attacker_done: true,
@@ -105,7 +104,7 @@ impl SimulationWorld {
         } else if !animal && attacker.is_cancelled {
             let done = self.rn2(3) != 0;
             if done {
-                self.teleport_theft_attacker(attacker_id, events);
+                self.rloc_unless_restricted(attacker_id, events);
             }
             return HeroAttackEffect {
                 damage: dmg,
@@ -113,7 +112,7 @@ impl SimulationWorld {
             };
         } else if self.steal_hero_item(attacker, attacker_id, events) {
             if !animal {
-                self.teleport_theft_attacker(attacker_id, events);
+                self.rloc_unless_restricted(attacker_id, events);
             }
             if let Some(actor) = self.arena.actors.get_mut(attacker_id) {
                 actor.is_fleeing = true;
@@ -208,10 +207,8 @@ impl SimulationWorld {
                 {
                     let turns = self.rnd(10);
                     self.fall_asleep(turns, true, events);
-                    say(
-                        events,
-                        &format!("You are put to sleep by {}!", attacker.name),
-                    );
+                    let who = self.mon_nam(attacker);
+                    say(events, &Messages::put_to_sleep_by(&who, self.locale));
                 }
                 dmg
             }
@@ -250,15 +247,13 @@ impl SimulationWorld {
                         DamageType::DrainCon => crate::progress::A_CON,
                         _ => crate::progress::A_STR,
                     };
-                    // not modelled: MON_WEP(magr), monsters wield nothing yet (M5)
-                    let monnam = if monnam_article(&self.ruleset, &attacker.name) {
-                        format!("The {}", attacker.name)
-                    } else {
-                        capitalize(&attacker.name)
-                    };
+                    // not modelled: MON_WEP(magr), monsters wield nothing yet (M5b)
+                    // `poisoned` speaks English only (M5b)
+                    let view = self.view_of_record(attacker);
+                    let monnam = monnam::monnam_cap(&view, Locale::En);
                     let reason =
                         format!("{} {}", s_suffix(&monnam), mpoisons_subj(attack.at, None));
-                    self.poisoned(&reason, typ, &attacker.name, events);
+                    self.poisoned(&reason, typ, &view.name, events);
                 }
                 dmg
             }
@@ -268,9 +263,8 @@ impl SimulationWorld {
                     if self.free_action() {
                         say(events, Messages::momentarily_stiffen(self.locale));
                     } else {
-                        let article = monnam_article(&self.ruleset, &attacker.name);
-                        let who = (!self.blind()).then_some((attacker.name.as_str(), article));
-                        say(events, &Messages::frozen_by(who, self.locale));
+                        let who = (!self.blind()).then(|| self.mon_nam(attacker));
+                        say(events, &Messages::frozen_by(who.as_deref(), self.locale));
                         let turns = self.rnd(10);
                         self.nomul_wake(turns, true);
                         self.exercise(Attr::Dex, false, events);
@@ -315,10 +309,8 @@ impl SimulationWorld {
             // uhitm.c:3832-3836 -> diseasemu(pa) -> make_sick
             DamageType::Disease => {
                 if self.rn2(2) == 0 && !self.hero_negates(false, events) {
-                    say(
-                        events,
-                        &format!("You feel fever and chills from {}!", attacker.name),
-                    );
+                    let who = self.mon_nam(attacker);
+                    say(events, &Messages::fever_and_chills_from(&who, self.locale));
                     self.make_sick(dmg, events);
                 }
                 dmg
@@ -326,7 +318,8 @@ impl SimulationWorld {
             // uhitm.c:3306-3336 -> set_ustuck if !sticks && !negated
             DamageType::Sticky => {
                 if !self.hero_negates(false, events) {
-                    say(events, &format!("You stick to {}!", attacker.name));
+                    let who = self.mon_nam(attacker);
+                    say(events, &Messages::you_stick_to(&who, self.locale));
                     // ustuck tracking not fully modelled; message only
                 }
                 dmg
@@ -334,10 +327,8 @@ impl SimulationWorld {
             // uhitm.c:3337-3430 -> set_ustuck, drowning if in pool
             DamageType::Wrap => {
                 if !self.hero_negates(false, events) {
-                    say(
-                        events,
-                        &format!("{} coils around you!", capitalize(&attacker.name)),
-                    );
+                    let who = self.mon_nam(attacker);
+                    say(events, &Messages::coils_around_you(&who, self.locale));
                     // ustuck tracking not fully modelled; message only
                 }
                 dmg
@@ -376,12 +367,10 @@ impl SimulationWorld {
             DamageType::DrainInt => {
                 if self.rn2(3) == 0 && !self.hero_negates(true, events) {
                     self.losexp(Some("intelligence drain"), events);
-                    self.poisoned(
-                        &format!("{}'s attack", capitalize(&attacker.name)),
-                        crate::progress::A_INT,
-                        &attacker.name,
-                        events,
-                    );
+                    let view = self.view_of_record(attacker);
+                    let monnam = monnam::monnam_cap(&view, Locale::En);
+                    let reason = format!("{} attack", s_suffix(&monnam));
+                    self.poisoned(&reason, crate::progress::A_INT, &view.name, events);
                 }
                 dmg
             }
@@ -399,10 +388,8 @@ impl SimulationWorld {
                     && !self.stone_resistance()
                     && self.hero.afflictions.petrification.is_none()
                 {
-                    say(
-                        events,
-                        &format!("{} turns you to stone!", capitalize(&attacker.name)),
-                    );
+                    let who = self.mon_nam(attacker);
+                    say(events, &Messages::turns_you_to_stone(&who, self.locale));
                     self.hero.afflictions.petrification =
                         Some(nethacked_types::PetrificationState { turns_remaining: 5 });
                 }
@@ -424,10 +411,8 @@ impl SimulationWorld {
             // uhitm.c:4265-4271 -> lycanthropy
             DamageType::Lycanthropy => {
                 if self.rn2(2) == 0 && !self.hero_negates(false, events) {
-                    say(
-                        events,
-                        &format!("You feel feverish from {}'s bite!", attacker.name),
-                    );
+                    let who = self.mon_nam(attacker);
+                    say(events, &Messages::feverish_from_bite(&who, self.locale));
                     // Lycanthropy not fully modelled; message only
                 }
                 dmg
@@ -435,7 +420,8 @@ impl SimulationWorld {
             // uhitm.c:3015-3097 -> curse items (attrcurse)
             DamageType::Curse => {
                 if self.rn2(10) == 0 && !self.hero_negates(false, events) {
-                    say(events, &format!("{} chuckles.", capitalize(&attacker.name)));
+                    let who = self.mon_nam(attacker);
+                    say(events, &Messages::chuckles(&who, self.locale));
                     self.curse_hero_items(events);
                 }
                 dmg
@@ -451,11 +437,8 @@ impl SimulationWorld {
             DamageType::Death => self.mhitm_ad_deth(attacker, dmg, events),
             // uhitm.c mhitm_ad_famn: no negation; the normal damage too.
             DamageType::Famine => {
-                let article = monnam_article(&self.ruleset, &attacker.name);
-                say(
-                    events,
-                    &Messages::body_shrivels(&attacker.name, article, self.locale),
-                );
+                let who = self.mon_nam(attacker);
+                say(events, &Messages::body_shrivels(&who, self.locale));
                 self.exercise(Attr::Con, false, events);
                 if !self.fainted() {
                     let num = self.rn1(40, 40);
@@ -466,13 +449,8 @@ impl SimulationWorld {
             // uhitm.c:3808-3836 -> Pestilence: diseasemu -> make_sick
             DamageType::Pestilence => {
                 if self.rn2(2) == 0 && !self.hero_negates(false, events) {
-                    say(
-                        events,
-                        &format!(
-                            "{} reaches out, and you feel fever and chills!",
-                            capitalize(&attacker.name)
-                        ),
-                    );
+                    let who = self.mon_nam(attacker);
+                    say(events, &Messages::reaches_out_with_fever(&who, self.locale));
                     self.make_sick(dmg, events);
                 }
                 dmg
@@ -534,13 +512,6 @@ fn say(events: &mut Vec<GameEvent>, text: &str) {
     events.push(GameEvent::LogMessage {
         text: text.to_string(),
     });
-}
-
-fn capitalize(s: &str) -> String {
-    let mut c = s.chars();
-    c.next()
-        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
-        .unwrap_or_default()
 }
 
 #[cfg(test)]

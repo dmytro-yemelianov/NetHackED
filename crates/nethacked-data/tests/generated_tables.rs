@@ -21,6 +21,32 @@ fn ids_are_table_indices_named_like_c() {
 }
 
 #[test]
+fn c_name_lookup_matches_first_occurrence() {
+    for i in 0..ItemKindId::COUNT {
+        let name = ItemKindId::C_NAMES[i];
+        let first = ItemKindId::C_NAMES.iter().position(|n| *n == name).unwrap();
+        assert_eq!(
+            ItemKindId::from_c_name(name),
+            Some(ItemKindId(first as u16))
+        );
+    }
+    assert_eq!(ItemKindId::from_c_name("NO_SUCH_NAME"), None);
+
+    for i in 0..MonsterSpeciesId::COUNT {
+        let name = MonsterSpeciesId::C_NAMES[i];
+        let first = MonsterSpeciesId::C_NAMES
+            .iter()
+            .position(|n| *n == name)
+            .unwrap();
+        assert_eq!(
+            MonsterSpeciesId::from_c_name(name),
+            Some(MonsterSpeciesId(first as u16))
+        );
+    }
+    assert_eq!(MonsterSpeciesId::from_c_name("NO_SUCH_NAME"), None);
+}
+
+#[test]
 fn ids_serialize_as_c_names() {
     let json = serde_json::to_string(&ItemKindId::ART_EXCALIBUR).unwrap();
     assert_eq!(json, "\"ART_EXCALIBUR\"");

@@ -3,13 +3,15 @@
 
 use nethacked_arena::{ActorId, ActorRecord, ItemId};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::{ItemKindId as K, MonsterSize, RaceId};
+use nethacked_data::{mondata, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId, RaceId};
 use nethacked_i18n::Messages;
 use nethacked_types::{ItemClass, Skill};
 
 use super::Shot;
 use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
+use crate::makemon::STRAT_WAITMASK;
+use crate::mon_types::DogFood;
 use crate::uhitm::Hmon;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_missile, is_weptool, Target, WeaponObj};
 use crate::world::{say, SimulationWorld};
@@ -28,25 +30,12 @@ fn msize(size: MonsterSize) -> i32 {
 }
 
 impl SimulationWorld {
-    /// C `mon_nam(mon)`: "the straw golem", or "it" for a monster the hero
-    /// neither sees nor senses.
-    // C: part of x_monnam (do_name.c)
-    pub(crate) fn mon_nam(&self, mon: &ActorRecord) -> String {
-        // not modelled: an engulfer (M5) and the steed (M7), whom she always
-        // names, a name the player gave and a hallucinated one (M7)
-        if !self.canspotmon(mon) {
-            return nethacked_i18n::unseen_monster(self.locale).into();
-        }
-        let article = crate::peace::monnam_article(&self.ruleset, &mon.name);
-        nethacked_i18n::mon_nam(&mon.name, article, self.locale)
-    }
-
     /// `obj` flies at `mon`: to-hit, then the hit or the miss. Returns
     /// whether the object is gone. Not modelled: an engulfer's sure hit
-    /// (M5); the quest leader catching the quest artifact (M7); the heavy
+    /// (M5b); the quest leader catching the quest artifact (M7); the heavy
     /// iron ball and a boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
-    /// on a non-weapon, M5); a potion's `potionhit` (M7); taming with food
-    /// (`tamedog`, M5-20); `passive_obj` (U-20); `cutworm` (U-08).
+    /// on a non-weapon, M5b); a potion's `potionhit` (M7); `passive_obj`
+    /// (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
         &mut self,
@@ -102,10 +91,59 @@ impl SimulationWorld {
             self.arena.destroy_item(obj);
             return true;
         } else {
-            // not modelled: food that tames (`tamedog`, M5-20)
-            self.tmiss(&wobj, &defender, shot, true, events);
+            return self.thrown_treat(mon, &wobj, &defender, shot, events);
         }
         false
+    }
+
+    /// The end of `thitmonst`: food that a domestic animal, or a pet that
+    /// likes it, takes (`tamedog`), else a miss. Returns whether the object
+    /// is gone.
+    // C: dothrow.c thitmonst
+    fn thrown_treat(
+        &mut self,
+        mon: ActorId,
+        wobj: &WeaponObj,
+        defender: &ActorRecord,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let treat = self.befriend_with_obj(mon, wobj.id)
+            || (defender.tameness > 0 && self.dogfood(mon, wobj.id) <= DogFood::Accfood);
+        if !treat {
+            self.tmiss(wobj, defender, shot, true, events);
+            return false;
+        }
+        if self.tamedog(mon, Some(wobj.id), true, events) {
+            return true;
+        }
+        self.tmiss(wobj, defender, shot, false, events);
+        let m = &mut self.arena.actors[mon].mon;
+        m.msleeping = false;
+        m.mstrategy &= !STRAT_WAITMASK;
+        false
+    }
+
+    /// C `befriend_with_obj(ptr, obj)` (mondata.h:255): a banana for a monkey
+    /// or an ape; food for a domestic animal, only vegetables or a lichen for
+    /// a unicorn.
+    fn befriend_with_obj(&self, mon: ActorId, obj: ItemId) -> bool {
+        let Some(ptr) = self.mdat(mon) else {
+            return false;
+        };
+        let otyp = self.otyp(obj);
+        if matches!(
+            ptr.id,
+            Some(MonsterSpeciesId::MONKEY | MonsterSpeciesId::APE)
+        ) {
+            return otyp == Some(K::BANANA);
+        }
+        let lichen = otyp == Some(K::CORPSE)
+            && self.species_of(obj).and_then(|d| d.id) == Some(MonsterSpeciesId::LICHEN);
+        mondata::is_domestic(ptr)
+            && self.arena.items[obj].class == ItemClass::Food
+            && (ptr.glyph != 'u' || self.material(obj) == Material::Veggy || lichen)
+        // S_UNICORN
     }
 
     /// The to-hit base of a missile at `mon` before the die (dothrow.c
@@ -124,8 +162,7 @@ impl SimulationWorld {
             .actors
             .get(self.player_id)
             .map_or(1, |p| p.level as i32);
-        let mut tmp =
-            -1 + self.player_luck + self.defender_ac(mon, defender) + self.progress.uhitinc + level;
+        let mut tmp = -1 + self.player_luck + self.find_mac(mon) + self.progress.uhitinc + level;
         let dex = self.acurr(Attr::Dex);
         tmp += match dex {
             ..4 => -3,
@@ -141,7 +178,7 @@ impl SimulationWorld {
         let orc = self
             .ruleset
             .monster_for_actor(defender)
-            .is_some_and(|d| d.has_flag("orc"));
+            .is_some_and(nethacked_data::mondata::is_orc);
         if orc && self.hero_race == RaceId::Elf {
             tmp += 1;
         }
@@ -199,7 +236,7 @@ impl SimulationWorld {
     }
 
     /// How easy `mon` is to hit with `obj`. Not modelled: a sleeping or
-    /// paralysed monster (the engine has no such state, M5), so no
+    /// paralysed monster (the engine has no such state, M5b), so no
     /// `rn2(10)` wake-up draw; the heavy iron ball and a boulder (M6, M7).
     // C: dothrow.c omon_adj
     fn omon_adj(
@@ -234,7 +271,7 @@ impl SimulationWorld {
     ) {
         let name = self.obj_name_observe(obj.id);
         let ordinal = shot.ordinal(obj.otyp);
-        // not modelled: a mimic that looks like an object or furniture (M5)
+        // not modelled: a mimic that looks like an object or furniture (M5b)
         let line = if self.canseemon(mon) {
             let target = self.mon_nam(mon);
             Messages::missile_misses(name.obj(), ordinal, &target, self.locale)
@@ -248,7 +285,7 @@ impl SimulationWorld {
         });
         if maybe_wakeup && self.rn2(3) == 0 {
             if let Some(id) = self.actor_at(mon.coord) {
-                self.setmangry(id, events);
+                self.wakeup(id, true, events);
             }
         }
     }
@@ -321,7 +358,7 @@ impl SimulationWorld {
         if lethal {
             self.on_actor_killed(self.player_id, mon, events);
         } else {
-            self.setmangry(mon, events);
+            self.wakeup(mon, true, events);
         }
     }
 }

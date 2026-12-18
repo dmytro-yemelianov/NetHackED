@@ -1,0 +1,21 @@
+; f91: purple worms are genocided (scroll, unrecorded); a baby purple worm (level raised to 15 by the
+; next wraith corpse) walks onto wraith corpses, eats one, grows up into the genocided purple worm and dies
+; inside meatcorpse. What C does with the dead monster afterwards (postmov, mpickstuff) is in the calls.
+; Evidence for F91 (mon.c:1712, monmove.c:1671-1680).
+@lua f91
+@want ^msg As the baby purple worm grows up
+@retry 12
+@turns
+@calls m_move postmov mpickstuff
+@cap 12000
+@timeout 120
+setup
+key r
+yn $
+line purple worm
+run f91-worm
+probe
+log on
+repeat 60 keys ms
+log off
+probe

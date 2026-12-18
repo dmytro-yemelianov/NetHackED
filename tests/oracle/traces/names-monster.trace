@@ -1,0 +1,253 @@
+# scenario: names-monster
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/03
+# Dx: 11
+# Co: 18
+# In: 9
+# Wi: 9
+# Ch: 7
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: names-monster.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1537906199
+# now: 1797163200
+# end-St: 18/03
+# end-Dx: 11
+# end-Co: 18
+# end-In: 9
+# end-Wi: 9
+# end-Ch: 7
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:97 99:98 100:99 146:149 147:146 149:147 159:160 160:159 166:170 167:171 168:166 170:168 171:172 172:167 173:174 174:197 176:181 177:173 178:188 179:193 180:195 181:182 182:187 184:178 185:179 186:184 187:198 188:180 189:190 190:177 191:192 192:186 193:200 194:189 195:176 196:185 197:194 198:196 200:191 201:208 202:203 203:201 204:209 205:204 206:202 208:211 209:206 211:205 297:319 298:316 299:312 300:320 301:310 302:308 303:314 304:313 305:306 306:304 307:318 308:302 309:300 310:297 311:315 312:299 313:317 314:307 315:298 316:303 317:305 318:309 319:321 320:301 321:311 323:326 324:344 325:330 326:339 327:325 328:323 329:356 330:347 331:359 332:350 333:358 334:353 335:351 336:363 337:328 338:355 339:360 340:348 341:361 342:336 343:352 344:337 345:343 346:342 347:341 348:340 349:327 350:357 351:345 352:346 353:331 354:329 355:332 356:362 357:349 358:333 359:334 360:354 361:338 362:335 363:324 366:396 367:370 368:405 369:393 370:381 371:397 372:380 373:368 374:404 375:390 376:398 377:401 378:383 379:371 380:372 381:379 382:389 383:388 384:394 385:400 386:395 387:377 388:399 389:378 390:384 391:373 392:403 393:374 394:392 395:367 396:402 397:369 398:382 399:391 400:375 401:376 402:386 403:406 404:385 405:387 406:366 410:418 411:426 412:411 413:423 414:434 415:413 416:419 417:433 418:435 419:417 420:414 421:424 422:416 423:430 424:432 425:428 426:420 427:412 428:415 430:427 431:410 432:431 433:437 434:436 435:425 436:422 437:421 457:440 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{4}0100{14}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 10,3 up=1 ladder=0 to=7,5 traversed=0
+mon 56 mnum=274 species=274 cham=-1 x=11 y=5 mux=0 muy=0 mhp=54 mhpmax=54 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1 minvent=[{"o_id":58,"otyp":333,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+mon 54 mnum=12 species=12 cham=-1 x=10 y=5 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+mon 52 mnum=12 species=12 cham=-1 x=9 y=5 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=60 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=17 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":46,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":47,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":51,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 12 born=2 died=0 flags=0
+vitals 274 born=1 died=0 flags=1
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick m
+menu Tip: Farlooking or selecting a map location
+menu
+menu You are now in a "farlook" mode - the movement keys move the cursor,
+menu not your character.  Game time does not advance.  This mode is used
+menu to look around the map, or to select a location on it.
+menu
+menu When in this mode, you can press ESC to return to normal game mode,
+menu and pressing ? will show the key help.
+msg (For instructions type a '?')
+msg Move cursor to the monster you want to name:
+cmd key l
+msg jackal, asleep
+cmd key .
+ask What do you want to call the jackal?
+cmd line Fido
+mon 52 mgivenname="Fido" mcorpsenm=-1
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick m
+msg (For instructions type a '?')
+cmd key l
+msg jackal called Fido, asleep
+cmd key .
+ask What do you want to call the jackal called Fido?
+cmd line
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick m
+msg (For instructions type a '?')
+cmd key l
+msg jackal called Fido, asleep
+cmd key .
+ask What do you want to call the jackal called Fido?
+cmd line Rex
+mon 52 mgivenname="Rex"
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick m
+msg (For instructions type a '?')
+cmd key l
+msg jackal called Rex, asleep
+cmd key l
+msg jackal, asleep
+cmd key .
+ask What do you want to call the jackal?
+cmd line jackal
+mon 54 mgivenname="jackal" mcorpsenm=-1
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick m
+msg (For instructions type a '?')
+cmd key l
+msg jackal called Rex, asleep
+cmd key l
+msg jackal called jackal, asleep
+cmd key l
+msg peaceful Oracle, asleep
+cmd key .
+ask What do you want to call the Oracle?
+cmd line Oracle
+msg She is already called the Oracle.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick m
+msg (For instructions type a '?')
+cmd key l
+msg jackal called Rex, asleep
+cmd key l
+msg jackal called jackal, asleep
+cmd key l
+msg peaceful Oracle, asleep
+cmd key .
+ask What do you want to call the Oracle?
+cmd line Delphi
+msg The Oracle doesn't like being called names!
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick m
+msg (For instructions type a '?')
+cmd key .
+msg This homely creature is called wizard and cannot be renamed.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick m
+msg (For instructions type a '?')
+cmd key l
+msg jackal called Rex, asleep
+cmd key l
+msg jackal called jackal, asleep
+cmd key l
+msg peaceful Oracle, asleep
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key .
+msg I see no monster there.
+cmd key s
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=66 @moveloop_core allmain.c:360
+mon 54 movement=12
+mon 52 movement=12
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+cmd key s
+msg Jackal wakes up!
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 54 mux=8 muy=5 movement=0 msleeping=0
+hero umovement=0
+call m_move 54 after=0
+mon 54 x=9 y=4 mtrack=[[10,5],[0,0],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg Rex wakes up!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:806
+msg Rex just misses!
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=65 @moveloop_core allmain.c:360
+mon 54 movement=12
+mon 52 mux=8 muy=5 msleeping=0
+hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+cmd key s
+msg You already found a monster.  Use 'm' prefix to force another search.

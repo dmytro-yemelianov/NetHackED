@@ -51,6 +51,7 @@ The initial counts above are historical. The checked-in parity summary has chang
 | v0.5.1 | M2 closeout ([PR #30](https://github.com/dmytro-yemelianov/NetHackED/pull/30)): fainting and C's hunger state with Weak's Str loss; exercise at monster-hit sites; occupation interrupts; life saving's helplessness; ghost and priest killers; valuables in the score; `fixup_death`; the dumplog's end time. Each part still missing is assigned to a later milestone. |
 | v0.6.0 | M3 equipment ([PR #32](https://github.com/dmytro-yemelianov/NetHackED/pull/32)): C's properties (`u.uprops`) and worn slots; armor, rings and amulets with C's delays and effects; wielding, two weapons and the quiver; weapon skills and `#enhance`; throwing and firing (`dothrow.c`); encumbrance; C's starting kits. Parity 84 → 122 ✅ of 543. |
 | v0.7.0 | M4 identification and items ([PR #33](https://github.com/dmytro-yemelianov/NetHackED/pull/33)): looks shuffled for each game and what the hero knows of each object; C's names (`xname`, `doname`) with articles, plurals and their Ukrainian forms; objects created as `mksobj` and `mkobj` create them; stacks, letters and weights of the pack; the wishing parser; scrolls, potions, wands and the altar that identify; `\`, the backtick, `I`, `C`, `#name`, `#adjust`, the pick-up menu; questions inside an action; the tty menu window in the terminal and the browser, with touch controls. Parity 122 → 131 ✅ of 543. |
+| v0.8.0 | M5a living monsters, part 1 ([PR #34](https://github.com/dmytro-yemelianov/NetHackED/pull/34)): the monsters' turn as C's (`movemon`, `dochug`, `m_move`); birth with groups, weapons and inventory; death, corpses, drops and `grow_up`; migration between levels; C's sight with the `I` of an unseen monster and mimics that give nothing away; the pet's `makedog`, `dog_move`, eating and apport, with a pet picker and `C` in both frontends; the turn replay of C's monster traces, 881 commands draw by draw. 6 of the 36 exit rows ✅, 30 🟡 moved on to M5b–M8 (owner, 2026-12-18) |
 
 ## Milestones
 
@@ -136,6 +137,20 @@ Golden fingerprints are updated on purpose; the pull request lists each cause.
 ### M5 — Living monsters · XL
 
 **Goal.** Monsters act like NetHack monsters.
+
+**Three releases** (owner, 2026-12-13): M5 is too much for one release. The
+C lines are counted over whole functions of the C source. The
+[call clusters](parity/call-clusters.md) showed 17,870 when M5 was split, because
+they hold only functions that draw, print or ask and leave out those the engine
+cites; the page counts what is still open, so its figure falls as the releases land.
+
+| Release | Part | What it holds | C lines |
+|---|---|---|---:|
+| v0.8.0 | [M5a](superpowers/specs/2026-12-13-m5a-monsters-design.md) | how monsters move, wake, appear and grow; what the hero sees; the pet | 16,239 |
+| v0.9.0 | M5b | monsters' attacks, their use of items, the Wizard of Yendor | 14,914 |
+| v0.10.0 | M5c | shops, vault guards, temple priests | 7,874 |
+
+Each part has its own specification, plan, branch review and pull request.
 
 **Scope:**
 - monster speed and regeneration;

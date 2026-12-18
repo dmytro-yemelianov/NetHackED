@@ -11,6 +11,9 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plan"))
 import call_clusters as cc  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import milestones  # noqa: E402
+
 BIG = {"functions": 100, "lines": 10000, "draws": 100, "messages": 100}
 
 
@@ -273,6 +276,55 @@ class PageTests(Base):
         self.assertIn("named mechanics functions: 5", text)
         self.assertIn("elsewhere: ping -> M2-", text)
         self.assertIn("shared (U-", text)  # a callee no card names
+
+
+class M5PartsTests(Base):
+    """M5 ships as three parts: files `2026-12-13-m5a-monsters.md`, lanes of new names."""
+
+    PLAN5 = ("### Task S1: Monsters (Opus, lane `monsters`)\n\n- [ ] Sheet `doa`.\n"
+             "### Task A1: API (Sonnet, lane `agent`)\n\n- [ ] Sheet `ping`.\n")
+
+    def test_label_keeps_the_part_letter(self):
+        self.assertEqual(cc.plan_label("docs/x/2026-12-13-m5a-monsters.md"), "M5A")
+        self.assertEqual(cc.plan_label("2026-12-11-m3-equipment.md"), "M3")
+
+    def test_plans_are_found_by_name_and_sorted_by_milestone_and_part(self):
+        d = self.tmp / "docs" / "superpowers" / "plans"
+        d.mkdir(parents=True)
+        for n in ("2026-12-13-m5b-x.md", "2026-12-13-m5a-monsters.md", "2026-12-11-m4-i.md", "2026-12-09-m1-c.md", "2026-10-04-old.md"):
+            (d / n).write_text("# p\n")
+        self.assertEqual([p.name for p in milestones.plans(self.tmp)],
+                         ["2026-12-11-m4-i.md", "2026-12-13-m5a-monsters.md", "2026-12-13-m5b-x.md"])
+
+    def test_a_new_lane_that_names_functions_stops_with_the_line_to_change(self):
+        (self.tmp / "2026-12-13-m5a-monsters.md").write_text(self.PLAN5)
+        with self.assertRaises(SystemExit) as e:
+            cc.calibrate([self.tmp / "2026-12-13-m5a-monsters.md"], self.index)
+        msg = str(e.exception)
+        self.assertIn("lane `monsters`", msg)
+        self.assertIn(f"call_clusters.py:{cc.source_line('ENGINE_LANES')}", msg)
+        self.assertGreater(cc.source_line("ENGINE_LANES"), 0)
+
+    def test_once_the_lane_is_listed_the_plan_counts(self):
+        (self.tmp / "2026-12-13-m5a-monsters.md").write_text(self.PLAN5)
+        with mock.patch.object(cc, "ENGINE_LANES", cc.ENGINE_LANES | {"monsters"}):
+            rows, _ = cc.calibrate([self.tmp / "2026-12-13-m5a-monsters.md"], self.index)
+        self.assertEqual([r[1] for r in rows], ["S1"])
+
+    def test_an_unlisted_plan_with_an_x_task_that_names_functions_stops(self):
+        name = "2026-12-13-m5b-x.md"
+        (self.tmp / name).write_text("### Task X0: Seams (Sonnet, lane `sim`)\n\n- [ ] Sheet `doa`.\n")
+        with self.assertRaises(SystemExit) as e:
+            cc.calibrate([self.tmp / name], self.index)
+        self.assertIn(f"call_clusters.py:{cc.source_line('NOT_A_SLICE')}", str(e.exception))
+        self.assertIn('"2026-12-13-m5b"', str(e.exception))
+        with mock.patch.object(cc, "NOT_A_SLICE", dict(cc.NOT_A_SLICE, **{"2026-12-13-m5b": set()})):
+            rows, _ = cc.calibrate([self.tmp / name], self.index)
+        self.assertEqual([r[1] for r in rows], ["X0"])
+
+    def test_the_committed_plans_pass_the_checks(self):
+        for p in cc.PLANS:
+            cc.check_lanes(p, cc.plan_tasks(p.read_text(), cc.load_index()))
 
 
 if __name__ == "__main__":

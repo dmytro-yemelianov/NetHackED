@@ -11,7 +11,8 @@
 //!  "hp":5, "level":3}
 //! ```
 //!
-//! An item may also set C's knowledge bits, each default true (the staged
+//! A monster may also be `sleeping`, `tame`, `hidden`, `fleeing` (turns), have a
+//! `disguise` or a `weapon` (`stage_monster.rs`). An item may also set C's knowledge bits, each default true (the staged
 //! state): `known`, `dknown`, `bknown`, and `type_known` for its type
 //! (`oc_name_known`, shared by every object of the type).
 //!
@@ -32,6 +33,7 @@ use serde::Deserialize;
 
 use crate::observation::GameObservation;
 use crate::session::AgentSession;
+use crate::stage_monster::{add_monster, check_monster, StageMonster};
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -82,18 +84,6 @@ struct StageItem {
 struct StageProp {
     prop: String,
     timeout: Option<u32>,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct StageMonster {
-    name: String,
-    #[serde(default)]
-    dx: i32,
-    #[serde(default)]
-    dy: i32,
-    #[serde(default)]
-    peaceful: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -247,6 +237,7 @@ impl AgentSession {
             if !w.level.is_passable(at) || busy || taken.contains(&at) {
                 return Err(format!("no room for '{}' at ({}, {})", m.name, m.dx, m.dy));
             }
+            check_monster(w, m)?;
             taken.push(at);
         }
         if let Some(sk) = &st.skills {
@@ -282,7 +273,8 @@ impl AgentSession {
         }
         set_vitals(w, st.level, st.hp);
         for m in &st.monsters {
-            add_monster(w, m)?;
+            let at = offset(w.hero_coord(), m.dx, m.dy).ok_or("off the map")?;
+            add_monster(w, m, at)?;
         }
         w.update_memory();
         if let Some(q) = &st.question {
@@ -455,21 +447,6 @@ fn set_vitals(w: &mut SimulationWorld, level: Option<u32>, hp: Option<u32>) {
             p.max_hp = hp as _;
         }
     }
-}
-
-/// One staged monster, placed from the hero's cell.
-fn add_monster(w: &mut SimulationWorld, m: &StageMonster) -> Result<(), String> {
-    let here = w.hero_coord();
-    let at = offset(here, m.dx, m.dy).ok_or("off the map")?;
-    // A fixed stream of its own: the world's RNG is not touched.
-    let mut rng = nethacked_sim::default_rng();
-    let mut rec = w
-        .ruleset
-        .create_monster_record(&m.name, at, &mut rng)
-        .ok_or_else(|| format!("unknown monster '{}'", m.name))?;
-    rec.is_peaceful = m.peaceful;
-    w.arena.spawn_actor(rec);
-    Ok(())
 }
 
 fn offset(c: Coord, dx: i32, dy: i32) -> Option<Coord> {

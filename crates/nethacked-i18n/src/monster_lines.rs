@@ -1,0 +1,22 @@
+//! The lines of what monsters do (M5a), one file per lane: `create` for a
+//! monster that comes into being, `gear` for what they wear and wield, `meal`
+//! for what they pick up and eat, `turn` for their turn, `pets` for pets,
+//! `fight` for monsters against monsters and for what the hero finds when she
+//! attacks or searches.
+
+mod create;
+mod death;
+mod fight;
+mod gear;
+mod meal;
+mod pets;
+mod travel;
+mod turn;
+
+pub use create::Near;
+pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
+pub use fight::{Futile, MimicLook};
+pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
+pub use meal::{Fading, MealGift, MealSound};
+pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
+pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

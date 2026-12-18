@@ -282,7 +282,7 @@ fn stack_question(
         Messages::instead_question(stack, quan != 1 || pair_of(w, id), loc)
     };
     if ynq(cmd, question, answers)? != 'y' {
-        // not modelled: a shopkeeper's unpaid weapon (C `Shk_Your`, M5)
+        // not modelled: a shopkeeper's unpaid weapon (C `Shk_Your`, M5c)
         let line = Messages::stack_stays(stack, name, quan, loc);
         return Ok(Choice::Keep(Plan::Tell(vec![line])));
     }
@@ -338,13 +338,13 @@ fn form(w: &SimulationWorld) -> Option<&MonsterDef> {
 
 /// C `cantwield(gy.youmonst.data)`: no hands, or very small.
 fn cantwield(w: &SimulationWorld) -> bool {
-    form(w).is_some_and(|d| d.has_flag("nohands") || d.size < MonsterSize::Small)
+    form(w).is_some_and(|d| nethacked_data::mondata::nohands(d) || d.size < MonsterSize::Small)
 }
 
 /// C `ok_to_throw` before any prompt. Not modelled: `notake` forms (M7).
 // C: dothrow.c ok_to_throw
 fn ok_to_throw(w: &SimulationWorld) -> bool {
-    let nohands = form(w).is_some_and(|d| d.has_flag("nohands"));
+    let nohands = form(w).is_some_and(nethacked_data::mondata::nohands);
     !nohands && !w.loaded_too_much()
 }
 

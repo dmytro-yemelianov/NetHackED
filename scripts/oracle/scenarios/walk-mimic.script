@@ -1,0 +1,14 @@
+; walk-mimic: the hero walks into two mimics that pretend to be boulders and strikes them (stumble_onto_mimic, that_is_a_mimic, seemimic)
+@want ^msg (Wait!  That's an? [\w -]*mimic!|That [\w -]+ is an? [\w -]*mimic!)
+@turns
+@calls m_move
+@cap 800
+@timeout 60
+setup
+probe
+log on
+keys lFlFlFl
+keys ulllk
+repeat 8 keys FkFk
+log off
+probe

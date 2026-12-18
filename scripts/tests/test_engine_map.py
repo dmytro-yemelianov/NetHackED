@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# reads: crates/
 """Tests for scripts/plan/engine_map.py, on the tree it is run in and on a small fixture tree."""
 import contextlib
 import io
@@ -76,8 +77,23 @@ class RealTree(unittest.TestCase):
             self.assertRegex(sec, r"\n    - `crates/\S+:\d+` ", name)
 
     def test_caller_cap(self):
+        # the cap is per counterpart: count the callers under each `- `crates/...` line
         sec = section(self.text, "setworn")
-        self.assertLessEqual(len(re.findall(r"^    - `crates/", sec, re.M)), em.CALLER_CAP)
+        counts, n = [], None
+        for line in sec.splitlines():
+            if line.startswith("- `crates/"):
+                if n is not None:
+                    counts.append(n)
+                n = 0
+            elif line.startswith("    - `crates/") and n is not None:
+                n += 1
+            elif line.startswith("### ") and n is not None:
+                counts.append(n)
+                n = None
+        if n is not None:
+            counts.append(n)
+        self.assertTrue(counts)
+        self.assertLessEqual(max(counts), em.CALLER_CAP)
 
     def test_deterministic(self):
         self.assertEqual(run("--functions", "find_ac,setworn,use_skill"), self.text)
@@ -210,6 +226,88 @@ class Fixture(unittest.TestCase):
 
     def test_unknown_function(self):
         self.assertIn("not a C function", run("--root", self.root, "--functions", "nosuchfn"))
+
+
+def c_fn(name, *calls):
+    return f"void\n{name}(void)\n{{\n" + "".join(f"    {c};\n" for c in calls) + "}\n\n"
+
+
+class Callees(unittest.TestCase):
+    """The callee, caller and candidate sections, on a tree whose index does not know u.c."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+        make_tree(self.root, LIB)
+        r = Path(self.root)
+        (r / "NetHack-5.0.0/include").mkdir()
+        (r / "NetHack-5.0.0/include/z.h").write_text("#define FN_MACRO(x) ((x) + 1)\n#define PLAIN 3\n")
+        (r / "NetHack-5.0.0/src/u.c").write_text(
+            c_fn("bodyonly", "lonely()", "named_fn()", "FN_MACRO(1)", 'Sprintf(buf, "x")', "rn2(3)", "strcmp(a, b)",
+                 "if (Underwater) lonely()")
+            + c_fn("named_fn") + c_fn("many", *[f"f{i:02d}()" for i in range(45)])
+            + "".join(c_fn(f"f{i:02d}") for i in range(45))
+            + c_fn("target") + "".join(c_fn(f"user{i:02d}", "target()") for i in range(17)))
+        with open(r / "crates/x/src/lib.rs", "a") as fh:
+            fh.write("pub fn named_fn() {}\npub fn fn_macro() {}\npub enum Where {\n    Underwater,\n}\n"
+                     "pub fn f01() {}\n")
+        subprocess.run(["git", "add", "-A"], cwd=r, check=True)
+        patch = mock.patch.dict(os.environ, {"NETHACK_SRC": str(r / "NetHack-5.0.0")})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def sec(self, name):
+        return section(run("--root", self.root, "--functions", name), name)
+
+    def test_callee_only_the_c_body_shows(self):
+        sec = self.sec("bodyonly")
+        self.assertIn("- `lonely` (t.c:2): `crates/x/src/lib.rs:9` fn `helper`", sec)  # not in the index's calls
+        self.assertIn("- `named_fn` (u.c:", sec)
+
+    def test_callee_by_name_and_macro(self):
+        sec = self.sec("bodyonly")
+        self.assertRegex(sec, r"- `named_fn` \(u\.c:\d+\): `crates/x/src/lib\.rs:\d+` fn `named_fn` \(by name\)")
+        self.assertIn("- `FN_MACRO` (macro, include/z.h:1): none", sec)  # no Rust by that name, no mapping
+        for left_out in ("Sprintf", "rn2", "strcmp", "PLAIN"):
+            self.assertNotIn(f"`{left_out}`", sec.split("### C globals")[0])
+
+    def test_c_callers_the_index_lacks(self):
+        sec = self.sec("lonely").split("### C callees")[0]
+        self.assertIn("- `cited` (t.c:11): ", sec)
+        self.assertIn("- `unindexed` (t.c:17,18): ", sec)  # in no index
+        self.assertIn("- `bodyonly` (u.c:", sec)
+        self.assertNotIn("- `lonely` (", sec)
+
+    def test_caps(self):
+        many = self.sec("many")
+        self.assertEqual(len(re.findall(r"^- `f\d\d` ", many, re.M)), em.CALLEE_CAP)
+        self.assertIn("- ... 5 more callees", many)
+        target = self.sec("target").split("### C callees")[0]
+        self.assertEqual(len(re.findall(r"^- `user\d\d` ", target, re.M)), em.CALLER_CAP)
+        self.assertIn("- ... 2 more callers", target)
+
+    def test_candidate_for_an_unmapped_name(self):
+        sec = self.sec("bodyonly")
+        self.assertIn("`Underwater`", sec.split("- candidates")[0])
+        self.assertIn("  - `FN_MACRO()`: `crates/x/src/lib.rs:16` fn `fn_macro` (by name)", sec)
+        self.assertRegex(sec, r"places to look, not mappings\n(?:  - .*\n)*  - `Underwater`: `crates/x/src/lib\.rs:\d+` member `Underwater` \(by name\)")
+
+    def test_places_are_ordered_same_name_first_sim_then_others_tests_last(self):
+        r = Path(self.root)
+        (r / "NetHack-5.0.0/src/u.c").write_text((r / "NetHack-5.0.0/src/u.c").read_text()
+                                                 + c_fn("ordered_fn") + c_fn("orderer", "ordered_fn()"))
+        for rel, text in (("crates/x/src/a.rs", "// C: u.c ordered_fn\nfn zz_other() {}\n"),
+                          ("crates/nethacked-sim/src/b.rs", "// C: u.c ordered_fn\nfn sim_user() {}\n"),
+                          ("crates/y/src/c.rs", "pub fn ordered_fn() {}\n"),
+                          ("crates/x/tests/t.rs", "// C: u.c ordered_fn\nfn a_test() {}\n")):
+            (r / rel).parent.mkdir(parents=True, exist_ok=True)
+            (r / rel).write_text(text)
+        subprocess.run(["git", "add", "-A"], cwd=r, check=True)
+        line = next(l for l in self.sec("orderer").splitlines() if l.startswith("- `ordered_fn`"))
+        order = re.findall(r"fn `(\w+)`", line)
+        self.assertEqual(order, ["ordered_fn", "sim_user", "zz_other"])
+        self.assertIn("(+1 more)", line)  # the test is the fourth
 
 
 if __name__ == "__main__":

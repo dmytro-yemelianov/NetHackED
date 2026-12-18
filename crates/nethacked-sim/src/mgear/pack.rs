@@ -1,0 +1,187 @@
+//! What a monster carries: what comes into its pack and what leaves it (C
+//! steal.c `mpickobj`, mkobj.c `add_to_minv`, worn.c `extract_from_minvent`,
+//! do.c `obj_no_longer_held`).
+
+use nethacked_arena::{ActorId, HowLost, ItemId, ItemLocation};
+use nethacked_data::props::intrinsic::I_SPECIAL;
+use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_types::{AttackType, Buc};
+
+use crate::events::GameEvent;
+use crate::world::SimulationWorld;
+
+impl SimulationWorld {
+    /// C `mpickobj(mtmp, otmp)`: the monster takes `otmp`, which the caller
+    /// has taken from where it was. If no pet takes it and the hero does not
+    /// see that, she loses track of what she knew of it. True when the object
+    /// merged into a stack the monster carries (and is gone).
+    // C: steal.c mpickobj
+    pub fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        // gt.thrownobj and gk.kickedobj: the throw reads what this returns.
+        // An unpaid item can be on the floor; if a monster picks it up, take
+        // it off the shop bill.
+        self.off_the_bill(obj);
+        // don't want hidden light source inside the monster; assumes that
+        // engulfers won't have external inventories; whirly monsters cause the
+        // light to be extinguished rather than letting it shine through
+        let engulfer = self
+            .ruleset
+            .monster_for_actor(&self.arena.actors[mon])
+            .is_some_and(|d| d.attacks.iter().any(|a| a.at == AttackType::Engulf));
+        // not modelled: "%s out.", the light that goes out around an engulfed
+        // hero (steal.c:650, M5b)
+        let snuff_otmp = engulfer && self.arena.items[obj].obj.lamplit;
+        // not modelled: no_charge = 0, the goods of the hero in a shop (M5c)
+        // some object handling is only done if mtmp isn't a pet
+        if !self.arena.actors[mon].is_tame {
+            // not modelled: u.ustuck, whom she feels (M5b)
+            if !self.canseemon(&self.arena.actors[mon]) {
+                self.unknow_object(obj);
+            }
+            // if thrown, now stolen; if previously stolen, stays stolen; if
+            // previously dropped, now forgotten
+            let item = &mut self.arena.items[obj];
+            item.obj.how_lost = match item.obj.how_lost {
+                HowLost::Thrown => HowLost::Stolen,
+                HowLost::Dropped => HowLost::None,
+                other => other,
+            };
+        }
+        // Must do carrying effects on object prior to add_to_minv()
+        self.carry_obj_effects(obj);
+        let freed_otmp = self.add_to_minv(mon, obj, events);
+        // and we had to defer this until object is in mtmp's inventory
+        // C: snuff_light_source(mtmp->mx, mtmp->my), which leaves an artifact lit
+        if snuff_otmp && !freed_otmp && !self.artifact_light(obj) {
+            self.arena.items[obj].obj.lamplit = false;
+        }
+        freed_otmp
+    }
+
+    /// C `subfrombill` for what a monster takes: the object and what is in it
+    /// are no longer on the bill.
+    // C: part of mpickobj (steal.c:641)
+    fn off_the_bill(&mut self, obj: ItemId) {
+        if self.is_unpaid(obj) {
+            self.remove_unpaid(obj);
+        }
+        for inner in self.arena.items_in_container(obj) {
+            self.off_the_bill(inner);
+        }
+    }
+
+    /// C `carry_obj_effects(obj)`: cursed figurines can spontaneously
+    /// transform when carried.
+    // C: invent.c carry_obj_effects
+    pub fn carry_obj_effects(&mut self, obj: ItemId) {
+        let cursed = self.arena.items[obj].buc == Buc::Cursed;
+        if self.otyp(obj) != Some(K::FIGURINE) || !cursed {
+            return;
+        }
+        if self
+            .corpsenm(obj)
+            .is_some_and(|m| !self.dead_species(m, true))
+        {
+            // C: timeout.c attach_fig_transform_timeout, rnd(9000) + 200 turns
+            // not modelled: the timer FIG_TRANSFORM itself (M6)
+            self.rnd(9000);
+        }
+    }
+
+    /// C `add_to_minv(mon, obj)`: into a stack the monster carries (true, and
+    /// `obj` is gone) or to the head of its pack.
+    // C: mkobj.c add_to_minv
+    pub fn add_to_minv(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        // merge if possible
+        for otmp in self.minvent(mon) {
+            if self.merged(otmp, obj, events) {
+                return true; // obj merged and then free'd
+            }
+        }
+        // else insert; don't bother forcing it to end of chain
+        self.arena.set_location(obj, ItemLocation::CarriedBy(mon));
+        false
+    }
+
+    /// C `extract_from_minvent(mon, obj, do_extrinsics, silently)`: `obj`
+    /// leaves the pack, and the hand or the slot it was in; it is free
+    /// (`Limbo`) and the caller places it.
+    // C: worn.c extract_from_minvent
+    pub fn extract_from_minvent(
+        &mut self,
+        mon: ActorId,
+        obj: ItemId,
+        do_extrinsics: bool,
+        silently: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let unwornmask = self.arena.items[obj].obj.owornmask;
+        if self.arena.items[obj].location != ItemLocation::CarriedBy(mon) {
+            // C: impossible
+            debug_assert!(false, "extract_from_minvent: object not in minvent");
+            return;
+        }
+        // handle gold dragon scales (lit when worn) before clearing owornmask
+        // because artifact_light() expects that to be W_ARM
+        let lit = self.arena.items[obj].obj.lamplit && self.artifact_light(obj);
+        if unwornmask & WornMask::W_ARM.bits() != 0 && lit {
+            self.end_artifact_light(obj);
+        }
+        // C: obj_extract_self; owornmask goes with it
+        self.arena.set_location(obj, ItemLocation::Limbo);
+        if unwornmask != 0 {
+            let m = &self.arena.actors[mon];
+            if !m.is_dead && m.hp > 0 && do_extrinsics {
+                self.update_mon_extrinsics(mon, obj, false, silently, events);
+            }
+            self.arena.actors[mon].mon.misc_worn_check &= !unwornmask;
+            // give monster a chance to wear other equipment on its next move
+            // instead of waiting until it picks something up
+            self.check_gear_next_turn(mon);
+        }
+        self.obj_no_longer_held(obj);
+        if unwornmask & WornMask::W_WEP.bits() != 0 {
+            self.mwepgone(mon, events); // unwields and sets weapon_check to NEED_WEAPON
+        }
+    }
+
+    /// C `m_lose_armor(mon, obj, polyspot)`: `mon` takes off a piece of armor
+    /// and drops it.
+    // C: worn.c m_lose_armor
+    pub fn m_lose_armor(
+        &mut self,
+        mon: ActorId,
+        obj: ItemId,
+        _polyspot: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.extract_from_minvent(mon, obj, true, false, events);
+        self.place_object(obj, self.arena.actors[mon].coord);
+        // not modelled: bypass_obj of a polymorph that should leave it (M7);
+        // newsym, the map is drawn every step
+    }
+
+    /// C `check_gear_next_turn(mon)`: `I_SPECIAL` in `misc_worn_check` tells
+    /// `mon` to look at its gear again at the start of its next move.
+    // C: mon.c check_gear_next_turn
+    pub fn check_gear_next_turn(&mut self, mon: ActorId) {
+        self.arena.actors[mon].mon.misc_worn_check |= I_SPECIAL;
+    }
+
+    /// C `obj_no_longer_held(obj)`: a crysknife that nobody holds becomes a
+    /// worm tooth; a fixed one does so one time in ten.
+    // C: do.c obj_no_longer_held
+    pub fn obj_no_longer_held(&mut self, obj: ItemId) {
+        for inner in self.arena.items_in_container(obj) {
+            self.obj_no_longer_held(inner);
+        }
+        if self.otyp(obj) != Some(K::CRYSKNIFE) {
+            return;
+        }
+        if !self.arena.items[obj].proofed || self.rn2(10) == 0 {
+            // not modelled: costly_alteration of the shop's goods (M5c)
+            self.set_otyp(obj, K::WORM_TOOTH);
+            self.arena.items[obj].proofed = false;
+        }
+    }
+}

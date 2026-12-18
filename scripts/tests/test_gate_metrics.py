@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Tests of scripts/plan/gate_metrics.py on a temporary repository and a small cargo test log."""
+import importlib.util
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("gate_metrics", REPO / "scripts" / "plan" / "gate_metrics.py")
+gm = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gm)
+
+BEFORE_A = """\
+#[test]
+fn keeps() {}
+
+#[test]
+fn goes_away() {
+    assert_eq!(1, 1);
+}
+
+#[test]
+fn moves() {}
+
+#[test]
+fn will_be_ignored() {}
+"""
+AFTER_A = """\
+#[test]
+fn keeps() {}
+
+#[test]
+#[ignore]
+fn will_be_ignored() {}
+"""
+AFTER_B = """\
+#[test]
+fn moves() {}
+"""
+
+LOG = """\
+   Compiling x v0.1.0
+     Running unittests src/lib.rs (target/debug/deps/nethacked_sim-0123456789abcdef)
+
+running 3 tests
+test a::fast ... ok
+test a::broken ... FAILED
+test a::other ... ok
+
+failures:
+    a::broken
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/golden_tests.rs (target/debug/deps/golden_tests-fedcba9876543210)
+
+running 2 tests
+test golden_run ... ok
+test golden_two ... ok
+dog_move: 120 calls, 118 agreed, held back by {}
+postmov: 40 calls, 40 agreed, held back []
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.25s
+
+   Doc-tests nethacked_sim
+
+running 1 test
+test src/lib.rs - f (line 3) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+"""
+
+
+def run(cwd, *args):
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@t")
+    return subprocess.run(["git", "-C", cwd, *args], check=True, capture_output=True, text=True, env=env).stdout
+
+
+class GateMetrics(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = self.tmp.name
+        run(self.root, "init", "-q", "-b", "main")
+        (Path(self.root) / "a.rs").write_text(BEFORE_A)
+        run(self.root, "add", "-A")
+        run(self.root, "commit", "-qm", "base")
+        run(self.root, "tag", "gate-1")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_removed_test_an_ignored_test_and_a_moved_test(self):
+        (Path(self.root) / "a.rs").write_text(AFTER_A)
+        run(self.root, "add", "-A")
+        run(self.root, "commit", "-qm", "fix: tidy the tests")
+        (Path(self.root) / "b.rs").write_text("")
+        run(self.root, "add", "-A")
+        run(self.root, "commit", "-qm", "test: an empty file")
+        run(self.root, "tag", "head")
+        self.assertEqual(gm.count_at(self.root, "gate-1"), (4, 0))
+        self.assertEqual(gm.count_at(self.root, "head"), (2, 1))
+        ch = gm.between(self.root, "gate-1", "head")
+        self.assertEqual(len(ch), 1)
+        sha, subject, removed, ignored = ch[0]
+        self.assertEqual(subject, "fix: tidy the tests")
+        # `moves` is gone from a.rs and added nowhere: it is removed as well as `goes_away`
+        self.assertEqual(sorted(n for _, n in removed), ["goes_away", "moves"])
+        self.assertEqual([n for _, n in ignored], ["will_be_ignored"])
+
+    def test_a_test_moved_to_another_file_in_one_commit_is_not_removed(self):
+        (Path(self.root) / "a.rs").write_text(AFTER_A.replace("#[ignore]\n", "") + "\n#[test]\nfn goes_away() {}\n")
+        (Path(self.root) / "b.rs").write_text(AFTER_B)
+        run(self.root, "add", "-A")
+        run(self.root, "commit", "-qm", "split: move")
+        run(self.root, "tag", "head")
+        ch = gm.between(self.root, "gate-1", "head")
+        self.assertEqual(ch, [])
+
+    def test_the_log_by_binary(self):
+        bins, agree = gm.parse_log(LOG)
+        self.assertEqual([b["name"] for b in bins], ["nethacked_sim", "golden_tests", "doc-tests nethacked_sim"])
+        self.assertEqual(bins[0]["failed"], ["a::broken"])
+        self.assertEqual(bins[0]["tests"], 3)
+        self.assertEqual(bins[1]["secs"], 31.25)
+        self.assertEqual(agree, [("dog_move", 120, 118), ("postmov", 40, 40)])
+        text, _, _ = gm.log_section(LOG)
+        self.assertIn("`nethacked_sim` (1): `a::broken`", text)
+        self.assertIn("32 s in all", text)
+        self.assertLess(text.index("golden_tests"), text.index("| `nethacked_sim` |"))
+        self.assertIn("| dog_move | 120 | 118 | 98% |", text)
+
+    def test_the_stamps_of_check_all(self):
+        d = Path(self.root) / ".git" / "nethacked-checked"
+        d.mkdir()
+        (d / "abcdef0123456789").write_text("2026-12-14T10:00\nfmt 3s\ntests 200s\n")
+        rows = gm.stamps(self.root)
+        self.assertEqual(rows, [("abcdef01", "2026-12-14T10:00", 2, 203.0)])
+
+
+    def test_the_outcome_table_gives_dollars_per_1000_c_lines(self):
+        with tempfile.TemporaryDirectory() as d:
+            sub = Path(d) / "s" / "subagents"
+            sub.mkdir(parents=True)
+            line = {"type": "assistant", "timestamp": "2026-12-12T08:00:00Z", "message": {
+                "id": "m1", "model": "claude-sonnet-5-5", "content": [{"type": "text", "text": "ok"}],
+                "usage": {"input_tokens": 0, "cache_read_input_tokens": 1_000_000, "output_tokens": 0}}}
+            (sub / "agent-a.jsonl").write_text(json.dumps(line))
+            (sub / "agent-a.meta.json").write_text(json.dumps({"description": "M5 batch Walk: W1"}))
+            plan = Path(d) / "plan.md"
+            plan.write_text("### Task W1: walk\n")
+            gm.card_lines = lambda root, plan, card: 500
+            gm.stubs_left = lambda root, plan: {}
+            out = gm.outcome_section(d, str(plan), str(sub))
+        self.assertIn("| M5 batch Walk: W1 | W1 | 500 | 0 | 0 | 0.1 | 0.2 |", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

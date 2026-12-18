@@ -75,7 +75,23 @@ class Apply(unittest.TestCase):
         self.assertIn("| 🟡 PARTIAL | low.rs | really lower |", self.table())
         again = self.report("c.md", '- hero.md "Potions" -> 🟡 | first | first.rs')
         later = self.report("d.md", '- hero.md "Potions" -> done | second | second.rs')
-        self.assertEqual(self.run_tool(again, later).returncode, 0)
+        self.assertEqual(self.run_tool(again, later, "--later-wins").returncode, 0)
+        self.assertIn("| Potions | quaff | ✅ PRESENT | second.rs | second |", self.table())
+
+    def test_two_reports_on_one_row_are_refused_unless_later_wins(self):
+        a = self.report("c.md", '- hero.md "Potions" -> 🟡 | first | first.rs')
+        b = self.report("d.md", '- hero.md "Potions" -> done | second | second.rs')
+        before = self.table()
+        r = self.run_tool(a, b)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Potions: written by c.md:4 and d.md:4", r.stderr)
+        self.assertEqual(self.table(), before)
+        # other rows of the same two reports are no clash
+        c = self.report("e.md", '- hero.md "Scrolls" -> done | s | s.rs')
+        self.assertEqual(self.run_tool(a, c).returncode, 0)
+        # the same report twice is no second report
+        self.assertEqual(self.run_tool(c, c).returncode, 0)
+        self.assertEqual(self.run_tool(a, b, "--later-wins").returncode, 0)
         self.assertIn("| Potions | quaff | ✅ PRESENT | second.rs | second |", self.table())
 
     def test_refuses_and_writes_nothing(self):
@@ -97,6 +113,16 @@ class Apply(unittest.TestCase):
             self.assertIn(why, r.stderr, bad)
             self.assertIn("bad.md:", r.stderr)
             self.assertEqual(self.table(), before, bad)
+
+    def test_a_report_with_a_map_section_passes_check(self):
+        p = self.dir / "k6.md"
+        p.write_text('text\n\nrows:\n- hero.md "Potions" -> done | n | e\n\ngaps:\n- x\n\n'
+                     "map:\n- Underwater -> self.hero.underwater (crates/a/src/b.rs underwater)\n\n"
+                     "strings: none\nhandoff:\n- x\n")
+        r = self.run_tool(str(p), "--check")
+        self.assertNotIn("cannot parse", r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1: the change is pending
+        self.assertIn("Potions", r.stdout)
 
     def test_row_line_number_is_the_report_line(self):
         report = self.report("n.md", '- hero.md "Nope" -> done | n | e')

@@ -314,7 +314,9 @@ impl SimulationWorld {
         let lower = pkiller.to_ascii_lowercase();
         let has_article = ["the ", "an ", "a "].iter().any(|a| lower.starts_with(a));
         match self.ruleset.monster(pkiller) {
-            Some(d) if d.is_unique && !d.has_flag("pname") => Killer::by(format!("the {pkiller}")),
+            Some(d) if d.is_unique && !nethacked_data::mondata::type_is_pname(d) => {
+                Killer::by(format!("the {pkiller}"))
+            }
             Some(d) if d.is_unique => Killer::by(pkiller),
             _ if has_article => Killer::by(pkiller),
             _ => Killer::an(pkiller),
@@ -369,15 +371,6 @@ impl SimulationWorld {
                 name: killer.clone(),
             };
             events.extend(self.end_game(EndHow::Died, killer));
-        }
-    }
-
-    /// C `mondead`'s `mvitals[mndx].died` count (mon.c), at most 255.
-    pub(crate) fn record_monster_death(&mut self, victim: &ActorRecord) {
-        let id = self.ruleset.monster_for_actor(victim).and_then(|d| d.id);
-        if let (false, Some(id)) = (victim.is_player, id) {
-            let died = self.ending.died.entry(id).or_insert(0);
-            *died = died.saturating_add(1);
         }
     }
 

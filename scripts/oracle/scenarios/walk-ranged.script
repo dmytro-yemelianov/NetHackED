@@ -1,0 +1,13 @@
+; walk-ranged: an Uruk-hai with a bow and arrows and a hobbit with a sling and flint stones keep their distance (m_balks_at_approaching,
+; preferredrange); a hill orc with daggers lines up (m_lined_up, lined_up, linedup)
+@want ^msg The (hobbit|Uruk-hai|hill orc) (shoots|throws) 
+@seed 633363936
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 30 keys ms
+log off
+probe

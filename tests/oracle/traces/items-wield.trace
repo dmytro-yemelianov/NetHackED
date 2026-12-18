@@ -1,0 +1,683 @@
+# scenario: items-wield
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/03
+# Dx: 12
+# Co: 18
+# In: 9
+# Wi: 7
+# Ch: 11
+# hp: 120
+# hpmax: 120
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: items-wield.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2525076618
+# now: 1797163200
+# end-St: 18/03
+# end-Dx: 12
+# end-Co: 18
+# end-In: 9
+# end-Wi: 7
+# end-Ch: 11
+# end-hp: 59
+# end-hpmax: 120
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 26
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:99 99:98 146:147 147:146 159:160 160:162 162:159 166:170 167:168 168:171 169:166 170:172 171:169 172:167 173:187 174:183 175:186 176:198 177:191 178:173 179:195 180:175 181:193 182:188 183:180 184:200 185:197 186:179 187:178 188:189 189:199 190:181 191:190 193:194 194:184 195:174 196:182 197:177 198:185 199:196 200:176 201:209 202:204 203:207 204:201 205:211 206:210 207:206 208:205 209:208 210:202 211:203 297:301 298:308 299:297 300:305 301:299 302:312 303:304 304:321 305:302 307:303 308:318 309:310 310:298 311:319 312:311 313:307 314:317 315:300 316:315 317:320 318:316 319:309 320:314 321:313 323:341 324:330 325:331 326:324 327:333 328:337 329:352 330:355 331:336 332:362 333:344 334:353 335:326 336:357 337:342 338:348 340:349 341:345 342:323 343:354 344:332 345:356 346:328 347:335 348:359 349:351 350:360 351:334 352:361 353:350 354:327 355:325 356:340 357:363 359:347 360:338 361:343 362:329 363:346 366:396 367:380 368:372 369:377 370:374 371:395 372:381 373:394 374:389 375:368 376:383 377:367 378:370 379:399 380:404 381:401 382:375 383:382 384:386 385:387 386:393 387:402 388:369 389:384 390:378 391:388 392:398 393:392 394:405 395:397 396:403 397:390 398:385 399:400 400:391 401:373 402:379 403:376 404:366 405:371 410:431 411:413 412:425 413:415 414:412 415:416 416:421 417:423 418:414 419:428 420:418 421:426 422:432 423:419 425:434 426:422 427:436 428:430 429:417 430:411 431:433 432:435 433:437 434:427 435:410 436:429 437:420 446:443 448:443 457:445
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{21}0O{55} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{17}2420{56} flags=0O{4}0801{19}080O{55} bits=00{5}07{19}00{56} seenv=00{5}0G{13}0W10{5}00{56} roomno=00{80}
+level row 3 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}0G{13}0W10{5}00{56} roomno=00{80}
+level row 4 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}0G{13}0W10{5}00{56} roomno=00{80}
+level row 5 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}08{13}3/20{5}00{56} roomno=00{80}
+level row 6 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}04{13}0201{5}00{56} roomno=00{80}
+level row 7 typ=20{5}212P{17}2120{56} flags=0O{4}080100{5}0100{11}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}04{13}0201{5}00{56} roomno=00{80}
+level row 8 typ=20{5}2522{17}2620{56} flags=0O{4}080102{17}01080O{55} bits=00{5}07{19}00{56} seenv=00{5}04{13}0201{5}00{56} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{21}0O{55} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 11,7 up=1 ladder=0 to=7,5 traversed=0
+mon 69 mnum=44 species=44 cham=-1 x=8 y=6 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870916 minvent=[{"o_id":78,"otyp":91,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":4},{"o_id":76,"otyp":44,"quan":1,"spe":0,"corpsenm":-1,"owt":60,"age":1},{"o_id":75,"otyp":71,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"age":1}]
+mon 62 mnum=73 species=73 cham=-1 x=8 y=4 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":67,"otyp":50,"quan":1,"spe":1,"corpsenm":-1,"owt":40,"blessed":1,"age":1},{"o_id":66,"otyp":36,"quan":1,"spe":1,"corpsenm":-1,"owt":10,"age":1}]
+hero x=18 y=5 dnum=0 dlevel=1 hp=120 hpmax=120 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=80 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=34 uy0=12 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":57,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":58,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":59,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":60,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 44 born=1 died=0 flags=0
+vitals 73 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=23 @moveloop_core allmain.c:360
+mon 69 movement=12
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[18,5]]}
+cmd key m
+cmd key s
+mon 69 movement=0 misc_worn_check=4
+hero umovement=0
+call m_dowear 69 creation=0
+ret m_dowear -
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 69 mux=18 muy=5
+call m_move 69 after=0
+mon 69 x=9 y=5 mtrack=[[8,6],[0,0],[0,0],[0,0]]
+call postmov 69 ptr=44 omx=8 omy=6 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=7 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=67 @moveloop_core allmain.c:360
+hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=33 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+mon 62 movement=0 misc_worn_check=0
+hero umovement=0
+call m_dowear 62 creation=0
+ret m_dowear -
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 62 mux=18 muy=5
+call m_move 62 after=0
+mon 62 x=9 mtrack=[[8,4],[0,0],[0,0],[0,0]]
+call postmov 62 ptr=73 omx=8 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=0 @moveloop_core allmain.c:360
+rng rnd(3)=3 @moveloop_core allmain.c:361
+mon 69 movement=12
+mon 62 movement=12
+hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 69 movement=0
+hero umovement=0
+call m_move 69 after=0
+rng rn2(28)=0 @m_move monmove.c:1963
+mon 69 x=10 mtrack=[[9,5],[8,6],[0,0],[0,0]]
+call postmov 69 ptr=44 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=4 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 69 weapon_check=2
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 62 movement=0
+call m_move 62 after=0
+rng rn2(28)=12 @m_move monmove.c:1963
+mon 62 x=10 mtrack=[[9,4],[8,4],[0,0],[0,0]]
+call postmov 62 ptr=73 omx=9 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=20 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 62 movement=0
+hero umovement=0
+call m_move 62 after=0
+rng rn2(28)=11 @m_move monmove.c:1963
+mon 62 x=11 y=5 mtrack=[[10,4],[9,4],[8,4],[0,0]]
+call postmov 62 ptr=73 omx=10 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 62 weapon_check=2
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+msg The hill orc throws an orcish dagger!
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(88)=36 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(3)=1 @dmgval weapon.c:265
+rng rnd(20)=8 @thitu mthrowu.c:106
+msg You are hit by an orcish dagger.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(76)=8 @moveloop_core allmain.c:360
+sq 18 5 pile=[{"o_id":66,"otyp":36,"quan":1,"spe":1,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
+mon 62 movement=12 minvent=[{"o_id":67,"otyp":50,"quan":1,"spe":1,"corpsenm":-1,"owt":40,"blessed":1,"age":1}]
+hero hp=118 moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 62 movement=0
+hero umovement=0
+call m_move 62 after=0
+rng rn2(28)=11 @m_move monmove.c:1963
+mon 62 x=12 mtrack=[[11,5],[10,4],[9,4],[8,4]]
+call postmov 62 ptr=73 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 62 weapon_check=2
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(76)=6 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 62 movement=12
+hero hp=119 moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 69 movement=0
+hero umovement=0
+call m_move 69 after=0
+rng rn2(32)=1 @m_move monmove.c:1963
+mon 69 x=11 mtrack=[[10,5],[9,5],[8,6],[0,0]]
+call postmov 69 ptr=44 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=5 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 69 weapon_check=2
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 62 movement=0
+call m_move 62 after=0
+mon 62 x=13 mtrack=[[12,5],[11,5],[10,4],[9,4]]
+call postmov 62 ptr=73 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 62 weapon_check=2
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(76)=1 @moveloop_core allmain.c:360
+hero moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(19)=0 @exercise attrib.c:509
+rng rn2(76)=1 @moveloop_core allmain.c:360
+mon 69 movement=12
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 69 movement=0
+hero umovement=0
+call m_move 69 after=0
+rng rn2(32)=23 @m_move monmove.c:1963
+mon 69 x=12 mtrack=[[11,5],[10,5],[9,5],[8,6]]
+call postmov 69 ptr=44 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=9 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 69 weapon_check=2
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=66 @regen_hp allmain.c:662
+rng rn2(76)=8 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 62 movement=12
+hero moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 69 movement=0
+hero umovement=0
+call m_move 69 after=0
+rng rn2(28)=3 @m_move monmove.c:1963
+mon 69 x=13 y=4 mtrack=[[12,5],[11,5],[10,5],[9,5]]
+call postmov 69 ptr=44 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=9 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 69 weapon_check=2
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 62 movement=0
+call m_move 62 after=0
+rng rn2(28)=15 @m_move monmove.c:1963
+mon 62 x=14 mtrack=[[13,5],[12,5],[11,5],[10,4]]
+call postmov 62 ptr=73 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 62 weapon_check=2
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(76)=65 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 62 movement=12
+hero hp=120 moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 69 movement=0
+hero umovement=0
+call m_move 69 after=0
+rng rn2(28)=6 @m_move monmove.c:1963
+mon 69 x=14 mtrack=[[13,4],[12,5],[11,5],[10,5]]
+call postmov 69 ptr=44 omx=13 omy=4 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=4 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 69 weapon_check=2
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 62 movement=0
+call m_move 62 after=0
+rng rn2(28)=12 @m_move monmove.c:1963
+mon 62 x=15 mtrack=[[14,5],[13,5],[12,5],[11,5]]
+call postmov 62 ptr=73 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 62 weapon_check=2
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=67 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 62 movement=0
+hero umovement=0
+call m_move 62 after=0
+rng rn2(28)=0 @m_move monmove.c:1963
+mon 62 x=16 mtrack=[[15,5],[14,5],[13,5],[12,5]]
+call postmov 62 ptr=73 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 62 weapon_check=2
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=33 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 62 movement=12
+hero moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 69 movement=0
+hero umovement=0
+call m_move 69 after=0
+rng rn2(32)=22 @m_move monmove.c:1963
+mon 69 x=15 y=5 mtrack=[[14,4],[13,4],[12,5],[11,5]]
+call postmov 69 ptr=44 omx=14 omy=4 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=5 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 69 weapon_check=2
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 62 movement=0 weapon_check=3
+call mon_wield_item 62
+msg The hill orc wields a scimitar!
+mon 62 weapon_check=1 mw=67 minvent=[{"o_id":67,"otyp":50,"quan":1,"spe":1,"corpsenm":-1,"owt":40,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
+ret mon_wield_item 1
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=54 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 62 movement=12
+hero moves=15 umovement=12 track={"cnt":14,"pnt":14,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 69 movement=0
+hero umovement=0
+call m_move 69 after=0
+rng rn2(28)=14 @m_move monmove.c:1963
+mon 69 x=16 y=4 mtrack=[[15,5],[14,4],[13,4],[12,5]]
+call postmov 69 ptr=44 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=9 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 69 weapon_check=2
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 62 movement=0 weapon_check=3
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+call m_move 62 after=0
+rng rn2(28)=7 @m_move monmove.c:1963
+mon 62 x=17 mtrack=[[16,5],[15,5],[14,5],[13,5]]
+call postmov 62 ptr=73 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=12 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 62 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+mon 62 weapon_check=3
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+msg The hill orc swings his scimitar.
+rng rnd(20)=15 @mattacku mhitu.c:912
+rng d(1,6)=2 @hitmu mhitu.c:1187
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(76)=61 @moveloop_core allmain.c:360
+hero hp=111 moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(76)=40 @moveloop_core allmain.c:360
+hero moves=18 track={"cnt":17,"pnt":17,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:662
+rng rn2(76)=12 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero moves=19 track={"cnt":18,"pnt":18,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 62 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+mon 62 weapon_check=3
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+msg The hill orc swings his scimitar.
+rng rnd(20)=4 @mattacku mhitu.c:912
+rng d(1,6)=2 @hitmu mhitu.c:1187
+rng rnd(8)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(76)=11 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero hp=107 moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 62 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+mon 62 weapon_check=3
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+msg The hill orc swings his scimitar.
+rng rnd(20)=10 @mattacku mhitu.c:912
+rng d(1,6)=2 @hitmu mhitu.c:1187
+rng rnd(8)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(76)=68 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero hp=103 moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 62 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+mon 62 weapon_check=3
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+msg The hill orc swings his scimitar.
+rng rnd(20)=3 @mattacku mhitu.c:912
+rng d(1,6)=6 @hitmu mhitu.c:1187
+rng rnd(8)=7 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(76)=23 @moveloop_core allmain.c:360
+rng rn2(31)=7 @moveloop_core allmain.c:415
+mon 69 movement=12
+hero hp=89 moves=22 umovement=12 track={"cnt":21,"pnt":21,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 69 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 69
+msg The dwarf wields a dwarvish mattock!
+mon 69 weapon_check=1 mw=75 minvent=[{"o_id":78,"otyp":91,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":4},{"o_id":76,"otyp":44,"quan":1,"spe":0,"corpsenm":-1,"owt":60,"age":1},{"o_id":75,"otyp":71,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"dknown":1,"age":1,"owornmask":256}]
+ret mon_wield_item 1
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(76)=65 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 62 movement=12
+hero moves=23 umovement=12 track={"cnt":22,"pnt":22,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 69 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+call m_move 69 after=0
+rng rn2(28)=18 @m_move monmove.c:1963
+mon 69 x=17 mtrack=[[16,4],[15,5],[14,4],[13,4]]
+call postmov 69 ptr=44 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 62 movement=0 weapon_check=3
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+mon 62 weapon_check=3
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+msg The hill orc swings his scimitar.
+rng rnd(20)=14 @mattacku mhitu.c:912
+rng d(1,6)=2 @hitmu mhitu.c:1187
+rng rnd(8)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(76)=64 @moveloop_core allmain.c:360
+hero hp=85 moves=24 umovement=12 track={"cnt":23,"pnt":23,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(76)=54 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 62 movement=12
+hero moves=25 track={"cnt":24,"pnt":24,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 69 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+mon 69 weapon_check=3
+call mon_wield_item 69
+mon 69 weapon_check=1
+ret mon_wield_item 0
+msg The dwarf swings her dwarvish mattock.
+rng rnd(20)=1 @mattacku mhitu.c:912
+rng d(1,8)=6 @hitmu mhitu.c:1187
+rng rnd(12)=10 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 62 movement=0 weapon_check=3
+hero hp=69
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+mon 62 weapon_check=3
+call mon_wield_item 62
+mon 62 weapon_check=1
+ret mon_wield_item 0
+msg The hill orc swings his scimitar.
+rng rnd(20)=12 @mattacku mhitu.c:912
+rng d(1,6)=6 @hitmu mhitu.c:1187
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(76)=20 @moveloop_core allmain.c:360
+mon 62 movement=12
+hero hp=59 moves=26 umovement=12 track={"cnt":25,"pnt":25,"sq":[[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5],[18,5]]}

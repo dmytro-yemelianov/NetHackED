@@ -117,14 +117,14 @@ impl SimulationWorld {
         Some(id)
     }
 
-    /// The object C's `mongets(mtmp, otyp)` (makemon.c, line 2181) makes,
+    /// The object C's `mongets(mtmp, otyp)` (makemon.c, line 2181) makes on the floor,
     /// never an artifact. Nothing if the ruleset leaves the type out.
     ///
     /// Not modelled: its owner (the nemesis, Vlad, Moloch's high priest),
     /// without whom it lies on the floor (M6), and what `mongets` does for
-    /// demons, lawful minions, princes and players' doubles (M5). That port is
+    /// demons, lawful minions, princes and players' doubles (M5b). That port is
     /// still to do, so this one is not cited as it.
-    pub(super) fn mongets(
+    pub(super) fn mongets_on_floor(
         &mut self,
         otyp: ItemKindId,
         at: Coord,

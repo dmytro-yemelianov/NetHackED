@@ -1,0 +1,290 @@
+//! A monster leaves the level (V1; C dog.c `keepdogs`, `migrate_to_level`,
+//! `update_mlstmv`, mon.c `migrate_mon`, `m_into_limbo`).
+
+use nethacked_arena::{ActorId, ActorRecord, MCoord};
+use nethacked_core::branch::level_depth;
+use nethacked_data::mflags::M2_STALK;
+use nethacked_data::mondata::{emits_light, is_rider};
+use nethacked_data::MonsterSpeciesId as M;
+use nethacked_i18n::Messages;
+use nethacked_types::{BranchId, Coord};
+
+use super::{migr, MON_LIMBO, MON_MIGRATING};
+use crate::events::GameEvent;
+use crate::makemon::STRAT_WAITFORU;
+use crate::mon_types::MonList;
+use crate::mtrap::mintrapflags;
+use crate::world::{say, SimulationWorld};
+
+/// Column 0: C's `mx == 0`, a monster that is not on the map.
+pub(super) fn off_map() -> Coord {
+    Coord::new_unchecked(0, 0)
+}
+
+/// C `helpless(mon)` (monst.h:251): asleep or unable to move.
+pub(super) fn helpless(m: &ActorRecord) -> bool {
+    m.mon.msleeping || !m.mon.mcanmove
+}
+
+impl SimulationWorld {
+    /// C `keepdogs(pets_only)` (dog.c:789): who comes along when the hero
+    /// leaves the level: a pet or a stalker next to her that can move and has
+    /// noticed her (`pets_only`: every pet, whatever it does). They leave the
+    /// map and wait in the list this gives, C's `gm.mydogs`, the first to
+    /// arrive first; those that must stay reachable go to `migrating_mons`.
+    // not modelled: the Wizard who chases the Amulet from anywhere (M5c), a
+    // leash that goes slack (M7)
+    // C: dog.c keepdogs
+    pub fn keepdogs(&mut self, pets_only: bool, events: &mut Vec<GameEvent>) -> Vec<ActorId> {
+        let mut mydogs = Vec::new();
+        for mon in self.fmon() {
+            if self.arena.actors[mon].hp == 0 {
+                continue;
+            }
+            if pets_only {
+                if self.arena.actors[mon].tameness == 0 {
+                    continue;
+                }
+                self.arena.actors[mon].mon.mtrapped = false;
+                self.finish_meating(mon);
+                let m = &mut self.arena.actors[mon].mon;
+                (m.msleeping, m.mfrozen, m.mcanmove) = (false, 0, true);
+            }
+            let hero = self.hero_coord();
+            let near = self.monnear(mon, hero) && self.levl_follower(mon);
+            let m = &self.arena.actors[mon];
+            let wiz = self.hero_has_amulet() && m.mon.iswiz;
+            let able = !helpless(m) || self.is_usteed(mon);
+            if (near || wiz) && able && m.mon.mstrategy & STRAT_WAITFORU == 0 {
+                if self.keepdog(mon, events) {
+                    mydogs.insert(0, mon);
+                }
+            } else if self.keep_mon_accessible(mon) {
+                let here = (self.current_branch, self.depth);
+                self.migrate_to_level(mon, here, migr::EXACT_XY, None);
+            }
+        }
+        mydogs
+    }
+
+    /// One follower of `keepdogs`: whether it comes along. One that eats or
+    /// is trapped stays with its line, and one that carries the Amulet.
+    // not modelled: a leash that comes loose (M7)
+    // C: dog.c keepdogs
+    fn keepdog(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        if self.arena.actors[mon].mon.mtrapped {
+            self.mintrap(mon, mintrapflags::NO_TRAP_FLAGS, events);
+        }
+        let m = &self.arena.actors[mon];
+        if self.is_usteed(mon) {
+            (
+                self.arena.actors[mon].mon.mtrapped,
+                self.arena.actors[mon].mon.meating,
+            ) = (false, 0);
+            self.mdrop_special_objs(mon, events);
+        } else if m.mon.meating != 0 || m.mon.mtrapped {
+            if self.canseemon(m) {
+                let line = Messages::still_busy(&self.mon_nam(m), m.mon.meating != 0, self.locale);
+                say(events, &line);
+            }
+            return false;
+        } else if self.mon_has_amulet(mon) {
+            if self.canseemon(m) {
+                let line = Messages::seems_disoriented(&self.mon_nam(m), self.locale);
+                say(events, &line);
+            }
+            return false;
+        }
+        let _num_segs = self.mon_leave(mon);
+        self.relmon(mon, Some(MonList::MyDogs));
+        let m = &mut self.arena.actors[mon];
+        m.coord = off_map();
+        m.mon.mlstmv = self.scheduler.turn as i64;
+        true
+    }
+
+    /// C `levl_follower(mtmp)` (mondata.c:1211): whether `mon` would follow
+    /// the hero to another level: her steed, a pet, the Wizard without the
+    /// Amulet, and a stalker that does not flee unless she has the Amulet.
+    // not modelled: a shopkeeper who follows the hero (`is_fshk`, M5c)
+    // C: mondata.c levl_follower
+    pub fn levl_follower(&self, mon: ActorId) -> bool {
+        if self.is_usteed(mon) {
+            return true;
+        }
+        let m = &self.arena.actors[mon];
+        if m.mon.iswiz && self.mon_has_amulet(mon) {
+            return false;
+        }
+        if m.tameness > 0 || m.mon.iswiz {
+            return true;
+        }
+        let stalks = self.mdat(mon).is_some_and(|d| d.flags2 & M2_STALK != 0);
+        stalks && (!m.is_fleeing || self.hero_has_amulet())
+    }
+
+    /// C `mon_has_amulet(mtmp)`: `mon` carries the Amulet of Yendor.
+    // C: wizard.c mon_has_amulet
+    pub(crate) fn mon_has_amulet(&self, mon: ActorId) -> bool {
+        let pack = self.arena.items_carried_by(mon).into_iter();
+        pack.filter_map(|id| self.arena.items.get(id))
+            .any(crate::actions::items::is_real_amulet)
+    }
+
+    /// C `keep_mon_accessible(mon)` (dog.c:768): the Wizard stays on
+    /// `migrating_mons` when the hero leaves his level.
+    // not modelled: a shopkeeper, priest or guard away from the level of his
+    // shop, temple or vault: the engine keeps no such level (M5c)
+    // C: dog.c keep_mon_accessible
+    fn keep_mon_accessible(&self, mon: ActorId) -> bool {
+        self.arena.actors[mon].mon.iswiz
+    }
+
+    /// C `mon_leave(mtmp)` (dog.c:729): what is settled before `mon` leaves
+    /// the level; the number of its tail's segments.
+    // not modelled: `no_charge` of its pack and a shopkeeper's residency
+    // (M5c); a long worm's tail (M5b)
+    // C: dog.c mon_leave
+    fn mon_leave(&mut self, _mon: ActorId) -> i32 {
+        0
+    }
+
+    /// C `migrate_to_level(mtmp, tolev, xyloc, cc)` (dog.c:887): `mon` and
+    /// its pack go to `migrating_mons`, bound for `to`; `xyloc` (a `MIGR_*`
+    /// code) and `cc` (else its square) say where it will arrive.
+    // not modelled: a leash (M7); the Wizard's Tower (M6); a long worm (M5b)
+    // C: dog.c migrate_to_level
+    pub fn migrate_to_level(
+        &mut self,
+        mon: ActorId,
+        to: (BranchId, usize),
+        xyloc: i16,
+        cc: Option<Coord>,
+    ) {
+        let at = self.arena.actors[mon].coord;
+        let light = self.mdat(mon).is_some_and(|d| emits_light(d) != 0);
+        let _num_segs = self.mon_leave(mon);
+        self.relmon(mon, Some(MonList::Migrating));
+        let here = (self.current_branch, self.depth);
+        let up = level_depth(to.0, to.1) < level_depth(here.0, here.1);
+        // `relmon` took it out of the arena to the head of `migrating`
+        let Some(mig) = self.migrating.first_mut() else {
+            return;
+        };
+        mig.actor.mon.mstate |= MON_MIGRATING;
+        mig.actor.mon.mlstmv = self.scheduler.turn as i64;
+        mig.mux = to.0;
+        mig.muy = to.1;
+        mig.mtrack2 = here;
+        mig.mtrack1 = MCoord {
+            x: cc.unwrap_or(at).x as i16,
+            y: cc.unwrap_or(at).y as i16,
+        };
+        mig.mtrack0 = MCoord {
+            x: xyloc,
+            y: i16::from(up),
+        };
+        if light {
+            self.vision_recalc();
+        }
+    }
+
+    /// `mon` and its pack, everything inside what it carries too, leave the
+    /// arena (C: `relmon` takes it off `fmon`, and its `minvent` goes along).
+    pub(crate) fn unlink_mon(
+        &mut self,
+        mon: ActorId,
+    ) -> Option<(
+        ActorRecord,
+        Vec<(nethacked_arena::ItemId, nethacked_arena::ItemRecord)>,
+    )> {
+        let mut pack = Vec::new();
+        let mut todo = self.arena.items_carried_by(mon);
+        while let Some(item) = todo.pop() {
+            todo.extend(self.arena.items_in_container(item));
+            pack.extend(self.arena.destroy_item(item).map(|rec| (item, rec)));
+        }
+        let mut actor = self.arena.destroy_actor(mon)?;
+        actor.coord = off_map();
+        Some((actor, pack))
+    }
+
+    /// C `migrate_mon(mtmp, target_lev, xyloc)` (mon.c:3843): one on the map
+    /// lets go of the hero and drops what it may not take along first.
+    // C: mon.c migrate_mon
+    pub fn migrate_mon(
+        &mut self,
+        mon: ActorId,
+        to: (BranchId, usize),
+        xyloc: i16,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.arena.actors[mon].coord.x != 0 {
+            self.unstuck(mon, events);
+            self.mdrop_special_objs(mon, events);
+        }
+        self.migrate_to_level(mon, to, xyloc, None);
+    }
+
+    /// C `m_into_limbo(mtmp)` (mon.c:3834): `mon` waits to come back to this
+    /// level, near its square.
+    // C: mon.c m_into_limbo
+    pub fn m_into_limbo(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        self.arena.actors[mon].mon.mstate |= MON_LIMBO;
+        let here = (self.current_branch, self.depth);
+        self.migrate_mon(mon, here, migr::APPROX_XY, events);
+    }
+
+    /// C `deal_with_overcrowding(mon)` (mon.c:3986): `mon` has no room, so it
+    /// waits in limbo to come back.
+    // not modelled: the endgame's `elemental_clog` (M8), which spares those
+    // `ok_to_obliterate` keeps
+    // C: mon.c deal_with_overcrowding
+    pub fn deal_with_overcrowding(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        self.m_into_limbo(mon, events);
+    }
+
+    /// C `ok_to_obliterate(mtmp)` (mon.c:3864): whether the endgame may wipe
+    /// `mon` out to make room: not the Wizard, a Rider, a minion, a priest, a
+    /// shopkeeper, the one that holds the hero, or her steed.
+    // C: mon.c ok_to_obliterate
+    pub fn ok_to_obliterate(&self, mon: ActorId) -> bool {
+        let m = &self.arena.actors[mon];
+        let mdat = self.mdat(mon);
+        !(mdat.is_some_and(|d| d.id == Some(M::WIZARD_OF_YENDOR) || is_rider(d))
+            || m.mon.isminion
+            || m.mon.ispriest
+            || m.mon.isshk
+            || self.plight.ustuck == Some(mon)
+            || self.is_usteed(mon))
+    }
+
+    /// C `discard_migrations()` (dog.c:938): on the way into the endgame, the
+    /// monsters bound for the levels left behind are gone, with their packs;
+    /// the Wizard and those bound for the endgame stay.
+    // not modelled: the objects on their way to another level (M6)
+    // C: dog.c discard_migrations
+    pub fn discard_migrations(&mut self) {
+        let endgame = |b: BranchId| b == BranchId::AstralPlane;
+        self.migrating
+            .retain(|m| m.actor.mon.iswiz || endgame(m.mux));
+    }
+
+    /// C `update_mlstmv()` (dog.c:295): before the level is stored, each of
+    /// its monsters remembers this turn, to catch up when the hero comes back.
+    // C: dog.c update_mlstmv
+    pub fn update_mlstmv(&mut self) {
+        for mon in self.fmon() {
+            let m = &self.arena.actors[mon];
+            if m.hp > 0 && m.coord.x != 0 {
+                self.set_mon_lastmove(mon);
+            }
+        }
+    }
+
+    /// C `set_mon_lastmove(mtmp)` (dog.c:287).
+    // C: dog.c set_mon_lastmove
+    pub fn set_mon_lastmove(&mut self, mon: ActorId) {
+        self.arena.actors[mon].mon.mlstmv = self.scheduler.turn as i64;
+    }
+}

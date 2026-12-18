@@ -7,8 +7,10 @@ use slotmap::new_key_type;
 #[path = "generated/mod.rs"]
 pub mod generated;
 pub use generated::skills::{Skill, SkillLevel};
+pub use generated::{circles::*, mresist::MResist};
 mod skill_tree;
 pub use skill_tree::SkillTree;
+mod coord_iter;
 mod tile_water;
 
 new_key_type! {
@@ -21,7 +23,6 @@ new_key_type! {
 }
 
 pub type SlotId = ItemId;
-
 mod c_defines;
 pub use c_defines::*;
 
@@ -126,10 +127,7 @@ impl Coord {
 
     /// Returns all valid adjacent neighbors on the grid.
     pub fn neighbors(self) -> Vec<Coord> {
-        Direction::all_compass()
-            .iter()
-            .filter_map(|&d| self.step(d))
-            .collect()
+        self.neighbor_iter().collect()
     }
 }
 

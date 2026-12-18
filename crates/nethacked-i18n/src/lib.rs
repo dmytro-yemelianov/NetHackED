@@ -9,10 +9,14 @@ mod discoveries;
 mod ending;
 mod endpages;
 mod equipment;
+mod gait;
 pub mod grammar;
 mod hero;
 mod identifying;
 mod invent;
+mod monmove;
+pub mod monnam;
+mod monster_lines;
 pub mod naming;
 pub use naming::NameWhat;
 pub mod objnam;
@@ -27,14 +31,21 @@ mod worn_menus;
 pub use counts::currency;
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
 pub use equipment::Fixture;
+pub use gait::Gait;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::{
+    AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
+    MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
+};
+pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
+pub use monster_lines::{Futile, MimicLook};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;
 pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
-pub use weapons::{mon_nam, poor_pet, unseen_monster, BreakLine, GoldThanks, TossUpHead};
+pub use weapons::{BreakLine, GoldThanks, TossUpHead};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].
@@ -532,17 +543,6 @@ fn tn(name: &str, locale: Locale) -> String {
     t_item(name, locale)
 }
 
-/// C `Monnam`: the translated name, capitalised; English prefixes "The " when
-/// `article` (non-unique monster). Ukrainian has no articles.
-fn monnam(name: &str, article: bool, locale: Locale) -> String {
-    let n = tn(name, locale);
-    if locale == Locale::En && article {
-        format!("The {n}")
-    } else {
-        capitalize_first(&n)
-    }
-}
-
 /// Message formatters with full locale support.
 pub struct Messages;
 
@@ -634,11 +634,8 @@ impl Messages {
     }
 
     /// C `setmangry` (mon.c:4306): "%s gets angry!" with `Monnam`.
-    ///
-    /// `article` is true for a non-unique monster: English `Monnam` then reads
-    /// "The gnome" (a unique/proper name has no article).
-    pub fn gets_angry(target: &str, article: bool, locale: Locale) -> String {
-        let target = monnam(target, article, locale);
+    pub fn gets_angry(who: &str, locale: Locale) -> String {
+        let target = capitalize_first(who);
         match locale {
             Locale::En => format!("{target} gets angry!"),
             Locale::Uk => format!("{target} сердиться!"),
@@ -689,8 +686,8 @@ impl Messages {
     }
 
     /// C `do_attack` (uhitm.c:500): "You stop.  %s is in the way!" (`y_monnam`).
-    pub fn peaceful_in_the_way(target: &str, article: bool, locale: Locale) -> String {
-        let target = monnam(target, article, locale);
+    pub fn peaceful_in_the_way(who: &str, locale: Locale) -> String {
+        let target = capitalize_first(who);
         match locale {
             Locale::En => format!("You stop. {target} is in the way!"),
             Locale::Uk => format!("Ви зупиняєтеся. {target} заважає пройти!"),
@@ -715,21 +712,22 @@ impl Messages {
         }
     }
 
-    /// C `domove_swap_with_pet` (hack.c:2160): "You stop.  %s doesn't want to swap places."
-    pub fn peaceful_wont_swap(target: &str, article: bool, locale: Locale) -> String {
-        let target = monnam(target, article, locale);
+    /// C `domove_swap_with_pet` (hack.c:2160): "You stop.  %s doesn't want to
+    /// swap places." (`YMonnam`).
+    pub fn peaceful_wont_swap(who: &str, locale: Locale) -> String {
+        let target = capitalize_first(who);
         match locale {
             Locale::En => format!("You stop. {target} doesn't want to swap places."),
             Locale::Uk => format!("Ви зупиняєтеся. {target} не хоче мінятися місцями."),
         }
     }
 
-    /// C `domove_swap_with_pet` (hack.c:2169): "You swap places with the peaceful %s."
-    pub fn swap_with_peaceful(target: &str, locale: Locale) -> String {
-        let target = tn(target, locale);
+    /// C `domove_swap_with_pet` (hack.c:2169): "You swap places with your
+    /// kitten."; `who` is [`crate::monnam::swapped_nam`].
+    pub fn swap_places_with(who: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("You swap places with the peaceful {target}."),
-            Locale::Uk => format!("Ви міняєтеся місцями з мирною істотою: {target}."),
+            Locale::En => format!("You swap places with {who}."),
+            Locale::Uk => format!("Ви міняєтеся місцями: {who}."),
         }
     }
 
@@ -946,7 +944,7 @@ impl Messages {
     }
 
     pub fn dragon_breath(monster: &str, breath_name: &str, damage: u32, locale: Locale) -> String {
-        let monster = tn(monster, locale);
+        let monster = capitalize_first(monster);
         match locale {
             Locale::En => format!(
                 "{monster} breathes a fiery blast of {breath_name}! You take {damage} damage!"
@@ -958,10 +956,9 @@ impl Messages {
     }
 
     pub fn breath_reflected(monster: &str, locale: Locale) -> String {
-        let monster = tn(monster, locale);
         match locale {
             Locale::En => {
-                format!("Your reflection bounces the deadly breath back at the {monster}!")
+                format!("Your reflection bounces the deadly breath back at {monster}!")
             }
             Locale::Uk => format!("Ваше відбиття повертає смертоносний подих назад у {monster}!"),
         }
@@ -983,22 +980,22 @@ impl Messages {
     }
 
     pub fn gaze_reflected(monster: &str, locale: Locale) -> String {
-        let monster = tn(monster, locale);
+        let monster = capitalize_first(monster);
         match locale {
             Locale::En => {
-                format!("The {monster}'s terrifying gaze is reflected back into its own eyes!")
+                let whose = grammar::s_suffix(&monster);
+                format!("{whose} terrifying gaze is reflected back into its own eyes!")
             }
             Locale::Uk => {
-                format!("Жахливий погляд {monster} відбивається просто в його власні очі!")
+                format!("{monster}: жахливий погляд відбивається просто у власні очі!")
             }
         }
     }
 
     pub fn gaze_afflicted(monster: &str, gaze_name: &str, locale: Locale) -> String {
-        let monster = tn(monster, locale);
         match locale {
             Locale::En => {
-                format!("You meet the gaze of the {monster}! You are struck by {gaze_name}!")
+                format!("You meet the gaze of {monster}! You are struck by {gaze_name}!")
             }
             Locale::Uk => {
                 format!("Ви зустрічаєтеся поглядом із {monster}! Вас охоплює {gaze_name}!")
@@ -1344,14 +1341,6 @@ impl Messages {
         match locale {
             Locale::En => "The fire burns away the slime!",
             Locale::Uk => "Вогонь випалює слиз!",
-        }
-    }
-
-    pub fn displace_pet(pet_name: &str, locale: Locale) -> String {
-        let pet_name = tn(pet_name, locale);
-        match locale {
-            Locale::En => format!("You displace {pet_name}."),
-            Locale::Uk => format!("Ви міняєтеся місцями з {pet_name}."),
         }
     }
 
@@ -1928,18 +1917,6 @@ impl Messages {
         match locale {
             Locale::En => format!("{what} called {name}"),
             Locale::Uk => format!("{} на ім'я {name}", tn(what, locale)),
-        }
-    }
-
-    /// C `look_at_monster`: "tame " or "peaceful " before the name.
-    pub fn monster_looked(name: &str, tame: bool, peaceful: bool, locale: Locale) -> String {
-        let n = tn(name, locale);
-        match (locale, tame, peaceful) {
-            (Locale::En, true, _) => format!("tame {n}"),
-            (Locale::En, false, true) => format!("peaceful {n}"),
-            (Locale::Uk, true, _) => format!("{n} (ручна істота)"),
-            (Locale::Uk, false, true) => format!("{n} (мирна істота)"),
-            _ => n,
         }
     }
 

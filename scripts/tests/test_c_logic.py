@@ -88,12 +88,14 @@ class JoinTests(Base):
         self.write("crates/a/src/other.rs", "// f.c:2\n")
         self.write("crates/a/tests/t.rs", "// f.c:2\n")
         self.write("crates/a/src/late.rs", "#[cfg(test)]\nmod t {\n// f.c f\n}\n")
+        self.write("crates/a/src/b/tests.rs", "// f.c f\n")
+        self.write("crates/a/src/b_tests.rs", "// f.c f\n")
         self.write("crates/nethacked-sim/src/owner_persistence/x.rs", "// f.c f\n")
         self.write("crates/nethacked-data/src/generated/y.rs", "// f.c f\n")
         c_logic.join(idx, self.tmp / "crates")
         fn = idx["functions"][0]
         self.assertEqual(fn["rust_src"], ["a/src/lib.rs", "a/src/other.rs"])
-        self.assertEqual(fn["rust_test"], ["a/src/late.rs", "a/tests/t.rs"])
+        self.assertEqual(fn["rust_test"], ["a/src/b/tests.rs", "a/src/b_tests.rs", "a/src/late.rs", "a/tests/t.rs"])
 
     def test_check_fails_when_join_is_stale(self):
         idx = self.make_index()

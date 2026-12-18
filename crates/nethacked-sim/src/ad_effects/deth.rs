@@ -7,7 +7,6 @@ use nethacked_i18n::Messages;
 
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
-use crate::peace::monnam_article;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -20,11 +19,8 @@ impl SimulationWorld {
         dmg: u32,
         events: &mut Vec<GameEvent>,
     ) -> u32 {
-        let article = monnam_article(&self.ruleset, &magr.name);
-        say(
-            events,
-            &Messages::deadly_touch(&magr.name, article, self.locale),
-        );
+        let who = self.mon_nam(magr);
+        say(events, &Messages::deadly_touch(&who, self.locale));
         let form = self.hero.polymorph.as_ref().and_then(|f| {
             let id = MonsterSpeciesId(u16::try_from(f.monster_id).ok()?);
             self.ruleset.monster_by_id(id)
@@ -40,7 +36,7 @@ impl SimulationWorld {
             }
             5..=19 => {
                 say(events, Messages::life_force_draining(self.locale));
-                // not modelled: mhm->permdmg, hitmu's drain of u.uhpmax (M5)
+                // not modelled: mhm->permdmg, hitmu's drain of u.uhpmax (M5b)
                 dmg
             }
             _ => {
@@ -58,7 +54,7 @@ impl SimulationWorld {
         let dmg = 50 + self.d(8, 6) as i32;
         let drain = dmg / 2;
         say(events, Messages::feel_drained(self.locale));
-        // not modelled: death_inflicted_by's " inflicted by <monster>" (M5)
+        // not modelled: death_inflicted_by's " inflicted by <monster>" (M5b)
         let kbuf = "the touch of death";
         let Some(hero) = self.arena.actors.get(self.player_id) else {
             return;

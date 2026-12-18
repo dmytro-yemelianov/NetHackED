@@ -87,7 +87,7 @@ impl SimulationWorld {
         // draws (M7)
         if cursed {
             say(events, Messages::your_presence_is_known(self.locale));
-            // not modelled: aggravate(), which wakes the monsters (M5)
+            self.aggravate(events);
         }
         Quaffed::Nothing
     }

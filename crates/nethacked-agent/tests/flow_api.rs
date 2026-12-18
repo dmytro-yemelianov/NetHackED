@@ -20,6 +20,7 @@ fn wizard() -> CharacterConfig {
         race: RaceId::Human,
         gender: Gender::Male,
         alignment: Alignment::Neutral,
+        pettype: Default::default(),
     }
 }
 

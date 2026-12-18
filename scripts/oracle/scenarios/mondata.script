@@ -1,0 +1,5 @@
+; mondata: every predicate of include/mondata.h that X0 generated, over every
+; species, from C's own macros (the list is orcmondata.h). No level is staged.
+@table mondata
+@lua -
+table mondata

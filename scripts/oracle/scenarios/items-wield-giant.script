@@ -1,0 +1,12 @@
+; items-wield-giant: a hill giant and a stone giant, each with a club, a quarterstaff, a boulder and a sword in the pack, and a hill orc with a scimitar and an
+; axe: which weapon each takes in hand (select_hwep, mon_wield_item)
+@want ^msg The (hill giant|stone giant|hill orc) wields 
+@turns
+@calls m_move mpickstuff m_dowear mon_wield_item postmov
+@cap 600
+setup
+probe
+log on
+repeat 30 keys ms
+log off
+probe

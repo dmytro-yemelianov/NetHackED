@@ -42,27 +42,35 @@ archive. The reasons are in
 
 ## If you are a worker
 
-1. Read this page, the plan's *Global Constraints*, and your card. Read the
-   files and line ranges the card names, and nothing else, before you start.
+1. Your brief carries this section, the two after it, the plan's common
+   sections and your card: open neither this page nor the plan. Read the files
+   and line ranges the card names, and nothing else, before you start.
 2. Read C through port sheets: `python3 scripts/extract/c_logic.py --sheet
    <function>`. Open a C file only at the lines a sheet points to. Until
    `c_logic.py` is in your worktree (wave 0), open C only at the files and lines
    your card names. The C tree is at `$NETHACK_SRC`; it is not in the repo and
-   is never committed.
+   is never committed. Its files are closed for writing (owner, 2026-12-13): to
+   try a patch, copy the tree, as `scripts/oracle/build.sh` does.
    Start each port from its skeleton: `python3 scripts/plan/sheet_skeleton.py
    <function>`. Keep every draw, branch and message of the skeleton in C's
    order, or turn it into a `// not modelled: <what> (<milestone>)` comment.
 3. If the card leaves out something you need, say so in the report. Do not
    explore the repo to fill the gap.
-4. Read a file once. Do not re-read a file you just edited. Keep command output
+4. Every turn re-reads your whole context, so its size is what the run costs
+   (2026-12-18: cache reads were 63% of the session of waves 2 and 3, output 13%). Send tool calls
+   that do not depend on each other in one response. Print a range
+   (`sed -n 'A,Bp'`), not a whole file.
+   Read a file once. Do not re-read a file you just edited. Keep command output
    short (`cargo test -q`, `| tail -20`). No command may run longer than five
-   minutes: run your slice's tests (`--test <file>` or a name filter), not the
-   whole workspace. Where the card names a longer command, run it with
+   minutes: run your slice's tests (`-p nethacked-sim --test all <file>::<test>` for the
+   engine, whose test files are the modules of one binary, `tests/all/`; or a
+   name filter), not the whole workspace. Where the card names a longer command, run it with
    `run_in_background` and wait for the notice.
    Stop only what you started, by its task id or PID. Never `pkill`, `killall`
    or a kill by name: other lanes and other projects run the same commands on
    this machine (2026-12-12: one `pkill -f 'cargo test'` ended a check here and
-   test runs of another project).
+   test runs of another project). In the owner's profile that has the hook, it
+   refuses such a command (owner, 2026-12-13); the rule holds without it.
 5. Work only in your worktree and only on files your lane owns. Never edit the
    parity tables, `docs/status.md` or, outside the engine lane, `Cargo.lock`.
 6. Commit in your worktree. Do not push. Do not call the portfolio hub and do
@@ -103,26 +111,58 @@ archive. The reasons are in
 
 ## Checks
 
-- `scripts/check-all.sh` is the local check: every CI step, in CI's order. A batch is not done until it passes.
+- `scripts/check-lane.sh` is a lane's check (owner, 2026-12-13): the CI steps for the crates the lane changed and the crates that depend on them, dev-dependencies too. A batch is done when it passes on a clean tree (`git status --short` is empty). Base is `git merge-base HEAD <trunk>` (`--trunk`, default the branch of the main checkout); changed files are base..HEAD plus staged, unstaged and untracked ones. `cargo fmt`, the cheap steps of CI, `clippy` and `cargo test` run for the affected packages only; the example pack and the wasm build run when their crate is affected; `scripts/tests` run when `scripts/` changed (those with a line `# reads: crates/` also when `crates/` changed), the page tests when `web/` changed. A change of the root `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, or of a file nothing explains, takes every package, and the output says so. `--list` prints what would run and why, and runs nothing. It ends with one PASS/FAIL line per step and the steps of check-all that were left out. A change in a crate near the root of the graph (the sim, types, data) affects nearly everything: there it saves little.
+- `scripts/check-all.sh` is the full check: every CI step, in CI's order, on the whole workspace. It is for the merged tree at a gate (and for a lane when the owner asks), not for each batch. Both read the steps from `.github/workflows/lean_action_ci.yml` through `scripts/ci_steps.py`, so neither drifts from CI.
 - Before the merges of a gate, run `python3 scripts/plan/lane_collisions.py <milestone>-gate-<n-1> lane/<a> lane/<b> ...` (every lane of the wave). It lists the `// C: <file>.c <function>` markers and the method or function names that two lanes added since their merge base, the same name added twice on one lane, and the files that conflict in a trial merge of each pair (`git merge-tree`; nothing is checked out). Exit 1 means work done twice: settle which copy stays, and tell the lane, before the merge.
 - At a gate the parity tables are not edited by hand: run `python3 scripts/plan/apply_rows.py --check <report> <report> ...` on the wave's reports (earlier first: a later report wins for a row), then without `--check`. It writes the status, the evidence and the note of each row, prints each change old -> new, never lowers a `✅ PRESENT` row without `lower:` in the line, and refuses (with `<report>:<line>`) a line it cannot read or a row it cannot find, writing nothing. The Haiku step Cw is left with what a tool cannot write: notes that fit no row line, closed findings and the commit.
-- `python3 scripts/plan/pipeline_metrics.py <subagents dir> --since <time>` splits each worker's wall time; a gap of more than 10 minutes that no background command or test run of the agent explains is `idle` (a sleeping machine, a dropped network), and `active` is wall minus idle. Plan from `active`. Its first `.rs` edit counts edits through Bash too.
+- `python3 scripts/plan/pipeline_metrics.py <subagents dir> [<later session's dir> ...] --since <time>` prints what each agent cost at list prices and what made the cost (context, compactions, tool calls per request, rewrites), each message once across sessions; `gate_metrics.py` gives dollars per 1,000 C lines of a card. Judge a card by that, not by output tokens: output is 13 to 23% of the cost. The script also splits each worker's wall time; a gap of more than 10 minutes that no background command or test run of the agent explains is `idle` (a sleeping machine, a dropped network), and `active` is wall minus idle. Plan from `active`. Its first `.rs` edit counts edits through Bash too.
 - After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
+- `scripts/web-smoke.sh [DIR]` is a headless Chrome run of the built web game (default `deploy/cloudflare/dist`, from `scripts/build-cf.sh`): it serves DIR on a free port, plays the steps of `scripts/web-smoke/steps.mjs` (role menu, inventory, drop, pick up, discoveries, `#name`, `#quit`) and fails on any step or page error. No npm packages; needs Chrome (`CHROME=<path>` to point at another); never a visible window. Run it after a change to `web/` or the wasm crate, before a deploy.
 - `scripts/setup-hooks.sh` (once per clone) sets `core.hooksPath` to `scripts/hooks`, a relative path: each worktree runs the hooks of its own checkout, and a branch without the folder runs none. `pre-commit` and `pre-merge-commit` run `check-code-shape.py --base origin/main --worktree --staged` when the commit stages a `.rs` or `.js` file (about 0.2 s: only the staged files are read) and refuse the commit with the script's lines; fix the function or file, or skip once with `git commit --no-verify`. A fault of the hook itself (no `python3`, no `origin/main`) only warns. `check-all.sh` runs the same check, over the whole branch, right after `cargo fmt`.
-- `python3 scripts/find-data-copies.py [--by-lane --trunk <branch>]` lists hand-written copies of C data in `crates/*/src`: a table that is a generated table or a run of one, one constant name in two files, a constant whose name is a C `#define` with another value, a bare number beside a comment naming its macro. A list, not a repair; `scripts/data-copies-allowed.txt` keeps the findings that stay, each with a reason. `--check` is a step of `check-all.sh` and CI, right after the shape check (Z1 emptied the list).
-- A commit of documents only: run `scripts/check-docs.sh` first. A plan edit makes `call-clusters.md` stale (`python3 scripts/plan/call_clusters.py` rebuilds it).
-- A merge into the milestone branch outside a gate needs the same proof as a gate: `cargo test --workspace` on the merged tree, and a watched CI run on the pushed commit, before any lane starts from it. A worker's green `check-all.sh` counts only when its worktree is clean (`git status --short` is empty) at the commit it reports. After that merge, run `scripts/plan/clean_targets.py <lane>` for the merged lane.
+- `python3 scripts/find-data-copies.py [--by-lane --trunk <branch>]` (trunk: the branch of the main checkout) lists hand-written copies of C data in `crates/*/src`: a table that is a generated table or a run of one, one constant name in two files, a constant whose name is a C `#define` with another value, a bare number beside a comment naming its macro. A list, not a repair; `scripts/data-copies-allowed.txt` keeps the findings that stay, each with a reason. `--check` is a step of `check-all.sh` and CI, right after the shape check (Z1 emptied the list).
+- A commit of documents only: run `scripts/check-docs.sh` first (it checks the plans and specs of the current milestone: the newest `m<N>` number among the plan and spec files, all its parts; a spec without a plan is fine; `scripts/milestones.py` says which). A plan edit makes `call-clusters.md` stale (`python3 scripts/plan/call_clusters.py` rebuilds it).
+- A merge into the milestone branch outside a gate needs the same proof as a gate: `cargo test --workspace` on the merged tree, and a watched CI run on the pushed commit, before any lane starts from it. A worker's green `check-lane.sh` (at a gate, `check-all.sh`) counts only when its worktree is clean (`git status --short` is empty) at the commit it reports. After that merge, run `scripts/plan/clean_targets.py <lane>` for the merged lane.
 - After a lane's batch is merged, at a gate or outside one, free its build directory with `python3 scripts/plan/clean_targets.py <lane>...` (dry run; `--yes` deletes; no lane name lists every lane's state). It deletes `.worktrees/<lane>/target` and nothing else, and refuses, with the reason, a lane whose HEAD is not an ancestor of `--into` (default: the branch of the main checkout), whose worktree is not clean, that a process works in (`lsof -d cwd`, or its path in a command line), that was written to in the last `--idle` minutes (default 30; `--idle 0` at a gate, where no lane runs), or whose path or `target` is a link. It never removes a worktree or a branch. sccache (`~/.cargo/config.toml` `rustc-wrapper`) keeps compiled dependencies, so the next build in that lane is cheap. Check disk use with `du -sh target .worktrees/*/target`.
 - `scripts/update-goldens.py` rewrites the fingerprint arrays of `golden_determinism.rs` from the test's failure output (`--check` only reports).
 - `engine_map.py` (and so every skeleton) ends with the C definitions of the macros and `u.`/`gy.`/`svc.` fields a function uses; `engine_map.py --size --card S3,S4` prints C lines per card, to balance batches.
 - API and frontend batches start from `scripts/plan/api_map.py --flow <Command>` (key, `Command`, plan arm, `PromptKind`s, `Answer`s, `ActionAst`, sim handler); `--variant` and `--grep` list any of the four enums.
-- The orchestrator dispatches every batch with the output of `python3 scripts/plan/brief.py --plan <plan> --card <ids> --lane <lane> --model <model>`: map, cards, handoffs, findings and rules in one prompt, so no brief is written by hand.
+- A plan that splits a port between lanes has a table `| Stub | Card |`. `python3 scripts/plan/stubs.py --plan <plan>` compares it with the code: what is missing, which stubs still stand and whose they are. It fails on a stub the table does not name; at a gate `--gone <cards>` fails if a finished card left one.
+- A milestone in parts (`2026-12-13-m5a-monsters.md`, `-m5b-`, `-m5c-`) needs no tool edit: `brief.py` keeps a cache folder per part and reads the handoffs of the other parts; `call_clusters.py` reads every plan from M2 on. It stops, naming the line, at a lane that names C functions and is in neither `ENGINE_LANES` nor `OTHER_LANES`, and at a new plan with an X-task that names functions and is not in `NOT_A_SLICE` (a seam is not a slice).
+- The orchestrator dispatches every batch with the output of `python3 scripts/plan/brief.py --plan <plan> --card <ids> --lane <lane> --model <model>`: map, cards, handoffs, findings and rules in one prompt, so no brief is written by hand. The brief names the agent type to launch: `porter` (Opus), `worker` (Sonnet) or `chore` (Haiku), defined in `.claude/agents/` (a session reads them when it starts). A type carries the model, six tools (Bash, Read, Edit, Write, Monitor, TaskStop) and the auto-compact window (250,000 tokens; 100,000 for Haiku, whose price is five times higher above that), and leaves out the skills, MCP servers and instruction files of the session: such an agent starts at about 7,500 tokens, a `general-purpose` one at 30,000 or more (measured 2026-12-18). Launch no batch as `general-purpose`.
+- The orchestrator's own context costs the same way: `.claude/settings.json` sets the auto-compact window of the session to 250,000 tokens. Start a new session at each gate (the handover file and `docs/status.md` carry the state), and do not switch the model in the middle of a session: a switch re-writes the whole context (2026-12-14: 261,000 tokens, 4.18 dollars at list price).
 - Worker: its targeted tests, `cargo fmt`, and `cargo clippy -p <crate>
-  --all-targets -- -D warnings` for each crate it touched.
-- Full gate: CI, once per wave, on the milestone branch.
+  --all-targets -- -D warnings` for each crate it touched; at the end of the batch `scripts/check-lane.sh`.
+- Full gate: `scripts/check-all.sh` on the merged tree, and CI, once per wave, on the milestone branch.
 - Models (design Part 2, owner's rule): porting C into the engine on Opus; frontends, tools and mechanical work (moving readers, fixture values, compile fixes) on Sonnet; wave chores on Haiku. Fable only for planning, or a review when the owner asks for it.
+- Free OpenCode models (owner, 2026-12-13): a small repair that a check accepts (a test, dead code, a small table) may run on a free OpenCode model through `scripts/plan/opencode_repair.sh <worktree> <brief> [model] [minutes]`: its own HOME, edits only inside the worktree, shell only cargo and read-only git, a time limit, no commit. The orchestrator reads the diff, runs the checks and commits, naming the model in the message. Default `opencode/hy4-flash-free`; `opencode/muse-ember-1.1-free` when exactness matters (daily cap). Engine ports stay on Opus.
 - Frontend and test cards stage state with the `stage` text action (dev mode: `AgentSession::set_dev`, terminal `--dev` or `NETHACKED_DEV=1`, web `?dev=1`): `{"items":[{"name":"dagger","qty":3,"buc":"uncursed","spe":0,"worn":"wield|quiver|armor|ring_left|ring_right|amulet"}],"intrinsics":[{"prop":"Strangled","timeout":N}],"monsters":[{"name":"jackal","dx":3,"dy":0,"peaceful":false}],"skills":{"dagger":"Basic","slots":3},"hp":N,"level":N,"question":{"kind":"lift|identify|wish|call","prompt":"text","items":[carried indices]}}`, every field optional. A staged `question` sets the pending question (`lift`: yes/no/quit about a dagger put under the hero, `identify`: menu of the `items`, `wish` and `call`: a line); answer it with the `answer` action (`text`: y/n/q, the line, or `row[:count]` words) or `answer_quit`.
-- Review: after each gate's merge, a find-then-refute Workflow reviews only that gate's diff (`git diff <milestone>-gate-<n-1>..<milestone>-gate-<n>`); confirmed findings become work at once, a step in a next-wave task or a repair task (owner, 2026-12-11). The milestone's final pass is a short whole-branch review. Reviewers wrote none of the code. Reviews run on Opus until 2026-12-18, then on Fable (owner, 2026-12-12).
+- Review: after each gate's merge, a find-then-refute Workflow reviews only that gate's diff (`git diff <milestone>-gate-<n-1>..<milestone>-gate-<n>`); confirmed findings become work at once, a step in a next-wave task or a repair task (owner, 2026-12-11). The milestone's final pass is a short whole-branch review. Reviewers wrote none of the code. Reviews run on Opus until 2026-12-18, then on Fable (owner, 2026-12-12); while the Fable limit is out, a review runs on Opus and does not wait for it (owner, 2026-12-18).
+
+## Guards
+
+Gate 2 showed what an agent outside the plan does to a red tree (F98): it deleted tests, ignored tests, commented out an assert, pushed `feat/m5` with CI red and pushed a gate tag. A brief binds only the agents we start; these checks bind every commit. Hooks run after `scripts/setup-hooks.sh` (once per clone) and `git commit --no-verify` / `git push --no-verify` skip them; the CI step does not.
+
+- **Test weakening.** `python3 scripts/check-test-weakening.py --base <rev> [--head <rev>]` looks, commit by commit, in `*.rs` files for: a `#[test]` function that is gone (by name, per file; a test that appears in another file of the same commit is moved, not gone), a new `#[ignore`, an `assert*!` or `prop_assert*!` of a test function that is removed or turned into a comment, and an `assert_eq!`/`assert_ne!` whose expected side (second argument) changed. Reformatting is not a change. Each one must be named in a trailer of the commit that made it, one per test: `Test-change: <test name>: <reason>`. Without it the script exits 1 with `<commit> <file>:<line> <test>: <what>` for each. A merge commit is checked against its first parent, and the trailers of the commits it brings in count for it.
+- **`commit-msg`** runs it on the staged diff and the message being written (`--staged --message-file <path>`) and refuses the commit with those lines. A fault of the hook itself (no `python3`, no script) only warns.
+- **`pre-push`** refuses a push of any `refs/tags/m5-gate-*` or `refs/tags/v*` (tags are the owner's and the orchestrator's, made by hand: `NETHACKED_TAG_PUSH=1 git push <remote> <tag>`), and a push to `refs/heads/feat/*` or `main` whose new head has no stamp of a passed `check-all.sh` (`NETHACKED_PUSH_UNCHECKED=1 git push ...` passes it). Deleting a ref is not refused.
+- **The stamp.** `scripts/check-all.sh` writes `<git common dir>/nethacked-checked/<sha>` (the date and the steps) when every step passed on a clean tree. `--fast` and `--from` write none. A new commit needs a new run.
+- **CI.** The test step runs `cargo test --no-fail-fast`, so CI and `check-all.sh` show every failing test in one run. The job `test weakening` runs the script with `--base "$(bash scripts/weakening-base.sh)" --since-file scripts/test-weakening-since` (`weakening-base.sh`: the push's before-sha on a push, the merge base with `origin/main` otherwise; a pull request checks out its head, not GitHub's merge commit) (the later of the two; the file holds the full SHA where the rule started, gate 2 of M5a) on every push and pull request; the same step is in `check-all.sh`.
+
+## A new version of NetHack
+
+The port keeps C 5.0.0's behaviour. **It moves to a new NetHack version only by the owner's decision, and in one release** (owner, 2026-12-13): no lane follows upstream on its own, and no release mixes two versions of C. This section only makes the move cheap: the work comes as a list, not as a search.
+
+One place names the C version: `scripts/nhversion.py`. Every tool takes the C tree from it (`$NETHACK_SRC`, else the link `NetHack-5.0.0` in the repository root) and the data folder from the version in the tree's `include/patchlevel.h` (`data/nethack-<major>.<minor>`). `python3 scripts/nhversion.py tree|data|data-name|tag` prints them for a shell script.
+
+The steps, once the owner decides:
+
+1. **The new tree.** Put it beside the old one (read-only, `cp -RL` to copy) and point `NETHACK_SRC` at it for the steps below. The old tree stays the default until step 7.
+2. **The list.** `python3 scripts/plan/upstream_diff.py <old tree> <new tree>` prints a Markdown work list and edits nothing: the C functions changed, added and removed (found by name, with each tree's own line ranges, so a function that only moved is no change), grouped by the cards that ported them, each with the Rust files that cite it, its tests, the oracle traces that call it and whether `coverage.tsv` says the changed lines are reached, and the parity rows whose evidence names them; then the changed texts, the changed data tables (`c_tables.py` run on both trees) and the changed macros of `include/` with the functions that use them. Read it before anything else: its size is the cost of the move.
+3. **The kit.** `scripts/oracle/build.sh` on the new tree. A hunk of `rnglog.patch` that does not apply is named with its C function (`patch_report.py`), and the build stops there; fix the hunks (`scripts/oracle/mkpatch.sh` makes the patch from two trees) until it builds.
+4. **The generators.** `scripts/extract/c_tables.py`, `gen_rust.py`, `gen_mondata.py`, `c_logic.py --build` and `c_logic.py --messages` (two runs: the flags exclude each other) on the new tree, then `scripts/regen-generated.sh`. The diff of `data/` and the generated Rust files is the second list: a counted table (`EXPECT_*` in `c_tables.py`) that no longer matches stops there on purpose.
+5. **The repair cards.** One wave of cards from the list of step 2, written as any plan is (`## Writing a plan`), a card for each group of functions that one card ported, with the changed lines in its brief. A function the list names and no card ported goes to the card of its area.
+6. **The traces.** Record the scenarios again (`scripts/oracle/record.py`) and run `scripts/oracle/coverage.sh`. A trace that moved is read, not accepted: it is the new C's answer or a bug of ours.
+7. **The goldens.** `scripts/update-goldens.py`, with the new NetHack version named as the cause in the commit message, and only after steps 5 and 6 explain every move. Then `nhversion.py`'s default tree and the data folder change, in the same release.
 
 ## Report
 
@@ -137,6 +177,7 @@ rows: (one line per row, never wrapped; or `rows: none`)
   - <table file> "<row's first cell>" -> done | 🟡 | lower: 🟡 | <note> | <evidence>
 findings: <ids this batch closes, or none>
 gaps: <what stays 🟡, one line each>
+map: <one line per C name found by search: - <C name> -> <Rust expression> (<file> <symbol>); or none>
 strings: <user-visible text a frontend still needs from the engine>
 blocked: <what and why, or none>
 handoff: <at most 20 lines for the next worker in this lane>

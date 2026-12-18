@@ -1,6 +1,7 @@
 //! Hero progression and endings messages. Owned by the sim lane (M2).
 use crate::Messages;
 use nethacked_types::{DoorState, Locale};
+mod attacks;
 mod end;
 mod helpless;
 mod killers;

@@ -91,6 +91,27 @@
 //! Runs 2, 3 and 4 move by `monsters_slain`, which counted a spell's kill
 //! twice, by its event and by a line C does not have ("is slain by magic!");
 //! that line and its count restore all four.
+//! Arena runs were rebaselined on 2026-12-13 for M5a S1, the hero's sight as
+//! in C (vision.c): 45 of 144 games, all with seeds 2 to 4. The policies act
+//! on `compute_perception`, which ended 8 squares from the hero and now shows
+//! a lit room whole; the old field of view alone restores all four.
+//! Event logs and bestiary combat were rebaselined on 2026-12-13 for M5a N1, a
+//! monster's name as do_name.c x_monnam forms it: "The fox hits", "It hits",
+//! "the gnome lady", "the woman-at-arms" (a Valkyrie's rank). The events are
+//! the same 25908 before and after, 7043 of them differ, all in the text of a
+//! line (7 of 9 logs, 1062 of 1149 fights). Runs are unchanged.
+//! All three families were rebaselined on 2026-12-14 at M5a gate 2, where
+//! the lanes of wave 2 meet (the file held D1's values): death (D1: a kill's
+//! gift on rn2(6), corpse_chance, the pack that falls), the monsters' turn
+//! (T2: dochug, m_move, distfleeck, mcalcmove), travel (V1 rloc in C's order,
+//! combat; V2 hiders on return, runs[1..3], and setmangry, combat), pets (P1:
+//! a new game has its pet; P2: it moves through dog_move), each proven on its
+//! lane, and the gate's own: movemon's dmonsfree (fb39f02f) moves runs[1..3],
+//! logs 0, 2-6, 8 and combat (proven: without the call exactly those
+//! differ), and a pet that drops through relobj's droppables (f1ae3b4c)
+//! moves all 16 (proven: with relobj's old pet stub all 16 differ).
+//! newcham's mon_moving block (b4346f09) moves none (taken out, all 16 are
+//! the same). Five runs in five processes give the same values.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -136,10 +157,10 @@ const DIRS: [Direction; 8] = [
 // of two corpses it took the one in the higher arena slot, which a reused
 // slot made the older one (first case: turn 150, (48,8), seed 2).
 const EXPECTED_RUNS: [u64; 4] = [
-    8_452_354_198_332_427_955,
-    2_832_118_327_460_229_811,
-    14_484_582_212_988_798_127,
-    11_344_148_149_880_087_202,
+    6_260_319_209_858_313_996,
+    6_033_588_624_505_865_406,
+    2_631_903_918_287_266_836,
+    8_327_332_193_853_258_563,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -149,15 +170,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    16_563_434_640_631_850_459,
-    5_335_251_766_323_447_029,
-    5_808_561_694_801_414_830,
-    3_139_384_198_189_121_584,
-    2_485_981_229_420_386_750,
-    14_201_556_407_237_282_773,
-    8_835_597_198_651_489_990,
-    552_992_878_229_020_352,
-    5_811_541_963_869_903_210,
+    9_170_689_039_532_097_883,
+    9_240_058_882_522_226_163,
+    4_635_892_578_521_911_826,
+    3_653_801_797_092_629_313,
+    1_739_081_707_872_290_298,
+    10_596_443_596_296_096_192,
+    14_443_239_684_574_716_815,
+    7_942_915_139_993_059_329,
+    9_127_135_824_913_897_056,
 ];
 
 #[test]
@@ -224,6 +245,7 @@ fn character(role: RoleId) -> nethacked_data::CharacterConfig {
         race: RaceId::Human,
         gender: Gender::Female,
         alignment: get_role(role).default_alignment,
+        pettype: Default::default(),
     }
 }
 
@@ -262,9 +284,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    12_341_384_404_909_026_973,
-    18_288_967_661_942_654_123,
-    6_691_931_977_603_553_759,
+    12_955_503_025_594_568_510,
+    4_740_787_050_342_691_423,
+    11_693_062_308_609_310_296,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

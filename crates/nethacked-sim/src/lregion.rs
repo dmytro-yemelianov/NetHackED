@@ -71,7 +71,7 @@ impl SimulationWorld {
     /// arrival writes the place itself, and the map does the rest.
     // C: part of `u_on_newpos` (dungeon.c)
     pub(crate) fn u_on_newpos(&mut self, c: Coord) {
-        // not modelled: uundetected (M7), earth_sense (M7), uswallow (M5); the
+        // not modelled: uundetected (M7), earth_sense (M7), uswallow (M5b); the
         // steed, which only `teleds` and the teleports move with her (M7);
         // jump (M7) and hurtle (M6), which will come through here
         let looks = self.observes() && !self.unseen_objects_near(c).is_empty();
@@ -135,7 +135,7 @@ impl SimulationWorld {
             if !oneshot {
                 return false;
             }
-            self.teleport_theft_attacker(mon, &mut Vec::new()); // C rloc(RLOC_NOMSG)
+            self.rloc(mon, crate::mtravel::RLOC_NOMSG, &mut Vec::new());
         }
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
             p.coord = c; // C u_on_newpos, from another level

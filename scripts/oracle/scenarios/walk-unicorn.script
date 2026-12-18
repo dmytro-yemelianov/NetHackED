@@ -1,0 +1,12 @@
+; walk-unicorn: a white unicorn and a gray one hostile to the hero (a neutral Valkyrie: the gray is cross-aligned for lawful? no, it is co-aligned and peaceful),
+; a black one hostile: unicorns keep out of line with the hero and teleport away (is_unicorn in m_move)
+@want ^msg The gray unicorn vanishes and reappears close by\.
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

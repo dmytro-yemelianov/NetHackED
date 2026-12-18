@@ -51,7 +51,7 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
                 };
             }
 
-            let def = MonsterDef {
+            let mut def = MonsterDef {
                 id: None,
                 name: patch.name.clone(),
                 glyph: req_m_field!(glyph),
@@ -84,7 +84,17 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
                 corpse_nutrition: patch.corpse_nutrition.unwrap_or(0),
                 gen_flags: patch.gen_flags.clone().unwrap_or_default(),
                 flags: patch.flags.clone().unwrap_or_default(),
+                // Optional: a new species has no C resistance and no colour unless the pack says so
+                // (`mr`, `resists`, `conveys`, `color`); `reconcile` reads them.
+                mr: 0,
+                resists: nethacked_data::MResist::default(),
+                conveys: nethacked_data::MResist::default(),
+                color: nethacked_data::NO_COLOR,
+                flags1: Default::default(),
+                flags2: Default::default(),
+                flags3: Default::default(),
             };
+            crate::species::reconcile(&mut def, patch)?;
             monsters.push(def);
         } else {
             // Patch existing
@@ -100,96 +110,8 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
                     })
                 })?;
 
-            if patch.base_hp.is_some() || patch.max_hp.is_some() {
-                target.sample_hp = false;
-            }
-            if let Some(v) = patch.sample_hp {
-                target.sample_hp = v;
-            }
-            if let Some(v) = patch.corpse_thaw_policy {
-                target.corpse_thaw_policy = v;
-            }
-            if let Some(v) = patch.corpse_timeout_policy {
-                target.corpse_timeout_policy = v;
-            }
-            if let Some(v) = patch.glyph {
-                target.glyph = v;
-            }
-            if let Some(v) = patch.base_hp {
-                target.base_hp = v;
-            }
-            if let Some(v) = patch.max_hp {
-                target.max_hp = v;
-            }
-            if let Some(v) = patch.ac {
-                target.ac = v;
-            }
-            if let Some(v) = patch.level {
-                target.level = v;
-            }
-            if let Some(v) = patch.speed {
-                target.speed = v;
-            }
-            if let Some(v) = patch.alignment {
-                target.alignment = v;
-            }
-            if let Some(v) = patch.intrinsics {
-                target.intrinsics = v;
-            }
-            if let Some(v) = &patch.attacks {
-                target.attacks = v.clone();
-            }
-            if let Some(v) = patch.size {
-                target.size = v;
-            }
-            if let Some(v) = patch.peaceful_by_default {
-                target.peaceful_by_default = v;
-            }
-            if let Some(v) = patch.always_hostile {
-                target.always_hostile = v;
-            }
-            if let Some(v) = patch.maligntyp {
-                target.maligntyp = v;
-            }
-            if let Some(v) = patch.msound {
-                target.msound = v;
-            }
-            if let Some(v) = patch.m2_race {
-                target.m2_race = v;
-            }
-            if let Some(v) = patch.is_human {
-                target.is_human = v;
-            }
-            if let Some(v) = patch.is_unique {
-                target.is_unique = v;
-            }
-            if let Some(v) = patch.mindless {
-                target.mindless = v;
-            }
-            if let Some(v) = patch.ai_behavior {
-                target.ai_behavior = v;
-            }
-            if let Some(v) = &patch.abilities {
-                target.abilities = v.clone();
-            }
-            if let Some(v) = patch.difficulty {
-                target.difficulty = v;
-            }
-            if let Some(v) = patch.body_weight {
-                target.body_weight = v;
-            }
-            if let Some(v) = patch.corpse_nutrition {
-                target.corpse_nutrition = v;
-            }
-            if let Some(v) = patch.frequency {
-                target.frequency = v;
-            }
-            if let Some(v) = &patch.gen_flags {
-                target.gen_flags = v.clone();
-            }
-            if let Some(v) = &patch.flags {
-                target.flags = v.clone();
-            }
+            patch_monster(target, patch);
+            crate::species::reconcile(target, patch)?;
         }
     }
 
@@ -389,4 +311,103 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
         base.races.clone(),
         base.mechanics.clone(),
     ))
+}
+
+/// Apply the fields a pack names to an existing species; `flags` also sets C's words.
+fn patch_monster(target: &mut MonsterDef, patch: &crate::format::MonsterPatch) {
+    if patch.base_hp.is_some() || patch.max_hp.is_some() {
+        target.sample_hp = false;
+    }
+    if let Some(v) = patch.sample_hp {
+        target.sample_hp = v;
+    }
+    if let Some(v) = patch.corpse_thaw_policy {
+        target.corpse_thaw_policy = v;
+    }
+    if let Some(v) = patch.corpse_timeout_policy {
+        target.corpse_timeout_policy = v;
+    }
+    if let Some(v) = patch.glyph {
+        target.glyph = v;
+    }
+    if let Some(v) = patch.base_hp {
+        target.base_hp = v;
+    }
+    if let Some(v) = patch.max_hp {
+        target.max_hp = v;
+    }
+    if let Some(v) = patch.ac {
+        target.ac = v;
+    }
+    if let Some(v) = patch.level {
+        target.level = v;
+    }
+    if let Some(v) = patch.speed {
+        target.speed = v;
+    }
+    if let Some(v) = patch.alignment {
+        target.alignment = v;
+    }
+    if let Some(v) = patch.intrinsics {
+        target.intrinsics = v;
+    }
+    if let Some(v) = &patch.attacks {
+        target.attacks = v.clone();
+    }
+    if let Some(v) = patch.size {
+        target.size = v;
+    }
+    if let Some(v) = patch.peaceful_by_default {
+        target.peaceful_by_default = v;
+    }
+    if let Some(v) = patch.always_hostile {
+        target.always_hostile = v;
+    }
+    if let Some(v) = patch.maligntyp {
+        target.maligntyp = v;
+    }
+    if let Some(v) = patch.msound {
+        target.msound = v;
+    }
+    patch_monster_kind(target, patch);
+}
+
+/// The second half of [`patch_monster`]: what the species is and how it is generated.
+fn patch_monster_kind(target: &mut MonsterDef, patch: &crate::format::MonsterPatch) {
+    if let Some(v) = patch.m2_race {
+        target.m2_race = v;
+    }
+    if let Some(v) = patch.is_human {
+        target.is_human = v;
+    }
+    if let Some(v) = patch.is_unique {
+        target.is_unique = v;
+    }
+    if let Some(v) = patch.mindless {
+        target.mindless = v;
+    }
+    if let Some(v) = patch.ai_behavior {
+        target.ai_behavior = v;
+    }
+    if let Some(v) = &patch.abilities {
+        target.abilities = v.clone();
+    }
+    if let Some(v) = patch.difficulty {
+        target.difficulty = v;
+    }
+    if let Some(v) = patch.body_weight {
+        target.body_weight = v;
+    }
+    if let Some(v) = patch.corpse_nutrition {
+        target.corpse_nutrition = v;
+    }
+    if let Some(v) = patch.frequency {
+        target.frequency = v;
+    }
+    if let Some(v) = &patch.gen_flags {
+        target.gen_flags = v.clone();
+    }
+    if let Some(v) = &patch.flags {
+        target.set_flags(v.clone());
+    }
 }

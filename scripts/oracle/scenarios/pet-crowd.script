@@ -1,0 +1,21 @@
+; pet-crowd: the hero steps on a staircase down with the little dog, three tame monsters (a gnome, a hill orc, a kobold) and a hostile jackal next to it, and goes down:
+; who follows (keepdogs, losedogs, mon_arrive, mnexto)
+@want ^call mon_arrive 
+@seed 2922764995
+@pet dog
+@turns
+@calls mon_arrive dog_move
+@cap 2000
+@timeout 120
+setup
+probe
+log on
+monset gnome tame 1
+monset hill_orc tame 1
+monset kobold tame 1
+key l
+key s
+key >
+repeat 8 keys ms
+log off
+probe

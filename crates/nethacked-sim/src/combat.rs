@@ -6,13 +6,11 @@ use nethacked_core::{
         is_melee_attack, mattacku_die, mhitm_to_hit, monster_attack_damage, monster_attack_hits,
         monster_hit_damage, monster_to_hit_value, resisted,
     },
-    mines::clamp_luck,
-    peace::{adjalign, alignlim, A_NONE},
-    religion::clamp_favor,
-    QuestProgress,
+    peace::{adjalign, alignlim},
 };
-use nethacked_data::{monsters::MonsterSound, ItemKindId};
-use nethacked_types::{Attack, AttackType, DamageType};
+use nethacked_data::monsters::MonsterSound;
+use nethacked_i18n::monnam::{mon_nam, monnam_cap, MonsterView};
+use nethacked_types::{Attack, AttackType, DamageType, Locale};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -131,13 +129,9 @@ impl SimulationWorld {
             damage: final_damage,
             lethal,
         });
-        let attack_msg = nethacked_i18n::Messages::attack_hit(
-            &attacker.name,
-            &defender.name,
-            final_damage,
-            self.locale,
-        );
-        events.push(GameEvent::LogMessage { text: attack_msg });
+        let (a, d) = self.names_in_a_blow(attacker, defender);
+        let text = nethacked_i18n::Messages::attack_hit(&a, &d, final_damage, self.locale);
+        events.push(GameEvent::LogMessage { text });
         if lethal && defender_id == self.player_id {
             self.done_in_by(attacker, crate::end::EndHow::Died, events);
             // C done returns from life saving; mattacku's next attack rolls.
@@ -147,6 +141,8 @@ impl SimulationWorld {
             }
         } else if lethal {
             self.on_actor_killed(attacker_id, defender_id, events);
+            // an amulet may have saved it
+            lethal = self.arena.actors[defender_id].hp == 0;
         }
         self.attacked_hero(defender_id, events);
         lethal
@@ -161,12 +157,11 @@ impl SimulationWorld {
     pub fn anger_quest_guardians(&mut self) {
         let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
         let guardian_ids: Vec<ActorId> = self
-            .arena
-            .actors
-            .iter()
-            .filter(|(id, actor)| {
-                *id != self.player_id
-                    && !actor.is_dead
+            .fmon()
+            .into_iter()
+            .map(|id| (id, &self.arena.actors[id]))
+            .filter(|(_, actor)| {
+                !actor.is_dead
                     && (actor.name.eq_ignore_ascii_case(quest_cfg.guardian_name)
                         || self
                             .ruleset
@@ -189,148 +184,28 @@ impl SimulationWorld {
         }
     }
 
-    /// Centralized actor death resolution (C `mon.c:3676-3726`).
-    ///
-    /// Handles conduct kill tracking, quest leader / nemesis / guardian kill
-    /// penalties and rewards, temple priest divine protection cancellation,
-    /// tame / peaceful / hostile alignment adjustments via C `adjalign`,
-    /// quest artifact generation, corpse spawning, then the hero's experience.
+    /// A blow, a missile or a spell of `attacker` killed `defender`: C's
+    /// `xkilled` when the hero struck, else `monkilled` (mhitm.c
+    /// `mdamagem`), after which the killer may grow up.
+    // C: uhitm.c hmon_hitmon_msg_hit; mhitm.c mdamagem
     pub fn on_actor_killed(
         &mut self,
         attacker_id: ActorId,
         defender_id: ActorId,
         events: &mut Vec<GameEvent>,
     ) {
-        let Some(defender) = self.arena.actors.get(defender_id).cloned() else {
+        if self.arena.actors.get(defender_id).is_none() || defender_id == self.player_id {
             return;
-        };
-        if attacker_id == self.player_id {
-            nethacked_core::conducts::record_kill(&mut self.conducts);
-        }
-        self.say_killed(attacker_id, &defender, events);
-        self.record_monster_death(&defender);
-        if defender_id != self.player_id {
-            let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-            let mdef = self.ruleset.monster_for_actor(&defender);
-            // C mon.c:3684 tests `m_id == quest_status.leader_m_id`: only the
-            // hero's own quest leader, not any MS_LEADER monster (the Tourist
-            // nemesis, Master of Thieves, is MS_LEADER).
-            let is_leader = defender.name.eq_ignore_ascii_case(quest_cfg.leader_name);
-            let is_nemesis = defender.name.eq_ignore_ascii_case(quest_cfg.nemesis_name)
-                || mdef.is_some_and(|m| m.msound == MonsterSound::Nemesis);
-            // C mon.c:3691/3694 classify the alignment adjustment by `msound`
-            // alone, so the MS_LEADER Tourist nemesis gets no "Real good!" bonus.
-            let align_nemesis = mdef.is_some_and(|m| m.msound == MonsterSound::Nemesis);
-            let is_guardian = defender.name.eq_ignore_ascii_case(quest_cfg.guardian_name)
-                || mdef.is_some_and(|m| m.msound == MonsterSound::Guardian);
-            let is_priest = mdef.is_some_and(|m| m.is_priest())
-                || defender.name.to_ascii_lowercase().contains("priest");
-
-            if attacker_id == self.player_id {
-                let lim = alignlim(self.scheduler.turn);
-                let hero_align = self.hero_alignment();
-
-                if is_leader {
-                    // REAL BAD! mon.c:3678
-                    let penalty = -(self.alignment_record + lim / 2);
-                    self.alignment_record = adjalign(self.alignment_record, penalty, lim);
-                    self.divine_state.favor = clamp_favor(self.divine_state.favor - 7);
-                    self.player_luck = clamp_luck(self.player_luck - 20);
-                    self.quest_state.killed_leader = true;
-                    let probably = self.quest_state.progress == QuestProgress::Completed;
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::bad_idea(probably, self.locale).into(),
-                    });
-                    self.anger_quest_guardians();
-                } else if align_nemesis {
-                    // Real good! mon.c:3691
-                    if !self.quest_state.killed_leader {
-                        self.alignment_record = adjalign(self.alignment_record, lim / 4, lim);
-                    }
-                } else if is_guardian {
-                    // Bad mon.c:3689
-                    self.alignment_record = adjalign(self.alignment_record, -(lim / 8), lim);
-                    self.divine_state.favor = clamp_favor(self.divine_state.favor - 1);
-                    self.player_luck = clamp_luck(self.player_luck - 4);
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::bad_idea(true, self.locale).into(),
-                    });
-                } else if is_priest {
-                    // C mon.c:3697-3705
-                    let coaligned = defender.alignment == hero_align;
-                    let adj = if coaligned { -2 } else { 2 };
-                    self.alignment_record = adjalign(self.alignment_record, adj, lim);
-                    if coaligned {
-                        self.divine_protection = 0;
-                    }
-                    let maligntyp = mdef.map(|m| m.maligntyp).unwrap_or(0);
-                    if maligntyp == A_NONE || defender.name.to_ascii_lowercase().contains("moloch")
-                    {
-                        self.alignment_record = adjalign(self.alignment_record, lim / 4, lim);
-                    }
-                } else if defender.is_tame {
-                    // C mon.c:3706
-                    self.alignment_record = adjalign(self.alignment_record, -15, lim);
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::distant_thunder(self.locale).into(),
-                    });
-                } else if defender.is_peaceful {
-                    // C mon.c:3722
-                    self.alignment_record = adjalign(self.alignment_record, -5, lim);
-                }
-
-                // C mon.c:3725: malign was already adjusted for u.ualign.type and randomization
-                self.alignment_record = adjalign(self.alignment_record, defender.malign, lim);
-            }
-
-            if is_nemesis {
-                nethacked_core::attack_nemesis(&mut self.quest_state, 9999);
-                let art_id = match quest_cfg.role_name.to_lowercase().as_str() {
-                    "valkyrie" => ItemKindId::ART_ORB_OF_FATE,
-                    "wizard" => ItemKindId::ART_EYE_OF_THE_AETHIOPICA,
-                    "barbarian" => ItemKindId::ART_HEART_OF_AHRIMAN,
-                    "knight" => ItemKindId::ART_MAGIC_MIRROR_OF_MERLIN,
-                    "monk" => ItemKindId::ART_EYES_OF_THE_OVERWORLD,
-                    "rogue" => ItemKindId::ART_MASTER_KEY_OF_THIEVERY,
-                    "tourist" => ItemKindId::ART_YENDORIAN_EXPRESS_CARD,
-                    "healer" => ItemKindId::ART_STAFF_OF_AESCULAPIUS,
-                    _ => ItemKindId::ART_ORB_OF_DETECTION,
-                };
-                self.drop_nemesis_artifact(art_id, defender.coord);
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::quest_nemesis_defeat(
-                        quest_cfg.nemesis_name,
-                        quest_cfg.artifact_name,
-                        self.locale,
-                    ),
-                });
-            }
-
-            self.make_corpse(&defender);
         }
         if attacker_id == self.player_id {
-            self.award_kill_experience(&defender, events); // C xkilled: after the corpse
+            self.xkilled(defender_id, crate::mdeath::XKILL_GIVEMSG, events);
+            return;
         }
-    }
-
-    /// Defender AC as the sim models `find_mac`/`u.uac`.
-    ///
-    /// For the hero (`self.player_id`), `defender.ac` is maintained by
-    /// [`SimulationWorld::recompute_hero_ac`]. For monsters, returns base AC minus
-    /// the enchantment of carried armor (C `find_mac`, `worn.c:717`).
-    pub(crate) fn defender_ac(&self, defender_id: ActorId, defender: &ActorRecord) -> i32 {
-        if defender_id == self.player_id {
-            defender.ac
-        } else {
-            let armor_ench: i32 = self
-                .arena
-                .items_carried_by(defender_id)
-                .into_iter()
-                .filter_map(|id| self.arena.items.get(id))
-                .filter(|it| it.class == nethacked_types::ItemClass::Armor)
-                .map(|a| a.enchantment as i32)
-                .sum();
-            defender.ac - armor_ench
+        let how = crate::mdeath::KilledHow::Attack(DamageType::Phys);
+        self.monkilled(defender_id, Some(""), how, events);
+        let dead = self.arena.actors[defender_id].hp == 0;
+        if dead && attacker_id != defender_id && self.arena.actors.get(attacker_id).is_some() {
+            self.grow_up(attacker_id, Some(defender_id), events);
         }
     }
 
@@ -348,12 +223,13 @@ impl SimulationWorld {
     /// 1. Hero defender only, once per round: `rnd(-u.uac)` for `AC_VALUE` when
     ///    `u.uac < 0` (`mhitu.c:709`).
     /// 2. Per melee slot `i`: `rnd(20 + i)` (`mhitu.c:806` / `mhitm.c:441`).
-    /// 3. On a hit: `n` draws `rnd(d)` for `d(n, d)` (`mhitu.c:1187` /
-    ///    `mhitm.c:1025`); none when `n == 0` or `d == 0`.
+    /// 3. On a hit: `d(n, d)` against a monster (`mhitm.c:1025`); against
+    ///    the hero `n` draws `rnd(d)` (`mhitu.c:1187`), none when `d == 0`.
     /// 4. Hero defender, damage > 0 and `u.uac < 0`: `rnd(-u.uac)` absorption
     ///    (`mhitu.c:1208`).
     ///
     /// The round stops when the defender dies (C: hero death ends the game; `mhitm.c:380` skips attacks once `DEADMONSTER(mdef)`).
+    #[allow(clippy::obfuscated_if_else)] // keeps the function as short as it was
     pub(crate) fn resolve_monster_attacks(
         &mut self,
         attacker_id: ActorId,
@@ -372,16 +248,16 @@ impl SimulationWorld {
             .monster_for_actor(&attacker)
             .map(|arch| arch.attacks.as_slice())
             .unwrap_or(&fallback_slice);
-        let def_ac = self.defender_ac(defender_id, &defender);
         let hero_defender = defender_id == self.player_id;
+        let def_ac = hero_defender
+            .then_some(defender.ac)
+            .unwrap_or_else(|| self.find_mac(defender_id));
         let m_lev = attacker.level as i32;
         // C mhitu.c:709: tmp = AC_VALUE(u.uac) + 10 + m_lev, computed once.
         let hero_tmp = if hero_defender {
-            let ac_roll = if def_ac < 0 {
-                self.rnd(def_ac.unsigned_abs())
-            } else {
-                1
-            };
+            let ac_roll = (def_ac < 0)
+                .then(|| self.rnd(def_ac.unsigned_abs()))
+                .unwrap_or(1);
             Some(monster_to_hit_value(m_lev, def_ac, ac_roll))
         } else {
             None
@@ -391,12 +267,7 @@ impl SimulationWorld {
             if !is_melee_attack(attack.at) {
                 continue;
             }
-            let alive = self
-                .arena
-                .actors
-                .get(defender_id)
-                .is_some_and(|d| !d.is_dead);
-            if !alive {
+            if self.arena.actors.get(defender_id).is_none_or(|d| d.is_dead) {
                 break;
             }
             let i = i as u32;
@@ -409,12 +280,11 @@ impl SimulationWorld {
                 self.push_miss(attacker_id, &attacker, defender_id, &defender, &mut events);
                 continue;
             }
-            let rolls: Vec<u32> = if attack.d == 0 {
-                Vec::new()
-            } else {
-                (0..attack.n)
-                    .map(|_| self.rnd(u32::from(attack.d)))
-                    .collect()
+            // C mhitm.c:1025 mdamagem's d(damn, damd); the stub hitmu's dice (M5b)
+            let rolls: Vec<u32> = match (hero_defender, u32::from(attack.d)) {
+                (false, d) => vec![self.d(attack.n.into(), d)],
+                (true, 0) => Vec::new(),
+                (true, d) => (0..attack.n).map(|_| self.rnd(d)).collect(),
             };
             let is_resisted = if hero_defender {
                 self.hero_resists_ad(attack.ad)
@@ -437,7 +307,10 @@ impl SimulationWorld {
             } else {
                 None
             };
-            let mut dmg = monster_hit_damage(attack, &rolls, is_resisted, hero);
+            let mut dmg = match hero {
+                None if !is_resisted => rolls[0], // the sum of the dice
+                _ => monster_hit_damage(attack, &rolls, is_resisted, hero),
+            };
             let mut attacker_done = false;
             if hero_defender {
                 let effect = self.hero_ad_effect(&attacker, attacker_id, attack, dmg, &mut events);
@@ -474,10 +347,21 @@ impl SimulationWorld {
             attacker: attacker_id,
             target: defender_id,
         });
-        let (a, d) = (&attacker.name, &defender.name);
-        let text = nethacked_i18n::Messages::attack_miss(a, d, self.locale);
+        let (a, d) = self.names_in_a_blow(attacker, defender);
+        let text = nethacked_i18n::Messages::attack_miss(&a, &d, self.locale);
         say(events, &text);
         self.attacked_hero(defender_id, events);
+    }
+
+    /// Who strikes, at the start of the engine's own line of a blow, and who
+    /// is struck. The hero has her own name there; C's "You hit" comes with
+    /// its lines (M5b).
+    fn names_in_a_blow(&self, attacker: &ActorRecord, defender: &ActorRecord) -> (String, String) {
+        let name = |mon: &ActorRecord, of: fn(&MonsterView, Locale) -> String| match mon.is_player {
+            true => mon.name.clone(),
+            false => of(&self.view_of_record(mon), self.locale),
+        };
+        (name(attacker, monnam_cap), name(defender, mon_nam))
     }
 }
 

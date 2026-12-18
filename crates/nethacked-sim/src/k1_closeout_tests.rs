@@ -145,8 +145,7 @@ fn slowing_takes_intrinsic_speed_and_abuses_dex() {
 #[test]
 fn famine_shrivels_abuses_con_and_starves_unless_fainted() {
     let mut w = world();
-    let m = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    w.arena.actors[m].name = "Famine".into();
+    let m = spawn(&mut w, MonsterSpeciesId::FAMINE, 1);
     w.player_nutrition = 900;
     // No negation draw (C has none): exercise, then morehungry(rn1(40, 40)).
     w.attach_tape(tape(
@@ -325,7 +324,7 @@ fn a_confusing_gaze_stops_the_occupation() {
     let gazer = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
     searching(&mut w);
     let mut events = Vec::new();
-    w.monster_gazes(gazer, "jackal", GazeType::Confusion, &mut events);
+    w.monster_gazes(gazer, GazeType::Confusion, &mut events);
     assert!(
         lines(&events).iter().any(|l| l == "You stop searching."),
         "{events:?}"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Regenerate every tool-written file that lanes rewrite and merges conflict on:
-#   data/nethack-5.0/logic-index.json, docs/parity/logic-coverage.md  (c_logic.py --join)
+#   data/<version>/logic-index.json, docs/parity/logic-coverage.md  (c_logic.py --join)
 #   docs/parity/behaviour-coverage.md                                  (behaviour-coverage.py)
 #   docs/parity/call-clusters.md                                       (call_clusters.py)
 #   the summary table of docs/parity/README.md                         (parity-summary.py)

@@ -92,7 +92,7 @@ impl SimulationWorld {
                 self.set_corpsenm(w.otmp, hatched, self.birthplace());
             }
             Some(K::FIGURINE) => {
-                let human = def.is_human && !def.has_flag("were");
+                let human = def.is_human && !nethacked_data::mondata::is_were(def);
                 if !def.is_unique && !human && def.id != Some(M::MAIL_DAEMON) {
                     self.put_corpsenm(w.otmp, Some(mndx));
                 }

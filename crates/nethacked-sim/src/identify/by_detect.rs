@@ -1,14 +1,18 @@
 //! The potions that detect (C `potion.c` `peffect_monster_detection` and
 //! `peffect_object_detection`, `detect.c`): what they show by their blessing
-//! before they say a line.
+//! before they say a line. And what the hero finds next to her when she
+//! searches or is warned (C `detect.c` `mfind0`, `warnreveal`).
 
-use nethacked_arena::{chain, inv_rank, ItemId, ItemLocation, ItemRecord};
+use nethacked_arena::{chain, inv_rank, ActorId, ItemId, ItemLocation, ItemRecord, MApType};
+use nethacked_data::mondata::{hides_under, is_hider};
 use nethacked_data::{props::intrinsic::TIMEOUT, Prop};
-use nethacked_i18n::Messages;
-use nethacked_types::Buc;
+use nethacked_i18n::{monnam, Messages};
+use nethacked_types::{Buc, Coord};
 
 use super::by_quaff::Quaffed;
+use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::mturn::swap::tame;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -34,11 +38,13 @@ impl SimulationWorld {
             self.rn1(100, 100) // C: rn2(100) + 100
         };
         self.incr_itimeout(Prop::DetectMonsters, i);
-        // not modelled: the remembered, unseen monsters go from the map (M5)
+        for at in std::mem::take(&mut self.level.remembered_unseen) {
+            self.unmap_object(at); // C newsym: the memory's update after the step
+        }
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id); // not on C's map
         let mut monsters = self.arena.actors.iter();
         let someone = monsters.any(|(id, m)| !m.is_player && !m.is_dead && Some(id) != steed);
-        // not modelled: a hero swallowed (M5) or underwater (M6), who goes on
+        // not modelled: a hero swallowed (M5b) or underwater (M6), who goes on
         // with monster_detect
         if !someone {
             say(events, Messages::you_feel_lonely(self.locale));
@@ -47,6 +53,97 @@ impl SimulationWorld {
             (true, _) => Quaffed::Nothing,
             (false, true) => Quaffed::Shown,
             (false, false) => Quaffed::Unknown,
+        }
+    }
+
+    /// C `mfind0(mtmp, via_warning)`: the hero who searches, or is warned,
+    /// finds the monster next to her: a mimic shows itself, a hider comes
+    /// out. `1`: she found it and the search ends; `0`: nothing there; `-1`:
+    /// the search goes on (no warning of it, or an 'I' marks it already).
+    // C: detect.c mfind0
+    pub(crate) fn mfind0(
+        &mut self,
+        mtmp: ActorId,
+        via_warning: bool,
+        ev: &mut Vec<GameEvent>,
+    ) -> i32 {
+        let m = &self.arena.actors[mtmp];
+        let at = m.coord;
+        if via_warning && self.warning_of(m) == 0 {
+            return -1;
+        }
+        let found = match m.mon.m_ap_type {
+            MApType::Nothing => self.hider_found(mtmp, via_warning, ev),
+            _ => {
+                self.seemimic(mtmp, ev);
+                true
+            }
+        };
+        if !found {
+            return 0;
+        }
+        if !self.canspotmon(&self.arena.actors[mtmp]) && self.level.remembered_unseen.contains(&at)
+        {
+            // logically it takes time, but she would find the same monster
+            // every turn
+            return -1;
+        }
+        self.exercise(Attr::Wis, true, ev);
+        let m = &self.arena.actors[mtmp];
+        if !self.canspotmon(m) {
+            self.map_invisible(at);
+            say(ev, Messages::feel_unseen_monster(self.locale));
+        } else if !self.sensemon(m) {
+            let view = self.monster_view(mtmp);
+            let name = match tame(m) {
+                true => monnam::y_monnam(&view, self.locale),
+                false => monnam::a_monnam(&view, self.locale),
+            };
+            say(ev, &Messages::find_monster(&name, self.locale));
+        }
+        1
+    }
+
+    /// `mfind0` of a monster that plays nothing: found if she does not spot
+    /// it, or if it hid and comes out (C's `newsym` is the memory's update
+    /// after the step).
+    // C: detect.c mfind0
+    fn hider_found(&mut self, mtmp: ActorId, via_warning: bool, ev: &mut Vec<GameEvent>) -> bool {
+        let m = &self.arena.actors[mtmp];
+        // not only for one she does not spot: sensed ones come out too
+        let unseen = !self.canspotmon(m);
+        let hider = self
+            .mdat(mtmp)
+            .is_some_and(|d| is_hider(d) || hides_under(d) || d.glyph == ';'); // S_EEL
+        if !(m.mon.mundetected && hider) {
+            return unseen;
+        }
+        if via_warning && unseen {
+            say(ev, Messages::danger_sense(self.blind(), self.locale));
+        }
+        self.arena.actors[mtmp].mon.mundetected = false;
+        true
+    }
+
+    /// C `warnreveal()`: each turn Warning finds a hidden monster next to the
+    /// hero that it warns her of.
+    // C: detect.c warnreveal
+    pub(crate) fn warnreveal(&mut self, events: &mut Vec<GameEvent>) {
+        let here = self.hero_coord();
+        for x in here.x.saturating_sub(1)..=here.x + 1 {
+            for y in here.y.saturating_sub(1)..=here.y + 1 {
+                // C isok: column 0 is never on the map
+                let Some(c) = Coord::new(x, y).filter(|c| c.x >= 1 && *c != here) else {
+                    continue;
+                };
+                let Some(mon) = self.m_at(c) else {
+                    continue;
+                };
+                let m = &self.arena.actors[mon];
+                if self.warning_of(m) != 0 && m.mon.mundetected {
+                    self.mfind0(mon, true, events);
+                }
+            }
         }
     }
 
@@ -87,11 +184,10 @@ impl SimulationWorld {
             self.observe_recursively(obj);
         }
         // not modelled: the buried objects (M6)
-        let monsters = self.arena.actors.iter();
-        let monsters = monsters.filter(|(_, m)| !m.is_player && !m.is_dead);
-        let mut fmon: Vec<_> = monsters.map(|(id, _)| id).collect();
-        fmon.reverse(); // C has the newest monster first
-        for mon in fmon {
+        for mon in self.fmon() {
+            if self.arena.actors[mon].is_dead {
+                continue;
+            }
             for obj in chain(&self.arena.items, &ItemLocation::CarriedBy(mon)) {
                 self.observe_recursively(obj);
             }

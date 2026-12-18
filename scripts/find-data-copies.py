@@ -18,7 +18,7 @@ Each line names the copy, the original and the place. An entry of scripts/data-c
 (`<rule> <file> <name>  # <reason>`; the reason is required) silences one finding.
 --check exits 1 for any finding not allowed, for an allowed entry without a reason, and for
 an allowed entry that matches nothing. --by-lane groups the list by the lane whose branch
-changed the file since its merge base with --trunk (default feat/m4), "free" if none did.
+changed the file since its merge base with --trunk (default: the branch of the main checkout), "free" if none did.
 Standard library only; the C tree is read for its `#define`s when it is there.
 """
 import argparse
@@ -27,8 +27,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import milestones  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 GENERATED = "crates/nethacked-data/src/generated/"
 ALLOWED = HERE / "data-copies-allowed.txt"
 MIN_ENTRIES = 4
@@ -520,20 +525,20 @@ def fmt(f):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=str(ROOT))
-    ap.add_argument("--c-root", default=None, help="NetHack-5.0.0 (default: <root>/NetHack-5.0.0)")
+    ap.add_argument("--c-root", default=None, help="the C tree (default: $NETHACK_SRC, else <root>/NetHack-5.0.0)")
     ap.add_argument("--allowed", default=str(ALLOWED))
     ap.add_argument("--by-lane", action="store_true")
-    ap.add_argument("--trunk", default="feat/m4")
+    ap.add_argument("--trunk", default=None, help="default: the branch of the main checkout")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     root = Path(a.root)
-    found = find(root, Path(a.c_root) if a.c_root else root / "NetHack-5.0.0")
+    found = find(root, Path(a.c_root) if a.c_root else nhv.tree(root))
     allowed, problems = read_allowed(a.allowed)
     used = {(r, f, n) for r, f, _, n, _ in found} & allowed
     found = [f for f in found if (f[0], f[1], f[3]) not in allowed]
     problems += [f"{a.allowed}: {' '.join(e)} matches no finding" for e in sorted(allowed - used)]
     if a.by_lane:
-        owners = lane_owners(root, a.trunk)
+        owners = lane_owners(root, a.trunk or milestones.trunk(root))
         groups = {}
         for f in found:
             groups.setdefault("+".join(sorted(owners.get(f[1], []))) or "free", []).append(f)

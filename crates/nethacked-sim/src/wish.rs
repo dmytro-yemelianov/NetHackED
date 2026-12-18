@@ -14,7 +14,7 @@ mod names;
 mod parse;
 mod prefix;
 mod state;
-mod text;
+pub(crate) mod text;
 
 pub use make::Wished;
 pub(crate) use text::mungspaces;

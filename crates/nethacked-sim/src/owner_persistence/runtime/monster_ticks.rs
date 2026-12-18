@@ -265,7 +265,8 @@ pub(super) fn compute_monster_outcome(
     if actor.is_fleeing
         && rng.random_range(0..40u32) == 0
         && config.ruleset.monster_for_actor(&actor).is_some_and(|def| {
-            def.has_flag("tport") && def.id != Some(MonsterSpeciesId::WIZARD_OF_YENDOR)
+            nethacked_data::mondata::can_teleport(def)
+                && def.id != Some(MonsterSpeciesId::WIZARD_OF_YENDOR)
         })
         && !g.level.no_teleport
     {
@@ -656,6 +657,7 @@ pub(super) fn compute_monster_outcome(
                                                     malign: 0,
                                                     is_fleeing: false,
                                                     is_cancelled: false,
+                                                    mon: Default::default(),
                                                 };
                                                 out.spawned_actors.push(skeleton);
                                                 spawned += 1;
@@ -1121,7 +1123,7 @@ impl Domain for ActorsState {
             }
         }
         for spawned in &result.spawned_actors {
-            next.actors.insert(spawned.clone());
+            nethacked_arena::spawn_newest(&mut next.actors, spawned.clone());
         }
         let events = result
             .events

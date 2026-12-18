@@ -1,0 +1,1228 @@
+# scenario: death-undead
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 12
+# Co: 18
+# In: 7
+# Wi: 11
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: death-undead.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1610660451
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 12
+# end-Co: 18
+# end-In: 7
+# end-Wi: 11
+# end-Ch: 8
+# end-hp: 937
+# end-hpmax: 937
+# end-pw: 14
+# end-pwmax: 14
+# end-xl: 5
+# end-exp: 289
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 54
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 100:97 147:148 148:147 159:160 160:162 161:159 162:161 166:171 167:169 169:166 170:172 171:167 172:170 173:195 174:191 175:199 176:182 177:200 178:180 179:175 180:179 181:188 182:196 183:198 185:177 186:189 187:192 188:173 189:193 190:186 191:181 192:190 193:194 194:174 195:197 196:183 197:176 198:185 199:178 200:187 201:205 202:201 203:207 204:202 205:203 206:211 207:210 208:209 209:204 210:206 211:208 297:312 298:301 299:304 300:311 301:298 302:315 303:317 304:303 305:302 306:310 307:320 308:321 309:300 310:313 311:308 312:316 313:318 314:299 315:307 316:305 317:306 318:319 319:314 320:309 321:297 323:349 324:332 325:362 326:351 327:340 328:327 329:324 331:348 332:344 333:341 334:339 335:361 336:357 337:356 338:352 339:337 340:346 341:358 342:350 343:363 344:345 345:335 346:325 347:333 348:355 349:359 350:334 351:338 352:329 353:323 354:347 355:331 356:354 357:342 358:328 359:326 360:353 361:336 362:343 363:360 366:387 367:366 368:403 369:372 370:382 371:405 372:391 373:384 374:404 375:390 376:386 377:396 378:379 379:375 380:402 381:397 382:373 383:376 384:381 385:394 386:371 387:378 388:400 389:368 390:374 391:377 393:370 394:389 395:383 396:395 397:398 398:406 400:367 401:369 402:380 403:388 404:401 405:385 406:393 410:429 411:412 412:418 413:428 414:416 415:437 416:435 417:424 418:431 419:423 420:410 421:426 422:425 423:420 424:413 425:419 426:411 427:417 428:414 429:436 430:432 431:421 432:427 433:415 434:430 435:433 436:434 437:422 446:443 457:445 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{13}0100{5}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 19,3 up=1 ladder=0 to=7,5 traversed=0
+mon 64 mnum=247 species=247 cham=-1 x=9 y=6 mux=0 muy=0 mhp=23 mhpmax=23 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+mon 62 mnum=245 species=245 cham=-1 x=8 y=6 mux=0 muy=0 mhp=17 mhpmax=17 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+mon 60 mnum=244 species=244 cham=-1 x=7 y=6 mux=0 muy=0 mhp=16 mhpmax=16 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1
+mon 59 mnum=243 species=243 cham=-1 x=9 y=5 mux=0 muy=0 mhp=10 mhpmax=10 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+mon 58 mnum=242 species=242 cham=-1 x=7 y=5 mux=0 muy=0 mhp=8 mhpmax=8 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1
+mon 56 mnum=241 species=241 cham=-1 x=9 y=4 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+mon 55 mnum=240 species=240 cham=-1 x=8 y=4 mux=0 muy=0 mhp=8 mhpmax=8 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+mon 53 mnum=239 species=239 cham=-1 x=7 y=4 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=66 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=56 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":48,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":50,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":51,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":52,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 239 born=1 died=0 flags=16
+vitals 240 born=1 died=0 flags=16
+vitals 241 born=1 died=0 flags=16
+vitals 242 born=1 died=0 flags=16
+vitals 243 born=1 died=0 flags=16
+vitals 244 born=1 died=0 flags=16
+vitals 245 born=1 died=0 flags=16
+vitals 247 born=1 died=0 flags=16
+cmd monset kobold_zombie hp 1
+mon 53 mhp=1
+cmd monset gnome_zombie hp 1
+mon 55 mhp=1
+cmd monset orc_zombie hp 1
+mon 56 mhp=1
+cmd monset dwarf_zombie hp 1
+mon 58 mhp=1
+cmd monset elf_zombie hp 1
+mon 59 mhp=1
+cmd monset human_zombie hp 1
+mon 60 mhp=1
+cmd monset ettin_zombie hp 1
+mon 62 mhp=1
+cmd monset giant_zombie hp 1
+mon 64 mhp=1
+cmd key F
+cmd key j
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(8)=5 @dmgval weapon.c:227
+msg You destroy the ettin zombie!
+rng rn2(6)=0 @xkilled mon.c:3587
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rnz(10)=21 @start_corpse_timeout mkobj.c:1413
+rng rnd(8)=8 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(6)=5 @newpw exper.c:64
+msg Welcome to experience level 2.
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=15 @moveloop_core allmain.c:360
+sq 8 6 pile=[{"o_id":66,"otyp":265,"quan":1,"spe":2,"corpsenm":174,"owt":1700,"known":1,"age":-50,"timed":1}]
+mon 56 movement=12
+mon 53 movement=12
+mongone 62
+hero hp=912 hpmax=912 ulevel=2 alignrecord=5 moves=2 ident=67 ux0=8 uy0=5 uexp=26 uen=7 uenmax=7 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+vitals 245 born=1 died=1 flags=16
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(7)=6 @disturb monmove.c:351
+rng rn2(7)=2 @disturb monmove.c:351
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=39 @moveloop_core allmain.c:360
+mon 60 movement=12
+mon 59 movement=12
+mon 58 movement=12
+mon 53 movement=0
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(7)=4 @disturb monmove.c:351
+rng rn2(7)=6 @disturb monmove.c:351
+rng rn2(7)=2 @disturb monmove.c:351
+rng rn2(7)=5 @disturb monmove.c:351
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=18 @moveloop_core allmain.c:360
+mon 56 movement=0
+mon 55 movement=12
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(8)=3 @dmgval weapon.c:227
+msg You destroy the giant zombie!
+rng rn2(6)=4 @xkilled mon.c:3587
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rnz(10)=12 @start_corpse_timeout mkobj.c:1413
+rng rnd(8)=5 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(6)=3 @newpw exper.c:64
+msg Welcome to experience level 3.
+msg You feel stealthy!
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=12 @moveloop_core allmain.c:360
+sq 9 6 pile=[{"o_id":67,"otyp":265,"quan":1,"spe":2,"corpsenm":169,"owt":2250,"known":1,"age":-47,"timed":1}]
+mon 60 movement=0
+mon 56 movement=12
+mon 55 movement=0
+mongone 64
+hero hp=921 hpmax=921 ulevel=3 alignrecord=10 moves=5 ident=69 uexp=76 uen=10 uenmax=10 props=[[2,0,0,352321536],[42,0,0,16777216]] track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+vitals 247 born=1 died=1 flags=16
+cmd key F
+cmd key n
+msg You attack thin air.
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=9 @moveloop_core allmain.c:360
+mon 59 movement=0
+mon 58 movement=0
+mon 55 movement=12
+mon 53 movement=12
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+msg You attack thin air.
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=26 @moveloop_core allmain.c:360
+mon 59 movement=12
+mon 58 movement=12
+mon 55 movement=0
+mon 53 movement=0
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(6)=5 @dmgval weapon.c:265
+msg You destroy the human zombie!
+rng rn2(6)=3 @xkilled mon.c:3587
+rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rnd(8)=6 @newhp attrib.c:1101
+rng rnd(2)=2 @newhp attrib.c:1103
+rng rn2(6)=3 @newpw exper.c:64
+msg Welcome to experience level 4.
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=11 @moveloop_core allmain.c:360
+mon 58 movement=0
+mon 56 movement=0
+mongone 60
+hero hp=932 hpmax=932 ulevel=4 moves=8 uexp=86 uen=13 uenmax=13 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 244 born=1 died=1 flags=16
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=44 @moveloop_core allmain.c:360
+mon 59 movement=0
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(76)=33 @moveloop_core allmain.c:360
+mon 59 movement=12
+mon 55 movement=12
+mon 53 movement=12
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You destroy the dwarf zombie!
+rng rn2(6)=3 @xkilled mon.c:3587
+rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(6)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(10)=9 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(12)=2 @rndmonst_adj makemon.c:1716
+rng rn2(14)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(17)=9 @rndmonst_adj makemon.c:1716
+rng rn2(20)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(25)=12 @rndmonst_adj makemon.c:1716
+rng rn2(26)=20 @rndmonst_adj makemon.c:1716
+rng rn2(28)=5 @rndmonst_adj makemon.c:1716
+rng rn2(29)=17 @rndmonst_adj makemon.c:1716
+rng rn2(30)=16 @rndmonst_adj makemon.c:1716
+rng rn2(31)=9 @rndmonst_adj makemon.c:1716
+rng rn2(32)=17 @rndmonst_adj makemon.c:1716
+rng rn2(33)=18 @rndmonst_adj makemon.c:1716
+rng rn2(38)=27 @rndmonst_adj makemon.c:1716
+rng rn2(43)=0 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=5 @start_corpse_timeout mkobj.c:1413
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=29 @moveloop_core allmain.c:360
+sq 7 5 pile=[{"o_id":69,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":-41,"timed":1}]
+mon 59 movement=0
+mon 53 movement=0
+mongone 58
+hero moves=11 ident=70 uexp=88 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 242 born=1 died=1 flags=16
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=18 @moveloop_core allmain.c:360
+mon 56 movement=12
+mon 53 movement=12
+hero moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=10 @moveloop_core allmain.c:360
+mon 56 movement=0
+mon 55 movement=0
+hero moves=13 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(6)=3 @dmgval weapon.c:265
+msg You destroy the elf zombie!
+rng rn2(6)=5 @xkilled mon.c:3587
+rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=63 @moveloop_core allmain.c:360
+mon 56 movement=12
+mon 53 movement=0
+mongone 59
+hero moves=14 uexp=93 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 243 born=1 died=1 flags=16
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=38 @moveloop_core allmain.c:360
+mon 56 movement=0
+mon 55 movement=12
+hero moves=15 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=8 @moveloop_core allmain.c:360
+mon 55 movement=0
+hero moves=16 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key y
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(20)=20 @hitum uhitm.c:780
+msg You miss the kobold zombie.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=58 @moveloop_core allmain.c:360
+mon 53 movement=12
+hero moves=17 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key y
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You destroy the kobold zombie!
+rng rn2(6)=5 @xkilled mon.c:3587
+rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=62 @moveloop_core allmain.c:360
+mon 56 movement=12
+mongone 53
+hero moves=18 uexp=94 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 239 born=1 died=1 flags=16
+cmd key F
+cmd key y
+msg You attack thin air.
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=32 @moveloop_core allmain.c:360
+mon 56 movement=0
+hero moves=19 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You destroy the gnome zombie!
+rng rn2(6)=1 @xkilled mon.c:3587
+rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(6)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(10)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(12)=11 @rndmonst_adj makemon.c:1716
+rng rn2(14)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(17)=5 @rndmonst_adj makemon.c:1716
+rng rn2(20)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(25)=6 @rndmonst_adj makemon.c:1716
+rng rn2(26)=24 @rndmonst_adj makemon.c:1716
+rng rn2(28)=19 @rndmonst_adj makemon.c:1716
+rng rn2(29)=25 @rndmonst_adj makemon.c:1716
+rng rn2(30)=27 @rndmonst_adj makemon.c:1716
+rng rn2(31)=4 @rndmonst_adj makemon.c:1716
+rng rn2(32)=29 @rndmonst_adj makemon.c:1716
+rng rn2(33)=2 @rndmonst_adj makemon.c:1716
+rng rn2(38)=21 @rndmonst_adj makemon.c:1716
+rng rn2(43)=35 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=8 @start_corpse_timeout mkobj.c:1413
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(76)=33 @moveloop_core allmain.c:360
+sq 8 4 pile=[{"o_id":70,"otyp":265,"quan":1,"spe":2,"corpsenm":165,"owt":650,"known":1,"age":-32,"timed":1}]
+mon 56 movement=12
+mongone 55
+hero moves=20 ident=72 uexp=96 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 240 born=1 died=1 flags=16
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=18 @moveloop_core allmain.c:360
+mon 56 mhp=2 movement=0
+hero moves=21 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=52 @moveloop_core allmain.c:360
+hero moves=22 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(6)=3 @dmgval weapon.c:265
+msg You destroy the orc zombie!
+rng rn2(6)=0 @xkilled mon.c:3587
+rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=52 @moveloop_core allmain.c:360
+mongone 56
+hero moves=23 uexp=98 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 241 born=1 died=1 flags=16
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=54 @moveloop_core allmain.c:360
+hero moves=24 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=74 @moveloop_core allmain.c:360
+hero moves=25 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd mkmon 187 7 4 0
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(2,8)=9 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(7)=3 @m_initinv makemon.c:773
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=80 @mkobj_erosions mkobj.c:202
+rng rn2(80)=21 @mkobj_erosions mkobj.c:205
+rng rn2(80)=62 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=475 @mkobj_erosions mkobj.c:219
+rng rn2(50)=30 @m_initinv makemon.c:826
+rng rn2(100)=61 @m_initinv makemon.c:828
+mon 72 mnum=187 species=187 cham=-1 x=7 y=4 mux=0 muy=0 mhp=9 mhpmax=9 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 minvent=[{"o_id":74,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"blessed":1,"dknown":1,"age":25}]
+hero ident=76
+vitals 187 born=1 died=0 flags=16
+call m_dowear 72 creation=1
+mon 72 invis_blkd=1 misc_worn_check=2 minvent=[{"o_id":74,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"blessed":1,"dknown":1,"age":25,"owornmask":2}]
+ret m_dowear -
+rng rn2(100)=44 @makemon makemon.c:1447
+msg A kobold mummy suddenly appears next to you!
+cmd mkmon 188 8 4 0
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(3,8)=12 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(7)=4 @m_initinv makemon.c:773
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=80 @mkobj_erosions mkobj.c:202
+rng rn2(80)=36 @mkobj_erosions mkobj.c:205
+rng rn2(80)=30 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=921 @mkobj_erosions mkobj.c:219
+rng rn2(50)=18 @m_initinv makemon.c:826
+rng rn2(100)=74 @m_initinv makemon.c:828
+mon 76 mnum=188 species=188 cham=-1 x=8 y=4 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] minvent=[{"o_id":78,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25}]
+mon 72 meverseen=1
+hero ident=80
+vitals 188 born=1 died=0 flags=16
+call m_dowear 76 creation=1
+mon 76 invis_blkd=1 misc_worn_check=2 minvent=[{"o_id":78,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25,"owornmask":2}]
+ret m_dowear -
+rng rn2(100)=37 @makemon makemon.c:1447
+msg A gnome mummy suddenly appears next to you!
+cmd mkmon 189 9 4 0
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=21 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(7)=5 @m_initinv makemon.c:773
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=24 @mkobj_erosions mkobj.c:202
+rng rn2(80)=77 @mkobj_erosions mkobj.c:205
+rng rn2(80)=73 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=264 @mkobj_erosions mkobj.c:219
+rng rn2(50)=21 @m_initinv makemon.c:826
+rng rn2(100)=60 @m_initinv makemon.c:828
+rng rn2(5)=0 @m_initinv makemon.c:830
+rng d(1,5)=5 @m_initinv makemon.c:832
+rng rnd(2)=2 @next_ident mkobj.c:521
+mon 80 mnum=189 species=189 cham=-1 x=9 y=4 mux=0 muy=0 mhp=21 mhpmax=21 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 minvent=[{"o_id":83,"otyp":438,"quan":5,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":25},{"o_id":81,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25}]
+mon 76 meverseen=1
+hero ident=85
+vitals 189 born=1 died=0 flags=16
+call m_dowear 80 creation=1
+mon 80 invis_blkd=1 misc_worn_check=2 minvent=[{"o_id":83,"otyp":438,"quan":5,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":25},{"o_id":81,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25,"owornmask":2}]
+ret m_dowear -
+rng rn2(100)=65 @makemon makemon.c:1447
+msg An orc mummy suddenly appears next to you!
+cmd mkmon 190 7 5 0
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=17 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(7)=0 @m_initinv makemon.c:773
+rng rn2(50)=15 @m_initinv makemon.c:826
+rng rn2(100)=68 @m_initinv makemon.c:828
+rng rn2(5)=4 @m_initinv makemon.c:830
+mon 85 mnum=190 species=190 cham=-1 x=7 y=5 mux=0 muy=0 mhp=17 mhpmax=17 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1
+mon 80 meverseen=1
+hero ident=86
+vitals 190 born=1 died=0 flags=16
+call m_dowear 85 creation=1
+ret m_dowear -
+rng rn2(100)=92 @makemon makemon.c:1447
+msg A dwarf mummy suddenly appears next to you!
+cmd mkmon 191 9 5 0
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(5,8)=20 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(7)=6 @m_initinv makemon.c:773
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=71 @mkobj_erosions mkobj.c:202
+rng rn2(80)=67 @mkobj_erosions mkobj.c:205
+rng rn2(80)=24 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=200 @mkobj_erosions mkobj.c:219
+rng rn2(50)=38 @m_initinv makemon.c:826
+rng rn2(100)=2 @m_initinv makemon.c:828
+mon 86 mnum=191 species=191 cham=-1 x=9 y=5 mux=0 muy=0 mhp=20 mhpmax=20 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 minvent=[{"o_id":88,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"blessed":1,"dknown":1,"age":25}]
+mon 85 meverseen=1
+hero ident=89
+vitals 191 born=1 died=0 flags=16
+call m_dowear 86 creation=1
+mon 86 invis_blkd=1 misc_worn_check=2 minvent=[{"o_id":88,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"blessed":1,"dknown":1,"age":25,"owornmask":2}]
+ret m_dowear -
+rng rn2(100)=54 @makemon makemon.c:1447
+msg An elf mummy suddenly appears next to you!
+cmd mkmon 192 7 6 0
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(5,8)=27 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(7)=1 @m_initinv makemon.c:773
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=87 @mkobj_erosions mkobj.c:202
+rng rn2(80)=33 @mkobj_erosions mkobj.c:205
+rng rn2(80)=6 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=856 @mkobj_erosions mkobj.c:219
+rng rn2(50)=2 @m_initinv makemon.c:826
+rng rn2(100)=56 @m_initinv makemon.c:828
+mon 89 mnum=192 species=192 cham=-1 x=7 y=6 mux=0 muy=0 mhp=27 mhpmax=27 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] minvent=[{"o_id":90,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25}]
+mon 86 meverseen=1
+hero ident=91
+vitals 192 born=1 died=0 flags=16
+call m_dowear 89 creation=1
+mon 89 invis_blkd=1 misc_worn_check=2 minvent=[{"o_id":90,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25,"owornmask":2}]
+ret m_dowear -
+rng rn2(100)=60 @makemon makemon.c:1447
+msg A human mummy suddenly appears next to you!
+cmd mkmon 193 8 6 0
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(6,8)=27 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(7)=4 @m_initinv makemon.c:773
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=80 @mkobj_erosions mkobj.c:202
+rng rn2(80)=54 @mkobj_erosions mkobj.c:205
+rng rn2(80)=38 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=117 @mkobj_erosions mkobj.c:219
+rng rn2(50)=23 @m_initinv makemon.c:826
+rng rn2(100)=36 @m_initinv makemon.c:828
+mon 91 mnum=193 species=193 cham=-1 x=8 y=6 mux=0 muy=0 mhp=27 mhpmax=27 m_lev=6 movement=0 mtame=0 mpeaceful=0 malign=6 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 minvent=[{"o_id":92,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25}]
+mon 89 meverseen=1
+hero ident=94
+vitals 193 born=1 died=0 flags=16
+call m_dowear 91 creation=1
+mon 91 invis_blkd=1 misc_worn_check=2 minvent=[{"o_id":92,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25,"owornmask":2}]
+ret m_dowear -
+rng rn2(100)=72 @makemon makemon.c:1447
+msg An ettin mummy suddenly appears next to you!
+cmd mkmon 194 9 6 0
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=25 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(7)=1 @m_initinv makemon.c:773
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=22 @mkobj_erosions mkobj.c:202
+rng rn2(80)=42 @mkobj_erosions mkobj.c:205
+rng rn2(80)=15 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=305 @mkobj_erosions mkobj.c:219
+rng rn2(50)=25 @m_initinv makemon.c:826
+rng rn2(100)=36 @m_initinv makemon.c:828
+mon 94 mnum=194 species=194 cham=-1 x=9 y=6 mux=0 muy=0 mhp=25 mhpmax=25 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 minvent=[{"o_id":96,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25}]
+mon 91 meverseen=1
+hero ident=98
+vitals 194 born=1 died=0 flags=16
+call m_dowear 94 creation=1
+mon 94 invis_blkd=1 misc_worn_check=2 minvent=[{"o_id":96,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25,"owornmask":2}]
+ret m_dowear -
+rng rn2(100)=10 @makemon makemon.c:1447
+msg A giant mummy suddenly appears next to you!
+cmd monset kobold_mummy asleep 1
+mon 94 meverseen=1
+mon 72 msleeping=1
+cmd monset kobold_mummy hp 1
+mon 72 mhp=1
+cmd monset gnome_mummy asleep 1
+mon 76 msleeping=1
+cmd monset gnome_mummy hp 1
+mon 76 mhp=1
+cmd monset orc_mummy asleep 1
+mon 80 msleeping=1
+cmd monset orc_mummy hp 1
+mon 80 mhp=1
+cmd monset dwarf_mummy asleep 1
+mon 85 msleeping=1
+cmd monset dwarf_mummy hp 1
+mon 85 mhp=1
+cmd monset elf_mummy asleep 1
+mon 86 msleeping=1
+cmd monset elf_mummy hp 1
+mon 86 mhp=1
+cmd monset human_mummy asleep 1
+mon 89 msleeping=1
+cmd monset human_mummy hp 1
+mon 89 mhp=1
+cmd monset ettin_mummy asleep 1
+mon 91 msleeping=1
+cmd monset ettin_mummy hp 1
+mon 91 mhp=1
+cmd monset giant_mummy asleep 1
+mon 94 msleeping=1
+cmd monset giant_mummy hp 1
+mon 94 mhp=1
+cmd key F
+cmd key j
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(8)=4 @dmgval weapon.c:227
+msg You destroy the ettin mummy!
+rng rn2(6)=0 @xkilled mon.c:3587
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(6)=5 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(10)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(12)=7 @rndmonst_adj makemon.c:1716
+rng rn2(14)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(17)=15 @rndmonst_adj makemon.c:1716
+rng rn2(20)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(25)=22 @rndmonst_adj makemon.c:1716
+rng rn2(26)=18 @rndmonst_adj makemon.c:1716
+rng rn2(28)=17 @rndmonst_adj makemon.c:1716
+rng rn2(29)=20 @rndmonst_adj makemon.c:1716
+rng rn2(30)=21 @rndmonst_adj makemon.c:1716
+rng rn2(31)=3 @rndmonst_adj makemon.c:1716
+rng rn2(32)=29 @rndmonst_adj makemon.c:1716
+rng rn2(33)=2 @rndmonst_adj makemon.c:1716
+rng rn2(38)=0 @rndmonst_adj makemon.c:1716
+rng rn2(43)=16 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=11 @start_corpse_timeout mkobj.c:1413
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=65 @moveloop_core allmain.c:360
+sq 8 6 pile=[{"o_id":98,"otyp":265,"quan":1,"spe":1,"corpsenm":174,"owt":1700,"known":1,"age":-26,"timed":1},{"o_id":92,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":66,"otyp":265,"quan":1,"spe":2,"corpsenm":174,"owt":1700,"known":1,"age":-50,"timed":1}]
+mon 94 movement=12
+mon 89 movement=12
+mon 86 movement=12
+mon 85 movement=12
+mon 80 movement=12
+mon 76 movement=12
+mon 72 movement=12
+mongone 91
+hero moves=26 ident=100 uexp=135 track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 193 born=1 died=1 flags=16
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=67 @moveloop_core allmain.c:360
+mon 85 movement=0
+hero moves=27 track={"cnt":26,"pnt":26,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=41 @moveloop_core allmain.c:360
+mon 94 movement=24
+mon 85 movement=12
+hero moves=28 track={"cnt":27,"pnt":27,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(8)=8 @dmgval weapon.c:227
+msg You destroy the giant mummy!
+rng rn2(6)=1 @xkilled mon.c:3587
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(6)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(10)=8 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(12)=8 @rndmonst_adj makemon.c:1716
+rng rn2(14)=13 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(17)=14 @rndmonst_adj makemon.c:1716
+rng rn2(20)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(25)=10 @rndmonst_adj makemon.c:1716
+rng rn2(26)=20 @rndmonst_adj makemon.c:1716
+rng rn2(28)=10 @rndmonst_adj makemon.c:1716
+rng rn2(29)=18 @rndmonst_adj makemon.c:1716
+rng rn2(30)=3 @rndmonst_adj makemon.c:1716
+rng rn2(31)=12 @rndmonst_adj makemon.c:1716
+rng rn2(32)=20 @rndmonst_adj makemon.c:1716
+rng rn2(33)=7 @rndmonst_adj makemon.c:1716
+rng rn2(38)=6 @rndmonst_adj makemon.c:1716
+rng rn2(43)=6 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=7 @start_corpse_timeout mkobj.c:1413
+rng rnd(8)=1 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(6)=0 @newpw exper.c:64
+msg Welcome to experience level 5.
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=21 @moveloop_core allmain.c:360
+sq 9 6 pile=[{"o_id":100,"otyp":265,"quan":1,"spe":1,"corpsenm":169,"owt":2250,"known":1,"age":-23,"timed":1},{"o_id":96,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":67,"otyp":265,"quan":1,"spe":2,"corpsenm":169,"owt":2250,"known":1,"age":-47,"timed":1}]
+mon 80 movement=0
+mongone 94
+hero hp=937 hpmax=937 ulevel=5 moves=29 ident=101 uexp=188 uen=14 uenmax=14 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 194 born=1 died=1 flags=16
+cmd key F
+cmd key n
+msg You attack thin air.
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=12 @exercise attrib.c:509
+rng rn2(76)=68 @moveloop_core allmain.c:360
+rng rn2(31)=17 @moveloop_core allmain.c:415
+mon 85 movement=0
+mon 80 movement=12
+hero moves=30 track={"cnt":29,"pnt":29,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+msg You attack thin air.
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=38 @moveloop_core allmain.c:360
+mon 80 movement=0
+hero moves=31 track={"cnt":30,"pnt":30,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You destroy the human mummy!
+rng rn2(6)=4 @xkilled mon.c:3587
+rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=29 @moveloop_core allmain.c:360
+sq 7 6 pile=[{"o_id":90,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25}]
+mon 85 movement=12
+mon 80 movement=12
+mongone 89
+hero moves=32 uexp=214 track={"cnt":31,"pnt":31,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 192 born=1 died=1 flags=16
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=45 @moveloop_core allmain.c:360
+mon 72 movement=0
+hero moves=33 track={"cnt":32,"pnt":32,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=56 @moveloop_core allmain.c:360
+mon 85 movement=0
+mon 76 movement=0
+hero moves=34 track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(6)=6 @dmgval weapon.c:265
+msg You destroy the dwarf mummy!
+rng rn2(6)=4 @xkilled mon.c:3587
+rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(6)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(9)=4 @rndmonst_adj makemon.c:1716
+rng rn2(14)=11 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(17)=10 @rndmonst_adj makemon.c:1716
+rng rn2(18)=14 @rndmonst_adj makemon.c:1716
+rng rn2(20)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=18 @rndmonst_adj makemon.c:1716
+rng rn2(22)=8 @rndmonst_adj makemon.c:1716
+rng rn2(23)=12 @rndmonst_adj makemon.c:1716
+rng rn2(25)=5 @rndmonst_adj makemon.c:1716
+rng rn2(27)=19 @rndmonst_adj makemon.c:1716
+rng rn2(28)=22 @rndmonst_adj makemon.c:1716
+rng rn2(30)=11 @rndmonst_adj makemon.c:1716
+rng rn2(32)=2 @rndmonst_adj makemon.c:1716
+rng rn2(35)=34 @rndmonst_adj makemon.c:1716
+rng rn2(36)=19 @rndmonst_adj makemon.c:1716
+rng rn2(38)=22 @rndmonst_adj makemon.c:1716
+rng rn2(42)=35 @rndmonst_adj makemon.c:1716
+rng rn2(43)=11 @rndmonst_adj makemon.c:1716
+rng rn2(45)=1 @rndmonst_adj makemon.c:1716
+rng rn2(46)=33 @rndmonst_adj makemon.c:1716
+rng rn2(47)=13 @rndmonst_adj makemon.c:1716
+rng rn2(48)=18 @rndmonst_adj makemon.c:1716
+rng rn2(49)=48 @rndmonst_adj makemon.c:1716
+rng rn2(50)=26 @rndmonst_adj makemon.c:1716
+rng rn2(51)=37 @rndmonst_adj makemon.c:1716
+rng rn2(52)=3 @rndmonst_adj makemon.c:1716
+rng rn2(53)=16 @rndmonst_adj makemon.c:1716
+rng rn2(54)=44 @rndmonst_adj makemon.c:1716
+rng rn2(55)=3 @rndmonst_adj makemon.c:1716
+rng rn2(56)=48 @rndmonst_adj makemon.c:1716
+rng rn2(61)=10 @rndmonst_adj makemon.c:1716
+rng rn2(66)=55 @rndmonst_adj makemon.c:1716
+rng rn2(71)=53 @rndmonst_adj makemon.c:1716
+rng rnz(10)=8 @start_corpse_timeout mkobj.c:1413
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=1 @moveloop_core allmain.c:360
+sq 7 5 pile=[{"o_id":101,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":-17,"timed":1},{"o_id":69,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":-41,"timed":1}]
+mon 76 movement=12
+mongone 85
+hero moves=35 ident=103 uexp=231 track={"cnt":34,"pnt":34,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 190 born=1 died=1 flags=16
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=73 @moveloop_core allmain.c:360
+mon 72 movement=12
+hero moves=36 track={"cnt":35,"pnt":35,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=20 @moveloop_core allmain.c:360
+mon 72 movement=0
+hero moves=37 track={"cnt":36,"pnt":36,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the elf mummy.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=49 @moveloop_core allmain.c:360
+mon 72 movement=12
+hero moves=38 track={"cnt":37,"pnt":37,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the elf mummy.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=48 @moveloop_core allmain.c:360
+hero moves=39 track={"cnt":38,"pnt":38,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You destroy the elf mummy!
+rng rn2(6)=0 @xkilled mon.c:3587
+rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(76)=2 @moveloop_core allmain.c:360
+sq 9 5 pile=[{"o_id":88,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"blessed":1,"dknown":1,"age":25}]
+mon 72 movement=0
+mongone 86
+hero moves=40 uexp=257 track={"cnt":39,"pnt":39,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 191 born=1 died=1 flags=16
+cmd key F
+cmd key y
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=16 @hitum uhitm.c:780
+msg You miss the kobold mummy.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=43 @moveloop_core allmain.c:360
+mon 80 mhp=2
+mon 76 mhp=2
+mon 72 mhp=2
+hero moves=41 track={"cnt":40,"pnt":40,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key y
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You destroy the kobold mummy!
+rng rn2(6)=2 @xkilled mon.c:3587
+rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=18 @moveloop_core allmain.c:360
+sq 7 4 pile=[{"o_id":74,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"blessed":1,"dknown":1,"age":25}]
+mon 76 movement=0
+mongone 72
+hero moves=42 uexp=262 track={"cnt":41,"pnt":41,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 187 born=1 died=1 flags=16
+cmd key F
+cmd key y
+msg You attack thin air.
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=32 @moveloop_core allmain.c:360
+mon 80 movement=0
+mon 76 movement=12
+hero moves=43 track={"cnt":42,"pnt":42,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You destroy the gnome mummy!
+rng rn2(6)=1 @xkilled mon.c:3587
+rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=14 @moveloop_core allmain.c:360
+sq 8 4 pile=[{"o_id":78,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":70,"otyp":265,"quan":1,"spe":2,"corpsenm":165,"owt":650,"known":1,"age":-32,"timed":1}]
+mon 80 movement=12
+mongone 76
+hero moves=44 uexp=272 track={"cnt":43,"pnt":43,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 188 born=1 died=1 flags=16
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=45 @moveloop_core allmain.c:360
+hero moves=45 track={"cnt":44,"pnt":44,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=45 @moveloop_core allmain.c:360
+hero moves=46 track={"cnt":45,"pnt":45,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=4 @hitum uhitm.c:780
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(6)=3 @dmgval weapon.c:265
+msg You destroy the orc mummy!
+rng rn2(6)=1 @xkilled mon.c:3587
+rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=46 @moveloop_core allmain.c:360
+sq 9 4 pile=[{"o_id":81,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":83,"otyp":438,"quan":5,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":25}]
+mongone 80
+hero moves=47 uexp=289 track={"cnt":46,"pnt":46,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 189 born=1 died=1 flags=16
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=73 @moveloop_core allmain.c:360
+hero moves=48 track={"cnt":47,"pnt":47,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=44 @moveloop_core allmain.c:360
+hero moves=49 track={"cnt":48,"pnt":48,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(76)=59 @moveloop_core allmain.c:360
+hero moves=50 track={"cnt":49,"pnt":49,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=75 @moveloop_core allmain.c:360
+hero moves=51 track={"cnt":50,"pnt":50,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=34 @moveloop_core allmain.c:360
+hero moves=52 track={"cnt":51,"pnt":51,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=48 @moveloop_core allmain.c:360
+hero moves=53 track={"cnt":52,"pnt":52,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=69 @moveloop_core allmain.c:360
+hero moves=54 track={"cnt":53,"pnt":53,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}

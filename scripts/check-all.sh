@@ -7,6 +7,12 @@
 #   scripts/check-all.sh --from N   resume at step N (the numbers of the table)
 #   scripts/check-all.sh --list     print the steps and stop
 #
+# A full run (no --fast, no --from) in which every step passed on a clean tree writes the stamp
+# <git common dir>/nethacked-checked/<sha>; scripts/hooks/pre-push wants it for a push to main or feat/*.
+#
+# After the CI steps comes one more, the page flow tests of the Pages workflow (scripts/check-page.sh);
+# it says SKIP where `node` or `wasm-pack` is absent, and --fast leaves it out.
+#
 # Skipped as CI-only: the Lean job, `git fetch`, toolchain, cache and checkout steps.
 # It keeps going after a failure and ends with a one-line PASS/FAIL table;
 # the exit status is non-zero if any step failed.
@@ -19,59 +25,27 @@ while [ $# -gt 0 ]; do
     --fast) fast=1 ;;
     --from) shift; from="${1:?--from needs a step number}" ;;
     --list) list=1 ;;
-    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift
 done
 
+# GR7-9: the stamp says "HEAD, clean" only if both were the same before the first step and after the last
+head0=$(git rev-parse HEAD 2>/dev/null) clean0=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+
 workflow=.github/workflows/lean_action_ci.yml
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 
-# Write step-NN.sh (the command), step-NN.name and step-NN.slow for each CI `run:` step.
-python3 - "$workflow" "$dir" <<'PY'
-import re, sys
-text = open(sys.argv[1]).read().split("\n")
-out, job, name, n, i = sys.argv[2], None, None, 0, 0
-while i < len(text):
-    line = text[i]
-    i += 1
-    m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
-    if m:
-        job = m.group(1)
-    m = re.match(r"^\s*- name:\s*(.*)$", line)
-    if m:
-        name = m.group(1).strip()
-    elif re.match(r"^\s*- uses:", line):
-        name = None
-    m = re.match(r"^(\s*)(?:- )?run:\s*(.*)$", line)
-    if not m:
-        continue
-    indent, rest = len(m.group(1)), m.group(2).strip()
-    if rest in ("|", ">", "|-"):
-        block = []
-        while i < len(text) and (not text[i].strip() or len(text[i]) - len(text[i].lstrip()) > indent):
-            block.append(text[i])
-            i += 1
-        cmd = "\n".join(l[indent + 2:] if l.strip() else "" for l in block).strip("\n")
-    else:
-        cmd = rest
-    if job == "verify-lean" or cmd.startswith("git fetch"):
-        name = None
-        continue
-    n += 1
-    words = [w for w in cmd.split("\n")[0].split() if not re.match(r"^[A-Z_]+=", w)]
-    label = (name or " ".join(words[:4])).replace("|", "/")
-    open(f"{out}/step-{n:02d}.sh", "w").write("set -e\n" + cmd + "\n")
-    open(f"{out}/step-{n:02d}.name", "w").write(label)
-    open(f"{out}/step-{n:02d}.slow", "w").write("1" if re.search(r"cargo test --workspace|--target wasm32", cmd) else "0")
-    name = None
-PY
+# Write step-NN.sh (the command), step-NN.name and step-NN.slow for each CI `run:` step
+# (the parser is scripts/ci_steps.py, shared with check-lane.sh).
+python3 scripts/ci_steps.py "$workflow" "$dir"
 
 total=$(ls "$dir"/step-*.sh | wc -l | tr -d ' ')
 if [ "$list" = 1 ]; then
   for f in "$dir"/step-*.sh; do b=${f%.sh}; echo "$(basename "$b" | sed 's/step-0*//'): $(cat "$b.name")  [slow=$(cat "$b.slow")]"; done
+  echo "$((total + 1)): page flow tests  [slow=1]"
   exit 0
 fi
 
@@ -86,9 +60,32 @@ for f in "$dir"/step-*.sh; do
   if bash "$f"; then table+=("$k $label PASS"); else table+=("$k $label FAIL"); failed=$((failed + 1)); echo "== FAILED: $label" >&2; fi
 done
 
+# the page flow tests: not a `run:` of lean_action_ci.yml, a job of pages.yml
+k=$((total + 1)); label="page flow tests"
+if [ "$k" -ge "$from" ]; then
+  if [ "$fast" = 1 ]; then
+    table+=("$k $label SKIP"); echo "== [$k/$k] $label: skipped (--fast)"
+  else
+    echo "== [$k/$k] $label"
+    bash scripts/check-page.sh; rc=$?
+    if [ "$rc" = 0 ]; then table+=("$k $label PASS")
+    elif [ "$rc" = 77 ]; then table+=("$k $label SKIP")
+    else table+=("$k $label FAIL"); failed=$((failed + 1)); echo "== FAILED: $label" >&2; fi
+  fi
+fi
+
 line=""
 for t in "${table[@]}"; do line="${line:+$line | }$t"; done
 echo
 echo "$line"
 if [ "$failed" -gt 0 ]; then echo "check-all: $failed step(s) failed"; exit 1; fi
 echo "check-all: all steps passed"
+if [ "$fast" = 0 ] && [ "$from" = 1 ]; then
+  if [ "$clean0" = 0 ] && [ -z "$(git status --porcelain 2>/dev/null)" ] && [ "$(git rev-parse HEAD)" = "$head0" ]; then
+    stamps=$(git rev-parse --path-format=absolute --git-common-dir)/nethacked-checked
+    mkdir -p "$stamps" && printf '%s\n%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$line" > "$stamps/$(git rev-parse HEAD)" \
+      && echo "check-all: stamp written for $(git rev-parse --short=12 HEAD)"
+  else
+    echo "check-all: the tree was not clean or HEAD moved during the run, no stamp written"
+  fi
+fi

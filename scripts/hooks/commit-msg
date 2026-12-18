@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Test-weakening check on the staged diff with the message being written (docs/findings.md F98).
+# A test that is gone, a new #[ignore], a removed or commented-out assert, a changed expected
+# value must be named in a trailer `Test-change: <test name>: <reason>` of this message.
+# Refuses the commit with the script's lines (`git commit --no-verify` skips it, CI does not).
+# A fault of the hook itself (no python3, no script, the script failing) only warns.
+# Set up once per clone by scripts/setup-hooks.sh. A hook of the same name in .git/hooks runs after.
+name=commit-msg
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+warn() { echo "$name: warning: $1; test-weakening check skipped" >&2; }
+
+weak() {
+  git -C "$root" diff --cached --name-only --diff-filter=ACMRD 2>/dev/null | grep -Eq '\.rs$' || return 0
+  command -v python3 >/dev/null 2>&1 || { warn "python3 not found"; return 0; }
+  [ -f "$root/scripts/check-test-weakening.py" ] || { warn "scripts/check-test-weakening.py missing"; return 0; }
+  [ -n "${1:-}" ] && [ -f "$1" ] || { warn "no message file"; return 0; }
+  out=$(cd "$root" && python3 scripts/check-test-weakening.py --staged --message-file "$1" 2>&1)
+  case $? in
+    0) return 0 ;;
+    1) echo "$name: a test is weakened without a trailer (git commit --no-verify skips this check):" >&2
+       echo "$out" >&2; return 1 ;;
+    *) warn "the check itself failed: $(echo "$out" | head -n 1)"; return 0 ;;
+  esac
+}
+
+weak "$@" || exit 1
+legacy="$(git rev-parse --git-common-dir 2>/dev/null)/hooks/$name"
+if [ -x "$legacy" ]; then exec "$legacy" "$@"; fi
+exit 0

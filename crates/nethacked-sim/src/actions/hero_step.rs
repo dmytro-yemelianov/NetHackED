@@ -50,28 +50,6 @@ impl SimulationWorld {
         ]
     }
 
-    /// The hero displaces a pet (C `domove_swap_with_pet`); it takes a move.
-    pub(crate) fn displace_pet(
-        &mut self,
-        pet_id: ActorId,
-        from: Coord,
-        to: Coord,
-        move_cost: u32,
-    ) -> Vec<GameEvent> {
-        let pet_name = self
-            .arena
-            .actors
-            .get(pet_id)
-            .map(|a| a.name.clone())
-            .unwrap_or_else(|| "pet".into());
-        let mut events = self.swap_hero_with(pet_id, from, to).to_vec();
-        events.push(GameEvent::LogMessage {
-            text: Messages::displace_pet(&pet_name, self.locale),
-        });
-        self.scheduler.hero_act(move_cost);
-        events
-    }
-
     /// A boulder lying on the floor at `c`.
     pub(crate) fn floor_boulder_at(&self, c: Coord) -> Option<ItemId> {
         self.arena.items.iter().find_map(|(id, item)| {

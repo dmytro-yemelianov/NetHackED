@@ -1,0 +1,13 @@
+; walk-leprechaun: a leprechaun with gold shut in a dark room out of the hero's sight buries its gold (leppie_stash, mdrop_obj)
+@want ^mon \d+ (?!mnum)[^\n]*minvent=\[\]
+@turns
+@calls m_move postmov
+@cap 2500
+@timeout 60
+setup
+probe
+log on
+monset leprechaun flee 0
+repeat 100 keys ms
+log off
+probe

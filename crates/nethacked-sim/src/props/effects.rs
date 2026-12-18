@@ -24,7 +24,7 @@ const MAX_WARNING: u32 = 5;
 const WARNLEVEL: u32 = 1;
 
 /// C `mdistu(mon)`: the squared distance from the hero.
-fn dist2(a: Coord, b: Coord) -> i64 {
+pub(crate) fn dist2(a: Coord, b: Coord) -> i64 {
     let (dx, dy) = (a.x as i64 - b.x as i64, a.y as i64 - b.y as i64);
     dx * dx + dy * dy
 }
@@ -142,7 +142,7 @@ impl SimulationWorld {
         // not modelled: u.uinvulnerable (prayer, M7)
         if self.teleportation() && self.rn2(85) == 0 {
             self.tele(events);
-            // not modelled: check_leash when the hero moved (leashes, M5);
+            // not modelled: check_leash when the hero moved (leashes, M7);
             // cmdq_clear (the agent keeps no command queue)
         }
         // not modelled: the delayed mvl_change, lycanthropy's rn2(80 - 20 *
@@ -161,48 +161,10 @@ impl SimulationWorld {
         }
     }
 
-    /// C `canseemon(mon)`: the hero sees the monster with her eyes; what she
-    /// senses does not count. Not modelled: infravision (M6); a long worm's
-    /// tail, an invisible or a hidden monster (M5).
-    // C: display.h _canseemon
-    pub(crate) fn canseemon(&self, mon: &ActorRecord) -> bool {
-        self.compute_perception().0.contains(&mon.coord)
-    }
-
-    /// C `canspotmon(mon)`: the hero sees the monster or senses it.
-    // C: display.h canspotmon
-    pub(crate) fn canspotmon(&self, mon: &ActorRecord) -> bool {
-        self.canseemon(mon) || self.sensemon(mon)
-    }
-
-    /// C `sensemon(mon)`: monster detection, or telepathy. Not modelled:
-    /// being engulfed or underwater (M5, M6) and Warn_of_mon (M7).
-    // C: display.h _sensemon
-    pub(crate) fn sensemon(&self, mon: &ActorRecord) -> bool {
-        self.h_or_e(Prop::DetectMonsters) || self.tp_sensemon(mon)
-    }
-
-    /// C `tp_sensemon(mon)`: a monster with a mind, sensed while blind
-    /// with telepathy, or within `u.unblind_telepat_range` of a worn
-    /// telepathy item.
-    // C: display.h _tp_sensemon
-    fn tp_sensemon(&self, mon: &ActorRecord) -> bool {
-        let mindless = self
-            .ruleset
-            .monster_for_actor(mon)
-            .is_some_and(|d| d.mindless);
-        if mindless {
-            return false;
-        }
-        let range = self.unblind_telepat_range();
-        (self.blind() && self.blind_telepat())
-            || (self.unblind_telepat() && dist2(mon.coord, self.hero_coord()) <= range)
-    }
-
     /// C `u.unblind_telepat_range` (worn.c `recalc_telepat_range`):
     /// `BOLT_LIM * BOLT_LIM` per worn telepathy item, -1 with none.
     // C: worn.c recalc_telepat_range
-    fn unblind_telepat_range(&self) -> i64 {
+    pub(crate) fn unblind_telepat_range(&self) -> i64 {
         let worn = WornMask(self.uprop(Prop::Telepat).extrinsic & !WornMask::W_ART.0);
         // not modelled: ETelepat & W_ART counting as one (artifacts, M7)
         match worn.0.count_ones() {
@@ -216,35 +178,46 @@ impl SimulationWorld {
     /// unless blind or sensing herself.
     // C: display.h canspotself
     pub fn canspotself(&self) -> bool {
-        // not modelled: u.uswallow, u.uundetected (M5, M7)
+        // not modelled: u.uswallow, u.uundetected (M5b, M7)
         let canseeself = self.blind() || !self.invisible();
         let senseself = self.unblind_telepat() || self.h_or_e(Prop::DetectMonsters);
         canseeself || senseself
     }
 
-    /// C `display_warning` over the level: each hostile monster within
-    /// `mdistu < 100` whose `m_lev / 4` reaches the warning level, and
-    /// which the hero neither sees nor senses, shows as the digit of its
-    /// warning level (`warning_of`, at most 5).
-    // C: display.c display_warning, warning_of
+    /// C `display_warning` over the level: each monster of
+    /// [`Self::mon_warning`] which the hero neither sees nor senses shows as
+    /// the digit of its warning level ([`Self::warning_of`]).
+    // C: display.c display_warning
     pub fn warnings(&self) -> Vec<(Coord, u32)> {
         if !self.warning() {
             return Vec::new();
         }
-        let here = self.hero_coord();
         let (_, sensed) = self.compute_perception();
         // not modelled: a hallucinating hero's rn2_on_display_rng level and
         // Warn_of_mon's MATCH_WARN_OF_MON (artifacts, M7)
         let warned = self.arena.actors.iter().filter(|(id, m)| {
-            *id != self.player_id
-                && !m.is_dead
-                && !m.is_peaceful
-                && dist2(m.coord, here) < 100
-                && m.level / 4 >= WARNLEVEL
-                && !sensed.contains(id)
+            *id != self.player_id && !m.is_dead && self.mon_warning(m) && !sensed.contains(id)
         });
-        warned
-            .map(|(_, m)| (m.coord, (m.level / 4).min(MAX_WARNING)))
-            .collect()
+        warned.map(|(_, m)| (m.coord, self.warning_of(m))).collect()
+    }
+
+    /// C `mon_warning(mon)` (display.h): with Warning, a hostile monster
+    /// within `mdistu < 100` whose `m_lev / 4` reaches the warning level.
+    // C: display.h _mon_warning
+    pub(crate) fn mon_warning(&self, m: &ActorRecord) -> bool {
+        self.warning()
+            && !m.is_peaceful
+            && dist2(m.coord, self.hero_coord()) < 100
+            && m.level / 4 >= WARNLEVEL
+    }
+
+    /// C `warning_of(mon)`: its warning level, at most 5; 0 without
+    /// [`Self::mon_warning`].
+    // C: display.c warning_of
+    pub(crate) fn warning_of(&self, m: &ActorRecord) -> u32 {
+        match self.mon_warning(m) {
+            true => (m.level / 4).min(MAX_WARNING),
+            false => 0,
+        }
     }
 }

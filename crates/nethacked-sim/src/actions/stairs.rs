@@ -2,18 +2,15 @@
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_data::{ItemKindId, MonsterSpeciesId};
-use nethacked_dungeon::{
-    generate_dungeon_level, generate_gehennom_maze_level, generate_moloch_sanctum_level,
-    generate_sokoban_level, generate_valley_of_the_dead,
-};
 use nethacked_types::{BranchCoord, BranchId, Coord, Tile, COLNO, ROWNO};
 use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::mkobj::Birthplace;
 use crate::world::{SimulationWorld, StoredLevel};
-
+#[cfg(test)]
+use nethacked_data::{ItemKindId, MonsterSpeciesId};
+#[cfg(test)]
 use room_loot::Script;
 
 pub const SANCTUM_DEPTH: usize = 6;
@@ -25,16 +22,6 @@ pub fn clamp_mysterious_force(pushed: usize, sanctum_open: bool) -> usize {
     } else {
         pushed.min(SANCTUM_DEPTH - 1)
     }
-}
-
-/// Resolve a quest leader/nemesis display name (from `get_role_quest_config`,
-/// C `role.c` `urole[]`) to its ruleset species, so spawning and the
-/// nemesis-kill name check in combat can never disagree. Returns None if missing without panic.
-pub(crate) fn quest_species_by_name(
-    ruleset: &nethacked_data::ruleset::Ruleset,
-    name: &str,
-) -> Option<MonsterSpeciesId> {
-    ruleset.monster(name).and_then(|m| m.id)
 }
 
 impl SimulationWorld {
@@ -60,56 +47,6 @@ impl SimulationWorld {
         self.place_steed_with_hero();
     }
 
-    /// Spawn a monster by name at or near `preferred` on a passable, unoccupied, non-stairs tile
-    /// (searching outward up to radius 3 in row-major ring order). Returns `None` if no spot or genocided.
-    pub fn spawn_monster_by_name(&mut self, name: &str, preferred: Coord) -> Option<ActorId> {
-        if self.actor_is_genocided(name) {
-            return None;
-        }
-        let rs = std::sync::Arc::clone(&self.ruleset);
-        let def = rs.monster(name)?;
-        for radius in 0..=3isize {
-            for dy in -radius..=radius {
-                for dx in -radius..=radius {
-                    if dx.abs().max(dy.abs()) != radius {
-                        continue;
-                    }
-                    let (x, y) = (preferred.x as isize + dx, preferred.y as isize + dy);
-                    if x < 0 || y < 0 {
-                        continue;
-                    }
-                    let Some(c) = Coord::new(x as usize, y as usize) else {
-                        continue;
-                    };
-                    if self.level.is_passable(c)
-                        && c != self.level.stairs_up
-                        && c != self.level.stairs_down
-                        && self.actor_at(c).is_none()
-                    {
-                        return Some(self.make_monster_at(def, c));
-                    }
-                }
-            }
-        }
-        None
-    }
-
-    /// Spawn a monster at or near `preferred` on a passable, unoccupied, non-stairs tile
-    /// (searching outward up to radius 3 in row-major ring order). Returns `None` if no spot.
-    ///
-    /// Like C `makemon` (`makemon.c:1299`), the new monster's peacefulness is
-    /// `peace_minded(ptr)`, drawn from the sim RNG only when C draws.
-    // not modelled (M5): C's place and its draws (placement.rs `enexto_core`)
-    pub fn spawn_monster_near(
-        &mut self,
-        species: MonsterSpeciesId,
-        preferred: Coord,
-    ) -> Option<ActorId> {
-        let rs = std::sync::Arc::clone(&self.ruleset);
-        let name = rs.monster_by_id(species).map(|m| m.name.clone())?;
-        self.spawn_monster_by_name(&name, preferred)
-    }
-
     /// Pack the current floor into the StoredLevel cache: every non-player, non-steed actor,
     /// every floor item, items carried by packed monsters and everything transitively inside
     /// those containers (cycle-safe), plus their unpaid-ledger entries. Items the hero carries
@@ -133,11 +70,9 @@ impl SimulationWorld {
             self.set_uwep(None);
         }
 
-        let monster_ids: Vec<ActorId> = self
-            .arena
-            .actors
-            .iter()
-            .filter(|(id, _)| *id != self.player_id && Some(*id) != steed_id)
+        // the hero's companions are off the map (column 0): C's `mydogs`
+        let monster_ids: Vec<ActorId> = (self.arena.actors.iter())
+            .filter(|(id, a)| *id != self.player_id && Some(*id) != steed_id && a.coord.x != 0)
             .map(|(id, _)| id)
             .collect();
 
@@ -219,10 +154,7 @@ impl SimulationWorld {
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
 
-        let mut actor_map = std::collections::HashMap::new();
-        for (old, m) in stored.monsters {
-            actor_map.insert(old, self.arena.spawn_actor(m));
-        }
+        let actor_map = self.restore_monsters(stored.monsters);
         let mut item_map = std::collections::HashMap::new();
         let mut spawned = Vec::with_capacity(stored.items.len());
         // oldest first, so that each pile and pack keeps its order
@@ -249,6 +181,7 @@ impl SimulationWorld {
                 };
             }
         }
+        self.restore_wielded_by_monsters(actor_map.values().copied());
         for (old, cost) in stored.unpaid_items {
             if let Some(new) = item_map.get(&old) {
                 self.unpaid_items.push((*new, cost));
@@ -262,13 +195,27 @@ impl SimulationWorld {
             }
         }
         self.restore_object_timers(branch, depth, |old| item_map.get(&old).copied());
+        self.catch_up_restored(actor_map.into_values());
     }
 
     /// Restore an existing cached level or procedurally generate a new level.
     pub fn unpack_or_generate_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
+        let mut events = self.unpack_level(branch, depth);
+        events.extend(self.level_settled());
+        events
+    }
+
+    /// C do.c:1816-1823: after the monsters' arrival, the view and the
+    /// object timers that went off while the hero was away.
+    pub(crate) fn level_settled(&mut self) -> Vec<GameEvent> {
+        self.vision_recalc();
+        self.run_object_timers()
+    }
+
+    /// The level `branch`, `depth`, restored or made; the hero is not there yet.
+    pub(crate) fn unpack_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
         self.register_existing_artifacts();
-        // C oinit() (mklev.c:1264, sp_lev.c:6007, do.c:1713): once on every
-        // arrival, for a new level and for a cached one, before it is filled.
+        // C oinit() (mklev.c:1264, sp_lev.c:6007, do.c:1713): on every arrival, before the fill.
         self.oinit();
         let mut events = Vec::new();
         let target_key = (branch, depth);
@@ -281,451 +228,19 @@ impl SimulationWorld {
             let (_, stored) = self.stored_levels.remove(pos);
             self.restore_stored_level(branch, depth, stored);
         } else {
+            self.in_mklev = true; // C gi.in_mklev, until run_object_timers
+            let from = (self.current_branch, self.depth);
+            (self.current_branch, self.depth) = (branch, depth); // C u.uz
             let place = Birthplace {
                 branch,
                 depth,
                 in_mklev: true,
             };
-            match (branch, depth) {
-                (BranchId::Sokoban, _) => {
-                    let (soko_level, boulder_coords) = generate_sokoban_level(depth);
-                    self.level = soko_level;
-
-                    // Spawn puzzle boulders (C: soko1-1.lua:40)
-                    for bc in boulder_coords {
-                        self.create_object(ItemKindId::BOULDER, bc, Script::default(), place);
-                    }
-
-                    // Prize chamber (at depth 1: Bag of Holding; C: soko1-1.lua:104)
-                    let prize_coord = Coord::new_unchecked(64, 10);
-                    let prize_kind = if depth == 1 {
-                        ItemKindId::BAG_OF_HOLDING
-                    } else {
-                        ItemKindId::AMULET_OF_REFLECTION
-                    };
-                    self.create_object(prize_kind, prize_coord, Script::PRIZE, place);
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::enter_sokoban(self.locale).into(),
-                    });
-                }
-                (BranchId::GnomishMines, 3) => {
-                    // Minetown! Complete with shops, temple, priest, and watchmen
-                    let layout = nethacked_dungeon::generate_minetown_level(&mut self.rng);
-                    self.level = layout.level;
-
-                    self.spawn_monster_near(MonsterSpeciesId::ALIGNED_CLERIC, layout.priest_coord);
-
-                    for wc in layout.watchmen_coords {
-                        self.spawn_monster_near(MonsterSpeciesId::WATCHMAN, wc);
-                    }
-
-                    for sc in layout.shopkeeper_coords {
-                        self.spawn_monster_near(MonsterSpeciesId::SHOPKEEPER, sc);
-                    }
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::enter_minetown(self.locale).into(),
-                    });
-                }
-                (BranchId::GnomishMines, 5) => {
-                    // Mines' End! Sprawling labyrinth with guaranteed Luckstone
-                    let (lvl, luckstone_coord) =
-                        nethacked_dungeon::generate_mines_end_level(&mut self.rng);
-                    self.level = lvl;
-
-                    // C: minend-1.lua:77
-                    let (stone, at) = (ItemKindId::LUCKSTONE, luckstone_coord);
-                    self.create_object(stone, at, Script::PRIZE, place);
-
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::SILVER_DRAGON
-                            } else {
-                                MonsterSpeciesId::VAMPIRE
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::reach_mines_end(self.locale).into(),
-                    });
-                }
-                (BranchId::GnomishMines, d) => {
-                    // Caverns (1, 2, 4)
-                    let lvl = nethacked_dungeon::generate_mines_cavern_level(&mut self.rng, d);
-                    self.level = lvl;
-
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::GNOME
-                            } else {
-                                MonsterSpeciesId::DWARF
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::descend_gnomish_mines(self.locale).into(),
-                    });
-                }
-                (BranchId::Gehennom, 1) => {
-                    // Valley of the Dead
-                    let lvl = generate_valley_of_the_dead(&mut self.rng);
-                    self.level = lvl;
-
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::SKELETON
-                            } else {
-                                MonsterSpeciesId::VAMPIRE
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
-
-                    // Bell of Opening in Valley of the Dead (C: the nemesis
-                    // has it, makemon.c:1379)
-                    let bell_coord = self.level.rooms[1].center();
-                    self.mongets(ItemKindId::BELL_OF_OPENING, bell_coord, place);
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::cross_valley_of_dead(self.locale).into(),
-                    });
-                }
-                (BranchId::Gehennom, 5) => {
-                    // Deepest Gehennom Maze with Vibrating Square
-                    let (lvl, vs) = generate_gehennom_maze_level(&mut self.rng, 5, true);
-                    self.level = lvl;
-                    self.vibrating_square = vs;
-
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            self.spawn_monster_near(MonsterSpeciesId::SILVER_DRAGON, center);
-                        }
-                    }
-
-                    // Invocation items on free floor reachable from the up stairs
-                    let vs_avoid: Vec<Coord> = self.vibrating_square.into_iter().collect();
-                    let rects: Vec<nethacked_dungeon::Rect> =
-                        self.level.rooms.iter().map(|r| r.rect).collect();
-                    let reach =
-                        nethacked_dungeon::reachable_from(&self.level, self.level.stairs_up);
-                    let mut order: Vec<Coord> =
-                        nethacked_dungeon::find_free_floor(&self.level, &rects[1], &vs_avoid)
-                            .into_iter()
-                            .filter(|c| reach.contains(c))
-                            .collect();
-                    for (i, rect) in rects.iter().enumerate() {
-                        if i == 1 {
-                            continue;
-                        }
-                        for c in nethacked_dungeon::find_free_floor(&self.level, rect, &vs_avoid) {
-                            if reach.contains(&c) && !order.contains(&c) {
-                                order.push(c);
-                            }
-                        }
-                    }
-                    let mut spots = order.into_iter();
-                    if let Some(c) = spots.next() {
-                        // C: Vlad has it (makemon.c:1354)
-                        self.mongets(ItemKindId::CANDELABRUM_OF_INVOCATION, c, place);
-                    }
-                    if let Some(c) = spots.next() {
-                        // C: wizard1.lua:60
-                        let book = ItemKindId::SPE_BOOK_OF_THE_DEAD;
-                        self.create_object(book, c, Script::default(), place);
-                    }
-                    for c in spots.take(7) {
-                        // C: minetn-1.lua:99-102, where `quantity` is drawn
-                        self.create_object(ItemKindId::WAX_CANDLE, c, Script::ONE, place);
-                    }
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::reach_bottom_gehennom(self.locale).into(),
-                    });
-                }
-                (BranchId::Gehennom, SANCTUM_DEPTH) => {
-                    // Moloch's Sanctum
-                    let (lvl, _spawn) = generate_moloch_sanctum_level(&mut self.rng);
-                    self.level = lvl;
-
-                    // C `priestini` makes the high priest peaceful; `intemple`
-                    // (priest.c:449-456) turns him hostile the first time the
-                    // hero enters the temple, with no alignment penalty
-                    // (`set_malign`). The sim has no temple-entry hook, so it
-                    // applies this on arrival (documented divergence).
-                    let priest = self.spawn_monster_near(
-                        MonsterSpeciesId::ALIGNED_CLERIC,
-                        self.level.stairs_down,
-                    );
-                    // `set_malign` (priest.c:456) reads the shrine alignment
-                    // `EPRI->shralign`, which is A_NONE here, not the species'.
-                    let hero_align = self.hero_alignment();
-                    if let Some(m) = priest.and_then(|id| self.arena.actors.get_mut(id)) {
-                        m.is_peaceful = false;
-                        m.malign = nethacked_core::calculate_malign(
-                            nethacked_core::peace::A_NONE,
-                            hero_align,
-                            false,
-                            false,
-                            false,
-                            false,
-                        );
-                    }
-
-                    // C: the high priest has it (`priestini`)
-                    let at = self.level.stairs_down;
-                    self.mongets(ItemKindId::AMULET_OF_YENDOR, at, place);
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::enter_moloch_sanctum(self.locale).into(),
-                    });
-                    if priest.is_some() {
-                        // priest.c:451-452, spoken with `verbalize1`.
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::sanctum_infidel(self.locale).into(),
-                        });
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::sanctum_be_gone(self.locale).into(),
-                        });
-                    }
-                }
-                (BranchId::Gehennom, d) => {
-                    // Intermediate Gehennom Mazes
-                    let (lvl, _) = generate_gehennom_maze_level(&mut self.rng, d, false);
-                    self.level = lvl;
-
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::SILVER_DRAGON
-                            } else {
-                                MonsterSpeciesId::VAMPIRE
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::delve_gehennom(d, self.locale),
-                    });
-                }
-                (BranchId::Quest, 1) => {
-                    let layout = nethacked_dungeon::generate_quest_home_level(
-                        &mut self.rng,
-                        &self.role_name,
-                    );
-                    self.level = layout.level;
-
-                    let quest_cfg =
-                        nethacked_core::get_role_quest_config_or_default(&self.role_name);
-                    if let Some(leader_species) =
-                        quest_species_by_name(&self.ruleset, quest_cfg.leader_name)
-                    {
-                        // Leader and guardians are M2_PEACEFUL (and MS_LEADER /
-                        // MS_GUARDIAN), so peace_minded makes them peaceful.
-                        self.spawn_monster_near(leader_species, layout.leader_coord);
-                    } else if self
-                        .spawn_monster_by_name(quest_cfg.leader_name, layout.leader_coord)
-                        .is_none()
-                    {
-                        events.push(GameEvent::LogMessage {
-                            text: format!(
-                                "Quest leader '{}' missing from ruleset.",
-                                quest_cfg.leader_name
-                            ),
-                        });
-                    }
-
-                    // C role.c `guardnum`: one guardian species per role.
-                    if let Some(guardian_species) =
-                        quest_species_by_name(&self.ruleset, quest_cfg.guardian_name)
-                    {
-                        for gc in layout.guardian_coords {
-                            self.spawn_monster_near(guardian_species, gc);
-                        }
-                    } else {
-                        for gc in layout.guardian_coords {
-                            self.spawn_monster_by_name(quest_cfg.guardian_name, gc);
-                        }
-                    }
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::enter_quest_sanctuary(
-                            quest_cfg.leader_name,
-                            quest_cfg.home_desc,
-                            self.locale,
-                        ),
-                    });
-                }
-                (BranchId::Quest, 2) => {
-                    let lvl = nethacked_dungeon::generate_quest_locate_level(&mut self.rng, 2);
-                    self.level = lvl;
-
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i > 0 {
-                            let species = if i % 2 == 0 {
-                                MonsterSpeciesId::GIANT_ANT
-                            } else {
-                                MonsterSpeciesId::SKELETON
-                            };
-                            self.spawn_monster_near(species, center);
-                        }
-                    }
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::labyrinth_quest_trial(self.locale).into(),
-                    });
-                }
-                (BranchId::Quest, 3) => {
-                    let layout = nethacked_dungeon::generate_quest_goal_level(
-                        &mut self.rng,
-                        &self.role_name,
-                    );
-                    self.level = layout.level;
-
-                    let quest_cfg =
-                        nethacked_core::get_role_quest_config_or_default(&self.role_name);
-                    let nemesis_id = if let Some(nemesis_species) =
-                        quest_species_by_name(&self.ruleset, quest_cfg.nemesis_name)
-                    {
-                        self.spawn_monster_near(nemesis_species, layout.nemesis_coord)
-                    } else {
-                        self.spawn_monster_by_name(quest_cfg.nemesis_name, layout.nemesis_coord)
-                    };
-                    if let Some(id) = nemesis_id {
-                        // The Tourist nemesis is the (M2_PEACEFUL) Master of Thieves;
-                        // the quest goal level creates it with `peaceful = 0`
-                        // (Tou-goal.lua:117). Every other nemesis is M2_HOSTILE.
-                        // sp_lev.c:2127-2130: changing `mpeaceful` re-runs `set_malign`.
-                        let rs = std::sync::Arc::clone(&self.ruleset);
-                        if let Some(mut a) = self.arena.actors.get(id).cloned() {
-                            a.is_peaceful = false;
-                            if let Some(def) = rs.monster_for_actor(&a) {
-                                self.set_monster_malign(&mut a, def);
-                            }
-                            if let Some(slot) = self.arena.actors.get_mut(id) {
-                                *slot = a;
-                            }
-                        }
-                    }
-
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::arrive_quest_nemesis(
-                            quest_cfg.goal_desc,
-                            quest_cfg.nemesis_name,
-                            self.locale,
-                        ),
-                    });
-                }
-                _ => {
-                    let mut new_level = generate_dungeon_level(&mut self.rng);
-
-                    // Place branch stairs in Dungeons of Doom
-                    if branch == BranchId::DungeonsOfDoom && depth == 3 {
-                        if let Some(room) = new_level.rooms.get(1) {
-                            let branch_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-                            new_level.set_tile(
-                                branch_coord,
-                                Tile::BranchStairs {
-                                    branch: BranchId::GnomishMines,
-                                    level: 1,
-                                    up: false,
-                                },
-                            );
-                        }
-                    }
-                    if branch == BranchId::DungeonsOfDoom && depth == 4 {
-                        if let Some(room) = new_level.rooms.get(1) {
-                            let branch_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-                            new_level.set_tile(
-                                branch_coord,
-                                Tile::BranchStairs {
-                                    branch: BranchId::Sokoban,
-                                    level: 1,
-                                    up: false,
-                                },
-                            );
-                        }
-                        if let Some(room) = new_level.rooms.get(2) {
-                            let quest_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-                            new_level.set_tile(
-                                quest_coord,
-                                Tile::BranchStairs {
-                                    branch: BranchId::Quest,
-                                    level: 1,
-                                    up: false,
-                                },
-                            );
-                        }
-                    }
-                    if branch == BranchId::DungeonsOfDoom && depth == 5 {
-                        if let Some(room) = new_level.rooms.first() {
-                            let branch_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-                            new_level.set_tile(
-                                branch_coord,
-                                Tile::BranchStairs {
-                                    branch: BranchId::Gehennom,
-                                    level: 1,
-                                    up: false,
-                                },
-                            );
-                        }
-                    }
-
-                    self.level = new_level;
-
-                    // C mklev.c fill_ordinary_room (973-975): each room gets a
-                    // random monster with probability 1/3 (always while carrying
-                    // the Amulet), chosen by makemon.c rndmonst() from the data.
-                    // The arrival room (first) and the last room stay empty here.
-                    let has_amulet = self.hero_has_amulet();
-                    let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
-                    for (i, &center) in centers.iter().enumerate() {
-                        if i == 0 || i == centers.len() - 1 {
-                            continue;
-                        }
-                        if !has_amulet && self.rn2(3) != 0 {
-                            continue;
-                        }
-                        // Released C mklev.c:975 explicitly sets MM_NOGRP.
-                        // Selection and initialization share the public owned
-                        // fixed-coordinate owner; groups stay suppressed.
-                        self.spawn_random_monster_at_on_level(center, branch, depth);
-                    }
-
-                    // C mklev.c fill_ordinary_room: the rooms' random objects.
-                    self.fill_rooms_with_objects(place);
-
-                    // At depth 5 in Dungeons of Doom, spawn the Amulet of Yendor
-                    if branch == BranchId::DungeonsOfDoom && depth == 5 {
-                        if let Some(deepest_room) = self.level.rooms.last() {
-                            let at = deepest_room.center();
-                            self.mongets(ItemKindId::AMULET_OF_YENDOR, at, place);
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::amulet_cosmic_radiance(self.locale)
-                                    .into(),
-                            });
-                        }
-                    }
-                }
-            }
+            self.generate_level(branch, depth, place, &mut events);
+            (self.current_branch, self.depth) = from;
         }
 
-        // C do.c:1816-1823: catch up after delivery and reference restoration.
-        events.extend(self.run_object_timers());
+        self.in_mklev = false;
         events
     }
 
@@ -744,22 +259,7 @@ impl SimulationWorld {
             && self.vibrating_square == Some(player.coord)
         {
             if nethacked_core::is_sanctum_accessible(self.ritual_progress) {
-                let from_depth = self.depth;
-                self.pack_current_level();
-                self.depth = 6;
-                let gen_events = self.unpack_or_generate_level(BranchId::Gehennom, 6);
-                events.extend(gen_events);
-
-                let new_coord = self.level.stairs_up;
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.coord = new_coord;
-                }
-                self.place_steed_with_hero();
-
-                events.push(GameEvent::LevelChanged {
-                    from_depth,
-                    to_depth: self.depth,
-                });
+                self.goto_level(BranchId::Gehennom, 6, true, &mut events);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::portal_moloch_sanctum(self.locale).into(),
                 });
@@ -810,22 +310,7 @@ impl SimulationWorld {
                     }
                 }
 
-                let from_depth = self.depth;
-                self.pack_current_level();
-                self.depth += 1;
-                let gen_events = self.unpack_or_generate_level(self.current_branch, self.depth);
-                events.extend(gen_events);
-
-                let new_coord = self.level.stairs_up;
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.coord = new_coord;
-                }
-                self.place_steed_with_hero();
-
-                events.push(GameEvent::LevelChanged {
-                    from_depth,
-                    to_depth: self.depth,
-                });
+                self.goto_level(self.current_branch, self.depth + 1, true, &mut events);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::descend_deeper(self.shown_level(), self.locale),
                 });
@@ -836,23 +321,7 @@ impl SimulationWorld {
                 level,
                 up: false,
             } => {
-                let from_depth = self.depth;
-                self.pack_current_level();
-                self.current_branch = branch;
-                self.depth = level;
-                let gen_events = self.unpack_or_generate_level(branch, level);
-                events.extend(gen_events);
-
-                let new_coord = self.level.stairs_up;
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.coord = new_coord;
-                }
-                self.place_steed_with_hero();
-
-                events.push(GameEvent::LevelChanged {
-                    from_depth,
-                    to_depth: self.depth,
-                });
+                self.goto_level(branch, level, true, &mut events);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::enter_branch(
                         &format!("{branch:?}"),
@@ -936,23 +405,7 @@ impl SimulationWorld {
                             _ => None,
                         };
                         if let Some(pushed_depth) = pushed.filter(|&p| p != self.depth) {
-                            let from_depth = self.depth;
-                            self.pack_current_level();
-                            self.depth = pushed_depth;
-                            let gen_events =
-                                self.unpack_or_generate_level(BranchId::Gehennom, self.depth);
-                            events.extend(gen_events);
-
-                            let new_coord = self.level.stairs_up;
-                            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                p.coord = new_coord;
-                            }
-                            self.place_steed_with_hero();
-
-                            events.push(GameEvent::LevelChanged {
-                                from_depth,
-                                to_depth: self.depth,
-                            });
+                            self.goto_level(BranchId::Gehennom, pushed_depth, true, &mut events);
                             events.push(GameEvent::LogMessage {
                                 text: nethacked_i18n::Messages::mysterious_force_pushes(
                                     pushed_depth,
@@ -964,22 +417,7 @@ impl SimulationWorld {
                         }
                     }
 
-                    let from_depth = self.depth;
-                    self.pack_current_level();
-                    self.depth -= 1;
-                    let gen_events = self.unpack_or_generate_level(self.current_branch, self.depth);
-                    events.extend(gen_events);
-
-                    let new_coord = self.level.stairs_down;
-                    if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                        p.coord = new_coord;
-                    }
-                    self.place_steed_with_hero();
-
-                    events.push(GameEvent::LevelChanged {
-                        from_depth,
-                        to_depth: self.depth,
-                    });
+                    self.goto_level(self.current_branch, self.depth - 1, false, &mut events);
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::ascend_to_level(
                             self.shown_level(),
@@ -1013,23 +451,7 @@ impl SimulationWorld {
                         branch: self.current_branch,
                         depth: self.depth,
                     }) {
-                        let from_depth = self.depth;
-                        self.pack_current_level();
-                        self.current_branch = parent.branch;
-                        self.depth = parent.depth;
-                        let gen_events = self.unpack_or_generate_level(parent.branch, parent.depth);
-                        events.extend(gen_events);
-
-                        let new_coord = self.level.stairs_down;
-                        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                            p.coord = new_coord;
-                        }
-                        self.place_steed_with_hero();
-
-                        events.push(GameEvent::LevelChanged {
-                            from_depth,
-                            to_depth: self.depth,
-                        });
+                        self.goto_level(parent.branch, parent.depth, false, &mut events);
                         events.push(GameEvent::LogMessage {
                             text: nethacked_i18n::Messages::return_to_branch_level(
                                 &format!("{:?}", parent.branch),
@@ -1064,23 +486,7 @@ impl SimulationWorld {
                     }
                 }
 
-                let from_depth = self.depth;
-                self.pack_current_level();
-                self.current_branch = branch;
-                self.depth = level;
-                let gen_events = self.unpack_or_generate_level(branch, level);
-                events.extend(gen_events);
-
-                let new_coord = self.level.stairs_down;
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.coord = new_coord;
-                }
-                self.place_steed_with_hero();
-
-                events.push(GameEvent::LevelChanged {
-                    from_depth,
-                    to_depth: self.depth,
-                });
+                self.goto_level(branch, level, false, &mut events);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::return_to_branch_level(
                         &format!("{branch:?}"),
@@ -1101,6 +507,9 @@ impl SimulationWorld {
     }
 }
 
+mod arrive;
+mod generate;
+mod goto;
 mod room_loot;
 
 #[cfg(all(test, feature = "oracle"))]

@@ -82,7 +82,7 @@ impl SimulationWorld {
     // C: invent.c mergable
     fn same_state(&self, otmp: ItemId, obj: ItemId, otyp: Option<K>) -> bool {
         let (a, b) = (&self.arena.items[otmp], &self.arena.items[obj]);
-        // not modelled: no_charge (the engine has no such goods, M5)
+        // not modelled: no_charge (the engine has no such goods, M5c)
         if self.is_unpaid(obj) != self.is_unpaid(otmp)
             || a.enchantment != b.enchantment
             || a.obj.obroken != b.obj.obroken
@@ -119,7 +119,7 @@ impl SimulationWorld {
         }
         // hatching eggs don't merge; ditto for revivable corpses. An egg with
         // a species has C's hatching timer, which the engine draws but does
-        // not keep (M5)
+        // not keep (M7)
         if (otyp == Some(K::EGG) && species.is_some())
             || (otyp == Some(K::CORPSE) && species.is_some_and(|m| self.is_reviver(m)))
         {
@@ -178,7 +178,7 @@ impl SimulationWorld {
     }
 
     /// The carried object `obj` would merge with, for a full pack. Not
-    /// modelled: goods on a shop's floor, which the bill would change (M5);
+    /// modelled: goods on a shop's floor, which the bill would change (M5c);
     /// they are unpaid in the engine's ledger already.
     // C: invent.c merge_choice
     pub fn merge_choice(&self, obj: ItemId) -> Option<ItemId> {
@@ -217,7 +217,7 @@ impl SimulationWorld {
         let carried = stack.location == invent;
         stack.obj.pickup_prev |= part.obj.pickup_prev && carried;
         self.set_own_weight(otmp);
-        // not modelled: obj_merge_light_sources, the bypass bit (M5)
+        // not modelled: obj_merge_light_sources, the bypass bit (M7)
         // really should merge the timeouts
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));
         let discovered = self.learn_by_comparing(otmp, &part);
@@ -284,7 +284,7 @@ impl SimulationWorld {
     /// place on the bill, or the number of the dearer of the two.
     // C: shk.c obfree
     fn obfree_merged(&mut self, obj: ItemId, merge: ItemId) {
-        // not modelled: book_disappears (M5); no spellbook merges
+        // not modelled: book_disappears (M7); no spellbook merges
         if !self.merge_bill(obj, merge) {
             let adjusted = |id: ItemId| {
                 let item = &self.arena.items[id];

@@ -1,0 +1,243 @@
+//! A monster moves to another place of the level (V1; C teleport.c `rloc`,
+//! `rloc_to_core`, `rloc_pos_ok`, `tele_restrict`, `control_mon_tele`).
+
+use std::sync::Arc;
+
+use nethacked_arena::ActorId;
+use nethacked_data::mondata::passes_walls;
+use nethacked_i18n::{Messages, Reappears};
+use nethacked_types::{Coord, BOLT_LIM, COLNO, ROWNO};
+
+use super::{RLOC_MSG, RLOC_NOMSG};
+use crate::events::GameEvent;
+use crate::makemon::STRAT_APPEARMSG;
+use crate::mon_types::MmFlags;
+use crate::mtrap::mintrapflags;
+use crate::mturn::post::MON_FLOOR;
+use crate::placement::Collect;
+use crate::props::effects::dist2;
+use crate::world::{say, SimulationWorld};
+
+impl SimulationWorld {
+    /// C `rloc(mtmp, rlocflags)`: `mon` goes to a random place: 50 tries of
+    /// `rnd(COLNO - 1)` and `rn2(ROWNO)`, then every free square in an order
+    /// shuffled here, and last a square that only `goodpos` takes. False
+    /// when there is none. A monster in column 0 is arriving from elsewhere.
+    // not modelled: the steed, whose teleport takes the hero along (M7); the
+    // Wizard, who goes to the stairs of his tower (M5c); the debug choice of
+    // a place, `control_mon_tele`, which keeps C's `false`
+    // C: teleport.c rloc
+    pub fn rloc(&mut self, mon: ActorId, flags: u32, events: &mut Vec<GameEvent>) -> bool {
+        if self.is_usteed(mon) {
+            return true;
+        }
+        let Some(found) = self.rloc_spot(mon) else {
+            return false;
+        };
+        self.rloc_to_core(mon, found, flags, events);
+        true
+    }
+
+    /// The place `rloc` finds for `mon`.
+    // C: teleport.c rloc
+    fn rloc_spot(&mut self, mon: ActorId) -> Option<Coord> {
+        for _ in 0..50 {
+            let x = self.rnd((COLNO - 1) as u32) as usize;
+            let y = self.rn2(ROWNO as u32) as usize;
+            let c = Coord::new_unchecked(x, y);
+            if self.rloc_pos_ok(c, mon) {
+                return Some(c);
+            }
+        }
+        let rules = Arc::clone(&self.ruleset);
+        let walls = rules
+            .monster_for_actor(&self.arena.actors[mon])
+            .is_some_and(passes_walls);
+        let how = Collect {
+            incl_center: true,
+            unshuffled: true,
+            skip_mons: true,
+            skip_inaccs: !walls,
+            ..Collect::default()
+        };
+        let center = Coord::new_unchecked(COLNO / 2, ROWNO / 2);
+        let mut candy = self.collect_coords(center, 0, how);
+        let mut backup = None;
+        for i in 0..candy.len() {
+            let j = self.rn2((candy.len() - i) as u32) as usize;
+            candy.swap(i, i + j);
+            if self.rloc_pos_ok(candy[i], mon) {
+                return Some(candy[i]);
+            }
+            if backup.is_none() && self.goodpos_mon(candy[i], mon, MmFlags::NONE) {
+                backup = Some(candy[i]);
+            }
+        }
+        // a level full of monsters: C's impossible() of RLOC_ERR
+        backup
+    }
+
+    /// C `rloc_pos_ok(x, y, mtmp)`: whether `mon` may come to `c` by a
+    /// teleport or a fall: `goodpos` with `onscary`.
+    // not modelled: the regions where a level is entered from above or below
+    // and the Wizard's Tower (M6), the shopkeeper's shop and the priest's
+    // temple (M5c), the no-teleport regions of `tele_jump_ok` (M6)
+    // C: teleport.c rloc_pos_ok
+    pub(crate) fn rloc_pos_ok(&mut self, c: Coord, mon: ActorId) -> bool {
+        self.goodpos_mon(c, mon, MmFlags::GP_CHECKSCARY)
+    }
+
+    /// C `rloc_to(mtmp, x, y)`: `mon` goes to `c` without a line.
+    // C: teleport.c rloc_to
+    pub fn rloc_to(&mut self, mon: ActorId, c: Coord, events: &mut Vec<GameEvent>) {
+        self.rloc_to_core(mon, c, RLOC_NOMSG, events);
+    }
+
+    /// C `rloc_to_flag(mtmp, x, y, rlocflags)`.
+    // C: teleport.c rloc_to_flag
+    pub fn rloc_to_flag(
+        &mut self,
+        mon: ActorId,
+        c: Coord,
+        flags: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.rloc_to_core(mon, c, flags, events);
+    }
+
+    /// C `rloc_to_core(mtmp, x, y, rlocflags)`: `mon` is taken from its square
+    /// (none in column 0) and put on `c`; its track is cleared, it aims again,
+    /// one who holds the hero lets go or takes her along, and the hero is
+    /// told what she sees of it. A trapped one is tried by its new trap.
+    // not modelled: a long worm's tail (M5b); a shopkeeper who leaves his
+    // shop, and the shop's goods it carries (M5c); a monster's light region
+    // (M6); `check_special_room` of a hero taken along (M5c)
+    // C: teleport.c rloc_to_core
+    fn rloc_to_core(&mut self, mon: ActorId, c: Coord, flags: u32, events: &mut Vec<GameEvent>) {
+        let from = self.arena.actors[mon].coord;
+        let appearmsg = self.arena.actors[mon].mon.mstrategy & STRAT_APPEARMSG != 0;
+        let vanishmsg = flags & RLOC_MSG != 0;
+        let domsg = !self.in_mklev && (vanishmsg || appearmsg) && flags & RLOC_NOMSG == 0;
+        if c == from && self.mon_at(c) == Some(mon) {
+            return;
+        }
+        let (hero, mut telemsg, mut appearmsg) = (self.hero_coord(), false, appearmsg);
+        if from.x != 0 {
+            if domsg && self.canspotmon(&self.arena.actors[mon]) {
+                if self.couldsee(c) || self.sensemon(&self.arena.actors[mon]) {
+                    telemsg = true;
+                } else {
+                    let who = self.mon_nam(&self.arena.actors[mon]);
+                    say(events, &Messages::teleports_away(&who, self.locale));
+                }
+                appearmsg = false;
+            }
+            events.push(GameEvent::ActorMoved {
+                actor: mon,
+                from,
+                to: c,
+            });
+        }
+        self.mon_track_clear(mon);
+        self.arena.actors[mon].coord = c; // place_monster
+        self.arena.actors[mon].mon.mstate = MON_FLOOR;
+        self.rloc_takes_along(mon, c, events);
+        self.maybe_unhide_at(c, events);
+        self.set_apparxy(mon);
+        let stuck = self.plight.ustuck == Some(mon);
+        let told = self.canspotmon(&self.arena.actors[mon]) || appearmsg || stuck;
+        if domsg && told {
+            self.arena.actors[mon].mon.mstrategy &= !STRAT_APPEARMSG;
+            let together = stuck && self.hero_coord() != hero;
+            self.rloc_line(mon, (from, c), (telemsg, appearmsg, together), events);
+            // not modelled: gc.current_wand, a wand of teleportation that is
+            // then known: no zap of the engine teleports a monster (M6)
+        }
+        if self.moveloop.occupation.is_some() {
+            self.dochugw(mon, false, events);
+        }
+        if self.arena.actors[mon].mon.mtrapped {
+            self.mintrap(mon, mintrapflags::NO_TRAP_FLAGS, events);
+        }
+    }
+
+    /// C `rloc_to_core`: an engulfer takes the hero inside along, one that
+    /// only holds her lets go when she is no longer next to it.
+    // C: teleport.c rloc_to_core
+    fn rloc_takes_along(&mut self, mon: ActorId, c: Coord, events: &mut Vec<GameEvent>) {
+        if self.plight.ustuck != Some(mon) {
+            return;
+        }
+        if self.plight.uswallow {
+            self.u_on_newpos(c);
+        } else if dist2(c, self.hero_coord()) >= 3 {
+            self.unstuck(mon, events);
+        }
+    }
+
+    /// The line of `rloc_to_core` for a monster the hero sees come.
+    /// `(from, to)`: its squares; `(telemsg, appearmsg, together)`: she saw it
+    /// go, it is one whose arrival is told, and it took her along.
+    // not modelled: `u.ux0`, the hero's square before her move: an engulfer
+    // takes her along when she moved in this call
+    // C: teleport.c rloc_to_core
+    fn rloc_line(
+        &mut self,
+        mon: ActorId,
+        (from, to): (Coord, Coord),
+        (telemsg, appearmsg, together): (bool, bool, bool),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let hero = self.hero_coord();
+        let (du, olddu) = (dist2(to, hero), dist2(from, hero));
+        let place = match du {
+            ..=2 => Reappears::NextToYou,
+            _ if du <= i64::from(BOLT_LIM * BOLT_LIM) => Reappears::CloseBy,
+            _ if du == olddu => Reappears::SameDistance,
+            _ if du < olddu => Reappears::CloserToYou,
+            _ => Reappears::FartherAway,
+        };
+        let view = self.monster_view(mon);
+        let line = if together {
+            let who = nethacked_i18n::monnam::mon_nam(&view, self.locale);
+            Messages::teleport_together(&who, self.locale)
+        } else if telemsg && (self.couldsee(to) || self.sensemon(&self.arena.actors[mon])) {
+            let who = nethacked_i18n::monnam::mon_nam(&view, self.locale);
+            Messages::teleports_in_sight(&who, place, self.locale)
+        } else {
+            let who = if appearmsg {
+                nethacked_i18n::monnam::a_monnam(&view, self.locale)
+            } else {
+                nethacked_i18n::monnam::mon_nam(&view, self.locale)
+            };
+            Messages::teleports_into_sight(&who, place, appearmsg, self.blind(), self.locale)
+        };
+        say(events, &line);
+    }
+
+    /// C `if (!tele_restrict(mon)) (void) rloc(mon, RLOC_MSG);`: a thief, a
+    /// nurse, a seducer goes away unless the level keeps it.
+    // C: mhitu.c, uhitm.c, steal.c (the callers)
+    pub(crate) fn rloc_unless_restricted(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if !self.tele_restrict(mon, events) {
+            self.rloc(mon, RLOC_MSG, events);
+        }
+    }
+
+    /// C `mtmp == u.usteed`: the hero rides `mon`.
+    pub(crate) fn is_usteed(&self, mon: ActorId) -> bool {
+        self.hero.mount.as_ref().is_some_and(|m| m.steed_id == mon)
+    }
+
+    /// C `tele_restrict(mon)`: whether the level keeps `mon` from teleporting,
+    /// with the line when the hero sees it.
+    // not modelled: noteleport_level's demon court and stronghold (M6)
+    // C: teleport.c tele_restrict
+    pub fn tele_restrict(&self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        if self.level.no_teleport && self.canseemon(&self.arena.actors[mon]) {
+            let who = self.mon_nam(&self.arena.actors[mon]);
+            say(events, &Messages::cannot_teleport_here(&who, self.locale));
+        }
+        self.level.no_teleport
+    }
+}

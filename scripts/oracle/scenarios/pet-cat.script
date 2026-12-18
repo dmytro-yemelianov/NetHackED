@@ -1,0 +1,14 @@
+; pet-cat: a kitten for 300 turns in a room with food, a cursed dagger and a cursed tripe ration in its way and three hostile monsters;
+; the cat's moves (dog_goal, dog_move, cursed_object_at)
+@want ^msg Your kitten eats 
+@pet cat
+@turns
+@calls dog_move mpickstuff
+@cap 1200
+@timeout 120
+setup
+probe
+log on
+repeat 300 keys ms
+log off
+probe

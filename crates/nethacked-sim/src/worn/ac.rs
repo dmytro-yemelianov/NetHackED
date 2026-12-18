@@ -12,7 +12,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `ARM_BONUS(obj)` (hack.h): the worn armor's `a_ac + spe` less its
     /// erosion (at most `a_ac`).
-    fn arm_bonus_of(&self, id: ItemId) -> i32 {
+    pub(crate) fn arm_bonus_of(&self, id: ItemId) -> i32 {
         let Some(item) = self.arena.items.get(id) else {
             return 0;
         };
@@ -103,7 +103,7 @@ impl SimulationWorld {
                 Some((K::AMULET_OF_GUARDING, _))
             );
         }
-        // not modelled: a monster's minvent, protects() and the high/aligned clerics and minions (M5)
+        // not modelled: a monster's minvent, protects() and the high/aligned clerics and minions (M5b)
         if gotprot {
             mc += if via_amul { 2 } else { 1 };
             mc = mc.min(3);

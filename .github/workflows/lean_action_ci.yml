@@ -27,6 +27,20 @@ jobs:
       - run: python3 scripts/find-data-copies.py --check
       - run: python3 scripts/find-name-tests.py --check
 
+  test-weakening:
+    name: test weakening
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # The branch's head, not GitHub's merge commit: that commit's diff from main is the whole branch (F142).
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: python3 scripts/check-test-weakening.py --base "$(bash scripts/weakening-base.sh)" --since-file scripts/test-weakening-since
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+
   clippy:
     name: clippy
     runs-on: ubuntu-latest
@@ -45,7 +59,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.88.0
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --workspace --exclude nethacked-py --locked
+      - run: cargo test --workspace --exclude nethacked-py --locked --no-fail-fast
       - name: Validate, build and simulate example rule pack
         run: |
           cargo run -p nethacked-pack --locked -- validate packs/examples/hard-mode
@@ -75,6 +89,7 @@ jobs:
       - run: python3 scripts/parity-summary.py --check
       - run: python3 scripts/check-parity-evidence.py --check
       - run: python3 scripts/extract/gen_rust.py --check
+      - run: python3 scripts/extract/gen_mondata.py --check
       - run: python3 scripts/behaviour-coverage.py --check
       - uses: actions/checkout@v4
         with:
@@ -84,6 +99,7 @@ jobs:
           sparse-checkout: |
             /src/
             /include/
+            /sys/
           sparse-checkout-cone-mode: false
       - run: python3 scripts/extract/c_tables.py --check
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_c_logic.py
@@ -94,8 +110,10 @@ jobs:
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_engine_map.py
       - run: python3 scripts/tests/test_api_map.py
       - run: python3 scripts/tests/test_brief.py
+      - run: python3 scripts/tests/test_stubs.py
       - run: python3 scripts/tests/test_update_goldens.py
       - run: python3 scripts/tests/test_call_clusters.py
+      - run: python3 scripts/tests/test_upstream_diff.py
       - run: python3 scripts/tests/test_lane_collisions.py
       - run: python3 scripts/tests/test_apply_rows.py
       - run: python3 scripts/tests/test_pipeline_metrics.py
@@ -103,7 +121,11 @@ jobs:
       - run: python3 scripts/plan/call_clusters.py --check
       - run: python3 scripts/tests/test_code_shape.py
       - run: python3 scripts/tests/test_hooks.py
+      - run: python3 scripts/tests/test_check_test_weakening.py
       - run: python3 scripts/tests/test_find_data_copies.py
       - run: python3 scripts/tests/test_find_name_tests.py
       - run: python3 scripts/tests/test_check_parity_evidence.py
       - run: python3 scripts/tests/test_clean_targets.py
+      - run: python3 scripts/tests/test_gen_mondata.py
+      - run: python3 scripts/tests/test_check_lane.py
+      - run: python3 scripts/tests/test_milestones.py

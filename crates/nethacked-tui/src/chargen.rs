@@ -60,8 +60,7 @@ pub(crate) fn select_character(
         "NetHackED: Classic NetHack 5.0 in Rust & Lean 4"
     );
     let border_mid = format!("+{:-^78}+", " from Yemelianov (Emelyanov Dmytro) ");
-    let border_bot =
-        "+------------------------------------------------------------------------------+";
+    let border_bot = border_top;
 
     execute!(
         stdout,
@@ -111,13 +110,11 @@ pub(crate) fn select_character(
         )?;
     }
 
-    let prompt = t("tui.role_prompt", locale);
-
     execute!(
         stdout,
         MoveTo(ox + 2, oy + 17),
         SetForegroundColor(Color::Green),
-        Print(prompt),
+        Print(t("tui.role_prompt", locale)),
         MoveTo(ox, oy + 19),
         SetForegroundColor(Color::Cyan),
         Print(border_bot),
@@ -139,18 +136,18 @@ pub(crate) fn select_character(
                     return Ok(Some(CharacterConfig {
                         name: t("role.valkyrie", locale).into(),
                         role: RoleId::Valkyrie,
-                        race: RaceId::Human,
                         gender: Gender::Female,
                         alignment: Alignment::Neutral,
+                        ..Default::default()
                     }));
                 }
                 KeyCode::Char('w') => {
                     return Ok(Some(CharacterConfig {
                         name: t("role.wizard", locale).into(),
                         role: RoleId::Wizard,
-                        race: RaceId::Human,
                         gender: Gender::Male,
                         alignment: Alignment::Neutral,
+                        ..Default::default()
                     }));
                 }
                 KeyCode::Char('b') => {
@@ -160,15 +157,16 @@ pub(crate) fn select_character(
                         race: RaceId::Orc,
                         gender: Gender::Male,
                         alignment: Alignment::Chaotic,
+                        ..Default::default()
                     }));
                 }
                 KeyCode::Char('r') => {
                     return Ok(Some(CharacterConfig {
                         name: t("role.rogue", locale).into(),
                         role: RoleId::Rogue,
-                        race: RaceId::Human,
                         gender: Gender::Female,
                         alignment: Alignment::Chaotic,
+                        ..Default::default()
                     }));
                 }
                 KeyCode::Char('k') => {
@@ -178,15 +176,16 @@ pub(crate) fn select_character(
                         race: RaceId::Dwarf,
                         gender: Gender::Male,
                         alignment: Alignment::Lawful,
+                        ..Default::default()
                     }));
                 }
                 KeyCode::Char('m') => {
                     return Ok(Some(CharacterConfig {
                         name: t("role.monk", locale).into(),
                         role: RoleId::Monk,
-                        race: RaceId::Human,
                         gender: Gender::Male,
                         alignment: Alignment::Neutral,
+                        ..Default::default()
                     }));
                 }
                 KeyCode::Char('h') => {
@@ -195,25 +194,25 @@ pub(crate) fn select_character(
                         role: RoleId::Healer,
                         race: RaceId::Gnome,
                         gender: Gender::Female,
-                        alignment: Alignment::Neutral,
+                        ..Default::default()
                     }));
                 }
                 KeyCode::Char('t') => {
                     return Ok(Some(CharacterConfig {
                         name: t("role.tourist", locale).into(),
                         role: RoleId::Tourist,
-                        race: RaceId::Human,
                         gender: Gender::Male,
                         alignment: Alignment::Neutral,
+                        ..Default::default()
                     }));
                 }
                 KeyCode::Char('a') => {
                     return Ok(Some(CharacterConfig {
                         name: t("role.archaeologist", locale).into(),
                         role: RoleId::Archaeologist,
-                        race: RaceId::Human,
                         gender: Gender::Female,
                         alignment: Alignment::Lawful,
+                        ..Default::default()
                     }));
                 }
                 _ => {}

@@ -43,8 +43,8 @@ pub(crate) enum Objlist {
 
 /// Asks which of the objects `objs` that `allow` lets through the hero means.
 /// They stand under the headings of their classes, by letter or as `sortloot`
-/// has them. Not modelled: the hero inside an engulfer (M5), and what
-/// `doname_with_price` adds on a shop's floor (M5).
+/// has them. Not modelled: the hero inside an engulfer (M5b), and what
+/// `doname_with_price` adds on a shop's floor (M5c).
 // C: pickup.c query_objlist
 pub(crate) fn query_objlist(
     w: &mut SimulationWorld,

@@ -161,7 +161,7 @@ impl SimulationWorld {
             return Some(Messages::gloves_while_wielding(what, self.locale));
         }
         if self.uprop(Prop::Glib).intrinsic != 0 {
-            // not modelled: unpaid gloves, "The" (shops, M5)
+            // not modelled: unpaid gloves, "The" (shops, M5c)
             let gloves = self.gloves_simple_name(Some(otmp));
             return Some(Messages::gloves_too_slippery(gloves, self.locale));
         }

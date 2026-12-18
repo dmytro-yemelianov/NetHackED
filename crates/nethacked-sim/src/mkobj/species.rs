@@ -10,7 +10,6 @@ use std::sync::Arc;
 use nethacked_arena::{CorpseSpecies, ItemId, ItemRecord};
 use nethacked_core::genocide::is_genocided;
 use nethacked_data::corpses::{undead_to_corpse, CorpseTimeoutRecipe, CorpseTimerOperation};
-use nethacked_data::generation::rndmonst_adj;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
 use nethacked_data::object_tables::GROWNUPS;
 use nethacked_data::ruleset::role_monster;
@@ -26,11 +25,11 @@ use crate::world::SimulationWorld;
 pub(crate) type Mndx = usize;
 
 /// C `MAX_EGG_HATCH_TIME` (timeout.c).
-const MAX_EGG_HATCH_TIME: u32 = 200;
+pub(crate) const MAX_EGG_HATCH_TIME: u32 = 200;
 /// C `ROT_AGE` (hack.h): a corpse rots away after this many turns.
 const ROT_AGE: i64 = 250;
 /// C `TAINT_AGE` (hack.h).
-const TAINT_AGE: i64 = 50;
+pub(super) const TAINT_AGE: i64 = 50;
 /// C `TROLL_REVIVE_CHANCE` (hack.h).
 const TROLL_REVIVE_CHANCE: u32 = 37;
 /// C `SPINACH_TIN` (hack.h).
@@ -45,7 +44,7 @@ pub enum TinForce {
     Random,
     /// An index of `tintxts[]`.
     Variety(i8),
-    // not modelled: HEALTHY_TIN, a health food shop's tin (M5)
+    // not modelled: HEALTHY_TIN, a health food shop's tin (M5c)
 }
 
 /// C `little_to_big(m)`: what `m` grows up to, one step; itself if it is
@@ -121,7 +120,7 @@ impl SimulationWorld {
     }
 
     /// C `gu.urole.mnum`: the hero's own species.
-    pub(super) fn role_monster(&self) -> Option<Mndx> {
+    pub(crate) fn role_monster(&self) -> Option<Mndx> {
         self.species_index(role_monster(self.role_id?))
     }
 
@@ -131,16 +130,23 @@ impl SimulationWorld {
         flags.iter().any(|f| f == "nocorpse")
     }
 
-    /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct. Not modelled:
-    /// extinction (M5).
-    pub(super) fn is_gone(&self, m: Mndx) -> bool {
-        self.is_genod(m)
+    /// C `mvitals[m].mvflags & G_NOCORPSE`: the species' own flag (allmain.c
+    /// copies it in) or a genocide, which sets it (read.c:2748, 2964).
+    pub(crate) fn mv_no_corpse(&self, m: Mndx) -> bool {
+        self.no_corpse(m) || self.is_genod(m)
+    }
+
+    /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct.
+    pub(crate) fn is_gone(&self, m: Mndx) -> bool {
+        let id = self.ruleset.monsters[m].id;
+        self.is_genod(m) || id.is_some_and(|i| self.extinct.contains(&i))
     }
 
     /// C `mvitals[m].mvflags & G_GENOD`.
-    fn is_genod(&self, m: Mndx) -> bool {
+    pub(crate) fn is_genod(&self, m: Mndx) -> bool {
         let d = &self.ruleset.monsters[m];
-        is_genocided(&self.genocide_registry, &d.name, d.glyph)
+        // the registry keeps names in lower case
+        is_genocided(&self.genocide_registry, &d.name.to_lowercase(), d.glyph)
     }
 
     /// C `verysmall(&mons[m])`.
@@ -171,15 +177,12 @@ impl SimulationWorld {
     /// Panics if the ruleset has no common species at all.
     // C: mkobj.c rndmonnum_adj
     pub(crate) fn rndmonnum_adj(&mut self, place: Birthplace, minadj: i32, maxadj: i32) -> Mndx {
-        let rules = Arc::clone(&self.ruleset);
-        let (_, ctx) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
-        let registry = self.genocide_registry.clone();
-        let gone = |d: &MonsterDef| is_genocided(&registry, &d.name, d.glyph);
-        if let Some(def) = rndmonst_adj(&rules, &ctx, minadj, maxadj, gone, |n| self.rn2(n)) {
-            let found = rules.monsters.iter().position(|d| std::ptr::eq(d, def));
-            return found.expect("the choice is one of the ruleset's monsters");
+        if let Some(m) = self.rndmonst_adj(place, minadj, maxadj) {
+            return m;
         }
-        let excluded = ["uniq", "nogen", if ctx.in_hell { "nohell" } else { "hell" }];
+        let rules = Arc::clone(&self.ruleset);
+        let in_hell = crate::placement::hellish(place.branch);
+        let excluded = ["uniq", "nogen", if in_hell { "nohell" } else { "hell" }];
         let common = |d: &MonsterDef| {
             let canonical = d.id.is_some_and(|i| i < M::LONG_WORM_TAIL);
             canonical && !d.gen_flags.iter().any(|f| excluded.contains(&f.as_str()))
@@ -216,7 +219,7 @@ impl SimulationWorld {
         if matches!(id, Some(M::KILLER_BEE | M::GARGOYLE)) {
             return Some(m);
         }
-        if !self.ruleset.monsters[m].has_flag("oviparous") {
+        if !nethacked_data::mondata::lays_eggs(&self.ruleset.monsters[m]) {
             return None;
         }
         // C BREEDER_EGG: a queen's or a winged gargoyle's own kind, 1 in 77
@@ -243,11 +246,11 @@ impl SimulationWorld {
     pub(super) fn corpstat_gender(&mut self, m: Mndx) -> i8 {
         let (female, male, neuter) = (1, 2, 3);
         let def = &self.ruleset.monsters[m];
-        if def.has_flag("neuter") {
+        if nethacked_data::mondata::is_neuter(def) {
             neuter
-        } else if def.has_flag("female") {
+        } else if nethacked_data::mondata::is_female(def) {
             female
-        } else if def.has_flag("male") {
+        } else if nethacked_data::mondata::is_male(def) {
             male
         } else if self.rn2(2) != 0 {
             female
@@ -258,7 +261,7 @@ impl SimulationWorld {
 
     /// C `set_corpsenm(obj, id)`: the species, the weight it gives, and the
     /// timer of a corpse or an egg. Not modelled: the transformation timer of
-    /// a carried figurine (`FIG_TRANSFORM`, M5).
+    /// a carried figurine (`FIG_TRANSFORM`, M7).
     // C: mkobj.c set_corpsenm
     pub(crate) fn set_corpsenm(&mut self, id: ItemId, m: Option<Mndx>, place: Birthplace) {
         self.cancel_object_timers(ObjectTimerTarget::Active(id));
@@ -335,7 +338,7 @@ impl SimulationWorld {
     pub(crate) fn attach_egg_hatch_timeout(&mut self, _egg: ItemId) {
         let first = MAX_EGG_HATCH_TIME - 50 + 1;
         let _when = (first..=MAX_EGG_HATCH_TIME).find(|&i| self.rnd(i) > 150);
-        // not modelled: the HATCH_EGG timer (M5, with the monster it hatches)
+        // not modelled: the HATCH_EGG timer (M7, with the monster it hatches)
     }
 
     /// C `nonrotting_corpse(m)`: a lizard, a lichen, a Rider or an acid blob.

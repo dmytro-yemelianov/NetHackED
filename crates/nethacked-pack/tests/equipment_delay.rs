@@ -4,7 +4,7 @@ use nethacked_pack::{
 };
 
 #[test]
-fn absent_delay_preserves_pre_p06_canonical_hash_and_loads_old_bundle() {
+fn absent_delay_preserves_pre_p06_canonical_hash_and_the_old_bundle_is_refused() {
     let mut json = serde_json::to_value(&*Ruleset::vanilla()).unwrap();
     for monster in json["monsters"].as_array_mut().unwrap() {
         monster
@@ -15,6 +15,15 @@ fn absent_delay_preserves_pre_p06_canonical_hash_and_loads_old_bundle() {
             .as_object_mut()
             .unwrap()
             .remove("corpse_thaw_policy");
+        for key in [
+            "mr", "resists", "conveys", "color", "flags1", "flags2", "flags3",
+        ] {
+            monster.as_object_mut().unwrap().remove(key); // M5a X0: new fields
+        }
+        // M5a X1: C's other MS_* sounds are new; the old bundle had only these three
+        if !["Leader", "Guardian", "Nemesis"].contains(&monster["msound"].as_str().unwrap()) {
+            monster["msound"] = "Other".into();
+        }
     }
     for item in json["items"].as_array_mut().unwrap() {
         item.as_object_mut().unwrap().remove("oc_delay");
@@ -33,9 +42,18 @@ fn absent_delay_preserves_pre_p06_canonical_hash_and_loads_old_bundle() {
     let old_hash = "sha256:0dae8da0fc30462f962ead7abdee35c287485134388a7cd2ed97afb33eb0ab4b";
     assert_eq!(ruleset_hash(&legacy), old_hash);
     let bundle = serde_json::json!({"format": 1, "manifest": legacy.manifest, "ruleset": json, "hash": old_hash});
-    let (loaded, _, _) = load_nhpack_bytes(&serde_json::to_vec(&bundle).unwrap()).unwrap();
-    assert_eq!(loaded.item_by_id(K::LEATHER_ARMOR).unwrap().oc_delay, 0);
-    assert_eq!(ruleset_hash(&loaded), old_hash);
+    // GR4-3: a bundle of the old format is refused; the old ruleset itself still reads
+    let err = load_nhpack_bytes(&serde_json::to_vec(&bundle).unwrap()).unwrap_err();
+    assert!(matches!(err, nethacked_pack::PackError::Format(1)), "{err}");
+    assert_eq!(
+        legacy
+            .items
+            .iter()
+            .find(|i| i.id == Some(K::LEATHER_ARMOR))
+            .unwrap()
+            .oc_delay,
+        0
+    );
     assert_ne!(ruleset_hash(&Ruleset::vanilla()), old_hash);
 }
 

@@ -1,92 +1,54 @@
 # Status
 
-**M4 — Identification** is done (v0.7.0). Updated: 2026-12-13.
-Latest release: v0.7.0. Branch `feat/m4`; next `feat/m5`.
-Design: [m4 design](superpowers/specs/2026-12-11-m4-identification-design.md).
-Plan: [m4 plan](superpowers/plans/2026-12-11-m4-identification.md).
-Reports: `~/.cache/nethacked-m4/reports/`.
+**M5a — Living monsters, part 1** (v0.8.0) is in work. Updated: 2026-12-18.
+Latest release: v0.7.0. Branch `feat/m5`.
+Design: [m5a design](superpowers/specs/2026-12-13-m5a-monsters-design.md).
+Plan: [m5a plan](superpowers/plans/2026-12-13-m5a-monsters.md).
+Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git history (`4ac60813`).
 
 | Task | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
-| P | orchestrator | Opus | done |  | feat/m4 cut (e7c84d6); plan reviewed (50 confirmed, revised 32f866b); owner answers A–D bb82876; worktrees |
-| T-P | tools | Sonnet | done | 434f8b2 | Ports line read by engine_map --card/--size; M4 lanes in call_clusters; check-all 24/24; merged; re-measure: I2 is 587 C lines (plan 317: u_init_role/u_init_race), Ident 930, under 1,800 |
-| X0 | sim | Sonnet | done | afc7d1c | objclass rows, object tables, grammar word lists (`grammar.toml`, `object_tables.toml`); goldens unchanged |
-| X1 | sim | Sonnet | done | 12ce338 | `ObjState`, per-game `ObjClasses` and accessors, 7 new actions (answer `not_yet`), wave 1 stubs; 3 `split:` commits; `oinit` once at the top of `unpack_or_generate_level`; goldens unchanged; T15, T16 |
-| O4 | oracle | Sonnet | done | 9e04b95 | 19 traces (startup ×5, mksobj/mkobj/mkbox, names, discover, stacks, wish-forms 56 wishes, identify-scroll) + grammar 4,944 cases; per-scenario @cap; goldens unchanged; kit gap T14, oddities O3/O4 |
-| T14 | oracle | Sonnet | done | 232c48f | kit logs `end_menu` prompts as `ask <prompt>`; 10 menu traces re-recorded, others byte-identical; the commit also carried a re-recorded `die-jackal-dywypi` (the agent restored the old one only in its worktree), which broke `ending_api` and CI on 255cc76 and 5d05947: the old trace is restored on feat/m4 |
-| X0b | sim | Sonnet | done | 1210d37 | `object_tables::GROWNUPS`, 67 rows in C order; only red test is the T14 trace; the Mkobj agent fills G1's seam with it after its report, before gate 1 |
-| X1b | sim | Sonnet | done | fe4f101 | GR0 repair: `pmnames` and shirt/apron text tables, `Adjust` count, `CallFloor` position, wand of nothing readers, ObjIdx docs, expression map (R1–R3, R7–R10); check-all green, no golden moved |
-| X1c | sim | Sonnet | done | daa3ef3 | `obj.lamplit`: lamps and candles were born lit (Mkobj report, gap 1) |
-| O4b | oracle | Sonnet | done | 78eacd0 | GR0 repair: complete pack lines, more `makesingular` rows, wish probe, last step mark, `NETHACK_SRC` (R11–R15); check-all green |
-| T-Pb | tools | Sonnet | done | eb801d8 | `call_clusters` reads Ports lines (slice cap 8 / 489), per-plan exclusions, page text derived, spec cluster table rewritten (9 M4 clusters, 3,627 lines), T15; merged |
-| Gate 0 | | | done | aec16e9 | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI 48949063758 green · tag m4-gate-0 · review GR0: 21 confirmed, 4 refuted, repairs running |
-| A0 | agent | Sonnet | done | 38d6c4f | 6 commands on C's keys (answer `not_yet` until A1/A2), 7 step actions in MCP/JSON-RPC/GraphQL/wasm, `stage` knowledge keys, `L` language, `O` turn counter; goldens unchanged; its only red test is the T14 trace, fixed on feat/m4; A27 |
-| I1 | ident | Opus | done | cada732 | batch Ident (I1→I2→I3); shuffled appearances |
-| I2 | ident | Opus | done | 09bb956 | batch Ident; discoveries, starting knowledge, identify |
-| I3 | ident | Opus | done | 2de8ae2 | batch Ident; identification by use |
-| N1 | names | Opus | done | 8bfa163 | batch Names (N1→N2); xname |
-| N2 | names | Opus | done | b5b9f55 | batch Names; doname, garment names, old copies; check-all 23/24 (the base failure); closing its seams on merged Forms and X1b |
-| E1 | grammar | Opus | done | 187dffa | batch Grammar (E1→E2); articles and verbs |
-| E2 | grammar | Opus | done | 93a94e2 | batch Grammar; plurals and singulars |
-| N3 | grammar | Opus | done | c7b89ca | batch Forms (N3→E3); after Grammar and N1's commit; check-all green |
-| E3 | grammar | Opus | done | 77ac05c | batch Forms; object forms |
-| G1 | mkobj | Opus | done | a3321f8 | batch Mkobj (G1→G2→G3); mksobj |
-| G2 | mkobj | Opus | done | bf73b29 | batch Mkobj; mkobj, containers |
-| G3 | mkobj | Opus | done | b7ee662 | batch Mkobj; kit and room loot (closes F25, F26); fills the `grownups` seam next |
-| Gate 1 |  |  | done | e895c61 | tag `m4-gate-1` · check-all 28/28 (2,067 tests) · CI green · goldens: all 16 moved, causes proven (I1, G3, N2) · Cw ada2628 · review GR1: 26 confirmed, 0 refuted |
-| GR1-a | ident | Opus | done | 5088a84 | batch Repair; reading, potions, recharge, blindness; no line shows an unknown type's true name (GR1-5 to 12) |
-| GR1-b | grammar | Opus | done | ab9a495 | batch Repair; fixed-place objects with `init`, `level_difficulty`, artifact age, glob and artifact names (GR1-2, 3, 15 to 19) |
-| GR1-c | agent | Sonnet | done | 09bc7fe | look and farlook by the look, one line per throw, API texts, test gaps (GR1-1, 4, 13, 14, 21 to 26) |
-| F1 | main | Sonnet | done | 3e2939c | gate 1 joins, 13 test files, `m4_gate1.rs`; found two engine defects (next two rows) |
-| F1-a | sim | Sonnet | done | b5c8ac8 | the arena keeps its free slots across a save |
-| F1-b | ident | Opus | done | 7dad1cb | batch Repair; `exerper` status checks, the fumble boots, the drop line by `doname` |
-| P2 |  | orchestrator | done |  | wave 2 tasks: X2, A4 and ten Opus cards (72 C functions, 5,507 lines); review next, corrected at gate 1 |
-| X2 | sim | Sonnet | done | 389a718 | seams for wave 2; started before gate 1 closed (needs only merged code) |
-| F2 | names | Sonnet | done | 6082246 | callers that observe; started before gate 1 closed |
-| T-Pc | tools | Sonnet | done | 9f14399 | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
-| A4 | agent | Sonnet | done | f523fd1 | pending-question wiring in every frontend, after X2's commit |
-| O5 | oracle | Sonnet | done | e7b4bb4 | F66, F67 and F69 reproduced in C 5.0 and unchanged upstream; three reports drafted, none sent |
-| X3 | sim | Sonnet | done | 22483a2 | batch Creation sites; after X2 |
-| X4 | sim | Sonnet | done | 28398f1 | F72: a pile, a container and the `#` letters are listed newest first; two logged runs moved, cause shown |
-| K1 | stacks | Opus | done | 906a77a | batch Stacks (K1→K2→K3); after X2 |
-| K2 | stacks | Opus | done | 0698a86 | batch Stacks |
-| K3 | stacks | Opus | done | 1f4eeee | batch Stacks |
-| Q1 | wish | Opus | done | 96f4110 | batch Wish; after X2 |
-| Q2 | wish | Opus | done | 5f9af70 | batch Wish 2; after Wish and K1's commit |
-| D1 | ident | Opus | done | 0f4163c | the four discoveries lists |
-| D2 | ident | Opus | done | a03b102 | calling types, naming objects, `trycall` as a question; merged with K3: a pick up goes on after the question |
-| O6 | oracle | Sonnet | done | ba7ca2f | F71 and F73 reproduced in C 5.0; drafts for the owner |
-| D3 | ident | Opus | done | d0a6cb6 | batch Lists; the scroll of identify asks, altars flash, unicorns judge gems; 3 new traces replayed; goldens unchanged |
-| V1 | invent | Opus | done | c226e6d | batch Invent (V1→V2); after K1's commit |
-| V2 | invent | Opus | done | a3ce24f | batch Invent |
-| GR2-a | wish | Opus | done | 0165acb | batch Repair; GR2-1, 2, 3, 4, 12 and four neighbours; `enexto_core` ready for M5; 4 new traces |
-| GR2-b | stacks | Opus | done | 55a1972 | batch Repair; GR2-5 to 11, 13; all gold is in the purse; a gold golem leaves its gold |
-| GR2-c | grammar | Opus | done | 264c2e2 | batch Repair; GR2-14 to 17; `see_nearby_objects`, `object_from_map` |
-| GR2-d | mkobj | Opus | done | 0a9e93e | batch Repair; GR2-18 to 24; `canseemon` and `canspotmon`, "It" for an unseen monster |
-| GR2-e | names | Sonnet | done | 277329b | clients; GR2-25 to 31; a discoveries row carries its place in `disco[]` |
-| Gate 2 |  |  | done | 8220af5 | tag `m4-gate-2` · check-all 31/31 (2,341 tests) · goldens: logged runs 1, 2 (X4) and 3 (K3) moved, causes proven · rows applied · review GR2: 31 confirmed (1 high), 1 refuted; five repairs run |
-| P3 |  | orchestrator | done |  | wave 3 tasks in the plan; GR2 corrects them |
-| A1 | agent | Opus | done | a74356b | `C`, `#name`, `\`, the backtick, `I`; the trace `naming` replayed through the commands |
-| A2 | agent | Opus | done | ff85fa9 | the menus of `,`, counts for `d`, `#adjust`; `query_category` and `query_objlist` for every menu |
-| A3 | names | Sonnet | done | 0741281 | every client shows the engine's names; the discoveries rows carry `ObjIdx`; new MCP, JSON-RPC, GraphQL and wasm reads |
-| T1 | terminal | Sonnet | done | 2c3710e, 1264e31 | `menus/window.rs` (C `process_menu_window`), the lists in the terminal |
-| W1 | browser | Sonnet | done | 6254198 | the lists in the browser, touch controls on a phone |
-| T21 | terminal | Sonnet | done | cc3abce3 | a closed terminal saves the game (F76); `input.rs` reads the keys itself |
-| A5 | agent | Opus | done | bf8aa05, 494fedf, d5de611 | the purse in the commands, farlook by `look_at_object`; GR3-1, 2, 3, 8 |
-| Y1 | stacks | Sonnet | done | 4533a0d | 237 looks and 14 Japanese names in Ukrainian; a test keeps every look and name with a word; 17 doubtful words in the report for the owner |
-| Z1 | sim | Sonnet | done | afc1c79..53353f4 | the old generator, the leftovers, one home for each C constant (`c_defines.rs`) |
-| T16 | tools | Sonnet | done | 9b80ae6 | the shape check before every commit (0.2 s), second step of check-all |
-| T17 | tools | Sonnet | done | a9be33a | `find-data-copies.py`: 21 hand-written copies, none false; Z1 cleans, then a step of check-all |
-| T18 | tools | Sonnet | done | ff0b131 | `clean_targets.py`: deletes the build directory of a merged, clean, idle lane |
-| T19 | sim | Sonnet | done | 621de86, c1eaeec | `question/` and `actions/dispatch/` by family |
-| T22 | tools | Sonnet | done | 2f8bb69..c54622c | no rule goes by a name (F80): 40 functions converted, 47 stay in `scripts/name-tests-allowed.txt` with a reason (the quest M6, shops and priests M5, a client's words, a pack's names); `find-name-tests.py` is a step of check-all |
-| GR3-a | stacks | Opus | done | b03b80b | batch Repair; GR3-4 to 7; `currency`, the kill lines of `xkilled` |
-| GR3-b | terminal | Sonnet | done | 6a251a2 | GR3-10, 11, 12, 15, 16, 18, 19 |
-| GR3-c | browser | Sonnet | done | d43da4a | GR3-9, 12, 13, 14, 17; the touch bar is in the page's flow |
-| GR3-d | agent | orchestrator | done | 4b2623a, fd5606c | F77 (the engine asks before she leaves the dungeon); GR3-20 to 28 |
-| Gate 3 |  |  | done | ce5a18b | tag `m4-gate-3` · check-all 34/34 (2,529 tests), page tests 68/68 · goldens: logs, combat and runs 2 to 4 moved by GR3-7, cause proven · rows applied, parity 131 ✅ of 543 · review GR3 in two parts: 28 confirmed (1 high), 2 refuted; all repaired |
-| R | orchestrator | Opus, Sonnet | done | ebcd5ff | review GR-R of the whole branch in three areas (claims, late repairs, play): 23 confirmed (3 high), 0 refuted; all repaired on four lanes; `check-parity-evidence.py` is a step of CI · check-all 36/36 (2,547 tests), page tests 82/82, goldens did not move; F87 (bones, M8) and F88 (stairs lines, M6) moved on |
-| V | orchestrator |  | done |  | release v0.7.0 |
+| P | orchestrator |  | done |  | spec 8c48fd44, plan df60a085; review of the plan: 56 findings in four areas, 54 confirmed and worked in |
+| T23–T25 | tools | Sonnet | done | 23994964 | `check-lane.sh`, the tools follow the milestone, `web-smoke.sh` |
+| X0 → X1 → X2 | sim | Sonnet | done | 8545b214 | batch Seams |
+| O5 | oracle | Sonnet | done | 0d3d2a9f | batch Oracle |
+| X3 · O6 | oracle | Sonnet | done | a4cf9cf1 | the loader and replay of monster traces (817bd4b7); GR4-16 to GR4-25 closed |
+| Gate 0 |  |  | done | 0d3d2a9f | tag `m5-gate-0`, `check-all.sh` 41 of 41; review: 34 findings (GR4) |
+| S1 → N1 · W1 → W2 · C1 → C2 → C3 · G1 → G2 → G3 | sight, walk, create, gear | Opus | done | 9b97d2f3 | wave 1: Sight 1,876 C lines, Walk 2,091, Create 2,172, Gear 1,715; merged at gate 1 |
+| Repair packs · loader | packs, loader | Sonnet | done | 03816321 | GR4-1 to GR4-6, pack format 2 (97459a17); GR4-26 to GR4-32, the audit of every applied field, the sex of a neuter species |
+| F1 | main | Sonnet | done | db42de55 | the merges of gate 1, `find_mac`, `mintrapflags`, 23 stubs of wave 2, goldens, 20 parity rows |
+| Gate 1 |  |  | done | 70d9f59b | tag `m5-gate-1`; `check-all.sh` green on db42de55; goldens: runs, logs and combat (sight, create, `find_mac`) |
+| T1 → T2 · D1 → D2 · P1 → P2 · V1 → V2 | turn, death, pets, travel | Opus | done | 5512f17a | wave 2: Turn 1,877 C lines, Death 2,007, Pets 1,972, Travel 1,753; merged at gate 2 |
+| Repair walk | walkfix | Opus | done | 43e2abba | F94: the kit's view was stale, not the port; merge at gate 2 |
+| Review of gate 1 | orchestrator | Opus | done |  | 21 findings confirmed (sight 3, walk 4, create 3, gear 3, kit 8), 6 refuted: `~/.cache/nethacked-m5a/reports/GR1-gate1-review.json`; rows GR5-1 to GR5-21 of `findings.md`; GR5-5 is fixed, the rest are cards Q1 and Q2 |
+| F2 | main | Sonnet, Opus | done | 838407ea | the merges and joins of gate 2 (Sonnet, stopped by the usage limit); an agent outside the plan took the tree overnight (F98), `8e10a501` took its changes back; the repair (Opus): 21 failing tests, the seams (`relobj` droppables, `grow_up`, `wary_dog`, `newcham` `mon_moving`), goldens deterministic and rebuilt |
+| F97 speed | speed | Sonnet, free model | done | 6cfcaa60 | measured; `from_c_name` by a hash map and the neighbours without a `Vec` (opencode/hy4-flash-free): the round test 520 -> 202 ms; the view cache stays open |
+| Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review (Fable, 2026-12-18, read at 444b14e3, 10 agents, 75 dollars): 18 confirmed, two of them one defect, 1 refuted, none high: rows GR6-1 to GR6-17 of findings.md, for Q4 and Q5 |
+| P3 | turn | Opus | done | 29d3bfa2 | 465 C lines; merged outside a gate (7f005c0e), rows 27, 59, 83 of `monsters-combat.md` applied |
+| V3 | turn | Opus | done | 542fbb5e | 311 C lines, 1,221 Rust lines; merged outside a gate (ca187bfa); 14.78 dollars: [the row](pipeline-metrics.md#v3-the-first-card-run-this-way-2026-12-18) |
+| A1 | turn | Opus | done | 450dda6b | 364 C lines, 669 Rust lines; merged with V3 (ca187bfa); 4.75 dollars, 126 requests per 1,000 Rust lines (V3: 231): [the row](pipeline-metrics.md#a1-the-first-card-on-the-map-of-k6-2026-12-18). Its `map:` lines do not fit the map file (F121) |
+| A2 | agent | Sonnet | done | b611e132 | `C` names a monster from the API, `pettype`, staged monster states, the `I`, F90; merged (6a6e0b9b); 0.99 dollars, 53 requests. The naming goes past the action log (F119) |
+| T3 · B1 | terminal, browser | Sonnet | done | 2e0cc688 | a pet in inverse, a mimic as its disguise, the pet picker of both frontends; merged (84e3f549); 0.51 and 1.13 dollars. The page flow tests are outside `check-all.sh` (F123); a disguise of an unidentified kind (F122) |
+| Z1 | sim | Sonnet | done | c172b671 | merged outside a gate (ab1b0352); `pick_nasty` stays a stub until Q2; T19 stays open (`is_dark_at` is read by `nethacked-agent/src/arena.rs`) |
+| U1 | tools | Sonnet | done | 98c0dcee | a new version of NetHack: one place for the version, `upstream_diff.py`, the kit's patch |
+| K1 · K2 · K3 | guard, metrics, integrate | Sonnet | done | fafc6ef0 | guards: weakened tests, pushes of red heads and of tags, F98 (ec40b13a); tokens, cache rewrites, idle by cause, `gate_metrics.py` (c57cedc7); `trial_merge.sh`, the tests of stubs, rows from two reports |
+| K5 | metrics | Sonnet | done | e7ab1135 | what a card costs: dollars per agent and per 1,000 C lines, each message once across sessions; agent types `porter`, `worker`, `chore` and the 250,000-token window (06e31ab0) |
+| K6 | tools | Sonnet | done | bac7f102 | the map prints every callee of the C body, the C callers and candidates by name; the report has a `map:` line; merged (7df9a59e). Of the 179 Rust names V3 searched for, the map of its seven functions now holds 57 (26 before) |
+| K4 | sim | Sonnet | done | 2f9a5c58 | the engine's tests are one binary `tests/all` (141 files, 3,084 tests, as before): a rebuild 12.4 s -> 3.1 s, `target/debug` 3.0 -> 0.86 GB, the workspace's tests 537 -> 241 s; a new file needs its `mod` line (F131, Q4) |
+| Q1 | oracle | Sonnet | done | 4ff312b8 | the kit after the gate 1 review: F107 and eight GR5 rows closed, three scenes and `death-vampire` recorded again; merged (5208533a); 3.88 dollars. The three scenes replay 0, 0 and 1 calls until M5b and M6 |
+| Q2 | turn | Opus | done | 834b5045 | the engine after the gate 1 review: twelve GR5 rows and `pick_nasty` (F103); merged (29dacd2f); 7.70 dollars. GR5-9 has no test |
+| Q3 | oracle | Sonnet | done | 485354b2 | what the repairs left: the loader replaces a monster's whole line (F128), the plural verb by the flag (F129), the page flow tests are the last step of `check-all.sh` (F123); merged (136c3619); 0.76 dollars. A skip for a missing tool still stamps (F130) |
+| Q4 | turn | Sonnet | done | 30ca5f29 | the checks after the gate 2 and 3 reviews: a stop fails the turn replay (757 commands, 4,235 draws), `STOPS` name kind, word and owner, `u_collide_m`, F131, row 31 partial; new F133 (potions, no milestone), F134 (Q5) |
+| Q5 | turn | Opus | done | f70bc762 | the engine after the gate 2 and 3 reviews: GR6-2 to GR6-13, the engine's parts of GR6-15 and GR7-8, F134 closed; turn replay 757 → 874 commands, pet-wraith whole; 6 stops left for M5b (F137); the kit's timers and floor order F135, `G_NOCORPSE` readers F136 |
+| Q6 | tools | Sonnet | done | 003891a8 | the guards after the gate 3 review: GR7-7, GR7-9, GR7-10 closed; the new guard passes K4's move |
+| Q7 | agent | Sonnet | done | a473bafb | the screen after the gate 3 review: GR7-1 to GR7-5 closed; the mimic's corpse species and the fake object are F132 (M5b) |
+| Gate 3 |  |  | done | 9d7a2c9b | tag `m5-gate-3`; check-all 45 steps, 3,087 tests; CI 50322991491; goldens moved by P3 and V3 only; 6 stubs (M5b 5, M6 1); its review (Opus 5.5 at 444b14e3, 6 agents, 26.25 dollars; the first run on Fable stopped on the limit, 7.78): 10 confirmed, two high, 3 refuted: rows GR7-1 to GR7-10, for Q4 to Q7; P3, V3, Z1 and Q2 gave none |
+| R | orchestrator | Opus | done |  | review of the whole branch at 04d72cd1 (Opus 5.5, 8 agents, 30.17 dollars; a first run lost to a network outage, 4.00): 18 confirmed, one high, 5 refuted: rows GR8-1 to GR8-18, for Q8 to Q11; GR8-13, 15, 16 fixed in the docs |
+| Q8 | turn | Opus | done | 66842d1b | the engine after R: a worn mask no slot gives (GR8-1), the growl's last line (GR8-2) |
+| Q9 | agent | Opus | done | 8ca13f18 | mimics after R: shown only when seen, remembered as the disguise, the altar's alignment, the observed fake object, `meverseen` (GR8-4, 7, 8, 9, 14) |
+| Q10 | tools | Sonnet | done | a5b42860 | the guards after R: a lost `#[test]`, a false `cfg` on a `mod` line, an assert parked in dead code (GR8-3, 5, 6) |
+| Q11 | browser | Sonnet | done | bd60a366 | the exit rows checked one by one (GR8-10 to 12), a hidden mimic in the observation (GR8-17), the pet under hallucination (GR8-18), both frontends headless with a pet, a door and a sleeper |
+| Release | orchestrator |  | in work |  | Q8 to Q11 merged (515eb579), every GR8 row closed; 30 exit rows moved on (owner, 2026-12-18); versions 0.8.0; [PR #34](https://github.com/dmytro-yemelianov/NetHackED/pull/34), then the tag and the site |
 
 ## Open, for later milestones
 
@@ -94,4 +56,4 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-Nothing. Owner decisions for M4 are in the spec (2026-12-12: answers 1–6 and A–D). Reviews run on Opus until 2026-12-18, then on Fable.
+- The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.

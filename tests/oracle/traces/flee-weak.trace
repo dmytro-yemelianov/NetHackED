@@ -1,0 +1,5384 @@
+# scenario: flee-weak
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 16
+# Dx: 16
+# Co: 18
+# In: 8
+# Wi: 10
+# Ch: 7
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: flee-weak.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2930732360
+# now: 1797163200
+# end-St: 16
+# end-Dx: 16
+# end-Co: 18
+# end-In: 8
+# end-Wi: 10
+# end-Ch: 7
+# end-hp: 675
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 7
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 76
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:98 146:149 147:148 148:146 149:147 159:162 161:159 162:161 166:169 168:171 169:166 170:172 171:170 172:168 173:191 174:196 175:178 176:192 177:184 178:173 179:180 180:175 181:200 182:195 183:199 184:197 185:198 186:194 187:193 188:177 189:179 190:185 191:182 192:189 193:187 194:186 195:183 196:190 197:174 198:176 199:188 200:181 201:205 202:208 203:211 204:202 205:203 207:204 208:209 209:210 210:201 211:207 297:320 298:300 299:321 300:311 301:309 302:317 303:315 304:301 307:313 308:307 309:318 310:319 311:304 312:298 313:308 314:316 315:310 316:303 317:299 318:297 319:302 320:312 321:314 323:331 324:333 325:328 326:323 327:354 328:347 329:362 330:343 331:346 332:337 333:340 334:325 335:327 336:335 337:324 338:361 339:334 340:336 341:356 342:351 343:338 344:329 345:363 346:353 347:349 348:344 349:357 350:330 351:345 352:326 353:360 354:350 355:341 356:332 357:342 358:352 359:358 360:359 361:348 362:355 363:339 366:377 367:382 368:371 369:386 370:368 371:383 372:395 373:378 375:367 376:401 377:406 378:381 379:398 380:387 381:403 382:389 383:380 384:390 385:372 386:399 387:376 388:373 389:404 390:370 391:379 392:405 393:388 395:396 396:384 397:366 398:400 399:402 400:369 401:391 402:385 403:392 404:393 405:375 406:397 411:433 412:421 413:437 414:411 415:414 416:415 417:423 418:427 419:434 420:435 421:420 422:430 423:413 424:436 425:431 426:428 427:432 428:429 429:419 430:425 431:418 432:417 433:416 434:412 435:424 436:422 437:426 446:443
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{10}0100{8}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 16,7 up=1 ladder=0 to=7,5 traversed=0
+mon 68 mnum=44 species=44 cham=-1 x=16 y=5 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=34 minvent=[{"o_id":71,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":70,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1,"owornmask":32},{"o_id":69,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2}]
+mon 67 mnum=12 species=12 cham=-1 x=9 y=6 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 65 mnum=73 species=73 cham=-1 x=9 y=4 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":66,"otyp":50,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"age":1}]
+mon 64 mnum=166 species=166 cham=-1 x=9 y=5 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=73 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=12 uy0=18 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":56,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":58,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":60,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":61,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":62,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1497,"invlet":101}]
+vitals 12 born=1 died=0 flags=0
+vitals 44 born=1 died=0 flags=0
+vitals 73 born=1 died=0 flags=0
+vitals 166 born=1 died=0 flags=0
+cmd monset gnome_lord hpmax 9000
+mon 64 mhpmax=9000
+cmd monset hill_orc hpmax 9000
+mon 65 mhpmax=9000
+cmd monset jackal hpmax 9000
+mon 67 mhpmax=9000
+cmd monset gnome_lord hp 3000
+mon 64 mhp=3000
+cmd monset hill_orc hp 3000
+mon 65 mhp=3000
+cmd monset jackal hp 3000
+mon 67 mhp=3000
+cmd key F
+cmd key l
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the gnome lord.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=54 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero moves=2 ux0=8 uy0=5 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the hill orc!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=10 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 mux=8 muy=5 movement=0
+mon 65 mhp=2994
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 mux=8 muy=5 movement=0
+hero hp=899
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=3 @mattacku mhitu.c:912
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(88)=72 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 67 movement=12
+mon 64 movement=12 weapon_check=1
+hero hp=893 moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=11 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 68 mux=8 muy=5 movement=0
+mon 67 mhp=2994
+hero umovement=0
+call onscary 68 x=8 y=5
+ret onscary 0
+call m_move 68 after=0
+call mfndpos 68 flag=0x8440000
+call onscary 68 x=15 y=4
+ret onscary 0
+call onscary 68 x=15 y=5
+ret onscary 0
+call onscary 68 x=15 y=6
+ret onscary 0
+call onscary 68 x=16 y=4
+ret onscary 0
+call onscary 68 x=16 y=6
+ret onscary 0
+call onscary 68 x=17 y=4
+ret onscary 0
+call onscary 68 x=17 y=5
+ret onscary 0
+call onscary 68 x=17 y=6
+ret onscary 0
+poss 15,4 info=0x0
+poss 15,5 info=0x200000
+poss 15,6 info=0x0
+poss 16,4 info=0x0
+poss 16,6 info=0x0
+poss 17,4 info=0x0
+poss 17,5 info=0x200000
+poss 17,6 info=0x0
+ret mfndpos 8
+rng rnd(12)=6 @mdig_tunnel dig.c:1418
+mon 68 x=15 mtrack=[[16,5],[0,0],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=8 y=5
+ret onscary 0
+msg The dwarf throws a dagger!
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rnd(20)=20 @ohitmon mthrowu.c:350
+msg The dagger misses the gnome lord.
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(84)=2 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(4)=2 @dmgval weapon.c:265
+rng rnd(20)=10 @thitu mthrowu.c:106
+msg You are almost hit by a dagger.
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=0 @distfleeck monmove.c:538
+sq 8 5 pile=[{"o_id":71,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
+mon 68 weapon_check=1 minvent=[{"o_id":70,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1,"owornmask":32},{"o_id":69,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2}]
+mon 67 movement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+hero hp=892
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=2 @mattacku mhitu.c:912
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(88)=27 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=891 moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You hit the gnome lord.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=8 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2997
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 mux=8 muy=5 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+msg The hill orc wields a scimitar!
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 weapon_check=1 mw=66 minvent=[{"o_id":66,"otyp":50,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":256}]
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=19 @mattacku mhitu.c:912
+msg The gnome lord misses!
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=87 @regen_hp allmain.c:662
+rng rn2(88)=60 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(20)=20 @hitum uhitm.c:780
+msg You miss the hill orc.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 68 movement=0
+hero umovement=0
+call onscary 68 x=8 y=5
+ret onscary 0
+call m_move 68 after=0
+call mfndpos 68 flag=0x8440000
+call onscary 68 x=14 y=4
+ret onscary 0
+call onscary 68 x=14 y=5
+ret onscary 0
+call onscary 68 x=14 y=6
+ret onscary 0
+call onscary 68 x=15 y=4
+ret onscary 0
+call onscary 68 x=15 y=6
+ret onscary 0
+call onscary 68 x=16 y=4
+ret onscary 0
+call onscary 68 x=16 y=5
+ret onscary 0
+call onscary 68 x=16 y=6
+ret onscary 0
+poss 14,4 info=0x0
+poss 14,5 info=0x200000
+poss 14,6 info=0x0
+poss 15,4 info=0x0
+poss 15,6 info=0x0
+poss 16,4 info=0x0
+poss 16,5 info=0x200000
+poss 16,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=5 @m_move monmove.c:1963
+rng rnd(12)=12 @mdig_tunnel dig.c:1418
+mon 68 x=14 mtrack=[[15,5],[16,5],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=8 y=5
+ret onscary 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 movement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=889
+call onscary 65 x=8 y=5
+ret onscary 0
+msg The hill orc swings his scimitar.
+rng rnd(20)=18 @mattacku mhitu.c:912
+msg The hill orc misses!
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=7 @mattacku mhitu.c:912
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=35 @regen_hp allmain.c:662
+rng rn2(88)=58 @moveloop_core allmain.c:360
+mon 67 movement=12
+hero hp=887 moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the jackal.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(88)=49 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=886 moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(20)=2 @hitum uhitm.c:780
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the gnome lord!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=20 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2991
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=885
+call onscary 65 x=8 y=5
+ret onscary 0
+msg The hill orc swings his scimitar.
+rng rnd(20)=8 @mattacku mhitu.c:912
+rng d(1,6)=4 @hitmu mhitu.c:1187
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(88)=39 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 67 movement=12
+hero hp=877 moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(20)=4 @hitum uhitm.c:780
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You hit the hill orc.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=0 @known_hitum uhitm.c:625
+rng rn2(3)=2 @known_hitum uhitm.c:628
+msg The hill orc turns to flee.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 68 movement=0
+mon 65 mhp=2990 mflee=1
+hero umovement=0
+call onscary 68 x=8 y=5
+ret onscary 0
+call m_move 68 after=0
+call mfndpos 68 flag=0x8440000
+call onscary 68 x=13 y=4
+ret onscary 0
+call onscary 68 x=13 y=5
+ret onscary 0
+call onscary 68 x=13 y=6
+ret onscary 0
+call onscary 68 x=14 y=4
+ret onscary 0
+call onscary 68 x=14 y=6
+ret onscary 0
+call onscary 68 x=15 y=4
+ret onscary 0
+call onscary 68 x=15 y=5
+ret onscary 0
+call onscary 68 x=15 y=6
+ret onscary 0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,6 info=0x0
+poss 15,4 info=0x0
+poss 15,5 info=0x200000
+poss 15,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=2 @m_move monmove.c:1963
+rng rnd(12)=4 @mdig_tunnel dig.c:1418
+mon 68 x=13 mtrack=[[14,5],[15,5],[16,5],[0,0]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 68 x=8 y=5
+ret onscary 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(88)=77 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 67 movement=12
+mon 65 movement=12
+hero moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(20)=2 @hitum uhitm.c:780
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You hit the jackal.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=13 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 68 movement=0
+mon 67 mhp=2990
+hero umovement=0
+call onscary 68 x=8 y=5
+ret onscary 0
+call m_move 68 after=0
+call mfndpos 68 flag=0x8440000
+call onscary 68 x=12 y=4
+ret onscary 0
+call onscary 68 x=12 y=5
+ret onscary 0
+call onscary 68 x=12 y=6
+ret onscary 0
+call onscary 68 x=13 y=4
+ret onscary 0
+call onscary 68 x=13 y=6
+ret onscary 0
+call onscary 68 x=14 y=4
+ret onscary 0
+call onscary 68 x=14 y=5
+ret onscary 0
+call onscary 68 x=14 y=6
+ret onscary 0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,5 info=0x200000
+poss 14,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=0 @m_move monmove.c:1963
+rng rnd(12)=9 @mdig_tunnel dig.c:1418
+mon 68 x=12 mtrack=[[13,5],[14,5],[15,5],[16,5]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 68 x=8 y=5
+ret onscary 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 movement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=33 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=875
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=8 y=3
+ret onscary 0
+call onscary 65 x=8 y=4
+ret onscary 0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=3
+ret onscary 0
+call onscary 65 x=9 y=5
+ret onscary 0
+call onscary 65 x=10 y=3
+ret onscary 0
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+poss 8,3 info=0x200000
+poss 8,4 info=0x200000
+poss 8,5 info=0x240000
+poss 9,3 info=0x0
+poss 10,3 info=0x200000
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+ret mfndpos 7
+mon 65 x=10 y=3 mtrack=[[9,4],[0,0],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(19)=16 @exercise attrib.c:509
+rng rn2(88)=50 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You hit the gnome lord.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=22 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2988
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=21 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=873
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=3
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=11 y=3
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+poss 9,3 info=0x0
+poss 9,4 info=0x200000
+poss 10,4 info=0x0
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+ret mfndpos 5
+rng rn2(20)=13 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[10,3],[9,4],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:912
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(88)=58 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=866 moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=5 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=864
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=3
+ret onscary 0
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=12 y=3
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+poss 10,3 info=0x200000
+poss 10,4 info=0x0
+poss 11,4 info=0x0
+poss 12,3 info=0x0
+poss 12,4 info=0x0
+ret mfndpos 5
+rng rn2(20)=0 @m_move monmove.c:1963
+mon 65 x=12 mtrack=[[11,3],[10,3],[9,4],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=16 @mattacku mhitu.c:912
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=67 @regen_hp allmain.c:662
+rng rn2(88)=54 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 67 movement=12
+hero hp=858 moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(20)=2 @hitum uhitm.c:780
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You hit the jackal.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=17 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 68 movement=0
+mon 67 mhp=2987
+hero umovement=0
+call onscary 68 x=8 y=5
+ret onscary 0
+call m_move 68 after=0
+call mfndpos 68 flag=0x8440000
+call onscary 68 x=11 y=4
+ret onscary 0
+call onscary 68 x=11 y=5
+ret onscary 0
+call onscary 68 x=11 y=6
+ret onscary 0
+call onscary 68 x=12 y=4
+ret onscary 0
+call onscary 68 x=12 y=6
+ret onscary 0
+call onscary 68 x=13 y=4
+ret onscary 0
+call onscary 68 x=13 y=5
+ret onscary 0
+call onscary 68 x=13 y=6
+ret onscary 0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=23 @m_move monmove.c:1963
+rng rnd(12)=6 @mdig_tunnel dig.c:1418
+mon 68 x=11 mtrack=[[12,5],[13,5],[14,5],[15,5]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 68 x=8 y=5
+ret onscary 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(88)=43 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=856 moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=7 @hitum uhitm.c:780
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(6)=5 @dmgval weapon.c:265
+msg You hit the gnome lord!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=19 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2981
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=16 @mattacku mhitu.c:806
+msg The jackal just misses!
+rng rn2(40)=12 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=3
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=13 y=3
+ret onscary 0
+call onscary 65 x=13 y=4
+ret onscary 0
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+poss 12,4 info=0x0
+poss 13,3 info=0x0
+poss 13,4 info=0x0
+ret mfndpos 5
+rng rn2(20)=19 @m_move monmove.c:1963
+mon 65 x=11 y=4 mtrack=[[12,3],[11,3],[10,3],[9,4]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(88)=67 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=5 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=34 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=854
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=3
+ret onscary 0
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=11 y=3
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=12 y=3
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+poss 10,3 info=0x200000
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 11,3 info=0x0
+poss 12,3 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+ret mfndpos 7
+rng rn2(20)=1 @m_move monmove.c:1963
+rng rn2(24)=1 @m_move monmove.c:1963
+rng rn2(28)=21 @m_move monmove.c:1963
+mon 65 x=12 mtrack=[[11,4],[12,3],[11,3],[10,3]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=20 @mattacku mhitu.c:912
+msg The gnome lord misses!
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(88)=16 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 67 movement=12
+mon 65 movement=12
+hero moves=15 umovement=12 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=13 @hitum uhitm.c:780
+msg You miss the jackal.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 68 movement=0
+hero umovement=0
+call onscary 68 x=8 y=5
+ret onscary 0
+call m_move 68 after=0
+call mfndpos 68 flag=0x8440000
+call onscary 68 x=10 y=4
+ret onscary 0
+call onscary 68 x=10 y=5
+ret onscary 0
+call onscary 68 x=10 y=6
+ret onscary 0
+call onscary 68 x=11 y=4
+ret onscary 0
+call onscary 68 x=11 y=6
+ret onscary 0
+call onscary 68 x=12 y=4
+ret onscary 0
+call onscary 68 x=12 y=5
+ret onscary 0
+call onscary 68 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 7
+rng rn2(28)=2 @m_move monmove.c:1963
+rng rnd(12)=8 @mdig_tunnel dig.c:1418
+mon 68 x=10 mtrack=[[11,5],[12,5],[13,5],[14,5]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 68 x=8 y=5
+ret onscary 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=19 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=852
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=3
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=12 y=3
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=13 y=3
+ret onscary 0
+call onscary 65 x=13 y=4
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 12,3 info=0x0
+poss 12,5 info=0x200000
+poss 13,3 info=0x0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+ret mfndpos 8
+rng rn2(24)=2 @m_move monmove.c:1963
+rng rn2(32)=14 @m_move monmove.c:1963
+rng rn2(28)=8 @m_move monmove.c:1963
+mon 65 x=11 y=5 mtrack=[[12,4],[11,4],[12,3],[11,3]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=89 @regen_hp allmain.c:662
+rng rn2(88)=68 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 67 movement=12
+mon 65 movement=12
+hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(20)=15 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You hit the gnome lord.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=5 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 68 movement=0
+mon 64 mhp=2977
+hero umovement=0
+call onscary 68 x=8 y=5
+ret onscary 0
+call m_move 68 after=0
+call mfndpos 68 flag=0x440000
+call onscary 68 x=9 y=4
+ret onscary 0
+call onscary 68 x=9 y=5
+ret onscary 0
+call onscary 68 x=9 y=6
+ret onscary 0
+call onscary 68 x=10 y=4
+ret onscary 0
+call onscary 68 x=10 y=6
+ret onscary 0
+call onscary 68 x=11 y=4
+ret onscary 0
+call onscary 68 x=11 y=5
+ret onscary 0
+call onscary 68 x=11 y=6
+ret onscary 0
+poss 9,4 info=0x200000
+poss 10,4 info=0x0
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+ret mfndpos 5
+mon 68 x=9 y=4 mtrack=[[10,5],[11,5],[12,5],[13,5]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=8 y=5
+ret onscary 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=31 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=851
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(28)=12 @m_move monmove.c:1963
+rng rn2(32)=1 @m_move monmove.c:1963
+mon 65 x=12 y=6 mtrack=[[11,5],[12,4],[11,4],[12,3]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=92 @regen_hp allmain.c:662
+rng rn2(88)=69 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(20)=9 @hitum uhitm.c:780
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You hit the dwarf.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=10 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 68 mhp=1
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+hero hp=849
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:912
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:662
+rng rn2(88)=36 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 67 movement=12
+mon 65 movement=12
+hero hp=841 moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You hit the jackal.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=12 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 68 movement=0
+mon 67 mhp=2984
+hero umovement=0
+call onscary 68 x=8 y=5
+ret onscary 0
+rng rnd(20)=4 @mattacku mhitu.c:912
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero hp=839
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=19 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=32 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,7 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 8
+rng rn2(32)=10 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,6],[11,5],[12,4],[11,4]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(88)=77 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 67 movement=12
+hero hp=840 moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=19 @hitum uhitm.c:780
+msg You miss the gnome lord.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 68 movement=0
+hero umovement=0
+call onscary 68 x=8 y=5
+ret onscary 0
+rng rnd(20)=6 @mattacku mhitu.c:912
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+hero hp=832
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(88)=32 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=833 moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(20)=7 @hitum uhitm.c:780
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(6)=6 @dmgval weapon.c:265
+msg You kill the dwarf!
+rng rn2(6)=3 @xkilled mon.c:3587
+rng rn2(2)=1 @corpse_chance mon.c:3248
+rng rn2(5)=0 @distfleeck monmove.c:538
+sq 9 4 pile=[{"o_id":69,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":70,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1}]
+mon 68 mhp=0 mstate=2 misc_worn_check=536870912 minvent=[]
+mon 67 movement=0
+hero alignrecord=4 umovement=0 uexp=7
+vitals 44 born=1 died=1 flags=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=5 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=831
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 8
+rng rn2(28)=3 @m_move monmove.c:1963
+rng rn2(32)=1 @m_move monmove.c:1963
+mon 65 x=12 y=7 mtrack=[[11,6],[12,6],[11,5],[12,4]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=5 @mattacku mhitu.c:912
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=81 @regen_hp allmain.c:662
+rng rn2(88)=46 @moveloop_core allmain.c:360
+rng rn2(31)=29 @moveloop_core allmain.c:415
+mon 67 mhp=2985 movement=12
+mon 65 mhp=2991 movement=12
+mon 64 mhp=2978 movement=12
+mongone 68
+hero hp=826 moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=13 @hitum uhitm.c:780
+msg You miss the jackal.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=18 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=824
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,6 info=0x0
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 5
+rng rn2(20)=9 @m_move monmove.c:1963
+rng rn2(16)=6 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,7],[11,6],[12,6],[11,5]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=16 @mattacku mhitu.c:912
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=68 @regen_hp allmain.c:662
+rng rn2(88)=51 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=818 moves=22 umovement=12 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You hit the gnome lord.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=2 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2975
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=22 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,6 info=0x0
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 5
+rng rn2(16)=1 @m_move monmove.c:1963
+rng rn2(12)=6 @m_move monmove.c:1963
+rng rn2(20)=15 @m_move monmove.c:1963
+mon 65 x=10 mtrack=[[11,7],[12,7],[11,6],[12,6]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=9 @mattacku mhitu.c:912
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(88)=40 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=813 moves=23 umovement=12 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=13 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=811
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,7 info=0x0
+poss 10,6 info=0x0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 4
+rng rn2(8)=6 @m_move monmove.c:1963
+rng rn2(16)=5 @m_move monmove.c:1963
+mon 65 y=6 mtrack=[[10,7],[11,7],[12,7],[11,6]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(88)=51 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero moves=24 umovement=12 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the jackal.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 64 movement=0
+hero hp=809
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=11 @mattacku mhitu.c:912
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(88)=57 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=808 moves=25 umovement=12 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(20)=10 @hitum uhitm.c:780
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(6)=5 @dmgval weapon.c:265
+msg You hit the gnome lord!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=7 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2968
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=29 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=5
+ret onscary 0
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,7 info=0x0
+poss 10,5 info=0x200000
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 6
+rng rn2(24)=15 @m_move monmove.c:1963
+rng rn2(12)=9 @m_move monmove.c:1963
+rng rn2(20)=16 @m_move monmove.c:1963
+mon 65 x=11 y=5 mtrack=[[10,6],[10,7],[11,7],[12,7]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=13 @mattacku mhitu.c:912
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(88)=55 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=805 moves=26 umovement=12 track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=29 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=804
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=2 @m_move monmove.c:1963
+mon 65 x=12 y=6 mtrack=[[11,5],[10,6],[10,7],[11,7]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=4 @mattacku mhitu.c:912
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(88)=2 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=799 moves=27 umovement=12 track={"cnt":26,"pnt":26,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=6 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 mhp=2979 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=11 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=797
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,7 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 8
+rng rn2(32)=28 @m_move monmove.c:1963
+rng rn2(20)=1 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,6],[11,5],[10,6],[10,7]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=8 @mattacku mhitu.c:912
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(88)=45 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=795 moves=28 umovement=12 track={"cnt":27,"pnt":27,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(20)=20 @hitum uhitm.c:780
+msg You miss the gnome lord.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=19 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=35 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 8
+rng rn2(24)=21 @m_move monmove.c:1963
+rng rn2(20)=8 @m_move monmove.c:1963
+rng rn2(28)=20 @m_move monmove.c:1963
+rng rn2(32)=26 @m_move monmove.c:1963
+mon 65 x=12 y=7 mtrack=[[11,6],[12,6],[11,5],[10,6]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=17 @mattacku mhitu.c:912
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=15 @regen_hp allmain.c:662
+rng rn2(88)=12 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=792 moves=29 umovement=12 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=30 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=791
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,6 info=0x0
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 5
+rng rn2(20)=3 @m_move monmove.c:1963
+rng rn2(16)=14 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,7],[11,6],[12,6],[11,5]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=65 @regen_hp allmain.c:662
+rng rn2(19)=12 @exercise attrib.c:509
+rng rn2(88)=58 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=30 umovement=12 track={"cnt":29,"pnt":29,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the jackal.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=17 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=789
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,6 info=0x0
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 5
+rng rn2(16)=6 @m_move monmove.c:1963
+rng rn2(12)=6 @m_move monmove.c:1963
+rng rn2(20)=12 @m_move monmove.c:1963
+mon 65 x=10 mtrack=[[11,7],[12,7],[11,6],[12,6]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=10 @mattacku mhitu.c:912
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(88)=42 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=788 moves=31 umovement=12 track={"cnt":30,"pnt":30,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You hit the gnome lord.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=5 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2965
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=28 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=787
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,7 info=0x0
+poss 10,6 info=0x0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 4
+rng rn2(8)=7 @m_move monmove.c:1963
+rng rn2(16)=4 @m_move monmove.c:1963
+mon 65 y=6 mtrack=[[10,7],[11,7],[12,7],[11,6]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=58 @regen_hp allmain.c:662
+rng rn2(88)=68 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=32 umovement=12 track={"cnt":31,"pnt":31,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=5 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=16 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=786
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=5
+ret onscary 0
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,7 info=0x0
+poss 10,5 info=0x200000
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 6
+rng rn2(24)=14 @m_move monmove.c:1963
+rng rn2(12)=3 @m_move monmove.c:1963
+rng rn2(20)=17 @m_move monmove.c:1963
+mon 65 x=11 y=5 mtrack=[[10,6],[10,7],[11,7],[12,7]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=7 @mattacku mhitu.c:912
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(88)=9 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=783 moves=33 umovement=12 track={"cnt":32,"pnt":32,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You hit the jackal.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=10 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 mhp=2975 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=26 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=7 @m_move monmove.c:1963
+mon 65 x=12 y=6 mtrack=[[11,5],[10,6],[10,7],[11,7]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=65 @regen_hp allmain.c:662
+rng rn2(88)=47 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero moves=34 umovement=12 track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=10 @hitum uhitm.c:780
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(6)=6 @dmgval weapon.c:265
+msg You hit the gnome lord!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=7 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2957
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=33 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=782
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,7 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 8
+rng rn2(32)=8 @m_move monmove.c:1963
+rng rn2(20)=16 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,6],[11,5],[10,6],[10,7]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=41 @regen_hp allmain.c:662
+rng rn2(88)=48 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=35 umovement=12 track={"cnt":34,"pnt":34,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=39 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=781
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 8
+rng rn2(24)=1 @m_move monmove.c:1963
+rng rn2(20)=19 @m_move monmove.c:1963
+rng rn2(28)=10 @m_move monmove.c:1963
+rng rn2(32)=18 @m_move monmove.c:1963
+mon 65 x=12 y=7 mtrack=[[11,6],[12,6],[11,5],[10,6]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=11 @mattacku mhitu.c:912
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=58 @regen_hp allmain.c:662
+rng rn2(88)=26 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=774 moves=36 umovement=12 track={"cnt":35,"pnt":35,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=2 @hitum uhitm.c:780
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=22 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 mhp=2969 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=5 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=11 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=773
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,6 info=0x0
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 5
+rng rn2(20)=10 @m_move monmove.c:1963
+rng rn2(16)=8 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,7],[11,6],[12,6],[11,5]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=10 @mattacku mhitu.c:912
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=46 @regen_hp allmain.c:662
+rng rn2(88)=63 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=769 moves=37 umovement=12 track={"cnt":36,"pnt":36,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the gnome lord!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=4 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2951
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=27 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=767
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,6 info=0x0
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 5
+rng rn2(16)=14 @m_move monmove.c:1963
+rng rn2(12)=0 @m_move monmove.c:1963
+rng rn2(20)=6 @m_move monmove.c:1963
+mon 65 x=12 y=6 mtrack=[[11,7],[12,7],[11,6],[12,6]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=12 @mattacku mhitu.c:912
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=27 @regen_hp allmain.c:662
+rng rn2(88)=25 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=760 moves=38 umovement=12 track={"cnt":37,"pnt":37,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=35 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=759
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,7 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 8
+rng rn2(24)=5 @m_move monmove.c:1963
+rng rn2(32)=9 @m_move monmove.c:1963
+rng rn2(28)=21 @m_move monmove.c:1963
+mon 65 x=11 y=5 mtrack=[[12,6],[11,7],[12,7],[11,6]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=5 @mattacku mhitu.c:912
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(88)=56 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=758 moves=39 umovement=12 track={"cnt":38,"pnt":38,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(20)=15 @hitum uhitm.c:780
+msg You miss the jackal.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=16 @mattacku mhitu.c:806
+msg The jackal just misses!
+rng rn2(40)=17 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(20)=14 @m_move monmove.c:1963
+rng rn2(32)=26 @m_move monmove.c:1963
+mon 65 x=12 y=4 mtrack=[[11,5],[12,6],[11,7],[12,7]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=19 @mattacku mhitu.c:912
+msg The gnome lord misses!
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(88)=66 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=40 umovement=12 track={"cnt":39,"pnt":39,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You hit the gnome lord.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=13 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2947
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=19 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=5 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=3
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=12 y=3
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=13 y=3
+ret onscary 0
+call onscary 65 x=13 y=4
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 12,3 info=0x0
+poss 12,5 info=0x200000
+poss 13,3 info=0x0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+ret mfndpos 8
+rng rn2(32)=28 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,4],[11,5],[12,6],[11,7]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=14 @mattacku mhitu.c:912
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=23 @regen_hp allmain.c:662
+rng rn2(88)=76 @moveloop_core allmain.c:360
+mon 67 mhp=2970 movement=12
+mon 65 mhp=2992 movement=12
+mon 64 mhp=2948 movement=12
+hero hp=750 moves=41 umovement=12 track={"cnt":40,"pnt":40,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=10 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=749
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=3
+ret onscary 0
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=11 y=3
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=12 y=3
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+poss 10,3 info=0x200000
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 11,3 info=0x0
+poss 11,5 info=0x200000
+poss 12,3 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+ret mfndpos 8
+rng rn2(28)=2 @m_move monmove.c:1963
+rng rn2(32)=6 @m_move monmove.c:1963
+mon 65 x=12 y=3 mtrack=[[11,4],[12,4],[11,5],[12,6]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=16 @mattacku mhitu.c:912
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(88)=2 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=746 moves=42 umovement=12 track={"cnt":41,"pnt":41,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=2 @hitum uhitm.c:780
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(6)=3 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=1 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 mhp=2965 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=16 @mattacku mhitu.c:806
+msg The jackal just misses!
+rng rn2(40)=4 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=3
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=13 y=3
+ret onscary 0
+call onscary 65 x=13 y=4
+ret onscary 0
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+poss 12,4 info=0x0
+poss 13,3 info=0x0
+poss 13,4 info=0x0
+ret mfndpos 5
+rng rn2(20)=3 @m_move monmove.c:1963
+rng rn2(16)=7 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,3],[11,4],[12,4],[11,5]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:912
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:662
+rng rn2(88)=61 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=743 moves=43 umovement=12 track={"cnt":42,"pnt":42,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the gnome lord!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=20 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2942
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=32 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=741
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=3
+ret onscary 0
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=12 y=3
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+poss 10,3 info=0x200000
+poss 10,4 info=0x0
+poss 11,4 info=0x0
+poss 12,3 info=0x0
+poss 12,4 info=0x0
+ret mfndpos 5
+rng rn2(16)=1 @m_move monmove.c:1963
+rng rn2(20)=2 @m_move monmove.c:1963
+rng rn2(12)=3 @m_move monmove.c:1963
+mon 65 x=10 mtrack=[[11,3],[12,3],[11,4],[12,4]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=14 @mattacku mhitu.c:912
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(88)=87 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=736 moves=44 umovement=12 track={"cnt":43,"pnt":43,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=4 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=734
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=3
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=11 y=3
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+poss 9,3 info=0x0
+poss 9,4 info=0x200000
+poss 10,4 info=0x0
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+ret mfndpos 5
+rng rn2(20)=10 @m_move monmove.c:1963
+rng rn2(12)=11 @m_move monmove.c:1963
+mon 65 y=4 mtrack=[[10,3],[11,3],[12,3],[11,4]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=7 @mattacku mhitu.c:912
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=56 @regen_hp allmain.c:662
+rng rn2(88)=14 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=727 moves=45 umovement=12 track={"cnt":44,"pnt":44,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(20)=10 @hitum uhitm.c:780
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(6)=5 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=6 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 mhp=2958 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=6 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=726
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=3
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call onscary 65 x=9 y=5
+ret onscary 0
+call onscary 65 x=10 y=3
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=11 y=3
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+poss 9,3 info=0x0
+poss 9,4 info=0x200000
+poss 10,3 info=0x200000
+poss 10,5 info=0x200000
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+ret mfndpos 7
+rng rn2(28)=8 @m_move monmove.c:1963
+rng rn2(24)=1 @m_move monmove.c:1963
+rng rn2(16)=13 @m_move monmove.c:1963
+mon 65 x=11 y=5 mtrack=[[10,4],[10,3],[11,3],[12,3]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=3 @mattacku mhitu.c:912
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(88)=31 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=722 moves=46 umovement=12 track={"cnt":45,"pnt":45,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(6)=3 @dmgval weapon.c:265
+msg You hit the gnome lord!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=11 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2937
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=31 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=720
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=20 @m_move monmove.c:1963
+mon 65 x=12 y=6 mtrack=[[11,5],[10,4],[10,3],[11,3]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(88)=70 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero moves=47 umovement=12 track={"cnt":46,"pnt":46,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=16 @mattacku mhitu.c:806
+msg The jackal just misses!
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=13 @mattacku mhitu.c:912
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(88)=29 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero hp=715 moves=48 umovement=12 track={"cnt":47,"pnt":47,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You hit the jackal.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=4 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 mhp=2954 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=3 @mattacku mhitu.c:912
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(88)=33 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=712 moves=49 umovement=12 track={"cnt":48,"pnt":48,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You hit the gnome lord.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=1 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2934
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=37 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,7 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 8
+rng rn2(32)=3 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,6],[11,5],[10,4],[10,3]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(88)=42 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=50 umovement=12 track={"cnt":49,"pnt":49,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=30 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=710
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 8
+rng rn2(28)=21 @m_move monmove.c:1963
+rng rn2(32)=14 @m_move monmove.c:1963
+mon 65 x=12 y=7 mtrack=[[11,6],[12,6],[11,5],[10,4]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=10 @mattacku mhitu.c:912
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(88)=71 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=708 moves=51 umovement=12 track={"cnt":50,"pnt":50,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=13 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 mhp=2948 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=34 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=706
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,6 info=0x0
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 5
+rng rn2(20)=8 @m_move monmove.c:1963
+rng rn2(16)=9 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,7],[11,6],[12,6],[11,5]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=16 @mattacku mhitu.c:912
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(88)=19 @moveloop_core allmain.c:360
+mon 67 movement=12
+hero hp=700 moves=52 umovement=12 track={"cnt":51,"pnt":51,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the gnome lord.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(88)=12 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero hp=699 moves=53 umovement=12 track={"cnt":52,"pnt":52,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 64 movement=0
+hero hp=698
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=9 @mattacku mhitu.c:912
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(88)=34 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=691 moves=54 umovement=12 track={"cnt":53,"pnt":53,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=17 @hitum uhitm.c:780
+msg You miss the jackal.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=22 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=690
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,6 info=0x0
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 5
+rng rn2(16)=10 @m_move monmove.c:1963
+rng rn2(12)=1 @m_move monmove.c:1963
+rng rn2(20)=12 @m_move monmove.c:1963
+mon 65 x=10 mtrack=[[11,7],[12,7],[11,6],[12,6]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(88)=41 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero moves=55 umovement=12 track={"cnt":54,"pnt":54,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=2 @hitum uhitm.c:780
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(6)=5 @dmgval weapon.c:265
+msg You hit the gnome lord!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=19 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2927
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=36 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=688
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,7 info=0x0
+poss 10,6 info=0x0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 4
+rng rn2(8)=1 @m_move monmove.c:1963
+rng rn2(16)=6 @m_move monmove.c:1963
+mon 65 y=6 mtrack=[[10,7],[11,7],[12,7],[11,6]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=31 @regen_hp allmain.c:662
+rng rn2(88)=47 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero moves=56 umovement=12 track={"cnt":55,"pnt":55,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=17 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=2 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=5
+ret onscary 0
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,7 info=0x0
+poss 10,5 info=0x200000
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 6
+rng rn2(24)=17 @m_move monmove.c:1963
+rng rn2(12)=11 @m_move monmove.c:1963
+rng rn2(20)=14 @m_move monmove.c:1963
+mon 65 x=11 y=5 mtrack=[[10,6],[10,7],[11,7],[12,7]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(88)=72 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=57 umovement=12 track={"cnt":56,"pnt":56,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=17 @hitum uhitm.c:780
+msg You miss the jackal.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=20 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=687
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=22 @m_move monmove.c:1963
+mon 65 x=12 y=6 mtrack=[[11,5],[10,6],[10,7],[11,7]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rnd(20)=20 @mattacku mhitu.c:912
+msg The gnome lord misses!
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(88)=11 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=58 umovement=12 track={"cnt":57,"pnt":57,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=13 @hitum uhitm.c:780
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(6)=2 @dmgval weapon.c:265
+msg You hit the gnome lord.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=0 @known_hitum uhitm.c:625
+rng rn2(3)=2 @known_hitum uhitm.c:628
+msg The gnome lord turns to flee.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+mon 64 mhp=2923 mflee=1
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=39 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,7 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 8
+rng rn2(32)=29 @m_move monmove.c:1963
+rng rn2(20)=2 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,6],[11,5],[10,6],[10,7]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(40)=8 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=8 y=4
+ret onscary 0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=8 y=6
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call onscary 64 x=9 y=6
+ret onscary 0
+call onscary 64 x=10 y=4
+ret onscary 0
+call onscary 64 x=10 y=5
+ret onscary 0
+call onscary 64 x=10 y=6
+ret onscary 0
+poss 8,4 info=0x200000
+poss 8,5 info=0x240000
+poss 8,6 info=0x200000
+poss 9,4 info=0x200000
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+ret mfndpos 7
+mon 64 x=10 y=6 mtrack=[[9,5],[0,0],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(88)=49 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=59 umovement=12 track={"cnt":58,"pnt":58,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=23 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=686
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,5 info=0x200000
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 7
+rng rn2(16)=8 @m_move monmove.c:1963
+rng rn2(24)=6 @m_move monmove.c:1963
+rng rn2(28)=3 @m_move monmove.c:1963
+mon 65 x=12 y=7 mtrack=[[11,6],[12,6],[11,5],[10,6]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(40)=20 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=9 y=5
+ret onscary 0
+call onscary 64 x=9 y=6
+ret onscary 0
+call onscary 64 x=9 y=7
+ret onscary 0
+call onscary 64 x=10 y=5
+ret onscary 0
+call onscary 64 x=10 y=7
+ret onscary 0
+call onscary 64 x=11 y=5
+ret onscary 0
+call onscary 64 x=11 y=6
+ret onscary 0
+call onscary 64 x=11 y=7
+ret onscary 0
+poss 9,5 info=0x200000
+poss 9,7 info=0x0
+poss 10,5 info=0x200000
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 7
+rng rn2(28)=16 @m_move monmove.c:1963
+mon 64 x=11 y=7 mtrack=[[10,6],[9,5],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(88)=57 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero moves=60 umovement=12 track={"cnt":59,"pnt":59,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=10 @hitum uhitm.c:780
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(6)=6 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=14 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 mhp=2940 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=12 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+hero hp=685
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=10 y=6
+ret onscary 0
+call onscary 64 x=10 y=7
+ret onscary 0
+call onscary 64 x=11 y=6
+ret onscary 0
+call onscary 64 x=12 y=6
+ret onscary 0
+call onscary 64 x=12 y=7
+ret onscary 0
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,6 info=0x0
+poss 12,6 info=0x0
+ret mfndpos 4
+rng rn2(16)=8 @m_move monmove.c:1963
+mon 64 x=12 y=6 mtrack=[[11,7],[10,6],[9,5],[0,0]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(88)=40 @moveloop_core allmain.c:360
+mon 67 mhp=2941 movement=12
+mon 65 mhp=2993 movement=12
+mon 64 mhp=2924 movement=12
+hero moves=61 umovement=12 track={"cnt":60,"pnt":60,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=19 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=684
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 4
+rng rn2(16)=15 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,7],[11,6],[12,6],[11,5]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(40)=28 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=11 y=5
+ret onscary 0
+call onscary 64 x=11 y=6
+ret onscary 0
+call onscary 64 x=11 y=7
+ret onscary 0
+call onscary 64 x=12 y=5
+ret onscary 0
+call onscary 64 x=12 y=7
+ret onscary 0
+call onscary 64 x=13 y=5
+ret onscary 0
+call onscary 64 x=13 y=6
+ret onscary 0
+call onscary 64 x=13 y=7
+ret onscary 0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 12,5 info=0x200000
+poss 12,7 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 7
+mon 64 x=11 y=5 mtrack=[[12,6],[11,7],[10,6],[9,5]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(88)=26 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero hp=685 moves=62 umovement=12 track={"cnt":61,"pnt":61,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=33 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=684
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,6 info=0x0
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 5
+rng rn2(16)=10 @m_move monmove.c:1963
+rng rn2(12)=1 @m_move monmove.c:1963
+rng rn2(20)=8 @m_move monmove.c:1963
+mon 65 x=10 mtrack=[[11,7],[12,7],[11,6],[12,6]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(88)=13 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero moves=63 umovement=12 track={"cnt":62,"pnt":62,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(6)=5 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=23 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 mhp=2934 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=1 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 64 movement=0
+hero hp=683
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=10 y=4
+ret onscary 0
+call onscary 64 x=10 y=5
+ret onscary 0
+call onscary 64 x=10 y=6
+ret onscary 0
+call onscary 64 x=11 y=4
+ret onscary 0
+call onscary 64 x=11 y=6
+ret onscary 0
+call onscary 64 x=12 y=4
+ret onscary 0
+call onscary 64 x=12 y=5
+ret onscary 0
+call onscary 64 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(24)=18 @m_move monmove.c:1963
+rng rn2(32)=11 @m_move monmove.c:1963
+mon 64 x=12 y=4 mtrack=[[11,5],[12,6],[11,7],[10,6]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(88)=59 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero moves=64 umovement=12 track={"cnt":63,"pnt":63,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=16 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=681
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,7 info=0x0
+poss 10,6 info=0x0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 4
+rng rn2(8)=2 @m_move monmove.c:1963
+rng rn2(16)=11 @m_move monmove.c:1963
+mon 65 y=6 mtrack=[[10,7],[11,7],[12,7],[11,6]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=49 @regen_hp allmain.c:662
+rng rn2(88)=68 @moveloop_core allmain.c:360
+rng rn2(31)=1 @moveloop_core allmain.c:415
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=65 umovement=12 track={"cnt":64,"pnt":64,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=39 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=679
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=5
+ret onscary 0
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,5 info=0x200000
+poss 9,7 info=0x0
+poss 10,5 info=0x200000
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 7
+rng rn2(28)=25 @m_move monmove.c:1963
+rng rn2(16)=11 @m_move monmove.c:1963
+rng rn2(24)=3 @m_move monmove.c:1963
+mon 65 x=11 y=5 mtrack=[[10,6],[10,7],[11,7],[12,7]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(40)=19 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=11 y=3
+ret onscary 0
+call onscary 64 x=11 y=4
+ret onscary 0
+call onscary 64 x=11 y=5
+ret onscary 0
+call onscary 64 x=12 y=3
+ret onscary 0
+call onscary 64 x=12 y=5
+ret onscary 0
+call onscary 64 x=13 y=3
+ret onscary 0
+call onscary 64 x=13 y=4
+ret onscary 0
+call onscary 64 x=13 y=5
+ret onscary 0
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+poss 12,3 info=0x0
+poss 12,5 info=0x200000
+poss 13,3 info=0x0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+ret mfndpos 7
+mon 64 x=11 mtrack=[[12,4],[11,5],[12,6],[11,7]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(88)=44 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero moves=66 umovement=12 track={"cnt":65,"pnt":65,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You hit the jackal.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=16 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 mhp=2931 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=26 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 7
+rng rn2(28)=1 @m_move monmove.c:1963
+mon 65 x=12 y=6 mtrack=[[11,5],[10,6],[10,7],[11,7]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(88)=24 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero moves=67 umovement=12 track={"cnt":66,"pnt":66,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=16 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=10 y=3
+ret onscary 0
+call onscary 64 x=10 y=4
+ret onscary 0
+call onscary 64 x=10 y=5
+ret onscary 0
+call onscary 64 x=11 y=3
+ret onscary 0
+call onscary 64 x=11 y=5
+ret onscary 0
+call onscary 64 x=12 y=3
+ret onscary 0
+call onscary 64 x=12 y=4
+ret onscary 0
+call onscary 64 x=12 y=5
+ret onscary 0
+poss 10,3 info=0x200000
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 11,3 info=0x0
+poss 11,5 info=0x200000
+poss 12,3 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+ret mfndpos 8
+rng rn2(28)=22 @m_move monmove.c:1963
+rng rn2(32)=0 @m_move monmove.c:1963
+mon 64 x=12 y=3 mtrack=[[11,4],[12,4],[11,5],[12,6]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(88)=33 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero moves=68 umovement=12 track={"cnt":67,"pnt":67,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=37 @dochug monmove.c:745
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=678
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,7 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 8
+rng rn2(32)=28 @m_move monmove.c:1963
+rng rn2(20)=19 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,6],[11,5],[10,6],[10,7]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(88)=48 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=69 umovement=12 track={"cnt":68,"pnt":68,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You hit the jackal.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=10 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 mhp=2928 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=27 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=676
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,5 info=0x200000
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 8
+rng rn2(24)=9 @m_move monmove.c:1963
+rng rn2(20)=7 @m_move monmove.c:1963
+rng rn2(28)=8 @m_move monmove.c:1963
+rng rn2(32)=26 @m_move monmove.c:1963
+mon 65 x=12 y=7 mtrack=[[11,6],[12,6],[11,5],[10,6]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(40)=19 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=11 y=3
+ret onscary 0
+call onscary 64 x=11 y=4
+ret onscary 0
+call onscary 64 x=12 y=4
+ret onscary 0
+call onscary 64 x=13 y=3
+ret onscary 0
+call onscary 64 x=13 y=4
+ret onscary 0
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+poss 12,4 info=0x0
+poss 13,3 info=0x0
+poss 13,4 info=0x0
+ret mfndpos 5
+rng rn2(20)=18 @m_move monmove.c:1963
+rng rn2(16)=9 @m_move monmove.c:1963
+mon 64 x=11 mtrack=[[12,3],[11,4],[12,4],[11,5]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=94 @regen_hp allmain.c:662
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(88)=7 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 64 movement=12
+hero moves=70 umovement=12 track={"cnt":69,"pnt":69,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=24 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+hero hp=675
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=10 y=3
+ret onscary 0
+call onscary 64 x=10 y=4
+ret onscary 0
+call onscary 64 x=11 y=4
+ret onscary 0
+call onscary 64 x=12 y=3
+ret onscary 0
+call onscary 64 x=12 y=4
+ret onscary 0
+poss 10,3 info=0x200000
+poss 10,4 info=0x0
+poss 11,4 info=0x0
+poss 12,3 info=0x0
+poss 12,4 info=0x0
+ret mfndpos 5
+rng rn2(16)=4 @m_move monmove.c:1963
+rng rn2(20)=5 @m_move monmove.c:1963
+rng rn2(12)=9 @m_move monmove.c:1963
+mon 64 x=10 mtrack=[[11,3],[12,3],[11,4],[12,4]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=17 @regen_hp allmain.c:662
+rng rn2(88)=13 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=676 moves=71 umovement=12 track={"cnt":70,"pnt":70,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=1 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+call onscary 65 x=13 y=7
+ret onscary 0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,6 info=0x0
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 5
+rng rn2(20)=14 @m_move monmove.c:1963
+rng rn2(16)=12 @m_move monmove.c:1963
+mon 65 x=11 mtrack=[[12,7],[11,6],[12,6],[11,5]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(40)=37 @dochug monmove.c:745
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=9 y=3
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call onscary 64 x=10 y=4
+ret onscary 0
+call onscary 64 x=11 y=3
+ret onscary 0
+call onscary 64 x=11 y=4
+ret onscary 0
+poss 9,3 info=0x0
+poss 9,4 info=0x200000
+poss 10,4 info=0x0
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+ret mfndpos 5
+rng rn2(20)=17 @m_move monmove.c:1963
+rng rn2(12)=7 @m_move monmove.c:1963
+mon 64 y=4 mtrack=[[10,3],[11,3],[12,3],[11,4]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(88)=46 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=72 umovement=12 track={"cnt":71,"pnt":71,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(6)=6 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=15 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 67 mhp=2920 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=19 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=19 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=12 y=7
+ret onscary 0
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+poss 11,6 info=0x0
+poss 12,6 info=0x0
+poss 12,7 info=0x0
+ret mfndpos 5
+rng rn2(16)=12 @m_move monmove.c:1963
+rng rn2(12)=6 @m_move monmove.c:1963
+rng rn2(20)=5 @m_move monmove.c:1963
+mon 65 x=10 mtrack=[[11,7],[12,7],[11,6],[12,6]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(40)=13 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=9 y=3
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call onscary 64 x=9 y=5
+ret onscary 0
+call onscary 64 x=10 y=3
+ret onscary 0
+call onscary 64 x=10 y=5
+ret onscary 0
+call onscary 64 x=11 y=3
+ret onscary 0
+call onscary 64 x=11 y=4
+ret onscary 0
+call onscary 64 x=11 y=5
+ret onscary 0
+poss 9,3 info=0x0
+poss 9,4 info=0x200000
+poss 9,5 info=0x200000
+poss 10,3 info=0x200000
+poss 10,5 info=0x200000
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+ret mfndpos 8
+rng rn2(32)=8 @m_move monmove.c:1963
+rng rn2(28)=1 @m_move monmove.c:1963
+rng rn2(20)=5 @m_move monmove.c:1963
+mon 64 x=11 y=5 mtrack=[[10,4],[10,3],[11,3],[12,3]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(88)=37 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+hero moves=73 umovement=12 track={"cnt":72,"pnt":72,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=17 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=35 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,7 info=0x0
+poss 10,6 info=0x0
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 4
+rng rn2(8)=4 @m_move monmove.c:1963
+rng rn2(16)=15 @m_move monmove.c:1963
+mon 65 y=6 mtrack=[[10,7],[11,7],[12,7],[11,6]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=81 @regen_hp allmain.c:662
+rng rn2(88)=40 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=74 umovement=12 track={"cnt":73,"pnt":73,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(40)=17 @dochug monmove.c:745
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=5
+ret onscary 0
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=9 y=7
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=11 y=7
+ret onscary 0
+poss 9,5 info=0x200000
+poss 9,7 info=0x0
+poss 10,5 info=0x200000
+poss 10,7 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+ret mfndpos 6
+rng rn2(24)=15 @m_move monmove.c:1963
+rng rn2(12)=10 @m_move monmove.c:1963
+rng rn2(20)=1 @m_move monmove.c:1963
+mon 65 x=9 y=7 mtrack=[[10,6],[10,7],[11,7],[12,7]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(40)=27 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=10 y=4
+ret onscary 0
+call onscary 64 x=10 y=5
+ret onscary 0
+call onscary 64 x=10 y=6
+ret onscary 0
+call onscary 64 x=11 y=4
+ret onscary 0
+call onscary 64 x=11 y=6
+ret onscary 0
+call onscary 64 x=12 y=4
+ret onscary 0
+call onscary 64 x=12 y=5
+ret onscary 0
+call onscary 64 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=7 @m_move monmove.c:1963
+mon 64 x=12 y=6 mtrack=[[11,5],[10,4],[10,3],[11,3]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(88)=85 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=75 umovement=12 track={"cnt":74,"pnt":74,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=7 @hitum uhitm.c:780
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(6)=6 @dmgval weapon.c:265
+msg You hit the jackal!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=12 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 67 mhp=2912 movement=0
+hero umovement=0
+call onscary 67 x=8 y=5
+ret onscary 0
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(40)=6 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+hero hp=675
+call onscary 65 x=8 y=5
+ret onscary 0
+call m_move 65 after=0
+call onscary 65 x=8 y=5
+ret onscary 0
+call mfndpos 65 flag=0x440000
+call onscary 65 x=8 y=6
+ret onscary 0
+call onscary 65 x=8 y=7
+ret onscary 0
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=10 y=7
+ret onscary 0
+poss 8,6 info=0x200000
+poss 8,7 info=0x200000
+poss 10,6 info=0x0
+poss 10,7 info=0x200000
+ret mfndpos 4
+rng rn2(16)=6 @m_move monmove.c:1963
+rng rn2(12)=3 @m_move monmove.c:1963
+mon 65 x=8 mtrack=[[9,7],[10,6],[10,7],[11,7]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=8 y=5
+ret onscary 0
+rng rn2(40)=21 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 64 movement=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call m_move 64 after=0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call mfndpos 64 flag=0x440000
+call onscary 64 x=11 y=5
+ret onscary 0
+call onscary 64 x=11 y=6
+ret onscary 0
+call onscary 64 x=11 y=7
+ret onscary 0
+call onscary 64 x=12 y=5
+ret onscary 0
+call onscary 64 x=12 y=7
+ret onscary 0
+call onscary 64 x=13 y=5
+ret onscary 0
+call onscary 64 x=13 y=6
+ret onscary 0
+call onscary 64 x=13 y=7
+ret onscary 0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 11,7 info=0x0
+poss 12,5 info=0x200000
+poss 12,7 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 13,7 info=0x0
+ret mfndpos 8
+rng rn2(32)=30 @m_move monmove.c:1963
+mon 64 x=11 mtrack=[[12,6],[11,5],[10,4],[10,3]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=8 y=5
+ret onscary 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=46 @regen_hp allmain.c:662
+rng rn2(88)=20 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=76 umovement=12 track={"cnt":75,"pnt":75,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}

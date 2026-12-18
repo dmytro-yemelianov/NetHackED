@@ -33,7 +33,7 @@ fn harmless_missile(otyp: Option<K>, class: ItemClass, material: Material) -> bo
 impl SimulationWorld {
     /// An object thrown upward comes down on the hero's head. Not
     /// modelled: a level with no ceiling (M6); C's room-type ceilings
-    /// (vault, temple, shop: M5); a potion's `potionhit`, a cream pie's or
+    /// (vault, temple, shop: M5c); a potion's `potionhit`, a cream pie's or
     /// venom's blinding and "You've got it all over your face!" (M7); an
     /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
     /// missile through a xorn hero (M7); the rubber hose, bag of tricks and
@@ -203,7 +203,7 @@ impl SimulationWorld {
     }
 
     /// An object lands at the hero's feet. Not modelled: a seen trap's
-    /// surface (M6), `ship_object` (U-30) and an engulfer (M5).
+    /// surface (M6), `ship_object` (U-30) and an engulfer (M5b).
     // C: dothrow.c hitfloor
     pub(crate) fn hitfloor(&mut self, obj: ItemId, verbosely: bool, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
@@ -234,7 +234,7 @@ impl SimulationWorld {
         if self.hero_breaks(obj, here, events) {
             return;
         }
-        // C dropz(obj, TRUE); not modelled: the impact (M5)
+        // C dropz(obj, TRUE); not modelled: the impact (M5b)
         self.dropy(obj, events);
     }
 }

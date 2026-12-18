@@ -1,0 +1,15 @@
+; pet-dog: a little dog for 300 turns (`m` `s`) among food, objects and three
+; hostile monsters; the dog's moves (dog_move), what it picks up (mpickstuff)
+@want ^msg The little dog picks up 
+@seed 2324402401
+@pet dog
+@turns
+@calls dog_move mpickstuff
+@cap 4000
+@timeout 120
+setup
+probe
+log on
+repeat 300 keys ms
+log off
+probe

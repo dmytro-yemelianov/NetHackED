@@ -1,0 +1,11 @@
+; walk-gridbug: grid bugs and a xan in a lit room; grid bugs move only along the grid (NODIAG)
+@want ^msg You get zapped!
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 25 keys ms
+log off
+probe

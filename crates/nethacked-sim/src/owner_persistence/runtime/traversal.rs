@@ -593,7 +593,7 @@ fn revive_ordinary_troll(
             }
         }
         crate::revival_law::RevivalAttempt::Revived { actor } => {
-            a.actors.insert(actor);
+            nethacked_arena::spawn_newest(&mut a.actors, actor);
             if obj.items[id].quantity > 1 {
                 let _split_identity = rng.random_range(0..2u32);
                 clk.object_timers.consume_split_timer_serials(target);
@@ -795,7 +795,7 @@ fn spawn_monster_by_name(
                         rec.is_peaceful = def.peaceful_by_default;
                     }
                     set_monster_malign(&mut rec, def, &sess.role_name, hero_alignment(a, h));
-                    return Some(a.actors.insert(rec));
+                    return Some(nethacked_arena::spawn_newest(&mut a.actors, rec));
                 }
             }
         }
@@ -1060,7 +1060,7 @@ fn unpack_or_generate_level(
         // Lookup-only maps: reminting order follows the stored Vec order.
         let mut actor_map = std::collections::HashMap::new();
         for (old, m) in stored_monsters {
-            actor_map.insert(old, a.actors.insert(m));
+            actor_map.insert(old, nethacked_arena::spawn_newest(&mut a.actors, m));
         }
         let mut item_map = std::collections::HashMap::new();
         let mut spawned = Vec::with_capacity(stored_items.len());
@@ -2196,7 +2196,7 @@ impl crate::actions::wand::ports::Actors for TraversalActors<'_> {
             .collect()
     }
     fn spawn_initialized(&mut self, actor: ActorRecord) -> ActorId {
-        self.actors.insert(actor)
+        nethacked_arena::spawn_newest(&mut self.actors, actor)
     }
     fn force_hostile_malign(&mut self, id: ActorId, malign: i32) {
         if let Some(actor) = self.actors.get_mut(id) {
@@ -2543,7 +2543,7 @@ pub(crate) fn outcome(
                     hero_actor.hp = 0;
                 }
                 for spawn in monster_outcome.spawned_actors {
-                    a.actors.insert(spawn);
+                    nethacked_arena::spawn_newest(&mut a.actors, spawn);
                 }
                 events.extend(monster_outcome.events);
             }

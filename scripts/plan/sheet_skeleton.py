@@ -41,6 +41,8 @@ sys.path.insert(0, str(HERE))
 import c_expr  # noqa: E402
 import c_logic  # noqa: E402
 import engine_map  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 
 RNG, MSG, PROMPTS = c_logic.RNG, c_logic.MSG, c_logic.PROMPTS
 ROLL_RE = re.compile(r"(?<![\w.>])(" + "|".join(sorted(RNG, key=len, reverse=True)) + r")\s*\(")
@@ -221,7 +223,7 @@ def params_of(node):
 
 def extended_sheet(function, src=None, index=None):
     """-> (meta, [(line, depth, text)]) for one C function, by clang."""
-    src = src or os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0")
+    src = src or str(nhv.tree(ROOT))
     path, name = c_logic.locate(function, index, src)
     nodes = c_logic.function_nodes(path, src, name)
     if name not in nodes:
@@ -999,7 +1001,7 @@ def main(argv=None):
     ap.add_argument("--no-map", action="store_true", help="no C-to-Rust map: every C atom stays todo!")
     ap.add_argument("--no-engine-map", action="store_true", help="no engine map at the head of each skeleton")
     ap.add_argument("--map", default=str(c_expr.MAP), help="the C-to-Rust map")
-    ap.add_argument("--src", default=os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0"))
+    ap.add_argument("--src", default=str(nhv.tree(ROOT)))
     ap.add_argument("--index", default=str(c_logic.INDEX))
     ap.add_argument("--messages", default=str(c_logic.MESSAGES))
     a = ap.parse_args(argv)

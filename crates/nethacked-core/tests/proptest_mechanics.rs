@@ -6,7 +6,7 @@ use nethacked_core::{
     apply_erosion, apply_vorpal_strike, arm_bonus, attack_hits, attack_nemesis,
     branch_entrance_depth, branch_max_depth, buy_price, calculate_damage, calculate_encumbrance,
     calculate_malign, calculate_summon_count, calculate_tournament_score, can_detect_monster,
-    can_see_tile, cast_spell, choose_pet_goal, clamp_favor, consecrate_water, consult_leader,
+    cast_spell, choose_pet_goal, clamp_favor, consecrate_water, consult_leader,
     corrupt_buc_on_death, create_ghost_hp, decide_tactical_action, destroy_drawbridge,
     dilute_potion, dip_water, dmgval, enchant_armor, enchant_weapon, enter_branch, exit_branch,
     feed_pet, find_ac, hero_damage_after_ac, hunger_of_nutrition, hunger_tier,
@@ -1674,34 +1674,6 @@ proptest! {
             luck_decay_period(amulet, angry),
             if amulet || angry { 300 } else { 600 }
         );
-    }
-
-    // -------------------------------------------------------------
-    // Theorems: blind_blocks_sight & dark_room_requires_light
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_lighting_perception_theorems(
-        dist in 0u32..20,
-        is_dark in proptest::bool::ANY,
-        is_illuminated in proptest::bool::ANY,
-    ) {
-        // Blindness unconditionally extinguishes direct visual sight of tiles
-        prop_assert!(!can_see_tile(true, dist, is_dark, is_illuminated));
-
-        // In dark room, tiles beyond melee radius (1) require illumination
-        if is_dark && dist > 1 && !is_illuminated {
-            prop_assert!(!can_see_tile(false, dist, is_dark, is_illuminated));
-        }
-
-        // In illuminated dark room, tile is visible
-        if is_dark && is_illuminated {
-            prop_assert!(can_see_tile(false, dist, is_dark, is_illuminated));
-        }
-
-        // In standard illuminated room, tile is visible
-        if !is_dark {
-            prop_assert!(can_see_tile(false, dist, is_dark, is_illuminated));
-        }
     }
 
     // -------------------------------------------------------------

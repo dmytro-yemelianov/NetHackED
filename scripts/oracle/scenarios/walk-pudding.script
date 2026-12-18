@@ -1,0 +1,12 @@
+; walk-pudding: the hero hits a brown pudding and a black pudding with an iron long sword: they divide (clone_mon, split_mon)
+@want divides as you hit it!
+@seed 1966068922
+@turns
+@calls m_move
+@cap 800
+setup
+probe
+log on
+repeat 8 keys FlFuFn
+log off
+probe

@@ -29,8 +29,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-C = ROOT / "NetHack-5.0.0"
-TSV = ROOT / "data" / "nethack-5.0" / "logic-messages.tsv"
+sys.path.insert(0, str(ROOT / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
+C = nhv.tree(ROOT)
+TSV = nhv.data_dir(ROOT) / "logic-messages.tsv"
 
 PREFIX = {
     "You": "You ", "Your": "Your ", "There": "There ", "You_feel": "You feel ",

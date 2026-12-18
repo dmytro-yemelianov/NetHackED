@@ -184,8 +184,8 @@ impl SimulationWorld {
     /// The genocided monsters leave the current floor.
     fn wipe_genocided_from_floor(&mut self) {
         let mut to_remove = Vec::new();
-        for (aid, actor) in self.arena.actors.iter() {
-            if !actor.is_player && self.actor_is_genocided(&actor.name) {
+        for aid in self.fmon() {
+            if self.actor_is_genocided(&self.arena.actors[aid].name) {
                 to_remove.push(aid);
             }
         }
@@ -389,46 +389,12 @@ impl SimulationWorld {
                         known = self.genocide_scroll_shown(&mut events);
                         match item.buc {
                             Buc::Cursed => {
-                                let summon_count =
-                                    nethacked_core::genocide::cursed_genocide_summon_count();
-                                let player_c = self
-                                    .arena
-                                    .actors
-                                    .get(self.player_id)
-                                    .map(|p| p.coord)
-                                    .unwrap_or(Coord::new_unchecked(1, 1));
-                                for _ in 0..summon_count {
-                                    let spawn_c = player_c
-                                        .neighbors()
-                                        .into_iter()
-                                        .find(|&c| {
-                                            self.level.is_passable(c) && self.actor_at(c).is_none()
-                                        })
-                                        .unwrap_or(player_c);
-                                    if let Some(mut mon) =
-                                        self.ruleset.create_monster_record_by_id_with_context(
-                                            nethacked_data::MonsterSpeciesId::GOBLIN,
-                                            spawn_c,
-                                            self.monster_spawn_context(),
-                                            &mut self.rng,
-                                        )
-                                    {
-                                        mon.name = "hostile goblin".into();
-                                        mon.is_peaceful = false;
-                                        if let Some(def) = self
-                                            .ruleset
-                                            .monster_by_id(nethacked_data::MonsterSpeciesId::GOBLIN)
-                                        {
-                                            self.set_monster_malign(&mut mon, def);
-                                        }
-                                        self.arena.spawn_actor(mon);
-                                    }
+                                // not modelled: the question (M7); the uncursed
+                                // scroll takes the goblins too
+                                let goblin = nethacked_data::MonsterSpeciesId::GOBLIN;
+                                if let Some(species) = self.species_index(goblin) {
+                                    self.reverse_genocide(species, &mut events);
                                 }
-                                events.push(GameEvent::LogMessage {
-                                    text:
-                                        "You read the cursed scroll of genocide. Monsters appear!"
-                                            .into(),
-                                });
                             }
                             Buc::Uncursed => {
                                 let target =
@@ -559,7 +525,7 @@ impl SimulationWorld {
                                     // target is woken with `wakeup(mon, TRUE)`.
                                     if self.arena.actors.get(target_id).is_some_and(|t| !t.is_dead)
                                     {
-                                        self.setmangry(target_id, &mut events);
+                                        self.wakeup(target_id, true, &mut events);
                                     }
                                     break;
                                 }

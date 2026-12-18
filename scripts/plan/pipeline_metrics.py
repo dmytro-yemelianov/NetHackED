@@ -14,7 +14,21 @@ and splits every agent's wall time into:
   arrives late). Not idle: a gap that ends when a background command it started
   reports back, one that runs while such a command is still running, and one
   that ends the result of its own test, clippy, fmt, build or doc-check run.
-  `active` is wall minus idle.
+  `active` is wall minus idle. Idle is split by cause, in this order: `limit` (the gap ends at or
+  after a harness line about a usage limit, or after a run of `rate_limit`/`overloaded` errors),
+  `bg` (a background command it started is still pending and never reports), `msg` (the gap ends in
+  a message from the coordinator, after the agent had stopped), `unexpl` (nothing explains it).
+
+Tokens: input, cache read, cache write and output tokens, counted once per assistant message (by its
+id; one message is written to the transcript as several lines), the peak context of one request
+(input + cache read + cache write) and the full cache rewrites: a request whose cache write is more
+than half its context, with the gap before it (the time the agent stood still since its previous
+message).
+
+Every agent: the agents of `SUBAGENTS_DIR/agent-*.jsonl`, the agents of workflows
+(`SUBAGENTS_DIR/workflows/<run>/agent-*.jsonl`, their workflow's name in front of the description)
+and the main session's own transcript (`<session>.jsonl` beside `subagents/`) as the row
+`orchestrator`.
 
 Bash commands are sorted into kinds by what they run (the whole-workspace test
 run, crate tests, clippy, fmt, wasm, doc checks, the C logic map, reading C,
@@ -26,7 +40,7 @@ calls and output tokens.
 
 Usage:
   pipeline_metrics.py SUBAGENTS_DIR [--since 2026-12-11T00:00] [--match M3]
-                      [--json]
+                      [--json] [--no-main]
 """
 
 import argparse
@@ -44,6 +58,10 @@ def ts(s):
 
 
 IDLE_MIN = 10
+LIMIT_LINE = re.compile(r"hit your [^.]{0,60}limit|usage limit|limit[^.]{0,60}reset", re.I)
+LIMIT_ERRORS = ("rate_limit", "overloaded", "overloaded_error")
+PROMPT_LIMIT = re.compile(r"usage limit (stopped|has reset|was reached|refused)|limit is reset|limit has reset", re.I)
+CAUSES = ("limit", "bg", "msg", "unexpl")
 PY_WRITE = re.compile(r"write_text|write_bytes|\.write\(|open\([^)]*['\"][wa]|os\.replace|shutil\.(copy|move)")
 SHELL_EDIT = re.compile(
     r"\bsed\s+(-[A-Za-z]*i|--in-place)|\bperl\s+-[A-Za-z]*i|\bawk\s+-i\s+inplace|\btee\b|apply_patch|git\s+apply|"
@@ -132,58 +150,218 @@ def explained(ev, before, uses, bg, notify_at):
     return False
 
 
-def analyse(path):
+def ctx_of(u):
+    return u["in"] + u["cr"] + u["cw"]
+
+
+def usage_of(msg):
+    u = msg.get("usage") or {}
+    return {"in": u.get("input_tokens") or 0, "cr": u.get("cache_read_input_tokens") or 0,
+            "cw": u.get("cache_creation_input_tokens") or 0, "out": u.get("output_tokens") or 0}
+
+
+# List prices in dollars per million tokens: input, 5-minute cache write, 1-hour cache write, cache read,
+# output. The key is a substring of `message.model`. A Haiku request whose prompt (input + cache read +
+# cache write) is over LONG_PROMPT tokens costs LONG_FACTOR times that.
+PRICES = {
+    "opus": (4, 5, 8, 0.20, 20),
+    "sonnet": (2, 2.5, 4, 0.10, 10),
+    "fable": (8, 10, 16, 0.20, 40),
+    "haiku": (0.10, 0.125, 0.20, 0.01, 0.50),
+}
+LONG_PROMPT = 100_000
+LONG_FACTOR = 5
+COMPACT_BELOW = 0.7
+GAP_BUCKETS = ("<5 min", "5-60 min", ">60 min")
+
+
+def family(model):
+    return next((k for k in PRICES if k in (model or "")), None)
+
+
+def gap_bucket(minutes):
+    return GAP_BUCKETS[0] if minutes < 5 else GAP_BUCKETS[1] if minutes <= 60 else GAP_BUCKETS[2]
+
+
+def req_ctx(r):
+    return r["in"] + r["c5"] + r["c1"] + r["cr"]
+
+
+def req_cost(r):
+    """Dollars of one request at list prices: (input, cache write, cache read, output)."""
+    p = PRICES[family(r["model"])]
+    if family(r["model"]) == "haiku" and req_ctx(r) > LONG_PROMPT:
+        p = tuple(LONG_FACTOR * x for x in p)
+    return (r["in"] * p[0] / 1e6, (r["c5"] * p[1] + r["c1"] * p[2]) / 1e6, r["cr"] * p[3] / 1e6,
+            r["out"] * p[4] / 1e6)
+
+
+class Run:
+    """The message ids of the whole run: a request that an earlier transcript already gave is a copy."""
+
+    def __init__(self):
+        self.seen = set()
+        self.dropped = 0
+
+
+def requests_of(lines, run):
+    """The requests of one transcript by message id, in order: tokens (the largest of the lines that
+    carry the id), model, effort, time span, tool calls. A message without usage or of the model
+    `<synthetic>` is skipped; a model the price table does not know stops the run (exit 2); an id that
+    an earlier transcript of the run gave is dropped (second result)."""
+    rq, dropped = collections.OrderedDict(), set()
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        g = d.get("message") if d.get("type") == "assistant" else None
+        if not isinstance(g, dict) or not g.get("id") or not g.get("usage") or g.get("model") == "<synthetic>":
+            continue
+        if g["id"] in run.seen:
+            dropped.add(g["id"])
+            continue
+        if not family(g.get("model")):
+            print(f"pipeline_metrics: no price for the model {g.get('model')!r}", file=sys.stderr)
+            sys.exit(2)
+        u, c = g["usage"], g["usage"].get("cache_creation") or {}
+        r = rq.setdefault(g["id"], {"model": g["model"], "t0": d["timestamp"], "t": d["timestamp"], "in": 0,
+                                    "c5": 0, "c1": 0, "cr": 0, "out": 0, "th": 0, "calls": set(),
+                                    "eff": d.get("effort")})
+        r["t"] = d["timestamp"]
+        r["in"] = max(r["in"], u.get("input_tokens") or 0)
+        r["cr"] = max(r["cr"], u.get("cache_read_input_tokens") or 0)
+        w, h = u.get("cache_creation_input_tokens") or 0, c.get("ephemeral_1h_input_tokens") or 0
+        r["c1"], r["c5"] = max(r["c1"], h), max(r["c5"], w - h)
+        r["out"] = max(r["out"], u.get("output_tokens") or 0)
+        r["th"] = max(r["th"], (u.get("output_tokens_details") or {}).get("thinking_tokens") or 0)
+        r["eff"] = r["eff"] or d.get("effort")
+        r["calls"].update(b["id"] for b in g.get("content") or []
+                          if isinstance(b, dict) and b.get("type") == "tool_use")
+    run.seen.update(rq)
+    run.dropped += len(dropped)
+    return rq, dropped
+
+
+def cost_stats(rq):
+    """What made the cost of one agent, from its requests."""
+    R = list(rq.values())
+    ctxs = [req_ctx(r) for r in R]
+    out = sum(r["out"] for r in R) or 1
+    by_model = collections.defaultdict(lambda: [0.0] * 4)
+    total = [0.0] * 4
+    for r in R:
+        for k, x in enumerate(req_cost(r)):
+            total[k] += x
+            by_model[family(r["model"])][k] += x
+    return {
+        "cost": total, "dollars": sum(total), "cost_by_model": dict(by_model),
+        "models": sorted({r["model"].replace("claude-", "") for r in R}),
+        "efforts": sorted({str(r["eff"]) for r in R if r["eff"]}),
+        "requests": len(R),
+        "calls_per_request": sum(len(r["calls"]) for r in R) / len(R) if R else 0,
+        "first_ctx": ctxs[0] if R else 0, "mean_ctx": sum(ctxs) / len(R) if R else 0,
+        "compactions": sum(1 for a, b in zip(ctxs, ctxs[1:]) if b < COMPACT_BELOW * a),
+        "think_share": sum(r["th"] for r in R) / out,
+    }
+
+
+def idle_cause(events, i, uses, bg, notify_at):
+    """Why an idle gap that ends at events[i] was idle: a usage limit, a background command that never
+    reports, a coordinator message after the agent had stopped, or nothing we can see."""
+    prev, ev = events[i - 1], events[i]
+    if (prev[0] == "assistant" and prev[4]["limit"]) or (ev[0] == "assistant" and ev[4]["limit"]) \
+            or (ev[0] == "prompt" and PROMPT_LIMIT.search(ev[4][:400])):
+        return "limit"
+    for cid in bg:
+        if uses[cid][0] <= prev[1] and cid not in notify_at:
+            return "bg"
+    if ev[0] == "prompt" and not (prev[0] == "assistant" and prev[4]["err"]):
+        return "msg"
+    return "unexpl"
+
+
+def analyse(path, name=None, workflow="", run=None):
     meta_path = path[: -len(".jsonl")] + ".meta.json"
-    meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
+    meta = {}
+    if os.path.exists(meta_path):
+        with open(meta_path) as mf:
+            meta = json.load(mf)
     events = []
     uses = {}
     bg = {}
+    seen_ids = set()
+    usage_by_id = {}
     with open(path) as f:
-        for line in f:
-            try:
-                d = json.loads(line)
-            except ValueError:
-                continue
-            t = d.get("type")
-            if "timestamp" not in d:
-                continue
-            if t == "attachment":
-                # a finished background command arrives as a queued command, not as a user message
-                a = d.get("attachment") or {}
-                text = a.get("prompt") if isinstance(a.get("prompt"), str) else ""
-                if a.get("type") == "queued_command" and "<task-notification>" in text:
-                    m = re.search(r"<tool-use-id>([^<]+)</tool-use-id>", text)
-                    events.append(("notify", ts(d["timestamp"]), m.group(1) if m else None, None))
-                continue
-            if t not in ("assistant", "user"):
-                continue
-            when = ts(d["timestamp"])
-            msg = d.get("message") or {}
-            content = msg.get("content")
-            if t == "assistant":
-                out = (msg.get("usage") or {}).get("output_tokens", 0)
-                calls = []
-                for c in content or []:
-                    if c.get("type") == "tool_use":
-                        inp = c.get("input") or {}
-                        kind = tool_kind(c.get("name", ""), inp)
-                        uses[c["id"]] = (when, kind, c.get("name"), inp)
-                        if c.get("name") == "Bash" and inp.get("run_in_background"):
-                            bg[c["id"]] = kind
-                        calls.append(c["id"])
-                events.append(("assistant", when, out, calls))
+        lines = f.readlines()
+    rq, dropped = requests_of(lines, run or Run())
+    for line in lines:  # one message is several lines with the same id: its usage is counted once
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        m = d.get("message") if d.get("type") == "assistant" else None
+        if isinstance(m, dict) and m.get("id") and m["id"] not in dropped:
+            cur = usage_by_id.setdefault(m["id"], {"in": 0, "cr": 0, "cw": 0, "out": 0})
+            for k, v in usage_of(m).items():
+                cur[k] = max(cur[k], v)
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        t = d.get("type")
+        if "timestamp" not in d:
+            continue
+        if t == "attachment":
+            # a finished background command arrives as a queued command, not as a user message
+            a = d.get("attachment") or {}
+            text = a.get("prompt") if isinstance(a.get("prompt"), str) else ""
+            if a.get("type") == "queued_command" and "<task-notification>" in text:
+                m = re.search(r"<tool-use-id>([^<]+)</tool-use-id>", text)
+                events.append(("notify", ts(d["timestamp"]), m.group(1) if m else None, None, None))
+            continue
+        if t not in ("assistant", "user"):
+            continue
+        when = ts(d["timestamp"])
+        msg = d.get("message") or {}
+        content = msg.get("content")
+        if t == "assistant":
+            mid = msg.get("id")
+            first = mid is None or mid not in seen_ids
+            seen_ids.add(mid)
+            copy = mid in dropped
+            use = {"in": 0, "cr": 0, "cw": 0, "out": 0} if copy else usage_by_id.get(mid) or usage_of(msg)
+            out = use["out"] if first and not copy else 0
+            texts = " ".join(c.get("text", "") for c in content or [] if isinstance(c, dict)
+                             and c.get("type") == "text") if isinstance(content, list) else ""
+            err = d.get("error") if d.get("isApiErrorMessage") else None
+            limit = bool(err in LIMIT_ERRORS or (
+                (err or msg.get("model") == "<synthetic>") and LIMIT_LINE.search(texts)))
+            info = {"first": first and not copy and not err and msg.get("model") != "<synthetic>", "usage": use,
+                    "limit": limit, "err": bool(err), "id": mid}
+            calls = []
+            for c in content or []:
+                if c.get("type") == "tool_use":
+                    inp = c.get("input") or {}
+                    kind = tool_kind(c.get("name", ""), inp)
+                    uses[c["id"]] = (when, kind, c.get("name"), inp)
+                    if c.get("name") == "Bash" and inp.get("run_in_background"):
+                        bg[c["id"]] = kind
+                    calls.append(c["id"])
+            events.append(("assistant", when, out, calls, info))
+        else:
+            if isinstance(content, list) and content and content[0].get("type") == "tool_result":
+                events.append(("result", when, content[0].get("tool_use_id"), None, None))
             else:
-                if isinstance(content, list) and content and content[0].get("type") == "tool_result":
-                    events.append(("result", when, content[0].get("tool_use_id"), None))
+                text = content if isinstance(content, str) else json.dumps(content)
+                m = re.search(r"<tool-use-id>([^<]+)</tool-use-id>", text or "")
+                if "<task-notification>" in (text or ""):
+                    events.append(("notify", when, m.group(1) if m else None, None, None))
                 else:
-                    text = content if isinstance(content, str) else json.dumps(content)
-                    m = re.search(r"<tool-use-id>([^<]+)</tool-use-id>", text or "")
-                    if "<task-notification>" in (text or ""):
-                        events.append(("notify", when, m.group(1) if m else None, None))
-                    else:
-                        events.append(("prompt", when, None, None))
+                    events.append(("prompt", when, None, None, text or ""))
     events.sort(key=lambda e: e[1])
-    if not events:
+    if not events or (dropped and not rq):  # an agent whose requests are all copies is a copy
         return None
     notify_at = {}
     for ev in events:
@@ -192,6 +370,12 @@ def analyse(path):
     buckets = collections.Counter()
     idle = 0.0
     idle_at = []  # (event index, seconds)
+    idle_by = collections.Counter()
+    tot = collections.Counter()
+    peak = 0
+    rewrites = []  # the gap in seconds before each full cache rewrite
+    rewrite_cost = collections.Counter()  # dollars of the full rewrites by the gap before them
+    last_asst = None
     first_rs_idx = None
     model_by = collections.Counter()
     tokens_by = collections.Counter()
@@ -204,6 +388,20 @@ def analyse(path):
         kind, when = ev[0], ev[1]
         if kind == "assistant":
             tokens += ev[2]
+            info = ev[4]
+            if info["first"] and ctx_of(info["usage"]) > 0:
+                u = info["usage"]
+                tot["in"] += u["in"]
+                tot["cr"] += u["cr"]
+                tot["cw"] += u["cw"]
+                peak = max(peak, ctx_of(u))
+                if last_asst is not None and u["cw"] * 2 > ctx_of(u):
+                    prev_ev = events[i - 1]
+                    gap_s = 0.0 if prev_ev[0] == "assistant" else (prev_ev[1] - last_asst).total_seconds()
+                    rewrites.append(gap_s)
+                    if info["id"] in rq:
+                        rewrite_cost[gap_bucket(gap_s / 60)] += req_cost(rq[info["id"]])[1]
+            last_asst = when
             nxt_t = "text"
             for ev2 in events[i:]:
                 if ev2[0] != "assistant":
@@ -232,6 +430,7 @@ def analyse(path):
         if gap > IDLE_MIN * 60 and not explained(ev, events[i - 1][1], uses, bg, notify_at):
             idle += gap
             idle_at.append((i, gap))
+            idle_by[idle_cause(events, i, uses, bg, notify_at)] += gap
             buckets["idle"] += gap
             continue
         if kind == "assistant":
@@ -259,7 +458,8 @@ def analyse(path):
     start, end = events[0][1], events[-1][1]
     return {
         "agent": os.path.basename(path)[len("agent-"):-len(".jsonl")],
-        "desc": meta.get("description", ""),
+        "workflow": workflow,
+        "desc": name or (workflow + ": " if workflow else "") + meta.get("description", ""),
         "model": meta.get("model", ""),
         "start": start.isoformat(timespec="minutes"),
         "wall_min": round((end - start).total_seconds() / 60, 1),
@@ -272,9 +472,19 @@ def analyse(path):
         "tool_calls": tool_calls,
         "graph_calls": graph_calls,
         "output_tokens": tokens,
+        "input_tokens": tot["in"],
+        "cache_read_tokens": tot["cr"],
+        "cache_write_tokens": tot["cw"],
+        "peak_context": peak,
+        "cache_rewrites": len(rewrites),
+        "rewrite_gaps_min": [round(g / 60, 1) for g in rewrites],
+        "idle_by_cause_min": {c: round(idle_by[c] / 60, 1) for c in CAUSES},
         "buckets_min": {k: round(v / 60, 1) for k, v in buckets.most_common()},
         "model_before_min": {k: round(v / 60, 1) for k, v in model_by.most_common()},
         "tokens_before": dict(tokens_by.most_common()),
+        **cost_stats(rq),
+        "rewrite_cost": {k: rewrite_cost[k] for k in GAP_BUCKETS},
+        "copies": len(dropped),
     }
 
 
@@ -304,27 +514,91 @@ def grouped(b):
     return out
 
 
+def workflow_name(sessiondir, run):
+    """The name a workflow's script gives itself (`export const meta = {name: '...'`), else its run id."""
+    try:
+        with open(os.path.join(sessiondir, "workflows", run + ".json")) as wf:
+            script = json.load(wf).get("script", "")
+        m = re.search(r"\bname:\s*['\"]([^'\"]+)['\"]", script)
+        if m:
+            return m.group(1)
+    except (OSError, ValueError, AttributeError):
+        pass
+    return run
+
+
+def collect(subdir, main=True, run=None):
+    """Every agent under a `subagents/` directory: the agents of the session, the agents of workflows
+    (`workflows/<run>/agent-*.jsonl`) and, beside the directory, the session's own transcript."""
+    run = run or Run()
+    rows = []
+    for p in sorted(glob.glob(os.path.join(subdir, "agent-*.jsonl"))):
+        rows.append(analyse(p, run=run))
+    sessiondir = os.path.dirname(os.path.abspath(subdir.rstrip("/")))
+    for p in sorted(glob.glob(os.path.join(subdir, "workflows", "*", "agent-*.jsonl"))):
+        wf = os.path.basename(os.path.dirname(p))
+        rows.append(analyse(p, workflow=workflow_name(sessiondir, wf), run=run))
+    session = sessiondir + ".jsonl"
+    if main and os.path.exists(session):
+        r = analyse(session, name="orchestrator", run=run)
+        if r:
+            r["agent"] = "orchestrator"
+            rows.append(r)
+    return [r for r in rows if r]
+
+
+def cost_cells(r):
+    c = r["cost"]
+    return " | ".join([f"{r['dollars']:.1f}"] + [f"{x:.1f}" for x in c] + [
+        ",".join(r["models"]), ",".join(r["efforts"]) or "-", str(r["requests"]), f"{r['calls_per_request']:.2f}",
+        f"{r['first_ctx'] / 1e3:.0f}", f"{r['mean_ctx'] / 1e3:.0f}", str(r["compactions"]),
+        f"{r['think_share']:.0%}"] + [f"{r['rewrite_cost'][g]:.1f}" for g in GAP_BUCKETS])
+
+
+def share_line(label, c):
+    t = sum(c) or 1
+    return (f"{label}: ${sum(c):.0f}; input {c[0] / t:.0%}, cache write {c[1] / t:.0%}, "
+            f"cache read {c[2] / t:.0%}, output {c[3] / t:.0%}")
+
+
+def totals(rows, run, by_model):
+    tc = [sum(r["cost"][k] for r in rows) for k in range(4)]
+    print(share_line("Cost at list prices", tc) + f"; {run.dropped} requests dropped as copies.")
+    if by_model:
+        per = collections.defaultdict(lambda: [0.0] * 4)
+        for r in rows:
+            for m, c in r["cost_by_model"].items():
+                per[m] = [x + y for x, y in zip(per[m], c)]
+        for m, c in sorted(per.items()):
+            print("- " + share_line(m, c))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("dir")
+    ap.add_argument("dir", nargs="+", help="session directories; an earlier one keeps a message that a later one repeats")
     ap.add_argument("--since", default="")
     ap.add_argument("--match", default="")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--by-model", action="store_true", help="print the total per model")
+    ap.add_argument("--no-main", action="store_true", help="leave out the main session's transcript")
     a = ap.parse_args()
-    rows = []
-    for p in sorted(glob.glob(os.path.join(a.dir, "agent-*.jsonl"))):
-        r = analyse(p)
-        if not r or (a.since and r["start"] < a.since) or (a.match and a.match not in r["desc"]):
-            continue
-        rows.append(r)
+    run = Run()
+    rows = [r for d in a.dir for r in collect(d, main=not a.no_main, run=run)
+            if not ((a.since and r["start"] < a.since) or (a.match and a.match not in r["desc"]))]
     rows.sort(key=lambda r: r["start"])
     if a.json:
         json.dump(rows, sys.stdout, indent=1)
+        print()
         return
     heads = [g for g, _ in GROUPS]
-    print("| agent | model | start | wall | active | " + " | ".join(heads)
-          + " | ws test runs | to 1st .rs edit | graph calls | tool calls | out tokens |")
-    print("|" + "---|" * (5 + len(heads) + 5))
+    cause_heads = ["idle " + c for c in CAUSES]
+    tok_heads = ["in k", "cache read M", "cache write k", "out k", "peak ctx k", "rewrites", "rewrite gaps min"]
+    cost_heads = ["$", "in $", "write $", "read $", "out $", "model", "effort", "requests", "calls/req",
+                  "first ctx k", "mean ctx k", "compactions", "think %"] + ["rewrite $ " + g for g in GAP_BUCKETS]
+    cols = (["agent", "model", "start", "wall", "active"] + heads + cause_heads
+            + ["ws test runs", "to 1st .rs edit", "graph calls", "tool calls"] + tok_heads + cost_heads)
+    print("| " + " | ".join(cols) + " |")
+    print("|" + "---|" * len(cols))
     tot = collections.Counter()
     for r in rows:
         g = grouped(r["buckets_min"])
@@ -333,16 +607,24 @@ def main():
         for k, v in g.items():
             tot[k] += v
         tot["ws"] += r["workspace_test_runs"]
+        ic = r["idle_by_cause_min"]
+        gaps = ",".join(f"{x:g}" for x in r["rewrite_gaps_min"])
         print(f"| {r['desc']} | {r['model']} | {r['start'][5:16]} | {r['wall_min']} | {r['active_min']} | "
-              + " | ".join(f"{g[h]:.0f}" for h in heads)
+              + " | ".join(f"{g[h]:.0f}" for h in heads) + " | " + " | ".join(f"{ic[c]:.0f}" for c in CAUSES)
               + f" | {r['workspace_test_runs']} | {r['to_first_rs_edit_min']} | "
-              f"{r['graph_calls']} | {r['tool_calls']} | {r['output_tokens']} |")
+              f"{r['graph_calls']} | {r['tool_calls']} | {r['input_tokens'] / 1e3:.0f} | "
+              f"{r['cache_read_tokens'] / 1e6:.1f} | {r['cache_write_tokens'] / 1e3:.0f} | "
+              f"{r['output_tokens'] / 1e3:.0f} | {r['peak_context'] / 1e3:.0f} | {r['cache_rewrites']} | {gaps} | {cost_cells(r)} |")
     if rows and tot["wall"]:
         print()
         print(f"Total wall {tot['wall']:.0f} min over {len(rows)} agents, of which active {tot['active']:.0f}; "
               f"whole-workspace test runs: {tot['ws']}.")
         for h in heads:
             print(f"- {h}: {tot[h]:.0f} min ({tot[h] / tot['wall']:.0%})")
+        by = {c: sum(r["idle_by_cause_min"][c] for r in rows) for c in CAUSES}
+        print("- idle by cause: " + ", ".join(f"{c} {by[c]:.0f} min" for c in CAUSES))
+    if rows:
+        totals(rows, run, a.by_model)
 
 
 if __name__ == "__main__":

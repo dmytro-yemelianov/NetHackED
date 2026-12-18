@@ -86,10 +86,9 @@ fn owned_policy_and_class_survive_renaming_custom_identity_and_id_overrides() {
     );
     assert_eq!(custom.id, None);
     let encoded = serde_json::to_vec(custom).unwrap();
-    assert_eq!(
-        serde_json::from_slice::<MonsterDef>(&encoded).unwrap(),
-        *custom
-    );
+    let mut decoded = serde_json::from_slice::<MonsterDef>(&encoded).unwrap();
+    decoded.sync_flag_words(); // the words are not serialized
+    assert_eq!(decoded, *custom);
 }
 
 #[test]

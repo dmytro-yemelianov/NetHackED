@@ -29,7 +29,8 @@ fn legacy_omission_defaults_and_owned_overrides_survive_identity_and_names() {
     assert_eq!(def.corpse_thaw_policy, Policy::Ordinary);
     def.id = None;
     def.corpse_thaw_policy = Policy::IceTroll;
-    let back: nethacked_data::ruleset::MonsterDef =
+    let mut back: nethacked_data::ruleset::MonsterDef =
         serde_json::from_value(serde_json::to_value(&def).unwrap()).unwrap();
+    back.sync_flag_words(); // the words are not serialized
     assert_eq!(back, def);
 }

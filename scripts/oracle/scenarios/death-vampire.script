@@ -1,0 +1,15 @@
+; death-vampire: two vampires and two vampire lords with 2 hit points shift to bat and fog forms and are killed in them (vamprises, mondead of a shapeshifter)
+@want rises as
+@retry 12
+@turns
+@calls newcham m_dowear
+@cap 1200
+setup
+probe
+log on
+monset vampire hp 2
+monset vampire_lord hp 2
+repeat 6 keys ms
+repeat 6 keys FlFuFnFhFyFbFkFj
+log off
+probe

@@ -5,6 +5,54 @@ transcripts with `scripts/plan/pipeline_metrics.py` (run it on the session's
 `subagents/` directory). The orchestrator reruns it at every gate and adds a
 dated section here.
 
+## How to read
+
+`python3 scripts/plan/pipeline_metrics.py <session>/subagents [--since T] [--match TEXT] [--json] [--by-model]` prints one row
+per agent: the agents of the session, the agents of workflows (`subagents/workflows/<run>/`, their workflow's
+name in front of the description) and one row `orchestrator` (the main session's own transcript, beside
+`subagents/`; `--no-main` leaves it out). Minutes unless said otherwise. Several session directories may
+follow one another: a message that an earlier directory already gave is dropped from a later one, and the
+total line says how many requests were dropped as copies (a session continued in a new one copies its
+transcripts).
+
+- **wall**: first to last line of the transcript. **active**: wall minus idle.
+- **model, full checks, crate tests, C logic map, read C, read docs, read code, edit, oracle, other**: where
+  the active time went; the model's time before a tool call counts with that call.
+- **idle**: a gap of more than 10 minutes that nothing the agent did explains (a background command or a
+  test run of its own does). It is split by cause, in this order:
+  - **limit**: the gap ends at or after a harness line about a usage limit (`rate_limit` or `overloaded`
+    errors, "You've hit your ... limit", a resume prompt that says the limit has reset);
+  - **bg**: a background command it started is still pending and never reported (also a command that
+    someone stopped by hand: this column over-counts for a long session such as the orchestrator);
+  - **msg**: the gap ends in a message from the coordinator or the user after the agent had stopped;
+  - **unexpl**: none of these (a machine asleep, a network that dropped).
+- **ws test runs, to 1st .rs edit, graph calls, tool calls**: whole-workspace test runs, active minutes before
+  the first edit of a `.rs` file, code-graph calls, all tool calls.
+- **in, cache read, cache write, out**: tokens of the requests, each assistant message counted once by its id
+  (the transcript writes one message as several lines). **peak ctx**: the largest request, input plus cache
+  read plus cache write. **full rewrites**: requests whose cache write is more than half their context (the
+  first request does not count); **gap before each**: the minutes the agent stood still before that request
+  (about five or more minutes lose a five-minute cache).
+- **$, in $, write $, read $, out $**: dollars at list prices (the table `PRICES` in the script, per model
+  family of each request's `message.model`; a Haiku request over 100,000 tokens costs five times; a model
+  the table lacks stops the run, exit 2). Cache write is priced by the 5-minute and 1-hour parts of
+  `usage.cache_creation`.
+- **model, effort**: each model the agent used and each `effort` its lines carry. **requests**, **calls/req**:
+  tool calls per request. **first ctx, mean ctx** (k tokens; **peak ctx** is above). **compactions**: requests
+  whose context is under 70% of the one before. **think %**: thinking tokens
+  (`usage.output_tokens_details.thinking_tokens`) over output tokens.
+- **rewrite $ <5 min, 5-60 min, >60 min**: dollars of the cache writes of the full rewrites, by the gap before
+  them.
+- The line under the table gives the dollars and the shares of input, cache write, cache read and output;
+  `--by-model` repeats it for each model.
+
+`python3 scripts/plan/gate_metrics.py <previous gate tag> <head> [--test-log FILE] [--plan PLAN --subagents DIR]`
+prints the rest in Markdown: the `#[test]` and `#[ignore` counts at both refs, the tests removed and the tests
+ignored in between with their commits, from a `cargo test` log the failing tests by binary, the ten slowest
+binaries, the total time and the agreement lines (`N calls, M agreed`), the runs of `check-all.sh` from the
+stamps, and with a plan the C lines and the stubs left of each card and the output tokens per C line of each
+agent that names its cards.
+
 ## 2026-12-11, M3 wave 0 and wave 1 (X0, A0, X1, B1, S1, S2, K1)
 
 Seven engine and command slices, 264 minutes of agent wall time, 2.19 million
@@ -197,3 +245,143 @@ What this says:
 - The two frontend repairs of gate 3 took 8 and 6 minutes. They are small fixes, so they do not compare with the engine repairs of 27 to 50 minutes; but each agent got a sheet made from the review's JSON (place, C lines, repro, the refuter's evidence) and made its first edit within 2 minutes.
 - CI's clippy on Linux refused a line that passed on the Mac: a change of `libc` calls runs `cargo clippy --target x86_64-unknown-linux-gnu -p nethacked-tui` first (83 s).
 - sccache still hits 51% with its 10 GiB full.
+
+## Wave 1 of M5a (2026-12-13, gate 0 to gate 1)
+
+`pipeline_metrics.py` over the agents' transcripts; minutes, wall equals active (no idle gap).
+
+| agent | model | wall | model time | full checks | crate tests | read code | to 1st .rs edit | tool calls |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| M5 batch Gear: G1,G2,G3 | opus | 72.5 | 37 | 6 | 12 | 14 | 4.8 | 257 |
+| M5 batch Walk: W1,W2 | opus | 83.6 | 37 | 10 | 18 | 13 | 7.4 | 261 |
+| M5 batch Sight: S1,N1 | opus | 90.1 | 37 | 11 | 22 | 8 | 3.2 | 264 |
+| M5 batch Create: C1,C2,C3 | opus | 134.2 | 69 | 8 | 30 | 16 | 11.2 | 598 |
+| Oracle X3 repair (Sonnet) | sonnet | 113.7 | | | | | | |
+| Oracle O6 (Sonnet) | sonnet | 60.6 | | | | | | |
+| M5 repair packs (Sonnet) | sonnet | 25.3 | 6 | | | | 0.5 | |
+| M5 gate 1 merge and F1 (Sonnet) | sonnet | 64.5 | 14 | | | | 0.5 | |
+
+What this says:
+- The four Opus batches took 380 minutes for 7,854 C lines: 47% model, 22% crate tests, 13% reading code, 9% full checks. One whole-workspace test run in all.
+- The first edit came after 3 to 11 minutes (target: 5). Create, the largest batch (2,172 C lines, three cards), was the slowest to start and to finish: it also repaired the tests of four other crates that its draws moved.
+- The gate itself (five merges, F1, goldens, rows, `check-all.sh`) took 65 minutes on Sonnet. `check-all.sh` ran four times, because `cargo test` stops at the first failing test binary and the fixtures that `find_mac` broke showed up one family at a time. A `cargo test --no-fail-fast` before the full check would show them in one run.
+
+## Wave 2 of M5a and gate 2 (2026-12-13 to 2026-12-14)
+
+`pipeline_metrics.py` over the agents' transcripts (minutes and thousands of tokens), generated by the script with the columns of card K2: the old hand count agrees with it to the thousand.
+
+| agent | model | wall | active | idle: limit | idle: bg | idle: msg | idle: unexpl | in (k) | cache read (M) | cache write (k) | out (k) | peak ctx (k) | full rewrites | gap before each (min) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| M5 batch Turn: T1,T2 | opus | 312 | 101 | 201 | 0 | 0 | 10 | 1 | 276 | 2,179 | 362 | 872 | 2 | 202,10.3 |
+| M5 batch Death: D1,D2 | opus | 285 | 83 | 202 | 0 | 0 | 0 | 1 | 186 | 1,176 | 295 | 765 | 1 | 202 |
+| M5 batch Pets: P1,P2 | opus | 323 | 121 | 202 | 0 | 0 | 0 | 1 | 165 | 4,416 | 266 | 717 | 6 | 201.8,10.6,14,11,15.4,10.5 |
+| M5 batch Travel: V1,V2 | opus | 313 | 111 | 202 | 0 | 0 | 0 | 1 | 134 | 898 | 254 | 582 | 1 | 202 |
+| M5 repair walk: F94 | opus | 224 | 22 | 202 | 0 | 0 | 0 | 1 | 83 | 494 | 103 | 271 | 1 | 202.1 |
+| M5 gate 2 merge, joins and F2 (Sonnet) | sonnet | 299 | 24 | 275 | 0 | 0 | 0 | 0 | 15 | 431 | 51 | 226 | 1 | 275.1 |
+| M5 repair main | opus | 236 | 236 | 0 | 0 | 0 | 0 | 1 | 128 | 2,440 | 219 | 578 | 4 | 0,0,16.2,16.5 |
+| Speed F97 measure (Sonnet) | sonnet | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 1 | 98 | 12 | 98 | 0 |  |
+| orchestrator (the whole session, from 12-12 07:00) | opus | 3795 | 1134 | 476 | 1319 | 117 | 748 | 3 | 419 | 10,448 | 1,506 | 604 | 31 | 31 gaps, 0 to 296 min |
+
+What this says:
+- Idle was 62% of the wall time (1,294 of 2,091 minutes): the usage limit stopped every agent twice (about 16:00 and 23:50), and an agent outside the plan held gate 2 overnight (F98). The script now tells the causes apart: of the 1,294 idle minutes of the agents, about 1,285 are `limit` and 10 are unexplained, and nothing is `bg` or `msg`; the orchestrator's own 2,661 idle minutes split into limit 476, bg 1,319, msg 117 and unexplained 748.
+- A batch agent of two cards reads 134 to 276 million cached tokens for 250 to 360 thousand written, and its context grows to 580 to 870 thousand. Every wait of more than five minutes (12 of 12) was followed by a full rewrite of the cache, because the cache of a subagent lived five minutes: Pets wrote 3.7 of its 4.4 million cache tokens that way. From 2026-12-14 the subagents' cache lives an hour (`subagentPromptCacheTtl`), and from wave 3 one agent runs one card and does not wait for `check-lane.sh`.
+- The repair after the merges took 236 Opus minutes for 21 failing tests: about ten were one seed shift (every new game has a pet), five were `dmonsfree`, two asserted stubs that another lane had made real, and three were the seams the handoffs named. A trial merge when the lanes were done would have shown all of them while their agents still knew the code (card K3).
+- One `cargo test --workspace` ran 299 test binaries for 1,910 seconds; 222 of them take less than a second, and the golden test took 694 seconds in one debug run and 31 in another. CI showed one failure of 21 because its test step stops at the first failing binary (card K1 adds `--no-fail-fast`).
+- The turn was ten times slower after T2 (F97); two lookups fixed by a free model brought the round test from 520 to 202 ms.
+
+## What the run costs (2026-12-18)
+
+Dollars at list prices, counted request by request from the transcripts: the model of each request, cache writes at their own price (5-minute and 1-hour entries apart), each message once across sessions (a session continued in a new one copies its transcripts; the earlier session keeps the message). The owner pays a subscription, so a dollar here is a measure of how fast the limit is spent, not a bill. Card K5 puts this count into `pipeline_metrics.py`; the numbers below came from its prototype.
+
+| session | what ran | dollars | cache write | cache read | output | orchestrator |
+|---|---|---:|---:|---:|---:|---:|
+| 12-09 | the first session (not looked into) | 124 | 35% | 32% | 32% | 52 |
+| 12-09 to 12-13 | M2 to M5a wave 1 | 2,305 | 37% | 40% | 23% | 289 |
+| 12-13 to 12-15 | M5a waves 2 and 3 | 474 | 24% | 63% | 13% | 62 |
+
+- **The tables above rank by output tokens, and output is 13 to 23% of the cost of the two large sessions.** What costs is the context: every request reads all of it again at a tenth of the input price, and writes what is new at 1.25 times (2 times with the 1-hour cache).
+- **Copies.** 1,135 requests of the third session's transcripts are copies from the second, and all 3,439 of a fourth are copies of the third. Counted per session, the third reads 618 dollars and its orchestrator 206: a third too much.
+- **Wave 2 cost twice wave 1 per line.** The Opus batches of wave 1: 113 dollars for 7,854 C lines, 14.4 per thousand. The four batches of wave 2: 219 for 7,609, 28.8 per thousand. P3 alone, one card for one agent: 12.9 for 465, 27.7 per thousand, so one card per agent did not by itself lower the price. The difference is compaction: an agent of wave 1 that reached 367 thousand tokens compacted there (87 times in that session, down to about 57 thousand above its start), and no agent of waves 2 and 3 compacted at all; they peaked at 582 to 872 thousand. Why that session had a larger window was not found: no setting names one (the harness gives the full window, among other cases, to a session resumed past 400 thousand tokens).
+- **What a smaller window would have cost** (a replay of the measured growth and waits of the six Opus agents of wave 2, 283 dollars as run; the replay with no limit gives 284): 178 at the default 367 thousand, 160 at 250 thousand, 155 at 200, 172 at 150. Per thousand C lines for the four batches: 28.8 as run, 16.8, 15.2. The 1-hour cache for agents costs more under a limit, 173 against 160 at 250 thousand: these agents seldom wait more than five minutes, and every written token costs 60% more. A replay is a model: it assumes an agent reads nothing again after a compaction.
+- **What an agent starts with.** A `general-purpose` agent started at 29,393 tokens in a test launch (about 50 thousand with the brief in the real sessions): the skill list, the names of 517 deferred tools, the instructions of MCP servers, the instruction files. An agent type with four tools started at 4,270, with the six tools the workers use (Bash, Read, Edit, Write, Monitor, TaskStop) at 7,564. In the replay 35 thousand tokens less at the start takes the six agents from 160 to 141 dollars.
+- **What fills the start of an interactive session here** (characters): skill list 29,604, of them 8,475 for the 97 skills of one plugin; deferred tool names 21,765; MCP instructions 15,292; instruction files 9,789; agent list 7,731; a SessionStart hook 3,769. Turning off, for this project only, the plugins and connectors it never uses took a headless start from 41,811 to 34,002 tokens.
+- **What the context of a wave 2 batch was made of** (the cost of carrying each kind until the end): its own output 25%, code it read 16%, documents 11% (maps 9.5 dollars for 118 thousand tokens in 15 reads, briefs 8.3, the plan 3.2 in 13 reads), the start 8%, C 7%, the oracle 6%, crate tests 1%. A skeleton prints its function's part of the map, so the map was read twice.
+- **One tool call per request**: 1.00 to 1.05 for every agent, Opus and Sonnet (1.3 to 1.67 for Opus between 12-12 07:58 and 12-13 12:00; the cause was not found). Each request reads the whole context again.
+- **The orchestrator** re-wrote its whole context 44 times in the second session: 32 after compactions (34.3 dollars), 10 after a wait of more than an hour (18.8), 2 after a change of model (6.2). The replay of its own requests in the third session, from the first one after the copied history (58 dollars as run, average context 371 thousand): 36 with a window of 250 thousand.
+- **Effort.** The Opus agents ran at `xhigh`; thinking is about 40% of the output of a port and 70 to 80% of a review finder's. Output being 13 to 23% of the cost, a lower effort saves a few percent at most: the owner's choice, not measured.
+
+What changed on 2026-12-18: the agent types `porter`, `worker` and `chore` (`.claude/agents/`: six tools, no instruction files, window 250 thousand, 100 thousand for Haiku), the session's window in `.claude/settings.json`, and `brief.py` (it names the type, carries what a worker reads of `workflow.md` and the plan, and gives the map as an index). V3 is the first card to run this way. Read from its row: dollars per thousand C lines (wave 1 was 14.4), compactions, the context of the first request, tool calls per request.
+
+### V3, the first card run this way (2026-12-18)
+
+| Batch | Dollars | Requests | Dollars per request | Mean context | Peak | Compactions | Per 1,000 C lines | Per 1,000 Rust lines added | Requests per 1,000 Rust lines |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Wave 1, four batches | 113.39 | 1,003 | 0.113 | 227 to 245 thousand | 367 thousand | 18 | 14.4 | 4.3 | 38 |
+| Wave 2, four batches | 219.31 | 1,620 | 0.135 | 390 to 554 thousand | 872 thousand | 0 | 28.8 | 14.1 | 104 |
+| P3 | 12.90 | 152 | 0.085 | 236 thousand | 371 thousand | 0 | 27.7 | 11.2 | 132 |
+| V3 (`porter`) | 14.78 | 282 | 0.052 | 124 thousand | 217 thousand | 2 | 47.5 | 12.1 | 231 |
+| A1 (`porter`, the map of K6) | 4.75 | 84 | 0.057 | 113 thousand | 178 thousand | 0 | 13.0 | 7.1 | 126 |
+
+- **A request costs half of what it did.** V3 started at 8,701 tokens, compacted twice and never passed 217 thousand; write 25%, read 46%, output 29% (thinking is 56% of the output, so about 16% of the card). It ran at `xhigh` on Opus 5.5, 50.9 active minutes. A dropped network stopped it once; the resume re-wrote the context for 0.32 dollars.
+- **The card took twice the requests per line, so the price per line did not fall.** 311 C lines became 1,221 Rust lines in 24 files: a new kind of question, moved goldens with their proof, four traces. Per Rust line V3 costs what P3 and wave 2 did; per C line it is the dearest card so far. One card cannot tell the card from the setup: A1 is the next row.
+- **What the requests were.** Of 287 tool calls, 243 searched or printed code (147 with `grep`, 57 in the C tree, 39 printed ranges), 28 ran `cargo`, 5 ran `c_logic.py` or `sheet_skeleton.py`. The map had no engine counterpart for any of the seven functions and, for `attack_checks` alone, a line of unmapped C names (`Detect_monsters`, `Underwater`, `S_EEL`, `M_AP_TYPE()`, `flags.confirm`, `context.forcefight` and more): the agent found each by search. The C callers of a function with no engine counterpart, with the Rust places of those callers, and an entry in `c_rust_map.toml` for each name a card had to find, are what would take requests away.
+- **Tool calls per request (1.02) does not show batching.** 219 of V3's 220 search commands hold several commands: the agent batches inside one Bash call.
+- **The lane check** passed 43 of 45 steps on V3's commit. `find-name-tests.py` took `match (&name, ..)`, a test of `Some`, for a test of a name (the variable is `label` now); `c_logic.py --check` is stale until the merge's `regen-generated.sh`, as for P3.
+
+### A1, the first card on the map of K6 (2026-12-18)
+
+A1 is the last row of the table above.
+
+- **Per line A1 costs about half of V3.** 84 requests for 669 added lines in 11 files (514 of code, 155 of tests): 126 requests per 1,000 Rust lines against 231, and 7.1 dollars against 12.1. A request costs what it did in V3 (0.057 and 0.052), so the whole difference is the number of requests.
+- **Fewer calls were searches.** Of 88 tool calls, 56 searched or printed code (40 with `grep` in the Rust tree, 11 in the C tree, 5 printed ranges), 14 ran `cargo`, 7 ran the project's tools. In V3 it was 243 of 287.
+- **Twenty names were still found by search**: the `map:` section of the report (the glyph tests `glyph_is_monster`, `glyph_is_warning` and `glyph_is_invisible`, the species predicates `is_hider`, `hides_under`, `ceiling_hider` and `sticks`, `surface`, `is_pool`, `pmname`, `invisexplain` and more). They go into `c_rust_map.toml` when the lane is merged: most of them name code that only `lane/turn` has.
+- **The count of C lines is about right.** The card's 364 lines count `do_mgivenname` (85 lines, ported by N1 before this card) and leave out `mhidden_description` (96 lines, ported here).
+- **One card again.** A1 builds text and moved no golden and no trace; V3 added a kind of question and moved both. The two rows do not tell the map from the card. The next Opus port is the third row.
+- **The run.** Start 9,099 tokens, mean 113 thousand, peak 178 thousand, no compaction; write 29%, read 39%, output 32% (thinking is 51% of the output); `xhigh` on Opus 5.5, 26.4 active minutes. The orchestrator's session ended 3.6 minutes into the run and stopped the agent; the resume re-wrote 97 thousand tokens for 0.50 dollars, inside the 4.75.
+- **The lane check** on A1's commit (it covers V3 too) fails one step, `c_logic.py --check`: the index is stale until the merge's `regen-generated.sh`, as for P3 and V3. Every other step passes, `find-name-tests.py` among them.
+
+## Wave 3 of M5a and gate 3 (2026-12-17 to 2026-12-18)
+
+From `scripts/plan/pipeline_metrics.py` over this session's agents, at list prices. P3, Z1 and `pick_nasty` ran in the session before and are in the V3 table above.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Ports on Opus (`porter`): V3, A1, Q2 | 3 | 27.23 | 546 | peak context 216 thousand |
+| Sonnet (`worker`): K5, K6, A2, Q1, T3, B1, Q3, K4, Q6, Q7 | 10 | 11.32 | 614 | Q1 3.88, the rest 0.29 to 1.18 each; K4 1.18 over 134 minutes, most of it builds |
+| Gate 2 review, Fable | 10 | 75.08 | 787 | 18 confirmed (17 rows), 1 refuted: 4.17 dollars a confirmed finding |
+| Gate 3 review, Fable, stopped on the limit | 4 | 7.78 | 55 | no finding |
+| Gate 3 review, Opus 5.5 (`reviewer` type) | 6 | 26.25 | 588 | 10 confirmed, 3 refuted: 2.63 dollars a confirmed finding; first request about 11 thousand tokens, against 36 thousand without the type |
+| A smoke run of the `reviewer` type | 1 | 0.12 | 2 | |
+| Agents, together | 34 | 147.78 | | |
+| The orchestrator (Fable, then Opus 5.5 from the gate 3 review) | 1 | 74.85 | 454 | peak context 364 thousand, 9 compactions |
+
+- **Reviews were three quarters of the agents' money** (109 of 148 dollars); the ports were 27, the Sonnet work 11.
+- **Fable against Opus on reviews:** the two diffs differ, so the price per finding is not a fair comparison. What the two runs show is the price of a request: 0.095 dollars on Fable, 0.045 on Opus.
+- **Sonnet work stays cheap:** ten tasks for 11 dollars, none above 4.
+
+After the gate: the repairs of the gate 2 and 3 reviews.
+
+| Task | Model | Dollars | Requests | Note |
+|---|---|---:|---:|---|
+| Q4, the checks | Sonnet (`worker`) | 0.83 | 51 | turn replay 757 commands, 4,235 draws; a stop fails |
+| Q5, the engine | Opus (`porter`) | 11.58 | 272 | 15 findings closed, 643 lines added; peak context 217 thousand, 1 compaction; turn replay 757 → 874 commands |
+
+- **Q5 costs 0.77 dollars a closed finding**, against 2.63 to 4.17 dollars to find one in a gate review.
+
+The review of the whole branch (R, Opus 5.5, 2026-12-18): 30.17 dollars over 8 agents and 729 requests for 18 confirmed findings, 1.68 dollars a finding; a first run lost to a network outage cost 4.00 more. Gate 3's review on Opus cost 26.25 for 10, gate 2's on Fable 75 for 18.
+
+## K4, one test binary for the engine (2026-12-18)
+
+The 141 test files of `nethacked-sim` are modules of one binary, `crates/nethacked-sim/tests/all/main.rs`; a test is run by `cargo test -p nethacked-sim --test all <file>::<test>`. Measured on one machine, a clean `target` each time, one worktree on the base `444b14e3` and one on the commit after the move, with `RUSTC_WRAPPER=` (no sccache):
+
+| Measure | Before (141 binaries) | After (1 binary) |
+|---|---:|---:|
+| `cargo test -p nethacked-sim --no-run`, cold | 35.2 s | 22.3 s |
+| the same after a one-line change in `crates/nethacked-sim/src/lib.rs` | 12.4 s | 3.1 s |
+| `target/debug` after that build | 3.0 GB (3,144,156 KB) | 0.86 GB (898,960 KB) |
+| `cargo test --workspace` (sim built, the rest cold, sccache on) | 537 s | 241 s |
+| test binaries of the workspace | 322 | 180 |
+| tests that run | 3,084 passed, 0 failed, 14 ignored | 3,084 passed, 0 failed, 14 ignored |
+
+- With sccache on, the cold build of the sim tests is no faster (30.2 s before, 32.3 s after): the cache holds the dependencies, and the 141 test crates are cheap to restore. The rebuild after an edit and the folder are the saving; they do not depend on the cache (12.4 against 2.6 s, 3.1 against 0.89 GB).
+- The binaries that share the support files of `nethacked-sim/tests/all/support/` (four test files and `object_menus.rs` of `nethacked-agent`) read them from the new folder.

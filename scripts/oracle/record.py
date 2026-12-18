@@ -9,6 +9,8 @@ Run scripts/oracle/build.sh first. The trace format is in
 tests/oracle/README.md; the script format in scripts/oracle/README.md.
 """
 import argparse
+import calendar
+import hashlib
 import os
 import re
 import shutil
@@ -16,27 +18,51 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stateline  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
+
 KIT = Path(__file__).resolve().parent
 SCENARIOS = KIT / "scenarios"
-TRACES = KIT.parent.parent / "tests" / "oracle" / "traces"
-GRAMMAR = KIT.parent.parent / "tests" / "oracle" / "grammar"
-C_SRC = Path(os.environ.get("NETHACK_SRC", KIT.parent.parent / "NetHack-5.0.0"))
+# NETHACKED_OUT: write traces and tables under this folder instead of tests/oracle
+# (coverage.sh does, so that a coverage run changes no stored trace)
+OUT = Path(os.environ.get("NETHACKED_OUT", KIT.parent.parent / "tests" / "oracle"))
+TRACES = OUT / "traces"
+GRAMMAR = OUT / "grammar"
+C_SRC = nhv.tree(KIT.parent.parent)
 ORACLE = Path(os.environ.get("NETHACKED_ORACLE",
                              Path.home() / ".cache" / "nethacked-oracle"))
 PLAY = ORACLE / "play"
+HOME_DIR = ORACLE / "home"
 DRIVER = ORACLE / "driver"
 LOGS = ORACLE / "logs"
 CAP = 200 * 1024
 
-OPTIONS = ("pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,"
+OPTIONS = ("!autopickup,!legacy,!splash_screen,!news,!mail,"
            "!timed_delay,!tutorial,number_pad:0,toptenwin")
 META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
-        "until": "", "lua": "", "cap": "200", "retry": "1", "want": "", "table": "",
-        "from": "", "min": "1"}
+        "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
+        "from": "", "min": "1", "state": "", "turns": "", "calls": "",
+        "pet": "none", "seed": "", "now": ""}
+# the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
+# Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
+# Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
+# these depends on the day of a recording
+DEFAULT_NOW = "2026-12-13T12:00"
+# the functions the kit wraps for `@calls` (oraclestate.h orc_call_on)
+CALLS = {"mfndpos", "set_apparxy", "m_move", "postmov", "dog_move", "m_dowear",
+         "mon_wield_item", "mpickstuff", "onscary", "makemon", "newcham",
+         "mon_arrive", "u_collide_m", "mnexto"}
+# the environment a driver run sees: nothing else gets in (the user's name, the
+# time zone, the locale, other tools' variables)
+# HOME is the kit's own empty folder: with NETHACKOPTIONS that is not a file name C
+# still reads the default file, found through HOME (cfgfiles.c rcfile, :309)
+KEEP_ENV = ("PATH", "TMPDIR", "LLVM_PROFILE_FILE", "NH_ORACLE_TABLE")
 # the steps of newgame() whose draws a trace keeps; any other step keeps one
 # `draws <n>` line, so a startup trace stays small
-KEEP_STEPS = {"init_objects", "u_init_inventory_attrs",
+KEEP_STEPS = {"init_objects", "makedog", "u_init_inventory_attrs",
               "u_init_skills_discoveries"}
 STATE = ["St", "Dx", "Co", "In", "Wi", "Ch", "hp", "hpmax", "pw", "pwmax",
          "xl", "exp", "dlvl", "nutrition", "moves", "luck", "encumbrance"]
@@ -51,12 +77,29 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick) .*"
-    r"|probe .*|step \S+ ident=\d+|draws \d+)$")
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon|makedog|hungry|monset)( .*)?"
+    r"|probe .*|step \S+ ident=\d+|draws \d+"
+    r"|(level|sq|mon|mongone|hero|vitals|call|poss|ret)( .*)?)$")
 
 
 class RecordError(Exception):
     pass
+
+
+class WantMiss(RecordError):
+    """The game ran but `@want` did not match: the only failure that takes the
+    next seed. Any other RecordError (a watchdog, a `!!` line) fails the recording."""
+
+
+def profiles():
+    """The coverage counter files so far (`LLVM_PROFILE_FILE`, coverage.sh), or none."""
+    pat = os.environ.get("LLVM_PROFILE_FILE")
+    return set(Path(pat).parent.glob("*.profraw")) if pat else set()
+
+
+def drop_profiles(before):
+    for f in profiles() - before:
+        f.unlink()
 
 
 def expand(name, path):
@@ -69,7 +112,7 @@ def expand(name, path):
             continue
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
-            meta[key] = value.strip()
+            meta[key] = value.strip() or ("1" if key in ("state", "turns") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -82,6 +125,8 @@ def expand_line(name, line):
         return ["key #", "ext wizloadlua", f"line {name}.lua"]
     if line.startswith("run "):
         return ["key #", "ext wizloadlua", f"line {line[4:].strip()}.lua"]
+    if line == "line":  # an empty answer to a getlin prompt
+        return ["line "]
     if line == "probe":
         return ["mark probe", "key #", "ext wizloadlua", "line probe.lua",
                 "key ^X", "mark probe-end"]
@@ -91,6 +136,42 @@ def expand_line(name, line):
         _, count, inner = line.split(" ", 2)
         return expand_line(name, inner) * int(count)
     return [line]
+
+
+def epoch_of(text):
+    """`@now`: seconds since 1970 as a number, or UTC `YYYY-MM-DD[THH:MM[:SS]]`."""
+    text = text.strip() or DEFAULT_NOW
+    if re.fullmatch(r"\d+", text):
+        return int(text)
+    m = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d)(?::(\d\d))?)?", text)
+    if not m:
+        raise RecordError(f"@now {text}: seconds or YYYY-MM-DDTHH:MM (UTC)")
+    y, mo, d, h, mi, sec = (int(g or 0) for g in m.groups())
+    return calendar.timegm((y, mo, d, h, mi, sec))
+
+
+def name_seed(name):
+    """The default seed of a trace: 32 bits of the SHA-256 of its name (the
+    same on every platform, not Python's randomised `hash`)."""
+    return int.from_bytes(hashlib.sha256(name.encode()).digest()[:4], "big")
+
+
+def seed_of(meta, trace, run, attempt):
+    """The seed of a recording: `@seed n` (+1000 for each further run of a
+    scenario with `@runs`) or the one made from the trace's name; each
+    retry of `@want` and `@retry` takes the next."""
+    if meta["seed"]:
+        base = int(meta["seed"]) + (run - 1) * 1000
+    else:
+        base = name_seed(trace)
+    return base + attempt
+
+
+def check_calls(meta, name):
+    unknown = [c for c in meta["calls"].split() if c not in CALLS]
+    if unknown:
+        raise RecordError(f"{name}: @calls {' '.join(unknown)}: the kit wraps only "
+                          + " ".join(sorted(CALLS)))
 
 
 def debug_flags(lua_text):
@@ -172,7 +253,7 @@ def reset_playground(name):
     shutil.copy(KIT / "probe.lua", PLAY / "probe.lua")
 
 
-def run_driver(name, trace, meta, items):
+def run_driver(name, trace, meta, items, seed=None):
     """Run one scenario in C; return the raw log lines."""
     if not DRIVER.exists():
         raise RecordError(f"no driver at {DRIVER}; run scripts/oracle/build.sh")
@@ -180,12 +261,28 @@ def run_driver(name, trace, meta, items):
     reset_playground(name)
     script, log = LOGS / f"{trace}.script", LOGS / f"{trace}.log"
     script.write_text("\n".join(items) + "\n")
-    opts = (f"{OPTIONS},role:{meta['role']},race:{meta['race']},"
+    if meta["pet"] not in ("dog", "cat", "none"):
+        raise RecordError(f"@pet {meta['pet']}: dog, cat or none")
+    opts = (f"pettype:{meta['pet']},{OPTIONS},role:{meta['role']},race:{meta['race']},"
             f"gender:{meta['gender']},align:{meta['align']}")
-    env = dict(os.environ, NETHACKOPTIONS=opts, NH_RNGLOG=str(log),
-               NH_DRIVER_TIMEOUT=meta["timeout"])
+    check_calls(meta, name)
+    # a clean environment, a fixed clock in UTC and one seed for both generators
+    env = {k: os.environ[k] for k in KEEP_ENV if k in os.environ}
+    shutil.rmtree(HOME_DIR, ignore_errors=True)
+    HOME_DIR.mkdir(parents=True)
+    env.update(HOME=str(HOME_DIR), NETHACKOPTIONS=opts, NH_RNGLOG=str(log),
+               NH_DRIVER_TIMEOUT=meta["timeout"], TZ="UTC", LC_ALL="C",
+               NH_ORACLE_NOW=str(epoch_of(meta["now"])),
+               NH_ORACLE_SEED=str(name_seed(trace) if seed is None else seed))
     if meta["log"] == "start":
         env["NH_RNGLOG_ON"] = "1"
+    # the state lines of a monster trace (oraclestate.h)
+    if meta["state"] or meta["turns"] or meta["calls"]:
+        env["NH_ORACLE_STATE"] = "1"
+    if meta["turns"]:
+        env["NH_ORACLE_TURNS"] = "1"
+    if meta["calls"]:
+        env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     done = subprocess.run([str(DRIVER), str(script), "-u", "Oracle", "-D"],
                           cwd=PLAY, env=env, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -244,7 +341,8 @@ def body_line(ln):
         m = re.match(r"rng \d+ (\S+=-?\d+) @(\S+)(?: (\S+:\d+))?", ln)
         if not m:
             raise RecordError(f"bad rng line: {ln}")
-        return f"rng {m.group(1)} @{m.group(2)} {m.group(3) or '?:0'}"
+        # the kit renames a wrapped function to <name>_real: the draw is C's
+        return f"rng {m.group(1)} @{re.sub('_real$', '', m.group(2))} {m.group(3) or '?:0'}"
     return ln.rstrip()
 
 
@@ -298,7 +396,10 @@ def collapse_steps(body):
     return out
 
 
-def build_trace(trace, name, meta, lines):
+def build_trace(trace, name, meta, lines, seed=0):
+    broken = [ln for ln in lines if "Lua error" in ln and ln.startswith("msg")]
+    if broken and not meta.get("allow_lua_error"):
+        raise RecordError(f"C reports a Lua error: {broken[0][:120]}")
     probes, body = split_log(lines, meta["log"] == "start")
     lua = meta["lua"] or name
     starts = [p for p, after in probes if not after]
@@ -311,6 +412,8 @@ def build_trace(trace, name, meta, lines):
             debug_flags((SCENARIOS / f"{lua}.lua").read_text())}
     head.update(read_probe(starts[-1]))
     header = [f"# {k}: {head[k]}" for k in HEADER]
+    # O6: the seed and the clock of the recording, so that it can be made again
+    header += [f"# seed: {seed}", f"# now: {epoch_of(meta['now'])}"]
     ends = [p for p, after in probes if after]
     if ends:
         end = read_probe(ends[-1])
@@ -360,6 +463,37 @@ def record_grammar(name, meta, items):
           f"{len(text.encode())} bytes")
 
 
+TABLES = {"sight": ("sight", ".sight"), "names": ("names", ".names"),
+          "mondata": ("mondata", ".tsv")}
+
+
+def record_table(name, meta, items):
+    """Run a scenario whose `table` item makes the C driver write a table
+    (sight, names, mondata) to $NH_ORACLE_TABLE; keep it in
+    tests/oracle/<kind>/<name>.<ext>, its state lines checked."""
+    import tempfile
+    kind, ext = TABLES[meta["table"]]
+    out = Path(tempfile.mkdtemp(prefix="oracle-table-")) / "table"
+    os.environ["NH_ORACLE_TABLE"] = str(out)
+    try:
+        run_driver(name, name, meta, items)
+    finally:
+        os.environ.pop("NH_ORACLE_TABLE", None)
+    if not out.exists():
+        raise RecordError(f"{name}: the driver wrote no table")
+    text = out.read_text()
+    for n, ln in enumerate(text.splitlines(), 1):
+        if ln.split(" ", 1)[0] in stateline.TAGS:
+            try:
+                stateline.parse(ln)
+            except ValueError as e:
+                raise RecordError(f"{name}:{n}: {e}: {ln[:80]}")
+    dest = OUT / kind
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / f"{name}{ext}").write_text(text)
+    print(f"{kind}/{name}{ext} {len(text.encode())} bytes")
+
+
 def record(name):
     path = SCENARIOS / f"{name}.script"
     if not path.exists():
@@ -367,6 +501,8 @@ def record(name):
     meta, items = expand(name, path)
     if meta["table"] == "grammar":
         return record_grammar(name, meta, items)
+    if meta["table"] in TABLES:
+        return record_table(name, meta, items)
     runs = int(meta["runs"])
     first = int(meta["from"] or 1)
     # `@from N` numbers the traces from N and leaves the files of that name
@@ -384,13 +520,17 @@ def record(name):
     for i in range(1, runs + 1):
         trace = name if runs == 1 else f"{name}-{i:02d}"
         for attempt in range(int(meta["retry"])):
+            profiles_before = profiles()
             try:
+                seed = seed_of(meta, trace, i, attempt)
                 text = build_trace(trace, name, meta,
-                                   run_driver(name, trace, meta, items))
+                                   run_driver(name, trace, meta, items, seed), seed)
                 if meta["want"] and not re.search(meta["want"], text, re.M | re.S):
-                    raise RecordError(f"no match for @want {meta['want']}")
+                    raise WantMiss(f"no match for @want {meta['want']}")
                 break
-            except RecordError:
+            except WantMiss:
+                # a rejected attempt is no stored trace: its coverage counters go too
+                drop_profiles(profiles_before)
                 if attempt + 1 == int(meta["retry"]):
                     raise
         matched = bool(until and until.search(text))
@@ -429,6 +569,11 @@ def check(path):
             keys.append(m.group(1))
         elif BODY_RE.match(ln):
             kind = ln.split(" ", 1)[0]
+            if kind in stateline.TAGS:
+                try:
+                    stateline.parse(ln)
+                except ValueError as e:
+                    raise RecordError(f"{path.name}:{n}: {e}: {ln[:80]}")
             kinds[kind] = kinds.get(kind, 0) + 1
         else:
             raise RecordError(f"{path.name}:{n}: bad body line: {ln}")
@@ -438,6 +583,25 @@ def check(path):
     return keys, kinds
 
 
+def scenario_of(trace_name):
+    """The scenario script a trace comes from: `door-open-03` is `door-open`'s."""
+    for cand in (trace_name, re.sub(r"-\d\d$", "", trace_name)):
+        if (SCENARIOS / f"{cand}.script").exists():
+            return cand
+    return None
+
+
+def check_subject(path):
+    """Fail when a stored trace lacks what its scenario's `@want` names: the
+    trace must show its subject (the recorder keeps only such a recording)."""
+    name = scenario_of(path.stem)
+    if name is None:
+        return
+    meta, _ = expand(name, SCENARIOS / f"{name}.script")
+    if meta["want"] and not re.search(meta["want"], path.read_text(), re.M | re.S):
+        raise RecordError(f"{path.name}: lacks its subject, @want {meta['want']}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("names", nargs="*")
@@ -445,11 +609,18 @@ def main():
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.check:
+        bad = 0
         for p in args.names:
-            keys, kinds = check(Path(p))
+            try:
+                keys, kinds = check(Path(p))
+                check_subject(Path(p))
+            except RecordError as e:
+                bad += 1
+                print(f"{e}", file=sys.stderr)
+                continue
             print(f"{Path(p).name}: ok, {len(keys)} header keys, "
                   + " ".join(f"{k}={v}" for k, v in sorted(kinds.items())))
-        return 0
+        return 1 if bad else 0
     names = (sorted(p.stem for p in SCENARIOS.glob("*.script"))
              if args.all else args.names)
     failed = []

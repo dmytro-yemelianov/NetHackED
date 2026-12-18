@@ -1,0 +1,13 @@
+; death-growup: the pet fights twelve newts in a lit room for 60 turns
+@want ^msg The newt is killed!
+@pet dog
+@turns
+@calls dog_move
+@cap 4000
+@timeout 120
+setup
+probe
+log on
+repeat 60 keys ms
+log off
+probe

@@ -1,0 +1,14 @@
+; walk-dig-claws: an umber hulk in solid rock tunnels toward the hero with its claws, a rock mole with it;
+; (mdig_tunnel without a tool)
+@want ^sq (2[6-9]|30) [3-7] typ=(23|24|25)\b
+@seed 3012761927
+@retry 12
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

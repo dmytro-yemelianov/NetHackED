@@ -16,6 +16,9 @@ mod object_menus;
 use object_menus::{
     ask, counted, hero, lay, new_object, of_prompt, packed, pick, said, shown, stage, Shown,
 };
+#[allow(dead_code)]
+#[path = "../../nethacked-sim/tests/all/support/one_hero.rs"]
+mod one_hero;
 
 fn session(w: SimulationWorld) -> AgentSession {
     AgentSession::new_with_world(w).unwrap()

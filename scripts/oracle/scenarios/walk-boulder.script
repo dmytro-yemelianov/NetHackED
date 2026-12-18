@@ -1,0 +1,11 @@
+; walk-boulder: a stone giant (it breaks boulders and carries them) and a hill giant behind a line of boulders, a jackal that cannot pass them (m_break_boulder)
+@want ^msg The (hill|stone) giant picks up a boulder\.
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

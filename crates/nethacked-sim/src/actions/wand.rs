@@ -1,11 +1,9 @@
 //! Shared implementation of the currently supported selected and legacy wands.
 //! Authorities expose bounded domain facts and legal wand operations separately.
-//! Not modelled (M5): `learnwand` for the effects the engine lacks: `zap_dig`,
+//! Not modelled (M7): `learnwand` for the effects the engine lacks: `zap_dig`,
 //! `zapyourself`, `zap_updown`, `zap_steed`, `bhito`, `bhitpile`, and the other
 //! wands of `zapnodir`, `bhitm` and `zap_map`.
 pub(super) mod creation;
-#[cfg(feature = "owner-runtime")]
-pub(crate) use creation::{spawn_at, tile_placement};
 mod effects;
 pub mod ports;
 mod usage_fee;
@@ -223,16 +221,6 @@ pub fn try_zap_with_survivor<E>(
                 &mut events,
             )?;
         }
-        // A zero-charge wand reaches the creation only after a wrest (the
-        // zero-fail branch returns below).
-        let ordinary_creation = wand.buc == Buc::Uncursed
-            && (wand.enchantment > 0 || (wand.enchantment == 0 && prescribed))
-            && resolved_id == Some(ItemKindId::WAN_CREATE_MONSTER)
-            && !hero.polymorphed()?
-            && !matches!(
-                geography.tile(player.coord)?,
-                Tile::Pool { frozen: false } | Tile::Moat
-            );
         let charge = if prescribed {
             // C `zappable` (zap.c:2514-2522): `rn2(WAND_WREST_CHANCE)` is
             // drawn only when spe == 0 (zap.c:2516, hack.h:1411).
@@ -322,7 +310,7 @@ pub fn try_zap_with_survivor<E>(
             });
             return Ok(());
         }
-        // C dozap: "." with a directional wand is `zapyourself` (M5), every
+        // C dozap: "." with a directional wand is `zapyourself` (M7), every
         // other zap is `weffects`, which starts with `exercise(A_WIS, TRUE)`
         // (zap.c:3436). The wand of nothing's direction is drawn per game
         // (o_init.c:234); the route carries it.
@@ -337,18 +325,8 @@ pub fn try_zap_with_survivor<E>(
             geography.disclose(Disclosure::Wishing)?;
             return Ok(());
         }
-        if ordinary_creation {
-            match creation::try_create_by_hero(
-                player_id, objects, actors, geography, hero, clock, rng, session,
-            )? {
-                Ok(made) => {
-                    for id in made {
-                        geography.disclose(Disclosure::Created(id))?;
-                    }
-                }
-                Err(text) => events.extend(message(text)),
-            }
-            clock.hero_act()?;
+        if resolved_id == Some(ItemKindId::WAN_CREATE_MONSTER) {
+            geography.disclose(Disclosure::CreateMonster)?;
             return Ok(());
         }
         if resolved_id == Some(ItemKindId::WAN_SECRET_DOOR_DETECTION) {
@@ -379,7 +357,7 @@ pub fn try_zap_with_survivor<E>(
         }
         let path = geography.trajectory(player.coord, dir, energy)?;
         events.push(GameEvent::BeamPropagated { path: path.clone() });
-        // not modelled: the wand of digging, a ray too, for its zap_dig (M5)
+        // not modelled: the wand of digging, a ray too, for its zap_dig (M7)
         let ray = oc_dir == Some(WandDir::Ray) && resolved_id != Some(ItemKindId::WAN_DIGGING);
         if ray && dir != Direction::None {
             geography.disclose(Disclosure::Ray)?;
@@ -436,9 +414,13 @@ pub fn try_zap_with_survivor<E>(
                             || resolved_id == Some(ItemKindId::WAN_TELEPORTATION)
                         {
                             // not modelled: bhitm of a wand of teleportation,
-                            // u_teleport_mon (M5); zap_dig has no line
+                            // u_teleport_mon (M7); zap_dig has no line
                         } else if resolved_id == Some(ItemKindId::WAN_POLYMORPH) {
-                            if !target.is_unique && !target.is_player {
+                            if !target.is_unique && !target.is_player && objects.defers_kill_drops()
+                            {
+                                // the hero's world: C's newcham, after the zap
+                                geography.disclose(Disclosure::Polymorphed(coord))?;
+                            } else if !target.is_unique && !target.is_player {
                                 if let Some(def) = session
                                     .ruleset
                                     .monster_by_id(nethacked_data::MonsterSpeciesId::GOBLIN)

@@ -1,0 +1,22 @@
+; death-corpses: the hero kills a ring of monsters standing around her, each with 1 hit point: a gas spore (it explodes), an acid blob, a human zombie and a gnome mummy (they leave corpses
+; of what they were: undead_to_corpse), a peaceful gnome, a floating eye, a lichen, a newt (xkilled, corpse_chance, mondead, m_detach)
+@want \A(?=.*^msg You kill the gas spore)(?=.*^msg You (destroy|kill) the (human zombie|gnome mummy))
+@seed 1030596552
+@turns
+@calls m_dowear
+@cap 800
+setup
+probe
+log on
+monset gas_spore hp 1
+monset acid_blob hp 1
+monset human_zombie hp 1
+monset gnome_mummy hp 1
+monset gnome hp 1
+monset gnome peaceful 1
+monset lichen hp 1
+monset newt hp 1
+monset floating_eye hp 1
+repeat 6 keys FlFuFnFhFyFbFkFj
+log off
+probe

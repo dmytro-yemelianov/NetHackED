@@ -1,0 +1,9 @@
+{"Lift":{"item":{"idx":9,"version":1},"count":3,"prompt":"You have a little trouble lifting it.  Continue?","rest":[[{"idx":10,"version":1},0],[{"idx":11,"version":1},5]]}}
+{"Identify":{"remaining":2,"rows":[{"item":{"idx":9,"version":1},"letter":"a","text":"spear"},{"item":{"idx":10,"version":1},"letter":"b","text":"dagger"},{"item":{"idx":11,"version":1},"letter":"c","text":"small shield"}],"prompt":"What would you like to identify first?","next":true,"tries":2,"spent":12}}
+{"Identify":{"remaining":1,"rows":[],"prompt":"?","next":false,"tries":0,"spent":0}}
+{"Wish":{"tries":4,"prompt":"For what do you wish?","giver":{"Wand":{"idx":9,"version":1}}}}
+{"Wish":{"tries":0,"prompt":"For what do you wish?","giver":"Lamp"}}
+{"Call":{"otyp":414,"prompt":"Call a wand:","spent":12,"rest":[[{"idx":10,"version":1},2]]}}
+{"Call":{"otyp":155,"prompt":"Call a ring:","spent":0,"rest":null}}
+{"Climb":{"prompt":"Beware, there will be no return!  Still climb?","potion":true,"spent":12}}
+{"Attack":{"prompt":"Really attack the gnome?","target":{"idx":2,"version":1},"spent":12}}

@@ -888,7 +888,7 @@ fn award_kill_experience(
         victim.ac,
         def.speed,
         &def.attacks,
-        def.has_flag("nasty"),
+        nethacked_data::mondata::extra_nasty(def),
         def.id == Some(nethacked_data::MonsterSpeciesId::MAIL_DAEMON),
     );
     gain_experience(rng, a, h, sess, exp, events);
@@ -2218,7 +2218,7 @@ pub(crate) fn outcome(
                     hero_actor.hp = 0;
                 }
                 for spawn in monster_outcome.spawned_actors {
-                    a.actors.insert(spawn);
+                    nethacked_arena::spawn_newest(&mut a.actors, spawn);
                 }
                 events.extend(monster_outcome.events);
             }
@@ -2318,7 +2318,7 @@ pub(crate) fn outcome(
                             crate::revival_law::RevivalAttempt::Revived { actor } => {
                                 obj.items.remove(id);
                                 let name = actor.name.clone();
-                                a.actors.insert(actor);
+                                nethacked_arena::spawn_newest(&mut a.actors, actor);
                                 events.push(GameEvent::LogMessage {
                                     text: format!("The {name} revives!"),
                                 });

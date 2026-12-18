@@ -138,7 +138,7 @@ impl SimulationWorld {
     /// Wield `wep` (`None`: empty the hands), with C's checks and lines.
     /// Returns whether time passes. Not modelled: `retouch_object` (an
     /// artifact's blast), `arti_speak` and `artifact_light` (M7); an
-    /// unpaid weapon's shopkeeper line (shop names, M5).
+    /// unpaid weapon's shopkeeper line (shop names, M5c).
     // C: wield.c ready_weapon
     fn ready_weapon(&mut self, wep: Option<ItemId>, events: &mut Vec<GameEvent>) -> bool {
         let was_twoweap = self.worn().twoweap();
@@ -290,7 +290,7 @@ impl SimulationWorld {
     /// C `cantwield(gy.youmonst.data)`: no hands, or very small.
     fn cantwield(&self) -> bool {
         self.youmonst_data()
-            .is_some_and(|d| d.has_flag("nohands") || d.size < MonsterSize::Small)
+            .is_some_and(|d| nethacked_data::mondata::nohands(d) || d.size < MonsterSize::Small)
     }
 
     /// `uwepgone()`: the wielded weapon is gone (destroyed, stolen). Not

@@ -210,6 +210,30 @@ pub fn race_hostile(hero: RaceId, monster_race: Option<RaceId>) -> bool {
     monster_race.is_some_and(|r| race_hatemask(hero).contains(&r))
 }
 
+/// C `gp.preferred_pet` (`'c'`, `'d'`, `'n'`, `' '`: options.c): the pet
+/// the hero starts with; `SimulationWorld::makedog` reads it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PetType {
+    /// `'n'`: no pet.
+    None,
+    /// `'d'`: a little dog.
+    Dog,
+    /// `'c'`: a kitten.
+    Cat,
+    /// `'h'`: C accepts it and `pet_type` does not honor it (a random pet).
+    Horse,
+    /// `' '`, C's default: the role's own pet, or either at random.
+    #[default]
+    Any,
+}
+
+impl PetType {
+    /// Whether this is the default (the wire omits it).
+    pub fn is_default(&self) -> bool {
+        *self == Self::Any
+    }
+}
+
 /// User-selected character creation profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CharacterConfig {
@@ -218,6 +242,9 @@ pub struct CharacterConfig {
     pub race: RaceId,
     pub gender: Gender,
     pub alignment: Alignment,
+    /// The starting pet (`makedog`).
+    #[serde(default, skip_serializing_if = "PetType::is_default")]
+    pub pettype: PetType,
 }
 
 impl Default for CharacterConfig {
@@ -228,6 +255,7 @@ impl Default for CharacterConfig {
             race: RaceId::Human,
             gender: Gender::Female,
             alignment: Alignment::Neutral,
+            pettype: PetType::Any,
         }
     }
 }
@@ -271,26 +299,9 @@ pub fn spawn_player_character(
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
     arena.spawn_actor(actor)
-}
-
-/// Spawns an initial companion pet (Little Dog or Kitten) adjacent to the hero.
-pub fn spawn_starting_pet(
-    rng: &mut impl rand::Rng,
-    role: RoleId,
-    hero_coord: Coord,
-    arena: &mut EntityArena,
-) -> Option<ActorId> {
-    let species = match role {
-        RoleId::Wizard | RoleId::Healer => crate::monsters::MonsterSpeciesId::KITTEN,
-        _ => crate::monsters::MonsterSpeciesId::LITTLE_DOG,
-    };
-    let pet_coord = hero_coord
-        .step(nethacked_types::Direction::East)
-        .unwrap_or(hero_coord);
-    let pet_record = crate::monsters::create_monster_record(species, pet_coord, rng);
-    Some(arena.spawn_actor(pet_record))
 }
 
 pub use crate::role_tables::{

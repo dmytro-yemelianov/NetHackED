@@ -37,24 +37,62 @@ sys.path.insert(0, str(ROOT / "scripts" / "extract"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import c_logic  # noqa: E402
 import engine_map  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+import nhversion as nhv  # noqa: E402  (the one place that names the C version)
+import milestones  # noqa: E402
 
-INDEX = ROOT / "data" / "nethack-5.0" / "logic-index.json"
+INDEX = nhv.data_dir(ROOT) / "logic-index.json"
 ROADMAP = ROOT / "docs" / "roadmap.md"
 PARITY = ROOT / "docs" / "parity"
 PARITY_DOCS = ("hero.md", "flow-ui.md", "monsters-combat.md", "objects-dungeon.md")
-PLANS = (ROOT / "docs" / "superpowers" / "plans" / "2026-12-10-m2-progression-endings.md",
-         ROOT / "docs" / "superpowers" / "plans" / "2026-12-11-m3-equipment.md",
-         ROOT / "docs" / "superpowers" / "plans" / "2026-12-11-m4-identification.md")
+# Every plan of milestone 2 and later, oldest first: a new plan (`2026-12-13-m5a-monsters.md`) is read
+# without an edit here (scripts/milestones.py).
+PLANS = tuple(milestones.plans(ROOT))
 OUT = ROOT / "docs" / "parity" / "call-clusters.md"
 
 PRIMITIVES = c_logic.RNG | c_logic.MSG | set(c_logic.PROMPTS)
 DIMS = ("functions", "lines", "draws", "messages")
 CAPPED = ("functions", "lines")
-ENGINE_LANES = {"sim", "weapons", "ident", "names", "grammar", "mkobj", "stacks", "wish", "invent"}
+ENGINE_LANES = {"sim", "weapons", "ident", "names", "grammar", "mkobj", "stacks", "wish", "invent",
+                "sight", "walk", "create", "gear", "turn", "death", "pets", "travel"}
+# Lanes whose tasks are no engine slices (frontends, tools, the agent API, the oracle). A lane in neither
+# set that names C functions makes `check_lanes` stop: add the lane to one of the two sets.
+OTHER_LANES = {"oracle", "agent", "terminal", "browser", "tools"}
 # Tasks that port no mechanics measure no slice, per plan (task ids repeat between plans: M3's X1 is an
 # Opus C port, M4's X1 is a seam). M3 X0 cards five commands to extract tables and move seams, "behaviour,
-# tests and goldens unchanged"; M4 X0 to X3 extract and move seams. A plan not listed excludes nothing.
-NOT_A_SLICE = {"2026-12-11-m3": {"X0"}, "2026-12-11-m4": {"X0", "X1", "X2", "X3"}}
+# tests and goldens unchanged"; M4 X0 to X3 extract and move seams. A plan not listed excludes nothing,
+# but `check_lanes` stops at a plan that is not listed and has an X-task naming functions: list the plan
+# (an empty set says "no seams here").
+NOT_A_SLICE = {"2026-12-11-m3": {"X0"}, "2026-12-11-m4": {"X0", "X1", "X2", "X3"},
+               "2026-12-13-m5a": {"X0", "X1", "X2"}}
+
+
+def source_line(marker):
+    """The line number of `marker` in this file, for a message that names the line to change."""
+    for n, line in enumerate(Path(__file__).read_text().splitlines(), 1):
+        if line.startswith(marker):
+            return n
+    return 0
+
+
+def check_lanes(plan, tasks):
+    """Stop, naming the line to change, at what the tool cannot decide alone: a lane that is neither an
+    engine lane nor another lane but names C functions, and an unlisted plan with an X-task that names
+    functions (it may be a seam, as M3's X0 and M4's X0 to X3 were). `tasks` is plan_tasks' output."""
+    name = Path(plan).name
+    me = Path(__file__).name
+    for task, lane, names, ports in tasks:
+        if lane and names and lane not in ENGINE_LANES | OTHER_LANES:
+            sys.exit(f"{me}: {name}: task {task} has lane `{lane}`, which is in neither ENGINE_LANES "
+                     f"({me}:{source_line('ENGINE_LANES')}) nor OTHER_LANES ({me}:{source_line('OTHER_LANES')}); "
+                     f"add `{lane}` to the one it belongs to")
+    listed = any(name.startswith(stem) for stem in NOT_A_SLICE)
+    for task, lane, names, ports in tasks:
+        if not listed and lane in ENGINE_LANES and names and re.fullmatch(r"X\d+", task):
+            stem = re.match(r"\d{4}-\d{2}-\d{2}-m\d+[a-z]?", name)
+            sys.exit(f"{me}: {name}: task {task} names functions and may be a seam, not a slice; the plan is not in "
+                     f"NOT_A_SLICE ({me}:{source_line('NOT_A_SLICE')}): add `\"{stem.group(0) if stem else name}\": "
+                     f"{{<the seam task ids>}}` (an empty set if none is a seam)")
 
 
 def not_a_slice(plan):
@@ -64,8 +102,8 @@ def not_a_slice(plan):
 
 
 def plan_label(plan):
-    """`.../2026-12-11-m3-equipment.md` -> `M3`."""
-    m = re.search(r"-(m\d+)-", Path(plan).name)
+    """`.../2026-12-11-m3-equipment.md` -> `M3`; a part keeps its letter: `...-m5a-monsters.md` -> `M5A`."""
+    m = re.search(r"-(m\d+[a-z]?)-", Path(plan).name)
     return m.group(1).upper() if m else Path(plan).stem
 
 
@@ -263,7 +301,7 @@ NAMING_RE = re.compile(r"\b(card|sheet|sheets)\b", re.I)
 
 def default_ctree(index_path=INDEX):
     """The C tree (the index, then the C source) that resolves a **Ports** list."""
-    src = os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0")
+    src = str(nhv.tree(ROOT))
     return engine_map.CTree(ROOT, src, index_path)
 
 
@@ -333,7 +371,9 @@ def calibrate(plans, index, c=None):
     rows = []
     for p in plans:
         skip = not_a_slice(p)
-        for task, lane, names, ports in plan_tasks(Path(p).read_text(), index, c):
+        tasks = plan_tasks(Path(p).read_text(), index, c)
+        check_lanes(p, tasks)
+        for task, lane, names, ports in tasks:
             if lane in ENGINE_LANES and names and task not in skip:
                 size = measure_ports(names, c) if ports and c else measure([n for n in names if n in index], index)
                 rows.append((Path(p).name, task, size))
@@ -781,7 +821,7 @@ def render_milestone(m, ms):
 
 def render(m):
     out = ["# Call clusters", "",
-           "Generated by `scripts/plan/call_clusters.py` from `data/nethack-5.0/logic-index.json`, "
+           "Generated by `scripts/plan/call_clusters.py` from `data/%s/logic-index.json`, " % nhv.data_name(root=ROOT) +
            f"[the roadmap](../roadmap.md), the parity tables and the {join_and(plan_label(p) for p in m['plans'])} plans; do not edit. "
            "`python3 scripts/plan/call_clusters.py --check` fails when this page is stale.", "",
            "The port work left, derived from the C call graph: each cluster is a group of unported "

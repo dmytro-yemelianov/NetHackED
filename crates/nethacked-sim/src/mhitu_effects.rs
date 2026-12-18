@@ -53,11 +53,8 @@ impl SimulationWorld {
             }
             return hit(0);
         }
-        let article = crate::peace::monnam_article(&self.ruleset, &nurse.name);
-        say(
-            events,
-            &Messages::nurse_hits(&nurse.name, article, self.locale),
-        );
+        let who = self.mon_nam(nurse);
+        say(events, &Messages::nurse_hits(&who, self.locale));
         let goaway = self.nurse_heal_hp();
         if self.rn2(3) == 0 {
             self.exercise(Attr::Str, true, events);
@@ -69,7 +66,7 @@ impl SimulationWorld {
         if goaway {
             self.arena.actors.remove(nurse_id); // C mongone
         } else if done {
-            self.teleport_theft_attacker(nurse_id, events); // C rloc
+            self.rloc_unless_restricted(nurse_id, events);
             let _fleetim = self.d(3, 6); // C monflee(magr, d(3, 6), ...)
             if let Some(m) = self.arena.actors.get_mut(nurse_id) {
                 m.is_fleeing = true;

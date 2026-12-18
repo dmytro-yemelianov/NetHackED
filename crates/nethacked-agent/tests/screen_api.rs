@@ -99,7 +99,12 @@ fn monsters_and_objects_use_c_glyphs() {
     w.level.set_tile(at(46, 10), door(DoorState::Open));
     let s = AgentSession::new_with_world(w).unwrap();
 
-    let want = |ch, kind, color| Cell { ch, kind, color };
+    let want = |ch, kind, color| Cell {
+        ch,
+        kind,
+        color,
+        pet: false,
+    };
     assert_eq!(cell(&s, HERO).ch, '@');
     assert_eq!(cell(&s, HERO).kind, CellKind::Hero);
     assert_eq!(cell(&s, at(42, 10)), want('d', CellKind::Monster, BROWN));

@@ -1,0 +1,18 @@
+; walk-track: the hero walks along a dark corridor with three bends (east, south, east, south, east); a jackal, a hill orc
+; and a gnome lord start behind her out of sight and follow her track round the corners (can_track, gettrack, hastrack)
+@want ^msg (You are (hit|almost hit) by|The [\w -]+ (hits|misses|bites|throws|wields)\b)
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+@timeout 90
+setup
+probe
+log on
+repeat 11 keys l
+repeat 5 keys j
+repeat 9 keys l
+repeat 3 keys j
+repeat 11 keys l
+repeat 5 keys ms
+log off
+probe

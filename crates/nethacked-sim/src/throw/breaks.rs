@@ -110,7 +110,7 @@ impl SimulationWorld {
 
     /// Break `obj` at `at`. Not modelled: crackable glass armor (`erode_obj`,
     /// M6); potion vapours (`potionbreathe`, M7); the camera's
-    /// demon (M7); a pyrolisk egg's explosion (M7); shop charges (M5).
+    /// demon (M7); a pyrolisk egg's explosion (M7); shop charges (M5c).
     // C: dothrow.c breakobj
     pub(crate) fn breakobj(
         &mut self,
@@ -126,7 +126,7 @@ impl SimulationWorld {
         if o.class == ItemClass::Potion && self.hero_coord().chebyshev_distance(at) <= 1 {
             let breathless = self
                 .youmonst_data()
-                .is_some_and(|d| d.has_flag("breathless"));
+                .is_some_and(nethacked_data::mondata::breathless);
             if !breathless && o.otyp != Some(K::POT_WATER) {
                 say(events, Messages::peculiar_odor(self.locale));
             }

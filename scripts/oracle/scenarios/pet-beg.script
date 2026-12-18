@@ -1,0 +1,15 @@
+; pet-beg: a tame little dog and a tame kitten, hungry beyond weak, in the dark room out of the hero's sight but in line with her: they beg (dog_hunger, beg, domonnoise, whimper)
+@want ^msg It (whines|whimpers|yips|mews|meows|growls)
+@turns
+@calls dog_move
+@cap 800
+@timeout 60
+setup
+probe
+log on
+monset little_dog tame 1
+monset kitten tame 1
+hungry -560
+repeat 40 keys ms
+log off
+probe

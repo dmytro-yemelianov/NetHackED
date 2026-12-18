@@ -49,6 +49,9 @@ pub struct MoveLoop {
     pub save_hs: Option<nethacked_core::HungerState>,
     /// C `u.usleep != 0`: put to sleep (`fall_asleep`), until `unmul`.
     pub usleep: bool,
+    /// `handle_kick` set `kickedloc` during this command (never saved).
+    #[serde(skip)]
+    pub kicked_now: bool,
 }
 
 impl SimulationWorld {
@@ -81,8 +84,11 @@ impl SimulationWorld {
         self.regen_pw(wtcap, events);
         self.teleportitis_and_polymorph(events);
         self.autosearch(events);
-        // not modelled: warnreveal (hiding monsters, M5), set_uasmon for
-        // were_changes (M7), mkot_trap_warn, dosounds and do_storms (M5, M6)
+        if self.warning() {
+            self.warnreveal(events);
+        }
+        // not modelled: set_uasmon for were_changes (M7), mkot_trap_warn,
+        // dosounds and do_storms (M5c, M6)
         self.gethungry(events);
         if self.ending.game.is_some() {
             return;

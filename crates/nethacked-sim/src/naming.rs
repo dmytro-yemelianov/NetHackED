@@ -24,7 +24,7 @@ use nethacked_types::BUFSZ;
 
 /// C `PL_PSIZ` (global.h:404): a name of a type or an object is shorter. C
 /// counts bytes; the engine counts characters.
-const PL_PSIZ: usize = 63;
+pub(crate) const PL_PSIZ: usize = 63;
 
 /// Runs of blanks become one, none at either end; a newline ends the line.
 // C: hacklib.c mungspaces
@@ -36,7 +36,7 @@ fn mungspaces(line: &str) -> String {
 
 /// The name in the line the player typed.
 // C: part of `name_from_player` (do_name.c)
-fn name_from_player(line: &str) -> String {
+pub(crate) fn name_from_player(line: &str) -> String {
     mungspaces(line).chars().take(PL_PSIZ - 1).collect()
 }
 

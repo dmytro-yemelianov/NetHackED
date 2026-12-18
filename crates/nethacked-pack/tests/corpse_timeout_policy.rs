@@ -119,9 +119,26 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
     const OLD_BYTES_SHA256: &str =
         "4fb878c89729e83f6d0abde9fafc29574cbca4479e622ecc6d4683d7a4289ff3";
     let (mut old, _) = build_from_files(&vanilla_pack_files()).unwrap();
+    old.format = 1; // the bundle of v0.7
     for def in &mut old.ruleset.monsters {
         def.corpse_timeout_policy = Policy::Ordinary;
         def.corpse_thaw_policy = nethacked_data::monsters::CorpseThawPolicy::Ordinary;
+    }
+    for def in &mut old.ruleset.monsters {
+        // M5a X0: C's `mr`, resistances, colour and flag words are new
+        def.mr = 0;
+        def.resists = nethacked_data::MResist::default();
+        def.conveys = nethacked_data::MResist::default();
+        def.color = nethacked_data::NO_COLOR;
+        // M5a X1: C's other MS_* sounds are new; the old bundle had only these three
+        if !matches!(
+            def.msound,
+            nethacked_data::MonsterSound::Leader
+                | nethacked_data::MonsterSound::Guardian
+                | nethacked_data::MonsterSound::Nemesis
+        ) {
+            def.msound = nethacked_data::MonsterSound::Other;
+        }
     }
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
@@ -138,13 +155,10 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
     assert!(!std::str::from_utf8(&bytes)
         .unwrap()
         .contains("corpse_timeout_policy"));
-    let (loaded, reference, decoded) = load_nhpack_bytes(&bytes).unwrap();
-    assert_eq!(reference.hash, OLD_HASH);
-    assert!(loaded
-        .monsters
-        .iter()
-        .all(|m| m.corpse_timeout_policy == Policy::Ordinary));
-    assert_eq!(nhpack_to_bytes(&decoded), bytes);
+    // GR4-3: no compatibility with older files during development: it is refused, with the way out
+    let err = load_nhpack_bytes(&bytes).unwrap_err();
+    assert!(matches!(err, nethacked_pack::PackError::Format(1)), "{err}");
+    assert!(err.to_string().contains("Build the pack again"));
 }
 
 #[test]

@@ -7,7 +7,9 @@ use nethacked_data::{ItemKindId as K, ObjIdx, RoleId};
 use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{Buc, SimulationWorld};
 
-#[path = "../../../nethacked-sim/tests/support/pack_hero.rs"]
+#[allow(unused_imports)] // pack_hero reaches the hero of the test through `super::one_hero`
+use crate::one_hero;
+#[path = "../../../nethacked-sim/tests/all/support/pack_hero.rs"]
 #[allow(dead_code)]
 mod pack_hero;
 #[allow(unused_imports)] // not every test that has this stage needs them

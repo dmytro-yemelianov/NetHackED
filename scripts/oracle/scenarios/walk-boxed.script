@@ -1,0 +1,12 @@
+; walk-boxed: a jackal and a newt each shut in a one-square closet beside the lit room where the
+; hero waits, a gnome lord and a hill orc in the room; the closets have no exit, so m_move finds no square
+@want ^ret m_move 4$
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 15 keys ms
+log off
+probe

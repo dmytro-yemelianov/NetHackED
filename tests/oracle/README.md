@@ -27,6 +27,7 @@ Lines `# <key>: <value>`, always in this order:
 | `encumbrance` | `near_capacity()` as a name: `Unencumbered`, `Burdened`, `Stressed`, `Strained`, `Overtaxed`, `Overloaded` |
 | `setup` | the scenario's Lua file, e.g. `door-open.lua` |
 | `debug_flags` | `mongen=<on\|off> hunger=<on\|off>`, as the Lua file sets them |
+| `seed` `now` | (O6, after `debug_flags`; old traces have none) the seed given to both generators and the clock of the recording in seconds; a recording with them again is the same bytes (scripts/oracle/README.md) |
 
 The state keys (`St` to `encumbrance`) are read right before the first
 recorded command; no game time passes in between. In a startup trace (`setup:
@@ -111,6 +112,11 @@ In the order C produced them:
   a stack, `merged=<n>` follows `invlet` (n is the quantity added; the fields
   are those of the whole stack, which keeps the older `o_id`). When nothing
   new came (`nothing`), the line is `probe wish none`.
+
+- State lines (M5a, O5): `level sq mon mongone hero vitals call poss ret`.
+  The parser keeps each as `TraceEvent::State { tag, text }`, the text being
+  everything after the tag. Their format is under *Monster state lines*
+  below; old traces have none.
 
 Text may be empty (a bare `msg` or `win`). Trailing spaces are stripped.
 
@@ -218,6 +224,298 @@ bare `s` while she is strangled (`Searching doesn't feel like a good idea
 right now.`), so `amulet-strangulation` uses `m` `s`. Turning squares to
 stone before `des.finalize_level()` breaks stair placement
 (`Couldn't place lregion type 6!`), so the corridor scenarios do it after.
+
+## Monster state lines (M5a, O5)
+
+A trace made with `@state`, `@turns` or `@calls` (see
+[scripts/oracle](../../scripts/oracle/README.md)) holds the state of the level,
+the monsters and the hero besides the messages and draws. Eight kinds of line
+(`level sq mon mongone hero vitals`, and the `call poss ret` of a recorded
+call) are body lines like the others; the parser keeps each as
+`TraceEvent::State { tag, text }`. Old traces have none. `scripts/oracle/
+stateline.py` is a reference parser; `record.py --check` runs it over every
+state line.
+
+**Grammar.** A line is `tag`, then words and `key=value` fields separated by
+single spaces. A value is an integer (decimal, or `0x` hexadecimal where it is
+a set of bits), a JSON string, or compact JSON (an array or object without
+spaces outside strings). A word is a number or a name that follows the tag.
+**A field written for a monster, object or the hero that is absent is 0**,
+except where the field is listed below as always present. Everything C keeps in
+numbers stays a number: species are `mons[]` indexes (`PM_`), objects are
+`otyp`s, properties are the `prop_types` of `include/prop.h`, flags are C's
+bits. Squares are `x,y` in a word or field, `[x,y]` inside JSON.
+
+**Order and meaning.** Lines state, they never ask for an action. The loader
+applies them in order, each as *partial lines* below says. A `level begin` line starts a level: everything known
+about squares, traps, engravings, objects and monsters is dropped (the hero and
+`vitals` stay, and are written again); the lines up to the next line of another
+kind complete the block. A recording writes a block when it starts (`log on`;
+for `@log start` at the mark `makedog`, before the pet is made) and each time
+the hero arrives on another level. Afterwards only changes are written, before
+the first line of each command (`@turns`), and around each recorded call
+(`@calls`): `sq` for a square whose terrain, light, flags, trap, engraving or
+pile differs, `mongone <m_id>` for a monster that left `fmon` (dead monsters
+stay until C frees them), `mon` for a monster whose line differs (or is new),
+`hero`, `vitals`. In a `startup` trace the changes are written at each mark of
+`newgame()` after `makedog`. `seenv` changes are not written.
+
+**Partial lines.** The first `sq`, `mon` or `hero` line of a square, monster or
+hero in a block lists every field. A later one lists only the fields whose
+value changed since the last line of that square, monster or hero (so a
+monster whose `movement` changes costs one field, not its pack); a loader
+merges it into what it has. A field that went back to its zero is written
+with the zero of its kind: `0`, `""`, `[]` or `{}` (`pile=[]`, `trap={}`,
+`mw=0`, `minvent=[]`). A list or an object (`pack`, `props`, `minvent`,
+`track`, `pile`) is always replaced as a whole. `mon` lines of a monster on
+no level (`offlevel=1`) always list every field. `level begin` forgets all
+squares' and monsters' last lines and the hero's: the lines after it are full
+again. Example (`makemon`'s company, then the monster seen):
+`mon 57 mnum=0 species=0 cham=-1 x=2 y=1 ...` and later `mon 57 meverseen=1`,
+and `hero ident=59` when only the id counter moved.
+
+**`level begin`**: `level begin dnum= dlevel= depth= ledger= cols=80 rows=21
+nroom= flags={...}`. The flags are `svl.level.flags` (`noteleport hardfloor
+nommap shortsighted has_temple has_shop has_vault has_zoo has_court has_morgue
+has_beehive has_barracks has_swamp has_town sokoban_rules is_maze_lev
+is_cavernous_lev arboreal rndmongen deathdrops graveyard noautosearch
+fumaroles stormy temperature nfountains nsinks`) and `debug_mongen`
+(`iflags.debug_mongen`: when 1 `makemon` makes nothing). After the flags comes
+`special={rogue water air fire earth astral stronghold knox medusa oracle
+valley sanctum wiz1 bigroom juiblex mineend sokoban endgame hell quest mines wtower vtower invocation}`,
+one 0/1 for each kind of special level the level is (`oraclestate.h`; `stateline.py` keeps it as one JSON object).
+
+**`level looks`** (O6; old traces have none): `level looks <otyp>:<descr_idx> ...`,
+each kind whose `oc_descr_idx` is not its own, in `otyp` order, as `init_objects`
+(o_init.c `shuffle_all`, `randomize_gem_colors`) left them. A line with no word
+means every kind has its own. The loader gives each kind its own look and then the
+listed ones, so a name that depends on a look (`a granite ring`) is the trace's.
+The materials, toughness and colors that go with a shuffled look are not written.
+
+**`level row <y>`**: one line per row 0 to 20 with the planes `typ flags bits
+seenv roomno`, each the value of squares x=0 to 79 (x=0 is never used). A value
+is two characters of the alphabet `0-9A-Za-z+/` (the value as base 64, high digit
+first); a value repeated 3 or more times is written once followed by `{n}`
+(`20{80}` is 80 squares of 128). `typ` is `levl.typ + 128`; `flags` is C's
+whole `flags` field of the square (`doormask`, `wall_info`, `altarmask`,
+`W_NONDIGGABLE`...: it means what `typ` makes it mean); `bits` is `horizontal |
+lit<<1 | waslit<<2 | edge<<3 | candig<<4`; `seenv` the `seenv` byte; `roomno`
+`levl.roomno`.
+
+Example (a lit room, the hero's row, the plane `typ` is 20 for stone, 21 and 2P
+for walls and floor):
+`level row 5 typ=20{5}212P{11}2120{62} flags=0O{4}080100{11}02080O{61}
+bits=000002{3}00{5}06{8}02{61}00 seenv=00{7}083/20{9}00{62} roomno=00{80}`.
+
+**`level room <i> rtype= lx= hx= ly= hy= rlit= irregular= doorct= nsubrooms=`**,
+one per room `svr.rooms[i]`. **`level stair x,y up= ladder= to=dnum,dlevel
+traversed=`**, one per `gs.stairs` entry.
+
+**`sq <x> <y> typ= flags= lit=`** and, when present, `trap={ttyp,seen,once,
+madeby_u,dnum,dlevel,launch:[x,y]}`, `engr={text,type,guardobjects,nowipeout,
+time}`, `region={gas,glyph,ttl}` (the visible region on the square, a gas cloud
+or not, `visible_region_at`), `pile=[objects]` (the floor pile, top first, as
+`svl.level.objects`).
+A block writes only the squares that have a trap, an engraving or a pile; the
+rows hold the rest. A `sq` line is the whole state of that square apart from
+`seenv`, `roomno` and the bits of `bits`. Example:
+`sq 12 5 typ=25 flags=0 lit=1 pile=[{"o_id":7,"otyp":340,"quan":1,"spe":0,
+"corpsenm":-1,"owt":10}]`.
+
+**Objects** (in `pile`, `minvent`, `pack`, `contents`) are JSON objects. Always
+present: `o_id otyp quan spe corpsenm owt`. Others only when not 0: `oartifact
+cursed blessed oeroded oeroded2 oerodeproof greased lamplit known dknown bknown
+rknown cknown lknown tknown olocked obroken otrapped globby unpaid no_charge
+recharged oeaten age usecount owornmask invlet timed nomerge opoisoned`, `oname`
+(a string), `contents` (an array of objects, a container's `cobj`). `owornmask`
+is C's `W_*` bits (`W_WEP` 0x100); `invlet` the letter's character code.
+
+**`mon <m_id>`**: a monster, in the order of `fmon` for a block. Always
+present: `mnum` (`mnum`), `species` (`monsndx(data)`, the current form),
+`cham` (`NON_PM` = -1 for most), `x y mux muy mhp mhpmax m_lev movement mtame
+mpeaceful malign mcansee mcanmove`, `mtrack=[[x,y]x4]`. Present when not 0: the
+fields of `struct monst` (monst.h:96) `mappearance m_ap_type mintrinsics
+mextrinsics seen_resistance mspec_used female minvis invis_blkd perminvis mcan
+mburied mundetected mspeed permspeed mrevived mcloned mavenge mflee mfleetim
+msleeping mblinded mstun mfrozen mconf mtrapped mleashed isshk isminion isgd
+ispriest iswiz wormno mtemplit meverseen mspotted mwandexp mgenmklev mstrategy
+mtrapseen mlstmv mstate migflags misc_worn_check weapon_check meating`, `mgoal=
+[x,y]`, `mw=<o_id>` (the weapon in its hand), `offlevel=1` (see `mon_arrive`),
+`minvent=[objects]` (the pack in `minvent` order, each with its `owornmask`).
+Of `mextra`: `mgivenname` (string), `mcorpsenm` (written whenever `mextra`
+exists), `edog={droptime,dropdist,apport,whistletime,hungrytime,ogoal:[x,y],
+abuse,revivals,mhpmax_penalty,killed_by_u}`, and a few fields of `epri`
+(`shralign shroom shrpos shrdnum shrdlevel`), `eshk` (`following shk shd
+shoptype shoproom billct`) and `emin` (`min_align renegade`). Not recorded:
+`egd` (guard), `ebones`, the rest of `eshk` (the bill), `mleashed`'s leash
+object, the worm's segments. Example:
+`mon 43 mnum=322 species=322 cham=-1 x=10 y=3 mux=8 muy=5 mhp=4 mhpmax=4 m_lev=0
+movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],
+[0,0],[0,0]] female=1`.
+
+**`mongone <m_id>`**: the monster is no longer in `fmon`.
+
+**`hero`**: `x y dnum dlevel hp hpmax ulevel str` (`acurr(A_STR)`) `luck`
+(`Luck`) `uluck moreluck align` (`u.ualign.type`) `alignrecord alignabuse uhave`
+(bits: amulet 1, bell 2, book 4, menorah 8, quest artifact 16) `moves ident`
+(`svc.context.ident`, the next id) `umovement utrap utraptype uswallow ustuck
+usteed` (m_ids, 0 for none) `uundetected uinvulnerable umonnum umonster ac
+nv_range xray_range uhunger uhs role race` (`urole.mnum`, `urace.mnum`) `gold`,
+`props=[[prop,extrinsic,blocked,intrinsic]...]` for every property with any of
+the three words not 0 (the numbers are `include/prop.h`'s; `Blind`, `Displaced`,
+`Conflict`, `Stealth`, `Protection_from_shape_changers` are read from them with
+C's macros in `include/youprop.h`), `track={cnt,pnt,sq:[[x,y]...]}` (the hero's
+track, oldest first, `settrack` in track.c) and `pack=[objects]`. The line has
+also `ux0 uy0 uz0=<dnum>,<dlevel>` (the position before the last move),
+`uinwater ulycn mfemale uexp uen uenmax usleep`, the quest and ending flags
+`qexpelled udemigod invoked`, and the game flags `verbose in_mklev
+no_of_wizards debug_mongen` (`oraclestate.h`, the `hero` writer).
+
+**`vitals <species> born= died= flags=`**: `svm.mvitals[species]` for each
+species whose three values differ from the start (0, 0, and `geno &
+G_NOCORPSE`) or from what was written last.
+
+**Calls** (`@calls`). Before a call: the changed lines, then `call <function>
+<m_id or -> <name=value>...` with the C parameters under their C names (a
+species as its number or `-` for a null pointer, flags as `0x` hex, booleans as
+0 or 1; the monster the function works on is the word after the name). After it:
+the changed lines, `poss` lines for `mfndpos`, then `ret <function> <value>` (a
+monster as its m_id, 0 for none; `-` for a void function). Calls nest like
+brackets: the outer call owns every draw, message and line up to its own `ret`.
+Arguments, by function:
+`mfndpos <m_id> flag=` (the squares follow as `poss <x>,<y> info=0x...`, one
+per square in the order C gives, value of `ret` is their number),
+`set_apparxy <m_id>`, `m_move <m_id> after=`, `postmov <m_id> ptr= omx= omy=
+mmoved= seenflgs= can_tunnel= can_unlock= can_open=`, `dog_move <m_id> after=`,
+`m_dowear <m_id> creation=`, `mon_wield_item <m_id>`, `mpickstuff <m_id>`,
+`onscary <m_id> x= y=` (the monster is the third parameter), `makemon - ptr= x=
+y= mmflags=`, `newcham <m_id> mdat= ncflags=`, `mon_arrive <m_id> when=` (the
+`mon` line of the arriving monster, marked `offlevel=1`, comes right before
+the `call`, because the monster is on no level yet). Example:
+```
+call makemon - ptr=13 x=0 y=0 mmflags=0x0
+rng ...
+mon 77 mnum=13 ...
+ret makemon 77
+```
+
+## Tables (M5a, O5)
+
+Three tables are written by C's own functions, called by the driver (the
+script item `table <name> ...`, which runs C code while the game waits for a
+key) and not recorded from play. The scenario sets up the level with Lua; the
+file starts with the **level block** of that map (`level`, `sq`, `mon`, `hero`,
+`vitals` lines as in *Monster state lines*, written by `record.py`'s driver
+before the first group). The playground, hero and monsters are those of the
+scenario. Each is recorded again by `python3 scripts/oracle/record.py <name>`.
+
+**`mondata/mondata.tsv`** (scenario `mondata`, no level): tab separated, a
+header row (`species name` and the 121 predicates in the order of
+`scripts/oracle/orcmondata.h`, which is the list of `nethacked_data::mondata`
+generated by X0) and one row for each of the 383 species, `species` being the
+`mons[]` index. Each cell is the raw value of C's macro on `&mons[species]`:
+0 or 1 for a test, a count for `eyecount` and `emits_light`, the masked word
+for `infravision`, `infravisible` and `is_covetous` (Rust's `word != 0`).
+
+**`sight/<map>.sight`** (scenarios `sight-room`, `sight-dark`, `sight-maze`: a
+lit room of 18 by 7 with a pillar and two doors, a dark room with bending
+corridors, a maze of 10 by 5 cells; ten squares each). After the level block,
+50 groups: five conditions at each square, `normal`, `blind`
+(`HBlinded` set), `pit` (`u.utrap` 5, `TT_PIT`), `lamp` (a lit oil lamp in the
+pack) and `boulder` (a boulder on the first free neighbour, east first). A
+group is `group <n> at=<x>,<y> cond=<c>`, then (for `boulder`) the `sq` line of
+the boulder's square, a `hero` line (whose position, `utrap`, `props` and
+`pack` hold the condition), and the rows after C's `vision_recalc(0)`:
+`row <y> couldsee=<plane> cansee=<plane> lit=<plane> templit=<plane>`, a plane
+being squares x=0 to 79 as `0` and `1` with runs of 3 or more as `c{n}`
+(`0{80}`, `001{3}0`). `couldsee` and `cansee` are the macros of vision.h; `lit`
+is `levl[x][y].lit`; `templit` is `TEMP_LIT` in `viz_array` (the lamp's
+light). A row with no bit set in any plane is left out. A group does not
+change the level: the loader applies a group's lines to a copy of the block.
+Example: `group 3 at=7,4 cond=lamp`.
+
+**`names/names.names`** (scenario `names`: a lit room where the hero stands at
+(8,5), a dark room behind a wall). The driver stages ten monsters (`seen`,
+`unseen` in the dark room, `named` "Fang", `invisible`, `saddled` pony,
+`tame` little dog, `peaceful` gnome, `unique` Medusa, `disguised_object`
+a giant mimic with `m_ap_type` `M_AP_OBJECT` posing as a boulder,
+`disguised_monster` one posing as a jackal), so the level block already has
+them. A group is `group <label> mon=<m_id>`, then `hero` and `mon` lines, then
+rows `name <m_id> x_monnam article=<0-3> adjective="<big|"">" suppress=0x<mask>
+called=<0|1> text="..."` for every article (`ARTICLE_NONE` to `ARTICLE_YOUR`,
+hack.h:1010), with and without the adjective `big`, for each mask the wrappers
+of do_name.c use (`0`, `SUPPRESS_SADDLE`, `SUPPRESS_IT`, both, `AUGMENT_IT`,
+`AUGMENT_IT|SUPPRESS_SADDLE`, `SUPPRESS_NAME`, `EXACT_NAME`) and `called` 0
+and 1; then one row per wrapper: `name <m_id> wrapper=<name> text="..."` for
+`l_monnam mon_nam Monnam noit_mon_nam noit_Monnam some_mon_nam Some_Monnam
+noname_monnam` (with `article=0..3`), `m_monnam y_monnam YMonnam Adjmonnam`
+(adjective `big`), `a_monnam Amonnam distant_monnam` (`article=0`, `1`). The
+text is what C returns, a capital letter included. Example: `name 53 wrapper=
+a_monnam text="a saddled pony"`.
+
+### Monster traces (M5a, O5)
+
+| Trace | Covers | Calls recorded |
+|---|---|---|
+| `walk-room`, `walk-corridor`, `walk-doors`, `walk-unseen` | hostiles in a room, a bending dark corridor, behind four sorts of door; the hero invisible, then displaced | mfndpos set_apparxy m_move postmov onscary |
+| `makemon-all` | `makemon` for each of the 383 species, company included, on a grid | makemon m_dowear mon_wield_item |
+| `makemon-random` | 300 calls `makemon(NULL,0,0,0)` on a level without `nomongen` | the same |
+| `startup-pet-dog-0N`, `startup-pet-cat-0N` | the start with `makedog`, three seeds each | none |
+| `items-wear`, `items-wield`, `items-pickup`, `items-eat` | a hill orc and a dwarf on armor, weapons, gems; a dog on food | mpickstuff m_dowear mon_wield_item (dog_move for eat) |
+| `sleep-room`, `sleep-noise`, `flee-scare`, `flee-elbereth` | sleepers, waiters, a whistle, a scare monster scroll, Elbereth | m_move set_apparxy postmov onscary mfndpos |
+| `shape-chameleon`, `shape-vampire` | 200 turns each | newcham |
+| `death-belongings`, `death-lifesaving`, `death-growup` | kills with a pack, a monster with life saving, a pet that kills newts | m_dowear mon_wield_item mpickstuff dog_move |
+| `pet-dog`, `pet-starve`, `pet-abuse`, `pet-stairs` | a dog for 300 turns with food and enemies; starvation; hitting it; going down with it (`mon_arrive`) | dog_move mpickstuff mon_arrive |
+
+Part 2 (found by `scripts/oracle/coverage.sh`, see its README section):
+
+| Trace | Covers |
+|---|---|
+| `walk-boxed`, `walk-gridbug`, `walk-unicorn`, `walk-bat`, `walk-peaceful`, `walk-hider`, `walk-aggress`, `walk-displace`, `walk-pudding`, `walk-lamp`, `walk-hallu` | a monster shut in (`m_move` returns 4, `MMOVE_NOMOVES`, hack.h:1326); grid bugs; unicorns; bats; peacefuls; snakes that walk over objects and hide under them; zombies and a purple worm against others; a displacer beast; puddings that divide; a lit lamp; hallucination |
+| `walk-doors-burst`, `-under`, `-key`, `-stuff` | giants burst doors; amorphous ones flow or ooze under a closed door; keys and lock picks; what an amorphous one carries; a vampire as fog |
+| `walk-dig-pick`, `-claws`, `-welded`, `walk-phase`, `walk-boulder`, `walk-squeeze` | digging with a pick and a mattock, with claws, with a welded weapon; passing walls; boulders; a tight diagonal gap |
+| `walk-water`, `walk-liquid`, `walk-trapped`, `walk-traps-known`, `walk-track`, `walk-ranged` | swimmers and flyers at water and lava, monsters made in a pool or lava; known and unknown traps (`monset ... traps`); a tracker round three corners; archers that keep distance |
+| `items-meat-metal`, `-cube`, `-corpse`, `items-eat-mimic`, `items-eat-props` | `meatmetal`, `meatobj`, `meatbox`, `meatcorpse`, `quickmimic`, `mon_givit` |
+| `items-wear-mummy`, `-mithril`, `-magic`, `items-wield-giant`, `-silver`, `-throw`, `items-search` | wrapping, mithril, a cursed helm, a cloak over a suit, speed boots, cloaks and amulets with powers; a club, silver refused, a two-hander and a shield, a welded weapon, ranged weapons; monsters that look for magic items |
+| `pet-cat`, `pet-wraith`, `pet-crowd`, `pet-left`, `pet-tame` | a kitten with a cursed object in its way; a dog that grows up on wraith corpses; followers (tame and hostile) on the stairs; a tame monster left behind and found again; food thrown at wild ones |
+| `death-vampire`, `death-wraith`, `death-corpses`, `flee-weak`, `shape-armor`, `makemon-mimics`, `makemon-ponies` | vampires killed in their other shapes; a dog that grows up by kills and by a corpse; kills that leave or explode; wounded monsters that flee after the hero's hit (uhitm.c:628; C has no flee rule for 1 hit point); chameleons in armor; mimics on objects, furniture and a door; ponies with saddles in a room big enough for all 300 |
+
+### Monster traces, wave 2 (O6)
+
+Each scene states its subject as `@want`; `record.py --check` fails for a
+stored trace that lacks it. The scenes were made from the lines of
+`coverage.tsv` that no earlier trace reached.
+
+| Trace | Covers | Card |
+|---|---|---|
+| `pet-swap` | the hero walks into her tame dog and kitten and swaps places (`domove_swap_with_pet`, `dog_move`) | V3, P1 |
+| `walk-mimic` | she walks into two mimics that pretend to be boulders and strikes them (`stumble_onto_mimic`, `seemimic`) | V3 |
+| `walk-hidden` | a snake hides under a dagger; she walks into it (`hideunder`, `attack_checks`) | V3, V2 |
+| `walk-unseen-bump` | an invisible sleeping jackal: "Wait! There's something there you can't see!", search beside it, strike it (`map_invisible`, `mfind0`) | V3 |
+| `pet-beg` | tame dog and kitten far beyond weak with hunger, out of sight in line with her (`dog_hunger`, `beg`, `whimper`) | P1 |
+| `pet-away-long` | her tame gnome steps onto an unseen trap door and goes down alone; she waits 700 turns and follows; the gnome arrives (`mon_arrive`) after 700 turns away and `mon_catchup_elapsed_time` makes it untame (dog.c:694) | P1 |
+| `walk-shrieker` | a shrieker beside her shrieks; sleepers wake (`m_respond_shrieker`, `aggravate`) | T2, V2 |
+| `walk-mindflayer` | a peaceful flayer close by, a hostile one far away: the blast (`mind_blast`) | T2 |
+| `items-bee-jelly` | killer bees on lumps of royal jelly eat them and grow (`bee_eat_jelly`, `grow_up`) | T2 |
+| `walk-leprechaun` | leprechauns with gold, shut in a dark room, flee and teleport and bury gold (`leppie_stash`) | T2 |
+| `walk-angry` | she hits a peaceful gnome; the others see it and some get angry (`setmangry`, `peacefuls_respond`) | V2 |
+| `death-undead` | eight kinds of zombie and eight of mummy (C's species 239-247 and 187-194), asleep with one hit point each, die, each by the first blow that lands (up to three are struck), and leave what they were (`undead_to_corpse`, `zombie_form`) | D1, D2 |
+| `shape-burst` | chameleons and a doppelganger in armor of many kinds change shape; large forms burst it (`mon_break_armor`) | D2 |
+| `names-monster` | `C` on a jackal (name, empty name, rename), a jackal named "jackal", the Oracle named "Oracle" (refused), oneself (`do_mgivenname`, `alreadynamed`) | N1 |
+| `pet-nowhere` | a closet whose down stairs a sleeping gnome stands on: she falls through a hole with her dog and climbs back up the stairs, and C moves the gnome (`u_collide_m`, `mnexto`, the arrival of followers) | V1 |
+
+Not staged, and why. A follower that finds no room at all (`mon_arrive`,
+dog.c:396, `losedogs` `failed_arrivals`): the hero's own square, vacated when
+she left, always has room for the monster displaced by her arrival, and a
+level that is full of monsters cannot be made from a script without the
+monsters leaving with her; `pet-nowhere` records `u_collide_m` and the `mnexto` of the
+displaced gnome (its `@want` asserts both). A thrown treat that tames (`tamedog`, P1): `pet-tame`
+has it, with its want `more amiable`. Sleepers woken by a noise
+(`wake_nearto`): `sleep-noise` has it.
+
+A trace names its subject in `@want` where C's chance may leave it out: the recorder runs again until the trace has it (`death-vampire`: `rises as`, `pet-abuse`: `yelps`, `shape-vampire`: a `newcham` call, ...).
+
+Not recorded: a dog's `edog` after the dog changes level is kept; `egd`, `ebones`, shop bills, worm segments and `migrating_objs` are not in any `mon` line; a vampire in coffin form and a `makemon` on a level with `mongen=false` (C returns NULL).
 
 ## M4: identification
 

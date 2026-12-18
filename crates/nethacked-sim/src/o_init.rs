@@ -282,7 +282,7 @@ impl SimulationWorld {
                 // Wisdom has no line to say
                 self.exercise(Attr::Wis, true, &mut Vec::new());
             }
-            // not modelled: gem_learned, the price of unpaid gems (M5)
+            // not modelled: gem_learned, the price of unpaid gems (M5c)
         }
     }
 
@@ -303,7 +303,7 @@ impl SimulationWorld {
         let mut disco = self.disco(class).to_vec();
         disco.retain(|i| *i != idx);
         self.set_disco(class, disco);
-        // not modelled: gem_learned (M5)
+        // not modelled: gem_learned (M7)
     }
 
     /// C `interesting_to_discover` (o_init.c:526): whether the discoveries

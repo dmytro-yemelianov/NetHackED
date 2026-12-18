@@ -1,0 +1,20 @@
+; pet-away-long: the hero's tame gnome steps onto a trap door she has not found and goes down alone (mlevel_tele_trap, migrate_to_level); the hero waits 700 turns and follows
+; by the same trap door: the gnome arrives with her but was away 700 turns, which is enough to make it wild (mon_arrive, mon_catchup_elapsed_time: wilder = (700 + 75) / 150 = 5, mtame 5: untame)
+@want \A(?=.*^msg Suddenly, the gnome falls through a trap door\.)(?=.*^call mon_arrive )(?=.*^mon \d+ .*mtame=0 mpeaceful=1)
+@pet none
+@turns
+@calls mon_arrive dog_move
+@cap 3000
+@timeout 200
+setup
+probe
+log on
+monset gnome tame 1
+repeat 700 keys s
+keys l
+; the trap door is known now: C asks before she steps onto it (ParanoidConfirm trap)
+yn-default y
+keys l
+repeat 10 keys ms
+log off
+probe

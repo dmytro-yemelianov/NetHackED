@@ -1,43 +1,36 @@
 //! Turn scheduling ticks (C allmain.c moveloop_core, the monsters' side)
 //! and hunger (C eat.c gethungry); the hero's steps are in `moveloop.rs`.
 
-use nethacked_core::energy::{hero_movement_gain, monster_movement_gain, NORMAL_SPEED};
+use nethacked_core::energy::hero_movement_gain;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::props::intrinsic::FROMFORM;
 use nethacked_data::{Prop, WornMask};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
-use rand::Rng;
 
 impl SimulationWorld {
+    /// C `moveloop_core` after a hero's action that took time: the
+    /// monsters move while one of them has a move left and the hero has not;
+    /// when nobody has, a new turn. Then what follows each hero's action.
+    // C: allmain.c moveloop_core
     pub(crate) fn process_turn_ticks(&mut self, spent_time: bool, moved: bool) -> Vec<GameEvent> {
         let mut events = Vec::new();
-
         if !spent_time {
             return events;
         }
-        // C reports a burden change at the top of each pass of its loop.
-        let mut new_pass = true;
-        loop {
-            if self.hero_gone() {
-                break;
+        // hero can't move this turn loop
+        while !self.hero_gone() {
+            self.encumber_msg(&mut events);
+            let mut monscanmove = self.movemon(&mut events);
+            while monscanmove && !self.hero_gone() && !self.scheduler.hero_can_act() {
+                monscanmove = self.movemon(&mut events);
             }
-            if std::mem::take(&mut new_pass) {
-                self.encumber_msg(&mut events);
-            }
-            // C always takes one snapshot pass after a time-spent hero action.
-            events.extend(self.step_monsters());
             if self.hero_gone() || self.scheduler.hero_can_act() {
                 break;
             }
-            if self.a_monster_can_move() {
-                continue;
-            }
+            // both hero and monsters are out of steam this round
             self.new_turn(moved, &mut events);
-            new_pass = true;
-
-            // Replenishment returns directly to a ready hero (no extra pass).
             if self.scheduler.hero_can_act() {
                 break;
             }
@@ -57,18 +50,12 @@ impl SimulationWorld {
                 .is_none_or(|hero| hero.is_dead || hero.hp == 0)
     }
 
-    fn a_monster_can_move(&self) -> bool {
-        self.arena.actors.iter().any(|(_, actor)| {
-            !actor.is_player && !actor.is_dead && actor.hp > 0 && actor.movement >= NORMAL_SPEED
-        })
-    }
-
     /// Both sides are out of movement: allot it again and run the turn
     /// (C allmain.c moveloop_core, "once-per-turn things").
     fn new_turn(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
         // C mvl_wtcap: the burden after the monsters moved, for the turn.
         let wtcap = self.hero_encumbrance();
-        self.allot_movement(wtcap);
+        self.allot_movement(wtcap, events);
         self.scheduler.turn += 1;
         self.age_corpses();
         events.push(GameEvent::TurnAdvanced {
@@ -102,30 +89,31 @@ impl SimulationWorld {
         self.tick_dressing(events);
     }
 
-    /// Once-round distress, movement for the monsters, the random monster,
-    /// then the hero's movement (C mcalcdistress, mcalcmove,
-    /// maybe_generate_rnd_mon, u_calc_moveamt).
-    fn allot_movement(&mut self, wtcap: nethacked_core::inventory::EncumbranceTier) {
-        // Once-round distress precedes allocation, never once per action.
-        for (_, actor) in self.arena.actors.iter_mut() {
-            if !actor.is_player && !actor.is_dead && actor.hp > 0 {
-                actor.mspec_used = actor.mspec_used.saturating_sub(1);
-            }
+    /// C's set-up of a new turn: `mcalcdistress`, then movement for every
+    /// monster (`mcalcmove` with its `rn2(12)`), perhaps a new monster, which
+    /// has no movement yet, the hero's movement and her track.
+    // C: allmain.c moveloop_core
+    fn allot_movement(
+        &mut self,
+        wtcap: nethacked_core::inventory::EncumbranceTier,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.mcalcdistress(events); // adjust monsters' trap, blind, etc
+                                    // reallocate movement rations to monsters; no need to skip
+                                    // the dead: one that died in mcalcdistress draws its rn2(12)
+        for id in self.fmon() {
+            let gain = self.mcalcmove(id, true);
+            let actor = &mut self.arena.actors[id];
+            actor.movement = actor.movement.saturating_add(gain);
         }
-        for (_, actor) in self.arena.actors.iter_mut() {
-            if !actor.is_player && !actor.is_dead && actor.hp > 0 {
-                let gain =
-                    monster_movement_gain(actor.speed, |bound| self.rng.random_range(0..bound));
-                actor.movement = actor.movement.saturating_add(gain);
-            }
-        }
-        self.maybe_generate_rnd_mon();
+        self.maybe_generate_rnd_mon(events);
         let (fast, very_fast) = (self.fast(), self.very_fast());
         // C: allmain.c u_calc_moveamt
         let gain = hero_movement_gain(self.scheduler.hero_speed, fast, very_fast, wtcap, |bound| {
             self.rn2(bound)
         });
         self.scheduler.hero_energy = self.scheduler.hero_energy.saturating_add(gain);
+        self.settrack(); // C allmain.c:242, after u_calc_moveamt
     }
 
     /// Corpses age on this level and on the stored ones.

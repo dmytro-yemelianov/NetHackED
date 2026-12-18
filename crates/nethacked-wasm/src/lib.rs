@@ -2,9 +2,7 @@
 //!
 //! Enables zero-install in-browser NetHack gameplay and remote agent control.
 
-use nethacked_agent::{
-    parse_character, render_ascii_map, run_seed_games, summarize, AgentSession, RunResult,
-};
+use nethacked_agent::{render_ascii_map, run_seed_games, summarize, AgentSession, RunResult};
 use nethacked_data::roles::{CharacterConfig, RoleId};
 use wasm_bindgen::prelude::*;
 
@@ -12,12 +10,14 @@ mod command;
 mod end;
 mod inventory;
 mod menu;
+mod newgame;
 mod packs;
 pub mod pixel;
 mod save;
 mod status;
 use command::{action_args_for, INDEX_ACTIONS};
 pub use menu::WasmMenu;
+use newgame::new_game_config;
 pub use packs::*;
 #[cfg(target_arch = "wasm32")]
 pub use pixel::PixelScreen;
@@ -53,42 +53,25 @@ impl WasmGameSession {
         race: &str,
         name: &str,
     ) -> Result<WasmGameSession, JsValue> {
-        let name = if name.is_empty() { None } else { Some(name) };
-        let mut config = parse_character(name, Some(role), Some(race), Some("female"), None)
-            .map_err(|e| JsValue::from_str(&e))?;
+        Self::new_with_pet(seed, role, race, name, "")
+    }
+
+    /// Like `new_with_character` with the starting pet: `dog`, `cat`,
+    /// `horse`, `none` or `random`; empty is C's default.
+    #[wasm_bindgen]
+    pub fn new_with_pet(
+        seed: u64,
+        role: &str,
+        race: &str,
+        name: &str,
+        pet: &str,
+    ) -> Result<WasmGameSession, JsValue> {
+        let mut config = new_game_config(role, race, name, pet)?;
         // The web UI keeps each role's natural alignment.
         config.alignment = nethacked_data::roles::get_role(config.role).default_alignment;
         Ok(Self {
             session: AgentSession::new_with_character(seed, config)
                 .map_err(|e| JsValue::from_str(&e))?,
-        })
-    }
-
-    /// Like `new_with_character` but plays on the given rule pack's ruleset.
-    #[wasm_bindgen(js_name = newWithPack)]
-    pub fn new_with_pack(
-        seed: u64,
-        role: &str,
-        race: &str,
-        name: &str,
-        pack: &WasmPack,
-    ) -> Result<WasmGameSession, JsValue> {
-        let name = if name.is_empty() { None } else { Some(name) };
-        let mut config = parse_character(name, Some(role), Some(race), Some("female"), None)
-            .map_err(|e| JsValue::from_str(&e))?;
-        config.alignment = pack
-            .ruleset
-            .role(config.role)
-            .map(|r| r.default_alignment)
-            .unwrap_or_else(|| nethacked_data::roles::get_role(config.role).default_alignment);
-        Ok(Self {
-            session: AgentSession::new_with_ruleset(
-                seed,
-                config,
-                std::sync::Arc::clone(&pack.ruleset),
-                pack.rref.clone(),
-            )
-            .map_err(|e| JsValue::from_str(&e))?,
         })
     }
 

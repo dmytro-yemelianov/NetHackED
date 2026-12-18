@@ -9,6 +9,8 @@ pub struct TuiArgs {
     pub dev: bool,
     /// `--stage JSON` (dev mode only): staged once, before the first turn.
     pub stage: Option<String>,
+    /// `--pet dog|cat|horse|none|random`: the starting pet; `None` is C's choice.
+    pub pet: Option<nethacked_data::PetType>,
 }
 
 /// A `--pack` value: a path, else an installed pack id.
@@ -23,51 +25,49 @@ fn resolve_pack(val: &str) -> Result<std::path::PathBuf, String> {
         .ok_or_else(|| format!("Rule pack not found: {val} (not a path or installed pack id)"))
 }
 
+/// The argument after the flag at `i`, or `missing`.
+fn value<'a>(args: &'a [String], i: usize, missing: &str) -> Result<&'a String, String> {
+    args.get(i + 1).ok_or_else(|| missing.to_string())
+}
+
 pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
     let mut locale = Locale::En;
     let mut seed = None;
     let mut pack_path = None;
     let mut dev = nethacked_agent::stage::dev_from_env();
     let mut stage = None;
+    let mut pet = None;
 
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
             "--lang" | "-l" => {
-                if let Some(val) = args.get(i + 1) {
-                    locale = Locale::parse(val);
-                    i += 1;
-                } else {
-                    return Err("Missing language code after --lang".into());
-                }
+                locale = Locale::parse(value(args, i, "Missing language code after --lang")?);
+                i += 1;
             }
             "--uk" => locale = Locale::Uk,
             "--en" => locale = Locale::En,
             "--seed" | "-s" => {
-                if let Some(val) = args.get(i + 1) {
-                    seed = Some(
-                        val.parse::<u64>()
-                            .map_err(|_| format!("invalid --seed value: {val}"))?,
-                    );
-                    i += 1;
-                } else {
-                    return Err("--seed requires a numeric value".into());
-                }
+                let val = value(args, i, "--seed requires a numeric value")?;
+                seed = Some(
+                    val.parse::<u64>()
+                        .map_err(|_| format!("invalid --seed value: {val}"))?,
+                );
+                i += 1;
             }
             "--pack" => {
-                let val = args
-                    .get(i + 1)
-                    .ok_or("--pack requires a file path or installed pack id")?;
+                let val = value(args, i, "--pack requires a file path or installed pack id")?;
                 pack_path = Some(resolve_pack(val)?);
+                i += 1;
+            }
+            "--pet" => {
+                let val = value(args, i, "--pet requires dog, cat, horse, none or random")?;
+                pet = Some(nethacked_agent::parse_pettype(Some(val))?);
                 i += 1;
             }
             "--dev" => dev = true,
             "--stage" => {
-                stage = Some(
-                    args.get(i + 1)
-                        .ok_or("--stage requires a JSON argument")?
-                        .clone(),
-                );
+                stage = Some(value(args, i, "--stage requires a JSON argument")?.clone());
                 i += 1;
             }
             other => {
@@ -90,6 +90,7 @@ pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
         pack_path,
         dev,
         stage,
+        pet,
     })
 }
 
@@ -123,6 +124,18 @@ mod tests {
         );
         assert!(parse_seed_args(&s(&["nethacked", "--seed"])).is_err());
         assert!(parse_seed_args(&s(&["nethacked", "--seed", "x"])).is_err());
+    }
+
+    #[test]
+    fn pet_flag() {
+        let pet = |v: &[&str]| parse_args(&s(v)).map(|a| a.pet);
+        assert_eq!(pet(&["n"]), Ok(None));
+        assert_eq!(
+            pet(&["n", "--pet", "cat"]),
+            Ok(Some(nethacked_data::PetType::Cat))
+        );
+        assert!(pet(&["n", "--pet", "bird"]).is_err());
+        assert!(pet(&["n", "--pet"]).is_err());
     }
 
     #[test]

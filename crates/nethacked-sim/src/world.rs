@@ -5,8 +5,9 @@ use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
-use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
-use nethacked_types::{BranchId, Buc, Coord, ItemClass};
+use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
+use nethacked_i18n::Messages;
+use nethacked_types::{Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
 pub const DEFAULT_PLAYER_CON: i32 = 10;
@@ -313,10 +314,40 @@ pub struct SimulationWorld {
     /// `o`, `s`, `c`, `a`.
     #[serde(default = "default_discosort")]
     pub discosort: char,
+    /// C `mvitals[].born` (the species with a C id): how many were made.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub births: std::collections::BTreeMap<MonsterSpeciesId, u8>,
+    /// C `mvitals[].mvflags & G_EXTINCT`: a unique species gets it also from
+    /// a birth that is not counted.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub extinct: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C `migrating_mons`, the newest first (C `relmon` puts it at the head).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub migrating: Vec<crate::mon_types::MigratingMon>,
+    /// C `gk.kickedloc`: set by `handle_kick`, cleared after the hero's step
+    /// (hack.c:2708) and after any other command that takes time (cmd.c:3824).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kickedloc: Option<Coord>,
+    /// C `svc.context.startingpet_mid`: the `m_id` of the pet of the start.
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub startingpet_mid: u32,
+    /// C `gi.in_mklev`: a level is being made. `birthplace()` reads it.
+    #[serde(skip)]
+    pub in_mklev: bool,
+    /// What the hero sees for the moment; not saved, stale by default.
+    #[serde(skip)]
+    pub vision: crate::sight::Vision,
+    /// C `struct you`: how far the hero sees, and what holds her.
+    #[serde(default, skip_serializing_if = "crate::sight::HeroPlight::is_default")]
+    pub plight: crate::sight::HeroPlight,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
     pub(crate) replay: crate::oracle::Replay,
+}
+
+fn is_zero_u32(value: &u32) -> bool {
+    *value == 0
 }
 
 /// The sim's fallback starting alignment record when a role definition is missing
@@ -376,7 +407,6 @@ impl SimulationWorld {
         nethacked_data::containers::ContainerContext,
         nethacked_data::generation::MonsterGenContext,
     ) {
-        use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
         let hero_level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
         let difficulty = self.level_difficulty(branch, depth);
         (
@@ -386,17 +416,7 @@ impl SimulationWorld {
                 moves: self.scheduler.turn,
                 in_mklev,
             },
-            MonsterGenContext {
-                hero_level: hero_level.min(i32::MAX as u32) as i32,
-                level_difficulty: difficulty,
-                in_hell: branch == BranchId::Gehennom,
-                align: if branch == BranchId::GnomishMines {
-                    DungeonAlign::Lawful
-                } else {
-                    DungeonAlign::None
-                },
-                temperature: 0,
-            },
+            crate::makemon::gen_context(branch, difficulty, hero_level),
         )
     }
 
@@ -442,98 +462,13 @@ impl SimulationWorld {
         let mut rng = ChaCha8Rng::seed_from_u64(seed);
         let level = generate_dungeon_level(&mut rng);
         let mut arena = EntityArena::new();
-
         // The hero; her starting inventory comes from u_init_inventory below.
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
-
-        let mut unpaid_items = Vec::new();
-        let player_nutrition = 900i32;
 
         let init_align = ruleset
             .role(config.role)
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
-
-        // Process rooms: spawn Shopkeeper and merchandise in Shop, monsters in Normal rooms
-        for (i, room) in level.rooms.iter().enumerate() {
-            match room.room_type {
-                RoomType::Shop => {
-                    // Spawn peaceful Shopkeeper
-                    if let Some(mut sk) = ruleset.create_monster_record_by_id(
-                        MonsterSpeciesId::SHOPKEEPER,
-                        room.center(),
-                        &mut rng,
-                    ) {
-                        if let Some(sk_def) = ruleset.monster_by_id(MonsterSpeciesId::SHOPKEEPER) {
-                            sk.malign = nethacked_core::calculate_malign(
-                                sk_def.maligntyp,
-                                config.alignment,
-                                sk.is_peaceful,
-                                false,
-                                sk_def.peaceful_by_default,
-                                sk_def.always_hostile,
-                            );
-                        }
-                        arena.spawn_actor(sk);
-                    }
-
-                    // Spawn shop merchandise on floor
-                    let items_to_sell = [
-                        ItemKindId::POT_EXTRA_HEALING,
-                        ItemKindId::SCR_IDENTIFY,
-                        ItemKindId::LONG_SWORD,
-                        ItemKindId::WAN_STRIKING,
-                        ItemKindId::LEATHER_ARMOR,
-                    ];
-                    let mut off = 1;
-                    for &kind in &items_to_sell {
-                        let ix = (room.x1 + off).min(room.x2.saturating_sub(1));
-                        let iy = (room.y1 + 1).min(room.y2.saturating_sub(1));
-                        let ic = Coord::new_unchecked(ix, iy);
-                        if ic != room.center() {
-                            if let Some(item_rec) = ruleset.create_item_record_by_id(
-                                kind,
-                                ItemLocation::Floor(ic),
-                                Buc::Uncursed,
-                            ) {
-                                let cost = ruleset.item_by_id(kind).map(|it| it.cost).unwrap_or(30);
-                                let item_id = arena.spawn_item(item_rec);
-                                unpaid_items.push((item_id, cost));
-                            }
-                        }
-                        off += 1;
-                    }
-                }
-                RoomType::Normal if i > 0 && i != level.rooms.len() - 1 => {
-                    if let Some(mut goblin) = ruleset.create_monster_record_by_id(
-                        MonsterSpeciesId::GOBLIN,
-                        room.center(),
-                        &mut rng,
-                    ) {
-                        if let Some(gob_def) = ruleset.monster_by_id(MonsterSpeciesId::GOBLIN) {
-                            let input = crate::peace::peace_input(
-                                gob_def,
-                                config.alignment,
-                                config.race,
-                                init_align,
-                                false,
-                            );
-                            goblin.is_peaceful = crate::peace::roll_peace_minded(&input, &mut rng);
-                            goblin.malign = nethacked_core::calculate_malign(
-                                gob_def.maligntyp,
-                                config.alignment,
-                                goblin.is_peaceful,
-                                false,
-                                gob_def.peaceful_by_default,
-                                gob_def.always_hostile,
-                            );
-                        }
-                        arena.spawn_actor(goblin);
-                    }
-                }
-                _ => {}
-            }
-        }
 
         spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
@@ -550,10 +485,10 @@ impl SimulationWorld {
             worn: Default::default(),
             scheduler: SchedulerState::new(12, 0),
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
-            unpaid_items,
+            unpaid_items: Vec::new(),
             billing: BillingState::default(),
             player_gold: 0,
-            player_nutrition,
+            player_nutrition: 900,
             player_pw: 0,
             player_max_pw: 0,
             known_spells: Vec::new(),
@@ -598,10 +533,22 @@ impl SimulationWorld {
             pickup_encumbrance: 0,
             pending: None,
             discosort: default_discosort(),
+            births: Default::default(),
+            extinct: Default::default(),
+            migrating: Vec::new(),
+            kickedloc: None,
+            startingpet_mid: 0,
+            in_mklev: false,
+            vision: Default::default(),
+            plight: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
         sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
+        sim.fill_first_level();
+        sim.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
+        sim.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
+        sim.scheduler.turn = 1;
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();
@@ -752,6 +699,7 @@ impl SimulationWorld {
         if !expired.is_empty() {
             self.record_events(&expired);
         }
+        self.vision_recalc();
         self
     }
 
@@ -1138,72 +1086,6 @@ impl SimulationWorld {
         self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);
     }
 
-    /// Compute tile visibility and monster perception for the hero, taking into account:
-    /// - Field of View (FOV)
-    /// - Light sources (carried lit oil lamps / magic lamps / candles)
-    /// - Room darkness
-    /// - Blindness intrinsic
-    /// - Telepathy (C `tp_sensemon`: blind, or in range of a worn item)
-    pub fn compute_perception(
-        &self,
-    ) -> (
-        std::collections::HashSet<Coord>,
-        std::collections::HashSet<ActorId>,
-    ) {
-        use std::collections::HashSet;
-
-        let Some(player) = self.arena.actors.get(self.player_id) else {
-            return (HashSet::new(), HashSet::new());
-        };
-        let p_coord = player.coord;
-        let is_blind = self.blind();
-
-        // 1. Gather all active light sources in the level
-        let mut light_sources: Vec<(Coord, u32)> = Vec::new();
-
-        // Check player carried items for lit lamp
-        let carried = self.invent();
-        for iid in carried {
-            if let Some(it) = self.arena.items.get(iid) {
-                if let Some(arch) = self.ruleset.item(&it.name) {
-                    if arch.is_light_source() && it.obj.lamplit {
-                        let radius = arch.light_radius(it.quantity, it.enchantment);
-                        if radius > 0 {
-                            light_sources.push((p_coord, radius));
-                        }
-                    }
-                }
-            }
-        }
-
-        // Compute standard FOV (radius 8)
-        let fov = nethacked_dungeon::compute_fov(&self.level, p_coord, 8);
-        // Compute illumination from light sources
-        let illuminated = nethacked_dungeon::compute_illumination(&self.level, &light_sources);
-
-        // Determine visible tiles
-        let mut visible_tiles = HashSet::new();
-        for &c in &fov {
-            let dist = p_coord.chebyshev_distance(c) as u32;
-            let is_dark = self.level.is_dark_at(c);
-            let is_lit = illuminated.contains(&c);
-            if nethacked_core::lighting::can_see_tile(is_blind, dist, is_dark, is_lit) {
-                visible_tiles.insert(c);
-            }
-        }
-
-        // C canspotmon: in sight (no monster is invisible yet), or sensed.
-        let spotted =
-            |m: &nethacked_arena::ActorRecord| visible_tiles.contains(&m.coord) || self.sensemon(m);
-        let monsters = self.arena.actors.iter();
-        let detected_monsters = monsters
-            .filter(|(_, m)| !m.is_dead && spotted(m))
-            .map(|(id, _)| id)
-            .collect();
-
-        (visible_tiles, detected_monsters)
-    }
-
     /// C `losehp(amount, cause, ...)` (hack.c) on the hero: "You die..." and
     /// the end at 0 HP. A cause with its own article is `KILLED_BY`.
     pub fn damage_player(&mut self, amount: u32, cause: &str) -> Vec<GameEvent> {
@@ -1286,16 +1168,12 @@ impl SimulationWorld {
             say(events, "The thief cannot finish removing your worn armor.");
             return false;
         }
-        let told = events.len();
-        if self.owornmask(id).bits() != 0 {
-            self.worn_item_removal(attacker, id, events); // C steal.c:505-512, 570-584
-        }
-        let named = events.len() == told + 1; // C PLNMSG_MON_TAKES_OFF_ITEM
+        let (thief, named) = self.thief_takes_off(attacker, id, events);
         events.push(GameEvent::ItemStolen {
             actor: attacker_id,
             item: id,
         });
-        self.stole(attacker, id, named, events);
+        self.stole((attacker, &thief), id, named, events);
         self.arena.items[id].obj.how_lost = nethacked_arena::HowLost::Stolen;
         self.mpickobj(attacker_id, id, events);
         true
@@ -1326,91 +1204,6 @@ impl SimulationWorld {
         id
     }
 
-    /// Ordinary-terrain C rloc (teleport.c:1848-1888): prescribed x/y
-    /// draws for 50 attempts, then incremental randomized candidate fallback.
-    /// Special monster habitat/teleport-region restrictions are separate gaps.
-    pub(crate) fn teleport_theft_attacker(&mut self, id: ActorId, events: &mut Vec<GameEvent>) {
-        use nethacked_types::{COLNO, ROWNO};
-        if self.level.no_teleport {
-            return;
-        }
-        let Some(actor) = self.arena.actors.get(id).cloned() else {
-            return;
-        };
-        let goodpos = |world: &Self, coord| {
-            world.level.is_passable(coord)
-                && world.actor_at(coord).is_none_or(|occupant| occupant == id)
-        };
-        let valid = |world: &Self, coord| {
-            goodpos(world, coord)
-                && !world.elbereth_scares(&actor, world.level.get_engraving(coord))
-        };
-        let mut destination = None;
-        for _ in 0..50 {
-            let x = self.rnd((COLNO - 1) as u32) as _;
-            let y = self.rn2(ROWNO as u32) as _;
-            let coord = Coord::new_unchecked(x, y);
-            if valid(self, coord) {
-                destination = Some(coord);
-                break;
-            }
-        }
-        if destination.is_none() {
-            let mut candidates = Vec::new();
-            // collect_coords(CC_INCL_CENTER | CC_UNSHUFFLED | CC_SKIP_MONS):
-            // expanding square edges, y before x, centered at <40,10>.
-            let cx = COLNO / 2;
-            let cy = ROWNO / 2;
-            for radius in 0..=cx.max(cy) {
-                let lox = cx as isize - radius as isize;
-                let hix = cx + radius;
-                let loy = cy as isize - radius as isize;
-                let hiy = cy + radius;
-                for y in loy.max(0) as usize..=hiy.min(ROWNO - 1) {
-                    for x in lox.max(1) as usize..=hix.min(COLNO - 1) {
-                        if x as isize != lox && x != hix && y as isize != loy && y != hiy {
-                            continue;
-                        }
-                        let coord = Coord::new_unchecked(x, y);
-                        // CC_SKIP_MONS uses m_at: the hero remains a candidate;
-                        // goodpos rejects that tile only after the shuffle draw.
-                        if self.level.is_passable(coord)
-                            && self
-                                .actor_at(coord)
-                                .is_none_or(|occupant| occupant == self.player_id)
-                        {
-                            candidates.push(coord);
-                        }
-                    }
-                }
-            }
-            let mut backup = None;
-            for i in 0..candidates.len() {
-                let j = self.rn2((candidates.len() - i) as u32) as usize;
-                candidates.swap(i, i + j);
-                let coord = candidates[i];
-                if valid(self, coord) {
-                    destination = Some(coord);
-                    break;
-                }
-                if goodpos(self, coord) {
-                    backup.get_or_insert(coord);
-                }
-            }
-            destination = destination.or(backup);
-        }
-        if let Some(to) = destination {
-            self.arena.actors.get_mut(id).unwrap().coord = to;
-            if to != actor.coord {
-                events.push(GameEvent::ActorMoved {
-                    actor: id,
-                    from: actor.coord,
-                    to,
-                });
-            }
-        }
-    }
-
     /// Steal gold from the hero (AD_SGLD).
     pub(crate) fn steal_hero_gold(
         &mut self,
@@ -1420,10 +1213,8 @@ impl SimulationWorld {
         let stolen = (self.player_gold as f32 * 0.1).max(1.0) as u32;
         let stolen = stolen.min(self.player_gold);
         self.player_gold = self.player_gold.saturating_sub(stolen);
-        say(
-            events,
-            &format!("{} steals {} gold!", capitalize(&attacker.name), stolen),
-        );
+        let who = self.mon_nam(attacker);
+        say(events, &Messages::steals_gold(&who, stolen, self.locale));
     }
 
     /// Foocubus seduction (AD_SEDU).
@@ -1439,7 +1230,8 @@ impl SimulationWorld {
             let _ = self.steal_hero_item(attacker, attacker_id, events);
         }
         // Foocubus teleports away after
-        say(events, &format!("{} vanishes!", capitalize(&attacker.name)));
+        let who = self.mon_nam(attacker);
+        say(events, &Messages::vanishes(&who, self.locale));
     }
 
     /// Teleport the hero (AD_TLPT).
@@ -1488,10 +1280,8 @@ impl SimulationWorld {
         attacker: &nethacked_arena::ActorRecord,
         events: &mut Vec<GameEvent>,
     ) {
-        say(
-            events,
-            &format!("{} steals the Amulet!", capitalize(&attacker.name)),
-        );
+        let who = self.mon_nam(attacker);
+        say(events, &Messages::steals_the_amulet(&who, self.locale));
     }
 }
 
@@ -1622,13 +1412,6 @@ pub(crate) fn say(events: &mut Vec<GameEvent>, text: &str) {
     events.push(GameEvent::LogMessage {
         text: text.to_string(),
     });
-}
-
-fn capitalize(s: &str) -> String {
-    let mut c = s.chars();
-    c.next()
-        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
-        .unwrap_or_default()
 }
 
 /// F-EQ03-14 (ruling R4): the free losehp seam must stay state-identical to

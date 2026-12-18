@@ -17,7 +17,7 @@ const CONTAINED_SYM: char = '>';
 
 impl AgentSession {
     /// Not modelled: what was used up and is still on a shop's bill
-    /// (`doinvbill`, M5), and unpaid things left on the floor (M5).
+    /// (`doinvbill`, M5c), and unpaid things left on the floor (M5c).
     // C: invent.c dotypeinv
     pub(crate) fn type_inventory(&mut self, answers: &mut Answers) -> Arm {
         let w = self.world_mut();
@@ -77,7 +77,7 @@ fn this_title(w: &SimulationWorld, kind: Pick) -> Option<&'static str> {
 
 /// What the hero carries and has not paid for, with the prices: a line for
 /// one object, else a window with their sum. Prices are the engine's
-/// (`get_unpaid_cost`). Not modelled: what lies on or under the floor (M5).
+/// (`get_unpaid_cost`). Not modelled: what lies on or under the floor (M5c).
 // C: invent.c dounpaid
 fn dounpaid(w: &mut SimulationWorld, pack: &[ItemId], answers: &mut Answers) -> Arm {
     if answers.take().is_some() {

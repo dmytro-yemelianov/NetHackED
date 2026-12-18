@@ -182,6 +182,7 @@ const KILLERS: &[(&str, &str)] = &[
         "вийшов із гри вже в човні Харона",
     ),
     ("exploding wand", "вибух чарівної палички"),
+    ("psychic blast", "психічний удар"),
     ("magical explosion", "магічний вибух"),
     ("life drainage", "висмоктування життя"),
     ("terminal frailty", "смертельна кволість"),

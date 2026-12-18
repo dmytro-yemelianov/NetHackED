@@ -96,7 +96,7 @@ impl SimulationWorld {
     }
 
     /// C `mk_artifact(otmp, A_NONE, 99, TRUE)`. Not modelled:
-    /// `artifact_origin` (the artifact's history, M5).
+    /// `artifact_origin` (the artifact's history, M7).
     // C: artifact.c mk_artifact
     pub(super) fn mk_artifact(&mut self, id: ItemId) {
         let Some(base) = self.otyp(id) else {

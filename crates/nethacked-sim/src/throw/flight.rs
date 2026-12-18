@@ -64,10 +64,10 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`. Not modelled: an
-    /// engulfer (`u.uswallow`, M5), a steed's potion (M7), levitation's
-    /// `hurtle` (M6), iron bars, webs and shade_miss on the path (M5),
-    /// `flooreffects` (M6), a shopkeeper's catch and shop costs (M5),
-    /// `container_impact_dmg` and light sources (M5).
+    /// engulfer (`u.uswallow`, M5b), a steed's potion (M7), levitation's
+    /// `hurtle` (M6), iron bars, webs and shade_miss on the path (M5b),
+    /// `flooreffects` (M6), a shopkeeper's catch and shop costs (M5c),
+    /// `container_impact_dmg` and light sources (M7).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,

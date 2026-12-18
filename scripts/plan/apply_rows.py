@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply the `rows:` sections of worker reports to the parity tables in docs/parity/.
 
-  apply_rows.py <report>... [--check] [--parity DIR]
+  apply_rows.py <report>... [--check] [--later-wins] [--parity DIR]
 
 A report's `rows:` section is the line `rows:` (or `rows: none`) followed by one
 line per row, nothing else, no wrapping (the form is in scripts/plan/brief.py,
@@ -14,10 +14,11 @@ section Report):
 <table file> is `objects-dungeon.md` or `docs/parity/objects-dungeon.md`. The status
 cell becomes `✅ PRESENT` for `done` and `🟡 PARTIAL` for `🟡`; the note goes into
 the table's last column and the evidence into its `Evidence` column, each replacing
-the old cell. A row at `✅ PRESENT` is never lowered unless the line says `lower:`:
+the old cell. A row that two reports of one call write is refused
+(`<row>: written by <a>:<line> and <b>:<line>`; a gate writes such a row itself, from both),
+unless --later-wins: then the later report wins. A row at `✅ PRESENT` is never lowered unless the line says `lower:`:
 a `🟡` line for it is printed as `kept` and changes nothing. Reports are read in the
-order given and the state is kept in memory, so a later report wins over an earlier
-one for the same row.
+order given and the state is kept in memory.
 
 Every line is checked before anything is written. A line it cannot parse, a table
 file it does not know, a row it cannot find (or finds twice), or a table without
@@ -128,10 +129,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("reports", nargs="+")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--later-wins", action="store_true", help="two reports write one row: the later one wins, no refusal")
     ap.add_argument("--parity", default=str(REPO / "docs" / "parity"))
     a = ap.parse_args()
     pdir = Path(a.parity)
-    tables, errors, changes, kept, seen = {}, [], [], [], 0
+    tables, errors, changes, kept, seen, written = {}, [], [], [], 0, {}
 
     for rp in a.reports:
         rpath = Path(rp).expanduser()
@@ -163,6 +165,11 @@ def main():
             if ev is None or ev == note:
                 errors.append(f"{where}: {d['file']} has no separate Evidence column before the last column")
                 continue
+            first = written.setdefault((d["file"], d["row"]), (str(rpath), where))
+            if first[0] != str(rpath) and not a.later_wins:
+                errors.append(f'{d["row"]}: written by {first[1]} and {where}')
+                continue
+            written[(d["file"], d["row"])] = (str(rpath), where)
             seen += 1
             old = t.cell(i, st)
             new = STATUS[d["status"]]

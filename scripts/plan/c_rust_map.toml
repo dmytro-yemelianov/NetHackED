@@ -53,6 +53,13 @@ Unaware = { rust = "self.unaware()", type = "bool", seen = "crates/nethacked-sim
 "gl.lastinvnr" = { rust = "self.lastinvnr", place = true, seen = "crates/nethacked-sim/src/world.rs lastinvnr" }
 "gp.pickup_encumbrance" = { rust = "self.pickup_encumbrance", place = true, seen = "crates/nethacked-sim/src/world.rs pickup_encumbrance" }
 "flags.discosort" = { rust = "self.discosort", place = true, seen = "crates/nethacked-sim/src/world.rs discosort" }
+# What V3's attack_checks, mfind0 and that_is_a_mimic use (K6)
+"u.ustuck" = { rust = "self.plight.ustuck", type = "option", place = true, seen = "crates/nethacked-sim/src/sight/plight.rs ustuck" }
+STRAT_WAITMASK = { rust = "STRAT_WAITMASK", seen = "crates/nethacked-sim/src/makemon.rs STRAT_WAITMASK" }
+EXACT_NAME = { rust = "EXACT_NAME", seen = "crates/nethacked-i18n/src/monnam.rs EXACT_NAME" }
+# From the `map:` lines of report Q2 (pick_nasty, the walk)
+Inhell = { rust = "self.inhell()", type = "bool", seen = "crates/nethacked-sim/src/placement.rs inhell" }
+Sokoban = { rust = "self.sokoban_rules()", type = "bool", seen = "crates/nethacked-sim/src/monmove/traps.rs sokoban_rules" }
 # Time and the turn loop
 "svm.moves" = { rust = "self.scheduler.turn", place = true, seen = "crates/nethacked-sim/src/exercise.rs turn" }
 "svc.context.seer_turn" = { rust = "self.moveloop.seer_turn", place = true, seen = "crates/nethacked-sim/src/moveloop.rs seer_turn" }
@@ -159,6 +166,7 @@ Very_fast = { rust = "self.very_fast()", type = "bool", seen = "crates/nethacked
 Warning = { rust = "self.warning()", type = "bool", seen = "crates/nethacked-sim/src/props.rs warning" }
 Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-sim/src/props.rs wwalking" }
 
+"gm.migrating_mons" = { rust = "self.migrating", seen = "crates/nethacked-sim/src/world.rs migrating" }
 [call]
 # M4 object state (X1)
 greatest_erosion = { rust = "self.greatest_erosion({0})", args = ["struct obj *"], seen = "crates/nethacked-sim/src/obj_classes.rs greatest_erosion" }
@@ -172,6 +180,7 @@ ABON = { rust = "self.progress.abon[{0}]", place = true, args = ["int"], seen = 
 ATEMP = { rust = "self.progress.atemp[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs atemp" }
 ATIME = { rust = "self.progress.atime[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs atime" }
 AEXE = { rust = "self.progress.attr_exercise[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs attr_exercise" }
+M_AP_TYPE = { rust = "self.arena.actors[{0}].mon.m_ap_type", type = "m_ap_type", args = ["struct monst *"], seen = "crates/nethacked-arena/src/mon_state.rs m_ap_type" }
 # C macro expansions (no engine name needed)
 STR18 = { rust = "18 + {0}", args = ["int"], seen = "NetHack-5.0.0/include/attrib.h STR18" }
 STR19 = { rust = "100 + {0}", args = ["int"], seen = "NetHack-5.0.0/include/attrib.h STR19" }
@@ -196,6 +205,46 @@ mtame = { rust = "self.arena.actors[{0}].tameness", place = true, seen = "crates
 mspec_used = { rust = "self.arena.actors[{0}].mspec_used", place = true, seen = "crates/nethacked-arena/src/lib.rs mspec_used" }
 malign = { rust = "self.arena.actors[{0}].malign", place = true, seen = "crates/nethacked-arena/src/lib.rs malign" }
 movement = { rust = "self.arena.actors[{0}].movement", place = true, seen = "crates/nethacked-arena/src/lib.rs movement" }
+# MonState (M5a X1): the fields of C's struct monst the record lacked
+mux = { rust = "self.arena.actors[{0}].mon.mux", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mux" }
+muy = { rust = "self.arena.actors[{0}].mon.muy", place = true, seen = "crates/nethacked-arena/src/mon_state.rs muy" }
+seen_resistance = { rust = "self.arena.actors[{0}].mon.seen_resistance", place = true, seen = "crates/nethacked-arena/src/mon_state.rs seen_resistance" }
+minvis = { rust = "self.arena.actors[{0}].mon.minvis", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs minvis" }
+invis_blkd = { rust = "self.arena.actors[{0}].mon.invis_blkd", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs invis_blkd" }
+perminvis = { rust = "self.arena.actors[{0}].mon.perminvis", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs perminvis" }
+mundetected = { rust = "self.arena.actors[{0}].mon.mundetected", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mundetected" }
+mcansee = { rust = "self.arena.actors[{0}].mon.mcansee", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mcansee" }
+mblinded = { rust = "self.arena.actors[{0}].mon.mblinded", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mblinded" }
+permspeed = { rust = "self.arena.actors[{0}].mon.permspeed", place = true, seen = "crates/nethacked-arena/src/mon_state.rs permspeed" }
+mrevived = { rust = "self.arena.actors[{0}].mon.mrevived", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mrevived" }
+mcloned = { rust = "self.arena.actors[{0}].mon.mcloned", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mcloned" }
+mavenge = { rust = "self.arena.actors[{0}].mon.mavenge", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mavenge" }
+mfleetim = { rust = "self.arena.actors[{0}].mon.mfleetim", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mfleetim" }
+msleeping = { rust = "self.arena.actors[{0}].mon.msleeping", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs msleeping" }
+mstun = { rust = "self.arena.actors[{0}].mon.mstun", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mstun" }
+mfrozen = { rust = "self.arena.actors[{0}].mon.mfrozen", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mfrozen" }
+mcanmove = { rust = "self.arena.actors[{0}].mon.mcanmove", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mcanmove" }
+mconf = { rust = "self.arena.actors[{0}].mon.mconf", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mconf" }
+mtrapped = { rust = "self.arena.actors[{0}].mon.mtrapped", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mtrapped" }
+isshk = { rust = "self.arena.actors[{0}].mon.isshk", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs isshk" }
+isminion = { rust = "self.arena.actors[{0}].mon.isminion", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs isminion" }
+isgd = { rust = "self.arena.actors[{0}].mon.isgd", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs isgd" }
+ispriest = { rust = "self.arena.actors[{0}].mon.ispriest", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs ispriest" }
+iswiz = { rust = "self.arena.actors[{0}].mon.iswiz", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs iswiz" }
+meverseen = { rust = "self.arena.actors[{0}].mon.meverseen", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs meverseen" }
+mspotted = { rust = "self.arena.actors[{0}].mon.mspotted", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mspotted" }
+mwandexp = { rust = "self.arena.actors[{0}].mon.mwandexp", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mwandexp" }
+mgenmklev = { rust = "self.arena.actors[{0}].mon.mgenmklev", type = "bool", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mgenmklev" }
+mstrategy = { rust = "self.arena.actors[{0}].mon.mstrategy", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mstrategy" }
+mtrapseen = { rust = "self.arena.actors[{0}].mon.mtrapseen", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mtrapseen" }
+mlstmv = { rust = "self.arena.actors[{0}].mon.mlstmv", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mlstmv" }
+mstate = { rust = "self.arena.actors[{0}].mon.mstate", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mstate" }
+migflags = { rust = "self.arena.actors[{0}].mon.migflags", place = true, seen = "crates/nethacked-arena/src/mon_state.rs migflags" }
+meating = { rust = "self.arena.actors[{0}].mon.meating", place = true, seen = "crates/nethacked-arena/src/mon_state.rs meating" }
+mw = { rust = "self.arena.actors[{0}].mon.mw", type = "option", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mw" }
+mspeed = { rust = "self.arena.actors[{0}].mon.mspeed", place = true, seen = "crates/nethacked-arena/src/mon_state.rs mspeed" }
+weapon_check = { rust = "self.arena.actors[{0}].mon.weapon_check", place = true, seen = "crates/nethacked-arena/src/mon_state.rs weapon_check" }
+misc_worn_check = { rust = "self.arena.actors[{0}].mon.misc_worn_check", place = true, seen = "crates/nethacked-arena/src/mon_state.rs misc_worn_check" }
 
 [field."struct obj *"]
 # ItemRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
@@ -290,6 +339,20 @@ rust_type = "ItemClass"
 ordered = false
 seen = "crates/nethacked-types/src/lib.rs ItemClass"
 values = { ILLOBJ_CLASS = "ItemClass::Illegal", WEAPON_CLASS = "ItemClass::Weapon", ARMOR_CLASS = "ItemClass::Armor", RING_CLASS = "ItemClass::Ring", AMULET_CLASS = "ItemClass::Amulet", TOOL_CLASS = "ItemClass::Tool", FOOD_CLASS = "ItemClass::Food", POTION_CLASS = "ItemClass::Potion", SCROLL_CLASS = "ItemClass::Scroll", SPBOOK_CLASS = "ItemClass::Spellbook", WAND_CLASS = "ItemClass::Wand", COIN_CLASS = "ItemClass::Coin", GEM_CLASS = "ItemClass::Gem", ROCK_CLASS = "ItemClass::Rock", BALL_CLASS = "ItemClass::Ball", CHAIN_CLASS = "ItemClass::Chain", VENOM_CLASS = "ItemClass::Venom" }
+
+[enum.m_ap_type]
+# C m_ap_types (include/monst.h:52-55): what a monster's mappearance describes; M_AP_TYPE(mon) masks m_ap_type
+rust_type = "MApType"
+ordered = false
+seen = "crates/nethacked-arena/src/mon_state.rs MApType"
+values = { M_AP_NOTHING = "MApType::Nothing", M_AP_FURNITURE = "MApType::Furniture", M_AP_OBJECT = "MApType::Object", M_AP_MONSTER = "MApType::Monster" }
+
+[enum.article]
+# C ARTICLE_* (include/hack.h:1010-1013): the article x_monnam puts before a name
+rust_type = "Article"
+ordered = false
+seen = "crates/nethacked-i18n/src/monnam.rs Article"
+values = { ARTICLE_NONE = "Article::None", ARTICLE_THE = "Article::The", ARTICLE_A = "Article::A", ARTICLE_YOUR = "Article::Your" }
 
 [enum.hunger]
 # C u.uhs values (include/hack.h:565-571). HungerState runs Starved..Satiated, the

@@ -8,16 +8,6 @@ use crate::grammar::{cap_the, otense, the, vtense};
 use crate::objnam::{doname2, is_plural, mshot_xname, tobjnam, xname, ObjView, Whose};
 use crate::{capitalize_first, tn, Messages};
 
-/// C `mon_nam`: "the straw golem" (a unique monster has no article).
-pub fn mon_nam(name: &str, article: bool, locale: Locale) -> String {
-    let n = tn(name, locale);
-    if locale == Locale::En && article {
-        format!("the {n}")
-    } else {
-        n
-    }
-}
-
 impl Messages {
     /// C `throw_obj` (dothrow.c:245): "You throw 2 daggers.", "You shoot 3
     /// arrows."
@@ -470,10 +460,10 @@ mod tests {
     #[test]
     fn missile_lines_read_as_c() {
         let o = &ObjView::plain("arrow", 1);
-        let golem = mon_nam("straw golem", true, Locale::En);
-        let hit = Messages::missile_hits(o, Some(1), &golem, "!", Locale::En);
+        let golem = "the straw golem";
+        let hit = Messages::missile_hits(o, Some(1), golem, "!", Locale::En);
         assert_eq!(hit, "The 1st arrow hits the straw golem!");
-        let miss = Messages::missile_misses(o, None, &golem, Locale::En);
+        let miss = Messages::missile_misses(o, None, golem, Locale::En);
         assert_eq!(miss, "The arrow misses the straw golem.");
         let shoot = Messages::you_volley(true, 2, o, Locale::En);
         assert_eq!(shoot, "You shoot 2 arrows.");

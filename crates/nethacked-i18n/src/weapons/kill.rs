@@ -2,19 +2,11 @@
 
 use nethacked_types::Locale;
 
-use crate::{capitalize_first, tn, Messages};
-
-/// C `x_monnam` of a pet the hero kills (mon.c:3510): "the poor little dog".
-pub fn poor_pet(name: &str, locale: Locale) -> String {
-    let n = tn(name, locale);
-    match locale {
-        Locale::En => format!("the poor {n}"),
-        Locale::Uk => format!("бідолаха {n}"),
-    }
-}
+use crate::{capitalize_first, Messages};
 
 impl Messages {
-    /// C `xkilled` (mon.c:3506): "You kill the jackal!", "You destroy it!"
+    /// C `xkilled` (mon.c:3506): "You kill the jackal!", "You destroy it!";
+    /// `who` is [`crate::monnam::victim_nam`].
     pub fn you_kill(destroy: bool, who: &str, locale: Locale) -> String {
         match (locale, destroy) {
             (Locale::En, false) => format!("You kill {who}!"),

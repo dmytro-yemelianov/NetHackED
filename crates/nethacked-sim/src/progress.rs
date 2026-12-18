@@ -337,10 +337,12 @@ impl SimulationWorld {
         false
     }
 
-    /// Experience for the hero killing `victim` (C `xkilled` -> `experience`).
+    /// Experience for the hero killing `victim` (C `xkilled` -> `experience`),
+    /// of whose species `nk` have died.
     pub(crate) fn award_kill_experience(
         &mut self,
         victim: &ActorRecord,
+        nk: u32,
         events: &mut Vec<GameEvent>,
     ) {
         let rs = std::sync::Arc::clone(&self.ruleset);
@@ -352,7 +354,7 @@ impl SimulationWorld {
             victim.ac,
             def.speed,
             &def.attacks,
-            def.has_flag("nasty"),
+            nethacked_data::mondata::extra_nasty(def),
             def.id == Some(nethacked_data::MonsterSpeciesId::MAIL_DAEMON),
         );
         // C exper.c experience: `tmp2 == AD_WRAP && ptr->mlet == S_EEL &&
@@ -361,7 +363,11 @@ impl SimulationWorld {
         let wraps = def.attacks.iter().filter(|a| a.ad == DamageType::Wrap);
         let eel = def.glyph == ';' && !self.hero_amphibious();
         let bonus = if eel { 1000 * wraps.count() as u64 } else { 0 };
-        self.gain_experience(exp + bonus, events);
+        let mut tmp = exp + bonus;
+        if victim.mon.mrevived || victim.mon.mcloned {
+            tmp = repeated_kill(tmp, nk);
+        }
+        self.gain_experience(tmp, events);
     }
 
     /// C `Amphibious` (youprop.h): magical breathing from a worn amulet, or
@@ -376,8 +382,24 @@ impl SimulationWorld {
             let id = nethacked_data::MonsterSpeciesId(u16::try_from(f.monster_id).ok()?);
             self.ruleset.monster_by_id(id)
         });
-        breathing || form.is_some_and(|d| d.has_flag("amphibious"))
+        breathing || form.is_some_and(nethacked_data::mondata::amphibious)
     }
+}
+
+/// C `experience`'s discount for "the same monster" killed again: half for
+/// each further score of the species' dead (exper.c:143).
+// C: part of exper.c experience
+fn repeated_kill(mut tmp: u64, mut nk: u32) -> u64 {
+    let (mut i, mut tmp2) = (0, 20);
+    while nk > tmp2 && tmp > 1 {
+        tmp = tmp.div_ceil(2);
+        nk -= tmp2;
+        if i & 1 != 0 {
+            tmp2 += 20;
+        }
+        i += 1;
+    }
+    tmp
 }
 
 /// C `poiseff[]` (attrib.c:283).

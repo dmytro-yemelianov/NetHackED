@@ -4,6 +4,7 @@
 
 use nethacked_arena::ActorRecord;
 use nethacked_core::ac::ArmorSlot;
+use nethacked_i18n::Messages;
 use nethacked_types::AttackType;
 
 use crate::events::GameEvent;
@@ -23,8 +24,8 @@ impl SimulationWorld {
     ) -> u32 {
         if self.can_blnd_hero(magr, aatyp) {
             if !self.blind() {
-                let text = format!("{} blinds you!", super::capitalize(&magr.name));
-                super::say(events, &text);
+                let who = self.mon_nam(magr);
+                super::say(events, &Messages::blinds_you(&who, self.locale));
             }
             let t = &mut self.hero.afflictions.transient;
             t.blinded = t.blinded.saturating_add(dmg);
@@ -49,7 +50,7 @@ impl SimulationWorld {
             | AttackType::Breath => !magr.is_cancelled && !self.resists_blnd_hero(),
             // an object is used, and other objects cannot cause blindness yet
             AttackType::Weapon | AttackType::Spit | AttackType::Passive => false,
-            // not modelled: u.ucreamed, a cream pie on the face (M5)
+            // not modelled: u.ucreamed, a cream pie on the face (M5b)
             AttackType::Engulf => !(self.blindfolded() || self.unaware()),
             // e.g. raven: all ublindf, including lenses, protect, and so
             // does a visor, told by the helmet's look in this game

@@ -14,7 +14,11 @@ use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
 use crate::world::SimulationWorld;
 
+mod checks;
+mod mimic;
 mod weapon_hit;
+
+pub(crate) use checks::Shown;
 
 /// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -122,10 +126,10 @@ impl SimulationWorld {
         let roll = roll.and_then(|id| self.weapon_obj(id));
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
         let target = self.weapon_target(&defender);
-        let target_ac = self.defender_ac(mon, &defender);
+        let target_ac = self.find_mac(mon);
         let tmp = self.find_roll_to_hit(attacker.level, target_ac, roll.as_ref(), &target);
         let dieroll = self.rnd(20);
-        // not modelled: u.uswallow's sure hit (M5)
+        // not modelled: u.uswallow's sure hit (M5b)
         let mhit = attack_hits(dieroll, tmp);
         if mhit && twohits < 2 {
             self.exercise(Attr::Dex, true, events);
@@ -136,7 +140,7 @@ impl SimulationWorld {
 
     /// The outcome of a rolled attack: a miss, or the hit's damage.
     /// Returns whether the target lives. Not modelled: the conduct's
-    /// `weaphit` (M5), the 1 in 25 flight of a badly hurt target
+    /// `weaphit` (M5b), the 1 in 25 flight of a badly hurt target
     /// (`monflee`, M5-22) and a long worm's cut (`cutworm`, cluster U-08).
     // C: uhitm.c known_hitum
     fn known_hitum(
@@ -155,8 +159,8 @@ impl SimulationWorld {
     ) -> bool {
         if !mhit {
             self.push_miss(attacker_id, attacker, defender_id, defender, events);
-            // C missum (uhitm.c:5212-5213): `wakeup(mdef, TRUE)` -> setmangry.
-            self.setmangry(defender_id, events);
+            // C missum (uhitm.c:5212-5213)
+            self.wakeup(defender_id, true, events);
             return true;
         }
         let damage = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
@@ -242,7 +246,7 @@ impl SimulationWorld {
             self.hmon_hitmon_weapon(hmd, obj, mon, events);
         } else {
             // not modelled: hmon_hitmon_potion and hmon_hitmon_misc_obj
-            // (C's weight-based damage of a non-weapon, M5); the engine
+            // (C's weight-based damage of a non-weapon, M5b); the engine
             // rolls the item's die, else rnd(2).
             let die = if mon.big { obj.ldam } else { obj.sdam };
             let die = if die == 0 { 2 } else { die };
@@ -377,8 +381,9 @@ impl SimulationWorld {
 
         let decap = artifact == Some(ArtifactKind::VorpalBlade) && (self.rng.next_u32() % 20) == 0;
         if decap {
+            let who = self.mon_nam(defender);
             events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::vorpal_decapitate(&defender.name, self.locale),
+                text: nethacked_i18n::Messages::vorpal_decapitate(&who, self.locale),
             });
         }
         let lethal = self.land_hit(
@@ -391,9 +396,8 @@ impl SimulationWorld {
             events,
         );
         // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
-        // with `wakeup(mon, TRUE)` -> setmangry.
         if !lethal {
-            self.setmangry(defender_id, events);
+            self.wakeup(defender_id, true, events);
         }
         lethal
     }

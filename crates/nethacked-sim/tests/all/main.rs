@@ -1,0 +1,282 @@
+//! The one test binary of nethacked-sim: a module per file. Run a test by
+//! `cargo test -p nethacked-sim --test all <file>::<test>`.
+
+#![allow(clippy::duplicate_mod)] // each module takes the shared files of support/ by its own `#[path]`
+
+mod accessory_tests;
+mod actor_identity_tests;
+mod actor_sex_tests;
+mod adjust_tests;
+mod affliction_timer_tests;
+mod appraisal_tests;
+mod attribute_tests;
+mod b1_pre_backfire_tests;
+mod belongings_tests;
+mod blessing_tests;
+mod by_use_tests;
+mod by_zap_tests;
+mod choice_tests;
+mod corpse_birth_tests;
+mod corpse_lifecycle_tests;
+mod corpse_recipe_attachment;
+mod corpse_revival_tests;
+mod corpse_transfer_tests;
+mod creation_sites_tests;
+mod death_tests;
+mod discover_tests;
+mod discoveries_tests;
+mod dochug_tests;
+mod dogmove_tests;
+mod door_diagonal_tests;
+mod drop_line_tests;
+mod encumbrance_tests;
+mod end_tests;
+mod eq02_amulet_slot_tests;
+mod eq03_zap_halfphys_tests;
+mod equipment_occupation_tests;
+mod exercise_status_tests;
+mod find_tests;
+mod gr1_ident_tests;
+mod gr2_unicorn_tests;
+mod gr3_kill_line_tests;
+mod growth_tests;
+mod hard_book_tests;
+mod he02_zap_exercise_tests;
+mod hero_armor_ac_tests;
+mod hero_attribute_damage_tests;
+mod hero_attribute_hit_tests;
+mod hero_capacity_tests;
+mod hero_weapon_damage_tests;
+mod hunger_tests;
+mod ice_box_tests;
+mod identify_scroll_tests;
+mod integrity_tests;
+mod invent_show_tests;
+mod item_definition_identity_tests;
+mod item_initialization_tests;
+mod killer_names;
+mod kit_tests;
+mod level_persistence_tests;
+mod look_lines_tests;
+mod m4_gate1;
+mod m4_seams;
+mod m4_seams_wave2;
+mod m5_gate1;
+mod m5_i1_wand_ports_tests;
+mod m5_i2_owner_commands_tests;
+mod m5_i2_wand_fallibility_tests;
+mod m5_i2_wand_owner_tests;
+mod m5_i2_wand_shared_tests;
+mod m5_i3_lifetime_tests;
+mod m5_i4_extension_tests;
+mod m5_seams;
+mod makemon_tests;
+mod map_object_tests;
+mod mgear_tests;
+mod mkobj_tests;
+mod mksobj_tests;
+mod monnam_tests;
+mod monster_attack_tests;
+mod monster_creation_wand_tests;
+mod monster_energy_tests;
+mod monster_generation_tests;
+mod monster_group_tests;
+mod monster_hp_tests;
+mod mpickup_tests;
+mod mwield_tests;
+mod naming_tests;
+mod natural_hp_regeneration_tests;
+mod no_true_names_tests;
+mod o_init_tests;
+mod object_timer_tests;
+mod objnam_forms_tests;
+mod objnam_tests;
+mod observe_tests;
+mod occupation_tests;
+mod oracle_attributes;
+mod oracle_dice;
+mod oracle_door;
+mod oracle_experience;
+mod oracle_loader;
+mod oracle_turns;
+mod owner_persistence_tests;
+mod pager_tests;
+mod peacefulness_tests;
+mod pickup_tests;
+mod pile_order_tests;
+mod placement_tests;
+mod postmov_tests;
+mod prop_effects_tests;
+mod props_tests;
+mod purse_tests;
+mod reach_tests;
+mod reachability_tests;
+mod review_props_tests;
+mod review_theft_tests;
+mod review_wear_tests;
+mod ring_bonus_tests;
+mod round_tests;
+mod ruleset_world_tests;
+mod save_load_tests;
+mod saved_monster_traits_tests;
+mod see_nearby_tests;
+mod selected_wand_tests;
+mod shape_tests;
+mod sight_tests;
+mod simulation_tests;
+mod skills_tests;
+mod sortloot_tests;
+mod stacks_tests;
+mod step_tests;
+mod swap_tests;
+mod t19_json_tests;
+mod tame_tests;
+mod target_tests;
+mod throw_slip_tests;
+mod throw_tests;
+mod travel_tests;
+mod wake_tests;
+mod wand_billing_tests;
+mod wand_lifetime_tests;
+mod wand_of_nothing_recharge;
+mod weapons_repair_tests;
+mod wear_tests;
+mod wield_tests;
+mod wish_parse_tests;
+mod wish_tests;
+mod worn_property_tests;
+mod worn_tests;
+
+/// A file of this folder that no `mod` line names is not built: its tests never run.
+/// A `mod` line in a comment, or with a `cfg` that is false, or a file whose top carries
+/// `#![cfg(..)]`, builds nothing either.
+// F131, GR8-5
+fn strip_comments(src: &str) -> String {
+    let mut out = String::new();
+    let (mut chars, mut depth) = (src.chars().peekable(), 0);
+    while let Some(c) = chars.next() {
+        match (c, chars.peek()) {
+            ('/', Some('*')) => {
+                chars.next();
+                depth += 1;
+            }
+            ('*', Some('/')) if depth > 0 => {
+                chars.next();
+                depth -= 1;
+            }
+            ('/', Some('/')) if depth == 0 => while chars.next_if(|&c| c != '\n').is_some() {},
+            (c, _) if depth == 0 => out.push(c),
+            ('\n', _) => out.push('\n'),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// True when `attrs` holds a `cfg` or `cfg_attr` other than `cfg(test)` and a feature of the crate.
+fn has_false_cfg(attrs: &str, features: &[String]) -> bool {
+    let mut rest: String = attrs.split_whitespace().collect();
+    rest = rest.replace("cfg(test)", "");
+    for f in features {
+        rest = rest.replace(&format!("cfg(feature=\"{f}\")"), "");
+    }
+    rest.contains("cfg")
+}
+
+/// The stems of `files` ((stem, text) pairs) that `main` does not build.
+fn unbuilt_stems(main: &str, files: &[(String, String)], features: &[String]) -> Vec<String> {
+    let main = strip_comments(main);
+    files
+        .iter()
+        .filter(|(stem, text)| {
+            let line = format!("mod {stem};");
+            // the attributes of a `mod` line: what lies between it and the statement before it
+            let named = main.match_indices(&line).any(|(at, _)| {
+                let before = &main[..at];
+                before.chars().next_back().is_none_or(char::is_whitespace) && {
+                    let start = before.rfind([';', '}']).map_or(0, |k| k + 1);
+                    !has_false_cfg(&before[start..], features)
+                }
+            });
+            let top = strip_comments(text);
+            let inner: String = top
+                .lines()
+                .filter(|l| l.trim_start().starts_with("#!["))
+                .collect();
+            !named || has_false_cfg(&inner, features)
+        })
+        .map(|(stem, _)| stem.clone())
+        .collect()
+}
+
+#[test]
+fn every_test_file_is_named_by_a_mod_line() {
+    let main = include_str!("main.rs");
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/all");
+    let files: Vec<(String, String)> = std::fs::read_dir(dir)
+        .expect("the test folder")
+        .filter_map(|e| Some(e.ok()?.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "rs"))
+        .filter_map(|p| {
+            Some((
+                p.file_stem()?.to_str()?.to_string(),
+                std::fs::read_to_string(&p).ok()?,
+            ))
+        })
+        .filter(|(stem, _)| stem != "main")
+        .collect();
+    let features: Vec<String> = include_str!("../../Cargo.toml")
+        .split("[features]")
+        .nth(1)
+        .unwrap_or("")
+        .lines()
+        .skip(1)
+        .take_while(|l| !l.starts_with('['))
+        .filter_map(|l| Some(l.split('=').next()?.trim().to_string()))
+        .filter(|f| !f.is_empty())
+        .collect();
+    let missing = unbuilt_stems(main, &files, &features);
+    assert!(
+        missing.is_empty(),
+        "no live `mod` line in main.rs, or a false cfg at the top of the file, for: {missing:?}"
+    );
+}
+
+#[test]
+fn the_f131_check_sees_a_mod_line_that_builds_nothing() {
+    let feat = vec!["owner-runtime".to_string()];
+    let f = |t: &str| vec![("a".to_string(), t.to_string())];
+    assert!(unbuilt_stems("mod a;\n", &f(""), &feat).is_empty());
+    assert!(unbuilt_stems("#[cfg(test)]\nmod a;\n", &f(""), &feat).is_empty());
+    assert!(unbuilt_stems("#![cfg(test)]\nmod a;\n", &f("#![cfg(test)]\n"), &feat).is_empty());
+    assert_eq!(unbuilt_stems("mod b;\n", &f(""), &feat), ["a"]);
+    assert_eq!(unbuilt_stems("// mod a;\n", &f(""), &feat), ["a"]);
+    assert_eq!(unbuilt_stems("/* mod a;\n*/\n", &f(""), &feat), ["a"]);
+    assert_eq!(
+        unbuilt_stems("#[cfg(any())]\nmod a;\n", &f(""), &feat),
+        ["a"]
+    );
+    assert_eq!(
+        unbuilt_stems("#[cfg(any())] mod a;\n", &f(""), &feat),
+        ["a"]
+    );
+    assert_eq!(
+        unbuilt_stems(
+            "mod a;\n",
+            &f("// c\n#![cfg(any())]\n#[test]\nfn t() {}\n"),
+            &feat
+        ),
+        ["a"]
+    );
+    assert!(unbuilt_stems("mod a;\n", &f("// #![cfg(any())]\n"), &feat).is_empty());
+    assert!(unbuilt_stems(
+        "#[cfg(feature = \"owner-runtime\")]\nmod a;\n",
+        &f("#![cfg(feature = \"owner-runtime\")]\n"),
+        &feat
+    )
+    .is_empty());
+    assert_eq!(
+        unbuilt_stems("mod a;\n", &f("#![cfg(feature = \"nope\")]\n"), &feat),
+        ["a"]
+    );
+}

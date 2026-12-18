@@ -1,0 +1,6 @@
+; names: the strings of x_monnam and C's wrappers for ten staged monsters (the
+; driver stages them: seen, unseen, named, invisible, saddled, tame, peaceful,
+; unique, a mimic posing as a boulder, a mimic posing as a monster)
+@table names
+setup
+table names 12,5 27,5 14,4 14,6 16,5 10,7 18,7 12,8 9,3 19,3

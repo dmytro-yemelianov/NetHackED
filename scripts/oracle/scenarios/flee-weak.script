@@ -1,0 +1,22 @@
+; flee-weak: monsters hit by the hero while below half their hit points flee, one hit in 25
+; (uhitm.c:624-628 monflee after hmon): a gnome lord, a hill orc and a jackal with 3000 of 9000 hit
+; points stand next to her, a dwarf at full strength further off. (C has no rule "1 hit point flees":
+; distfleeck, monmove.c:532, flees only from scary squares, light and a sanctuary.)
+@want mflee=1
+@retry 12
+@turns
+@calls m_move onscary mfndpos
+@cap 800
+@timeout 60
+setup
+probe
+log on
+monset gnome_lord hpmax 9000
+monset hill_orc hpmax 9000
+monset jackal hpmax 9000
+monset gnome_lord hp 3000
+monset hill_orc hp 3000
+monset jackal hp 3000
+repeat 25 keys FlFuFn
+log off
+probe
