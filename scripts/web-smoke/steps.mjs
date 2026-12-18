@@ -15,6 +15,19 @@ export async function steps({ key, type, screen, js }) {
   await must('C m asks the name', /What do you want to call the little dog\?/); await type('Rex'); await key('Enter');
   await key(';'); await key(dir); await key('.'); await must('the pet has its name', /tame little dog called Rex/);
   await key('C'); await key('m'); await key('.'); await must('the hero cannot be renamed', /cannot be renamed/);
+  // a closed door (a mimic posing as one: the page has no way to stage terrain) and a sleeping newt, staged
+  // in dev mode (?dev=1) on the first free squares east and west of the hero
+  const staged = await js(`(async () => { const { state } = await import('./state.js'); const tried = [];
+    for (const [a, b] of [[3, -3], [2, -2], [4, -4], [3, -2], [2, -3], [5, -5]]) {
+      const r = state.session.step('stage', JSON.stringify({ monsters: [{ name: 'giant mimic', dx: a, dy: 0, disguise: 'closed door' }, { name: 'newt', dx: b, dy: 0, sleeping: true, peaceful: true }] }));
+      tried.push(r); if (!/error/.test(r)) return [a, b]; } return tried; })()`);
+  console.log(Array.isArray(staged) && typeof staged[0] === 'number' ? 'ok  ' : 'FAIL', 'staged a door and a sleeper', JSON.stringify(staged));
+  if (!(Array.isArray(staged) && typeof staged[0] === 'number')) { process.exitCode = 1; return; }
+  const [door, sleeper] = staged;
+  const farlook = async (n) => { await key(';'); for (let i = 0; i < Math.abs(n); i++) await key(n > 0 ? 'l' : 'h'); await key('.'); };
+  await farlook(door); await must('the door is closed', /closed door/);
+  await farlook(sleeper); await must('the newt sleeps', /peaceful newt/);
+  await screen('the door and the sleeper');
   await key('i'); await must('inventory', /Weapons[\s\S]*a \+1 spear/); await key('Escape');
   await key('d'); await must('drop asks', /What do you want to drop\?/); await key('a'); await must('dropped', /You drop/);
   await key(','); await must('picked up', /a - a \+1 spear/);

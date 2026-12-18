@@ -27,6 +27,8 @@ mod cursor;
 mod endgame;
 #[cfg(test)]
 mod flow_tests;
+#[cfg(test)]
+mod headless_tests;
 mod input;
 mod keys;
 mod modals;

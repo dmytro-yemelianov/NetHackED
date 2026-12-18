@@ -41,4 +41,4 @@ for _ in $(seq 1 50); do
   sleep 0.1
 done
 echo "web-smoke: $dir on 127.0.0.1:$port, $chrome"
-CHROME="$chrome" node scripts/web-smoke/smoke.mjs "http://127.0.0.1:$port/index.html" ${shot:+"$shot"}
+CHROME="$chrome" node scripts/web-smoke/smoke.mjs "http://127.0.0.1:$port/index.html?dev=1" ${shot:+"$shot"}

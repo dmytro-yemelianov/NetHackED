@@ -250,7 +250,7 @@ fn shown_glyph(world: &SimulationWorld, id: ActorId, m: &ActorRecord) -> Shown {
         Some((glyph, kind)) => (glyph, false, kind),
         None => (
             def_glyph(rules.monster_for_actor(m)),
-            m.is_tame || m.tameness > 0,
+            (m.is_tame || m.tameness > 0) && !world.hallucination(), // C: display.c:599
             CellKind::Monster,
         ),
     }
