@@ -143,11 +143,20 @@ fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> (String, String) {
     (text, String::new())
 }
 
-/// C `pager.c lookat` for the map symbol a mimic shows at `c`.
+/// C `pager.c lookat` for the map symbol a mimic shows at `c`, in sight or
+/// remembered; an altar has the god of `altarmask_at`.
 fn mimic_terrain(w: &SimulationWorld, c: Coord) -> Option<String> {
-    let (ap, sym) = w.disguise_shown(w.actor_at(c)?)?;
+    let mon = w.actor_at(c)?;
+    let (ap, sym) = w.disguise_shown(mon)?;
     let sym = (ap == MApType::Furniture).then_some(sym as usize)?;
-    Some(t_explain(MAP_SYMS.get(sym)?.explain, w.locale))
+    let en = match sym {
+        S_altar => {
+            let (align, high) = w.mimic_altar(mon);
+            altar(align, high)
+        }
+        _ => MAP_SYMS.get(sym)?.explain,
+    };
+    Some(t_explain(en, w.locale))
 }
 
 /// C `pager.c self_lookat`, without the race (not kept by the world).
@@ -197,6 +206,8 @@ fn remembered_lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
     let glyph = Some((cell.ch, cell.color));
     if let Some(object) = w.look_at_object(c) {
         object
+    } else if let Some(furniture) = mimic_terrain(w, c) {
+        furniture
     } else if w.trap_glyph(c) == glyph {
         trap_lookat(w, c)
     } else if Some(w.terrain_glyph(c)) == glyph {

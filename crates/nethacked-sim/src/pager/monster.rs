@@ -7,7 +7,7 @@ use nethacked_data::mondata::{ceiling_hider, digests, hides_under, is_hider};
 use nethacked_i18n::monnam::look::{Attitude, Held, Hidden, MonsterLook, SeenBy, Still};
 use nethacked_i18n::monnam::{distant_monnam, mon_nam, Article};
 use nethacked_i18n::{an, objnam, Messages};
-use nethacked_types::{Coord, Locale, TrapState, TrapType};
+use nethacked_types::{Alignment, Coord, Locale, TrapState, TrapType};
 
 use crate::makemon::STRAT_WAITMASK;
 use crate::mdeath::sticks;
@@ -23,22 +23,49 @@ use crate::world::SimulationWorld;
 /// C `MONSEEN_WARNMON` (vision.h:71): by a warning of its kind.
 const MONSEEN_WARNMON: u32 = 0x0040;
 
+/// C `AM_CHAOTIC`, `AM_NEUTRAL`, `AM_LAWFUL`, `AM_MASK` and `AM_SANCTUM`
+/// (align.h): the bits of an altar's mask.
+const AM_CHAOTIC: i32 = 0x01;
+const AM_NEUTRAL: i32 = 0x02;
+const AM_LAWFUL: i32 = 0x04;
+const AM_MASK: i32 = 0x07;
+const AM_SANCTUM: i32 = 0x10;
+
 impl SimulationWorld {
-    /// What a mimic that the hero spots poses as on the map: the disguise
-    /// and its C index (a map symbol, an `otyp`, a species). `None` where
-    /// the map draws the monster itself, also for a mimic she senses.
+    /// What a mimic poses as on the map: the disguise and its C index (a map
+    /// symbol, an `otyp`, a species). `None` where the map draws the monster
+    /// itself, also for a mimic she senses, or what lies at its square, as
+    /// for a mimic she does not see (C `PHYSICALLY_SEEN`).
     // C: display.c display_monster (`sensed`), display.h glyph_at
     pub fn disguise_shown(&self, mon: ActorId) -> Option<(MApType, u32)> {
         let m = &self.arena.actors[mon];
         let look = m.mon.mappearance;
+        let furniture = m.mon.m_ap_type == MApType::Furniture;
         match self.glyph_at(m.coord) {
-            Shown::Cmap(_) if m.mon.m_ap_type == MApType::Furniture => {
+            // the mimic's symbol, not that of the terrain under it
+            Shown::Cmap(sym) if furniture && sym == look as usize => {
                 Some((MApType::Furniture, look))
             }
             Shown::Object(None) => Some((MApType::Object, look)),
             Shown::Monster(Some(_)) => Some((MApType::Monster, look)),
             _ => None,
         }
+    }
+
+    /// The god of the altar a mimic poses as, and whether it is a high altar:
+    /// C `Amask2align(altarmask_at(x, y) & AM_MASK)` and `AM_SANCTUM`, of
+    /// the mimic's `MCORPSENM`; unaligned without one.
+    // C: pray.c altarmask_at; align.h Amask2align
+    pub fn mimic_altar(&self, mon: ActorId) -> (Alignment, bool) {
+        let amsk = self.arena.actors[mon].mon.mcorpsenm.unwrap_or(0);
+        let align = match amsk & AM_MASK {
+            AM_CHAOTIC => Alignment::Chaotic,
+            AM_NEUTRAL => Alignment::Neutral,
+            AM_LAWFUL => Alignment::Lawful,
+            // not modelled: a mask of two gods, which set_mimic_sym never makes
+            _ => Alignment::Unaligned,
+        };
+        (align, amsk & AM_SANCTUM != 0)
     }
 
     /// C `lookat(x, y, buf, monbuf)` of a square that shows a creature other

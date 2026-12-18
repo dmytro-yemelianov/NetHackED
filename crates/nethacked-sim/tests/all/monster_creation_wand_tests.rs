@@ -590,7 +590,7 @@ fn noncanonical_removals_preserve_new_actor_ids_full_canonical_save_and_native_c
     let four = direct.arena.spawn_actor(dummy);
     direct.arena.actors.remove(four);
     direct.arena.actors.remove(two);
-    let live = direct.arena.actors[three].clone();
+    let mut live = direct.arena.actors[three].clone();
     let mut restored = load(&direct);
     assert_eq!(save(&direct), save(&restored));
     assert_eq!(direct.rng, restored.rng);
@@ -606,6 +606,7 @@ fn noncanonical_removals_preserve_new_actor_ids_full_canonical_save_and_native_c
     allocations(&mut oracle, 3, &direct);
     zap(&mut direct);
     zap(&mut restored);
+    live.mon.meverseen = true; // drawn in sight (display.c display_monster)
     assert_eq!(direct.arena.actors[three], live);
     assert_eq!(restored.arena.actors[three], live);
     let created: Vec<_> = actors(&direct)

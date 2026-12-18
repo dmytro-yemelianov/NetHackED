@@ -1,7 +1,8 @@
 //! Map memory: what the hero has seen of the current level.
 //!
 //! A seen cell remembers its top object, else a seen trap, else its terrain
-//! (C `display.c` `_map_location`). Monsters are not remembered. The memory
+//! (C `display.c` `_map_location`). Monsters are not remembered, but what a
+//! mimic in sight poses as is (`display_monster`). The memory
 //! lives on the level, so it leaves and returns with it.
 //!
 //! What the hero sees up close, on the map or as she walks past it, she has
@@ -9,9 +10,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
-use nethacked_data::symbols::cmap::*;
-use nethacked_data::{map_glyph, monster_color, ItemKindId as K, NO_COLOR};
+use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MApType};
+use nethacked_data::symbols::{cmap::*, MAP_SYMS};
+use nethacked_data::{map_glyph, monster_color, ItemKindId as K, ObjIdx, NO_COLOR};
 use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapState, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
@@ -39,26 +40,70 @@ impl SimulationWorld {
         self.level.memory.get(&c).copied()
     }
 
-    /// Remember every cell the hero sees now.
-    // C: display.c _map_location
+    /// Remember every cell the hero sees now; where she sees a mimic, what
+    /// it poses as. A monster drawn as itself has been seen (`meverseen`).
+    // C: display.c _map_location, display_monster
     pub fn update_memory(&mut self) {
         let (seen, spotted) = self.compute_perception();
+        let mut disguises = HashMap::new();
         // a monster shown in sight wipes the 'I' there (C newsym)
         for id in spotted {
+            if id != self.player_id {
+                self.shows_up(id); // display_monster: one drawn as itself is seen
+            }
             let at = self.arena.actors[id].coord;
             if seen.contains(&at) {
                 self.level.remembered_unseen.remove(&at);
+                disguises.extend(self.disguise_in_sight(id).map(|glyph| (at, glyph)));
             }
         }
         self.specify_near_generics(&seen);
         let objects = self.floor_object_glyphs();
         for c in seen {
-            let glyph = objects
+            let glyph = disguises
                 .get(&c)
+                .or_else(|| objects.get(&c))
                 .copied()
                 .or_else(|| self.trap_glyph(c))
                 .unwrap_or_else(|| self.terrain_glyph(c));
             self.level.memory.insert(c, glyph);
+        }
+    }
+
+    /// What a mimic in sight leaves in the hero's memory: its disguise, also
+    /// while she senses what it is; nothing where she only detects it (C
+    /// `DETECTED`).
+    // not modelled: Warn_of_mon (M7); while she hallucinates, a random
+    // object (M7, as for the objects she remembers)
+    // C: display.c display_monster (`PHYSICALLY_SEEN`)
+    fn disguise_in_sight(&self, mon: ActorId) -> Option<(char, u8)> {
+        let m = &self.arena.actors[mon];
+        let see_it = self.canseemon(m) || self.tp_sensemon(m);
+        see_it.then(|| self.disguise_glyph(mon)).flatten()
+    }
+
+    /// The symbol and colour of what a mimic poses as on the map: a map
+    /// symbol, or an object (the strange object `]`, `objects[0]` of colour
+    /// 0, for `otyp` 0). `None` for a monster that poses as none, or as a
+    /// monster.
+    // not modelled: the generic look of a potion far away and the colour of
+    // a corpse's species (display.c map_object, obj_to_glyph)
+    // C: display.c display_monster
+    pub fn disguise_glyph(&self, mon: ActorId) -> Option<(char, u8)> {
+        let m = &self.arena.actors[mon].mon;
+        let look = m.mappearance;
+        match m.m_ap_type {
+            MApType::Furniture => MAP_SYMS
+                .get(look as usize)
+                .map(|_| map_glyph(look as usize)),
+            MApType::Object => {
+                let idx = u16::try_from(look).ok().and_then(ObjIdx::from_c_otyp);
+                Some(match idx.filter(|idx| idx.kind().is_some()) {
+                    Some(idx) => (self.objects.row(idx).class.symbol(), self.oc_color_at(idx)),
+                    None => (']', 0),
+                })
+            }
+            MApType::Monster | MApType::Nothing => None,
         }
     }
 

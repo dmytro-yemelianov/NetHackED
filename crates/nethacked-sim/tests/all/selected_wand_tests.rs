@@ -765,6 +765,7 @@ fn canonical_and_custom_display_renames_keep_owned_effects_and_witnesses() {
             b.step_player_action(action)
         );
         assert_eq!(a.rng, b.rng);
+        witness.mon.meverseen = true; // drawn in sight (display.c display_monster)
         assert_eq!(a.arena.actors[target], witness);
         assert_eq!(a.arena.items[id].enchantment, 1);
         assert_eq!(a.arena.actors.len(), if custom { 2 } else { 3 });

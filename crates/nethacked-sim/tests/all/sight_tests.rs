@@ -556,3 +556,20 @@ fn a_step_gives_the_view_of_the_new_square() {
     assert_eq!(key.hero, at(4, 4));
     assert!(w.cansee(at(5, 5)) && !w.cansee(at(2, 4)));
 }
+
+/// GR8-14: display.c:620 display_monster sets `meverseen` of a monster it
+/// draws as itself (muse.c:261 reads it); a mimic drawn as its disguise
+/// and a monster she does not see stay unseen. Molds never move.
+#[test]
+fn a_monster_drawn_in_sight_has_been_seen() {
+    let mut w = open_floor(20, 9, true, at(3, 4));
+    let mold = spawn(&mut w, Pm::BROWN_MOLD, at(9, 4));
+    let unseen = spawn(&mut w, Pm::BROWN_MOLD, at(9, 6));
+    w.arena.actors[unseen].mon.minvis = true;
+    let mimic = spawn(&mut w, Pm::GIANT_MIMIC, at(9, 2));
+    let m = &mut w.arena.actors[mimic].mon;
+    (m.m_ap_type, m.mappearance) = (MApType::Furniture, S_vcdoor as u32);
+    w.step_player_action(ActionAst::Search);
+    let seen = |id: ActorId| w.arena.actors[id].mon.meverseen;
+    assert!(seen(mold) && !seen(unseen) && !seen(mimic));
+}

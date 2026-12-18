@@ -422,7 +422,6 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
         DiffKind::Message if text.contains(" misses") => Some("the lines of mattacku (M5b)"),
         DiffKind::Message if text.contains(" wields ") => Some("mon_wield_item of thrwmu (M5b)"),
         DiffKind::Mon if text.contains("weapon_check") => Some("mon_wield_item of mattacku (M5b)"),
-        DiffKind::Mon if text.contains("meverseen") => Some("display_monster of the view (S1)"),
         _ => None,
     }
 }
