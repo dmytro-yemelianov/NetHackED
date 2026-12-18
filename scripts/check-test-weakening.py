@@ -11,6 +11,8 @@ For each commit in base..head (head defaults to HEAD), in `*.rs` files, it finds
   - a new `#[ignore` (also `cfg_attr(.., ignore)`), a new `#[should_panic` or `#[cfg(..)]` on a test,
   - an assert removed from a helper fn of a test file,
   - the same, when a test is moved to another file and emptied (asserts count across files),
+  - (a test that loses its `#[test]` is gone, whatever now has its name; a removed assert is
+    excused only by the same assert in a test or in a helper a test calls, not in dead code)
   - an `assert*!` / `prop_assert*!` of a test function that is removed or turned into a comment,
   - an `assert_eq!` / `assert_ne!` of a test function whose expected side (second argument)
     changed.
@@ -152,6 +154,7 @@ def parse(src):
             "attrs": attr_list(code[m.start(1):m.end(1)]),
             "asserts": asserts,
             "span": (open_, close),
+            "idents": set(re.findall(r"\w+", body_code)),
         })
     return out, comments, code
 
@@ -224,18 +227,34 @@ def pair_up(olds, news):
     pairs, nmap = [], {key(x): x for x in news}
     rest_o = []
     for o in olds:
-        n = nmap.pop(key(o), None)
-        if n: pairs.append((o, n))
+        n = nmap.get(key(o))
+        if n and o[3]["test"] and not n[3]["test"]:
+            n = None  # the test lost its `#[test]`: it is gone, whatever now has its name
+        if n:
+            del nmap[key(o)]; pairs.append((o, n))
         else: rest_o.append(o)
     rest_n = list(nmap.values())
     gone = []
     for o in rest_o:
-        n = next((x for x in rest_n if x[1] == o[1] and x[3]["test"] == o[3]["test"]), None)
+        n = next((x for x in rest_n if x[1] == o[1] and x[3]["test"] == o[3]["test"]), None)  # a helper of the name does not excuse a test
         if n:
             rest_n.remove(n); pairs.append((o, n))
         else:
             gone.append(o)
     return pairs, gone, rest_n
+
+
+def live_names(news):
+    """Names of the fns a test reaches: the tests' own, and the helpers they call, over any depth."""
+    by_name = {}
+    for _, nm, _, e in news:
+        by_name.setdefault(nm, []).append(e)
+    seen, todo = set(), [e for es in by_name.values() for e in es if e["test"]]
+    while todo:
+        for ident in todo.pop()["idents"]:
+            if ident not in seen and ident in by_name:
+                seen.add(ident); todo += by_name[ident]
+    return seen
 
 
 def check_files(files, old_of, new_of):
@@ -254,7 +273,7 @@ def check_files(files, old_of, new_of):
             found += [(np, *f, None) for f in attr_findings(o, n, name)]
         f, pool = compare_asserts(o, n, name, srcs[np])
         found += [(op, *x) for x in f]
-        surplus += pool
+        surplus += [(p, n) for p in pool]
     for path, name, _, e in gone:
         if e["test"]:
             found.append((path, e["line"], name, "test is gone", None))
@@ -263,7 +282,9 @@ def check_files(files, old_of, new_of):
     for path, name, _, e in added:
         if e["test"]:
             found += [(path, *f, None) for f in attr_findings(None, e, name)]
-        surplus += e["asserts"]
+        surplus += [(p, e) for p in e["asserts"]]
+    live = live_names(news)  # an assert parked in a helper no test calls excuses nothing
+    surplus = [p for p, e in surplus if e["test"] or any(x[1] in live and x[3] is e for x in news)]
     out = []
     for path, line, name, what, key in found:
         hit = next((p for p in surplus if key and p[0] == key), None)
