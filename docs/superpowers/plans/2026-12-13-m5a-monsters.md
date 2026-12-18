@@ -749,15 +749,24 @@ Written at gate 2 from the C sheets and the handoffs of wave 2. The lanes `turn`
 - [ ] The screen draws C's `I` (GLYPH_INVISIBLE) where the level remembers an unseen monster, in `crates/nethacked-agent/src/screen.rs` (the handoff of V3 and A1), so `;` on it names the remembered, unseen creature; a test in `crates/nethacked-agent/tests/`.
 - **Tests:** in `crates/nethacked-agent/tests/`, one for each step; `scripts/plan/api_map.py --flow Call` lists every arm.
 
-### Task T3: The terminal (Sonnet, lane `terminal`, after A2's commit) and Task B1: The page (Sonnet, lane `browser`, after A2's commit)
+### Task T3: The terminal (Sonnet, lane `terminal`, after A2's commit)
 
-**Files:** T3: `crates/nethacked-tui/src/` and its tests. B1: `web/play/`, `crates/nethacked-wasm/src/`, `scripts/web-smoke/steps.mjs`.
+**Files:** `crates/nethacked-tui/src/` and its tests.
 
 - [ ] A tame monster is drawn as C's `hilite_pet` draws it (an inverse or underlined glyph, as the terminal can); the remembered `I`; a disguised monster as its disguise.
-- [ ] The pet's choice at a new game: T3 a command-line argument `--pet dog|cat|horse|none|random`; B1 a row of the new-game form. Both default to C's choice.
+- [ ] The pet's choice at a new game: a command-line argument `--pet dog|cat|horse|none|random`, by default C's choice.
 - [ ] `C` and `#name` with the engine's prompt and refusals.
-- [ ] B1: `scripts/web-smoke.sh` gains steps for the pet and for naming it. Every browser run is `--headless=new` with its own `--user-data-dir`; never a window, never the owner's Chrome.
-- **Tests:** T3 `flow_tests.rs` (a tame monster's glyph, `--pet none`, naming); B1 the page tests and the smoke test.
+- **Tests:** `flow_tests.rs` (a tame monster's glyph, `--pet none`, naming).
+
+### Task B1: The page (Sonnet, lane `browser`, after A2's commit)
+
+**Files:** `web/play/`, `crates/nethacked-wasm/src/`, `scripts/web-smoke/steps.mjs`.
+
+- [ ] A tame monster is drawn as C's `hilite_pet` draws it (an inverse or underlined glyph, as the page can); the remembered `I`; a disguised monster as its disguise.
+- [ ] The pet's choice at a new game: a row of the new-game form, by default C's choice.
+- [ ] `C` and `#name` with the engine's prompt and refusals.
+- [ ] `scripts/web-smoke.sh` gains steps for the pet and for naming it. Every browser run is `--headless=new` with its own `--user-data-dir`; never a window, never the owner's Chrome.
+- **Tests:** the page tests and the smoke test.
 
 ### Task Z1: Cleanup (Sonnet, lane `sim`)
 
