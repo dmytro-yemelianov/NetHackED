@@ -47,7 +47,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | K4 | main | Sonnet | todo |  | one test binary for the engine, at gate 3 (K3 measured: a rebuild 13 s -> 2.7 s) |
 | Q1 | oracle | Sonnet | done | 4ff312b8 | the kit after the gate 1 review: F107 and eight GR5 rows closed, three scenes and `death-vampire` recorded again; merged (5208533a); 3.88 dollars. The three scenes replay 0, 0 and 1 calls until M5b and M6 |
 | Q2 | turn | Opus | done | 834b5045 | the engine after the gate 1 review: twelve GR5 rows and `pick_nasty` (F103); merged (29dacd2f); 7.70 dollars. GR5-9 has no test |
-| Q3 | oracle | Sonnet | running |  | what the repairs left: the loader merges a monster's line (F128), the plural verb (F129), the page tests in `check-all.sh` (F123) |
+| Q3 | oracle | Sonnet | done | 485354b2 | what the repairs left: the loader replaces a monster's whole line (F128), the plural verb by the flag (F129), the page flow tests are the last step of `check-all.sh` (F123); merged (136c3619); 0.76 dollars. A skip for a missing tool still stamps (F130) |
 | Gate 3 |  |  | todo |  |  |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
 
