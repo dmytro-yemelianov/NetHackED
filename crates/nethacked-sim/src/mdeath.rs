@@ -13,5 +13,6 @@ mod vampire;
 mod xkilled;
 
 pub use die::KilledHow;
+pub(crate) use shape::sticks;
 pub use shape::{NC_SHOW_MSG, NC_VIA_WAND_OR_SPELL, NO_NC_FLAGS};
 pub use xkilled::{XKILL_GIVEMSG, XKILL_NOCONDUCT, XKILL_NOCORPSE, XKILL_NOMSG};

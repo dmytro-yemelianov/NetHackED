@@ -38,6 +38,23 @@ impl Messages {
         }
     }
 
+    /// The row of `docallcmd`'s menu that names a monster (do_name.c:525).
+    pub fn name_a_monster(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "a monster",
+            Locale::Uk => "монстра",
+        }
+    }
+
+    /// `do_mgivenname`'s goal (do_name.c:213) in `getpos`'s line
+    /// (getpos.c:861).
+    pub fn move_cursor_to_monster(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Move cursor to the monster you want to name:",
+            Locale::Uk => "Наведіть курсор на монстра, якого хочете назвати:",
+        }
+    }
+
     /// `do_mgivenname`'s question (do_name.c:250).
     pub fn name_monster(who: &str, locale: Locale) -> String {
         match locale {

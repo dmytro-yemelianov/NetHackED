@@ -17,8 +17,9 @@ impl SimulationWorld {
     /// C `wakeup(mtmp, via_attack)` (mon.c:4333): `mon` wakes with its line,
     /// a disguise that is not a monster's drops, its meal ends; after an
     /// attack one that slept growls, and it is angry.
-    // not modelled: `context.forcefight` that finds a hider (V3); a priest
-    // in his temple and a shopkeeper who pursue the hero (M5c)
+    // not modelled: `context.forcefight` that finds a hider (the engine keeps
+    // no forcefight flag); a priest in his temple and a shopkeeper who
+    // pursue the hero (M5c)
     // C: mon.c wakeup
     pub fn wakeup(&mut self, mon: ActorId, via_attack: bool, events: &mut Vec<GameEvent>) {
         let was_sleeping = self.arena.actors[mon].mon.msleeping;
@@ -116,6 +117,7 @@ impl SimulationWorld {
         if blocker && !self.does_block(at) {
             self.unblock_point(at);
         }
+        self.shows_up(mon); // newsym
     }
 
     /// C `aggravate()` (wizard.c:494): every monster of the level wakes and

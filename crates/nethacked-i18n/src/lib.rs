@@ -39,6 +39,7 @@ pub use monster_lines::{
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
+pub use monster_lines::{Futile, MimicLook};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;
@@ -1916,18 +1917,6 @@ impl Messages {
         match locale {
             Locale::En => format!("{what} called {name}"),
             Locale::Uk => format!("{} на ім'я {name}", tn(what, locale)),
-        }
-    }
-
-    /// C `look_at_monster`: "tame " or "peaceful " before the name.
-    pub fn monster_looked(name: &str, tame: bool, peaceful: bool, locale: Locale) -> String {
-        let n = tn(name, locale);
-        match (locale, tame, peaceful) {
-            (Locale::En, true, _) => format!("tame {n}"),
-            (Locale::En, false, true) => format!("peaceful {n}"),
-            (Locale::Uk, true, _) => format!("{n} (ручна істота)"),
-            (Locale::Uk, false, true) => format!("{n} (мирна істота)"),
-            _ => n,
         }
     }
 

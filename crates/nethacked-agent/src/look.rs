@@ -120,25 +120,26 @@ fn screen_description(w: &mut SimulationWorld, c: Coord) -> String {
     found.render(detail, w.locale)
 }
 
-/// C `pager.c lookat`: the name of what the screen shows at `c`.
-// not modelled: `rndmonnam`, the name of a monster or a statue to a hero who
-// hallucinates (M7)
-fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
-    let loc = w.locale;
-    match cell.kind {
-        CellKind::Hero => self_lookat(w),
-        CellKind::Monster => monster_lookat(w, c),
-        // C: pager.c lookat, glyph_is_warning
-        CellKind::Warning => {
-            let level = cell.ch.to_digit(10).unwrap_or(0);
-            Messages::warning_explain(level, loc).into()
+/// C `pager.c lookat`: the name of what the screen shows at `c`, and how the
+/// hero perceives a monster there (C `monbuf`). A monster, the mark `I` and
+/// a warning are the engine's ([`SimulationWorld::lookat_creature`]).
+fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> (String, String) {
+    if cell.kind != CellKind::Hero {
+        if let Some(looked) = w.lookat_creature(c) {
+            return looked;
         }
+    }
+    let loc = w.locale;
+    let text = match cell.kind {
+        CellKind::Hero => self_lookat(w),
+        CellKind::Monster | CellKind::Warning => String::new(),
         CellKind::Object => w.look_at_object(c).unwrap_or_default(),
         CellKind::Trap => trap_lookat(w, c),
         CellKind::Terrain => terrain_lookat(w, c),
         CellKind::Remembered => remembered_lookat(w, c, cell),
         CellKind::Blank => t_explain("unexplored area", loc),
-    }
+    };
+    (text, String::new())
 }
 
 /// C `pager.c self_lookat`, without the race (not kept by the world).
@@ -147,18 +148,6 @@ fn self_lookat(w: &SimulationWorld) -> String {
     let name = hero.map_or("", |h| h.name.as_str());
     let form = hero_form(w).map_or(name, |d| d.name.as_str());
     Messages::called(form, name, w.locale)
-}
-
-/// C `pager.c look_at_monster`: "tame " or "peaceful ", then the name.
-fn monster_lookat(w: &SimulationWorld, c: Coord) -> String {
-    let Some(m) = w.actor_at(c).and_then(|id| w.arena.actors.get(id)) else {
-        return String::new();
-    };
-    let name = w
-        .ruleset
-        .monster_for_actor(m)
-        .map_or(m.name.as_str(), |d| d.name.as_str());
-    Messages::monster_looked(name, m.is_tame, m.is_peaceful, w.locale)
 }
 
 /// C `pager.c trap_description`.
@@ -417,8 +406,8 @@ impl Explained {
 
     /// C `do_look`'s line: the symbol, eight spaces, the list (or "can be
     /// many things"), then `detail` (what `lookat` names, else the first
-    /// match) in parentheses.
-    fn render(&self, detail: Option<String>, loc: Locale) -> String {
+    /// match) in parentheses, and how the hero perceives a monster.
+    fn render(&self, detail: Option<(String, String)>, loc: Locale) -> String {
         if self.found == 0 {
             return Messages::never_heard(loc).into();
         }
@@ -429,10 +418,19 @@ impl Explained {
             texts.join(Messages::look_or(loc))
         };
         let mut line = format!("{}        {body}", self.sym);
-        let first = || t_explain(self.first, loc);
-        match detail.map(|d| if d.is_empty() { first() } else { d }) {
-            Some(d) if !d.is_empty() => line.push_str(&format!(" ({d})")),
-            _ => {}
+        let Some((text, seen)) = detail else {
+            return line;
+        };
+        let text = if text.is_empty() {
+            t_explain(self.first, loc)
+        } else {
+            text
+        };
+        if !text.is_empty() {
+            line.push_str(&format!(" ({text})"));
+        }
+        if !seen.is_empty() {
+            line.push_str(&Messages::seen_note(&seen, loc));
         }
         line
     }

@@ -1,13 +1,18 @@
 //! Door opening, closing, kicking, and manual melee attack actions.
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_i18n::Messages;
+use nethacked_data::symbols::MAP_SYMS;
+use nethacked_data::ItemKindId as K;
+use nethacked_i18n::{Futile, Messages};
 use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::makemon::STRAT_WAITMASK;
+use crate::props::accessible_at;
+use crate::uhitm::Shown;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `doopen_indir` at an adjacent spot: a closed door is pulled open
@@ -144,35 +149,138 @@ impl SimulationWorld {
         events
     }
 
-    /// C `do_attack` once the target is known: the hero's muscles are
-    /// exercised and the engraving under her rubbed, then `hitum`. Not
-    /// modelled: the leprechaun's dodge (`rn2(7)`).
+    /// C `do_attack(mtmp)` once the hero does not pass a safe monster: what
+    /// she finds first ([`Self::attack_checks`]), then the blow. `forcefight`
+    /// is the `F` command. The caller spends the time, which C's `do_attack`
+    /// takes in each case modelled here; a question waits with it.
+    // not modelled: the leprechaun's dodge (`rn2(7)`), a polymorphed hero
+    // without attacks (M7), check_capacity and overexertion, the line of
+    // bare-handed bashing (M5c)
     // C: uhitm.c do_attack
-    pub(crate) fn do_attack(&mut self, target: ActorId) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        self.exercise(Attr::Str, true, &mut events);
-        events.extend(self.u_wipe_engr(3));
-        events.extend(self.resolve_combat(self.player_id, target));
-        events
+    pub(crate) fn do_attack(
+        &mut self,
+        target: ActorId,
+        forcefight: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if !self.attack_checks(target, forcefight, events) {
+            self.attack_blow(target, forcefight, events);
+        }
     }
 
+    /// The rest of `do_attack`: the hero's muscles are exercised, the
+    /// engraving under her rubbed, then `hitum`. After `F` at a monster she
+    /// does not spot and which lives, the map marks it with an 'I' (C
+    /// `atk_done`).
+    // C: uhitm.c do_attack
+    pub(crate) fn attack_blow(
+        &mut self,
+        target: ActorId,
+        forcefight: bool,
+        ev: &mut Vec<GameEvent>,
+    ) {
+        let at = self.arena.actors[target].coord; // C gb.bhitpos
+        self.exercise(Attr::Str, true, ev);
+        ev.extend(self.u_wipe_engr(3));
+        ev.extend(self.resolve_combat(self.player_id, target));
+        let Some(m) = self.arena.actors.get_mut(target) else {
+            return;
+        };
+        m.mon.mstrategy &= !STRAT_WAITMASK;
+        let m = &self.arena.actors[target];
+        let alive = !m.is_dead && m.hp > 0;
+        let marked = self.level.remembered_unseen.contains(&at);
+        if forcefight && alive && !self.canspotmon(m) && !marked && !self.engulfing_u(target) {
+            self.map_invisible(at);
+        }
+    }
+
+    /// The `F` command at a square next to the hero: she attacks the monster
+    /// there, or the empty square ([`Self::domove_fight_empty`]).
+    // not modelled: iron bars and webs (`domove_fight_ironbars`,
+    // `domove_fight_web`; M6)
+    // C: hack.c domove_core
     pub(crate) fn handle_melee_attack(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
+        if !self.hero_coord().is_adjacent(target_coord) {
             return events;
-        };
-
-        if player.coord.is_adjacent(target_coord) {
-            if let Some(target_id) = self.actor_at(target_coord) {
-                events.extend(self.do_attack(target_id));
-                self.scheduler.hero_act(NORMAL_SPEED);
-            } else {
-                events.push(GameEvent::LogMessage {
-                    text: "You swing at empty air.".into(),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
         }
+        match self.m_at(target_coord) {
+            Some(target) => self.do_attack(target, true, &mut events),
+            None => _ = self.domove_fight_empty(target_coord, true, &mut events),
+        }
+        self.scheduler.hero_act(NORMAL_SPEED);
         events
     }
+
+    /// C `domove_fight_empty(x, y)`: with `F`, or onto an 'I' where no
+    /// monster is, the hero attacks the square: thin air, a boulder or a
+    /// statue, or solid terrain. The 'I' goes. Whether she did (and spends
+    /// the time).
+    // not modelled: a polymorphed hero who explodes (M7), digging with a
+    // wielded pick (M6), Underwater (M6), the `m` prefix (no card)
+    // C: hack.c domove_fight_empty
+    pub(crate) fn domove_fight_empty(
+        &mut self,
+        at: Coord,
+        forcefight: bool,
+        ev: &mut Vec<GameEvent>,
+    ) -> bool {
+        let glyph = self.glyph_at(at);
+        // `F`, or an 'I' remembered where no monster is
+        let empty_mark = glyph == Shown::Invisible && self.m_at(at).is_none();
+        if !(forcefight || empty_mark) {
+            return false;
+        }
+        let tile = self.level.get_tile(at).clone();
+        let solid = !accessible_at(&tile) || is_furniture(&tile);
+        let statue = |id: &ItemId| self.otyp(*id) == Some(K::STATUE);
+        let boulder = match glyph {
+            Shown::Object(Some(id)) if statue(&id) => {
+                self.arena.items_at_floor(at).into_iter().find(statue)
+            }
+            Shown::Monster(_) if self.hallucination() => {
+                self.arena.items_at_floor(at).into_iter().find(statue)
+            }
+            _ => self.floor_boulder_at(at),
+        };
+        // about to become known empty
+        self.unmap_object(at);
+        let label = boulder.map(|b| {
+            let shown = self.map_glyph_of(b).0;
+            self.level.memory.insert(at, shown); // C map_object
+            self.ansimpleoname(b)
+        });
+        let seen = self.level.memory.contains_key(&at);
+        let what = match (&label, solid) {
+            (Some(label), _) => Futile::Object(label),
+            (None, true)
+                if seen
+                    || matches!(
+                        tile,
+                        Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
+                    ) =>
+            {
+                Futile::Terrain(MAP_SYMS[self.terrain_sym(at)].explain)
+            }
+            (None, true) => Futile::Unknown,
+            (None, false) => Futile::ThinAir,
+        };
+        say(ev, &Messages::attack_empty(what, self.locale));
+        self.nomul();
+        true
+    }
+}
+
+/// C `IS_FURNITURE(typ)` (rm.h): stairs, ladders, fountains, thrones, sinks,
+/// graves and altars, of those the engine has.
+// C: rm.h IS_FURNITURE
+fn is_furniture(tile: &Tile) -> bool {
+    matches!(
+        tile,
+        Tile::Stairs { .. }
+            | Tile::BranchStairs { .. }
+            | Tile::Altar { .. }
+            | Tile::HighAltar { .. }
+    )
 }

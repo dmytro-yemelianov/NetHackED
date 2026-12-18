@@ -13,7 +13,7 @@ mod naming;
 
 /// C `Mgender(mtmp)`: which of a species' names a monster takes.
 // C: do_name.c Mgender
-fn mgender(mon: &ActorRecord) -> MonGender {
+pub(crate) fn mgender(mon: &ActorRecord) -> MonGender {
     match mon.sex {
         Some(ActorSex::Female) => MonGender::Female,
         _ => MonGender::Male,

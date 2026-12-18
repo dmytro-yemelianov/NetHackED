@@ -84,8 +84,11 @@ impl SimulationWorld {
         self.regen_pw(wtcap, events);
         self.teleportitis_and_polymorph(events);
         self.autosearch(events);
-        // not modelled: warnreveal (hiding monsters, M5b), set_uasmon for
-        // were_changes (M7), mkot_trap_warn, dosounds and do_storms (M5c, M6)
+        if self.warning() {
+            self.warnreveal(events);
+        }
+        // not modelled: set_uasmon for were_changes (M7), mkot_trap_warn,
+        // dosounds and do_storms (M5c, M6)
         self.gethungry(events);
         if self.ending.game.is_some() {
             return;

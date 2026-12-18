@@ -7,6 +7,7 @@ use nethacked_types::Locale;
 use crate::grammar::{just_an, s_suffix};
 use crate::{capitalize_first, tn, Messages};
 
+pub mod look;
 mod naming;
 mod pronoun;
 

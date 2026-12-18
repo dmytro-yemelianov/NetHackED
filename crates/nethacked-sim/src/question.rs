@@ -10,7 +10,8 @@
 //!
 //! The questions: `Lift` (K2, pickup.c `lift_object`), `Identify` (D3,
 //! invent.c `identify_pack`), `Wish` (Q2, zap.c `makewish`), `Call` (D2,
-//! do_name.c `docall`) and `Climb` (do.c `doup`). Each card builds its own
+//! do_name.c `docall`), `Climb` (do.c `doup`) and `Attack` (V3, uhitm.c
+//! `attack_checks`). Each card builds its own
 //! variant with the text of its own i18n line and answers it.
 //!
 //! A question may come after the command spent its energy. C asks before the
@@ -24,12 +25,14 @@ use serde::{Deserialize, Serialize};
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
+mod attack;
 mod call;
 mod climb;
 mod identify;
 mod lift;
 mod wish;
 
+pub use attack::AttackQuestion;
 pub use call::CallQuestion;
 pub use climb::ClimbQuestion;
 pub use identify::IdentifyQuestion;
@@ -62,6 +65,8 @@ pub enum PendingQuestion {
     Call(CallQuestion),
     /// do.c `doup` on the first level.
     Climb(ClimbQuestion),
+    /// uhitm.c `attack_checks` before a peaceful monster.
+    Attack(AttackQuestion),
 }
 
 /// How a question is answered.
@@ -95,6 +100,7 @@ impl SimulationWorld {
             PendingQuestion::Wish(q) => q.view(),
             PendingQuestion::Call(q) => q.view(),
             PendingQuestion::Climb(q) => q.view(),
+            PendingQuestion::Attack(q) => q.view(),
         })
     }
 
@@ -126,7 +132,8 @@ impl SimulationWorld {
     pub(crate) fn hold_time_while_asked(&mut self, energy_before: u32) {
         let (Some(PendingQuestion::Call(CallQuestion { spent, .. }))
         | Some(PendingQuestion::Identify(IdentifyQuestion { spent, .. }))
-        | Some(PendingQuestion::Climb(ClimbQuestion { spent, .. }))) = &mut self.pending
+        | Some(PendingQuestion::Climb(ClimbQuestion { spent, .. }))
+        | Some(PendingQuestion::Attack(AttackQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
         };
@@ -147,6 +154,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Call(_)) => self.answer_call(reply),
             Some(PendingQuestion::Identify(_)) => self.answer_identify(reply),
             Some(PendingQuestion::Climb(_)) => self.answer_climb(reply),
+            Some(PendingQuestion::Attack(_)) => self.answer_attack(reply),
         }
     }
 }

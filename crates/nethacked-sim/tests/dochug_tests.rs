@@ -352,7 +352,7 @@ const STOPS: [(&str, usize, &str); 21] = [
     ("pet-dog", 4, "gap: dog_move draws rn2(12) once more in C per square (dogmove.c:1257): the squares or the goal differ (P2)"),
     ("pet-nowhere", 0, "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, "makelevel of the new level (M6)"),
-    ("pet-swap", 2, "do_attack's rn2(7) before the swap with a pet, attack_checks (V3)"),
+    ("pet-swap", 2, "gap: monset tame records nothing before the next key: the replayed pets are wild (oracle)"),
     ("shape-chameleon", 151, "a long worm's tail in newcham (M5b)"),
     ("death-lifesaving", 0, "the hero's blow, uhitm (M5b)"),
     ("death-undead", 8, "the hero's blow, uhitm (M5b)"),
@@ -363,10 +363,6 @@ const STOPS: [(&str, usize, &str); 21] = [
 fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
     if let Some((_, _, why)) = STOPS.iter().find(|(n, c, _)| *n == name && *c == d.command) {
         return Some(why);
-    }
-    // the hero's own blow at what she cannot see, before any monster moved
-    if name == "walk-unseen-bump" || name == "walk-mimic" {
-        return Some("attack_checks, the hero walks into what she does not see (V3)");
     }
     if name == "walk-traps-known" || name == "walk-leprechaun" {
         return Some("monset of the driver, which the replay does not apply (oracle)");

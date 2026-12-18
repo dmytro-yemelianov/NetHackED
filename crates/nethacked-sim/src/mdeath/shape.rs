@@ -21,7 +21,7 @@ pub const NC_VIA_WAND_OR_SPELL: u32 = 0x02;
 
 /// C `sticks(ptr)` (mondata.c:654): it holds what it touches.
 // C: mondata.c sticks
-fn sticks(ptr: &MonsterDef) -> bool {
+pub(crate) fn sticks(ptr: &MonsterDef) -> bool {
     let dmg = |t| ptr.attacks.iter().any(|a| a.ad == t);
     dmg(DamageType::Sticky)
         || (dmg(DamageType::Wrap) && !attacktype(ptr, AttackType::Engulf))

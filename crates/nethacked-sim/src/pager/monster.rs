@@ -1,0 +1,213 @@
+//! What `;` says of a square with a creature (C pager.c `look_at_monster`,
+//! `mhidden_description` and the monster branches of `lookat`): its name and
+//! state, and how the hero perceives it.
+
+use nethacked_arena::{ActorId, MApType};
+use nethacked_data::mondata::{ceiling_hider, digests, hides_under, is_hider};
+use nethacked_i18n::monnam::look::{Attitude, Held, Hidden, MonsterLook, SeenBy, Still};
+use nethacked_i18n::monnam::{distant_monnam, mon_nam, Article};
+use nethacked_i18n::{an, objnam, Messages};
+use nethacked_types::{Coord, Locale, TrapState, TrapType};
+
+use crate::makemon::STRAT_WAITMASK;
+use crate::mdeath::sticks;
+use crate::memory::trapname;
+use crate::mturn::swap::tame;
+use crate::sight::{
+    MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
+    MONSEEN_XRAYVIS,
+};
+use crate::uhitm::Shown;
+use crate::world::SimulationWorld;
+
+/// C `MONSEEN_WARNMON` (vision.h:71): by a warning of its kind.
+const MONSEEN_WARNMON: u32 = 0x0040;
+
+impl SimulationWorld {
+    /// C `lookat(x, y, buf, monbuf)` of a square that shows a creature other
+    /// than the hero: what `;` says of it, and how she perceives it ("" by
+    /// sight alone). `None` for any other square, which the caller names.
+    // not modelled: `rndmonnam`, a statue that a hallucinating hero takes
+    // for a monster (M7)
+    // C: part of `lookat` (pager.c)
+    pub fn lookat_creature(&mut self, at: Coord) -> Option<(String, String)> {
+        if at == self.hero_coord() && self.canspotself() {
+            return None; // C self_lookat
+        }
+        let loc = self.locale;
+        if self.plight.uswallow {
+            let engulfer = self.plight.ustuck?;
+            let who = mon_nam(&self.monster_view(engulfer), loc);
+            return Some((Messages::interior_of(&who, loc), String::new()));
+        }
+        let text = match self.glyph_at(at) {
+            Shown::Monster(_) => match self.m_at(at) {
+                Some(mon) => return Some(self.look_at_monster(mon, at)),
+                None => String::new(),
+            },
+            Shown::Warning => {
+                let mon = self.m_at(at);
+                let level = mon.map_or(0, |mon| self.warning_of(&self.arena.actors[mon]));
+                Messages::warning_explain(level, loc).into()
+            }
+            Shown::Invisible => Messages::unseen_creature_mark(loc).into(),
+            _ => return None,
+        };
+        Some((text, String::new()))
+    }
+
+    /// C `look_at_monster(buf, monbuf, mtmp, x, y)`: what `;` says of `mon`
+    /// at `at`, and how the hero perceives it ("" by sight alone). She
+    /// learns the trap that holds a monster she sees.
+    // not modelled: `coyotename`, a coyote's mock Latin name (C `coynames`,
+    // not extracted); `iflags.save_uswallow` (M7); `mleashed` (M7)
+    // C: pager.c look_at_monster
+    pub fn look_at_monster(&mut self, mon: ActorId, at: Coord) -> (String, String) {
+        let accurate = !self.hallucination();
+        let loc = self.locale;
+        let m = &self.arena.actors[mon];
+        let attitude = match (accurate, tame(m), m.is_peaceful) {
+            (true, true, _) => Attitude::Tame,
+            (true, false, true) => Attitude::Peaceful,
+            _ => Attitude::Neither,
+        };
+        let still = if m.mon.mfrozen != 0 {
+            Some(Still::CantMove)
+        } else if m.mon.msleeping {
+            Some(Still::Asleep)
+        } else {
+            (m.mon.mstrategy & STRAT_WAITMASK != 0).then_some(Still::Meditating)
+        };
+        let look = MonsterLook {
+            tail: (m.coord != at).then_some(m.mon.isshk && accurate),
+            attitude,
+            name: distant_monnam(&self.monster_view(mon), Article::None, loc),
+            held: self.held(mon),
+            still,
+            leashed: false,
+            trapped_in: self.trapped_in(mon),
+            hidden: self.mhidden_description(mon),
+        };
+        let seen = Messages::seen_by(&self.how_seen(mon), loc);
+        (Messages::look_at_monster(&look, loc), seen)
+    }
+
+    /// Who holds whom, when `mon` is C's `u.ustuck`.
+    // C: part of `look_at_monster` (pager.c)
+    fn held(&self, mon: ActorId) -> Option<Held> {
+        if self.plight.ustuck != Some(mon) {
+            return None;
+        }
+        let def = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
+        let sticky = self.hero.polymorph.is_some() && self.youmonst_data().is_some_and(sticks);
+        Some(match self.plight.uswallow {
+            true if def.is_some_and(digests) => Held::Swallowing,
+            true => Held::Engulfing,
+            false if sticky => Held::BeingHeld,
+            false => Held::HoldingYou,
+        })
+    }
+
+    /// The trap that holds `mon` where the hero sees it, which she now knows
+    /// (C `t->tseen = 1`).
+    // C: part of `look_at_monster` (pager.c)
+    fn trapped_in(&mut self, mon: ActorId) -> Option<&'static str> {
+        let m = &self.arena.actors[mon];
+        let at = m.coord;
+        if !m.mon.mtrapped || !self.cansee(at) {
+            return None;
+        }
+        let tt = self.trap_at(at)?;
+        // C is_pit: PIT or SPIKED_PIT; not modelled: BEAR_TRAP, which the
+        // engine's traps have not
+        let holds = [TrapType::Pit, TrapType::SpikedPit, TrapType::Web];
+        if !holds.contains(&tt) {
+            return None;
+        }
+        let trap = self.level.traps.get_mut(&at);
+        if let Some(trap) = trap.filter(|t| t.state == TrapState::Hidden) {
+            trap.state = TrapState::Revealed;
+        }
+        // not modelled: a hallucinated trap name (`halu_trapnames`, M7)
+        Some(trapname(tt))
+    }
+
+    /// C `mhidden_description(mon, MHID_PREFIX | MHID_ARTICLE | MHID_REGION)`
+    /// of a monster the hero sees as itself: what it plays or where it hides.
+    // not modelled: `visible_region_at`, ", in a cloud of %s" (regions, M6);
+    // "something" for an object mimic on a square not remembered as an
+    // object (M5b)
+    // C: pager.c mhidden_description
+    fn mhidden_description(&mut self, mon: ActorId) -> Option<Hidden> {
+        let m = &self.arena.actors[mon];
+        let at = m.coord;
+        match m.mon.m_ap_type {
+            MApType::Furniture | MApType::Object => {
+                return Some(Hidden::Mimicking(self.disguise(mon)))
+            }
+            // C prints its species only with MHID_ALTMON
+            MApType::Monster => return None,
+            MApType::Nothing if !m.mon.mundetected => return None,
+            MApType::Nothing => {}
+        }
+        let def = self.ruleset.monster_for_actor(m);
+        Some(match def {
+            Some(d) if hides_under(d) => Hidden::Under(self.remembered_object_name(at)),
+            Some(d) if is_hider(d) => Hidden::On((!ceiling_hider(d)).then(|| self.surface(at))),
+            Some(d) if d.glyph == ';' && self.is_pool(at) => Hidden::MurkyWater, // S_EEL
+            _ => Hidden::Hiding,
+        })
+    }
+
+    /// The simple name of the object the hero remembers at `at`, made for
+    /// the name when it is not there, with "a" for one.
+    // C: part of `mhidden_description` (pager.c), objfrommap
+    fn remembered_object_name(&mut self, at: Coord) -> Option<String> {
+        let glyph = self.remembered_object(at)?;
+        let obj = self.object_from_map(glyph, at);
+        let name = objnam::simpleonames(&obj.view, self.locale);
+        Some(match (self.locale, obj.view.quan) {
+            (Locale::En, 1) => an(&name),
+            _ => name,
+        })
+    }
+
+    /// C `look_at_monster`'s `monbuf`: the ways the hero perceives `mon`,
+    /// none when by normal vision alone (pager.c:485-552).
+    // not modelled: `howmonseen` gives no MONSEEN_WARNMON (Warn_of_mon, M7),
+    // and the engine has no `context.warntype`: C's `whom` is then the
+    // species
+    // C: part of `look_at_monster` (pager.c)
+    fn how_seen(&self, mon: ActorId) -> Vec<SeenBy> {
+        let mut how = self.howmonseen(&self.arena.actors[mon]);
+        if how == 0 || how == MONSEEN_NORMAL {
+            return Vec::new();
+        }
+        let ways = [
+            (MONSEEN_NORMAL, SeenBy::Normal),
+            (MONSEEN_SEEINVIS, SeenBy::SeeInvisible),
+            (MONSEEN_INFRAVIS, SeenBy::Infravision),
+            (MONSEEN_TELEPAT, SeenBy::Telepathy),
+            (MONSEEN_XRAYVIS, SeenBy::Astral),
+            (MONSEEN_DETECT, SeenBy::Detection),
+        ];
+        let mut seen = Vec::new();
+        for (bit, way) in ways {
+            if how & bit != 0 {
+                seen.push(way);
+                how &= !bit;
+            }
+        }
+        if how & MONSEEN_WARNMON != 0 {
+            seen.push(match self.hallucination() {
+                true => SeenBy::Paranoid,
+                false => SeenBy::WarnedOf(self.monster_view(mon).name),
+            });
+            how &= !MONSEEN_WARNMON;
+        }
+        if how != 0 {
+            seen.push(SeenBy::Unknown(how)); // C impossible()
+        }
+        seen
+    }
+}
