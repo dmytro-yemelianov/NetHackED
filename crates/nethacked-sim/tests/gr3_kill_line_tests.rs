@@ -198,6 +198,21 @@ fn her_own_pet_is_poor() {
     }
 }
 
+// C: do_name.c:943 x_monnam: "saddled " only `!Blind && !Hallucination`
+#[test]
+fn a_blind_hero_does_not_see_the_saddle_she_kills() {
+    for (sight, want) in [
+        (seen as Sight, "You kill the saddled pony!"),
+        (blind_telepath, "You kill the pony!"),
+    ] {
+        let (mut w, mon) = prey("pony", 2);
+        w.arena.actors[mon].mon.misc_worn_check = nethacked_data::WornMask::W_SADDLE.bits();
+        sight(&mut w);
+        let said = zap_missile(&mut w, mon);
+        assert!(said.iter().any(|l| l == want), "{want} {said:?}");
+    }
+}
+
 #[test]
 fn the_line_of_a_kill_in_ukrainian() {
     for (name, sight, want) in [

@@ -32,9 +32,15 @@ fn mon_pmname(def: Option<&MonsterDef>, mon: &ActorRecord) -> String {
 }
 
 /// What C's naming functions read of `mon` itself, without the world around
-/// it; `spotted` is C's `canspotmon`.
+/// it; `spotted` is C's `canspotmon`, `sees` C's `!Blind && !Hallucination`,
+/// without which no saddle is told (do_name.c:943).
 // C: part of `x_monnam` (do_name.c)
-pub(crate) fn view_of(ruleset: &Ruleset, mon: &ActorRecord, spotted: bool) -> MonsterView {
+pub(crate) fn view_of(
+    ruleset: &Ruleset,
+    mon: &ActorRecord,
+    spotted: bool,
+    sees: bool,
+) -> MonsterView {
     let def = ruleset.monster_for_actor(mon);
     let is = |rule: fn(&MonsterDef) -> bool| def.is_some_and(rule);
     let pm = |id: MonsterSpeciesId| def.is_some_and(|def| def.id == Some(id));
@@ -61,7 +67,7 @@ pub(crate) fn view_of(ruleset: &Ruleset, mon: &ActorRecord, spotted: bool) -> Mo
         spotted,
         tame: mon.is_tame,
         invisible: mon.mon.minvis,
-        saddled: mon.mon.misc_worn_check & WornMask::W_SADDLE.bits() != 0,
+        saddled: sees && mon.mon.misc_worn_check & WornMask::W_SADDLE.bits() != 0,
         steed: false,
         engulfer: false,
         game_over: false,
@@ -96,13 +102,13 @@ impl SimulationWorld {
     /// that is dead or not in the arena.
     // C: part of `x_monnam` (do_name.c)
     pub(crate) fn view_of_record(&self, mon: &ActorRecord) -> MonsterView {
-        let mut view = view_of(&self.ruleset, mon, self.canspotmon(mon));
+        let sees = !self.blind() && !self.hallucination();
+        let mut view = view_of(&self.ruleset, mon, self.canspotmon(mon), sees);
         let steed = self.hero.mount.as_ref().map(|mount| mount.steed_id);
         let steed = steed.and_then(|id| self.arena.actors.get(id));
         view.steed = steed.is_some_and(|steed| steed.mon.birth == mon.mon.birth);
         view.engulfer = self.plight.uswallow && self.is_stuck_to(mon);
         view.game_over = self.game_end().is_some();
-        view.saddled &= !self.blind() && !self.hallucination();
         let astral = self.current_branch == nethacked_types::BranchId::AstralPlane;
         if astral {
             // In_endgame: a player monster goes by its role

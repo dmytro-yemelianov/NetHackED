@@ -292,6 +292,25 @@ fn a_glowing_monster_lights_its_circle() {
     assert_eq!(w.compute_perception().0.len(), 9);
 }
 
+/// C places light sources only in `vision_recalc` (light.c:169, called at
+/// vision.c:703); `movemon` asks for one after all monsters have moved
+/// (mon.c:1332): a gnome's candle lights its old square until then.
+#[test]
+fn a_moving_candle_lights_the_old_square_until_the_recalculation() {
+    let mut w = open_floor(30, 11, false, at(3, 5));
+    let gnome = spawn(&mut w, Pm::GNOME, at(20, 5));
+    let candle = item(&mut w, K::TALLOW_CANDLE, ItemLocation::CarriedBy(gnome));
+    w.arena.items[candle].obj.lamplit = true;
+    w.vision_recalc();
+    assert!(w.cansee(at(20, 5)) && !w.cansee(at(12, 5)));
+    w.arena.actors[gnome].coord = at(12, 5);
+    assert!(w.cansee(at(20, 5)) && !w.cansee(at(12, 5)), "the old view");
+    // the map is drawn after the recalculation
+    assert!(w.compute_perception().0.contains(&at(12, 5)));
+    w.vision_recalc();
+    assert!(!w.cansee(at(20, 5)) && w.cansee(at(12, 5)));
+}
+
 #[test]
 fn a_disguised_mimic_in_sight_is_seen() {
     let mut w = open_floor(20, 9, true, at(3, 4));
@@ -383,6 +402,20 @@ fn a_door_changes_the_view_with_the_next_recalculation() {
     w.level.set_tile(beyond, Tile::Stone);
     w.block_point(beyond);
     assert!(!w.vision.full_recalc);
+}
+
+/// `block_point` elsewhere does not bring back the view of before a change it
+/// did not make: C only sets `vision_full_recalc` (vision.c:865-907).
+#[test]
+fn a_block_point_elsewhere_keeps_an_earlier_change_in_view() {
+    let map = ["##########", "....+....#", "##########"];
+    let mut w = staged(&map, true, at(1, 1));
+    w.vision_recalc();
+    assert!(!w.cansee(at(8, 1)));
+    w.level.get_tile_mut(at(5, 1)).break_door();
+    assert!(w.cansee(at(8, 1)));
+    w.block_point(at(40, 15));
+    assert!(w.cansee(at(8, 1)), "the broken door hides nothing");
 }
 
 #[test]
