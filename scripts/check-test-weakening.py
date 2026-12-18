@@ -8,7 +8,9 @@
 For each commit in base..head (head defaults to HEAD), in `*.rs` files, it finds:
   - a `#[test]` function that is gone (by name, per file; a test that appears in another
     file of the same commit is moved, not gone),
-  - a new `#[ignore`,
+  - a new `#[ignore` (also `cfg_attr(.., ignore)`), a new `#[should_panic` or `#[cfg(..)]` on a test,
+  - an assert removed from a helper fn of a test file,
+  - the same, when a test is moved to another file and emptied (asserts count across files),
   - an `assert*!` / `prop_assert*!` of a test function that is removed or turned into a comment,
   - an `assert_eq!` / `assert_ne!` of a test function whose expected side (second argument)
     changed.
@@ -25,7 +27,7 @@ import sys
 
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 ASSERT_RE = re.compile(r"\b(?:prop_|debug_)?assert(?:_eq|_ne)?!\s*[(\[{]")
-FN_RE = re.compile(r"((?:[ \t\r\n]*#\[[^\]]*\])+)[ \t\r\n]*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+(\w+)")
+FN_RE = re.compile(r"((?:[ \t\r\n]*#\[[^\]]*\])*)[ \t\r\n]*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:unsafe\s+)?fn\s+(\w+)")
 TEST_ATTR_RE = re.compile(r"#\[\s*(?:\w+::)*test\b")
 
 
@@ -112,14 +114,21 @@ def split_args(inner):
     return [a for a in args if a.strip()]
 
 
+def attr_list(attrs):
+    return [norm(x) for x in re.findall(r"#\[[^\]]*\]", attrs)]
+
+
+def is_ignore(a):
+    return a.startswith("#[ignore") or (a.startswith("#[cfg_attr(") and re.search(r"\bignore\b", a))
+
+
 def parse(src):
-    """-> {name: [ {line, ignore, test, asserts:[(norm, line, macro, args)], comments:str} ]}"""
+    """-> ({name: [ {line, test, attrs, asserts:[(norm, line, macro, args)], span} ]}, comments, code).
+    Every fn of the file is listed, `test` tells a `#[test]` from a helper."""
     code, shape, comments = lex(src)
     out = {}
     for m in FN_RE.finditer(shape):
-        attrs = m.group(1)
-        if not TEST_ATTR_RE.search(attrs):
-            continue
+        attrs = m.group(1) or ""
         name = m.group(2)
         open_ = shape.find("{", m.end())
         semi = shape.find(";", m.end())
@@ -139,7 +148,8 @@ def parse(src):
             asserts.append((norm(stmt), line, macro, args))
         out.setdefault(name, []).append({
             "line": src.count("\n", 0, m.start(2)) + 1,
-            "ignore": bool(re.search(r"#\[\s*ignore\b", attrs)),
+            "test": bool(TEST_ATTR_RE.search(attrs)),
+            "attrs": attr_list(code[m.start(1):m.end(1)]),
             "asserts": asserts,
             "span": (open_, close),
         })
@@ -153,33 +163,28 @@ def comment_text_in(src, span):
     return norm("".join(ch if code[k] == " " and src[k] != " " else " " for k, ch in enumerate(src[a:b + 1], a)))
 
 
-def compare(old_src, new_src, path):
-    """Findings of one file: [(line, test, what)] plus gone and new-test names for the move check."""
-    old = parse(old_src)[0] if old_src is not None else {}
-    new = parse(new_src)[0] if new_src is not None else {}
-    found, gone = [], []
-    for name, olds in old.items():
-        news = new.get(name, [])
-        for k, o in enumerate(olds):
-            if k >= len(news):
-                gone.append((o["line"], name))
-                continue
-            n = news[k]
-            if n["ignore"] and not o["ignore"]:
-                found.append((n["line"], name, "new #[ignore"))
-            found += compare_asserts(o, n, name, new_src)
-    for name, news in new.items():
-        olds = old.get(name, [])
-        for k, n in enumerate(news):
-            if n["ignore"] and k >= len(olds):
-                found.append((n["line"], name, "new #[ignore"))
-    added = [name for name, news in new.items() if len(news) > len(old.get(name, []))]
-    return found, gone, added
+def attr_findings(o, n, name):
+    """New ignore, cfg, cfg_attr or should_panic attributes of a test that was already there
+    (o is None for a test that is new: only ignore and should_panic count)."""
+    out, old = [], list(o["attrs"]) if o else []
+    for a in n["attrs"]:
+        if a in old:
+            old.remove(a)
+            continue
+        if is_ignore(a):
+            out.append((n["line"], name, "new #[ignore"))
+        elif o and (a.startswith(("#[cfg(", "#[cfg_attr(")) and not a.startswith("#[cfg(test)")):
+            out.append((n["line"], name, f"new {a} may compile the test out"))
+        elif a.startswith("#[should_panic"):
+            out.append((n["line"], name, "new #[should_panic"))
+    return out
 
 
 def compare_asserts(o, n, name, new_src):
+    """-> (findings, surplus asserts of n). A plain removal has kind 'removed': a later pass
+    excuses it when the same assert shows up elsewhere in the diff (a move)."""
     out = []
-    pool = [a for a in n["asserts"]]
+    pool = list(n["asserts"])
     removed = []
     for a in o["asserts"]:
         hit = next((p for p in pool if p[0] == a[0]), None)
@@ -187,18 +192,86 @@ def compare_asserts(o, n, name, new_src):
             pool.remove(hit)
         else:
             removed.append(a)
-    commented = comment_text_in(new_src, n["span"]) if removed else ""
+    commented = comment_text_in(new_src, n["span"]) if removed and new_src else ""
     for a in removed:
         twin = next((p for p in pool if p[2] == a[2] and a[2].endswith(("_eq", "_ne")) and len(p[3]) >= 2
                      and len(a[3]) >= 2 and p[3][0] == a[3][0] and p[3][1] != a[3][1]), None)
         if twin:
             pool.remove(twin)
-            out.append((a[1], name, f"the expected side of {a[2]}! changed"))
+            out.append((a[1], name, f"the expected side of {a[2]}! changed", None))
         elif a[0] in commented:
-            out.append((a[1], name, f"{a[2]}! turned into a comment"))
+            out.append((a[1], name, f"{a[2]}! turned into a comment", None))
         else:
-            out.append((a[1], name, f"{a[2]}! removed"))
-    return out
+            out.append((a[1], name, f"{a[2]}! removed", a[0]))
+    return out, pool
+
+
+def entries(src, test_file):
+    """[(name, k, entry)] of the fns this file is checked for: tests, and helpers of a test file."""
+    if src is None:
+        return []
+    return [(name, k, e) for name, es in parse(src)[0].items() for k, e in enumerate(es)
+            if e["test"] or test_file]
+
+
+def is_test_file(path, *srcs):
+    return "/tests/" in path or any(s and TEST_ATTR_RE.search(s) for s in srcs)
+
+
+def pair_up(olds, news):
+    """Pair (path, name, k) entries: the same place first, then the same name in another file."""
+    key = lambda x: (x[0], x[1], x[2])
+    pairs, nmap = [], {key(x): x for x in news}
+    rest_o = []
+    for o in olds:
+        n = nmap.pop(key(o), None)
+        if n: pairs.append((o, n))
+        else: rest_o.append(o)
+    rest_n = list(nmap.values())
+    gone = []
+    for o in rest_o:
+        n = next((x for x in rest_n if x[1] == o[1] and x[3]["test"] == o[3]["test"]), None)
+        if n:
+            rest_n.remove(n); pairs.append((o, n))
+        else:
+            gone.append(o)
+    return pairs, gone, rest_n
+
+
+def check_files(files, old_of, new_of):
+    """Findings [(path, line, test, what)] of the changed files; old_of/new_of give a path's text."""
+    olds, news, srcs = [], [], {}
+    for path in files:
+        o, n = old_of(path), new_of(path)
+        tf = is_test_file(path, o, n)
+        srcs[path] = n
+        olds += [(path, nm, k, e) for nm, k, e in entries(o, tf)]
+        news += [(path, nm, k, e) for nm, k, e in entries(n, tf)]
+    pairs, gone, added = pair_up(olds, news)
+    found, surplus = [], []
+    for (op, name, _, o), (np, _, _, n) in pairs:
+        if n["test"]:
+            found += [(np, *f, None) for f in attr_findings(o, n, name)]
+        f, pool = compare_asserts(o, n, name, srcs[np])
+        found += [(op, *x) for x in f]
+        surplus += pool
+    for path, name, _, e in gone:
+        if e["test"]:
+            found.append((path, e["line"], name, "test is gone", None))
+        else:
+            found += [(path, a[1], name, f"{a[2]}! removed", a[0]) for a in e["asserts"]]
+    for path, name, _, e in added:
+        if e["test"]:
+            found += [(path, *f, None) for f in attr_findings(None, e, name)]
+        surplus += e["asserts"]
+    out = []
+    for path, line, name, what, key in found:
+        hit = next((p for p in surplus if key and p[0] == key), None)
+        if hit:
+            surplus.remove(hit)
+        else:
+            out.append((path, line, name, what))
+    return list(dict.fromkeys(out))
 
 
 def trailers(message):
@@ -240,21 +313,10 @@ def check_diff(old_rev, new_rev, names, label, staged=False):
     files, k = [], 0
     while k + 1 < len(toks):
         files.append((toks[k][0], toks[k + 1])); k += 2
-    found, gone, added = [], [], {}
-    for st, path in files:
-        old_src = None if st == "A" else blob(old_rev, path)
-        new_src = None
-        if st != "D":
-            new_src = blob("" if staged else new_rev, path)
-        f, g, a = compare(old_src, new_src, path)
-        found += [(path, *x) for x in f]
-        gone += [(path, *x) for x in g]
-        for t in a:
-            added.setdefault(t, set()).add(path)
-    for path, line, name in gone:
-        if added.get(name, set()) - {path}:
-            continue
-        found.append((path, line, name, "test is gone"))
+    status = {p: st for st, p in files}
+    found = check_files(list(status),
+                        lambda p: None if status[p] == "A" else blob(old_rev, p),
+                        lambda p: None if status[p] == "D" else blob("" if staged else new_rev, p))
     return [(label, p, l, t, w) for p, l, t, w in sorted(found, key=lambda x: (x[0], x[1])) if not named(t, names)]
 
 
