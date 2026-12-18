@@ -359,6 +359,15 @@ From `scripts/plan/pipeline_metrics.py` over this session's agents, at list pric
 - **Fable against Opus on reviews:** the two diffs differ, so the price per finding is not a fair comparison. What the two runs show is the price of a request: 0.095 dollars on Fable, 0.045 on Opus.
 - **Sonnet work stays cheap:** ten tasks for 11 dollars, none above 4.
 
+After the gate: the repairs of the gate 2 and 3 reviews.
+
+| Task | Model | Dollars | Requests | Note |
+|---|---|---:|---:|---|
+| Q4, the checks | Sonnet (`worker`) | 0.83 | 51 | turn replay 757 commands, 4,235 draws; a stop fails |
+| Q5, the engine | Opus (`porter`) | 11.58 | 272 | 15 findings closed, 643 lines added; peak context 217 thousand, 1 compaction; turn replay 757 → 874 commands |
+
+- **Q5 costs 0.77 dollars a closed finding**, against 2.63 to 4.17 dollars to find one in a gate review.
+
 ## K4, one test binary for the engine (2026-12-18)
 
 The 141 test files of `nethacked-sim` are modules of one binary, `crates/nethacked-sim/tests/all/main.rs`; a test is run by `cargo test -p nethacked-sim --test all <file>::<test>`. Measured on one machine, a clean `target` each time, one worktree on the base `444b14e3` and one on the commit after the move, with `RUSTC_WRAPPER=` (no sccache):
