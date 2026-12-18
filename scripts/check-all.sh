@@ -31,6 +31,9 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+# GR7-9: the stamp says "HEAD, clean" only if both were the same before the first step and after the last
+head0=$(git rev-parse HEAD 2>/dev/null) clean0=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+
 workflow=.github/workflows/lean_action_ci.yml
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
@@ -78,11 +81,11 @@ echo "$line"
 if [ "$failed" -gt 0 ]; then echo "check-all: $failed step(s) failed"; exit 1; fi
 echo "check-all: all steps passed"
 if [ "$fast" = 0 ] && [ "$from" = 1 ]; then
-  if [ -z "$(git status --porcelain 2>/dev/null)" ]; then
+  if [ "$clean0" = 0 ] && [ -z "$(git status --porcelain 2>/dev/null)" ] && [ "$(git rev-parse HEAD)" = "$head0" ]; then
     stamps=$(git rev-parse --path-format=absolute --git-common-dir)/nethacked-checked
     mkdir -p "$stamps" && printf '%s\n%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$line" > "$stamps/$(git rev-parse HEAD)" \
       && echo "check-all: stamp written for $(git rev-parse --short=12 HEAD)"
   else
-    echo "check-all: the tree is not clean, no stamp written"
+    echo "check-all: the tree was not clean or HEAD moved during the run, no stamp written"
   fi
 fi
