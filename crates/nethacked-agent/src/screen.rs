@@ -3,8 +3,9 @@
 
 use std::collections::HashSet;
 
-use nethacked_arena::ActorId;
-use nethacked_data::{monster_color, MonsterDef, MonsterSpeciesId, NO_COLOR};
+use nethacked_arena::{ActorId, ActorRecord, MApType};
+use nethacked_data::symbols::{map_glyph, MAP_SYMS};
+use nethacked_data::{monster_color, MonsterDef, MonsterSpeciesId, ObjIdx, NO_COLOR};
 use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
 
@@ -36,6 +37,9 @@ pub struct Cell {
     pub kind: CellKind,
     /// C colour index (`include/color.h` `CLR_*`, 0-15; 8 is `NO_COLOR`).
     pub color: u8,
+    /// A tame monster in sight (C `MG_PET`): a frontend marks it (`hilite_pet`).
+    #[serde(default)]
+    pub pet: bool,
 }
 
 /// The map: `ROWNO` rows of `COLNO` cells.
@@ -105,7 +109,7 @@ struct View<'a> {
     world: &'a SimulationWorld,
     seen: Grid<bool>,
     hero: Option<(Coord, Glyph)>,
-    monsters: Grid<Option<Glyph>>,
+    monsters: Grid<Option<(Glyph, bool)>>,
     warnings: Grid<Option<Glyph>>,
     /// C `GLYPH_INVISIBLE`: where the level remembers an unseen monster.
     unseen: Grid<bool>,
@@ -120,7 +124,7 @@ impl<'a> View<'a> {
             .iter()
             .filter(|&&id| id != world.player_id)
             .filter_map(|&id| world.arena.actors.get(id))
-            .map(|m| (m.coord, Some(def_glyph(world.ruleset.monster_for_actor(m)))));
+            .map(|m| (m.coord, Some(shown_glyph(world, m))));
         let objects = world.floor_object_glyphs().into_iter();
         let traps = world.level.traps.keys().map(|&c| (c, world.trap_glyph(c)));
         let memory = world.level.memory.iter().map(|(&c, &g)| (c, Some(g)));
@@ -159,6 +163,7 @@ impl<'a> View<'a> {
                 ch: ' ',
                 kind: CellKind::Blank,
                 color: NO_COLOR,
+                pet: false,
             })
     }
 
@@ -168,7 +173,10 @@ impl<'a> View<'a> {
     }
 
     fn monster_layer(&self, c: Coord) -> Option<Cell> {
-        self.monsters.at(c).map(|g| cell(g, CellKind::Monster))
+        self.monsters.at(c).map(|(g, pet)| Cell {
+            pet,
+            ..cell(g, CellKind::Monster)
+        })
     }
 
     /// C `map_invisible`: the `I` stays over what is in sight until the
@@ -194,7 +202,12 @@ impl<'a> View<'a> {
 }
 
 fn cell((ch, color): Glyph, kind: CellKind) -> Cell {
-    Cell { ch, kind, color }
+    Cell {
+        ch,
+        kind,
+        color,
+        pet: false,
+    }
 }
 
 /// C `def_warnsyms[level]` (drawing.c:39): '0' white, '1'-'3' red, '4'
@@ -211,6 +224,38 @@ fn def_glyph(def: Option<&MonsterDef>) -> Glyph {
     def.map_or(('I', NO_COLOR), |d| {
         (d.glyph, d.id.map_or(NO_COLOR, monster_color))
     })
+}
+
+/// What the hero sees of a monster: its disguise while it has one, else its
+/// species, marked when tame.
+// C: display.c display_monster (m_ap_type), mapglyph MG_PET
+fn shown_glyph(world: &SimulationWorld, m: &ActorRecord) -> (Glyph, bool) {
+    let (look, rules) = (m.mon.mappearance, &world.ruleset);
+    let disguised = match m.mon.m_ap_type {
+        MApType::Nothing => None,
+        MApType::Furniture => MAP_SYMS
+            .get(look as usize)
+            .map(|_| map_glyph(look as usize)),
+        MApType::Monster => u16::try_from(look)
+            .ok()
+            .and_then(|i| rules.monster_by_id(MonsterSpeciesId(i)))
+            .map(|d| def_glyph(Some(d))),
+        MApType::Object => object_disguise(world, look),
+    };
+    match disguised {
+        Some(glyph) => (glyph, false),
+        None => (
+            def_glyph(rules.monster_for_actor(m)),
+            m.is_tame || m.tameness > 0,
+        ),
+    }
+}
+
+/// The class symbol and colour of the object a mimic looks like.
+fn object_disguise(world: &SimulationWorld, otyp: u32) -> Option<Glyph> {
+    let idx = ObjIdx::from_c_otyp(u16::try_from(otyp).ok()?)?;
+    let def = world.ruleset.item_by_id(idx.kind()?)?;
+    Some((def.class.symbol(), world.oc_color_at(idx)))
 }
 
 /// The hero's glyph: its form's, else `@`.

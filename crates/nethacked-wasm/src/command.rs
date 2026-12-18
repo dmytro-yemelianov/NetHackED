@@ -143,16 +143,18 @@ impl WasmGameSession {
         serde_json::to_string(&self.session.messages()).unwrap_or_default()
     }
 
-    /// The screen as 21 rows of 80 `[ch, kind, color]` cells (C `display.c`).
+    /// The screen as 21 rows of 80 `[ch, kind, color, pet]` cells (C
+    /// `display.c`); `pet` is C's `MG_PET`, which the page draws with
+    /// `hilite_pet`.
     pub fn screen_json(&self) -> String {
-        let rows: Vec<Vec<(String, CellKind, u8)>> = self
+        let rows: Vec<Vec<(String, CellKind, u8, bool)>> = self
             .session
             .screen()
             .rows
             .iter()
             .map(|row| {
                 row.iter()
-                    .map(|c| (c.ch.to_string(), c.kind, c.color))
+                    .map(|c| (c.ch.to_string(), c.kind, c.color, c.pet))
                     .collect()
             })
             .collect();
@@ -393,7 +395,7 @@ mod tests {
             .find(|c| c.kind == CellKind::Hero)
             .copied()
             .unwrap();
-        let want = serde_json::json!(["@", "Hero", hero.color]);
+        let want = serde_json::json!(["@", "Hero", hero.color, false]);
         assert!(rows
             .iter()
             .flat_map(|r| r.as_array().unwrap())

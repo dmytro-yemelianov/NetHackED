@@ -81,6 +81,10 @@ pub fn style_for(cell: &Cell) -> ContentStyle {
     if cell.kind == CellKind::Remembered {
         style.attributes.set(Attribute::Dim);
     }
+    // C: wintty.c tty_print_glyph MG_PET with `iflags.wc2_petattr` (ATR_INVERSE)
+    if cell.pet {
+        style.attributes.set(Attribute::Reverse);
+    }
     style
 }
 
@@ -217,7 +221,12 @@ mod tests {
     use nethacked_agent::CellKind;
 
     fn cell(ch: char, kind: CellKind) -> Cell {
-        Cell { ch, kind, color: 7 }
+        Cell {
+            ch,
+            kind,
+            color: 7,
+            pet: false,
+        }
     }
 
     fn screen() -> Screen {
@@ -316,9 +325,22 @@ mod tests {
                 ch: char::from(b'0' + i as u8),
                 kind: CellKind::Warning,
                 color: index,
+                pet: false,
             };
             assert_eq!(style_for(&c).foreground_color, Some(color));
             assert!(!style_for(&c).attributes.has(Attribute::Dim));
         }
+    }
+
+    #[test]
+    fn a_pet_is_drawn_inverse() {
+        let pet = Cell {
+            pet: true,
+            ..cell('d', CellKind::Monster)
+        };
+        assert!(style_for(&pet).attributes.has(Attribute::Reverse));
+        assert!(!style_for(&cell('d', CellKind::Monster))
+            .attributes
+            .has(Attribute::Reverse));
     }
 }

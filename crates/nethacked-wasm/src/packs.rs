@@ -10,6 +10,11 @@ use nethacked_pack::{
 };
 use wasm_bindgen::prelude::*;
 
+use crate::newgame::new_game_config;
+use nethacked_agent::AgentSession;
+
+use crate::WasmGameSession;
+
 #[wasm_bindgen]
 #[derive(Debug)]
 pub struct WasmPack {
@@ -195,6 +200,48 @@ pub fn vanilla_pack_files_json() -> String {
 #[wasm_bindgen(js_name = reportForFilesJson)]
 pub fn report_for_files_json(files_json: &str) -> String {
     report_for_files_impl(files_json)
+}
+
+#[wasm_bindgen]
+impl WasmGameSession {
+    /// Like `new_with_character` but plays on the given rule pack's ruleset.
+    #[wasm_bindgen(js_name = newWithPack)]
+    pub fn new_with_pack(
+        seed: u64,
+        role: &str,
+        race: &str,
+        name: &str,
+        pack: &WasmPack,
+    ) -> Result<WasmGameSession, JsValue> {
+        Self::new_with_pack_pet(seed, role, race, name, "", pack)
+    }
+
+    /// `newWithPack` with the starting pet (see `new_with_pet`).
+    #[wasm_bindgen(js_name = newWithPackPet)]
+    pub fn new_with_pack_pet(
+        seed: u64,
+        role: &str,
+        race: &str,
+        name: &str,
+        pet: &str,
+        pack: &WasmPack,
+    ) -> Result<WasmGameSession, JsValue> {
+        let mut config = new_game_config(role, race, name, pet)?;
+        config.alignment = pack
+            .ruleset
+            .role(config.role)
+            .map(|r| r.default_alignment)
+            .unwrap_or_else(|| nethacked_data::roles::get_role(config.role).default_alignment);
+        Ok(Self {
+            session: AgentSession::new_with_ruleset(
+                seed,
+                config,
+                std::sync::Arc::clone(&pack.ruleset),
+                pack.rref.clone(),
+            )
+            .map_err(|e| JsValue::from_str(&e))?,
+        })
+    }
 }
 
 #[cfg(test)]
