@@ -139,8 +139,9 @@ Golden fingerprints are updated on purpose; the pull request lists each cause.
 
 **Three releases** (owner, 2026-12-13): M5 is too much for one release. The
 C lines are counted over whole functions of the C source. The
-[call clusters](parity/call-clusters.md) show 17,870, because they hold only
-functions that draw, print or ask and leave out those the engine cites.
+[call clusters](parity/call-clusters.md) showed 17,870 when M5 was split, because
+they hold only functions that draw, print or ask and leave out those the engine
+cites; the page counts what is still open, so its figure falls as the releases land.
 
 | Release | Part | What it holds | C lines |
 |---|---|---|---:|

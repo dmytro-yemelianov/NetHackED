@@ -14,17 +14,11 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | O5 | oracle | Sonnet | done | 0d3d2a9f | batch Oracle |
 | X3 · O6 | oracle | Sonnet | done | a4cf9cf1 | the loader and replay of monster traces (817bd4b7); GR4-16 to GR4-25 closed |
 | Gate 0 |  |  | done | 0d3d2a9f | tag `m5-gate-0`, `check-all.sh` 41 of 41; review: 34 findings (GR4) |
-| S1 → N1 | sight | Opus | done | db2a08d9 | batch Sight, 1,876 C lines |
-| W1 → W2 | walk | Opus | done | 936b1872 | batch Walk, 2,091; done, `check-lane.sh` green |
-| C1 → C2 → C3 | create | Opus | done | a6c5ec80 | batch Create, 2,172 |
-| G1 → G2 → G3 | gear | Opus | done | 9b97d2f3 | batch Gear, 1,715; done, `check-lane.sh` green, merge at gate 1 |
+| S1 → N1 · W1 → W2 · C1 → C2 → C3 · G1 → G2 → G3 | sight, walk, create, gear | Opus | done | 9b97d2f3 | wave 1: Sight 1,876 C lines, Walk 2,091, Create 2,172, Gear 1,715; merged at gate 1 |
 | Repair packs · loader | packs, loader | Sonnet | done | 03816321 | GR4-1 to GR4-6, pack format 2 (97459a17); GR4-26 to GR4-32, the audit of every applied field, the sex of a neuter species |
 | F1 | main | Sonnet | done | db42de55 | the merges of gate 1, `find_mac`, `mintrapflags`, 23 stubs of wave 2, goldens, 20 parity rows |
 | Gate 1 |  |  | done | 70d9f59b | tag `m5-gate-1`; `check-all.sh` green on db42de55; goldens: runs, logs and combat (sight, create, `find_mac`) |
-| T1 → T2 | turn | Opus | done | ee4fff75 | batch Turn, 1,877 |
-| D1 → D2 | death | Opus | done | 4649f79e | batch Death, 2,007 |
-| P1 → P2 | pets | Opus | done | ed3d3cf4 | batch Pets, 1,972 |
-| V1 → V2 | travel | Opus | done | 5512f17a | batch Travel, 1,753 |
+| T1 → T2 · D1 → D2 · P1 → P2 · V1 → V2 | turn, death, pets, travel | Opus | done | 5512f17a | wave 2: Turn 1,877 C lines, Death 2,007, Pets 1,972, Travel 1,753; merged at gate 2 |
 | Repair walk | walkfix | Opus | done | 43e2abba | F94: the kit's view was stale, not the port; merge at gate 2 |
 | Review of gate 1 | orchestrator | Opus | done |  | 21 findings confirmed (sight 3, walk 4, create 3, gear 3, kit 8), 6 refuted: `~/.cache/nethacked-m5a/reports/GR1-gate1-review.json`; rows GR5-1 to GR5-21 of `findings.md`; GR5-5 is fixed, the rest are cards Q1 and Q2 |
 | F2 | main | Sonnet, Opus | done | 838407ea | the merges and joins of gate 2 (Sonnet, stopped by the usage limit); an agent outside the plan took the tree overnight (F98), `8e10a501` took its changes back; the repair (Opus): 21 failing tests, the seams (`relobj` droppables, `grow_up`, `wary_dog`, `newcham` `mon_moving`), goldens deterministic and rebuilt |
@@ -49,7 +43,12 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | Q6 | tools | Sonnet | done | 003891a8 | the guards after the gate 3 review: GR7-7, GR7-9, GR7-10 closed; the new guard passes K4's move |
 | Q7 | agent | Sonnet | done | a473bafb | the screen after the gate 3 review: GR7-1 to GR7-5 closed; the mimic's corpse species and the fake object are F132 (M5b) |
 | Gate 3 |  |  | done | 9d7a2c9b | tag `m5-gate-3`; check-all 45 steps, 3,087 tests; CI 50322991491; goldens moved by P3 and V3 only; 6 stubs (M5b 5, M6 1); its review (Opus 5.5 at 444b14e3, 6 agents, 26.25 dollars; the first run on Fable stopped on the limit, 7.78): 10 confirmed, two high, 3 refuted: rows GR7-1 to GR7-10, for Q4 to Q7; P3, V3, Z1 and Q2 gave none |
-| R, release | orchestrator |  | next |  | R on Opus (owner, 2026-12-18), then the pull request and v0.8.0 |
+| R | orchestrator | Opus | done |  | review of the whole branch at 04d72cd1 (Opus 5.5, 8 agents, 30.17 dollars; a first run lost to a network outage, 4.00): 18 confirmed, one high, 5 refuted: rows GR8-1 to GR8-18, for Q8 to Q11; GR8-13, 15, 16 fixed in the docs |
+| Q8 | turn | Opus | next |  | the engine after R: a worn mask no slot gives (GR8-1), the growl's last line (GR8-2) |
+| Q9 | agent | Opus | next |  | mimics after R: shown only when seen, remembered as the disguise, the altar's alignment, the observed fake object, `meverseen` (GR8-4, 7, 8, 9, 14) |
+| Q10 | tools | Sonnet | next |  | the guards after R: a lost `#[test]`, a false `cfg` on a `mod` line, an assert parked in dead code (GR8-3, 5, 6) |
+| Q11 | browser | Sonnet | next |  | the exit rows checked one by one (GR8-10 to 12), a hidden mimic in the observation (GR8-17), the pet under hallucination (GR8-18), both frontends headless with a pet, a door and a sleeper |
+| Release | orchestrator |  | waits |  | after Q8 to Q11: the pull request to `main` and v0.8.0 |
 
 ## Open, for later milestones
 
@@ -58,3 +57,4 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 ## Waiting on the owner
 
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.
+- GR8-10: 30 of the 36 exit rows are 🟡; most list only work of later milestones. After Q11, record them as moved on (as M4 did) or keep working toward ✅.

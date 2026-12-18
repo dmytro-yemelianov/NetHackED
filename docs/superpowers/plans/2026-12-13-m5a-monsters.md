@@ -111,6 +111,10 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Engine repair | `turn` | Q5 | – | Opus | after Q4's commit |
 | 3 | Guards repair | `tools` | Q6 | – | Sonnet | beside K4; merged after it |
 | 3 | Screen repair | `agent` | Q7 | – | Sonnet | beside K4 |
+| 3 | Engine repair | `turn` | Q8 | – | Opus | after the review of the whole branch (R) |
+| 3 | Mimics repair | `agent` | Q9 | – | Opus | after R, beside Q8 |
+| 3 | Guards repair | `tools` | Q10 | – | Sonnet | after R |
+| 3 | Rows and frontends | `browser` | Q11 | – | Sonnet | after R |
 
 F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gate.
 
@@ -958,6 +962,52 @@ The findings of the gate 3 review on what the frontends show and say (GR7-1 to G
 - [ ] **GR7-4.** `#name` of a monster refuses with "You would never recognize it anyway." before it asks for a square when the hero hallucinates (do_name.c:207-210).
 - [ ] **GR7-5.** The Ukrainian parts of the look line for being held and for a monster that cannot move agree with the gender of the name (look.rs:197, 207), from the noun data the line already has or a neutral wording.
 - **Report:** each repro before and after; the page checked headless (`scripts/check-page.sh`).
+
+### Task Q8: The engine after the review of the whole branch (Opus, lane `turn`, after R)
+
+The engine findings of task R (GR8-1, GR8-2 in `docs/findings.md`). The C lines and the repro of each are in the saved review result; the launch names the file. Each repair has a test that fails before it. New tests go into existing files of `crates/nethacked-sim/tests/all/`: Q10 changes `main.rs` beside this task.
+
+**Files:** `crates/nethacked-sim/src/worn.rs`, `crates/nethacked-sim/src/oracle/`, `crates/nethacked-sim/src/pets/`, `crates/nethacked-sim/src/mgear/`, `crates/nethacked-sim/src/fmon.rs`, `crates/nethacked-sim/tests/all/` (not `main.rs`).
+
+- [ ] **GR8-1.** No object keeps a worn mask the hero's slots do not give it. C clears it when a slot is emptied, in `setworn` (worn.c:92 `oobj->owornmask &= ~wp->w_mask`) and `setnotworn` (worn.c:171). Either the engine keeps `obj.owornmask` as C does, or nothing reads it and the loader stops writing it; the readers today are `droppables` (pets/pack.rs:121), mgear/worn.rs and fmon.rs. After `w -` and a drop in the trace `pet-abuse`, the floor line of the spear has no mask.
+- [ ] **GR8-2.** `peacefuls_respond` reads whether the last line is still a growl (mon.c:4244 `exclaimed = (iflags.last_msg == PLNMSG_GROWL)`), and a growl that prints nothing leaves that state as it was (sounds.c:406 `helpless`). A paralysed kin after the struck animal's growl (mon.c:4308) gets "And then starts to flee." as in C.
+- **Report:** each repair with its test; what the turn replay counts did.
+
+### Task Q9: Mimics after the review of the whole branch (Opus, lane `agent`, after R, beside Q8)
+
+The findings of task R on what a mimic gives away (GR8-4, GR8-7, GR8-8, GR8-9) and on `meverseen` (GR8-14), in `docs/findings.md`. The repro of each is in the saved review result; the launch names the file. Each repair has a test that fails before it; engine tests go into existing files of `crates/nethacked-sim/tests/all/`.
+
+**Files:** `crates/nethacked-sim/src/pager.rs`, `crates/nethacked-sim/src/pager/`, `crates/nethacked-sim/src/memory.rs`, `crates/nethacked-sim/src/display/` or wherever the engine draws a monster, `crates/nethacked-agent/src/look.rs`, `crates/nethacked-sim/tests/all/` (not `main.rs`), the tests of `nethacked-agent`.
+
+- [ ] **GR8-4.** A mimic's disguise is shown and named only when the mimic is seen as C sees it (display.c:532 `PHYSICALLY_SEEN`); an invisible door mimic is the floor on the screen and to `;`.
+- [ ] **GR8-7.** A mimic in sight writes its disguise into the map memory, as C does (display.c:527-528; the furniture at display.c:555 `levl[x][y].glyph`, an object through `map_object` at display.c:574): out of sight the door or dagger stays on the map.
+- [ ] **GR8-8.** A mimic posing as an altar is named with the alignment of its `MCORPSENM`, as a real altar is (pager.c:745 `altarmask_at`; pray.c:2499).
+- [ ] **GR8-9.** The made-up object of `look_at_mimic_object` is observed next to a hero who is not blind (pager.c:369 `observe_object`), and while she hallucinates the disguise is a random object, as C draws it.
+- [ ] **GR8-14.** The engine sets `meverseen` wherever it draws a monster, as `display_monster` does (display.c:620 `meverseen`; muse.c:261 reads it). Then the fallback arm of `owner()` in `dochug_tests.rs` that excuses `meverseen` goes; a trace that still stops gets a `STOPS` entry with its owner.
+- **Report:** each repair with its test; the turn replay counts if they moved.
+
+### Task Q10: The guards after the review of the whole branch (Sonnet, lane `tools`, after R)
+
+The findings of task R on the guards (GR8-3, GR8-5, GR8-6 in `docs/findings.md`). The repro of each is in the saved review result; the launch names the file. Each case gets a test of the guard in `scripts/tests/`.
+
+**Files:** `scripts/check-test-weakening.py` and its tests in `scripts/tests/`, `crates/nethacked-sim/tests/all/main.rs` (the F131 check only).
+
+- [ ] **GR8-3.** A test that loses its `#[test]`, or gets `#[allow(dead_code)]` or `#[cfg_attr(any(), test)]` in its place, is reported as gone, as before Q6; a helper of the same name does not excuse it.
+- [ ] **GR8-5.** The F131 check fails when a `mod` line of `main.rs`, or the top of a module file, carries a `cfg` that is false, and when the line sits in a comment.
+- [ ] **GR8-6.** A removed assert is excused only by the same assert in a test, or in a helper that a test calls; an assert parked in dead code is reported.
+- **Report:** each case with the guard's answer before and after; the guard over the range of Q4 and Q5 still passes.
+
+### Task Q11: Parity rows and both frontends before the release (Sonnet, lane `browser`, after R)
+
+The findings of task R on the parity rows and the agent's view (GR8-10, GR8-11, GR8-12, GR8-17, GR8-18 in `docs/findings.md`), and the headless run that the design's "Done when" asks for. The repro of each finding is in the saved review result; the launch names the file.
+
+**Files:** `docs/parity/monsters-combat.md`, `docs/parity/flow-ui.md`, `docs/parity/hero.md`, `docs/parity/objects-dungeon.md` (only through the report's `rows:` lines), `crates/nethacked-agent/src/session.rs`, `crates/nethacked-agent/src/screen.rs`, `crates/nethacked-tui/`, `scripts/web-smoke/`, the tests of `nethacked-agent` and `nethacked-tui`.
+
+- [ ] **GR8-11, GR8-12 and the exit rows.** For each of the 36 rows of the design's Exit table: every item a row lists as open is still missing in the code, and names its milestone (M5b, M5c, M6, M7, M8); an item a done task delivered leaves the list, with its test as evidence. Rows 29, 30 and 32 are checked against the code and C and written anew. A row whose list is empty becomes ✅ with its evidence. The rows go in the report's `rows:` lines; nothing is lowered.
+- [ ] **GR8-17.** An observation lists no monster the hero does not know is there: a disguised mimic she has not found is not in `visible_actors`, as C tells nothing of it (display.c:532 `PHYSICALLY_SEEN`).
+- [ ] **GR8-18.** The pet is marked on the screen only when the hero does not hallucinate (display.c:599 `mtame && !Hallucination`).
+- [ ] **The headless run.** Both frontends are played headless with a pet, a closed door and a sleeping monster: the page through `scripts/web-smoke.sh` (its steps gain the door and the sleeper), the terminal through its own test harness. Headless only, never a visible window. The run is a step of the release.
+- **Report:** the rows with their old and new status; each repair with its test; the headless steps and their output.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
