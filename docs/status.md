@@ -43,6 +43,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | K2 | metrics | Sonnet | done | c57cedc7 | tokens and cache rewrites, idle by cause, every agent, `gate_metrics.py` |
 | K3 | integrate | Sonnet | done | fafc6ef0 | `trial_merge.sh`, the tests of stubs, rows from two reports, the check outside the agent |
 | K5 | metrics | Sonnet | done | e7ab1135 | what a card costs: dollars per agent and per 1,000 C lines, each message once across sessions; agent types `porter`, `worker`, `chore` and the 250,000-token window (06e31ab0) |
+| K6 | tools | Sonnet | running |  | the map answers what a porter searches for: every callee, C callers, candidates for unmapped names, V3's names into `c_rust_map.toml`, a `map:` line in the report (owner, 2026-12-18: before A1) |
 | K4 | main | Sonnet | todo |  | one test binary for the engine, at gate 3 (K3 measured: a rebuild 13 s -> 2.7 s) |
 | Gate 3 |  |  | todo |  |  |
 | R, release | orchestrator |  | todo |  | v0.8.0 |

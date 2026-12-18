@@ -101,6 +101,7 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Guards | `guard` | K1 | – | Sonnet | after gate 2 |
 | 3 | Metrics | `metrics` | K2 | – | Sonnet | after gate 2 |
 | 3 | Cost | `metrics` | K5 | – | Sonnet | after K2 |
+| 3 | Map | `tools` | K6 | – | Sonnet | after K5 and V3's report |
 | 3 | Integration | `integrate` | K3 | – | Sonnet | after gate 2 |
 | 3 | Tests | main checkout | K4 | – | Sonnet | at gate 3, after the lanes P3, V3, A1, Z1 are merged |
 
@@ -828,6 +829,21 @@ K2's tables rank agents by output tokens, and output is 13% of what the session 
 - [ ] **`gate_metrics.py`:** dollars per 1,000 C lines beside the tokens per C line of each card, from the same price table (imported, no second copy).
 - [ ] Tests in `scripts/tests/test_pipeline_metrics.py` and `scripts/tests/test_gate_metrics.py` on small hand-made transcripts: a 1-hour and a 5-minute write priced apart, a Haiku request over 100,000 tokens, an unknown model (exit 2), the same message id in two sessions counted once, a compaction, two tool calls in one request.
 - [ ] The *How to read* header of `docs/pipeline-metrics.md` names the new columns. The dated section with the numbers is the orchestrator's.
+
+### Task K6: The map answers what a porter searches for (Sonnet, lane `tools`, after K5)
+
+V3, the first card run as `porter`, spent 243 of its 287 tool calls searching and printing code (`docs/pipeline-metrics.md`, 2026-12-18): the map named no engine counterpart for any of its seven functions. Three holes made the searches. For `attack_checks` the index gives one callee, `paranoid_query`, while the C body calls 29 names. A callee that no Rust line cites is dropped from the list, though the engine has a function of that name (`canseemon`, `glyph_at`). And the map does not say who calls a function in C (`attack_checks` is called at uhitm.c:521, dokick.c:138 and apply.c:3493), which is where a new function is wired in. `~/.cache/nethacked-m5a/k6/v3-lookups.txt` lists the 179 Rust function names and the 8 C functions that V3 looked up by search.
+
+**Files:** `scripts/plan/engine_map.py`, `scripts/plan/c_rust_map.toml`, `scripts/plan/brief.py`, `scripts/tests/test_engine_map.py`, `scripts/tests/test_brief.py`; the *Report* section of `docs/workflow.md` (one line).
+
+- [ ] **Every callee.** The callee list of a function takes its names from the C body (a name followed by `(` that is a C function or a function-like macro of `include/*.h`), not only from the index's `calls`. Each one is printed and none is dropped: with the Rust lines that cite it; else with the Rust function of the same name in `crates/*/src`, marked `by name`; else `none`. A macro is marked as one, with its header and line. Sorted, at most 40, then the count of the rest. The message and RNG functions that the map leaves out today stay out, and so do the string functions of C (`Sprintf`, `Strcpy`, `strcmp`).
+- [ ] **C callers.** A new section after the counterparts: every C function whose body calls this one, found in the C source so that a caller the index lacks is seen, each with the C file and line of its calls and with its engine counterpart, printed as a callee's is. At most 15 callers, then the count of the rest.
+- [ ] **Candidates for an unmapped name.** Under the `unmapped:` line, one line for each unmapped name that `crates/*/src` has an item for under the same name up to case and underscores (a function, a constant, an enum variant, a field): at most three places each, marked `by name`. `Detect_monsters`, `Underwater` and `S_EEL` are V3's cases. A candidate is a place to look and not a mapping; the section says so in one line.
+- [ ] **What V3 found goes into the map file.** For each name the map leaves unmapped for V3's seven functions (`attack_checks`, `stumble_onto_mimic`, `that_is_a_mimic`, `map_invisible`, `unmap_invisible`, `mfind0`, `warnreveal`), read what V3's code uses for it (V3 is on `lane/turn` and not in this lane: `git diff --stat 484bac05 lane/turn` lists its files, `git show lane/turn:<path>` prints one) and add the entry to `c_rust_map.toml` when the Rust it names is in this lane's tree (`scripts/tests/test_c_rust_map.py` greps it). A name with no engine expression yet stays unmapped, and the report lists it.
+- [ ] **The report line `map:`.** The report of a brief (`brief.py`) and of `docs/workflow.md` gets a section `map:` between `gaps:` and `strings:`: one line for each C name the worker had to find by search, as `- <C name> -> <Rust expression> (<file> <symbol>)`, or `map: none`. The orchestrator adds the lines to `c_rust_map.toml` at the gate. `apply_rows.py --check` passes on a report that has the section (a test).
+- [ ] **The measure.** This lane's tree does not have V3. Run the map for V3's seven functions on it and count how many of the 179 Rust names of `v3-lookups.txt` the output holds, before the change and after. The report gives both counts, and the names still missing by reason: made by V3 itself, a test, not a callee or caller of the seven, other.
+- [ ] Tests in `scripts/tests/test_engine_map.py` on its small tree: a callee that only the C body shows, a callee found by name, a macro callee, a caller the index lacks, a candidate for an unmapped name, each cap. `sheet_skeleton.py` prints the new sections at the head of a skeleton with no change of its own; its tests pass.
+- [ ] The map stays deterministic. The time of `engine_map.py --card V3` before and after goes into the report.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
