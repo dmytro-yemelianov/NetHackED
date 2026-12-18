@@ -157,15 +157,40 @@ fn a_genocided_adult_kills_the_young_one() {
     );
 }
 
-// C: mhitm.c mdamagem (monkilled, then grow_up of the killer)
+// C: makemon.c:2125-2132 mondied; mon.c:892-893 (genocide sets G_NOCORPSE,
+// read.c:2964): a horse, big enough for a corpse always, leaves none
+#[test]
+fn a_young_one_dead_of_a_genocided_adult_leaves_no_corpse() {
+    let mut w = hero();
+    let pony = pet(&mut w, "pony");
+    let at = w.arena.actors[pony].coord;
+    w.genocide_registry.genocided_species.insert("horse".into());
+    said(&mut w, |w, ev| while w.grow_up(pony, None, ev).is_some() {});
+    assert_eq!(w.arena.actors[pony].hp, 0);
+    assert_eq!(w.arena.items_at_floor(at), Vec::new(), "no horse corpse");
+}
+
+// C: mhitm.c mdamagem (d(1, 6) at mhitm.c:1025, monkilled, then grow_up of
+// the killer); makemon.c:2095 (rnd(m_lev + 1) of a level 0 newt is 1:
+// the maximum grows by one)
 #[test]
 fn a_pet_that_kills_grows() {
     let mut w = hero();
     let dog = pet(&mut w, "little dog");
     let newt = monster(&mut w, "newt", 12);
     let hp = w.arena.actors[dog].max_hp;
-    w.arena.actors[newt].hp = 0;
-    said(&mut w, |w, ev| w.on_actor_killed(dog, newt, ev));
-    assert_eq!(w.arena.actors[newt].hp, 0);
-    assert!(w.arena.actors[dog].max_hp >= hp);
+    let draw = |func: &str, args: Vec<i64>, result| nethacked_sim::oracle::Draw {
+        func: func.into(),
+        args,
+        result,
+        site: String::new(),
+    };
+    // the bite hits (rnd(20) of mattackm) for six
+    w.attach_open_tape(vec![draw("rnd", vec![20], 1), draw("d", vec![1, 6], 6)]);
+    said(&mut w, |w, ev| {
+        w.mattackm(dog, newt, ev);
+    });
+    assert_eq!(w.tape_taken(), 2);
+    assert_eq!(w.arena.actors.get(newt).map_or(0, |m| m.hp), 0);
+    assert_eq!(w.arena.actors[dog].max_hp, hp + 1);
 }

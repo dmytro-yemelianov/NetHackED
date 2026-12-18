@@ -1168,3 +1168,37 @@ fn a_line_after_a_call_replaces_the_line_off_the_level() {
     let w = &l.world;
     assert!(!oracle::mon_fields(w, aid).contains_key("mstate"));
 }
+
+// C mkobj.c place_object: `fobj` is newest first; the trace writes the piles
+// in rows, and dog_goal (dogmove.c:527) rates the floor in fobj's order
+#[test]
+fn the_floor_of_a_trace_is_newest_first() {
+    let w = world_from_trace(&oracle::load("items-eat-mimic"));
+    let mut floor: Vec<_> = (w.arena.items.iter())
+        .filter(|(_, i)| matches!(i.location, nethacked_arena::ItemLocation::Floor(_)))
+        .map(|(_, i)| (i.link, i.obj.o_id))
+        .collect();
+    floor.sort_by_key(|(link, _)| std::cmp::Reverse(*link));
+    let ids: Vec<u32> = floor.iter().map(|(_, o_id)| *o_id).collect();
+    assert_eq!(&ids[..4], &[126, 124, 122, 120], "{ids:?}");
+    assert!(ids.windows(2).all(|p| p[0] > p[1]), "{ids:?}");
+}
+
+// C mkobj.c:1418-1422 start_corpse_timeout: the troll corpse of the trace
+// was made with a revive timer, which ran out in the turn of moves 3
+#[test]
+fn a_troll_corpse_that_rises_in_the_trace_has_its_revive_timer() {
+    use nethacked_sim::{ObjectTimerKind, ObjectTimerTarget};
+    let w = world_from_trace(&oracle::load("items-meat-corpse"));
+    let troll = (w.arena.items.iter())
+        .find(|(_, i)| i.obj.o_id == 75)
+        .map(|(id, _)| id)
+        .expect("the troll corpse");
+    let timers = w.object_timers.entries();
+    let revive = timers
+        .iter()
+        .find(|t| t.target == ObjectTimerTarget::Active(troll));
+    let revive = revive.expect("a timer on the troll corpse");
+    assert_eq!(revive.kind, ObjectTimerKind::ReviveMonster);
+    assert_eq!(revive.due, 3);
+}

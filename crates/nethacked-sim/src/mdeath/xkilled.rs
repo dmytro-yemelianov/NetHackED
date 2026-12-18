@@ -16,6 +16,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Alignment, Coord, ItemClass};
 
 use crate::events::GameEvent;
+use crate::mdeath::Dying;
 use crate::mkobj::species::Mndx;
 use crate::world::{say, SimulationWorld};
 
@@ -41,21 +42,30 @@ impl SimulationWorld {
     /// alignment.
     // C: mon.c xkilled
     pub fn xkilled(&mut self, mon: ActorId, flags: u32, events: &mut Vec<GameEvent>) {
+        self.xkilled_as(mon, flags, false, events);
+    }
+
+    /// [`Self::xkilled`] with C's `iflags.sad_feeling` (`minliquid` sets it
+    /// for a pet the hero does not see), said after the death.
+    // C: mon.c xkilled
+    pub(crate) fn xkilled_as(
+        &mut self,
+        mon: ActorId,
+        flags: u32,
+        be_sad: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         let at = self.arena.actors[mon].coord;
         let wasinside = self.plight.uswallow && self.is_stuck_to(&self.arena.actors[mon]);
         let nocorpse = flags & XKILL_NOCORPSE != 0;
-        // be_sad: C's iflags.sad_feeling is set by monkilled only
         self.arena.actors[mon].hp = 0; // caller will usually have already done this
         if flags & XKILL_NOCONDUCT == 0 {
             nethacked_core::conducts::record_kill(&mut self.conducts);
         }
         if flags & XKILL_NOMSG == 0 {
             let rec = self.arena.actors[mon].clone();
-            let line = crate::combat::you_kill(
-                &self.view_of_record(&rec),
-                self.mon_data(mon),
-                self.locale,
-            );
+            let view = self.view_of_record(&rec);
+            let line = crate::combat::you_kill(&view, self.mon_data(mon), self.locale);
             say(events, &line);
         }
         // not modelled: a monster trapped in a pit under a boulder (M6)
@@ -66,17 +76,17 @@ impl SimulationWorld {
         }
         // not modelled: the missile kept by a killed engulfer (M5b); stoning
         // (monstone, M5b)
-        let dying = super::die::Dying {
-            be_sad: false,
-            disintegested: nocorpse, // alternate vamp_rise mesg needed if true
-        };
-        let vamp_rise_msg = self.mondead_as(mon, dying, events);
+        // gd.disintegested: alternate vamp_rise mesg needed if true
+        let vamp_rise_msg = self.mondead_as(mon, Dying::nothing_left(nocorpse), events);
         if self.arena.actors[mon].hp > 0 {
             // monster lifesaved; the visible lifesaving's lines are its own
             if !self.cansee(at) && !vamp_rise_msg {
                 say(events, Messages::maybe_not(self.locale));
             }
             return;
+        }
+        if be_sad {
+            say(events, Messages::sad_feeling(self.locale));
         }
         let mndx = self.monsndx(mon); // note: mondead can change mtmp->data
                                       // not modelled: LEVEL_SPECIFIC_NOCORPSE (M6); the mail daemon's scroll
@@ -113,7 +123,7 @@ impl SimulationWorld {
             return;
         };
         if self.rn2(6) != 0
-            || self.no_corpse(mndx.unwrap_or_default())
+            || self.mv_no_corpse(mndx.unwrap_or_default())
             || at == self.hero_coord() // no extra item from swallower or steed
             || mdat.glyph == 'K' // no extra item from kops--too easy to abuse
             || self.arena.actors[mon].mon.mcloned

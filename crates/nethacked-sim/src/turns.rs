@@ -99,14 +99,12 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         self.mcalcdistress(events); // adjust monsters' trap, blind, etc
-                                    // C reallocates to every monster of fmon: the dead were purged
+                                    // reallocate movement rations to monsters; no need to skip
+                                    // the dead: one that died in mcalcdistress draws its rn2(12)
         for id in self.fmon() {
-            let actor = &self.arena.actors[id];
-            if !actor.is_dead && actor.hp > 0 {
-                let gain = self.mcalcmove(id, true);
-                let actor = &mut self.arena.actors[id];
-                actor.movement = actor.movement.saturating_add(gain);
-            }
+            let gain = self.mcalcmove(id, true);
+            let actor = &mut self.arena.actors[id];
+            actor.movement = actor.movement.saturating_add(gain);
         }
         self.maybe_generate_rnd_mon(events);
         let (fast, very_fast) = (self.fast(), self.very_fast());

@@ -424,6 +424,33 @@ fn a_pet_killed_out_of_sight_is_a_sad_feeling() {
     );
 }
 
+// C: mon.c:951-955 minliquid (iflags.sad_feeling of a pet the hero does not
+// see), mon.c:3088-3101 mondead, mon.c:3495 and 3563-3564 xkilled
+#[test]
+fn a_pet_dead_in_water_or_lava_out_of_sight_is_a_sad_feeling() {
+    use nethacked_types::Tile;
+    let sad = "You have a sad feeling for a moment, then it passes.";
+    // a kitten drowns in its own move (mondied); a brown mold, which never
+    // moves, burns in mcalcdistress (xkilled)
+    for (name, tile) in [
+        ("kitten", Tile::Pool { frozen: false }),
+        ("brown mold", Tile::Lava),
+    ] {
+        let (mut w, pet) = hero_and(name);
+        let m = &mut w.arena.actors[pet];
+        (m.is_tame, m.tameness, m.is_peaceful, m.movement) = (true, 10, true, 12);
+        w.level.set_tile(w.arena.actors[pet].coord, tile);
+        gear::blind_hero(&mut w);
+        let lines = pack_hero::act(&mut w, nethacked_sim::ActionAst::Wait);
+        assert!(w.arena.actors.get(pet).is_none_or(|m| m.hp == 0), "{name}");
+        assert_eq!(
+            lines.iter().filter(|l| *l == sad).count(),
+            1,
+            "{name}: {lines:?}"
+        );
+    }
+}
+
 // C: mon.c:3270-3282 mongone; steal.c:852 mdrop_special_objs (rn2(100) of
 // obj_resists for every other object)
 #[test]

@@ -130,6 +130,12 @@ impl SimulationWorld {
         flags.iter().any(|f| f == "nocorpse")
     }
 
+    /// C `mvitals[m].mvflags & G_NOCORPSE`: the species' own flag (allmain.c
+    /// copies it in) or a genocide, which sets it (read.c:2748, 2964).
+    pub(crate) fn mv_no_corpse(&self, m: Mndx) -> bool {
+        self.no_corpse(m) || self.is_genod(m)
+    }
+
     /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct.
     pub(crate) fn is_gone(&self, m: Mndx) -> bool {
         let id = self.ruleset.monsters[m].id;

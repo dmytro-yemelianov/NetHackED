@@ -115,22 +115,25 @@ impl SimulationWorld {
             // (V1); an orphan is replmon's (no caller)
             return;
         }
-        // C: the monster goes on `migrating_mons` with its pack; `to` is this
-        // level until `migrate_to_level` names the one it goes to
+        // C: the monster goes on `migrating_mons` with its pack, at its head;
+        // `to` is this level until `migrate_to_level` names the one it goes to
         let here = (self.current_branch, self.depth);
         let Some((actor, pack)) = self.unlink_mon(mon) else {
             return;
         };
         let nowhere = nethacked_arena::MCoord { x: 0, y: 0 };
-        self.migrating.push(MigratingMon {
-            actor,
-            pack,
-            mux: here.0,
-            muy: here.1,
-            mtrack2: here,
-            mtrack1: nowhere,
-            mtrack0: nowhere,
-        });
+        self.migrating.insert(
+            0,
+            MigratingMon {
+                actor,
+                pack,
+                mux: here.0,
+                muy: here.1,
+                mtrack2: here,
+                mtrack1: nowhere,
+                mtrack0: nowhere,
+            },
+        );
     }
 
     /// C `dmonsfree()`: the monsters that died this round leave

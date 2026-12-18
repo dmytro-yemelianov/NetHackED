@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 
 use nethacked_arena::{ItemId, ItemLocation, ItemRecord, ObjState};
-use nethacked_data::{ItemKindId as K, ObjIdx};
+use nethacked_data::{ItemKindId as K, ObjIdx, WornMask};
 use nethacked_types::{Buc, ItemClass};
 use serde_json::{Map, Value};
 
@@ -296,6 +296,15 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
             o.insert(name.into(), 1.into());
         }
     }
+    if item.location == ItemLocation::CarriedBy(w.player_id) {
+        // the hero's masks are her slots (what setworn of worn.c keeps), not the object's
+        let slots = WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0 | WornMask::W_WEAPONS.0;
+        let mask = (item.obj.owornmask & !slots) | w.owornmask(id).0;
+        o.remove("owornmask");
+        if mask != 0 {
+            o.insert("owornmask".into(), mask.into());
+        }
+    }
     let art = artifact_number(item.artifact_id.as_deref());
     if art != 0 {
         o.insert("oartifact".into(), art.into());
@@ -314,6 +323,33 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
         o.insert("contents".into(), list.collect::<Vec<_>>().into());
     }
     Value::Object(o)
+}
+
+/// C's `fobj` and each pile are newest first: mkobj.c place_object puts an
+/// object at the head of both. A trace writes the piles but not `fobj`, so
+/// the floor gets the order its objects were made in (`o_id`), each pile
+/// keeping its own.
+pub(super) fn floor_in_age_order(w: &mut SimulationWorld) {
+    let (mut seen, mut piles) = (Vec::new(), Vec::new());
+    for (_, item) in w.arena.items.iter() {
+        if let ItemLocation::Floor(c) = item.location {
+            if !seen.contains(&c) {
+                seen.push(c);
+                piles.push(w.arena.items_at_floor(c));
+            }
+        }
+    }
+    let o_id =
+        |w: &SimulationWorld, p: &Vec<ItemId>| p.last().map(|id| w.arena.items[*id].obj.o_id);
+    // the oldest first: the last object of a pile is its oldest
+    while let Some(p) = (0..piles.len())
+        .filter(|&p| !piles[p].is_empty())
+        .min_by_key(|&p| o_id(w, &piles[p]))
+    {
+        let id = piles[p].pop().expect("a pile left");
+        let at = w.arena.items[id].location.clone();
+        w.arena.set_location(id, at);
+    }
 }
 
 /// The objects at `place` in chain order, as state lines write them.

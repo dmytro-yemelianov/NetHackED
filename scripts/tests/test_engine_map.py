@@ -77,8 +77,23 @@ class RealTree(unittest.TestCase):
             self.assertRegex(sec, r"\n    - `crates/\S+:\d+` ", name)
 
     def test_caller_cap(self):
+        # the cap is per counterpart: count the callers under each `- `crates/...` line
         sec = section(self.text, "setworn")
-        self.assertLessEqual(len(re.findall(r"^    - `crates/", sec, re.M)), em.CALLER_CAP)
+        counts, n = [], None
+        for line in sec.splitlines():
+            if line.startswith("- `crates/"):
+                if n is not None:
+                    counts.append(n)
+                n = 0
+            elif line.startswith("    - `crates/") and n is not None:
+                n += 1
+            elif line.startswith("### ") and n is not None:
+                counts.append(n)
+                n = None
+        if n is not None:
+            counts.append(n)
+        self.assertTrue(counts)
+        self.assertLessEqual(max(counts), em.CALLER_CAP)
 
     def test_deterministic(self):
         self.assertEqual(run("--functions", "find_ac,setworn,use_skill"), self.text)

@@ -355,15 +355,11 @@ const OURS: [&str; 22] = [
 /// text: a stub of a later card, or a gap with its owner (each is in the
 /// report of F2 with C's call and the Rust one). Q5 owns "Q5"; a row of
 /// `docs/findings.md` is named by its id.
-const STOPS: [(&str, usize, DiffKind, &str, &str); 29] = [
+const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("death-growup", 1, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that shoots, mhitm.c:366 (M5b)"),
-    ("death-wraith", 6, DiffKind::Draw, "mdamagem", "gap: mdamagem draws d(1,6), mhitm.c:1025, of a pet's blow on a monster; the engine draws rnd(6) in combat.rs (Q5, GR7-8)"),
-    ("items-eat", 1, DiffKind::Draw, "dog_goal", "gap: dog_goal in the order of the floor list, dogmove.c:527, which no trace records (Q5, GR6-15)"),
-    ("pet-cat", 3, DiffKind::Draw, "obj_resists", "gap: dog_goal in the order of the floor list, dogmove.c:527, which no trace records (Q5, GR6-15)"),
-    ("items-eat-mimic", 2, DiffKind::Draw, "dog_goal", "gap: dog_goal draws apport rn2(8) first, dogmove.c:554; the engine draws obj_resists of dogfood first, dog.c:1004 (Q5, GR7-8)"),
-    ("pet-wraith", 4, DiffKind::Draw, "obj_resists", "gap: dogfood draws obj_resists of each object it rates, dog.c:1004; the engine does not (Q5, GR7-8)"),
-    ("items-meat-corpse", 1, DiffKind::Draw, "next_ident", "gap: a troll corpse rises, the revive timer of the corpse, mkobj.c:1389-1420, is not set (Q5, GR6-15)"),
-    ("items-meat-cube", 12, DiffKind::Draw, "next_ident", "gap: a troll corpse rises, the revive timer of the corpse, mkobj.c:1389-1420, is not set (Q5, GR6-15)"),
+    ("death-wraith", 6, DiffKind::Draw, "mhitm_knockback", "mdamagem calls mhitm_knockback after its mhitm_adtyping, mhitm.c:1061, which draws rn2(3), uhitm.c:5258; the engine has no knockback (M5b)"),
+    ("items-meat-corpse", 1, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
+    ("items-meat-cube", 12, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
     ("items-meat-metal", 15, DiffKind::Draw, "monmulti", "monmulti of thrwmu (M5b)"),
     ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
@@ -371,7 +367,8 @@ const STOPS: [(&str, usize, DiffKind, &str, &str); 29] = [
     ("pet-beg", 4, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
     ("pet-crowd", 4, DiffKind::Draw, "no draw left", "the fights of the pets with the grid bug (dog_move, mattackm, M5b): C killed it (mhitm.c), the engine still moves it"),
     ("pet-left", 2, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
-    ("pet-dog", 4, DiffKind::Draw, "dog_move", "gap: dog_move draws rn2(12) once more in C per square, dogmove.c:1257: the squares or the goal differ (Q5, GR6-15)"),
+    ("pet-cat", 8, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366, here of pet_ranged_attk (M5b)"),
+    ("pet-dog", 12, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366, here of pet_ranged_attk (M5b)"),
     ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, DiffKind::Draw, "makelevel", "makelevel of the new level (M6)"),
     ("pet-swap", 5, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
@@ -380,7 +377,7 @@ const STOPS: [(&str, usize, DiffKind, &str, &str); 29] = [
     ("death-lifesaving", 0, DiffKind::Message, "But wait", "the hero's blow, uhitm (M5b)"),
     ("death-undead", 8, DiffKind::Draw, "exercise", "the hero's blow, uhitm (M5b)"),
     ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
-    ("pet-abuse", 0, DiffKind::Hero, "owornmask", "`w -` of the hero: wield.c dowield leaves a pack slot worn in C only; wield.rs ports dowield (F134, Q5)"),
+    ("pet-abuse", 2, DiffKind::Draw, "abuse_dog", "the hero's blow on her pet: hmon_hitmon_pet calls abuse_dog, uhitm.c:1595, before the pet dies; the engine's blow does not (M5b)"),
     ("sleep-noise", 0, DiffKind::Draw, "C made", "`a` of a tooled horn or whistle: C's apply draws are not drawn (M7, music.c: M7-43)"),
     ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)"),

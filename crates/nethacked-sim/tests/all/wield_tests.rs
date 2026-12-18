@@ -479,3 +479,17 @@ fn swap_and_twoweapon_trace_replays() {
         let _ = ArmorSlot::Shield;
     }
 }
+
+// F134: `w -` of trace pet-abuse; C's setworn (worn.c) clears the old
+// weapon's W_WEP, which the hero's line of the trace then leaves out
+#[test]
+fn the_weapon_put_away_is_no_longer_worn_in_the_hero_line() {
+    let mut w = oracle::world_from_trace(&oracle::load("pet-abuse"));
+    let (said, _) = act(&mut w, ActionAst::WieldHands);
+    assert_eq!(said, vec!["You are bare handed.".to_string()]);
+    let f = oracle::hero_fields(&w);
+    let pack = f["pack"].as_array().unwrap();
+    assert_eq!(pack[0]["o_id"], 57);
+    assert!(pack[0].get("owornmask").is_none(), "{}", pack[0]);
+    assert_eq!(pack[1]["owornmask"], 1024, "the alternate weapon stays");
+}

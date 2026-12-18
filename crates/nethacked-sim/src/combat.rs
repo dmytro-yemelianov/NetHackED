@@ -223,8 +223,8 @@ impl SimulationWorld {
     /// 1. Hero defender only, once per round: `rnd(-u.uac)` for `AC_VALUE` when
     ///    `u.uac < 0` (`mhitu.c:709`).
     /// 2. Per melee slot `i`: `rnd(20 + i)` (`mhitu.c:806` / `mhitm.c:441`).
-    /// 3. On a hit: `n` draws `rnd(d)` for `d(n, d)` (`mhitu.c:1187` /
-    ///    `mhitm.c:1025`); none when `n == 0` or `d == 0`.
+    /// 3. On a hit: `d(n, d)` against a monster (`mhitm.c:1025`); against
+    ///    the hero `n` draws `rnd(d)` (`mhitu.c:1187`), none when `d == 0`.
     /// 4. Hero defender, damage > 0 and `u.uac < 0`: `rnd(-u.uac)` absorption
     ///    (`mhitu.c:1208`).
     ///
@@ -267,12 +267,7 @@ impl SimulationWorld {
             if !is_melee_attack(attack.at) {
                 continue;
             }
-            let alive = self
-                .arena
-                .actors
-                .get(defender_id)
-                .is_some_and(|d| !d.is_dead);
-            if !alive {
+            if self.arena.actors.get(defender_id).is_none_or(|d| d.is_dead) {
                 break;
             }
             let i = i as u32;
@@ -285,12 +280,11 @@ impl SimulationWorld {
                 self.push_miss(attacker_id, &attacker, defender_id, &defender, &mut events);
                 continue;
             }
-            let rolls: Vec<u32> = if attack.d == 0 {
-                Vec::new()
-            } else {
-                (0..attack.n)
-                    .map(|_| self.rnd(u32::from(attack.d)))
-                    .collect()
+            // C mhitm.c:1025 mdamagem's d(damn, damd); the stub hitmu's dice (M5b)
+            let rolls: Vec<u32> = match (hero_defender, u32::from(attack.d)) {
+                (false, d) => vec![self.d(attack.n.into(), d)],
+                (true, 0) => Vec::new(),
+                (true, d) => (0..attack.n).map(|_| self.rnd(d)).collect(),
             };
             let is_resisted = if hero_defender {
                 self.hero_resists_ad(attack.ad)
@@ -313,7 +307,10 @@ impl SimulationWorld {
             } else {
                 None
             };
-            let mut dmg = monster_hit_damage(attack, &rolls, is_resisted, hero);
+            let mut dmg = match hero {
+                None if !is_resisted => rolls[0], // the sum of the dice
+                _ => monster_hit_damage(attack, &rolls, is_resisted, hero),
+            };
             let mut attacker_done = false;
             if hero_defender {
                 let effect = self.hero_ad_effect(&attacker, attacker_id, attack, dmg, &mut events);

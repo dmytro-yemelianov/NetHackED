@@ -321,7 +321,7 @@ pub struct SimulationWorld {
     /// a birth that is not counted.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub extinct: std::collections::BTreeSet<MonsterSpeciesId>,
-    /// C `migrating_mons`.
+    /// C `migrating_mons`, the newest first (C `relmon` puts it at the head).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub migrating: Vec<crate::mon_types::MigratingMon>,
     /// C `gk.kickedloc`: set by `handle_kick`, cleared after the hero's step

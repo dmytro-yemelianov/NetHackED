@@ -19,6 +19,7 @@ mod looks;
 mod mon_fields;
 mod monsters;
 mod objects;
+mod risings;
 mod rooms;
 mod state;
 mod tables;

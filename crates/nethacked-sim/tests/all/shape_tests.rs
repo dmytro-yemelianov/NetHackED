@@ -159,6 +159,80 @@ fn a_vampire_rises_from_its_bat() {
     assert_eq!(w.ending.died.get(&Pm::VAMPIRE_BAT), None, "nothing died");
 }
 
+/// A fog cloud that is a vampire, on a closed door of `trapped`.
+fn fog_on_a_door(w: &mut SimulationWorld, trapped: bool) -> ActorId {
+    use nethacked_types::{DoorState, Tile};
+    let fog = shifter(w, "fog cloud", Pm::VAMPIRE);
+    let state = DoorState::Closed;
+    w.level
+        .set_tile(w.arena.actors[fog].coord, Tile::Door { state, trapped });
+    fog
+}
+
+// C: mon.c:2968-2974 (vamprises turns flags.verbose off around mb_trapped:
+// only the door's own line, mon.c:2957-2964)
+#[test]
+fn a_vampire_rising_on_a_trapped_door_says_only_the_door_line() {
+    let mut w = hero();
+    let fog = fog_on_a_door(&mut w, true);
+    let lines = said(&mut w, |w, ev| w.xkilled(fog, XKILL_GIVEMSG, ev));
+    assert_eq!(lines[2], "The door is smashed and it explodes!");
+    assert!(!lines.iter().any(|l| l.contains("KABOOM")), "{lines:?}");
+    let mut w = hero();
+    let fog = fog_on_a_door(&mut w, true);
+    gear::blind_hero(&mut w);
+    let lines = said(&mut w, |w, ev| w.xkilled(fog, XKILL_GIVEMSG, ev));
+    assert_eq!(lines[1], "You hear an explosion.");
+    assert!(!lines.iter().any(|l| l.contains("nearby")), "{lines:?}");
+}
+
+// C: pline.c:442 You_hear (nothing for a deaf hero who is awake); worn.c:1199
+// mon_break_armor, mon.c:2957 vamprises
+#[test]
+fn a_deaf_hero_hears_neither_armor_nor_a_door() {
+    let mut w = hero();
+    gear::blind_hero(&mut w);
+    w.set_intrinsic(nethacked_data::Prop::Deaf, 0x0400_0000);
+    let orc = monster(&mut w, "hill orc", 12);
+    give_worn(&mut w, orc, K::RING_MAIL, Buc::Uncursed, 0, WornMask::W_ARM);
+    let to = mndx(&w, Pm::HILL_GIANT);
+    let lines = said(&mut w, |w, ev| {
+        assert!(w.newcham(orc, Some(to), 0, false, ev))
+    });
+    assert_eq!(lines, Vec::<String>::new());
+    let fog = fog_on_a_door(&mut w, false);
+    let lines = said(&mut w, |w, ev| w.xkilled(fog, XKILL_GIVEMSG, ev));
+    assert!(!lines.iter().any(|l| l.contains("hear")), "{lines:?}");
+}
+
+// C: mon.c:2933 vamprises -> newcham with svc.context.mon_moving, mon.c:5522-5533
+// (a pet's kill is in the monsters' turn: the risen vampire fears Elbereth)
+#[test]
+fn a_vampire_a_pet_killed_rises_in_the_monsters_turn() {
+    let mut w = hero();
+    let here = w.hero_coord();
+    let elbereth =
+        nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust(8));
+    w.level.set_engraving(here, elbereth);
+    let bat = shifter(&mut w, "vampire bat", Pm::VAMPIRE);
+    let m = &mut w.arena.actors[bat].mon;
+    (m.mux, m.muy) = (here.x as i16, here.y as i16);
+    let dog = monster(&mut w, "little dog", 12);
+    let m = &mut w.arena.actors[dog];
+    (m.is_tame, m.tameness, m.is_peaceful) = (true, 10, true);
+    w.arena.actors[bat].hp = 0;
+    let lines = said(&mut w, |w, ev| w.on_actor_killed(dog, bat, ev));
+    assert_eq!(species(&w, bat), Pm::VAMPIRE, "{lines:?}");
+    let m = &w.arena.actors[bat];
+    assert!(
+        m.is_fleeing && (2..=10).contains(&m.mon.mfleetim),
+        "{lines:?}"
+    );
+    // newcham's monflee speaks before vamprises' own line
+    let rises = "The seemingly dead vampire bat suddenly transforms and rises as a vampire!";
+    assert_eq!(lines[1..], ["The vampire turns to flee.", rises]);
+}
+
 // C: worn.c:1185-1227 (a big form bursts its armor), worn.c:1228-1266 (a
 // small one slips out of it)
 #[test]

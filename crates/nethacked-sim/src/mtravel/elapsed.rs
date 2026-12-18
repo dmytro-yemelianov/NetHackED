@@ -42,8 +42,9 @@ impl SimulationWorld {
             if elapsed > 0 {
                 self.mon_catchup_elapsed_time(mon, elapsed);
             }
-            // not modelled: restore_cham, the shape a shapeshifter may take
-            // now (D2)
+            // update shape-changers in case protection against them is
+            // different now than when the level was saved
+            self.restore_cham(mon, &mut events);
             if elapsed > 0 && elapsed > i64::from(self.rnd(10)) {
                 self.hide_monst(mon, &mut events);
             }

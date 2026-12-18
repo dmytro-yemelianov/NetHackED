@@ -130,6 +130,21 @@ fn a_hundred_monsters_for_a_hundred_turns() {
     );
 }
 
+// C: allmain.c:228-234 (no DEADMONSTER test); mon.c:1154-1164
+#[test]
+fn a_monster_dead_in_mcalcdistress_still_draws_its_movement() {
+    use nethacked_types::Tile;
+    let mut w = room();
+    walk::put_hero(&mut w, at(28, 14));
+    w.level.set_tile(at(6, 6), Tile::Lava);
+    let mold = spawn(&mut w, M::BROWN_MOLD, at(6, 6));
+    // the mold (speed 0) burns in the new turn's minliquid, then its rn2(12)
+    w.attach_open_tape(vec![draw("rn2", 12, 0)]);
+    w.step_player_action(ActionAst::Wait);
+    assert_eq!(w.tape_taken(), 1, "mcalcmove of the dead mold");
+    assert!(w.arena.actors.get(mold).is_none_or(|m| m.hp == 0));
+}
+
 // C: mon.c:1340 (`movemon` ends with `dmonsfree()`)
 #[test]
 fn a_monster_killed_in_the_round_is_gone_after_it() {

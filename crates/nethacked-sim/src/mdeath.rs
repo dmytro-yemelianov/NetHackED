@@ -12,6 +12,7 @@ mod shape;
 mod vampire;
 mod xkilled;
 
+pub(crate) use die::Dying;
 pub use die::KilledHow;
 pub(crate) use shape::sticks;
 pub use shape::{NC_SHOW_MSG, NC_VIA_WAND_OR_SPELL, NO_NC_FLAGS};

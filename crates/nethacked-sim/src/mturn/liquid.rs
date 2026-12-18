@@ -11,7 +11,7 @@ use nethacked_i18n::{InLava, Messages};
 use nethacked_types::Tile;
 
 use crate::events::GameEvent;
-use crate::mdeath::XKILL_NOMSG;
+use crate::mdeath::{Dying, XKILL_NOMSG};
 use crate::monmove::{RLOC_MSG, RLOC_NOMSG};
 use crate::world::{say, SimulationWorld};
 
@@ -26,7 +26,6 @@ impl SimulationWorld {
     /// C `minliquid(mon)`: what water or lava does to `mon`. True when it
     /// died. `mon_moving` is C's `svc.context.mon_moving`: a death in the
     /// monsters' turn is `mondied`, one of the hero's doing `xkilled`.
-    // not modelled: iflags.sad_feeling of an unseen pet (D1)
     // C: mon.c minliquid
     pub(crate) fn minliquid(
         &mut self,
@@ -34,7 +33,10 @@ impl SimulationWorld {
         mon_moving: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        self.minliquid_core(mon, mon_moving, events)
+        // set up flag for mondead() and xkilled(); it ends with this call
+        let m = &self.arena.actors[mon];
+        let sad = m.is_tame && !self.canseemon(m);
+        self.minliquid_core(mon, Dying::in_liquid(sad, mon_moving), events)
     }
 
     /// C `minliquid_core(mon)`: a gremlin divides (`rn2(3)`), an iron golem
@@ -43,12 +45,7 @@ impl SimulationWorld {
     // not modelled: fountains, the Plane of Water and its walls of water
     // (M6); the hero's steed (M7)
     // C: mon.c minliquid_core
-    fn minliquid_core(
-        &mut self,
-        mon: ActorId,
-        mon_moving: bool,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
+    fn minliquid_core(&mut self, mon: ActorId, dying: Dying, events: &mut Vec<GameEvent>) -> bool {
         let Some(ptr) = self.mdat(mon).cloned() else {
             return false;
         };
@@ -60,20 +57,20 @@ impl SimulationWorld {
             inlava: *tile == Tile::Lava && !aloft,
         };
         if ptr.id == Some(M::GREMLIN) && here.inpool && self.rn2(3) != 0 {
-            self.split_mon(mon, mon_moving, events);
+            self.split_mon(mon, dying.mon_moving, events);
             // not modelled: dryup of a fountain, water_damage_chain (M6)
             return false;
         }
         if ptr.id == Some(M::IRON_GOLEM) && here.inpool && self.rn2(5) == 0 {
-            return self.golem_rusts(mon, events);
+            return self.golem_rusts(mon, dying, events);
         }
         if here.inlava {
             if !is_clinger(&ptr) && !likes_lava(&ptr) {
-                return self.in_lava(mon, &ptr, mon_moving, events);
+                return self.in_lava(mon, &ptr, dying, events);
             }
         } else if here.inpool {
             if !is_clinger(&ptr) && !cant_drown(&ptr) {
-                return self.in_water(mon, &ptr, mon_moving, events);
+                return self.in_water(mon, &ptr, dying, events);
             }
         } else if ptr.glyph == ';' && !breathless(&ptr) {
             // but eels have a difficult time outside; as mhp gets lower,
@@ -90,7 +87,7 @@ impl SimulationWorld {
     /// An iron golem in water rusts: `d(2, 6)` points, off its maximum too.
     // not modelled: water_damage_chain of its pack (M6)
     // C: mon.c minliquid_core
-    fn golem_rusts(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+    fn golem_rusts(&mut self, mon: ActorId, dying: Dying, events: &mut Vec<GameEvent>) -> bool {
         let dam = self.d(2, 6);
         if self.cansee(self.arena.actors[mon].coord) {
             say(
@@ -104,7 +101,7 @@ impl SimulationWorld {
             m.max_hp -= dam;
         }
         if m.hp == 0 {
-            self.mondied(mon, events);
+            self.mondied_as(mon, dying, events);
             if self.arena.actors.get(mon).is_none_or(|m| m.hp == 0) {
                 return true;
             }
@@ -120,7 +117,7 @@ impl SimulationWorld {
         &mut self,
         mon: ActorId,
         ptr: &MonsterDef,
-        mon_moving: bool,
+        dying: Dying,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         if can_teleport(ptr) && !self.tele_restrict(mon, events) && self.rloc(mon, RLOC_MSG, events)
@@ -136,10 +133,10 @@ impl SimulationWorld {
                     &Messages::mon_in_lava(&self.monster_view(mon), how, self.locale),
                 );
             }
-            if mon_moving {
-                self.mondead(mon, events); // no corpse
+            if dying.mon_moving {
+                self.mondead_as(mon, dying, events); // no corpse
             } else {
-                self.xkilled(mon, XKILL_NOMSG, events);
+                self.xkilled_as(mon, XKILL_NOMSG, dying.be_sad, events);
             }
         } else {
             let m = &mut self.arena.actors[mon];
@@ -156,7 +153,7 @@ impl SimulationWorld {
                 );
             }
             if how == InLava::Surrenders {
-                self.mondead(mon, events); // no corpse
+                self.mondead_as(mon, dying, events); // no corpse
             }
         }
         self.survivor_moves_away(mon, RLOC_MSG, true, events)
@@ -170,7 +167,7 @@ impl SimulationWorld {
         &mut self,
         mon: ActorId,
         ptr: &MonsterDef,
-        mon_moving: bool,
+        dying: Dying,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         if can_teleport(ptr) && !self.tele_restrict(mon, events) && self.rloc(mon, RLOC_MSG, events)
@@ -181,17 +178,17 @@ impl SimulationWorld {
             let view = self.monster_view(mon);
             say(
                 events,
-                &Messages::mon_drowns(&view, !mon_moving, self.locale),
+                &Messages::mon_drowns(&view, !dying.mon_moving, self.locale),
             );
         }
         if self.engulfing_u(mon) {
             let line = Messages::engulfer_sinks(&self.monster_view(mon), self.locale);
             say(events, &line);
         }
-        if mon_moving {
-            self.mondied(mon, events); // ok to leave corpse despite water
+        if dying.mon_moving {
+            self.mondied_as(mon, dying, events); // ok to leave corpse despite water
         } else {
-            self.xkilled(mon, XKILL_NOMSG, events);
+            self.xkilled_as(mon, XKILL_NOMSG, dying.be_sad, events);
         }
         self.survivor_moves_away(mon, RLOC_NOMSG, false, events)
     }

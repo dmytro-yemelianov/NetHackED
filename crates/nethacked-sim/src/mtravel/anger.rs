@@ -240,9 +240,8 @@ impl SimulationWorld {
     fn animal_responds(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let mut exclaimed = false;
         if self.rn2(4) == 0 {
-            let before = events.len();
-            self.growl(mon, events);
-            exclaimed = events.len() > before;
+            // iflags.last_msg == PLNMSG_GROWL: the growl is the last line
+            exclaimed = self.growl(mon, events);
         }
         if self.rn2(6) != 0 {
             let m = &self.arena.actors[mon];

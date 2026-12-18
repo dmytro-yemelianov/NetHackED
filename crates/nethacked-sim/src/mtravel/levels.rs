@@ -167,8 +167,8 @@ impl SimulationWorld {
         self.relmon(mon, Some(MonList::Migrating));
         let here = (self.current_branch, self.depth);
         let up = level_depth(to.0, to.1) < level_depth(here.0, here.1);
-        // `relmon` took it out of the arena into the last place of `migrating`
-        let Some(mig) = self.migrating.last_mut() else {
+        // `relmon` took it out of the arena to the head of `migrating`
+        let Some(mig) = self.migrating.first_mut() else {
             return;
         };
         mig.actor.mon.mstate |= MON_MIGRATING;
