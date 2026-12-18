@@ -50,10 +50,13 @@ impl SimulationWorld {
         let (at, shape) = (m.coord, m.mon.m_ap_type);
         let itself = matches!(shape, MApType::Nothing | MApType::Monster);
         let seen = self.canseemon(m);
-        let what = if (seen && itself) || self.sensemon(m) {
-            monnam::a_monnam(&self.monster_view(birth.mon), self.locale)
+        let (what, plural) = if (seen && itself) || self.sensemon(m) {
+            (
+                monnam::a_monnam(&self.monster_view(birth.mon), self.locale),
+                false,
+            )
         } else if seen {
-            self.disguise(birth.mon)
+            self.disguise_plural(birth.mon)
         } else {
             return None;
         };
@@ -64,7 +67,13 @@ impl SimulationWorld {
             d if d <= i64::from(BOLT_LIM * BOLT_LIM) => Near::CloseBy,
             _ => Near::Far,
         };
-        Some(Messages::monster_appears(&what, exclaim, near, self.locale))
+        Some(Messages::monster_appears(
+            &what,
+            plural,
+            exclaim,
+            near,
+            self.locale,
+        ))
     }
 
     /// What the furniture or the object that `mon` looks like is called: "a
@@ -74,6 +83,13 @@ impl SimulationWorld {
     // (`M_AP_F_DKNOWN`, M5c)
     // C: pager.c mhidden_description, object_from_map
     pub(crate) fn disguise(&mut self, mon: ActorId) -> String {
+        self.disguise_plural(mon).0
+    }
+
+    /// `disguise` and whether the name is plural ("gold pieces"), for
+    /// C's `vtense(what, "appear")` (makemon.c:1495).
+    // C: makemon.c makemon
+    pub(crate) fn disguise_plural(&mut self, mon: ActorId) -> (String, bool) {
         let m = &self.arena.actors[mon];
         let (shape, look) = (m.mon.m_ap_type, m.mon.mappearance);
         let locale = self.locale;
@@ -82,11 +98,11 @@ impl SimulationWorld {
             Locale::Uk => what,
         };
         if shape == MApType::Furniture {
-            return a(t_explain(MAP_SYMS[look as usize].explain, locale));
+            return (a(t_explain(MAP_SYMS[look as usize].explain, locale)), false);
         }
         match self.mimic_object(mon) {
-            (name, true, _) => a(name),
-            (name, false, _) => name,
+            (name, true, plural) => (a(name), plural),
+            (name, false, plural) => (name, plural),
         }
     }
 
