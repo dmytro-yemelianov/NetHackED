@@ -64,7 +64,14 @@ impl Loader {
             return;
         }
         if let Some(mut whole) = self.off.remove(&id) {
-            merge(&mut whole, &line.fields);
+            // the kit's line after a call is whole (it has `species`): it replaces the line
+            // off the level, a field it leaves out is 0 (dog.c:448 mon_arrive clears mstate);
+            // a line of changes (mnexto in u_collide_m) is merged onto it
+            if line.fields.contains_key("species") {
+                whole = line.fields.clone();
+            } else {
+                merge(&mut whole, &line.fields);
+            }
             whole.remove("offlevel");
             self.world.migrating.retain(|m| m.actor.mon.m_id != id);
             self.spawn_mon(id, &whole);
