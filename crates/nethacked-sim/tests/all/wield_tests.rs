@@ -493,3 +493,18 @@ fn the_weapon_put_away_is_no_longer_worn_in_the_hero_line() {
     assert!(pack[0].get("owornmask").is_none(), "{}", pack[0]);
     assert_eq!(pack[1]["owornmask"], 1024, "the alternate weapon stays");
 }
+
+// GR8-1: setworn (worn.c `oobj->owornmask &= ~wp->w_mask`) leaves the spear
+// put away by `w -` no mask, so C's floor line of it has none
+#[test]
+fn the_weapon_put_away_and_dropped_is_not_worn_on_the_floor() {
+    let mut w = oracle::world_from_trace(&oracle::load("pet-abuse"));
+    let spear = w.arena.items_carried_by(w.player_id)[0];
+    act(&mut w, ActionAst::WieldHands);
+    let (said, _) = act(&mut w, ActionAst::Drop(0));
+    assert_eq!(said, vec!["You drop a +1 spear.".to_string()]);
+    let pile = oracle::sq_fields(&w, w.hero_coord())["pile"].clone();
+    let line = pile.as_array().unwrap().iter().find(|o| o["o_id"] == 57);
+    assert!(line.unwrap().get("owornmask").is_none(), "{pile}");
+    assert_eq!(w.arena.items[spear].obj.owornmask, 0);
+}

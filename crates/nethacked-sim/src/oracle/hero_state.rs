@@ -339,7 +339,9 @@ fn compare_props(got: &Value, want: &Value) -> Vec<String> {
 /// The hero's slots (`uwep`, `uquiver`, `uarm`, ...) from the `owornmask` of
 /// the pack, as C's `setworn` leaves them. A pack replaced as a whole leaves
 /// the old slots pointing at items that are gone. The properties the slots
-/// confer are not touched: the `props` of the line say them.
+/// confer are not touched: the `props` of the line say them. The objects keep
+/// no slot bit: the slots are the engine's one record of them, which setworn
+/// and setnotworn of worn.c clear (GR8-1).
 pub(super) fn rebuild_worn(w: &mut SimulationWorld) {
     use nethacked_data::WornMask as W;
     let pid = w.player_id;
@@ -365,4 +367,8 @@ pub(super) fn rebuild_worn(w: &mut SimulationWorld) {
     worn.uamul = at(W::W_AMUL);
     worn.ublindf = at(W::W_TOOL);
     worn.twoweap &= worn.uwep.is_some() && worn.uswapwep.is_some();
+    let slots = W::W_ARMOR.0 | W::W_ACCESSORY.0 | W::W_WEAPONS.0;
+    for id in pack {
+        w.arena.items[id].obj.owornmask &= !slots;
+    }
 }
