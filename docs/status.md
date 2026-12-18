@@ -44,7 +44,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | K3 | integrate | Sonnet | done | fafc6ef0 | `trial_merge.sh`, the tests of stubs, rows from two reports, the check outside the agent |
 | K5 | metrics | Sonnet | done | e7ab1135 | what a card costs: dollars per agent and per 1,000 C lines, each message once across sessions; agent types `porter`, `worker`, `chore` and the 250,000-token window (06e31ab0) |
 | K6 | tools | Sonnet | done | bac7f102 | the map prints every callee of the C body, the C callers and candidates by name; the report has a `map:` line; merged (7df9a59e). Of the 179 Rust names V3 searched for, the map of its seven functions now holds 57 (26 before) |
-| K4 | main | Sonnet | todo |  | one test binary for the engine, at gate 3 (K3 measured: a rebuild 13 s -> 2.7 s) |
+| K4 | sim | Sonnet | running |  | one test binary for the engine (K3 measured: a rebuild 13 s -> 2.7 s); in the worktree of lane `sim` from 444b14e3, not in the main checkout |
 | Q1 | oracle | Sonnet | done | 4ff312b8 | the kit after the gate 1 review: F107 and eight GR5 rows closed, three scenes and `death-vampire` recorded again; merged (5208533a); 3.88 dollars. The three scenes replay 0, 0 and 1 calls until M5b and M6 |
 | Q2 | turn | Opus | done | 834b5045 | the engine after the gate 1 review: twelve GR5 rows and `pick_nasty` (F103); merged (29dacd2f); 7.70 dollars. GR5-9 has no test |
 | Q3 | oracle | Sonnet | done | 485354b2 | what the repairs left: the loader replaces a monster's whole line (F128), the plural verb by the flag (F129), the page flow tests are the last step of `check-all.sh` (F123); merged (136c3619); 0.76 dollars. A skip for a missing tool still stamps (F130) |
