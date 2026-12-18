@@ -57,6 +57,9 @@ Unaware = { rust = "self.unaware()", type = "bool", seen = "crates/nethacked-sim
 "u.ustuck" = { rust = "self.plight.ustuck", type = "option", place = true, seen = "crates/nethacked-sim/src/sight/plight.rs ustuck" }
 STRAT_WAITMASK = { rust = "STRAT_WAITMASK", seen = "crates/nethacked-sim/src/makemon.rs STRAT_WAITMASK" }
 EXACT_NAME = { rust = "EXACT_NAME", seen = "crates/nethacked-i18n/src/monnam.rs EXACT_NAME" }
+# From the `map:` lines of report Q2 (pick_nasty, the walk)
+Inhell = { rust = "self.inhell()", type = "bool", seen = "crates/nethacked-sim/src/placement.rs inhell" }
+Sokoban = { rust = "self.sokoban_rules()", type = "bool", seen = "crates/nethacked-sim/src/monmove/traps.rs sokoban_rules" }
 # Time and the turn loop
 "svm.moves" = { rust = "self.scheduler.turn", place = true, seen = "crates/nethacked-sim/src/exercise.rs turn" }
 "svc.context.seer_turn" = { rust = "self.moveloop.seer_turn", place = true, seen = "crates/nethacked-sim/src/moveloop.rs seer_turn" }

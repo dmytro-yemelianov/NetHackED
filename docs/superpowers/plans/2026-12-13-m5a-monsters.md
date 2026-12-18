@@ -106,6 +106,7 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Tests | main checkout | K4 | – | Sonnet | at gate 3, after the lanes P3, V3, A1, Z1 are merged |
 | 3 | Kit repair | `oracle` | Q1 | – | Sonnet | after A1's commit |
 | 3 | Engine repair | `turn` | Q2 | 44 | Opus | after A1's commit |
+| 3 | Leftovers | `oracle` | Q3 | – | Sonnet | after the merge of Q1 and Q2 |
 
 F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gate.
 
@@ -889,6 +890,17 @@ The engine findings of the gate 1 review (GR5 in `docs/findings.md`) and the one
 - [ ] **Create.** GR5-8: after `unmakemon` the artifact can be made again (makemon.c:1535, mkobj.c:2525 `discard_minvent`). GR5-9: `first_level.rs` passes RLOC_NOMSG (allmain.c:813).
 - [ ] **Gear.** GR5-11: `mon_givit` calls `should_givit` for the giant's strength too (mon.c:1817-1823, eat.c:961). GR5-12: `mpickstuff` reads the shopkeeper's own state, C's `isshk` and `inhishop` (mon.c:1853). GR5-13: `STUBS` of `mpickup_tests.rs` lists only what is still a stub, so `every_recorded_meal_agrees` can fail for a meal.
 - **Report handoff:** the replay counts that moved, by test; what stays excused and why.
+
+### Task Q3: What the repairs left (Sonnet, lane `oracle`, after the merge of Q1 and Q2)
+
+Three small things that the repairs Q1 and Q2 and card B1 found: F123, F128 and F129 of `docs/findings.md`.
+
+**Files:** `crates/nethacked-sim/src/oracle/monsters.rs`, the pet replay test in `crates/nethacked-sim/tests/`, `crates/nethacked-sim/src/makemon/appears.rs`, `crates/nethacked-i18n/src/monster_lines/create.rs`, `scripts/check-all.sh`, `scripts/check-lane.py`, `scripts/tests/`.
+
+- [ ] **F128.** The loader replaces the line of a monster with the kit's line after a call; it does not merge it onto the line of the monster off the level. A field the line leaves out is zero, as the kit writes it. `mon_arrive` clears `mstate` (dog.c:448) and the replay sees it, so the hand excuse of `every_mon_arrive_of_the_pet_traces` for `pet-away-long` goes. A test of the loader with a line that leaves a field out.
+- [ ] **F129.** `mimic_object` passes whether the name is plural to the line of a new monster, and the Ukrainian line takes the plural verb by that flag, not by the name of the coins (makemon.c:1495, `vtense`). The test of the coins stays, and one more has another plural name.
+- [ ] **F123.** The page flow tests are a step of `check-all.sh`: `web/pkg` is built by `scripts/build-web.sh` and `node --test web/play/flows.en.test.mjs web/play/flows.uk.test.mjs` runs; where `node` or `wasm-pack` is absent the step says so, as the lane check does. The lane check runs the page tests also when a crate the page is built from changed, not only when `web/` did. The tests of the two scripts cover both.
+- **Report:** each count of a replay test that moved, with the test.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
