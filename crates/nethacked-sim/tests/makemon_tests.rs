@@ -23,10 +23,9 @@ mod one_hero;
 
 // ---- all that the replay of `makemon` leaves out ----
 
-/// The C functions whose draws are another card's: the tail of a long worm
-/// (worm.c, M5b), and a doppelganger's or sandestin's nasty form, whose table
-/// `nasties[]` is not extracted (wizard.c `pick_nasty`).
-const OTHERS: [&str; 2] = ["rnd_nextto_goodpos", "pick_nasty"];
+/// The C function whose draws are another card's: the tail of a long worm
+/// (worm.c, M5b).
+const OTHERS: [&str; 1] = ["rnd_nextto_goodpos"];
 
 // ---- nothing else ----
 

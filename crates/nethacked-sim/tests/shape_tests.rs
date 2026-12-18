@@ -62,6 +62,7 @@ fn every_recorded_newcham_agrees() {
     let r = replay::replay_all("newcham", newcham_excuse);
     println!("{r:?}");
     assert!(r.calls >= 130, "{} calls", r.calls);
+    assert!(r.entered.is_empty(), "stubs: {:?}", r.entered);
 }
 
 /// The C index of a monster's species.
@@ -244,4 +245,31 @@ fn a_shapeshifter_rests_after_it_changes() {
         }
     }
     assert!(changed > 0);
+}
+
+// C: wizard.c:538-581 pick_nasty: an arch-lich out of Gehennom, or too hard
+// for a doppelganger, gives way to the master lich; a red dragon too hard
+// for a doppelganger stays, for its baby is a juvenile
+#[test]
+fn a_shapeshifter_takes_a_nasty_form_or_the_one_below_it() {
+    for (cham, first, nth, form) in [
+        (Pm::SANDESTIN, 1, 22, Pm::MASTER_LICH),
+        (Pm::SANDESTIN, 1, 21, Pm::RED_DRAGON),
+        (Pm::DOPPELGANGER, 0, 22, Pm::MASTER_LICH),
+        (Pm::DOPPELGANGER, 0, 21, Pm::RED_DRAGON),
+    ] {
+        let mut w = hero();
+        let mon = shifter(&mut w, cham.c_name(), cham);
+        let rn2 = |arg, result| nethacked_sim::oracle::Draw {
+            func: "rn2".into(),
+            args: vec![arg],
+            result,
+            site: String::new(),
+        };
+        w.attach_open_tape(vec![rn2(7, first), rn2(44, nth)]);
+        said(&mut w, |w, ev| {
+            w.newcham(mon, None, 0, false, ev);
+        });
+        assert_eq!(species(&w, mon), form, "{cham:?} rolled {nth}");
+    }
 }
