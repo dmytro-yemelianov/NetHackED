@@ -42,6 +42,9 @@ pub struct Status {
     pub conditions: Vec<String>,
 }
 
+/// The columns of the first line, C's `COLNO` terminal.
+const LINE_WIDTH: usize = 80;
+
 /// C `BOTL_NSIZ`: the longest name the first line shows.
 const BOTL_NSIZ: usize = 16;
 
@@ -92,14 +95,13 @@ pub(crate) fn lines_of(w: &SimulationWorld, width: usize, time: bool, exp: bool)
     [line1(w, &s), line2(w, &s, width, time, exp)].map(|line| cut(&line, width))
 }
 
+/// C pads the title to `mrank_sz + 15`; the labels of a language longer than
+/// C's make the line pass 80 columns (`LINE_WIDTH`), so the pad gives way first (F90), never
+/// below the title and its two blanks.
 // C: botl.c do_statusline1
 fn line1(w: &SimulationWorld, s: &Status) -> String {
     let loc = w.locale;
     let mut line = format!("{}  ", s.title);
-    let pad = max_rank_len(w, loc) + 15;
-    while line.chars().count() < pad {
-        line.push(' ');
-    }
     let label = |c| Messages::status_label(c, loc);
     let at = |a: Attr| &s.attrs[a.index()];
     let attrs = [
@@ -111,7 +113,13 @@ fn line1(w: &SimulationWorld, s: &Status) -> String {
         ("Ch", Attr::Cha),
     ];
     let attrs = attrs.map(|(c, a)| format!("{}:{}", label(c), at(a)));
-    format!("{line}{}  {}", attrs.join(" "), s.align)
+    let tail = format!("{}  {}", attrs.join(" "), s.align);
+    let room = LINE_WIDTH.saturating_sub(tail.chars().count());
+    let pad = (max_rank_len(w, loc) + 15).min(room);
+    while line.chars().count() < pad {
+        line.push(' ');
+    }
+    format!("{line}{tail}")
 }
 
 // C: botl.c do_statusline2 (no `showvers`; the gold symbol is `$`)

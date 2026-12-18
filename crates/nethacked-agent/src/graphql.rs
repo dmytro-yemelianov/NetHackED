@@ -2,7 +2,7 @@
 
 use crate::naming::{DiscoveryRow, InventoryRow};
 use crate::observation::{GameObservation, TileInspection};
-use crate::{commands::whole_square, parse_character, render_ascii_map, ActionArgs, AgentSession};
+use crate::{commands::whole_square, parse_new_game, render_ascii_map, ActionArgs, AgentSession};
 use async_graphql::{Context, EmptySubscription, Object, Schema, SimpleObject};
 use nethacked_data::roles::CharacterConfig;
 use nethacked_data::ruleset::Ruleset;
@@ -472,19 +472,19 @@ impl MutationRoot {
         race: Option<String>,
         gender: Option<String>,
         alignment: Option<String>,
+        pettype: Option<String>,
     ) -> async_graphql::Result<StepResultGql> {
         require_mutation_auth(ctx)?;
         let state = ctx.data_unchecked::<AppState>();
-
-        let config = parse_character(
-            Some(name.as_deref().unwrap_or("Hero")),
-            role.as_deref(),
-            race.as_deref(),
-            gender.as_deref(),
-            alignment.as_deref(),
-        )
-        .map_err(async_graphql::Error::new)?;
-
+        let field = |k: &str| match k {
+            "role" => role.as_deref(),
+            "race" => race.as_deref(),
+            "gender" => gender.as_deref(),
+            "alignment" => alignment.as_deref(),
+            _ => pettype.as_deref(),
+        };
+        let config = parse_new_game(Some(name.as_deref().unwrap_or("Hero")), field)
+            .map_err(async_graphql::Error::new)?;
         let (obs, ascii_map) = state
             .actor
             .call(|respond| SessionRequest::ResetWithCharacter {

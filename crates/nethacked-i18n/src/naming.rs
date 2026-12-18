@@ -54,6 +54,8 @@ fn question(
 /// What `docallcmd`'s menu names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NameWhat {
+    /// C's `m`: a monster.
+    Monster,
     /// C's `i`: one object.
     Object,
     /// C's `o`: its type.
@@ -76,6 +78,7 @@ impl Messages {
     /// A row of `docallcmd`'s menu (do_name.c:531-544).
     pub fn name_what(what: NameWhat, locale: Locale) -> &'static str {
         let (en, uk) = match what {
+            NameWhat::Monster => return Self::name_a_monster(locale),
             NameWhat::Object => (
                 "a particular object in inventory",
                 "одну з речей у вашій торбі",
