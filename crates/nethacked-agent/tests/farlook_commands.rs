@@ -15,7 +15,7 @@ use nethacked_types::{Coord, DoorState, ItemClass, Locale};
 mod object_menus;
 use object_menus::{hero, new_object, said, show};
 #[allow(dead_code)]
-#[path = "../../nethacked-sim/tests/support/one_hero.rs"]
+#[path = "../../nethacked-sim/tests/all/support/one_hero.rs"]
 mod one_hero;
 
 fn at(x: usize, y: usize) -> Coord {

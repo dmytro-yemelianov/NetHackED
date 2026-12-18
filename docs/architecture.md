@@ -132,7 +132,7 @@ Open these files in this order:
 5. [nethacked-arena/src/lib.rs](../crates/nethacked-arena/src/lib.rs): how items and actors are stored.
 6. [nethacked-agent/src/commands.rs](../crates/nethacked-agent/src/commands.rs): how text and keys become actions.
 
-For a working example of the whole loop, read [simulation_tests.rs](../crates/nethacked-sim/tests/simulation_tests.rs).
+For a working example of the whole loop, read [simulation_tests.rs](../crates/nethacked-sim/tests/all/simulation_tests.rs).
 
 ---
 
@@ -180,13 +180,13 @@ Each subsection follows the same pattern: what C does, what NetHackED does, and 
 
 - **C:** ISAAC64, seeded from the OS, with a separate display stream and optional reseeding.
 - **Rust:** One `ChaCha8Rng`, created with `seed_from_u64(seed)` and stored inside `SimulationWorld`. `rand_chacha` is built with its `serde` feature, so **the stream position is saved with the game**. Dungeon generators are generic over `R: Rng` ([generator.rs](../crates/nethacked-dungeon/src/generator.rs)).
-- **Why:** The same seed and the same action sequence produce the same events. `test_deterministic_replay` in [simulation_tests.rs](../crates/nethacked-sim/tests/simulation_tests.rs) checks this. `world_roundtrip_preserves_rng_traps_and_engravings` in [save_load_tests.rs](../crates/nethacked-sim/tests/save_load_tests.rs) checks that the next random number after a JSON round trip matches the next number from the original world.
+- **Why:** The same seed and the same action sequence produce the same events. `test_deterministic_replay` in [simulation_tests.rs](../crates/nethacked-sim/tests/all/simulation_tests.rs) checks this. `world_roundtrip_preserves_rng_traps_and_engravings` in [save_load_tests.rs](../crates/nethacked-sim/tests/all/save_load_tests.rs) checks that the next random number after a JSON round trip matches the next number from the original world.
 
 ### 4.6 Level persistence with ID remapping
 
 - **C:** `savelev()` writes the level to a binary file and `getlev()` rebuilds the pointer chains. Bones loading remaps object IDs.
 - **Rust:** On every level change, [`pack_current_level`](../crates/nethacked-sim/src/actions/stairs.rs) moves the level's monsters, floor items, items those monsters carry, and items inside containers (found transitively and cycle-safely) out of the arena and into a `StoredLevel`. It also clears stale wield and quiver references and splits off the unpaid-items ledger. `unpack_or_generate_level` respawns the entities under fresh slot-map keys. It builds old→new `actor_map` and `item_map` tables, rewrites `InContainer` and `CarriedBy` locations, and drops any dangling reference on the up stairs instead of failing.
-- **Why:** This is the same idea as C's bones `add_id_mapping`, applied to every level change. Keys never need to stay stable across levels, so the arena holds only live entities. [level_persistence_tests.rs](../crates/nethacked-sim/tests/level_persistence_tests.rs) has 9 tests for this, including nested floor containers and monster inventories surviving a round trip.
+- **Why:** This is the same idea as C's bones `add_id_mapping`, applied to every level change. Keys never need to stay stable across levels, so the arena holds only live entities. [level_persistence_tests.rs](../crates/nethacked-sim/tests/all/level_persistence_tests.rs) has 9 tests for this, including nested floor containers and monster inventories surviving a round trip.
 
 ### 4.7 Data tables
 
@@ -252,7 +252,7 @@ None of these has been a bottleneck at the current content size. They are the fi
 - **Inputs are validated where they enter the system.**
   - [`Coord`](../crates/nethacked-types/src/lib.rs) deserializes through `#[serde(try_from = "RawCoord")]`. An out-of-bounds coordinate in JSON is rejected with "coordinate (x, y) out of bounds 80x21", and `Coord::new` returns `Option`.
   - The shared parser rejects unknown directions and wish text over 128 characters.
-- **Arithmetic saturates or clamps.** The scheduler uses `saturating_sub`, the to-hit formula chains `saturating_add`, and roll parameters are clamped. Integrity tests such as `damage_player_saturates_and_marks_death` and `arrow_trap_at_one_hp_kills_without_wrapping` ([integrity_tests.rs](../crates/nethacked-sim/tests/integrity_tests.rs)) cover this.
+- **Arithmetic saturates or clamps.** The scheduler uses `saturating_sub`, the to-hit formula chains `saturating_add`, and roll parameters are clamped. Integrity tests such as `damage_player_saturates_and_marks_death` and `arrow_trap_at_one_hp_kills_without_wrapping` ([integrity_tests.rs](../crates/nethacked-sim/tests/all/integrity_tests.rs)) cover this.
 - **Panic hooks.**
   - The TUI installs a hook that restores the terminal before a panic message prints: raw mode off, cursor shown, alternate screen left.
   - The WASM build installs `console_error_panic_hook`, so panics appear in the browser console.

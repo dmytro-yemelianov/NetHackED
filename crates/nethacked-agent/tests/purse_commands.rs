@@ -1,6 +1,6 @@
 //! The hero's gold in the commands (card A5), against the trace `purse`: what
 //! C asks, shows, says and draws when the answer is `$`. The engine's side is
-//! nethacked-sim/tests/purse_tests.rs.
+//! nethacked-sim/tests/all/purse_tests.rs.
 
 use nethacked_agent::{AgentSession, Answer, Command, Prompt, PromptKind, Reply};
 use nethacked_arena::ItemLocation;
@@ -15,7 +15,7 @@ use nethacked_types::{Coord, Locale};
 mod object_menus;
 use object_menus::{ask, hero, lay, new_object, of_prompt, pick, said, Shown};
 #[allow(dead_code)]
-#[path = "../../nethacked-sim/tests/support/one_hero.rs"]
+#[path = "../../nethacked-sim/tests/all/support/one_hero.rs"]
 mod one_hero;
 
 fn session(w: SimulationWorld) -> AgentSession {
