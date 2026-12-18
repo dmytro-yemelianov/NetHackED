@@ -398,21 +398,22 @@ class EngineMap:
         return out
 
     def rust_of(self, name, recs):
-        """The engine counterpart of C `name` as text: citing Rust fns, else a Rust fn `by name`, else `none`."""
+        """The engine counterpart of C `name` as text, at most BY_NAME_CAP places: a Rust fn of that name first
+        (cited, or found `by name`), then other places of crates/nethacked-sim, then other crates, tests last;
+        a place outside a fn after the ones inside."""
         cites = self.engine.cites(recs) if recs else self.engine.cites_by_name(name)
-        if cites:
-            seen, fns = set(), []  # one entry per Rust fn, engine code before tests
-            for p, ln, t in sorted(cites, key=lambda c: (c[2], c[0], c[1])):
-                key = (p, self.engine.enclosing(p, ln))
-                if key not in seen:
-                    seen.add(key)
-                    fns.append(self.rust(p, ln) + (" [test]" if t else ""))
-            return "; ".join(fns[:3]) + (f" (+{len(fns) - 3} more)" if len(fns) > 3 else "")
-        hits = self.engine.places(name, {"fn"})
-        if not hits:
+        places = {}  # (path, fn) -> (path, line, fn, test, by name)
+        for p, ln, t in cites:
+            places.setdefault((p, self.engine.enclosing(p, ln)), (p, ln, self.engine.enclosing(p, ln), t, False))
+        for t, p, ln, _, n in self.engine.places(name, {"fn"}):
+            places.setdefault((p, n), (p, ln, n, t, True))
+        tier = lambda e: 0 if e[2] == name else 1 if e[0].startswith("crates/nethacked-sim/") else 2  # noqa: E731
+        ordered = sorted(places.values(), key=lambda e: (e[3], e[2] is None, tier(e), e[0], e[1]))
+        if not ordered:
             return "none"
-        shown = [f"`{p}:{ln}` fn `{n}` (by name)" + (" [test]" if t else "") for t, p, ln, _, n in hits[:BY_NAME_CAP]]
-        return "; ".join(shown) + (f" (+{len(hits) - BY_NAME_CAP} more)" if len(hits) > BY_NAME_CAP else "")
+        shown = [(self.rust(p, ln) if fn else f"`{p}:{ln}` (outside a fn)") + (" (by name)" if by else "")
+                 + (" [test]" if t else "") for p, ln, fn, t, by in ordered[:BY_NAME_CAP]]
+        return "; ".join(shown) + (f" (+{len(ordered) - BY_NAME_CAP} more)" if len(ordered) > BY_NAME_CAP else "")
 
     def fn_macro(self, name):
         """(rel, line) of the function-like macro `name` of include/*.h, or None."""

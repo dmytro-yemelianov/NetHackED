@@ -278,6 +278,22 @@ class Callees(unittest.TestCase):
         self.assertIn("  - `FN_MACRO()`: `crates/x/src/lib.rs:16` fn `fn_macro` (by name)", sec)
         self.assertRegex(sec, r"places to look, not mappings\n(?:  - .*\n)*  - `Underwater`: `crates/x/src/lib\.rs:\d+` member `Underwater` \(by name\)")
 
+    def test_places_are_ordered_same_name_first_sim_then_others_tests_last(self):
+        r = Path(self.root)
+        (r / "NetHack-5.0.0/src/u.c").write_text((r / "NetHack-5.0.0/src/u.c").read_text()
+                                                 + c_fn("ordered_fn") + c_fn("orderer", "ordered_fn()"))
+        for rel, text in (("crates/x/src/a.rs", "// C: u.c ordered_fn\nfn zz_other() {}\n"),
+                          ("crates/nethacked-sim/src/b.rs", "// C: u.c ordered_fn\nfn sim_user() {}\n"),
+                          ("crates/y/src/c.rs", "pub fn ordered_fn() {}\n"),
+                          ("crates/x/tests/t.rs", "// C: u.c ordered_fn\nfn a_test() {}\n")):
+            (r / rel).parent.mkdir(parents=True, exist_ok=True)
+            (r / rel).write_text(text)
+        subprocess.run(["git", "add", "-A"], cwd=r, check=True)
+        line = next(l for l in self.sec("orderer").splitlines() if l.startswith("- `ordered_fn`"))
+        order = re.findall(r"fn `(\w+)`", line)
+        self.assertEqual(order, ["ordered_fn", "sim_user", "zz_other"])
+        self.assertIn("(+1 more)", line)  # the test is the fourth
+
 
 if __name__ == "__main__":
     unittest.main()
