@@ -320,9 +320,22 @@ What changed on 2026-12-18: the agent types `porter`, `worker` and `chore` (`.cl
 | Wave 2, four batches | 219.31 | 1,620 | 0.135 | 390 to 554 thousand | 872 thousand | 0 | 28.8 | 14.1 | 104 |
 | P3 | 12.90 | 152 | 0.085 | 236 thousand | 371 thousand | 0 | 27.7 | 11.2 | 132 |
 | V3 (`porter`) | 14.78 | 282 | 0.052 | 124 thousand | 217 thousand | 2 | 47.5 | 12.1 | 231 |
+| A1 (`porter`, the map of K6) | 4.75 | 84 | 0.057 | 113 thousand | 178 thousand | 0 | 13.0 | 7.1 | 126 |
 
 - **A request costs half of what it did.** V3 started at 8,701 tokens, compacted twice and never passed 217 thousand; write 25%, read 46%, output 29% (thinking is 56% of the output, so about 16% of the card). It ran at `xhigh` on Opus 5.5, 50.9 active minutes. A dropped network stopped it once; the resume re-wrote the context for 0.32 dollars.
 - **The card took twice the requests per line, so the price per line did not fall.** 311 C lines became 1,221 Rust lines in 24 files: a new kind of question, moved goldens with their proof, four traces. Per Rust line V3 costs what P3 and wave 2 did; per C line it is the dearest card so far. One card cannot tell the card from the setup: A1 is the next row.
 - **What the requests were.** Of 287 tool calls, 243 searched or printed code (147 with `grep`, 57 in the C tree, 39 printed ranges), 28 ran `cargo`, 5 ran `c_logic.py` or `sheet_skeleton.py`. The map had no engine counterpart for any of the seven functions and, for `attack_checks` alone, a line of unmapped C names (`Detect_monsters`, `Underwater`, `S_EEL`, `M_AP_TYPE()`, `flags.confirm`, `context.forcefight` and more): the agent found each by search. The C callers of a function with no engine counterpart, with the Rust places of those callers, and an entry in `c_rust_map.toml` for each name a card had to find, are what would take requests away.
 - **Tool calls per request (1.02) does not show batching.** 219 of V3's 220 search commands hold several commands: the agent batches inside one Bash call.
 - **The lane check** passed 43 of 45 steps on V3's commit. `find-name-tests.py` took `match (&name, ..)`, a test of `Some`, for a test of a name (the variable is `label` now); `c_logic.py --check` is stale until the merge's `regen-generated.sh`, as for P3.
+
+### A1, the first card on the map of K6 (2026-12-18)
+
+A1 is the last row of the table above.
+
+- **Per line A1 costs about half of V3.** 84 requests for 669 added lines in 11 files (514 of code, 155 of tests): 126 requests per 1,000 Rust lines against 231, and 7.1 dollars against 12.1. A request costs what it did in V3 (0.057 and 0.052), so the whole difference is the number of requests.
+- **Fewer calls were searches.** Of 88 tool calls, 56 searched or printed code (40 with `grep` in the Rust tree, 11 in the C tree, 5 printed ranges), 14 ran `cargo`, 7 ran the project's tools. In V3 it was 243 of 287.
+- **Twenty names were still found by search**: the `map:` section of the report (the glyph tests `glyph_is_monster`, `glyph_is_warning` and `glyph_is_invisible`, the species predicates `is_hider`, `hides_under`, `ceiling_hider` and `sticks`, `surface`, `is_pool`, `pmname`, `invisexplain` and more). They go into `c_rust_map.toml` when the lane is merged: most of them name code that only `lane/turn` has.
+- **The count of C lines is about right.** The card's 364 lines count `do_mgivenname` (85 lines, ported by N1 before this card) and leave out `mhidden_description` (96 lines, ported here).
+- **One card again.** A1 builds text and moved no golden and no trace; V3 added a kind of question and moved both. The two rows do not tell the map from the card. The next Opus port is the third row.
+- **The run.** Start 9,099 tokens, mean 113 thousand, peak 178 thousand, no compaction; write 29%, read 39%, output 32% (thinking is 51% of the output); `xhigh` on Opus 5.5, 26.4 active minutes. The orchestrator's session ended 3.6 minutes into the run and stopped the agent; the resume re-wrote 97 thousand tokens for 0.50 dollars, inside the 4.75.
+- **The lane check** on A1's commit (it covers V3 too) fails one step, `c_logic.py --check`: the index is stale until the merge's `regen-generated.sh`, as for P3 and V3. Every other step passes, `find-name-tests.py` among them.

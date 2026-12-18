@@ -34,8 +34,8 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review has not run (`~/.cache/nethacked-m5a/review/gate2-review.js` is ready; reviews run on Fable from 2026-12-18) |
 | P3 | turn | Opus | done | 29d3bfa2 | 465 C lines; merged outside a gate (7f005c0e), rows 27, 59, 83 of `monsters-combat.md` applied |
 | V3 | turn | Opus | done, not merged | 542fbb5e | 311 C lines, 1,221 Rust lines; `check-lane.sh` 43 of 45 on 2974cd8a (a name-test repaired in 542fbb5e; `c_logic.py --check` stale until the merge's regen); 14.78 dollars: [the row](pipeline-metrics.md#v3-the-first-card-run-this-way-2026-12-18) |
-| A1 | turn | Opus | running |  | 364 C lines; `porter`, from d9375397 (V3 and K6): the second measured card |
-| A2 | agent | Sonnet | todo |  |  |
+| A1 | turn | Opus | done, not merged | 450dda6b | 364 C lines, 669 Rust lines; `check-lane.sh` fails only `c_logic.py --check` (stale until the merge's regen); 4.75 dollars, 126 requests per 1,000 Rust lines (V3: 231): [the row](pipeline-metrics.md#a1-the-first-card-on-the-map-of-k6-2026-12-18) |
+| A2 | agent | Sonnet | running |  | `worker`, lane `agent` from 450dda6b; the card also draws the `I` (the handoff of V3 and A1) |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
 | Z1 | sim | Sonnet | done | c172b671 | merged outside a gate (ab1b0352); `pick_nasty` stays a stub for an Opus port; T19 stays open (`is_dark_at` is read by `nethacked-agent/src/arena.rs`) |
 | U1 | tools | Sonnet | done | 98c0dcee | a new version of NetHack: one place for the version, `upstream_diff.py`, the kit's patch |
@@ -54,6 +54,6 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- Nothing new. `feat/m5` is pushed at 484bac05 with P3 and Z1 (`check-all.sh` and CI run 50188767532 green). Still to write into `findings.md`: the 21 findings of the gate 1 review (GR5) and the `gaps:` of P3 and Z1.
+- The merge of `lane/turn` (V3 and A1) into `feat/m5` and the push. `origin/feat/m5` is at 484bac05 (P3 and Z1, CI green); K6 and the documents after it are local, with no `check-all.sh` on that head. Still to write into `findings.md`: the 21 findings of the gate 1 review (GR5) and the `gaps:` of P3, Z1, V3 and A1; the `map:` lines of A1 go into `c_rust_map.toml` at that merge.
 
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.

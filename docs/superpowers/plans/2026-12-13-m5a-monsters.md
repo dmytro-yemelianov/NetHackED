@@ -744,6 +744,7 @@ Written at gate 2 from the C sheets and the handoffs of wave 2. The lanes `turn`
 - [ ] A new game takes the pet: `CharacterConfig.pettype` (dog, cat, horse, none, or C's choice, the default since P1) from the API; the names of the pet (`dogname`, `catname`, `horsename`) are not options yet.
 - [ ] `stage` can place a monster sleeping, tame, peaceful, hidden, disguised as an object or furniture, armed (a weapon from the item list) or fleeing (with its turns), for the tests of T3 and B1.
 - [ ] The first status line gives way in Ukrainian before it passes 80 columns (finding F90).
+- [ ] The screen draws C's `I` (GLYPH_INVISIBLE) where the level remembers an unseen monster, in `crates/nethacked-agent/src/screen.rs` (the handoff of V3 and A1), so `;` on it names the remembered, unseen creature; a test in `crates/nethacked-agent/tests/`.
 - **Tests:** in `crates/nethacked-agent/tests/`, one for each step; `scripts/plan/api_map.py --flow Call` lists every arm.
 
 ### Task T3: The terminal (Sonnet, lane `terminal`, after A2's commit) and Task B1: The page (Sonnet, lane `browser`, after A2's commit)
