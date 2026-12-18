@@ -433,15 +433,15 @@ An Opus find-then-refute review of `main..m5-gate-0` (species data, the state of
 | GR4-4 | crates/nethacked-data/src/monster_def.rs:93 | A `.nhpack` built by v0.7 loads without a word and its species have no magic resistance, resistances, colour or sound | medium | fixed (647625f4) |
 | GR4-5 | crates/nethacked-data/src/monster_def.rs:19 | Two `FlagWord`s are always equal, so no test can see a stale one | low | fixed (d32ae70d) |
 | GR4-6 | crates/nethacked-data/tests/mondata_oracle.rs:210 | The test that "the table names every predicate" never reads `mondata.rs` | low | fixed (d32ae70d) |
-| GR4-7 | crates/nethacked-sim/src/fmon.rs:32 | After a change of level the steed walks last; C puts it first (dog.c:431) | medium | open: V1 |
+| GR4-7 | crates/nethacked-sim/src/fmon.rs:32 | After a change of level the steed walks last; C puts it first (dog.c:431) | medium | fixed (V1, ecf74daa): every arrival goes to the head of fmon, `mon_arrive` in mtravel/arrive.rs; test travel_tests two_migrants_arrive_newest_first |
 | GR4-8 | crates/nethacked-sim/src/makemon.rs:23 | `makemon` without a place was documented as "next to the hero"; C's 0, 0 is a random good place (makemon.c:1173) | medium | fixed (3eb1919a) |
 | GR4-9 | crates/nethacked-sim/src/mgear/eat.rs:3 | The stubs of `meatmetal`, `meatobj`, `meatcorpse` return bool; C returns 0, 1 or 2, a dead monster (mon.c:1463); `meatbox` lacks the box | medium | fixed (5e3910d6) |
-| GR4-10 | crates/nethacked-sim/src/mdeath/shape.rs:28 | `grow_up` returns nothing; C returns no species when the monster died of it (makemon.c:2051). The attacks of M5b read it | low | open: D2 |
-| GR4-11 | crates/nethacked-arena/src/lib.rs:206 | The traits saved with a corpse keep `MON_DETACH`; C clears it (mkobj.c:2192) | low | open: D1 |
-| GR4-12 | crates/nethacked-sim/src/mturn/post.rs:22 | `postmov` takes one bool for C's two bits `seenflgs`, seen and sensed (monmove.c:1757) | low | open: T1 |
+| GR4-10 | crates/nethacked-sim/src/mdeath/shape.rs:28 | `grow_up` returns nothing; C returns no species when the monster died of it (makemon.c:2051). The attacks of M5b read it | low | fixed (P2, bfc0f59c): `grow_up` returns the species, `None` when it died of it (mdeath/grow.rs) |
+| GR4-11 | crates/nethacked-arena/src/lib.rs:206 | The traits saved with a corpse keep `MON_DETACH`; C clears it (mkobj.c:2192) | low | fixed (X1, cb00a252): the arena clears `MON_DETACH` (nethacked-arena/src/lib.rs:211) |
+| GR4-12 | crates/nethacked-sim/src/mturn/post.rs:22 | `postmov` takes one bool for C's two bits `seenflgs`, seen and sensed (monmove.c:1757) | low | fixed (T1, 33e0bd0d): `postmov` takes C's two bits as `seenflgs: u8` |
 | GR4-13 | crates/nethacked-sim/src/monmove/traps.rs:12 | `mon_learns_traps` cannot name a hole, a trap door, all or no traps (mondata.c:1629) | low | fixed (e43c04e7) |
 | GR4-14 | crates/nethacked-sim/src/mtrap.rs:14 | `mintrap` lacks `mintrapflags` (trap.c:3733). M5a passes none; the callers of M5b do | low | fixed (4fd13dcc) |
-| GR4-15 | crates/nethacked-sim/src/mon_types.rs:197 | The doc of a migrating monster names the level it came from as the one it goes to (dog.c:917) | low | open: V1 |
+| GR4-15 | crates/nethacked-sim/src/mon_types.rs:197 | The doc of a migrating monster names the level it came from as the one it goes to (dog.c:917) | low | fixed (V1, ecf74daa): `MigratingMon` names `mux`/`muy` as where it goes and `mtrack[2]` as where it left |
 | GR4-16 | scripts/oracle/scenarios/flee-elbereth.script:1 | The trace has no working Elbereth: the engraving reads "mlbereth", so no `onscary` call returns 1 | high | fixed (e7de5bfc) |
 | GR4-17 | scripts/oracle/scenarios/walk-phase.lua:5 | The walls of `walk-phase` and the `walk-dig-*` scenes cannot be dug or passed (sp_lev.c:322), so nothing digs or phases | high | fixed (e7de5bfc) |
 | GR4-18 | scripts/oracle/scenarios/walk-doors-under.script:1 | Nothing flows under the door in the stored trace | medium | fixed (e7de5bfc) |
