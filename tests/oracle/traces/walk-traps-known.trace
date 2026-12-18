@@ -89,7 +89,9 @@ vitals 96 born=2 died=0 flags=0
 vitals 111 born=1 died=0 flags=16
 vitals 212 born=1 died=0 flags=0
 cmd monset hill_orc traps 4294967295
+mon 56 mtrapseen=4294967295
 cmd monset dwarf traps 4294967295
+mon 65 mtrapseen=4294967295
 cmd key m
 cmd key s
 rng rn2(12)=1 @mcalcmove mon.c:1164
@@ -102,11 +104,11 @@ rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(73)=55 @moveloop_core allmain.c:360
 mon 73 movement=24
-mon 65 movement=12 mtrapseen=4294967295
+mon 65 movement=12
 mon 64 movement=24
 mon 62 movement=24
 mon 60 movement=12
-mon 56 movement=12 mtrapseen=4294967295
+mon 56 movement=12
 mon 55 movement=12
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 cmd key m

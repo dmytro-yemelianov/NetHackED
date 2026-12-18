@@ -334,25 +334,26 @@ const OURS: [&str; 22] = [
 /// Where the traces of gate 2 (items-, shape-, death-, pet-) stop, by trace
 /// and command: a stub of a later card, or a gap of wave 2 (each is in the
 /// report of F2 with C's call and the Rust one).
-const STOPS: [(&str, usize, &str); 21] = [
+const STOPS: [(&str, usize, &str); 22] = [
     ("death-growup", 1, "mattackm sets the mlstmv of a pet that shoots, mhitm.c:366 (M5b)"),
-    ("death-wraith", 2, "gap: dog_eat of a wraith corpse calls grow_up (P2, D2)"),
+    ("death-wraith", 6, "gap: mdamagem draws d(1,6), mhitm.c:1025, of a pet's blow on a monster; the engine draws rnd(6) in combat.rs (P3)"),
     ("items-eat", 1, "gap: dog_goal in the order of the floor list, which no trace records (P2)"),
     ("pet-cat", 3, "gap: dog_goal in the order of the floor list, which no trace records (P2)"),
-    ("items-eat-mimic", 1, "gap: the pet's edog.hungrytime after its meal, C -399, Rust 1000 (P2)"),
-    ("pet-wraith", 1, "gap: the pet's edog.hungrytime after its meal, C -399, Rust 1000 (P2)"),
+    ("items-eat-mimic", 2, "gap: dog_goal draws apport rn2(8) first, dogmove.c:554; the engine draws obj_resists of dogfood first, dog.c:1004 (P2)"),
+    ("pet-wraith", 4, "gap: dogfood draws obj_resists of each object it rates, dog.c:1004; the engine does not (P2)"),
     ("items-meat-corpse", 1, "gap: a troll corpse rises (revive_corpse, the timer of the corpse is not set)"),
     ("items-meat-cube", 12, "gap: a troll corpse rises (revive_corpse, the timer of the corpse is not set)"),
     ("items-meat-metal", 15, "monmulti of thrwmu (M5b)"),
-    ("pet-apart", 2, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
-    ("pet-away-long", 1, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
-    ("pet-beg", 3, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
-    ("pet-crowd", 3, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
-    ("pet-left", 1, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
+    ("pet-away-long", 2, "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
+    ("walk-leprechaun", 2, "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (T2)"),
+    ("walk-traps-known", 3, "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
+    ("pet-beg", 4, "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
+    ("pet-crowd", 4, "gap: the fights of the pets with the grid bug (dog_move, mattackm, M5b): C killed it (mhitm.c), the engine still moves it"),
+    ("pet-left", 2, "makelevel of the new level, mklev.c:1287 (M6)"),
     ("pet-dog", 4, "gap: dog_move draws rn2(12) once more in C per square (dogmove.c:1257): the squares or the goal differ (P2)"),
     ("pet-nowhere", 0, "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, "makelevel of the new level (M6)"),
-    ("pet-swap", 2, "gap: monset tame records nothing before the next key: the replayed pets are wild (oracle)"),
+    ("pet-swap", 5, "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
     ("shape-chameleon", 151, "a long worm's tail in newcham (M5b)"),
     ("death-lifesaving", 0, "the hero's blow, uhitm (M5b)"),
     ("death-undead", 8, "the hero's blow, uhitm (M5b)"),
@@ -363,9 +364,6 @@ const STOPS: [(&str, usize, &str); 21] = [
 fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
     if let Some((_, _, why)) = STOPS.iter().find(|(n, c, _)| *n == name && *c == d.command) {
         return Some(why);
-    }
-    if name == "walk-traps-known" || name == "walk-leprechaun" {
-        return Some("monset of the driver, which the replay does not apply (oracle)");
     }
     let text = d.text.as_str();
     match d.kind {

@@ -1,5 +1,7 @@
 ; death-undead: the hero kills a ring of eight kinds of zombie and then eight kinds of mummy, each with 1 hit point: they leave corpses of what they were (xkilled, corpse_chance, undead_to_corpse, zombie_form, mondead)
-@want \A(?=.*^msg You (destroy|kill) the ettin zombie)(?=.*^msg You (destroy|kill) the human mummy)
+@want \A(?=.*^msg You destroy the kobold zombie!)(?=.*^msg You destroy the gnome zombie!)(?=.*^msg You destroy the orc zombie!)(?=.*^msg You destroy the dwarf zombie!)(?=.*^msg You destroy the elf zombie!)(?=.*^msg You destroy the human zombie!)(?=.*^msg You destroy the ettin zombie!)(?=.*^msg You destroy the giant zombie!)(?=.*^msg You destroy the kobold mummy!)(?=.*^msg You destroy the gnome mummy!)(?=.*^msg You destroy the orc mummy!)(?=.*^msg You destroy the dwarf mummy!)(?=.*^msg You destroy the elf mummy!)(?=.*^msg You destroy the human mummy!)(?=.*^msg You destroy the ettin mummy!)(?=.*^msg You destroy the giant mummy!)
+; each square is struck up to three times: a blow can miss, and one at a square already empty only attacks thin air
+; the south row dies first (j, n, b): a huge ettin or giant can knock the hero back only to a free square (mhitm_knockback), and the north row stands there
 @turns
 @calls m_dowear
 @cap 1500
@@ -15,38 +17,78 @@ monset elf_zombie hp 1
 monset human_zombie hp 1
 monset ettin_zombie hp 1
 monset giant_zombie hp 1
-keys Fy
-keys Fk
-keys Fu
-keys Fh
-keys Fl
-keys Fb
+keys Fj
+keys Fj
 keys Fj
 keys Fn
-mkmon 192 7 4 0
-mkmon 193 8 4 0
-mkmon 194 9 4 0
-mkmon 195 7 5 0
-mkmon 196 9 5 0
-mkmon 197 7 6 0
-mkmon 198 8 6 0
-mkmon 199 9 6 0
+keys Fn
+keys Fn
+keys Fb
+keys Fb
+keys Fb
+keys Fh
+keys Fh
+keys Fh
+keys Fl
+keys Fl
+keys Fl
+keys Fy
+keys Fy
+keys Fy
+keys Fk
+keys Fk
+keys Fk
+keys Fu
+keys Fu
+keys Fu
+mkmon 187 7 4 0
+mkmon 188 8 4 0
+mkmon 189 9 4 0
+mkmon 190 7 5 0
+mkmon 191 9 5 0
+mkmon 192 7 6 0
+mkmon 193 8 6 0
+mkmon 194 9 6 0
+monset kobold_mummy asleep 1
 monset kobold_mummy hp 1
+monset gnome_mummy asleep 1
 monset gnome_mummy hp 1
+monset orc_mummy asleep 1
 monset orc_mummy hp 1
+monset dwarf_mummy asleep 1
 monset dwarf_mummy hp 1
+monset elf_mummy asleep 1
 monset elf_mummy hp 1
+monset human_mummy asleep 1
 monset human_mummy hp 1
+monset ettin_mummy asleep 1
 monset ettin_mummy hp 1
+monset giant_mummy asleep 1
 monset giant_mummy hp 1
-keys Fy
-keys Fk
-keys Fu
-keys Fh
-keys Fl
-keys Fb
+keys Fj
+keys Fj
 keys Fj
 keys Fn
+keys Fn
+keys Fn
+keys Fb
+keys Fb
+keys Fb
+keys Fh
+keys Fh
+keys Fh
+keys Fl
+keys Fl
+keys Fl
+keys Fy
+keys Fy
+keys Fy
+keys Fk
+keys Fk
+keys Fk
+keys Fu
+keys Fu
+keys Fu
 repeat 5 keys ms
 log off
 probe

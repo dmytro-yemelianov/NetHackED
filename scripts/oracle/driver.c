@@ -70,7 +70,7 @@ static void cov_off(void) {
     __llvm_profile_set_filename(dead);
 }
 #endif
-void oracle_monset(const char *);
+int oracle_monset(const char *);
 
 struct ext_func_tab {
     unsigned char key;
@@ -139,7 +139,8 @@ static const char *next_item(void) {
         else if (!strncmp(it, "table ", 6)) oracle_table(it + 6);
         else if (!strncmp(it, "monset ", 7)) {
             note("cmd", it);
-            oracle_monset(it + 7);
+            /* a monset of a species no monster has would do nothing: say so */
+            if (!oracle_monset(it + 7)) { note("!! monset changed no monster", it + 7); exit(3); }
         }
         else if (!strncmp(it, "hungry ", 7)) {
             note("cmd", it);

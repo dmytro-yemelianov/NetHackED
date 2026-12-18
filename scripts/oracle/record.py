@@ -34,6 +34,7 @@ C_SRC = nhv.tree(KIT.parent.parent)
 ORACLE = Path(os.environ.get("NETHACKED_ORACLE",
                              Path.home() / ".cache" / "nethacked-oracle"))
 PLAY = ORACLE / "play"
+HOME_DIR = ORACLE / "home"
 DRIVER = ORACLE / "driver"
 LOGS = ORACLE / "logs"
 CAP = 200 * 1024
@@ -53,10 +54,12 @@ DEFAULT_NOW = "2026-12-13T12:00"
 # the functions the kit wraps for `@calls` (oraclestate.h orc_call_on)
 CALLS = {"mfndpos", "set_apparxy", "m_move", "postmov", "dog_move", "m_dowear",
          "mon_wield_item", "mpickstuff", "onscary", "makemon", "newcham",
-         "mon_arrive"}
+         "mon_arrive", "u_collide_m", "mnexto"}
 # the environment a driver run sees: nothing else gets in (the user's name, the
 # time zone, the locale, other tools' variables)
-KEEP_ENV = ("PATH", "HOME", "TMPDIR", "LLVM_PROFILE_FILE", "NH_ORACLE_TABLE")
+# HOME is the kit's own empty folder: with NETHACKOPTIONS that is not a file name C
+# still reads the default file, found through HOME (cfgfiles.c rcfile, :309)
+KEEP_ENV = ("PATH", "TMPDIR", "LLVM_PROFILE_FILE", "NH_ORACLE_TABLE")
 # the steps of newgame() whose draws a trace keeps; any other step keeps one
 # `draws <n>` line, so a startup trace stays small
 KEEP_STEPS = {"init_objects", "makedog", "u_init_inventory_attrs",
@@ -81,6 +84,22 @@ BODY_RE = re.compile(
 
 class RecordError(Exception):
     pass
+
+
+class WantMiss(RecordError):
+    """The game ran but `@want` did not match: the only failure that takes the
+    next seed. Any other RecordError (a watchdog, a `!!` line) fails the recording."""
+
+
+def profiles():
+    """The coverage counter files so far (`LLVM_PROFILE_FILE`, coverage.sh), or none."""
+    pat = os.environ.get("LLVM_PROFILE_FILE")
+    return set(Path(pat).parent.glob("*.profraw")) if pat else set()
+
+
+def drop_profiles(before):
+    for f in profiles() - before:
+        f.unlink()
 
 
 def expand(name, path):
@@ -249,7 +268,9 @@ def run_driver(name, trace, meta, items, seed=None):
     check_calls(meta, name)
     # a clean environment, a fixed clock in UTC and one seed for both generators
     env = {k: os.environ[k] for k in KEEP_ENV if k in os.environ}
-    env.update(NETHACKOPTIONS=opts, NH_RNGLOG=str(log),
+    shutil.rmtree(HOME_DIR, ignore_errors=True)
+    HOME_DIR.mkdir(parents=True)
+    env.update(HOME=str(HOME_DIR), NETHACKOPTIONS=opts, NH_RNGLOG=str(log),
                NH_DRIVER_TIMEOUT=meta["timeout"], TZ="UTC", LC_ALL="C",
                NH_ORACLE_NOW=str(epoch_of(meta["now"])),
                NH_ORACLE_SEED=str(name_seed(trace) if seed is None else seed))
@@ -499,14 +520,17 @@ def record(name):
     for i in range(1, runs + 1):
         trace = name if runs == 1 else f"{name}-{i:02d}"
         for attempt in range(int(meta["retry"])):
+            profiles_before = profiles()
             try:
                 seed = seed_of(meta, trace, i, attempt)
                 text = build_trace(trace, name, meta,
                                    run_driver(name, trace, meta, items, seed), seed)
                 if meta["want"] and not re.search(meta["want"], text, re.M | re.S):
-                    raise RecordError(f"no match for @want {meta['want']}")
+                    raise WantMiss(f"no match for @want {meta['want']}")
                 break
-            except RecordError:
+            except WantMiss:
+                # a rejected attempt is no stored trace: its coverage counters go too
+                drop_profiles(profiles_before)
                 if attempt + 1 == int(meta["retry"]):
                     raise
         matched = bool(until and until.search(text))

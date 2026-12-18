@@ -49,14 +49,49 @@ class SeedTests(unittest.TestCase):
 class SameGameTwice(unittest.TestCase):
     def test_two_recordings_are_the_same_bytes(self):
         outs = []
-        for _ in range(2):
+        # the second account has an rc file that turns verbose off: C must not read it
+        # (cfgfiles.c rcfile: the default file is found through HOME)
+        home = tempfile.mkdtemp(prefix="q1-home-")
+        (Path(home) / ".nethackrc").write_text("OPTIONS=!verbose,!safe_pet\n")
+        for extra in ({}, {"HOME": home}):
             d = tempfile.mkdtemp(prefix="o6-")
             subprocess.run([sys.executable, str(ROOT / "scripts/oracle/record.py"), "walk-room"],
                            env=dict(os.environ, NETHACKED_OUT=d, TZ="Asia/Tokyo",
-                                    USER="someone", PYTHONHASHSEED="9"),
+                                    USER="someone", PYTHONHASHSEED="9", **extra),
                            check=True, capture_output=True)
             outs.append((Path(d) / "traces" / "walk-room.trace").read_bytes())
         self.assertEqual(outs[0], outs[1])
+
+
+class RetryTests(unittest.TestCase):
+    """Q1 (GR5-21): only a missed `@want` takes the next seed."""
+
+    def run_with(self, error, want=False):
+        calls = []
+
+        def fake(name, trace, meta, items, seed=None):
+            calls.append(seed)
+            if not want:
+                raise error
+            return []
+
+        saved = record.run_driver, record.TRACES, record.build_trace
+        record.run_driver, record.TRACES = fake, Path(tempfile.mkdtemp(prefix="q1-"))
+        record.build_trace = lambda *a: "no want here"
+        try:
+            with self.assertRaises(record.RecordError):
+                record.record("walk-room")
+        finally:
+            record.run_driver, record.TRACES, record.build_trace = saved
+        return calls
+
+    def test_a_driver_failure_does_not_take_the_next_seed(self):
+        self.assertEqual(len(self.run_with(record.RecordError("driver exit 4: !! timeout"))), 1)
+
+    def test_a_missed_want_takes_the_next_seed(self):
+        meta, _ = record.expand("walk-room", record.SCENARIOS / "walk-room.script")
+        tries = self.run_with(record.RecordError("x"), want=True)
+        self.assertEqual(len(tries), int(meta["retry"]))
 
 
 class StoredTraceTests(unittest.TestCase):

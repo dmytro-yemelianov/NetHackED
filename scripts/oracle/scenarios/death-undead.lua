@@ -24,4 +24,3 @@ des.monster({ id = "elf zombie", x = 9, y = 5, peaceful = 0, asleep = 1 });
 des.monster({ id = "human zombie", x = 7, y = 6, peaceful = 0, asleep = 1 });
 des.monster({ id = "ettin zombie", x = 8, y = 6, peaceful = 0, asleep = 1 });
 des.monster({ id = "giant zombie", x = 9, y = 6, peaceful = 0, asleep = 1 });
-

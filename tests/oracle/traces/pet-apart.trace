@@ -71,14 +71,16 @@ hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 mor
 vitals 12 born=1 died=0 flags=0
 vitals 165 born=1 died=0 flags=0
 cmd monset jackal tame 1
+mon 64 mtame=5 mpeaceful=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
 cmd monset gnome tame 1
+mon 65 mtame=5 mpeaceful=1 malign=-9 weapon_check=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
 cmd key s
 rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(82)=64 @moveloop_core allmain.c:360
-mon 65 movement=12 mtame=5 mpeaceful=1 malign=-9 weapon_check=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-mon 64 movement=12 mtame=5 mpeaceful=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+mon 65 movement=12
+mon 64 movement=12
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538

@@ -72,11 +72,11 @@ vitals 165 born=1 died=0 flags=0
 cmd monset gnome tame 1
 msg The gnome wields an aklys!
 msg The gnome secures the tether on the aklys.
+mon 60 mtame=5 mpeaceful=1 malign=-9 weapon_check=1 mw=62 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":9,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0} minvent=[{"o_id":62,"otyp":80,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":256}]
 cmd key l
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=54 @moveloop_core allmain.c:360
-mon 60 mtame=5 mpeaceful=1 malign=-9 weapon_check=1 mw=62 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":9,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0} minvent=[{"o_id":62,"otyp":80,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":256}]
 hero x=14 moves=2 ux0=13 uy0=5 track={"cnt":1,"pnt":1,"sq":[[14,5]]}
 cmd key >
 rng rn2(3)=0 @getbones bones.c:645

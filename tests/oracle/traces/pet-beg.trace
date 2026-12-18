@@ -71,16 +71,20 @@ hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=16 luck=0 uluck=0 mor
 vitals 16 born=1 died=0 flags=0
 vitals 32 born=1 died=0 flags=0
 cmd monset little_dog tame 1
+mon 52 mtame=10 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":12,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
 cmd monset kitten tame 1
+mon 54 mtame=10 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":12,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
 cmd hungry -560
+mon 54 edog={"droptime":0,"dropdist":10000,"apport":12,"whistletime":0,"hungrytime":-559,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+mon 52 edog={"droptime":0,"dropdist":10000,"apport":12,"whistletime":0,"hungrytime":-559,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
 cmd key m
 cmd key s
 rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(82)=12 @moveloop_core allmain.c:360
-mon 54 movement=24 mtame=10 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":12,"whistletime":0,"hungrytime":-559,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-mon 52 movement=12 mtame=10 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":12,"whistletime":0,"hungrytime":-559,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+mon 54 movement=24
+mon 52 movement=12
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 cmd key m
 cmd key s

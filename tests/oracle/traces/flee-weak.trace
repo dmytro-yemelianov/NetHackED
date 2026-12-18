@@ -75,11 +75,17 @@ vitals 44 born=1 died=0 flags=0
 vitals 73 born=1 died=0 flags=0
 vitals 166 born=1 died=0 flags=0
 cmd monset gnome_lord hpmax 9000
+mon 64 mhpmax=9000
 cmd monset hill_orc hpmax 9000
+mon 65 mhpmax=9000
 cmd monset jackal hpmax 9000
+mon 67 mhpmax=9000
 cmd monset gnome_lord hp 3000
+mon 64 mhp=3000
 cmd monset hill_orc hp 3000
+mon 65 mhp=3000
 cmd monset jackal hp 3000
+mon 67 mhp=3000
 cmd key F
 cmd key l
 rng rn2(19)=3 @exercise attrib.c:509
@@ -92,9 +98,8 @@ rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(88)=54 @moveloop_core allmain.c:360
-mon 67 mhp=3000 mhpmax=9000 movement=12
-mon 65 mhp=3000 mhpmax=9000
-mon 64 mhp=3000 mhpmax=9000 movement=12
+mon 67 movement=12
+mon 64 movement=12
 hero moves=2 ux0=8 uy0=5 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 cmd key F
 cmd key u

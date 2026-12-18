@@ -83,14 +83,23 @@ vitals 188 born=1 died=0 flags=16
 vitals 244 born=1 died=0 flags=16
 vitals 322 born=1 died=0 flags=0
 cmd monset gas_spore hp 1
+mon 54 mhp=1
 cmd monset acid_blob hp 1
+mon 55 mhp=1
 cmd monset human_zombie hp 1
+mon 56 mhp=1
 cmd monset gnome_mummy hp 1
+mon 57 mhp=1
 cmd monset gnome hp 1
+mon 60 mhp=1
 cmd monset gnome peaceful 1
+mon 60 mpeaceful=1
 cmd monset lichen hp 1
+mon 62 mhp=1
 cmd monset newt hp 1
+mon 63 mhp=1
 cmd monset floating_eye hp 1
+mon 64 mhp=1
 cmd key F
 cmd key l
 rng rn2(19)=8 @exercise attrib.c:509
@@ -109,14 +118,9 @@ rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(82)=6 @moveloop_core allmain.c:360
-mon 64 mhp=1
-mon 63 mhp=1 movement=12
-mon 62 mhp=1
-mon 60 mhp=1 movement=12 mpeaceful=1
-mon 57 mhp=1 movement=12
-mon 56 mhp=1
-mon 55 mhp=1
-mon 54 mhp=1
+mon 63 movement=12
+mon 60 movement=12
+mon 57 movement=12
 hero moves=2 ux0=12 uy0=5 track={"cnt":1,"pnt":1,"sq":[[12,5]]}
 cmd key F
 cmd key u
