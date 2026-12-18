@@ -176,6 +176,7 @@ rows: (one line per row, never wrapped; or `rows: none`)
   - <table file> "<row's first cell>" -> done | 🟡 | lower: 🟡 | <note> | <evidence>
 findings: <ids this batch closes, or none>
 gaps: <what stays 🟡, one line each>
+map: <one line per C name found by search: - <C name> -> <Rust expression> (<file> <symbol>); or none>
 strings: <user-visible text a frontend still needs from the engine>
 blocked: <what and why, or none>
 handoff: <at most 20 lines for the next worker in this lane>

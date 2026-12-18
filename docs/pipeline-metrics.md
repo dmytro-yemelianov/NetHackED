@@ -311,3 +311,18 @@ Dollars at list prices, counted request by request from the transcripts: the mod
 - **Effort.** The Opus agents ran at `xhigh`; thinking is about 40% of the output of a port and 70 to 80% of a review finder's. Output being 13 to 23% of the cost, a lower effort saves a few percent at most: the owner's choice, not measured.
 
 What changed on 2026-12-18: the agent types `porter`, `worker` and `chore` (`.claude/agents/`: six tools, no instruction files, window 250 thousand, 100 thousand for Haiku), the session's window in `.claude/settings.json`, and `brief.py` (it names the type, carries what a worker reads of `workflow.md` and the plan, and gives the map as an index). V3 is the first card to run this way. Read from its row: dollars per thousand C lines (wave 1 was 14.4), compactions, the context of the first request, tool calls per request.
+
+### V3, the first card run this way (2026-12-18)
+
+| Batch | Dollars | Requests | Dollars per request | Mean context | Peak | Compactions | Per 1,000 C lines | Per 1,000 Rust lines added | Requests per 1,000 Rust lines |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Wave 1, four batches | 113.39 | 1,003 | 0.113 | 227 to 245 thousand | 367 thousand | 18 | 14.4 | 4.3 | 38 |
+| Wave 2, four batches | 219.31 | 1,620 | 0.135 | 390 to 554 thousand | 872 thousand | 0 | 28.8 | 14.1 | 104 |
+| P3 | 12.90 | 152 | 0.085 | 236 thousand | 371 thousand | 0 | 27.7 | 11.2 | 132 |
+| V3 (`porter`) | 14.78 | 282 | 0.052 | 124 thousand | 217 thousand | 2 | 47.5 | 12.1 | 231 |
+
+- **A request costs half of what it did.** V3 started at 8,701 tokens, compacted twice and never passed 217 thousand; write 25%, read 46%, output 29% (thinking is 56% of the output, so about 16% of the card). It ran at `xhigh` on Opus 5.5, 50.9 active minutes. A dropped network stopped it once; the resume re-wrote the context for 0.32 dollars.
+- **The card took twice the requests per line, so the price per line did not fall.** 311 C lines became 1,221 Rust lines in 24 files: a new kind of question, moved goldens with their proof, four traces. Per Rust line V3 costs what P3 and wave 2 did; per C line it is the dearest card so far. One card cannot tell the card from the setup: A1 is the next row.
+- **What the requests were.** Of 287 tool calls, 243 searched or printed code (147 with `grep`, 57 in the C tree, 39 printed ranges), 28 ran `cargo`, 5 ran `c_logic.py` or `sheet_skeleton.py`. The map had no engine counterpart for any of the seven functions and, for `attack_checks` alone, a line of unmapped C names (`Detect_monsters`, `Underwater`, `S_EEL`, `M_AP_TYPE()`, `flags.confirm`, `context.forcefight` and more): the agent found each by search. The C callers of a function with no engine counterpart, with the Rust places of those callers, and an entry in `c_rust_map.toml` for each name a card had to find, are what would take requests away.
+- **Tool calls per request (1.02) does not show batching.** 219 of V3's 220 search commands hold several commands: the agent batches inside one Bash call.
+- **The lane check** passed 43 of 45 steps on V3's commit. `find-name-tests.py` took `match (&name, ..)`, a test of `Some`, for a test of a name (the variable is `label` now); `c_logic.py --check` is stale until the merge's `regen-generated.sh`, as for P3.

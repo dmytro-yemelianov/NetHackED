@@ -34,7 +34,7 @@ class Atoms(unittest.TestCase):
 
     def test_one_unknown_atom_spoils_the_whole_expression(self):
         self.assertIsNone(tr("u.ux == u.usteed"))
-        self.assertIsNone(tr("!Regeneration && u.ustuck"))
+        self.assertIsNone(tr("!Regeneration && u.no_such_field"))
 
     def test_locals_and_literals_pass_through(self):
         t = {"hpinc": "int", "tmpVal": "int"}
@@ -142,7 +142,7 @@ SHEET = """\
 # C t.c:10 void f(int num, struct monst * mtmp)
    11 IF num > u.ulevel
    12   SET mtmp->mhp = 1
-   13 IF u.ustuck
+   13 IF u.no_such_field
    14   SET u.uexp += 2
 """
 
@@ -158,7 +158,7 @@ class Skeleton(unittest.TestCase):
         self.assertTrue(ln.endswith("// C t.c:11 if (num > u.ulevel)"), ln)
 
     def test_unmapped_condition_stays_todo(self):
-        self.assertTrue(any('todo!("u.ustuck")' in x for x in self.lines()))
+        self.assertTrue(any('todo!("u.no_such_field")' in x for x in self.lines()))
 
     def test_assignment_places_are_mapped(self):
         code = [re.sub(r" // .*$", "", x).strip() for x in self.lines()]

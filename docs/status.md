@@ -33,7 +33,8 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | F97 speed | speed | Sonnet, free model | done | 6cfcaa60 | measured; `from_c_name` by a hash map and the neighbours without a `Vec` (opencode/hy4-flash-free): the round test 520 -> 202 ms; the view cache stays open |
 | Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review has not run (`~/.cache/nethacked-m5a/review/gate2-review.js` is ready; reviews run on Fable from 2026-12-18) |
 | P3 | turn | Opus | done | 29d3bfa2 | 465 C lines; merged outside a gate (7f005c0e), rows 27, 59, 83 of `monsters-combat.md` applied |
-| V3 → A1 | turn | Opus | todo |  | 311 and 364 C lines; one agent per card, launched as `porter` |
+| V3 | turn | Opus | done, not merged | 542fbb5e | 311 C lines, 1,221 Rust lines; `check-lane.sh` 43 of 45 on 2974cd8a (a name-test repaired in 542fbb5e; `c_logic.py --check` stale until the merge's regen); 14.78 dollars: [the row](pipeline-metrics.md#v3-the-first-card-run-this-way-2026-12-18) |
+| A1 | turn | Opus | todo |  | 364 C lines; after V3, as `porter` |
 | A2 | agent | Sonnet | todo |  |  |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
 | Z1 | sim | Sonnet | done | c172b671 | merged outside a gate (ab1b0352); `pick_nasty` stays a stub for an Opus port; T19 stays open (`is_dark_at` is read by `nethacked-agent/src/arena.rs`) |
@@ -42,6 +43,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | K2 | metrics | Sonnet | done | c57cedc7 | tokens and cache rewrites, idle by cause, every agent, `gate_metrics.py` |
 | K3 | integrate | Sonnet | done | fafc6ef0 | `trial_merge.sh`, the tests of stubs, rows from two reports, the check outside the agent |
 | K5 | metrics | Sonnet | done | e7ab1135 | what a card costs: dollars per agent and per 1,000 C lines, each message once across sessions; agent types `porter`, `worker`, `chore` and the 250,000-token window (06e31ab0) |
+| K6 | tools | Sonnet | running |  | the map answers what a porter searches for: every callee, C callers, candidates for unmapped names, V3's names into `c_rust_map.toml`, a `map:` line in the report (owner, 2026-12-18: before A1) |
 | K4 | main | Sonnet | todo |  | one test binary for the engine, at gate 3 (K3 measured: a rebuild 13 s -> 2.7 s) |
 | Gate 3 |  |  | todo |  |  |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
@@ -52,6 +54,6 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- Nothing new. Still to write into `findings.md`: the 21 findings of the gate 1 review (GR5) and the `gaps:` of P3 and Z1.
+- Nothing new. `feat/m5` is pushed at 484bac05 with P3 and Z1 (`check-all.sh` and CI run 50188767532 green). Still to write into `findings.md`: the 21 findings of the gate 1 review (GR5) and the `gaps:` of P3 and Z1.
 
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.
