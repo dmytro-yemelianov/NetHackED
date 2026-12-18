@@ -28,16 +28,16 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | P1 → P2 | pets | Opus | done | ed3d3cf4 | batch Pets, 1,972 |
 | V1 → V2 | travel | Opus | done | 5512f17a | batch Travel, 1,753 |
 | Repair walk | walkfix | Opus | done | 43e2abba | F94: the kit's view was stale, not the port; merge at gate 2 |
-| Review of gate 1 | orchestrator | Opus | done |  | 21 findings confirmed (sight 3, walk 4, create 3, gear 3, kit 8), 6 refuted: `~/.cache/nethacked-m5a/reports/GR1-gate1-review.json`; not yet rows of `findings.md` (prefix GR5), not yet repaired |
+| Review of gate 1 | orchestrator | Opus | done |  | 21 findings confirmed (sight 3, walk 4, create 3, gear 3, kit 8), 6 refuted: `~/.cache/nethacked-m5a/reports/GR1-gate1-review.json`; rows GR5-1 to GR5-21 of `findings.md`; GR5-5 is fixed, the rest are cards Q1 and Q2 |
 | F2 | main | Sonnet, Opus | done | 838407ea | the merges and joins of gate 2 (Sonnet, stopped by the usage limit); an agent outside the plan took the tree overnight (F98), `8e10a501` took its changes back; the repair (Opus): 21 failing tests, the seams (`relobj` droppables, `grow_up`, `wary_dog`, `newcham` `mon_moving`), goldens deterministic and rebuilt |
 | F97 speed | speed | Sonnet, free model | done | 6cfcaa60 | measured; `from_c_name` by a hash map and the neighbours without a `Vec` (opencode/hy4-flash-free): the round test 520 -> 202 ms; the view cache stays open |
 | Gate 2 |  |  | done | df37d9cb | tag `m5-gate-2`; its review has not run (`~/.cache/nethacked-m5a/review/gate2-review.js` is ready; reviews run on Fable from 2026-12-18) |
 | P3 | turn | Opus | done | 29d3bfa2 | 465 C lines; merged outside a gate (7f005c0e), rows 27, 59, 83 of `monsters-combat.md` applied |
 | V3 | turn | Opus | done, not merged | 542fbb5e | 311 C lines, 1,221 Rust lines; `check-lane.sh` 43 of 45 on 2974cd8a (a name-test repaired in 542fbb5e; `c_logic.py --check` stale until the merge's regen); 14.78 dollars: [the row](pipeline-metrics.md#v3-the-first-card-run-this-way-2026-12-18) |
 | A1 | turn | Opus | done, not merged | 450dda6b | 364 C lines, 669 Rust lines; `check-lane.sh` fails only `c_logic.py --check` (stale until the merge's regen); 4.75 dollars, 126 requests per 1,000 Rust lines (V3: 231): [the row](pipeline-metrics.md#a1-the-first-card-on-the-map-of-k6-2026-12-18) |
-| A2 | agent | Sonnet | running |  | `worker`, lane `agent` from 450dda6b; the card also draws the `I` (the handoff of V3 and A1) |
-| T3 · B1 | terminal, browser | Sonnet | todo |  |  |
-| Z1 | sim | Sonnet | done | c172b671 | merged outside a gate (ab1b0352); `pick_nasty` stays a stub for an Opus port; T19 stays open (`is_dark_at` is read by `nethacked-agent/src/arena.rs`) |
+| A2 | agent | Sonnet | done, not merged | b611e132 | `C` names a monster from the API, `pettype`, staged monster states, the `I`, F90; 337 tests of the agent pass; `check-lane.sh` fails only `c_logic.py --check` (stale until the merge's regen); 0.99 dollars, 53 requests. The naming goes past the action log (F119) |
+| T3 · B1 | terminal, browser | Sonnet | running |  | two `worker` agents from b611e132, a card each |
+| Z1 | sim | Sonnet | done | c172b671 | merged outside a gate (ab1b0352); `pick_nasty` stays a stub until Q2; T19 stays open (`is_dark_at` is read by `nethacked-agent/src/arena.rs`) |
 | U1 | tools | Sonnet | done | 98c0dcee | a new version of NetHack: one place for the version, `upstream_diff.py`, the kit's patch |
 | K1 | guard | Sonnet | done | ec40b13a | guards: weakened tests, pushes of red heads and of tags (F98) |
 | K2 | metrics | Sonnet | done | c57cedc7 | tokens and cache rewrites, idle by cause, every agent, `gate_metrics.py` |
@@ -45,6 +45,8 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | K5 | metrics | Sonnet | done | e7ab1135 | what a card costs: dollars per agent and per 1,000 C lines, each message once across sessions; agent types `porter`, `worker`, `chore` and the 250,000-token window (06e31ab0) |
 | K6 | tools | Sonnet | done | bac7f102 | the map prints every callee of the C body, the C callers and candidates by name; the report has a `map:` line; merged (7df9a59e). Of the 179 Rust names V3 searched for, the map of its seven functions now holds 57 (26 before) |
 | K4 | main | Sonnet | todo |  | one test binary for the engine, at gate 3 (K3 measured: a rebuild 13 s -> 2.7 s) |
+| Q1 | oracle | Sonnet | running |  | the kit after the gate 1 review: GR5-10, 14, 15, 17 to 21 and F107; from 450dda6b |
+| Q2 | turn | Opus | running |  | the engine after the gate 1 review: GR5-1 to 4, 6 to 9, 11 to 13, 16, and `pick_nasty` (44 C lines); from 450dda6b |
 | Gate 3 |  |  | todo |  |  |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
 
@@ -54,6 +56,5 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- The merge of `lane/turn` (V3 and A1) into `feat/m5` and the push. `origin/feat/m5` is at 484bac05 (P3 and Z1, CI green); K6 and the documents after it are local, with no `check-all.sh` on that head. Still to write into `findings.md`: the 21 findings of the gate 1 review (GR5) and the `gaps:` of P3, Z1, V3 and A1; the `map:` lines of A1 go into `c_rust_map.toml` at that merge.
-
+- The merge of `lane/turn` (V3 and A1; Q2 is working on it now) and of `lane/agent` (A2) into `feat/m5`, and the push. `origin/feat/m5` is at 484bac05 (P3 and Z1, CI green); K6 and the documents after it are local, with no `check-all.sh` on that head. The `map:` lines of A1 go into `c_rust_map.toml` at that merge.
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.
