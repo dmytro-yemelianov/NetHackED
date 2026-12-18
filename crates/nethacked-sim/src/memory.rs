@@ -41,13 +41,16 @@ impl SimulationWorld {
     }
 
     /// Remember every cell the hero sees now; where she sees a mimic, what
-    /// it poses as.
+    /// it poses as. A monster drawn as itself has been seen (`meverseen`).
     // C: display.c _map_location, display_monster
     pub fn update_memory(&mut self) {
         let (seen, spotted) = self.compute_perception();
         let mut disguises = HashMap::new();
         // a monster shown in sight wipes the 'I' there (C newsym)
         for id in spotted {
+            if id != self.player_id {
+                self.shows_up(id); // display_monster: one drawn as itself is seen
+            }
             let at = self.arena.actors[id].coord;
             if seen.contains(&at) {
                 self.level.remembered_unseen.remove(&at);
