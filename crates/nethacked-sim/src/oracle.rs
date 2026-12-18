@@ -35,7 +35,7 @@ pub use loader::{mon_by_id, world_from_trace, world_with_skipped, Loader};
 pub use mon_fields::SKIPPED_MON_FIELDS;
 pub use monsters::{mon_diff, mon_fields, MonLine};
 pub use objects::SKIPPED_OBJ_FIELDS;
-pub use state::{Fields, StateLine};
+pub use state::{plane, Fields, StateLine};
 pub use tables::{load_table, SightRow, Table, TableGroup};
 pub use turns::{replay_turns, TurnDiff, TurnReport};
 

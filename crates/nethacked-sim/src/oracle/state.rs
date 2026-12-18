@@ -124,7 +124,7 @@ const B64: &str = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxy
 
 /// The squares x=0 to 79 of one plane of a `level row` (digit width 2) or of
 /// a sight `row` (width 1): a value of `width` base 64 digits, then `{n}` for a run.
-pub(crate) fn plane(text: &str, width: usize) -> Result<Vec<u32>, String> {
+pub fn plane(text: &str, width: usize) -> Result<Vec<u32>, String> {
     let (bytes, mut out, mut i) = (text.as_bytes(), Vec::new(), 0);
     while i < bytes.len() {
         let mut v = 0u32;

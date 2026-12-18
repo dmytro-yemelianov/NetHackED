@@ -4,8 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use nethacked_sim::oracle::{self, replay_calls, stub_call, CallDiff, CallReport, DiffKind};
-use nethacked_sim::oracle::{world_from_trace, StateLine, Trace, TraceEvent};
-use nethacked_types::{Coord, Tile};
+use nethacked_sim::oracle::{StateLine, Trace, TraceEvent};
 
 /// What the traces say of one function.
 #[derive(Debug, Default)]
@@ -102,16 +101,41 @@ pub fn odd_squares(d: &CallDiff) -> Option<BTreeSet<(i64, i64)>> {
     Some(c.symmetric_difference(&rust).map(|s| (s.0, s.1)).collect())
 }
 
-/// Squares of rock: C marks some `W_NONDIGGABLE` or `W_NONPASSWALL`, which
-/// the engine's `Tile` does not hold (M6).
+/// C `W_NONDIGGABLE` (rm.h:301).
+const W_NONDIGGABLE: u32 = 0x08;
+
+/// Squares of rock that nobody digs: stone or a wall (or a tree) that the
+/// trace's `flags` plane marks `W_NONDIGGABLE` (`may_dig`, hack.c:923), which
+/// the engine's `Tile` does not hold (M6). Rock that can be dug is not here.
 pub fn rock(t: &Trace) -> BTreeSet<(i64, i64)> {
-    let w = world_from_trace(t);
+    let start = t.events.iter().position(|e| {
+        matches!(e, TraceEvent::State { tag, text } if tag == "level" && text.starts_with("begin"))
+    });
+    let rows = t.events[start.expect("a level block")..]
+        .iter()
+        .filter_map(|e| match e {
+            TraceEvent::State { tag, text } if tag == "level" && text.starts_with("row ") => {
+                Some(StateLine::parse(tag, text).expect("a level row"))
+            }
+            _ => None,
+        });
     let mut out = BTreeSet::new();
-    for x in 1..nethacked_types::COLNO {
-        for y in 0..nethacked_types::ROWNO {
-            let tile = w.level.get_tile(Coord::new_unchecked(x, y));
-            if matches!(tile, Tile::Stone | Tile::Wall { .. }) {
-                out.insert((x as i64, y as i64));
+    for line in rows.take(nethacked_types::ROWNO) {
+        let y = line.word_int(1).expect("the row");
+        let plane = |k: &str| {
+            let text = line
+                .fields
+                .get(k)
+                .and_then(|v| v.as_str())
+                .expect("a plane");
+            oracle::plane(text, 2).expect("a plane")
+        };
+        let (typ, flags) = (plane("typ"), plane("flags"));
+        for x in 1..nethacked_types::COLNO {
+            // IS_STWALL or TREE (the plane holds typ + 128)
+            let rock = typ[x] <= 128 + 13;
+            if rock && flags[x] & W_NONDIGGABLE != 0 {
+                out.insert((x as i64, y));
             }
         }
     }
@@ -186,7 +210,7 @@ pub fn gas(t: &Trace, at: usize) -> bool {
 pub fn terrain(t: &Trace, d: &CallDiff) -> Option<&'static str> {
     let odd = odd_squares(d)?;
     if odd.is_subset(&rock(t)) {
-        return Some("W_NONDIGGABLE, W_NONPASSWALL (M6)");
+        return Some("W_NONDIGGABLE, walls nobody digs (M6)");
     }
     odd.is_subset(&unknown_traps(t))
         .then_some("a trap type the engine does not have (M6)")

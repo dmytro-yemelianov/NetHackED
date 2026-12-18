@@ -114,6 +114,14 @@ impl SimulationWorld {
         }
     }
 
+    /// C `Sokoban`, the level's `sokoban_rules` (rm.h:538): a level of the
+    /// Sokoban branch.
+    // not modelled: sokoban_rules end when the level is solved (trap.c:7082, M6)
+    // C: rm.h Sokoban
+    pub(crate) fn sokoban_rules(&self) -> bool {
+        self.current_branch == BranchId::Sokoban
+    }
+
     /// C `m_harmless_trap(mon, trap)`: a trap of this type does nothing to
     /// `mon`.
     // C: trap.c m_harmless_trap
@@ -121,7 +129,7 @@ impl SimulationWorld {
         let Some(mdat) = self.mdat(mon) else {
             return false;
         };
-        let sokoban = self.current_branch == BranchId::Sokoban;
+        let sokoban = self.sokoban_rules();
         // check_in_air
         if !sokoban && floor_trigger(trap) && (is_floater(mdat) || is_flyer(mdat)) {
             return true;

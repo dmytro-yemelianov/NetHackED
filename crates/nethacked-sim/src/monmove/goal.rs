@@ -8,7 +8,7 @@ use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::*;
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
-use nethacked_types::{BranchId, Buc, Coord, ItemClass};
+use nethacked_types::{Buc, Coord, ItemClass};
 
 use super::traps::ttyp;
 use crate::actions::equipment::resolve_item_def;
@@ -69,7 +69,7 @@ impl SimulationWorld {
                 | ItemClass::Spellbook
         );
         let gem = class == ItemClass::Gem && material != Some(Material::Mineral);
-        let boulder = otyp == Some(K::BOULDER) && self.current_branch != BranchId::Sokoban;
+        let boulder = otyp == Some(K::BOULDER) && !self.sokoban_rules();
         (!mindless(mdat) && !is_animal(mdat) && pctload < 75 && self.searches_for_item(mon, item))
             || (likes_gold(mdat) && otyp == Some(K::GOLD_PIECE) && pctload < 95)
             || (likes_gems(mdat) && gem && pctload < 85)
