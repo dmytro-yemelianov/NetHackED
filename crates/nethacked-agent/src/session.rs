@@ -215,7 +215,10 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
     // the hero first, then the level's monsters as C's `fmon` has them
     let order = std::iter::once(world.player_id).chain(world.fmon());
     for (id, actor) in order.filter_map(|id| Some((id, world.arena.actors.get(id)?))) {
-        if !actor.is_dead && (id == world.player_id || detected_monsters.contains(&id)) {
+        // C: display.c display_monster (a disguised mimic is told by its disguise only)
+        let known = id == world.player_id
+            || (detected_monsters.contains(&id) && world.disguise_shown(id).is_none());
+        if !actor.is_dead && known {
             visible_actors.push(ActorObservation {
                 name: actor.name.clone(),
                 coord: actor.coord,

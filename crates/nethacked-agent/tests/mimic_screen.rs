@@ -91,3 +91,31 @@ fn name_refuses_at_once_while_hallucinating() {
         .join(" ")
         .contains("You would never recognize it anyway."));
 }
+
+/// GR8-17. C: display.c display_monster, an undiscovered mimic tells nothing.
+#[test]
+fn an_undiscovered_mimic_is_not_a_visible_actor() {
+    let (mut s, _) = mimic(json!({"disguise": "closed door"}));
+    let named = |s: &AgentSession| {
+        let o = s.get_observation();
+        o.visible_actors.iter().any(|a| a.name.contains("mimic"))
+    };
+    assert!(!named(&s));
+    s.world_mut()
+        .set_intrinsic(Prop::ProtFromShapeChangers, FROMOUTSIDE);
+    assert!(named(&s), "a mimic the hero senses is a monster");
+}
+
+/// GR8-18. C: display.c:599 `mtame && !Hallucination`.
+#[test]
+fn a_hallucinating_hero_sees_no_pet_mark() {
+    let mut s = AgentSession::new(7).unwrap();
+    s.set_dev(true);
+    s.stage(&json!({"monsters": [{"name": "kitten", "dx": 2, "dy": 0, "tame": true}]}).to_string())
+        .unwrap();
+    let h = s.world().hero_coord();
+    let at = Coord::new_unchecked(h.x + 2, h.y);
+    assert!(cell(&s, at).pet);
+    s.world_mut().hero.afflictions.transient.hallucinating = 100;
+    assert!(!cell(&s, at).pet);
+}
