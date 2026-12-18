@@ -46,8 +46,8 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | Q3 | oracle | Sonnet | done | 485354b2 | what the repairs left: the loader replaces a monster's whole line (F128), the plural verb by the flag (F129), the page flow tests are the last step of `check-all.sh` (F123); merged (136c3619); 0.76 dollars. A skip for a missing tool still stamps (F130) |
 | Q4 | turn | Sonnet | todo |  | the checks after the gate 2 and 3 reviews: the turn replay fails a stopped trace, `STOPS`, two ignores, row 31, the `neighbor_iter` test, the kit's `u_collide_m` (GR7-6); after K4's merge |
 | Q5 | turn | Opus | todo |  | the engine after the gate 2 review: twelve GR6 rows and the pets' part of GR6-15; from Q4's commit |
-| Q6 | tools | Sonnet | todo |  | the guards after the gate 3 review: GR7-7, GR7-9, GR7-10; beside K4, merged after it |
-| Q7 | agent | Sonnet | todo |  | the screen after the gate 3 review: a disguised mimic, `#name` while hallucinating, the Ukrainian look line (GR7-1 to GR7-5); beside K4 |
+| Q6 | tools | Sonnet | running |  | the guards after the gate 3 review: GR7-7, GR7-9, GR7-10; beside K4, merged after it |
+| Q7 | agent | Sonnet | running |  | the screen after the gate 3 review: a disguised mimic, `#name` while hallucinating, the Ukrainian look line (GR7-1 to GR7-5); beside K4 |
 | Gate 3 |  |  | todo |  | its review (Opus 5.5 at 444b14e3, 6 agents, 26.25 dollars; the first run on Fable stopped on the limit, 7.78): 10 confirmed, two high, 3 refuted: rows GR7-1 to GR7-10, for Q4 to Q7; P3, V3, Z1 and Q2 gave none |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
 
