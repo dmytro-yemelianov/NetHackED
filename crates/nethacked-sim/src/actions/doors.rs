@@ -246,14 +246,14 @@ impl SimulationWorld {
         };
         // about to become known empty
         self.unmap_object(at);
-        let name = boulder.map(|b| {
+        let label = boulder.map(|b| {
             let shown = self.map_glyph_of(b).0;
             self.level.memory.insert(at, shown); // C map_object
             self.ansimpleoname(b)
         });
         let seen = self.level.memory.contains_key(&at);
-        let what = match (&name, solid) {
-            (Some(name), _) => Futile::Object(name),
+        let what = match (&label, solid) {
+            (Some(label), _) => Futile::Object(label),
             (None, true)
                 if seen
                     || matches!(
