@@ -250,3 +250,31 @@ fn aggravate_wakes_the_level_and_frees_some_frozen() {
         .count();
     assert!(freed < frozen.len(), "{freed}");
 }
+
+// C: mon.c:4245-4254 (exclaimed is `iflags.last_msg == PLNMSG_GROWL`),
+// sounds.c:415-420 (growl's wake_nearto says "wakes up" after the growl,
+// pline.c:280-281 clears last_msg): monflee says its own line
+#[test]
+fn a_growl_that_wakes_another_is_not_the_last_line() {
+    let mut w = room();
+    let struck = peaceful(&mut w, M::LITTLE_DOG, at(HERO.0 + 1, HERO.1));
+    let friend = peaceful(&mut w, M::LITTLE_DOG, at(HERO.0 + 4, HERO.1));
+    asleep(&mut w, M::JACKAL, at(HERO.0 + 6, HERO.1 + 2));
+    let draw = |func: &str, arg: i64, result: i64| Draw {
+        func: func.into(),
+        args: vec![arg],
+        result,
+        site: String::new(),
+    };
+    // the friend: rn2(3) of the kin, rn2(4) growls, rn2(6) flees, rn2(25)
+    let draws = [(3, 0), (4, 0), (6, 1), (25, 3)];
+    w.attach_tape(draws.iter().map(|&(n, r)| draw("rn2", n, r)).collect());
+    let mut events = Vec::new();
+    w.peacefuls_respond(struck, &mut events);
+    assert_eq!(w.tape_left(), 0);
+    assert!(said(&events, "The little dog growls!"), "{events:?}");
+    assert!(said(&events, "The jackal wakes up."), "{events:?}");
+    assert!(said(&events, "The little dog turns to flee."), "{events:?}");
+    assert!(!said(&events, "And then starts to flee."), "{events:?}");
+    assert_eq!(w.arena.actors[friend].mon.mfleetim, 18);
+}

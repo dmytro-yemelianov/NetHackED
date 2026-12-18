@@ -292,3 +292,85 @@ fn a_monster_is_never_on_two_lists() {
     assert!(by_mid(&w, 931).is_some(), "the pet came down the stairs");
     assert_eq!((held(&w, 931), held(&w, 932)), (1, 1), "once each after it");
 }
+
+/// A chameleon in the shape of a jackal, with `m_id`.
+fn chameleon(w: &mut SimulationWorld, c: Coord, m_id: u32) -> ActorId {
+    let id = mon(w, M::JACKAL, c, m_id);
+    let cham = nethacked_arena::ActorSpecies::Vanilla(M::CHAMELEON.c_name().into());
+    w.arena.actors[id].mon.cham = Some(cham);
+    id
+}
+
+/// Whether the monster with `m_id` is a chameleon in its own shape.
+fn in_own_shape(w: &SimulationWorld, m_id: u32) -> bool {
+    let id = by_mid(w, m_id).expect("on the level");
+    let def = w.ruleset.monster_for_actor(&w.arena.actors[id]);
+    def.and_then(|d| d.id) == Some(M::CHAMELEON) && w.arena.actors[id].mon.cham.is_none()
+}
+
+// C: restore.c:1214-1216 getlev, mon.c:4649 restore_cham (the hero's
+// protection of now shows the true form)
+#[test]
+fn a_chameleon_of_a_level_she_returns_to_is_itself_under_protection() {
+    let mut w = room();
+    chameleon(&mut w, at(25, 12), 1201);
+    descend(&mut w);
+    walk::grant(&mut w, nethacked_data::Prop::ProtFromShapeChangers);
+    ascend(&mut w);
+    assert!(in_own_shape(&w, 1201));
+}
+
+// C: dog.c:459-463 mon_arrive -> restore_cham
+#[test]
+fn a_chameleon_that_arrives_is_itself_under_protection() {
+    let mut w = room();
+    let cham = chameleon(&mut w, at(25, 12), 1202);
+    w.m_into_limbo(cham, &mut Vec::new());
+    walk::grant(&mut w, nethacked_data::Prop::ProtFromShapeChangers);
+    w.losedogs(Vec::new(), &mut Vec::new());
+    assert!(in_own_shape(&w, 1202));
+}
+
+// C: mon.c:2586-2589 relmon (at the head of migrating_mons), dog.c:389-400
+// losedogs (from the head), dog.c:431-432 (each arrives at the head of fmon)
+#[test]
+fn two_migrants_arrive_newest_first() {
+    let mut w = room();
+    let a = mon(&mut w, M::HILL_ORC, at(25, 12), 1);
+    let b = mon(&mut w, M::HILL_ORC, at(28, 12), 2);
+    w.m_into_limbo(a, &mut Vec::new());
+    w.m_into_limbo(b, &mut Vec::new());
+    assert_eq!(w.migrating[0].actor.mon.m_id, 2, "b is the head");
+    w.losedogs(Vec::new(), &mut Vec::new());
+    // b arrived first, then a, which now walks first
+    let first = w.fmon()[0];
+    assert_eq!(w.arena.actors[first].mon.m_id, 1);
+}
+
+// C: mon.c:4046-4051 mnearto (the one in the way is MON_OFFMAP for a while),
+// steed.c:929-931 place_monster (MON_FLOOR again)
+#[test]
+fn the_monster_mnearto_pushes_away_stands_on_the_floor_again() {
+    let mut w = room();
+    let a = mon(&mut w, M::HILL_ORC, at(25, 12), 1);
+    let b = mon(&mut w, M::HILL_ORC, at(27, 12), 2);
+    assert_eq!(w.mnearto(a, at(27, 12), true, 0, &mut Vec::new()), 2);
+    assert_ne!(w.arena.actors[b].coord, at(27, 12));
+    assert_eq!(w.arena.actors[b].mon.mstate, 0, "MON_FLOOR");
+}
+
+// C: dog.c:615-621 (Wiz_arrive with no room: m_into_limbo), wizard.c:748
+#[test]
+fn the_wizard_with_no_room_waits_in_limbo() {
+    let mut w = corridor(1);
+    let wiz = mon(&mut w, M::HILL_ORC, at(HERO.0 + 5, HERO.1 + 5), 1301);
+    w.m_into_limbo(wiz, &mut Vec::new());
+    let mm = w.migrating.remove(0);
+    let wiz = w.put_back(mm);
+    let placed = w.mon_arrive(wiz, nethacked_sim::Arrival::WizArrive, &mut Vec::new());
+    assert!(!placed);
+    assert!(by_mid(&w, 1301).is_none(), "off the level");
+    let m = &w.migrating[0];
+    assert_eq!(m.actor.mon.m_id, 1301);
+    assert_eq!(m.actor.mon.mstate, 0x0c, "MON_LIMBO | MON_MIGRATING");
+}

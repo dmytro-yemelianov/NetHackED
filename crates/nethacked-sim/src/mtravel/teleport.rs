@@ -13,6 +13,7 @@ use crate::events::GameEvent;
 use crate::makemon::STRAT_APPEARMSG;
 use crate::mon_types::MmFlags;
 use crate::mtrap::mintrapflags;
+use crate::mturn::post::MON_FLOOR;
 use crate::placement::Collect;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
@@ -138,7 +139,8 @@ impl SimulationWorld {
             });
         }
         self.mon_track_clear(mon);
-        self.arena.actors[mon].coord = c;
+        self.arena.actors[mon].coord = c; // place_monster
+        self.arena.actors[mon].mon.mstate = MON_FLOOR;
         self.rloc_takes_along(mon, c, events);
         self.maybe_unhide_at(c, events);
         self.set_apparxy(mon);

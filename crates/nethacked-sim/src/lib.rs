@@ -88,6 +88,7 @@ pub use invent::{
 };
 pub use makemon::ClassPick;
 pub use moveloop::MoveLoop;
+pub use mtravel::Arrival;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
 };

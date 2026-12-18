@@ -36,7 +36,7 @@ impl SimulationWorld {
     }
 
     /// The migrants of this level whose code is (`exact`) or is not
-    /// `MIGR_EXACT_XY` arrive, in the order of `migrating_mons`.
+    /// `MIGR_EXACT_XY` arrive, in the order of `migrating_mons` (newest first).
     // C: dog.c losedogs
     fn arrive_migrants(
         &mut self,
@@ -107,7 +107,7 @@ impl SimulationWorld {
     /// peaceful, hostile) gives 0, else beside her; the steed stays off the
     /// map. Another catches up with the time it was away and comes by its
     /// code (`from`: the level it left, C `mtrack[2]`). False when it found
-    /// no room.
+    /// no room; the Wizard then waits in limbo.
     // not modelled: a shopkeeper's residency (M5c); a long worm's tail (M5b)
     // C: dog.c mon_arrive
     pub fn mon_arrive_from(
@@ -126,7 +126,9 @@ impl SimulationWorld {
         (m.mon.mux, m.mon.muy) = (hero.x as i16, hero.y as i16);
         let [code, locale, ..] = m.mon.mtrack;
         self.mon_track_clear(mon);
-        // not modelled: restore_cham, a shapeshifter's shape now (D2)
+        // in case Protection_from_shape_changers is different now from when
+        // it went onto the migrating monsters list
+        self.restore_cham(mon, events);
         if self.is_usteed(mon) {
             self.arena.actors[mon].coord = hero;
             return true;
@@ -145,6 +147,14 @@ impl SimulationWorld {
             code.x
         };
         let placed = self.arrive_by_code(mon, (xyloc, code.y), locale, from, events);
+        if !placed && when == Arrival::WizArrive {
+            // not being called by losedogs(), which deals with the others
+            self.m_into_limbo(mon, events);
+            if let Some(mm) = self.migrating.first_mut() {
+                mm.actor.mon.mstate &= !MON_STILL_ARRIVING;
+            }
+            return false;
+        }
         self.arena.actors[mon].mon.mstate &= !MON_STILL_ARRIVING;
         placed
     }
