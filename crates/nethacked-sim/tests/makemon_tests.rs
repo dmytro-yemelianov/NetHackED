@@ -398,6 +398,21 @@ fn a_monster_that_is_taken_back_was_never_born() {
     assert_eq!(w.births[&M::JACKAL], 1, "it was not counted at its birth");
 }
 
+// C: makemon.c:1535 unmakemon, mkobj.c:2525-2533 discard_minvent: the
+// artifact of a monster taken back may be made again
+#[test]
+fn the_artifact_of_a_monster_taken_back_was_never_made() {
+    let mut w = hero();
+    // an Archon, a lord of the angels, always carries Sunsword or Demonbane
+    let mon = make(&mut w, M::ARCHON).unwrap();
+    let mut carried = w.arena.items_carried_by(mon).into_iter();
+    let art = carried.find_map(|i| w.arena.items[i].artifact_id.clone());
+    let art = art.expect("an artifact");
+    assert!(w.arena.artifact_history.contains(&art));
+    w.unmakemon(mon, MmFlags::NONE, &mut Vec::new());
+    assert!(!w.arena.artifact_history.contains(&art), "{art}");
+}
+
 // C: makemon.c create_critters
 #[test]
 fn critters_come_next_to_the_hero_who_knows_it_if_she_sees_one() {
