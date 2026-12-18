@@ -15,6 +15,7 @@ export const state = {
   showExp: false, // C `showexp` option: Xp:level/points on the status line
   showTime: true, // C `time` option: T: on the status line
   bye: '', // the line shown on the picker after a save
+  pet: 0, // index into PETS: the new-game form's starting pet
   pickMessage: '', // a refused restore, shown on the role picker
 };
 

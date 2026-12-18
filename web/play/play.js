@@ -4,7 +4,7 @@
 
 import { wasm, BASE, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
-import { COLS, STR, ROLES } from './strings.js';
+import { COLS, STR, ROLES, PETS } from './strings.js';
 import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, askPending, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
@@ -14,6 +14,7 @@ const { WasmGameSession, WasmPack } = wasm;
 async function newGame(roleIdx) {
   const [role, race] = ROLES[roleIdx];
   const seed = BigInt(params.get('seed') || Math.floor(Math.random() * 2 ** 31));
+  const pet = PETS[state.pet];
   const packId = params.get('pack');
   try {
     if (packId) {
@@ -21,12 +22,12 @@ async function newGame(roleIdx) {
       const entry = index.find((p) => p.id === packId);
       if (!entry) throw new Error(`unknown pack "${packId}"`);
       const bytes = new Uint8Array(await (await fetch(`${BASE}packs/${entry.file}`)).arrayBuffer());
-      state.session = WasmGameSession.newWithPack(seed, role, race, STR.hero, WasmPack.fromNhpack(bytes));
+      state.session = WasmGameSession.newWithPackPet(seed, role, race, STR.hero, pet, WasmPack.fromNhpack(bytes));
     } else {
-      state.session = WasmGameSession.new_with_character(seed, role, race, STR.hero);
+      state.session = WasmGameSession.new_with_pet(seed, role, race, STR.hero, pet);
     }
   } catch (e) {
-    state.session = WasmGameSession.new_with_character(seed, role, race, STR.hero);
+    state.session = WasmGameSession.new_with_pet(seed, role, race, STR.hero, pet);
     state.message = STR.packFail(e.message || e);
     state.packLabel = '';
   }
@@ -98,6 +99,10 @@ function continueGame(name) {
 
 function pickKey(key) {
   state.pickMessage = '';
+  if (key === 'p') {
+    state.pet = (state.pet + 1) % PETS.length;
+    return;
+  }
   const at = key.charCodeAt(0) - 49;
   if (key.length === 1 && at >= 0 && at < saves().length) return continueGame(saves()[at]);
   const i = key === '*' ? Math.floor(Math.random() * ROLES.length) : key.charCodeAt(0) - 97;

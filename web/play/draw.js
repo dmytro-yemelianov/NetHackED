@@ -1,6 +1,6 @@
 import { term, pixel } from './env.js';
 import { state, loadScreen } from './state.js';
-import { COLS, ROWS, STR, ROLES, ROLE } from './strings.js';
+import { COLS, ROWS, STR, ROLES, ROLE, PETS } from './strings.js';
 import { esc, pad } from './util.js';
 import { menuLines, menuHeadings } from './prompt.js';
 import { saves } from './saves.js';
@@ -13,6 +13,7 @@ function cellClass(cell, x, y) {
   const cur = state.cursor;
   if (state.mode === 'prompt' && cur && cur.x === x && cur.y === y) return 'c-cur';
   if (cell[1] === 'Remembered') return 'c-dim';
+  if (cell[3]) return 'c-pet'; // C hilite_pet: wintty.c term_start_attr(petattr), ATR_INVERSE
   if (cell[1] === 'Blank') return '';
   return cell[1] === 'Hero' ? `k${cell[2]} c-hero` : `k${cell[2]}`;
 }
@@ -43,6 +44,7 @@ function cellLine(row, y) {
 function cellRole(cell) {
   const [ch, kind, color] = cell;
   if (kind === 'Hero') return ROLE.hero;
+  if (cell[3]) return ROLE.accent; // the pet: the pixel palettes have no inverse
   if (kind === 'Monster' || kind === 'Warning') return ROLE.monster;
   if (kind === 'Remembered') return ROLE.dim;
   if (kind === 'Object') return ch === '$' ? ROLE.gold : ROLE.item;
@@ -114,7 +116,7 @@ export function pickScreen() {
     '',
   ];
   ROLES.forEach(([, , label, raceLabel], i) => out.push(`    ${String.fromCharCode(97 + i)} - ${label} (${raceLabel})`));
-  out.push('', `    * - ${STR.random}`);
+  out.push('', `    * - ${STR.random}`, `    p - ${STR.pet}: ${STR.pets[PETS[state.pet]]}`);
   saves().forEach((name, i) => out.push(`    ${i + 1} - ${STR.cont}: ${name}`));
   out.push('', `  ${STR.pickHint}`);
   if (state.pickMessage) out.push('', `  ${state.pickMessage}`);

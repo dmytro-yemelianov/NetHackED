@@ -11,6 +11,8 @@ export const STR = {
     tagline: 'NetHackED — classic NetHack in Rust and WebAssembly',
     pick: "Shall I pick a character's role for you?",
     random: 'Random',
+    pet: 'Pet',
+    pets: { '': 'by the role', dog: 'little dog', cat: 'kitten', horse: 'pony', none: 'none' },
     pickHint: '(end with a letter; ? for help after the game starts)',
     displayKeys: 'F2 system  F3 palette  F4 effects',
     pack: 'Rule pack',
@@ -33,6 +35,8 @@ export const STR = {
     tagline: 'NetHackED — класичний NetHack на Rust і WebAssembly',
     pick: 'Обрати роль персонажа замість вас?',
     random: 'Випадково',
+    pet: 'Улюбленець',
+    pets: { '': 'за роллю', dog: 'цуценя', cat: 'кошеня', horse: 'поні', none: 'жодного' },
     pickHint: '(натисніть літеру; ? — довідка після початку гри)',
     displayKeys: 'F2 система  F3 палітра  F4 ефекти',
     pack: 'Набір правил',
@@ -52,6 +56,9 @@ export const STR = {
     saveFail: (e) => `Не вдалося зберегти гру: ${e}`,
   },
 }[LANG];
+
+// The starting pet the form offers (C `pettype`); '' is C's default.
+export const PETS = ['', 'dog', 'cat', 'horse', 'none'];
 
 export const ROLES = [
   ['valkyrie', 'human'],

@@ -84,7 +84,7 @@ const STACK = {
 
 export async function runFlows(lang) {
   const t = await setup(lang);
-  const { state, hero, keys, id, seen, menuLines, menuHeadings } = t;
+  const { wasm, state, hero, keys, id, seen, menuLines, menuHeadings } = t;
   const carried = () => JSON.parse(state.session.get_inventory_json());
   const names = () => carried().map((r) => r.name || r.display_name || '').join('\n');
   const done = () => assert.equal(state.mode, 'play', `still asking ${id()}`);
@@ -145,6 +145,57 @@ export async function runFlows(lang) {
     keys(' Zed ', '<Enter>');
     done();
     assert.ok(names().includes(' Zed '), names());
+  });
+
+  // The pets the engine marks on the map, as [x, y].
+  const pets = (s) => JSON.parse(s.screen_json()).flatMap((row, y) => row.flatMap((c, x) => (c[3] ? [[x, y, c]] : [])));
+
+  test(tag('a new game draws the pet marked, and only the pet'), () => {
+    const s = hero();
+    const [one, ...rest] = pets(s);
+    assert.ok(one && !rest.length, 'one pet cell');
+    assert.equal(one[2][1], 'Monster');
+    assert.ok(state.session.screen_json().includes('"Hero"'));
+  });
+
+  test(tag('the new-game form chooses the pet; none leaves the hero alone'), () => {
+    const s = wasm.WasmGameSession.new_with_pet(7n, 'valkyrie', 'human', 'Tester', 'none');
+    assert.equal(pets(s).length, 0);
+    const d = wasm.WasmGameSession.new_with_pet(7n, 'valkyrie', 'human', 'Tester', 'dog');
+    assert.equal(pets(d)[0][2][0], 'd');
+    assert.throws(() => wasm.WasmGameSession.new_with_pet(7n, 'valkyrie', 'human', 'Tester', 'xyz'));
+  });
+
+  // The key that moves the getpos cursor from the hero one step to the pet.
+  const toPet = (s) => {
+    const [x, y] = pets(s)[0];
+    const hero = JSON.parse(s.screen_json()).flatMap((row, j) => row.flatMap((c, i) => (c[1] === 'Hero' ? [[i, j]] : [])))[0];
+    const [dx, dy] = [Math.sign(x - hero[0]), Math.sign(y - hero[1])];
+    return { '-1,0': 'h', '1,0': 'l', '0,-1': 'k', '0,1': 'j', '-1,-1': 'y', '1,-1': 'u', '-1,1': 'b', '1,1': 'n' }[`${dx},${dy}`];
+  };
+
+  test(tag('C names a monster: a position, a line; the pet then has its name'), () => {
+    const s = hero();
+    const step = toPet(s);
+    keys('C', 'm');
+    assert.equal(id(), 'getpos:call');
+    keys(step, '.');
+    assert.equal(id(), 'getlin:call');
+    keys('Rex', '<Enter>');
+    done();
+    keys(';', step, '.');
+    done();
+    assert.ok(seen().includes('Rex'), seen());
+  });
+
+  test(tag('C on a square without a monster, and on the hero, is refused by the engine'), () => {
+    hero();
+    keys('C', 'm', 'l', '.');
+    done();
+    assert.ok(seen().length > 0, 'the engine says why');
+    keys('C', 'm', '.');
+    done();
+    assert.ok(seen().length > 0);
   });
 
   test(tag('#name takes the same way; an empty line changes nothing'), () => {
