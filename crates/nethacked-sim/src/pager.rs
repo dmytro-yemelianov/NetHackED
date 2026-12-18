@@ -10,7 +10,7 @@
 // `that_is_a_mimic` names the object a mimic plays with `mimic_object`
 // (makemon/appears.rs)
 
-use nethacked_arena::{ActorId, ItemId};
+use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_i18n::objnam::{self, ObjKind, ObjView, TypeView};
 use nethacked_i18n::StuckIn;
@@ -166,8 +166,25 @@ impl SimulationWorld {
     /// "a potion", "an ebony wand", "a dagger embedded in a wall". `None` if it
     /// shows none. A look at what is not itself on the map draws.
     pub fn look_at_object(&mut self, at: Coord) -> Option<String> {
-        let glyph = self.object_glyph_at(at)?;
+        let Some(glyph) = self.object_glyph_at(at) else {
+            return self.look_at_mimic_object(at);
+        };
         Some(self.describe_object(glyph, at))
+    }
+
+    /// The object a mimic that the hero spots poses as at `at`: a made-up
+    /// one of its type, or "strange object" for `STRANGE_OBJECT`.
+    // C: pager.c look_at_object, object_from_map (`mimic_obj`)
+    // not modelled: the mimic's corpse or statue species (MCORPSENM)
+    fn look_at_mimic_object(&mut self, at: Coord) -> Option<String> {
+        let mon = self.m_at(at)?;
+        let (MApType::Object, otyp) = self.disguise_shown(mon)? else {
+            return None;
+        };
+        let Some(otyp) = u16::try_from(otyp).ok().and_then(ObjIdx::from_c_otyp) else {
+            return Some(nethacked_i18n::t_explain("strange object", self.locale));
+        };
+        Some(self.describe_object(ObjGlyph::Random(otyp, None), at))
     }
 
     /// [`Self::look_at_object`] of a glyph already taken from the map.

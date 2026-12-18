@@ -41,6 +41,12 @@ impl AgentSession {
     /// monster and the lines it says are told.
     // C: do_name.c do_mgivenname
     fn name_monster(&mut self, answers: &mut Answers) -> Arm {
+        let w = self.world();
+        if w.hallucination() {
+            // C refuses before getpos
+            let never = Messages::never_recognize_it(w.locale);
+            return Ok(Plan::Tell(vec![never.into()]));
+        }
         let text = Messages::move_cursor_to_monster(self.world().locale);
         let at: Coord = ask_position("call", text, answers)?;
         let question = self.world_mut().mgivenname_prompt(at);
