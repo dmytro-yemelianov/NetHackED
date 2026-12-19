@@ -18,7 +18,7 @@ mod recalc;
 mod spot;
 
 pub(crate) use block::is_lightblocker_mappear;
-pub use plight::{HeroPlight, UTrapType};
+pub use plight::{HeroPlight, UEvent, UTrapType};
 pub use spot::{
     MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
     MONSEEN_XRAYVIS,

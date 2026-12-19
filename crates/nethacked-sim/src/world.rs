@@ -342,6 +342,18 @@ pub struct SimulationWorld {
     /// C `struct you`: how far the hero sees, and what holds her.
     #[serde(default, skip_serializing_if = "crate::sight::HeroPlight::is_default")]
     pub plight: crate::sight::HeroPlight,
+    /// C's globals of the monsters' attacks (`gm.m_using`, `iflags.last_msg`, ...).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::attack_state::AttackGlobals::is_default"
+    )]
+    pub attack: crate::attack_state::AttackGlobals,
+    /// C `wheads`, `wtails` and `wgrowtime`: the long worms of this level.
+    #[serde(default, skip_serializing_if = "crate::worm::Worms::is_default")]
+    pub worms: crate::worm::Worms,
+    /// The long worms of the levels the hero is not on, by level (as `stored_levels`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub stored_worms: Vec<((nethacked_types::BranchId, usize), crate::worm::Worms)>,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -501,6 +513,9 @@ impl SimulationWorld {
             in_mklev: false,
             vision: Default::default(),
             plight: Default::default(),
+            attack: Default::default(),
+            worms: Default::default(),
+            stored_worms: Vec::new(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

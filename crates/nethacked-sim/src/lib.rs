@@ -3,6 +3,7 @@
 pub mod actions;
 mod ad_effects;
 mod altar;
+pub mod attack_state;
 pub mod attributes;
 pub mod billing;
 pub mod bones;
@@ -74,6 +75,7 @@ mod wear;
 mod wield;
 pub mod wish;
 pub mod world;
+pub mod worm;
 pub mod worn;
 
 pub use actions::economy::EconomyLedger;
