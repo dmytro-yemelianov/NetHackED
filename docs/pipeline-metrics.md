@@ -387,3 +387,28 @@ The 141 test files of `nethacked-sim` are modules of one binary, `crates/nethack
 
 - With sccache on, the cold build of the sim tests is no faster (30.2 s before, 32.3 s after): the cache holds the dependencies, and the 141 test crates are cheap to restore. The rebuild after an edit and the folder are the saving; they do not depend on the cache (12.4 against 2.6 s, 3.1 against 0.89 GB).
 - The binaries that share the support files of `nethacked-sim/tests/all/support/` (four test files and `object_menus.rs` of `nethacked-agent`) read them from the new folder.
+
+## Wave 0 and wave 1 of M5b, and gate 1 (2026-12-19)
+
+From `scripts/plan/pipeline_metrics.py` over this session's agents (`--no-main`), at list prices.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Review of the plan, Opus (`reviewer`) | 8 | 23.25 | 463 | 57 confirmed, 10 partly, 1 refuted: 0.35 dollars a finding |
+| Wave 0 on Sonnet (`worker`): K0, X0 → X1, O7, Z0, X2, X3 | 6 | 7.99 | 350 | X0 → X1 3.49 (one compaction), the rest 0.12 to 2.54 |
+| Wave 0 on Opus (`porter`): H0 | 1 | 9.16 | 192 | 284 C lines; peak context 215 thousand |
+| Gate 0 review, Opus | 8 | 21.25 | 455 | 27 confirmed, 1 refuted: 0.79 dollars a finding |
+| Repairs after it: S1 (Opus), S2, S3 (Sonnet) | 3 | 4.66 | 192 | |
+| Wave 1 ports, Opus (`porter`): H1 → H2, D1 → D2, G1 → G2, R1 → R2, M1 | 5 | 148.31 | 3,030 | 9,960 C lines: 14.9 dollars a thousand lines; each agent ran at the context ceiling (216 thousand) with 4 to 6 compactions, 93 to 133 minutes |
+| I1, the meets of wave 1, Opus | 1 | 20.01 | 485 | 14 failing replays fixed, `burnarmor` ported; 76 minutes |
+| Drafts of the wave 2 cards, Sonnet | 5 | 10.01 | 370 | |
+| O8 and X4, Sonnet | 2 | 3.58 | 132 | |
+| Review of the wave 2 cards, Opus | 8 | 27.85 | 572 | 71 confirmed or partly, 1 refuted: 0.39 dollars a finding |
+| Plan fixes and the lane fixes of I1, Sonnet | 2 | 2.30 | 91 | |
+| F1 and X5, Sonnet (main checkout) | 2 | 3.27 | 170 | F1 2.79 over 24 minutes (stubs out, cross-lane tests, T21, T22, F44); X5 0.47 |
+| Agents, together | 51 | 281.60 | | |
+
+- **The ports were 53% of the agents' money** (148 of 282 dollars), the reviews 26% (72), the Sonnet work 10% (29). In M5a's wave 3 the reviews were three quarters.
+- **A thousand C lines cost 14.9 dollars on wave 1**, the low end of M5a's 14.4 to 28.8. Every port reached the context ceiling and compacted four to six times; the batch cap of 2,200 lines is about what one agent holds.
+- **Reviewing a plan is the cheapest finding:** 0.35 to 0.39 dollars, against 0.79 at gate 0 and 2.63 to 4.17 in M5a's gate reviews. The wave 2 review's findings changed five cards' file split before any agent ran (card X5).
+- **I1 cost 20 dollars** to make five lanes meet: 13% of the wave's ports.

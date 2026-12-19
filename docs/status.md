@@ -32,9 +32,14 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | O8 | oracle | Sonnet | done | 4463c267 | the kit records wave 2: 33 of 34 scenes (`demon-minion` cannot be staged in C), `demon-summon` holds 19 `msummon`; `oraclestate.h` printed `emin` twice; coverage.tsv 833 functions |
 | X4 | tools | Sonnet | done | 83c8af20 | `angel_cuss` (14) and `demon_cuss` (27) of `dat/quest.lua` as data; CI checks out `dat/` (`8c5ae4bc`) |
 | Cards of wave 2 | orchestrator | Opus | done | e5b7ccc5, 16a680f6, 70012428, e55e5668 | nine cards in full; review `wf_83bf7c17-2ac` (72 findings, 71 confirmed or partly, 1 refuted) applied; new card X5 (the seams of wave 2); Y1 and L1 two batches of lane `wizard`; `brief.py` inlines the wave's preamble (`34283bc5`) |
-| F1 | main | Sonnet | next |  | after I1's merge: X1's stubs out, cross-lane tests, I1's handoff (dochug owner lines, `u.ux0`/`u.uy0` in the loader) |
-| X5 | main | Sonnet | next |  | after F1: the seams of wave 2 |
-| Gate 1 | orchestrator | Opus | open |  | then goldens, `check-all.sh`, push, CI, tag `m5b-gate-1`, metrics, review; then wave 2 (five lanes) |
+| F1 | main | Sonnet | done | 3deec5a5, cf0dbcb4, 21436ded | the old attack model out (`hero_ad_effect`, `monster_ranged_breath`); `m5b_gate1.rs` replays every attack and theft call of the wave 1 traces; F44, T21, T22 fixed. Its gaps got owners (26355c30): the flight in `known_hitum` L1, `u.ux0`/`URETREATING` Q1, nine ignored tests Z1, F150/F151 F2 |
+| X5 | main | Sonnet | done | 56be553b | `off_map`, `mon_currwep`, `known_hitum`'s `mhit`, stubs `make_blinded`/`make_confused`, `WIZAPP` from C, `no_of_wizards` loaded and compared |
+| Gate 1 | orchestrator | Opus | done | 48acf09d | `check-all.sh` green, CI 50490644522 green, tag `m5b-gate-1`; metrics in `docs/pipeline-metrics.md`; review `wf_3d450df4-8ca` running |
+| E1 | engulf | Opus | running |  | from `m5b-gate-1` |
+| U1 → U2 | muse | Opus | running |  | from `m5b-gate-1` |
+| U3 → W1 | misc | Opus | running |  | from `m5b-gate-1` |
+| C1 → C2 | cast | Opus | running |  | from `m5b-gate-1` |
+| Y1 | wizard | Opus | running |  | from `m5b-gate-1`; L1 after Y1's commit, a new agent |
 
 ## Carried into M5b
 
