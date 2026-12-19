@@ -16,6 +16,7 @@ use nethacked_agent::{
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::ItemKindId;
 use nethacked_sim::actions::equipment::Dressing;
+use nethacked_sim::helpless::{DynamicReason, MultiReason};
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::progress::{A_CON, A_DEX, A_STR, A_WIS};
 use nethacked_sim::{
@@ -942,6 +943,21 @@ fn record_death_says_while_fainted() {
         "{}",
         summary.record_line
     );
+}
+
+// C: topten.c formatkiller: ", while %s" with the text uhitm.c
+// dynamic_multi_reason wrote ("paralyzed by a gelatinous cube").
+#[test]
+fn record_death_says_who_paralysed_the_hero() {
+    let (_, _, summary) = disclose_all(&mut died_with(|w| {
+        w.hero.afflictions.transient.helpless = 5;
+        let text = "paralyzed by a gelatinous cube".into();
+        let why = DynamicReason { m_id: 9, text };
+        w.moveloop.multi_reason = Some(MultiReason::Dynamic(why));
+    }));
+    let death = "killed by a jackal, while paralyzed by a gelatinous cube\n";
+    let line = summary.record_line;
+    assert!(line.ends_with(death), "{line}");
 }
 
 // C: end.c fixup_death: death_fixups[] turns "died of starvation, while

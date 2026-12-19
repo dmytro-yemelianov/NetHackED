@@ -38,7 +38,7 @@ pub(crate) fn heroine() -> SimulationWorld {
 }
 
 /// `kind` in the hero's pack, worn when it is armor.
-fn carry(w: &mut SimulationWorld, kind: K, wear: bool) -> ItemId {
+pub(crate) fn carry(w: &mut SimulationWorld, kind: K, wear: bool) -> ItemId {
     let at = ItemLocation::CarriedBy(w.player_id);
     let mut rec = (w.ruleset.create_item_record_by_id(kind, at, Buc::Uncursed)).unwrap();
     // an object number as mksobj gives (C next_ident)

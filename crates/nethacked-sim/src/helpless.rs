@@ -3,6 +3,12 @@
 //! runs when it ends (`ga.afternmv`, here only eat.c `unfaint`). C: hack.c
 //! nomul, unmul; end.c savelife; eat.c newuhs, unfaint, is_fainted.
 
+use nethacked_arena::ActorId;
+use nethacked_i18n::grammar::s_suffix;
+use nethacked_i18n::monnam::{
+    x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
+    SUPPRESS_SADDLE,
+};
 use nethacked_i18n::Messages;
 use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
@@ -41,8 +47,18 @@ impl NoMoveMsg {
     }
 }
 
+/// C `gm.multireasonbuf` as `dynamic_multi_reason` fills it: the monster's
+/// `m_id`, which `done_in_by` reads, and the text past the colon.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DynamicReason {
+    /// C `mon->m_id` of the monster that caused it.
+    pub m_id: u32,
+    /// "paralyzed by a gelatinous cube", "frozen by a floating eye's gaze".
+    pub text: String,
+}
+
 /// C `gm.multi_reason` for the helplessness the engine names.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MultiReason {
     /// end.c savelife, any role but the Tourist.
     CheatDeath,
@@ -62,11 +78,19 @@ pub enum MultiReason {
     ReadingABook,
     /// steal.c steal, armor the hero takes off for a thief.
     TakingOffClothes,
+    /// mcastu.c mcast_paralyze, a monster's paralysis spell (C1).
+    ParalyzedByAMonster,
+    /// potion.c peffect_paralysis and potionbreathe, a potion of paralysis.
+    FrozenByAPotion,
+    /// trap.c chest_trap, a trapped box's paralysis (M6).
+    FrozenByATrap,
+    /// uhitm.c dynamic_multi_reason: the text names the monster.
+    Dynamic(DynamicReason),
 }
 
 impl MultiReason {
     /// C's text, as the killer's ", while ..." suffix and the logfile use it.
-    pub fn text(self) -> &'static str {
+    pub fn text(&self) -> &str {
         match self {
             MultiReason::CheatDeath => "attempting to cheat Death",
             MultiReason::ToyedWithByFate => "being toyed with by Fate",
@@ -77,6 +101,10 @@ impl MultiReason {
             MultiReason::Disrobing => "disrobing",
             MultiReason::ReadingABook => "reading a book",
             MultiReason::TakingOffClothes => "taking off clothes",
+            MultiReason::ParalyzedByAMonster => "paralyzed by a monster",
+            MultiReason::FrozenByAPotion => "frozen by a potion",
+            MultiReason::FrozenByATrap => "frozen by a trap",
+            MultiReason::Dynamic(why) => &why.text,
         }
     }
 }
@@ -90,13 +118,44 @@ impl SimulationWorld {
     }
 
     /// C `gm.multi_reason` while the hero is helpless, when the engine
-    /// names it (life saving, fainting, sleep); `None` otherwise.
-    pub fn multi_reason(&self) -> Option<&'static str> {
+    /// names it (life saving, fainting, sleep, paralysis); `None` otherwise.
+    pub fn multi_reason(&self) -> Option<&str> {
         let helpless = self.hero.afflictions.transient.helpless > 0;
-        self.moveloop
-            .multi_reason
-            .filter(|_| helpless)
-            .map(MultiReason::text)
+        let why = self.moveloop.multi_reason.as_ref();
+        why.filter(|_| helpless).map(MultiReason::text)
+    }
+
+    /// C `dynamic_multi_reason(mon, verb, by_gaze)`: "<verb> by a <monster>"
+    /// or "<verb> by a <monster>'s gaze", named whatever the hero sees, with
+    /// the monster's `m_id` for `done_in_by`.
+    // C: uhitm.c dynamic_multi_reason
+    pub(crate) fn dynamic_multi_reason(&mut self, mon: ActorId, verb: &str, by_gaze: bool) {
+        let suppress = SUPPRESS_IT
+            | SUPPRESS_INVISIBLE
+            | SUPPRESS_HALLUCINATION
+            | SUPPRESS_SADDLE
+            | SUPPRESS_NAME;
+        let view = self.monster_view(mon);
+        let who = x_monnam(&view, Article::A, None, suppress, false, Locale::En);
+        let text = match by_gaze {
+            false => format!("{verb} by {who}"),
+            true => format!("{verb} by {} gaze", s_suffix(&who)),
+        };
+        let m_id = self.arena.actors[mon].mon.m_id;
+        self.moveloop.multi_reason = Some(MultiReason::Dynamic(DynamicReason { m_id, text }));
+    }
+
+    /// C `done_in_by`'s fixup of `gm.multi_reason`: when the killer caused
+    /// the dynamic reason, it is cut at its first space, so the death reads
+    /// "killed by a ghoul, while paralyzed".
+    // C: end.c done_in_by
+    pub(crate) fn fix_multi_reason_for(&mut self, killer_m_id: u32) {
+        if let Some(MultiReason::Dynamic(why)) = self.moveloop.multi_reason.as_mut() {
+            if why.m_id == killer_m_id {
+                let cut = why.text.find(' ').unwrap_or(why.text.len());
+                why.text.truncate(cut);
+            }
+        }
     }
 
     /// C `nomul(-turns)` with its `nomovemsg` and `multi_reason`: the

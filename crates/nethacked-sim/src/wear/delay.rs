@@ -49,7 +49,7 @@ impl SimulationWorld {
             return events;
         }
         let dressing = |w: &Self| {
-            let why = w.moveloop.multi_reason;
+            let why = &w.moveloop.multi_reason;
             w.worn.dressing.is_some()
                 && w.hero_helpless()
                 && matches!(why, Some(MultiReason::DressingUp | MultiReason::Disrobing))

@@ -287,6 +287,7 @@ impl SimulationWorld {
         };
         say(events, line);
         let killer = self.done_in_by_killer(mon);
+        self.fix_multi_reason_for(mon.mon.m_id);
         events.extend(self.end_game(how, killer));
     }
 

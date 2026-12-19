@@ -249,9 +249,10 @@ impl SimulationWorld {
         let who = (!self.blind()).then(|| self.mon_nam(&self.arena.actors[magr]));
         say(events, &Messages::frozen_by(who.as_deref(), self.locale));
         let turns = self.rnd(10);
-        // C nomovemsg You_can_move_again; not modelled:
-        // dynamic_multi_reason(magr, "paralyzed"), no MultiReason for it
+        // C nomovemsg You_can_move_again
         self.nomul_wake(turns, true);
+        // 3.6.x used "paralyzed by a monster"; be more specific
+        self.dynamic_multi_reason(magr, "paralyzed", false);
         self.exercise(Attr::Dex, false, events);
     }
 
