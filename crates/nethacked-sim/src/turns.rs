@@ -22,10 +22,12 @@ impl SimulationWorld {
         // hero can't move this turn loop
         while !self.hero_gone() {
             self.encumber_msg(&mut events);
+            self.attack.mon_moving = true; // allmain.c:210
             let mut monscanmove = self.movemon(&mut events);
             while monscanmove && !self.hero_gone() && !self.scheduler.hero_can_act() {
                 monscanmove = self.movemon(&mut events);
             }
+            self.attack.mon_moving = false; // allmain.c:216
             if self.hero_gone() || self.scheduler.hero_can_act() {
                 break;
             }

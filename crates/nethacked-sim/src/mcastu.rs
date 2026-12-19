@@ -8,17 +8,23 @@ use nethacked_arena::ActorId;
 use nethacked_types::{Attack, MonsterAbility};
 
 impl SimulationWorld {
-    /// C `castmu(mon, mattk, thinks_it_foundyou, foundyou)` (mcastu.c). Stub (C1): today's `cast_monster_spell` for the monster's spell.
+    /// C `castmu(mon, mattk, thinks_it_foundyou, foundyou)` (mcastu.c). Stub (C1): an
+    /// undirected call (`thinks_it_foundyou` false, from `dochug`) casts nothing; a directed
+    /// one casts today's `cast_monster_spell` for the monster's spell.
+    // not modelled: choose_monster_spell and the undirected spells (C1)
     // C: mcastu.c castmu
     pub fn castmu(
         &mut self,
         mon: ActorId,
         _mattk: &Attack,
-        _thinks_it_foundyou: bool,
+        thinks_it_foundyou: bool,
         _foundyou: bool,
         events: &mut Vec<GameEvent>,
     ) -> MAttk {
         self.entered_stub("castmu");
+        if !thinks_it_foundyou {
+            return MAttk::MISS;
+        }
         self.todays_castmu(mon, events)
     }
 

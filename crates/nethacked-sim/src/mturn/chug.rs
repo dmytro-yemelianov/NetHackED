@@ -263,7 +263,9 @@ impl SimulationWorld {
             return Ok((moved, reach));
         }
         self.cast_undirected(mon, mdat, &mut moved, events); // monmove.c:890
-        moved.status = self.m_move(mon, false, events);
+        if moved.status == MMove::Nothing {
+            moved.status = self.m_move(mon, false, events); // a cast bypasses m_move
+        }
         if self
             .arena
             .actors

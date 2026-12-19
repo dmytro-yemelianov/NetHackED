@@ -36,6 +36,7 @@ mod eq03_zap_halfphys_tests;
 mod equipment_occupation_tests;
 mod exercise_status_tests;
 mod find_tests;
+mod gate0_engine_tests;
 mod gr1_ident_tests;
 mod gr2_unicorn_tests;
 mod gr3_kill_line_tests;
