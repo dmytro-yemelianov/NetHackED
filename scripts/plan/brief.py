@@ -373,7 +373,10 @@ def main():
     w("- Prompts and texts come from the engine and i18n, never from a frontend.")
     w("- A test reaches another card's stub only through a replay up to its first stub: it does not assert what the stub returns, "
       "and a tape does not end where another card's stub draws nothing (the 10 tests of gate 2 that S7 rewrites). "
-      "The reason of a test exception names the card that owns the function it excuses (`python3 scripts/check-exception-owners.py --check`).")
+      "The reason of a test exception names the card that owns the function it excuses (`python3 scripts/check-exception-owners.py --check`; it reads the replay filters of `tests/all` too: each reason a filter returns, and each arm of a `bool` filter, names an owner). "
+      "Three more checks of the lane check: a `not modelled` or `not ported` comment you add names an owner, an F, GR or T row, a card or M5c to M8 (`python3 scripts/check-markers-owned.py --check`); "
+      "a line C says through `You_hear` is said only in a function that calls `you_hear` or tests `deaf` and `unaware` (`python3 scripts/check-hear-lines.py --check`); "
+      "and every field `scripts/oracle/oraclestate.h` writes is compared or skipped with an owner (`python3 scripts/check-oracle-fields.py --check`).")
     w("- No save migration.")
     w("- If goldens move, run `python3 scripts/update-goldens.py` and prove the cause by reverting the change that moved them.")
     w("- Batch rhythm: after each card, run the touched crates' tests, `cargo fmt` and `cargo clippy -p <crate> --all-targets -- -D warnings`, then commit. "

@@ -285,7 +285,7 @@ def main(argv=None):
             continue
         print(f"== [{k}/{len(plan)}] {p['name']}", flush=True)
         t = time.time()
-        r = subprocess.run(["bash", "-c", "set -e\n" + p["cmd"]], cwd=ROOT)
+        r = subprocess.run(["bash", "-c", "set -e\n" + p["cmd"]], cwd=ROOT, env={**os.environ, "CHECK_BASE": base})
         results.append((k, p["name"], r.returncode == 0, time.time() - t))
         if r.returncode:
             print(f"== FAILED: {p['name']}", file=sys.stderr, flush=True)

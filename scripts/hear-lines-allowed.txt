@@ -1,0 +1,22 @@
+# Findings of scripts/check-hear-lines.py that stay, one per line:
+#   <file> | <function> | <i18n function>  # <owner>
+# The comment is required. An entry that no longer matches fails the check, so a fixed site is deleted from here.
+crates/nethacked-sim/src/actions/hero_step.rs | leave_shop_unpaid | shopkeeper_shout  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/actions/wand/effects.rs | kill_alignment | distant_thunder  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/mdeath/xkilled.rs | kill_alignment | distant_thunder  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/mdeath/xkilled.rs | kill_alignment | studio_audience  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/missile/shoot.rs | dry_rattle | hear_dry_rattle  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/missile/toss.rs | return_from_mtoss | hear_loud_snap  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/missile/toss.rs | mtoss_falls | hear_land_near  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/missile/toss.rs | mtoss_falls | hear_thud  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/mkobj/glob.rs | pudding_merge_message | faint_sloshing  # S9 (GR11-9)
+crates/nethacked-sim/src/muse/defensive.rs | use_bugle | you_hear_reveille  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/muse/precheck.rs | wand_backfires | you_hear_muse  # S9 (GR11-8)
+crates/nethacked-sim/src/muse/precheck.rs | mzapwand | you_hear_muse  # S9 (GR11-8)
+crates/nethacked-sim/src/muse/precheck.rs | mplayhorn | you_hear_muse  # S9 (GR11-8)
+crates/nethacked-sim/src/muse/precheck.rs | mreadmsg | you_hear_reading  # S9 (GR11-8)
+crates/nethacked-sim/src/muse/precheck.rs | mquaffmsg | you_hear_chugging  # S9 (GR11-8)
+crates/nethacked-sim/src/music.rs | ready_for_battle | you_hear_battle_gear  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/owner_persistence/runtime/movement_actions.rs | execute_move | shopkeeper_shout  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/owner_persistence/runtime/services.rs | on_actor_killed | distant_thunder  # S9 (found by K2, the kind of GR11-8)
+crates/nethacked-sim/src/throw/skip.rs | skip_rock | rock_skips  # S9 (found by K2, the kind of GR11-8)

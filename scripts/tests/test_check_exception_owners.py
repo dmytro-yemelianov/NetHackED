@@ -65,6 +65,33 @@ class Owners(unittest.TestCase):
         self.assertEqual(f["the blow, uh"], "names the milestone M5b and no card")
         self.assertEqual(len(f), 3)  # the H1 port, the card-Q1 form and the M6 reason pass
 
+    def test_filters(self):
+        (self.root / "crates/nethacked-sim/tests/all/y_tests.rs").write_text('''\
+fn known_gap(d: &CallDiff) -> Option<&'static str> {
+    if d.a { return Some("a gap with no owner"); }
+    if d.b { return Some("the Con, GR11-5"); }
+    if d.c { return Some("the gulp, H1's"); }
+    None
+}
+fn purse(d: &CallDiff) -> bool {
+    match d.kind {
+        // S9: the split of the gold
+        Hero => a(d),
+        Mon => b(d),
+        _ => false,
+    }
+}
+fn excuse(d: &CallDiff) -> bool {
+    match d.kind {
+        // GR11-7
+        Hero => a(d),
+        _ => false,
+    }
+}
+''')
+        got = sorted(r for f, _, r, _ in ceo.find(self.root) if f.endswith("y_tests.rs"))
+        self.assertEqual(got, ["a gap with no owner", "filter fn purse: an arm has no owner comment"])
+
     def test_the_allowlist_and_the_exit_status(self):
         run = lambda *a: subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root), "--check", *a],
                                         capture_output=True, text=True)
