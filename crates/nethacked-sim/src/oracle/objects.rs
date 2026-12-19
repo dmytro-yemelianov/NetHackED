@@ -8,7 +8,29 @@ use nethacked_data::{ItemKindId as K, ObjIdx, WornMask};
 use nethacked_types::{Buc, ItemClass};
 use serde_json::{Map, Value};
 
+use super::{Trace, TraceEvent};
 use crate::world::SimulationWorld;
+
+thread_local! {
+    static TIMERS_RECORDED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether the trace comes from the kit of O7, which writes `timers` for every
+/// object that has one (oraclestate.h `orc_obj`, under `o->timed`): its hero
+/// line has `uhppeak`. There a missing `timers` means C has none. Older traces
+/// (the 196 recorded before O7) keep the lax rule: a missing key is not compared.
+pub fn timers_recorded(t: &Trace) -> bool {
+    t.events.iter().any(|e| {
+        matches!(e, TraceEvent::State { tag, text } if tag == "hero" && text.contains("uhppeak="))
+    })
+}
+
+/// Chooses the rule of `timers` for the comparisons that follow on this
+/// thread: a loader does it when it is made from a trace, the replay of a
+/// `mhitm` row (kit of O7) does it for itself.
+pub(super) fn set_timers_recorded(on: bool) {
+    TIMERS_RECORDED.with(|c| c.set(on));
+}
 
 /// The fields of an object the engine cannot hold: they are neither applied
 /// nor compared, and the report names them.
@@ -383,9 +405,10 @@ fn compare_object(got: &Value, want: &Value, path: &str) -> Vec<String> {
     let kind = kind_of(num(w, "otyp"));
     let mut out = Vec::new();
     let mut keys: BTreeSet<&String> = g.keys().chain(w.keys()).collect();
-    // `timers` only where the trace has them: an older trace lacks them, and so does a
-    // corpse whose rot timer the engine does not start (C start_corpse_timeout)
-    let timers = w.contains_key("timers");
+    // `timers` only where the trace has them, or whatever the trace, where it is of
+    // O7's kind (GR9-19): there the key is missing exactly when C has no timer, so a
+    // timer the engine alone has is reported. An older trace lacks the key always.
+    let timers = w.contains_key("timers") || TIMERS_RECORDED.with(|c| c.get());
     keys.retain(|k| !SKIPPED_OBJ_FIELDS.contains(&k.as_str()) && k.as_str() != "contents");
     keys.retain(|k| timers || k.as_str() != "timers");
     for k in keys {

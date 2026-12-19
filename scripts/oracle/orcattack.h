@@ -2,7 +2,7 @@
    Included by oraclestate.h (itself included by rnd.c). The patch renames each
    definition to <name>_real; the wrapper has the old name and writes, when the
    function is in $NH_ORACLE_CALLS, `call`, the draws and messages of the call,
-   and `ret`. The hero's id in an argument is `hero`. */
+   and `ret`. The hero in an argument is 0 (ORC_WHO). */
 
 #define ORC_WHO(m) ((m) == &gy.youmonst ? 0u : (m)->m_id)
 #define ORC_OID(o) ((o) ? (o)->o_id : 0u)
@@ -192,7 +192,7 @@ zhitu(int type, int nd, const char *fltxt, coordxy sx, coordxy sy)
     char a[160];
 
     if (on) {
-        snprintf(a, sizeof a, "type=%d nd=%d fltxt=%s sx=%d sy=%d", type, nd,
+        snprintf(a, sizeof a, "type=%d nd=%d fltxt=\"%s\" sx=%d sy=%d", type, nd,
                  fltxt ? fltxt : "-", (int) sx, (int) sy);
         orc_call_begin("zhitu", (struct monst *) 0, a);
     }
@@ -243,7 +243,7 @@ thitu(int tlev, int dam, struct obj **objp, const char *name)
     int n;
 
     if (on) {
-        snprintf(a, sizeof a, "tlev=%d dam=%d obj=%u name=%s", tlev, dam,
+        snprintf(a, sizeof a, "tlev=%d dam=%d obj=%u name=\"%s\"", tlev, dam,
                  ORC_OID(objp ? *objp : 0), name ? name : "-");
         orc_call_begin("thitu", (struct monst *) 0, a);
     }
@@ -430,8 +430,8 @@ destroy_items(struct monst *mon, int dmgtyp, int dmg_in)
     int n;
 
     if (on) {
-        snprintf(a, sizeof a, "who=%s dmgtyp=%d dmg_in=%d",
-                 mon == &gy.youmonst ? "hero" : "mon", dmgtyp, dmg_in);
+        snprintf(a, sizeof a, "who=%u dmgtyp=%d dmg_in=%d",
+                 ORC_WHO(mon), dmgtyp, dmg_in);
         orc_call_begin("destroy_items", mon == &gy.youmonst ? 0 : mon, a);
     }
     n = destroy_items_real(mon, dmgtyp, dmg_in);

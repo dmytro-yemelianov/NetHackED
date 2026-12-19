@@ -89,10 +89,15 @@ call explode - x=9 y=5 type=-21 dam=13 olet=20 expltype=5
 msg Boom!
 msg You are caught in the flaming sphere's explosion!
 rng rn2(5)=2 @burnarmor trap.c:113
+call erode_obj - obj=51 otyp=150 type=0 ef_flags=1
 msg Your wooden shield smoulders!
+hero pack=[{"o_id":48,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":50,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":51,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"oeroded":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":52,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+ret erode_obj 2
+call destroy_items - who=0 dmgtyp=2 dmg_in=13
 rng rn2(5)=2 @destroy_items zap.c:5999
+ret destroy_items 0
 rng rn2(2)=0 @exercise attrib.c:509
-hero hp=1987 pack=[{"o_id":48,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":50,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":51,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"oeroded":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":52,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero hp=1987
 ret explode -
 ret mattacku 1
 rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166

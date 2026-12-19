@@ -1,7 +1,7 @@
 ; boom-light: a yellow light explodes at the hero (explmu)
 @want ^call mattacku
 @state
-@calls mattacku hitmu explode
+@calls mattacku hitmu explode erode_obj destroy_items
 @cap 300
 @timeout 60
 setup

@@ -93,6 +93,7 @@ impl Loader {
     /// A loader over the bare world of the trace's header.
     pub fn new(t: &Trace) -> Self {
         let risings = risings(t);
+        super::objects::set_timers_recorded(super::objects::timers_recorded(t));
         Self {
             risings,
             ..Self::over(bare_world(t))

@@ -273,3 +273,116 @@ fn replay_calls_reads_the_new_calls_of_the_attacks() {
     assert!(r.calls > 0);
     assert_eq!(r.calls, r.agreed + r.differed.len() + r.entered_calls());
 }
+
+/// GR9-14: the lines a call changed are the next row's start. Row 28 (a
+/// brown pudding rots the small shield) leaves the hero's pack changed, and the
+/// next row's staged hero has that pack.
+#[test]
+fn a_row_starts_from_what_the_rows_before_it_changed() {
+    let rows = load_mhitm_table();
+    let mut checked = 0;
+    for pair in rows.windows(2) {
+        // A cloak of protection is staged and taken off again by the cleanup.
+        if pair[0].mc || pair[1].mc {
+            continue;
+        }
+        let lines: Vec<StateLine> = pair[0]
+            .changed
+            .iter()
+            .filter(|l| l.tag == "hero" && l.fields.contains_key("pack"))
+            .cloned()
+            .collect();
+        if lines.is_empty() {
+            continue;
+        }
+        let want = merged(&lines);
+        let mut pack = Fields::new();
+        pack.insert("pack".into(), want["pack"].clone());
+        let got: Vec<String> = hero_diff(pair[1].world(), &pack)
+            .into_iter()
+            .filter(|d| d.starts_with("pack"))
+            .collect();
+        assert!(
+            got.is_empty(),
+            "case {} leaves a pack that case {} lacks: {got:?}",
+            pair[0].case,
+            pair[1].case
+        );
+        checked += 1;
+    }
+    assert!(checked > 0);
+}
+
+/// GR9-18: the adapter gets the whole `ret` line, and the fields it computes
+/// are compared with C's (`hitflags=0` in every knockback of `mm-rust`).
+#[test]
+fn the_result_fields_of_a_ret_line_are_given_and_compared() {
+    let t = oracle::load("mm-rust");
+    let mut seen = Vec::new();
+    let report = replay_calls(&t, "mhitm_knockback", |_w, a| {
+        seen.push(a.ret_int("hitflags"));
+        let mut out = CallOutcome::new(CallRet::Int(0), vec![]);
+        out.results.insert("hitflags".into(), 1);
+        out
+    });
+    assert_eq!(seen, vec![Some(0); 3]);
+    let wrong = report
+        .differed
+        .iter()
+        .flat_map(|d| d.diffs.iter())
+        .filter(|d| d.text.starts_with("ret hitflags"))
+        .count();
+    assert_eq!(wrong, 3, "a hitflags Rust got wrong is reported");
+    let unchecked = replay_calls(&t, "mhitm_knockback", |_w, _a| {
+        CallOutcome::new(CallRet::Int(0), vec![])
+    });
+    assert!(unchecked.skipped.contains("ret.hitflags"));
+}
+
+/// GR9-21 and GR9-22: a quoted text keeps its spaces, and the hero is 0.
+#[test]
+fn a_quoted_argument_keeps_its_spaces_and_the_hero_is_actor_0() {
+    let l = StateLine::parse("call", "zhitu - fltxt=\"blast of fire\" sx=3").unwrap();
+    assert_eq!(l.fields["fltxt"], "blast of fire");
+    assert_eq!(l.words, vec!["zhitu", "-"]);
+    let t = oracle::load("mm-rust");
+    let mut who = Vec::new();
+    replay_calls(&t, "mhitm_knockback", |w, a| {
+        let mut hero = a.clone();
+        hero.fields.insert("mdef".into(), 0.into());
+        who.push((
+            a.actor(w, "mdef") == Some(w.player_id),
+            hero.actor(w, "mdef") == Some(w.player_id),
+        ));
+        CallOutcome::new(CallRet::Int(0), vec![])
+    });
+    assert_eq!(who[0], (false, true));
+}
+
+/// GR9-19: in a trace of O7's kind a missing `timers` means C has no timer, so a
+/// timer the engine alone has is reported; an older trace keeps the lax rule.
+#[test]
+fn a_timer_only_the_engine_has_is_reported_in_a_trace_of_o7s_kind() {
+    let (w, lines) = whole_trace("corpse-timer");
+    let sq = lines
+        .iter()
+        .find(|l| l.tag == "sq" && l.words[..2] == ["9", "5"])
+        .unwrap();
+    let mut want = sq.fields.clone();
+    want.get_mut("pile").unwrap()[0]
+        .as_object_mut()
+        .unwrap()
+        .remove("timers");
+    let at = Coord::new_unchecked(9, 5);
+    let timers = |w: &nethacked_sim::SimulationWorld| {
+        sq_diff(w, at, &want)
+            .into_iter()
+            .any(|d| d.ends_with("timers"))
+    };
+    assert!(timers(&w), "the engine's timer is not C's");
+    let _ = oracle::Loader::new(&oracle::load("hit-phys"));
+    assert!(timers(&w), "hit-phys is of O7's kind too");
+    // a trace recorded before O7
+    let _ = oracle::Loader::new(&oracle::load("altar-drop"));
+    assert!(!timers(&w), "an older trace is not compared");
+}

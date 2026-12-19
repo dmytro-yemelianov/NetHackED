@@ -17,20 +17,20 @@
 # exp: 0
 # dlvl: 1
 # nutrition: 900
-# moves: 1
+# moves: 2
 # luck: 0
 # encumbrance: Unencumbered
 # setup: mm-drst.lua
 # debug_flags: mongen=on hunger=off
 # seed: 3313202835
 # now: 1797163200
-# end-St: 18/04
+# end-St: 17
 # end-Dx: 11
 # end-Co: 18
 # end-In: 9
 # end-Wi: 7
 # end-Ch: 8
-# end-hp: 1998
+# end-hp: 1936
 # end-hpmax: 2000
 # end-pw: 2
 # end-pwmax: 2
@@ -38,7 +38,7 @@
 # end-exp: 0
 # end-dlvl: 1
 # end-nutrition: 900
-# end-moves: 3
+# end-moves: 32
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
@@ -66,41 +66,894 @@ level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level stair 13,4 up=1 ladder=0 to=7,5 traversed=0
 level floor
-mon 65 mnum=1 species=1 cham=-1 x=10 y=5 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-mon 64 mnum=12 species=12 cham=-1 x=9 y=5 mux=0 muy=0 mhp=60 mhpmax=60 m_lev=0 movement=0 mtame=5 mpeaceful=1 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=66 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=23 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":57,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":58,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":60,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":61,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":62,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1417,"invlet":101}]
+mon 65 mnum=1 species=1 cham=-1 x=10 y=5 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=12 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 64 mnum=12 species=12 cham=-1 x=9 y=5 mux=0 muy=0 mhp=60 mhpmax=60 m_lev=0 movement=12 mtame=5 mpeaceful=1 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1002,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=2 ident=67 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=23 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536],[44,262144,0,0]] track={"cnt":1,"pnt":1,"sq":[[8,5]]} pack=[{"o_id":57,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":58,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":60,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":61,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":62,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1417,"invlet":101},{"o_id":66,"otyp":186,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1,"owornmask":262144,"invlet":102}]
 vitals 1 born=1 died=0 flags=0
 vitals 12 born=1 died=0 flags=0
+cmd key m
 cmd key s
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=53 @moveloop_core allmain.c:360
-cmd key s
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+mon 65 movement=0
+hero umovement=0
+call mattackm 65 mdef=64
+rng rnd(20)=13 @mattackm mhitm.c:443
+msg The killer bee misses the jackal.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 65 mlstmv=2
+ret mattackm 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=9 @resist_conflict mondata.c:1612
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(100)=65 @obj_resists zap.c:1470
-rng rn2(100)=20 @obj_resists zap.c:1470
-rng rn2(100)=32 @obj_resists zap.c:1470
-rng rn2(100)=17 @obj_resists zap.c:1470
-rng rn2(100)=48 @obj_resists zap.c:1470
-rng rn2(1)=0 @dog_move dogmove.c:1255
-rng rn2(2)=1 @dog_move dogmove.c:1255
-mon 65 x=9 y=4 mux=8 muy=5 movement=12 mtrack=[[10,5],[0,0],[0,0],[0,0]]
-mon 64 mux=8 muy=5 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1001,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+mon 65 x=9 y=4 mux=8 muy=5 mtrack=[[10,5],[0,0],[0,0],[0,0]]
+mon 64 movement=0
 call mattackm 64 mdef=65
-rng rnd(20)=8 @mattackm mhitm.c:443
+rng rnd(20)=18 @mattackm mhitm.c:443
 msg The jackal misses the killer bee.
-rng rn2(3)=1 @passivemm mhitm.c:1365
+rng rn2(3)=0 @passivemm mhitm.c:1365
 mon 64 mlstmv=2
 ret mattackm 0
 rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(100)=75 @obj_resists zap.c:1470
+rng rn2(100)=3 @obj_resists zap.c:1470
+rng rn2(100)=72 @obj_resists zap.c:1470
+rng rn2(100)=33 @obj_resists zap.c:1470
+rng rn2(100)=32 @obj_resists zap.c:1470
+rng rn2(100)=36 @obj_resists zap.c:1470
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+mon 64 mux=8 muy=5 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1002,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+call mattackm 64 mdef=65
+rng rnd(20)=15 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=20 @resist_conflict mondata.c:1612
 rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(28)=20 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+mon 64 movement=12
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+mon 64 movement=0
+hero hp=1999
+call mattackm 64 mdef=65
+rng rnd(20)=19 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+mon 64 mlstmv=3
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=26 @obj_resists zap.c:1470
+rng rn2(100)=14 @obj_resists zap.c:1470
+rng rn2(100)=28 @obj_resists zap.c:1470
+rng rn2(100)=62 @obj_resists zap.c:1470
+rng rn2(100)=8 @obj_resists zap.c:1470
+rng rn2(100)=33 @obj_resists zap.c:1470
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+call mattackm 64 mdef=65
+rng rnd(20)=13 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(73)=63 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(28)=18 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 movement=12
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=43 @obj_resists zap.c:1470
+rng rn2(100)=61 @obj_resists zap.c:1470
+rng rn2(100)=48 @obj_resists zap.c:1470
+rng rn2(100)=78 @obj_resists zap.c:1470
+rng rn2(100)=32 @obj_resists zap.c:1470
+rng rn2(100)=38 @obj_resists zap.c:1470
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+mon 64 movement=0
+hero hp=1998
+call mattackm 64 mdef=65
+rng rnd(20)=20 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 64 mlstmv=4
+ret mattackm 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(28)=9 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The killer bee's sting was poisoned!
+rng rn2(30)=16 @poisoned attrib.c:362
+rng rn2(10)=2 @poisoned attrib.c:388
+mon 65 movement=0
+hero hp=1990
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(73)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(28)=21 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
 rng rnd(20)=16 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+mon 64 movement=12
+hero hp=1989 moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+mon 64 movement=0
+hero hp=1988
+call mattackm 64 mdef=65
+rng rnd(20)=20 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=0 @passivemm mhitm.c:1365
+mon 64 mlstmv=5
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(100)=46 @obj_resists zap.c:1470
+rng rn2(100)=10 @obj_resists zap.c:1470
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rn2(100)=83 @obj_resists zap.c:1470
+rng rn2(100)=98 @obj_resists zap.c:1470
+rng rn2(100)=52 @obj_resists zap.c:1470
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+call mattackm 64 mdef=65
+rng rnd(20)=4 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+ret mattackm 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(73)=56 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(28)=21 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+mon 64 movement=12
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+mon 64 movement=0
+hero hp=1987
+call mattackm 64 mdef=65
+rng rnd(20)=9 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+mon 64 mlstmv=6
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rn2(100)=66 @obj_resists zap.c:1470
+rng rn2(100)=16 @obj_resists zap.c:1470
+rng rn2(100)=95 @obj_resists zap.c:1470
+rng rn2(100)=49 @obj_resists zap.c:1470
+rng rn2(100)=35 @obj_resists zap.c:1470
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+call mattackm 64 mdef=65
+rng rnd(20)=16 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=0 @passivemm mhitm.c:1365
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(73)=49 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(28)=19 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 movement=12
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=95 @obj_resists zap.c:1470
+rng rn2(100)=60 @obj_resists zap.c:1470
+rng rn2(100)=89 @obj_resists zap.c:1470
+rng rn2(100)=81 @obj_resists zap.c:1470
+rng rn2(100)=75 @obj_resists zap.c:1470
+rng rn2(100)=58 @obj_resists zap.c:1470
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+mon 64 movement=0
+hero hp=1985
+call mattackm 64 mdef=65
+rng rnd(20)=5 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+mon 64 mlstmv=7
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(28)=6 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:807
+rng d(1,3)=3 @hitmu mhitu.c:1188
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=0
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(73)=11 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(28)=14 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+mon 64 movement=12
+hero hp=1982 moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(100)=57 @obj_resists zap.c:1470
+rng rn2(100)=45 @obj_resists zap.c:1470
+rng rn2(100)=49 @obj_resists zap.c:1470
+rng rn2(100)=98 @obj_resists zap.c:1470
+rng rn2(100)=37 @obj_resists zap.c:1470
+rng rn2(100)=54 @obj_resists zap.c:1470
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+mon 64 movement=0
+hero hp=1981
+call mattackm 64 mdef=65
+rng rnd(20)=5 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 64 mlstmv=8
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(73)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(28)=23 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:807
 rng d(1,3)=2 @hitmu mhitu.c:1188
 rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+mon 64 movement=12
+hero hp=1982 moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+mon 64 movement=0
+hero hp=1980
+call mattackm 64 mdef=65
+rng rnd(20)=10 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 64 mlstmv=9
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=25 @obj_resists zap.c:1470
+rng rn2(100)=41 @obj_resists zap.c:1470
+rng rn2(100)=11 @obj_resists zap.c:1470
+rng rn2(100)=12 @obj_resists zap.c:1470
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rn2(100)=69 @obj_resists zap.c:1470
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+call mattackm 64 mdef=65
+rng rnd(20)=18 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+ret mattackm 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(73)=26 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(28)=25 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 movement=12
+hero hp=1981 moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+mon 64 movement=0
+hero hp=1979
+call mattackm 64 mdef=65
+rng rnd(20)=12 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+mon 64 mlstmv=10
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rn2(100)=47 @obj_resists zap.c:1470
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rn2(100)=67 @obj_resists zap.c:1470
+rng rn2(100)=90 @obj_resists zap.c:1470
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+call mattackm 64 mdef=65
+rng rnd(20)=9 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+mon 65 movement=0
+call mattackm 65 mdef=64
+rng rnd(20)=3 @mattackm mhitm.c:443
+msg The killer bee stings the jackal.
+mon 65 mlstmv=10
+call mdamagem 65 mdef=64 aatyp=6 adtyp=7 damn=1 damd=3 mwep=0 dieroll=3
+rng d(1,3)=2 @mdamagem mhitm.c:1027
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3161
+call mhitm_knockback - magr=65 mdef=64 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 64 mhp=58
+ret mdamagem 1
+rng rn2(3)=1 @passivemm mhitm.c:1365
+ret mattackm 1
+rng rn2(4)=2 @fightm mhitm.c:159
+rng rn2(12)=4 @fightm mhitm.c:159
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=91 @regen_hp allmain.c:662
+rng rn2(73)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+mon 64 movement=12
+hero moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 65 mdef=64
+rng rnd(20)=15 @mattackm mhitm.c:443
+msg The killer bee misses the jackal.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 65 mlstmv=11
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(28)=5 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=5 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+mon 64 movement=0
+hero hp=1978
+call mattackm 64 mdef=65
+rng rnd(20)=12 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 64 mlstmv=11
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(100)=93 @obj_resists zap.c:1470
+rng rn2(100)=94 @obj_resists zap.c:1470
+rng rn2(100)=99 @obj_resists zap.c:1470
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=25 @obj_resists zap.c:1470
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+call mattackm 64 mdef=65
+rng rnd(20)=10 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=46 @regen_hp allmain.c:662
+rng rn2(73)=58 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+mon 65 movement=12
+mon 64 movement=12
+hero moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 65 mdef=64
+rng rnd(20)=5 @mattackm mhitm.c:443
+msg The killer bee stings the jackal.
+mon 65 mlstmv=12
+call mdamagem 65 mdef=64 aatyp=6 adtyp=7 damn=1 damd=3 mwep=0 dieroll=5
+rng d(1,3)=1 @mdamagem mhitm.c:1027
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3161
+msg The killer bee's sting was poisoned!
+rng rn2(10)=7 @mhitm_really_poison uhitm.c:3115
+call mhitm_knockback - magr=65 mdef=64 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 64 mhp=44
+ret mdamagem 1
+rng rn2(3)=2 @passivemm mhitm.c:1365
+ret mattackm 1
+rng rn2(4)=3 @fightm mhitm.c:159
+rng rn2(12)=6 @fightm mhitm.c:159
+mon 64 movement=0
+call mattackm 64 mdef=65
+rng rnd(20)=5 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=0 @passivemm mhitm.c:1365
+mon 64 mlstmv=12
+ret mattackm 0
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+mon 65 movement=0
+call mattackm 65 mdef=64
+rng rnd(20)=9 @mattackm mhitm.c:443
+msg The killer bee misses the jackal.
+rng rn2(3)=0 @passivemm mhitm.c:1365
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(28)=21 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:807
+msg The killer bee misses!
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(73)=66 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(28)=20 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:807
+msg The killer bee misses!
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+hero hp=1979 moves=13 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 64 mdef=65
+rng rnd(20)=18 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+mon 64 mlstmv=13
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=79 @obj_resists zap.c:1470
+rng rn2(100)=46 @obj_resists zap.c:1470
+rng rn2(100)=39 @obj_resists zap.c:1470
+rng rn2(100)=56 @obj_resists zap.c:1470
+rng rn2(100)=55 @obj_resists zap.c:1470
+rng rn2(100)=6 @obj_resists zap.c:1470
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(7)=3 @dog_move dogmove.c:1255
+rng rnd(20)=4 @mattacku mhitu.c:807
+rng d(1,2)=2 @hitmu mhitu.c:1188
+msg The jackal bites!
+call mhitm_knockback - magr=64 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(73)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(28)=10 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+mon 64 movement=12
+hero hp=1977 moves=14 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+mon 64 movement=0
+hero hp=1975
+call mattackm 64 mdef=65
+rng rnd(20)=15 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=0 @passivemm mhitm.c:1365
+mon 64 mlstmv=14
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rn2(100)=17 @obj_resists zap.c:1470
+rng rn2(100)=9 @obj_resists zap.c:1470
+rng rn2(100)=63 @obj_resists zap.c:1470
+rng rn2(100)=37 @obj_resists zap.c:1470
+rng rn2(100)=30 @obj_resists zap.c:1470
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=27 @regen_hp allmain.c:662
+rng rn2(73)=22 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(28)=10 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+mon 64 x=8 y=4 movement=12 mtrack=[[9,5],[0,0],[0,0],[0,0]]
+hero moves=15 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+mon 64 movement=0
+hero hp=1973
+call mattackm 64 mdef=65
+rng rnd(20)=13 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 64 mlstmv=15
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(100)=62 @obj_resists zap.c:1470
+rng rn2(100)=42 @obj_resists zap.c:1470
+rng rn2(100)=64 @obj_resists zap.c:1470
+rng rn2(100)=58 @obj_resists zap.c:1470
+rng rn2(100)=93 @obj_resists zap.c:1470
+rng rn2(100)=58 @obj_resists zap.c:1470
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=1 @dog_move dogmove.c:1255
+rng rn2(6)=3 @dog_move dogmove.c:1255
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(73)=22 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(32)=27 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 x=7 y=3 movement=12 mtrack=[[8,4],[9,5],[0,0],[0,0]]
+hero moves=16 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(3)=1 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+mon 65 movement=0
+mon 64 x=8 y=4 movement=0 mtrack=[[7,3],[8,4],[9,5],[0,0]]
+hero hp=1972
+call mattackm 65 mdef=64
+rng rnd(20)=1 @mattackm mhitm.c:443
+msg The killer bee stings the jackal.
+mon 65 mlstmv=16
+call mdamagem 65 mdef=64 aatyp=6 adtyp=7 damn=1 damd=3 mwep=0 dieroll=1
+rng d(1,3)=1 @mdamagem mhitm.c:1027
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3161
+call mhitm_knockback - magr=65 mdef=64 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 64 mhp=43
+ret mdamagem 1
+rng rn2(3)=0 @passivemm mhitm.c:1365
+ret mattackm 1
+rng rn2(4)=3 @fightm mhitm.c:159
+rng rn2(12)=1 @fightm mhitm.c:159
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(73)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(28)=4 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:807
+rng d(1,3)=3 @hitmu mhitu.c:1188
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 movement=12
+hero hp=1973 moves=17 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(100)=44 @obj_resists zap.c:1470
+rng rn2(100)=17 @obj_resists zap.c:1470
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rn2(100)=59 @obj_resists zap.c:1470
+rng rn2(100)=81 @obj_resists zap.c:1470
+rng rn2(100)=83 @obj_resists zap.c:1470
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rn2(6)=0 @dog_move dogmove.c:1255
+rng rn2(7)=2 @dog_move dogmove.c:1255
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(28)=10 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:807
+rng d(1,3)=3 @hitmu mhitu.c:1188
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=0
+mon 64 x=9 y=3 movement=0 mtrack=[[8,4],[7,3],[8,4],[9,5]]
+hero hp=1970
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(73)=26 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+mon 65 movement=12
+mon 64 movement=12
+hero hp=1967 moves=18 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 65 mdef=64
+rng rnd(20)=4 @mattackm mhitm.c:443
+msg The killer bee stings the jackal.
+mon 65 mlstmv=18
+call mdamagem 65 mdef=64 aatyp=6 adtyp=7 damn=1 damd=3 mwep=0 dieroll=4
+rng d(1,3)=1 @mdamagem mhitm.c:1027
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3161
+call mhitm_knockback - magr=65 mdef=64 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 64 mhp=42
+ret mdamagem 1
+rng rn2(3)=0 @passivemm mhitm.c:1365
+ret mattackm 1
+rng rn2(4)=3 @fightm mhitm.c:159
+rng rn2(12)=4 @fightm mhitm.c:159
+mon 64 movement=0
+call mattackm 64 mdef=65
+rng rnd(20)=3 @mattackm mhitm.c:443
+msg The jackal misses the killer bee.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+mon 64 mlstmv=18
+ret mattackm 0
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(28)=6 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
 msg The killer bee stings!
 rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
 mon 65 movement=0
@@ -108,22 +961,668 @@ call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 w
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=0
-rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(73)=20 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+mon 64 movement=12
+hero hp=1965 moves=19 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 65 mdef=64
+rng rnd(20)=18 @mattackm mhitm.c:443
+msg The killer bee misses the jackal.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 65 mlstmv=19
+ret mattackm 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(28)=5 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(12)=3 @dog_move dogmove.c:1257
+rng rn2(12)=10 @dog_move dogmove.c:1257
+rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=70 @regen_hp allmain.c:662
-rng rn2(73)=4 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(73)=12 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
-msg You already found a monster.  Use 'm' prefix to force another search.
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(28)=6 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 x=8 y=4 mtrack=[[9,3],[8,4],[7,3],[8,4]]
+hero hp=1964 moves=20 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=45 @obj_resists zap.c:1470
+rng rn2(100)=84 @obj_resists zap.c:1470
+rng rn2(100)=42 @obj_resists zap.c:1470
+rng rn2(100)=42 @obj_resists zap.c:1470
+rng rn2(100)=95 @obj_resists zap.c:1470
+rng rn2(100)=27 @obj_resists zap.c:1470
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=1 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(7)=6 @dog_move dogmove.c:1255
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(32)=26 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The killer bee's sting was poisoned!
+rng rn2(30)=3 @poisoned attrib.c:362
+rng d(2,2)=3 @poisoned attrib.c:395
+msg You feel weaker!
+mon 65 movement=0
+mon 64 x=7 y=3 movement=0 mtrack=[[8,4],[9,3],[8,4],[7,3]]
+hero hp=1962 str=19
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=69 @regen_hp allmain.c:662
+rng rn2(73)=0 @moveloop_core allmain.c:360
+rng rnd(3)=1 @moveloop_core allmain.c:361
+cmd key m
 cmd key s
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(32)=1 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 mhp=43 movement=12
+hero hp=1961 moves=21 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(3)=0 @dog_move dogmove.c:1257
+rng rn2(12)=7 @dog_move dogmove.c:1257
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+mon 65 movement=0
+mon 64 x=8 y=4 movement=0 mtrack=[[7,3],[8,4],[9,3],[8,4]]
+hero hp=1960
+call mattackm 65 mdef=64
+rng rnd(20)=20 @mattackm mhitm.c:443
+msg The killer bee misses the jackal.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 65 mlstmv=21
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(28)=1 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:662
+rng rn2(73)=31 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(28)=19 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 movement=12
+hero hp=1958 moves=22 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(100)=89 @obj_resists zap.c:1470
+rng rn2(100)=15 @obj_resists zap.c:1470
+rng rn2(100)=69 @obj_resists zap.c:1470
+rng rn2(100)=78 @obj_resists zap.c:1470
+rng rn2(100)=97 @obj_resists zap.c:1470
+rng rn2(100)=84 @obj_resists zap.c:1470
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rn2(6)=3 @dog_move dogmove.c:1255
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(32)=20 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=0
+mon 64 x=7 y=3 movement=0 mtrack=[[8,4],[7,3],[8,4],[9,3]]
+hero hp=1957
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=14 @regen_hp allmain.c:662
+rng rn2(73)=60 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(32)=5 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:807
+msg The killer bee just misses!
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=90 @obj_resists zap.c:1470
+rng rn2(100)=98 @obj_resists zap.c:1470
+rng rn2(100)=54 @obj_resists zap.c:1470
+rng rn2(100)=27 @obj_resists zap.c:1470
+rng rn2(100)=63 @obj_resists zap.c:1470
+rng rn2(100)=45 @obj_resists zap.c:1470
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(32)=26 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:807
+msg The killer bee just misses!
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(73)=70 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(32)=27 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:807
+msg The killer bee misses!
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=65 @obj_resists zap.c:1470
+rng rn2(100)=71 @obj_resists zap.c:1470
+rng rn2(100)=87 @obj_resists zap.c:1470
+rng rn2(100)=5 @obj_resists zap.c:1470
+rng rn2(100)=32 @obj_resists zap.c:1470
+rng rn2(100)=20 @obj_resists zap.c:1470
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(32)=11 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+mon 64 x=6 y=4 mtrack=[[6,3],[7,3],[8,4],[7,3]]
+hero moves=24 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(73)=3 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(32)=20 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 movement=12
+hero hp=1956 moves=25 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=40 @obj_resists zap.c:1470
+rng rn2(100)=70 @obj_resists zap.c:1470
+rng rn2(100)=73 @obj_resists zap.c:1470
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=44 @obj_resists zap.c:1470
+rng rn2(100)=5 @obj_resists zap.c:1470
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rnd(5)=3 @score_targ dogmove.c:830
+mon 64 movement=0
+hero hp=1954
+call mattackm 64 mdef=65
+mon 64 mlstmv=25
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(32)=22 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=0
+mon 64 x=7 mtrack=[[6,4],[6,3],[7,3],[8,4]]
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(73)=31 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(32)=19 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:807
+msg The killer bee misses!
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=17 @obj_resists zap.c:1470
+rng rn2(100)=46 @obj_resists zap.c:1470
+rng rn2(100)=65 @obj_resists zap.c:1470
+rng rn2(100)=57 @obj_resists zap.c:1470
+rng rn2(100)=6 @obj_resists zap.c:1470
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=0 @dog_move dogmove.c:1255
+rng rn2(6)=4 @dog_move dogmove.c:1255
+rng rn2(7)=6 @dog_move dogmove.c:1255
+rng rnd(5)=2 @score_targ dogmove.c:830
+hero hp=1952 moves=26 track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 64 mdef=65
+mon 64 mlstmv=26
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=89 @regen_hp allmain.c:662
+rng rn2(73)=38 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(32)=2 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:807
+msg The killer bee misses!
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rn2(100)=98 @obj_resists zap.c:1470
+rng rn2(100)=3 @obj_resists zap.c:1470
+rng rn2(100)=43 @obj_resists zap.c:1470
+rng rn2(100)=39 @obj_resists zap.c:1470
+rng rn2(100)=12 @obj_resists zap.c:1470
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(7)=4 @dog_move dogmove.c:1255
+rng rn2(8)=0 @dog_move dogmove.c:1255
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=83 @regen_hp allmain.c:662
+rng rn2(73)=12 @moveloop_core allmain.c:360
+rng rn2(31)=23 @moveloop_core allmain.c:415
+cmd key m
 cmd key s
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(32)=15 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:807
+rng d(1,3)=3 @hitmu mhitu.c:1188
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+mon 64 x=8 y=6 movement=12 mtrack=[[7,5],[7,4],[6,4],[6,3]]
+hero moves=28 track={"cnt":27,"pnt":27,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=17 @obj_resists zap.c:1470
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rn2(100)=75 @obj_resists zap.c:1470
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=68 @obj_resists zap.c:1470
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(7)=5 @dog_move dogmove.c:1255
+rng rn2(8)=1 @dog_move dogmove.c:1255
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=35 @regen_hp allmain.c:662
+rng rn2(73)=44 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(32)=23 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:807
+rng d(1,3)=3 @hitmu mhitu.c:1188
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 x=7 y=5 mtrack=[[8,6],[7,5],[7,4],[6,4]]
+hero hp=1949 moves=29 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(100)=32 @obj_resists zap.c:1470
+rng rn2(100)=97 @obj_resists zap.c:1470
+rng rn2(100)=48 @obj_resists zap.c:1470
+rng rn2(100)=31 @obj_resists zap.c:1470
+rng rn2(100)=84 @obj_resists zap.c:1470
+rng rn2(100)=27 @obj_resists zap.c:1470
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=2 @dog_move dogmove.c:1255
+rng rn2(6)=3 @dog_move dogmove.c:1255
+rng rn2(7)=2 @dog_move dogmove.c:1255
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(32)=0 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:807
+rng d(1,3)=1 @hitmu mhitu.c:1188
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The killer bee's sting was poisoned!
+rng rn2(30)=2 @poisoned attrib.c:362
+rng d(2,2)=2 @poisoned attrib.c:395
+msg You feel weaker!
+mon 65 movement=0
+mon 64 x=6 movement=0 mtrack=[[7,5],[8,6],[7,5],[7,4]]
+hero hp=1946 str=17
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=35 @regen_hp allmain.c:662
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(73)=45 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(32)=28 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:807
+rng d(1,3)=3 @hitmu mhitu.c:1188
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 movement=12
+hero hp=1945 moves=30 track={"cnt":29,"pnt":29,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=92 @obj_resists zap.c:1470
+rng rn2(100)=85 @obj_resists zap.c:1470
+rng rn2(100)=98 @obj_resists zap.c:1470
+rng rn2(100)=8 @obj_resists zap.c:1470
+rng rn2(100)=48 @obj_resists zap.c:1470
+rng rn2(100)=87 @obj_resists zap.c:1470
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(32)=26 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:807
+rng d(1,3)=3 @hitmu mhitu.c:1188
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=0
+mon 64 x=7 y=4 movement=0 mtrack=[[6,5],[7,5],[8,6],[7,5]]
+hero hp=1942
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(73)=15 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
-cmd key s
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(32)=2 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=12
+mon 64 movement=12
+hero hp=1940 moves=31 track={"cnt":30,"pnt":30,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(3)=2 @dog_move dogmove.c:1257
+rng rn2(12)=2 @dog_move dogmove.c:1257
+rng rn2(3)=1 @dog_move dogmove.c:1257
+rng rn2(12)=11 @dog_move dogmove.c:1257
+rng rn2(3)=1 @dog_move dogmove.c:1257
+rng rn2(12)=7 @dog_move dogmove.c:1257
+rng rn2(3)=0 @dog_move dogmove.c:1257
+rng rn2(12)=11 @dog_move dogmove.c:1257
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rnd(5)=1 @score_targ dogmove.c:830
+mon 64 movement=0
+hero hp=1938
+call mattackm 64 mdef=65
+mon 64 mlstmv=31
+ret mattackm 0
+rng rnd(20)=17 @mattacku mhitu.c:807
+msg The jackal misses!
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(32)=15 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:807
+rng d(1,3)=2 @hitmu mhitu.c:1188
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+mon 65 movement=0
+call mhitm_knockback - magr=65 mdef=0 aatyp=6 adtyp=7 damn=1 damd=3 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(73)=0 @moveloop_core allmain.c:360
+rng rnd(3)=3 @moveloop_core allmain.c:361

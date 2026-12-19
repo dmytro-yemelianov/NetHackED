@@ -103,7 +103,9 @@ vitals 27 born=1 died=1 flags=16
 call explode - x=9 y=5 type=-1 dam=11 olet=20 expltype=1
 msg Boom!
 msg You are caught in the gas spore's explosion!
+call destroy_items - who=0 dmgtyp=0 dmg_in=11
 rng rn2(5)=1 @destroy_items zap.c:5999
+ret destroy_items 0
 rng rn2(2)=1 @exercise attrib.c:509
 hero hp=1989
 ret explode -
