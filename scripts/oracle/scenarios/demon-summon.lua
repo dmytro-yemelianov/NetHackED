@@ -1,4 +1,4 @@
--- demon-horned: a hostile horned devil next to the hero summons (summonmu, msummon)
+-- demon-summon: a hostile horned devil next to the hero summons (summonmu, msummon)
 nh.debug_flags({ mongen = true, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip", "nomongen");

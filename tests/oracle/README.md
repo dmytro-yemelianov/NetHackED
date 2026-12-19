@@ -773,8 +773,8 @@ unsigned `STRAT_` word. The hero has 2000 hit points; `mongen` is off.
 | `were-jackal` (W1) | a werejackal for 60 turns at 23:00 (night: it changes form at once and summons); 300 turns by day is over 1 MB | were_change new_were were_summon summonmu |
 | `cast-shaman`, `cast-orc`, `cast-priest`, `cast-lich` (C1) | a kobold shaman, an orc shaman, a hostile high priest (insects), a lich beside the hero | castmu buzzmu mattacku |
 | `cast-lich-far` | a lich at a distance: `castmu` with `thinks_it_foundyou=0` (the undirected spells; `@want` requires it) | castmu buzzmu mattacku |
-| `demon-succubus` (C2) | a succubus (`PM_AMOROUS_DEMON`) next to a female hero: `summonmu` never draws for it (C excludes it) | summonmu |
-| `demon-horned` | a hostile horned devil: `summonmu` draws `rn2(16)` and `msummon` summons | summonmu msummon |
+| `demon-succubus` (C2) | records only `summonmu`'s no-summon return: a succubus (`PM_AMOROUS_DEMON`) next to a female hero: `summonmu` never draws for it (C excludes it) | summonmu |
+| `demon-summon` | a hostile horned devil (a demon that is no balrog and no amorous demon; the card asked for a vrock or hezrou, any such demon does): `summonmu` draws `rn2(16)` and `msummon` summons | summonmu msummon |
 | `demon-bribe` | a peaceful Asmodeus demands gold; the hero answers `100` to the `getlin` | demon_talk msummon |
 | `wizard-amulet` (Y1) | the Wizard of Yendor next to a hero who has the Amulet (the wish it gives is answered `nothing`) and a blindfold | strategy tactics mattacku |
 | `wizard-dead` | the hero (+20 long sword) kills him (1 hit point); `intervene` three times, the last a `resurrect`; a seed where C does that (500 turns) | strategy tactics intervene resurrect |
@@ -791,7 +791,7 @@ unsigned `STRAT_` word. The hero has 2000 hit points; `mongen` is off.
   `m_move` finds a square (`cnt > 0`) and takes none, and the only such case is a peaceful or tame
   worm that avoids the square of an object the hero kicked (`m_avoid_kicked_loc`); a worm with no
   square at all returns `MMOVE_NOMOVES` first. L1 tests it from C in the world.
-- `muse-bugle`, `wizard-dead` and `demon-horned` have a searched `@seed`: a scroll a monster reads
+- `muse-bugle`, `wizard-dead` and `demon-summon` have a searched `@seed`: a scroll a monster reads
   asks the hero to name it (a `getlin` the script cannot answer at a turn that depends on the seed),
   and the seed is one where that does not happen first.
 - The lizard corpse of `muse-stone` is eaten by `munstone` (in `mattackm`), not by `find_defensive`

@@ -1,4 +1,4 @@
-# scenario: demon-horned
+# scenario: demon-summon
 # role: Valkyrie
 # race: human
 # gender: female
@@ -20,7 +20,7 @@
 # moves: 1
 # luck: 0
 # encumbrance: Unencumbered
-# setup: demon-horned.lua
+# setup: demon-summon.lua
 # debug_flags: mongen=on hunger=off
 # seed: 7919
 # now: 1797163200
@@ -180,7 +180,7 @@ rng rn2(50)=48 @m_initinv makemon.c:826
 rng rn2(100)=26 @m_initinv makemon.c:828
 rng rn2(100)=50 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 55 mnum=291 species=291 cham=-1 x=7 y=4 mux=8 muy=5 mhp=21 mhpmax=21 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":57,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":4}]
+mon 55 mnum=291 species=291 cham=-1 x=7 y=4 mux=8 muy=5 mhp=21 mhpmax=21 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":57,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":4}]
 hero ident=59
 vitals 291 born=2 died=0 flags=16
 ret msummon 1
@@ -662,7 +662,7 @@ rng rn2(50)=32 @m_initinv makemon.c:826
 rng rn2(100)=55 @m_initinv makemon.c:828
 rng rn2(100)=43 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 59 mnum=291 species=291 cham=-1 x=8 y=6 mux=8 muy=5 mhp=24 mhpmax=24 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":60,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":13}]
+mon 59 mnum=291 species=291 cham=-1 x=8 y=6 mux=8 muy=5 mhp=24 mhpmax=24 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":60,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":13}]
 hero ident=62
 vitals 291 born=3 died=0 flags=16
 ret msummon 1
@@ -958,7 +958,7 @@ rng rn2(50)=22 @m_initinv makemon.c:826
 rng rn2(100)=47 @m_initinv makemon.c:828
 rng rn2(100)=42 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 62 mnum=291 species=291 cham=-1 x=7 y=6 mux=8 muy=5 mhp=30 mhpmax=30 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":63,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"cursed":1,"age":16}]
+mon 62 mnum=291 species=291 cham=-1 x=7 y=6 mux=8 muy=5 mhp=30 mhpmax=30 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":63,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"cursed":1,"age":16}]
 hero ident=64
 vitals 291 born=4 died=0 flags=16
 ret msummon 1
@@ -2386,7 +2386,7 @@ rng rn2(50)=30 @m_initinv makemon.c:826
 rng rn2(100)=69 @m_initinv makemon.c:828
 rng rn2(100)=15 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 64 mnum=291 species=291 cham=-1 x=8 y=4 mux=8 muy=5 mhp=22 mhpmax=22 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":66,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"cursed":1,"age":30}]
+mon 64 mnum=291 species=291 cham=-1 x=8 y=4 mux=8 muy=5 mhp=22 mhpmax=22 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":66,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"cursed":1,"age":30}]
 hero ident=67
 vitals 291 born=5 died=0 flags=16
 ret msummon 1
@@ -3065,7 +3065,7 @@ rng rn2(50)=36 @m_initinv makemon.c:826
 rng rn2(100)=85 @m_initinv makemon.c:828
 rng rn2(100)=10 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 67 mnum=291 species=291 cham=-1 x=9 y=4 mux=8 muy=5 mhp=20 mhpmax=20 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":68,"otyp":33,"quan":1,"spe":2,"corpsenm":-1,"owt":25,"cursed":1,"age":35}]
+mon 67 mnum=291 species=291 cham=-1 x=9 y=4 mux=8 muy=5 mhp=20 mhpmax=20 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":68,"otyp":33,"quan":1,"spe":2,"corpsenm":-1,"owt":25,"cursed":1,"age":35}]
 hero ident=69
 vitals 291 born=6 died=0 flags=16
 ret msummon 1
@@ -3280,7 +3280,7 @@ rng rn2(50)=24 @m_initinv makemon.c:826
 rng rn2(100)=71 @m_initinv makemon.c:828
 rng rn2(100)=80 @makemon makemon.c:1447
 msg A barbed devil appears in a cloud of smoke!
-mon 69 mnum=293 species=293 cham=-1 x=9 y=6 mux=8 muy=5 mhp=20 mhpmax=20 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0}
+mon 69 mnum=293 species=293 cham=-1 x=9 y=6 mux=8 muy=5 mhp=20 mhpmax=20 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0}
 hero ident=71
 vitals 293 born=1 died=0 flags=16
 ret msummon 1
@@ -3492,7 +3492,7 @@ rng rn2(50)=26 @m_initinv makemon.c:826
 rng rn2(100)=23 @m_initinv makemon.c:828
 rng rn2(100)=75 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 71 mnum=291 species=291 cham=-1 x=7 y=5 mux=8 muy=5 mhp=17 mhpmax=17 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":72,"otyp":33,"quan":1,"spe":1,"corpsenm":-1,"owt":25,"cursed":1,"age":37}]
+mon 71 mnum=291 species=291 cham=-1 x=7 y=5 mux=8 muy=5 mhp=17 mhpmax=17 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":72,"otyp":33,"quan":1,"spe":1,"corpsenm":-1,"owt":25,"cursed":1,"age":37}]
 hero ident=74
 vitals 291 born=7 died=0 flags=16
 ret msummon 1
@@ -3893,7 +3893,7 @@ rng rn2(50)=11 @m_initinv makemon.c:826
 rng rn2(100)=14 @m_initinv makemon.c:828
 rng rn2(100)=69 @makemon makemon.c:1447
 msg A barbed devil appears in a cloud of smoke!
-mon 74 mnum=293 species=293 cham=-1 x=6 y=4 mux=8 muy=5 mhp=44 mhpmax=44 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0}
+mon 74 mnum=293 species=293 cham=-1 x=6 y=4 mux=8 muy=5 mhp=44 mhpmax=44 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0}
 hero ident=76
 vitals 293 born=2 died=0 flags=16
 ret msummon 1
@@ -4674,7 +4674,7 @@ rng rn2(50)=16 @m_initinv makemon.c:826
 rng rn2(100)=26 @m_initinv makemon.c:828
 rng rn2(100)=30 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 76 mnum=291 species=291 cham=-1 x=10 y=7 mux=8 muy=5 mhp=30 mhpmax=30 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":77,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":42}]
+mon 76 mnum=291 species=291 cham=-1 x=10 y=7 mux=8 muy=5 mhp=30 mhpmax=30 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":77,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":42}]
 hero ident=79
 vitals 291 born=8 died=0 flags=16
 ret msummon 1
@@ -4875,7 +4875,7 @@ rng rn2(4)=1 @blessorcurse mkobj.c:1846
 rng rn2(100)=98 @m_initinv makemon.c:828
 rng rn2(100)=34 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 79 mnum=291 species=291 cham=-1 x=6 y=4 mux=8 muy=5 mhp=19 mhpmax=19 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":85,"otyp":315,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":43},{"o_id":84,"otyp":18,"quan":14,"spe":0,"corpsenm":-1,"owt":14,"oeroded":1,"age":43},{"o_id":82,"otyp":83,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":43},{"o_id":81,"otyp":82,"quan":1,"spe":-1,"corpsenm":-1,"owt":20,"cursed":1,"age":43}]
+mon 79 mnum=291 species=291 cham=-1 x=6 y=4 mux=8 muy=5 mhp=19 mhpmax=19 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":85,"otyp":315,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":43},{"o_id":84,"otyp":18,"quan":14,"spe":0,"corpsenm":-1,"owt":14,"oeroded":1,"age":43},{"o_id":82,"otyp":83,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":43},{"o_id":81,"otyp":82,"quan":1,"spe":-1,"corpsenm":-1,"owt":20,"cursed":1,"age":43}]
 hero ident=86
 vitals 291 born=9 died=0 flags=16
 ret msummon 1
@@ -6086,7 +6086,7 @@ rng rn2(50)=33 @m_initinv makemon.c:826
 rng rn2(100)=10 @m_initinv makemon.c:828
 rng rn2(100)=72 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 86 mnum=291 species=291 cham=-1 x=10 y=7 mux=8 muy=5 mhp=25 mhpmax=25 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":88,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":48}]
+mon 86 mnum=291 species=291 cham=-1 x=10 y=7 mux=8 muy=5 mhp=25 mhpmax=25 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":88,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":48}]
 hero ident=90
 vitals 291 born=10 died=0 flags=16
 ret msummon 1
@@ -6209,7 +6209,7 @@ rng rn2(50)=47 @m_initinv makemon.c:826
 rng rn2(100)=76 @m_initinv makemon.c:828
 rng rn2(100)=29 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 90 mnum=291 species=291 cham=-1 x=10 y=4 mux=8 muy=5 mhp=14 mhpmax=14 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":92,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":48}]
+mon 90 mnum=291 species=291 cham=-1 x=10 y=4 mux=8 muy=5 mhp=14 mhpmax=14 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":92,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":48}]
 hero ident=94
 vitals 291 born=11 died=0 flags=16
 ret msummon 1
@@ -6427,7 +6427,7 @@ rng rn2(50)=26 @m_initinv makemon.c:826
 rng rn2(100)=73 @m_initinv makemon.c:828
 rng rn2(100)=28 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 94 mnum=291 species=291 cham=-1 x=6 y=4 mux=8 muy=5 mhp=23 mhpmax=23 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":95,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"oerodeproof":1,"age":49}]
+mon 94 mnum=291 species=291 cham=-1 x=6 y=4 mux=8 muy=5 mhp=23 mhpmax=23 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":95,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"oerodeproof":1,"age":49}]
 hero ident=96
 vitals 291 born=12 died=0 flags=16
 ret msummon 1
@@ -6611,7 +6611,7 @@ rng rn2(50)=36 @m_initinv makemon.c:826
 rng rn2(100)=36 @m_initinv makemon.c:828
 rng rn2(100)=93 @makemon makemon.c:1447
 msg A barbed devil appears in a cloud of smoke!
-mon 96 mnum=293 species=293 cham=-1 x=9 y=3 mux=8 muy=5 mhp=35 mhpmax=35 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0}
+mon 96 mnum=293 species=293 cham=-1 x=9 y=3 mux=8 muy=5 mhp=35 mhpmax=35 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0}
 hero ident=97
 vitals 293 born=3 died=0 flags=16
 ret msummon 1
@@ -6730,7 +6730,7 @@ rng rn2(50)=10 @m_initinv makemon.c:826
 rng rn2(100)=41 @m_initinv makemon.c:828
 rng rn2(100)=34 @makemon makemon.c:1447
 msg A horned devil appears in a cloud of smoke!
-mon 97 mnum=291 species=291 cham=-1 x=6 y=7 mux=8 muy=5 mhp=18 mhpmax=18 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":98,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":50}]
+mon 97 mnum=291 species=291 cham=-1 x=6 y=7 mux=8 muy=5 mhp=18 mhpmax=18 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=11 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":98,"otyp":33,"quan":1,"spe":0,"corpsenm":-1,"owt":25,"age":50}]
 hero ident=99
 vitals 291 born=13 died=0 flags=16
 ret msummon 1
@@ -7700,7 +7700,7 @@ rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(4)=1 @blessorcurse mkobj.c:1846
 rng rn2(100)=50 @makemon makemon.c:1447
 msg A barbed devil appears in a cloud of smoke!
-mon 99 mnum=293 species=293 cham=-1 x=8 y=3 mux=8 muy=5 mhp=22 mhpmax=22 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0} minvent=[{"o_id":101,"otyp":302,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":54}]
+mon 99 mnum=293 species=293 cham=-1 x=8 y=3 mux=8 muy=5 mhp=22 mhpmax=22 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} minvent=[{"o_id":101,"otyp":302,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":54}]
 hero ident=103
 vitals 293 born=4 died=0 flags=16
 ret msummon 1
@@ -8533,7 +8533,7 @@ rng rn2(50)=7 @m_initinv makemon.c:826
 rng rn2(100)=14 @m_initinv makemon.c:828
 rng rn2(100)=81 @makemon makemon.c:1447
 msg A barbed devil appears in a cloud of smoke!
-mon 103 mnum=293 species=293 cham=-1 x=9 y=7 mux=8 muy=5 mhp=27 mhpmax=27 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0} emin={"min_align":0,"renegade":0}
+mon 103 mnum=293 species=293 cham=-1 x=9 y=7 mux=8 muy=5 mhp=27 mhpmax=27 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=8 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 emin={"min_align":0,"renegade":0}
 hero ident=105
 vitals 293 born=5 died=0 flags=16
 ret msummon 1
