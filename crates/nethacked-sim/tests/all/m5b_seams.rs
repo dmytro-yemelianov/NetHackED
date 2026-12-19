@@ -1,0 +1,186 @@
+//! M5b's seams (card X1): the state the attacks of monsters need, and the
+//! dispatch of `mhitm_adtyping` to the 39 handlers.
+
+use nethacked_arena::ActorId;
+use nethacked_data::{create_monster_record, MonsterSpeciesId};
+use nethacked_sim::attack_state::PlnMsg;
+use nethacked_sim::mhitm_ad::MhitmData;
+use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_types::{Attack, AttackType, Coord, DamageType as D};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
+
+fn world() -> SimulationWorld {
+    one_hero::new(11)
+}
+
+fn spawn(sim: &mut SimulationWorld, c: Coord) -> ActorId {
+    let rec = create_monster_record(MonsterSpeciesId::JACKAL, c, &mut sim.rng.clone());
+    sim.arena.spawn_actor(rec)
+}
+
+fn reload(w: &SimulationWorld) -> SimulationWorld {
+    let json = w.to_save_json().unwrap();
+    SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap()
+}
+
+#[test]
+fn a_new_hero_is_neither_held_nor_swallowed() {
+    let w = world();
+    assert!(w.plight.ustuck.is_none() && !w.plight.uswallow);
+    assert_eq!(w.plight.uswldtim, 0);
+    assert!(w.plight.ulycn.is_none());
+    assert!(!w.plight.uevent.udemigod && w.plight.udg_cnt == 0);
+    assert_eq!(w.attack, Default::default());
+}
+
+#[test]
+fn a_long_worm_table_survives_save_and_level_change() {
+    let mut w = world();
+    assert_eq!(w.worms.segments.len(), 32);
+    w.worms.segments[3] = vec![Coord::new_unchecked(4, 5), Coord::new_unchecked(5, 5)];
+    w.worms.growtime[3] = 77;
+    let mut back = reload(&w);
+    assert_eq!(back.worms, w.worms);
+    // the stairs down and up again keep the table of this level
+    let down = back.level.stairs_down;
+    back.arena.actors.get_mut(back.player_id).unwrap().coord = down;
+    back.step_player_action(ActionAst::Descend);
+    back.step_player_action(ActionAst::Ascend);
+    assert_eq!(back.worms.segments[3].len(), 2);
+    assert_eq!(back.worms.growtime[3], 77);
+}
+
+#[test]
+fn seen_resistance_survives_save() {
+    let mut w = world();
+    let id = spawn(&mut w, Coord::new_unchecked(10, 10));
+    w.arena.actors[id].mon.seen_resistance = 0x5;
+    w.arena.actors[id].mon.wormno = 2;
+    let back = reload(&w);
+    let m = &back.arena.actors[id].mon;
+    assert_eq!((m.seen_resistance, m.wormno), (0x5, 2));
+}
+
+#[test]
+fn every_damage_type_reaches_its_handler() {
+    let mut w = world();
+    let a = spawn(&mut w, Coord::new_unchecked(10, 10));
+    let b = spawn(&mut w, Coord::new_unchecked(11, 10));
+    let table = [
+        (D::Phys, "mhitm_ad_phys"),
+        (D::Fire, "mhitm_ad_fire"),
+        (D::Cold, "mhitm_ad_cold"),
+        (D::Elec, "mhitm_ad_elec"),
+        (D::Acid, "mhitm_ad_acid"),
+        (D::Rust, "mhitm_ad_rust"),
+        (D::Corrode, "mhitm_ad_corr"),
+        (D::Decay, "mhitm_ad_dcay"),
+        (D::Disenchant, "mhitm_ad_ench"),
+        (D::DrainEnergy, "mhitm_ad_dren"),
+        (D::DrainStr, "mhitm_ad_drst"),
+        (D::DrainDex, "mhitm_ad_drst"),
+        (D::DrainCon, "mhitm_ad_drst"),
+        (D::DrainLife, "mhitm_ad_drli"),
+        (D::Stone, "mhitm_ad_ston"),
+        (D::Sleep, "mhitm_ad_slee"),
+        (D::Paralyze, "mhitm_ad_plys"),
+        (D::Slow, "mhitm_ad_slow"),
+        (D::Confuse, "mhitm_ad_conf"),
+        (D::Stun, "mhitm_ad_stun"),
+        (D::Blind, "mhitm_ad_blnd"),
+        (D::Slime, "mhitm_ad_slim"),
+        (D::Death, "mhitm_ad_deth"),
+        (D::StealGold, "mhitm_ad_sgld"),
+        (D::StealItem, "mhitm_ad_sedu"),
+        (D::Seduce, "mhitm_ad_sedu"),
+        (D::StealAmulet, "mhitm_ad_samu"),
+        (D::SeduceSex, "mhitm_ad_ssex"),
+        (D::Teleport, "mhitm_ad_tlpt"),
+        (D::Curse, "mhitm_ad_curs"),
+        (D::DrainInt, "mhitm_ad_drin"),
+        (D::Polymorph, "mhitm_ad_poly"),
+        (D::Heal, "mhitm_ad_heal"),
+        (D::Hallucinate, "mhitm_ad_halu"),
+        (D::Legs, "mhitm_ad_legs"),
+        (D::Famine, "mhitm_ad_famn"),
+        (D::Pestilence, "mhitm_ad_pest"),
+        (D::Disease, "mhitm_ad_dise"),
+        (D::Digest, "mhitm_ad_dgst"),
+        (D::Sticky, "mhitm_ad_stck"),
+        (D::Wrap, "mhitm_ad_wrap"),
+        (D::Lycanthropy, "mhitm_ad_were"),
+    ];
+    for (ad, name) in table {
+        w.take_entered_stubs();
+        let attack = Attack {
+            at: AttackType::Claw,
+            ad,
+            n: 1,
+            d: 4,
+        };
+        let mut mhm = MhitmData {
+            damage: 7,
+            ..Default::default()
+        };
+        w.mhitm_adtyping(a, &attack, b, &mut mhm, &mut Vec::new());
+        assert_eq!(w.take_entered_stubs(), [name], "{ad:?}");
+        assert_eq!(mhm.damage, 7, "{ad:?}: a monster defender keeps its damage");
+    }
+    // C's default: no handler, damage 0
+    for ad in [
+        D::Clerical,
+        D::Spell,
+        D::MagicMissile,
+        D::Disintegrate,
+        D::RandomBreath,
+        D::Cancel,
+    ] {
+        w.take_entered_stubs();
+        let attack = Attack {
+            at: AttackType::Claw,
+            ad,
+            n: 1,
+            d: 4,
+        };
+        let mut mhm = MhitmData {
+            damage: 7,
+            ..Default::default()
+        };
+        w.mhitm_adtyping(a, &attack, b, &mut mhm, &mut Vec::new());
+        assert!(w.take_entered_stubs().is_empty(), "{ad:?}");
+        assert_eq!(mhm.damage, 0, "{ad:?}");
+    }
+}
+
+#[test]
+fn a_handler_stub_keeps_todays_damage_on_the_hero() {
+    let mut w = world();
+    let a = spawn(&mut w, Coord::new_unchecked(10, 10));
+    let hero = w.player_id;
+    let attack = Attack {
+        at: AttackType::Claw,
+        ad: D::Phys,
+        n: 1,
+        d: 4,
+    };
+    let mut mhm = MhitmData {
+        damage: 5,
+        ..Default::default()
+    };
+    w.take_entered_stubs();
+    w.mhitm_adtyping(a, &attack, hero, &mut mhm, &mut Vec::new());
+    assert_eq!(w.take_entered_stubs(), ["mhitm_ad_phys"]);
+    assert_eq!((mhm.damage, mhm.done), (5, false));
+}
+
+#[test]
+fn last_msg_survives_a_command() {
+    let mut w = world();
+    assert_eq!(w.attack.last_msg, PlnMsg::Unknown);
+    w.attack.last_msg = PlnMsg::TowerOfFlame;
+    w.step_player_action(ActionAst::Wait);
+    assert_eq!(w.attack.last_msg, PlnMsg::TowerOfFlame);
+    assert_eq!(reload(&w).attack.last_msg, PlnMsg::TowerOfFlame);
+}
