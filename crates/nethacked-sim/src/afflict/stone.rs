@@ -16,14 +16,6 @@ use crate::mon_types::MAttk;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `DEADMONSTER(mon)`.
-    pub(crate) fn deadmonster(&self, mon: ActorId) -> bool {
-        self.arena
-            .actors
-            .get(mon)
-            .is_none_or(|m| m.is_dead || m.hp == 0)
-    }
-
     /// C `do_stone_mon(magr, mattk, mdef, mhm)`: a monster's stoning touch
     /// on another.
     // C: uhitm.c do_stone_mon

@@ -63,8 +63,7 @@ impl SimulationWorld {
                 D::DrainCon => crate::progress::A_CON,
                 _ => crate::progress::A_STR,
             };
-            let slot = self.mattk_slot(magr, mattk);
-            self.hitmsg(magr, mattk, slot, events);
+            self.hitmsg(magr, mattk, None, events);
             if !negated && self.rn2(8) == 0 {
                 // `poisoned` speaks English only (M5b)
                 let view = self.monster_view(magr);
@@ -91,8 +90,7 @@ impl SimulationWorld {
         if magr == self.player_id {
             self.drli_by_hero(mdef, mhm, events);
         } else if mdef == self.player_id {
-            let slot = self.mattk_slot(magr, mattk);
-            self.hitmsg(magr, mattk, slot, events);
+            self.hitmsg(magr, mattk, None, events);
             if self.rn2(3) == 0
                 && !self.drain_resistance()
                 && !self.mhitm_mgc_atk_negated(magr, mdef, true, events)
@@ -175,8 +173,7 @@ impl SimulationWorld {
     /// mhitm_ad_slee's mhitu branch.
     // C: uhitm.c mhitm_ad_slee
     fn slee_hits_hero(&mut self, magr: ActorId, mattk: &Attack, events: &mut Vec<GameEvent>) {
-        let slot = self.mattk_slot(magr, mattk);
-        self.hitmsg(magr, mattk, slot, events);
+        self.hitmsg(magr, mattk, None, events);
         if self.hero_helpless()
             || self.rn2(5) != 0
             || self.mhitm_mgc_atk_negated(magr, self.player_id, true, events)
@@ -238,8 +235,7 @@ impl SimulationWorld {
     /// mhitm_ad_plys's mhitu branch.
     // C: uhitm.c mhitm_ad_plys
     fn plys_hits_hero(&mut self, magr: ActorId, mattk: &Attack, events: &mut Vec<GameEvent>) {
-        let slot = self.mattk_slot(magr, mattk);
-        self.hitmsg(magr, mattk, slot, events);
+        self.hitmsg(magr, mattk, None, events);
         if self.hero_helpless()
             || self.rn2(3) != 0
             || self.mhitm_mgc_atk_negated(magr, self.player_id, true, events)
@@ -275,8 +271,7 @@ impl SimulationWorld {
             return;
         }
         if mdef == self.player_id && magr != self.player_id {
-            let slot = self.mattk_slot(magr, mattk);
-            self.hitmsg(magr, mattk, slot, events);
+            self.hitmsg(magr, mattk, None, events);
             let hfast = self.uprop(Prop::Fast).intrinsic != 0;
             if !negated && hfast && self.rn2(4) == 0 {
                 self.u_slow_down(events);
@@ -324,8 +319,7 @@ impl SimulationWorld {
                 self.arena.actors[mdef].mon.mconf = true;
             }
         } else if mdef == self.player_id {
-            let slot = self.mattk_slot(magr, mattk);
-            self.hitmsg(magr, mattk, slot, events);
+            self.hitmsg(magr, mattk, None, events);
             if !mcan && self.rn2(4) == 0 && mspec_used == 0 {
                 let more = mhm.damage + self.rn2(6) as i32;
                 let m = &mut self.arena.actors[magr];

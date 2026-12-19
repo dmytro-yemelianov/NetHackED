@@ -26,10 +26,18 @@ impl SimulationWorld {
         self.entered_stub("new_were");
     }
 
-    /// C `were_summon(ptr, yours)` (were.c). Stub (W1): 0.
+    /// C `were_summon(ptr, yours, visible, genbuf)` (were.c): the helpers
+    /// made, with C's two outputs, `*visible` (how many of them the hero
+    /// sees) and `genbuf` (their kind, "rat", "jackal" or "wolf"), as
+    /// `(total, visible, genbuf)`. Stub (W1): none made, none seen, no text.
     // C: were.c were_summon
-    pub fn were_summon(&mut self, _ptr: Mndx, _yours: bool, _events: &mut Vec<GameEvent>) -> i32 {
+    pub fn were_summon(
+        &mut self,
+        _ptr: Mndx,
+        _yours: bool,
+        _events: &mut Vec<GameEvent>,
+    ) -> (i32, i32, String) {
         self.entered_stub("were_summon");
-        0
+        (0, 0, String::new())
     }
 }

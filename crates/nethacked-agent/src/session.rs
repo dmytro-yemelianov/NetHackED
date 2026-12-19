@@ -5,7 +5,7 @@ use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 
 use crate::ending::{game_over, EndContext};
-use crate::messages::{messages_for, MessageRing};
+use crate::messages::{step_messages, MessageRing};
 use crate::observation::{ActorObservation, GameObservation, TileInspection};
 use crate::save::Greeting;
 use crate::screen::{screen_of, screen_with, Screen};
@@ -122,7 +122,7 @@ impl AgentSession {
     /// Step the world once; return the step's lines.
     pub(crate) fn step_lines(&mut self, action: ActionAst) -> Vec<String> {
         self.last_events = self.world.step_player_action(action);
-        messages_for(&self.last_events, self.world.locale)
+        step_messages(&self.last_events, self.world.player_id, self.world.locale)
     }
 
     /// Keep one command's lines in the ring as C's top lines.

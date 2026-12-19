@@ -5,7 +5,7 @@ use nethacked_arena::{ActorId, ItemId, MSpeed};
 use nethacked_data::monsters::MonsterSpeciesId as Pm;
 use nethacked_data::{item_skill_id, ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::{Attack, DamageType, ItemClass};
+use nethacked_types::{DamageType, ItemClass};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
@@ -13,20 +13,6 @@ use crate::weapon::is_weptool;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// Where `mattk` sits in `magr`'s attacks, C's pointer into `mattk[]`
-    /// that `hitmsg` compares with the last one: the slot after the last hit
-    /// when it holds the same attack, else the first that does; `None` for
-    /// an attack the monster does not have (one `getmattk` made up).
-    pub(crate) fn mattk_slot(&self, magr: ActorId, mattk: &Attack) -> Option<usize> {
-        let attacks = &self.mdat(magr)?.attacks;
-        let m_id = self.arena.actors[magr].mon.m_id;
-        let next = self.attack.hitmsg_prev.map(|(prev, _)| prev + 1);
-        match next {
-            Some(i) if self.attack.hitmsg_mid == m_id && attacks.get(i) == Some(mattk) => Some(i),
-            _ => attacks.iter().position(|a| a == mattk),
-        }
-    }
-
     /// C `golemeffects(mon, damtype, dam)` (mon.c:5680): fire, cold and
     /// shock slow or heal a flesh or an iron golem.
     // C: mon.c golemeffects

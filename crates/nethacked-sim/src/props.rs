@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use nethacked_data::props::intrinsic::{INTRINSIC, I_SPECIAL, TIMEOUT};
 use nethacked_data::{Prop, WornMask};
-use nethacked_types::{BreathType, DamageType};
+use nethacked_types::BreathType;
 use serde::{Deserialize, Serialize};
 
 use crate::world::SimulationWorld;
@@ -346,16 +346,6 @@ impl SimulationWorld {
                     .into_iter()
                     .filter_map(|id| self.arena.items.get(id)),
             )
-    }
-
-    /// Whether the hero resists a monster's melee damage type `ad`: the
-    /// fire and cold checks of C `hitmu` (mhitu.c AD_FIRE, AD_COLD).
-    pub(crate) fn hero_resists_ad(&self, ad: DamageType) -> bool {
-        match ad {
-            DamageType::Fire => self.fire_resistance(),
-            DamageType::Cold => self.cold_resistance(),
-            _ => false,
-        }
     }
 
     /// Whether the hero resists a breath of `breath` (C `zhitu`'s checks).

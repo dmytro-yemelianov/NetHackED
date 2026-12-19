@@ -70,7 +70,7 @@ pub use keymap::{
 };
 pub use mcp::{handle_mcp_request, run_mcp_server};
 pub use menus::window::{MenuStep, MenuWindow};
-pub use messages::{messages_for, pack_messages, MessageRing};
+pub use messages::{messages_for, pack_messages, step_messages, MessageRing};
 pub use naming::{DiscoveryRow, InventoryRow};
 pub use observation::{ActorObservation, GameObservation, TileInspection};
 #[doc(hidden)]

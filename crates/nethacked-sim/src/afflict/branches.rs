@@ -168,8 +168,7 @@ impl SimulationWorld {
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
-        let slot = self.mattk_slot(magr, mattk);
-        self.hitmsg(magr, mattk, slot, events);
+        self.hitmsg(magr, mattk, None, events);
         if self.rn2(3) != 0 {
             return;
         }
@@ -279,8 +278,7 @@ impl SimulationWorld {
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
-        let slot = self.mattk_slot(magr, mattk);
-        self.hitmsg(magr, mattk, slot, events);
+        self.hitmsg(magr, mattk, None, events);
         if negated {
             if !self.arena.actors[magr].is_cancelled {
                 say(events, Messages::slime_touch(0, self.locale));
@@ -362,8 +360,7 @@ impl SimulationWorld {
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
-        let slot = self.mattk_slot(magr, mattk);
-        self.hitmsg(magr, mattk, slot, events);
+        self.hitmsg(magr, mattk, None, events);
         if self.arena.actors[magr].is_cancelled || self.rn2(4) != 0 {
             return;
         }

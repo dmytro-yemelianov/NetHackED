@@ -1,45 +1,19 @@
 //! Tactical monster abilities (Dragon Breath, Gaze, Spellcasting) and pet
-//! feeding. The monster action phase is in `monster_turn.rs`.
+//! feeding. A monster's attacks on the hero are in `mhitu/`.
 
 use nethacked_arena::ActorId;
-use nethacked_i18n::{monnam, Messages};
-use nethacked_types::{
-    Attack, BreathType, Buc, Coord, DamageType, GazeEffect, GazeType, MonsterSpell, Tile, BOLT_LIM,
-    COLNO, ROWNO,
-};
+#[cfg(test)]
+use nethacked_i18n::monnam;
+use nethacked_i18n::Messages;
+use nethacked_types::{Attack, BreathType, Buc, Coord, DamageType, MonsterSpell, Tile};
+#[cfg(test)]
+use nethacked_types::{GazeEffect, GazeType, BOLT_LIM};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    pub(crate) fn is_line_clear(&self, from: Coord, to: Coord) -> bool {
-        let dx = to.x as isize - from.x as isize;
-        let dy = to.y as isize - from.y as isize;
-        let steps = dx.abs().max(dy.abs());
-        if steps <= 1 {
-            return true;
-        }
-        if dx != 0 && dy != 0 && dx.abs() != dy.abs() {
-            return false;
-        }
-        let step_x = dx.signum();
-        let step_y = dy.signum();
-        let mut cx = from.x as isize + step_x;
-        let mut cy = from.y as isize + step_y;
-        while cx != to.x as isize || cy != to.y as isize {
-            if cx < 0 || cy < 0 || cx >= COLNO as isize || cy >= ROWNO as isize {
-                return false;
-            }
-            let c = Coord::new_unchecked(cx as usize, cy as usize);
-            if !self.level.is_passable(c) {
-                return false;
-            }
-            cx += step_x;
-            cy += step_y;
-        }
-        true
-    }
-
+    #[cfg(test)] // the game reaches it through mattacku now (H1)
     /// The ranged part of C `mattacku` for a monster with an AT_BREA attack.
     ///
     /// C `dochug` calls `mattacku` when the hero is `inrange`
@@ -83,7 +57,8 @@ impl SimulationWorld {
     /// (`breamu`, mthrowu.c:1107): the `m_lined_up` test, the `mspec_used`
     /// test and `!rn2(3)`, the breath itself and the cooldown. Returns
     /// whether the monster breathed. `breamu` and `monster_ranged_breath` call it.
-    // C: mthrowu.c breamu
+    #[cfg(test)] // the game breathes through mattacku, breamu and breamm now (R1)
+                 // C: mthrowu.c breamu
     pub(crate) fn monster_breath_lined_up(
         &mut self,
         mon_id: ActorId,
@@ -97,6 +72,7 @@ impl SimulationWorld {
         self.breamm_breathed(mon_id, breath, hero, events).1
     }
 
+    #[cfg(test)] // the game reaches it through mattacku now (H1)
     /// Medusa's gaze at the hero (C `m_respond_medusa` -> `gazemu`; the sim
     /// keeps its 30/8-damage approximation, see Known divergences). Damage
     /// goes through [`SimulationWorld::damage_hero`] (C `losehp`).

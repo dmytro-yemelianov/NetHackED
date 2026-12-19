@@ -5,6 +5,7 @@
 //! tty top line (`win/tty/topl.c`). Which page a frontend shows, and when it
 //! waits for a key at `--More--`, is frontend state and stays out of here.
 
+use nethacked_arena::ActorId;
 use nethacked_i18n::{
     objnam::{ObjView, Whose},
     t, Messages,
@@ -51,6 +52,18 @@ pub fn messages_for(events: &[GameEvent], locale: Locale) -> Vec<String> {
             event_line(ev, around, locale)
         })
         .collect()
+}
+
+/// [`messages_for`] of a step of the game whose hero is `hero`. The generic
+/// hit and miss lines are the hero's ("You hit the monster"); a monster's
+/// blow says C's lines (mhitu.c `hitmsg`, `missmu`), so its event gets none.
+pub fn step_messages(events: &[GameEvent], hero: ActorId, locale: Locale) -> Vec<String> {
+    let theirs = |e: &&GameEvent| {
+        matches!(e, GameEvent::AttackLanded { attacker, .. }
+            | GameEvent::AttackMissed { attacker, .. } if *attacker != hero)
+    };
+    let kept: Vec<GameEvent> = events.iter().filter(|e| !theirs(e)).cloned().collect();
+    messages_for(&kept, locale)
 }
 
 /// The engine lines just before and after an event.

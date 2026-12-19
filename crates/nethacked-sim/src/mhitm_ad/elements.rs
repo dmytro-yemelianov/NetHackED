@@ -101,8 +101,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let orig_dmg = mhm.damage;
-        let slot = self.mattk_slot(magr, mattk);
-        self.hitmsg(magr, mattk, slot, events);
+        self.hitmsg(magr, mattk, None, events);
         if self.mhitm_mgc_atk_negated(magr, self.player_id, true, events) {
             mhm.damage = 0;
             return;
@@ -204,8 +203,7 @@ impl SimulationWorld {
     ) {
         let (ad, _, seen) = element(e);
         let orig_dmg = mhm.damage;
-        let slot = self.mattk_slot(magr, mattk);
-        self.hitmsg(magr, mattk, slot, events);
+        self.hitmsg(magr, mattk, None, events);
         if self.mhitm_mgc_atk_negated(magr, self.player_id, true, events) {
             mhm.damage = 0;
             return;
@@ -242,8 +240,7 @@ impl SimulationWorld {
                 mhm.damage = 0;
             }
         } else if mdef == self.player_id {
-            let slot = self.mattk_slot(magr, mattk);
-            self.hitmsg(magr, mattk, slot, events);
+            self.hitmsg(magr, mattk, None, events);
             if !self.arena.actors[magr].is_cancelled && self.rn2(3) == 0 {
                 // not modelled: hliquid, a hallucinating hero's liquid (M7)
                 let harmless = self.acid_resistance();
@@ -289,8 +286,7 @@ impl SimulationWorld {
             self.erode_armor(mdef, ErodeType::Corrode, events);
             mhm.damage = 0;
         } else if mdef == self.player_id {
-            let slot = self.mattk_slot(magr, mattk);
-            self.hitmsg(magr, mattk, slot, events);
+            self.hitmsg(magr, mattk, None, events);
             if self.arena.actors[magr].is_cancelled {
                 return;
             }
@@ -334,8 +330,7 @@ impl SimulationWorld {
             return;
         }
         let negated = self.mhitm_mgc_atk_negated(magr, mdef, false, events);
-        let slot = self.mattk_slot(magr, mattk);
-        self.hitmsg(magr, mattk, slot, events);
+        self.hitmsg(magr, mattk, None, events);
         if negated {
             return;
         }
@@ -372,8 +367,7 @@ impl SimulationWorld {
                 self.xdrainenergym(mdef, true, events);
             }
         } else if mdef == self.player_id {
-            let slot = self.mattk_slot(magr, mattk);
-            self.hitmsg(magr, mattk, slot, events);
+            self.hitmsg(magr, mattk, None, events);
             if !negated && self.rn2(4) == 0 {
                 self.drain_en(mhm.damage.max(0) as u32, events);
             }

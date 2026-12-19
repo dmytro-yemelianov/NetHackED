@@ -248,11 +248,13 @@ fn a_hungry_pet_attacks_from_afar_one_time_in_five() {
     let jackal = foe(&mut w, M::JACKAL, at(11, 8), 0, 7);
     let hungrytime = w.arena.actors[dog].mon.edog.as_ref().unwrap().hungrytime;
     let shoot = |w: &mut SimulationWorld, tape: Vec<Draw>| {
-        w.take_entered_stubs();
+        // mattackm marks the pet as moved this turn (mhitm.c:366)
+        let now = w.scheduler.turn as i64;
+        w.arena.actors[dog].mon.mlstmv = now - 1;
         w.attach_tape(tape);
         let r = w.pet_ranged_attk(dog, false, &mut Vec::new());
         assert_eq!(w.tape_left(), 0);
-        (r, w.take_entered_stubs().contains(&"mattackm"))
+        (r, w.arena.actors[dog].mon.mlstmv == now)
     };
     let hungry = |r: i64| draw("rn2", 5, r, "pet_ranged_attk dogmove.c:907");
     // hungry: moves > hungrytime + DOG_HUNGRY (300)
@@ -281,11 +283,12 @@ fn a_hungry_pet_attacks_from_afar_one_time_in_five() {
     w.scheduler.turn = hungrytime as u64;
     w.arena.actors[dog].mon.mconf = true;
     thinks(&mut w, dog, at(12, 8));
-    w.take_entered_stubs();
+    w.attack.bhitpos = None;
     w.attach_open_tape(vec![conf(1, 748), fuzz(2), conf(1, 832)]);
     assert_eq!(w.pet_ranged_attk(dog, false, &mut Vec::new()), MMove::Done);
     assert_eq!(w.tape_left(), 0);
-    assert!(w.take_entered_stubs().contains(&"mattacku"));
+    // mattacku aims at the hero's square (mhitu.c:459)
+    assert_eq!(w.attack.bhitpos, Some(w.hero_coord()));
 }
 
 // C: dogmove.c pet_ranged_attk (dogmove.c:964-965)

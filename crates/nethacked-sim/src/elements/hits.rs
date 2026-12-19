@@ -130,8 +130,7 @@ impl SimulationWorld {
             self.erode_armor(mdef, hurt, events);
             mhm.damage = 0;
         } else if mdef == self.player_id {
-            let slot = self.mattk_slot(magr, mattk);
-            self.hitmsg(magr, mattk, slot, events);
+            self.hitmsg(magr, mattk, None, events);
             if self.arena.actors[magr].is_cancelled {
                 return;
             }

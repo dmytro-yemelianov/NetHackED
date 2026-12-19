@@ -66,6 +66,8 @@ impl SimulationWorld {
         has_u_swallowed: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        self.attack.bhitpos = Some(self.arena.actors[other].coord);
+        self.attack.notonhead = false;
         let result = self.mattackm(mon, other, events);
         if result.contains(MAttk::AGR_DIED) {
             return true; // mon died
@@ -79,6 +81,8 @@ impl SimulationWorld {
             let movement = self.arena.actors[other].movement;
             if movement > self.rn2(NORMAL_SPEED) {
                 self.arena.actors[other].movement = movement.saturating_sub(NORMAL_SPEED);
+                self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+                self.attack.notonhead = false;
                 self.mattackm(other, mon, events); // the return attack
             }
         }
@@ -123,6 +127,7 @@ impl SimulationWorld {
         // the hero observes it if she can spot both
         let vis = self.canspotmon(&self.arena.actors[attacker])
             && self.canspotmon(&self.arena.actors[defender]);
+        self.attack.vis = vis; // C's gv.vis, which the blows after it read
         if let Some(stoned) = self.pushes_cockatrice(attacker, defender, vis, quietly, events) {
             return stoned;
         }
@@ -176,8 +181,7 @@ impl SimulationWorld {
             return None;
         }
         if self.poly_when_stoned(magr) {
-            // not modelled: mon_to_stone (mon.c:3748), the golem that turns
-            // into a stone golem (M5b)
+            self.mon_to_stone(magr);
             return Some(MAttk::HIT); // no damage during the polymorph
         }
         if !quietly && self.canspotmon(&self.arena.actors[magr]) {
@@ -190,9 +194,7 @@ impl SimulationWorld {
             }
             say(events, &Messages::mon_turns_to_stone(&view, self.locale));
         }
-        // not modelled: monstone (mon.c:3287), the statue with the pack in it
-        // and the vampire that only changes its shape (M5b)
-        self.mondead(magr, events);
+        self.monstone(magr, events);
         let m = &self.arena.actors[magr];
         if m.hp > 0 {
             return Some(MAttk::HIT); // lifesaved
