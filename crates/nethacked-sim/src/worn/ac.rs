@@ -1,12 +1,15 @@
-//! The hero's armor class and magic cancellation from what is worn (C
-//! do_wear.c `find_ac`, mhitu.c `magic_negation`).
+//! The hero's armor class and the magic cancellation of the hero or a
+//! monster from what is worn (C do_wear.c `find_ac`, mhitu.c `magic_negation`).
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::ac::{arm_bonus, armor_base_ac, AC_MAX};
+use nethacked_data::mondata::is_minion;
 use nethacked_data::props::intrinsic::INTRINSIC;
-use nethacked_data::{ItemKindId as K, Prop, WornMask};
+use nethacked_data::{item_skill_id, ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
+use nethacked_types::ItemClass;
 
 use crate::actions::equipment::resolve_item_def;
+use crate::weapon::is_weptool;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -82,37 +85,78 @@ impl SimulationWorld {
         self.find_ac();
     }
 
-    /// C `magic_negation(&youmonst)`: the hero's magic cancellation, 0..=3.
+    /// C `magic_negation(mon)`: the magic cancellation of the hero or of a
+    /// monster, 0..=3: the best `a_can` of what it wears, one more for
+    /// extrinsic Protection (two for an amulet of guarding), at least 1 for
+    /// intrinsic Protection.
     // C: mhitu.c magic_negation
-    pub fn magic_negation(&self) -> u32 {
-        let mut mc = 0;
-        let mut via_amul = false;
-        let gotprot = self.uprop(Prop::Protection).extrinsic != 0;
-        // the hero's invent, as the worn slots: only worn armor and the amulet count
-        for (_, id) in self.worn.armor() {
-            let item = self.arena.items.get(id);
-            let def = item.and_then(|i| resolve_item_def(i, &self.ruleset));
-            let armpro = def
-                .and_then(|d| d.armor.as_ref())
-                .map_or(0, |a| a.magic_cancellation);
-            mc = mc.max(armpro);
-        }
-        if self.worn.uamul.is_some() {
-            via_amul = matches!(
-                self.slot_otyp(WornMask::W_AMUL),
-                Some((K::AMULET_OF_GUARDING, _))
-            );
-        }
-        // not modelled: a monster's minvent, protects() and the high/aligned clerics and minions (M5b)
+    pub fn magic_negation(&self, mon: ActorId) -> u32 {
+        let is_you = mon == self.player_id;
+        let data = if is_you {
+            self.youmonst_data()
+        } else {
+            self.mon_data(mon)
+        };
+        let gotprot = if is_you {
+            self.uprop(Prop::Protection).extrinsic != 0
+        } else {
+            data.is_some_and(|d| d.id == Some(M::HIGH_CLERIC)) // high priests' innate protection
+        };
+        let (mut mc, via_amul, gotprot) = self.mc_of_pack(mon, gotprot);
         if gotprot {
             mc += if via_amul { 2 } else { 1 };
             mc = mc.min(3);
         } else if mc < 1 {
             let hprot = self.uprop(Prop::Protection).intrinsic != 0;
-            if (hprot && self.divine_protection > 0) || self.progress.uspellprot > 0 {
+            let yours = (hprot && self.divine_protection > 0) || self.progress.uspellprot > 0;
+            let innate = data.is_some_and(|d| d.id == Some(M::ALIGNED_CLERIC) || is_minion(d));
+            if (is_you && yours) || innate {
                 mc = 1;
             }
         }
         mc
+    }
+
+    /// The loop of C `magic_negation` over `mon`'s pack (the hero's
+    /// `invent`): the best `a_can` of its worn armor, whether its amulet is
+    /// one of guarding, and `gotprot` once something it has protects it.
+    fn mc_of_pack(&self, mon: ActorId, mut gotprot: bool) -> (u32, bool, bool) {
+        let is_you = mon == self.player_id;
+        let (mut mc, mut via_amul) = (0, false);
+        for o in self.minvent(mon) {
+            let worn = match is_you {
+                true => self.worn.owornmask(o),
+                false => WornMask(self.arena.items[o].obj.owornmask),
+            };
+            let def = resolve_item_def(&self.arena.items[o], &self.ruleset);
+            if worn.intersects(WornMask::W_ARMOR) {
+                let armpro = def.and_then(|d| d.armor.as_ref());
+                mc = mc.max(armpro.map_or(0, |a| a.magic_cancellation));
+            } else if worn.intersects(WornMask::W_AMUL) {
+                via_amul = self.otyp(o) == Some(K::AMULET_OF_GUARDING);
+            }
+            if is_you || gotprot {
+                continue;
+            }
+            // omit W_SWAPWEP+W_QUIVER; W_ART+W_ARTI are protects()'s
+            let mut wearmask = WornMask::W_ARMOR | WornMask::W_ACCESSORY;
+            let skill = def.and_then(|d| d.id).and_then(item_skill_id);
+            let class = self.arena.items[o].class;
+            if class == ItemClass::Weapon || is_weptool(class, skill) {
+                wearmask = wearmask | WornMask::W_WEP;
+            }
+            if self.protects(o, worn.intersects(wearmask)) {
+                gotprot = true;
+            }
+        }
+        (mc, via_amul, gotprot)
+    }
+
+    /// C `protects(otmp, being_worn)`: a worn object whose `oc_oprop` is
+    /// Protection.
+    // C: artifact.c protects
+    fn protects(&self, o: ItemId, being_worn: bool) -> bool {
+        // not modelled: get_artifact's SPFX_PROTECT, the artifacts' powers (M7)
+        being_worn && self.oc_oprop(o) == Some(Prop::Protection)
     }
 }

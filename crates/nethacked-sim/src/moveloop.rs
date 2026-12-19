@@ -94,10 +94,29 @@ impl SimulationWorld {
             return;
         }
         events.extend(self.exerchk());
+        if self.hero_has_amulet() {
+            self.amulet(events); // allmain.c:358
+        }
         let dex = self.acurr(Attr::Dex).max(0) as u32;
         if self.rn2(40 + dex * 3) == 0 {
             let cnt = self.rnd(3);
             events.extend(self.u_wipe_engr(cnt));
+        }
+        self.demigod_intervenes(events);
+    }
+
+    /// C `moveloop_core`'s `u.udg_cnt` (allmain.c:362): a demigod's countdown
+    /// to `intervene`, which sets it again to `rn1(200, 50)`.
+    // not modelled: u.uinvulnerable (prayer's, M7)
+    // C: allmain.c moveloop_core
+    fn demigod_intervenes(&mut self, events: &mut Vec<GameEvent>) {
+        if !self.plight.uevent.udemigod {
+            return;
+        }
+        self.plight.udg_cnt = self.plight.udg_cnt.saturating_sub(1);
+        if self.plight.udg_cnt == 0 {
+            self.intervene(events);
+            self.plight.udg_cnt = self.rn1(200, 50) as u32;
         }
     }
 

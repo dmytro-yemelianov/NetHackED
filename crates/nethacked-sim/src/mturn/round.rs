@@ -190,7 +190,7 @@ impl SimulationWorld {
     /// C `m_calcdistress(mon)`: one that never moves is checked for water
     /// and lava; then it regenerates, may change shape, and its blindness,
     /// paralysis and flight run down by one.
-    // not modelled: were_change, a lycanthrope's change (M5b); mlstmv
+    // not modelled: mlstmv
     // C: mon.c m_calcdistress
     fn m_calcdistress(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if self.mdat(mon).is_some_and(|d| d.speed == 0) {
@@ -207,6 +207,7 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.cham.is_some() {
             self.decide_to_shapeshift(mon, events);
         }
+        self.were_change(mon, events); // mon.c:1198
         let Some(m) = self.arena.actors.get_mut(mon) else {
             return;
         };

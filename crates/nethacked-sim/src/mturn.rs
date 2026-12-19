@@ -6,6 +6,7 @@
 
 mod chug;
 mod dig;
+mod dochug_tests;
 mod doors;
 mod fight;
 pub mod flee;

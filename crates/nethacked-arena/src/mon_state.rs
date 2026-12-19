@@ -3,7 +3,7 @@
 //!
 //! The record already has `movement`, `tameness`, `is_peaceful`, `is_fleeing`,
 //! `is_cancelled`, `mspec_used`, `malign` and `sex`: they are not copied here.
-//! Left out on purpose: `wormno` (M5b), `mleashed` (M7), `mburied` (M6),
+//! Left out on purpose: `mleashed` (M7), `mburied` (M6),
 //! `mtemplit` and `mspare1` (not needed); `mnum` is the species.
 //! A default `MonState` is not written to a save. The birth number of a new
 //! monster is one more than the highest of the level ([`spawn_newest`]), so
@@ -76,6 +76,17 @@ pub struct Edog {
     pub mhpmax_penalty: i32,
     /// `killed_by_u`: the hero tried to kill it.
     pub killed_by_u: bool,
+}
+
+/// C `struct emin` (mextra.h:151): a minion's extension.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Emin {
+    /// `parentmid`: the `m_id` of the monster it belongs to.
+    pub parentmid: u32,
+    /// `min_align`: the alignment of the minion (the god it serves).
+    pub min_align: i8,
+    /// `renegade`: a hostile co-aligned priest or Angel.
+    pub renegade: bool,
 }
 
 /// What C's `struct monst` keeps and the record lacks (see the module head).
@@ -185,6 +196,10 @@ pub struct MonState {
     pub mcorpsenm: Option<i32>,
     /// C `EDOG`: a pet's extension.
     pub edog: Option<Edog>,
+    /// C `wormno`: the slot of a long worm in `wheads`, `wtails` (1..`MAX_NUM_WORMS`), 0 for none.
+    pub wormno: u8,
+    /// C `EMIN`: a minion's extension.
+    pub emin: Option<Emin>,
 }
 
 impl Default for MonState {
@@ -241,6 +256,8 @@ impl Default for MonState {
             mgivenname: None,
             mcorpsenm: None,
             edog: None,
+            wormno: 0,
+            emin: None,
         }
     }
 }

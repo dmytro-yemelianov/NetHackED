@@ -185,6 +185,9 @@ fn is_weptool(item: &ItemRecord, def: Option<&ItemDef>) -> bool {
     item.class == ItemClass::Tool && def.and_then(|d| d.id).and_then(item_skill_id).is_some()
 }
 
+/// The slots that confer nothing (C's `W_SWAPWEP | W_QUIVER` in `setworn`).
+const NOT_CONFERRED: u32 = WornMask::W_SWAPWEP.0 | WornMask::W_QUIVER.0;
+
 fn clear(word: &mut u32, mask: WornMask) {
     *word &= !mask.bits();
 }
@@ -223,63 +226,59 @@ impl WornParts<'_> {
         }
     }
 
-    /// C `setworn(obj, mask)`: `obj` fills every slot of `mask`; the item it
-    /// replaces loses the slot and what the slot conferred.
-    // C: worn.c setworn
-    pub(crate) fn setworn(&mut self, obj: Option<ItemId>, mask: WornMask) {
-        const NOT_CONFERRED: u32 = WornMask::W_SWAPWEP.0 | WornMask::W_QUIVER.0;
-        // not modelled: (mask & (W_ARM | I_SPECIAL)) restoring uskin, a polymorphed dragon's scales (M7)
-        for wp in SLOTS.into_iter().filter(|wp| wp.intersects(mask)) {
-            let oobj = self.worn.slot(wp);
-            // not modelled: impossible("Setworn: mask=0x%08lx."), owornmask is read from the slots (none)
-            if let Some(oobj) = oobj {
-                let both = WornMask::W_WEP | WornMask::W_SWAPWEP;
-                if self.worn.twoweap && self.worn.owornmask(oobj).intersects(both) {
-                    self.worn.set_twoweap(false);
-                }
-                if wp.bits() & !NOT_CONFERRED != 0 {
-                    self.forget_vanished(oobj, wp);
-                    if let Some(p) = self.oprop(oobj) {
-                        clear(&mut self.props.get_mut(p).extrinsic, wp);
-                    }
-                    // not modelled: monstunseesu_prop(p), monsters' seenres (M5b)
-                    if let Some(p) = self.w_blocks(oobj, mask) {
-                        clear(&mut self.props.get_mut(p).blocked, wp);
-                    }
-                    // not modelled: set_artifact_intrinsic(oobj, 0, mask) (M7)
-                }
-                self.worn.cancel_doff(oobj, wp);
-            }
-            *self.worn.slot_mut(wp) = obj;
-            let Some(obj) = obj else { continue };
-            if wp.bits() & !NOT_CONFERRED != 0 {
-                let Some(item) = self.items.get(obj) else {
-                    continue;
-                };
-                let def = resolve_item_def(item, self.rules);
-                if item.class == ItemClass::Weapon
-                    || is_weptool(item, def)
-                    || mask != WornMask::W_WEP
-                {
-                    if let Some(p) = self.oprop(obj) {
-                        self.props.get_mut(p).extrinsic |= wp.bits();
-                    }
-                    if let Some(p) = self.w_blocks(obj, mask) {
-                        self.props.get_mut(p).blocked |= wp.bits();
-                    }
-                }
-                // not modelled: set_artifact_intrinsic(obj, 1, mask) (M7)
-            }
+    /// The first half of C `setworn`'s loop for slot `wp`: the item in it
+    /// loses the slot and what the slot conferred. Returns the property it
+    /// conferred, for `monstunseesu_prop`.
+    fn unwear_slot(&mut self, wp: WornMask, mask: WornMask) -> Option<Prop> {
+        // not modelled: impossible("Setworn: mask=0x%08lx."), owornmask is read from the slots (none)
+        let oobj = self.worn.slot(wp)?;
+        let both = WornMask::W_WEP | WornMask::W_SWAPWEP;
+        if self.worn.twoweap && self.worn.owornmask(oobj).intersects(both) {
+            self.worn.set_twoweap(false);
         }
-        // not modelled: u.uroleplay.nudist (M8); iflags.tux_penalty, a Monk's spell armor (M7)
-        // not modelled: disp.botl and update_inventory, frontends draw every step (M3)
-        // not modelled: recalc_telepat_range (M7)
+        let mut lost = None;
+        if wp.bits() & !NOT_CONFERRED != 0 {
+            self.forget_vanished(oobj, wp);
+            lost = self.oprop(oobj);
+            if let Some(p) = lost {
+                clear(&mut self.props.get_mut(p).extrinsic, wp);
+            }
+            if let Some(p) = self.w_blocks(oobj, mask) {
+                clear(&mut self.props.get_mut(p).blocked, wp);
+            }
+            // not modelled: set_artifact_intrinsic(oobj, 0, mask) (M7)
+        }
+        self.worn.cancel_doff(oobj, wp);
+        lost
+    }
+
+    /// The second half of C `setworn`'s loop: `obj` fills slot `wp` and
+    /// confers what it does.
+    fn wear_slot(&mut self, obj: Option<ItemId>, wp: WornMask, mask: WornMask) {
+        *self.worn.slot_mut(wp) = obj;
+        let Some(obj) = obj else { return };
+        if wp.bits() & !NOT_CONFERRED != 0 {
+            let Some(item) = self.items.get(obj) else {
+                return;
+            };
+            let def = resolve_item_def(item, self.rules);
+            if item.class == ItemClass::Weapon || is_weptool(item, def) || mask != WornMask::W_WEP {
+                if let Some(p) = self.oprop(obj) {
+                    self.props.get_mut(p).extrinsic |= wp.bits();
+                }
+                if let Some(p) = self.w_blocks(obj, mask) {
+                    self.props.get_mut(p).blocked |= wp.bits();
+                }
+            }
+            // not modelled: set_artifact_intrinsic(obj, 1, mask) (M7)
+        }
     }
 
     /// C `setnotworn(obj)`: `obj` leaves every slot it fills, e.g. when it
     /// is destroyed.
     // C: worn.c setnotworn
-    pub(crate) fn setnotworn(&mut self, obj: ItemId) {
+    pub(crate) fn setnotworn(&mut self, obj: ItemId) -> Vec<Prop> {
+        let mut lost = Vec::new();
         let both = [self.worn.uwep, self.worn.uswapwep];
         if self.worn.twoweap && both.contains(&Some(obj)) {
             self.worn.set_twoweap(false);
@@ -293,13 +292,15 @@ impl WornParts<'_> {
             self.forget_vanished(obj, wp);
             if let Some(p) = self.oprop(obj) {
                 clear(&mut self.props.get_mut(p).extrinsic, wp);
+                lost.push(p); // the caller's monstunseesu_prop(p)
             }
-            // not modelled: monstunseesu_prop(p) (M5b); set_artifact_intrinsic(obj, 0, w_mask) (M7)
+            // not modelled: set_artifact_intrinsic(obj, 0, w_mask) (M7)
             if let Some(p) = self.w_blocks(obj, wp) {
                 clear(&mut self.props.get_mut(p).blocked, wp);
             }
         }
         // not modelled: iflags.tux_penalty (M7); disp.botl, update_inventory (M3); recalc_telepat_range (M7)
+        lost
     }
 }
 
@@ -322,14 +323,27 @@ impl SimulationWorld {
     /// C `setworn(obj, mask)`; `setworn(None, ALL_WORN)` empties every slot.
     // C: worn.c setworn
     pub fn setworn(&mut self, obj: Option<ItemId>, mask: WornMask) {
-        self.worn_parts().setworn(obj, mask);
+        // not modelled: (mask & (W_ARM | I_SPECIAL)) restoring uskin, a polymorphed dragon's scales (M7)
+        for wp in SLOTS.into_iter().filter(|wp| wp.intersects(mask)) {
+            // monstunseesu_prop(p) after the whole removal: only w_blocks and
+            // cancel_doff come between in C, and they change no sight
+            if let Some(p) = self.worn_parts().unwear_slot(wp, mask) {
+                self.monstunseesu_prop(p);
+            }
+            self.worn_parts().wear_slot(obj, wp, mask);
+        }
+        // not modelled: u.uroleplay.nudist (M8); iflags.tux_penalty, a Monk's spell armor (M7)
+        // not modelled: disp.botl and update_inventory, frontends draw every step (M3)
+        // not modelled: recalc_telepat_range (M7)
         self.apply_cancel_don();
     }
 
     /// C `setnotworn(obj)`.
     // C: worn.c setnotworn
     pub fn setnotworn(&mut self, obj: ItemId) {
-        self.worn_parts().setnotworn(obj);
+        for p in self.worn_parts().setnotworn(obj) {
+            self.monstunseesu_prop(p);
+        }
         self.apply_cancel_don();
     }
 

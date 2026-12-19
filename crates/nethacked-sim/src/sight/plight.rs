@@ -16,6 +16,13 @@ pub enum UTrapType {
     BuriedBall,
 }
 
+/// C `u.uevent` (you.h:242): what the hero has done, as far as M5b reads it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UEvent {
+    /// C `u.uevent.udemigod`: she carried the Amulet out of the Valley of the Dead and a god has taken notice.
+    pub udemigod: bool,
+}
+
 /// C `struct you`'s words for the view and for who holds the hero. In play
 /// they keep their first values: traps come with M6, being engulfed and held
 /// with M5b, the Eyes of the Overworld with M7.
@@ -36,6 +43,22 @@ pub struct HeroPlight {
     pub ustuck: Option<ActorId>,
     /// C `u.uundetected`: she hides, in the form of a hider (M7).
     pub uundetected: bool,
+    /// C `u.uswldtim`: how long she has been swallowed (you.h:428).
+    pub uswldtim: u32,
+    /// C `u.ulycn`: the lycanthrope she became, a monster index (`NON_PM` is `None`).
+    pub ulycn: Option<crate::mkobj::species::Mndx>,
+    /// C `u.usick_type`: `SICK_VOMITABLE` (1) and `SICK_NONVOMITABLE` (2) (you.h:399).
+    pub usick_type: u8,
+    /// C `u.uhppeak`: the highest `uhpmax` so far (a new hero starts at 0 here, C at `uhpmax`).
+    pub uhppeak: i32,
+    /// C `u.uenpeak`: the highest `uenmax` so far.
+    pub uenpeak: i32,
+    /// C `u.udg_cnt`: the turns until a demigod is noticed (`intervene`).
+    pub udg_cnt: u32,
+    /// C `u.ucreamed`: the turns her face is covered with cream.
+    pub ucreamed: u32,
+    /// C `u.uevent`.
+    pub uevent: UEvent,
 }
 
 /// A new hero (C u_init.c:1019).
@@ -49,6 +72,14 @@ impl Default for HeroPlight {
             uswallow: false,
             ustuck: None,
             uundetected: false,
+            uswldtim: 0,
+            ulycn: None,
+            usick_type: 0,
+            uhppeak: 0,
+            uenpeak: 0,
+            udg_cnt: 0,
+            ucreamed: 0,
+            uevent: UEvent::default(),
         }
     }
 }

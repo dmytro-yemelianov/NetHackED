@@ -7,7 +7,9 @@ use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, Coord, ItemClass};
+#[cfg(test)]
+use nethacked_types::Buc;
+use nethacked_types::{Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
 pub const DEFAULT_PLAYER_CON: i32 = 10;
@@ -17,6 +19,8 @@ use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
+
+mod starting;
 
 pub(crate) use crate::billing::{bill_ledger, validate_bill_object};
 
@@ -340,6 +344,18 @@ pub struct SimulationWorld {
     /// C `struct you`: how far the hero sees, and what holds her.
     #[serde(default, skip_serializing_if = "crate::sight::HeroPlight::is_default")]
     pub plight: crate::sight::HeroPlight,
+    /// C's globals of the monsters' attacks (`gm.m_using`, `iflags.last_msg`, ...).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::attack_state::AttackGlobals::is_default"
+    )]
+    pub attack: crate::attack_state::AttackGlobals,
+    /// C `wheads`, `wtails` and `wgrowtime`: the long worms of this level.
+    #[serde(default, skip_serializing_if = "crate::worm::Worms::is_default")]
+    pub worms: crate::worm::Worms,
+    /// The long worms of the levels the hero is not on, by level (as `stored_levels`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub stored_worms: Vec<((nethacked_types::BranchId, usize), crate::worm::Worms)>,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -356,40 +372,6 @@ pub const INITIAL_ALIGNMENT_RECORD: i32 = 10;
 
 /// Default maximum length of the sliding window for `event_log` (prevents unbounded memory growth).
 pub const DEFAULT_MAX_EVENT_LOG_LEN: usize = 10_000;
-
-/// C's starting floor items next to the up stairs, from the item catalog.
-fn spawn_starting_floor_items(ruleset: &Ruleset, level: &DungeonLevel, arena: &mut EntityArena) {
-    // Spawn starting floor items near stairs from declarative item catalog
-    let item_coord1 =
-        Coord::new(level.stairs_up.x + 1, level.stairs_up.y).unwrap_or(level.stairs_up);
-    if let Some(it) = ruleset.create_item_record_by_id(
-        ItemKindId::SILVER_SABER,
-        ItemLocation::Floor(item_coord1),
-        Buc::Uncursed,
-    ) {
-        arena.spawn_item(it);
-    }
-
-    let item_coord2 =
-        Coord::new(level.stairs_up.x, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
-    if let Some(it) = ruleset.create_item_record_by_id(
-        ItemKindId::POT_HEALING,
-        ItemLocation::Floor(item_coord2),
-        Buc::Blessed,
-    ) {
-        arena.spawn_item(it);
-    }
-
-    let item_coord3 =
-        Coord::new(level.stairs_up.x + 1, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
-    if let Some(it) = ruleset.create_item_record_by_id(
-        ItemKindId::BAG_OF_HOLDING,
-        ItemLocation::Floor(item_coord3),
-        Buc::Uncursed,
-    ) {
-        arena.spawn_item(it);
-    }
-}
 
 pub fn default_rng() -> ChaCha8Rng {
     ChaCha8Rng::seed_from_u64(0)
@@ -470,7 +452,7 @@ impl SimulationWorld {
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
 
-        spawn_starting_floor_items(&ruleset, &level, &mut arena);
+        starting::spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
@@ -496,15 +478,7 @@ impl SimulationWorld {
             divine_protection: 0,
             priest_cheapskate: 0,
             player_luck: 0,
-            hero: nethacked_types::Hero {
-                base_hp: arena.actors[player_id].hp as i32,
-                base_max_hp: arena.actors[player_id].max_hp as i32,
-                polymorph: None,
-                lycanthropy: None,
-                afflictions: nethacked_types::AfflictionState::default(),
-                skills: nethacked_types::SkillTree::default(),
-                mount: None,
-            },
+            hero: starting::starting_hero(&arena.actors[player_id]),
             locale: nethacked_types::Locale::En,
             arena,
             bones_storage: Vec::new(),
@@ -541,6 +515,9 @@ impl SimulationWorld {
             in_mklev: false,
             vision: Default::default(),
             plight: Default::default(),
+            attack: Default::default(),
+            worms: Default::default(),
+            stored_worms: Vec::new(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
@@ -1251,7 +1228,7 @@ impl SimulationWorld {
     }
 
     /// Make hero sick (AD_DISE).
-    pub(crate) fn make_sick(&mut self, _dmg: u32, events: &mut Vec<GameEvent>) {
+    pub(crate) fn hero_make_sick(&mut self, _dmg: u32, events: &mut Vec<GameEvent>) {
         say(events, "You feel deathly sick.");
     }
 

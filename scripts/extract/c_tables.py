@@ -1447,6 +1447,54 @@ def monster_tables(objs, maps, mons):
     }
 
 
+def attack_tables(mons):
+    """The tables of the monsters' attacks of M5b (mcastu.c, minion.c, wizard.c, mthrowu.c, zap.c, explode.c)."""
+    src, mid = C / "src", {m["id"] for m in mons}
+    head = (INC / "mcastu.h").read_text()
+    mcf = [{"name": m[1], "value": int(m[2], 16)}
+           for m in re.finditer(r"^#define\s+(MCF_\w+)\s+(0x[0-9a-fA-F]+)", head, re.M)]
+    bits = {m["name"]: m["value"] for m in mcf}
+    spells = []
+    for m in re.finditer(r"^MONSPELL\((\w+),\s*(\d+),\s*([^)]*)\)", head, re.M):
+        flags = 0
+        for f in m[3].split("|"):
+            flags |= bits[f.strip()]
+        spells.append({"name": m[1], "level": int(m[2]), "flags": flags, "src": f"include/mcastu.h:{line_at(head, m.start())}"})
+    names = {s["name"] for s in spells}
+
+    def spell_list(decl):
+        rows = table_rows(src / "mcastu.c", decl, ["spell"], ["obj"], terminator=False)
+        for r in rows:
+            if not r["spell"].startswith("MCAST_") or r["spell"][6:] not in names:
+                die(f"{r['src']}: unknown spell {r['spell']}")
+            r["spell"] = r["spell"][6:]
+        return rows
+
+    elementals = table_rows(src / "minion.c", "elementals[4]", ["pm"], ["obj"], terminator=False)
+    for r in elementals:
+        if r["pm"][3:] not in mid:
+            die(f"{r['src']}: unknown monster {r['pm']}")
+        r["pm"] = r["pm"][3:]
+    strs = lambda f, d: table_rows(src / f, d, ["value"], ["str"], terminator=False)
+    destroy = table_rows(src / "zap.c", "destroy_strings[][3]", ["one", "plural", "killer"], ["str"] * 3, terminator=False)
+    rows, line = c_rows(src / "explode.c", "int explosion[3][3]")
+    expl_map = [{"row": i, "col": j, "value": c_ident(cell, "explode.c explosion[][]"), "src": f"src/explode.c:{line}"}
+                for i, row in enumerate(rows) for j, cell in enumerate(row)]
+    zap = (src / "zap.c").read_text()
+    zt = [{"name": m[1], "ad": m[2], "value": c_define(m[2], INC / "monattk.h") - 1, "src": f"src/zap.c:{line_at(zap, m.start())}"}
+          for m in re.finditer(r"^#define (ZT_(?!WAND|SPELL|BREATH)\w+) \((AD_\w+) - 1\)", zap, re.M)]
+    expl = [{"name": n, "value": v, "src": f"include/display.h:{ln}"} for n, v, ln in c_enum(INC / "display.h", "explosion_types")]
+    worm = [{"name": "MAX_NUM_WORMS", "value": c_define("MAX_NUM_WORMS", INC / "monst.h"), "src": "include/monst.h:160"}]
+    return {
+        "mcf": mcf, "mcast_data": spells,
+        "mon_cleric_spells": spell_list("mon_cleric_spells[]"), "mon_wizard_spells": spell_list("mon_wizard_spells[]"),
+        "elementals": elementals,
+        "random_insult": strs("wizard.c", "random_insult[]"), "random_malediction": strs("wizard.c", "random_malediction[]"),
+        "hallublasts": strs("mthrowu.c", "hallublasts[]"), "flash_types": strs("zap.c", "flash_types[]"),
+        "destroy_strings": destroy, "explosion": expl_map, "zt": zt, "expl": expl, "worm": worm,
+    }
+
+
 def circles():
     """C `circle_data[]` and `circle_start[]` (vision.c:27, :53): the squares of a circle of sight, by radius."""
     path = C / "src" / "vision.c"
@@ -1535,6 +1583,9 @@ def main():
         "monster_tables.toml": to_toml_tables(
             "monster tables of weapon.c, makemon.c, do_name.c, shknam.c, dogmove.c and wizard.c",
             *monster_tables(objs, map_syms, mons).items()),
+        "attack_tables.toml": to_toml_tables(
+            "attack tables of M5b (mcastu.c, minion.c, wizard.c, mthrowu.c, zap.c, explode.c, worm.c)",
+            *attack_tables(mons).items()),
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
         **u_init_files(objs, mons, arts),
     }
