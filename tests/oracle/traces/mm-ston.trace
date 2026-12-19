@@ -68,14 +68,14 @@ level stair 7,5 up=1 ladder=0 to=7,5 traversed=0
 level floor
 mon 65 mnum=9 species=9 cham=-1 x=10 y=5 mux=0 muy=0 mhp=11 mhpmax=11 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
 mon 63 mnum=12 species=12 cham=-1 x=9 y=5 mux=0 muy=0 mhp=60 mhpmax=60 m_lev=0 movement=12 mtame=5 mpeaceful=1 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1002,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=2 ident=68 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=26 uy0=10 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536],[44,262144,0,0]] track={"cnt":1,"pnt":1,"sq":[[8,5]]} pack=[{"o_id":56,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":58,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":59,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":61,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":67,"otyp":186,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1,"owornmask":262144,"invlet":101}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=2 ident=68 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=26 uy0=10 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536],[44,262144,0,0]] track={"cnt":1,"pnt":1,"sq":[[8,5]]} pack=[{"o_id":56,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":58,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":59,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":61,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":67,"otyp":186,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1,"owornmask":262144,"invlet":101}]
 vitals 9 born=1 died=0 flags=0
 vitals 12 born=1 died=0 flags=0
 cmd key m
 cmd key s
 rng rnd(20)=1 @resist_conflict mondata.c:1612
 mon 63 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattackm 63 mdef=65
 ret mattackm 0
 msg The jackal wakes up.
@@ -104,22 +104,22 @@ rng rnd(20)=4 @resist_conflict mondata.c:1612
 mon 63 y=4 mux=8 muy=5 movement=12 mtrack=[[9,5],[0,0],[0,0],[0,0]] edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1002,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0} msleeping=0
 hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
 call mattackm 65 mdef=63
-rng rnd(20)=9 @mattackm mhitm.c:443
+rng rnd(20)=9 @mattackm mhitm.c:447
 msg The chickatrice bites the jackal.
 mon 65 mlstmv=3
 call mdamagem 65 mdef=63 aatyp=2 adtyp=0 damn=1 damd=2 mwep=0 dieroll=9
-rng d(1,2)=1 @mdamagem mhitm.c:1027
+rng d(1,2)=1 @mdamagem mhitm.c:1031
 call mhitm_knockback - magr=65 mdef=63 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=0 weapon_used=0
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=0
 mon 63 mhp=59
 ret mdamagem 1
-rng rn2(3)=1 @passivemm mhitm.c:1365
-rng rnd(21)=9 @mattackm mhitm.c:443
+rng rn2(3)=1 @passivemm mhitm.c:1369
+rng rnd(21)=9 @mattackm mhitm.c:447
 msg The chickatrice touches the jackal.
 call mdamagem 65 mdef=63 aatyp=5 adtyp=18 damn=0 damd=0 mwep=0 dieroll=9
-rng d(0,0)=0 @mdamagem mhitm.c:1027
+rng d(0,0)=0 @mdamagem mhitm.c:1031
 msg The jackal turns to stone!
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(3)=1 @rndmonst_adj makemon.c:1716
@@ -168,8 +168,8 @@ rng rn2(5)=2 @distfleeck monmove.c:538
 rng rnd(20)=15 @resist_conflict mondata.c:1612
 rng rn2(32)=17 @m_move monmove.c:1963
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:807
-rng d(1,2)=1 @hitmu mhitu.c:1188
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 mon 65 x=9 mux=8 muy=5 mtrack=[[10,5],[0,0],[0,0],[0,0]]
 mongone 63
@@ -178,8 +178,8 @@ call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 w
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=18 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=1 @mhitm_ad_ston uhitm.c:4215
 hero hp=1999
@@ -198,16 +198,16 @@ rng rn2(5)=3 @distfleeck monmove.c:538
 rng rnd(20)=17 @resist_conflict mondata.c:1612
 rng rn2(32)=13 @m_move monmove.c:1963
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:807
-rng d(1,2)=1 @hitmu mhitu.c:1188
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=10 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=1 @mhitm_ad_ston uhitm.c:4215
 hero hp=1998
@@ -232,16 +232,16 @@ rng rn2(5)=4 @distfleeck monmove.c:538
 rng rnd(20)=6 @resist_conflict mondata.c:1612
 rng rn2(32)=11 @m_move monmove.c:1963
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:807
-rng d(1,2)=2 @hitmu mhitu.c:1188
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 hero moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=3 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
 hero hp=1996
@@ -267,16 +267,16 @@ rng rn2(5)=1 @distfleeck monmove.c:538
 rng rnd(20)=10 @resist_conflict mondata.c:1612
 rng rn2(32)=26 @m_move monmove.c:1963
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:807
-rng d(1,2)=2 @hitmu mhitu.c:1188
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 hero moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=15 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=1 @mhitm_ad_ston uhitm.c:4215
 hero hp=1994
@@ -295,15 +295,15 @@ rng rn2(5)=4 @distfleeck monmove.c:538
 rng rnd(20)=6 @resist_conflict mondata.c:1612
 rng rn2(32)=8 @m_move monmove.c:1963
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=6 @mattacku mhitu.c:807
-rng d(1,2)=1 @hitmu mhitu.c:1188
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 hero moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=21 @mattacku mhitu.c:807
+rng rnd(21)=21 @mattacku mhitu.c:810
 msg The chickatrice misses!
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
@@ -322,16 +322,16 @@ rng rn2(5)=3 @distfleeck monmove.c:538
 rng rnd(20)=18 @resist_conflict mondata.c:1612
 rng rn2(32)=1 @m_move monmove.c:1963
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:807
-rng d(1,2)=2 @hitmu mhitu.c:1188
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 hero moves=14 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=9 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=9 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=0 @mhitm_ad_ston uhitm.c:4215
 msg You hear the chickatrice's hissing!
@@ -364,16 +364,16 @@ rng rn2(5)=1 @distfleeck monmove.c:538
 rng rnd(20)=12 @resist_conflict mondata.c:1612
 rng rn2(32)=10 @m_move monmove.c:1963
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:807
-rng d(1,2)=1 @hitmu mhitu.c:1188
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 hero hp=1993 moves=17 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=17 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=1 @mhitm_ad_ston uhitm.c:4215
 hero hp=1992
@@ -398,10 +398,10 @@ rng rn2(5)=0 @distfleeck monmove.c:538
 rng rnd(20)=6 @resist_conflict mondata.c:1612
 rng rn2(32)=14 @m_move monmove.c:1963
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:807
+rng rnd(20)=19 @mattacku mhitu.c:810
 msg The chickatrice just misses!
-rng rnd(21)=2 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
 hero moves=19 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
@@ -427,8 +427,8 @@ rng rn2(5)=0 @distfleeck monmove.c:538
 rng rnd(20)=17 @resist_conflict mondata.c:1612
 rng rn2(32)=23 @m_move monmove.c:1963
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:807
-rng d(1,2)=1 @hitmu mhitu.c:1188
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 mon 65 mhp=12
 hero moves=21 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
@@ -436,8 +436,8 @@ call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 w
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=6 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=6 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
 hero hp=1991
@@ -468,16 +468,16 @@ rng rn2(5)=4 @distfleeck monmove.c:538
 rng rnd(20)=18 @resist_conflict mondata.c:1612
 rng rn2(32)=14 @m_move monmove.c:1963
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:807
-rng d(1,2)=2 @hitmu mhitu.c:1188
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 hero moves=24 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=8 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
 hero hp=1989
@@ -496,16 +496,16 @@ rng rn2(5)=4 @distfleeck monmove.c:538
 rng rnd(20)=14 @resist_conflict mondata.c:1612
 rng rn2(32)=22 @m_move monmove.c:1963
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:807
-rng d(1,2)=2 @hitmu mhitu.c:1188
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The chickatrice bites!
 hero hp=1990 moves=25 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mhitm_knockback - magr=65 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 ret mhitm_knockback 0 hitflags=1
-rng rnd(21)=2 @mattacku mhitu.c:807
-rng d(0,0)=0 @hitmu mhitu.c:1188
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
 msg The chickatrice touches you!
 rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
 hero hp=1988

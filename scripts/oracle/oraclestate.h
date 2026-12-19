@@ -643,7 +643,7 @@ orc_hero_text(OSB *b)
              "ulycn=%d mfemale=%d uexp=%ld uen=%d uenmax=%d usleep=%d "
              "qexpelled=%d udemigod=%d invoked=%d verbose=%d in_mklev=%d "
              "no_of_wizards=%d debug_mongen=%d uswldtim=%u usick_type=%d "
-             "uhppeak=%d ublessed=%d",
+             "uhppeak=%d ublessed=%d multi=%d mon_moving=%d",
           (int) u.ux, (int) u.uy, (int) u.uz.dnum, (int) u.uz.dlevel,
           u.uhp, u.uhpmax, u.ulevel,
           (int) acurr(A_STR), (int) Luck, (int) u.uluck, (int) u.moreluck,
@@ -661,7 +661,11 @@ orc_hero_text(OSB *b)
           (int) u.uevent.qexpelled, (int) u.uevent.udemigod,
           (int) u.uevent.invoked, (int) flags.verbose, (int) gi.in_mklev,
           (int) svc.context.no_of_wizards, (int) iflags.debug_mongen,
-          u.uswldtim, (int) u.usick_type, u.uhppeak, (int) u.ublessed);
+          u.uswldtim, (int) u.usick_type, u.uhppeak, (int) u.ublessed,
+          gm.multi, (int) svc.context.mon_moving);
+    /* F2 (F171, F178): why the hero is helpless, as a text */
+    osb_put(b, " multi_reason=");
+    osb_str(b, gm.multi_reason ? gm.multi_reason : "");
     /* [property, extrinsic, blocked, intrinsic] for each that is set */
     osb_put(b, " props=[");
     for (i = 1; i <= LAST_PROP; i++) {

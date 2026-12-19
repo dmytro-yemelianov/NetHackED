@@ -67,7 +67,7 @@ level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level stair 7,3 up=1 ladder=0 to=7,5 traversed=0
 level floor
 mon 53 mnum=65 species=65 cham=-1 x=9 y=5 mux=0 muy=0 mhp=40 mhpmax=40 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=475 m_ap_type=10
-hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=56 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=21 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":46,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":51,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=56 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=21 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":46,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":51,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 65 born=1 died=0 flags=0
 cmd key m
 cmd key s
@@ -96,11 +96,11 @@ cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 mon 53 mux=8 muy=5 meverseen=1 mappearance=0 m_ap_type=0
-hero moves=5 umovement=0 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+hero moves=5 umovement=0 mon_moving=1 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 53
-rng rnd(20)=4 @mattacku mhitu.c:807
+rng rnd(20)=4 @mattacku mhitu.c:810
 call hitmu 53 aatyp=1 adtyp=19 damn=3 damd=4
-rng d(3,4)=8 @hitmu mhitu.c:1188
+rng d(3,4)=8 @hitmu mhitu.c:1191
 rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
 msg The large mimic hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -123,9 +123,9 @@ cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 53
-rng rnd(20)=18 @mattacku mhitu.c:807
+rng rnd(20)=18 @mattacku mhitu.c:810
 call hitmu 53 aatyp=1 adtyp=19 damn=3 damd=4
-rng d(3,4)=9 @hitmu mhitu.c:1188
+rng d(3,4)=9 @hitmu mhitu.c:1191
 rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
 msg The large mimic hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -155,9 +155,9 @@ cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 hero hp=1984 moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 53
-rng rnd(20)=11 @mattacku mhitu.c:807
+rng rnd(20)=11 @mattacku mhitu.c:810
 call hitmu 53 aatyp=1 adtyp=19 damn=3 damd=4
-rng d(3,4)=9 @hitmu mhitu.c:1188
+rng d(3,4)=9 @hitmu mhitu.c:1191
 rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
 msg The large mimic hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258

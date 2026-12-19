@@ -86,7 +86,7 @@ const NUMS: [(&str, Get, Set); 14] = [
     ),
 ];
 
-const NUMS2: [(&str, Get, Set); 6] = [
+const NUMS2: [(&str, Get, Set); 8] = [
     // X2: u.uswldtim, u.usick_type, u.uhppeak (you.h), the attack lanes' state
     (
         "uswldtim",
@@ -108,6 +108,31 @@ const NUMS2: [(&str, Get, Set); 6] = [
         "no_of_wizards",
         |w| w.attack.no_of_wizards as i64,
         |w, v| w.attack.no_of_wizards = v as u32,
+    ),
+    // gm.multi (F171): below 0 the hero is helpless (the engine's
+    // `helpless`), above it a count; the engine's turns of helplessness are
+    // not C's (hitmu's nomul), so the field is applied and not compared
+    (
+        "multi",
+        |w| {
+            let h = w.hero.afflictions.transient.helpless;
+            if h > 0 {
+                -i64::from(h)
+            } else {
+                i64::from(w.moveloop.multi)
+            }
+        },
+        |w, v| {
+            w.hero.afflictions.transient.helpless = (-v).max(0) as u32;
+            w.moveloop.multi = v.max(0) as u32;
+        },
+    ),
+    // svc.context.mon_moving (F178): applied, not compared (the engine sets it
+    // around movemon itself)
+    (
+        "mon_moving",
+        |w| i64::from(w.attack.mon_moving),
+        |w, v| w.attack.mon_moving = v != 0,
     ),
     ("uen", |w| w.player_pw as i64, |w, v| w.player_pw = v as u32),
     (
@@ -177,7 +202,7 @@ fn is_known(key: &str) -> bool {
         || SKIPPED_HERO_FIELDS.contains(&key)
         || SKIPPED_HERO_FLAGS.contains(&key)
         || super::hero_state::HELD.contains(&key)
-        || ["track", "pack"].contains(&key)
+        || ["track", "pack", "multi_reason"].contains(&key)
 }
 
 impl Loader {
@@ -314,6 +339,9 @@ pub fn hero_fields(w: &SimulationWorld) -> Fields {
 pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
     let mut out = Vec::new();
     for (field, _, _) in all_nums() {
+        if ["multi", "mon_moving"].contains(field) {
+            continue;
+        }
         let key = (*field).to_string();
         // the fields of X2 are compared where the trace has them (older traces lack them)
         let new = ["uswldtim", "usick_type", "uhppeak"].contains(field);

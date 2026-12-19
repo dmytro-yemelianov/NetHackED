@@ -28,37 +28,10 @@ const HIT_TRACES: [&str; 17] = [
     "hit-were",
 ];
 
-/// The traces record no `gm.multi`: C's hero stays helpless for the turns
-/// a call's `nomul(-rnd(10))` or `fall_asleep(-rnd(10))` gave her (uhitm.c:3456,
-/// 3502), and her later calls test it (`gm.multi >= 0`, uhitm.c:3446, 3495;
-/// mattacku's `tmp += 4`). The replay carries the helplessness its own calls
-/// left, to the turn it ends.
-#[derive(Default)]
-struct Helpless(Option<u64>);
-
-impl Helpless {
-    fn stage(&self, w: &mut SimulationWorld) {
-        let now = w.scheduler.turn;
-        if let Some(left) = self.0.and_then(|until| until.checked_sub(now)) {
-            w.hero.afflictions.transient.helpless = left as u32;
-        }
-    }
-
-    fn keep(&mut self, w: &SimulationWorld) {
-        let left = w.hero.afflictions.transient.helpless;
-        if left > 0 {
-            self.0 = Some(w.scheduler.turn + u64::from(left));
-        }
-    }
-}
-
 pub(crate) fn replay_mattacku(name: &str) -> CallReport {
-    let mut helpless = Helpless::default();
     replay_calls(&oracle::load(name), "mattacku", |w, a| {
-        helpless.stage(w);
         let mut events = Vec::new();
         let gone = w.mattacku(a.mon.expect("the attacker"), &mut events);
-        helpless.keep(w);
         CallOutcome::new(CallRet::Int(i64::from(gone)), events)
     })
 }
@@ -94,12 +67,9 @@ pub(crate) fn hitmu_alone_gap(name: &str, d: &CallDiff) -> Option<&'static str> 
 }
 
 pub(crate) fn replay_hitmu(name: &str) -> CallReport {
-    let mut helpless = Helpless::default();
     replay_calls(&oracle::load(name), "hitmu", |w, a| {
-        helpless.stage(w);
         let mut events = Vec::new();
         let r = w.hitmu(a.mon.expect("the attacker"), &call_attack(a), &mut events);
-        helpless.keep(w);
         CallOutcome::new(CallRet::Int(i64::from(r.0)), events)
     })
 }

@@ -67,7 +67,7 @@ level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level stair 20,3 up=1 ladder=0 to=7,5 traversed=0
 level floor
 mon 43 mnum=117 species=117 cham=-1 x=9 y=5 mux=0 muy=0 mhp=26 mhpmax=26 m_lev=6 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=44 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=47 uy0=10 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":36,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":38,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":40,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":41,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=44 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=47 uy0=10 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":36,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":38,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":40,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":41,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 117 born=1 died=0 flags=0
 cmd key m
 cmd key s
@@ -78,11 +78,11 @@ cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 mon 43 mux=8 muy=5
-hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+hero moves=2 umovement=0 mon_moving=1 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 call mattacku 43
-rng rnd(20)=1 @mattacku mhitu.c:807
+rng rnd(20)=1 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng d(1,4)=1 @hitmu mhitu.c:1191
 rng rn2(2)=0 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your left leg!
 rng rnd(49)=8 @mhitm_ad_legs uhitm.c:4475
@@ -103,9 +103,9 @@ rng rn2(5)=4 @distfleeck monmove.c:538
 mon 43 movement=12
 hero moves=3 props=[[2,0,0,352321536],[26,131072,0,7]] track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=19 @mattacku mhitu.c:807
+rng rnd(20)=19 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng d(1,4)=4 @hitmu mhitu.c:1191
 rng rn2(2)=1 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your right leg!
 rng rnd(50)=14 @mhitm_ad_legs uhitm.c:4475
@@ -119,9 +119,9 @@ ret mattacku 0
 rng rn2(5)=3 @distfleeck monmove.c:538
 mon 43 movement=0
 call mattacku 43
-rng rnd(20)=16 @mattacku mhitu.c:807
+rng rnd(20)=16 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng d(1,4)=1 @hitmu mhitu.c:1191
 rng rn2(2)=1 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your right leg!
 rng rnd(50)=41 @mhitm_ad_legs uhitm.c:4475
@@ -141,9 +141,9 @@ cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 hero moves=4 props=[[2,0,0,352321536],[26,393216,0,40]] track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=18 @mattacku mhitu.c:807
+rng rnd(20)=18 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng d(1,4)=1 @hitmu mhitu.c:1191
 rng rn2(2)=0 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your left leg!
 rng rnd(50)=4 @mhitm_ad_legs uhitm.c:4475
@@ -164,9 +164,9 @@ cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 hero moves=5 props=[[2,0,0,352321536],[26,393216,0,39]] track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=18 @mattacku mhitu.c:807
+rng rnd(20)=18 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng d(1,4)=4 @hitmu mhitu.c:1191
 rng rn2(2)=0 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your left leg!
 rng rnd(50)=10 @mhitm_ad_legs uhitm.c:4475
@@ -187,9 +187,9 @@ rng rn2(5)=0 @distfleeck monmove.c:538
 mon 43 movement=12
 hero moves=6 props=[[2,0,0,352321536],[26,393216,0,38]] track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=11 @mattacku mhitu.c:807
+rng rnd(20)=11 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng d(1,4)=3 @hitmu mhitu.c:1191
 rng rn2(2)=0 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your left leg!
 rng rnd(50)=37 @mhitm_ad_legs uhitm.c:4475
@@ -203,9 +203,9 @@ ret mattacku 0
 rng rn2(5)=3 @distfleeck monmove.c:538
 mon 43 movement=0
 call mattacku 43
-rng rnd(20)=11 @mattacku mhitu.c:807
+rng rnd(20)=11 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng d(1,4)=1 @hitmu mhitu.c:1191
 rng rn2(2)=1 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your right leg!
 rng rnd(50)=6 @mhitm_ad_legs uhitm.c:4475
@@ -225,9 +225,9 @@ cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 hero hp=1986 moves=7 props=[[2,0,0,352321536],[26,393216,0,37]] track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=3 @mattacku mhitu.c:807
+rng rnd(20)=3 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng d(1,4)=4 @hitmu mhitu.c:1191
 rng rn2(2)=0 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your left leg!
 rng rnd(50)=36 @mhitm_ad_legs uhitm.c:4475
@@ -248,9 +248,9 @@ rng rn2(5)=2 @distfleeck monmove.c:538
 mon 43 movement=12
 hero moves=8 props=[[2,0,0,352321536],[26,393216,0,36]] track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=16 @mattacku mhitu.c:807
+rng rnd(20)=16 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng d(1,4)=2 @hitmu mhitu.c:1191
 rng rn2(2)=0 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your left leg!
 rng rnd(50)=7 @mhitm_ad_legs uhitm.c:4475
@@ -264,9 +264,9 @@ ret mattacku 0
 rng rn2(5)=4 @distfleeck monmove.c:538
 mon 43 movement=0
 call mattacku 43
-rng rnd(20)=8 @mattacku mhitu.c:807
+rng rnd(20)=8 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng d(1,4)=3 @hitmu mhitu.c:1191
 rng rn2(2)=0 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your left leg!
 rng rnd(50)=42 @mhitm_ad_legs uhitm.c:4475
@@ -287,9 +287,9 @@ rng rn2(5)=3 @distfleeck monmove.c:538
 mon 43 movement=12
 hero hp=1978 moves=9 props=[[2,0,0,352321536],[26,393216,0,41]] track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=9 @mattacku mhitu.c:807
+rng rnd(20)=9 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng d(1,4)=1 @hitmu mhitu.c:1191
 rng rn2(2)=0 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your left leg!
 rng rnd(50)=23 @mhitm_ad_legs uhitm.c:4475
@@ -303,9 +303,9 @@ ret mattacku 0
 rng rn2(5)=0 @distfleeck monmove.c:538
 mon 43 movement=0
 call mattacku 43
-rng rnd(20)=13 @mattacku mhitu.c:807
+rng rnd(20)=13 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng d(1,4)=2 @hitmu mhitu.c:1191
 rng rn2(2)=0 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your left leg!
 rng rnd(50)=45 @mhitm_ad_legs uhitm.c:4475
@@ -327,9 +327,9 @@ cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 hero moves=10 props=[[2,0,0,352321536],[26,393216,0,44]] track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=2 @mattacku mhitu.c:807
+rng rnd(20)=2 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng d(1,4)=2 @hitmu mhitu.c:1191
 rng rn2(2)=1 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your right leg!
 rng rnd(50)=29 @mhitm_ad_legs uhitm.c:4475
@@ -349,9 +349,9 @@ cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 hero moves=11 props=[[2,0,0,352321536],[26,393216,0,43]] track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=3 @mattacku mhitu.c:807
+rng rnd(20)=3 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng d(1,4)=4 @hitmu mhitu.c:1191
 rng rn2(2)=1 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your right leg!
 rng rnd(50)=45 @mhitm_ad_legs uhitm.c:4475
@@ -371,9 +371,9 @@ cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 hero moves=12 props=[[2,0,0,352321536],[26,393216,0,44]] track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 43
-rng rnd(20)=10 @mattacku mhitu.c:807
+rng rnd(20)=10 @mattacku mhitu.c:810
 call hitmu 43 aatyp=6 adtyp=17 damn=1 damd=4
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng d(1,4)=3 @hitmu mhitu.c:1191
 rng rn2(2)=1 @mhitm_ad_legs uhitm.c:4442
 msg The xan pricks your right leg!
 rng rnd(50)=26 @mhitm_ad_legs uhitm.c:4475

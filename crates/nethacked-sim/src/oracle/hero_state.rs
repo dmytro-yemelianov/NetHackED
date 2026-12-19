@@ -244,9 +244,37 @@ fn apply_props(w: &mut SimulationWorld, list: &[Value]) {
         let words = w.hero_props.get_mut(p);
         (words.extrinsic, words.blocked, words.intrinsic) = (n(1) as u32, n(2) as u32, n(3) as u32);
     }
+    stage_timed_props(w);
     // the lines record no u.atemp: C's ATEMP(A_DEX) is -1 while the legs are
     // wounded and 0 else (do.c set_wounded_legs, heal_legs; attrib.c:465)
     w.progress.atemp[crate::progress::A_DEX] = -i32::from(w.wounded_legs());
+}
+
+/// C keeps the timeout of these in the low bits of `u.uprops[p].intrinsic`;
+/// the engine reads it from `hero.afflictions` (F178): it is moved there.
+fn stage_timed_props(w: &mut SimulationWorld) {
+    use nethacked_data::props::intrinsic::TIMEOUT;
+    let a = |w: &SimulationWorld, p| w.uprop(p).intrinsic & TIMEOUT;
+    let (blind, conf, stun) = (
+        a(w, Prop::Blinded),
+        a(w, Prop::Confusion),
+        a(w, Prop::Stunned),
+    );
+    let (hallu, slime, stone) = (a(w, Prop::Halluc), a(w, Prop::Slimed), a(w, Prop::Stoned));
+    for p in [
+        Prop::Blinded,
+        Prop::Confusion,
+        Prop::Stunned,
+        Prop::Halluc,
+        Prop::Slimed,
+        Prop::Stoned,
+    ] {
+        w.hero_props.get_mut(p).intrinsic &= !TIMEOUT;
+    }
+    let t = &mut w.hero.afflictions.transient;
+    (t.blinded, t.confused, t.stunned, t.hallucinating) = (blind, conf, stun, hallu);
+    w.set_body_timer(Prop::Slimed, i64::from(slime));
+    w.set_body_timer(Prop::Stoned, i64::from(stone));
 }
 
 fn apply_role(w: &mut SimulationWorld, mnum: i64) {

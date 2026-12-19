@@ -67,7 +67,7 @@ level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level stair 24,5 up=1 ladder=0 to=7,5 traversed=0
 level floor
 mon 52 mnum=51 species=51 cham=-1 x=9 y=5 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=53 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=21 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":47,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":50,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":51,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1261,"invlet":101}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=53 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=21 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":47,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":50,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":51,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1261,"invlet":101}]
 vitals 51 born=1 died=0 flags=0
 cmd key m
 cmd key s
@@ -78,11 +78,11 @@ cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 mon 52 mux=8 muy=5
-hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+hero moves=2 umovement=0 mon_moving=1 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 call mattacku 52
-rng rnd(20)=10 @mattacku mhitu.c:807
+rng rnd(20)=10 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=3 @hitmu mhitu.c:1188
+rng d(1,3)=3 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=3 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -99,9 +99,9 @@ cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 hero hp=1998 moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=14 @mattacku mhitu.c:807
+rng rnd(20)=14 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=3 @hitmu mhitu.c:1188
+rng d(1,3)=3 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=1 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
@@ -118,9 +118,9 @@ cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=10 @mattacku mhitu.c:807
+rng rnd(20)=10 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=3 @hitmu mhitu.c:1188
+rng d(1,3)=3 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=1 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -138,9 +138,9 @@ cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 hero moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=8 @mattacku mhitu.c:807
+rng rnd(20)=8 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=1 @hitmu mhitu.c:1188
+rng d(1,3)=1 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=2 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
@@ -157,9 +157,9 @@ cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=11 @mattacku mhitu.c:807
+rng rnd(20)=11 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=2 @hitmu mhitu.c:1188
+rng d(1,3)=2 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=3 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -176,9 +176,9 @@ cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=14 @mattacku mhitu.c:807
+rng rnd(20)=14 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=1 @hitmu mhitu.c:1188
+rng d(1,3)=1 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=2 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -196,9 +196,9 @@ cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 hero moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=12 @mattacku mhitu.c:807
+rng rnd(20)=12 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=3 @hitmu mhitu.c:1188
+rng d(1,3)=3 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=0 @mhitm_ad_slee uhitm.c:3495
 rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
@@ -206,7 +206,7 @@ rng rnd(10)=6 @mhitm_ad_slee uhitm.c:3502
 msg You are put to sleep by the homunculus!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-hero hp=1985 usleep=8
+hero hp=1985 usleep=8 multi=-6 multi_reason="sleeping"
 ret hitmu 1
 ret mattacku 0
 rng rn2(12)=4 @mcalcmove mon.c:1164
@@ -214,17 +214,17 @@ rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=33 @regen_hp allmain.c:662
 rng rn2(70)=39 @moveloop_core allmain.c:360
 rng rn2(5)=1 @distfleeck monmove.c:538
-hero moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=9 multi=-5 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=3 @mattacku mhitu.c:807
+rng rnd(20)=3 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=3 @hitmu mhitu.c:1188
+rng d(1,3)=3 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
 hero hp=1982
 ret hitmu 1
-rng rn2(10)=8 @mattacku mhitu.c:941
+rng rn2(10)=8 @mattacku mhitu.c:944
 ret mattacku 0
 rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
@@ -232,68 +232,68 @@ rng rn2(100)=74 @regen_hp allmain.c:662
 rng rn2(19)=14 @exercise attrib.c:509
 rng rn2(70)=65 @moveloop_core allmain.c:360
 rng rn2(5)=0 @distfleeck monmove.c:538
-hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=10 multi=-4 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=20 @mattacku mhitu.c:807
+rng rnd(20)=20 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=1 @hitmu mhitu.c:1188
+rng d(1,3)=1 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
 hero hp=1981
 ret hitmu 1
-rng rn2(10)=3 @mattacku mhitu.c:941
+rng rn2(10)=3 @mattacku mhitu.c:944
 ret mattacku 0
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=12 @regen_hp allmain.c:662
 rng rn2(70)=52 @moveloop_core allmain.c:360
 rng rn2(5)=1 @distfleeck monmove.c:538
-hero hp=1982 moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero hp=1982 moves=11 multi=-3 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=14 @mattacku mhitu.c:807
+rng rnd(20)=14 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=1 @hitmu mhitu.c:1188
+rng d(1,3)=1 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 hero hp=1981
 ret hitmu 1
-rng rn2(10)=3 @mattacku mhitu.c:941
+rng rn2(10)=3 @mattacku mhitu.c:944
 ret mattacku 0
 rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=92 @regen_hp allmain.c:662
 rng rn2(70)=43 @moveloop_core allmain.c:360
 rng rn2(5)=4 @distfleeck monmove.c:538
-hero moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=12 multi=-2 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=2 @mattacku mhitu.c:807
+rng rnd(20)=2 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=1 @hitmu mhitu.c:1188
+rng d(1,3)=1 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
 hero hp=1980
 ret hitmu 1
-rng rn2(10)=4 @mattacku mhitu.c:941
+rng rn2(10)=4 @mattacku mhitu.c:944
 ret mattacku 0
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=23 @regen_hp allmain.c:662
 rng rn2(70)=55 @moveloop_core allmain.c:360
 rng rn2(5)=4 @distfleeck monmove.c:538
-hero moves=13 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=13 multi=-1 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=11 @mattacku mhitu.c:807
+rng rnd(20)=11 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=2 @hitmu mhitu.c:1188
+rng d(1,3)=2 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 hero hp=1978
 ret hitmu 1
-rng rn2(10)=9 @mattacku mhitu.c:941
+rng rn2(10)=9 @mattacku mhitu.c:944
 ret mattacku 0
 rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
@@ -303,11 +303,11 @@ msg You wake up.
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-hero moves=14 usleep=0 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=14 usleep=0 multi=0 multi_reason="" track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=5 @mattacku mhitu.c:807
+rng rnd(20)=5 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=1 @hitmu mhitu.c:1188
+rng d(1,3)=1 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=2 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
@@ -324,9 +324,9 @@ cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 hero moves=15 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=9 @mattacku mhitu.c:807
+rng rnd(20)=9 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=1 @hitmu mhitu.c:1188
+rng d(1,3)=1 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=2 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
@@ -343,9 +343,9 @@ cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 hero moves=16 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=5 @mattacku mhitu.c:807
+rng rnd(20)=5 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=1 @hitmu mhitu.c:1188
+rng d(1,3)=1 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=3 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
@@ -362,9 +362,9 @@ cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 hero moves=17 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 52
-rng rnd(20)=5 @mattacku mhitu.c:807
+rng rnd(20)=5 @mattacku mhitu.c:810
 call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
-rng d(1,3)=3 @hitmu mhitu.c:1188
+rng d(1,3)=3 @hitmu mhitu.c:1191
 msg The homunculus bites!
 rng rn2(5)=3 @mhitm_ad_slee uhitm.c:3495
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258

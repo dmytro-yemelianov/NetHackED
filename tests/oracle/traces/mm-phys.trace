@@ -68,14 +68,16 @@ level stair 21,6 up=1 ladder=0 to=7,5 traversed=0
 level floor
 mon 54 mnum=0 species=0 cham=-1 x=10 y=5 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
 mon 52 mnum=12 species=12 cham=-1 x=9 y=5 mux=0 muy=0 mhp=60 mhpmax=60 m_lev=0 movement=0 mtame=5 mpeaceful=1 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":10,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=55 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=7 uy0=7 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":46,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":51,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=55 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=7 uy0=7 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":46,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":51,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 0 born=1 died=0 flags=0
 vitals 12 born=1 died=0 flags=0
+cmd key m
 cmd key s
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=68 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
@@ -88,13 +90,13 @@ rng rn2(1)=0 @dog_move dogmove.c:1255
 rng rn2(2)=0 @dog_move dogmove.c:1255
 mon 54 x=9 y=4 mux=8 muy=5 movement=12 mtrack=[[10,5],[0,0],[0,0],[0,0]]
 mon 52 mux=8 muy=5 edog={"droptime":0,"dropdist":10000,"apport":10,"whistletime":0,"hungrytime":1001,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+hero moves=2 umovement=0 mon_moving=1 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 call mattackm 52 mdef=54
-rng rnd(20)=1 @mattackm mhitm.c:443
+rng rnd(20)=1 @mattackm mhitm.c:447
 msg The jackal bites the giant ant.
 mon 52 mlstmv=2
 call mdamagem 52 mdef=54 aatyp=2 adtyp=0 damn=1 damd=2 mwep=0 dieroll=1
-rng d(1,2)=2 @mdamagem mhitm.c:1027
+rng d(1,2)=2 @mdamagem mhitm.c:1031
 call mhitm_knockback - magr=52 mdef=54 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=0 weapon_used=0
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -111,6 +113,7 @@ rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=3 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(100)=2 @obj_resists zap.c:1470
@@ -128,6 +131,7 @@ rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=26 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(4)=1 @dog_goal dogmove.c:575
@@ -135,6 +139,7 @@ rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=27 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(100)=27 @obj_resists zap.c:1470
@@ -152,6 +157,7 @@ rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=74 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(4)=3 @dog_goal dogmove.c:575
@@ -170,6 +176,7 @@ rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=48 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(4)=3 @dog_goal dogmove.c:575
@@ -186,6 +193,7 @@ rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=52 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(4)=1 @dog_goal dogmove.c:575
@@ -205,6 +213,7 @@ rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=21 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(100)=36 @obj_resists zap.c:1470
@@ -223,6 +232,7 @@ rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(19)=7 @exercise attrib.c:509
 rng rn2(76)=36 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(4)=1 @dog_goal dogmove.c:575
@@ -241,6 +251,7 @@ rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=30 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(4)=0 @dog_goal dogmove.c:575
@@ -251,6 +262,7 @@ rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=49 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(100)=78 @obj_resists zap.c:1470
@@ -268,6 +280,7 @@ rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=53 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(4)=2 @dog_goal dogmove.c:575
@@ -284,6 +297,7 @@ rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=38 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(4)=0 @dog_goal dogmove.c:575
@@ -295,6 +309,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=0 @moveloop_core allmain.c:360
 rng rnd(3)=3 @moveloop_core allmain.c:361
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(100)=38 @obj_resists zap.c:1470

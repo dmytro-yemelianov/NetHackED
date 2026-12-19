@@ -67,7 +67,7 @@ level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level stair 18,4 up=1 ladder=0 to=7,5 traversed=0
 level floor
 mon 35 mnum=8 species=8 cham=-1 x=9 y=5 mux=0 muy=0 mhp=300 mhpmax=300 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
-hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=37 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=12 uy0=7 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":31,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":32,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":33,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":34,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=37 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=12 uy0=7 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":31,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":32,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":33,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":34,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 8 born=1 died=0 flags=0
 cmd key F
 cmd key l
@@ -100,11 +100,12 @@ rng d(1,4)=3 @passive uhitm.c:5886
 rng rn2(3)=2 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=0 @exercise attrib.c:509
+hero multi=-3 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(4)=1 @dochug monmove.c:886
 mon 35 mux=8 muy=5 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattacku 35
 rng rnd(20)=8 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -133,12 +134,13 @@ cmd key l
 rng rn2(19)=18 @exercise attrib.c:509
 rng rnd(20)=13 @hitum uhitm.c:780
 msg You miss the gelatinous cube.
-hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+hero moves=5 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=0 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=2 @passive uhitm.c:5886
 rng rn2(3)=2 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=1 @exercise attrib.c:509
+hero multi=-2 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
@@ -146,7 +148,7 @@ rng rn2(100)=3 @regen_hp allmain.c:662
 rng rn2(79)=7 @moveloop_core allmain.c:360
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(4)=1 @dochug monmove.c:886
-hero hp=1995 moves=6 umovement=0 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero hp=1995 moves=6 umovement=0 multi=-1 mon_moving=1 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 35
 rng rnd(20)=4 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -168,7 +170,7 @@ rng rn2(19)=6 @exercise attrib.c:509
 rng rnd(20)=13 @hitum uhitm.c:780
 msg You miss the gelatinous cube.
 mon 35 movement=12
-hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=7 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=0 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=1 @passive uhitm.c:5886
 rng rn2(3)=0 @passive uhitm.c:6019
@@ -176,7 +178,7 @@ ret passive 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(4)=2 @dochug monmove.c:886
 mon 35 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattacku 35
 rng rnd(20)=4 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -198,7 +200,7 @@ rng rn2(19)=15 @exercise attrib.c:509
 rng rnd(20)=16 @hitum uhitm.c:780
 msg You miss the gelatinous cube.
 mon 35 movement=12
-hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=8 umovement=12 mon_moving=0 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=0 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=2 @passive uhitm.c:5886
 rng rn2(3)=0 @passive uhitm.c:6019
@@ -206,7 +208,7 @@ ret passive 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(4)=3 @dochug monmove.c:886
 mon 35 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattacku 35
 rng rnd(20)=8 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -219,7 +221,7 @@ rng rnd(10)=4 @mhitm_ad_plys uhitm.c:3456
 rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-hero hp=1982
+hero hp=1982 multi=-4 multi_reason="paralyzed by a gelatinous cube"
 ret hitmu 1
 ret mattacku 0
 rng rn2(12)=9 @mcalcmove mon.c:1164
@@ -233,7 +235,7 @@ rng rn2(19)=0 @exercise attrib.c:509
 rng rn2(79)=64 @moveloop_core allmain.c:360
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(4)=3 @dochug monmove.c:886
-hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=10 multi=-2 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 35
 rng rnd(20)=18 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -264,12 +266,13 @@ rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 rng rn2(25)=12 @known_hitum uhitm.c:625
 mon 35 mhp=282
-hero moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=12 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=1 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=1 @passive uhitm.c:5886
 rng rn2(3)=1 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=1 @exercise attrib.c:509
+hero multi=-1 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
@@ -281,12 +284,13 @@ cmd key l
 rng rn2(19)=11 @exercise attrib.c:509
 rng rnd(20)=13 @hitum uhitm.c:780
 msg You miss the gelatinous cube.
-hero hp=1980 moves=13 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero hp=1980 moves=13 multi=0 multi_reason="" track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=0 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=3 @passive uhitm.c:5886
 rng rn2(3)=2 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=0 @exercise attrib.c:509
+hero multi=-3 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
@@ -294,7 +298,7 @@ rng rn2(100)=29 @regen_hp allmain.c:662
 rng rn2(79)=9 @moveloop_core allmain.c:360
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(4)=3 @dochug monmove.c:886
-hero moves=14 umovement=0 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=14 umovement=0 multi=-2 mon_moving=1 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 35
 rng rnd(20)=8 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -319,7 +323,7 @@ cmd key l
 rng rn2(19)=6 @exercise attrib.c:509
 rng rnd(20)=15 @hitum uhitm.c:780
 msg You miss the gelatinous cube.
-hero hp=1974 moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero hp=1974 moves=16 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=0 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=3 @passive uhitm.c:5886
 rng rn2(3)=0 @passive uhitm.c:6019
@@ -340,11 +344,12 @@ rng d(1,4)=4 @passive uhitm.c:5886
 rng rn2(3)=1 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=1 @exercise attrib.c:509
+hero multi=-4 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(4)=1 @dochug monmove.c:886
 mon 35 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattacku 35
 rng rnd(20)=16 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -361,7 +366,7 @@ rng rn2(100)=37 @regen_hp allmain.c:662
 rng rn2(79)=32 @moveloop_core allmain.c:360
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(4)=1 @dochug monmove.c:886
-hero moves=18 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=18 multi=-3 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 35
 rng rnd(20)=9 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -378,7 +383,7 @@ rng rn2(100)=94 @regen_hp allmain.c:662
 rng rn2(79)=41 @moveloop_core allmain.c:360
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(4)=3 @dochug monmove.c:886
-hero moves=19 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=19 multi=-2 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 35
 rng rnd(20)=15 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -405,17 +410,18 @@ rng rn2(19)=16 @exercise attrib.c:509
 rng rnd(20)=14 @hitum uhitm.c:780
 msg You miss the gelatinous cube.
 mon 35 mhp=283 movement=12
-hero moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=21 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=0 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=4 @passive uhitm.c:5886
 rng rn2(3)=1 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=0 @exercise attrib.c:509
+hero multi=-4 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(4)=1 @dochug monmove.c:886
 mon 35 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattacku 35
 rng rnd(20)=4 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -436,7 +442,7 @@ rng rn2(100)=56 @regen_hp allmain.c:662
 rng rn2(79)=32 @moveloop_core allmain.c:360
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(4)=2 @dochug monmove.c:886
-hero moves=23 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=23 multi=-2 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 35
 rng rnd(20)=8 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -454,7 +460,7 @@ rng rn2(79)=47 @moveloop_core allmain.c:360
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(4)=0 @dochug monmove.c:886
 rng rn2(5)=0 @distfleeck monmove.c:538
-hero moves=24 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=24 multi=-1 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 35
 rng rnd(20)=5 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -481,17 +487,18 @@ rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
 rng rn2(25)=19 @known_hitum uhitm.c:625
 mon 35 mhp=273 movement=12
-hero moves=25 umovement=12 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=25 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=1 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=1 @passive uhitm.c:5886
 rng rn2(3)=2 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=1 @exercise attrib.c:509
+hero multi=-1 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(4)=2 @dochug monmove.c:886
 mon 35 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattacku 35
 rng rnd(20)=7 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -512,7 +519,7 @@ cmd key l
 rng rn2(19)=12 @exercise attrib.c:509
 rng rnd(20)=18 @hitum uhitm.c:780
 msg You miss the gelatinous cube.
-hero moves=26 umovement=12 track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=26 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=0 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=4 @passive uhitm.c:5886
 rng rn2(3)=0 @passive uhitm.c:6019
@@ -566,6 +573,7 @@ rng d(1,4)=3 @passive uhitm.c:5886
 rng rn2(3)=1 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=1 @exercise attrib.c:509
+hero multi=-3 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
@@ -592,17 +600,18 @@ rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 rng rn2(25)=16 @known_hitum uhitm.c:625
 mon 35 mhp=256 movement=12
-hero moves=32 track={"cnt":31,"pnt":31,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=32 multi=0 multi_reason="" track={"cnt":31,"pnt":31,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=1 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=2 @passive uhitm.c:5886
 rng rn2(3)=1 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=0 @exercise attrib.c:509
+hero multi=-2 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(4)=1 @dochug monmove.c:886
 mon 35 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattacku 35
 rng rnd(20)=20 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -619,7 +628,7 @@ rng rn2(100)=43 @regen_hp allmain.c:662
 rng rn2(79)=23 @moveloop_core allmain.c:360
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(4)=3 @dochug monmove.c:886
-hero moves=33 track={"cnt":32,"pnt":32,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=33 multi=-1 track={"cnt":32,"pnt":32,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call mattacku 35
 rng rnd(20)=12 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -646,17 +655,18 @@ rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 rng rn2(25)=1 @known_hitum uhitm.c:625
 mon 35 mhp=245 movement=12
-hero moves=34 umovement=12 track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=34 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=1 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=4 @passive uhitm.c:5886
 rng rn2(3)=1 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=1 @exercise attrib.c:509
+hero multi=-4 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(4)=3 @dochug monmove.c:886
 mon 35 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattacku 35
 rng rnd(20)=4 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -695,18 +705,19 @@ rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
 rng rn2(25)=11 @known_hitum uhitm.c:625
 mon 35 mhp=236 movement=12
-hero hp=1922 moves=38 umovement=12 track={"cnt":37,"pnt":37,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero hp=1922 moves=38 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":37,"pnt":37,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=1 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=2 @passive uhitm.c:5886
 rng rn2(3)=1 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=0 @exercise attrib.c:509
+hero multi=-2 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(4)=0 @dochug monmove.c:886
 rng rn2(5)=4 @distfleeck monmove.c:538
 mon 35 movement=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mattacku 35
 rng rnd(20)=12 @mattacku mhitu.c:810
 call hitmu 35 aatyp=5 adtyp=14 damn=2 damd=4
@@ -733,7 +744,7 @@ cmd key l
 rng rn2(19)=16 @exercise attrib.c:509
 rng rnd(20)=13 @hitum uhitm.c:780
 msg You miss the gelatinous cube.
-hero moves=40 umovement=12 track={"cnt":39,"pnt":39,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=40 umovement=12 multi=0 mon_moving=0 multi_reason="" track={"cnt":39,"pnt":39,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 call passive 35 weapon=31 mhitb=0 maliveb=1 aatyp=254 wep_was_destroyed=0
 rng d(1,4)=1 @passive uhitm.c:5886
 rng rn2(3)=0 @passive uhitm.c:6019
@@ -759,6 +770,7 @@ rng d(1,4)=1 @passive uhitm.c:5886
 rng rn2(3)=2 @passive uhitm.c:6019
 msg You are frozen by the gelatinous cube!
 rng rn2(2)=1 @exercise attrib.c:509
+hero multi=-1 multi_reason="frozen by a gelatinous cube"
 ret passive 1
 rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166

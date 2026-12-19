@@ -29,30 +29,13 @@ fn fighters(w: &SimulationWorld, a: &CallArgs) -> (ActorId, ActorId) {
     (magr, a.actor(w, "mdef").expect("the defender"))
 }
 
-/// The loader puts C's Slimed timeout in `hero_props`, where the engine
-/// keeps it in `hero.afflictions` (`slimed_left`): it is moved there, so the
-/// fire of a fight burns the slime away (timeout.c burn_away_slime).
-// gap of S7: the loader's, which stages none of hero.afflictions
-fn stage_slimed(w: &mut SimulationWorld) {
-    use nethacked_data::props::intrinsic::TIMEOUT;
-    let left = w.uprop(Prop::Slimed).intrinsic & TIMEOUT;
-    if left > 0 && w.slimed_left() == 0 {
-        w.clear_intrinsic(Prop::Slimed, TIMEOUT);
-        w.make_slimed(i64::from(left), None, &mut Vec::new());
-    }
-}
-
 pub(crate) fn replay_mattackm(name: &str) -> CallReport {
     replay_calls(&oracle::load(name), "mattackm", |w, a| {
         let (magr, mdef) = fighters(w, a);
         // the traces' fights are dog_move's and fightm's: they aim at the
-        // defender's square (dogmove.c:1148, mhitm.c:141), in movemon, where
-        // svc.context.mon_moving is TRUE (allmain.c:210); the trace does not
-        // record it
+        // defender's square (dogmove.c:1148, mhitm.c:141)
         w.attack.bhitpos = Some(w.arena.actors[mdef].coord);
         w.attack.notonhead = false;
-        w.attack.mon_moving = true;
-        stage_slimed(w);
         let mut events = Vec::new();
         let r = w.mattackm(magr, mdef, &mut events);
         CallOutcome::new(CallRet::Int(i64::from(r.0)), events)
@@ -63,10 +46,8 @@ pub(crate) fn replay_mdamagem(name: &str) -> CallReport {
     replay_calls(&oracle::load(name), "mdamagem", |w, a| {
         let (magr, mdef) = fighters(w, a);
         // the trace records no gv.vis: mattackm sets it before the call
-        // (mhitm.c:358); nor svc.context.mon_moving, TRUE in movemon
+        // (mhitm.c:358)
         w.attack.vis = w.mattackm_vis(magr, mdef);
-        w.attack.mon_moving = true;
-        stage_slimed(w);
         let mut events = Vec::new();
         let dieroll = a.int("dieroll") as i32;
         let r = w.mdamagem(magr, mdef, &call_attack(a), None, dieroll, &mut events);
