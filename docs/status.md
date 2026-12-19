@@ -1,6 +1,6 @@
 # Status
 
-**M5b — Living monsters, part 2** (v0.9.0): wave 0 running. Updated: 2026-12-19.
+**M5b — Living monsters, part 2** (v0.9.0): wave 0 done; gate 0 merging. Updated: 2026-12-19.
 Latest release: [v0.8.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.8.0) (M5a, [PR #34](https://github.com/dmytro-yemelianov/NetHackED/pull/34), merge `c507629d`). Branch `feat/m5b` from `main`.
 The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cache/nethacked-m5a/reports/`.
 
@@ -13,8 +13,8 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | K0 | tools | Sonnet | done | 8ce3bb4a | guards in the repo; `check-lane.sh` 45 PASS, 1 FAIL (`test_call_clusters.py`, a trunk defect of the plan commit, fixed on `feat/m5b`); the report names the miwaniza profile's two `PreToolUse` entries and scripts as removable |
 | Z0 | agent | Sonnet | done | fc6119fe | F139: the screen takes door and object disguises from `disguise_glyph`; `check-lane.sh` PASS (24 steps). Gap: a mimic posing as a monster is still drawn by the screen (`disguise_glyph` gives `None`, memory.rs:106) |
 | X0 → X1 | sim | Sonnet | done | 07233426, 9d18787f | tables from C; `SimulationWorld.attack`, worms, 143 stubs and the wave-2 calls; `check-lane.sh` 42 PASS, 3 FAIL: the trunk test (fixed), `hero.md:24` cites the split `mhitu_effects.rs`, `logic-index.json` stale; both mended at the gate. Gaps: `cuss` without `!rn2(5)` (Y1); demon whisper at thin air (monmove.c:803-818); `cutworm` on `damage > 0`, not `mhp != oldhp` (uhitm.c:636-642) |
-| H0 | sim | Opus | done | 0436af10, 55dc2318 | twelve shared helpers; row 56 stays 🟡. It found C globals X1 left out (`hitmsg_mid`, `hitmsg_prev`, `vis`, ...): new card X3, then H0's " again" and `vis` |
-| X3 | sim | Sonnet | running |  | the globals X1 left out (H0's gaps); after it, H0 wires " again" and `vis` |
+| H0 | sim | Opus | done | 0436af10, 55dc2318, 273c0626 | twelve shared helpers; row 56 stays 🟡. It found C globals X1 left out (`hitmsg_mid`, `hitmsg_prev`, `vis`, ...): new card X3, then H0's " again" and `vis` |
+| X3 | sim | Sonnet | done | 53ae6a36 | 21 fields on `AttackGlobals` (the 18 of the card, plus `bhitpos`, `thrownobj`, `kickedobj`); H0 now wires " again" and `vis` |
 | O7 | oracle | Sonnet | done | c04096c0 | the kit records attacks: 27 `@calls`, `table mhitm` (468 cases), 41 wave-1 traces; `check-lane.sh` 44 PASS, 1 FAIL (the trunk defect fixed in `dda10df1`). Gaps: `hit-tlpt` not recorded (wizard-mode prompt); no cancelled attacker in `mhitm`; the loader ignores `wtail`, `timers`, `level floor` until X2 |
 | X2 | oracle | Sonnet | done | 6ae6eb63, 99d96a6b | the loader reads O7's fields and the 468 `mhitm` rows (`load_mhitm_table`, `replay_mhitm`); two test excuses widened (a minion's `emin` for C1, a worm's `wormno` after `newcham` for L1); `check-lane.sh` 41 PASS; besides the known three, `find-name-tests` took a trace field for a name in `compare_hero` (renamed, `99d96a6b`) |
 
