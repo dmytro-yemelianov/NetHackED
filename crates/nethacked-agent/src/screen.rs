@@ -27,6 +27,11 @@ pub enum CellKind {
     Terrain,
     /// Out of sight: what the hero remembers.
     Remembered,
+    /// The inside of the engulfer that holds the hero (C `swallow_to_glyph`).
+    Swallow,
+    /// One square of a ray in flight (C `zapdir_to_glyph`); only in a
+    /// [`crate::effects::ScreenEffect`], never in the map.
+    Zap,
 }
 
 /// One map cell.
@@ -66,6 +71,9 @@ pub(crate) fn screen_of(world: &SimulationWorld) -> Screen {
 
 /// The screen of `world` given its `compute_perception()`, when the caller has it.
 pub(crate) fn screen_with(world: &SimulationWorld, perception: Perception) -> Screen {
+    if let Some(inside) = swallowed(world) {
+        return inside;
+    }
     let view = View::new(world, perception);
     let rows = (0..ROWNO)
         .map(|y| {
@@ -124,6 +132,8 @@ impl<'a> View<'a> {
             .filter(|&&id| id != world.player_id)
             .filter_map(|&id| world.arena.actors.get(id).map(|m| (id, m)))
             .map(|(id, m)| (m.coord, Some(shown_glyph(world, id, m))));
+        let tails = worm_tails(world, &sensed, &seen);
+        let monsters = monsters.chain(tails);
         let objects = world.floor_object_glyphs().into_iter();
         let traps = world.level.traps.keys().map(|&c| (c, world.trap_glyph(c)));
         let memory = world.level.memory.iter().map(|(&c, &g)| (c, Some(g)));
@@ -223,6 +233,81 @@ fn def_glyph(def: Option<&MonsterDef>) -> Glyph {
     def.map_or(('I', NO_COLOR), |d| {
         (d.glyph, d.id.map_or(NO_COLOR, monster_color))
     })
+}
+
+/// The squares of the tails of the long worms the hero spots, where she sees
+/// them, each as C's `PM_LONG_WORM_TAIL` (`display_monster` with `worm_tail`;
+/// `newsym` shows a tail only where `cansee` and the worm is visible, not one
+/// that is only sensed: not told apart here).
+// C: display.c newsym, display_monster
+fn worm_tails(
+    world: &SimulationWorld,
+    sensed: &HashSet<ActorId>,
+    seen: &HashSet<Coord>,
+) -> Vec<(Coord, Option<Shown>)> {
+    let rules = &world.ruleset;
+    let tail = rules.monster_by_id(MonsterSpeciesId::LONG_WORM_TAIL);
+    let mut out = Vec::new();
+    for &id in sensed.iter().filter(|&&id| id != world.player_id) {
+        let Some(m) = world.arena.actors.get(id).filter(|m| m.mon.wormno != 0) else {
+            continue;
+        };
+        let tame = (m.is_tame || m.tameness > 0) && !world.hallucination();
+        let segments = &world.worms.segments[usize::from(m.mon.wormno)];
+        for &c in segments
+            .iter()
+            .skip(1)
+            .filter(|c| c.x != 0 && seen.contains(c))
+        {
+            out.push((c, Some((def_glyph(tail), tame, CellKind::Monster))));
+        }
+    }
+    out
+}
+
+/// The screen of a hero inside an engulfer: everything else is cleared and
+/// the engulfer's stomach is drawn round her, in its colour; `None` when she
+/// is not swallowed.
+// C: display.c swallowed
+fn swallowed(world: &SimulationWorld) -> Option<Screen> {
+    use nethacked_data::symbols::{cmap, MAP_SYMS};
+    let holder = world.plight.ustuck.filter(|_| world.plight.uswallow)?;
+    let rules = &world.ruleset;
+    let color = rules
+        .monster_for_actor(world.arena.actors.get(holder)?)
+        .and_then(|d| d.id)
+        .map_or(NO_COLOR, monster_color);
+    let blank = Cell {
+        ch: ' ',
+        kind: CellKind::Blank,
+        color: NO_COLOR,
+        pet: false,
+    };
+    let mut rows = vec![vec![blank; COLNO]; ROWNO];
+    let at = world.hero_coord();
+    let stomach = [
+        (0, 0, cmap::S_sw_tl),
+        (1, 0, cmap::S_sw_tc),
+        (2, 0, cmap::S_sw_tr),
+        (0, 1, cmap::S_sw_ml),
+        (2, 1, cmap::S_sw_mr),
+        (0, 2, cmap::S_sw_bl),
+        (1, 2, cmap::S_sw_bc),
+        (2, 2, cmap::S_sw_br),
+    ];
+    for (i, j, sym) in stomach {
+        let (Some(x), Some(y)) = ((at.x + i).checked_sub(1), (at.y + j).checked_sub(1)) else {
+            continue;
+        };
+        // C isok(): column 0 is off the map
+        if x != 0 && x < COLNO && y < ROWNO {
+            rows[y][x] = cell((MAP_SYMS[sym].symbol, color), CellKind::Swallow);
+        }
+    }
+    if world.canspotself() {
+        rows[at.y][at.x] = cell(hero_glyph(world), CellKind::Hero);
+    }
+    Some(Screen { rows })
 }
 
 /// What a monster's cell shows: the glyph, whether it is tame, the kind.

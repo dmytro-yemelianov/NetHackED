@@ -3,11 +3,13 @@
 //!
 //! Gaps: a polymorphed hero keeps her own title, HP and `Xp` (C shows the
 //! form's name, HP and `HD`); the quest's `Home n` and the endgame's plane
-//! names show as `Dlvl`; `FoodPois`, `TermIll` and `Deaf` wait for the core
-//! to track them.
+//! names show as `Dlvl`; `Deaf` waits for the core to track it. `FoodPois`,
+//! `TermIll` and `Grab` are C's default conditions of the attacks (`Held` and
+//! `UHold` are `opt_in` there, off).
 
 use nethacked_core::nutrition::HungerState;
 use nethacked_data::roles::role_stats;
+use nethacked_data::Prop;
 use nethacked_i18n::{t_align, t_branch, Messages};
 use nethacked_sim::{attr_text, Attr, SimulationWorld};
 use nethacked_types::{Alignment, BranchId, Locale};
@@ -188,10 +190,18 @@ fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'static str>) {
     let pick = |list: &[(bool, &'static str)]| {
         list.iter().filter(|(on, _)| *on).map(|(_, c)| *c).collect()
     };
+    // C `Sick` with `u.usick_type`: SICK_VOMITABLE 1, SICK_NONVOMITABLE 2
+    let sick = if w.uprop(Prop::Sick).intrinsic != 0 {
+        w.plight.usick_type
+    } else {
+        0
+    };
     let fatal = pick(&[
         (a.petrification.is_some(), "Stone"),
         (a.sliming.is_some(), "Slime"),
         (w.strangled(), "Strngl"),
+        (sick & 1 != 0, "FoodPois"),
+        (sick & 2 != 0, "TermIll"),
     ]);
     let others = pick(&[
         (blind, "Blind"),
@@ -201,8 +211,20 @@ fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'static str>) {
         (lev, "Lev"),
         (w.flying(), "Fly"),
         (w.hero.mount.is_some(), "Ride"),
+        (grabbed(w), "Grab"),
     ]);
     (fatal, others)
+}
+
+/// C `botl.c bot` `bl_grab`: held, not engulfed, by a sea monster (`S_EEL`,
+/// shown as `;`). The hero in a form that sticks holds, not grabbed: not
+/// modelled (M7).
+fn grabbed(w: &SimulationWorld) -> bool {
+    let holder = w.plight.ustuck.filter(|_| !w.plight.uswallow);
+    holder
+        .and_then(|id| w.arena.actors.get(id))
+        .and_then(|m| w.ruleset.monster_for_actor(m))
+        .is_some_and(|d| d.glyph == ';')
 }
 
 /// C `hu_stat[u.uhs]`, unless not hungry; `FAINTED` while the hero lies

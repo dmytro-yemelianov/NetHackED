@@ -103,6 +103,12 @@ impl AgentSession {
         screen_of(&self.world)
     }
 
+    /// What the last step drew over the map for a moment: the path of each
+    /// ray, in order (`effects.rs`).
+    pub fn effects(&self) -> Vec<crate::effects::ScreenEffect> {
+        crate::effects::effects_of(&self.last_events)
+    }
+
     pub fn get_observation(&self) -> GameObservation {
         observe_world(&self.world, &self.last_events)
     }

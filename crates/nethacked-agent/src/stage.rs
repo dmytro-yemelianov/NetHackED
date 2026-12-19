@@ -33,7 +33,8 @@ use serde::Deserialize;
 
 use crate::observation::GameObservation;
 use crate::session::AgentSession;
-use crate::stage_monster::{add_monster, check_monster, StageMonster};
+use crate::stage_hero::{apply_hero, check_hero, StageHero};
+use crate::stage_monster::{add_monster, check_monster, set_tail, tail_squares, StageMonster};
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -44,6 +45,7 @@ struct Stage {
     intrinsics: Vec<StageProp>,
     #[serde(default)]
     monsters: Vec<StageMonster>,
+    hero: Option<StageHero>,
     skills: Option<serde_json::Map<String, serde_json::Value>>,
     hp: Option<u32>,
     level: Option<u32>,
@@ -107,7 +109,7 @@ fn parse_worn(s: &str) -> Result<Worn, String> {
     })
 }
 
-fn parse_buc(s: Option<&str>) -> Result<Buc, String> {
+pub(crate) fn parse_buc(s: Option<&str>) -> Result<Buc, String> {
     Ok(match s.map(str::to_ascii_lowercase).as_deref() {
         None | Some("uncursed") => Buc::Uncursed,
         Some("blessed") => Buc::Blessed,
@@ -239,7 +241,9 @@ impl AgentSession {
             }
             check_monster(w, m)?;
             taken.push(at);
+            tail_squares(w, m, here, &mut taken)?;
         }
+        check_hero(st.hero.as_ref(), &st.monsters)?;
         if let Some(sk) = &st.skills {
             for (k, v) in sk {
                 if k == "slots" {
@@ -272,10 +276,15 @@ impl AgentSession {
             set_skill(w, k, v)?;
         }
         set_vitals(w, st.level, st.hp);
+        let mut placed = Vec::new();
         for m in &st.monsters {
             let at = offset(w.hero_coord(), m.dx, m.dy).ok_or("off the map")?;
-            add_monster(w, m, at)?;
+            let id = add_monster(w, m, at)?;
+            let tail = tail_squares(w, m, w.hero_coord(), &mut Vec::new())?;
+            set_tail(w, id, &tail)?;
+            placed.push(id);
         }
+        apply_hero(w, st.hero.as_ref(), &placed);
         w.update_memory();
         if let Some(q) = &st.question {
             let lifted = (q.kind == "lift")
@@ -449,7 +458,7 @@ fn set_vitals(w: &mut SimulationWorld, level: Option<u32>, hp: Option<u32>) {
     }
 }
 
-fn offset(c: Coord, dx: i32, dy: i32) -> Option<Coord> {
+pub(crate) fn offset(c: Coord, dx: i32, dy: i32) -> Option<Coord> {
     let x = usize::try_from(c.x as i64 + i64::from(dx)).ok()?;
     let y = usize::try_from(c.y as i64 + i64::from(dy)).ok()?;
     Coord::new(x, y)

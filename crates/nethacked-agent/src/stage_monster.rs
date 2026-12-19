@@ -1,18 +1,30 @@
 //! The monsters of the `stage` action: where and what they are, and the
 //! states a test or a frontend needs (asleep, tame, peaceful, hiding,
-//! disguised, armed, fleeing).
+//! disguised, armed, fleeing, carrying, a long worm with its tail).
 //!
 //! ```json
 //! {"name":"newt","dx":2,"dy":0,"sleeping":true,"tame":true,"peaceful":true,
-//!  "hidden":true,"disguise":"boulder","weapon":"dagger","fleeing":5}
+//!  "hidden":true,"disguise":"boulder","weapon":"dagger","fleeing":5,
+//!  "carries":[{"name":"gold piece","qty":30},{"name":"leather armor","buc":"cursed"}],
+//!  "tail":[[3,0],[4,0]]}
 //! ```
+//!
+//! `carries` puts objects in its pack (C `mpickobj`); the Wizard is staged as
+//! `"Wizard of Yendor"`. `tail` names the squares of a long worm's tail from
+//! its head on, as offsets from the hero like `dx` and `dy`, each next to the
+//! one before.
 //!
 //! `disguise` names an object (`M_AP_OBJECT`) or, failing that, a map symbol
 //! by its explanation, "doorway" or "altar" (`M_AP_FURNITURE`).
 
-use nethacked_arena::{ItemLocation, MApType};
+use nethacked_arena::{ActorId, ItemLocation, MApType};
 use nethacked_data::symbols::MAP_SYMS;
+use nethacked_data::MonsterSpeciesId;
 use nethacked_sim::{normalize_wish_name, Coord, SimulationWorld};
+
+use crate::stage::{offset, parse_buc};
+
+const LONG_WORM: MonsterSpeciesId = MonsterSpeciesId::LONG_WORM;
 use nethacked_types::Buc;
 use serde::Deserialize;
 
@@ -36,6 +48,19 @@ pub(crate) struct StageMonster {
     weapon: Option<String>,
     /// Turns of flight, at most 127 (C `mfleetim`).
     fleeing: Option<u32>,
+    #[serde(default)]
+    carries: Vec<StageCarry>,
+    #[serde(default)]
+    tail: Vec<[i32; 2]>,
+}
+
+/// An object in a staged monster's pack.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct StageCarry {
+    name: String,
+    qty: Option<u32>,
+    buc: Option<String>,
 }
 
 /// What a disguise stands for, with C's `mappearance`.
@@ -63,6 +88,18 @@ pub(crate) fn check_monster(w: &SimulationWorld, m: &StageMonster) -> Result<(),
             return Err(format!("unknown weapon '{name}'"));
         }
     }
+    for c in &m.carries {
+        if w.ruleset.item(&normalize_wish_name(&c.name)).is_none() {
+            return Err(format!("unknown item '{}'", c.name));
+        }
+        parse_buc(c.buc.as_deref())?;
+        if c.qty == Some(0) {
+            return Err("qty must be at least 1".into());
+        }
+    }
+    if !m.tail.is_empty() && w.ruleset.monster(&m.name).and_then(|d| d.id) != Some(LONG_WORM) {
+        return Err(format!("'{}' has no tail to stage", m.name));
+    }
     if m.fleeing.is_some_and(|t| t > 127) {
         return Err("fleeing is at most 127 turns".into());
     }
@@ -74,7 +111,7 @@ pub(crate) fn add_monster(
     w: &mut SimulationWorld,
     m: &StageMonster,
     at: Coord,
-) -> Result<(), String> {
+) -> Result<ActorId, String> {
     // A fixed stream of its own: the world's RNG is not touched.
     let mut rng = nethacked_sim::default_rng();
     let mut rec = w
@@ -101,6 +138,72 @@ pub(crate) fn add_monster(
     if let Some(name) = &m.weapon {
         arm(w, id, name)?;
     }
+    for c in &m.carries {
+        carry(w, id, c)?;
+    }
+    Ok(id)
+}
+
+/// An object into the monster's pack (C `mpickobj`).
+fn carry(w: &mut SimulationWorld, id: ActorId, c: &StageCarry) -> Result<(), String> {
+    let buc = parse_buc(c.buc.as_deref())?;
+    let mut rec = w
+        .ruleset
+        .create_item_record(&normalize_wish_name(&c.name), ItemLocation::Limbo, buc)
+        .ok_or_else(|| format!("unknown item '{}'", c.name))?;
+    let qty = c.qty.unwrap_or(1);
+    if qty > 1 {
+        rec.weight = rec.weight.saturating_mul(qty);
+        rec.quantity = qty;
+    }
+    let item = w.arena.spawn_item(rec);
+    w.mpickobj(id, item, &mut Vec::new());
+    Ok(())
+}
+
+/// The squares of the tail of `m`, from the hero's cell `here`: each on the
+/// map, open, free of any monster and of the others, next to the one before
+/// (the head is the first one). Empty for a worm with no tail staged.
+pub(crate) fn tail_squares(
+    w: &SimulationWorld,
+    m: &StageMonster,
+    here: Coord,
+    taken: &mut Vec<Coord>,
+) -> Result<Vec<Coord>, String> {
+    let mut prev = offset(here, m.dx, m.dy).ok_or("a worm is off the map")?;
+    let mut out = Vec::new();
+    for [dx, dy] in &m.tail {
+        let at = offset(here, *dx, *dy).ok_or("a tail is off the map")?;
+        let near = at.x.abs_diff(prev.x) <= 1 && at.y.abs_diff(prev.y) <= 1;
+        let busy = w.arena.actors.values().any(|a| a.coord == at && !a.is_dead);
+        if !near || at == prev || !w.level.is_passable(at) || busy || taken.contains(&at) {
+            return Err(format!(
+                "no room for the tail of '{}' at ({dx}, {dy})",
+                m.name
+            ));
+        }
+        taken.push(at);
+        out.push(at);
+        prev = at;
+    }
+    Ok(out)
+}
+
+/// The worm takes a slot of the table and the staged squares for its tail
+/// (C `get_wormno`, `initworm`, `place_worm_seg`).
+pub(crate) fn set_tail(w: &mut SimulationWorld, id: ActorId, tail: &[Coord]) -> Result<(), String> {
+    if tail.is_empty() {
+        return Ok(());
+    }
+    let wormno = w.get_wormno();
+    if wormno == 0 {
+        return Err("no room in the table of worms".into());
+    }
+    w.arena.actors[id].mon.wormno = wormno;
+    w.initworm(id, 0);
+    let head = w.arena.actors[id].coord;
+    let segments = &mut w.worms.segments[usize::from(wormno)];
+    *segments = std::iter::once(head).chain(tail.iter().copied()).collect();
     Ok(())
 }
 
