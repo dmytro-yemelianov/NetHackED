@@ -672,3 +672,22 @@ fn a_flipped_level_flips_the_tail() {
     w.flip_worm_segs_horizontal(id, 5, 30);
     assert_eq!(w.worms.segments[n], [at(25, 10), at(24, 12), at(23, 13)]);
 }
+
+// C: uhitm.c:462-500 do_attack: a pet with a tail does not change places
+#[test]
+fn a_pet_with_a_tail_does_not_change_places() {
+    for _ in 0..10 {
+        let mut w = room();
+        let id = worm(&mut w, at(11, 10), &[at(12, 10)]);
+        assert!(w.tamedog(id, None, false, &mut Vec::new()));
+        put_hero(&mut w, at(10, 10));
+        let said = lines(&w.step_player_action(ActionAst::Move(Direction::East)));
+        assert!(
+            said.iter()
+                .any(|l| l.starts_with("You stop.") && l.ends_with("is in the way!")),
+            "{said:?}"
+        );
+        assert_eq!(w.hero_coord(), at(10, 10));
+        assert_eq!(w.arena.actors[id].coord, at(11, 10));
+    }
+}
