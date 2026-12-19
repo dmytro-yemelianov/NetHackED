@@ -51,11 +51,11 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | K1 | tools | Sonnet | done | 10cf2d48, a7f69d9b, merge db84ac8c | `gate_metrics.py` reads the one-binary log, the stamps' seconds, prices repairs per finding, a Merges section; `pipeline_metrics.py --by-day`; `check-exception-owners.py` in CI (its baseline routed to Q1 and E2 at the merge, allowlist empty); `.gitattributes` union for the map, `tests/all/main.rs`, `monster_lines.rs`, regen for `golden_determinism.rs`; the stub rule in `brief.py`; merge notes in `docs/workflow.md` |
 | F2 | main | Sonnet | done | 504c06d0, cf1d1e36 | F171, F178, F96 fixed; T23's vision half; `m5b_gate2` replays every `mattacku`, `hitmu`, `mattackm`, `mdamagem` call whole and holds the three cross-lane fights; `losestr` keeps `u.uhppeak` through `setuhpmax` (attrib.c:252); F182 to Q1, T23's rest to Z1 |
 | Gate 2 | main |  | done | tag `m5b-gate-2` = f4aa2c4e; check-all 47 steps; CI 50541807772 green | the review (wf_196b4f9c-621, six areas, reviewer on Opus) runs at f4aa2c4e in `.worktrees/review` |
-| E2 | engulf | Opus | running |  | the hero inside an engulfer; `dosearch0` of a swallowed hero |
+| E2 | engulf | Opus | checking |  | the hero inside an engulfer; `dosearch0` of a swallowed hero |
 | Q1 | fix | Opus | running |  | the carried findings, F177, F180–F182, the stops routed by K1's check |
 | A1 | agent | Sonnet | done | ba1ddc05, merge 2a01f652 | `stage` of a pack, a held, engulfed, stoning, slimed or sick hero, a worm's tail, the Wizard; the screen's stomach (`swallowed`), tails and `AgentSession::effects()` with a ray's path; wasm `effects_json()`; the explosion's event to Q2, F183 (M7), F184 (M8) |
-| T3 | terminal | Sonnet | running |  | the terminal draws A1's screen and effects; the Ukrainian conditions |
-| B1 | browser | Sonnet | running |  | the page draws A1's screen and effects |
+| T3 | terminal | Sonnet | done | 1b6cbb5a, 8c900931, merge 32b39922 | the terminal draws `session.effects()` by squares (`ScreenEffect::squares`); the Ukrainian `FoodPois`, `TermIll`, `Grab` as adjectives |
+| B1 | browser | Sonnet | done | 86edebd4, merge 06d635c2 | the page lays `effects_json` squares over the screen; F185 (redraw) to Q2, F186 (ray colour) to M8 |
 | K2 | tools | Sonnet | running |  | four kinds of gate 2's review as checks of the lane check: markers and replay filters name an owner, `You_hear` lines, every field of the kit compared |
 | Z1, Q2, S9 | | | waiting | | Z1 and S9 (GR11-1 to -12, Opus, lane `repair`) after E2 and Q1 merge; Q2 after Q1's commit |
 
