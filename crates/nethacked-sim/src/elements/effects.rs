@@ -93,11 +93,6 @@ impl SimulationWorld {
             Some(K::RIN_ADORNMENT) if ring => abon(self, Attr::Cha),
             Some(K::RIN_INCREASE_ACCURACY) if ring => self.progress.uhitinc -= 1,
             Some(K::RIN_INCREASE_DAMAGE) if ring => self.progress.udaminc -= 1,
-            Some(K::RIN_PROTECTION)
-                if self.worn.uleft == Some(obj) || self.worn.uright == Some(obj) =>
-            {
-                self.find_ac();
-            }
             Some(K::HELM_OF_BRILLIANCE) if self.worn.uarmh == Some(obj) => {
                 abon(self, Attr::Int);
                 abon(self, Attr::Wis);
@@ -105,6 +100,8 @@ impl SimulationWorld {
             Some(K::GAUNTLETS_OF_DEXTERITY) if self.worn.uarmg == Some(obj) => {
                 abon(self, Attr::Dex);
             }
+            // RIN_PROTECTION: u.uac waits for the move loop's find_ac, as for
+            // armor (zap.c:1430-1433)
             _ => {}
         }
         // not modelled: bot() and update_inventory, frontends draw every step (M3)
