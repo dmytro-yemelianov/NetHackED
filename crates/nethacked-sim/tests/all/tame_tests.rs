@@ -476,3 +476,25 @@ fn a_pet_its_master_killed_comes_back_hostile() {
         (1, 5, w.scheduler.turn as i64 + 500)
     );
 }
+
+// C: uhitm.c hmon_hitmon_pet: a pet the hero's blow hurts is abused (it
+// yelps or growls before the blow's own line) and, still tame, flees for
+// 10 * rnd(dmg) turns
+#[test]
+fn a_pet_the_hero_strikes_is_abused_and_flees() {
+    let (mut w, dog) = tame_dog();
+    let next_to = at(HERO.0 + 1, HERO.1);
+    let m = &mut w.arena.actors[dog];
+    (m.coord, m.hp, m.max_hp) = (next_to, 500, 500);
+    let said = act(&mut w, ActionAst::MeleeAttack(next_to));
+    let hit = said.iter().position(|l| l.starts_with("You hit"));
+    let hit = hit.expect("the blow lands in this world");
+    let noise = ["The little dog yelps!", "The little dog growls!"];
+    assert!(
+        hit > 0 && noise.contains(&said[hit - 1].as_str()),
+        "{said:?}"
+    );
+    let m = &w.arena.actors[dog];
+    assert_eq!(m.tameness, 9, "{said:?}");
+    assert!(m.is_fleeing && m.mon.mfleetim >= 10, "{said:?}");
+}

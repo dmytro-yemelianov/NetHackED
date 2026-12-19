@@ -34,6 +34,7 @@ pub use equipment::Fixture;
 pub use gait::Gait;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::RiderRise;
 pub use monster_lines::ZhituLine;
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,

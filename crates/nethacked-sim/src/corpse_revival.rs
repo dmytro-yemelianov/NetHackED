@@ -1,9 +1,9 @@
 //! The troll that gets up again (C do.c `revive_mon`, zap.c `revive` and
 //! `montraits`), when its corpse's timer runs out.
 //!
-//! Not modelled: Riders, zombies, eels and the corpses of ice; the lines of
-//! `revive_corpse` (M5b), the ghost that returns to its body (M7), and C's
-//! `wary_dog` for a pet that comes back (P1).
+//! Not modelled: Riders, zombies, eels and the corpses of ice; the ghost
+//! that returns to its body (M7), and C's `wary_dog` for a pet that comes
+//! back (P1).
 
 use std::sync::Arc;
 
@@ -15,10 +15,15 @@ use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::ItemKindId;
 use nethacked_types::{Coord, COLNO, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_MALE, ROWNO};
 
+use nethacked_i18n::Messages;
+
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
+use crate::world::say;
 use crate::{ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
+
+mod lines;
 
 /// What every creature that returns from the dead is made with.
 const REVIVED: MmFlags =
@@ -43,14 +48,22 @@ impl SimulationWorld {
             CorpseDefinition::Owned(body) if is_ordinary_troll(body) => {}
             _ => return,
         }
-        if self.revive(id, events).is_some() {
+        // if we succeed, the corpse is gone
+        if self.revive_corpse(id, events) {
             return;
+        }
+        // rot this corpse away; not modelled: a Rider, who usually tries again
+        let target = ObjectTimerTarget::Active(id);
+        let rots = |w: &Self| {
+            let mut timers = w.object_timers.entries().iter();
+            timers.any(|t| t.target == target && t.kind == ObjectTimerKind::RotCorpse)
+        };
+        if !rots(self) {
+            say(events, Messages::less_hassled(false, self.locale));
         }
         let age = i64::from(self.arena.items[id].corpse_age);
         let when = (i64::from(self.d(5, 50)) - age).max(1) as u64;
-        let target = ObjectTimerTarget::Active(id);
-        let mut timers = self.object_timers.entries().iter();
-        if !timers.any(|t| t.target == target && t.kind == ObjectTimerKind::RotCorpse) {
+        if !rots(self) {
             self.start_object_timer(target, ObjectTimerKind::RotCorpse, when)
                 .expect("revival rot deadline fits");
         }

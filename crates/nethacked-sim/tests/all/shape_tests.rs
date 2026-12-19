@@ -211,6 +211,7 @@ fn a_vampire_a_pet_killed_rises_in_the_monsters_turn() {
     let m = &mut w.arena.actors[dog];
     (m.is_tame, m.tameness, m.is_peaceful) = (true, 10, true);
     w.arena.actors[bat].hp = 0;
+    w.attack.mon_moving = true; // the pet's move (allmain.c:210)
     let lines = said(&mut w, |w, ev| w.on_actor_killed(dog, bat, ev));
     assert_eq!(species(&w, bat), Pm::VAMPIRE, "{lines:?}");
     let m = &w.arena.actors[bat];
@@ -221,6 +222,27 @@ fn a_vampire_a_pet_killed_rises_in_the_monsters_turn() {
     // newcham's monflee speaks before vamprises' own line
     let rises = "The seemingly dead vampire bat suddenly transforms and rises as a vampire!";
     assert_eq!(lines[1..], ["The vampire turns to flee.", rises]);
+}
+
+// C: mon.c mondead -> vamprises -> newcham, which reads the global
+// svc.context.mon_moving (mon.c:5522-5533): a bat that dies in the monsters'
+// turn rises as a vampire that fears Elbereth; in the hero's it does not
+#[test]
+fn a_vampire_that_dies_in_the_monsters_turn_fears_elbereth() {
+    for mon_moving in [false, true] {
+        let mut w = hero();
+        let here = w.hero_coord();
+        let elbereth =
+            nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust(8));
+        w.level.set_engraving(here, elbereth);
+        let bat = shifter(&mut w, "vampire bat", Pm::VAMPIRE);
+        let m = &mut w.arena.actors[bat].mon;
+        (m.mux, m.muy) = (here.x as i16, here.y as i16);
+        w.attack.mon_moving = mon_moving;
+        let lines = said(&mut w, |w, ev| w.mondead(bat, ev));
+        assert_eq!(species(&w, bat), Pm::VAMPIRE, "{lines:?}");
+        assert_eq!(w.arena.actors[bat].is_fleeing, mon_moving, "{lines:?}");
+    }
 }
 
 // C: worn.c:1185-1227 (a big form bursts its armor), worn.c:1228-1266 (a

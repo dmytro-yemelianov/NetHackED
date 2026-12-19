@@ -148,12 +148,7 @@ impl SimulationWorld {
         }
         let pd_def = pd.and_then(|i| self.ruleset.monsters.get(i)).cloned();
         if matches!(mattk.at, At::Weapon | At::Claw) {
-            // C troll_baned: mlet == S_TROLL and the weapon is Trollsbane
-            let trollsbane = mwep.is_some_and(|w| {
-                self.arena.items[w].artifact_id.as_deref() == Some("ART_TROLLSBANE")
-            });
-            self.attack.mkcorpstat_norevive =
-                pd_def.as_ref().is_some_and(|d| d.glyph == 'T') && trollsbane;
+            self.attack.mkcorpstat_norevive = self.troll_baned(mdef, mwep);
         }
         self.attack.zombify = mwep.is_none()
             && self.zombie_maker(magr)

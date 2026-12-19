@@ -42,14 +42,6 @@ impl Dying {
             mon_moving,
         }
     }
-
-    /// The hero's kill: no sad feeling; no corpse when `disintegested`.
-    pub(crate) fn nothing_left(disintegested: bool) -> Self {
-        Self {
-            disintegested,
-            ..Self::default()
-        }
-    }
 }
 
 impl SimulationWorld {
@@ -71,12 +63,23 @@ impl SimulationWorld {
         self.ruleset.monster_for_actor(self.arena.actors.get(mon)?)
     }
 
+    /// C's globals of a death that leaves no sad feeling: no corpse when
+    /// `disintegested`, and `svc.context.mon_moving` as the world has it.
+    pub(crate) fn dying(&self, disintegested: bool) -> Dying {
+        let mon_moving = self.attack.mon_moving;
+        Dying {
+            be_sad: false,
+            disintegested,
+            mon_moving,
+        }
+    }
+
     /// C `mondead(mon)`: `mon` dies, unless an amulet saves it or a vampire
     /// rises; it stays in [`Self::fmon`] with no points until
     /// [`Self::dmonsfree`].
     // C: mon.c mondead
     pub fn mondead(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        self.mondead_as(mon, Dying::default(), events);
+        self.mondead_as(mon, self.dying(false), events);
     }
 
     /// [`Self::mondead`] with C's globals of the death. True when a vampire
@@ -293,8 +296,7 @@ impl SimulationWorld {
         let ad = |t: DamageType| how == KilledHow::Attack(t);
         let fire_burnt = ad(DamageType::Fire) && mptr.is_some_and(burns);
         let disintegested = ad(DamageType::Digest) || how == KilledHow::Disintegrated || fire_burnt;
-        // its one caller, a monster's blow (on_actor_killed), is in movemon
-        let mon_moving = true;
+        let mon_moving = self.attack.mon_moving;
         let dying = Dying {
             be_sad,
             disintegested,

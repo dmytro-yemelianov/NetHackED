@@ -1,0 +1,177 @@
+//! The lines of the findings that M5b carried to its last wave (card Q1): a
+//! corpse that revives (C do.c `revive_corpse`, `revive_mon`).
+
+use nethacked_types::Locale;
+
+use crate::grammar::{an, cap_the};
+use crate::monnam::{adjmonnam_cap, mon_nam, monnam_cap, MonsterView};
+use crate::{capitalize_first, Messages};
+
+/// The Rider whose revival has its own sight (C `revive_corpse`, do.c:2165).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RiderRise {
+    /// No Rider.
+    None,
+    /// Death: " in a whirl of spectral skulls".
+    Death,
+    /// Pestilence: " in a churning pillar of flies".
+    Pestilence,
+    /// Famine: " in a ring of withered crops".
+    Famine,
+}
+
+impl RiderRise {
+    fn effect(self, locale: Locale) -> &'static str {
+        match (locale, self) {
+            (_, Self::None) => "",
+            (Locale::En, Self::Death) => " in a whirl of spectral skulls",
+            (Locale::En, Self::Pestilence) => " in a churning pillar of flies",
+            (Locale::En, Self::Famine) => " in a ring of withered crops",
+            (Locale::Uk, Self::Death) => " у вихорі примарних черепів",
+            (Locale::Uk, Self::Pestilence) => " у клубочучому стовпі мух",
+            (Locale::Uk, Self::Famine) => " у колі зів'ялих посівів",
+        }
+    }
+}
+
+/// The revived one, "bite-covered" if its corpse was eaten from (C
+/// `Adjmonnam(mtmp, "bite-covered")`, else `Monnam`).
+fn revived(mon: &MonsterView, chewed: bool, locale: Locale) -> String {
+    match chewed {
+        false => monnam_cap(mon, locale),
+        true => adjmonnam_cap(mon, Messages::bite_covered(locale), locale),
+    }
+}
+
+impl Messages {
+    /// C `revive_corpse` (do.c:2131, 2173): the adjective of a corpse that
+    /// was eaten from.
+    pub fn bite_covered(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "bite-covered",
+            Locale::Uk => "обкусаний",
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2156): "The troll corpse writhes out of your
+    /// grasp!"; `cname` is `corpse_xname`'s singular.
+    pub fn corpse_writhes_from_grasp(cname: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("The {cname} writhes out of your grasp!"),
+            Locale::Uk => format!("{} вислизає з вашої руки!", capitalize_first(cname)),
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2158): "You feel squirming in your backpack!"
+    pub fn squirming_in_backpack(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel squirming in your backpack!",
+            Locale::Uk => "Ви відчуваєте, як щось звивається у вашому наплічнику!",
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2173): "The troll rises from the dead!"
+    pub fn rises_from_the_dead(
+        mon: &MonsterView,
+        chewed: bool,
+        rider: RiderRise,
+        locale: Locale,
+    ) -> String {
+        let who = revived(mon, chewed, locale);
+        let effect = rider.effect(locale);
+        match locale {
+            Locale::En => format!("{who} rises from the dead{effect}!"),
+            Locale::Uk => format!("{who} повстає з мертвих{effect}!"),
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2178): "The troll corpse disappears!"
+    pub fn corpse_disappears(cname: &str, rider: RiderRise, locale: Locale) -> String {
+        let effect = rider.effect(locale);
+        match locale {
+            Locale::En => format!("{} disappears{effect}!", cap_the(cname)),
+            Locale::Uk => format!("{} зникає{effect}!", capitalize_first(cname)),
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2186): "Startled, the gnome drops a troll
+    /// corpse as it revives!"
+    pub fn startled_drops(
+        carrier: &MonsterView,
+        cname: &str,
+        revives: bool,
+        locale: Locale,
+    ) -> String {
+        let who = mon_nam(carrier, locale);
+        match (locale, revives) {
+            (Locale::En, true) => format!("Startled, {who} drops {} as it revives!", an(cname)),
+            (Locale::En, false) => format!("Startled, {who} drops {} as it disappears!", an(cname)),
+            (Locale::Uk, true) => format!("Наляканий, {who} впускає {cname}, і той оживає!"),
+            (Locale::Uk, false) => format!("Наляканий, {who} впускає {cname}, і той зникає!"),
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2190): "The troll suddenly appears!"
+    pub fn revived_appears(mon: &MonsterView, chewed: bool, locale: Locale) -> String {
+        let who = revived(mon, chewed, locale);
+        match locale {
+            Locale::En => format!("{who} suddenly appears!"),
+            Locale::Uk => format!("{who} раптом з'являється!"),
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2205): "A troll writhes out of the gnome's
+    /// sack!"; `who` is `Amonnam` or "Something", `sack` its `yname`.
+    pub fn writhes_out_of(who: &str, sack: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{who} writhes out of {sack}!"),
+            Locale::Uk => format!("{who} вислизає з {sack}!"),
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2208): "A troll writhes out of a sack in your
+    /// pack!"; `verb` is `locomotion(mtmp->data, "writhes")`.
+    pub fn out_of_sack_in_pack(who: &str, verb: &str, sack: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{who} {verb} out of {} in your pack!", an(sack)),
+            Locale::Uk => format!("{who} {verb} з {sack} у вашому наплічнику!"),
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2208): the default verb that `locomotion`
+    /// changes, "writhes".
+    pub fn writhes_verb(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "writhes",
+            Locale::Uk => "вислизає",
+        }
+    }
+
+    /// C `revive_corpse` (do.c:2213): "A troll escapes from a sack!"
+    pub fn escapes_from(who: &str, sack: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{who} escapes from {}!", an(sack)),
+            Locale::Uk => format!("{who} вибирається з {sack}!"),
+        }
+    }
+
+    /// C `revive_mon` (do.c:2286): "You feel less hassled.", "much " less for a
+    /// Rider.
+    pub fn less_hassled(rider: bool, locale: Locale) -> &'static str {
+        match (locale, rider) {
+            (Locale::En, false) => "You feel less hassled.",
+            (Locale::En, true) => "You feel much less hassled.",
+            (Locale::Uk, false) => "Ви відчуваєте, що вас менше турбують.",
+            (Locale::Uk, true) => "Ви відчуваєте, що вас значно менше турбують.",
+        }
+    }
+
+    /// "Something" of C `revive_corpse` (do.c:2200), when the revived one is
+    /// not seen.
+    pub fn something_cap(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Something",
+            Locale::Uk => "Щось",
+        }
+    }
+}

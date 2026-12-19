@@ -16,8 +16,8 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Alignment, Coord, ItemClass};
 
 use crate::events::GameEvent;
-use crate::mdeath::Dying;
 use crate::mkobj::species::Mndx;
+use crate::monmove::aggress::zombie_form;
 use crate::world::{say, SimulationWorld};
 
 /// C `XKILL_GIVEMSG` (hack.h:1368): `xkilled` says "You kill it!".
@@ -81,7 +81,7 @@ impl SimulationWorld {
             self.monstone(mon, events);
             false // not modelled: a stoned vampire that rises (vamp_stone, M7)
         } else {
-            self.mondead_as(mon, Dying::nothing_left(nocorpse), events)
+            self.mondead_as(mon, self.dying(nocorpse), events)
         };
         if self.arena.actors[mon].hp > 0 {
             // monster lifesaved; the visible lifesaving's lines are its own
@@ -124,8 +124,15 @@ impl SimulationWorld {
             self.death_gift(mon, mndx, at, events);
             // corpse--none if hero was inside the monster
             if !wasinside && self.corpse_chance(mon, events) {
-                // not modelled: zombify (M7) and the buried corpse (M6)
+                let zombie = mndx.and_then(|m| zombie_form(&self.ruleset.monsters[m]));
+                self.attack.zombify = self.attack.thrownobj.is_none()
+                    && !self.attack.stoned
+                    && self.uwep().is_none()
+                    && self.zombie_maker(self.player_id)
+                    && zombie.is_some();
+                // not modelled: the buried corpse (M6)
                 self.make_corpse(mon, events);
+                self.attack.zombify = false;
             }
         }
     }
