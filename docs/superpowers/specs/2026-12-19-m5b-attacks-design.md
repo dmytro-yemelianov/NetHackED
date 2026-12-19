@@ -101,8 +101,11 @@ The owner agreed to all nine on 2026-12-19.
 **Calls made at gate 1** (2026-12-19, by the orchestrator, when the cards of wave 2 were written):
 
 15. **One task records the traces of wave 2 (O8)**, before the wave, in lane `oracle`. Each lane would otherwise edit the kit's `record.py`, `orcattack.h` and `rnglog.patch` at once.
-16. **Three pieces of state are added after X1**, each by its card: `PlnMsg::Enum` (U1), `AttackGlobals.off_map` (E1) and a question variant with the stop and resume of a monster's move (C2). No other.
+16. **Four pieces of state are added after X1**: `AttackGlobals.off_map` and `mon_currwep` (X5, at gate 1; see 19), and by their cards `PlnMsg::Enum` (U1) and a question variant with the stop and resume of a monster's move (C2). No other.
 17. **`com_pager` for the common texts is Y1's**, with the lines `angel_cuss` and `demon_cuss` extracted from `dat/quest.lua` by X4. The rest of `questpgr.c` stays M8.
+18. **X5 makes the seams of wave 2 at gate 1** (two fields of `AttackGlobals`, the `off_map` skip in `m_at`, `known_hitum`'s out-parameter, `burnarmor`'s output, the stubs `make_blinded` and `make_confused`, `night` and `noteleport_level` visible, `WIZAPP`, `no_of_wizards` in the loader), so no two lanes of wave 2 change one signature.
+19. **`mon_currwep` is the fourth piece of state of wave 2**; X5 adds it with `off_map`.
+20. **`demon-minion` cannot be staged in C** (no `msummon` path reaches a hostile Angel); C2's minion is tested in the world only. `worm_nomove` likewise (no call in any trace).
 
 ## Goals, non-goals, anti-goals
 
