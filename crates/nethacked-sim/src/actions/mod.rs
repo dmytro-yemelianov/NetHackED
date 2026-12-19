@@ -174,6 +174,7 @@ impl SimulationWorld {
             });
         if moved {
             self.vision_recalc(); // C hack.c:2972
+            self.newsym_monsters_in_view();
         }
         // C hack.c:2708 after the hero's step, cmd.c:3824 after any other command
         // that takes time and is not a kick

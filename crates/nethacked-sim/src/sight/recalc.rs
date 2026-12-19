@@ -39,6 +39,17 @@ impl SimulationWorld {
         // not modelled: notice_all_mons (V2)
     }
 
+    /// C `newsym` of each square the hero's step brings into view
+    /// (`vision_recalc(1)`, hack.c:2972): a monster drawn there as itself has
+    /// been seen (`meverseen`), before the monsters move.
+    // C: vision.c vision_recalc; display.c display_monster
+    pub(crate) fn newsym_monsters_in_view(&mut self) {
+        let (hero, (_, spotted)) = (self.player_id, self.compute_perception());
+        for mon in spotted.into_iter().filter(|&m| m != hero) {
+            self.shows_up(mon);
+        }
+    }
+
     /// What the hero sees from where she is. C redraws each square that
     /// changes, or shows a new side of its wall (`levl[x][y].seenv`); here
     /// the frontends draw the map from the result.
