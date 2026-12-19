@@ -50,6 +50,11 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | S7 | main | Opus | done | 7e8fb926, dbce73a6, c2f287a8, ae099cc7, 9fb72003, 77ca7a37, b14bb73a, 5dbb1558, df5ebacc | GR10-7, -10, -16, -19, F173, F175, F176 fixed; GR10-9 and -18 narrowly (F177 for `say`); F174 was the replays' `mon_moving` (F178); the 16 failures of the wave 2 merge pass; goldens of wave 2 rewritten with each cause proven; gaps F177–F181 to Q1, F2, Z1 |
 | K1 | tools | Sonnet | done | 10cf2d48, a7f69d9b, merge db84ac8c | `gate_metrics.py` reads the one-binary log, the stamps' seconds, prices repairs per finding, a Merges section; `pipeline_metrics.py --by-day`; `check-exception-owners.py` in CI (its baseline routed to Q1 and E2 at the merge, allowlist empty); `.gitattributes` union for the map, `tests/all/main.rs`, `monster_lines.rs`, regen for `golden_determinism.rs`; the stub rule in `brief.py`; merge notes in `docs/workflow.md` |
 | F2 | main | Sonnet | done | 504c06d0, cf1d1e36 | F171, F178, F96 fixed; T23's vision half; `m5b_gate2` replays every `mattacku`, `hitmu`, `mattackm`, `mdamagem` call whole and holds the three cross-lane fights; `losestr` keeps `u.uhppeak` through `setuhpmax` (attrib.c:252); F182 to Q1, T23's rest to Z1 |
+| Gate 2 | main |  | done | tag `m5b-gate-2` = f4aa2c4e; check-all 47 steps; CI 50541807772 green | the review (wf_196b4f9c-621, six areas, reviewer on Opus) runs at f4aa2c4e in `.worktrees/review` |
+| E2 | engulf | Opus | running |  | the hero inside an engulfer; `dosearch0` of a swallowed hero |
+| Q1 | fix | Opus | running |  | the carried findings, F177, F180–F182, the stops routed by K1's check |
+| A1 | agent | Sonnet | running |  | attacks in the API: `stage`, the screen's engulfed hero, worm tail, ray and explosion |
+| Z1, Q2, T3, B1 | | | waiting | | Z1 after E2 and Q1 merge (disk, shared files); Q2 after Q1's commit; T3 and B1 after A1's |
 
 ## Carried into M5b
 
