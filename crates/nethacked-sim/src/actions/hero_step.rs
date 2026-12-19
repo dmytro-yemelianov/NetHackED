@@ -122,6 +122,7 @@ impl SimulationWorld {
         }
         events.extend(self.spring_trap_on_hero(to));
         events.extend(self.leave_shop_unpaid(from, to));
+        self.monster_at_hero_spot(&mut events);
         self.scheduler.hero_act(move_cost);
         events
     }

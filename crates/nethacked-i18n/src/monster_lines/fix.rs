@@ -190,4 +190,80 @@ impl Messages {
             Locale::Uk => "Ваша зосередженість слабне під такою ношею.",
         }
     }
+
+    /// C `spoteffects` (hack.c:3421): "A piercer suddenly drops from the
+    /// ceiling!"
+    pub fn drops_from_ceiling(who: &str, ceiling: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{who} suddenly drops from the {ceiling}!"),
+            Locale::Uk => format!("{who} раптом падає зі стелі ({ceiling})!"),
+        }
+    }
+
+    /// C `spoteffects` (hack.c:3426): "Its blow glances off your helmet."
+    pub fn blow_glances_off(helm: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Its blow glances off your {helm}."),
+            Locale::Uk => format!("Його удар ковзає по вашому {helm}."),
+        }
+    }
+
+    /// The adjective of C `spoteffects`' `x_monnam(.., "falling", ..)`.
+    pub fn falling(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "falling",
+            Locale::Uk => "падаючий",
+        }
+    }
+
+    /// C `spoteffects` (hack.c:3429): "You are almost hit by a falling
+    /// piercer!"
+    pub fn almost_hit_by_falling(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You are almost hit by {what}!"),
+            Locale::Uk => format!("Вас ледь не влучає {what}!"),
+        }
+    }
+
+    /// C `spoteffects` (hack.c:3434): "You are hit by a falling piercer!"
+    pub fn hit_by_falling(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You are hit by {what}!"),
+            Locale::Uk => format!("Вас влучає {what}!"),
+        }
+    }
+
+    /// C `spoteffects` (hack.c:3444): "Your lurker above jumps near you from
+    /// the ceiling."
+    pub fn jumps_near_you(who: &str, ceiling: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{who} jumps near you from the {ceiling}."),
+            Locale::Uk => format!("{who} зістрибує біля вас зі стелі ({ceiling})."),
+        }
+    }
+
+    /// C `spoteffects` (hack.c:3447): "You surprise a trapper!"
+    pub fn you_surprise(whom: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You surprise {whom}!"),
+            Locale::Uk => format!("Ви заскочуєте {whom}!"),
+        }
+    }
+
+    /// "something" of C `spoteffects` (hack.c:3448), the blind hero's.
+    pub fn something(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "something",
+            Locale::Uk => "щось",
+        }
+    }
+
+    /// C `spoteffects` (hack.c:3451): "A lurker above attacks you by
+    /// surprise!"
+    pub fn attacks_by_surprise(who: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{who} attacks you by surprise!"),
+            Locale::Uk => format!("{who} нападає на вас зненацька!"),
+        }
+    }
 }

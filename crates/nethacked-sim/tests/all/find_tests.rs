@@ -176,3 +176,36 @@ fn the_mark_goes_when_nothing_is_there() {
         "{events:?}"
     );
 }
+
+/// C domove_attackmon_at (hack.c:1968): a ceiling hider she does not know
+/// of is not attacked; she walks under it, and spoteffects (hack.c:3417)
+/// has it drop on her or surprise her, then moves it aside.
+#[test]
+fn the_hero_walks_under_a_ceiling_hider_she_does_not_know_of() {
+    for (name, peaceful, line) in [
+        (
+            "rock piercer",
+            false,
+            "A rock piercer suddenly drops from the ceiling!",
+        ),
+        (
+            "lurker above",
+            false,
+            "A lurker above attacks you by surprise!",
+        ),
+        ("lurker above", true, "You surprise a lurker above!"),
+    ] {
+        let mut w = room();
+        let hider = w.spawn_monster_by_name(name, east()).unwrap();
+        let m = &mut w.arena.actors[hider];
+        (m.mon.mundetected, m.is_peaceful, m.speed) = (true, peaceful, 0);
+        let hp = m.hp;
+        let events = w.step_player_action(ActionAst::Move(Direction::East));
+        assert!(said(&events, line), "{name}: {events:?}");
+        assert_eq!(w.hero_coord(), east(), "{name}");
+        let m = &w.arena.actors[hider];
+        assert_ne!(m.coord, east(), "{name}: it moves aside");
+        assert_eq!(m.hp, hp, "{name}: she does not strike it");
+        assert!(!m.mon.mundetected && !m.is_peaceful, "{name}");
+    }
+}

@@ -98,9 +98,8 @@ impl SimulationWorld {
     /// The hero moves into the actor `target_id` at `to`: a safe monster
     /// (a pet or a peaceful one she spots) is passed or swapped with, any
     /// other is attacked ([`Self::do_attack`]) if she knows it is there or it
-    /// hides under something or in water.
-    // not modelled: a ceiling hider she does not know of, which C lets her
-    // walk under (M5b); she attacks it
+    /// hides under something or in water. Under a ceiling hider she does not
+    /// know of she walks on ([`Self::walks_under`]).
     // C: hack.c domove_attackmon_at, domove_swap_with_pet
     fn move_into_actor(
         &mut self,
@@ -111,7 +110,15 @@ impl SimulationWorld {
         move_cost: u32,
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        if self.is_safemon(target_id) {
+        let safe = self.is_safemon(target_id);
+        if self.walks_under(target_id, safe) {
+            if !safe {
+                self.nomul();
+            }
+            self.unmap_invisible(to);
+            return self.move_onto_tile(from, to, door_blocked, move_cost);
+        }
+        if safe {
             let took_time;
             (events, took_time) = self.bump_safemon(target_id, from, to, door_blocked);
             if took_time {

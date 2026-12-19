@@ -165,7 +165,7 @@ const DIRS: [Direction; 8] = [
 // that lives (uhitm.c:625); taking the draw out restores the old values.
 const EXPECTED_RUNS: [u64; 4] = [
     14_051_350_867_706_142_672,
-    2_235_130_543_161_866_381,
+    5_049_473_673_275_495_772,
     16_306_969_994_151_110_507,
     16_989_531_890_973_965_719,
 ];

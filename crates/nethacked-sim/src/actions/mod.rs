@@ -16,6 +16,7 @@ pub mod items;
 pub mod movement;
 pub mod ranged;
 pub mod religion;
+mod spot_monster;
 pub mod stairs;
 pub mod wand;
 pub(crate) mod wand_legacy;
