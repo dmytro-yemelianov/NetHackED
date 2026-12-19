@@ -356,7 +356,6 @@ const OURS: [&str; 22] = [
 /// report of F2 with C's call and the Rust one). Q5 owns "Q5"; a row of
 /// `docs/findings.md` is named by its id.
 const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
-    ("death-growup", 1, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that shoots, mhitm.c:366 (M5b)"),
     ("death-wraith", 6, DiffKind::Draw, "mhitm_knockback", "mdamagem calls mhitm_knockback after its mhitm_adtyping, mhitm.c:1061, which draws rn2(3), uhitm.c:5258; the engine has no knockback (M5b)"),
     ("items-meat-corpse", 1, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
     ("items-meat-cube", 12, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
@@ -364,15 +363,10 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
     ("walk-traps-known", 3, DiffKind::Message, "spider web", "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
-    ("pet-beg", 4, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
     ("pet-crowd", 4, DiffKind::Draw, "no draw left", "the fights of the pets with the grid bug (dog_move, mattackm, M5b): C killed it (mhitm.c), the engine still moves it"),
     ("pet-left", 2, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
-    ("pet-cat", 8, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366, here of pet_ranged_attk (M5b)"),
-    ("pet-dog", 12, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366, here of pet_ranged_attk (M5b)"),
     ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, DiffKind::Draw, "makelevel", "makelevel of the new level (M6)"),
-    ("pet-swap", 5, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
-    ("pet-tame", 1, DiffKind::Mon, "mlstmv", "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)"),
     ("shape-chameleon", 151, DiffKind::Draw, "newcham", "a long worm's tail in newcham (M5b)"),
     ("death-lifesaving", 0, DiffKind::Message, "But wait", "the hero's blow, uhitm (M5b)"),
     ("death-undead", 8, DiffKind::Draw, "exercise", "the hero's blow, uhitm (M5b)"),
@@ -405,6 +399,7 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 "thrwmu" | "m_throw" | "gazemu" | "passive" | "mhitm_knockback" => {
                     "the stubs of mattacku and the hero's blow (M5b)"
                 }
+                "passivemm" => "the passive response of a pet's victim, E1's passivemm (M5b)",
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns

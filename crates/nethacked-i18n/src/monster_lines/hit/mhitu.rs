@@ -70,7 +70,7 @@ pub enum GrabTarget<'a> {
     Tail(&'a MonsterView),
 }
 
-fn his_en(his: MonGender) -> &'static str {
+pub(super) fn his_en(his: MonGender) -> &'static str {
     match his {
         MonGender::Male => "his",
         MonGender::Female => "her",

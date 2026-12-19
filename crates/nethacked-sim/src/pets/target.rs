@@ -297,6 +297,10 @@ impl SimulationWorld {
             // not tell "did not attack" from "attacked and lived"
             MAttk::HIT
         } else {
+            // C aims it at the pet's own square: a slot after the first
+            // finds no target there (dogmove.c:921)
+            self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+            self.attack.notonhead = false;
             let mstatus = self.mattackm(mon, mtarg, events);
             if mstatus.contains(MAttk::AGR_DIED) {
                 return MMove::Died; // shouldn't happen, really
@@ -330,6 +334,11 @@ impl SimulationWorld {
             return false;
         }
         let sees = self.arena.actors[mtarg].mon.mcansee && self.mdat(mtarg).is_some_and(haseyes);
-        sees && self.mattackm(mtarg, mon, events).contains(MAttk::DEF_DIED)
+        if !sees {
+            return false;
+        }
+        self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+        self.attack.notonhead = false;
+        self.mattackm(mtarg, mon, events).contains(MAttk::DEF_DIED)
     }
 }

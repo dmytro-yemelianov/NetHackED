@@ -60,8 +60,8 @@ const STOPS: [(&str, usize, &str); 4] = [
     ),
     (
         "pet-swap",
-        5,
-        "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)",
+        7,
+        "passivemm of the pet's victim, E1's stub (mattackm agrees, F99)",
     ),
 ];
 

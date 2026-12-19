@@ -132,7 +132,9 @@ impl SimulationWorld {
     ) -> Option<MMove> {
         let mon = step.mon;
         if is_covetous(ptr) {
-            if let Some(intruder) = self.intruder(mon) {
+            if let Some((intruder, goal)) = self.intruder(mon) {
+                self.attack.bhitpos = Some(goal);
+                self.attack.notonhead = self.arena.actors[intruder].coord != goal;
                 let status = self.mattackm(mon, intruder, events);
                 return Some(if status.contains(MAttk::AGR_DIED) {
                     MMove::Died
@@ -168,13 +170,13 @@ impl SimulationWorld {
     }
 
     /// The monster on the object that `mon` covets, or with it, if it is
-    /// next to `mon`.
+    /// next to `mon`, and its square.
     // C: monmove.c m_move
-    fn intruder(&self, mon: ActorId) -> Option<ActorId> {
+    fn intruder(&self, mon: ActorId) -> Option<(ActorId, Coord)> {
         let m = &self.arena.actors[mon];
         let goal = isok(i32::from(m.mon.mgoal.x), i32::from(m.mon.mgoal.y))?;
         let intruder = self.m_at(goal).filter(|i| *i != mon)?;
-        (dist2(m.coord, goal) <= 2).then_some(intruder)
+        (dist2(m.coord, goal) <= 2).then_some((intruder, goal))
     }
 
     /// Where an ordinary monster goes: to or from where it takes the hero to
@@ -418,6 +420,8 @@ impl SimulationWorld {
         let Some(mtmp2) = self.m_at(c) else {
             return MMove::Done;
         };
+        self.attack.bhitpos = Some(c);
+        self.attack.notonhead = self.arena.actors[mtmp2].coord != c;
         let mstatus = self.mattackm(mon, mtmp2, events);
         let dead = self.arena.actors.get(mon).is_none_or(|m| m.is_dead);
         if mstatus.contains(MAttk::AGR_DIED) || dead {
@@ -428,6 +432,8 @@ impl SimulationWorld {
             let movement = &mut self.arena.actors[mtmp2].movement;
             *movement = movement.saturating_sub(NORMAL_SPEED);
             // the return attack: here mon is the defender
+            self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+            self.attack.notonhead = false;
             let mstatus = self.mattackm(mtmp2, mon, events);
             if mstatus.contains(MAttk::DEF_DIED) {
                 return MMove::Died;

@@ -32,6 +32,9 @@ impl SimulationWorld {
         if after {
             return Some(MMove::Nothing); // hit only once each move
         }
+        self.attack.bhitpos = Some(n);
+        // a long worm's tail is not its head
+        self.attack.notonhead = self.arena.actors[mtmp2].coord != n;
         let mstatus = self.mattackm(mon, mtmp2, events);
         if mstatus.contains(MAttk::AGR_DIED) {
             return Some(MMove::Died); // the pet died
@@ -46,6 +49,8 @@ impl SimulationWorld {
             && self.monnear(mtmp2, pc)
         {
             // long worms hit on their tail: monnear
+            self.attack.bhitpos = Some(pc);
+            self.attack.notonhead = false;
             let back = self.mattackm(mtmp2, mon, events); // the return attack
             if back.contains(MAttk::DEF_DIED) {
                 return Some(MMove::Died);

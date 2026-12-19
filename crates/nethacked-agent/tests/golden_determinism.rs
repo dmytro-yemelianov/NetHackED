@@ -157,7 +157,7 @@ const DIRS: [Direction; 8] = [
 // of two corpses it took the one in the higher arena slot, which a reused
 // slot made the older one (first case: turn 150, (48,8), seed 2).
 const EXPECTED_RUNS: [u64; 4] = [
-    4_047_759_060_051_532_924,
+    12_580_168_275_574_068_083,
     6_162_682_072_680_020_490,
     7_719_459_592_901_940_340,
     5_495_439_461_759_604_591,
@@ -170,15 +170,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    12_613_384_354_996_769_767,
+    14_752_293_780_630_155_441,
     9_240_058_882_522_226_163,
-    4_635_892_578_521_911_826,
-    3_653_801_797_092_629_313,
-    1_739_081_707_872_290_298,
+    7_086_108_531_619_791_958,
+    9_329_507_211_566_553_225,
+    14_806_652_997_907_354_004,
     10_596_443_596_296_096_192,
-    1_810_974_689_095_747_295,
+    7_765_695_149_057_606_643,
     7_942_915_139_993_059_329,
-    1_104_934_620_652_149_228,
+    6_004_789_018_859_409_044,
 ];
 
 #[test]
@@ -284,9 +284,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    10_974_731_289_763_450_743,
-    7_786_104_698_836_134_212,
-    10_845_128_681_140_336_944,
+    9_258_612_988_495_230_559,
+    9_741_235_555_972_328_669,
+    12_600_679_908_368_945_897,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

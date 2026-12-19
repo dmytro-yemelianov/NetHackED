@@ -74,6 +74,7 @@ mod m5b_globals;
 mod m5b_seams;
 mod makemon_tests;
 mod map_object_tests;
+mod mattackm_tests;
 mod mattacku_tests;
 mod mgear_tests;
 mod mkobj_tests;

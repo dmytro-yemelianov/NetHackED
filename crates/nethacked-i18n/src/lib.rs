@@ -40,7 +40,7 @@ pub use monster_lines::{
 };
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
 pub use monster_lines::{
-    Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, Smile, SwingVerb, WildMiss,
+    Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};

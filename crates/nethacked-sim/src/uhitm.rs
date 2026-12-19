@@ -62,10 +62,14 @@ impl SimulationWorld {
         attacker_id: ActorId,
         defender_id: ActorId,
     ) -> Vec<GameEvent> {
-        if attacker_id != self.player_id {
-            return self.resolve_monster_attacks(attacker_id, defender_id).0;
-        }
         let mut events = Vec::new();
+        if attacker_id != self.player_id {
+            // C mattackm's caller aims it at the defender's square (fightm)
+            self.attack.bhitpos = self.arena.actors.get(defender_id).map(|d| d.coord);
+            self.attack.notonhead = false;
+            self.mattackm(attacker_id, defender_id, &mut events);
+            return events;
+        }
         // C do_attack (uhitm.c:536-537), which runs before hitum
         if self.worn().twoweap() && !self.can_twoweapon(&mut events) {
             self.untwoweapon(&mut events);

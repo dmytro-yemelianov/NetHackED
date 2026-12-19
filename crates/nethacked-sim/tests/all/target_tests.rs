@@ -248,11 +248,13 @@ fn a_hungry_pet_attacks_from_afar_one_time_in_five() {
     let jackal = foe(&mut w, M::JACKAL, at(11, 8), 0, 7);
     let hungrytime = w.arena.actors[dog].mon.edog.as_ref().unwrap().hungrytime;
     let shoot = |w: &mut SimulationWorld, tape: Vec<Draw>| {
-        w.take_entered_stubs();
+        // mattackm marks the pet as moved this turn (mhitm.c:366)
+        let now = w.scheduler.turn as i64;
+        w.arena.actors[dog].mon.mlstmv = now - 1;
         w.attach_tape(tape);
         let r = w.pet_ranged_attk(dog, false, &mut Vec::new());
         assert_eq!(w.tape_left(), 0);
-        (r, w.take_entered_stubs().contains(&"mattackm"))
+        (r, w.arena.actors[dog].mon.mlstmv == now)
     };
     let hungry = |r: i64| draw("rn2", 5, r, "pet_ranged_attk dogmove.c:907");
     // hungry: moves > hungrytime + DOG_HUNGRY (300)

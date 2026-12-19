@@ -62,19 +62,22 @@ impl SimulationWorld {
         MAttk::HIT
     }
 
-    /// C `passivemm(magr, mdef, mhitb, mdead, mwep)` (mhitm.c). Stub (E1): a miss.
+    /// C `passivemm(magr, mdef, mhitb, mdead, mwep)` (mhitm.c). Stub (E1):
+    /// `mdead | mhit`, as C answers for a defender with no passive attack
+    /// (mhitm.c:1317-1319).
     // C: mhitm.c passivemm
     pub fn passivemm(
         &mut self,
         _magr: ActorId,
         _mdef: ActorId,
-        _mhitb: bool,
-        _mdead: i32,
+        mhitb: bool,
+        mdead: i32,
         _mwep: Option<ItemId>,
         _events: &mut Vec<GameEvent>,
     ) -> MAttk {
         self.entered_stub("passivemm");
-        MAttk::MISS
+        let mhit = if mhitb { MAttk::HIT } else { MAttk::MISS };
+        MAttk(mdead as u32) | mhit
     }
 
     /// C `passive(mon, weapon, mhitb, malive, aatyp, wep_was_destroyed)` (uhitm.c). Stub (E1): 0.
