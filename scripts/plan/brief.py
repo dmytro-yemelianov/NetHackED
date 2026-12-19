@@ -353,6 +353,9 @@ def main():
     w("- No save migration.")
     w("- If goldens move, run `python3 scripts/update-goldens.py` and prove the cause by reverting the change that moved them.")
     w("- Batch rhythm: after each card, run the touched crates' tests, `cargo fmt` and `cargo clippy -p <crate> --all-targets -- -D warnings`, then commit. "
+      "Before the report, run the three quick checks that need no build: `python3 scripts/find-data-copies.py --check`, "
+      "`python3 scripts/find-name-tests.py --check` (where C itself tests a text, a `// typed:` marker names the C line) and "
+      "`python3 scripts/tests/test_c_rust_map.py` (a moved function moves its map entry). "
       "The batch ends with the last commit and the report. Do not run `scripts/check-lane.sh`: the orchestrator runs it on your commit and sends you what fails, if anything; `check-all.sh` runs on the merged tree at the gate. "
       "After any merge, run `scripts/regen-generated.sh`. No command may run longer than five minutes in the foreground.")
     w("- Stop only what you started, by its task id (TaskStop) or its PID. Never `pkill`, `killall` or a kill by name or pattern: "
