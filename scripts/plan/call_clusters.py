@@ -55,7 +55,7 @@ DIMS = ("functions", "lines", "draws", "messages")
 CAPPED = ("functions", "lines")
 ENGINE_LANES = {"sim", "weapons", "ident", "names", "grammar", "mkobj", "stacks", "wish", "invent",
                 "sight", "walk", "create", "gear", "turn", "death", "pets", "travel", "hit", "damage", "grab",
-                "ray", "throw", "engulf", "muse", "misc", "cast", "wizard", "fix"}
+                "ray", "throw", "engulf", "muse", "misc", "cast", "wizard", "fix", "integ"}
 # Lanes whose tasks are no engine slices (frontends, tools, the agent API, the oracle). A lane in neither
 # set that names C functions makes `check_lanes` stop: add the lane to one of the two sets.
 OTHER_LANES = {"oracle", "agent", "terminal", "browser", "tools"}

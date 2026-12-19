@@ -14,7 +14,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ### Slice size
 
-Each engine slice (lanes `cast`, `create`, `damage`, `death`, `engulf`, `fix`, `gear`, `grab`, `grammar`, `hit`, `ident`, `invent`, `misc`, `mkobj`, `muse`, `names`, `pets`, `ray`, `sight`, `sim`, `stacks`, `throw`, `travel`, `turn`, `walk`, `weapons`, `wish` and `wizard`) of the M2, M3, M4, M5A and M5B plans, measured over the mechanics functions it names for a card or a sheet; for a task with a **Ports** line, over exactly the functions on it, read from the C source as well as the index, C lines as `end - line + 1`. Left out, as they port no mechanics: M3 X0, M4 X0, X1, X2 and X3, M5A X0, X1 and X2 and M5B X0, X1 and X2. 
+Each engine slice (lanes `cast`, `create`, `damage`, `death`, `engulf`, `fix`, `gear`, `grab`, `grammar`, `hit`, `ident`, `integ`, `invent`, `misc`, `mkobj`, `muse`, `names`, `pets`, `ray`, `sight`, `sim`, `stacks`, `throw`, `travel`, `turn`, `walk`, `weapons`, `wish` and `wizard`) of the M2, M3, M4, M5A and M5B plans, measured over the mechanics functions it names for a card or a sheet; for a task with a **Ports** line, over exactly the functions on it, read from the C source as well as the index, C lines as `end - line + 1`. Left out, as they port no mechanics: M3 X0, M4 X0, X1, X2 and X3, M5A X0, X1 and X2 and M5B X0, X1 and X2. 
 
 | Plan | Slice | Functions | C lines | Draws | Messages |
 |---|---|---:|---:|---:|---:|
