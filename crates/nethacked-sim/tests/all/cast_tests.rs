@@ -27,14 +27,12 @@ const CAST_TRACES: [&str; 5] = [
     "cast-lich-far",
 ];
 
-/// The two calls that differ for want of other lanes' parts: the name of an
-/// aligned priest (C `priestname`, "the priest of Odin", not modelled, M5c),
-/// and `obfree`'s `find_ac` (mgear/meal.rs, world.rs
-/// `remove_destroyed_item_equipment`), which C leaves to allmain.c:453 after
-/// destroy_arm has destroyed a worn shield.
+/// The call that differs for want of another lane's part: the name of an
+/// aligned priest (C `priestname`, "the priest of Odin", not modelled, M5c).
 fn known(name: &str, d: &CallDiff) -> bool {
     let text = |k: &str| d.diffs.iter().all(|x| x.text.contains(k));
-    (name == "cast-priest" && text("priest of Odin")) || (name == "cast-lich" && text("hero ac"))
+    // the priest's name (M5c)
+    name == "cast-priest" && text("priest of Odin")
 }
 
 #[test]
