@@ -9,9 +9,10 @@ use nethacked_data::roles::{race_stats, role_stats, RaceStats, RoleStats};
 use nethacked_types::{AttackType, DamageType};
 use serde::{Deserialize, Serialize};
 
-use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::world::{say, SimulationWorld};
+use crate::world::SimulationWorld;
+
+mod poison;
 
 /// C `A_STR` .. `A_CHA` indices.
 pub const A_STR: usize = 0;
@@ -287,56 +288,6 @@ impl SimulationWorld {
         self.progress.attr_exercise[i]
     }
 
-    /// C `poisoned(reason, typ, pkiller, 30, FALSE)` (attrib.c:317) for a
-    /// monster's poisonous hit. Returns `true` if the poison killed the hero.
-    pub(crate) fn poisoned(
-        &mut self,
-        reason: &str,
-        typ: usize,
-        pkiller: &str,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        if reason != "blast" && !reason.contains("poison") {
-            say(events, &format!("{reason} was poisoned!"));
-        }
-        if self.poison_resistance() {
-            say(events, "The poison doesn't seem to affect you.");
-            return false;
-        }
-        let i = self.rn2(30);
-        if i == 0 && typ != A_CHA {
-            let loss: u32 = 6 + self.d(4, 6); // attrib.c:364
-            let hp = self.arena.actors.get(self.player_id).map_or(0, |p| p.hp);
-            if hp <= loss {
-                say(events, "The poison was deadly...");
-                return self.poisoned_to_death(pkiller, events);
-            }
-            let level = self.hero_level();
-            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                p.max_hp = p.max_hp.saturating_sub(loss / 2).max(level.max(3));
-                p.hp = p.hp.saturating_sub(loss).min(p.max_hp).max(1);
-            }
-            let loss = if typ != A_CON { -1 } else { -3 };
-            if self.adjattrib_into(Attr::Con, loss, 1, events) {
-                say(events, poison_tell(A_CON));
-            }
-            if typ != A_CON && self.adjattrib_into(Attr::ALL[typ], -3, 1, events) {
-                say(events, poison_tell(typ));
-            }
-        } else if i > 5 {
-            let loss = 6 + self.rn2(10); // rn1(10, 6)
-            if self.losehp(loss as i32, self.poison_killer(pkiller), events) {
-                return true;
-            }
-        } else {
-            let loss = self.d(2, 2) as i32; // attrib.c:395
-            if self.adjattrib_into(Attr::ALL[typ], -loss, 1, events) {
-                say(events, poison_tell(typ));
-            }
-        }
-        false
-    }
-
     /// Experience for the hero killing `victim` (C `xkilled` -> `experience`),
     /// of whose species `nk` have died.
     pub(crate) fn award_kill_experience(
@@ -400,18 +351,6 @@ fn repeated_kill(mut tmp: u64, mut nk: u32) -> u64 {
         i += 1;
     }
     tmp
-}
-
-/// C `poiseff[]` (attrib.c:283).
-fn poison_tell(typ: usize) -> &'static str {
-    match typ {
-        0 => "You feel weaker!",
-        1 => "Your brain is on fire!",
-        2 => "Your judgement is impaired!",
-        3 => "Your muscles won't obey you!",
-        4 => "You feel very sick!",
-        _ => "You break out in hives!",
-    }
 }
 
 #[cfg(test)]

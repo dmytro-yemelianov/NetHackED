@@ -245,7 +245,7 @@ attrcurse = { rust = "self.attrcurse(events)", seen = "crates/nethacked-sim/src/
 breamm = { rust = "self.breamm({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/ray.rs breamm" }
 breamu = { rust = "self.breamu({0}, {1}, events)", seen = "crates/nethacked-sim/src/ray.rs breamu" }
 burn_away_slime = { rust = "self.burn_away_slime(events)", seen = "crates/nethacked-sim/src/afflict.rs burn_away_slime" }
-burnarmor = { rust = "self.burnarmor({0})", seen = "crates/nethacked-sim/src/elements.rs burnarmor" }
+burnarmor = { rust = "self.burnarmor({0}, events)", seen = "crates/nethacked-sim/src/elements.rs burnarmor" }
 buzz = { rust = "self.buzz({0}, {1}, {2}, {3}, {4}, events)", seen = "crates/nethacked-sim/src/ray.rs buzz" }
 buzzmu = { rust = "self.buzzmu({0}, {1}, events)", seen = "crates/nethacked-sim/src/mcastu.rs buzzmu" }
 castmu = { rust = "self.castmu({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/mcastu.rs castmu" }
