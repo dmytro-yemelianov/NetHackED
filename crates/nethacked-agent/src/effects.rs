@@ -20,6 +20,16 @@ pub enum ScreenEffect {
     Ray { squares: Vec<(Coord, Cell)> },
 }
 
+impl ScreenEffect {
+    /// The squares of the effect in the order they are drawn, each with its
+    /// cell: a frontend draws an effect by this, not by its variant.
+    pub fn squares(&self) -> &[(Coord, Cell)] {
+        match self {
+            ScreenEffect::Ray { squares } => squares,
+        }
+    }
+}
+
 /// C `zapcolors[]` (display.c:2664), from `enum zap_colors` (display.h:280):
 /// missile, fire, frost, sleep, death, lightning, poison gas, acid.
 fn zap_color(beam: u8) -> u8 {

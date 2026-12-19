@@ -127,6 +127,7 @@ fn render_at(
     let world = session.world();
     draw_top(stdout, (ox, oy), width, world, top, seed)?;
     draw_map(stdout, &session.screen(), (ox, oy), (width, height), cursor)?;
+    draw_effects(stdout, &session.effects(), (ox, oy), (width, height))?;
     let lines = session.status_lines(
         width as usize,
         SHOW_TIME.load(Ordering::Relaxed),
@@ -196,6 +197,28 @@ fn draw_map(
             queue!(
                 stdout,
                 PrintStyledContent(StyledContent::new(style, cell.ch))
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// What the last step drew over the map for a moment (a ray's path), square
+/// by square in order, over the map cells already drawn.
+pub(crate) fn draw_effects(
+    stdout: &mut impl Write,
+    effects: &[nethacked_agent::effects::ScreenEffect],
+    (ox, oy): (u16, u16),
+    (width, height): (u16, u16),
+) -> io::Result<()> {
+    let map_rows = usize::from(height).saturating_sub(1).min(22);
+    for (at, cell) in effects.iter().flat_map(|e| e.squares()) {
+        let (x, y) = (at.x, at.y);
+        if x < usize::from(width) && y < map_rows {
+            queue!(
+                stdout,
+                MoveTo(ox + x as u16, oy + 1 + y as u16),
+                PrintStyledContent(StyledContent::new(style_for(cell), cell.ch))
             )?;
         }
     }
