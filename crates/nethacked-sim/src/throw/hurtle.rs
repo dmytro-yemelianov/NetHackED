@@ -86,8 +86,9 @@ impl SimulationWorld {
             return; // paranoia
         }
         self.nomul_wake(range.max(0) as u32, false);
-        // not modelled: multi_reason "moving through the air", which the
-        // engine does not name
+        // C's multi_reason "moving through the air", which the engine does
+        // not name
+        self.moveloop.multi_reason = None;
         self.moveloop.nomovemsg = Some(NoMoveMsg::Silent); // it just happens
         if verbose {
             say(events, Messages::hurtle_away(range > 1, self.locale));
