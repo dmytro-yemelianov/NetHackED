@@ -47,6 +47,26 @@ fn polyself(row: &MhitmRow) -> bool {
     row.handler == "poly" && row.branch == "mvh" && !row.mc && !row.resist
 }
 
+/// The row up to the first draw of `polyself` (polyself.c:490) and no further
+/// (GR10-4): C's draws, lines and state after it are `polyself`'s own. What
+/// stays is the negation draw (uhitm.c:87), the "hits!" line and the
+/// metamorphosis line (mhitm.c:1135), each compared as for any row.
+fn up_to_polyself(row: &MhitmRow) -> MhitmRow {
+    let mut row = row.clone();
+    let stop = row
+        .draws
+        .iter()
+        .position(|d| d.site.starts_with("polyself polyself.c:490 "));
+    row.draws.truncate(stop.expect("polyself draws"));
+    let last = row
+        .msgs
+        .iter()
+        .position(|m| m.starts_with("You are subjected"));
+    row.msgs.truncate(last.expect("the metamorphosis line") + 1);
+    (row.changed, row.cleaned) = (Vec::new(), Vec::new());
+    row
+}
+
 fn touch_type(handler: &str) -> Option<DamageType> {
     Some(match handler {
         "tlpt" => DamageType::Teleport,
@@ -84,6 +104,9 @@ fn the_mhitm_rows_of_the_ten_touches_agree_with_c() {
         }
         // the rows' draws carry C's draw number before the function
         let mut row = row.clone();
+        if polyself(&row) {
+            row = up_to_polyself(&row);
+        }
         for d in &mut row.draws {
             d.func = d.func.rsplit(' ').next().unwrap_or_default().to_string();
         }
@@ -101,9 +124,7 @@ fn the_mhitm_rows_of_the_ten_touches_agree_with_c() {
             w.arena.actors[mon].mon.minvis = minvis;
             (mhm, events)
         });
-        if polyself(&row) {
-            println!("{what}: on into polyself (M7)");
-        } else if !report.differed.is_empty() {
+        if !report.differed.is_empty() {
             failed.push(format!("{what}: {}", report.summary()));
         }
         replayed.insert(format!("{} {}", row.handler, row.branch));

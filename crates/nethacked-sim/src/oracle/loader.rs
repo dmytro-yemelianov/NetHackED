@@ -37,6 +37,8 @@ pub struct Loader {
     risings: Vec<Rising>,
     /// `level floor`: the `o_id` of the floor's objects in `fobj`'s order.
     pub(super) floor: Vec<i64>,
+    /// The trace is of O7's kind: a missing `timers` means C has none.
+    pub(super) timers: bool,
 }
 
 fn role(word: &str) -> RoleId {
@@ -93,9 +95,9 @@ impl Loader {
     /// A loader over the bare world of the trace's header.
     pub fn new(t: &Trace) -> Self {
         let risings = risings(t);
-        super::objects::set_timers_recorded(super::objects::timers_recorded(t));
         Self {
             risings,
+            timers: super::objects::timers_recorded(t),
             ..Self::over(bare_world(t))
         }
     }
@@ -113,6 +115,7 @@ impl Loader {
             rows: HashMap::new(),
             risings: Vec::new(),
             floor: Vec::new(),
+            timers: false,
         }
     }
 
@@ -128,6 +131,8 @@ impl Loader {
     ///
     /// Panics on a field it does not know, so that nothing is dropped silently.
     pub fn apply(&mut self, line: &StateLine) {
+        let marked = self.marked(line);
+        let line = &marked;
         match line.tag.as_str() {
             "level" => self.level_line(line),
             "sq" => self.sq_line(line),
@@ -138,6 +143,16 @@ impl Loader {
             "call" | "poss" | "ret" => {}
             other => panic!("not a state tag: {other}"),
         }
+    }
+
+    /// `line` as this loader wants it compared: in a trace of O7's kind each
+    /// object has its `timers` (F151); the rule is the loaded trace's.
+    pub fn marked(&self, line: &StateLine) -> StateLine {
+        let mut marked = line.clone();
+        if self.timers {
+            super::objects::mark_timers(&mut marked.fields);
+        }
+        marked
     }
 
     /// Applies a `State` event of a trace.

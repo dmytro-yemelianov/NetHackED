@@ -8,12 +8,9 @@ use nethacked_data::{ItemKindId as K, ObjIdx, WornMask};
 use nethacked_types::{Buc, ItemClass};
 use serde_json::{Map, Value};
 
+use super::state::Fields;
 use super::{Trace, TraceEvent};
 use crate::world::SimulationWorld;
-
-thread_local! {
-    static TIMERS_RECORDED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-}
 
 /// Whether the trace comes from the kit of O7, which writes `timers` for every
 /// object that has one (oraclestate.h `orc_obj`, under `o->timed`): its hero
@@ -25,11 +22,26 @@ pub fn timers_recorded(t: &Trace) -> bool {
     })
 }
 
-/// Chooses the rule of `timers` for the comparisons that follow on this
-/// thread: a loader does it when it is made from a trace, the replay of a
-/// `mhitm` row (kit of O7) does it for itself.
-pub(super) fn set_timers_recorded(on: bool) {
-    TIMERS_RECORDED.with(|c| c.set(on));
+/// Makes the rule of `timers` part of the wanted lines of a trace of O7's kind
+/// (GR9-19, F151): there a missing key means C has no timer, so each object of
+/// a pack, a pile or a `minvent` that lacks the key gets the empty list, which
+/// [`compare_object`] compares with the engine's timers. The rule belongs to the
+/// loaded trace and to nothing else.
+pub(super) fn mark_timers(fields: &mut Fields) {
+    for key in ["pack", "minvent", "pile"] {
+        mark_list(fields.get_mut(key));
+    }
+}
+
+fn mark_list(list: Option<&mut Value>) {
+    let Some(Value::Array(list)) = list else {
+        return;
+    };
+    for o in list.iter_mut().filter_map(Value::as_object_mut) {
+        o.entry("timers")
+            .or_insert_with(|| Value::Array(Vec::new()));
+        mark_list(o.get_mut("contents"));
+    }
 }
 
 /// The fields of an object the engine cannot hold: they are neither applied
@@ -405,15 +417,19 @@ fn compare_object(got: &Value, want: &Value, path: &str) -> Vec<String> {
     let kind = kind_of(num(w, "otyp"));
     let mut out = Vec::new();
     let mut keys: BTreeSet<&String> = g.keys().chain(w.keys()).collect();
-    // `timers` only where the trace has them, or whatever the trace, where it is of
-    // O7's kind (GR9-19): there the key is missing exactly when C has no timer, so a
-    // timer the engine alone has is reported. An older trace lacks the key always.
-    let timers = w.contains_key("timers") || TIMERS_RECORDED.with(|c| c.get());
+    // `timers` only where the trace has them: a trace of O7's kind has the key on
+    // every object ([`mark_timers`]), so a timer the engine alone has is reported.
+    // An older trace lacks the key always.
+    let timers = w.contains_key("timers");
     keys.retain(|k| !SKIPPED_OBJ_FIELDS.contains(&k.as_str()) && k.as_str() != "contents");
     keys.retain(|k| timers || k.as_str() != "timers");
     for k in keys {
         let skip = k.as_str() == "corpsenm" && !has_species(kind);
-        if !skip && g.get(k).unwrap_or(&Value::from(0)) != w.get(k).unwrap_or(&Value::from(0)) {
+        let none = |o: &Map<String, Value>| match o.get(k) {
+            Some(Value::Array(a)) if a.is_empty() => Value::from(0),
+            other => other.cloned().unwrap_or(Value::from(0)),
+        };
+        if !skip && none(g) != none(w) {
             out.push(format!("{path}.{k}"));
         }
     }
