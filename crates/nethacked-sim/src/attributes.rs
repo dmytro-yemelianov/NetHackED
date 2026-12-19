@@ -297,8 +297,8 @@ impl SimulationWorld {
     }
 
     /// C `restore_attrib`: count down each temporary change (`ATIME`) and
-    /// step `ATEMP` back toward its resting value (-1 for Str while Weak,
-    /// else 0; wounded legs are not modelled). Not called each turn (C does
+    /// step `ATEMP` back toward its resting value (-1 for Str while Weak
+    /// and for Dex on wounded legs, else 0). Not called each turn (C does
     /// not either).
     // C: attrib.c restore_attrib
     pub fn restore_attrib(&mut self) -> Vec<GameEvent> {
@@ -306,7 +306,8 @@ impl SimulationWorld {
         let mut changed = false;
         for i in 0..6 {
             let weak = i == Attr::Str.index() && self.hero_is_weak();
-            let equilibrium = if weak { -1 } else { 0 };
+            let lame = i == Attr::Dex.index() && self.wounded_legs();
+            let equilibrium = if weak || lame { -1 } else { 0 };
             let p = &mut self.progress;
             if p.atemp[i] != equilibrium && p.atime[i] != 0 {
                 p.atime[i] -= 1;

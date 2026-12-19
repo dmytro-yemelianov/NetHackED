@@ -323,6 +323,17 @@ impl Messages {
         }
     }
 
+    /// C `heal_legs` (do.c:2468): "Your %s %s better.", the legs when both
+    /// were wounded.
+    pub fn legs_feel_better(both: bool, locale: Locale) -> &'static str {
+        match (locale, both) {
+            (Locale::En, true) => "Your legs feel better.",
+            (Locale::En, false) => "Your leg feels better.",
+            (Locale::Uk, true) => "Вашим ногам краще.",
+            (Locale::Uk, false) => "Вашій нозі краще.",
+        }
+    }
+
     /// C `mhitm_ad_pest` (uhitm.c:3822): "%s reaches out, and you feel
     /// fever and chills.".
     pub fn fever_and_chills(who: &str, locale: Locale) -> String {

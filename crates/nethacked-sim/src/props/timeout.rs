@@ -137,9 +137,13 @@ impl SimulationWorld {
             Prop::Stoned => self.stoned_timed_out(events),
             Prop::Slimed => self.slimed_to_death(events),
             Prop::Sick => self.sick_timed_out(events),
+            Prop::WoundedLegs => {
+                self.heal_legs(0, events);
+                self.stop_occupation(events);
+            }
             // not modelled: VOMITING, CONFUSION, STUNNED,
             // BLINDED and HALLUC (the afflictions keep those timers; M7), DEAF,
-            // INVIS, WOUNDED_LEGS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
+            // INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
             // WWALKING, DISPLACED, WARN_OF_MON, PASSES_WALLS, MAGICAL_BREATHING,
             // DETECT_MONSTERS, GLIB and PROT_FROM_SHAPE_CHANGERS (M4-M7).
             _ => {}

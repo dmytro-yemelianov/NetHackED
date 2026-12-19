@@ -221,6 +221,9 @@ fn apply_props(w: &mut SimulationWorld, list: &[Value]) {
         let words = w.hero_props.get_mut(p);
         (words.extrinsic, words.blocked, words.intrinsic) = (n(1) as u32, n(2) as u32, n(3) as u32);
     }
+    // the lines record no u.atemp: C's ATEMP(A_DEX) is -1 while the legs are
+    // wounded and 0 else (do.c set_wounded_legs, heal_legs; attrib.c:465)
+    w.progress.atemp[crate::progress::A_DEX] = -i32::from(w.wounded_legs());
 }
 
 fn apply_role(w: &mut SimulationWorld, mnum: i64) {
