@@ -34,7 +34,7 @@ impl SimulationWorld {
 
     /// C `mcould_eat_tin(mon)`: it has something to open a tin with.
     // C: muse.c mcould_eat_tin
-    fn mcould_eat_tin(&self, mon: ActorId) -> bool {
+    pub(crate) fn mcould_eat_tin(&self, mon: ActorId) -> bool {
         // monkeys who steal tins cannot open them
         if self.mdat(mon).is_none_or(is_animal) {
             return false;

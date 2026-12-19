@@ -162,7 +162,7 @@ impl SimulationWorld {
     /// C `mcureblindness(mon, verbos)`: `mon` sees again. `verbos` is
     /// `canseemon(mon)`.
     // C: muse.c mcureblindness
-    fn mcureblindness(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn mcureblindness(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let m = &mut self.arena.actors[mon].mon;
         if m.mcansee {
             return;

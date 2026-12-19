@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 681 | 392 |
+| all | 5099 | 1661 | 688 | 400 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 120 | 61 |
 | hero | 229 | 90 | 28 | 19 |
 | interface | 1620 | 233 | 52 | 28 |
-| items | 1303 | 541 | 250 | 139 |
+| items | 1303 | 541 | 254 | 139 |
 | levelgen | 586 | 122 | 8 | 5 |
-| monsters | 462 | 184 | 145 | 97 |
-| world | 648 | 322 | 78 | 43 |
+| monsters | 462 | 184 | 147 | 104 |
+| world | 648 | 322 | 79 | 44 |
 
 ## By file
 
@@ -92,8 +92,8 @@ Referenced is not the same as ported exactly.
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
 | mthrowu.c | combat | 28 | 16 | 15 | 8 |
-| muse.c | monsters | 44 | 25 | 20 | 6 |
-| music.c | items | 14 | 9 | 0 | 0 |
+| muse.c | monsters | 44 | 25 | 22 | 13 |
+| music.c | items | 14 | 9 | 1 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
 | nhlua.c | levelgen | 98 | 9 | 0 | 0 |
@@ -111,7 +111,7 @@ Referenced is not the same as ported exactly.
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
 | questpgr.c | hero | 21 | 3 | 0 | 0 |
-| read.c | items | 62 | 39 | 13 | 9 |
+| read.c | items | 62 | 39 | 15 | 9 |
 | rect.c | levelgen | 10 | 1 | 0 | 0 |
 | region.c | world | 33 | 6 | 0 | 0 |
 | report.c | interface | 10 | 1 | 0 | 0 |
@@ -136,7 +136,7 @@ Referenced is not the same as ported exactly.
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
-| teleport.c | world | 37 | 23 | 11 | 8 |
+| teleport.c | world | 37 | 23 | 12 | 9 |
 | timeout.c | world | 54 | 19 | 11 | 3 |
 | topten.c | interface | 24 | 2 | 1 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
@@ -156,7 +156,7 @@ Referenced is not the same as ported exactly.
 | worm.c | combat | 27 | 3 | 3 | 0 |
 | worn.c | items | 27 | 3 | 3 | 3 |
 | write.c | items | 4 | 1 | 0 | 0 |
-| zap.c | items | 85 | 53 | 29 | 16 |
+| zap.c | items | 85 | 53 | 30 | 16 |
 
 ## Regex-fallback files
 

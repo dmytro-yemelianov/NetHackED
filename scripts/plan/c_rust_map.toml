@@ -335,7 +335,7 @@ mon_poly = { rust = "self.mon_poly({0}, {1}, {2}, events)", seen = "crates/netha
 mon_to_stone = { rust = "self.mon_to_stone({0}, events)", seen = "crates/nethacked-sim/src/afflict/stone.rs mon_to_stone" }
 monster_census = { rust = "self.monster_census({0})", seen = "crates/nethacked-sim/src/minion.rs monster_census" }
 monstone = { rust = "self.monstone({0}, events)", seen = "crates/nethacked-sim/src/afflict.rs monstone" }
-mplayhorn = { rust = "self.mplayhorn({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs mplayhorn" }
+mplayhorn = { rust = "self.mplayhorn({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/muse/precheck.rs mplayhorn" }
 mquaffmsg = { rust = "self.mquaffmsg({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs mquaffmsg" }
 mreadmsg = { rust = "self.mreadmsg({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs mreadmsg" }
 msummon = { rust = "self.msummon({0}, events)", seen = "crates/nethacked-sim/src/minion.rs msummon" }
@@ -373,7 +373,7 @@ u_teleport_mon = { rust = "self.u_teleport_mon({0}, {1}, events)", seen = "crate
 ureflects = { rust = "self.ureflects({0}, {1}, events)", seen = "crates/nethacked-sim/src/ray.rs ureflects" }
 use_defensive = { rust = "self.use_defensive({0}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs use_defensive" }
 use_misc = { rust = "self.use_misc({0}, events)", seen = "crates/nethacked-sim/src/muse/misc.rs use_misc" }
-use_offensive = { rust = "self.use_offensive({0}, events)", seen = "crates/nethacked-sim/src/muse/offense.rs use_offensive" }
+use_offensive = { rust = "self.use_offensive({0}, events)", seen = "crates/nethacked-sim/src/muse/offense_use.rs use_offensive" }
 were_change = { rust = "self.were_change({0}, events)", seen = "crates/nethacked-sim/src/were.rs were_change" }
 were_summon = { rust = "self.were_summon({0}, {1}, events)", seen = "crates/nethacked-sim/src/were.rs were_summon" }
 wizdeadorgone = { rust = "self.wizdeadorgone()", seen = "crates/nethacked-sim/src/wizard.rs wizdeadorgone" }

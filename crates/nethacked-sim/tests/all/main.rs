@@ -95,6 +95,7 @@ mod monster_generation_tests;
 mod monster_group_tests;
 mod monster_hp_tests;
 mod mpickup_tests;
+mod muse_tests;
 mod mwield_tests;
 mod naming_tests;
 mod natural_hp_regeneration_tests;

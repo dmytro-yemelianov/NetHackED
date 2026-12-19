@@ -18,16 +18,15 @@ use nethacked_i18n::monnam::{
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DamageType};
 
-use crate::afflict::SICK_NONVOMITABLE;
+use crate::afflict::{SICK_NONVOMITABLE, TELL};
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mdeath::{KilledHow, NO_NC_FLAGS, XKILL_GIVEMSG, XKILL_NOCORPSE};
 use crate::mtravel::RLOC_MSG;
 use crate::world::{say, SimulationWorld};
 
-/// C `WAND_CLASS` (defsym.h:478) and `TELL` (hack.h:45), `resist`'s arguments.
+/// C `WAND_CLASS` (defsym.h:478), `resist`'s argument.
 const WAND_CLASS: i32 = 11;
-const TELL: i32 = 1;
 
 impl SimulationWorld {
     /// C `mon_poly(magr, mdef, dmg)`: a genetic engineer's touch. The hero

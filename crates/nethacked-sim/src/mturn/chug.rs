@@ -286,7 +286,7 @@ impl SimulationWorld {
     /// strikes from afar only with a ranged attack or a weapon when it was
     /// not next to her. `Err` ends the turn (true: it died).
     // not modelled: a vault guard that vanished (M5c); disturb_buried_zombies
-    // (M6); find_offensive (M5b)
+    // (M6)
     // C: monmove.c dochug
     fn after_m_move(
         &mut self,

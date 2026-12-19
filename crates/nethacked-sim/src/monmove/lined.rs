@@ -124,7 +124,7 @@ impl SimulationWorld {
     /// C `blocking_terrain(x, y)`: nothing is thrown past it.
     // not modelled: walls of water and of lava (M6)
     // C: mthrowu.c blocking_terrain
-    fn blocking_terrain(&self, c: Coord) -> bool {
+    pub(crate) fn blocking_terrain(&self, c: Coord) -> bool {
         let tile = self.level.get_tile(c);
         !zap_pos(tile) || crate::throw::closed_door(tile)
     }
