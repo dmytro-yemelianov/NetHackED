@@ -14,7 +14,7 @@ use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
 /// C `isok(x, y)`: a square on the map.
-pub(super) fn isok(x: isize, y: isize) -> Option<Coord> {
+pub(crate) fn isok(x: isize, y: isize) -> Option<Coord> {
     if x >= 1 && y >= 0 {
         Coord::new(x as usize, y as usize)
     } else {

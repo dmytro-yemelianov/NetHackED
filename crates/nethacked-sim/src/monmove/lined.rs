@@ -3,7 +3,6 @@
 //! `ranged_attk_available`, mondata.c `get_atkdam_type`).
 
 use nethacked_arena::ActorId;
-use nethacked_data::mondata::throws_rocks;
 use nethacked_data::ItemKindId as K;
 use nethacked_types::{AttackType, Coord, DamageType, BOLT_LIM};
 
@@ -170,19 +169,10 @@ impl SimulationWorld {
         boulders == Boulders::Ignore || self.rn2(2 + boulderspots) < 2
     }
 
-    /// C `lined_up(mon)`, `m_lined_up(&youmonst, mon)`: `mon` stands in line
-    /// with where it takes the hero to be, for a shot, a spell or a breath.
-    // not modelled: a polymorphed hero who hides or mimics (M7); another
-    // monster as the target, m_lined_up(mtarg, mon) (M5b)
-    // C: mthrowu.c lined_up, m_lined_up
+    /// C `lined_up(mon)`: `mon` stands in line with where it takes the hero
+    /// to be, for a shot, a spell or a breath.
+    // C: mthrowu.c lined_up
     pub fn lined_up(&mut self, mon: ActorId) -> bool {
-        let ignore_boulders = self.mdat(mon).is_some_and(throws_rocks)
-            || self.m_carrying(mon, K::WAN_STRIKING).is_some();
-        let boulders = if ignore_boulders {
-            Boulders::Ignore
-        } else {
-            Boulders::Maybe
-        };
-        self.linedup(self.mux(mon), self.arena.actors[mon].coord, boulders)
+        self.m_lined_up(self.player_id, mon)
     }
 }

@@ -1,0 +1,124 @@
+//! A returning weapon that a monster threw flies back (C mthrowu.c
+//! `return_from_mtoss`).
+
+use nethacked_arena::{ActorId, ItemId};
+use nethacked_data::WornMask;
+use nethacked_i18n::Messages;
+use nethacked_types::DamageType;
+
+use crate::events::GameEvent;
+use crate::mdeath::KilledHow;
+use crate::world::{say, SimulationWorld};
+
+impl SimulationWorld {
+    /// C `return_from_mtoss(magr, otmp, tethered_weapon)`: `otmp` flies
+    /// back from `gb.bhitpos` to `magr`, which catches it, or it lands at
+    /// its feet or hits its arm; one time in a hundred it snaps.
+    // C: mthrowu.c return_from_mtoss
+    pub(crate) fn return_from_mtoss(
+        &mut self,
+        magr: ActorId,
+        otmp: ItemId,
+        tethered: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let m = &self.arena.actors[magr];
+        let impaired = m.mon.mconf || m.mon.mstun || m.mon.mblinded > 0;
+        let mut at = self.attack.bhitpos.unwrap_or(m.coord);
+        let (mut notcaught, mut hits_thrower, mut dmg) = (false, false, 0);
+        if self.rn2(100) != 0 {
+            // it made it back to thrower's location
+            // not modelled: tmp_at, its flight back (display)
+            at = self.arena.actors[magr].coord;
+            if !impaired && self.rn2(100) != 0 {
+                self.mtoss_caught(magr, otmp, tethered, events);
+            } else {
+                dmg = self.rn2(2) as i32;
+                if dmg != 0 {
+                    dmg += self.rnd(3) as i32;
+                    hits_thrower = true;
+                }
+                self.mtoss_falls(magr, otmp, dmg != 0, events);
+                notcaught = true;
+            }
+        } else {
+            // it didn't make it back to thrower's location
+            if !self.deaf() {
+                say(events, Messages::hear_loud_snap(self.locale));
+            }
+            notcaught = true;
+        }
+        if hits_thrower {
+            // not modelled: artifact_hit of an artifact that flies back (M7)
+            let m = &mut self.arena.actors[magr];
+            m.hp = (m.hp as i32 - dmg).max(0) as u32;
+            if m.hp == 0 {
+                let seen = self.canspotmon(&self.arena.actors[magr]);
+                let how = KilledHow::Attack(DamageType::Phys);
+                self.monkilled(magr, seen.then_some(""), how, events);
+            }
+        }
+        if notcaught {
+            // not modelled: snuff_candle (no returning candle), ship_object
+            // down a hole and flooreffects (M6)
+            self.place_object(otmp, at);
+            self.stackobj(otmp, events);
+            // not modelled: "Splash!" in water or lava (M6); a light it
+            // sheds (vision)
+        }
+    }
+
+    /// `return_from_mtoss`'s catch: "The aklys returns to the orc's hand!"
+    fn mtoss_caught(
+        &mut self,
+        magr: ActorId,
+        otmp: ItemId,
+        tethered: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        // not modelled: the `do_not_annoy` static that keeps the line to
+        // once in 500 moves (no field may be added); it is always said
+        let returns = self.tobjnam_observe(otmp, Some("return"));
+        let (view, hand) = (self.monster_view(magr), self.mon_hand(magr));
+        say(
+            events,
+            &Messages::returns_to_hand(&returns, &view, hand, self.locale),
+        );
+        self.add_to_minv(magr, otmp, events);
+        if tethered {
+            self.arena.actors[magr].mon.mw = Some(otmp);
+            self.arena.items[otmp].obj.owornmask |= WornMask::W_WEP.bits();
+        }
+    }
+
+    /// `return_from_mtoss`'s miss: it lands at the thrower's feet, or hits
+    /// its arm (`hits`).
+    fn mtoss_falls(
+        &mut self,
+        magr: ActorId,
+        otmp: ItemId,
+        hits: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let seen = self.canseemon(&self.arena.actors[magr]);
+        let view = self.monster_view(magr);
+        // not modelled: the feet and arms of other forms than the humanoid
+        // (mbodypart, M7); a levitating thrower (msg future-proofing only)
+        let line = match (seen, hits) {
+            (true, false) => {
+                let returns = self.tobjnam_observe(otmp, Some("return"));
+                let g = self.mon_gender(magr);
+                Messages::returns_landing(&returns, &view, g, self.locale)
+            }
+            (true, true) => {
+                let flies = self.tobjnam_observe(otmp, Some("fly"));
+                let g = self.mon_gender(magr);
+                Messages::flies_back_hitting(&flies, &view, g, self.locale)
+            }
+            (false, _) if self.deaf() => return,
+            (false, false) => Messages::hear_land_near(&view, self.locale),
+            (false, true) => Messages::hear_thud(&view, self.locale),
+        };
+        say(events, &line);
+    }
+}

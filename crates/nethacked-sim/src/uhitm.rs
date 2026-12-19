@@ -11,6 +11,7 @@ use rand::RngCore;
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::mon_types::MAttk;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
 use crate::world::SimulationWorld;
 use crate::worm::slice_or_chop;
@@ -404,8 +405,34 @@ impl SimulationWorld {
         // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
         if !lethal {
             self.wakeup(defender_id, true, events);
+            // C hmd.destroyed: it died of the blow, also when life saving
+            // brought it back
+            if final_damage < defender.hp {
+                return self.hero_knockback(defender_id, final_damage, events);
+            }
         }
         lethal
+    }
+
+    /// The end of C `hmon_hitmon`: a weapon blow of the hero's own form may
+    /// knock its target back (`maybe_knockback`). Returns whether the target
+    /// died of it.
+    // not modelled: jousting, which comes first (M7)
+    // C: uhitm.c hmon_hitmon
+    fn hero_knockback(&mut self, mon: ActorId, dmg: u32, events: &mut Vec<GameEvent>) -> bool {
+        let twoweap = self.worn().twoweap();
+        if dmg <= 1 || self.hero.polymorph.is_some() || twoweap || self.uwep().is_none() {
+            return false;
+        }
+        let Some(mattk) = self
+            .youmonst_data()
+            .and_then(|d| d.attacks.first().copied())
+        else {
+            return false;
+        };
+        let mut hitflags = MAttk::HIT;
+        self.mhitm_knockback(self.player_id, mon, &mattk, &mut hitflags, true, events)
+            && hitflags.contains(MAttk::DEF_DIED)
     }
 }
 
