@@ -233,6 +233,11 @@ fn find_misc_keeps_the_last_viable_item_and_nomore_skips_the_rest() {
     assert_eq!(w.tape_left(), 0);
 }
 
+/// C mquaffmsg's line for a gnome in view (muse.c:293-297).
+fn drinks(line: &str) -> bool {
+    line.starts_with("The gnome drinks a") && line.ends_with(" potion!")
+}
+
 // C: muse.c use_misc (MUSE_POT_GAIN_LEVEL)
 #[test]
 fn a_gain_level_potion_is_drunk_and_a_cursed_one_lifts_the_monster_up() {
@@ -242,22 +247,26 @@ fn a_gain_level_potion_is_drunk_and_a_cursed_one_lifts_the_monster_up() {
     let level = w.arena.actors[gnome].level;
     let (ret, lines) = use_it(&mut w, gnome, Some(potion), GAIN_LEVEL);
     assert!(ret == 1 || ret == 2);
-    assert_eq!(lines[0], "The gnome seems more experienced.");
+    // mquaffmsg first (muse.c:2402)
+    assert!(drinks(&lines[0]), "{lines:?}");
+    assert_eq!(lines[1], "The gnome seems more experienced.");
     assert!(w.arena.actors[gnome].level > level);
     assert!(kinds(&w, gnome).is_empty());
     // on the first level of the Dungeons a cursed one cannot lift it
     let cursed = give(&mut w, gnome, K::POT_GAIN_LEVEL, Buc::Cursed, 0);
     let (ret, lines) = use_it(&mut w, gnome, Some(cursed), GAIN_LEVEL);
-    assert_eq!(
-        (ret, lines),
-        (2, vec!["The gnome looks uneasy.".to_string()])
-    );
+    // the first was made known (muse.c:2434-2435)
+    let expected = [
+        "The gnome drinks a potion of gain level!",
+        "The gnome looks uneasy.",
+    ];
+    assert_eq!((ret, lines), (2, expected.map(String::from).to_vec()));
     // deeper it rises through the ceiling
     w.depth = 3;
     let cursed = give(&mut w, gnome, K::POT_GAIN_LEVEL, Buc::Cursed, 0);
     let (ret, lines) = use_it(&mut w, gnome, Some(cursed), GAIN_LEVEL);
     assert_eq!(ret, 2);
-    assert_eq!(lines[0], "The gnome rises up, through the ceiling!");
+    assert_eq!(lines[1], "The gnome rises up, through the ceiling!");
     assert!(w
         .arena
         .items
@@ -272,21 +281,20 @@ fn an_invisible_monster_quaffs_and_a_cursed_potion_aggravates_the_hero() {
     let gnome = neighbour(&mut w, "gnome", 11);
     let potion = give(&mut w, gnome, K::POT_INVISIBILITY, Buc::Uncursed, 0);
     let (ret, lines) = use_it(&mut w, gnome, Some(potion), POT_INVISIBILITY);
-    assert_eq!(
-        (ret, lines),
-        (2, vec!["Suddenly you cannot see the gnome.".to_string()])
-    );
+    assert_eq!((ret, drinks(&lines[0])), (2, true));
+    assert_eq!(lines[1..], ["Suddenly you cannot see the gnome."]);
     assert!(w.arena.actors[gnome].mon.minvis);
     let mut w = hero();
     let gnome = neighbour(&mut w, "gnome", 11);
     let cursed = give(&mut w, gnome, K::POT_INVISIBILITY, Buc::Cursed, 0);
     let (_, lines) = use_it(&mut w, gnome, Some(cursed), POT_INVISIBILITY);
+    assert!(drinks(&lines[0]), "{lines:?}");
     let expected = [
         "The gnome briefly seems to be transparent.",
         "For some reason, the gnome's presence is known to you.",
         "You feel aggravated at the gnome.",
     ];
-    assert_eq!(lines, expected);
+    assert_eq!(lines[1..], expected);
     assert!(!w.arena.actors[gnome].mon.minvis);
 }
 
@@ -302,9 +310,15 @@ fn a_monster_zaps_speed_on_itself() {
         let obj = give(&mut w, gnome, kind, Buc::Uncursed, 4);
         let (ret, lines) = use_it(&mut w, gnome, Some(obj), has);
         assert_eq!(ret, 2);
-        assert_eq!(lines, ["The gnome is suddenly moving faster."]);
+        // mzapwand's line (muse.c:182-185), or mquaffmsg's
+        let used = match kind == K::POT_SPEED {
+            true => drinks(&lines[0]),
+            false => lines[0].starts_with("The gnome zaps himself with a "),
+        };
+        assert!(used, "{lines:?}");
+        assert_eq!(lines[1..], ["The gnome is suddenly moving faster."]);
         assert_eq!(w.arena.actors[gnome].mon.mspeed, MSpeed::Fast);
-        // the potion is drunk, the wand stays (mzapwand is U1's)
+        // the potion is drunk, the wand stays
         assert_eq!(kinds(&w, gnome).is_empty(), kind == K::POT_SPEED);
     }
 }
@@ -337,7 +351,8 @@ fn a_monster_polymorphs_by_wand_potion_and_trap() {
     let gnome = neighbour(&mut w, "gnome", 11);
     let potion = give(&mut w, gnome, K::POT_POLYMORPH, Buc::Uncursed, 0);
     let (ret, lines) = use_it(&mut w, gnome, Some(potion), POT_POLYMORPH);
-    assert_eq!((ret, &lines[0][..]), (2, "The gnome suddenly mutates!"));
+    assert_eq!((ret, drinks(&lines[0])), (2, true));
+    assert_eq!(lines[1], "The gnome suddenly mutates!");
     assert!(w
         .arena
         .items
@@ -620,6 +635,8 @@ fn a_confused_monster_wastes_a_scroll_of_fire() {
         lines,
         [
             "The gnome lord starts turning green.",
+            "The gnome lord reads a scroll labeled PRATYAVAYAH!",
+            "Being confused, the gnome lord mispronounces the magic words...",
             "Oh, what a pretty fire!"
         ]
     );

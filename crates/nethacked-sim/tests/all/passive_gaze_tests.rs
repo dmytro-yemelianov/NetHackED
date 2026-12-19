@@ -106,8 +106,11 @@ fn the_archons_gaze_blinds_and_stuns() {
         said(&events, "You are blinded by the Archon's radiance!"),
         "{events:?}"
     );
-    // make_blinded is X5's stub: she is not blind, and her vision clears
-    assert!(said(&events, "Your vision quickly clears."), "{events:?}");
+    // blinded, the hero is stunned too (mhitu.c:1812-1819, potion.c
+    // make_stunned)
+    assert!(said(&events, "You stagger..."), "{events:?}");
+    assert!(!said(&events, "Your vision quickly clears."), "{events:?}");
+    assert!(w.blind() && w.hero.afflictions.transient.stunned > 0);
 }
 
 /// C mhitu.c:1824-1852: a pyrolisk's fiery gaze; a fire resistant hero is
