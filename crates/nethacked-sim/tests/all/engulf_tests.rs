@@ -368,6 +368,31 @@ fn a_life_saved_hero_is_released_by_her_holder() {
     assert!((1..=2).contains(&w.arena.actors[owlbear].mspec_used));
 }
 
+/// C end.c:724-742 savelife: a sickness with one turn left is cured (one
+/// with more is not), a lava trap is let go and HUnchanging is cleared.
+#[test]
+fn life_saving_cures_a_last_turn_sickness_and_lets_go_of_lava() {
+    for (left, cured) in [(1, true), (2, false)] {
+        let mut w = lit_room();
+        let mut events = Vec::new();
+        w.make_sick(left, None, false, 2, &mut events); // C SICK_NONVOMITABLE
+        w.plight.utrap = 3;
+        w.plight.utraptype = nethacked_sim::sight::UTrapType::Lava;
+        w.hero_props.get_mut(Prop::Unchanging).intrinsic = 7;
+        wear_lifesaver(&mut w);
+        w.end_game(
+            nethacked_sim::EndHow::Died,
+            nethacked_sim::Killer::an("illness"),
+        );
+        assert!(w.ending.game.is_none());
+        let sick = w.hero_props.get(Prop::Sick).intrinsic;
+        assert_eq!(sick == 0 && w.plight.usick_type == 0, cured, "{left}");
+        assert_eq!(w.plight.utrap, 0);
+        assert_eq!(w.plight.utraptype, nethacked_sim::sight::UTrapType::None);
+        assert_eq!(w.hero_props.get(Prop::Unchanging).intrinsic, 0);
+    }
+}
+
 /// C monmove.c:1649-1654: an engulfer that moves carries the hero inside.
 #[test]
 fn an_engulfer_that_moves_carries_the_hero_with_it() {
