@@ -13,6 +13,7 @@ use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
 use crate::world::SimulationWorld;
+use crate::worm::slice_or_chop;
 
 mod checks;
 mod mimic;
@@ -141,7 +142,7 @@ impl SimulationWorld {
     /// The outcome of a rolled attack: a miss, or the hit's damage.
     /// Returns whether the target lives. Not modelled: the conduct's
     /// `weaphit` (M5b), the 1 in 25 flight of a badly hurt target
-    /// (`monflee`, M5-22) and a long worm's cut (`cutworm`, cluster U-08).
+    /// (`monflee`, M5-22).
     // C: uhitm.c known_hitum
     fn known_hitum(
         &mut self,
@@ -163,10 +164,15 @@ impl SimulationWorld {
             self.wakeup(defender_id, true, events);
             return true;
         }
+        let chop = weapon.is_some_and(slice_or_chop); // C remembers it: hmon may destroy the weapon
         let damage = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
         let hit = (attacker_id, attacker, defender_id, defender);
-        !self.hero_lands_melee(hit, damage, artifact, events)
+        let killed = self.hero_lands_melee(hit, damage, artifact, events);
+        if !killed && damage > 0 && self.arena.actors[defender_id].mon.wormno != 0 {
+            self.cutworm(defender_id, defender.coord, chop, events); // uhitm.c:642
+        }
+        !killed
     }
 
     /// Bare hands at Skilled or better strike twice, sometimes.

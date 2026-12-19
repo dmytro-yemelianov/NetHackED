@@ -13,7 +13,7 @@ impl SimulationWorld {
     /// C `mhitm_ad_deth`'s mhitu branch: no negation; the damage left for
     /// the caller.
     // C: uhitm.c mhitm_ad_deth
-    pub(super) fn mhitm_ad_deth(
+    pub(super) fn hero_ad_deth(
         &mut self,
         magr: &ActorRecord,
         dmg: u32,

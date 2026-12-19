@@ -4,9 +4,9 @@
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, MApType};
-use nethacked_data::mondata::{can_teleport, is_mind_flayer, is_wanderer, is_watch};
+use nethacked_data::mondata::{can_teleport, is_covetous, is_mind_flayer, is_watch};
 use nethacked_data::ruleset::MonsterDef;
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Skill};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_types::{AttackType, Coord};
 
 use super::flee::Reach;
@@ -14,7 +14,6 @@ use super::post::MON_FLOOR;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mgear::species::attacktype;
-use crate::mgear::{NEED_HTH_WEAPON, NEED_WEAPON};
 use crate::mon_types::MMove;
 use crate::monmove::RLOC_MSG;
 use crate::mtravel::{STRAT_ARRIVE, STRAT_WAITMASK};
@@ -24,9 +23,9 @@ use nethacked_types::BOLT_LIM;
 
 /// How the move of `dochug` went: C's `status` and `panicattk`.
 #[derive(Debug, Clone, Copy)]
-struct Moved {
-    status: MMove,
-    panicattk: bool,
+pub(super) struct Moved {
+    pub(super) status: MMove,
+    pub(super) panicattk: bool,
 }
 
 impl SimulationWorld {
@@ -187,9 +186,7 @@ impl SimulationWorld {
     /// Phase two: where it thinks the hero is, how near and how scared it
     /// is, its items, the watch or a mind blast, and a weapon to wield.
     /// `Err` ends the turn (true: it died).
-    // not modelled: tactics of the covetous, use_defensive and use_misc of
-    // what find_defensive and find_misc found (M5b); demons that ask for
-    // money (MS_BRIBE, M5c)
+    // not modelled: a demon's whisper at thin air (MS_BRIBE, M5c)
     // C: monmove.c dochug
     fn special_actions(
         &mut self,
@@ -197,10 +194,23 @@ impl SimulationWorld {
         mdat: &MonsterDef,
         events: &mut Vec<GameEvent>,
     ) -> Result<Reach, bool> {
+        if is_covetous(mdat) {
+            self.tactics(mon, events); // monmove.c:783
+            if self.arena.actors[mon].mon.mstate != 0 {
+                return Err(false);
+            }
+        }
         self.set_apparxy(mon);
         let mut reach = self.distfleeck(mon, events);
-        if !self.find_defensive(mon, false) {
-            self.find_misc(mon);
+        let used = if self.find_defensive(mon, false) {
+            self.use_defensive(mon, events) // monmove.c:794
+        } else if self.find_misc(mon) {
+            self.use_misc(mon, events)
+        } else {
+            0
+        };
+        if used != 0 || self.demon_blackmail(mon, mdat, reach, events) {
+            return Err(true);
         }
         if is_watch(mdat) {
             self.watch_on_duty(mon, events);
@@ -213,36 +223,6 @@ impl SimulationWorld {
             return Err(false);
         }
         Ok(reach)
-    }
-
-    /// Near the hero, within distance 8 of where it thinks she is, it wields
-    /// the weapon it wants; that costs the move. Not a pick that would keep
-    /// a scared monster switching, nor in a trap when it has a missile.
-    // C: monmove.c dochug
-    fn wields_before_it_strikes(
-        &mut self,
-        mon: ActorId,
-        mdat: &MonsterDef,
-        reach: Reach,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        let m = &self.arena.actors[mon];
-        let close = dist2(m.coord, self.mux(mon)) <= 8;
-        if (m.is_peaceful && !self.conflict()) || !reach.inrange || !close {
-            return false;
-        }
-        if !attacktype(mdat, AttackType::Weapon) {
-            return false;
-        }
-        let pick = m.mon.mw.is_some_and(|w| self.is_tool_of(w, Skill::PickAxe));
-        if (reach.scared && pick) || m.mon.weapon_check != NEED_WEAPON {
-            return false;
-        }
-        if m.mon.mtrapped && !reach.nearby && self.select_rwep(mon).0.is_some() {
-            return false;
-        }
-        self.arena.actors[mon].mon.weapon_check = NEED_HTH_WEAPON;
-        self.mon_wield_item(mon, events)
     }
 
     /// Phase three: a killer bee eats royal jelly, a cube digests; then,
@@ -282,7 +262,7 @@ impl SimulationWorld {
         if !self.may_step(mon, mdat, reach) {
             return Ok((moved, reach));
         }
-        // not modelled: castmu of an undirected spell before the step (M5b)
+        self.cast_undirected(mon, mdat, &mut moved, events); // monmove.c:890
         moved.status = self.m_move(mon, false, events);
         if self
             .arena
@@ -297,38 +277,6 @@ impl SimulationWorld {
         }
         self.after_m_move(mon, mdat, reach, moved, events)
             .map(|moved| (moved, reach))
-    }
-
-    /// C's condition of a step: it is not next to the hero, flees, is scared,
-    /// confused or stunned, invisible (`rn2(3)`), a leprechaun after gold
-    /// (`rn2(2)`), a wanderer (`rn2(4)`), blind (`rn2(4)`), or peaceful; the
-    /// draws come from left to right and stop at the first that holds.
-    // C: monmove.c dochug
-    fn may_step(&mut self, mon: ActorId, mdat: &MonsterDef, reach: Reach) -> bool {
-        let m = &self.arena.actors[mon];
-        if !reach.nearby || m.is_fleeing || reach.scared || m.mon.mconf || m.mon.mstun {
-            return true;
-        }
-        if m.mon.minvis && self.rn2(3) == 0 {
-            return true;
-        }
-        if mdat.glyph == 'l' && self.findgold(self.player_id).is_none() {
-            let m_gold = self.findgold(mon).is_some();
-            if m_gold || self.rn2(2) != 0 {
-                return true;
-            }
-        }
-        if is_wanderer(mdat) && self.rn2(4) == 0 {
-            return true;
-        }
-        let m = &self.arena.actors[mon];
-        if self.conflict() && !m.mon.iswiz {
-            return true;
-        }
-        if !m.mon.mcansee && self.rn2(4) == 0 {
-            return true;
-        }
-        self.arena.actors[mon].is_peaceful
     }
 
     /// What follows the step: a monster that could not move but is scared
@@ -362,7 +310,9 @@ impl SimulationWorld {
                 }
                 // monsters can move and then shoot on same turn
                 let ranged = |w: &mut Self| {
-                    w.ranged_attk_available(mon) || attacktype(mdat, AttackType::Weapon)
+                    w.ranged_attk_available(mon)
+                        || attacktype(mdat, AttackType::Weapon)
+                        || w.find_offensive(mon) // monmove.c:945
                 };
                 if !reach.nearby && ranged(self) {
                     return Ok(moved);
@@ -379,8 +329,7 @@ impl SimulationWorld {
 
     /// Phase four: it attacks the hero if it can, one attack set per
     /// monster. True when it died.
-    // not modelled: wormhitu of a long worm's tail (M5b); quest_talk (M5c);
-    // cuss, the insults of a vile monster (M5c)
+    // not modelled: quest_talk (M5c)
     // C: monmove.c dochug
     fn standard_attacks(
         &mut self,
@@ -405,6 +354,10 @@ impl SimulationWorld {
         {
             return true; // monster died (e.g. exploded)
         }
+        if self.arena.actors[mon].mon.wormno != 0 && self.wormhitu(mon, events) {
+            return true; // monmove.c:975
+        }
+        self.cuss_at_her(mon, reach, events);
         false
     }
 

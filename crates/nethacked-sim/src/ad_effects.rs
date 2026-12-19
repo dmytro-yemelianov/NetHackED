@@ -311,7 +311,7 @@ impl SimulationWorld {
                 if self.rn2(2) == 0 && !self.hero_negates(false, events) {
                     let who = self.mon_nam(attacker);
                     say(events, &Messages::fever_and_chills_from(&who, self.locale));
-                    self.make_sick(dmg, events);
+                    self.hero_make_sick(dmg, events);
                 }
                 dmg
             }
@@ -434,7 +434,7 @@ impl SimulationWorld {
                 dmg
             }
             // uhitm.c:3837-4295 -> touch of death (Death)
-            DamageType::Death => self.mhitm_ad_deth(attacker, dmg, events),
+            DamageType::Death => self.hero_ad_deth(attacker, dmg, events),
             // uhitm.c mhitm_ad_famn: no negation; the normal damage too.
             DamageType::Famine => {
                 let who = self.mon_nam(attacker);
@@ -451,7 +451,7 @@ impl SimulationWorld {
                 if self.rn2(2) == 0 && !self.hero_negates(false, events) {
                     let who = self.mon_nam(attacker);
                     say(events, &Messages::reaches_out_with_fever(&who, self.locale));
-                    self.make_sick(dmg, events);
+                    self.hero_make_sick(dmg, events);
                 }
                 dmg
             }
