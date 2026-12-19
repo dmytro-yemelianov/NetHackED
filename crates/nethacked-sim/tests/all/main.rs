@@ -112,6 +112,7 @@ mod postmov_tests;
 mod prop_effects_tests;
 mod props_tests;
 mod purse_tests;
+mod ray_tests;
 mod reach_tests;
 mod reachability_tests;
 mod review_props_tests;

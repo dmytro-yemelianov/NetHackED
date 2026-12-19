@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 626 | 335 |
+| all | 5099 | 1661 | 634 | 338 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 99 | 29 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 52 | 28 |
-| items | 1303 | 541 | 232 | 128 |
+| items | 1303 | 541 | 238 | 130 |
 | levelgen | 586 | 122 | 8 | 5 |
-| monsters | 462 | 184 | 138 | 90 |
-| world | 648 | 322 | 70 | 39 |
+| monsters | 462 | 184 | 139 | 91 |
+| world | 648 | 322 | 71 | 39 |
 
 ## By file
 
@@ -92,7 +92,7 @@ Referenced is not the same as ported exactly.
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
 | mthrowu.c | combat | 28 | 16 | 9 | 2 |
-| muse.c | monsters | 44 | 25 | 19 | 5 |
+| muse.c | monsters | 44 | 25 | 20 | 6 |
 | music.c | items | 14 | 9 | 0 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
@@ -140,7 +140,7 @@ Referenced is not the same as ported exactly.
 | timeout.c | world | 54 | 19 | 8 | 2 |
 | topten.c | interface | 24 | 2 | 1 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
-| trap.c | world | 124 | 73 | 8 | 2 |
+| trap.c | world | 124 | 73 | 9 | 2 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
 | uhitm.c | combat | 102 | 80 | 56 | 18 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
@@ -156,7 +156,7 @@ Referenced is not the same as ported exactly.
 | worm.c | combat | 27 | 3 | 3 | 0 |
 | worn.c | items | 27 | 3 | 3 | 3 |
 | write.c | items | 4 | 1 | 0 | 0 |
-| zap.c | items | 85 | 53 | 22 | 11 |
+| zap.c | items | 85 | 53 | 28 | 13 |
 
 ## Regex-fallback files
 

@@ -11,6 +11,7 @@ mod gear;
 mod hit;
 mod meal;
 mod pets;
+mod ray;
 mod travel;
 mod turn;
 
@@ -21,4 +22,5 @@ pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{HitVerb, Smile, SwingVerb};
 pub use meal::{Fading, MealGift, MealSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
+pub use ray::ZhituLine;
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

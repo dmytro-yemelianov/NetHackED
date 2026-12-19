@@ -25,6 +25,13 @@ pub enum GameEvent {
     BeamPropagated {
         path: Vec<Coord>,
     },
+    /// C `dobuzz`'s `tmp_at(DISP_BEAM, ...)` to `tmp_at(DISP_END, 0)`: the
+    /// squares a ray was seen in, in order, each with C's zap symbol
+    /// `(beam << 2) | dir` (`zapdir_to_glyph` less `GLYPH_ZAP_OFF`): `beam`
+    /// the kind of ray 0..7, `dir` 0 `|`, 1 `-`, 2 `\`, 3 `/`.
+    RayDrawn {
+        squares: Vec<(Coord, u8)>,
+    },
     DoorToggled {
         coord: Coord,
         new_state: DoorState,

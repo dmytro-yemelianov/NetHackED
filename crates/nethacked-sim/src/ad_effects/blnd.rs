@@ -65,7 +65,7 @@ impl SimulationWorld {
 
     /// C `resists_blnd(&gy.youmonst)`: blind or unaware already.
     // C: mondata.c resists_blnd
-    fn resists_blnd_hero(&self) -> bool {
+    pub(crate) fn resists_blnd_hero(&self) -> bool {
         // not modelled: a form with a blinding explosion or gaze (polymorph,
         // M7), Sunsword and other artifacts (resists_blnd_by_arti, M7)
         self.blind() || self.unaware()

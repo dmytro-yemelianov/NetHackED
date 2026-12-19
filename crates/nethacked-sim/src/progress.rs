@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 /// C `A_STR` .. `A_CHA` indices.
 pub const A_STR: usize = 0;
@@ -296,11 +296,11 @@ impl SimulationWorld {
         pkiller: &str,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let say =
-            |events: &mut Vec<GameEvent>, t: String| events.push(GameEvent::LogMessage { text: t });
-        say(events, format!("{reason} was poisoned!"));
+        if reason != "blast" && !reason.contains("poison") {
+            say(events, &format!("{reason} was poisoned!"));
+        }
         if self.poison_resistance() {
-            say(events, "The poison doesn't seem to affect you.".into());
+            say(events, "The poison doesn't seem to affect you.");
             return false;
         }
         let i = self.rn2(30);
@@ -308,7 +308,7 @@ impl SimulationWorld {
             let loss: u32 = 6 + (0..4).map(|_| self.rnd(6)).sum::<u32>();
             let hp = self.arena.actors.get(self.player_id).map_or(0, |p| p.hp);
             if hp <= loss {
-                say(events, "The poison was deadly...".into());
+                say(events, "The poison was deadly...");
                 return self.poisoned_to_death(pkiller, events);
             }
             let level = self.hero_level();
@@ -318,10 +318,10 @@ impl SimulationWorld {
             }
             let loss = if typ != A_CON { -1 } else { -3 };
             if self.adjattrib_into(Attr::Con, loss, 1, events) {
-                say(events, poison_tell(A_CON).into());
+                say(events, poison_tell(A_CON));
             }
             if typ != A_CON && self.adjattrib_into(Attr::ALL[typ], -3, 1, events) {
-                say(events, poison_tell(typ).into());
+                say(events, poison_tell(typ));
             }
         } else if i > 5 {
             let loss = 6 + self.rn2(10); // rn1(10, 6)
@@ -331,7 +331,7 @@ impl SimulationWorld {
         } else {
             let loss = (0..2).map(|_| self.rnd(2) as i32).sum::<i32>(); // d(2,2)
             if self.adjattrib_into(Attr::ALL[typ], -loss, 1, events) {
-                say(events, poison_tell(typ).into());
+                say(events, poison_tell(typ));
             }
         }
         false

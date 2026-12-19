@@ -377,9 +377,15 @@ fn a_breath_that_reaches_her_stops_the_occupation() {
         let mut w = world();
         w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(seed);
         let dragon = spawn(&mut w, MonsterSpeciesId::RED_DRAGON, 4);
+        let pc = w.arena.actors[w.player_id].coord;
+        // C breamm aims at mux, muy, which set_apparxy left on her
+        (
+            w.arena.actors[dragon].mon.mux,
+            w.arena.actors[dragon].mon.muy,
+        ) = (pc.x as i16, pc.y as i16);
+        w.vision_recalc();
         let rec = w.arena.actors[dragon].clone();
         let breath = rec_breath(&w, dragon);
-        let pc = w.arena.actors[w.player_id].coord;
         searching(&mut w);
         let mut events = Vec::new();
         if w.monster_ranged_breath(dragon, &rec, &breath, pc, &mut events) {
