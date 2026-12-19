@@ -360,8 +360,10 @@ fn a_monster_that_saw_the_hero_resist_fire_remembers() {
         (0, M_SEEN_FIRE),
         "near forgot"
     );
+    // `far`, which cannot see her (m_canseeu), does not learn it
+    w.arena.actors[far].mon.seen_resistance &= !M_SEEN_FIRE;
     on_tape(&mut w, &[], |w, _| w.monstseesu(M_SEEN_FIRE));
-    assert_eq!((seen(&w, near), seen(&w, far)), (M_SEEN_FIRE, M_SEEN_FIRE));
+    assert_eq!((seen(&w, near), seen(&w, far)), (M_SEEN_FIRE, 0));
     w.setworn(Some(ring), WornMask::W_RINGR);
     on_tape(&mut w, &[], |w, _| w.setworn(None, WornMask::W_RINGR));
     assert_eq!(seen(&w, near), 0, "a ring taken off its hand");

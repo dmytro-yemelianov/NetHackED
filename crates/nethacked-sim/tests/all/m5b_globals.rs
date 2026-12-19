@@ -16,7 +16,7 @@ fn the_attack_globals_default_to_todays_behaviour() {
     assert!(!g.far_noise && !g.zap_oseen);
     assert_eq!(
         (g.hitmsg_mid, g.hitmsg_prev, g.corpsenm_digested),
-        (0, None, 0)
+        (0, None, None)
     );
     assert!(g.buzzer.is_none() && g.current_wand.is_none() && g.thrownobj.is_none());
     assert!(g.kickedobj.is_none() && g.bhitpos.is_none());
@@ -34,7 +34,7 @@ fn the_attack_globals_survive_save() {
     w.attack.were_changes = 3;
     w.attack.tbx = -4;
     w.attack.trapx = 12;
-    w.attack.corpsenm_digested = 5;
+    w.attack.corpsenm_digested = Some(0); // PM_GIANT_ANT, not NON_PM
     w.attack.bhitpos = Some(Coord::new(3, 4).unwrap());
     let json = w.to_save_json().unwrap();
     let r = SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap();

@@ -113,7 +113,8 @@ pub struct AttackGlobals {
     /// C `gs.stoned` (decl.h:850): done to monsters hit by `c`.
     pub stoned: bool,
     /// C `gc.corpsenm_digested` (decl.h:297): the monster type being digested, set by `gulpum`.
-    pub corpsenm_digested: i16,
+    /// It starts at `NON_PM` (decl.c:285), which is `None`, and `Finish_digestion` resets it there.
+    pub corpsenm_digested: Option<crate::mkobj::species::Mndx>,
     /// C `gf.far_noise` (decl.h:382): the noise of a fight out of sight.
     pub far_noise: bool,
     /// C `gn.noisetime` (decl.h:671): when that noise was made.
