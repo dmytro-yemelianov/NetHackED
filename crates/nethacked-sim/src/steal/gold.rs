@@ -5,6 +5,7 @@ use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::{mondata, ItemKindId as K};
 use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::Messages;
+use nethacked_types::LARGEST_INT;
 
 use crate::events::GameEvent;
 use crate::mtravel::RLOC_MSG;
@@ -15,7 +16,7 @@ impl SimulationWorld {
     /// than 50, else a random part above a floor that grows with it.
     // C: steal.c somegold
     pub(crate) fn somegold(&mut self, lmoney: u32) -> u32 {
-        let igold = lmoney.min(i32::MAX as u32) as i32; // LARGEST_INT
+        let igold = lmoney.min(LARGEST_INT) as i32;
         let floor = match igold {
             ..50 => return igold as u32, // all gold
             50..100 => 25,
