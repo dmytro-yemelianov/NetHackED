@@ -8,7 +8,6 @@ mod by_glow;
 mod by_quaff;
 mod by_read;
 mod by_scroll;
-mod by_theft;
 mod by_use;
 mod by_zap;
 mod hard_book;

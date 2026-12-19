@@ -8,7 +8,7 @@ use nethacked_arena::{ActorId, ActorRecord, ItemLocation, ItemRecord};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, Prop};
 use nethacked_sim::{ActionAst, Alignment, Coord, GameEvent, Intrinsics, SimulationWorld, Tile};
-use nethacked_types::{Buc, Direction, ItemClass, MonsterAbility, MonsterSpell, SlimingState};
+use nethacked_types::{Buc, Direction, ItemClass, SlimingState};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -570,18 +570,15 @@ fn adjacent_master_lich_touches_on_a_spell_turn() {
     let mut sim = arena_world(31);
     sim.moveloop.debug_mongen = false; // the spell summons with makemon
     let lich = spawn(&mut sim, MonsterSpeciesId::MASTER_LICH, east(1));
-    // The slot order is under test, not the spell choice: pin a spell that
-    // always has an effect (a hero with no items cannot be cursed).
-    sim.arena.actors.get_mut(lich).unwrap().abilities = vec![MonsterAbility::Spellcaster {
-        spell: MonsterSpell::SummonMonsters,
-        cooldown_turns: 8,
-    }];
+    // The slot order is under test, not the spell choice: any cast says
+    // "casts a spell" (mcastu.c:217) once it is past the fumble roll.
     let mut spell_turns = 0;
     for _ in 0..80 {
         clear_others(&mut sim, lich);
         reset(&mut sim, lich, east(1));
+        sim.arena.actors[lich].mspec_used = 0;
         let events = sim.step_player_action(ActionAst::Wait);
-        let Some(spell) = msg_index(&events, "incantation") else {
+        let Some(spell) = msg_index(&events, "casts a spell") else {
             continue;
         };
         let first = first_attack_index(&events, lich).expect("touch resolved on a spell turn");

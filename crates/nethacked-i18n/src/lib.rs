@@ -40,8 +40,10 @@ pub use monster_lines::{
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt};
+pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
+pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
 pub use monster_lines::{Escape, Healed, MuseSound};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,

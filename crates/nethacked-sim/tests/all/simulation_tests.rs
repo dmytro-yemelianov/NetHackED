@@ -2571,8 +2571,11 @@ fn test_monster_medusa_petrification_gaze() {
     assert!(medusa_after.is_none_or(|m| m.is_dead));
 }
 
+// C: monmove.c:894-905 dochug's castmu(mtmp, a, FALSE, FALSE) casts one
+// undirected spell (mcastu.c:157-164); the master lich's are its wizard list's
+// MCF_INDIRECT ones, and CURSE_ITEMS is not among them (mcastu.c:46). An
+// undirected cast that summons is nasty's (wizard.c, Y1's stub); none curses.
 #[test]
-#[ignore = "a cast at range is castmu's undirected spell (monmove.c:902), a stub of C1 (M5b wave 2)"]
 fn test_monster_lich_summon_and_curse() {
     let mut sim = SimulationWorld::new_with_seed(42);
     let p_coord = Coord::new_unchecked(10, 10);
@@ -2615,25 +2618,32 @@ fn test_monster_lich_summon_and_curse() {
         obj: Default::default(),
     });
 
-    let mut lich = nethacked_data::create_monster_record(
+    let lich = nethacked_data::create_monster_record(
         nethacked_data::MonsterSpeciesId::MASTER_LICH,
         lich_coord,
         &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     );
-    lich.abilities = vec![nethacked_types::MonsterAbility::Spellcaster {
-        spell: nethacked_types::MonsterSpell::SummonMonsters,
-        cooldown_turns: 1,
-    }];
-    let _lich_id = sim.arena.spawn_actor(lich);
-
-    sim.arena.actors[_lich_id].movement = 12;
-    let events = sim.step_player_action(ActionAst::Wait);
-    // Lich cast either summon minions or curse
-    let cast_something = events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("incantation") || text.contains("cursed") || text.contains("повстають") || text.contains("проклятий")));
-    assert!(cast_something);
-
-    let item_after = sim.arena.items.get(potion).unwrap();
-    assert!(item_after.buc == Buc::Cursed || events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("incantation") || text.contains("заклинання"))));
+    let lich_id = sim.arena.spawn_actor(lich);
+    let magc = sim
+        .ruleset
+        .monster_for_actor(&sim.arena.actors[lich_id])
+        .unwrap()
+        .attacks[1];
+    assert_eq!(magc.at, nethacked_types::AttackType::Magic);
+    let mut cast = 0;
+    for _ in 0..40 {
+        sim.arena.actors[lich_id].mspec_used = 0;
+        let mut events = Vec::new();
+        cast += sim.castmu(lich_id, &magc, false, false, &mut events).0;
+        let said = |t: &str| {
+            events
+                .iter()
+                .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains(t)))
+        };
+        assert!(!said("You feel as if you need some help."));
+    }
+    assert!(cast > 0, "the lich casts an undirected spell");
+    assert_eq!(sim.arena.items.get(potion).unwrap().buc, Buc::Uncursed);
 }
 
 #[test]

@@ -782,17 +782,12 @@ fn high_mc_does_not_block_theft_and_source_draws_exclude_covered_cloak() {
 #[test]
 #[ignore = "models the old turn around a theft; C's dochug draws distfleeck first and the theft is mattacku's (M5b), rewrite there"]
 fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() {
-    use nethacked_types::{MonsterAbility, MonsterSpell};
     let mut sim = world();
     open_terrain(&mut sim);
     add(&mut sim, ItemKindId::DAGGER);
     add(&mut sim, ItemKindId::FOOD_RATION);
     let id = thief(&mut sim);
     alter_thief(&mut sim, true, false);
-    sim.arena.actors.get_mut(id).unwrap().abilities = vec![MonsterAbility::Spellcaster {
-        spell: MonsterSpell::CurseItems,
-        cooldown_turns: 1,
-    }];
     sim.rng = ChaCha8Rng::seed_from_u64(7);
     let mut expected = sim.rng.clone();
     expected.random_range(1..=20u32);
@@ -815,7 +810,7 @@ fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() 
     );
     assert!(!events
         .iter()
-        .any(|e| matches!(e,GameEvent::LogMessage{text} if text.contains("incantation"))));
+        .any(|e| matches!(e,GameEvent::LogMessage{text} if text.contains("casts a spell"))));
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, hp);
     assert_eq!(sim.rng.next_u64(), expected.next_u64());
     let actor = sim.arena.actors.get_mut(id).unwrap();

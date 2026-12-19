@@ -114,7 +114,8 @@ impl SimulationWorld {
     /// game goes on, each hero's move runs it (or, helpless, waits).
     // C: allmain.c moveloop_core
     pub(crate) fn run_occupation(&mut self, events: &mut Vec<GameEvent>) {
-        while self.moveloop.occupation.is_some() && self.hero_in_play() {
+        // a monster's question stops the loop where C waits for the answer
+        while self.moveloop.occupation.is_some() && self.hero_in_play() && !self.monster_asks() {
             let turn = if self.hero_helpless() {
                 self.act(ActionAst::Wait)
             } else {

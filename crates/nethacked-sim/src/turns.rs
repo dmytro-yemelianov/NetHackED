@@ -16,31 +16,58 @@ impl SimulationWorld {
     // C: allmain.c moveloop_core
     pub(crate) fn process_turn_ticks(&mut self, spent_time: bool, moved: bool) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        if !spent_time {
-            return events;
+        if spent_time {
+            self.turn_loop(None, moved, &mut events);
         }
+        events
+    }
+
+    /// The loop of `moveloop_core`. `resumed`: the `somebody_can_move` of
+    /// the pass that a monster's question cut short, which its answer has
+    /// finished ([`Self::answer_monster`]). A monster's question stops the
+    /// loop where C waits in it.
+    // C: allmain.c moveloop_core
+    pub(crate) fn turn_loop(
+        &mut self,
+        mut resumed: Option<bool>,
+        moved: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         // hero can't move this turn loop
         while !self.hero_gone() {
-            self.encumber_msg(&mut events);
-            self.attack.mon_moving = true; // allmain.c:210
-            let mut monscanmove = self.movemon(&mut events);
-            while monscanmove && !self.hero_gone() && !self.scheduler.hero_can_act() {
-                monscanmove = self.movemon(&mut events);
+            let mut monscanmove = match resumed.take() {
+                Some(can_move) => can_move,
+                None => {
+                    self.encumber_msg(events);
+                    self.attack.mon_moving = true; // allmain.c:210
+                    self.movemon(events)
+                }
+            };
+            self.attack.mon_moving = true;
+            while monscanmove
+                && !self.hero_gone()
+                && !self.scheduler.hero_can_act()
+                && !self.monster_asks()
+            {
+                monscanmove = self.movemon(events);
             }
             self.attack.mon_moving = false; // allmain.c:216
+            if let Some(r) = self.monster_resume() {
+                r.umoved = moved;
+                return;
+            }
             if self.hero_gone() || self.scheduler.hero_can_act() {
                 break;
             }
             // both hero and monsters are out of steam this round
-            self.new_turn(moved, &mut events);
+            self.new_turn(moved, events);
             if self.scheduler.hero_can_act() {
                 break;
             }
         }
         if !self.hero_gone() {
-            self.after_hero_turns(&mut events);
+            self.after_hero_turns(events);
         }
-        events
     }
 
     fn hero_gone(&self) -> bool {

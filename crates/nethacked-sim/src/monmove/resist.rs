@@ -9,6 +9,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_types::{DamageType, MResist};
 
 use crate::actions::equipment::resolve_item_def;
+use crate::minion::A_LAWFUL;
 use crate::world::SimulationWorld;
 
 /// C `dmgtype(ptr, dtyp)`: one of the attacks does `dtyp` damage.
@@ -77,13 +78,12 @@ impl SimulationWorld {
         self.is_vampshifter(mon) || self.mdat(mon).is_some_and(hates_silver)
     }
 
-    /// C `is_lminion(mon)` (monst.h:281): a lawful minion.
+    /// C `is_lminion(mon)` (monst.h:281): a lawful minion, by its god's
+    /// alignment when it serves one (`mon_aligntyp`).
     // C: monst.h is_lminion
     pub fn is_lminion(&self, mon: ActorId) -> bool {
-        // not modelled: the alignment of an EMIN or an EPRI, which mon_aligntyp
-        // asks before the species' own (M5c)
-        self.mdat(mon)
-            .is_some_and(|mdat| is_minion(mdat) && mdat.maligntyp > 0)
+        let minion = self.mdat(mon).is_some_and(is_minion);
+        minion && self.mon_aligntyp(mon) == A_LAWFUL
     }
 
     /// C `Resists_Elem(mon, propindx)` for a monster and the eight elements

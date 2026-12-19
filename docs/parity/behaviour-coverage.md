@@ -8,7 +8,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Category | Total | Referenced | % |
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
-| Damage types (AD_*) | 47 | 34 | 72% |
+| Damage types (AD_*) | 47 | 36 | 76% |
 | Objects: wands | 25 | 13 | 52% |
 | Objects: potions | 26 | 9 | 34% |
 | Objects: scrolls | 23 | 2 | 8% |
@@ -45,7 +45,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 |---|---|---|---|
 | `AD_ACID` | `DamageType::Acid` | 7 | ✅ |
 | `AD_BLND` | `DamageType::Blind` | 5 | ✅ |
-| `AD_CLRC` | `DamageType::Clerical` | 10 | ❌ |
+| `AD_CLRC` | `DamageType::Clerical` | 10 | ✅ |
 | `AD_COLD` | `DamageType::Cold` | 16 | ✅ |
 | `AD_CONF` | `DamageType::Confuse` | 2 | ✅ |
 | `AD_CORR` | `DamageType::Corrode` | 1 | ✅ |
@@ -82,7 +82,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_SLEE` | `DamageType::Sleep` | 3 | ✅ |
 | `AD_SLIM` | `DamageType::Slime` | 1 | ✅ |
 | `AD_SLOW` | `DamageType::Slow` | 3 | ✅ |
-| `AD_SPEL` | `DamageType::Spell` | 29 | ❌ |
+| `AD_SPEL` | `DamageType::Spell` | 29 | ✅ |
 | `AD_SSEX` | `DamageType::SeduceSex` | 1 | ✅ |
 | `AD_STCK` | `DamageType::Sticky` | 5 | ✅ |
 | `AD_STON` | `DamageType::Stone` | 3 | ✅ |

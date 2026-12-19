@@ -233,8 +233,10 @@ impl Outfit<'_> {
         let typ = self.one_of(3, K::LONG_SWORD, K::SILVER_MACE);
         let weapon = self.w.mksobj(typ, false, false);
         // maybe promote weapon to an artifact
-        // not modelled: the god of an `emin` (M5b)
-        if (self.rn2(20) == 0 || lord) && self.def.maligntyp > 0 {
+        let m = &self.w.arena.actors[self.mon].mon;
+        let own = m.emin.as_ref().filter(|_| m.isminion).map(|e| e.min_align);
+        let lawful = own.unwrap_or(self.def.maligntyp) > 0; // sgn() == A_LAWFUL
+        if (self.rn2(20) == 0 || lord) && lawful {
             let sword = typ == K::LONG_SWORD;
             self.promote(
                 weapon,

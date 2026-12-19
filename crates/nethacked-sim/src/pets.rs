@@ -23,3 +23,4 @@ mod target;
 
 pub(crate) use goal::is_room;
 pub(crate) use race::same_race;
+pub(crate) use sounds::growl_sound;

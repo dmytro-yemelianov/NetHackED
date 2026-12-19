@@ -222,7 +222,9 @@ impl SimulationWorld {
             let line = |h: Holder| Messages::erodes_away(h, name, words, self.locale);
             self.say_holder(seen, line, events);
         }
-        if self.arena.items[otmp].obj.owornmask != 0 {
+        // the hero's worn masks are in `self.worn`, a monster's on the object
+        let worn = self.arena.items[otmp].obj.owornmask | self.worn.owornmask(otmp).bits();
+        if worn != 0 {
             match seen.victim {
                 Some(v) if v == self.player_id => self.remove_worn_item(otmp, events),
                 Some(v) => self.extract_from_minvent(v, otmp, true, false, events),

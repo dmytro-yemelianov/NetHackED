@@ -143,7 +143,7 @@ impl SimulationWorld {
     }
 
     /// Sets `u.uhp` and `u.uhpmax` (C `setuhpmax` keeps HP within the maximum).
-    fn set_uhp(&mut self, hp: i32, max: i32) {
+    pub(crate) fn set_uhp(&mut self, hp: i32, max: i32) {
         let hp = hp.min(max);
         (self.hero.base_hp, self.hero.base_max_hp) = (hp, max);
         if self.hero.polymorph.is_none() {

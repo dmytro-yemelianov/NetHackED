@@ -82,8 +82,8 @@ impl SimulationWorld {
             if self.arena.items[otmp].buc == Buc::Blessed {
                 self.curse(otmp);
             }
-        } else if def.is_some_and(|d| mondata::is_minion(d) && d.maligntyp > 0) {
-            // C is_lminion. not modelled: the god of an `emin` (M5b)
+        } else if self.is_lminion(mon) {
+            // lawful minions don't get cursed, bad, or rusting objects
             let item = &mut self.arena.items[otmp];
             if item.buc == Buc::Cursed {
                 item.buc = Buc::Uncursed;

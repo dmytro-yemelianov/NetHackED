@@ -18,6 +18,7 @@ use crate::mon_types::MMove;
 use crate::monmove::RLOC_MSG;
 use crate::mtravel::{STRAT_ARRIVE, STRAT_WAITMASK};
 use crate::props::effects::dist2;
+use crate::question::MonsterStage;
 use crate::world::SimulationWorld;
 use nethacked_types::BOLT_LIM;
 
@@ -40,6 +41,24 @@ impl SimulationWorld {
         let busy = self.moveloop.occupation.is_some();
         let already_saw_mon = chug && busy && self.canspotmon(m);
         let died = chug && self.dochug(mon, events);
+        if let Some(r) = self.monster_resume() {
+            r.chugw = Some((from, already_saw_mon)); // its question waits
+            return;
+        }
+        self.dochugw_after(mon, from, already_saw_mon, died, events);
+    }
+
+    /// The end of C `dochugw`: a threat that came into view in the monster's
+    /// turn stops what the hero is busy with.
+    // C: monmove.c dochugw
+    pub(crate) fn dochugw_after(
+        &mut self,
+        mon: ActorId,
+        from: Coord,
+        already_saw_mon: bool,
+        died: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         // the occupation as it is after the monster's turn
         let busy = self.moveloop.occupation.is_some();
         if !busy || died || self.arena.actors.get(mon).is_none_or(|m| m.hp == 0) {
@@ -184,9 +203,8 @@ impl SimulationWorld {
     }
 
     /// Phase two: where it thinks the hero is, how near and how scared it
-    /// is, its items, the watch or a mind blast, and a weapon to wield.
-    /// `Err` ends the turn (true: it died).
-    // not modelled: a demon's whisper at thin air (MS_BRIBE, M5c)
+    /// is, its items, a demon's blackmail, the watch or a mind blast, and a
+    /// weapon to wield. `Err` ends the turn (true: it died).
     // C: monmove.c dochug
     fn special_actions(
         &mut self,
@@ -201,7 +219,7 @@ impl SimulationWorld {
             }
         }
         self.set_apparxy(mon);
-        let mut reach = self.distfleeck(mon, events);
+        let reach = self.distfleeck(mon, events);
         let used = if self.find_defensive(mon, false) {
             self.use_defensive(mon, events) // monmove.c:794
         } else if self.find_misc(mon) {
@@ -212,6 +230,23 @@ impl SimulationWorld {
         if used != 0 || self.demon_blackmail(mon, mdat, reach, events) {
             return Err(true);
         }
+        if let Some(r) = self.monster_resume() {
+            r.reach = Some((reach.inrange, reach.nearby, reach.scared)); // bribe asks
+            return Err(false);
+        }
+        self.special_actions_rest(mon, mdat, reach, events)
+    }
+
+    /// Phase two after the blackmail: the watch or a mind blast, and a
+    /// weapon to wield.
+    // C: monmove.c dochug
+    fn special_actions_rest(
+        &mut self,
+        mon: ActorId,
+        mdat: &MonsterDef,
+        mut reach: Reach,
+        events: &mut Vec<GameEvent>,
+    ) -> Result<Reach, bool> {
         if is_watch(mdat) {
             self.watch_on_duty(mon, events);
         } else if is_mind_flayer(mdat) && self.rn2(20) == 0 {
@@ -223,6 +258,53 @@ impl SimulationWorld {
             return Err(false);
         }
         Ok(reach)
+    }
+
+    /// The rest of the turn of a monster that asked the hero a question,
+    /// after the asking function returned `ret`. A bribe asked in phase two
+    /// (`demon_talk`, monmove.c:823): paid off, the turn ends; else phase two
+    /// goes on, then phases three and four. A seduction asked in `mattacku`,
+    /// which C's `M_ATTK_AGR_DONE` has ended whatever the answer: the rest of
+    /// phase four. True when it died (or was paid off).
+    // C: monmove.c dochug
+    pub(crate) fn dochug_resume(
+        &mut self,
+        mon: ActorId,
+        stage: &MonsterStage,
+        reach: Option<(bool, bool, bool)>,
+        ret: i64,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let Some((inrange, nearby, scared)) = reach else {
+            return false;
+        };
+        let reach = Reach {
+            inrange,
+            nearby,
+            scared,
+        };
+        if !matches!(stage, MonsterStage::Bribe { .. }) {
+            let alive = self.arena.actors.get(mon).is_some_and(|m| m.hp > 0);
+            return alive && self.after_attacks(mon, reach, events);
+        }
+        let rules = Arc::clone(&self.ruleset);
+        let mdat = self
+            .arena
+            .actors
+            .get(mon)
+            .and_then(|m| rules.monster_for_actor(m));
+        let Some(mdat) = mdat.filter(|_| ret == 0) else {
+            return true; // you paid it off
+        };
+        let reach = match self.special_actions_rest(mon, mdat, reach, events) {
+            Ok(reach) => reach,
+            Err(end) => return end,
+        };
+        let (moved, reach) = match self.movement_phase(mon, mdat, reach, events) {
+            Ok(moved) => moved,
+            Err(end) => return end,
+        };
+        self.standard_attacks(mon, reach, moved, events)
     }
 
     /// Phase three: a killer bee eats royal jelly, a cube digests; then,
@@ -356,6 +438,15 @@ impl SimulationWorld {
         {
             return true; // monster died (e.g. exploded)
         }
+        if let Some(r) = self.monster_resume() {
+            r.reach = Some((reach.inrange, reach.nearby, reach.scared)); // she asks
+            return false;
+        }
+        self.after_attacks(mon, reach, events)
+    }
+
+    /// The end of phase four: a long worm's tail, and a vile monster's curse.
+    fn after_attacks(&mut self, mon: ActorId, reach: Reach, events: &mut Vec<GameEvent>) -> bool {
         if self.arena.actors[mon].mon.wormno != 0 && self.wormhitu(mon, events) {
             return true; // monmove.c:975
         }

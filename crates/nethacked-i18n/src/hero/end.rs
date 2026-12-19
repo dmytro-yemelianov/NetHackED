@@ -177,6 +177,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("killed by petrification", "загинув від скам'яніння"),
     ("turned into green slime", "обернувся на зелений слиз"),
     ("exhaustion", "виснаження"),
+    ("overexertion", "перенапруження"),
     (
         "quit while already on Charon's boat",
         "вийшов із гри вже в човні Харона",

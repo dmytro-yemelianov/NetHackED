@@ -7,6 +7,7 @@ use nethacked_arena::{ActorId, MonState};
 use nethacked_types::Coord;
 
 use crate::events::GameEvent;
+use crate::peace::alignment_type;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -15,7 +16,7 @@ impl SimulationWorld {
     /// its things. `None` when it is too weak, extinct or has no room.
     /// `mon_moving` is C's `svc.context.mon_moving`: the monsters' turn, when
     /// the hero's luck has no say.
-    // not modelled: C `emin` of a minion (M5b) and a shopkeeper's name (M5c)
+    // not modelled: a shopkeeper's name (M5c)
     // C: makemon.c clone_mon
     pub fn clone_mon(
         &mut self,
@@ -49,6 +50,7 @@ impl SimulationWorld {
             isgd: false,
             ispriest: false,
             edog: None,
+            emin: None,
             mcorpsenm: None,
             ..old.mon.clone()
         };
@@ -56,7 +58,9 @@ impl SimulationWorld {
         self.mon_track_clear(clone);
         self.not_all_stay_friends(mon, clone, mon_moving);
         let tameness = self.arena.actors[clone].tameness;
-        if tameness > 0 && !self.arena.actors[clone].mon.isminion {
+        if self.arena.actors[clone].mon.isminion {
+            self.clone_emin(clone, old.mon.emin.clone());
+        } else if tameness > 0 {
             // tamedog() does not tame a tame one again
             let m = &mut self.arena.actors[clone];
             (m.is_tame, m.tameness) = (false, 0);
@@ -66,6 +70,20 @@ impl SimulationWorld {
         }
         self.set_malign(clone);
         Some(clone)
+    }
+
+    /// The god of a minion's clone, a renegade when its peace and its god's
+    /// alignment disagree with the hero's.
+    // C: makemon.c clone_mon
+    fn clone_emin(&mut self, clone: ActorId, emin: Option<nethacked_arena::Emin>) {
+        self.newemin(clone);
+        let us = alignment_type(self.hero_alignment());
+        let m = &mut self.arena.actors[clone];
+        let peaceful = m.is_peaceful;
+        if let (Some(e), Some(old)) = (m.mon.emin.as_mut(), emin) {
+            *e = old;
+            e.renegade = (i32::from(e.min_align) != us) ^ !peaceful;
+        }
     }
 
     /// A clone that the hero caused may be no pet or no friend of hers.

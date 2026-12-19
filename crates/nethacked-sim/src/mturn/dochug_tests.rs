@@ -1,9 +1,11 @@
 //! The tests of C's `dochug` (monmove.c) that decide what a monster does before and instead of its step.
 
 use nethacked_arena::ActorId;
-use nethacked_data::mondata::is_wanderer;
+use nethacked_data::mondata::{is_demon, is_wanderer};
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{MonsterSound, Skill};
+use nethacked_i18n::monnam::{a_monnam_cap, monnam_cap};
+use nethacked_i18n::Messages;
 use nethacked_types::{AttackType, DamageType};
 
 use super::chug::Moved;
@@ -12,8 +14,9 @@ use crate::events::GameEvent;
 use crate::mgear::species::attacktype;
 use crate::mgear::{NEED_HTH_WEAPON, NEED_WEAPON};
 use crate::mon_types::{MAttk, MMove};
+use crate::monmove::RLOC_MSG;
 use crate::props::effects::dist2;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// Near the hero, within distance 8 of where it thinks she is, it wields
@@ -93,10 +96,11 @@ impl SimulationWorld {
         }
     }
 
-    /// C `dochug`'s Demonic Blackmail (monmove.c:803): a peaceful demon next
-    /// to the hero, who is where it thinks, asks for money; true when she
-    /// paid it off.
-    // not modelled: its whisper at thin air, when it thinks her elsewhere (M5c)
+    /// C `dochug`'s Demonic Blackmail (monmove.c:802-824): a peaceful demon
+    /// next to the hero asks for money. Where it takes her to be elsewhere it
+    /// whispers at thin air, and goes away from a demon hero or gets angry;
+    /// else `demon_talk`. True when she paid it off; a bribe that waits for
+    /// her answer leaves the question set ([`Self::monster_asks`]).
     // C: monmove.c dochug
     pub(super) fn demon_blackmail(
         &mut self,
@@ -110,7 +114,32 @@ impl SimulationWorld {
         if !asks || !m.is_peaceful || m.is_tame || self.plight.uswallow {
             return false;
         }
-        self.mux(mon) == self.hero_coord() && self.demon_talk(mon, events) != 0
+        if self.mux(mon) == self.hero_coord() {
+            return self.demon_talk(mon, events) != 0;
+        }
+        let image = self.mux(mon);
+        let seen = self.cansee(image);
+        let who = seen.then(|| monnam_cap(&self.monster_view(mon), self.locale));
+        say(
+            events,
+            &Messages::whispers_at_thin_air(who.as_deref(), self.locale),
+        );
+        if self.youmonst_data().is_some_and(is_demon) {
+            // "Good hunting, brother"
+            if !self.tele_restrict(mon, events) {
+                self.rloc(mon, RLOC_MSG, events);
+            }
+        } else {
+            let m = &mut self.arena.actors[mon];
+            (m.mon.minvis, m.mon.perminvis) = (false, false);
+            // Why?  For the same reason in real demon talk
+            let who = a_monnam_cap(&self.monster_view(mon), self.locale);
+            say(events, &Messages::gets_angry(&who, self.locale));
+            self.arena.actors[mon].is_peaceful = false;
+            self.set_malign(mon);
+            // since no way is an image going to pay it off
+        }
+        false
     }
 
     /// C `dochug`'s undirected spell (monmove.c:884): a monster that will not
