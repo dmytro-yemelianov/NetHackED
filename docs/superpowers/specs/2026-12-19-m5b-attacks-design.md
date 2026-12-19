@@ -1,6 +1,6 @@
 # M5b: monsters that strike, use items and summon, and the Wizard
 
-Status: design, 2026-12-19, on `feat/m5b` at `d6a39cf2`. Plan: `docs/superpowers/plans/2026-12-19-m5b-attacks.md` (new).
+Status: design, 2026-12-19, on `feat/m5b` at `d6a39cf2`; revised the same day after the plan's review. Plan: `docs/superpowers/plans/2026-12-19-m5b-attacks.md` (new).
 Roadmap: [M5 — Living monsters](../../roadmap.md#m5--living-monsters--xl), part M5b, release v0.9.0.
 
 ## Intent
@@ -34,15 +34,15 @@ wands and spells are M7.
 `steal.c`, `were.c` (11,260) and the damage functions of `uhitm.c` (3,654). This
 design moves some of that out (the guardian angel, the polymorphed hero's attacks,
 the hero's lycanthropy) and some in (the calls below: the ray, erosion,
-explosions, three afflictions, long worms). The plan's cards add up to 17,359
-lines (wave 1: 9,974; wave 2: 7,385), counted by `scripts/plan/engine_map.py
+explosions, three afflictions, long worms). The plan's cards add up to 18,521
+lines (wave 0: 284; wave 1: 9,960; wave 2: 8,277), counted by `scripts/plan/engine_map.py
 --size` over their **Ports** lines, functions with a counterpart included. Of the 9,782 lines in the nine files' functions with mechanics, 3,186 have
 an engine counterpart already (`data/nethack-5.0/logic-index.json`).
 
 **Engine:**
 - **The seams of M5a.** `crates/nethacked-sim/src/mattack.rs` has `mattacku`, `mattackm` and `gazemu` as stubs: the first two run today's attack code, `gazemu` misses. `crates/nethacked-sim/src/muse.rs` has `find_defensive` and `find_misc`, which find nothing. Each calls `entered_stub`, so a test can see that a stub ran.
 - **Today's attack code.** `resolve_monster_attacks` (`crates/nethacked-sim/src/combat.rs`) runs one round for any attacker and defender: to-hit `rnd(20 + i)` per melee slot, damage, absorption by the hero's armor. It draws a hit on the hero as n calls of `rnd(d)` where C calls `d(n, d)` (finding F137), and it has no knockback.
-- **Damage types.** `hero_ad_damage` (`crates/nethacked-sim/src/ad_effects.rs`, a file of 518 lines) is one `match` over 36 damage types, for a monster that hits the hero. A monster that hits another monster does plain damage. Of C's 43 `mhitm_ad_*` handlers, four have a `// C:` citation (`mhitm_ad_blnd`, `mhitm_ad_deth`, `mhitm_ad_heal`, `mhitm_ad_plys`), each for the hero's side only.
+- **Damage types.** `hero_ad_damage` (`crates/nethacked-sim/src/ad_effects.rs`, a file of 518 lines) is one `match` over 36 damage types, for a monster that hits the hero. A monster that hits another monster does plain damage. Of C's 39 `mhitm_ad_*` handlers, four have a `// C:` citation (`mhitm_ad_blnd`, `mhitm_ad_deth`, `mhitm_ad_heal`, `mhitm_ad_plys`), each for the hero's side only.
 - **No ray and no explosion.** No engine function is a counterpart of `dobuzz`, `zhitm`, `zhitu` or `explode`. A breath at the hero is a shortcut (`monster_breathes` in `crates/nethacked-sim/src/monsters.rs`): C's draws for the hit and the damage, with no path, bounce or burnt items; nothing breathes at a monster.
 - **The hero held or engulfed.** `HeroPlight` (`crates/nethacked-sim/src/sight/plight.rs`) has C's `u.ustuck` and `u.uswallow`. `set_ustuck` holds the hero only when the hero hits a hidden mimic; no monster holds or engulfs the hero. There is no `u.uswldtim`.
 - **Theft.** `steal`, `mpickobj`, `relobj`, `mdrop_obj` and the worn-item removal of `steal.c` have counterparts; `stealgold`, `stealarm`, `stealamulet` and seduction (`doseduce`) have none.
@@ -56,10 +56,10 @@ an engine counterpart already (`data/nethack-5.0/logic-index.json`).
 **C facts the plan rests on** (each read in the source):
 - `mattacku` (mhitu.c:491-952) works out where the monster takes the hero to be, then goes over the monster's attacks in order and sends each by its type: melee to `hitmu`, `AT_GAZE` to `gazemu`, `AT_EXPL` to `explmu`, `AT_ENGL` to `gulpmu`, `AT_BREA` to `breamu`, `AT_SPIT` to `spitmu`, `AT_WEAP` at range to `thrwmu`, `AT_MAGC` to `buzzmu` or `castmu` (mhitu.c:812-930). Missing a displaced or invisible hero is `wildmiss`.
 - `hitmu` (mhitu.c:1144) and `mdamagem` (mhitm.c:1016) both call `mhitm_adtyping` (uhitm.c:4782), which sends the damage type to its `mhitm_ad_*` handler. Each handler has three branches: the hero attacks a monster, a monster attacks the hero, a monster attacks a monster. The hero's branch is reached only from `damageum`, the attacks of a polymorphed hero.
-- `mattackm` (mhitm.c:293-592) is `mattacku`'s twin for two monsters, with `hitmm`, `gazemm`, `explmm`, `gulpmm` and, at the end, the defender's `passivemm`.
+- `mattackm` (mhitm.c:293-592) is `mattacku`'s twin for two monsters, with `hitmm`, `gazemm`, `explmm`, `gulpmm` and, after each attack made within reach, the defender's `passivemm` (mhitm.c:572-575).
 - A breath, a ray spell and an attack wand of a monster are one call: `buzz` and `dobuzz` (zap.c:4780), which walks the ray, bounces it and calls `zhitm` (zap.c:4238) or `zhitu` (zap.c:4401) for whoever it meets and `zap_over_floor` (zap.c:5141) for the floor.
-- `explode` (explode.c:199) burns, freezes or poisons a 3×3 area around a point; a gas spore's death calls it through `mon_explodes` (mon.c:3233).
-- `castmu` (mcastu.c:305) chooses a spell with `choose_monster_spell` and casts it through one `mcast_*` function per spell.
+- `explode` (explode.c:199) burns, freezes or poisons a 3×3 area around a point. A monster's own explosion goes through `mon_explodes` (explode.c:1019): the `AT_EXPL` attack of a light or a sphere from `explmu` and `explmm`, and a gas spore's `AT_BOOM` from its death (mon.c:3233).
+- `castmu` (mcastu.c:130) chooses a spell with `choose_monster_spell` and casts it through one `mcast_*` function per spell.
 - `use_defensive` (muse.c:796), `use_offensive` (muse.c:1824) and `use_misc` (muse.c:2383) act on what `find_defensive`, `find_offensive` and `find_misc` chose.
 - `tactics` (wizard.c:369) is the turn of a covetous monster: it goes for the Amulet or another artifact, or teleports away to heal. `intervene` (wizard.c:785) and `resurrect` (wizard.c:715) run after the Wizard dies.
 - `cutworm` (worm.c:372) cuts a long worm in two; `worm_move` (worm.c:195) drags its tail.
@@ -71,24 +71,32 @@ an engine counterpart already (`data/nethack-5.0/logic-index.json`).
 - M5 ships in three releases, each with its own specification, plan, branch review and pull request (2026-12-13).
 - A lane's agent checks only the crates it changed and those that depend on them (`scripts/check-lane.sh`); the full check runs on the merged tree at a gate.
 - No agent kills a process by name. The C tree is read-only. No browser with a window.
-- Opus ports C. Sonnet does tools, wiring, frontends and mechanical work. Haiku does chores. Batches run as the agent types `porter`, `worker` and `chore` at effort `xhigh`, from the output of `scripts/plan/brief.py` (2026-12-18).
+- Opus ports C. Sonnet does tools, wiring, frontends and mechanical work. Haiku does chores. Batches run as the agent types `porter`, `worker` and `chore`, from the output of `scripts/plan/brief.py`; the owner's profile sets the effort: `xhigh` for `porter` and `chore`, `medium` for `worker` (2026-12-18).
 - A review runs after every gate, on that gate's diff, and the milestone ends with a short review of the whole branch. While the Fable limit is out (until 2026-12-25) a review runs on Opus and does not wait (2026-12-18).
 - The spec and plan of M5b are drafted on Opus, in a new session (2026-12-18).
 - Saves need no backward compatibility during development. The orchestrator merges its own pull requests once CI is green.
 
 ## Calls made in this design
 
-The owner may overrule any of them.
+The owner agreed to all nine on 2026-12-19.
 
 1. **C's ray goes into M5b**: `buzz`, `dobuzz`, `zhitm`, `zhitu`, `zap_hit`, `zap_over_floor`, `burn_floor_objects` and `resist` (zap.c, about 1,100 lines). A breath, a ray spell (`buzzmu`) and a monster's attack wand all go through it, and no milestone has it. The hero's wands (M7) will call the same function. `resist` was M7's in M5a's exit table (row 3); it comes here because `zhitm` needs it.
 2. **Erosion and burnt items go into M5b**: `erode_obj` (trap.c:171), `erode_armor` (uhitm.c:126), `destroy_items` and `maybe_destroy_item` (zap.c), about 540 lines. The rust, corrosion and rot of `AD_RUST`, `AD_CORR` and `AD_DCAY`, and the potions and scrolls that fire, cold and lightning destroy, need them.
 3. **Three afflictions, start to end**: C's setters `make_stoned`, `make_slimed`, `make_sick` (potion.c:137-240) and their countdowns `stoned_dialogue`, `slime_dialogue`, `sickness_dialogue` (timeout.c), with their branches of `nh_timeout`, about 240 lines. The roadmap gives the timed afflictions to M7; their causes come with M5b, and a stoning that never ends is not C's. The cures (a lizard, an acidic corpse, prayer) stay M7.
-4. **Explosions**: `explode`, `explosionmask`, `engulfer_explosion_msg` and `mon_explodes` (explode.c), about 700 lines, for the gas spore and for what the monsters of `use_offensive` fire. `scatter` and burning oil stay with their callers (M6, M7).
+4. **Explosions**: `explode`, `explosionmask`, `engulfer_explosion_msg` and `mon_explodes` (explode.c), about 700 lines, for a monster's explosion (call `mon_explodes` above) and for a monster unsliming itself with a scroll of fire (`muse_unslime`, muse.c:3150). The scroll of fire as `use_offensive`'s weapon is `#if 0` in C. `scatter` and burning oil stay with their callers (M6, M7).
 5. **The polymorphed hero's attacks stay M7**: `hmonas`, `damageum`, `explum`, `gulpum` (uhitm.c, about 760 lines). The hero's branch of each `mhitm_ad_*` handler is ported with the rest of the handler, because it is the same function, and is compared with C through the kit's record of single calls.
 6. **Lycanthropy**: the monster's side of `were.c` (`were_change`, `counter_were`, `were_beastie`, `new_were`, `were_summon`) is M5b. The hero's side (`you_were`, `you_unwere`, the change at night) is M7. `AD_WERE` on the hero calls `set_ulycn`, as C does, and nothing changes the hero before M7.
 7. **Placed by their levels, later**: the guardian angel (`gain_guardian_angel`, `lose_guardian_angel`) is M5c, as M5a's exit table says. Player monsters (`mplayer.c`, row 114) and Vlad, Croesus and Medusa (row 119) come with their levels in M6.
 8. **The Wizard is staged, not placed.** His tower is M6. M5b ports his turn, his harassment and what the Amulet does to the hero who carries it; tests stage him with the `stage` action.
 9. **Long worms are M5b** (all of `worm.c`), as M5a's design decided (its call 4).
+
+**Calls the plan's review added** (2026-12-19; the owner can undo any):
+
+10. **Shared helpers first (H0).** `hitmsg`, `mhitm_mgc_atk_negated`, `magic_negation`, `u_slip_free`, `mdamageu`, `xdrainenergym`, `slept_monst`, `mswings_verb`, `cvt_adtyp_to_mseenres`, `cvt_prop_to_mseenres`, `monstseesu` and `monstunseesu` are called by more than one wave-1 lane, so one Opus card ports them after X1, and the lanes call them as ported. `magic_negation` covers a monster's armor too (monsters-combat row 56).
+11. **The calls of wave-2 functions are written at gate 0**, as stubs at their C call sites, so no wave-2 lane edits another lane's file: `dochug` (`tactics`, `demon_talk`, the muse calls, `castmu`, `wormhitu`, `cuss`), `m_move`, `m_calcdistress` (`were_change`), `normal_shape` (`new_were`), `m_detach` (`wizdeadorgone`, `thiefdead`), the turn loop (`amulet`, `intervene`), `known_hitum` and `thitmonst` (`cutworm`). `resurrect` from `goto_level` waits for the endgame (M6).
+12. **Moves between cards:** `explmu` and `explmm` to the attack loops (H1, H2), `rustm` and `failed_grab` to H1, `mon_to_stone` to D2, `doseduce` and `mayberem` to C2 (with the summoning of demons), `mhitm_ad_were`, `set_ulycn` and `usmellmon` to W1, `make_corpse`'s special drops to L1.
+13. **Left for M7:** the hero's theft from a monster (`steal_it`), and the damage of a non-weapon or a potion the hero hits with (`hmon_hitmon_misc_obj`, `hmon_hitmon_potion`).
+14. **The markers no card owns** are listed by file in the plan (Q2), each ported or moved to a named milestone.
 
 ## Goals, non-goals, anti-goals
 
@@ -138,25 +146,27 @@ The owner may overrule any of them.
 - **X1** adds state and seams; its defaults change no golden:
   - C's `struct mhitm_data` and `mhitm_adtyping` with one stub per handler, as above;
   - `u.uswldtim` beside `u.ustuck` and `u.uswallow`, and the fields of `struct you` and `struct monst` the wave 1 and wave 2 cards read and the engine lacks (the plan lists them, from `engine_map.py`);
-  - a stub with a fixed signature for every function one lane calls in another (`dobuzz`, `explode`, `m_throw`, `msummon`, `castmu`, `buzzmu`, `mon_explodes`, `cutworm`, the handlers);
+  - a stub with a fixed signature for every function one lane calls in another (the plan's table: the handlers, `buzz`, `explode`, `mon_explodes`, `m_throw`, `m_lined_up`, `msummon`, `castmu`, `buzzmu`, `cutworm` and the rest);
+  - the calls of wave-2 functions at their C call sites (call 11);
   - empty modules for every card.
+- **H0** (Opus, after X1) the shared helpers of call 10.
 
 ### Part 2. The attack loops (lane `hit`)
 
-- **H1** `mattacku` and `hitmu`: where the monster thinks the hero is, `wildmiss`, the swing and miss lines, `u_slip_free`, `could_seduce`, `mhitm_ad_phys`, `mhitm_adtyping`. It calls `summonmu` (C2) and the knockback (M1) through their stubs, and deletes `todays_attack_on_hero`.
-- **H2** `mattackm` and its family: `hitmm`, `mdamagem`, the noises heard unseen, `attk_protection`. It deletes `resolve_monster_attacks`.
+- **H1** `mattacku` and `hitmu`: where the monster thinks the hero is, `wildmiss`, the swing and miss lines, `could_seduce`, `mhitm_ad_phys`, `mhitm_adtyping`, `explmu`, `rustm`, `failed_grab`. It calls `summonmu` (C2), the offensive items (U2) and the knockback (M1) through their stubs, and deletes `todays_attack_on_hero` with the shortcuts it ran.
+- **H2** `mattackm` and its family: `hitmm`, `mdamagem`, the noises heard unseen, `attk_protection`, `explmm`, the defender's `passivemm` after each attack within reach. It deletes `resolve_monster_attacks`.
 
 ### Part 3. Damage (lanes `damage` and `grab`)
 
 - **D1** fire, cold, lightning, acid; rust, corrosion, rot, disenchanting and energy drain; erosion of what is worn and wielded; burnt and frozen items.
-- **D2** poison, level drain, stoning, sleep, paralysis, slowing, confusion, stun, blinding, death, sliming, and the three afflictions of call 3; `monstone`.
-- **G1** the handlers of theft (gold, items, the Amulet, seduction) and `steal.c`'s gold, armor and Amulet thefts, `doseduce`.
-- **G2** teleport, curse, brain eating, polymorph, lycanthropy, healing, hallucination, legs, famine, pestilence, disease, and the hero's own theft from a monster (`steal_it`).
+- **D2** poison, level drain, stoning, sleep, paralysis, slowing, confusion, stun, blinding, death, sliming, and the three afflictions of call 3; `monstone` and `mon_to_stone`.
+- **G1** the handlers of theft (gold, items, the Amulet, seduction) and `steal.c`: `steal`, `stealgold`, `stealarm`, `stealamulet`, the worn-item removal, `thiefdead`. The foocubus's `doseduce` is C2's.
+- **G2** teleport, curse, brain eating, polymorph, healing, hallucination, legs, famine, pestilence, disease.
 
 ### Part 4. The ray and explosions (lane `ray`)
 
 - **R1** `dobuzz` with its hits on monsters, the hero and the floor, `resist`, breath (`breamu`, `breamm`).
-- **R2** `explode`, a monster's explosion attack (`explmu`, `explmm`) and the gas spore's death.
+- **R2** `explode` and `mon_explodes`, which `explmu`, `explmm` (H1, H2) and the gas spore's death call.
 
 ### Part 5. Missiles (lane `throw`)
 
@@ -171,14 +181,14 @@ The owner may overrule any of them.
 - **U1** defensive: `find_defensive`, `use_defensive` and the messages of quaffing, reading, zapping and blowing.
 - **U2** offensive: `find_offensive`, `use_offensive`, `mbhit`, `mbhitm`.
 - **U3** the rest: `find_misc`, `use_misc`, looting a container, curing stoning and sliming.
-- **W1** were creatures: `were_change`, `new_were`, `were_summon`.
+- **W1** were creatures: `were_change`, `new_were`, `were_summon`, the `AD_WERE` handler with `set_ulycn`, what the hero smells (`usmellmon`).
 
 ### Part 8. Spells, demons, the Wizard, worms (lanes `cast` and `wizard`, wave 2)
 
 - **C1** `castmu`, `choose_monster_spell`, every `mcast_*`, `buzzmu`.
-- **C2** `msummon`, `summon_minion`, `demon_talk`, `bribe` and the demon lords.
-- **Y1** `wizard.c`: the Amulet, covetous monsters, `nasty`, `resurrect`, `intervene`, `cuss`.
-- **L1** `worm.c`.
+- **C2** `msummon`, `summon_minion`, `demon_talk`, `bribe` and the demon lords; the foocubus's `doseduce` and `mayberem`.
+- **Y1** `wizard.c`: the Amulet, covetous monsters, `nasty`, `clonewiz`, `resurrect`, `intervene`, `cuss`.
+- **L1** `worm.c`, and `make_corpse` with C's special drops.
 
 ### Part 9. Commands and frontends (wave 3)
 
@@ -194,11 +204,11 @@ The kit records the scenes, and the loader stages them:
 |---|---|---|
 | `hit-*` | a monster of each melee damage type next to the hero, 50 turns | H1, D1, D2, G1 |
 | `mm-*` | two hostile monsters, and a pet, fighting | H2 |
-| `calls-mhitm` (call records) | every `mhitm_ad_*` handler, all three branches | D1, D2, G1, E1 |
+| `calls-mhitm` (call records) | every `mhitm_ad_*` handler, all three branches, and the helpers of H0 | H0, H1, D1, D2, G1, G2, E1, W1 |
 | `ray-*` | a dragon's breath at the hero and at a monster, bounces, a wand of fire in a monster's pack | R1, U2 |
 | `boom-*` | a gas spore killed next to the hero, a yellow light | R2 |
 | `throw-*` | a soldier with arrows, a dart thrower, a cobra's spit | M1 |
-| `steal-*` | a nymph, a leprechaun, an incubus | G2 |
+| `steal-*` | a nymph, a leprechaun, an incubus | G1, C2 |
 | `engulf-*` | a fog cloud, an ochre jelly, a purple worm; the hero hitting a floating eye and a gelatinous cube | E1 |
 | `muse-*` | monsters with healing potions, a wand of digging, a wand of striking, a potion of invisibility | U1, U2, U3 |
 | `cast-*` | a kobold shaman, an orc shaman, a high priest | C1 |
@@ -213,23 +223,24 @@ The kit also fixes finding F135 (the corpse timer and the order of the floor).
 
 | Wave | Opus (C lines, about) | Sonnet |
 |---|---|---|
-| 0 | | X0 tables → X1 state and seams; O7 the kit's scenes; X2 the loader; F139; the guard hooks in the repo |
-| 1 | Hit: H1, H2 (2,096) · Damage: D1, D2 (2,059) · Grab: G1, G2 (1,933) · Ray: R1, R2 (2,100) · Throw: M1 (1,786) | F1 fixtures at gate 1 |
-| 2 | Engulf: E1 (1,667) · Muse: U1, U2 (1,779) · Misc: U3, W1 (1,086) · Cast: C1, C2 (1,425) · Wizard: Y1, L1 (1,428) | F2 fixtures at gate 2 |
-| 3 | the hero inside an engulfer; the repairs of findings F132, F136, F137, F138 (`meverseen` mid-turn), F140; the markers left | wiring, terminal, page, cleanup |
+| 0 | Helpers: H0 (284), after X1 | X0 tables → X1 state and seams; O7 the kit's scenes; X2 the loader; F139; the guard hooks in the repo |
+| 1 | Hit: H1, H2 (2,030) · Damage: D1, D2 (2,081) · Grab: G1, G2 (2,080) · Ray: R1, R2 (1,985) · Throw: M1 (1,784) | F1 fixtures at gate 1 |
+| 2 | Engulf: E1 (1,667) · Muse: U1, U2 (1,779) · Misc: U3, W1 (1,235) · Cast: C1, C2 (1,790) · Wizard: Y1, L1 (1,806) | F2 fixtures at gate 2 |
+| 3 | the hero inside an engulfer; the repairs of findings F78, F83, F95, F110, F132, F136, F137, F138 (`meverseen` mid-turn), F140; the markers left | wiring, terminal, page, cleanup |
 
-No batch is over 2,200 lines. Wave 1 has five Opus lanes, the most the run protocol allows at once.
+No batch is over 2,200 lines (the plan's *Batching*, from `--size`). Wave 1 has five Opus lanes, the most the run protocol allows at once.
 
 ## Exit
 
 | Row | Target |
 |---|---|
-| monsters-combat 35–57 (`mhitu.c`), 72–74 (`muse.c`), 110–112 (`wizard.c`) | ✅; the roadmap's exit sections |
-| monsters-combat 58–60, 65, 70, 71, 75–77, 89–93, 109, 113 | ✅ |
+| monsters-combat 35–57 (`mhitu.c`), 72–74 (`muse.c`), 111–112 (`wizard.c`) | ✅; the roadmap's exit sections |
+| monsters-combat 110 (the Wizard's resurrection) | 🟡, with only his placement left (M6, call 8) |
+| monsters-combat 58–60, 65, 70, 71, 75–77, 89–93, 109, 113, 121 (C's summoning: `mcast_summon_mons`, `nasty`) | ✅ |
 | monsters-combat 3 "MR %" | 🟡 at least: `resist` is call 1; ✅ if its other items are done |
-| monsters-combat 26 (`monstone`), and M5b's items of rows 10, 11, 14, 16, 20, 27, 28, 30–32, 59, 78, 80–83, 85–87 | ✅ when their other milestones' items are done; else 🟡 with only those items left |
+| monsters-combat 26 (`monstone`), and M5b's items of rows 10, 14, 16, 20, 27, 31, 59, 80, 83, 85, 87 | ✅ when their other milestones' items are done; else 🟡 with only those items left |
 | objects-dungeon "Vision / line of sight" | 🟡, with only M6's items left (the worm's tail is drawn) |
-| flow-ui "Main turn loop" | 🟡: polymorph and the hero's lycanthropy M7 |
+| flow-ui "Main turn loop" | 🟡, with sounds (M5c), polymorph and the hero's lycanthropy (M7) left |
 
 A row whose open items all belong to later milestones may move on by the owner's word, as in M5a.
 
@@ -237,7 +248,7 @@ A row whose open items all belong to later milestones may move on by the owner's
 
 - Every row above has its target, with a test or a replayed trace as evidence (`scripts/check-parity-evidence.py`).
 - Every trace of Part 10 replays without a skip that the report does not list.
-- `hero_ad_damage`, `resolve_monster_attacks` and `todays_attack_on_hero` are gone, and every damage type goes through `mhitm_adtyping`.
+- `hero_ad_damage`, `resolve_monster_attacks` and `todays_attack_on_hero` are gone, with the shortcuts they ran (`monster_breathes`, `monster_ranged_breath`, `monster_gazes`, `cast_monster_spell`, `seduce_hero`), and every damage type goes through `mhitm_adtyping`.
 - No product line names M5b: each marker is ported or names a later milestone.
 - `scripts/check-all.sh`, the docs check, the page tests, the Linux clippy and `cargo check -p nethacked-py` pass.
 - Each gate's review has no open confirmed finding.
@@ -249,7 +260,7 @@ A row whose open items all belong to later milestones may move on by the owner's
 - **The game gets much harder.** Breath, wands, theft and spells arrive at once. This is C's game; the release notes must say it.
 - **One handler, three callers.** A handler that is right for the hero and wrong for a monster passes the hero's traces. The call records test all three branches; a card is done when its handlers pass them.
 - **The ray touches the floor.** `zap_over_floor` melts ice, burns webs and boils pools, which are M6's terrain. What has no terrain yet is `// not modelled: <what> (M6)`, and the card says which.
-- **Wave 1 is the largest so far** (9,974 lines, five lanes). If it slips, R2 and the seduction of G1 (`doseduce`, `mayberem`) can move to wave 2 without breaking the rest.
+- **Wave 1 is the largest so far** (9,960 lines, five lanes). If it slips, R2 moves to wave 2 first: the loops reach `mon_explodes`, and R1 reaches `explode`, through their stubs (the plan's X1).
 - **The Amulet and the Wizard need an endgame** that is M6's. Their tests stage the state; nothing in M5b depends on reaching it in play.
 
 ## Left to the builder
