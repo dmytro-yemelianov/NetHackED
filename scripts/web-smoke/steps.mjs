@@ -1,4 +1,4 @@
-export async function steps({ key, type, screen, js }) {
+export async function steps({ key, type, screen, js, sleep }) {
   const t = () => js(`document.getElementById('term').textContent`);
   const must = async (what, re) => { const s = await t(); console.log(re.test(s) ? 'ok  ' : 'FAIL', what); if (!re.test(s)) { console.log(s.match(/.{1,80}/gs).map((l) => l.trimEnd()).filter(Boolean).join('\n')); process.exitCode = 1; } };
   await must('role menu', /Valkyrie[\s\S]*Pet: by the role/); await key('p'); await must('pet row', /Pet: little dog/); await key('a'); await must('start', /Dlvl:1/);
@@ -34,6 +34,40 @@ export async function steps({ key, type, screen, js }) {
   await key('\\'); await must('discoveries', /Discoveries, by order/); await key('Escape'); await must('Escape closes the list', /^(?![\s\S]*Discoveries)[\s\S]*Dlvl:1/);
   await key('#'); await type('name'); await key('Enter'); await must('#name', /What do you want to name\?/);
   await key('o'); await must('#name type asks', /What do you want to call\?/); await key('Escape'); await key('Escape');
+  await attackScenes({ key, js, must, t, screen });
   await key('<'); await must('< on level 1', /climb|stairs|can't go up/i); await key('Escape');
   await key('#'); await type('quit'); await key('Enter'); await must('#quit', /Really quit/); await key('y'); await must('end', /possessions identified/);
+}
+
+// M5b B1: the page draws what the engine gives of an attack: a ray's squares over the map,
+// a nymph's theft, the inside of an engulfer. Staged in dev mode; the map is read back from the
+// page's own state and from the text it drew.
+async function attackScenes({ key, js, must, t, screen }) {
+  const stage = (spec) => js(`(async () => { const { state } = await import('./state.js'); return state.session.step('stage', ${JSON.stringify(JSON.stringify(spec))}); })()`);
+  const stageNear = async (monsters, extra = {}) => {
+    for (const dy of [0, 1, -1, 2, -2, 3, -3]) {
+      const r = await stage({ monsters: monsters.map((m) => ({ ...m, dy })), ...extra });
+      if (!/error/.test(r)) return true;
+    }
+    return false;
+  };
+  const check = (what, ok) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) process.exitCode = 1; };
+  const effects = () => js(`(async () => { const { state } = await import('./state.js'); return state.session.effects_json(); })()`);
+  // 1. a red dragon breathes: wait until the engine has a ray, then the page shows its squares
+  check('staged a red dragon', await stageNear([{ name: 'red dragon', dx: 4 }], { hp: 500 }));
+  let ray = '[]';
+  for (let i = 0; i < 30 && ray === '[]'; i++) { await key('s'); ray = await effects(); }
+  check('the engine gave a ray', ray !== '[]');
+  const zaps = await js(`(async () => { const { state } = await import('./state.js'); const t = document.getElementById('term').textContent.split('\\n');
+    return state.screen.flatMap((row, y) => row.flatMap((c, x) => (c[1] === 'Zap' ? [[x, y, c[0], t[y + 1]?.[x]]] : []))); })()`);
+  check(`the page drew the ray's squares (${zaps.length})`, zaps.length > 0 && zaps.every(([, , ch, drawn]) => ch === drawn));
+  // 2. a nymph with a mirror: she steals and the page says so
+  check('staged a water nymph', await stageNear([{ name: 'water nymph', dx: 2, carries: [{ name: 'mirror' }] }], { hp: 500 }));
+  for (let i = 0; i < 12 && !/nymph/.test(await t()); i++) await key('s');
+  await must('the nymph is on the page', /nymph|stole|charms/);
+  // 3. a fog cloud holds the hero: the map cell of the inside is drawn like any other
+  check('staged an engulfing fog cloud', await stageNear([{ name: 'fog cloud', dx: 2 }], { hero: { engulfed_by: 0 } }));
+  await key('s');
+  const inside = await js(`(async () => { const { state } = await import('./state.js'); return state.screen.flat().filter((c) => c[1] === 'Swallow').length; })()`);
+  check(`the page draws the stomach (${inside} cells)`, inside > 0);
 }
