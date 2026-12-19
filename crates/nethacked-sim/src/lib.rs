@@ -13,7 +13,7 @@ mod corpse_revival;
 mod difficulty;
 mod discoveries;
 pub mod eat;
-mod elements;
+pub mod elements;
 pub mod end;
 mod engulf;
 pub mod events;
