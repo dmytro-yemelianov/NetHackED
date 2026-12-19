@@ -157,6 +157,7 @@ mod wand_lifetime_tests;
 mod wand_of_nothing_recharge;
 mod weapons_repair_tests;
 mod wear_tests;
+mod were_tests;
 mod wield_tests;
 mod wish_parse_tests;
 mod wish_tests;

@@ -11,6 +11,7 @@ use nethacked_types::{Buc, ItemClass};
 use super::make::Making;
 use super::TinContents;
 use crate::mkobj::species::{Mndx, TinForce};
+use crate::were::counter_were;
 use crate::world::SimulationWorld;
 
 /// C `WT_IRON_BALL_INCR` (weight.h).
@@ -72,7 +73,7 @@ impl SimulationWorld {
         };
         // a werecreature leaves no corpse in beast form: the human one's
         if w.typ != Some(K::FIGURINE) && self.no_corpse(mndx) {
-            let human = human_were(m).and_then(|human| self.species_index(human));
+            let human = counter_were(m).and_then(|human| self.species_index(human));
             mndx = human.unwrap_or(mndx);
         }
         let def = &self.ruleset.monsters[mndx];
@@ -263,16 +264,6 @@ impl SimulationWorld {
         };
         let name = name.to_owned();
         self.oname(w.otmp, &name);
-    }
-}
-
-/// The human form of a werecreature's beast form (C `counter_were`).
-fn human_were(beast: M) -> Option<M> {
-    match beast {
-        M::WEREWOLF => Some(M::HUMAN_WEREWOLF),
-        M::WEREJACKAL => Some(M::HUMAN_WEREJACKAL),
-        M::WERERAT => Some(M::HUMAN_WERERAT),
-        _ => None,
     }
 }
 
