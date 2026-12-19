@@ -32,3 +32,20 @@ pub(crate) fn mpoisons_subj(
         _ => "sting",
     }
 }
+
+impl crate::world::SimulationWorld {
+    /// C `mpoisons_subj(magr, mattk)`: the subject with the attacker's own
+    /// weapon, `uwep` for the hero and `MON_WEP(magr)` for a monster (F17).
+    // C: mhitu.c mpoisons_subj
+    pub(crate) fn mon_poisons_subj(
+        &self,
+        magr: nethacked_arena::ActorId,
+        mattk: &nethacked_types::Attack,
+    ) -> &'static str {
+        let mwep = match magr == self.player_id {
+            true => self.uwep(),
+            false => self.arena.actors[magr].mon.mw,
+        };
+        mpoisons_subj(mattk.at, mwep.and_then(|w| self.arena.items.get(w)))
+    }
+}

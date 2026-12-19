@@ -18,7 +18,7 @@ mod blnd;
 mod deth;
 mod drain_en;
 mod poison;
-use poison::{mpoisons_subj, s_suffix};
+use poison::s_suffix;
 
 /// C mhitm_data carries damage and a separate attacker-done result.
 pub(crate) struct HeroAttackEffect {
@@ -246,12 +246,11 @@ impl SimulationWorld {
                         DamageType::DrainCon => crate::progress::A_CON,
                         _ => crate::progress::A_STR,
                     };
-                    // not modelled: MON_WEP(magr), monsters wield nothing yet (M5b)
                     // `poisoned` speaks English only (M5b)
                     let view = self.view_of_record(attacker);
                     let monnam = monnam::monnam_cap(&view, Locale::En);
-                    let reason =
-                        format!("{} {}", s_suffix(&monnam), mpoisons_subj(attack.at, None));
+                    let subj = self.mon_poisons_subj(attacker_id, attack);
+                    let reason = format!("{} {}", s_suffix(&monnam), subj);
                     self.poisoned(&reason, typ, &view.name, events);
                 }
                 dmg
@@ -381,8 +380,7 @@ impl SimulationWorld {
                 {
                     let who = self.mon_nam(attacker);
                     say(events, &Messages::turns_you_to_stone(&who, self.locale));
-                    self.hero.afflictions.petrification =
-                        Some(nethacked_types::PetrificationState { turns_remaining: 5 });
+                    self.do_stone_u(attacker_id, events);
                 }
                 dmg
             }
@@ -393,9 +391,7 @@ impl SimulationWorld {
                     && self.hero.afflictions.sliming.is_none()
                 {
                     say(events, "You don't feel very well.");
-                    self.hero.afflictions.sliming = Some(nethacked_types::SlimingState {
-                        turns_remaining: 10,
-                    });
+                    self.make_slimed(10, None, events);
                 }
                 dmg
             }
@@ -425,7 +421,7 @@ impl SimulationWorld {
                 dmg
             }
             // uhitm.c:3837-4295 -> touch of death (Death)
-            DamageType::Death => self.hero_ad_deth(attacker, dmg, events),
+            DamageType::Death => self.hero_ad_deth(attacker_id, attack, dmg, events),
             // uhitm.c mhitm_ad_famn: no negation; the normal damage too.
             DamageType::Famine => {
                 let who = self.mon_nam(attacker);

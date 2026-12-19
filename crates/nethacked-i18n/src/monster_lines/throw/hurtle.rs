@@ -201,9 +201,4 @@ impl Messages {
             Locale::Uk => format!("Ви відчуваєте, як {who} відкидає {how}!"),
         }
     }
-
-    /// C `make_stunned` (potion.c:124): "You stagger..."
-    pub fn you_stagger(locale: Locale) -> &'static str {
-        pick(locale, "You stagger...", "Ви хитаєтеся...")
-    }
 }

@@ -8,7 +8,7 @@ use super::say;
 
 impl SimulationWorld {
     /// C `drain_en(n, FALSE)` (trap.c:5200).
-    pub(super) fn drain_en(&mut self, mut n: u32, events: &mut Vec<GameEvent>) {
+    pub(crate) fn drain_en(&mut self, mut n: u32, events: &mut Vec<GameEvent>) {
         if self.player_max_pw < 1 {
             self.player_pw = 0;
             self.player_max_pw = 0;

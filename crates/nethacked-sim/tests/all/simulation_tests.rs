@@ -4023,8 +4023,9 @@ fn test_petrification_countdown_and_lizard_cure() {
 
     let mut sim = SimulationWorld::new_with_seed(2001);
 
-    // Infect hero
-    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 3 });
+    // Infect hero; C timeout.c stoned_dialogue makes the hero helpless at
+    // 3 ("Your limbs have turned to stone."), so the lizard comes at 3
+    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 5 });
 
     // Step wait -> ticks down
     sim.step_player_action(ActionAst::Wait);
@@ -4035,7 +4036,7 @@ fn test_petrification_countdown_and_lizard_cure() {
             .as_ref()
             .unwrap()
             .turns_remaining,
-        2
+        4
     );
 
     sim.step_player_action(ActionAst::Wait);
@@ -4046,7 +4047,7 @@ fn test_petrification_countdown_and_lizard_cure() {
             .as_ref()
             .unwrap()
             .turns_remaining,
-        1
+        3
     );
 
     // Spawn and eat lizard corpse

@@ -10,6 +10,7 @@
 mod buc;
 mod contents;
 mod corpstat;
+pub use corpstat::CorpstatFlags;
 mod erosion;
 mod init;
 pub(crate) mod kinds;

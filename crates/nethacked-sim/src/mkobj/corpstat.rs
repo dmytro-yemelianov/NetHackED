@@ -23,6 +23,15 @@ pub struct CorpstatFlags {
     pub spe: i8,
 }
 
+impl CorpstatFlags {
+    /// C `CORPSTAT_FEMALE` (hack.h:1198), a value of `spe`.
+    pub const FEMALE: i8 = 1;
+    /// C `CORPSTAT_MALE` (hack.h:1199), a value of `spe`.
+    pub const MALE: i8 = 2;
+    /// C `CORPSTAT_HISTORIC` (hack.h:1191): a historic statue, added to `spe`.
+    pub const HISTORIC: i8 = 4;
+}
+
 impl SimulationWorld {
     /// C `mkgold(amount, x, y)`: gold on the floor, more of it if some lies
     /// there; an `amount` of 0 is drawn for the level.

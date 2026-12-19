@@ -365,7 +365,7 @@ impl SimulationWorld {
             self.set_apparxy(magr); // update magr's idea of where you are
             let stunned = self.hero.afflictions.transient.stunned > 0;
             if !stunned && self.rn2(4) == 0 {
-                self.make_stunned_talk((knockdistance + 1) as u32, events); // 2 or 3
+                self.make_stunned((knockdistance + 1) as u32, true, events); // 2 or 3
             }
         } else {
             self.mhurtle(mdef, dx, dy, knockdistance, events);
@@ -381,17 +381,5 @@ impl SimulationWorld {
         if !u_agr && self.arena.actors[magr].is_dead {
             *hitflags = *hitflags | MAttk::AGR_DIED;
         }
-    }
-
-    /// C `make_stunned(xtime, TRUE)` of a hero not stunned yet: "You
-    /// stagger..." unless she is unaware.
-    // not modelled: the steed's "You wobble in the saddle." (M7) and the
-    // verbs of other forms (`stagger`, M7)
-    // C: potion.c make_stunned
-    fn make_stunned_talk(&mut self, xtime: u32, events: &mut Vec<GameEvent>) {
-        if xtime > 0 && !self.unaware() {
-            say(events, Messages::you_stagger(self.locale));
-        }
-        self.hero.afflictions.transient.stunned = xtime;
     }
 }

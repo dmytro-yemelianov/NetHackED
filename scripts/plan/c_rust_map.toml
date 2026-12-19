@@ -278,7 +278,7 @@ gulpmu = { rust = "self.gulpmu({0}, {1}, events)", seen = "crates/nethacked-sim/
 has_aggravatables = { rust = "self.has_aggravatables({0})", seen = "crates/nethacked-sim/src/wizard.rs has_aggravatables" }
 hurtle = { rust = "self.hurtle({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/throw/hurtle.rs hurtle" }
 intervene = { rust = "self.intervene(events)", seen = "crates/nethacked-sim/src/wizard.rs intervene" }
-inventory_resistance_check = { rust = "self.inventory_resistance_check({0})", seen = "crates/nethacked-sim/src/elements.rs inventory_resistance_check" }
+inventory_resistance_check = { rust = "self.inventory_resistance_check({0})", seen = "crates/nethacked-sim/src/elements/destroy.rs inventory_resistance_check" }
 m_lined_up = { rust = "self.m_lined_up({0}, {1})", seen = "crates/nethacked-sim/src/missile.rs m_lined_up" }
 m_throw = { rust = "self.m_throw({0}, {1}, {2}, {3}, {4}, {5}, events)", seen = "crates/nethacked-sim/src/missile/flight.rs m_throw" }
 make_sick = { rust = "self.make_sick({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/afflict.rs make_sick" }

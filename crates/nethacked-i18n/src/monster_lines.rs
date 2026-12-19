@@ -3,9 +3,11 @@
 //! for what they pick up and eat, `turn` for their turn, `pets` for pets,
 //! `fight` for monsters against monsters and for what the hero finds when she
 //! attacks or searches; `hit` for the helpers of the monsters' attacks (M5b); `throw` for missiles,
-//! knockback and hurtling (M5b).
+//! knockback and hurtling (M5b); `damage` for the elements, erosion and afflictions of their
+//! attacks (M5b).
 
 mod create;
+mod damage;
 mod death;
 mod fight;
 mod gear;
@@ -17,6 +19,7 @@ mod travel;
 mod turn;
 
 pub use create::Near;
+pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub use fight::{Futile, MimicLook};
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};

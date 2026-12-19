@@ -50,16 +50,24 @@ pub(super) fn accessible(tile: &Tile) -> bool {
 impl SimulationWorld {
     /// C `nh_timeout` for the hero's properties, after the afflictions'
     /// part ([`Self::tick_timeouts`]) and before `run_timers`: the
-    /// strangling, levitation and sleep dialogues, then each property's
-    /// timeout runs down in C's order and one that runs out takes its case.
-    /// `moved` is C `u.umoved`.
+    /// stoning, sliming, strangling, sickness, levitation and sleep
+    /// dialogues, then each property's timeout runs down in C's order and
+    /// one that runs out takes its case. `moved` is C `u.umoved`.
     // C: timeout.c nh_timeout
     pub(crate) fn nh_timeout_props(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
-        // not modelled: the luck timeout (tick_luck_decay), u.uinvulnerable,
-        // and the stoning, sliming, vomiting and sickness dialogues (the
-        // afflictions keep them; M7).
+        // not modelled: the luck timeout (tick_luck_decay), u.uinvulnerable.
+        if self.stoned_left() != 0 {
+            self.stoned_dialogue(events);
+        }
+        if self.slimed_left() != 0 {
+            self.slime_dialogue(events);
+        }
+        // not modelled: vomiting_dialogue (M7)
         if self.strangled() {
             self.choke_dialogue(events);
+        }
+        if self.uprop(Prop::Sick).intrinsic != 0 {
+            self.sickness_dialogue(events);
         }
         if self.uprop(Prop::Levitation).intrinsic & TIMEOUT != 0 {
             self.levitation_dialogue(events);
@@ -72,12 +80,26 @@ impl SimulationWorld {
         // spell's AC; S2 keeps uspellprot at 0), u.ugallop (M7), and
         // was_flying for the FLYING case (timed Flying is #wizintrinsic only).
         for p in Prop::ALL {
-            let h = self.uprop(p).intrinsic;
-            if h & TIMEOUT == 0 {
-                continue;
-            }
-            self.hero_props.get_mut(p).intrinsic = h - 1;
-            if (h - 1) & TIMEOUT == 0 {
+            let ran_out = if matches!(p, Prop::Stoned | Prop::Slimed) {
+                // this engine keeps these two in hero.afflictions
+                let t = match p {
+                    Prop::Stoned => self.stoned_left(),
+                    _ => self.slimed_left(),
+                };
+                if t == 0 {
+                    continue;
+                }
+                self.set_body_timer(p, t - 1);
+                t == 1
+            } else {
+                let h = self.uprop(p).intrinsic;
+                if h & TIMEOUT == 0 {
+                    continue;
+                }
+                self.hero_props.get_mut(p).intrinsic = h - 1;
+                (h - 1) & TIMEOUT == 0
+            };
+            if ran_out {
                 self.prop_timed_out(p, moved, events);
                 if self.ending.game.is_some() {
                     return;
@@ -112,7 +134,10 @@ impl SimulationWorld {
             }
             Prop::Strangled => self.strangled_timed_out(events),
             Prop::Fumbling => self.fumbling_timed_out(moved, events),
-            // not modelled: STONED, SLIMED, VOMITING, SICK, CONFUSION, STUNNED,
+            Prop::Stoned => self.stoned_timed_out(events),
+            Prop::Slimed => self.slimed_to_death(events),
+            Prop::Sick => self.sick_timed_out(events),
+            // not modelled: VOMITING, CONFUSION, STUNNED,
             // BLINDED and HALLUC (the afflictions keep those timers; M7), DEAF,
             // INVIS, WOUNDED_LEGS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
             // WWALKING, DISPLACED, WARN_OF_MON, PASSES_WALLS, MAGICAL_BREATHING,

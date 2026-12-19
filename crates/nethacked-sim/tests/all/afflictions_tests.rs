@@ -1,0 +1,242 @@
+//! Card D2: the handlers of bodies and afflictions (C uhitm.c), the
+//! statue of a petrified monster (mon.c monstone) and the hero's fatal
+//! timers (potion.c make_stoned, make_sick; timeout.c nh_timeout).
+
+use nethacked_arena::{ActorId, ItemLocation};
+use nethacked_data::ItemKindId as K;
+use nethacked_sim::mhitm_ad::MhitmData;
+use nethacked_sim::{ActionAst, GameEvent, SimulationWorld, WornMask};
+use nethacked_types::{Attack, AttackType, DamageType};
+
+use crate::elements_tests::{carry, draw, lines, naked, replay_rows};
+
+/// C's `adtyp` of a handler of D2.
+fn d2_type(handler: &str) -> Option<DamageType> {
+    Some(match handler {
+        "drst" => DamageType::DrainStr,
+        "drli" => DamageType::DrainLife,
+        "ston" => DamageType::Stone,
+        "slee" => DamageType::Sleep,
+        "plys" => DamageType::Paralyze,
+        "slow" => DamageType::Slow,
+        "conf" => DamageType::Confuse,
+        "stun" => DamageType::Stun,
+        "blnd" => DamageType::Blind,
+        "slim" => DamageType::Slime,
+        "deth" => DamageType::Death,
+        _ => return None,
+    })
+}
+
+/// The rows that cannot agree yet, by case, and why:
+/// - 136, 232, 233, 269: C's `props[15]`, `[22]`, `[14]`; the engine keeps
+///   timed blindness, sliming and confusion in `hero.afflictions`, which
+///   the trace adapter (oracle/hero_state.rs `props_of`) does not read;
+/// - 138, 160..=163: C says "It": after case 137 staged a blind hero, C's
+///   vision is not recomputed, so C cannot see the attacker;
+/// - 348, 350: the hero's touch calls trap.c `minstapetrify`, not on D2.
+const UNMATCHED: [usize; 11] = [136, 138, 160, 161, 162, 163, 232, 233, 269, 348, 350];
+
+#[test]
+fn the_mhitm_rows_of_the_eleven_handlers_agree_with_c() {
+    let (n, bad) = replay_rows(d2_type);
+    assert_eq!(n, 11 * 12);
+    let case = |line: &String| line.split(' ').nth(1).and_then(|c| c.parse().ok());
+    let cases: Vec<usize> = bad.iter().filter_map(case).collect();
+    assert_eq!(
+        cases,
+        UNMATCHED,
+        "{} of {n} rows differ:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
+}
+
+fn attack(at: AttackType, ad: DamageType) -> Attack {
+    Attack { at, ad, n: 1, d: 6 }
+}
+
+fn monster(w: &mut SimulationWorld, name: &str) -> ActorId {
+    let here = w.hero_coord();
+    w.spawn_monster_by_name(name, here).unwrap()
+}
+
+/// Each line with the turn it came on (the last `TurnAdvanced` before it).
+fn lines_by_turn(events: &[GameEvent], turn: &mut u64, out: &mut Vec<(u64, String)>) {
+    for e in events {
+        match e {
+            GameEvent::TurnAdvanced { turn: t } => *turn = *t,
+            GameEvent::LogMessage { text } => out.push((*turn, text.clone())),
+            _ => {}
+        }
+    }
+}
+
+/// Waits until the hero dies, at most `turns` turns; the lines by turn.
+fn wait_to_death(w: &mut SimulationWorld, turns: u64) -> Vec<(u64, String)> {
+    let (start, mut turn, mut out) = (w.scheduler.turn, w.scheduler.turn, Vec::new());
+    while !w.arena.actors[w.player_id].is_dead && w.scheduler.turn < start + turns {
+        let events = w.step_player_action(ActionAst::Wait);
+        lines_by_turn(&events, &mut turn, &mut out);
+    }
+    out.into_iter().map(|(t, l)| (t - start, l)).collect()
+}
+
+/// uhitm.c mhitm_ad_ston (mhitu): `rn2(3)` hisses, `rn2(10)` stones;
+/// do_stone_u starts `make_stoned(5L, ...)`.
+#[test]
+fn a_cockatrice_hiss_starts_five_turns_of_stoning() {
+    let mut w = naked();
+    let pid = w.player_id;
+    let cockatrice = monster(&mut w, "cockatrice");
+    w.attach_tape(vec![draw("rn2", &[3], 0), draw("rn2", &[10], 0)]);
+    let mut mhm = MhitmData::default();
+    let mut events = Vec::new();
+    let touch = attack(AttackType::Touch, DamageType::Stone);
+    w.mhitm_adtyping(cockatrice, &touch, pid, &mut mhm, &mut events);
+    assert_eq!(w.tape_left(), 0);
+    let said = lines(&events);
+    assert!(
+        said.contains(&"You hear the cockatrice's hissing!".into()),
+        "{said:?}"
+    );
+    assert_eq!(w.stoned_left(), 5);
+    assert!(mhm.done);
+}
+
+/// timeout.c stoned_dialogue: `stoned_texts[SIZE - i]` while `Stoned` is
+/// `i`, before nh_timeout counts it down; at 0 the hero is a statue.
+#[test]
+fn the_lines_of_stoning_come_on_c_turns() {
+    let mut w = naked();
+    let mut events = Vec::new();
+    w.make_stoned(5, None, 0, None, &mut events);
+    let said = wait_to_death(&mut w, 8);
+    let want = [
+        (1, "You are slowing down."),
+        (2, "Your limbs are stiffening."),
+        (3, "Your limbs have turned to stone."),
+        (4, "You have turned to stone."),
+        (5, "You are a statue."),
+    ];
+    for (turn, line) in want {
+        assert!(
+            said.contains(&(turn, line.to_string())),
+            "{line} on turn {turn}: {said:?}"
+        );
+    }
+    assert!(w.arena.actors[w.player_id].is_dead);
+    assert_eq!(w.stoned_left(), 0);
+}
+
+/// mon.c monstone: the pack goes into the statue, made of the monster.
+#[test]
+fn a_monster_turned_to_stone_leaves_a_statue_with_its_pack() {
+    let mut w = naked();
+    let lord = monster(&mut w, "gnome lord");
+    let at = w.arena.actors[lord].coord;
+    for (_, item) in w.arena.items.iter_mut() {
+        if item.location == ItemLocation::CarriedBy(lord) {
+            item.location = ItemLocation::Limbo;
+        }
+    }
+    let dagger = carry(&mut w, K::DAGGER, 1);
+    w.arena.items[dagger].location = ItemLocation::CarriedBy(lord);
+    let mut events = Vec::new();
+    w.monstone(lord, &mut events);
+    assert!(w.arena.actors.get(lord).is_none_or(|m| m.is_dead));
+    let statue = w
+        .arena
+        .items
+        .iter()
+        .find(|(id, i)| i.location == ItemLocation::Floor(at) && w.otyp(*id) == Some(K::STATUE))
+        .map(|(id, _)| id)
+        .expect("a statue where it stood");
+    assert_eq!(
+        w.arena.items[dagger].location,
+        ItemLocation::InContainer(statue)
+    );
+}
+
+/// uhitm.c mhitm_mgc_atk_negated: a cloak's MC1 stops the attack when
+/// `rn2(10) < 3`, three rolls of ten; else `rn2(8)` asks for the poison.
+#[test]
+fn a_cloak_stops_poison_as_often_as_c() {
+    let mut w = naked();
+    let pid = w.player_id;
+    let cloak = carry(&mut w, K::ORCISH_CLOAK, 1);
+    w.setworn(Some(cloak), WornMask::W_ARMC);
+    let ant = monster(&mut w, "soldier ant");
+    let sting = attack(AttackType::Sting, DamageType::DrainStr);
+    let mut stopped = 0;
+    for roll in 0..10 {
+        let mut tape = vec![draw("rn2", &[10], roll)];
+        if roll >= 3 {
+            tape.push(draw("rn2", &[8], 1));
+        } else {
+            stopped += 1;
+        }
+        w.attach_tape(tape);
+        let mut mhm = MhitmData::default();
+        let mut events = Vec::new();
+        w.mhitm_adtyping(ant, &sting, pid, &mut mhm, &mut events);
+        assert_eq!(w.tape_left(), 0, "rn2(10)={roll}");
+    }
+    assert_eq!(stopped, 3);
+}
+
+/// timeout.c nh_timeout SICK: an illness (SICK_NONVOMITABLE) kills when
+/// the timer runs out, with "You are at Death's door." at 3.
+#[test]
+fn sickness_kills_on_its_turn() {
+    let mut w = naked();
+    let mut events = Vec::new();
+    w.make_sick(3, None, true, 2, &mut events); // C SICK_NONVOMITABLE
+    assert_eq!(lines(&events), ["You feel deathly sick."]);
+    let said = wait_to_death(&mut w, 6);
+    assert!(
+        said.contains(&(1, "You are at Death's door.".into())),
+        "{said:?}"
+    );
+    assert!(
+        said.contains(&(3, "You die from your illness.".into())),
+        "{said:?}"
+    );
+    assert!(w.arena.actors[w.player_id].is_dead);
+    assert!(!said.iter().any(|(t, _)| *t > 3), "{said:?}");
+}
+
+/// mhitu.c mpoisons_subj (F17): AT_WEAP with a poisoned `MON_WEP` is the
+/// "weapon", else the "attack".
+#[test]
+fn a_monsters_poisoned_weapon_is_called_weapon() {
+    for poisoned in [true, false] {
+        let mut w = naked();
+        let pid = w.player_id;
+        let orc = monster(&mut w, "hill orc");
+        let dagger = carry(&mut w, K::ORCISH_DAGGER, 1);
+        w.arena.items[dagger].location = ItemLocation::CarriedBy(orc);
+        w.arena.items[dagger].poisoned = poisoned;
+        w.arena.actors[orc].mon.mw = Some(dagger);
+        // the negation roll, then the poison's
+        w.attach_open_tape(vec![draw("rn2", &[10], 5), draw("rn2", &[8], 0)]);
+        let mut mhm = MhitmData::default();
+        let mut events = Vec::new();
+        let hit = attack(AttackType::Weapon, DamageType::DrainStr);
+        w.mhitm_adtyping(orc, &hit, pid, &mut mhm, &mut events);
+        let subj = if poisoned { "weapon" } else { "attack" };
+        let want = format!("The hill orc's {subj} was poisoned!");
+        let said = lines(&events);
+        assert!(said.contains(&want), "{said:?}");
+    }
+}
+
+#[test]
+fn stoning_survives_save_and_load() {
+    let mut w = naked();
+    let mut events = Vec::new();
+    w.make_stoned(3, None, 0, None, &mut events);
+    let json = w.to_save_json().unwrap();
+    let back = SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap();
+    assert_eq!(back.stoned_left(), 3);
+}
