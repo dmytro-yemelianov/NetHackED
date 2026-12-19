@@ -161,6 +161,13 @@ impl WasmGameSession {
         serde_json::to_string(&rows).unwrap_or_default()
     }
 
+    /// What the last step drew over the map for a moment, as the agent
+    /// crate's `ScreenEffect` list: a ray's squares in flight order, each
+    /// `[x, y]` with a cell as in `screen_json`.
+    pub fn effects_json(&self) -> String {
+        serde_json::to_string(&self.session.effects()).unwrap_or_default()
+    }
+
     /// The carried items, lettered.
     pub fn inventory_json(&self) -> String {
         serde_json::to_string(&self.session.inventory()).unwrap_or_default()
@@ -377,6 +384,12 @@ mod tests {
         let v = run(&mut s, "\"zap\"", r#"[{"Item":"c"},{"Direction":"East"}]"#);
         assert!(v["reply"].get("Done").is_some());
         assert!(v["pages"].is_array());
+    }
+
+    #[test]
+    fn effects_json_is_an_empty_list_until_a_ray_is_drawn() {
+        let s = wizard();
+        assert_eq!(s.effects_json(), "[]");
     }
 
     #[test]

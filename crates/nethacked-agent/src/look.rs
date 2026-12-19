@@ -133,7 +133,8 @@ fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> (String, String) {
     let loc = w.locale;
     let text = match cell.kind {
         CellKind::Hero => self_lookat(w),
-        CellKind::Monster | CellKind::Warning => String::new(),
+        // the interior of an engulfer is `lookat_creature`'s; a ray is never in the map
+        CellKind::Monster | CellKind::Warning | CellKind::Swallow | CellKind::Zap => String::new(),
         CellKind::Object => w.look_at_object(c).unwrap_or_default(),
         CellKind::Trap => trap_lookat(w, c),
         CellKind::Terrain => mimic_terrain(w, c).unwrap_or_else(|| terrain_lookat(w, c)),
