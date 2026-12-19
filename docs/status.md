@@ -22,11 +22,19 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | S1 | sim | Opus | done | d85c4d85 | GR9-1, -2, -5, -7, -13 fixed: an undirected `castmu` casts nothing (the demilich and Archon test fails on the old code), `m_move` bypassed after a cast, `mon_moving` set around the monsters' loop, `corpsenm_digested` is `Option`, the `monstseesu` test can fail; no golden moved; merged `cfb34bc9` |
 | S2 | oracle | Sonnet | done | 531dd6bb, 0e108f7c | GR9-14 to -22 fixed: mhitm rows start from the earlier rows' changes, the adapter gets the whole `ret` line, timers compared in O7's 39 traces, the hero is actor 0; `worm-cut` cuts (long sword), `hit-drli` drains (a wraith against a level-8 hero), `mm-*` reach `mdamagem` (ring of conflict), `erode_obj` and `destroy_items` recorded in hit-*, ray-*, boom-*, text arguments quoted; `check-lane.sh` 46 PASS. Gaps: F150 (a cloak row), F151 (the timers rule per thread) |
 | S3 | tools | Sonnet | done | 2c287936 | GR9-23 to -27 fixed: `--main` briefs carry their own rule (Cw edits the parity tables and findings), the kill-by-name guard denies the listed idioms and lets a quoted grep or a here-document name the words, two tests that can fail; `check-lane.sh` 41 PASS; merged early (`cecace45`) so the repo's guard is the new one |
-| H1 → H2 | hit | Opus | running |  | 2,030 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
-| D1 → D2 | damage | Opus | running |  | 2,081 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
-| G1 → G2 | grab | Opus | running |  | 2,080 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
-| R1 → R2 | ray | Opus | running |  | 1,985 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
+| H1 → H2 | hit | Opus | done | 15acbbb2 | `mattacku`, `mattackm` and their callers (2,030 C lines); merged; rows and findings of wave 1 in `4d62ea99` |
+| D1 → D2 | damage | Opus | done | 0bf53cc7 | elements, erosion, bodies and afflictions (2,081 C lines); merged; `burnarmor` left as X1's stub (signature), ported by I1 |
+| G1 → G2 | grab | Opus | done | bfbd5bd0 | theft, seduction and the other touches (2,080 C lines); merged |
+| R1 → R2 | ray | Opus | done | 955aa519 | the ray, the breath and explosions (1,985 C lines); merged |
 | M1 | throw | Opus | done | fea39a64, b7be1f68 | 24 functions of mthrowu.c, `hurtle`, `mhitm_knockback`: every replay agrees (`m_throw` 22, `thitu` 22, knockback 121); rows 75, 76 🟡 until H1's `mattacku` calls `thrwmu` and `spitmu`; 7 goldens moved by the hero's knockback (proven); check-lane failed on 3 quick checks, fixed; merged `4394a0f8`; 16.56 $ for the port |
+| Rows of wave 1 | orchestrator | Opus | done | 4d62ea99 | findings F152–F169, test gaps T21–T24; parity 134 ✅ / 242 🟡 / 165 ❌ / 2 ❔ |
+| I1 | integ | Opus | done | 869f3bd8 | the 14 failing replays of the merged wave 1 fixed to C; `burnarmor` as C (trap.c:88); `poisoned` with C's arguments; one `on_fire`, `gender`, `mon_to_stone`; goldens moved (logs 8, combat 3, each proven); `test_monster_lich_summon_and_curse` ignored, owner C1; check-lane: static table, 5 parity references and the logic index, a worker fixes them |
+| O8 | oracle | Sonnet | done | 4463c267 | the kit records wave 2: 33 of 34 scenes (`demon-minion` cannot be staged in C), `demon-summon` holds 19 `msummon`; `oraclestate.h` printed `emin` twice; coverage.tsv 833 functions |
+| X4 | tools | Sonnet | done | 83c8af20 | `angel_cuss` (14) and `demon_cuss` (27) of `dat/quest.lua` as data; CI checks out `dat/` (`8c5ae4bc`) |
+| Cards of wave 2 | orchestrator | Opus | done | e5b7ccc5, 16a680f6, 70012428, e55e5668 | nine cards in full; review `wf_83bf7c17-2ac` (72 findings, 71 confirmed or partly, 1 refuted) applied; new card X5 (the seams of wave 2); Y1 and L1 two batches of lane `wizard`; `brief.py` inlines the wave's preamble (`34283bc5`) |
+| F1 | main | Sonnet | next |  | after I1's merge: X1's stubs out, cross-lane tests, I1's handoff (dochug owner lines, `u.ux0`/`u.uy0` in the loader) |
+| X5 | main | Sonnet | next |  | after F1: the seams of wave 2 |
+| Gate 1 | orchestrator | Opus | open |  | then goldens, `check-all.sh`, push, CI, tag `m5b-gate-1`, metrics, review; then wave 2 (five lanes) |
 
 ## Carried into M5b
 
