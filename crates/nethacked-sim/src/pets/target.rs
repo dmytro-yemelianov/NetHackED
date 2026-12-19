@@ -38,7 +38,6 @@ impl SimulationWorld {
     /// squares away. The walk stops off the map, where it cannot see, and at
     /// the square where it takes the hero to be (the hero is the target). One
     /// that is invisible to it or hidden is taken not to be there.
-    // not modelled: a long worm's tail, which is never a target (M5b)
     // C: dogmove.c find_targ
     pub fn find_targ(&self, mon: ActorId, dx: i32, dy: i32, maxdist: i32) -> Option<ActorId> {
         let m = &self.arena.actors[mon];
@@ -58,7 +57,8 @@ impl SimulationWorld {
             }
             if let Some(targ) = self.m_at(c) {
                 let t = &self.arena.actors[targ];
-                if (!t.mon.minvis || sees_invisible) && !t.mon.mundetected {
+                // if a long worm, only accept the head as a target
+                if (!t.mon.minvis || sees_invisible) && !t.mon.mundetected && t.coord == c {
                     return Some(targ);
                 }
             }

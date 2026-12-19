@@ -228,7 +228,10 @@ impl SimulationWorld {
             *mmoved = MMove::Done;
         }
         if self.arena.actors.get(mon).is_some_and(|m| m.mon.minvis) {
-            self.shows_up(mon); // newsym; see_wsegs of a long worm (M5b)
+            self.shows_up(mon); // newsym
+            if self.arena.actors[mon].mon.wormno != 0 {
+                self.see_wsegs(mon);
+            }
         }
         false
     }

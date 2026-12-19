@@ -159,10 +159,14 @@ impl SimulationWorld {
     // C: uhitm.c do_attack
     pub(crate) fn do_attack(
         &mut self,
-        target: ActorId,
+        (target, at): (ActorId, Coord),
         forcefight: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        // the square she attacks, <u.ux + u.dx, u.uy + u.dy>: a long worm's
+        // tail there is not its head
+        self.attack.bhitpos = Some(at);
+        self.attack.notonhead = self.arena.actors[target].coord != at;
         if !self.attack_checks(target, forcefight, events) {
             self.attack_blow(target, forcefight, events);
         }
@@ -179,7 +183,10 @@ impl SimulationWorld {
         forcefight: bool,
         ev: &mut Vec<GameEvent>,
     ) {
-        let at = self.arena.actors[target].coord; // C gb.bhitpos
+        let at = self
+            .attack
+            .bhitpos
+            .unwrap_or(self.arena.actors[target].coord);
         self.exercise(Attr::Str, true, ev);
         ev.extend(self.u_wipe_engr(3));
         ev.extend(self.resolve_combat(self.player_id, target));
@@ -206,7 +213,7 @@ impl SimulationWorld {
             return events;
         }
         match self.m_at(target_coord) {
-            Some(target) => self.do_attack(target, true, &mut events),
+            Some(target) => self.do_attack((target, target_coord), true, &mut events),
             None => _ = self.domove_fight_empty(target_coord, true, &mut events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);

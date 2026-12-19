@@ -1,19 +1,39 @@
-//! Long worms (C worm.c). X1 wrote the state; L1 fills the rest.
+//! Long worms (C worm.c). `Worms` is C's table of tails; the functions are
+//! in `worm/`: the segments (`segs.rs`), the moves (`move.rs`), the cut
+//! (`cut.rs`) and what is seen of a worm (`look.rs`).
+//!
+//! The engine has no `level.monsters[][]`: a worm is found on a square of its
+//! tail through its table ([`SimulationWorld::worm_tail_at`]), so C's
+//! `place_worm_seg` and the `remove_monster` of a segment are the table.
+//!
+//! Not modelled: the hero who hides under a worm's tail moves the worm
+//! (mhitu.c:586, M7); `worm_move` in `muse.c:1059, 1155, 2540, 3132` is the
+//! U lanes'; `count_wsegs > 5` in `dig.c:803` and `trap.c:1975, 2038, 2231`
+//! (M6); the flips called in `sp_lev.c:663-665` and `remove_worm` called in
+//! `mkmaze.c:1614` (M6); `mount_steed`'s long-worm tail (steed.c:260-268,
+//! riding, M7); `mstatusline`'s `wseg_at` (insight.c:3294-3303, M8);
+//! `detect_wsegs` (worm.c:503-519, the glyphs of monster detection, M7);
+//! `size_wseg` (worm.c:827-830, wizard-mode statistics, M8);
+//! `sanity_check_worm` and `wormno_sanity_check` (worm.c:639-703, M8, sanity
+//! checks). `save_worm` and `rest_worm` (worm.c:528-603) are serde: the
+//! table is a field of the world and goes with the level (`stored_worms`).
 
-#![allow(clippy::ptr_arg)] // the stubs take `events` as the cards will use it
+mod cut;
+mod look;
+mod r#move;
+mod segs;
 
-use crate::events::GameEvent;
-use nethacked_arena::ActorId;
 use nethacked_data::attack_tables::MAX_NUM_WORMS;
 use nethacked_types::Coord;
 
-use crate::world::SimulationWorld;
 use serde::{Deserialize, Serialize};
 
 /// C `wheads[]`, `wtails[]` and `wgrowtime[]` (worm.c:77): the tails of the
 /// long worms of a level, by `wormno`. `segments[n]` is C's chain of worm
 /// `n` from `wheads[n]` (the head's own square) to `wtails[n]` (the tail
-/// end), empty for a number in no use. Saved with the level.
+/// end), empty for a number in no use; slot 0 is never used (`get_wormno`
+/// starts at 1). A segment at column 0 is off the map (C `wx == 0`). Saved
+/// with the level.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Worms {
@@ -36,90 +56,6 @@ impl Default for Worms {
 impl Worms {
     pub(crate) fn is_default(&self) -> bool {
         *self == Self::default()
-    }
-}
-
-impl SimulationWorld {
-    /// C `wormhitu(worm)` (worm.c). Stub (L1): false.
-    // C: worm.c wormhitu
-    pub fn wormhitu(&mut self, _worm: ActorId, _events: &mut Vec<GameEvent>) -> bool {
-        self.entered_stub("wormhitu");
-        false
-    }
-
-    /// C `cutworm(worm, at, cuttier)` (worm.c). Stub (L1): nothing.
-    // C: worm.c cutworm
-    pub fn cutworm(
-        &mut self,
-        _worm: ActorId,
-        _at: Coord,
-        _cuttier: bool,
-        _events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("cutworm");
-    }
-
-    /// C `worm_move(worm)` (worm.c). Stub (L1): nothing.
-    // C: worm.c worm_move
-    pub fn worm_move(&mut self, _worm: ActorId) {
-        self.entered_stub("worm_move");
-    }
-
-    /// C `worm_nomove(worm)` (worm.c). Stub (L1): nothing.
-    // C: worm.c worm_nomove
-    pub fn worm_nomove(&mut self, _worm: ActorId) {
-        self.entered_stub("worm_nomove");
-    }
-
-    /// C `wormgone(worm)` (worm.c). Stub (L1): nothing.
-    // C: worm.c wormgone
-    pub fn wormgone(&mut self, _worm: ActorId) {
-        self.entered_stub("wormgone");
-    }
-
-    /// C `remove_worm(worm)` (worm.c). Stub (L1): nothing.
-    // C: worm.c remove_worm
-    pub fn remove_worm(&mut self, _worm: ActorId) {
-        self.entered_stub("remove_worm");
-    }
-
-    /// C `redraw_worm(worm)` (worm.c). Stub (L1): nothing.
-    // C: worm.c redraw_worm
-    pub fn redraw_worm(&mut self, _worm: ActorId) {
-        self.entered_stub("redraw_worm");
-    }
-
-    /// C `see_wsegs(worm)` (worm.c). Stub (L1): nothing.
-    // C: worm.c see_wsegs
-    pub fn see_wsegs(&mut self, _worm: ActorId) {
-        self.entered_stub("see_wsegs");
-    }
-
-    /// C `place_worm_tail_randomly(worm, at)` (worm.c). Stub (L1): nothing.
-    // C: worm.c place_worm_tail_randomly
-    pub fn place_worm_tail_randomly(&mut self, _worm: ActorId, _at: Coord) {
-        self.entered_stub("place_worm_tail_randomly");
-    }
-
-    /// C `worm_known(worm)` (worm.c). Stub (L1): false.
-    // C: worm.c worm_known
-    pub fn worm_known(&mut self, _worm: ActorId) -> bool {
-        self.entered_stub("worm_known");
-        false
-    }
-
-    /// C `worm_cross(x1, y1, x2, y2)` (worm.c). Stub (L1): false.
-    // C: worm.c worm_cross
-    pub fn worm_cross(&mut self, _x1: i32, _y1: i32, _x2: i32, _y2: i32) -> bool {
-        self.entered_stub("worm_cross");
-        false
-    }
-
-    /// C `count_wsegs(worm)` (worm.c). Stub (L1): 0.
-    // C: worm.c count_wsegs
-    pub fn count_wsegs(&mut self, _worm: ActorId) -> i32 {
-        self.entered_stub("count_wsegs");
-        0
     }
 }
 

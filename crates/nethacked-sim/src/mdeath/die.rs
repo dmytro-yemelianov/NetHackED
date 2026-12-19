@@ -239,7 +239,7 @@ impl SimulationWorld {
         // this assumes that the dead monster's map coordinates remain accurate
         let at = self.arena.actors[mon].coord;
         if self.corpse_chance(mon, events) && (self.accessible(at) || self.is_pool(at)) {
-            self.make_corpse(mon);
+            self.make_corpse(mon, events);
         }
     }
 
@@ -275,8 +275,8 @@ impl SimulationWorld {
         let rules = std::sync::Arc::clone(&self.ruleset);
         let mptr = rules.monster_for_actor(&self.arena.actors[mdef]);
         let burns = |m: &MonsterDef| mondata::completelyburns(m);
-        // not modelled: a long worm's tail (worm_known, M5b)
-        let seen = self.cansee(self.arena.actors[mdef].coord);
+        // `wormno ? worm_known : cansee`: without a tail, its square alone
+        let seen = self.worm_known(mdef);
         let mut be_sad = false;
         match fltxt.filter(|_| seen) {
             Some(fltxt) => {

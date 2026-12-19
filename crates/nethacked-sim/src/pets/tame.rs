@@ -201,7 +201,9 @@ impl SimulationWorld {
             let line = Messages::mon_seems_friendly(&view, self.hallucination(), self.locale);
             say(events, &line);
         }
-        // not modelled: redraw_worm (M5b)
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.redraw_worm(mon); // C: dog.c tamedog
+        }
         if self
             .mdat(mon)
             .is_some_and(|d| attacktype(d, AttackType::Weapon))
@@ -302,7 +304,7 @@ impl SimulationWorld {
     /// C `abuse_dog(mtmp)`: a pet is mistreated: one less tame, half with
     /// aggravation or conflict. It yelps on `rn2(mtame)`, else growls; one
     /// that is leaving the level is silent.
-    // not modelled: m_unleash (M7); redraw_worm (M5b)
+    // not modelled: m_unleash (M7)
     // C: dog.c abuse_dog
     pub fn abuse_dog(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let tame = self.arena.actors[mon].tameness;
@@ -327,6 +329,9 @@ impl SimulationWorld {
                 self.yelp(mon, events);
             } else {
                 self.growl(mon, events); // give them a moment's worry
+            }
+            if tame == 0 && self.arena.actors[mon].mon.wormno != 0 {
+                self.redraw_worm(mon); // C: dog.c abuse_dog
             }
         }
     }

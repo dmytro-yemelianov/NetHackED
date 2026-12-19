@@ -131,8 +131,15 @@ impl SimulationWorld {
         if let Some(stoned) = self.pushes_cockatrice(attacker, defender, vis, quietly, events) {
             return stoned;
         }
+        let worm = self.arena.actors[defender].mon.wormno != 0;
+        if worm {
+            self.remove_worm(defender);
+        }
         self.arena.actors[attacker].coord = tx;
         self.arena.actors[defender].coord = fx;
+        if worm {
+            self.place_worm_tail_randomly(defender, fx); // now put down tail
+        }
         if vis && !quietly {
             let rider = self.mdat(attacker).is_some_and(is_rider);
             let (magr, mdef) = (self.monster_view(attacker), self.monster_view(defender));

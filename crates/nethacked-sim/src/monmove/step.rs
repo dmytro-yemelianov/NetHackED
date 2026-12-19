@@ -65,13 +65,16 @@ impl SimulationWorld {
                 open,
             },
         };
-        // not modelled: a long worm, which goes to not_special here, shrinks
-        // when it stays and grows its tail behind it (wormno; M5b)
-        if self.arena.actors[mon].tameness > 0 {
+        // a long worm goes to not_special
+        let worm = self.arena.actors[mon].mon.wormno != 0;
+        if !worm && self.arena.actors[mon].tameness > 0 {
             let mmoved = self.dog_move(mon, after, events);
             return self.after_step(step, mmoved, events);
         }
-        if let Some(moved) = self.special_step(step, ptr, events) {
+        if let Some(moved) = (!worm)
+            .then(|| self.special_step(step, ptr, events))
+            .flatten()
+        {
             return moved;
         }
         // inside an engulfer the hero is out of reach of the others
@@ -272,6 +275,10 @@ impl SimulationWorld {
             self.rloc(mon, RLOC_MSG, events);
             return MMove::Moved;
         }
+        // a long worm that failed to move drops the end of its tail
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.worm_nomove(mon); // C: monmove.c m_move
+        }
         self.after_step(step, MMove::Nothing, events)
     }
 
@@ -390,6 +397,10 @@ impl SimulationWorld {
         self.m_postmove_effect(mon);
         self.arena.actors[mon].coord = ni;
         self.msg_mon_movement(mon, step.from, events);
+        // a long worm's new segment joins the head to the tail
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.worm_move(mon); // C: monmove.c m_move
+        }
         self.maybe_unhide_at(ni, events);
         self.mon_track_add(mon, step.from);
         None

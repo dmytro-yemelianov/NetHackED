@@ -18,6 +18,7 @@ use crate::worm::slice_or_chop;
 
 mod checks;
 mod mimic;
+mod survived;
 mod weapon_hit;
 
 pub(crate) use checks::Shown;
@@ -145,10 +146,9 @@ impl SimulationWorld {
         self.known_hitum(hit, weapon.as_ref(), &target, &mut mhit, twohits, events)
     }
 
-    /// The outcome of a rolled attack: a miss, or the hit's damage.
-    /// Returns whether the target lives. Not modelled: the conduct's
-    /// `weaphit` (M5b), the 1 in 25 flight of a badly hurt target
-    /// (`monflee`, M5-22).
+    /// The outcome of a rolled attack: a miss, or the hit's damage on the
+    /// square the hero aims at (`bhitpos`). Returns whether the target lives.
+    // not modelled: the conduct's `weaphit` (conducts, M7)
     // C: uhitm.c known_hitum
     fn known_hitum(
         &mut self,
@@ -171,14 +171,19 @@ impl SimulationWorld {
             return true;
         }
         let chop = weapon.is_some_and(slice_or_chop); // C remembers it: hmon may destroy the weapon
+        let oldhp = self.arena.actors[defender_id].hp;
+        // we hit the monster; be careful: it might die or be knocked into a
+        // different location
+        let at = self.attack.bhitpos.unwrap_or(defender.coord);
+        self.attack.notonhead = self.arena.actors[defender_id].coord != at;
         let damage = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
         let hit = (attacker_id, attacker, defender_id, defender);
-        let killed = self.hero_lands_melee(hit, damage, artifact, events);
-        if !killed && damage > 0 && self.arena.actors[defender_id].mon.wormno != 0 {
-            self.cutworm(defender_id, defender.coord, chop, events); // uhitm.c:642
+        if self.hero_lands_melee(hit, damage, artifact, events) {
+            return false;
         }
-        !killed
+        self.blow_survived(defender_id, (at, oldhp), chop, mhit, events);
+        true
     }
 
     /// Bare hands at Skilled or better strike twice, sometimes.
@@ -364,7 +369,8 @@ impl SimulationWorld {
     }
 
     /// A landed hero hit: the artifact's damage, the vorpal blade's
-    /// beheading, the damage and the target's waking.
+    /// beheading, the damage and the target's waking. Returns whether it
+    /// died of the blow (C `hmd.destroyed`).
     fn hero_lands_melee(
         &mut self,
         (attacker_id, attacker, defender_id, defender): (
@@ -407,16 +413,14 @@ impl SimulationWorld {
             decap,
             events,
         );
-        // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
-        if !lethal {
-            self.wakeup(defender_id, true, events);
-            // C hmd.destroyed: it died of the blow, also when life saving
-            // brought it back
-            if final_damage < defender.hp {
-                return self.hero_knockback(defender_id, final_damage, events);
-            }
+        // C hmd.destroyed: it died of the blow, also when life saving brought
+        // it back; known_hitum's `malive` is its negation
+        if lethal || final_damage >= defender.hp {
+            return true;
         }
-        lethal
+        // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
+        self.wakeup(defender_id, true, events);
+        self.hero_knockback(defender_id, final_damage, events)
     }
 
     /// The end of C `hmon_hitmon`: a weapon blow of the hero's own form may

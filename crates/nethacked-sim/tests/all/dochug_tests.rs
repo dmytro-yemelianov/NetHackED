@@ -370,8 +370,6 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("pet-left", 2, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
     ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, DiffKind::Draw, "makelevel", "makelevel of the new level (M6)"),
-    ("shape-chameleon", 151, DiffKind::Draw, "newcham", "a long worm's tail in newcham (M5b)"),
-    ("death-lifesaving", 0, DiffKind::Message, "But wait", "the hero's blow, uhitm (M5b)"),
     ("death-undead", 8, DiffKind::Draw, "exercise", "the hero's blow, uhitm (M5b)"),
     ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
     ("pet-abuse", 2, DiffKind::Draw, "abuse_dog", "the hero's blow on her pet: hmon_hitmon_pet calls abuse_dog, uhitm.c:1595, before the pet dies; the engine's blow does not (M5b)"),
@@ -405,8 +403,6 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 "thrwmu" if text.contains("mthrowu.c:1258") => {
                     "URETREATING of thrwmu: the engine keeps no u.ux0, u.uy0 (gap, M7)"
                 }
-                // known_hitum's `!rn2(25) && mhp < mhpmax / 2` flight of the target
-                "known_hitum" => "the 1 in 25 flight of the hero's blow, uhitm.c:625 (gap, M5-22)",
                 "passivemm" => "the passive response of a pet's victim, E1's passivemm (M5b)",
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's

@@ -426,6 +426,7 @@ fn engine_draws(t: &Trace) -> Vec<oracle::Draw> {
         "exercise",
         "hitum",
         "dmgval",
+        "known_hitum",
         "maybe_generate_rnd_mon",
         "moveloop_core",
     ];

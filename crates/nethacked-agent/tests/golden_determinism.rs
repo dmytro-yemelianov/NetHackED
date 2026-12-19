@@ -161,11 +161,13 @@ const DIRS: [Direction; 8] = [
 // M5b Y1: seed 3 moves with `cuss` (wizard.c): its `!rn2(5)` in dochug
 // (monmove.c:984), its run after MMOVE_DONE and its own draws; putting the
 // three back restores the old value.
+// M5b L1: all four move with known_hitum's `rn2(25)` flight of a target
+// that lives (uhitm.c:625); taking the draw out restores the old values.
 const EXPECTED_RUNS: [u64; 4] = [
-    6_642_389_373_067_395_203,
-    4_924_814_234_572_306_120,
-    236_128_028_179_252_466,
-    16_384_470_771_253_436_206,
+    3_635_600_417_838_706_843,
+    3_669_029_329_769_788_869,
+    7_605_374_208_810_054_048,
+    7_719_719_421_204_753_255,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -174,6 +176,8 @@ const EXPECTED_RUNS: [u64; 4] = [
 // alternate lance is fire-assist's swap plan (no line, no time); the
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
+// M5b L1: logs 6 and 7 move with known_hitum's `rn2(25)` flight (uhitm.c:625);
+// taking the draw out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
     5_709_038_580_559_429_935,
     12_498_073_845_958_345_669,
@@ -181,8 +185,8 @@ const EXPECTED_LOGS: [u64; 9] = [
     5_747_337_712_319_533_975,
     15_256_889_301_885_393_766,
     7_365_890_931_307_357_598,
-    2_431_734_140_432_510_211,
-    13_870_970_642_150_708_683,
+    3_524_789_482_765_513_245,
+    15_210_850_098_147_057_232,
     7_568_762_410_963_612_328,
 ];
 
@@ -295,10 +299,15 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5b Y1: `cuss` (as for seed 3 of the runs) and the covetous monsters'
 // `strategy` and `tactics` (wizard.c), which a stub returning 0 was before;
 // putting both back restores the old values.
+// M5b L1: all three move with known_hitum's `rn2(25)` flight (uhitm.c:625),
+// the Valkyrie's also with make_corpse's drops (mon.c:582-731: dragon
+// scales, unicorn horn, worm tooth, a golem's remains, a pudding's glob)
+// and its oname and stackobj; taking out the draw and the drops restores
+// the old values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    4_192_508_712_969_393_891,
-    10_202_882_727_105_487_332,
-    8_338_364_168_371_207_820,
+    6_862_241_423_533_835_069,
+    9_170_744_960_896_214_777,
+    12_708_800_001_137_970_259,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

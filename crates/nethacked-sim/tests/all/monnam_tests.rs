@@ -524,7 +524,10 @@ fn a_fight_with_an_unseen_monster_names_it_it() {
         let said = fight(&mut w, mon);
         assert!(said.iter().any(|l| l == kill), "{said:?}");
         assert!(said.iter().any(|l| l.starts_with(blow)), "{said:?}");
-        let told = said.iter().any(|l| l.contains("jackal"));
+        // a random monster that comes in sight (makemon.c "suddenly
+        // appears") is not the one fought
+        let fought = |l: &&String| !l.ends_with("suddenly appears!");
+        let told = said.iter().filter(fought).any(|l| l.contains("jackal"));
         assert_eq!(told, !hidden, "{said:?}");
     }
 }

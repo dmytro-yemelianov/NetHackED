@@ -78,7 +78,10 @@ impl SimulationWorld {
             return false; // still the same monster
         }
         self.mgender_from_permonst(mon, mdat);
-        // not modelled: an endgame player monster's title; a long worm's tail (M5b)
+        // not modelled: an endgame player monster's title (M7)
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.wormgone(mon); // throw tail away; the head stays on its square
+        }
         let ap = self.arena.actors[mon].mon.m_ap_type;
         if ap != MApType::Nothing && self.ruleset.monsters[mdat].glyph != 'm' {
             self.seemimic(mon, events); // revert to normal monster
@@ -86,6 +89,10 @@ impl SimulationWorld {
         self.newcham_points(mon, mdat);
         self.set_mon_data(mon, mdat);
         self.newcham_body(mon, olddata, mdat, events);
+        if self.ruleset.monsters[mdat].id == Some(Pm::LONG_WORM) && self.new_worm_tail(mon, true) {
+            let at = self.arena.actors[mon].coord;
+            self.place_worm_tail_randomly(mon, at); // C: mon.c newcham
+        }
         // never seen mon in present shape; newsym() may change it right back
         self.arena.actors[mon].mon.meverseen = false;
         self.shows_up(mon);

@@ -48,6 +48,9 @@ fn a_long_worm_table_survives_save_and_level_change() {
     let down = back.level.stairs_down;
     back.arena.actors.get_mut(back.player_id).unwrap().coord = down;
     back.step_player_action(ActionAst::Descend);
+    assert_eq!(back.depth, 2);
+    // the level below has its own table (GR9-4)
+    assert!(back.worms.segments[3].is_empty());
     back.step_player_action(ActionAst::Ascend);
     assert_eq!(back.worms.segments[3].len(), 2);
     assert_eq!(back.worms.growtime[3], 77);
