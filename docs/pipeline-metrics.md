@@ -431,3 +431,18 @@ From `scripts/plan/pipeline_metrics.py` over this session's agents since the gat
 - **The merges.** Files both sides changed since their merge base, for the five port merges of wave 2: 3 (engulf), 6 (muse), 8 (misc), 13 (cast), 21 (wizard); for the five of wave 1, 2 to 14. Of the ten, 9 touched the goldens' file, 9 `crates/nethacked-sim/tests/all/main.rs`, 9 `crates/nethacked-i18n/src/monster_lines.rs`, 5 `scripts/plan/c_rust_map.toml` and 5 the i18n `lib.rs`. The goldens were taken from our side every time and regenerated at the gate; the module lists kept both sides' lines. Card K1 lets git do both.
 - **Failures after the merges.** Each lane passed alone; after all five, 17 tests of the engine failed: 10 written against another lane's stubs or behaviour (five `muse_misc_tests`, the archon's gaze, three `wizard_tests`, one `cast_tests`), 6 for four engine gaps the merge exposed (F173 to F176), 1 for the kit (F171). In wave 1 the meet (I1) cost 20 dollars for 14 replays. F176 had been excused under a card that does not own it.
 - **What the measures could not say.** `gate_metrics.py` read nothing of the engine's one-binary `cargo test -q` log, its table of `check-all.sh` stamps says one step and 0 seconds for every run, and a repair card is priced by the C lines it cites (S7: 3,184). Card K1 fixes the three and adds two measures: the merges' overlap, and the dollars and limit idling per day.
+
+## Gate 2 of M5b and the start of wave 3 (2026-12-19 to 2026-12-20)
+
+From `scripts/plan/pipeline_metrics.py` over this session's agents, at list prices, and `scripts/plan/gate_metrics.py m5b-gate-1 f4aa2c4e`. E2 and Q1 were still running.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Gate 2 repairs: S7 (Opus), F2, K1 (Sonnet) | 3 | 17.40 | 514 | S7 13.66 for 10 closed (F173 to F176, GR10-7, -9, -10, -16, -18, -19); F2 2.86 for 3 and half of T23; K1 0.88 |
+| Gate 2 review: six finders of one card or pair each, six refuters (`wf_196b4f9c-621`) | 12 | 35.77 | 884 | 15 confirmed, 2 refuted, 3 found twice: 12 rows (GR11), 2.98 dollars a row; the finders 31.06, the refuters 4.71 |
+| Wave 3 so far: A1 done; E2, Q1 (Opus), T3, B1 (Sonnet) running | 5 | 17.06 | 445 | |
+| The whole session, gates 0 to 2 and wave 3's start | | 687 | | 597 for the agents, 90 for the orchestrator |
+
+- **A gate review row cost 2.98 dollars**, against 3.79 at gate 1: one finder per card or pair, not per two or three cards. Each of the six finders still peaked at 215 to 217 thousand tokens, the ceiling.
+- **8 of the 12 rows are of four kinds a script finds:** a `not modelled` marker that names no owner or a stale one (GR11-2, -3), a replay filter that excuses differences and names no owner (GR11-5 to -7), a line C says through `You_hear` said without it (GR11-8, -9), a field the kit writes that no replay compares (GR11-4). 405 of the repo's 1,046 `not modelled` markers name no owner. Card K2 makes the four kinds checks of the lane check, so a porter meets them in its lane, for cents, and the review's finders spend their window on the other kind: GR11-1, -10, -11, -12, read against C.
+- **The merges after K1.** K1's merge: 2 files both sides changed. A1's merge (2a01f652): no conflict. No file recurs in more than half of the 10 merges since gate 1, where 9 of wave 1's and wave 2's 10 port merges shared the goldens and two module lists.
