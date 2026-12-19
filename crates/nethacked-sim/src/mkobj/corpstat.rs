@@ -101,8 +101,7 @@ impl SimulationWorld {
     /// C `mkcorpstat(objtype, mtmp, ptr, x, y, corpstatflags)`: a corpse or a
     /// statue of species `ptr` (an index into the ruleset's monsters) or of
     /// the monster `mtmp`, whose traits it keeps. Not modelled: `rloco`, the
-    /// random spot of `at` `None`, which leaves it at `Limbo` (M6), and
-    /// `mkcorpstat_norevive` and `zombify`, which a death sets (M5b).
+    /// random spot of `at` `None`, which leaves it at `Limbo` (M6).
     // C: mkobj.c mkcorpstat
     pub fn mkcorpstat(
         &mut self,
@@ -118,6 +117,8 @@ impl SimulationWorld {
         }
         // the gender and the historic statue replace what mksobj drew
         self.arena.items[id].enchantment = flags.spe;
+        // via envrmt rather than flags
+        self.arena.items[id].corpse_no_revive = self.attack.mkcorpstat_norevive;
         let mut ptr = ptr;
         if let Some(mtmp) = mtmp {
             let rules = std::sync::Arc::clone(&self.ruleset);
@@ -239,13 +240,13 @@ impl SimulationWorld {
     }
 
     /// The species its caller wants instead of the drawn one; a corpse that
-    /// is or was special gets a new timer.
+    /// is or was special, or that is to rise as a zombie, gets a new timer.
     // C: mkobj.c mkcorpstat
     fn override_corpsenm(&mut self, id: ItemId, ptr: Option<Mndx>) {
         let old = self.corpsenm(id);
         self.put_corpsenm(id, ptr);
         self.set_own_weight(id);
-        let special = self.special_corpse(old) || self.special_corpse(ptr);
+        let special = self.attack.zombify || self.special_corpse(old) || self.special_corpse(ptr);
         if let (Some(K::CORPSE), Some(m), true) = (self.otyp(id), ptr, special) {
             self.cancel_object_timers(ObjectTimerTarget::Active(id));
             let place = self.birthplace();
