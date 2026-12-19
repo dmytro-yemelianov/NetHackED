@@ -135,6 +135,13 @@ class Apply(unittest.TestCase):
         r = self.run_tool(self.report("e.md", '- hero.md "Twin" -> done | n | e'))
         self.assertEqual(r.returncode, 1)
 
+    def test_rows_none_ends_its_section_without_a_blank_line(self):
+        p = self.dir / "k0.md"
+        p.write_text("rows: none\nfindings: F1\ngaps: none\nhandoff:\n- the guards live in scripts/hooks\n")
+        r = self.run_tool(str(p), "--check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("cannot parse", r.stdout + r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

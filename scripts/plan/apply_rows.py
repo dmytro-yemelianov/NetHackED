@@ -59,6 +59,8 @@ def sections(path):
         if rest and rest != "none":
             bad.append((i, f"text after `rows:`: put each row on its own `- ` line (or write `rows: none`)"))
             continue
+        if rest == "none":
+            continue  # `rows: none` is the whole section: the next line (`findings:`, ...) is not a row
         while i < len(lines) and lines[i].strip():
             nxt = lines[i]
             i += 1
