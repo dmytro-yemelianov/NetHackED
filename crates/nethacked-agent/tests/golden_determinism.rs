@@ -159,10 +159,10 @@ const DIRS: [Direction; 8] = [
 // M5b G1: seed 3 moves with the thieves' handlers (steal.c, uhitm.c
 // mhitm_ad_sgld, _sedu, _samu, _ssex); one game of the seed.
 const EXPECTED_RUNS: [u64; 4] = [
-    6_642_389_373_067_395_203,
-    14_669_754_806_007_499_844,
+    16_722_106_439_364_981_816,
+    5_993_870_133_646_146_045,
     1_304_817_904_994_566_535,
-    16_384_470_771_253_436_206,
+    15_517_201_648_872_908_319,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

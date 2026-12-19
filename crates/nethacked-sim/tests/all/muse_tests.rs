@@ -15,14 +15,19 @@ mod replay;
 use std::cell::RefCell;
 use std::collections::VecDeque;
 
-use gear::{blind_hero, give, monster, of_species, said};
-use nethacked_arena::{ActorId, ItemId};
+use gear::{blind_hero, give, give_worn, monster, of_species, said};
+use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::items::OBJCLASSES;
+use nethacked_data::mondata::{is_animal, mindless, nohands};
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{objclass, ItemKindId as K, MonsterSpeciesId as Pm, ObjIdx, Prop, WornMask};
+use nethacked_sim::monmove::lined::{
+    M_SEEN_ACID, M_SEEN_COLD, M_SEEN_ELEC, M_SEEN_FIRE, M_SEEN_MAGR, M_SEEN_REFL, M_SEEN_SLEEP,
+};
 use nethacked_sim::oracle::{CallArgs, CallOutcome, CallRet, Draw};
 use nethacked_sim::{Buc, Coord, SimulationWorld, Tile};
 use nethacked_types::{BranchId, DoorState, TrapRecord, TrapState, TrapType};
-use pack_hero::{carry_spe, hero};
+use pack_hero::{carry_spe, hero, new_object};
 
 /// Every trace with a call of C `find_defensive`.
 const DEFENSIVE: [&str; 5] = [
@@ -111,6 +116,103 @@ fn every_recorded_use_defensive_agrees() {
         CHOSEN.with(|c| *c.borrow_mut() = chosen_before_use(trace));
         let r = replay::replay_with("use_defensive", &[trace], use_defensive);
         r.agrees_but_for(&STUBS);
+    }
+}
+
+/// Every trace with a call of C `find_offensive`.
+const OFFENSIVE: [&str; 5] = [
+    "muse-strike",
+    "muse-sleep",
+    "muse-potion",
+    "muse-earth",
+    "muse-earth-helm",
+];
+
+/// What other lanes fill: the boulders a scroll of earth drops (M7).
+const OFFENSE_STUBS: [&str; 2] = ["drop_boulder_on_monster", "drop_boulder_on_player"];
+
+/// C's `MUSE_*` of an offensive item (muse.c:1272-1289): the trace keeps
+/// the item, and each kind has one.
+fn offense_of(kind: Option<K>) -> i32 {
+    match kind {
+        Some(K::WAN_DEATH) => 1,
+        Some(K::WAN_SLEEP) => 2,
+        Some(K::WAN_FIRE) => 3,
+        Some(K::WAN_COLD) => 4,
+        Some(K::WAN_LIGHTNING) => 5,
+        Some(K::WAN_MAGIC_MISSILE) => 6,
+        Some(K::WAN_STRIKING) => 7,
+        Some(K::POT_PARALYSIS) => 9,
+        Some(K::POT_BLINDNESS) => 10,
+        Some(K::POT_CONFUSION) => 11,
+        Some(K::FROST_HORN) => 12,
+        Some(K::FIRE_HORN) => 13,
+        Some(K::POT_ACID) => 14,
+        Some(K::WAN_TELEPORTATION) => 15,
+        Some(K::POT_SLEEPING) => 16,
+        Some(K::SCR_EARTH) => 17,
+        Some(K::EXPENSIVE_CAMERA) => 18,
+        Some(K::WAN_UNDEAD_TURNING) => 20,
+        _ => 0,
+    }
+}
+
+fn find_offensive(w: &mut SimulationWorld, args: &CallArgs) -> CallOutcome {
+    let mon = args.mon.expect("find_offensive of a monster");
+    let found = w.find_offensive(mon);
+    let mut out = CallOutcome::new(CallRet::Int(i64::from(found)), Vec::new());
+    let obj = w.attack.muse.offensive;
+    let o_id = obj.map_or(0, |id| i64::from(w.arena.items[id].obj.o_id));
+    out.results.insert("offensive".into(), o_id);
+    out
+}
+
+thread_local! {
+    /// The kinds the hero learnt in the calls of the trace replayed before
+    /// this one: its state lines do not carry what she knows.
+    static LEARNT: RefCell<Vec<K>> = const { RefCell::new(Vec::new()) };
+}
+
+fn use_offensive(w: &mut SimulationWorld, args: &CallArgs) -> CallOutcome {
+    let mon = args.mon.expect("use_offensive of a monster");
+    let o_id = args.ret_int("offensive").unwrap_or(0);
+    let obj = item_of(w, mon, o_id);
+    w.attack.muse.offensive = obj;
+    let kind = w.otyp(obj);
+    w.attack.muse.has_offense = offense_of(kind);
+    for k in LEARNT.with(|l| l.borrow().clone()) {
+        w.discover_object(k, true, true, false);
+    }
+    let mut events = Vec::new();
+    let r = w.use_offensive(mon, &mut events);
+    if let Some(k) = kind.filter(|k| w.oc_name_known(*k)) {
+        LEARNT.with(|l| l.borrow_mut().push(k));
+    }
+    let mut out = CallOutcome::new(CallRet::Int(i64::from(r)), events);
+    out.results.insert("offensive".into(), o_id);
+    out
+}
+
+#[test]
+fn every_recorded_find_offensive_agrees() {
+    let r = replay::replay_with("find_offensive", &OFFENSIVE, find_offensive);
+    r.agrees_but_for(&OFFENSE_STUBS);
+}
+
+/// Every `use_offensive` agrees, enters a stub of another card, or throws
+/// a potion that hits the hero: M1's `m_throw` has no `potionhit` (M7), whose
+/// first draw is `bottlename`'s.
+#[test]
+fn every_recorded_use_offensive_agrees() {
+    for trace in OFFENSIVE {
+        LEARNT.with(|l| l.borrow_mut().clear());
+        let r = replay::replay_with("use_offensive", &[trace], use_offensive);
+        let potionhit = |d: &String| d.contains("C: rn2([7])=1 at bottlename potion.c");
+        assert!(r.differed.iter().all(potionhit), "{:?}", r.differed);
+        let held = r.held_back.keys();
+        assert!(held
+            .into_iter()
+            .all(|s| OFFENSE_STUBS.contains(&s.as_str())));
     }
 }
 
@@ -562,16 +664,13 @@ fn mbhit_stops_at_a_closed_door() {
 fn struck(roll: i64, practiced: bool) -> (u32, u32, Vec<String>) {
     let mut w = hero();
     let orc = orc(&mut w);
-    if !practiced {
-        w.attack.buzzer = Some(orc);
-    }
+    w.arena.actors[orc].mon.mwandexp = practiced;
     let wand = give(&mut w, orc, K::WAN_STRIKING, Buc::Uncursed, 3);
     let before = w.arena.actors[w.player_id].hp;
     let rolls: &[(&str, &[i64], i64)] =
         &[("rn2", &[8], 0), ("rnd", &[20], roll), ("d", &[2, 12], 10)];
     draws(&mut w, true, rolls);
-    // the wand flies by use_defensive's mbhit, as by use_offensive's (U2)
-    let (_, lines) = use_it(&mut w, orc, WAN_UNDEAD_TURNING, Some(wand));
+    let (_, lines) = attack_with(&mut w, orc, code(K::WAN_STRIKING), Some(wand));
     (before, w.arena.actors[w.player_id].hp, lines)
 }
 
@@ -914,4 +1013,456 @@ fn pestilence_zaps_create_monster() {
         chosen(&mut w, pest, false),
         (WAN_CREATE_MONSTER, Some(wand))
     );
+}
+
+// U2: the items a monster attacks with (find_offensive, use_offensive).
+
+/// What `find_offensive` chose: C's `has_offense` and `offensive`.
+fn offense(w: &mut SimulationWorld, mon: ActorId) -> (i32, Option<ItemId>) {
+    let found = w.find_offensive(mon);
+    let muse = &w.attack.muse;
+    assert_eq!(found, muse.has_offense != 0);
+    (muse.has_offense, muse.offensive)
+}
+
+/// C's `MUSE_` number of an offensive `kind`.
+fn code(kind: K) -> i32 {
+    offense_of(Some(kind))
+}
+
+/// `use_offensive` of `how` and `obj`: what it returns and says.
+fn attack_with(
+    w: &mut SimulationWorld,
+    mon: ActorId,
+    how: i32,
+    obj: Option<ItemId>,
+) -> (i32, Vec<String>) {
+    (w.attack.muse.has_offense, w.attack.muse.offensive) = (how, obj);
+    let mut r = 0;
+    let lines = said(w, |w, ev| r = w.use_offensive(mon, ev));
+    (r, lines)
+}
+
+/// A hill orc on `x`, 5 with `kind` of `spe`, after `setup`: whether it
+/// chooses that item; when not, it chooses nothing.
+fn picks(x: usize, kind: K, spe: i8, setup: impl FnOnce(&mut SimulationWorld, ActorId)) -> bool {
+    let mut w = hero();
+    let orc = foe(&mut w, "hill orc", x);
+    let obj = give(&mut w, orc, kind, Buc::Uncursed, spe);
+    setup(&mut w, orc);
+    match offense(&mut w, orc) {
+        (0, None) => false,
+        got => {
+            assert_eq!(got, (code(kind), Some(obj)), "{kind:?}");
+            true
+        }
+    }
+}
+
+fn nothing(_: &mut SimulationWorld, _: ActorId) {}
+
+/// It saw the hero resist `seen`.
+fn saw(seen: u32) -> impl FnOnce(&mut SimulationWorld, ActorId) {
+    move |w, mon| w.arena.actors[mon].mon.seen_resistance = seen
+}
+
+/// The hero cannot move (C `gm.multi < 0`).
+fn helpless(w: &mut SimulationWorld, _: ActorId) {
+    w.hero.afflictions.transient.helpless = 3;
+}
+
+/// The draws that follow, and no other.
+fn only(
+    list: &'static [(&'static str, &'static [i64], i64)],
+) -> impl FnOnce(&mut SimulationWorld, ActorId) {
+    move |w, _| draws(w, false, list)
+}
+
+/// The rays and the resistance that stops each (muse.c:1450-1497).
+const RAYS: [(K, u32); 8] = [
+    (K::WAN_DEATH, M_SEEN_MAGR),
+    (K::WAN_SLEEP, M_SEEN_SLEEP),
+    (K::WAN_FIRE, M_SEEN_FIRE),
+    (K::FIRE_HORN, M_SEEN_FIRE),
+    (K::WAN_COLD, M_SEEN_COLD),
+    (K::FROST_HORN, M_SEEN_COLD),
+    (K::WAN_LIGHTNING, M_SEEN_ELEC),
+    (K::WAN_MAGIC_MISSILE, M_SEEN_MAGR),
+];
+
+#[test]
+fn a_peaceful_or_handless_monster_finds_nothing() {
+    // C muse.c:1428-1430
+    assert!(picks(12, K::WAN_STRIKING, 3, nothing));
+    let calm = |w: &mut SimulationWorld, orc: ActorId| w.arena.actors[orc].is_peaceful = true;
+    assert!(!picks(12, K::WAN_STRIKING, 3, calm));
+    // an animal with hands, a mindless one with hands, a handless thinker
+    let kinds = [("monkey", 0), ("kobold zombie", 1), ("floating eye", 2)];
+    for (name, which) in kinds {
+        let mut w = hero();
+        let mon = foe(&mut w, name, 12);
+        let d = w.ruleset.monster_for_actor(&w.arena.actors[mon]).unwrap();
+        let mut is = [is_animal(d), mindless(d), nohands(d)];
+        is[which] = !is[which];
+        assert_eq!(is, [false; 3], "{name}");
+        give(&mut w, mon, K::WAN_STRIKING, Buc::Uncursed, 3);
+        assert_eq!(offense(&mut w, mon), (0, None), "{name}");
+    }
+}
+
+#[test]
+fn a_monster_attacks_no_swallowed_hero() {
+    // C muse.c:1431-1432
+    assert!(!picks(12, K::WAN_STRIKING, 3, |w, _| w.plight.uswallow = true));
+}
+
+#[test]
+fn a_healer_attacks_only_a_hero_who_wears_something() {
+    // C muse.c:1435-1438
+    let mut w = hero();
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    let nurse = foe(&mut w, "nurse", 12);
+    let wand = give(&mut w, nurse, K::WAN_STRIKING, Buc::Uncursed, 3);
+    assert_eq!(offense(&mut w, nurse), (0, None));
+    let helm = carry_spe(&mut w, K::ORCISH_HELM, Buc::Uncursed, 0);
+    w.setworn(Some(helm), WornMask::W_ARMH);
+    let striking = code(K::WAN_STRIKING);
+    assert_eq!(offense(&mut w, nurse), (striking, Some(wand)));
+}
+
+#[test]
+fn a_monster_out_of_line_finds_nothing() {
+    // C muse.c:1440-1441
+    for (x, y, lined) in [(11, 3, false), (12, 3, true)] {
+        let mut w = hero();
+        let at = Coord::new_unchecked(x, y);
+        let orc = w.spawn_monster_by_name("hill orc", at).unwrap();
+        let m = &mut w.arena.actors[orc];
+        m.is_peaceful = false;
+        (m.mon.mux, m.mon.muy) = (10, 5);
+        let wand = give(&mut w, orc, K::WAN_STRIKING, Buc::Uncursed, 3);
+        let chose = offense(&mut w, orc) == (code(K::WAN_STRIKING), Some(wand));
+        assert_eq!(chose, lined, "({x}, {y})");
+    }
+}
+
+#[test]
+fn a_monster_that_saw_the_hero_resist_does_not_zap_that_ray() {
+    // C muse.c:1450-1497: charged, unresisted
+    for (kind, seen) in RAYS {
+        assert!(picks(12, kind, 3, nothing), "{kind:?}");
+        assert!(!picks(12, kind, 0, nothing), "{kind:?} empty");
+        assert!(!picks(12, kind, 3, saw(seen)), "{kind:?} resisted");
+    }
+}
+
+#[test]
+fn a_monster_zaps_sleep_or_hurls_paralysis_only_at_a_hero_who_moves() {
+    // C muse.c:1457, 1523: gm.multi >= 0
+    assert!(!picks(12, K::WAN_SLEEP, 3, helpless));
+    assert!(picks(12, K::POT_PARALYSIS, 0, nothing));
+    assert!(!picks(12, K::POT_PARALYSIS, 0, helpless));
+}
+
+#[test]
+fn a_monster_that_cannot_blow_has_no_use_for_a_horn() {
+    // C muse.c:1469, 1481: can_blow; a ghost is silent and breathless
+    for kind in [K::FIRE_HORN, K::FROST_HORN, K::WAN_FIRE] {
+        let mut w = hero();
+        let ghost = foe(&mut w, "ghost", 12);
+        let obj = give(&mut w, ghost, kind, Buc::Uncursed, 3);
+        let horn = kind != K::WAN_FIRE;
+        let want = if horn {
+            (0, None)
+        } else {
+            (code(kind), Some(obj))
+        };
+        assert_eq!(offense(&mut w, ghost), want, "{kind:?}");
+    }
+}
+
+#[test]
+fn a_monster_next_to_the_hero_ignores_reflection() {
+    // C muse.c:1444-1449: next to her, or having seen her reflect, it
+    // passes over the rays and takes what does not bounce
+    for (kind, _) in RAYS {
+        assert!(!picks(11, kind, 3, nothing), "{kind:?}");
+        assert!(!picks(12, kind, 3, saw(M_SEEN_REFL)), "{kind:?}");
+    }
+    assert!(picks(11, K::WAN_STRIKING, 3, nothing));
+    assert!(picks(12, K::WAN_STRIKING, 3, saw(M_SEEN_REFL)));
+    assert!(!picks(12, K::WAN_STRIKING, 3, saw(M_SEEN_MAGR)));
+}
+
+#[test]
+fn a_monster_picks_the_last_viable_offensive_item() {
+    // C muse.c:1443, 1447: nomore() ends an item's tests at the choice so
+    // far, so a later item replaces it only by a test that comes first
+    for striking_first in [true, false] {
+        let mut w = hero();
+        let orc = orc(&mut w);
+        let give_one = |w: &mut SimulationWorld, k| give(w, orc, k, Buc::Uncursed, 3);
+        let (wand, _) = if striking_first {
+            let wand = give_one(&mut w, K::WAN_STRIKING);
+            (wand, give_one(&mut w, K::POT_ACID))
+        } else {
+            let acid = give_one(&mut w, K::POT_ACID);
+            (give_one(&mut w, K::WAN_STRIKING), acid)
+        };
+        let order = w.minvent(orc);
+        assert_eq!(
+            order[0] == wand,
+            !striking_first,
+            "the pack's head is the newest"
+        );
+        assert_eq!(offense(&mut w, orc), (code(K::WAN_STRIKING), Some(wand)));
+    }
+    // of two alike, the first stays
+    let mut w = hero();
+    let orc = orc(&mut w);
+    give(&mut w, orc, K::POT_ACID, Buc::Uncursed, 0);
+    give(&mut w, orc, K::POT_ACID, Buc::Cursed, 0);
+    let first = w.minvent(orc)[0];
+    assert_eq!(offense(&mut w, orc), (code(K::POT_ACID), Some(first)));
+}
+
+#[test]
+fn undead_turning_needs_a_corpse_in_line() {
+    // C muse.c:1499-1500, m_use_undead_turning: in line from the orc to 3
+    // squares past the hero, up to a wall
+    let corpse_on = |x: usize, y: usize| {
+        move |w: &mut SimulationWorld, _: ActorId| {
+            let at = ItemLocation::Floor(Coord::new_unchecked(x, y));
+            new_object(w, K::CORPSE, at, Buc::Uncursed, 0);
+        }
+    };
+    assert!(!picks(12, K::WAN_UNDEAD_TURNING, 3, nothing));
+    assert!(picks(12, K::WAN_UNDEAD_TURNING, 3, corpse_on(11, 5)));
+    assert!(picks(12, K::WAN_UNDEAD_TURNING, 3, corpse_on(8, 5)));
+    assert!(!picks(12, K::WAN_UNDEAD_TURNING, 3, corpse_on(11, 4)));
+    assert!(!picks(12, K::WAN_UNDEAD_TURNING, 0, corpse_on(11, 5)));
+    let carried = |w: &mut SimulationWorld, _: ActorId| {
+        carry_spe(w, K::CORPSE, Buc::Uncursed, 0);
+    };
+    assert!(picks(12, K::WAN_UNDEAD_TURNING, 3, carried));
+}
+
+#[test]
+fn a_monster_zaps_teleportation_only_when_it_helps_it() {
+    // C muse.c:1507-1521
+    let hero_at = Coord::new_unchecked(10, 5);
+    let pile = |n: usize, kind: K| {
+        move |w: &mut SimulationWorld, _: ActorId| {
+            for _ in 0..n {
+                new_object(w, kind, ItemLocation::Floor(hero_at), Buc::Uncursed, 0);
+            }
+        }
+    };
+    let stairs = |w: &mut SimulationWorld, _: ActorId| {
+        w.level.set_tile(hero_at, Tile::Stairs { up: false });
+    };
+    assert!(!picks(12, K::WAN_TELEPORTATION, 3, nothing));
+    assert!(picks(12, K::WAN_TELEPORTATION, 3, stairs));
+    assert!(picks(
+        12,
+        K::WAN_TELEPORTATION,
+        3,
+        pile(1, K::SCR_SCARE_MONSTER)
+    ));
+    // the orc would take a dagger; three chains are a pile all the same
+    assert!(picks(12, K::WAN_TELEPORTATION, 3, pile(1, K::DAGGER)));
+    assert!(picks(12, K::WAN_TELEPORTATION, 3, pile(3, K::IRON_CHAIN)));
+    assert!(!picks(12, K::WAN_TELEPORTATION, 3, pile(2, K::IRON_CHAIN)));
+    assert!(!picks(12, K::WAN_TELEPORTATION, 0, stairs));
+    let control = |w: &mut SimulationWorld, orc| {
+        stairs(w, orc);
+        w.set_intrinsic(Prop::TeleportControl, FROMOUTSIDE);
+    };
+    assert!(!picks(12, K::WAN_TELEPORTATION, 3, control));
+    // a level without teleportation, unless it does not know
+    let no_tele = |knows: bool| {
+        move |w: &mut SimulationWorld, orc: ActorId| {
+            stairs(w, orc);
+            w.level.no_teleport = true;
+            w.arena.actors[orc].mon.mtrapseen = if knows { !0 } else { 0 };
+        }
+    };
+    assert!(picks(12, K::WAN_TELEPORTATION, 3, no_tele(false)));
+    assert!(!picks(12, K::WAN_TELEPORTATION, 3, no_tele(true)));
+}
+
+#[test]
+fn hero_behind_chokepoint_reads_the_near_side() {
+    // C muse.c hero_behind_chokepoint, mon_has_friends: the squares beside
+    // (11, 5), on the orc's side of the hero, and a hostile next to the orc
+    let choke = |closed: &'static [(usize, usize)], friend: Option<bool>| {
+        picks(12, K::WAN_TELEPORTATION, 3, move |w, _| {
+            for &(x, y) in closed {
+                w.level.set_tile(Coord::new_unchecked(x, y), Tile::Stone);
+            }
+            if let Some(peaceful) = friend {
+                let other = north(w, "hill orc");
+                w.arena.actors[other].is_peaceful = peaceful;
+            }
+        })
+    };
+    assert!(choke(&[(11, 4), (11, 6)], Some(false)));
+    assert!(!choke(&[(11, 4), (11, 6)], None));
+    assert!(!choke(&[(11, 4), (11, 6)], Some(true)));
+    assert!(!choke(&[(11, 4)], Some(false)));
+    assert!(!choke(&[(9, 4), (9, 6)], Some(false)));
+}
+
+#[test]
+fn each_potion_is_hurled_under_its_own_test() {
+    // C muse.c:1527-1548
+    assert!(picks(12, K::POT_BLINDNESS, 0, nothing));
+    assert!(picks(12, K::POT_CONFUSION, 0, nothing));
+    assert!(picks(12, K::POT_SLEEPING, 0, nothing));
+    assert!(!picks(12, K::POT_SLEEPING, 0, saw(M_SEEN_SLEEP)));
+    assert!(picks(12, K::POT_ACID, 0, nothing));
+    assert!(!picks(12, K::POT_ACID, 0, saw(M_SEEN_ACID)));
+    // Medusa's gaze does better than blindness
+    let mut w = hero();
+    let medusa = foe(&mut w, "Medusa", 12);
+    give(&mut w, medusa, K::POT_BLINDNESS, Buc::Uncursed, 0);
+    assert_eq!(offense(&mut w, medusa), (0, None));
+}
+
+#[test]
+fn the_scroll_of_earth_needs_a_hard_head_or_one_in_ten() {
+    // C muse.c:1553-1565
+    let helm = |w: &mut SimulationWorld, orc| {
+        give_worn(
+            w,
+            orc,
+            K::DWARVISH_IRON_HELM,
+            Buc::Uncursed,
+            0,
+            WornMask::W_ARMH,
+        );
+        draws(w, false, &[]);
+    };
+    let earth = K::SCR_EARTH;
+    assert!(!picks(11, earth, 0, only(&[("rn2", &[10], 1)])));
+    assert!(picks(11, earth, 0, only(&[("rn2", &[10], 0)])));
+    assert!(picks(11, earth, 0, helm));
+    let confused = |w: &mut SimulationWorld, orc: ActorId| {
+        w.arena.actors[orc].mon.mconf = true;
+        draws(w, false, &[]);
+    };
+    assert!(picks(11, earth, 0, confused));
+    // too far, the roll made all the same
+    assert!(!picks(12, earth, 0, only(&[("rn2", &[10], 0)])));
+    assert!(!picks(12, earth, 0, helm));
+    let blind = |w: &mut SimulationWorld, orc: ActorId| {
+        helm(w, orc);
+        w.arena.actors[orc].mon.mcansee = false;
+    };
+    assert!(!picks(11, earth, 0, blind));
+    let astral = |w: &mut SimulationWorld, orc: ActorId| {
+        helm(w, orc);
+        w.current_branch = BranchId::AstralPlane;
+    };
+    assert!(!picks(11, earth, 0, astral));
+    // a ghost passes through the boulder
+    let mut w = hero();
+    let ghost = foe(&mut w, "ghost", 11);
+    let scroll = give(&mut w, ghost, earth, Buc::Uncursed, 0);
+    draws(&mut w, false, &[]);
+    assert_eq!(offense(&mut w, ghost), (code(earth), Some(scroll)));
+}
+
+#[test]
+fn the_camera_needs_a_close_hero_and_one_in_six() {
+    // C muse.c:1566-1575
+    let camera = K::EXPENSIVE_CAMERA;
+    assert!(picks(11, camera, 3, only(&[("rn2", &[6], 0)])));
+    assert!(!picks(11, camera, 3, only(&[("rn2", &[6], 1)])));
+    assert!(!picks(12, camera, 3, only(&[])));
+    assert!(!picks(11, camera, 0, only(&[])));
+    let blind = |w: &mut SimulationWorld, _: ActorId| {
+        blind_hero(w);
+        draws(w, false, &[]);
+    };
+    assert!(!picks(11, camera, 3, blind));
+}
+
+#[test]
+fn the_first_shot_of_a_wand_is_forced_to_miss() {
+    // C muse.c:1834, zap.c:4984: buzz_force_miss until it has zapped
+    let mut w = hero();
+    let orc = orc(&mut w);
+    let wand = give(&mut w, orc, K::WAN_SLEEP, Buc::Uncursed, 3);
+    let sleep = code(K::WAN_SLEEP);
+    assert_eq!(offense(&mut w, orc), (sleep, Some(wand)));
+    let (r, lines) = attack_with(&mut w, orc, sleep, Some(wand));
+    assert_eq!(r, 2);
+    let whizz = "The sleep ray whizzes by you!".to_string();
+    assert!(lines.contains(&whizz), "{lines:?}");
+    assert_eq!(w.hero.afflictions.transient.helpless, 0);
+    assert!(w.arena.actors[orc].mon.mwandexp);
+    assert_eq!(w.arena.items[wand].enchantment, 2);
+    assert!(w.oc_name_known(K::WAN_SLEEP));
+}
+
+#[test]
+fn an_unseen_monster_zapping_striking_is_heard() {
+    // C muse.c:179-180 mzapwand, from use_offensive's striking
+    let mut w = hero();
+    blind_hero(&mut w);
+    let orc = orc(&mut w);
+    let wand = give(&mut w, orc, K::WAN_STRIKING, Buc::Uncursed, 3);
+    let (r, lines) = attack_with(&mut w, orc, code(K::WAN_STRIKING), Some(wand));
+    assert_eq!(r, 2);
+    assert_eq!(lines[0], "You hear a nearby zap.");
+    assert!(!w.oc_name_known(K::WAN_STRIKING));
+}
+
+#[test]
+fn a_monster_hurls_a_potion_not_drinks_it() {
+    // C muse.c:1836-1837, 2015-2023: no precheck, so a milky potion frees
+    // no ghost
+    let mut w = hero();
+    let orc = orc(&mut w);
+    looks_like(&mut w, K::POT_ACID, "milky");
+    let potion = give(&mut w, orc, K::POT_ACID, Buc::Uncursed, 0);
+    let hp = w.arena.actors[orc].hp;
+    let acid = code(K::POT_ACID);
+    assert_eq!(offense(&mut w, orc), (acid, Some(potion)));
+    let (r, lines) = attack_with(&mut w, orc, acid, Some(potion));
+    assert_eq!(r, 2);
+    assert_eq!(lines[0], "The hill orc hurls a milky potion!");
+    assert!(!lines.iter().any(|l| l.contains("ghost")), "{lines:?}");
+    assert!(!w.minvent(orc).contains(&potion));
+    assert_eq!(w.arena.actors[orc].hp, hp);
+}
+
+/// The boulders a hill orc on `x`, 5 drops by a scroll of earth of `buc`:
+/// on monsters' squares and on the hero.
+fn earth_drops(x: usize, buc: Buc) -> (usize, usize) {
+    let mut w = hero();
+    let orc = foe(&mut w, "hill orc", x);
+    let scroll = give(&mut w, orc, K::SCR_EARTH, buc, 0);
+    w.take_entered_stubs();
+    let (r, _) = attack_with(&mut w, orc, code(K::SCR_EARTH), Some(scroll));
+    assert_eq!(r, 2);
+    let stubs = w.take_entered_stubs();
+    let count = |name: &str| stubs.iter().filter(|s| **s == name).count();
+    (
+        count("drop_boulder_on_monster"),
+        count("drop_boulder_on_player"),
+    )
+}
+
+#[test]
+fn a_cursed_scroll_of_earth_spares_the_hero_and_the_zapper() {
+    // C muse.c:1919-1935: never the hero's square in the loop; a cursed
+    // scroll drops on the zapper alone and not on the hero, a blessed one
+    // around the zapper and on the hero, an uncursed one on both
+    assert_eq!(earth_drops(11, Buc::Cursed), (1, 0));
+    assert_eq!(earth_drops(11, Buc::Blessed), (7, 1));
+    assert_eq!(earth_drops(11, Buc::Uncursed), (8, 1));
+    // two squares away: not on the hero, nor on the walls of x 13
+    assert_eq!(earth_drops(12, Buc::Uncursed), (6, 0));
 }

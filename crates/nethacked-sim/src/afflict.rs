@@ -17,6 +17,9 @@ use crate::makemon::STRAT_WAITFORU;
 use crate::mhitm_ad::MhitmData;
 use crate::world::{say, SimulationWorld};
 
+/// C `TELL` (hack.h:45): `resist` says what it does.
+pub(crate) const TELL: i32 = 1;
+
 /// C `NOTELL` (hack.h): `resist` says nothing.
 pub(crate) const NOTELL: i32 = 0;
 

@@ -14,7 +14,9 @@ mod escape;
 mod mbhit;
 mod misc;
 mod offense;
+mod offense_use;
 mod precheck;
+mod scroll_earth;
 mod tele_level;
 
 use crate::monmove::isok;

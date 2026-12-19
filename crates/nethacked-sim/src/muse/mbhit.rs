@@ -8,7 +8,7 @@ use nethacked_dungeon::RoomType;
 use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 
-use crate::afflict::NOTELL;
+use crate::afflict::{NOTELL, TELL};
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::monmove::isok;
@@ -17,9 +17,6 @@ use crate::mtravel::RLOC_MSG;
 use crate::ray::{c_oclass, exclam};
 use crate::throw::{closed_door, zap_pos};
 use crate::world::{say, SimulationWorld};
-
-/// C `TELL` (hack.h:47): `resist` says what it does.
-const TELL: i32 = 1;
 
 impl SimulationWorld {
     /// C `mbhit(mon, range, fhitm, fhito, obj)` with `mbhitm` and `bhito`:
