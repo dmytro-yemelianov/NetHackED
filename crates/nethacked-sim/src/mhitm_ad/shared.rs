@@ -58,12 +58,22 @@ fn hit_verb(aatyp: AttackType) -> HitVerb {
 
 impl SimulationWorld {
     /// C `hitmsg(mtmp, mattk)`: the line of a monster's hit on the hero; a
-    /// seducer that is neither cancelled nor tired smiles instead.
+    /// seducer that is neither cancelled nor tired smiles instead. `slot` is
+    /// where `mattk` sits in the monster's attacks (C's pointer into
+    /// `mattk[]`), `None` for one that `getmattk` copied into its buffer:
+    /// that one is never the slot after the last one.
     // C: mhitu.c hitmsg
-    pub fn hitmsg(&mut self, mtmp: ActorId, mattk: &Attack, events: &mut Vec<GameEvent>) {
+    pub fn hitmsg(
+        &mut self,
+        mtmp: ActorId,
+        mattk: &Attack,
+        slot: Option<usize>,
+        events: &mut Vec<GameEvent>,
+    ) {
         let view = self.monster_view(mtmp);
         let compat = self.could_seduce(mtmp, self.player_id, Some(mattk));
         let m = &self.arena.actors[mtmp];
+        let m_id = m.mon.m_id;
         if compat != 0 && !m.is_cancelled && m.mspec_used == 0 {
             let how = match (self.blind(), self.h_or_e(Prop::Deaf)) {
                 (false, _) => Smile::SmilesAt,
@@ -78,14 +88,19 @@ impl SimulationWorld {
             let verb = hit_verb(mattk.at);
             let thick =
                 mattk.at == AttackType::Kick && self.youmonst_data().is_some_and(thick_skinned);
-            // not modelled: " again" for the next attack of the same kind, gh.hitmsg_mid and
-            // gh.hitmsg_prev, two globals X1 did not add (H0 report)
+            // if a monster hits more than once with similar attack, say so
+            let again = self.attack.hitmsg_mid == m_id
+                && self
+                    .attack
+                    .hitmsg_prev
+                    .is_some_and(|(prev, prev_at)| slot == Some(prev + 1) && mattk.at == prev_at);
             say(
                 events,
-                &Messages::monster_hits(&view, verb, false, thick, self.locale),
+                &Messages::monster_hits(&view, verb, again, thick, self.locale),
             );
         }
-        // not modelled: gh.hitmsg_mid = mtmp->m_id, gh.hitmsg_prev = mattk (H0 report)
+        self.attack.hitmsg_mid = m_id;
+        self.attack.hitmsg_prev = slot.map(|i| (i, mattk.at));
     }
 
     /// C `mswings_verb(mwep, bash)`: how a monster strikes with `mwep`; a
@@ -128,8 +143,7 @@ impl SimulationWorld {
         if verbosely {
             if mdef == self.player_id {
                 say(events, Messages::avoid_harm(self.locale));
-            } else if self.canseemon(&self.arena.actors[mdef]) {
-                // not modelled: gv.vis, a global X1 did not add (H0 report)
+            } else if self.attack.vis && self.canseemon(&self.arena.actors[mdef]) {
                 let line = Messages::avoids_harm(&self.monster_view(mdef), self.locale);
                 say(events, &line);
             }

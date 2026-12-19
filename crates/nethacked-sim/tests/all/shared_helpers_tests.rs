@@ -50,9 +50,11 @@ fn monster(w: &mut SimulationWorld, name: &str, x: usize) -> ActorId {
     for id in w.minvent(mon) {
         w.arena.destroy_item(id);
     }
+    let m_id = 100 + w.arena.actors.len() as u32; // a staged monster has no number of C's
     let m = &mut w.arena.actors[mon];
     assert_eq!(m.coord, at, "{name} stands where the test wants it");
     (m.is_peaceful, m.is_tame, m.mon.msleeping) = (false, false, false);
+    m.mon.m_id = m_id;
     w.vision_recalc();
     mon
 }
@@ -97,10 +99,69 @@ fn hitmsg_names_the_attack_as_c() {
     ];
     for (at, line) in cases {
         let said = on_tape(&mut w, &[], |w, ev| {
-            w.hitmsg(jackal, &attack(at, Ad::Phys), ev)
+            w.hitmsg(jackal, &attack(at, Ad::Phys), Some(0), ev)
         });
         assert_eq!(said, [line], "{at:?}");
     }
+}
+
+/// The lines of `mon`'s hit with `mattk` from its attack `slot`.
+fn hit(w: &mut SimulationWorld, mon: ActorId, mattk: Attack, slot: Option<usize>) -> Vec<String> {
+    on_tape(w, &[], |w, ev| w.hitmsg(mon, &mattk, slot, ev))
+}
+
+#[test]
+fn hitmsg_says_again_for_the_next_slot_of_the_same_kind() {
+    let mut w = hero();
+    let jackal = monster(&mut w, "jackal", 11);
+    let other = monster(&mut w, "jackal", 9);
+    let (bite, claw) = (attack(At::Bite, Ad::Phys), attack(At::Claw, Ad::Phys));
+    assert_eq!(hit(&mut w, jackal, bite, Some(0)), ["The jackal bites!"]);
+    assert_eq!(
+        hit(&mut w, jackal, bite, Some(1)),
+        ["The jackal bites again!"]
+    );
+    assert_eq!(
+        hit(&mut w, jackal, bite, Some(2)),
+        ["The jackal bites again!"]
+    );
+    // its first attack once more (its next move): not the slot after the last
+    assert_eq!(hit(&mut w, jackal, bite, Some(0)), ["The jackal bites!"]);
+    // another kind of attack in the next slot, then a bite after it
+    assert_eq!(hit(&mut w, jackal, claw, Some(1)), ["The jackal hits!"]);
+    assert_eq!(hit(&mut w, jackal, bite, Some(2)), ["The jackal bites!"]);
+    // another monster's next slot
+    assert_eq!(hit(&mut w, other, bite, Some(3)), ["The jackal bites!"]);
+    // an attack getmattk copied into its buffer is no slot: the next is not "again"
+    assert_eq!(hit(&mut w, other, bite, None), ["The jackal bites!"]);
+    assert_eq!(hit(&mut w, other, bite, Some(4)), ["The jackal bites!"]);
+}
+
+#[test]
+fn a_monster_avoids_harm_aloud_only_in_a_fight_the_hero_sees() {
+    let mut w = hero();
+    let jackal = monster(&mut w, "jackal", 11);
+    let newt = monster(&mut w, "newt", 9);
+    let at = ItemLocation::CarriedBy(newt);
+    let cloak = pack_hero::new_object(&mut w, K::CLOAK_OF_PROTECTION, at, Buc::Uncursed, 0);
+    w.arena.items[cloak].obj.owornmask = WornMask::W_ARMC.bits();
+    w.arena.actors[newt].mon.misc_worn_check |= WornMask::W_ARMC.bits();
+    assert_eq!(w.magic_negation(newt), 3);
+    let negated = |w: &mut SimulationWorld| {
+        let mut n = false;
+        let said = on_tape(w, &[("rn2", &[10], 0)], |w, ev| {
+            n = w.mhitm_mgc_atk_negated(jackal, newt, true, ev);
+        });
+        (n, said)
+    };
+    // gv.vis is mattackm's (H2): false until a monster fight sets it
+    assert_eq!(negated(&mut w), (true, vec![]));
+    w.attack.vis = true;
+    let line = "The newt avoids harm.".to_string();
+    assert_eq!(negated(&mut w), (true, vec![line]));
+    w.hero.afflictions.transient.blinded = 100;
+    w.vision_recalc();
+    assert_eq!(negated(&mut w), (true, vec![]), "she cannot see the newt");
 }
 
 #[test]
