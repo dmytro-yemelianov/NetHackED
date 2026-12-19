@@ -6,6 +6,7 @@ use nethacked_core::combat::{
     attack_hits, ordinary_hero_attribute_hit_bonus, ordinary_hero_strength_damage_bonus,
     to_hit_value,
 };
+use nethacked_i18n::BlowVerb;
 use nethacked_types::{ArtifactKind, AttackType as At, ItemClass, Skill};
 use rand::RngCore;
 
@@ -16,6 +17,7 @@ use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target,
 use crate::world::SimulationWorld;
 use crate::worm::slice_or_chop;
 
+mod blow_msg;
 mod checks;
 mod mimic;
 mod survived;
@@ -43,6 +45,8 @@ pub(crate) struct HitData {
     pub(crate) use_weapon_skill: bool,
     pub(crate) train_weapon_skill: bool,
     pub(crate) get_dmg_bonus: bool,
+    /// C `hittxt`: the blow said its own line.
+    pub(crate) hittxt: bool,
 }
 
 impl HitData {
@@ -54,6 +58,7 @@ impl HitData {
             use_weapon_skill: false,
             train_weapon_skill: false,
             get_dmg_bonus: true,
+            hittxt: false,
         }
     }
 }
@@ -186,8 +191,6 @@ impl SimulationWorld {
     ) -> bool {
         if !*mhit {
             self.push_miss(attacker_id, attacker, defender_id, defender, events);
-            // C missum (uhitm.c:5212-5213)
-            self.wakeup(defender_id, true, events);
             return true;
         }
         let chop = weapon.is_some_and(slice_or_chop); // C remembers it: hmon may destroy the weapon
@@ -196,10 +199,11 @@ impl SimulationWorld {
         // different location
         let at = self.attack.bhitpos.unwrap_or(defender.coord);
         self.attack.notonhead = self.arena.actors[defender_id].coord != at;
-        let damage = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
+        let (damage, hittxt) = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
+        let verb = (!hittxt).then(|| self.blow_verb(weapon));
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
         let hit = (attacker_id, attacker, defender_id, defender);
-        if self.hero_lands_melee(hit, damage, artifact, events) {
+        if self.hero_lands_melee(hit, (damage, verb), artifact, events) {
             return false;
         }
         self.blow_survived(defender_id, (at, oldhp), chop, mhit, events);
@@ -243,8 +247,8 @@ impl SimulationWorld {
         tmp + self.weapon_hit_bonus(weapon)
     }
 
-    /// The damage of a landed hit, with the skill's bonus and practice.
-    /// Not modelled: poisoned weapons (`hmon_hitmon_poison`, U-61);
+    /// The damage of a landed hit, with the skill's bonus and practice, and
+    /// whether the blow said its own line (C `hmd.hittxt`). Not modelled: poisoned weapons (`hmon_hitmon_poison`, U-61);
     /// `shade_miss`'s message (M7); jousting and the stagger (M7).
     // C: uhitm.c hmon_hitmon (the damage)
     pub(crate) fn hmon_hitmon(
@@ -254,7 +258,7 @@ impl SimulationWorld {
         thrown: Hmon,
         twohits: u8,
         events: &mut Vec<GameEvent>,
-    ) -> u32 {
+    ) -> (u32, bool) {
         let mut hmd = HitData::new(thrown, twohits);
         self.hmon_hitmon_do_hit(&mut hmd, obj, mon, events);
         if hmd.dmg > 0 {
@@ -263,7 +267,7 @@ impl SimulationWorld {
         if hmd.dmg < 1 {
             hmd.dmg = i32::from(hmd.get_dmg_bonus && !mon.shade);
         }
-        hmd.dmg as u32
+        (hmd.dmg as u32, hmd.hittxt)
     }
 
     // C: uhitm.c hmon_hitmon_do_hit
@@ -399,7 +403,7 @@ impl SimulationWorld {
             ActorId,
             &ActorRecord,
         ),
-        damage: u32,
+        (damage, verb): (u32, Option<BlowVerb>),
         artifact: Option<ArtifactKind>,
         events: &mut Vec<GameEvent>,
     ) -> bool {
@@ -438,6 +442,7 @@ impl SimulationWorld {
         if lethal || final_damage >= defender.hp {
             return true;
         }
+        self.hmon_hitmon_msg_hit(defender_id, verb, final_damage, events);
         // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
         self.wakeup(defender_id, true, events);
         self.hero_knockback(defender_id, final_damage, events)

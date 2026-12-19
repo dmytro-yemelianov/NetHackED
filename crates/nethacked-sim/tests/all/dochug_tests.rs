@@ -382,6 +382,8 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-lamp", 0, DiffKind::Hero, "age", "`a` of a lamp: begin_burn's age of the lamp differs (M7, apply.c use_lamp: M7-22)"),
+    ("walk-pudding", 1, DiffKind::Draw, "collect_coords", "the hero's iron blow divides the brown pudding: hmon_hitmon_splitmon's clone_mon (uhitm.c:1604-1635), on no card; the engine's blow does not (gap, reported by S7)"),
+    ("walk-angry", 13, DiffKind::Draw, "m_move", "the fleeing dwarf by the rock: C's m_move has 5 squares to try against its track (rn2(4 * (cnt - j)), monmove.c:1963), the engine's 8 (monmove/step.rs); the turn replay compares no monster, so where they part is not known (gap, reported by S7)"),
 ];
 
 /// Who owns the first difference of a trace's turns: the card that ports
@@ -418,10 +420,6 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 }
                 _ => return None,
             })
-        }
-        // known_hitum's missum (uhitm.c:610, 5208): the engine says its own line
-        DiffKind::Message if text.starts_with("C [\"You miss ") => {
-            Some("missum of the hero's blow, L1's known_hitum (M5b wave 2)")
         }
         // gap of gate 2: nothing says what lies under the hero who steps on objects
         DiffKind::Message if text.contains("You see here") => {

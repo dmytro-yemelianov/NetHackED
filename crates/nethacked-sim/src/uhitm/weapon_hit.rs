@@ -63,6 +63,7 @@ impl SimulationWorld {
             && self.rnl(4) == 4 - 1
         {
             self.boomerang_splinters(obj, mon.at, events);
+            hmd.hittxt = true;
             if !mon.shade {
                 hmd.dmg += 1;
             }

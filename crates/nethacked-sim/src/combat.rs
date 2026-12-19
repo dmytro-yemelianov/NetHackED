@@ -124,9 +124,9 @@ impl SimulationWorld {
             damage: final_damage,
             lethal,
         });
-        // C uhitm.c hmon_hitmon_msg_hit: a blow that destroys its target has
-        // no line of its own, only killed()'s
-        if !lethal || defender_id == self.player_id {
+        // a blow that destroys its target has no line of its own, only
+        // killed()'s; the hero's says hmon_hitmon_msg_hit (uhitm/blow_msg.rs)
+        if (!lethal || defender_id == self.player_id) && attacker_id != self.player_id {
             let (a, d) = self.names_in_a_blow(attacker, defender);
             let text = nethacked_i18n::Messages::attack_hit(&a, &d, final_damage, self.locale);
             events.push(GameEvent::LogMessage { text });
@@ -220,15 +220,19 @@ impl SimulationWorld {
             attacker: attacker_id,
             target: defender_id,
         });
-        let (a, d) = self.names_in_a_blow(attacker, defender);
-        let text = nethacked_i18n::Messages::attack_miss(&a, &d, self.locale);
-        say(events, &text);
+        if attacker_id == self.player_id {
+            self.missum(defender_id, events);
+        } else {
+            let (a, d) = self.names_in_a_blow(attacker, defender);
+            let text = nethacked_i18n::Messages::attack_miss(&a, &d, self.locale);
+            say(events, &text);
+        }
         self.attacked_hero(defender_id, events);
     }
 
     /// Who strikes, at the start of the engine's own line of a blow, and who
-    /// is struck. The hero has her own name there; C's "You hit" comes with
-    /// its lines (M5b).
+    /// is struck: the lines of an attacker that is not the hero, whose lines
+    /// are C's (`missum`, `hmon_hitmon_msg_hit`).
     fn names_in_a_blow(&self, attacker: &ActorRecord, defender: &ActorRecord) -> (String, String) {
         let name = |mon: &ActorRecord, of: fn(&MonsterView, Locale) -> String| match mon.is_player {
             true => mon.name.clone(),

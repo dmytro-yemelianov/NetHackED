@@ -371,7 +371,8 @@ impl SimulationWorld {
         shot: &Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        let damage = self.hmon_hitmon(Some(wobj), target, Hmon::Thrown, 0, events);
+        // hittxt: thitmonst says the missile's line
+        let (damage, _) = self.hmon_hitmon(Some(wobj), target, Hmon::Thrown, 0, events);
         let lethal = match self.arena.actors.get_mut(mon) {
             Some(m) => {
                 m.hp = m.hp.saturating_sub(damage);

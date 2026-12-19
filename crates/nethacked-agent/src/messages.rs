@@ -8,7 +8,7 @@
 use nethacked_arena::ActorId;
 use nethacked_i18n::{
     objnam::{ObjView, Whose},
-    t, Messages,
+    t, BlowVerb, Messages,
 };
 use nethacked_sim::GameEvent;
 use nethacked_types::{DoorState, Locale};
@@ -27,8 +27,10 @@ const RING_COLUMNS: usize = 80;
 ///
 /// `LogMessage` is shown as is. `AttackLanded` / `AttackMissed` are skipped
 /// when the engine said C's line for that exchange; otherwise they get the
-/// generic hit / miss text. C's lines are melee's (the next line is
-/// [`Messages::attack_hit`] with the same damage, or [`Messages::attack_miss`])
+/// generic hit / miss text. C's lines are melee's (the next line is the
+/// hero's [`Messages::you_strike`], [`Messages::you_miss`] or
+/// [`Messages::you_pretend_friendly`], or the engine's [`Messages::attack_hit`]
+/// with the same damage or [`Messages::attack_miss`])
 /// and a missile's (C `dothrow.c tmiss` before a miss: the line before is
 /// [`Messages::missile_misses`] or, with the target unseen,
 /// [`Messages::missile_misses_unseen`]; `thitmonst` after a hit: the next line is
@@ -82,6 +84,11 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
         GameEvent::AttackLanded { damage, lethal, .. } => {
             let next = around.next;
             let paired = is(next, Messages::attack_hit(SENT_A, SENT_B, *damage, loc))
+                || BlowVerb::ALL.iter().any(|v| {
+                    [".", "!"]
+                        .iter()
+                        .any(|e| is(next, Messages::you_strike(*v, SENT_B, e, loc)))
+                })
                 || [".", "!"]
                     .iter()
                     .any(|f| is(next, Messages::missile_hits(missile, None, SENT_B, f, loc)))
@@ -93,6 +100,8 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
         }
         GameEvent::AttackMissed { .. } => {
             let paired = is(around.next, Messages::attack_miss(SENT_A, SENT_B, loc))
+                || is(around.next, Messages::you_miss(SENT_B, loc))
+                || is(around.next, Messages::you_pretend_friendly(SENT_B, loc))
                 || is(
                     around.prev,
                     Messages::missile_misses(missile, None, SENT_B, loc),
@@ -299,6 +308,17 @@ mod tests {
                     (hit(false), Messages::attack_hit("Ann", &whom, 3, loc)),
                     (miss.clone(), Messages::attack_miss(&who, "Ann", loc)),
                     (miss.clone(), Messages::attack_miss("Ann", &whom, loc)),
+                    // the hero's, C's missum and hmon_hitmon_msg_hit
+                    (
+                        hit(false),
+                        Messages::you_strike(BlowVerb::Hit, &whom, "!", loc),
+                    ),
+                    (
+                        hit(false),
+                        Messages::you_strike(BlowVerb::Lash, &whom, ".", loc),
+                    ),
+                    (miss.clone(), Messages::you_miss(&whom, loc)),
+                    (miss.clone(), Messages::you_pretend_friendly(&whom, loc)),
                     (
                         hit(true),
                         Messages::you_kill(false, &victim_nam(view, loc), loc),

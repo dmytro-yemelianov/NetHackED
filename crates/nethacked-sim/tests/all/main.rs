@@ -14,6 +14,7 @@ mod attribute_tests;
 mod b1_pre_backfire_tests;
 mod belongings_tests;
 mod blessing_tests;
+mod blow_line_tests;
 mod by_use_tests;
 mod by_zap_tests;
 mod cast_branch_tests;
