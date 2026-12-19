@@ -1,0 +1,12 @@
+; worm-cut: the hero cuts a long worm with her sword (cutworm, worm_move)
+@want ^call cutworm
+@state
+@calls cutworm worm_move mattacku
+@cap 400
+@timeout 60
+setup
+probe
+log on
+repeat 30 keys Fl
+log off
+probe

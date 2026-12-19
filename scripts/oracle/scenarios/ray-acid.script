@@ -1,0 +1,12 @@
+; ray-acid: a yellow dragon breathes acid
+@want ^call dobuzz
+@state
+@calls dobuzz zhitu
+@cap 400
+@timeout 60
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

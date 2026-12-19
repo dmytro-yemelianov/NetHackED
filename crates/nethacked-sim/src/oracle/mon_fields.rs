@@ -239,7 +239,7 @@ const INTS2: [(&str, Get, Set); 4] = [
 
 /// Fields the engine has no place for: neither applied nor compared, and
 /// every report names them. Each has a note: who needs it and what is lacking.
-pub const SKIPPED_MON_FIELDS: [&str; 7] = [
+pub const SKIPPED_MON_FIELDS: [&str; 8] = [
     // C `mburied`: nobody reads it in the files of M5a; engine: mon_state.rs
     // leaves it out for M6 (buried monsters)
     "mburied",
@@ -260,6 +260,9 @@ pub const SKIPPED_MON_FIELDS: [&str; 7] = [
     // C `mextra->emin`: makemon makemon.c:1420 and m_initweap :339 (C1/C3), set_malign
     // makemon.c:2330, score_targ dogmove.c:754, clone_mon :922; engine: `isminion` only: M5c
     "emin",
+    // O7: a long worm's tail squares and growth time (`wtail`): worm.c wtails, wgrowtime;
+    // X2 reads it
+    "wtail",
 ];
 
 /// The fields that are not one number: handled by name.

@@ -127,6 +127,8 @@ impl Loader {
             Some("room") => self.level_room(line),
             Some("stair") => self.level_stair(line),
             Some("looks") => self.level_looks(line),
+            // O7 (F135): the floor in fobj's order; X2 reads it
+            Some("floor") => {}
             other => panic!("unknown level line {other:?}"),
         }
     }

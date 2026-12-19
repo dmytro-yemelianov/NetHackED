@@ -1,0 +1,12 @@
+; boom-light: a yellow light explodes at the hero (explmu)
+@want ^call mattacku
+@state
+@calls mattacku hitmu explode
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 6 keys ms
+log off
+probe

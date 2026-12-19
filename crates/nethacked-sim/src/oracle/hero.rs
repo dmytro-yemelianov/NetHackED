@@ -98,7 +98,7 @@ const NUMS2: [(&str, Get, Set); 2] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 13] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 17] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
@@ -127,6 +127,11 @@ pub const SKIPPED_HERO_FIELDS: [&str; 13] = [
     // u.mfemale: the sex of a polymorphed hero (not flags.female); Mgender
     // do_name.c:1294, namefloorobj :724 (N1 reads it only when Upolyd, M7)
     "mfemale",
+    // O7: u.uswldtim, usick_type, uhppeak, ublessed: the attack lanes' state (E1, D2, D1, G1); X2
+    "uswldtim",
+    "usick_type",
+    "uhppeak",
+    "ublessed",
 ];
 
 /// More of them: C's flags that are not the hero's.

@@ -1,0 +1,12 @@
+; boom-gas: the hero kills a gas spore next to her (explode)
+@want ^call explode
+@state
+@calls explode
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 10 keys Fl
+log off
+probe

@@ -1,0 +1,12 @@
+; throw-dart: a gnome lord throws darts along row 5
+@want ^call m_throw
+@state
+@calls m_throw thitu
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 25 keys ms
+log off
+probe

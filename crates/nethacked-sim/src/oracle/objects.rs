@@ -12,7 +12,7 @@ use crate::world::SimulationWorld;
 
 /// The fields of an object the engine cannot hold: they are neither applied
 /// nor compared, and the report names them.
-pub const SKIPPED_OBJ_FIELDS: [&str; 5] = [
+pub const SKIPPED_OBJ_FIELDS: [&str; 6] = [
     // C `globby` (a glob of pudding): no place; mon.c meatobj (G3), M7
     "globby",
     // C `unpaid`: the bill is `unpaid_items` but a trace has no shop; mpickstuff
@@ -25,6 +25,8 @@ pub const SKIPPED_OBJ_FIELDS: [&str; 5] = [
     // C `timed`: `object_timers` holds the timers, but the trace has no expiry to
     // start one with; mon.c meatcorpse (G3), revive timers (M5b)
     "timed",
+    // O7 (F135): each timer as [function, turn it runs out]; X2 starts them
+    "timers",
 ];
 
 /// C's artifact number (`oartifact`, from 1) to the engine's `artifact_id`:
