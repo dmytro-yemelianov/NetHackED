@@ -159,7 +159,7 @@ const DIRS: [Direction; 8] = [
 // M5b G1: seed 3 moves with the thieves' handlers (steal.c, uhitm.c
 // mhitm_ad_sgld, _sedu, _samu, _ssex); one game of the seed.
 const EXPECTED_RUNS: [u64; 4] = [
-    6_642_389_373_067_395_203,
+    8_833_259_939_399_732_495,
     4_924_814_234_572_306_120,
     10_339_879_153_554_703_669,
     16_384_470_771_253_436_206,
@@ -292,7 +292,7 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 const EXPECTED_COMBAT: [u64; 3] = [
     5_381_580_242_457_337_375,
     7_031_292_092_364_112_669,
-    8_050_896_594_858_764_804,
+    8_931_020_887_160_465_219,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

@@ -269,7 +269,7 @@ explmm = { rust = "self.explmm({0}, {1}, {2}, events)", seen = "crates/nethacked
 explmu = { rust = "self.explmu({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/mhitu/explmu.rs explmu" }
 explode = { rust = "self.explode({0}, {1}, {2}, {3}, {4}, events)", seen = "crates/nethacked-sim/src/explode.rs explode" }
 find_defensive = { rust = "self.find_defensive({0}, {1})", seen = "crates/nethacked-sim/src/muse.rs find_defensive" }
-find_misc = { rust = "self.find_misc({0})", seen = "crates/nethacked-sim/src/muse.rs find_misc" }
+find_misc = { rust = "self.find_misc({0})", seen = "crates/nethacked-sim/src/muse/misc.rs find_misc" }
 find_offensive = { rust = "self.find_offensive({0})", seen = "crates/nethacked-sim/src/muse/offense.rs find_offensive" }
 gazemm = { rust = "self.gazemm({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/engulf.rs gazemm" }
 gazemu = { rust = "self.gazemu({0}, {1}, events)", seen = "crates/nethacked-sim/src/mattack.rs gazemu" }
@@ -329,7 +329,7 @@ mhitm_knockback = { rust = "self.mhitm_knockback({0}, {1}, {2}, {3}, {4}, events
 mhitm_really_poison = { rust = "self.mhitm_really_poison({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/afflict.rs mhitm_really_poison" }
 mhurtle = { rust = "self.mhurtle({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/throw/hurtle.rs mhurtle" }
 mintrap = { rust = "self.mintrap({0}, {1}, events)", seen = "crates/nethacked-sim/src/mtrap.rs mintrap" }
-mon_consume_unstone = { rust = "self.mon_consume_unstone({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/muse/misc.rs mon_consume_unstone" }
+mon_consume_unstone = { rust = "self.mon_consume_unstone({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/muse/misc/stone.rs mon_consume_unstone" }
 mon_explodes = { rust = "self.mon_explodes({0}, {1}, events)", seen = "crates/nethacked-sim/src/explode.rs mon_explodes" }
 mon_poly = { rust = "self.mon_poly({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/touch.rs mon_poly" }
 mon_to_stone = { rust = "self.mon_to_stone({0}, events)", seen = "crates/nethacked-sim/src/afflict/stone.rs mon_to_stone" }
@@ -339,8 +339,8 @@ mplayhorn = { rust = "self.mplayhorn({0}, {1}, {2}, events)", seen = "crates/net
 mquaffmsg = { rust = "self.mquaffmsg({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs mquaffmsg" }
 mreadmsg = { rust = "self.mreadmsg({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs mreadmsg" }
 msummon = { rust = "self.msummon({0}, events)", seen = "crates/nethacked-sim/src/minion.rs msummon" }
-munslime = { rust = "self.munslime({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/misc.rs munslime" }
-munstone = { rust = "self.munstone({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/misc.rs munstone" }
+munslime = { rust = "self.munslime({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/misc/unslime.rs munslime" }
+munstone = { rust = "self.munstone({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/misc/stone.rs munstone" }
 mzapwand = { rust = "self.mzapwand({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs mzapwand" }
 nasty = { rust = "self.nasty({0}, events)", seen = "crates/nethacked-sim/src/wizard.rs nasty" }
 new_were = { rust = "self.new_were({0}, events)", seen = "crates/nethacked-sim/src/were.rs new_were" }

@@ -16,12 +16,4 @@ impl SimulationWorld {
         self.entered_stub("find_defensive");
         false
     }
-
-    /// C `find_misc(mon)` (muse.c): `mon` looks for an item of other use.
-    /// True when it found one. Stub (M5b): false.
-    // C: muse.c find_misc
-    pub fn find_misc(&mut self, _mon: ActorId) -> bool {
-        self.entered_stub("find_misc");
-        false
-    }
 }

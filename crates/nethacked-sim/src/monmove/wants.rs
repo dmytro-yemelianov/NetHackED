@@ -34,7 +34,7 @@ impl SimulationWorld {
 
     /// C `mcould_eat_tin(mon)`: it has something to open a tin with.
     // C: muse.c mcould_eat_tin
-    fn mcould_eat_tin(&self, mon: ActorId) -> bool {
+    pub(crate) fn mcould_eat_tin(&self, mon: ActorId) -> bool {
         // monkeys who steal tins cannot open them
         if self.mdat(mon).is_none_or(is_animal) {
             return false;
@@ -57,7 +57,7 @@ impl SimulationWorld {
     /// C `cures_stoning(mon, obj, tinok)`: eating or drinking it stops a
     /// monster from turning to stone.
     // C: muse.c cures_stoning
-    fn cures_stoning(&self, mon: ActorId, obj: ItemId, tinok: bool) -> bool {
+    pub(crate) fn cures_stoning(&self, mon: ActorId, obj: ItemId, tinok: bool) -> bool {
         match self.otyp(obj) {
             Some(K::POT_ACID) => true,
             Some(K::GLOB_OF_GREEN_SLIME) => self.mdat(mon).is_some_and(slimeproof),

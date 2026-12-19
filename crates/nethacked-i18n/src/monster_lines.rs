@@ -14,6 +14,7 @@ mod gear;
 mod grab;
 mod hit;
 mod meal;
+mod misc;
 mod pets;
 mod ray;
 mod throw;
