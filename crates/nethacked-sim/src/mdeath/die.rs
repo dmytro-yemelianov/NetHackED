@@ -203,7 +203,7 @@ impl SimulationWorld {
             if d > 0 {
                 let _tmp = self.d(n, d);
             }
-            // not modelled: mon_explodes, the explosion and what it kills (M5b)
+            self.mon_explodes(mon, boom, events);
             return false;
         }
         // not modelled: LEVEL_SPECIFIC_NOCORPSE, the Rogue level, a level

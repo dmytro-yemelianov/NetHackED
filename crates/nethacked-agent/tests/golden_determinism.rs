@@ -158,9 +158,9 @@ const DIRS: [Direction; 8] = [
 // slot made the older one (first case: turn 150, (48,8), seed 2).
 const EXPECTED_RUNS: [u64; 4] = [
     6_260_319_209_858_313_996,
-    2_664_327_075_585_915_093,
-    1_869_593_875_223_056_536,
-    7_383_705_402_561_131_997,
+    18_439_869_865_668_087_699,
+    12_132_307_836_623_214_481,
+    4_394_785_270_020_074_677,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -284,9 +284,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    15_617_579_732_901_961_785,
-    290_929_498_075_049_327,
-    540_187_549_637_675_936,
+    9_469_834_216_552_028_463,
+    14_655_698_206_901_313_432,
+    12_380_563_087_491_289_780,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

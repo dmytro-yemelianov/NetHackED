@@ -46,15 +46,13 @@ impl SimulationWorld {
         self.entered_stub("rndcurse");
     }
 
-    /// C `death_inflicted_by(mon)` (mhitu.c). Stub (C1): the monster's name.
-    // C: mhitu.c death_inflicted_by
-    pub fn death_inflicted_by(&mut self, mon: ActorId) -> String {
+    /// C `death_inflicted_by(outbuf, deathreason, mtmp)` (mcastu.c:358):
+    /// the cause of a death, then " inflicted by <monster>" when a monster
+    /// caused it (`mtmp` may be null). Stub (C1): the cause alone.
+    // C: mcastu.c death_inflicted_by
+    pub fn death_inflicted_by(&mut self, deathreason: &str, _mon: Option<ActorId>) -> String {
         self.entered_stub("death_inflicted_by");
-        self.arena
-            .actors
-            .get(mon)
-            .map(|m| self.mon_nam(m))
-            .unwrap_or_default()
+        deathreason.to_string()
     }
 }
 

@@ -319,8 +319,11 @@ impl SimulationWorld {
         let item = &self.arena.items[obj];
         if item.obj.greased {
             self.grease_protect(obj, None, victim, events);
-        } else if item.class == ItemClass::Scroll && self.otyp(obj) != Some(K::SCR_BLANK_PAPER) {
-            // not modelled: SCR_MAIL, MAIL_STRUCTURES is off
+        } else if item.class == ItemClass::Scroll
+            && self.otyp(obj) != Some(K::SCR_BLANK_PAPER)
+            // MAIL_STRUCTURES is always defined (global.h:430)
+            && self.otyp(obj) != Some(K::SCR_MAIL)
+        {
             if !self.blind() && (you || vismon) {
                 let fades = self.aobjnam_observe(obj, Some("fade"));
                 let view = victim.filter(|_| !you).map(|v| self.monster_view(v));

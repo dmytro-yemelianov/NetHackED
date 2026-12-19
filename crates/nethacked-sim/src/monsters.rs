@@ -87,31 +87,14 @@ impl SimulationWorld {
     pub(crate) fn monster_breath_lined_up(
         &mut self,
         mon_id: ActorId,
-        mon: &nethacked_arena::ActorRecord,
+        _mon: &nethacked_arena::ActorRecord,
         breath: &Attack,
-        pc: Coord,
+        _pc: Coord,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let dist = mon.coord.chebyshev_distance(pc);
-        if !(dist < BOLT_LIM as usize && self.is_line_clear(mon.coord, pc)) {
-            return false;
-        }
-        if mon.mspec_used != 0 || self.rn2(3) == 0 {
-            return false;
-        }
-        let who = self.mon_nam(mon);
-        events.extend(self.monster_breathes(&who, breath, pc));
-        // C dobuzz: a beam that reaches the hero stops her (stop_occupation).
-        if matches!(breath.ad, DamageType::Fire | DamageType::Cold) && self.ending.game.is_none() {
-            self.stop_occupation(events);
-        }
-        if self.rn2(3) == 0 {
-            let cooldown = 8 + self.rn2(18) as u8;
-            if let Some(m) = self.arena.actors.get_mut(mon_id) {
-                m.mspec_used = cooldown;
-            }
-        }
-        true
+        // C mattacku AT_BREA -> breamu -> breamm (mthrowu.c:1093)
+        let hero = self.player_id;
+        self.breamm_breathed(mon_id, breath, hero, events).1
     }
 
     /// Medusa's gaze at the hero (C `m_respond_medusa` -> `gazemu`; the sim
@@ -210,6 +193,7 @@ impl SimulationWorld {
     /// Not modelled (documented): the `rn1(7, 7)` beam range, bounces,
     /// item destruction, and the reflected beam's path
     /// back (it deals no damage here; every breather resists its own element).
+    #[allow(dead_code)] // F1 deletes it: R1 breathes through breamm
     pub(crate) fn monster_breathes(
         &mut self,
         who: &str,
@@ -234,7 +218,7 @@ impl SimulationWorld {
         } else {
             (1, 1)
         };
-        if !nethacked_core::combat::zap_hit(hero_ac, chance, rnd10, ac_roll) {
+        if !nethacked_core::combat::zap_hit(hero_ac, 0, chance, rnd10, ac_roll) {
             events.push(GameEvent::LogMessage {
                 text: Messages::breath_misses(&format!("{breath:?}"), self.locale),
             });

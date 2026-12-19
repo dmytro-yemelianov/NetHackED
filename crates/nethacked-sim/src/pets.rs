@@ -20,3 +20,5 @@ mod race;
 mod sounds;
 mod tame;
 mod target;
+
+pub(crate) use goal::is_room;

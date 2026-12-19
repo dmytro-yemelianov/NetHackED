@@ -4,7 +4,7 @@
 //! `fight` for monsters against monsters and for what the hero finds when she
 //! attacks or searches; `hit` for the helpers of the monsters' attacks (M5b); `throw` for missiles,
 //! knockback and hurtling (M5b); `damage` for the elements, erosion and afflictions of their
-//! attacks (M5b).
+//! attacks (M5b); `ray` for the ray, the breath and explosions (M5b).
 
 mod create;
 mod damage;
@@ -14,6 +14,7 @@ mod gear;
 mod hit;
 mod meal;
 mod pets;
+mod ray;
 mod throw;
 mod travel;
 mod turn;
@@ -26,4 +27,5 @@ pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{HitVerb, Smile, SwingVerb};
 pub use meal::{Fading, MealGift, MealSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
+pub use ray::ZhituLine;
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

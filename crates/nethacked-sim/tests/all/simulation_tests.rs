@@ -2526,7 +2526,7 @@ fn test_monster_dragon_breath_and_reflection() {
     for _ in 0..30 {
         sim.arena.actors.get_mut(dragon_id).unwrap().coord = dragon_coord;
         let events = sim.step_player_action(ActionAst::Wait);
-        if events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("bounces the deadly breath") || text.contains("відбиття"))) {
+        if events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "But it reflects from your medallion!")) {
             reflected = true;
             break;
         }

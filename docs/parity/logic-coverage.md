@@ -9,18 +9,18 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 646 | 351 |
+| all | 5099 | 1661 | 654 | 357 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 105 | 38 |
+| combat | 251 | 169 | 106 | 41 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 52 | 28 |
-| items | 1303 | 541 | 239 | 131 |
+| items | 1303 | 541 | 245 | 133 |
 | levelgen | 586 | 122 | 8 | 5 |
-| monsters | 462 | 184 | 140 | 91 |
+| monsters | 462 | 184 | 141 | 92 |
 | world | 648 | 322 | 75 | 42 |
 
 ## By file
@@ -60,7 +60,7 @@ Referenced is not the same as ported exactly.
 | end.c | interface | 29 | 9 | 6 | 5 |
 | engrave.c | world | 34 | 14 | 4 | 2 |
 | exper.c | hero | 9 | 4 | 4 | 1 |
-| explode.c | combat | 8 | 5 | 2 | 0 |
+| explode.c | combat | 8 | 5 | 3 | 2 |
 | extralev.c | levelgen | 6 | 6 | 0 | 0 |
 | files.c | interface | 68 | 5 | 0 | 0 |
 | fountain.c | world | 16 | 16 | 0 | 0 |
@@ -79,7 +79,7 @@ Referenced is not the same as ported exactly.
 | mcastu.c | combat | 26 | 24 | 3 | 1 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
 | mhitm.c | combat | 22 | 17 | 9 | 4 |
-| mhitu.c | combat | 30 | 19 | 14 | 4 |
+| mhitu.c | combat | 30 | 19 | 14 | 5 |
 | minion.c | monsters | 14 | 8 | 3 | 0 |
 | mklev.c | levelgen | 57 | 22 | 2 | 2 |
 | mkmap.c | levelgen | 14 | 3 | 0 | 0 |
@@ -92,7 +92,7 @@ Referenced is not the same as ported exactly.
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
 | mthrowu.c | combat | 28 | 16 | 15 | 8 |
-| muse.c | monsters | 44 | 25 | 19 | 5 |
+| muse.c | monsters | 44 | 25 | 20 | 6 |
 | music.c | items | 14 | 9 | 0 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
@@ -156,7 +156,7 @@ Referenced is not the same as ported exactly.
 | worm.c | combat | 27 | 3 | 3 | 0 |
 | worn.c | items | 27 | 3 | 3 | 3 |
 | write.c | items | 4 | 1 | 0 | 0 |
-| zap.c | items | 85 | 53 | 23 | 12 |
+| zap.c | items | 85 | 53 | 29 | 14 |
 
 ## Regex-fallback files
 

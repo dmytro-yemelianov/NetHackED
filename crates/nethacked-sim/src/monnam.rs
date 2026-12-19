@@ -23,7 +23,7 @@ pub(crate) fn mgender(mon: &ActorRecord) -> MonGender {
 /// C `mon_pmname(mon)`: the species' name by the monster's sex. A species of a
 /// custom ruleset has one name; a record without a species keeps its own.
 // C: do_name.c mon_pmname
-fn mon_pmname(def: Option<&MonsterDef>, mon: &ActorRecord) -> String {
+pub(crate) fn mon_pmname(def: Option<&MonsterDef>, mon: &ActorRecord) -> String {
     match def {
         Some(MonsterDef { id: Some(id), .. }) => pmname(*id, mgender(mon)).into(),
         Some(def) => def.name.clone(),

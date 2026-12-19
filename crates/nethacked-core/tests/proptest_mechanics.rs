@@ -467,23 +467,24 @@ proptest! {
     }
 
     // -------------------------------------------------------------
-    // C reference: zap.c:4705 zap_hit(u.uac, 0) for a breath ray at the hero.
+    // C reference: zap.c:4705 zap_hit(ac, type), with spell_hit_bonus(type).
     // -------------------------------------------------------------
     #[test]
     fn prop_zap_hit_matches_c(
         ac in -30i32..15,
+        spell_bonus in -7i32..4,
         chance in 0u32..25,
         rnd10 in 0u32..15,
         ac_roll in 0u32..40
     ) {
         let c = chance.min(19) as i32;
         let expected = if c == 0 {
-            (rnd10.clamp(1, 10) as i32) < ac
+            (rnd10.clamp(1, 10) as i32) < ac + spell_bonus
         } else {
             let acv = if ac >= 0 { ac } else { -(ac_roll.clamp(1, (-ac) as u32) as i32) };
-            3 - c < acv
+            3 - c < acv + spell_bonus
         };
-        prop_assert_eq!(zap_hit(ac, chance, rnd10, ac_roll), expected);
+        prop_assert_eq!(zap_hit(ac, spell_bonus, chance, rnd10, ac_roll), expected);
     }
 
     // -------------------------------------------------------------
