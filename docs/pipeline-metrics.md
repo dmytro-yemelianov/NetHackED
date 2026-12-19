@@ -419,15 +419,15 @@ From `scripts/plan/pipeline_metrics.py` over this session's agents since the gat
 
 | Group | Agents | Dollars | Requests | Note |
 |---|---:|---:|---:|---|
-| Wave 2 ports, Opus (`porter`): E1, U1 → U2, U3 → W1, C1 → C2, Y1, L1 | 6 | 153.37 | 2,982 | 9,289 C lines by the cards: 16.5 dollars a thousand (wave 1: 14.9); each reached the ceiling (216 thousand) and compacted 2 to 6 times |
-| Gate 1 review, round 1: four finders of two or three cards each | 7 | 26.70 | 577 | 6 confirmed: 4.45 dollars a finding; the finders ran out of context, one found nothing in 173 calls |
-| Gate 1 review, round 2: seven finders of one card each (one rerun after the limit) | 15 | 52.85 | 1,201 | 15 confirmed, 1 refuted: 3.52 dollars a finding |
-| Repairs after it: S4, S6 (Opus), S5, S8 (Sonnet) | 4 | 12.15 | 316 | 17 closed findings: 0.71 dollars a finding |
-| Agents, together since gate 1 | 32 | 256.21 | | the whole session, gates 0 to 2: 538 for the agents, 82 for the orchestrator (1,212 requests, 16 compactions) |
+| Wave 2 ports, Opus (`porter`): E1, U1 → U2, U3 → W1, C1 → C2, Y1, L1 | 6 | 153.38 | 3,122 | 9,289 C lines by the cards: 16.5 dollars a thousand (wave 1: 14.9); each reached the ceiling (216 thousand) and compacted 2 to 6 times |
+| Gate 1 review, round 1: four finders of two or three cards each | 7 | 26.71 | 607 | 6 confirmed: 4.45 dollars a finding; the finders ran out of context, one found nothing in 173 calls |
+| Gate 1 review, round 2: seven finders of one card each (one rerun after the limit) | 15 | 52.83 | 1,058 | 15 confirmed, 1 refuted: 3.52 dollars a finding |
+| Repairs after it: S4, S6 (Opus), S5, S8 (Sonnet) | 4 | 12.14 | 313 | 17 closed findings: 0.71 dollars a finding |
+| Agents, together since gate 1 (S7 included) | 33 | 256.21 | 5,366 | the whole session, gates 0 to 2: 538 for the agents, 82 for the orchestrator (1,212 requests, 16 compactions) |
 
 - **The weekly limit of Opus stopped wave 2 for 3.8 hours**: the five ports and six review finders idled 226 to 231 minutes each until the owner raised it. The session spent 620 dollars at list prices in one day.
 - **A thousand C lines cost 16.5 dollars** (14.9 in wave 1, 14.4 to 28.8 in M5a). Ports need no change: they fill the 250 thousand window and compact.
-- **A gate review finding cost 3.79 dollars** (79.55 for 21), five to ten times a finding of a plan review (0.35 to 0.39) or of gate 0 (0.79), and about what M5a's gate reviews cost (2.63 to 4.17). A finder of one card still read to the ceiling. The repairs closed them at 0.71 dollars each: the reviews pay, at a price.
+- **A gate review finding cost 3.79 dollars** (79.54 for 21), five to ten times a finding of a plan review (0.35 to 0.39) or of gate 0 (0.79), and about what M5a's gate reviews cost (2.63 to 4.17). A finder of one card still read to the ceiling. The repairs closed them at 0.71 dollars each: the reviews pay, at a price.
 - **The merges.** Files both sides changed since their merge base, for the five port merges of wave 2: 3 (engulf), 6 (muse), 8 (misc), 13 (cast), 21 (wizard); for the five of wave 1, 2 to 14. Of the ten, 9 touched the goldens' file, 9 `crates/nethacked-sim/tests/all/main.rs`, 9 `crates/nethacked-i18n/src/monster_lines.rs`, 5 `scripts/plan/c_rust_map.toml` and 5 the i18n `lib.rs`. The goldens were taken from our side every time and regenerated at the gate; the module lists kept both sides' lines. Card K1 lets git do both.
 - **Failures after the merges.** Each lane passed alone; after all five, 17 tests of the engine failed: 10 written against another lane's stubs or behaviour (five `muse_misc_tests`, the archon's gaze, three `wizard_tests`, one `cast_tests`), 6 for four engine gaps the merge exposed (F173 to F176), 1 for the kit (F171). In wave 1 the meet (I1) cost 20 dollars for 14 replays. F176 had been excused under a card that does not own it.
 - **What the measures could not say.** `gate_metrics.py` read nothing of the engine's one-binary `cargo test -q` log, its table of `check-all.sh` stamps says one step and 0 seconds for every run, and a repair card is priced by the C lines it cites (S7: 3,184). Card K1 fixes the three and adds two measures: the merges' overlap, and the dollars and limit idling per day.
