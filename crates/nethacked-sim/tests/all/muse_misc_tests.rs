@@ -4,6 +4,7 @@
 
 use nethacked_arena::{ActorId, ActorSex, ItemId, ItemLocation, MSpeed};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm, WornMask};
+use nethacked_sim::helpless::NoMoveMsg;
 use nethacked_sim::oracle::{self, CallArgs, CallOutcome, CallRet, DiffKind, Draw};
 use nethacked_sim::{Buc, Coord, SimulationWorld};
 use nethacked_types::{TrapRecord, TrapState, TrapType};
@@ -292,6 +293,22 @@ fn an_invisible_monster_quaffs_and_a_cursed_potion_aggravates_the_hero() {
     ];
     assert_eq!(lines[1..], expected);
     assert!(!w.arena.actors[gnome].mon.minvis);
+}
+
+// C: muse.c:2644-2646 you_aggravate: an unconscious hero comes round next
+// turn, with its nomovemsg
+#[test]
+fn a_cursed_potion_of_invisibility_jolts_a_sleeper_awake() {
+    let mut w = hero();
+    let gnome = neighbour(&mut w, "gnome", 11);
+    w.hero.afflictions.transient.helpless = 20;
+    w.moveloop.usleep = true;
+    let cursed = give(&mut w, gnome, K::POT_INVISIBILITY, Buc::Cursed, 0);
+    let (_, lines) = use_it(&mut w, gnome, Some(cursed), POT_INVISIBILITY);
+    let dreamed = "You dream that you feel aggravated at the gnome.";
+    assert_eq!(lines.last().map(String::as_str), Some(dreamed));
+    assert_eq!(w.hero.afflictions.transient.helpless, 1);
+    assert_eq!(w.moveloop.nomovemsg, Some(NoMoveMsg::Aggravated));
 }
 
 // C: muse.c use_misc (MUSE_WAN_SPEED_MONSTER, MUSE_POT_SPEED)

@@ -18,6 +18,7 @@ use nethacked_i18n::{Messages, Sense};
 use nethacked_types::{AttackType, BranchCoord, BranchId, Buc};
 
 use crate::events::GameEvent;
+use crate::helpless::NoMoveMsg;
 use crate::mgear::species::attacktype;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
@@ -340,8 +341,7 @@ impl SimulationWorld {
         );
         if self.unconscious() {
             self.hero.afflictions.transient.helpless = 1; // C multi = -1
-                                                          // not modelled: nomovemsg "Aggravated, you are jolted into full
-                                                          // consciousness.", which has no NoMoveMsg (helpless.rs)
+            self.moveloop.nomovemsg = Some(NoMoveMsg::Aggravated);
         }
         let m = &self.arena.actors[mon];
         if !self.canspotmon(m) {

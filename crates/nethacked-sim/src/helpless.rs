@@ -33,6 +33,9 @@ pub enum NoMoveMsg {
     FinishTakingOff,
     /// mhitu.c mattacku: "The combat suddenly awakens you."
     CombatAwakens,
+    /// muse.c you_aggravate: "Aggravated, you are jolted into full
+    /// consciousness."
+    Aggravated,
 }
 
 impl NoMoveMsg {
@@ -43,6 +46,7 @@ impl NoMoveMsg {
             NoMoveMsg::Silent | NoMoveMsg::FinishTakingOff => "",
             NoMoveMsg::FinishDressing => Messages::finish_dressing(locale),
             NoMoveMsg::CombatAwakens => Messages::combat_awakens(locale),
+            NoMoveMsg::Aggravated => Messages::aggravated_jolted(locale),
         }
     }
 }

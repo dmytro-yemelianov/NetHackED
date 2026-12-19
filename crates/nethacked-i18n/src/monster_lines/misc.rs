@@ -220,6 +220,14 @@ impl Messages {
         }
     }
 
+    /// C you_aggravate (muse.c:2645): the nomovemsg of a hero it wakes.
+    pub fn aggravated_jolted(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Aggravated, you are jolted into full consciousness.",
+            Locale::Uk => "Роздратування струшує вас, і ви повністю приходите до тями.",
+        }
+    }
+
     /// C mloot_container (muse.c:2346): "The gnome rummages through a sack.";
     /// `container` is its `xname` (C `an()` puts the article).
     pub fn rummages_through(mon: &MonsterView, container: &str, locale: Locale) -> String {
