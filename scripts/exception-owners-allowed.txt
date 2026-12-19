@@ -4,10 +4,10 @@
 # scripts/check-all.sh and check-lane.sh. The orchestrator accepts an entry; an entry that no longer
 # matches fails the check, so a fixed exception is deleted from here.
 crates/nethacked-sim/tests/all/cast_tests.rs | filter fn known: an arm has no owner comment  # S9 (GR11-6)
-crates/nethacked-sim/tests/all/dochug_tests.rs | look_here of a hero who steps on objects (gap of gate 2)  # S9 (found by K2: gate 2's look_here gap)
+crates/nethacked-sim/tests/all/dochug_tests.rs | look_here of a hero who steps on objects (gap of gate 2)  # Q2 (look_here; found by K2)
 crates/nethacked-sim/tests/all/engulf_tests.rs | wizard mode's `Die?` answered no (end.c done)  # S9 (GR11-5)
 crates/nethacked-sim/tests/all/engulf_tests.rs | the amulet of life saving's makeknown and savelife's expels  # S9 (GR11-5)
 crates/nethacked-sim/tests/all/engulf_tests.rs | the Con the life saving took, which the trace does not record  # S9 (GR11-5)
-crates/nethacked-sim/tests/all/mattacku_tests.rs | Slimed (props[22]), which the loader does not stage on the hero  # O8 (the loader stages Slimed; found by K2)
+crates/nethacked-sim/tests/all/mattacku_tests.rs | Slimed (props[22]), which the loader does not stage on the hero  # S9 (F2 stages the hero's timed props since 504c06d0: check, then drop; found by K2)
 crates/nethacked-sim/tests/all/minion_tests.rs | filter fn purse: an arm has no owner comment  # S9 (GR11-7)
 crates/nethacked-sim/tests/all/shape_tests.rs | usmellmon (not ported)  # S9 (found by K2: usmellmon has no owner)
