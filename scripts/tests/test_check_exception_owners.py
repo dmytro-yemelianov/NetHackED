@@ -61,8 +61,8 @@ class Owners(unittest.TestCase):
         f = {r[:12]: why for _, _, r, why in ceo.find(self.root)}
         # F176: missum is not in I1's text
         self.assertEqual(f["the hero's m"], "names missum, which the text of I1 does not have")
-        self.assertEqual(f["a card that d"], "names Z9, which is no card of the plan")
-        self.assertEqual(f["the blow, uhi"], "names the milestone M5b and no card")
+        self.assertEqual(f["a card that "], "names Z9, which is no card of the plan")
+        self.assertEqual(f["the blow, uh"], "names the milestone M5b and no card")
         self.assertEqual(len(f), 3)  # the H1 port, the card-Q1 form and the M6 reason pass
 
     def test_the_allowlist_and_the_exit_status(self):

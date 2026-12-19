@@ -1,24 +1,20 @@
-//! The lines of what monsters do (M5a), one file per lane: `create` for a
-//! monster that comes into being, `gear` for what they wear and wield, `meal`
-//! for what they pick up and eat, `turn` for their turn, `pets` for pets,
-//! `fight` for monsters against monsters and for what the hero finds when she
-//! attacks or searches; `hit` for the helpers of the monsters' attacks (M5b); `throw` for missiles,
-//! knockback and hurtling (M5b); `damage` for the elements, erosion and afflictions of their
-//! attacks (M5b); `ray` for the ray, the breath and explosions (M5b); `grab` for thieves (M5b).
+//! The lines of what monsters do (M5a, M5b), one file per lane. The module list below is one line per
+//! module, each with what it holds, so that two lanes that add a module merge without a conflict
+//! (`.gitattributes`: `merge=union`); no prose here names the modules.
 
-mod create;
-mod damage;
-mod death;
-mod fight;
-mod gear;
-mod grab;
-mod hit;
-mod meal;
-mod pets;
-mod ray;
-mod throw;
-mod travel;
-mod turn;
+mod create; // a monster that comes into being
+mod damage; // the elements, erosion and afflictions of attacks (M5b)
+mod death; // a monster that dies
+mod fight; // monsters against monsters; what the hero finds when she attacks or searches
+mod gear; // what monsters wear and wield
+mod grab; // thieves (M5b)
+mod hit; // the helpers of the monsters' attacks (M5b)
+mod meal; // what monsters pick up and eat
+mod pets; // pets
+mod ray; // the ray, the breath and explosions (M5b)
+mod throw; // missiles, knockback and hurtling (M5b)
+mod travel; // how monsters travel
+mod turn; // a monster's turn
 
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
