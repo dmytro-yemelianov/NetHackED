@@ -18,3 +18,4 @@ for k, v in pairs(nh.stairways()) do des.terrain(v.x, v.y, "."); end
 u.uhp = 2000; u.uhpmax = 2000;
 des.monster({ id = "jackal", x = 9, y = 5, peaceful = 0, asleep = 0 });
 des.monster({ id = "killer bee", x = 10, y = 5, peaceful = 0, asleep = 0 });
+u.giveobj(obj.new("uncursed ring of conflict"));

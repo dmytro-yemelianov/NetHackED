@@ -30,7 +30,7 @@
 # end-In: 8
 # end-Wi: 7
 # end-Ch: 10
-# end-hp: 1947
+# end-hp: 1785
 # end-hpmax: 2000
 # end-pw: 2
 # end-pwmax: 2
@@ -38,7 +38,7 @@
 # end-exp: 0
 # end-dlvl: 1
 # end-nutrition: 900
-# end-moves: 27
+# end-moves: 41
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
@@ -69,10 +69,12 @@ level floor
 mon 49 mnum=146 species=146 cham=-1 x=14 y=5 mux=0 muy=0 mhp=91 mhpmax=91 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 minvent=[{"o_id":52,"otyp":438,"quan":3,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":50,"otyp":302,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
 hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=54 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=49 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":41,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":43,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":45,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":47,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 146 born=1 died=0 flags=0
+cmd key m
 cmd key s
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(82)=4 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
@@ -80,6 +82,7 @@ rng rn2(3)=0 @breamm mthrowu.c:1117
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(82)=57 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(32)=2 @m_move monmove.c:1963
@@ -92,11 +95,14 @@ call dobuzz - type=-21 nd=6 sx=12 sy=5 dx=-1 dy=0 sayhit=1 saymiss=1 forcemiss=0
 rng rn2(7)=5 @dobuzz zap.c:4824
 rng rn2(20)=6 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-call zhitu - type=-21 nd=6 fltxt=blast of fire sx=8 sy=5
+call zhitu - type=-21 nd=6 fltxt="blast of fire" sx=8 sy=5
 rng d(6,6)=17 @zhitu zap.c:4423
 rng rn2(5)=2 @burnarmor trap.c:113
+call erode_obj - obj=45 otyp=150 type=0 ef_flags=1
 msg Your wooden shield smoulders!
-hero hp=1983 pack=[{"o_id":41,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":43,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":45,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"oeroded":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":47,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero pack=[{"o_id":41,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":43,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":45,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"oeroded":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":47,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+ret erode_obj 2
+hero hp=1983
 ret zhitu -
 msg The blast of fire bounces!
 ret dobuzz -
@@ -105,6 +111,7 @@ rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=5 @regen_hp allmain.c:662
 rng rn2(82)=69 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(32)=12 @m_move monmove.c:1963
@@ -117,12 +124,17 @@ call dobuzz - type=-21 nd=6 sx=11 sy=5 dx=-1 dy=0 sayhit=1 saymiss=1 forcemiss=0
 rng rn2(7)=1 @dobuzz zap.c:4824
 rng rn2(20)=5 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-call zhitu - type=-21 nd=6 fltxt=blast of fire sx=8 sy=5
+call zhitu - type=-21 nd=6 fltxt="blast of fire" sx=8 sy=5
 rng d(6,6)=19 @zhitu zap.c:4423
 rng rn2(5)=3 @burnarmor trap.c:113
+call erode_obj - obj=0 otyp=-1 type=0 ef_flags=1
+ret erode_obj 0
 rng rn2(5)=2 @burnarmor trap.c:113
+call erode_obj - obj=45 otyp=150 type=0 ef_flags=1
 msg Your wooden shield smoulders further!
-hero hp=1965 pack=[{"o_id":41,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":43,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":45,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"oeroded":2,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":47,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero pack=[{"o_id":41,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":43,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":45,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"oeroded":2,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":47,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+ret erode_obj 2
+hero hp=1965
 ret zhitu -
 ret dobuzz -
 rng rn2(3)=1 @breamm mthrowu.c:1131
@@ -130,11 +142,13 @@ rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=54 @regen_hp allmain.c:662
 rng rn2(82)=81 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=77 @regen_hp allmain.c:662
 rng rn2(82)=30 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(32)=15 @m_move monmove.c:1963
@@ -143,6 +157,7 @@ rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=27 @regen_hp allmain.c:662
 rng rn2(82)=47 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(32)=19 @m_move monmove.c:1963
@@ -153,17 +168,20 @@ rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=94 @regen_hp allmain.c:662
 rng rn2(82)=66 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=58 @regen_hp allmain.c:662
 rng rn2(82)=38 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=14 @regen_hp allmain.c:662
 rng rn2(19)=5 @exercise attrib.c:509
 rng rn2(82)=44 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(28)=19 @m_move monmove.c:1963
@@ -174,6 +192,7 @@ rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=6 @regen_hp allmain.c:662
 rng rn2(82)=74 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(20)=18 @m_move monmove.c:1963
@@ -183,6 +202,7 @@ rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=98 @regen_hp allmain.c:662
 rng rn2(82)=40 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(16)=7 @m_move monmove.c:1963
@@ -194,6 +214,7 @@ rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=50 @regen_hp allmain.c:662
 rng rn2(82)=47 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=9 @m_move monmove.c:1963
@@ -203,6 +224,7 @@ rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=74 @regen_hp allmain.c:662
 rng rn2(82)=22 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(32)=11 @m_move monmove.c:1963
@@ -213,6 +235,7 @@ rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=77 @regen_hp allmain.c:662
 rng rn2(82)=17 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(32)=18 @m_move monmove.c:1963
@@ -224,6 +247,7 @@ rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=88 @regen_hp allmain.c:662
 rng rn2(82)=24 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(32)=0 @m_move monmove.c:1963
@@ -234,6 +258,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=64 @regen_hp allmain.c:662
 rng rn2(82)=54 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(24)=4 @m_move monmove.c:1963
@@ -244,6 +269,7 @@ rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=98 @regen_hp allmain.c:662
 rng rn2(82)=70 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(32)=26 @m_move monmove.c:1963
@@ -252,6 +278,7 @@ rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=96 @regen_hp allmain.c:662
 rng rn2(82)=35 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(28)=3 @m_move monmove.c:1963
@@ -262,6 +289,7 @@ rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=60 @regen_hp allmain.c:662
 rng rn2(19)=0 @exercise attrib.c:509
 rng rn2(82)=19 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(20)=17 @m_move monmove.c:1963
@@ -271,6 +299,7 @@ rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=56 @regen_hp allmain.c:662
 rng rn2(82)=68 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(16)=8 @m_move monmove.c:1963
@@ -282,6 +311,7 @@ rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=41 @regen_hp allmain.c:662
 rng rn2(82)=21 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(20)=16 @m_move monmove.c:1963
@@ -291,6 +321,7 @@ rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=61 @regen_hp allmain.c:662
 rng rn2(82)=27 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(32)=18 @m_move monmove.c:1963
@@ -305,7 +336,7 @@ call dobuzz - type=-21 nd=6 sx=11 sy=5 dx=-1 dy=0 sayhit=1 saymiss=1 forcemiss=0
 rng rn2(7)=4 @dobuzz zap.c:4824
 rng rn2(20)=8 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-call zhitu - type=-21 nd=6 fltxt=blast of fire sx=8 sy=5
+call zhitu - type=-21 nd=6 fltxt="blast of fire" sx=8 sy=5
 rng d(6,6)=20 @zhitu zap.c:4423
 rng rn2(5)=1 @burnarmor trap.c:113
 rng rn2(3)=2 @zhitu zap.c:4435
@@ -321,6 +352,7 @@ rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=54 @regen_hp allmain.c:662
 rng rn2(82)=38 @moveloop_core allmain.c:360
 rng rn2(31)=16 @moveloop_core allmain.c:415
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(32)=25 @m_move monmove.c:1963
@@ -329,11 +361,13 @@ rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=54 @regen_hp allmain.c:662
 rng rn2(82)=62 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=32 @regen_hp allmain.c:662
 rng rn2(82)=23 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(28)=9 @m_move monmove.c:1963
@@ -343,18 +377,244 @@ rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=39 @regen_hp allmain.c:662
 rng rn2(82)=51 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
-msg You already found a monster.  Use 'm' prefix to force another search.
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=92 @regen_hp allmain.c:662
+rng rn2(82)=7 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(21)=5 @mattacku mhitu.c:807
+rng d(3,8)=14 @hitmu mhitu.c:1188
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=4 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The red dragon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=14 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The red dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(82)=24 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=11 @mattacku mhitu.c:807
+rng d(3,8)=10 @hitmu mhitu.c:1188
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=4 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The red dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=2 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The red dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=44 @regen_hp allmain.c:662
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(82)=31 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(21)=8 @mattacku mhitu.c:807
+rng d(3,8)=23 @hitmu mhitu.c:1188
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=7 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The red dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=22 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The red dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(82)=48 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(21)=20 @mattacku mhitu.c:807
+rng d(3,8)=16 @hitmu mhitu.c:1188
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=16 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The red dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=10 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The red dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(82)=47 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(21)=9 @mattacku mhitu.c:807
+rng d(3,8)=13 @hitmu mhitu.c:1188
+msg The red dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=22 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The red dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=14 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The red dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=35 @regen_hp allmain.c:662
+rng rn2(82)=26 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=7 @mattacku mhitu.c:807
+rng d(3,8)=7 @hitmu mhitu.c:1188
+msg The red dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The red dragon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=13 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The red dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=78 @regen_hp allmain.c:662
+rng rn2(82)=75 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=20 @mattacku mhitu.c:807
+rng d(3,8)=13 @hitmu mhitu.c:1188
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=18 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The red dragon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=5 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The red dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(82)=23 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(21)=14 @mattacku mhitu.c:807
+rng d(3,8)=9 @hitmu mhitu.c:1188
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=5 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The red dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=11 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The red dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(82)=44 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=16 @mattacku mhitu.c:807
+rng d(3,8)=13 @hitmu mhitu.c:1188
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=8 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The red dragon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(2)=1 @mhitm_knockback uhitm.c:5374
+rng rn2(2)=0 @mhitm_knockback uhitm.c:5374
+msg The red dragon knocks you backward with a forceful strike!
+rng rn2(4)=2 @mhitm_knockback uhitm.c:5397
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:662
+rng rn2(82)=60 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(24)=3 @m_move monmove.c:1963
+rng rn2(32)=6 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(82)=27 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(82)=59 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=17 @m_move monmove.c:1963
+rng rn2(28)=21 @m_move monmove.c:1963
+rng rn2(24)=13 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(19)=4 @exercise attrib.c:509
+rng rn2(82)=33 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(20)=0 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(82)=56 @moveloop_core allmain.c:360

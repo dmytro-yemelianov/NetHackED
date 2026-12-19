@@ -1,6 +1,6 @@
 # Status
 
-**M5b — Living monsters, part 2** (v0.9.0): wave 0 done; gate 0 merging. Updated: 2026-12-19.
+**M5b — Living monsters, part 2** (v0.9.0): gate 0 passed (`m5b-gate-0`); wave 1 running, the gate 0 review running. Updated: 2026-12-19.
 Latest release: [v0.8.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.8.0) (M5a, [PR #34](https://github.com/dmytro-yemelianov/NetHackED/pull/34), merge `c507629d`). Branch `feat/m5b` from `main`.
 The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cache/nethacked-m5a/reports/`.
 
@@ -17,11 +17,18 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | X3 | sim | Sonnet | done | 53ae6a36 | 21 fields on `AttackGlobals` (the 18 of the card, plus `bhitpos`, `thrownobj`, `kickedobj`); H0 now wires " again" and `vis` |
 | O7 | oracle | Sonnet | done | c04096c0 | the kit records attacks: 27 `@calls`, `table mhitm` (468 cases), 41 wave-1 traces; `check-lane.sh` 44 PASS, 1 FAIL (the trunk defect fixed in `dda10df1`). Gaps: `hit-tlpt` not recorded (wizard-mode prompt); no cancelled attacker in `mhitm`; the loader ignores `wtail`, `timers`, `level floor` until X2 |
 | X2 | oracle | Sonnet | done | 6ae6eb63, 99d96a6b | the loader reads O7's fields and the 468 `mhitm` rows (`load_mhitm_table`, `replay_mhitm`); two test excuses widened (a minion's `emin` for C1, a worm's `wormno` after `newcham` for L1); `check-lane.sh` 41 PASS; besides the known three, `find-name-tests` took a trace field for a name in `compare_hero` (renamed, `99d96a6b`) |
+| Gate 0 | orchestrator | Opus | done | 037fdaaa | lanes merged (`2367208d`, `d16ca310`, `96c1d9ac`, `f3834ea8`); goldens unmoved; `check-all.sh` 46 steps green; CI green; tag `m5b-gate-0` (local); rows applied (row 56 of monsters-combat); findings F143–F149 and oracle limits O5–O7; F139 closed (Z0); `apply_rows.py` now ends a section at `rows: none` (`df115a91`); the H1 and H2 cards carry X3's and H0's handoff |
+| GR0 | review | Opus | running |  | gate 0 review Workflow `wf_28a994dd-f8b` on `main..037fdaaa` (four finders, four refuters, `reviewer` type) |
+| H1 → H2 | hit | Opus | running |  | 2,030 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
+| D1 → D2 | damage | Opus | running |  | 2,081 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
+| G1 → G2 | grab | Opus | running |  | 2,080 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
+| R1 → R2 | ray | Opus | running |  | 1,985 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
+| M1 | throw | Opus | running |  | 1,784 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
 
 ## Carried into M5b
 
-- Open findings that name M5b, each routed to its card in the last cell of its row of [findings.md](findings.md): F17, F43, F44, F49, F78, F83, F95, F99, F100, F102, F105, F106, F110, F132, F135, F136, F137 (six stops of the turn replay), F138, F139 (Z0 in wave 0), F140.
-- The two guard hooks (agent model, kill by name) live in one user profile only, not in the repo; `scripts/tests/test_gate_metrics.py` is not a step of CI; the pre-push hook does not guard `m5b-gate-*` tags. All three are K0 in wave 0.
+- Open findings that name M5b, each routed to its card in the last cell of its row of [findings.md](findings.md): F17, F43, F44, F49, F78, F83, F95, F99, F100, F102, F105, F106, F110, F132, F135, F136, F137 (six stops of the turn replay), F138, F139 (closed by Z0), F140; and from wave 0, F143–F149.
+- The guard hooks, the CI step for `test_gate_metrics.py` and the guard of `m5b-gate-*` tags are in the repo since K0; the miwaniza profile's two `PreToolUse` entries are now redundant (K0's report), left for the owner to remove.
 - The leftovers of M5a are cleared (2026-12-19): its worktrees and `lane/*` branches are gone; the local tags `m5-gate-0` to `m5-gate-3` are kept, not pushed.
 
 ## Open, for later milestones

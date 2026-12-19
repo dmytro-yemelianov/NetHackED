@@ -1,12 +1,15 @@
-; worm-cut: the hero cuts a long worm with her sword (cutworm, worm_move)
+; worm-cut: the hero wields the long sword (e) and hits the worm's tail squares
+; north (8,4) and north-east (9,4) of her: C cuts the worm there (cutworm, worm_move)
 @want ^call cutworm
 @state
 @calls cutworm worm_move mattacku
 @cap 400
 @timeout 60
 setup
+key w
+yn e
 probe
 log on
-repeat 30 keys Fl
+repeat 30 keys FkFu
 log off
 probe
