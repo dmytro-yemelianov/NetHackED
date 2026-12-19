@@ -187,3 +187,31 @@ fn a_yellow_light_blinds() {
     assert!(w.blind());
     assert!(w.arena.actors[light].is_dead);
 }
+
+/// C `explode` (explode.c:573-576): when a monster's fire blast burns a paper
+/// golem away, the blast's own `adtyp` is AD_RBRE for every later square and
+/// for the hero: a cold-resistant monster takes no double damage, and a hero
+/// it kills dies, not burns.
+#[test]
+fn a_golem_burned_away_turns_the_rest_of_the_blast_into_no_fire() {
+    let mut w = lit_room();
+    let (x, y) = (walk::HERO.0, walk::HERO.1 - 1);
+    let golem = spawn(&mut w, M::PAPER_GOLEM, at(x - 1, y - 1));
+    let cub = spawn(&mut w, M::WINTER_WOLF_CUB, at(x + 1, y));
+    w.arena.actors[golem].hp = 1;
+    w.arena.actors[cub].hp = 100;
+    let pid = w.player_id;
+    w.arena.actors[pid].hp = 1;
+    w.hero.base_hp = 1;
+    w.attack.mon_moving = true;
+    let mut events = Vec::new();
+    let fiery = nethacked_data::attack_tables::EXPL_FIERY;
+    let killer = "flaming sphere's explosion";
+    w.explode_as(at(x, y), -21, 20, MON_EXPLODE, fiery, killer, &mut events);
+    assert!(w.arena.actors[golem].is_dead, "{:?}", lines(&events));
+    // 20, or 10 when it resists, never doubled
+    let lost = 100 - w.arena.actors[cub].hp;
+    assert!(lost == 20 || lost == 10, "{lost}");
+    let end = w.ending.game.as_ref().expect("she died");
+    assert_eq!(end.how, nethacked_sim::EndHow::Died);
+}
