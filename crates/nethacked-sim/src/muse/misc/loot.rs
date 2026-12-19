@@ -49,8 +49,10 @@ impl SimulationWorld {
             // the hero no longer knows what is in it
             self.arena.items[container].obj.cknown = false;
             if contnr_nam.is_none() {
+                // xname sets dknown, distant_name might depending on its
+                // own idea about nearness
                 contnr_nam = Some(match howfar <= 7 * 7 {
-                    true => self.xname(container),
+                    true => self.xname_observe(container),
                     false => self.distant_name(container, objnam::xname),
                 });
             }
