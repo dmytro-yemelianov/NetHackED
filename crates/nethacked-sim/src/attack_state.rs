@@ -2,6 +2,7 @@
 //! Each is a field of C's `decl.h`, `context.h` or `flag.h`, named as there.
 
 use nethacked_arena::{ActorId, ItemId};
+use nethacked_types::{AttackType, Coord};
 use serde::{Deserialize, Serialize};
 
 /// C `iflags.last_msg` values (flag.h:531): what the last message was about.
@@ -97,6 +98,49 @@ pub struct AttackGlobals {
     pub made_amulet: bool,
     /// C `iflags.last_msg` (flag.h:282), kept across commands.
     pub last_msg: PlnMsg,
+    /// C `gh.hitmsg_mid` (decl.h:457): the `m_id` of the monster whose hit `hitmsg` last told.
+    pub hitmsg_mid: u32,
+    /// C `gh.hitmsg_prev` (decl.h:458), a pointer into the monster's attacks: the slot and its `aatyp`.
+    pub hitmsg_prev: Option<(usize, AttackType)>,
+    /// C `gv.vis` (decl.h:1000): set by `mattackm` (mhitm.c:358), read by `mhitm_mgc_atk_negated`.
+    pub vis: bool,
+    /// C `gs.skipdrin` (decl.h:876): a mind flayer against a headless target.
+    pub skipdrin: bool,
+    /// C `gn.notonhead` (decl.h:681): the target was hit on its tail (long worms).
+    pub notonhead: bool,
+    /// C `gz.zombify` (decl.h:1095): the monster killed is to rise as a zombie.
+    pub zombify: bool,
+    /// C `gs.stoned` (decl.h:850): done to monsters hit by `c`.
+    pub stoned: bool,
+    /// C `gc.corpsenm_digested` (decl.h:297): the monster type being digested, set by `gulpum`.
+    pub corpsenm_digested: i16,
+    /// C `gf.far_noise` (decl.h:382): the noise of a fight out of sight.
+    pub far_noise: bool,
+    /// C `gn.noisetime` (decl.h:671): when that noise was made.
+    pub noisetime: i64,
+    /// C `gb.buzzer` (decl.h:215): the zapper, caster or breather who starts `buzz()`.
+    pub buzzer: Option<ActorId>,
+    /// C `gc.current_wand` (decl.h:246): the wand being zapped or applied.
+    pub current_wand: Option<ItemId>,
+    /// C `gz.zap_oseen` (decl.h:1098): the zap was seen, for wands that use `mbhitm`.
+    pub zap_oseen: bool,
+    /// C `gt.trapx` (decl.h:945): the trap square a monster flees to (`coordxy`).
+    pub trapx: i16,
+    /// C `gt.trapy` (decl.h:945).
+    pub trapy: i16,
+    /// C `gt.tbx` (decl.h:928): `m_throw`'s target x (`schar`).
+    pub tbx: i8,
+    /// C `gt.tby` (decl.h:928): `m_throw`'s target y (`schar`).
+    pub tby: i8,
+    /// C `gw.were_changes` (decl.h:1050): how many times a were creature changed.
+    pub were_changes: i64,
+    /// C `gb.bhitpos` (decl.h:196): where a throw, zap or attack hits or stops. `throw.rs`'s
+    /// `Shot.bhitpos` is the hero throw's own copy; the attacks of monsters set this one.
+    pub bhitpos: Option<Coord>,
+    /// C `gt.thrownobj` (decl.h:931): the object in flight due to throwing.
+    pub thrownobj: Option<ItemId>,
+    /// C `gk.kickedobj` (decl.h:510): the object in flight due to kicking.
+    pub kickedobj: Option<ItemId>,
     /// C `gm.m` (decl.h:634).
     pub muse: Musable,
     /// C `gm.m_shot` (decl.h:597).

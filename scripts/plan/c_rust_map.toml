@@ -193,6 +193,29 @@ Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-s
 "u.ucreamed" = { rust = "self.plight.ucreamed", place = true, seen = "crates/nethacked-sim/src/sight/plight.rs ucreamed" }
 "u.uevent.udemigod" = { rust = "self.plight.uevent.udemigod", place = true, seen = "crates/nethacked-sim/src/sight/plight.rs udemigod" }
 
+# M5b state (X3): the globals X1 left out
+"gh.hitmsg_mid" = { rust = "self.attack.hitmsg_mid", place = true, seen = "crates/nethacked-sim/src/attack_state.rs hitmsg_mid" }
+"gh.hitmsg_prev" = { rust = "self.attack.hitmsg_prev", place = true, seen = "crates/nethacked-sim/src/attack_state.rs hitmsg_prev" }
+"gv.vis" = { rust = "self.attack.vis", place = true, seen = "crates/nethacked-sim/src/attack_state.rs vis" }
+"gs.skipdrin" = { rust = "self.attack.skipdrin", place = true, seen = "crates/nethacked-sim/src/attack_state.rs skipdrin" }
+"gn.notonhead" = { rust = "self.attack.notonhead", place = true, seen = "crates/nethacked-sim/src/attack_state.rs notonhead" }
+"gz.zombify" = { rust = "self.attack.zombify", place = true, seen = "crates/nethacked-sim/src/attack_state.rs zombify" }
+"gs.stoned" = { rust = "self.attack.stoned", place = true, seen = "crates/nethacked-sim/src/attack_state.rs stoned" }
+"gc.corpsenm_digested" = { rust = "self.attack.corpsenm_digested", place = true, seen = "crates/nethacked-sim/src/attack_state.rs corpsenm_digested" }
+"gf.far_noise" = { rust = "self.attack.far_noise", place = true, seen = "crates/nethacked-sim/src/attack_state.rs far_noise" }
+"gn.noisetime" = { rust = "self.attack.noisetime", place = true, seen = "crates/nethacked-sim/src/attack_state.rs noisetime" }
+"gb.buzzer" = { rust = "self.attack.buzzer", place = true, seen = "crates/nethacked-sim/src/attack_state.rs buzzer" }
+"gc.current_wand" = { rust = "self.attack.current_wand", place = true, seen = "crates/nethacked-sim/src/attack_state.rs current_wand" }
+"gz.zap_oseen" = { rust = "self.attack.zap_oseen", place = true, seen = "crates/nethacked-sim/src/attack_state.rs zap_oseen" }
+"gt.trapx" = { rust = "self.attack.trapx", place = true, seen = "crates/nethacked-sim/src/attack_state.rs trapx" }
+"gt.trapy" = { rust = "self.attack.trapy", place = true, seen = "crates/nethacked-sim/src/attack_state.rs trapy" }
+"gt.tbx" = { rust = "self.attack.tbx", place = true, seen = "crates/nethacked-sim/src/attack_state.rs tbx" }
+"gt.tby" = { rust = "self.attack.tby", place = true, seen = "crates/nethacked-sim/src/attack_state.rs tby" }
+"gw.were_changes" = { rust = "self.attack.were_changes", place = true, seen = "crates/nethacked-sim/src/attack_state.rs were_changes" }
+"gb.bhitpos" = { rust = "self.attack.bhitpos", place = true, seen = "crates/nethacked-sim/src/attack_state.rs bhitpos" }
+"gt.thrownobj" = { rust = "self.attack.thrownobj", place = true, seen = "crates/nethacked-sim/src/attack_state.rs thrownobj" }
+"gk.kickedobj" = { rust = "self.attack.kickedobj", place = true, seen = "crates/nethacked-sim/src/attack_state.rs kickedobj" }
+
 [call]
 # M4 object state (X1)
 greatest_erosion = { rust = "self.greatest_erosion({0})", args = ["struct obj *"], seen = "crates/nethacked-sim/src/obj_classes.rs greatest_erosion" }

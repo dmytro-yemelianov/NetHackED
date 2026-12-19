@@ -70,6 +70,7 @@ mod m5_i2_wand_shared_tests;
 mod m5_i3_lifetime_tests;
 mod m5_i4_extension_tests;
 mod m5_seams;
+mod m5b_globals;
 mod m5b_seams;
 mod makemon_tests;
 mod map_object_tests;
