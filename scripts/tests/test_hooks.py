@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Tests for scripts/hooks and scripts/setup-hooks.sh in a scratch repository."""
+import importlib.util
+import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -173,7 +177,7 @@ class Hooks(unittest.TestCase):
 
     def test_pre_push_refuses_gate_and_release_tags(self):
         bare = self.remote()
-        for tag in ("m5-gate-3", "v0.9.0"):
+        for tag in ("m5-gate-3", "m5b-gate-1", "v0.9.0"):
             self.git("tag", tag)
             p = self.push(f"refs/tags/{tag}")
             self.assertNotEqual(p.returncode, 0)
@@ -214,6 +218,60 @@ class Hooks(unittest.TestCase):
     def test_setup_installs_the_new_hooks(self):
         for h in ("commit-msg", "pre-push"):
             self.assertTrue(os.access(self.repo / "scripts/hooks" / h, os.X_OK), h)
+
+
+class ClaudeGuards(unittest.TestCase):
+    """scripts/hooks/claude: the Agent model guard and the kill-by-name guard."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("amg", SCRIPTS / "hooks/claude/agent_model_guard.py")
+        cls.amg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.amg)
+
+    def agent(self, kind, desc, model=None, today=date(2026, 12, 20)):
+        inp = {"subagent_type": kind, "description": desc}
+        if model:
+            inp["model"] = model
+        return self.amg.decide(inp, today)
+
+    def test_batch_pattern_with_a_part_letter(self):
+        self.assertIsNone(self.agent("porter", "M5B batch Hit H1,H2"))
+        self.assertIsNone(self.agent("porter", "M5 batch Hit"))
+        self.assertIsNone(self.agent("porter", "M5B repair hit"))
+
+    def test_a_port_on_sonnet_is_refused(self):
+        self.assertIn("Opus", self.agent("worker", "M5B batch Hit H1,H2"))
+
+    def test_models_come_from_the_agent_files(self):
+        self.assertIsNone(self.agent("worker", "Tools K0"))
+        self.assertIsNone(self.agent("chore", "Cw"))
+        self.assertIn("Opus", self.agent("porter", "Tools K0"))
+
+    def test_opus_review_until_the_fable_limit_is_back(self):
+        self.assertIsNone(self.agent("reviewer", "M5B review gate 1", "opus", date(2026, 12, 24)))
+        self.assertIsNotNone(self.agent("reviewer", "M5B review gate 1", "opus", date(2026, 12, 25)))
+
+    def test_general_purpose_is_refused(self):
+        self.assertIsNotNone(self.agent("general-purpose", "M5B batch Hit H1", "opus"))
+        self.assertIsNotNone(self.agent(None, "Tools K0", "sonnet"))
+
+    def bash(self, command):
+        data = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
+        p = subprocess.run([sys.executable, str(SCRIPTS / "hooks/claude/no_kill_by_name.py")],
+                           input=data, capture_output=True, text=True)
+        return "deny" in p.stdout
+
+    def test_kill_by_name_is_refused(self):
+        self.assertTrue(self.bash("pkill -f x"))
+        self.assertTrue(self.bash("killall cargo"))
+        self.assertFalse(self.bash("kill 123"))
+
+    def test_settings_register_both_guards(self):
+        cfg = json.loads((SCRIPTS.parent / ".claude/settings.json").read_text())
+        hooks = {e["matcher"]: e["hooks"][0]["command"] for e in cfg["hooks"]["PreToolUse"]}
+        self.assertIn("$CLAUDE_PROJECT_DIR/scripts/hooks/claude/agent_model_guard.py", hooks["Agent"])
+        self.assertIn("$CLAUDE_PROJECT_DIR/scripts/hooks/claude/no_kill_by_name.py", hooks["Bash"])
 
 
 if __name__ == "__main__":

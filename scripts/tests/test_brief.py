@@ -212,5 +212,29 @@ class PartsTests(unittest.TestCase):
             self.assertIn("-m<number>[<part letter>]-", r.stderr)
 
 
+class MainBriefTests(unittest.TestCase):
+    PLAN = "docs/superpowers/plans/2026-12-19-m5b-attacks.md"
+
+    def run_plan(self, *args):
+        return subprocess.run([sys.executable, str(BRIEF), "--plan", self.PLAN, "--card", "K0", *args],
+                              capture_output=True, text=True, cwd=REPO)
+
+    def test_main_brief_names_no_worktree(self):
+        r = self.run_plan("--main", "--model", "sonnet")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("`MAIN`", r.stdout)
+        self.assertNotIn("Worktree `", r.stdout)
+        self.assertNotIn("branch `lane/", r.stdout)
+
+    def test_lane_is_needed_without_main(self):
+        self.assertNotEqual(self.run_plan("--model", "sonnet").returncode, 0)
+
+    def test_every_brief_inlines_lane_ownership(self):
+        for args in (("--main",), ("--lane", "tools")):
+            r = self.run_plan(*args, "--model", "sonnet")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("Lane ownership", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
