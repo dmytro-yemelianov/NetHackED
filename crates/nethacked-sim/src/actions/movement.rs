@@ -68,6 +68,7 @@ impl SimulationWorld {
         let door_blocked = self
             .diagonal_door_block_between(player.coord, target_coord)
             .is_some();
+        self.plight.set_u0(player.coord); // C hack.c:2780
         if let Some(target_id) = self.actor_at(target_coord) {
             return self.move_into_actor(
                 target_id,

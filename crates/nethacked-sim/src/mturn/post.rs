@@ -129,7 +129,7 @@ impl SimulationWorld {
         let to = self.arena.actors[mon].coord;
         if self.engulfing_u(mon) && to != from {
             // If the monster moved, then update
-            // not modelled: u.ux0, u.uy0 (Q1)
+            self.plight.set_u0(self.hero_coord());
             self.u_on_newpos(to);
             self.vision.full_recalc = true; // C swallowed(0)
         } else {

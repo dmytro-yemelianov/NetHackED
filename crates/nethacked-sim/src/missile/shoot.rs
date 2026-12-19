@@ -26,6 +26,15 @@ fn distmin(a: Coord, b: Coord) -> i32 {
     a.chebyshev_distance(b) as i32
 }
 
+impl SimulationWorld {
+    /// C `URETREATING(x, y)`: the hero went farther from `<x,y>` in her last
+    /// move.
+    // C: mthrowu.c URETREATING
+    fn uretreating(&self, at: Coord) -> bool {
+        distmin(self.hero_coord(), at) > distmin(self.plight.u0(), at)
+    }
+}
+
 /// C `rounddiv(x, y)`: `x / y` rounded to the nearest, halves away from 0.
 fn rounddiv(x: i32, y: i32) -> i32 {
     let (q, r) = (x.abs() / y, x.abs() % y);
@@ -201,10 +210,15 @@ impl SimulationWorld {
             }
             always_toss = true;
         }
-        // not modelled: URETREATING, the hero coming toward the monster or
-        // going away (no `u.ux0`, M7); she is taken not to retreat
-        let _ = always_toss;
-        if !self.lined_up(mtmp) {
+        // If you are coming toward the monster, the monster should try to
+        // soften you up with missiles. If you are going away, you are
+        // probably hurt or running. Give chase, but if you are getting too
+        // far away, throw.
+        if !self.lined_up(mtmp)
+            || (self.uretreating(at)
+                && !always_toss
+                && self.rn2((BOLT_LIM - distmin(at, self.mux(mtmp))) as u32) != 0)
+        {
             return;
         }
         let mwep = self.arena.actors[mtmp].mon.mw;

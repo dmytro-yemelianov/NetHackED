@@ -378,6 +378,7 @@ impl SimulationWorld {
                 self.arena.actors[mon].coord = at;
             } else {
                 // steed is hurtling, move hero which will also move steed
+                self.plight.set_u0(self.hero_coord());
                 self.u_on_newpos(at);
                 self.place_steed_with_hero();
                 self.vision_recalc();

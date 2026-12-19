@@ -402,11 +402,6 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                // the engine keeps no u.ux0, u.uy0 (oracle/hero.rs, M7): thrwmu never
-                // sees the hero retreat (missile/shoot.rs, thrwmu)
-                "thrwmu" if text.contains("mthrowu.c:1258") => {
-                    "URETREATING of thrwmu: the engine keeps no u.ux0, u.uy0 (gap, M7)"
-                }
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns

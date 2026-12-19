@@ -17,7 +17,7 @@ type Get = fn(&SimulationWorld) -> i64;
 type Set = fn(&mut SimulationWorld, i64);
 
 /// The numbers of the `hero` line that the engine holds: (name, get, set).
-const NUMS: [(&str, Get, Set); 14] = [
+const NUMS: [(&str, Get, Set); 16] = [
     (
         "x",
         |w| w.hero_coord().x as i64,
@@ -27,6 +27,16 @@ const NUMS: [(&str, Get, Set); 14] = [
         "y",
         |w| w.hero_coord().y as i64,
         |w, v| set_xy(w, None, Some(v)),
+    ),
+    (
+        "ux0",
+        |w| w.plight.ux0.into(),
+        |w, v| w.plight.ux0 = v as i16,
+    ),
+    (
+        "uy0",
+        |w| w.plight.uy0.into(),
+        |w, v| w.plight.uy0 = v as i16,
     ),
     (
         "hp",
@@ -145,7 +155,7 @@ const NUMS2: [(&str, Get, Set); 8] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 14] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 12] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
@@ -161,10 +171,8 @@ pub const SKIPPED_HERO_FIELDS: [&str; 14] = [
     "uhave",
     // u.uinvulnerable: no state; m_poisongas_ok mon.c:353, mattacku (M5b), M8
     "uinvulnerable",
-    // u.ux0, u.uy0, u.uz0: the square before the last move; no state;
-    // m_postmove_effect monmove.c:675, postmov monmove.c:1651 (T1), mon_arrive dog.c:565 (P)
-    "ux0",
-    "uy0",
+    // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
+    // (P), goto_level (M6, branches)
     "uz0",
     // u.uinwater: no state; create_critters makemon.c:1578 (C1)
     "uinwater",

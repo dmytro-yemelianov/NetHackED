@@ -59,6 +59,14 @@ pub struct HeroPlight {
     pub ucreamed: u32,
     /// C `u.uevent`.
     pub uevent: UEvent,
+    /// C `u.ux0`, `u.uy0`: her square before her last move (hack.c:2780,
+    /// teleport.c:490, monmove.c:1651).
+    // not modelled: set also by drop_ball (ball.c:929) and float_down
+    // (trap.c:4077), the ball and chain (M7); savebones (bones.c:561), the
+    // hero off the map while bones are saved (M7); flip_level (sp_lev.c:907),
+    // flipped levels (M7); move_into_trap (trap.c:5407), #untrap (M7)
+    pub ux0: i16,
+    pub uy0: i16,
 }
 
 /// A new hero (C u_init.c:1019).
@@ -80,6 +88,8 @@ impl Default for HeroPlight {
             udg_cnt: 0,
             ucreamed: 0,
             uevent: UEvent::default(),
+            ux0: 0,
+            uy0: 0,
         }
     }
 }
@@ -87,6 +97,17 @@ impl Default for HeroPlight {
 impl HeroPlight {
     pub(crate) fn is_default(&self) -> bool {
         *self == Self::default()
+    }
+
+    /// C `u.ux0`, `u.uy0` as a square.
+    pub(crate) fn u0(&self) -> nethacked_types::Coord {
+        let at = |v: i16| v.max(0) as usize;
+        nethacked_types::Coord::new_unchecked(at(self.ux0), at(self.uy0))
+    }
+
+    /// C `u.ux0 = u.ux, u.uy0 = u.uy`.
+    pub(crate) fn set_u0(&mut self, here: nethacked_types::Coord) {
+        (self.ux0, self.uy0) = (here.x as i16, here.y as i16);
     }
 
     /// C `u.utrap && u.utraptype == TT_PIT`.

@@ -165,8 +165,8 @@ const DIRS: [Direction; 8] = [
 // that lives (uhitm.c:625); taking the draw out restores the old values.
 const EXPECTED_RUNS: [u64; 4] = [
     14_051_350_867_706_142_672,
-    5_049_473_673_275_495_772,
-    16_306_969_994_151_110_507,
+    11_872_491_286_756_743_163,
+    17_570_319_236_977_069_552,
     16_989_531_890_973_965_719,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus

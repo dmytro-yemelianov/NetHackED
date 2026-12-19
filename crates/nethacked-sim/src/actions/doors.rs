@@ -221,6 +221,7 @@ impl SimulationWorld {
         if !self.hero_coord().is_adjacent(target_coord) {
             return events;
         }
+        self.plight.set_u0(self.hero_coord()); // C hack.c:2780, domove_core
         match self.m_at(target_coord) {
             Some(target) => self.do_attack((target, target_coord), true, &mut events),
             None => _ = self.domove_fight_empty(target_coord, true, &mut events),
