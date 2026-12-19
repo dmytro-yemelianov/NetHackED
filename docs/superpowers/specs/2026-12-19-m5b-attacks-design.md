@@ -35,7 +35,7 @@ wands and spells are M7.
 design moves some of that out (the guardian angel, the polymorphed hero's attacks,
 the hero's lycanthropy) and some in (the calls below: the ray, erosion,
 explosions, three afflictions, long worms). The plan's cards add up to 18,521
-lines (wave 0: 284; wave 1: 9,960; wave 2: 8,277), counted by `scripts/plan/engine_map.py
+lines (wave 0: 284; wave 1: 9,960; wave 2: 8,277; after the review of the wave 2 cards at gate 1, wave 2 is 9,289 and the plan 19,533), counted by `scripts/plan/engine_map.py
 --size` over their **Ports** lines, functions with a counterpart included. Of the 9,782 lines in the nine files' functions with mechanics, 3,186 have
 an engine counterpart already (`data/nethack-5.0/logic-index.json`).
 
@@ -106,6 +106,7 @@ The owner agreed to all nine on 2026-12-19.
 18. **X5 makes the seams of wave 2 at gate 1** (two fields of `AttackGlobals`, the `off_map` skip in `m_at`, `known_hitum`'s out-parameter, `burnarmor`'s output, the stubs `make_blinded` and `make_confused`, `night` and `noteleport_level` visible, `WIZAPP`, `no_of_wizards` in the loader), so no two lanes of wave 2 change one signature.
 19. **`mon_currwep` is the fourth piece of state of wave 2**; X5 adds it with `off_map`.
 20. **`demon-minion` cannot be staged in C** (no `msummon` path reaches a hostile Angel); C2's minion is tested in the world only. `worm_nomove` likewise (no call in any trace).
+21. **Y1 and L1 are two batches of lane `wizard`** (1,071 and 1,271 C lines; 2,342 together, over the cap of 2,200). L1 is a new agent in the same worktree after Y1's commit. Moving L1 to lane `misc` instead would make that lane's chain longer (2,494) and gives nothing: the shared lines are settled in the wave 2 preamble either way.
 
 ## Goals, non-goals, anti-goals
 
@@ -234,7 +235,7 @@ The kit also fixes finding F135 (the corpse timer and the order of the floor).
 |---|---|---|
 | 0 | Helpers: H0 (284), after X1 | X0 tables → X1 state and seams; O7 the kit's scenes; X2 the loader; F139; the guard hooks in the repo |
 | 1 | Hit: H1, H2 (2,030) · Damage: D1, D2 (2,081) · Grab: G1, G2 (2,080) · Ray: R1, R2 (1,985) · Throw: M1 (1,784) | F1 fixtures at gate 1 |
-| 2 | Engulf: E1 (1,667) · Muse: U1, U2 (1,779) · Misc: U3, W1 (1,235) · Cast: C1, C2 (1,790) · Wizard: Y1, L1 (1,806) | F2 fixtures at gate 2 |
+| 2 | Engulf: E1 (1,740) · Muse: U1, U2 (1,927) · Misc: U3, W1 (1,223) · Cast: C1, C2 (2,057) · Wizard: Y1 (1,071), then L1 (1,271) as a second batch | X5 seams at gate 1; F2 fixtures at gate 2 |
 | 3 | the hero inside an engulfer; the repairs of findings F78, F83, F95, F110, F132, F136, F137, F138 (`meverseen` mid-turn), F140; the markers left | wiring, terminal, page, cleanup |
 
 No batch is over 2,200 lines (the plan's *Batching*, from `--size`). Wave 1 has five Opus lanes, the most the run protocol allows at once.
