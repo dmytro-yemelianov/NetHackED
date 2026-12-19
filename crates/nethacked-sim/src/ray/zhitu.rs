@@ -96,8 +96,7 @@ impl SimulationWorld {
             dam = orig_dam;
             self.monstunseesu(M_SEEN_FIRE);
         }
-        // not modelled: burn_away_slime, D2's, is not on R1's call line
-        // (reported)
+        self.burn_away_slime(events);
         if self.burnarmor(self.player_id, events) {
             // "body hit"
             if self.rn2(3) == 0 {

@@ -383,7 +383,7 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
 
 /// Who owns the first difference of a trace's turns: the card that ports
 /// C's side of it.
-fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
+pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
     let stop = |(n, c, k, word, _): &&(&str, usize, DiffKind, &str, &str)| {
         *n == name && *c == d.command && *k == d.kind && d.text.contains(word)
     };

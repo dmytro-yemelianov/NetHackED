@@ -92,7 +92,7 @@ A_CHA = { rust = "A_CHA", seen = "crates/nethacked-sim/src/progress.rs A_CHA" }
 MAXULEV = { rust = "MAXULEV", seen = "crates/nethacked-types/src/c_defines.rs MAXULEV" }
 COLNO = { rust = "COLNO", seen = "crates/nethacked-types/src/lib.rs COLNO" }
 ROWNO = { rust = "ROWNO", seen = "crates/nethacked-types/src/lib.rs ROWNO" }
-BOLT_LIM = { rust = "BOLT_LIM", seen = "crates/nethacked-sim/src/monsters.rs BOLT_LIM" }
+BOLT_LIM = { rust = "BOLT_LIM", seen = "crates/nethacked-sim/src/monmove/lined.rs BOLT_LIM" }
 NO_COLOR = { rust = "NO_COLOR", seen = "crates/nethacked-data/src/generated/symbols.rs NO_COLOR" }
 A_NONE = { rust = "A_NONE", seen = "crates/nethacked-core/src/peace.rs A_NONE" }
 TIMEOUT = { rust = "TIMEOUT", seen = "crates/nethacked-data/src/generated/props.rs TIMEOUT" }
@@ -519,8 +519,7 @@ damn = { rust = "{0}.n", seen = "crates/nethacked-types/src/lib.rs Attack" }
 damd = { rust = "{0}.d", seen = "crates/nethacked-types/src/lib.rs Attack" }
 
 [field."struct mhitm_data *"]
-# HeroAttackEffect: "C mhitm_data carries damage and a separate attacker-done result"
-damage = { rust = "{0}.damage", place = true, seen = "crates/nethacked-sim/src/ad_effects.rs HeroAttackEffect" }
+damage = { rust = "{0}.damage", place = true, seen = "crates/nethacked-sim/src/mhitm_ad.rs MhitmData" }
 
 hitflags = { rust = "{0}.hitflags", place = true, seen = "crates/nethacked-sim/src/mhitm_ad.rs MhitmData" }
 done = { rust = "{0}.done", place = true, seen = "crates/nethacked-sim/src/mhitm_ad.rs MhitmData" }

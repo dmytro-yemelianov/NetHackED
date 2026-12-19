@@ -481,7 +481,6 @@ fn breath_cooldown_keeps_breath_rate_far_below_two_thirds() {
 }
 
 #[test]
-#[ignore = "R1: zhitu's burn_away_slime (D2) is not on R1's call line (reported)"]
 fn fire_breath_burns_away_slime_even_when_resisted() {
     // C zhitu ZT_FIRE (zap.c:4421-4432): burn_away_slime() runs after the
     // Fire_resistance check, whether or not the hero resisted.

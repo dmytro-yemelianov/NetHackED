@@ -172,7 +172,6 @@ fn the_hero_gets_the_experience_of_a_spore_she_killed() {
 /// hero, "You are blinded by a blast of light!", for the `d(10, 20)` it
 /// draws, and the light dies.
 #[test]
-#[ignore = "H1: explmu's AD_BLND blinds; its explosion never reaches R2's explode"]
 fn a_yellow_light_blinds() {
     let mut w = lit_room();
     let hero = w.hero_coord();

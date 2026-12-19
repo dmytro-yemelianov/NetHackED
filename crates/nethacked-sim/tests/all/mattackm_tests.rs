@@ -29,7 +29,7 @@ fn fighters(w: &SimulationWorld, a: &CallArgs) -> (ActorId, ActorId) {
     (magr, a.actor(w, "mdef").expect("the defender"))
 }
 
-fn replay_mattackm(name: &str) -> CallReport {
+pub(crate) fn replay_mattackm(name: &str) -> CallReport {
     replay_calls(&oracle::load(name), "mattackm", |w, a| {
         let (magr, mdef) = fighters(w, a);
         // the traces' fights are dog_move's and fightm's: they aim at the
@@ -42,7 +42,7 @@ fn replay_mattackm(name: &str) -> CallReport {
     })
 }
 
-fn replay_mdamagem(name: &str) -> CallReport {
+pub(crate) fn replay_mdamagem(name: &str) -> CallReport {
     replay_calls(&oracle::load(name), "mdamagem", |w, a| {
         let (magr, mdef) = fighters(w, a);
         // the trace records no gv.vis: mattackm sets it before the call

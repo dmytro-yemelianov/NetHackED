@@ -52,7 +52,7 @@ impl Helpless {
     }
 }
 
-fn replay_mattacku(name: &str) -> CallReport {
+pub(crate) fn replay_mattacku(name: &str) -> CallReport {
     let mut helpless = Helpless::default();
     replay_calls(&oracle::load(name), "mattacku", |w, a| {
         helpless.stage(w);
@@ -63,7 +63,7 @@ fn replay_mattacku(name: &str) -> CallReport {
     })
 }
 
-fn replay_hitmu(name: &str) -> CallReport {
+pub(crate) fn replay_hitmu(name: &str) -> CallReport {
     let mut helpless = Helpless::default();
     replay_calls(&oracle::load(name), "hitmu", |w, a| {
         helpless.stage(w);

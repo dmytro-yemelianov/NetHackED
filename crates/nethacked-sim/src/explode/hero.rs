@@ -32,8 +32,10 @@ impl SimulationWorld {
             caught = Some(events.len() - 1);
         }
         // do property damage first, in case we end up leaving bones
-        // not modelled: burn_away_slime(), D2's, is not on R2's call line
-        // (reported); Invulnerable, "You are unharmed!" (prayer, M7)
+        if b.adtyp == DamageType::Fire {
+            self.burn_away_slime(events);
+        }
+        // not modelled: Invulnerable, "You are unharmed!" (prayer, M7)
         let mut damu = b.damu;
         if matches!(b.adtyp, DamageType::Phys | DamageType::Acid) {
             damu = maybe_half_phys(damu, self.half_physical_damage());
