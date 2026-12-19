@@ -320,7 +320,7 @@ const DEATH_FIXUPS: [DeathFixup; 2] = [
 /// sleep) when it names one, else C's fallback "helpless" (paralysis), else
 /// the dressing the sim tracks. `None` when not helpless or `unmulti` hid it.
 // C: end.c fixup_death (called by really_done before the record is written)
-fn helpless_reason(w: &SimulationWorld, how: EndHow) -> Option<&'static str> {
+fn helpless_reason(w: &SimulationWorld, how: EndHow) -> Option<&str> {
     let mut reason = w.multi_reason();
     if let Some(r) = reason {
         if let Some(fix) = DEATH_FIXUPS.iter().find(|f| f.why == how && f.exclude == r) {

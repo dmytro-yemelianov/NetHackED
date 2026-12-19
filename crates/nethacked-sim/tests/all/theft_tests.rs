@@ -38,7 +38,7 @@ pub(crate) fn heroine() -> SimulationWorld {
 }
 
 /// `kind` in the hero's pack, worn when it is armor.
-fn carry(w: &mut SimulationWorld, kind: K, wear: bool) -> ItemId {
+pub(crate) fn carry(w: &mut SimulationWorld, kind: K, wear: bool) -> ItemId {
     let at = ItemLocation::CarriedBy(w.player_id);
     let mut rec = (w.ruleset.create_item_record_by_id(kind, at, Buc::Uncursed)).unwrap();
     // an object number as mksobj gives (C next_ident)
@@ -251,6 +251,26 @@ fn a_leprechaun_takes_gold_and_vanishes() {
     assert_eq!(gold, 400 - left);
     let m = &w.arena.actors[lep];
     assert!(m.coord != at(HERO.0 + 1, HERO.1) && m.is_fleeing);
+}
+
+/// C steal.c somegold: the purse counts as at most `LARGEST_INT` (global.h:135,
+/// 32767) coins, so of 40000 the leprechaun draws `rn1(32767 - 5000 + 1,
+/// 5000)` (steal.c:31) and takes 7232 + 5000 of them.
+#[test]
+fn a_leprechaun_takes_at_most_largest_int_coins() {
+    let mut w = heroine();
+    w.player_gold = 40000;
+    let lep = thief(&mut w, M::LEPRECHAUN, DamageType::StealGold);
+    let somegold = oracle::Draw {
+        func: "rn2".into(),
+        args: vec![27768],
+        result: 7232,
+        site: "somegold steal.c:31".into(),
+    };
+    w.attach_open_tape(vec![somegold]);
+    w.stealgold(lep, &mut Vec::new());
+    assert_eq!(w.tape_left(), 0);
+    assert_eq!(w.player_gold, 40000 - 12232);
 }
 
 /// C mon.c m_detach -> steal.c thiefdead: a nymph killed while the hero takes

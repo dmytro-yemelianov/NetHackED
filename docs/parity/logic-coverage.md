@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 678 | 380 |
+| all | 5099 | 1661 | 681 | 380 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 119 | 54 |
+| combat | 251 | 169 | 120 | 54 |
 | hero | 229 | 90 | 28 | 18 |
 | interface | 1620 | 233 | 52 | 28 |
-| items | 1303 | 541 | 249 | 136 |
+| items | 1303 | 541 | 250 | 136 |
 | levelgen | 586 | 122 | 8 | 5 |
 | monsters | 462 | 184 | 145 | 96 |
-| world | 648 | 322 | 77 | 43 |
+| world | 648 | 322 | 78 | 43 |
 
 ## By file
 
@@ -76,7 +76,7 @@ Referenced is not the same as ported exactly.
 | lock.c | world | 20 | 11 | 3 | 2 |
 | mail.c | interface | 9 | 4 | 0 | 0 |
 | makemon.c | monsters | 41 | 18 | 16 | 14 |
-| mcastu.c | combat | 26 | 24 | 3 | 1 |
+| mcastu.c | combat | 26 | 24 | 4 | 1 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
 | mhitm.c | combat | 22 | 17 | 17 | 6 |
 | mhitu.c | combat | 30 | 19 | 18 | 8 |
@@ -106,7 +106,7 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 12 | 9 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 3 | 2 |
-| potion.c | items | 66 | 50 | 23 | 12 |
+| potion.c | items | 66 | 50 | 24 | 12 |
 | pray.c | hero | 45 | 28 | 5 | 1 |
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
@@ -140,7 +140,7 @@ Referenced is not the same as ported exactly.
 | timeout.c | world | 54 | 19 | 11 | 3 |
 | topten.c | interface | 24 | 2 | 1 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
-| trap.c | world | 124 | 73 | 10 | 4 |
+| trap.c | world | 124 | 73 | 11 | 4 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
 | uhitm.c | combat | 102 | 80 | 57 | 29 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
