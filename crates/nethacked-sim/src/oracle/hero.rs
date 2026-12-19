@@ -310,14 +310,14 @@ pub fn hero_fields(w: &SimulationWorld) -> Fields {
 /// `pack[n].field`).
 pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
     let mut out = Vec::new();
-    for (name, _, _) in all_nums() {
-        let key = (*name).to_string();
+    for (field, _, _) in all_nums() {
+        let key = (*field).to_string();
         // the fields of X2 are compared where the trace has them (older traces lack them)
-        let new = ["uswldtim", "usick_type", "uhppeak"].contains(name);
-        if new && !want.contains_key(*name) {
+        let new = ["uswldtim", "usick_type", "uhppeak"].contains(field);
+        if new && !want.contains_key(*field) {
             continue;
         }
-        if int(got, name) != int(want, name) {
+        if int(got, field) != int(want, field) {
             out.push(key);
         }
     }
