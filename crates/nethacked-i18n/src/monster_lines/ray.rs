@@ -38,11 +38,24 @@ fn zap_uk(zap: &str) -> String {
         "lightning" => "блискавку",
         "poison gas" => "отруйний газ",
         "acid" => "кислоту",
+        "magical blast" => "магічний вибух",
+        "burning oil" => "палаючу олію",
+        "tower of flame" => "вогняний стовп",
+        "ball of cold" => "крижану кулю",
+        "death field" => "поле смерті",
+        "disintegration field" => "поле дезінтеграції",
+        "ball of lightning" => "кульову блискавку",
+        "poison gas cloud" => "хмару отруйного газу",
+        "splash of acid" => "бризки кислоти",
+        "explosion" => "вибух",
         other => {
+            if let Some(who) = other.strip_suffix(" explosion") {
+                return format!("вибух ({who})");
+            }
             return match other.strip_prefix("blast of ") {
                 Some(thing) => format!("подих {thing}"),
                 None => other.to_string(),
-            }
+            };
         }
     };
     uk.to_string()
@@ -372,6 +385,82 @@ impl Messages {
             (Locale::En, None) => "You hear a cough.".to_string(),
             (Locale::Uk, Some(mon)) => format!("{mon} кашляє."),
             (Locale::Uk, None) => "Ви чуєте кашель.".to_string(),
+        }
+    }
+
+    /// C `explode` (explode.c:446): `You_hear("a blast.")`; `hear` is its
+    /// opening.
+    pub fn a_blast(hear: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{hear} a blast."),
+            Locale::Uk => format!("{hear} вибух."),
+        }
+    }
+
+    /// C `explode` (explode.c:452).
+    pub fn boom(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Boom!",
+            Locale::Uk => "Бабах!",
+        }
+    }
+
+    /// C `explode` (explode.c:508): "%s is caught in the %s!".
+    pub fn caught_in_explosion(mon: &str, what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{mon} is caught in the {what}!"),
+            Locale::Uk => format!("{mon} потрапляє у {}!", zap_uk(what)),
+        }
+    }
+
+    /// C `explode` (explode.c:537): "%s resists the %s!".
+    pub fn resists_explosion(mon: &str, what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{mon} resists the {what}!"),
+            Locale::Uk => format!("{mon} опирається: {}!", zap_uk(what)),
+        }
+    }
+
+    /// C `explode` (explode.c:572): "%s is %s!", `how` "burned completely",
+    /// "destroyed" or "killed".
+    pub fn explosion_kills(mon: &str, how: &str, locale: Locale) -> String {
+        let uk = match how {
+            "burned completely" => "згорає вщент",
+            "destroyed" => "знищено",
+            _ => "гине",
+        };
+        match locale {
+            Locale::En => format!("{mon} is {how}!"),
+            Locale::Uk => format!("{mon}: {uk}!"),
+        }
+    }
+
+    /// C `explode` (explode.c:602): `You("are caught in the %s!")`.
+    pub fn you_caught_in_explosion(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You are caught in the {what}!"),
+            Locale::Uk => format!("Ви потрапляєте у {}!", zap_uk(what)),
+        }
+    }
+
+    /// C `explode` (explode.c:670-672): "It is fatal." after "You are
+    /// caught", else `pline_The("%s is fatal.")`.
+    pub fn explosion_is_fatal(it: bool, what: &str, locale: Locale) -> String {
+        match (locale, it) {
+            (Locale::En, true) => "It is fatal.".into(),
+            (Locale::En, false) => format!("The {what} is fatal."),
+            (Locale::Uk, true) => "Це смертельно.".into(),
+            (Locale::Uk, false) => format!("{} смертельний.", capitalize_first(&zap_uk(what))),
+        }
+    }
+
+    /// C `engulfer_explosion_msg` (explode.c:149, 177): "%s gets %s!" of a
+    /// digesting engulfer, else "%s gets slightly %s!"; `adj` is C's.
+    pub fn engulfer_gets(mon: &str, digests: bool, adj: &str, locale: Locale) -> String {
+        match (locale, digests) {
+            (Locale::En, true) => format!("{mon} gets {adj}!"),
+            (Locale::En, false) => format!("{mon} gets slightly {adj}!"),
+            (Locale::Uk, _) => format!("{mon} дістає: {adj}!"),
         }
     }
 }

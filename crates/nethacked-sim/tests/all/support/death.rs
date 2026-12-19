@@ -9,9 +9,9 @@ use nethacked_sim::oracle::{self, Draw, Loader, StateLine, TraceEvent};
 use nethacked_sim::{Coord, GameEvent, SimulationWorld};
 
 /// The callers of the draws that come after a death: the hero's passive, the
-/// monsters' turn, the new turn, and what other cards port (an
-/// explosion, a pet's growth).
-pub const AFTER: [&str; 23] = [
+/// monsters' turn, the new turn, and what other cards port (a pet's
+/// growth). A gas spore's explosion (`mon_explodes`) is the death's own.
+pub const AFTER: [&str; 22] = [
     "distfleeck",
     "mattacku",
     "mcalcmove",
@@ -29,7 +29,6 @@ pub const AFTER: [&str; 23] = [
     "grow_up",
     "mhitm_knockback",
     "hitmu",
-    "mon_explodes",
     "m_everyturn_effect",
     "gethungry",
     "breamm",
@@ -223,11 +222,13 @@ fn deaths_of_command(
         .collect()
 }
 
-/// What a replay of a death gave: its lines, the draws it took, the world.
+/// What a replay of a death gave: its lines, the draws it took, the world,
+/// and the stub of another lane it stopped in, if it did.
 pub struct Replayed {
     pub world: SimulationWorld,
     pub said: Vec<String>,
     pub taken: usize,
+    pub stub: Option<&'static str>,
 }
 
 /// Runs `call` on the world of `death`, with C's draws after the line on a
@@ -238,9 +239,12 @@ pub fn replay(
 ) -> Result<Replayed, String> {
     let mut w = death.world.clone();
     w.attach_soft_tape(death.draws.clone());
+    w.take_entered_stubs();
     let mut ev = Vec::new();
     let r = catch_unwind(AssertUnwindSafe(|| call(&mut w, &mut ev)));
-    if let Err(e) = r {
+    // a draw refused after a stub of another lane: compared up to the stub
+    let stub = w.take_entered_stubs().first().copied();
+    if let (Err(e), None) = (&r, stub) {
         let why = e
             .downcast_ref::<String>()
             .cloned()
@@ -260,6 +264,7 @@ pub fn replay(
         world: w,
         said,
         taken,
+        stub,
     })
 }
 
@@ -271,6 +276,14 @@ pub fn agrees(
 ) -> Replayed {
     let at = format!("{} turn {}", death.trace, death.turn);
     let r = replay(death, call).unwrap_or_else(|e| panic!("{at}: {e}"));
+    if r.stub.is_some() {
+        // C's next draw is the stub's: what came before it is C's, the
+        // rest is replayed at F1
+        let next = death.draws.get(r.taken).map(caller);
+        assert_eq!(next, r.stub, "{at}: draw {} in a stub", r.taken);
+        assert!(death.said.starts_with(&r.said), "{at}: {:?}", r.said);
+        return r;
+    }
     let sites: Vec<&str> = death.draws.iter().map(|d| d.site.as_str()).collect();
     assert_eq!(
         r.taken,

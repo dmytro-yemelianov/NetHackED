@@ -15,6 +15,9 @@ mod floor;
 mod zhitm;
 mod zhitu;
 
+pub(crate) use breath::{bz_m_breath, bz_ofs_ad};
+pub(crate) use floor::PHYS_EXPL_TYPE;
+
 use nethacked_arena::ActorId;
 use nethacked_data::attack_tables::{zaptype, FLASH_TYPES, ZT_BREATH_BASE, ZT_SPELL_BASE};
 use nethacked_data::{mondata, ItemKindId as K, Prop, WornMask};

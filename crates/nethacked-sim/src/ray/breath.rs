@@ -11,7 +11,7 @@ use crate::world::{say, SimulationWorld};
 
 /// C `BZ_OFS_AD(adtyp)` (hack.h:1476) of a `BZ_VALID_ADTYP` (hack.h:1474):
 /// the breath's kind 0..7 from `AD_MAGM`; `None` for any other.
-fn bz_ofs_ad(adtyp: DamageType) -> Option<i32> {
+pub(crate) fn bz_ofs_ad(adtyp: DamageType) -> Option<i32> {
     Some(match adtyp {
         DamageType::MagicMissile => 0,
         DamageType::Fire => 1,
@@ -26,7 +26,7 @@ fn bz_ofs_ad(adtyp: DamageType) -> Option<i32> {
 }
 
 /// C `BZ_M_BREATH(bztyp)` (hack.h:1488).
-const fn bz_m_breath(bztyp: i32) -> i32 {
+pub(crate) const fn bz_m_breath(bztyp: i32) -> i32 {
     -20 - bztyp
 }
 
