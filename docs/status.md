@@ -41,7 +41,7 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | C1 → C2 | cast | Opus | paused |  | from `m5b-gate-1`; paused at the weekly limit of Opus (2026-12-19), resumed by SendMessage after 2026-12-25; the uncommitted work is kept in `refs/wip/m5b-cast` |
 | Y1 | wizard | Opus | paused |  | from `m5b-gate-1`; paused at the weekly limit of Opus (2026-12-19), resumed by SendMessage after 2026-12-25; the uncommitted work is kept in `refs/wip/m5b-wizard`; L1 after Y1's commit, a new agent |
 | S4 | sim | Opus | waits |  | GR10-1 to GR10-3, from `m5b-gate-1` after 2026-12-25 |
-| S5 | oracle | Sonnet | running |  | GR10-4, GR10-5, F150, F151, from `m5b-gate-1` |
+| S5 | oracle | Sonnet | done | ee0e8558, 307e2dfe | GR10-4 (the `poly` row compared up to `polyself`'s first draw), GR10-5 (`m5b_gate1.rs` claims what it checks; `zhitu` replayed on the 19 calls of the `ray-*` traces), F150 (the cleanup's pack in `MhitmRow.cleaned`, not `changed`: in `changed` 10 rows failed on their own call), F151 (the timers rule rides on the loaded trace); 1,748 passed; merged e7204f90 |
 
 ## Carried into M5b
 
