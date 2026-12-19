@@ -171,14 +171,6 @@ impl SimulationWorld {
         self.monstone_port(mon, events);
     }
 
-    /// C `mon_to_stone(mon)`: a golem becomes a stone golem. X1's seam has
-    /// no `events`, so its three lines are lost here; D2's callers use
-    /// [`Self::mon_to_stone_with`]. True when the golem changed.
-    // C: mon.c mon_to_stone
-    pub fn mon_to_stone(&mut self, mon: ActorId) -> bool {
-        self.mon_to_stone_with(mon, &mut Vec::new())
-    }
-
     /// C `do_stone_u(mon)`: unless the hero is stoning or resists, five
     /// turns of petrification start. 1 when they did.
     // C: uhitm.c do_stone_u

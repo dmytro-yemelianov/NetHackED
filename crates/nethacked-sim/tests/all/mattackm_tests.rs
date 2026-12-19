@@ -45,6 +45,9 @@ fn replay_mattackm(name: &str) -> CallReport {
 fn replay_mdamagem(name: &str) -> CallReport {
     replay_calls(&oracle::load(name), "mdamagem", |w, a| {
         let (magr, mdef) = fighters(w, a);
+        // the trace records no gv.vis: mattackm sets it before the call
+        // (mhitm.c:358)
+        w.attack.vis = w.mattackm_vis(magr, mdef);
         let mut events = Vec::new();
         let dieroll = a.int("dieroll") as i32;
         let r = w.mdamagem(magr, mdef, &call_attack(a), None, dieroll, &mut events);
@@ -229,10 +232,14 @@ fn a_golem_that_displaces_a_cockatrice_turns_to_stone() {
         panic!("one push in seven fails, not twenty");
     };
     // a flesh golem becomes a stone golem: no damage while it changes
-    let (mut w2, golem, r, said) = push(&w, M::FLESH_GOLEM);
+    // (mon_to_stone, mon.c:3753-3756)
+    let (w2, golem, r, said) = push(&w, M::FLESH_GOLEM);
     assert_eq!(r, MAttk::HIT);
     assert!(!w2.arena.actors[golem].is_dead, "{said:?}");
-    assert!(w2.take_entered_stubs().contains(&"mon_to_stone"));
+    assert_eq!(
+        said,
+        ["The flesh golem solidifies...", "Now it's a stone golem."]
+    );
     // anything else turns to stone, in sight
     let (w3, jackal, r, said) = push(&w, M::JACKAL);
     assert_eq!(r, MAttk::AGR_DIED);

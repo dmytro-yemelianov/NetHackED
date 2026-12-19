@@ -30,7 +30,7 @@ impl SimulationWorld {
         // may die from the acid if it eats a stone-curing corpse
         if !self.munstone(mdef, false, events) {
             if self.poly_when_stoned(mdef) {
-                let _ = self.mon_to_stone_with(mdef, events);
+                let _ = self.mon_to_stone(mdef, events);
                 mhm.damage = 0;
                 return;
             }
@@ -60,7 +60,7 @@ impl SimulationWorld {
     /// C `mon_to_stone(mtmp)`: a golem other than a stone golem becomes
     /// one. True when `newcham` changed it.
     // C: mon.c mon_to_stone
-    pub(crate) fn mon_to_stone_with(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) -> bool {
+    pub fn mon_to_stone(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) -> bool {
         if !self.mon_data(mtmp).is_some_and(is_golem) {
             return false; // C: impossible("Can't polystone %s!")
         }

@@ -110,7 +110,7 @@ impl SimulationWorld {
             return None;
         }
         if self.poly_when_stoned(magr) {
-            self.mon_to_stone(magr);
+            self.mon_to_stone(magr, events);
             return Some(MAttk::HIT); // no damage during the polymorph
         }
         if self.attack.vis && self.canspotmon(&self.arena.actors[magr]) {

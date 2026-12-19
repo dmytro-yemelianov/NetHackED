@@ -66,10 +66,7 @@ impl SimulationWorld {
         let Some(tmp) = self.mattackm_to_hit(magr, mdef, events) else {
             return MAttk::MISS;
         };
-        // set up the visibility of action
-        let (a, d) = (&self.arena.actors[magr], &self.arena.actors[mdef]);
-        self.attack.vis = (self.cansee(a.coord) && self.canspotmon(a))
-            || (self.cansee(d.coord) && self.canspotmon(d));
+        self.attack.vis = self.mattackm_vis(magr, mdef);
         // the monster has moved this turn, even when its attack comes out of
         // sequence
         self.arena.actors[magr].mon.mlstmv = self.scheduler.turn as i64;
@@ -89,6 +86,15 @@ impl SimulationWorld {
             true => MAttk::HIT,
             false => MAttk::MISS,
         }
+    }
+
+    /// mattackm's `gv.vis`, which `mdamagem` and the handlers read: the
+    /// hero sees the attacker or the defender where it is.
+    // C: mhitm.c mattackm
+    pub fn mattackm_vis(&self, magr: ActorId, mdef: ActorId) -> bool {
+        // set up the visibility of action
+        let (a, d) = (&self.arena.actors[magr], &self.arena.actors[mdef]);
+        (self.cansee(a.coord) && self.canspotmon(a)) || (self.cansee(d.coord) && self.canspotmon(d))
     }
 
     /// C mattackm: the armour class differential, after the defender is

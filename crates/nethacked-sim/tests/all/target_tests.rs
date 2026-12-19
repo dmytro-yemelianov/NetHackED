@@ -474,13 +474,17 @@ fn a_cockatrice_cannot_be_pushed_bare_handed() {
     assert_eq!(lines(&ev)[..2], said);
     assert_eq!(w.arena.actors[dwarf].hp, 0);
     assert_eq!(w.arena.actors[cock].coord, at(10, 8));
-    // a golem would become a stone golem (mon_to_stone, M5b): no swap
+    // a golem becomes a stone golem (mon_to_stone, mon.c:3748-3760): no
+    // swap; newcham draws mgender_from_permonst's rn2(10), the stone golem
+    // being of no one sex (mon.c:5269)
     let golem = foe(&mut w, M::PAPER_GOLEM, at(9, 8), 3, 20);
     let mut ev = Vec::new();
-    w.attach_tape(vec![push(2)]);
+    let gender = draw("rn2", 10, 3, "mgender_from_permonst mon.c:5269");
+    w.attach_tape(vec![push(2), gender]);
     assert_eq!(w.mdisplacem(golem, cock, false, &mut ev), MAttk::HIT);
     assert_eq!(w.arena.actors[golem].coord, at(9, 8));
-    assert!(ev.is_empty());
+    let now = ["The paper golem solidifies...", "Now it's a stone golem."];
+    assert_eq!(lines(&ev), now);
     // a pet that dies so out of the hero's sight: a peculiarly sad feeling
     for y in 5..=15 {
         w.level.set_tile(at(15, y), Tile::Stone);
