@@ -56,7 +56,8 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | A1 | agent | Sonnet | done | ba1ddc05, merge 2a01f652 | `stage` of a pack, a held, engulfed, stoning, slimed or sick hero, a worm's tail, the Wizard; the screen's stomach (`swallowed`), tails and `AgentSession::effects()` with a ray's path; wasm `effects_json()`; the explosion's event to Q2, F183 (M7), F184 (M8) |
 | T3 | terminal | Sonnet | running |  | the terminal draws A1's screen and effects; the Ukrainian conditions |
 | B1 | browser | Sonnet | running |  | the page draws A1's screen and effects |
-| Z1, Q2 | | | waiting | | Z1 after E2 and Q1 merge (disk, shared files); Q2 after Q1's commit |
+| K2 | tools | Sonnet | running |  | four kinds of gate 2's review as checks of the lane check: markers and replay filters name an owner, `You_hear` lines, every field of the kit compared |
+| Z1, Q2, S9 | | | waiting | | Z1 and S9 (GR11-1 to -12, Opus, lane `repair`) after E2 and Q1 merge; Q2 after Q1's commit |
 
 ## Carried into M5b
 
