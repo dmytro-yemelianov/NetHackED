@@ -218,7 +218,13 @@ const INTS: [(&str, Get, Set); 49] = [
 ];
 
 /// More numbers of the record (the table above is at its length).
-const INTS2: [(&str, Get, Set); 4] = [
+const INTS2: [(&str, Get, Set); 5] = [
+    // C `wormno`: the slot of a long worm (worm.c)
+    (
+        "wormno",
+        |a| a.mon.wormno as i64,
+        |a, v| a.mon.wormno = v as u8,
+    ),
     ("migflags", |a| a.mon.migflags, |a, v| a.mon.migflags = v),
     (
         "misc_worn_check",
@@ -239,16 +245,13 @@ const INTS2: [(&str, Get, Set); 4] = [
 
 /// Fields the engine has no place for: neither applied nor compared, and
 /// every report names them. Each has a note: who needs it and what is lacking.
-pub const SKIPPED_MON_FIELDS: [&str; 8] = [
+pub const SKIPPED_MON_FIELDS: [&str; 5] = [
     // C `mburied`: nobody reads it in the files of M5a; engine: mon_state.rs
     // leaves it out for M6 (buried monsters)
     "mburied",
     // C `mleashed`: dog_move dogmove.c:1093,:1199 (P2), mon_arrive dog.c:436 (P);
     // engine: mon_state.rs leaves it out for M7 (leashes)
     "mleashed",
-    // C `wormno`: makemon makemon.c:1405 (C1 must add the segments), mon_arrive
-    // dog.c:436, mm_displacement mon.c:2467; engine: M5b (long worms)
-    "wormno",
     // C `mtemplit`: nothing in the C files of M5a reads it; light sources of monsters, M6
     "mtemplit",
     // C `mextra->epri`: set_malign makemon.c:2328 (C1), score_targ dogmove.c:756 (P2);
@@ -257,16 +260,10 @@ pub const SKIPPED_MON_FIELDS: [&str; 8] = [
     // C `mextra->eshk`: losedogs dog.c:330, logdeadmon mon.c:3026; engine: `isshk`
     // only, shop data is in `billing`: M5c (shops)
     "eshk",
-    // C `mextra->emin`: makemon makemon.c:1420 and m_initweap :339 (C1/C3), set_malign
-    // makemon.c:2330, score_targ dogmove.c:754, clone_mon :922; engine: `isminion` only: M5c
-    "emin",
-    // O7: a long worm's tail squares and growth time (`wtail`): worm.c wtails, wgrowtime;
-    // X2 reads it
-    "wtail",
 ];
 
 /// The fields that are not one number: handled by name.
-pub(super) const SPECIAL: [&str; 12] = [
+pub(super) const SPECIAL: [&str; 14] = [
     "offlevel",
     "mnum",
     "species",
@@ -279,6 +276,8 @@ pub(super) const SPECIAL: [&str; 12] = [
     "mgivenname",
     "mcorpsenm",
     "edog",
+    "emin",
+    "wtail",
 ];
 
 fn ap_type(v: i64) -> MApType {

@@ -86,7 +86,23 @@ const NUMS: [(&str, Get, Set); 14] = [
     ),
 ];
 
-const NUMS2: [(&str, Get, Set); 2] = [
+const NUMS2: [(&str, Get, Set); 5] = [
+    // X2: u.uswldtim, u.usick_type, u.uhppeak (you.h), the attack lanes' state
+    (
+        "uswldtim",
+        |w| w.plight.uswldtim as i64,
+        |w, v| w.plight.uswldtim = v as u32,
+    ),
+    (
+        "usick_type",
+        |w| w.plight.usick_type as i64,
+        |w, v| w.plight.usick_type = v as u8,
+    ),
+    (
+        "uhppeak",
+        |w| w.plight.uhppeak as i64,
+        |w, v| w.plight.uhppeak = v as i32,
+    ),
     ("uen", |w| w.player_pw as i64, |w, v| w.player_pw = v as u32),
     (
         "uenmax",
@@ -98,7 +114,7 @@ const NUMS2: [(&str, Get, Set); 2] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 17] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 14] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
@@ -127,10 +143,8 @@ pub const SKIPPED_HERO_FIELDS: [&str; 17] = [
     // u.mfemale: the sex of a polymorphed hero (not flags.female); Mgender
     // do_name.c:1294, namefloorobj :724 (N1 reads it only when Upolyd, M7)
     "mfemale",
-    // O7: u.uswldtim, usick_type, uhppeak, ublessed: the attack lanes' state (E1, D2, D1, G1); X2
-    "uswldtim",
-    "usick_type",
-    "uhppeak",
+    // u.ublessed (divine protection from a priest): no place; the engine's protection
+    // is M5c (priests); read by mhitu.c mattacku, find_roll_to_hit
     "ublessed",
 ];
 
@@ -298,6 +312,11 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
     let mut out = Vec::new();
     for (name, _, _) in all_nums() {
         let key = (*name).to_string();
+        // the fields of X2 are compared where the trace has them (older traces lack them)
+        let new = ["uswldtim", "usick_type", "uhppeak"].contains(name);
+        if new && !want.contains_key(*name) {
+            continue;
+        }
         if int(got, name) != int(want, name) {
             out.push(key);
         }
@@ -316,4 +335,10 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
         out.extend(compare_chain(&list(got), &list(want), "pack"));
     }
     out
+}
+
+/// The names of the fields of the hero's line that differ from `want` (a merged
+/// `hero` line): the numbers, the held things, the track and the pack.
+pub fn hero_diff(world: &SimulationWorld, want: &Fields) -> Vec<String> {
+    compare_hero(&hero_fields(world), want)
 }

@@ -136,6 +136,7 @@ fn compare_outcome(
             format!("C {:?}, Rust {rust_msgs:?}", c.msgs),
         ));
     }
+    d.extend(out.extra.iter().cloned());
     if let Some(poss) = &out.poss {
         if *poss != c.poss {
             d.push(diff(

@@ -35,6 +35,8 @@ pub struct Loader {
     pub(super) rows: HashMap<usize, HashMap<String, Vec<u32>>>,
     /// The creatures that rise from their corpses during the trace.
     risings: Vec<Rising>,
+    /// `level floor`: the `o_id` of the floor's objects in `fobj`'s order.
+    pub(super) floor: Vec<i64>,
 }
 
 fn role(word: &str) -> RoleId {
@@ -109,6 +111,7 @@ impl Loader {
             off: HashMap::new(),
             rows: HashMap::new(),
             risings: Vec::new(),
+            floor: Vec::new(),
         }
     }
 
@@ -153,6 +156,8 @@ impl Loader {
     pub fn end_group(&mut self) {
         if std::mem::take(&mut self.block) {
             super::objects::floor_in_age_order(&mut self.world);
+            let floor = std::mem::take(&mut self.floor);
+            super::attack_fields::floor_in_fobj_order(&mut self.world, &floor);
             start_revive_timers(&mut self.world, &self.risings);
         }
         for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {

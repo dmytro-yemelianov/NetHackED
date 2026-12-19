@@ -12,7 +12,7 @@ use crate::world::SimulationWorld;
 
 /// The fields of an object the engine cannot hold: they are neither applied
 /// nor compared, and the report names them.
-pub const SKIPPED_OBJ_FIELDS: [&str; 6] = [
+pub const SKIPPED_OBJ_FIELDS: [&str; 5] = [
     // C `globby` (a glob of pudding): no place; mon.c meatobj (G3), M7
     "globby",
     // C `unpaid`: the bill is `unpaid_items` but a trace has no shop; mpickstuff
@@ -25,8 +25,6 @@ pub const SKIPPED_OBJ_FIELDS: [&str; 6] = [
     // C `timed`: `object_timers` holds the timers, but the trace has no expiry to
     // start one with; mon.c meatcorpse (G3), revive timers (M5b)
     "timed",
-    // O7 (F135): each timer as [function, turn it runs out]; X2 starts them
-    "timers",
 ];
 
 /// C's artifact number (`oartifact`, from 1) to the engine's `artifact_id`:
@@ -184,6 +182,7 @@ fn spawn_object(
             || NUMS.iter().any(|n| known(n.0))
             || FLAGS.iter().any(|f| known(f.0))
             || key == "oartifact"
+            || key == "timers"
             || SKIPPED_OBJ_FIELDS.contains(&key.as_str());
         assert!(ok, "unknown object field {key}");
         if SKIPPED_OBJ_FIELDS.contains(&key.as_str()) {
@@ -215,6 +214,9 @@ fn spawn_object(
     rec.obj.oname = o.get("oname").and_then(Value::as_str).map(str::to_string);
     rec.artifact_id = artifact_id(num(o, "oartifact"));
     let id = w.arena.spawn_item(rec);
+    if let Some(list) = o.get("timers") {
+        super::attack_fields::start_timers(w, id, list, skipped);
+    }
     finish_object(w, id, o, kind, skipped);
     id
 }
@@ -319,6 +321,9 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
     if let Some(name) = item.obj.oname.as_ref().or(called) {
         o.insert("oname".into(), name.clone().into());
     }
+    if let Some(t) = super::attack_fields::timers_json(w, id) {
+        o.insert("timers".into(), t);
+    }
     let inside = w.arena.items_in_container(id);
     if !inside.is_empty() {
         let list = inside.into_iter().map(|c| object_fields(w, c));
@@ -378,7 +383,11 @@ fn compare_object(got: &Value, want: &Value, path: &str) -> Vec<String> {
     let kind = kind_of(num(w, "otyp"));
     let mut out = Vec::new();
     let mut keys: BTreeSet<&String> = g.keys().chain(w.keys()).collect();
+    // `timers` only where the trace has them: an older trace lacks them, and so does a
+    // corpse whose rot timer the engine does not start (C start_corpse_timeout)
+    let timers = w.contains_key("timers");
     keys.retain(|k| !SKIPPED_OBJ_FIELDS.contains(&k.as_str()) && k.as_str() != "contents");
+    keys.retain(|k| timers || k.as_str() != "timers");
     for k in keys {
         let skip = k.as_str() == "corpsenm" && !has_species(kind);
         if !skip && g.get(k).unwrap_or(&Value::from(0)) != w.get(k).unwrap_or(&Value::from(0)) {
