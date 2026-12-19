@@ -254,7 +254,7 @@ impl SimulationWorld {
         // not modelled: subfrombill, a shop's bill for stolen goods (M5c)
         self.freeinv(otmp);
         let nymph = self.mdat(t.mtmp).is_some_and(|d| d.glyph == 'n'); // S_NYMPH
-        if self.attack.last_msg == PlnMsg::MonTakesOffItem && nymph {
+        if self.last_msg(events) == PlnMsg::MonTakesOffItem && nymph {
             t.named = true;
         }
         let name = self.doname_observe(otmp);
@@ -267,7 +267,6 @@ impl SimulationWorld {
             item: otmp,
         });
         say(events, &line);
-        self.attack.last_msg = PlnMsg::Unknown; // as C's pline sets it
         self.encumber_msg(events);
         let item = &self.arena.items[otmp];
         let corpse = self.otyp(otmp) == Some(K::CORPSE);

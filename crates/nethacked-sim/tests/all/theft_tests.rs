@@ -317,6 +317,7 @@ fn a_nymph_after_a_worn_amulet_was_stolen_is_named() {
         w.arena.items[amulet].location,
         ItemLocation::CarriedBy(soldier)
     );
+    w.record_events(&events); // the lines the command told
     let w = &mut reload(&w);
     carry(w, K::FOOD_RATION, false);
     let nymph = walk::spawn(w, M::WATER_NYMPH, at(HERO.0 - 1, HERO.1));

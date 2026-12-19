@@ -270,7 +270,7 @@ fn a_growl_that_wakes_another_is_not_the_last_line() {
     let draws = [(3, 0), (4, 0), (6, 1), (25, 3)];
     w.attach_tape(draws.iter().map(|&(n, r)| draw("rn2", n, r)).collect());
     let mut events = Vec::new();
-    w.peacefuls_respond(struck, None, &mut events);
+    w.peacefuls_respond(struck, &mut events);
     assert_eq!(w.tape_left(), 0);
     assert!(said(&events, "The little dog growls!"), "{events:?}");
     assert!(said(&events, "The jackal wakes up."), "{events:?}");
@@ -313,4 +313,48 @@ fn a_paralysed_kin_after_the_struck_ones_growl_starts_to_flee() {
         ["The little dog growls!", "And then starts to flee."]
     );
     assert_eq!(w.arena.actors[kin].mon.mfleetim, 18);
+}
+
+// F140: mon.c:4243-4252 reads iflags.last_msg, which a growl of the last
+// command leaves set (pline.c:281 clears it only with a later line), also
+// across a save: a kin whose growl says nothing exclaims after it
+#[test]
+fn a_growl_that_ended_the_last_command_makes_a_silent_kin_exclaim() {
+    for told_since in [false, true] {
+        let mut w = room();
+        let struck = peaceful(&mut w, M::LITTLE_DOG, at(HERO.0 + 1, HERO.1));
+        let kin = peaceful(&mut w, M::LITTLE_DOG, at(HERO.0 + 3, HERO.1));
+        let barker = spawn(&mut w, M::JACKAL, at(HERO.0 - 2, HERO.1));
+        for dog in [struck, kin] {
+            w.arena.actors[dog].tameness = 0;
+            w.arena.actors[dog].mon.mcanmove = false; // its growl says nothing
+        }
+        let mut last = Vec::new();
+        w.growl(barker, &mut last);
+        if told_since {
+            let text = "You hear some noises in the distance.".to_string();
+            last.push(GameEvent::LogMessage { text });
+        }
+        w.record_events(&last);
+        assert!(said(&last, "growls"), "{last:?}");
+        // the flag and its line are saved between the commands
+        let json = w.to_save_json().unwrap();
+        let mut w =
+            SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap();
+        let draw = |(n, result): (i64, i64)| Draw {
+            func: "rn2".into(),
+            args: vec![n],
+            result,
+            site: String::new(),
+        };
+        // the kin: rn2(3) of the kin, rn2(4) growls, rn2(6) flees, rn2(25)
+        w.attach_tape([(3, 0), (4, 0), (6, 1), (25, 3)].map(draw).to_vec());
+        let mut events = Vec::new();
+        w.setmangry(struck, true, &mut events);
+        assert_eq!(w.tape_left(), 0);
+        let exclaims = said(&events, "And then starts to flee.");
+        assert_eq!(exclaims, !told_since, "{events:?}");
+        // monflee's own line for one that cannot move
+        assert_eq!(said(&events, "seems to flinch"), told_since, "{events:?}");
+    }
 }

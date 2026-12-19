@@ -167,17 +167,9 @@ impl SimulationWorld {
         let accessory = mask.intersects(WornMask::W_ACCESSORY);
         let monnam = nethacked_i18n::monnam::some_monnam_cap(&self.monster_view(mon), loc);
         let line = Messages::mon_removes_worn(&monnam, weapon, accessory, &objbuf, loc);
-        say(events, &line);
-        self.attack.last_msg = PlnMsg::MonTakesOffItem;
-        let told = events.len();
+        self.say_flagged(events, &line, PlnMsg::MonTakesOffItem);
         // removal might trigger more messages (due to loss of Lev|Fly)
         self.remove_worn_item(obj, events);
-        if events[told..]
-            .iter()
-            .any(|e| matches!(e, GameEvent::LogMessage { .. }))
-        {
-            self.attack.last_msg = PlnMsg::Unknown; // C pline's reset
-        }
     }
 
     /// C `remove_worn_item(obj, unchain_ball)`: the item leaves its slot

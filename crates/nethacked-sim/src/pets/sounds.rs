@@ -5,6 +5,7 @@
 //! C stops a run (`svc.context.run`) after each sound; the engine has no
 //! running yet (not modelled).
 
+use crate::attack_state::PlnMsg;
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{carnivorous, herbivorous, is_silent};
 use nethacked_data::{MonsterSound as Ms, MonsterSpeciesId as M};
@@ -79,14 +80,14 @@ impl SimulationWorld {
     }
 
     /// C `growl(mtmp)`: the sound of a seriously abused pet; it wakes those
-    /// within `mlevel * 18`. A sleeping or silent one makes none. Returns
-    /// where its line is in `events` (C `iflags.last_msg = PLNMSG_GROWL`);
-    /// one that says nothing leaves `last_msg` as it was.
+    /// within `mlevel * 18`. A sleeping or silent one makes none. Its line
+    /// sets `iflags.last_msg = PLNMSG_GROWL`; one that says nothing leaves
+    /// `last_msg` as it was.
     // C: sounds.c growl
-    pub fn growl(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Option<usize> {
+    pub fn growl(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let (msound, mlevel) = self.sound_of(mon);
         if self.mon_helpless(mon) || msound == Ms::Silent {
-            return None;
+            return;
         }
         // presumably nearness and soundok checks have already been made
         let verb = if self.hallucination() {
@@ -94,15 +95,13 @@ impl SimulationWorld {
         } else {
             growl_sound(msound)
         };
-        let mut growled = None; // iflags.last_msg = PLNMSG_GROWL, at this line
         if self.canseemon(&self.arena.actors[mon]) || !self.deaf() {
             let view = self.monster_view(mon);
-            growled = Some(events.len());
-            say(events, &Messages::mon_noise(&view, verb, true, self.locale));
+            let line = Messages::mon_noise(&view, verb, true, self.locale);
+            self.say_flagged(events, &line, PlnMsg::Growl);
         }
         let at = self.arena.actors[mon].coord;
         self.wake_nearto(at, mlevel * 18, events);
-        growled
     }
 
     /// C `yelp(mtmp)`: the sound of a mistreated pet; it wakes those within
