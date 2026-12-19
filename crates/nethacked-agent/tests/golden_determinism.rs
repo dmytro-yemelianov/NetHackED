@@ -160,8 +160,8 @@ const DIRS: [Direction; 8] = [
 // mhitm_ad_sgld, _sedu, _samu, _ssex); one game of the seed.
 const EXPECTED_RUNS: [u64; 4] = [
     6_642_389_373_067_395_203,
-    4_924_814_234_572_306_120,
-    10_339_879_153_554_703_669,
+    14_669_754_806_007_499_844,
+    1_304_817_904_994_566_535,
     16_384_470_771_253_436_206,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus

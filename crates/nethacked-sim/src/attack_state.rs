@@ -33,6 +33,8 @@ pub enum PlnMsg {
     HideUnder,
     /// `PLNMSG_MON_TAKES_OFF_ITEM`.
     MonTakesOffItem,
+    /// `PLNMSG_enum`: no message since it was set (muse.c:887).
+    Enum,
 }
 
 /// Where an attack sits, as C's pointer into `mattk[]` names it: the form

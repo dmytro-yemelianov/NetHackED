@@ -22,3 +22,4 @@ mod tame;
 mod target;
 
 pub(crate) use goal::is_room;
+pub(crate) use race::same_race;

@@ -52,6 +52,7 @@ pub mod mtrap;
 mod mtravel;
 pub mod mturn;
 mod muse;
+mod music;
 mod naming;
 mod o_init;
 pub mod obj_classes;
