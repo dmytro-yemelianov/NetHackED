@@ -148,12 +148,12 @@ impl SimulationWorld {
         }
         let rec = self.arena.actors[mdef].clone();
         let mut spe = match rec.sex {
-            Some(ActorSex::Female) => 1,
-            _ if !is_neuter(pd) => 2,
-            _ => 0,
+            Some(ActorSex::Female) => CorpstatFlags::FEMALE,
+            _ if !is_neuter(pd) => CorpstatFlags::MALE,
+            _ => 0, // C CORPSTAT_NONE
         };
         if unique_corpstat(pd) {
-            spe |= 4; // CORPSTAT_HISTORIC
+            spe |= CorpstatFlags::HISTORIC;
         }
         let flags = CorpstatFlags { init: false, spe };
         let otmp = self.mkcorpstat(K::STATUE, Some(&rec), None, Some(at), flags);

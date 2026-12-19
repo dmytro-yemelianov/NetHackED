@@ -4,10 +4,8 @@ use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId as K;
 
 use super::Birthplace;
+use crate::elements::MAX_ERODE;
 use crate::world::SimulationWorld;
-
-/// C's worst erosion of one kind.
-const MAX_ERODE: u8 = 3;
 
 impl SimulationWorld {
     /// C `may_generate_eroded(otmp)`: nothing of the hero's first inventory,

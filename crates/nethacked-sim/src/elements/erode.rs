@@ -127,6 +127,7 @@ impl SimulationWorld {
         };
         // not modelled: COST_* of a shop's object, costly_alteration (M5c)
         let mut name = ostr.map_or_else(|| self.cxname_observe(otmp), str::to_string);
+        // typed: C's own test of the text, trap.c:243 erode_obj `!strncmpi(ostr, "the ", 4)`
         if seen.visobj && !(seen.uvictim || seen.vismon) && name.to_lowercase().starts_with("the ")
         {
             name = name[4..].to_string();
