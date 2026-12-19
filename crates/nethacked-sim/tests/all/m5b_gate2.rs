@@ -45,7 +45,8 @@ fn gap(name: &str, d: &CallDiff) -> Option<&'static str> {
             || x.text.starts_with("hero pack[")
             || super::muse_misc_tests::unsigned_movement(x)
             // C's canspotmon is false for a pyrolisk on a lit square in the
-            // hero's line (engulf-mm); the trace records no vision
+            // hero's line (engulf-mm); the trace records no vision (F182,
+            // card Q1)
             || (name == "engulf-mm" && x.text.contains("misses it."))
     };
     if d.diffs.iter().all(each) {
