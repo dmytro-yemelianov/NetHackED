@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Two refusals (docs/findings.md F98):
-#  - a push of any refs/tags/m5-gate-* or refs/tags/v*: tags are the owner's and the
+#  - a push of any refs/tags/m<n>[<letter>]-gate-* (m5-gate-1, m5b-gate-1) or refs/tags/v*: tags are the owner's and the
 #    orchestrator's, made by hand: NETHACKED_TAG_PUSH=1 git push <remote> <tag>;
 #  - a push to refs/heads/feat/* or refs/heads/main of a head that has no stamp of a passed
 #    scripts/check-all.sh (<git common dir>/nethacked-checked/<sha>, written by a full
@@ -15,7 +15,7 @@ while read -r lref lsha rref rsha; do
   [ -n "${rref:-}" ] || continue
   [ "$lsha" = "$zero" ] && continue
   case "$rref" in
-    refs/tags/m5-gate-*|refs/tags/v*)
+    refs/tags/m[0-9]*-gate-*|refs/tags/v*)
       if [ "${NETHACKED_TAG_PUSH:-}" != 1 ]; then
         echo "$name: refusing to push the tag ${rref#refs/tags/}: tags are the owner's and the orchestrator's." >&2
         echo "  by hand: NETHACKED_TAG_PUSH=1 git push <remote> ${rref#refs/tags/}" >&2

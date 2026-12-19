@@ -32,7 +32,7 @@ import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 MAIN = Path("/Users/dmytro/github/NetRust")
 MODELS = {"opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"}
 AGENTS = {"opus": "porter", "sonnet": "worker", "haiku": "chore"}
-SECTIONS = ["Global Constraints", "Batching", "Engine map before each batch", "Review Focus"]
+SECTIONS = ["Global Constraints", "Batching", "Lane ownership", "Engine map before each batch", "Review Focus"]
 WORKER_SECTIONS = ["If you are a worker", "Tests and status marks", "Code shape"]
 HANDOFF_CAP = 60
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
@@ -214,13 +214,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plan", required=True)
     ap.add_argument("--card", required=True)
-    ap.add_argument("--lane", required=True)
+    ap.add_argument("--lane", help="the lane (required unless --main)")
+    ap.add_argument("--main", action="store_true", help="a brief for the main checkout (F1, F2, Cw): no worktree")
     ap.add_argument("--model", required=True, choices=sorted(MODELS))
     ap.add_argument("--reports")
     ap.add_argument("--handoff", default="", help="cards whose handoff goes into the brief too, as X1,X2")
     ap.add_argument("--base")
     ap.add_argument("--out")
     a = ap.parse_args()
+    if a.main:
+        a.lane = a.lane or "main"
+    elif not a.lane:
+        ap.error("--lane is required unless --main")
 
     plan = Path(a.plan)
     if not plan.is_absolute():
@@ -248,7 +253,7 @@ def main():
     others = [] if a.reports else sorted(d / "reports" for d in cache.parent.glob(f"nethacked-m{number}[a-z]") if d != cache)
     joined = "".join(cards)
     name = batch_name(lines, cards, a.lane)
-    wt = MAIN / ".worktrees" / a.lane
+    wt = MAIN if a.main else MAIN / ".worktrees" / a.lane
     base = a.base
     if not base:
         r = run(["git", "rev-parse", "--short", "HEAD"], cwd=wt if wt.is_dir() else REPO)
@@ -288,7 +293,10 @@ def main():
     w(f"Agent type: `{AGENTS[a.model]}`. Agent description: `{desc}`\n")
     w(f"Run cards {', '.join(cards)} of `{plan_rel}` in this order, one after the other, and commit after each.\n")
     w("## Where\n")
-    w(f"- Worktree `{wt}`, branch `lane/{a.lane}`, base commit `{base}`.")
+    if a.main:
+        w(f"- Working folder `MAIN` = `{wt}` (the main checkout, no worktree), HEAD `{base}`.")
+    else:
+        w(f"- Worktree `{wt}`, branch `lane/{a.lane}`, base commit `{base}`.")
     w(f"- The C tree `{nhv.DEFAULT_TREE}` is read-only.")
     w("- Work only there.\n")
     w("## Engine map\n" if not named else "## Engine and API map\n")
