@@ -26,7 +26,7 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | D1 → D2 | damage | Opus | running |  | 2,081 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
 | G1 → G2 | grab | Opus | running |  | 2,080 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
 | R1 → R2 | ray | Opus | running |  | 1,985 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
-| M1 | throw | Opus | running |  | 1,784 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
+| M1 | throw | Opus | done | fea39a64, b7be1f68 | 24 functions of mthrowu.c, `hurtle`, `mhitm_knockback`: every replay agrees (`m_throw` 22, `thitu` 22, knockback 121); rows 75, 76 🟡 until H1's `mattacku` calls `thrwmu` and `spitmu`; 7 goldens moved by the hero's knockback (proven); check-lane failed on 3 quick checks, fixed; merged `4394a0f8`; 16.56 $ for the port |
 
 ## Carried into M5b
 
