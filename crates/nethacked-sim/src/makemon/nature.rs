@@ -99,6 +99,7 @@ impl SimulationWorld {
             }
         } else if def.id == Some(M::WIZARD_OF_YENDOR) {
             self.arena.actors[mon].mon.iswiz = true;
+            self.attack.no_of_wizards += 1; // makemon.c:1371
         } else if def.id == Some(M::GHOST) && !birth.mmflags.contains(MmFlags::NONAME) {
             let name = self.rndghostname();
             self.christen_monst(mon, &name);

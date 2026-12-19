@@ -141,7 +141,8 @@ impl SimulationWorld {
             self.exercise(Attr::Dex, true, events);
         }
         let hit = (self.player_id, &attacker, mon, &defender);
-        self.known_hitum(hit, weapon.as_ref(), &target, mhit, twohits, events)
+        let mut mhit = mhit;
+        self.known_hitum(hit, weapon.as_ref(), &target, &mut mhit, twohits, events)
     }
 
     /// The outcome of a rolled attack: a miss, or the hit's damage.
@@ -159,11 +160,11 @@ impl SimulationWorld {
         ),
         weapon: Option<&WeaponObj>,
         mon: &Target,
-        mhit: bool,
+        mhit: &mut bool,
         twohits: u8,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if !mhit {
+        if !*mhit {
             self.push_miss(attacker_id, attacker, defender_id, defender, events);
             // C missum (uhitm.c:5212-5213)
             self.wakeup(defender_id, true, events);

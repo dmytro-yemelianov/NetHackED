@@ -880,6 +880,14 @@ def render_attack_tables(t):
     return out.rstrip("\n") + "\n"
 
 
+def render_wizard_tables(t):
+    """The tables of wizard.c: `wizapp[]`, the forms the Wizard's clone seems to be."""
+    out = HEADER + "use crate::MonsterSpeciesId;\n\n"
+    out += slice_of("WIZAPP", f"C `wizapp[]` ({t['wizapp'][0]['src']}), in C order.", "MonsterSpeciesId",
+                    [f"MonsterSpeciesId::{r['pm']}" for r in t["wizapp"]])
+    return out.rstrip("\n") + "\n"
+
+
 def render_quest_texts(t):
     """The cuss lines of dat/quest.lua (`com_pager("angel_cuss")` and `"demon_cuss"`, wizard.c:873, :880)."""
     out = HEADER + "\n"
@@ -920,6 +928,7 @@ def main():
         "mflags.rs": render_mflags(load("monster_flags.toml", "flag"), load("monsters.toml", "monster")),
         "monster_tables.rs": render_monster_tables({k: load("monster_tables.toml", k) for k in MONSTER_TABLES}, objs, None),
         "attack_tables.rs": render_attack_tables({k: load("attack_tables.toml", k) for k in ATTACK_TABLES}),
+        "wizard_tables.rs": render_wizard_tables({"wizapp": load("wizard_tables.toml", "wizapp")}),
         "quest_texts.rs": render_quest_texts({k: load("quest_texts.toml", k) for k in ("angel_cuss", "demon_cuss")}),
         TYPES_OUT / "circles.rs": render_circles({k: load("circles.toml", k) for k in ("circle_data", "circle_start")}),
         "object_tables.rs": render_object_tables(tables, objs),

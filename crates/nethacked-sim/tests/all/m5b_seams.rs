@@ -199,3 +199,24 @@ fn last_msg_survives_a_command() {
     assert_eq!(w.attack.last_msg, PlnMsg::TowerOfFlame);
     assert_eq!(reload(&w).attack.last_msg, PlnMsg::TowerOfFlame);
 }
+
+// C: rm.h m_at; X5: `attack.off_map` is saved (m_at's skip is tested in monmove/reach.rs)
+#[test]
+fn off_map_survives_a_save() {
+    let mut w = world();
+    let c = Coord::new_unchecked(10, 10);
+    let m = spawn(&mut w, c);
+    assert_eq!(w.attack.off_map, None);
+    w.attack.off_map = Some(m);
+    assert_eq!(reload(&w).attack.off_map, Some(m));
+}
+
+// C: wizard.c wizapp[]
+#[test]
+fn wizapp_runs_from_human_to_trapper() {
+    use nethacked_data::{MonsterSpeciesId as M, WIZAPP};
+    assert_eq!(
+        (WIZAPP.len(), WIZAPP[0], WIZAPP[11]),
+        (12, M::HUMAN, M::TRAPPER)
+    );
+}

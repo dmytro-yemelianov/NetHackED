@@ -86,7 +86,7 @@ const NUMS: [(&str, Get, Set); 14] = [
     ),
 ];
 
-const NUMS2: [(&str, Get, Set); 5] = [
+const NUMS2: [(&str, Get, Set); 6] = [
     // X2: u.uswldtim, u.usick_type, u.uhppeak (you.h), the attack lanes' state
     (
         "uswldtim",
@@ -102,6 +102,12 @@ const NUMS2: [(&str, Get, Set); 5] = [
         "uhppeak",
         |w| w.plight.uhppeak as i64,
         |w, v| w.plight.uhppeak = v as i32,
+    ),
+    // svc.context.no_of_wizards (context.h:145): the Wizard's count, makemon.c:1371, muse.c:783
+    (
+        "no_of_wizards",
+        |w| w.attack.no_of_wizards as i64,
+        |w, v| w.attack.no_of_wizards = v as u32,
     ),
     ("uen", |w| w.player_pw as i64, |w, v| w.player_pw = v as u32),
     (
@@ -149,15 +155,12 @@ pub const SKIPPED_HERO_FIELDS: [&str; 14] = [
 ];
 
 /// More of them: C's flags that are not the hero's.
-const SKIPPED_HERO_FLAGS: [&str; 4] = [
+const SKIPPED_HERO_FLAGS: [&str; 3] = [
     // u.uevent.qexpelled, udemigod, invoked: the engine's QuestState and
     // RitualProgress are other shapes; mon_arrive dog.c:564 (P), M6 quest, M8
     "qexpelled",
     "udemigod",
     "invoked",
-    // svc.context.no_of_wizards: no state; makemon makemon.c:1371 (C1),
-    // mon_escape muse.c:783 (M5b), M8 (Wizard of Yendor)
-    "no_of_wizards",
 ];
 
 fn set_xy(w: &mut SimulationWorld, x: Option<i64>, y: Option<i64>) {

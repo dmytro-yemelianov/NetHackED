@@ -67,7 +67,7 @@ impl SimulationWorld {
         loop {
             return Some(match self.rn2(8 + deeper as u32) {
                 6 | 9 => {
-                    if self.noteleport_level(pm) {
+                    if self.noteleport_level(mon) {
                         trycnt += 1;
                         if trycnt < 2 {
                             continue;
@@ -106,8 +106,12 @@ impl SimulationWorld {
     // not modelled: the demon court that keeps others in Gehennom (M6) and a
     // wand of stasis (M7)
     // C: teleport.c noteleport_level
-    fn noteleport_level(&self, pm: &MonsterDef) -> bool {
-        self.level.no_teleport && !mondata::is_covetous(pm)
+    pub(crate) fn noteleport_level(&self, mon: ActorId) -> bool {
+        let rules = Arc::clone(&self.ruleset);
+        let covetous = rules
+            .monster_for_actor(&self.arena.actors[mon])
+            .is_some_and(mondata::is_covetous);
+        self.level.no_teleport && !covetous
     }
 
     /// C `rnd_misc_item(mon)`: a type that makes it stronger; only weak

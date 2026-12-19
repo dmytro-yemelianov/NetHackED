@@ -162,6 +162,10 @@ pub struct AttackGlobals {
     pub muse: Musable,
     /// C `gm.m_shot` (decl.h:597).
     pub m_shot: MultiShot,
+    /// C `gm.mon_currwep` (decl.h, set by mhitm.c `mattackm`): the weapon the attacking monster wields for this blow.
+    pub mon_currwep: Option<ItemId>,
+    /// C `mon->mx == 0` for a monster `m_at` must skip (engulfer's `u.ustuck` taken off the map, mhitm.c): the actor off the map.
+    pub off_map: Option<ActorId>,
 }
 
 impl AttackGlobals {

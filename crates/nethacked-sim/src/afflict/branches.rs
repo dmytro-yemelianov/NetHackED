@@ -349,6 +349,20 @@ impl SimulationWorld {
         mhm.damage /= 2;
     }
 
+    /// C `make_confused(xtime, talk)` (potion.c:89). Stub (C1): nothing.
+    // C: potion.c make_confused
+    #[allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
+    pub fn make_confused(&mut self, _xtime: u32, _talk: bool, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("make_confused");
+    }
+
+    /// C `make_blinded(xtime, talk)` (potion.c:261). Stub (C1): nothing.
+    // C: potion.c make_blinded
+    #[allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
+    pub fn make_blinded(&mut self, _xtime: u32, _talk: bool, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("make_blinded");
+    }
+
     /// C `make_stunned` (potion.c:107) of a stun that starts or goes on:
     /// "You stagger..." only when it starts. Its end (`!xtime && old`) is the
     /// timeout's (passive_afflictions.rs); no caller here passes 0.

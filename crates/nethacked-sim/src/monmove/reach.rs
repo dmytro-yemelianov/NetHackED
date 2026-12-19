@@ -48,12 +48,18 @@ impl SimulationWorld {
         crate::throw::is_pool(self.level.get_tile(c))
     }
 
-    /// C `m_at(x, y)`: the monster at `c`, never the hero.
+    /// C `m_at(x, y)`: the monster at `c`, never the hero, and never the actor
+    /// `attack.off_map` names (C leaves it at `mx == 0`).
     // C: rm.h m_at
     pub(crate) fn m_at(&self, c: Coord) -> Option<ActorId> {
         let mut actors = self.arena.actors.iter();
         actors
-            .find(|(id, m)| *id != self.player_id && m.coord == c && !m.is_dead)
+            .find(|(id, m)| {
+                *id != self.player_id
+                    && m.coord == c
+                    && !m.is_dead
+                    && self.attack.off_map != Some(*id)
+            })
             .map(|(id, _)| id)
     }
 

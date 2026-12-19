@@ -1500,6 +1500,17 @@ def attack_tables(mons):
     }
 
 
+def wizard_tables(mons):
+    """`wizapp[]` of wizard.c (:52): the forms the Wizard's clone may seem to be, in C's order."""
+    mid = {m["id"] for m in mons}
+    rows = table_rows(C / "src" / "wizard.c", "wizapp[]", ["pm"], ["obj"], terminator=False)
+    for r in rows:
+        if r["pm"][3:] not in mid:
+            die(f"{r['src']}: unknown monster {r['pm']}")
+        r["pm"] = r["pm"][3:]
+    return {"wizapp": rows}
+
+
 def quest_texts():
     """`angel_cuss` and `demon_cuss` of the `common` table of dat/quest.lua (cuss, wizard.c:846), in C's order."""
     path = C / "dat" / "quest.lua"
@@ -1625,6 +1636,7 @@ def main():
             "attack tables of M5b (mcastu.c, minion.c, wizard.c, mthrowu.c, zap.c, explode.c, worm.c)",
             *attack_tables(mons).items()),
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
+        "wizard_tables.toml": to_toml_tables("tables of wizard.c (wizapp)", *wizard_tables(mons).items()),
         "quest_texts.toml": to_toml_tables("cuss lines of dat/quest.lua common (wizard.c cuss)", *quest_texts().items()),
         **u_init_files(objs, mons, arts),
     }

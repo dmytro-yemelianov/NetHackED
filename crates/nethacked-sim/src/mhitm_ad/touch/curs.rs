@@ -17,7 +17,7 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `night()` (hacklib.c): whether the local clock reads 22:00 to
     /// 05:59.
-    fn night(&self) -> bool {
+    pub(crate) fn night(&self) -> bool {
         // not modelled: the wall clock; the engine has no time of day and
         // adding one is a field of state (M7). Day, as the oracle records.
         false
