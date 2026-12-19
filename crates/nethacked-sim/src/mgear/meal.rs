@@ -146,8 +146,7 @@ impl SimulationWorld {
     // C: part of m_consume_obj (mon.c); mondata.c poly_when_stoned
     fn eats_stoning(&mut self, mon: ActorId, vis: bool, events: &mut Vec<GameEvent>) {
         if self.poly_when_stoned(mon) {
-            // not modelled: mon_to_stone (mon.c:3748): it solidifies; no golem
-            // eats (M5b)
+            self.mon_to_stone_with(mon, events);
             return;
         }
         if self.mon_resists_elem(mon, Prop::StoneRes) {
@@ -157,9 +156,7 @@ impl SimulationWorld {
             let view = self.monster_view(mon);
             say(events, &Messages::mon_turns_to_stone(&view, self.locale));
         }
-        // not modelled: monstone (mon.c:3287), the statue with the pack in it
-        // and the vampire that only changes its shape (M5b)
-        self.mondead(mon, events);
+        self.monstone(mon, events);
     }
 
     /// C `mcureblindness(mon, verbos)`: `mon` sees again. `verbos` is

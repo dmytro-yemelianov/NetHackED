@@ -8,6 +8,7 @@ mod actor_identity_tests;
 mod actor_sex_tests;
 mod adjust_tests;
 mod affliction_timer_tests;
+mod afflictions_tests;
 mod appraisal_tests;
 mod attribute_tests;
 mod b1_pre_backfire_tests;

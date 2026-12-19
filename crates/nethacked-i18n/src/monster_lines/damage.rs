@@ -2,6 +2,8 @@
 //! `mhitm_ad_fire` to `mhitm_ad_ench`, trap.c `erode_obj`, `grease_protect`,
 //! `acid_damage`, zap.c `maybe_destroy_item` and mon.c `golemeffects`.
 
+mod afflict;
+
 use nethacked_types::Locale;
 
 use crate::grammar::{s_suffix, the, vtense};

@@ -88,7 +88,7 @@ fn the_mhitm_rows_of_the_nine_handlers_agree_with_c() {
 mod one_hero;
 
 /// A Valkyrie alone, with nothing worn or wielded.
-fn naked() -> SimulationWorld {
+pub(crate) fn naked() -> SimulationWorld {
     let config = CharacterConfig {
         role: RoleId::Valkyrie,
         race: RaceId::Human,
@@ -104,7 +104,7 @@ fn naked() -> SimulationWorld {
     w
 }
 
-fn carry(w: &mut SimulationWorld, kind: K, quan: u32) -> ItemId {
+pub(crate) fn carry(w: &mut SimulationWorld, kind: K, quan: u32) -> ItemId {
     let at = ItemLocation::CarriedBy(w.player_id);
     let mut item = w
         .ruleset
@@ -114,7 +114,7 @@ fn carry(w: &mut SimulationWorld, kind: K, quan: u32) -> ItemId {
     w.arena.spawn_item(item)
 }
 
-fn draw(func: &str, args: &[i64], result: i64) -> Draw {
+pub(crate) fn draw(func: &str, args: &[i64], result: i64) -> Draw {
     let (func, args, site) = (func.to_string(), args.to_vec(), String::new());
     Draw {
         func,
@@ -124,7 +124,7 @@ fn draw(func: &str, args: &[i64], result: i64) -> Draw {
     }
 }
 
-fn lines(events: &[GameEvent]) -> Vec<String> {
+pub(crate) fn lines(events: &[GameEvent]) -> Vec<String> {
     let line = |e: &GameEvent| match e {
         GameEvent::LogMessage { text } => Some(text.clone()),
         _ => None,

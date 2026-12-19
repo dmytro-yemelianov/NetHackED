@@ -1227,9 +1227,9 @@ impl SimulationWorld {
         say(events, "You feel a change coming over you.");
     }
 
-    /// Make hero sick (AD_DISE).
+    /// Make hero sick (AD_DISE): C `diseasemu`, then `make_sick`.
     pub(crate) fn hero_make_sick(&mut self, _dmg: u32, events: &mut Vec<GameEvent>) {
-        say(events, "You feel deathly sick.");
+        self.diseasemu_sick(events);
     }
 
     /// Curse hero's items (AD_CURS).

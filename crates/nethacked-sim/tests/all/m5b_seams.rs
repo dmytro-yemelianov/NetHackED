@@ -130,8 +130,9 @@ fn every_damage_type_reaches_its_handler() {
             .iter()
             .filter(|s| s.starts_with("mhitm_ad_"))
             .collect();
-        if handlers.is_empty() {
-            // ported: the handler is no stub now, and its card's tests replay
+        if !handlers.contains(&&name) {
+            // ported: the handler is no stub now (it may enter one C calls, as
+            // mhitm_ad_stun calls mhitm_ad_phys), and its card's tests replay
             // its C rows through this dispatch (elements_tests, afflictions_tests)
             continue;
         }

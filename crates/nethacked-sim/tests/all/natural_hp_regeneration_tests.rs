@@ -190,13 +190,16 @@ fn public_fatal_afflictions_preserve_early_return_and_do_not_regenerate() {
             w.hero.afflictions.sliming = Some(SlimingState { turns_remaining: 1 });
         }
         let mut control = w.rng.clone();
-        // The random monster's draw precedes nh_timeout's death.
+        // The random monster's draw precedes nh_timeout's death; the
+        // dialogue's exercise(A_DEX, FALSE) draws rn2(2) (timeout.c).
         turn::mongen(&mut control);
+        let _ = control.random_range(0..2u32);
         w.step_player_action(ActionAst::Wait);
         assert!(w.arena.actors[w.player_id].is_dead);
         // C end.c done() zeroes the dead hero's HP; nothing regenerates it.
         assert_eq!(hp(&w), 0);
-        assert_eq!(w.hero.afflictions.transient.confused, 2);
+        // C nh_timeout: CONFUSION (14) counts down before STONED (18) and SLIMED (22)
+        assert_eq!(w.hero.afflictions.transient.confused, 1);
         assert_eq!(w.hero.afflictions.transient.helpless, 2);
         assert_eq!(w.rng.next_u64(), control.next_u64());
         let turn = w.scheduler.turn;
