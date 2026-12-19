@@ -174,4 +174,20 @@ impl Messages {
             Locale::Uk => "Щось",
         }
     }
+
+    /// C `do_attack` (uhitm.c:531), the hero too loaded to fight.
+    pub fn cannot_fight_loaded(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You cannot fight while so heavily loaded.",
+            Locale::Uk => "Ви не можете битися з такою важкою ношею.",
+        }
+    }
+
+    /// C `spelleffects_check` (spell.c:1280), the hero too loaded to cast.
+    pub fn concentration_falters(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Your concentration falters while carrying so much stuff.",
+            Locale::Uk => "Ваша зосередженість слабне під такою ношею.",
+        }
+    }
 }

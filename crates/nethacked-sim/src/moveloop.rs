@@ -195,6 +195,18 @@ impl SimulationWorld {
         }
     }
 
+    /// C `overexertion()`: combat increases metabolism; heavily loaded, it
+    /// costs a hit point two turns in three. Whether she fainted (C
+    /// `multi < 0`).
+    // C: hack.c overexertion
+    pub(crate) fn overexertion(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        self.gethungry(events);
+        if self.scheduler.turn % 3 != 0 && self.hero_encumbrance() >= Cap::Strained {
+            self.overexert_hp(events);
+        }
+        self.hero_helpless()
+    }
+
     /// C `overexert_hp`: one hit point, or at 1 HP the hero passes out for
     /// ten turns.
     // C: hack.c overexert_hp

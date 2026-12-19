@@ -154,8 +154,7 @@ impl SimulationWorld {
     /// is the `F` command. The caller spends the time, which C's `do_attack`
     /// takes in each case modelled here; a question waits with it.
     // not modelled: the leprechaun's dodge (`rn2(7)`), a polymorphed hero
-    // without attacks (M7), check_capacity and overexertion, the line of
-    // bare-handed bashing (M5c)
+    // without attacks (M7), the line of bare-handed bashing (F53)
     // C: uhitm.c do_attack
     pub(crate) fn do_attack(
         &mut self,
@@ -172,10 +171,9 @@ impl SimulationWorld {
         }
     }
 
-    /// The rest of `do_attack`: the hero's muscles are exercised, the
-    /// engraving under her rubbed, then `hitum`. After `F` at a monster she
-    /// does not spot and which lives, the map marks it with an 'I' (C
-    /// `atk_done`).
+    /// The rest of `do_attack`: too loaded, or fainting from the exertion,
+    /// she does not fight; else the hero's muscles are exercised, the
+    /// engraving under her rubbed, then `hitum`. Then [`Self::atk_done`].
     // C: uhitm.c do_attack
     pub(crate) fn attack_blow(
         &mut self,
@@ -183,10 +181,11 @@ impl SimulationWorld {
         forcefight: bool,
         ev: &mut Vec<GameEvent>,
     ) {
-        let at = self
-            .attack
-            .bhitpos
-            .unwrap_or(self.arena.actors[target].coord);
+        let loaded = Messages::cannot_fight_loaded(self.locale);
+        // consume extra nutrition during combat; maybe pass out
+        if self.check_capacity_saying(loaded, ev) || self.overexertion(ev) {
+            return self.atk_done(target, forcefight);
+        }
         self.exercise(Attr::Str, true, ev);
         ev.extend(self.u_wipe_engr(3));
         ev.extend(self.resolve_combat(self.player_id, target));
@@ -194,7 +193,17 @@ impl SimulationWorld {
             return;
         };
         m.mon.mstrategy &= !STRAT_WAITMASK;
-        let m = &self.arena.actors[target];
+        self.atk_done(target, forcefight);
+    }
+
+    /// C `atk_done` of `do_attack`: after `F` at a monster she does not spot
+    /// and which lives, the map marks it with an 'I'.
+    // C: uhitm.c do_attack
+    fn atk_done(&mut self, target: ActorId, forcefight: bool) {
+        let Some(m) = self.arena.actors.get(target) else {
+            return;
+        };
+        let at = self.attack.bhitpos.unwrap_or(m.coord);
         let alive = !m.is_dead && m.hp > 0;
         let marked = self.level.remembered_unseen.contains(&at);
         if forcefight && alive && !self.canspotmon(m) && !marked && !self.engulfing_u(target) {
