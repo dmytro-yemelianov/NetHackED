@@ -5,6 +5,7 @@
 
 use std::collections::HashSet;
 
+use nethacked_data::mondata::{digests, enfolds, is_animal};
 use nethacked_dungeon::room::RoomType;
 use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
 
@@ -45,11 +46,20 @@ impl SimulationWorld {
         }
     }
 
-    /// C `surface(x, y)`: what the hero at `c` stands on. The engine has no
-    /// engulfing maw, air or clouds, graves, fountains or Earth level, and
-    /// no hallucinated liquids (`hliquid`).
+    /// C `surface(x, y)`: what the hero at `c` stands on, the inside of an
+    /// animal that engulfed her. The engine has no air or clouds, graves,
+    /// fountains or Earth level, and no hallucinated liquids (`hliquid`).
     // C: dungeon.c surface
     pub fn surface(&self, c: Coord) -> &'static str {
+        let inside = self.engulfer().filter(|_| c == self.hero_coord());
+        if let Some(ptr) = inside.and_then(|m| self.mdat(m)).filter(|d| is_animal(d)) {
+            // 'husk' is iffy but maw is wrong for 't' class
+            return match (digests(ptr), enfolds(ptr)) {
+                (true, _) => "maw",
+                (false, true) => "husk",
+                (false, false) => "nonesuch", // can't happen
+            };
+        }
         match self.level.get_tile(c) {
             // a raised drawbridge spans the moat (C SURFACE_AT)
             Tile::Moat | Tile::Pool { frozen: false } | Tile::Drawbridge { open: false } => "water",
@@ -71,10 +81,11 @@ impl SimulationWorld {
     /// arrival writes the place itself, and the map does the rest.
     // C: part of `u_on_newpos` (dungeon.c)
     pub(crate) fn u_on_newpos(&mut self, c: Coord) {
-        // not modelled: uundetected (M7), earth_sense (M7), uswallow (M5b); the
-        // steed, which only `teleds` and the teleports move with her (M7);
-        // jump (M7) and hurtle (M6), which will come through here
-        let looks = self.observes() && !self.unseen_objects_near(c).is_empty();
+        // not modelled: uundetected (M7), earth_sense (M7); the steed, which
+        // only `teleds` and the teleports move with her (M7); jump (M7) and
+        // hurtle (M6), which will come through here
+        let looks =
+            self.observes() && !self.plight.uswallow && !self.unseen_objects_near(c).is_empty();
         // C has not looked round yet (`vision_recalc` comes after): `cansee`
         // is that of the square she leaves
         let cansee = match looks {

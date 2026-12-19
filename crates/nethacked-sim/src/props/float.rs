@@ -2,7 +2,9 @@
 //! hero's part; traps, water and lava below move on with M6), and the
 //! levitating hero's `>` (C do.c `dodown`).
 
+use nethacked_arena::ActorId;
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::mondata::is_animal;
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::symbols::cmap::S_dnstair;
 use nethacked_data::{map_glyph, Prop};
@@ -10,6 +12,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::Tile;
 
 use crate::events::GameEvent;
+use crate::mdeath::sticks;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -18,11 +21,14 @@ impl SimulationWorld {
     pub(crate) fn float_up(&mut self, events: &mut Vec<GameEvent>) {
         // not modelled: disp.botl (the frontends draw each step)
         // not modelled: u.utrap, the pit, lava, floor, buried ball, web and
-        // bear trap lines (M6); u.uinwater's spoteffects (M6); u.uswallow,
-        // floating away from an engulfer (M5b); the Plane of Air's "You gain
-        // control over your movements." (M6)
-        let text = Messages::start_to_float(self.hallucination(), self.locale);
-        say(events, text);
+        // bear trap lines (M6); u.uinwater's spoteffects (M6); the Plane of
+        // Air's "You gain control over your movements." (M6)
+        if let Some(mon) = self.engulfer() {
+            self.float_up_inside(mon, events);
+        } else {
+            let text = Messages::start_to_float(self.hallucination(), self.locale);
+            say(events, text);
+        }
         // not modelled: u.usteed, the steed floats or throws the hero (M7)
         if self.flying() {
             say(events, Messages::flight_uncontrolled(self.locale));
@@ -63,13 +69,49 @@ impl SimulationWorld {
                 return true;
             }
         }
-        // not modelled: u.uswallow, "You float down, but you are still
-        // engulfed." (M5b); Punished, the ball's pool or pit (M7); u.ustuck
-        // let go (M5b); drown() and lava_effects() below (M6)
+        if let Some(mon) = self.engulfer() {
+            say(events, self.float_down_still(mon));
+            self.encumber_msg(events);
+            return true;
+        }
+        // not modelled: Punished, the ball's pool or pit (M7)
+        if !self.flying() {
+            self.float_down_lets_go(events);
+        }
+        // not modelled: drown() and lava_effects() below (M6)
         self.float_down_landing(emask, events);
         self.encumber_msg(events);
         // not modelled: the trap below (dotrap) and pickup(1) (M6)
         true
+    }
+
+    /// `float_up` inside an engulfer: away from an animal's maw, or up into
+    /// a vortex.
+    // C: trap.c float_up
+    fn float_up_inside(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        // FIXME: this isn't correct for trapper/lurker above
+        if self.mdat(mon).is_some_and(is_animal) {
+            let surface = self.surface(self.hero_coord());
+            say(events, &Messages::float_away_from(surface, self.locale));
+        } else {
+            let view = self.monster_view(mon);
+            say(events, &Messages::spiral_up_into(&view, self.locale));
+        }
+    }
+
+    /// `float_down` of a hero held, or who holds: the hold ends.
+    // C: trap.c float_down
+    fn float_down_lets_go(&mut self, events: &mut Vec<GameEvent>) {
+        let Some(mon) = self.plight.ustuck.filter(|_| !self.plight.uswallow) else {
+            return;
+        };
+        let view = self.monster_view(mon);
+        let line = match self.youmonst_data().is_some_and(sticks) {
+            true => Messages::cannot_maintain_hold(&view, self.locale),
+            false => Messages::startled_lets_go(&view, self.locale),
+        };
+        say(events, &line);
+        self.set_ustuck(None);
     }
 
     /// `float_down`'s landing line.

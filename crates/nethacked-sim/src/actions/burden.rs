@@ -1,19 +1,23 @@
-//! What the hero's load and her reach stop: climbing up (C do.c `doup`),
-//! and what `,` checks before it lifts (C hack.c `pickup_checks`).
+//! What the hero's load, her reach and what holds her stop: climbing up
+//! and down (C do.c `doup`, `dodown`), and what `,` checks before it lifts
+//! (C hack.c `pickup_checks`).
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_i18n::Messages;
-use nethacked_types::Tile;
+use nethacked_types::{AttackType, Tile};
 
 use crate::events::GameEvent;
+use crate::mdeath::sticks;
+use crate::mgear::species::attacktype;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `doup`'s load check (do.c:1324-1328): on stairs up, a hero
-    /// Stressed or worse is told "Your load is too heavy to climb the
-    /// stairs." and the turn passes. Returns whether it stopped her.
+    /// C `doup`'s checks on stairs up (do.c:1321-1328): a hero held or
+    /// engulfed stays (`u_stuck_cannot_go`), and one Stressed or worse is
+    /// told "Your load is too heavy to climb the stairs."; the turn passes.
+    /// Returns whether it stopped her.
     // C: do.c doup
     pub(crate) fn doup_too_heavy(&mut self, tile: &Tile, events: &mut Vec<GameEvent>) -> bool {
         let up = matches!(
@@ -21,8 +25,15 @@ impl SimulationWorld {
             Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. }
         );
         // not modelled: u_rooted (forms, M7), climbing out of a pit (M6),
-        // stucksteed and u.ustuck (M7, M5b), before the load
-        if !up || self.hero_encumbrance() <= EncumbranceTier::Burdened {
+        // stucksteed (M7)
+        if !up {
+            return false;
+        }
+        if self.u_stuck_cannot_go(true, events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+            return true;
+        }
+        if self.hero_encumbrance() <= EncumbranceTier::Burdened {
             return false;
         }
         // C: "stairs", or "ladder" off STAIRS (the engine has no ladders)
@@ -31,10 +42,25 @@ impl SimulationWorld {
         true
     }
 
-    /// The floor object `,` lifts next: the Amulet, an artifact or the Orb
-    /// first, a corpse last.
+    /// C `dodown`'s checks before the stairs: levitation, then a hero held
+    /// or engulfed (`u_stuck_cannot_go`). True when `>` stops here; the turn
+    /// passes.
+    // C: do.c dodown
+    pub(crate) fn dodown_checks(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if self.dodown_levitation(events) {
+            return true;
+        }
+        // not modelled: a hidden ceiling hider drops out of hiding (M7)
+        if self.u_stuck_cannot_go(false, events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+            return true;
+        }
+        false
+    }
+
+    /// The object `,` lifts next from [`Self::pickup_pile`]: the Amulet, an
+    /// artifact or the Orb first, a corpse last.
     pub(crate) fn next_pickup(&self) -> Option<ItemId> {
-        let here = self.hero_coord();
         let rank = |id: ItemId| {
             self.arena.items.get(id).map_or(0, |item| {
                 // the real Amulet, or an artifact (the Orbs among them)
@@ -49,18 +75,22 @@ impl SimulationWorld {
         };
         // the pile runs top first: of equal ranks, `max_by_key` keeps the
         // last of the reversed run, which is the top one
-        let floor = self.arena.items_at_floor(here);
-        floor.into_iter().rev().max_by_key(|&id| rank(id))
+        let pile = self.pickup_pile();
+        pile.into_iter().rev().max_by_key(|&id| rank(id))
     }
 
-    /// C `can_reach_floor(check_pit)`: a levitating hero cannot.
+    /// C `can_reach_floor(check_pit)`: an engulfed hero cannot, nor one held
+    /// in a hug or levitating.
     // C: engrave.c can_reach_floor
     pub fn can_reach_floor(&self) -> bool {
-        // not modelled: engulfed or held in a hug (M5b), the Planes of Air
-        // and Water (M6), an unskilled rider (M7), a hiding ceiling
-        // clinger (M7), and, unless flying or huge, the edge of a seen pit
-        // or an escaped shaft (M6)
-        !self.levitation()
+        // not modelled: the Planes of Air and Water (M6), an unskilled
+        // rider (M7), a hiding ceiling clinger (M7), and, unless flying or
+        // huge, the edge of a seen pit or an escaped shaft (M6)
+        let hugged = self.plight.ustuck.is_some_and(|m| {
+            !self.youmonst_data().is_some_and(sticks)
+                && self.mdat(m).is_some_and(|d| attacktype(d, AttackType::Hug))
+        });
+        !(self.plight.uswallow || hugged || self.levitation())
     }
 
     /// C `pickup_checks`'s line when the hero cannot reach the floor (it

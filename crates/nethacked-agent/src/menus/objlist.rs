@@ -3,7 +3,7 @@
 // Every error is an Ask or a Refused reply, never the large Done.
 #![allow(clippy::result_large_err)]
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_i18n::Messages;
 use nethacked_sim::{SimulationWorld, SortLoot};
@@ -43,8 +43,9 @@ pub(crate) enum Objlist {
 
 /// Asks which of the objects `objs` that `allow` lets through the hero means.
 /// They stand under the headings of their classes, by letter or as `sortloot`
-/// has them. Not modelled: the hero inside an engulfer (M5b), and what
-/// `doname_with_price` adds on a shop's floor (M5c).
+/// has them; one worn by the engulfer the hero is inside is not picked
+/// alone. Not modelled: what `doname_with_price` adds on a shop's floor
+/// (M5c).
 // C: pickup.c query_objlist
 pub(crate) fn query_objlist(
     w: &mut SimulationWorld,
@@ -55,9 +56,17 @@ pub(crate) fn query_objlist(
     answers: &mut Answers,
 ) -> Result<Objlist, Reply> {
     let allowed: Vec<Obj> = objs.iter().copied().filter(|obj| allow(w, *obj)).collect();
+    let worn_inside = objs.first().and_then(|o| o.item()).is_some_and(|id| {
+        let item = &w.arena.items[id];
+        let carrier = match item.location {
+            ItemLocation::CarriedBy(mon) => Some(mon),
+            _ => None,
+        };
+        carrier.is_some_and(|mon| w.engulfing_u(mon)) && item.obj.owornmask != 0
+    });
     match allowed.as_slice() {
         [] => return Ok(Objlist::Nothing),
-        [one] if flags.autoselect_single => {
+        [one] if flags.autoselect_single && !worn_inside => {
             return Ok(Objlist::Picked(vec![(*one, one.quan(w))]));
         }
         _ => {}

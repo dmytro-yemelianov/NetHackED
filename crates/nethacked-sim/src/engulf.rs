@@ -20,9 +20,12 @@ use crate::throw::closed_door;
 use crate::world::{say, SimulationWorld};
 
 mod gulpmu;
+mod inside;
 mod mm;
 mod passive;
 mod passive_mon;
+
+pub(crate) use inside::engulfer_stomach;
 
 /// C's search of `mattk[]` for the passive attack: the first `AT_NONE` slot
 /// of the six (with `boom`, `AT_BOOM` as well), a slot the type leaves empty

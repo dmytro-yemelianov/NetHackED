@@ -249,7 +249,7 @@ impl SimulationWorld {
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return events;
         };
-        if self.dodown_levitation(&mut events) {
+        if self.dodown_checks(&mut events) {
             return events;
         }
 

@@ -4,13 +4,19 @@
 use nethacked_arena::ActorId;
 use nethacked_data::mondata;
 use nethacked_data::{MonsterDef, MonsterSpeciesId as Pm};
-use nethacked_i18n::{GolemEnd, Messages};
+use nethacked_i18n::{GolemEnd, Inside, Messages};
 use nethacked_types::{AttackType, DamageType, Tile};
 
+use crate::end::Killer;
+use crate::engulf::engulfer_stomach;
 use crate::events::GameEvent;
+use crate::mgear::species::attacktype;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
+use crate::monnam::mon_pmname;
+use crate::world::maybe_half_phys;
 use crate::world::{say, SimulationWorld};
+use nethacked_i18n::grammar::s_suffix;
 
 /// C `monkilled`'s `how`: the `AD_*` of what killed the monster, or C's
 /// `-AD_RBRE` of a disintegration breath.
@@ -180,14 +186,27 @@ impl SimulationWorld {
     /// died, may leave a corpse. A lich and Vlad crumble, a gas spore
     /// explodes, a big monster, a golem and a Rider always leave one.
     // C: mon.c corpse_chance
-    pub(crate) fn corpse_chance(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        // not modelled: a monster that dies inside an engulfer (M5b)
+    pub(crate) fn corpse_chance(
+        &mut self,
+        mon: ActorId,
+        mut magr: Option<ActorId>,
+        mut was_swallowed: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let rules = std::sync::Arc::clone(&self.ruleset);
         let Some(mdat) = rules.monster_for_actor(&self.arena.actors[mon]) else {
             return false;
         };
+        let swallower = self.attack.mswallower;
+        let engl = |m: ActorId| {
+            self.mdat(m)
+                .is_some_and(|d| attacktype(d, AttackType::Engulf))
+        };
+        if let Some(sw) = swallower.filter(|&m| magr.is_none() && engl(m)) {
+            (magr, was_swallowed) = (Some(sw), true); // for gas spore boom
+        }
         if mdat.id == Some(Pm::VLAD_THE_IMPALER) || mdat.glyph == 'L' {
-            if self.cansee(self.arena.actors[mon].coord) {
+            if self.cansee(self.arena.actors[mon].coord) && !was_swallowed {
                 let view = self.monster_view(mon);
                 say(events, &Messages::body_crumbles(&view, self.locale));
             }
@@ -200,8 +219,10 @@ impl SimulationWorld {
                 (0, d) => (mdat.level + 1, u32::from(d)),
                 (n, d) => (u32::from(n), u32::from(d)),
             };
-            if d > 0 {
-                let _tmp = self.d(n, d);
+            let tmp = if d > 0 { self.d(n, d) as i32 } else { 0 };
+            if let Some(magr) = magr.filter(|_| was_swallowed) {
+                self.boom_inside(mon, magr, tmp, events);
+                return false;
             }
             self.mon_explodes(mon, boom, events);
             return false;
@@ -223,6 +244,47 @@ impl SimulationWorld {
         self.rn2(tmp) == 0
     }
 
+    /// A gas spore explodes inside the engulfer `magr`, which holds the
+    /// blast: the hero's stomach, or one that hears it and may rip open.
+    // C: mon.c corpse_chance
+    fn boom_inside(&mut self, mon: ActorId, magr: ActorId, tmp: i32, events: &mut Vec<GameEvent>) {
+        if magr == self.player_id {
+            let part = self
+                .youmonst_data()
+                .map_or(Inside::Stomach, engulfer_stomach);
+            say(events, Messages::explosion_in_your(part, self.locale));
+            let pm = mon_pmname(self.mdat(mon), &self.arena.actors[mon]);
+            let dmg = maybe_half_phys(tmp, self.half_physical_damage());
+            self.losehp(
+                dmg,
+                Killer::an(format!("{} explosion", s_suffix(&pm))),
+                events,
+            );
+            return;
+        }
+        if let Some(you) = self.you_hear() {
+            say(events, &Messages::hear_an_explosion(you, self.locale));
+        }
+        let m = &mut self.arena.actors[magr];
+        m.hp = m.hp.saturating_sub(tmp.max(0) as u32);
+        if self.deadmonster(magr) {
+            self.mondied(magr, events);
+        }
+        let rec = self.arena.actors[magr].clone();
+        let view = self.monster_view(magr);
+        if self.deadmonster(magr) {
+            // maybe lifesaved
+            if self.canspotmon(&rec) {
+                say(events, &Messages::rips_open(&view, self.locale));
+            }
+        } else if self.canseemon(&rec) {
+            say(
+                events,
+                &Messages::seems_to_have_indigestion(&view, self.locale),
+            );
+        }
+    }
+
     /// C `mondied(mon)`: `mondead`, and the corpse where it died.
     // C: mon.c mondied
     pub fn mondied(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
@@ -238,7 +300,8 @@ impl SimulationWorld {
         }
         // this assumes that the dead monster's map coordinates remain accurate
         let at = self.arena.actors[mon].coord;
-        if self.corpse_chance(mon, events) && (self.accessible(at) || self.is_pool(at)) {
+        if self.corpse_chance(mon, None, false, events) && (self.accessible(at) || self.is_pool(at))
+        {
             self.make_corpse(mon, events);
         }
     }

@@ -5,10 +5,11 @@
 use nethacked_arena::{ActorId, HowLost, ItemId, ItemLocation};
 use nethacked_data::props::intrinsic::I_SPECIAL;
 use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_i18n::Messages;
 use nethacked_types::{AttackType, Buc};
 
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `mpickobj(mtmp, otmp)`: the monster takes `otmp`, which the caller
@@ -28,14 +29,20 @@ impl SimulationWorld {
             .ruleset
             .monster_for_actor(&self.arena.actors[mon])
             .is_some_and(|d| d.attacks.iter().any(|a| a.at == AttackType::Engulf));
-        // not modelled: "%s out.", the light that goes out around an engulfed
-        // hero (steal.c:650, M5b)
         let snuff_otmp = engulfer && self.arena.items[obj].obj.lamplit;
+        if snuff_otmp && self.engulfing_u(mon) && !self.blind() {
+            // this is probably a burning object that you dropped or threw
+            let view = self.observed_view(obj);
+            say(
+                events,
+                &Messages::goes_out(&view, self.whose(obj), self.locale),
+            );
+        }
         // not modelled: no_charge = 0, the goods of the hero in a shop (M5c)
         // some object handling is only done if mtmp isn't a pet
         if !self.arena.actors[mon].is_tame {
-            // not modelled: u.ustuck, whom she feels (M5b)
-            if !self.canseemon(&self.arena.actors[mon]) {
+            // one who holds or engulfs her she feels
+            if !self.canseemon(&self.arena.actors[mon]) && self.plight.ustuck != Some(mon) {
                 self.unknow_object(obj);
             }
             // if thrown, now stolen; if previously stolen, stays stolen; if

@@ -50,8 +50,7 @@ impl SimulationWorld {
             self.m_useup(mdef, obj, events);
         }
         // Is a corpse for nutrition possible?  It may kill magr
-        // not modelled: corpse_chance's magr and was_swallowed (F167, E2)
-        if !self.corpse_chance(mdef, events) || self.deadmonster(magr) {
+        if !self.corpse_chance(mdef, Some(magr), true, events) || self.deadmonster(magr) {
             return;
         }
         self.dgst_feeds(magr, mdef);

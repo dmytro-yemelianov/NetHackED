@@ -160,7 +160,7 @@ fn mimic_terrain(w: &SimulationWorld, c: Coord) -> Option<String> {
 }
 
 /// C `pager.c self_lookat`, without the race (not kept by the world).
-fn self_lookat(w: &SimulationWorld) -> String {
+pub(crate) fn self_lookat(w: &SimulationWorld) -> String {
     let hero = w.arena.actors.get(w.player_id);
     let name = hero.map_or("", |h| h.name.as_str());
     let form = hero_form(w).map_or(name, |d| d.name.as_str());
