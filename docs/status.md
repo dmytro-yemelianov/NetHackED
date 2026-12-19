@@ -21,7 +21,7 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | GR0 | review | Opus | done |  | `wf_28a994dd-f8b` on `main..037fdaaa`: 28 findings, 27 confirmed (GR9-1 to GR9-27), 1 refuted; two high (an undirected `castmu` stub casts every turn, GR9-1; `parse_rows` drops state deltas, GR9-14). Routed: H1 (GR9-8, -11, -12), R1 (-10), M1 (-3, thrown half) sent to the running lanes; L1, Y1, U1 by findings.md; repairs S1, S2, S3 (plan `87262811`); 8 agents, 21.24 $, 455 requests: 0.79 $ a confirmed finding |
 | S1 | sim | Opus | waiting |  | GR9-1, -2, -5, -7, -13; dispatched when a wave-1 port finishes (five ports at most) |
 | S2 | oracle | Sonnet | running |  | GR9-14 to -22: the kit records again, the loader applies deltas and reads the whole `ret` line |
-| S3 | tools | Sonnet | running |  | GR9-23 to -27: `--main` briefs, the kill-by-name guard, two tests |
+| S3 | tools | Sonnet | done | 2c287936 | GR9-23 to -27 fixed: `--main` briefs carry their own rule (Cw edits the parity tables and findings), the kill-by-name guard denies the listed idioms and lets a quoted grep or a here-document name the words, two tests that can fail; `check-lane.sh` 41 PASS; merged early (`cecace45`) so the repo's guard is the new one |
 | H1 → H2 | hit | Opus | running |  | 2,030 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
 | D1 → D2 | damage | Opus | running |  | 2,081 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
 | G1 → G2 | grab | Opus | running |  | 2,080 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
