@@ -271,10 +271,10 @@ explode = { rust = "self.explode({0}, {1}, {2}, {3}, {4}, events)", seen = "crat
 find_defensive = { rust = "self.find_defensive({0}, {1})", seen = "crates/nethacked-sim/src/muse.rs find_defensive" }
 find_misc = { rust = "self.find_misc({0})", seen = "crates/nethacked-sim/src/muse.rs find_misc" }
 find_offensive = { rust = "self.find_offensive({0})", seen = "crates/nethacked-sim/src/muse/offense.rs find_offensive" }
-gazemm = { rust = "self.gazemm({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/engulf.rs gazemm" }
+gazemm = { rust = "self.gazemm({0}, {2}, {1}, events)", seen = "crates/nethacked-sim/src/engulf/mm.rs gazemm" }
 gazemu = { rust = "self.gazemu({0}, {1}, events)", seen = "crates/nethacked-sim/src/mattack.rs gazemu" }
-gulpmm = { rust = "self.gulpmm({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/engulf.rs gulpmm" }
-gulpmu = { rust = "self.gulpmu({0}, {1}, events)", seen = "crates/nethacked-sim/src/engulf.rs gulpmu" }
+gulpmm = { rust = "self.gulpmm({0}, {2}, {1}, events)", seen = "crates/nethacked-sim/src/engulf/mm.rs gulpmm" }
+gulpmu = { rust = "self.gulpmu({0}, {1}, events)", seen = "crates/nethacked-sim/src/engulf/gulpmu.rs gulpmu" }
 has_aggravatables = { rust = "self.has_aggravatables({0})", seen = "crates/nethacked-sim/src/wizard.rs has_aggravatables" }
 hurtle = { rust = "self.hurtle({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/throw/hurtle.rs hurtle" }
 intervene = { rust = "self.intervene(events)", seen = "crates/nethacked-sim/src/wizard.rs intervene" }
@@ -345,10 +345,10 @@ mzapwand = { rust = "self.mzapwand({0}, {1}, {2}, events)", seen = "crates/netha
 nasty = { rust = "self.nasty({0}, events)", seen = "crates/nethacked-sim/src/wizard.rs nasty" }
 new_were = { rust = "self.new_were({0}, events)", seen = "crates/nethacked-sim/src/were.rs new_were" }
 paralyze_monst = { rust = "self.paralyze_monst({0}, {1})", seen = "crates/nethacked-sim/src/afflict.rs paralyze_monst" }
-passive = { rust = "self.passive({0}, {1}, {2}, {3}, {4}, {5}, events)", seen = "crates/nethacked-sim/src/engulf.rs passive" }
-passive_obj = { rust = "self.passive_obj({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/engulf.rs passive_obj" }
-passivemm = { rust = "self.passivemm({0}, {1}, {2}, {3}, {4}, events)", seen = "crates/nethacked-sim/src/engulf.rs passivemm" }
-passiveum = { rust = "self.passiveum({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/engulf.rs passiveum" }
+passive = { rust = "self.passive({0}, {1}, {2}, {3}, {4}, {5}, events)", seen = "crates/nethacked-sim/src/engulf/passive.rs passive" }
+passive_obj = { rust = "self.passive_obj({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/engulf/passive.rs passive_obj" }
+passivemm = { rust = "self.passivemm({0}, {1}, {2}, {3}, {4}, events)", seen = "crates/nethacked-sim/src/engulf/passive_mon.rs passivemm" }
+passiveum = { rust = "self.passiveum({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/engulf/passive_mon.rs passiveum" }
 place_worm_tail_randomly = { rust = "self.place_worm_tail_randomly({0}, {1})", seen = "crates/nethacked-sim/src/worm.rs place_worm_tail_randomly" }
 precheck = { rust = "self.precheck({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs precheck" }
 redraw_worm = { rust = "self.redraw_worm({0})", seen = "crates/nethacked-sim/src/worm.rs redraw_worm" }

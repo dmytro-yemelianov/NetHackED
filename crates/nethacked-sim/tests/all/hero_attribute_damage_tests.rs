@@ -147,6 +147,9 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                         } else {
                             None
                         };
+                        // C hitum: the ant's passive answers, the rn2(3) of
+                        // its empty slot (uhitm.c:6019)
+                        let _ = expected_rng.random_range(0..3u32);
                         let saved = world.to_save_json().unwrap();
                         let mut loaded = SimulationWorld::from_save_json(
                             &saved,
@@ -225,6 +228,9 @@ fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     let mut expected_rng = world.rng.clone();
     let _ = expected_rng.random_range(1..=20u32);
     let damage = expected_rng.random_range(1..=2u32);
+    // C hitum: the ant's passive answers, the rn2(3) of its empty slot
+    // (uhitm.c:6019)
+    let _ = expected_rng.random_range(0..3u32);
     let events = world.step_player_action(ActionAst::MeleeAttack(TARGET));
     assert!(events.iter().any(|event| matches!(event, GameEvent::AttackLanded { attacker, target: id, damage: actual, .. } if *attacker == world.player_id && *id == target && *actual == damage)));
     assert_eq!(world.arena.actors.get(target).unwrap().hp, 51 - damage);

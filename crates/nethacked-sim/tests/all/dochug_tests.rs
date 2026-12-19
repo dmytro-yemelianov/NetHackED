@@ -371,7 +371,11 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, DiffKind::Draw, "makelevel", "makelevel of the new level (M6)"),
     ("shape-chameleon", 151, DiffKind::Draw, "newcham", "a long worm's tail in newcham (M5b)"),
-    ("death-lifesaving", 0, DiffKind::Message, "But wait", "the hero's blow, uhitm (M5b)"),
+    ("death-lifesaving", 0, DiffKind::Draw, "passive", "hmon's FALSE for a monster killed then life-saved (uhitm.c:1903, 1934): the engine's known_hitum says it lives, so passive draws its rn2(3), uhitm.c:6019 (L1, M5b wave 2)"),
+    ("walk-dig-claws", 20, DiffKind::Hero, "props[14]", "make_confused, X5's stub: the umber hulk's gaze (gazemu, mhitu.c:1767) leaves the hero clear-headed (M5b wave 2)"),
+    ("walk-water", 8, DiffKind::Message, "The exit?", "`s` of a swallowed hero: dosearch0 says the line and draws nothing (detect.c:2024), E2 (M5b wave 2)"),
+    ("walk-aggress", 23, DiffKind::Draw, "distfleeck", "`s` of a swallowed hero: dosearch0 says the line and draws nothing (detect.c:2024), E2 (M5b wave 2)"),
+    ("pet-dog", 144, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (gap, reported by I1)"),
     ("death-undead", 8, DiffKind::Draw, "exercise", "the hero's blow, uhitm (M5b)"),
     ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
     ("pet-abuse", 2, DiffKind::Draw, "abuse_dog", "the hero's blow on her pet: hmon_hitmon_pet calls abuse_dog, uhitm.c:1595, before the pet dies; the engine's blow does not (M5b)"),
@@ -399,7 +403,6 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                "gazemu" | "passive" => "the stubs of gazemu and passive, E1 (M5b wave 2)",
                 // the engine keeps no u.ux0, u.uy0 (oracle/hero.rs, M7): thrwmu never
                 // sees the hero retreat (missile/shoot.rs, thrwmu)
                 "thrwmu" if text.contains("mthrowu.c:1258") => {
@@ -407,7 +410,6 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 }
                 // known_hitum's `!rn2(25) && mhp < mhpmax / 2` flight of the target
                 "known_hitum" => "the 1 in 25 flight of the hero's blow, uhitm.c:625 (gap, M5-22)",
-                "passivemm" => "the passive response of a pet's victim, E1's passivemm (M5b)",
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns
@@ -417,9 +419,12 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 "moveloop_core" | "regen_hp" if text.contains("makemon") => {
                     "a level without random monsters, rndmongen (M6)"
                 }
-                "gulpmu" => "gulpmu of an engulfer, E1 (M5b wave 2)",
                 _ => return None,
             })
+        }
+        // known_hitum's missum (uhitm.c:610, 5208): the engine says its own line
+        DiffKind::Message if text.starts_with("C [\"You miss ") => {
+            Some("missum of the hero's blow, L1's known_hitum (M5b wave 2)")
         }
         // gap of gate 2: nothing says what lies under the hero who steps on objects
         DiffKind::Message if text.contains("You see here") => {

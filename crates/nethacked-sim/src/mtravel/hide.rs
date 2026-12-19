@@ -12,7 +12,8 @@ use crate::monmove::gait::gait;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 
-fn is_pit(t: TrapType) -> bool {
+/// C `is_pit(ttyp)` (trap.h): a pit or a spiked pit.
+pub(crate) fn is_pit(t: TrapType) -> bool {
     matches!(t, TrapType::Pit | TrapType::SpikedPit)
 }
 

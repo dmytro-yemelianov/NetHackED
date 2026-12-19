@@ -2,72 +2,12 @@
 //! feeding. A monster's attacks on the hero are in `mhitu/`.
 
 use nethacked_arena::ActorId;
-#[cfg(test)]
-use nethacked_i18n::{monnam, Messages};
 use nethacked_types::{Buc, MonsterSpell};
-#[cfg(test)]
-use nethacked_types::{GazeEffect, GazeType};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    #[cfg(test)] // the game reaches it through mattacku now (H1)
-    /// Medusa's gaze at the hero (C `m_respond_medusa` -> `gazemu`; the sim
-    /// keeps its 30/8-damage approximation, see Known divergences). Damage
-    /// goes through [`SimulationWorld::damage_hero`] (C `losehp`).
-    pub(crate) fn monster_gazes(
-        &mut self,
-        mon_id: ActorId,
-        gaze: GazeType,
-        events: &mut Vec<GameEvent>,
-    ) {
-        if self.arena.actors.get(self.player_id).is_none() {
-            return;
-        }
-        let who = monnam::mon_nam(&self.monster_view(mon_id), self.locale);
-        let gaze_effect = nethacked_core::resolve_gaze(gaze, self.reflecting(), false);
-        match gaze_effect {
-            GazeEffect::ReflectedToAttacker => {
-                events.push(GameEvent::LogMessage {
-                    text: Messages::gaze_reflected(&who, self.locale),
-                });
-                if gaze == GazeType::Petrification {
-                    if let Some(m) = self.arena.actors.get_mut(mon_id) {
-                        m.hp = 0;
-                        m.is_dead = true;
-                    }
-                } else if gaze == GazeType::Paralysis {
-                    if let Some(m) = self.arena.actors.get_mut(mon_id) {
-                        m.hp = m.hp.saturating_sub(10);
-                        if m.hp == 0 {
-                            m.is_dead = true;
-                        }
-                    }
-                }
-            }
-            GazeEffect::BlindImmune => {}
-            GazeEffect::Afflicted(g) => {
-                events.push(GameEvent::LogMessage {
-                    text: Messages::gaze_afflicted(&who, &format!("{g:?}"), self.locale),
-                });
-                if g != GazeType::Paralysis {
-                    self.stop_occupation(events); // C gazemu AD_STON, AD_CONF
-                }
-                let dmg = if g == GazeType::Petrification { 30 } else { 8 };
-                let died = self.damage_hero(dmg, events);
-                if let Some(gazer) = self.arena.actors.get(mon_id).cloned().filter(|_| died) {
-                    let how = if g == GazeType::Petrification {
-                        crate::end::EndHow::Stoning
-                    } else {
-                        crate::end::EndHow::Died
-                    };
-                    self.done_in_by(&gazer, how, events);
-                }
-            }
-        }
-    }
-
     /// The sim's spellcaster approximation of AT_MAGC (summon skeletons or
     /// curse one carried item). Returns `true` when the spell did something.
     pub(crate) fn cast_monster_spell(

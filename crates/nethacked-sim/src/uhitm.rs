@@ -6,7 +6,7 @@ use nethacked_core::combat::{
     attack_hits, ordinary_hero_attribute_hit_bonus, ordinary_hero_strength_damage_bonus,
     to_hit_value,
 };
-use nethacked_types::{ArtifactKind, ItemClass, Skill};
+use nethacked_types::{ArtifactKind, AttackType as At, ItemClass, Skill};
 use rand::RngCore;
 
 use crate::attributes::Attr;
@@ -80,18 +80,19 @@ impl SimulationWorld {
     }
 
     /// The hero's weapon attack: one hit, or two with two weapons (or a
-    /// martial artist's double punch). Returns whether `mon` lives. Not
-    /// modelled: Cleaver's `hitum_cleave` (M7, cluster U-20);
-    /// `mon_maybe_unparalyze` (M7-35); `passive`, the target's passive
-    /// response (cluster U-20, unassigned); `go.override_confirmation`
-    /// (Stormbringer, M7).
+    /// martial artist's double punch), each answered by the target's
+    /// `passive`. Returns whether `mon` lives. Not modelled: Cleaver's
+    /// `hitum_cleave` (M7, cluster U-20); `mon_maybe_unparalyze` (M7-35);
+    /// `go.override_confirmation` (Stormbringer, M7).
     // C: uhitm.c hitum
     fn hitum(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let wepbefore = self.uwep();
         let secondwep = if self.worn().twoweap() {
             self.uswapwep()
         } else {
             None
         };
+        let oldumort = self.ending.umortality;
         let twohits = if self.uwep().is_some() {
             self.worn().twoweap()
         } else {
@@ -101,20 +102,40 @@ impl SimulationWorld {
             return false;
         };
         let uwep = self.uwep();
-        let mut malive = self.hitum_one(mon, (uwep, uwep), u8::from(twohits), events);
-        // second passive counter-attack only occurs if second attack hits
-        let still_there = || self.actor_at(at) == Some(mon);
-        if twohits && malive && still_there() && !self.hero_helpless() && self.ending.game.is_none()
-        {
+        let (mut malive, mhit) = self.hitum_one(mon, (uwep, uwep), u8::from(twohits), events);
+        let wep_was_destroyed = wepbefore.is_some() && self.uwep().is_none();
+        self.passive(
+            mon,
+            self.uwep(),
+            mhit,
+            malive,
+            At::Weapon,
+            wep_was_destroyed,
+            events,
+        );
+        // second attack for two-weapon combat or skilled unarmed combat;
+        // won't occur if hero became paralyzed by passive counter-attack, or
+        // if hero was killed by passive counter-attack and got life-saved,
+        // or if monster was killed or knocked to different location
+        let still_there = self.actor_at(at) == Some(mon);
+        let stopped = self.hero_helpless() || self.ending.umortality > oldumort;
+        if twohits && malive && still_there && !stopped && self.ending.game.is_none() {
             // C rolls the second to-hit with uswapwep, two weapons or not
             let roll = self.uswapwep();
-            malive = self.hitum_one(mon, (roll, secondwep), 2, events);
+            let mhit;
+            (malive, mhit) = self.hitum_one(mon, (roll, secondwep), 2, events);
+            // second passive counter-attack only occurs if second attack hits
+            if mhit {
+                let gone = secondwep.is_some() && self.uswapwep().is_none();
+                self.passive(mon, secondwep, mhit, malive, At::Weapon, gone, events);
+            }
         }
         malive
     }
 
     /// One of `hitum`'s attacks: the to-hit roll with `roll`, then
-    /// `known_hitum` with `weapon`. Only the first exercises Dex.
+    /// `known_hitum` with `weapon`. Only the first exercises Dex. Whether
+    /// `mon` lives, and whether the blow hit: a swallowed hero always hits.
     // C: uhitm.c hitum
     fn hitum_one(
         &mut self,
@@ -122,12 +143,12 @@ impl SimulationWorld {
         (roll, weapon): (Option<ItemId>, Option<ItemId>),
         twohits: u8,
         events: &mut Vec<GameEvent>,
-    ) -> bool {
+    ) -> (bool, bool) {
         let Some(attacker) = self.arena.actors.get(self.player_id).cloned() else {
-            return false;
+            return (false, false);
         };
         let Some(defender) = self.arena.actors.get(mon).cloned() else {
-            return false;
+            return (false, false);
         };
         let roll = roll.and_then(|id| self.weapon_obj(id));
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
@@ -135,14 +156,13 @@ impl SimulationWorld {
         let target_ac = self.find_mac(mon);
         let tmp = self.find_roll_to_hit(attacker.level, target_ac, roll.as_ref(), &target);
         let dieroll = self.rnd(20);
-        // not modelled: u.uswallow's sure hit (M5b)
-        let mhit = attack_hits(dieroll, tmp);
-        if mhit && twohits < 2 {
+        let mut mhit = attack_hits(dieroll, tmp) || self.plight.uswallow;
+        if attack_hits(dieroll, tmp) && twohits < 2 {
             self.exercise(Attr::Dex, true, events);
         }
         let hit = (self.player_id, &attacker, mon, &defender);
-        let mut mhit = mhit;
-        self.known_hitum(hit, weapon.as_ref(), &target, &mut mhit, twohits, events)
+        let malive = self.known_hitum(hit, weapon.as_ref(), &target, &mut mhit, twohits, events);
+        (malive, mhit)
     }
 
     /// The outcome of a rolled attack: a miss, or the hit's damage.

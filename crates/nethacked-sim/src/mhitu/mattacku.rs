@@ -160,7 +160,7 @@ impl SimulationWorld {
                     continue;
                 }
             }
-            // not modelled: mon_currwep, which passiveum reads (E1, see its card)
+            self.attack.mon_currwep = None; // C mhitu.c:785
             let (mattk, copied) = self.getmattk(r.mon, self.player_id, i, &r.sum);
             if (self.plight.uswallow && mattk.at != At::Engulf)
                 || (r.skipnonmagc && mattk.at != At::Magic)
@@ -349,6 +349,7 @@ impl SimulationWorld {
             r.skipnonmagc = true; // skip any remaining non-spell attacks
             return MAttk::MISS;
         }
+        self.attack.mon_currwep = self.arena.actors[mon].mon.mw; // C mhitu.c:901
         let hittmp = self.mattacku_swings(mon, events);
         r.tmp += hittmp;
         r.j = self.rnd(20 + r.i as u32) as i32;

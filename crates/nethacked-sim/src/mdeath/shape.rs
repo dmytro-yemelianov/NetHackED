@@ -3,7 +3,7 @@
 
 use nethacked_arena::{ActorId, ItemLocation, MApType};
 use nethacked_data::{mondata, ItemKindId as K, MonsterDef, MonsterSpeciesId as Pm, WornMask};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{monnam, Messages};
 use nethacked_types::{AttackType, DamageType, BOLT_LIM};
 
 use crate::events::GameEvent;
@@ -32,6 +32,9 @@ pub(crate) fn sticks(ptr: &MonsterDef) -> bool {
 struct Before {
     olddata: Mndx,
     oldname: Option<String>,
+    /// C `l_oldname`: the old form's name, which an engulfed hero breaks
+    /// out of.
+    l_oldname: String,
     seenorsensed: bool,
     polyspot: bool,
 }
@@ -63,6 +66,7 @@ impl SimulationWorld {
             olddata,
             oldname: (flags & NC_SHOW_MSG != 0)
                 .then(|| Messages::newcham_oldname(&self.monster_view(mon), self.locale)),
+            l_oldname: monnam::mon_nam(&self.monster_view(mon), self.locale),
             seenorsensed: self.canspotmon(&self.arena.actors[mon]),
             polyspot: flags & NC_VIA_WAND_OR_SPELL != 0,
         };
@@ -85,11 +89,11 @@ impl SimulationWorld {
         }
         self.newcham_points(mon, mdat);
         self.set_mon_data(mon, mdat);
-        self.newcham_body(mon, olddata, mdat, events);
+        let told = self.newcham_body(mon, &before, mdat, events);
         // never seen mon in present shape; newsym() may change it right back
         self.arena.actors[mon].mon.meverseen = false;
         self.shows_up(mon);
-        if let Some(oldname) = &before.oldname {
+        if let Some(oldname) = before.oldname.as_ref().filter(|_| !told) {
             self.newcham_line(mon, oldname, before.seenorsensed, events);
         }
         self.newcham_after(mon, mdat, &before, events);
@@ -172,14 +176,16 @@ impl SimulationWorld {
     }
 
     /// C `newcham`: light, invisibility, hiding and the hero it holds.
+    /// True when an engulfed hero was told she broke out (C's `msg = FALSE`).
     // C: part of newcham (mon.c)
     fn newcham_body(
         &mut self,
         mon: ActorId,
-        olddata: Mndx,
+        before: &Before,
         mdat: Mndx,
         events: &mut Vec<GameEvent>,
-    ) {
+    ) -> bool {
+        let olddata = before.olddata;
         let rules = std::sync::Arc::clone(&self.ruleset);
         let (old, new) = (&rules.monsters[olddata], &rules.monsters[mdat]);
         // not modelled: the leash (M7)
@@ -196,7 +202,7 @@ impl SimulationWorld {
         }
         let holds = self.plight.ustuck == Some(mon);
         if holds && self.plight.uswallow {
-            // not modelled: the hero inside a form that no longer engulfs (M5b)
+            return self.newcham_expels(mon, (olddata, mdat), &before.l_oldname, events);
         } else if holds {
             let hero = self.hero.polymorph.as_ref().and_then(|f| {
                 let id = Pm(u16::try_from(f.monster_id).ok()?);
@@ -206,6 +212,7 @@ impl SimulationWorld {
                 self.unstuck(mon, events);
             }
         }
+        false
     }
 
     /// C `newcham`'s line: it disappears, appears or turns into another.

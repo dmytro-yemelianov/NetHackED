@@ -42,12 +42,7 @@ fn hidden_snake(w: &mut SimulationWorld) -> ActorId {
 }
 
 /// Where the traces of V3 stop, by command, and whose the difference is.
-const STOPS: [(&str, usize, &str); 4] = [
-    (
-        "walk-mimic",
-        1,
-        "passive, the mimic's answer to the hero's blow (M5b)",
-    ),
+const STOPS: [(&str, usize, &str); 2] = [
     (
         "walk-hidden",
         6,
@@ -57,11 +52,6 @@ const STOPS: [(&str, usize, &str); 4] = [
         "walk-unseen-bump",
         7,
         "look_here of a hero who steps on objects (gap of gate 2)",
-    ),
-    (
-        "pet-swap",
-        7,
-        "passivemm of the pet's victim, E1's stub (mattackm agrees, F99)",
     ),
 ];
 

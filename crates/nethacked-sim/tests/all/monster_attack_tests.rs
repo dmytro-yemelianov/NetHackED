@@ -531,13 +531,15 @@ fn first_attack_index(events: &[GameEvent], attacker: ActorId) -> Option<usize> 
 }
 
 #[test]
-#[ignore = "m_respond's gaze is gazemu, E1's stub (H1 removed today's gaze)"]
 fn adjacent_medusa_gazes_then_resolves_her_melee_attacks() {
     // C dochug: m_respond -> m_respond_medusa gazes (monmove.c:753,
     // mon.c:4109-4118), then mattacku (monmove.c:971) resolves
     // W 2d4, C 1d8, B 1d6 and skips her AT_GAZE slot (mhitu.c:832-836).
+    // She is cancelled, or her gaze would stone the hero: "Medusa gazes
+    // ineffectually." (mhitu.c:1705-1719)
     let mut sim = arena_world(29);
     let medusa = spawn(&mut sim, MonsterSpeciesId::MEDUSA, east(1));
+    sim.arena.actors[medusa].is_cancelled = true;
     let mut turns_with_both = 0;
     for _ in 0..30 {
         reset(&mut sim, medusa, east(1));

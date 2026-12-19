@@ -53,7 +53,10 @@ impl SimulationWorld {
         (m.mon.mcanmove, m.mon.mfrozen) = (true, 0);
         super::save::set_mon_min_mhpmax(m, 10);
         (m.hp, m.is_dead) = (m.max_hp, false);
-        // not modelled: a vampire that holds or engulfs the hero (M5b)
+        // not modelled: uunstick, a sticky hero who holds it lets go (M7)
+        if self.plight.ustuck == Some(mon) && self.plight.uswallow {
+            self.expels(mon, self.monsndx(mon), false, events);
+        }
         if !self.newcham(mon, Some(mndx), 0, how.mon_moving, events) {
             return (self.arena.actors[mon].hp > 0, false);
         }

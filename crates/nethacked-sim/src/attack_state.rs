@@ -162,9 +162,9 @@ pub struct AttackGlobals {
     pub muse: Musable,
     /// C `gm.m_shot` (decl.h:597).
     pub m_shot: MultiShot,
-    /// C `gm.mon_currwep` (decl.h, set by mhitm.c `mattackm`): the weapon the attacking monster wields for this blow.
+    /// C `mon_currwep`, a file-static of mhitu.c (mhitu.c:9): `mattacku` clears it before each attack slot (mhitu.c:785) and sets it to the wielded weapon for `AT_WEAP` (mhitu.c:901); `passiveum` drains it (mhitu.c:2509-2512).
     pub mon_currwep: Option<ItemId>,
-    /// C `mon->mx == 0` for a monster `m_at` must skip (engulfer's `u.ustuck` taken off the map, mhitm.c): the actor off the map.
+    /// C's monster left in the chain but off the map, which `m_at` skips: the defender `gulpmm` took in, whose square its engulfer holds (mhitm.c:898-905); a dying one put back on its square becomes the engulfer (mhitm.c:1075-1079).
     pub off_map: Option<ActorId>,
 }
 

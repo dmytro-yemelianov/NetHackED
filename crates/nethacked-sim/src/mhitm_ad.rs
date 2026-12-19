@@ -113,13 +113,11 @@ impl SimulationWorld {
         let own_lines = matches!(
             mattk.ad,
             D::Blind
-                | D::Wrap
                 | D::Famine
                 | D::Pestilence
                 | D::Death
                 | D::Hallucinate
                 | D::Legs
-                | D::Digest
                 | D::Seduce
                 | D::SeduceSex
                 | D::StealItem

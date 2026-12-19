@@ -277,7 +277,7 @@ impl SimulationWorld {
     }
 
     /// C `mon_reflects(mon, str)`'s `makeknown` of what it names.
-    fn reflector_known(&mut self, refl: nethacked_i18n::Reflector) {
+    pub(crate) fn reflector_known(&mut self, refl: nethacked_i18n::Reflector) {
         use nethacked_data::ItemKindId as K;
         match refl {
             nethacked_i18n::Reflector::Shield => self.makeknown(K::SHIELD_OF_REFLECTION),
