@@ -11,7 +11,6 @@ use nethacked_data::Prop;
 use nethacked_i18n::{Gait, Locale, Messages};
 use nethacked_types::{Attack, DamageType as D};
 
-use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mdeath::{NC_SHOW_MSG, NO_NC_FLAGS, XKILL_NOMSG};
@@ -19,8 +18,6 @@ use crate::mhitm_ad::MhitmData;
 use crate::mon_types::MAttk;
 use crate::monmove::gait::gait;
 use crate::world::{say, SimulationWorld};
-
-use super::SICK_NONVOMITABLE;
 
 impl SimulationWorld {
     /// C `resists_drli(mon)` of a monster.
@@ -33,24 +30,6 @@ impl SimulationWorld {
         kind || ptr.id == Some(Pm::DEATH)
             || self.is_vampshifter(mon)
             || self.defended(mon, D::DrainLife)
-    }
-
-    /// The hero's `diseasemu(mdat)`, for `hero_make_sick`: G2 ports
-    /// diseasemu itself; until F1 calls it, this is its body.
-    // C: mhitu.c diseasemu
-    pub(crate) fn diseasemu_sick(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        if self.h_or_e(Prop::SickRes) {
-            say(events, Messages::slight_illness(self.locale));
-            return false;
-        }
-        let sick = i64::from(self.uprop(Prop::Sick).intrinsic);
-        let t = match sick {
-            0 => i64::from(self.rn1(self.acurr(Attr::Con) as u32, 20)),
-            _ => sick / 3 + 1,
-        };
-        // not modelled: the cause, mdat's name, for the delayed killer
-        self.make_sick(t, None, true, SICK_NONVOMITABLE, events);
-        true
     }
 
     /// mhitm_ad_drst's uhitm branch, once the poison took.

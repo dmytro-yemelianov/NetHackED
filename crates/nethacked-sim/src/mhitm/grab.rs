@@ -7,15 +7,10 @@ use nethacked_data::monsters::MonsterSpeciesId as Pm;
 use nethacked_i18n::{GrabTarget, Messages};
 use nethacked_types::{Attack, AttackType as At, DamageType as Ad};
 
-use crate::elements::ErodeType;
+use crate::elements::{ErodeType, EF_GREASE, EF_VERBOSE};
 use crate::events::GameEvent;
 use crate::monmove::resist::dmgtype;
 use crate::world::{say, SimulationWorld};
-
-/// C `EF_GREASE` (obj.h): grease protects the object.
-const EF_GREASE: u32 = 0x1;
-/// C `EF_VERBOSE` (obj.h): tell what happens.
-const EF_VERBOSE: u32 = 0x4;
 
 impl SimulationWorld {
     /// C `failed_grab(magr, mdef, mattk)`: a hold on an unsolid target, or

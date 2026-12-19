@@ -1,4 +1,3 @@
-use rand::Rng;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
@@ -1093,107 +1092,6 @@ impl SimulationWorld {
         }
     }
 
-    /// C steal.c:409-448 selection and substitutions. Returns true when steal
-    /// asks the attacker to flee (successful transfer or empty inventory).
-    pub(crate) fn steal_hero_item(
-        &mut self,
-        attacker: &nethacked_arena::ActorRecord,
-        attacker_id: ActorId,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        use nethacked_core::ac::ArmorSlot;
-        let suit = self.worn_in(ArmorSlot::Suit);
-        let cloak = self.worn_in(ArmorSlot::Cloak);
-        let carried: Vec<_> = self
-            .invent()
-            .into_iter()
-            .filter(|id| {
-                !(suit.is_some() && Some(*id) == cloak)
-                    && self
-                        .arena
-                        .items
-                        .get(*id)
-                        .is_some_and(|item| item.class != ItemClass::Coin)
-            })
-            .collect();
-        // steal.c:414-427: a worn item weighs 5 in the pick.
-        let worn = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
-        let weights: Vec<u32> = carried
-            .iter()
-            .map(|id| 1 + 4 * u32::from(self.owornmask(*id).intersects(worn)))
-            .collect();
-        let total: u32 = weights.iter().sum();
-        if total == 0 {
-            return true;
-        }
-        let mut choice = self.rng.random_range(0..total);
-        let Some(id) = carried.into_iter().zip(weights).find_map(|(id, w)| {
-            if choice < w {
-                Some(id)
-            } else {
-                choice -= w;
-                None
-            }
-        }) else {
-            return false;
-        };
-        let id = self.steal_outer_item(id);
-        self.notice_theft(id, events);
-        if self.owornmask(id).intersects(WornMask::W_ARMOR) {
-            // Forced delayed removal of selected worn armor remains unsupported;
-            // stop_donning is real, but no transfer/flee success is fabricated.
-            say(events, "The thief cannot finish removing your worn armor.");
-            return false;
-        }
-        let (thief, named) = self.thief_takes_off(attacker, id, events);
-        events.push(GameEvent::ItemStolen {
-            actor: attacker_id,
-            item: id,
-        });
-        self.stole((attacker, &thief), id, named, events);
-        self.arena.items[id].obj.how_lost = nethacked_arena::HowLost::Stolen;
-        self.mpickobj(attacker_id, id, events);
-        true
-    }
-
-    /// C steal.c:433-448: the outer worn item that blocks `id` is stolen
-    /// instead (gloves over a ring, the weapon over gloves, a cloak over the
-    /// suit, either over the shirt).
-    fn steal_outer_item(&self, mut id: ItemId) -> ItemId {
-        use nethacked_core::ac::ArmorSlot;
-        let (suit, cloak) = (
-            self.worn_in(ArmorSlot::Suit),
-            self.worn_in(ArmorSlot::Cloak),
-        );
-        let gloves = self.worn_in(ArmorSlot::Gloves);
-        if self.owornmask(id).intersects(WornMask::W_RING) && gloves.is_some() {
-            id = gloves.unwrap();
-        }
-        if Some(id) == gloves && self.uwep().is_some() {
-            id = self.uwep().unwrap();
-        } else if Some(id) == suit && cloak.is_some() {
-            id = cloak.unwrap();
-        } else if Some(id) == self.worn_in(ArmorSlot::Shirt) {
-            if let Some(outer) = cloak.or(suit) {
-                id = outer;
-            }
-        }
-        id
-    }
-
-    /// Steal gold from the hero (AD_SGLD).
-    pub(crate) fn steal_hero_gold(
-        &mut self,
-        attacker: &nethacked_arena::ActorRecord,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let stolen = (self.player_gold as f32 * 0.1).max(1.0) as u32;
-        let stolen = stolen.min(self.player_gold);
-        self.player_gold = self.player_gold.saturating_sub(stolen);
-        let who = self.mon_nam(attacker);
-        say(events, &Messages::steals_gold(&who, stolen, self.locale));
-    }
-
     /// Foocubus seduction (AD_SEDU).
     pub(crate) fn seduce_hero(
         &mut self,
@@ -1202,9 +1100,9 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         if self.rn2(2) == 0 {
-            self.steal_hero_gold(attacker, events);
+            self.stealgold(attacker_id, events);
         } else {
-            let _ = self.steal_hero_item(attacker, attacker_id, events);
+            let _ = self.steal(attacker_id, None, events);
         }
         // Foocubus teleports away after
         let who = self.mon_nam(attacker);
@@ -1227,11 +1125,6 @@ impl SimulationWorld {
         say(events, "You feel a change coming over you.");
     }
 
-    /// Make hero sick (AD_DISE): C `diseasemu`, then `make_sick`.
-    pub(crate) fn hero_make_sick(&mut self, _dmg: u32, events: &mut Vec<GameEvent>) {
-        self.diseasemu_sick(events);
-    }
-
     /// Curse hero's items (AD_CURS).
     pub(crate) fn curse_hero_items(&mut self, events: &mut Vec<GameEvent>) {
         say(
@@ -1249,16 +1142,6 @@ impl SimulationWorld {
     ) {
         // Simplified: just report the clerical attack
         say(events, "A spell is cast at you!");
-    }
-
-    /// Steal Amulet/quest artifact (AD_SAMU)
-    pub(crate) fn steal_hero_amulet(
-        &mut self,
-        attacker: &nethacked_arena::ActorRecord,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let who = self.mon_nam(attacker);
-        say(events, &Messages::steals_the_amulet(&who, self.locale));
     }
 }
 

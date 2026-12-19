@@ -156,10 +156,12 @@ const DIRS: [Direction; 8] = [
 // object of equal rank, and the top one is the newest (mkobj.c place_object):
 // of two corpses it took the one in the higher arena slot, which a reused
 // slot made the older one (first case: turn 150, (48,8), seed 2).
+// M5b G1: seed 3 moves with the thieves' handlers (steal.c, uhitm.c
+// mhitm_ad_sgld, _sedu, _samu, _ssex); one game of the seed.
 const EXPECTED_RUNS: [u64; 4] = [
     6_642_389_373_067_395_203,
     4_924_814_234_572_306_120,
-    1_621_248_332_772_890_182,
+    10_339_879_153_554_703_669,
     16_384_470_771_253_436_206,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
@@ -283,10 +285,14 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
+// M5b G1: the thieves (leprechaun, monkey, incubus, the Wizard...) reach
+// their handlers. M5b G2: the touches (gremlin, nurse, mind flayers, xan,
+// quantum mechanic, genetic engineer, Pestilence, Demogorgon, Scorpius);
+// reverting G2's routing in hero_ad_effect restores G1's values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    18_064_032_134_208_596_605,
-    3_716_835_581_087_908_569,
-    691_905_849_102_511_418,
+    16_437_552_350_155_261_477,
+    2_710_734_469_339_765_205,
+    18_293_796_382_695_267_027,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

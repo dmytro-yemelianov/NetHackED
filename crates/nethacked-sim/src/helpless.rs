@@ -60,6 +60,8 @@ pub enum MultiReason {
     Disrobing,
     /// spell.c, the study time of a book that was too hard.
     ReadingABook,
+    /// steal.c steal, armor the hero takes off for a thief.
+    TakingOffClothes,
 }
 
 impl MultiReason {
@@ -74,6 +76,7 @@ impl MultiReason {
             MultiReason::DressingUp => "dressing up",
             MultiReason::Disrobing => "disrobing",
             MultiReason::ReadingABook => "reading a book",
+            MultiReason::TakingOffClothes => "taking off clothes",
         }
     }
 }
@@ -249,7 +252,9 @@ impl SimulationWorld {
         }
         // C has one afternmv: fainting set after the armor replaced its _on or _off
         let dressing = self.worn.dressing.take();
-        if self.moveloop.fainted {
+        if self.theft_afternmv(events) {
+            // C afternmv = stealarm or unstolenarm (steal.c), the last one set
+        } else if self.moveloop.fainted {
             self.unfaint(events);
         } else if let Some(d) = dressing {
             self.run_afternmv(d, events);

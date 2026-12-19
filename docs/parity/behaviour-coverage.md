@@ -8,7 +8,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Category | Total | Referenced | % |
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
-| Damage types (AD_*) | 47 | 45 | 95% |
+| Damage types (AD_*) | 47 | 46 | 97% |
 | Objects: wands | 25 | 12 | 48% |
 | Objects: potions | 26 | 6 | 23% |
 | Objects: scrolls | 23 | 2 | 8% |
@@ -67,7 +67,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_FIRE` | `DamageType::Fire` | 14 | ✅ |
 | `AD_HALU` | `DamageType::Hallucinate` | 1 | ✅ |
 | `AD_HEAL` | `DamageType::Heal` | 1 | ✅ |
-| `AD_LEGS` | `DamageType::Legs` | 1 | ❌ |
+| `AD_LEGS` | `DamageType::Legs` | 1 | ✅ |
 | `AD_MAGM` | `DamageType::MagicMissile` | 4 | ✅ |
 | `AD_PEST` | `DamageType::Pestilence` | 1 | ✅ |
 | `AD_PHYS` | `DamageType::Phys` | 307 | ✅ |

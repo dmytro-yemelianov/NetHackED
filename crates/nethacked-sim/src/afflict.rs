@@ -5,7 +5,7 @@ mod branches;
 mod stone;
 mod timers;
 
-use timers::SICK_NONVOMITABLE;
+pub(crate) use timers::{SICK_ALL, SICK_NONVOMITABLE};
 
 use nethacked_arena::{ActorId, MApType};
 use nethacked_data::Prop;
@@ -18,7 +18,7 @@ use crate::mhitm_ad::MhitmData;
 use crate::world::{say, SimulationWorld};
 
 /// C `NOTELL` (hack.h): `resist` says nothing.
-const NOTELL: i32 = 0;
+pub(crate) const NOTELL: i32 = 0;
 
 impl SimulationWorld {
     /// C `sleep_monst(mon, amt, how)`: a sleep attack puts `mon` to sleep

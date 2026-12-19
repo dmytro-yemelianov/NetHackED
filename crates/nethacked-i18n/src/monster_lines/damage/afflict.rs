@@ -402,14 +402,6 @@ impl Messages {
         }
     }
 
-    /// C diseasemu (mhitu.c:1036): "You feel a slight illness."
-    pub fn slight_illness(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You feel a slight illness.",
-            Locale::Uk => "Ви відчуваєте легке нездужання.",
-        }
-    }
-
     /// C make_stunned (potion.c:124): "You stagger..."; `verb` is
     /// `stagger(youmonst.data, "stagger")`.
     pub fn you_stagger(verb: &str, locale: Locale) -> String {

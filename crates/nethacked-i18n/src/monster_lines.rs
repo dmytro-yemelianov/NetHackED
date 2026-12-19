@@ -4,13 +4,14 @@
 //! `fight` for monsters against monsters and for what the hero finds when she
 //! attacks or searches; `hit` for the helpers of the monsters' attacks (M5b); `throw` for missiles,
 //! knockback and hurtling (M5b); `damage` for the elements, erosion and afflictions of their
-//! attacks (M5b); `ray` for the ray, the breath and explosions (M5b).
+//! attacks (M5b); `ray` for the ray, the breath and explosions (M5b); `grab` for thieves (M5b).
 
 mod create;
 mod damage;
 mod death;
 mod fight;
 mod gear;
+mod grab;
 mod hit;
 mod meal;
 mod pets;

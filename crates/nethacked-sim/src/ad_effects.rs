@@ -48,10 +48,23 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> HeroAttackEffect {
         match attack.ad {
-            DamageType::StealItem => {
-                return self.hero_theft_effect(attacker, attacker_id, dmg, events)
+            DamageType::StealItem
+            | DamageType::Seduce
+            | DamageType::StealGold
+            | DamageType::StealAmulet
+            | DamageType::SeduceSex
+            | DamageType::Teleport
+            | DamageType::Curse
+            | DamageType::DrainInt
+            | DamageType::Polymorph
+            | DamageType::Heal
+            | DamageType::Hallucinate
+            | DamageType::Legs
+            | DamageType::Famine
+            | DamageType::Pestilence
+            | DamageType::Disease => {
+                return self.hero_theft_effect(attacker_id, attack, dmg, events)
             }
-            DamageType::Heal => return self.nurse_heals(attacker, attacker_id, dmg, events),
             _ => {}
         }
         HeroAttackEffect {
@@ -60,67 +73,25 @@ impl SimulationWorld {
         }
     }
 
-    /// AD_SITM uses mhitm_ad_sedu's attacker/form guards, never armor MC
-    /// (released uhitm.c:4623-4692). Other AD handlers keep their own negation.
+    /// A thief's or a toucher's hit on the hero: the handlers of cards G1
+    /// (`mhitm_ad_sgld`, `_sedu`, `_samu`, `_ssex`) and G2 (`_tlpt`, `_curs`,
+    /// `_drin`, `_poly`, `_heal`, `_halu`, `_legs`, `_famn`, `_pest`,
+    /// `_dise`) with today's damage.
     fn hero_theft_effect(
         &mut self,
-        attacker: &ActorRecord,
         attacker_id: nethacked_arena::ActorId,
+        attack: &Attack,
         dmg: u32,
         events: &mut Vec<GameEvent>,
     ) -> HeroAttackEffect {
-        let animal = self
-            .ruleset
-            .monster_for_actor(attacker)
-            .is_some_and(nethacked_data::mondata::is_animal);
-        let hero_seductive = self
-            .hero
-            .polymorph
-            .as_ref()
-            .and_then(|form| {
-                self.ruleset.monsters.iter().find(|def| {
-                    def.id
-                        .is_some_and(|id| usize::from(id.0) == form.monster_id)
-                })
-            })
-            .is_some_and(|def| {
-                def.attacks
-                    .iter()
-                    .any(|attack| matches!(attack.ad, DamageType::Seduce | DamageType::SeduceSex))
-            });
-        let mut done = false;
-        if animal && attacker.is_cancelled {
-            return HeroAttackEffect {
-                damage: dmg,
-                attacker_done: false,
-            };
-        } else if !animal && hero_seductive {
-            self.rloc_unless_restricted(attacker_id, events);
-            return HeroAttackEffect {
-                damage: dmg,
-                attacker_done: true,
-            };
-        } else if !animal && attacker.is_cancelled {
-            let done = self.rn2(3) != 0;
-            if done {
-                self.rloc_unless_restricted(attacker_id, events);
-            }
-            return HeroAttackEffect {
-                damage: dmg,
-                attacker_done: done,
-            };
-        } else if self.steal_hero_item(attacker, attacker_id, events) {
-            if !animal {
-                self.rloc_unless_restricted(attacker_id, events);
-            }
-            if let Some(actor) = self.arena.actors.get_mut(attacker_id) {
-                actor.is_fleeing = true;
-            }
-            done = true;
-        }
+        let mut mhm = crate::mhitm_ad::MhitmData {
+            damage: dmg as i32,
+            ..Default::default()
+        };
+        self.mhitm_adtyping(attacker_id, attack, self.player_id, &mut mhm, events);
         HeroAttackEffect {
-            damage: 0,
-            attacker_done: done,
+            damage: mhm.damage.max(0) as u32,
+            attacker_done: mhm.done,
         }
     }
 
@@ -299,7 +270,7 @@ impl SimulationWorld {
                 if self.rn2(2) == 0 && !self.hero_negates(attacker_id, false, events) {
                     let who = self.mon_nam(attacker);
                     say(events, &Messages::fever_and_chills_from(&who, self.locale));
-                    self.hero_make_sick(dmg, events);
+                    let _ = self.diseasemu(attacker_id, events);
                 }
                 dmg
             }
@@ -326,7 +297,7 @@ impl SimulationWorld {
             // uhitm.c:2790-2858 -> steal gold
             DamageType::StealGold => {
                 if !self.hero_negates(attacker_id, true, events) {
-                    self.steal_hero_gold(attacker, events);
+                    self.stealgold(attacker_id, events);
                 }
                 0
             }
@@ -438,14 +409,14 @@ impl SimulationWorld {
                 if self.rn2(2) == 0 && !self.hero_negates(attacker_id, false, events) {
                     let who = self.mon_nam(attacker);
                     say(events, &Messages::reaches_out_with_fever(&who, self.locale));
-                    self.hero_make_sick(dmg, events);
+                    let _ = self.diseasemu(attacker_id, events);
                 }
                 dmg
             }
             // uhitm.c:4570-4750 -> steal Amulet/quest artifact
             DamageType::StealAmulet => {
                 if !self.hero_negates(attacker_id, true, events) {
-                    self.steal_hero_amulet(attacker, events);
+                    self.stealamulet(attacker_id, events);
                 }
                 0
             }

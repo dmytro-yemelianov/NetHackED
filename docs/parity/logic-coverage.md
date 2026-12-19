@@ -9,18 +9,18 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 665 | 362 |
+| all | 5099 | 1661 | 674 | 369 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 117 | 46 |
+| combat | 251 | 169 | 119 | 50 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 52 | 28 |
-| items | 1303 | 541 | 245 | 133 |
+| items | 1303 | 541 | 248 | 134 |
 | levelgen | 586 | 122 | 8 | 5 |
-| monsters | 462 | 184 | 141 | 92 |
+| monsters | 462 | 184 | 145 | 94 |
 | world | 648 | 322 | 75 | 42 |
 
 ## By file
@@ -56,7 +56,7 @@ Referenced is not the same as ported exactly.
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 112 | 12 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
-| eat.c | items | 77 | 41 | 19 | 7 |
+| eat.c | items | 77 | 41 | 20 | 8 |
 | end.c | interface | 29 | 9 | 6 | 5 |
 | engrave.c | world | 34 | 14 | 4 | 2 |
 | exper.c | hero | 9 | 4 | 4 | 1 |
@@ -78,7 +78,7 @@ Referenced is not the same as ported exactly.
 | makemon.c | monsters | 41 | 18 | 16 | 14 |
 | mcastu.c | combat | 26 | 24 | 3 | 1 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
-| mhitm.c | combat | 22 | 17 | 16 | 5 |
+| mhitm.c | combat | 22 | 17 | 17 | 5 |
 | mhitu.c | combat | 30 | 19 | 18 | 8 |
 | minion.c | monsters | 14 | 8 | 3 | 0 |
 | mklev.c | levelgen | 57 | 22 | 2 | 2 |
@@ -129,9 +129,9 @@ Referenced is not the same as ported exactly.
 | sit.c | items | 7 | 7 | 3 | 2 |
 | sounds.c | interface | 28 | 15 | 6 | 2 |
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
-| spell.c | items | 43 | 20 | 6 | 5 |
+| spell.c | items | 43 | 20 | 7 | 5 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
-| steal.c | monsters | 16 | 12 | 8 | 5 |
+| steal.c | monsters | 16 | 12 | 12 | 7 |
 | steed.c | monsters | 15 | 10 | 2 | 1 |
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
@@ -142,12 +142,12 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 10 | 4 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
-| uhitm.c | combat | 102 | 80 | 56 | 22 |
+| uhitm.c | combat | 102 | 80 | 57 | 26 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 0 | 0 |
 | version.c | interface | 18 | 2 | 0 | 0 |
 | vision.c | interface | 19 | 0 | 0 | 0 |
-| weapon.c | items | 40 | 13 | 8 | 5 |
+| weapon.c | items | 40 | 13 | 9 | 5 |
 | were.c | combat | 8 | 5 | 3 | 0 |
 | wield.c | items | 26 | 14 | 14 | 7 |
 | windows.c | interface | 73 | 5 | 0 | 0 |

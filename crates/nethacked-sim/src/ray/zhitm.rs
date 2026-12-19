@@ -10,12 +10,10 @@ use nethacked_i18n::Messages;
 use nethacked_types::{DamageType, ItemClass};
 
 use super::{c_oclass, zt_breath, zt_spell, MAGIC_COOKIE};
+use crate::afflict::NOTELL;
 use crate::events::GameEvent;
 use crate::mdeath::{KilledHow, XKILL_NOCORPSE, XKILL_NOMSG};
 use crate::world::{say, SimulationWorld};
-
-/// C `NOTELL` (zap.c): `resist` shows nothing.
-const NOTELL: i32 = 0;
 
 impl SimulationWorld {
     /// C `zhitm(mon, type, nd, ootmp)` (zap.c:4238): the ray of `kind` and
