@@ -3,6 +3,7 @@
 //! the pack: `erode_obj`, `erode_armor`, `destroy_items` (trap.c, zap.c).
 
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{CharacterConfig, ItemKindId as K, RaceId, RoleId};
 use nethacked_sim::elements::ErodeType;
 use nethacked_sim::mhitm_ad::MhitmData;
@@ -249,7 +250,7 @@ fn a_brown_pudding_rots_leather() {
 }
 
 /// The attack scenes, whose `@calls` will hold `erode_obj` and `destroy_items`.
-const SCENES: [&str; 23] = [
+const SCENES: [&str; 25] = [
     "hit-corr",
     "hit-dcay",
     "hit-drli",
@@ -273,6 +274,8 @@ const SCENES: [&str; 23] = [
     "ray-fire",
     "ray-poison",
     "ray-sleep",
+    "boom-sphere",
+    "boom-gas",
 ];
 
 /// Replays `function` in every scene; the calls, and the summaries of those that differ.
@@ -292,25 +295,27 @@ fn replay_scenes(
 }
 
 #[test]
-#[ignore = "S2 (lane oracle) records the scenes again: none holds a call of erode_obj yet (GR9-20)"]
 fn the_calls_of_erode_obj_in_the_attack_scenes_agree_with_c() {
     let (calls, bad) = replay_scenes("erode_obj", |w, a| {
         let o_id = a.int("obj") as u32;
-        let (item, _) = w
-            .arena
-            .items
-            .iter()
-            .find(|(_, i)| i.obj.o_id == o_id)
-            .expect("the object");
+        let mut events = Vec::new();
+        // C erode_obj: `if (!otmp) return ER_NOTHING;` (burnarmor's empty slots)
+        let Some((item, _)) = w.arena.items.iter().find(|(_, i)| i.obj.o_id == o_id) else {
+            assert_eq!(o_id, 0, "the object");
+            return CallOutcome::new(CallRet::Int(0), events);
+        };
         let kind = match a.int("type") {
             0 => ErodeType::Burn,
             1 => ErodeType::Rust,
             2 => ErodeType::Rot,
             _ => ErodeType::Corrode,
         };
-        let mut events = Vec::new();
-        // C's `ostr` is not in the call: `erode_obj` names it with `cxname`
-        let r = w.erode_obj(item, None, kind, a.int("ef_flags") as u32, &mut events);
+        // C's `ostr` is not in the call. erode_armor and acid_damage give
+        // `xname`, which `None` gives too; burnarmor (trap.c) calls a
+        // shield "wooden shield", the only slot it burns in these scenes.
+        let shield = w.worn_in(ArmorSlot::Shield) == Some(item);
+        let ostr = (kind == ErodeType::Burn && shield).then_some("wooden shield");
+        let r = w.erode_obj(item, ostr, kind, a.int("ef_flags") as u32, &mut events);
         CallOutcome::new(CallRet::Int(r as i64), events)
     });
     assert!(calls > 0, "no scene calls erode_obj");
@@ -318,11 +323,11 @@ fn the_calls_of_erode_obj_in_the_attack_scenes_agree_with_c() {
 }
 
 #[test]
-#[ignore = "S2 (lane oracle) records the scenes again: none holds a call of destroy_items yet (GR9-20)"]
 fn the_calls_of_destroy_items_in_the_attack_scenes_agree_with_c() {
     let (calls, bad) = replay_scenes("destroy_items", |w, a| {
         let victim = a.mon.unwrap_or(w.player_id);
         let dmgtyp = match a.int("dmgtyp") {
+            0 => DamageType::Phys,
             2 => DamageType::Fire,
             3 => DamageType::Cold,
             6 => DamageType::Elec,

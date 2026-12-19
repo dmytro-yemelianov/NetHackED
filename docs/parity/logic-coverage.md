@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 626 | 335 |
+| all | 5099 | 1661 | 631 | 340 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 99 | 29 |
+| combat | 251 | 169 | 99 | 31 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 52 | 28 |
-| items | 1303 | 541 | 232 | 128 |
+| items | 1303 | 541 | 234 | 129 |
 | levelgen | 586 | 122 | 8 | 5 |
-| monsters | 462 | 184 | 138 | 90 |
-| world | 648 | 322 | 70 | 39 |
+| monsters | 462 | 184 | 139 | 90 |
+| world | 648 | 322 | 72 | 41 |
 
 ## By file
 
@@ -48,7 +48,7 @@ Referenced is not the same as ported exactly.
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 11 | 7 |
 | do_name.c | interface | 55 | 12 | 10 | 3 |
-| do_wear.c | items | 79 | 42 | 35 | 15 |
+| do_wear.c | items | 79 | 42 | 36 | 15 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
 | dokick.c | world | 22 | 15 | 2 | 2 |
@@ -86,7 +86,7 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 1 | 0 |
 | mkobj.c | items | 99 | 23 | 13 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 1 | 1 |
-| mon.c | monsters | 129 | 47 | 38 | 30 |
+| mon.c | monsters | 129 | 47 | 39 | 30 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 13 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
@@ -140,9 +140,9 @@ Referenced is not the same as ported exactly.
 | timeout.c | world | 54 | 19 | 8 | 2 |
 | topten.c | interface | 24 | 2 | 1 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
-| trap.c | world | 124 | 73 | 8 | 2 |
+| trap.c | world | 124 | 73 | 10 | 4 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
-| uhitm.c | combat | 102 | 80 | 56 | 18 |
+| uhitm.c | combat | 102 | 80 | 56 | 20 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 0 | 0 |
 | version.c | interface | 18 | 2 | 0 | 0 |
@@ -156,7 +156,7 @@ Referenced is not the same as ported exactly.
 | worm.c | combat | 27 | 3 | 3 | 0 |
 | worn.c | items | 27 | 3 | 3 | 3 |
 | write.c | items | 4 | 1 | 0 | 0 |
-| zap.c | items | 85 | 53 | 22 | 11 |
+| zap.c | items | 85 | 53 | 23 | 12 |
 
 ## Regex-fallback files
 
