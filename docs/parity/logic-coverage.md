@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 674 | 369 |
+| all | 5099 | 1661 | 676 | 375 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 119 | 50 |
+| combat | 251 | 169 | 119 | 52 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 52 | 28 |
-| items | 1303 | 541 | 248 | 134 |
+| items | 1303 | 541 | 248 | 135 |
 | levelgen | 586 | 122 | 8 | 5 |
-| monsters | 462 | 184 | 145 | 94 |
-| world | 648 | 322 | 75 | 42 |
+| monsters | 462 | 184 | 145 | 96 |
+| world | 648 | 322 | 77 | 43 |
 
 ## By file
 
@@ -46,13 +46,13 @@ Referenced is not the same as ported exactly.
 | dig.c | world | 34 | 19 | 4 | 2 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
-| do.c | world | 44 | 33 | 11 | 7 |
+| do.c | world | 44 | 33 | 13 | 8 |
 | do_name.c | interface | 55 | 12 | 10 | 3 |
 | do_wear.c | items | 79 | 42 | 36 | 15 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
 | dokick.c | world | 22 | 15 | 2 | 2 |
-| dothrow.c | items | 39 | 21 | 20 | 12 |
+| dothrow.c | items | 39 | 21 | 20 | 13 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 112 | 12 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
@@ -78,7 +78,7 @@ Referenced is not the same as ported exactly.
 | makemon.c | monsters | 41 | 18 | 16 | 14 |
 | mcastu.c | combat | 26 | 24 | 3 | 1 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
-| mhitm.c | combat | 22 | 17 | 17 | 5 |
+| mhitm.c | combat | 22 | 17 | 17 | 6 |
 | mhitu.c | combat | 30 | 19 | 18 | 8 |
 | minion.c | monsters | 14 | 8 | 3 | 0 |
 | mklev.c | levelgen | 57 | 22 | 2 | 2 |
@@ -86,7 +86,7 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 1 | 0 |
 | mkobj.c | items | 99 | 23 | 13 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 1 | 1 |
-| mon.c | monsters | 129 | 47 | 40 | 31 |
+| mon.c | monsters | 129 | 47 | 40 | 33 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 13 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
@@ -142,7 +142,7 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 10 | 4 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
-| uhitm.c | combat | 102 | 80 | 57 | 26 |
+| uhitm.c | combat | 102 | 80 | 57 | 27 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 0 | 0 |
 | version.c | interface | 18 | 2 | 0 | 0 |
