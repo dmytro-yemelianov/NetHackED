@@ -230,10 +230,20 @@ class MainBriefTests(unittest.TestCase):
         self.assertNotEqual(self.run_plan("--model", "sonnet").returncode, 0)
 
     def test_every_brief_inlines_lane_ownership(self):
+        # F1's card does not name the section, so only SECTIONS can put it in the brief
         for args in (("--main",), ("--lane", "tools")):
-            r = self.run_plan(*args, "--model", "sonnet")
+            r = subprocess.run([sys.executable, str(BRIEF), "--plan", self.PLAN, "--card", "F1", *args, "--model", "sonnet"],
+                               capture_output=True, text=True, cwd=REPO)
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertIn("Lane ownership", r.stdout)
+            self.assertIn("#### Lane ownership", r.stdout)
+
+    def test_main_brief_lets_the_card_touch_its_files(self):
+        r = subprocess.run([sys.executable, str(BRIEF), "--plan", self.PLAN, "--card", "Cw", "--main", "--model", "haiku"],
+                           capture_output=True, text=True, cwd=REPO)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("Do not touch `docs/status.md`, the parity tables", r.stdout)
+        self.assertIn("apply_rows.py", r.stdout.split("## Rules")[1])
+        self.assertIn("Commit in the main checkout", r.stdout)
 
 
 if __name__ == "__main__":

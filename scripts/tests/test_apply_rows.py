@@ -142,6 +142,13 @@ class Apply(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn("cannot parse", r.stdout + r.stderr)
 
+    def test_row_line_after_rows_none_is_refused(self):
+        p = self.dir / "k1.md"
+        p.write_text('rows: none\n- hero.md "Twin" -> done | n | e\nfindings: none\n')
+        r = self.run_tool(str(p), "--check")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("k1.md:2:", r.stdout + r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -267,6 +267,19 @@ class ClaudeGuards(unittest.TestCase):
         self.assertTrue(self.bash("killall cargo"))
         self.assertFalse(self.bash("kill 123"))
 
+    def test_kill_by_name_idioms_are_refused(self):
+        for c in ("p=$(pgrep x); kill $p", "for p in $(pgrep x); do kill $p; done",
+                  "pgrep x | while read p; do kill $p; done", "pgrep x | xargs kill",
+                  "ps aux | grep x | awk '{print $2}' | xargs kill", "lsof -c cargo",
+                  "if pkill x; then :; fi", "! pkill x", "timeout 5 pkill x", "nice -n 5 killall x",
+                  "env A=1 pkill x", "sudo -n pkill x", "bash -c 'pkill x'", "kill \"$(pgrep x)\""):
+            self.assertTrue(self.bash(c), c)
+
+    def test_text_that_names_the_words_passes(self):
+        for c in ("grep pkill docs", "grep -E \"pkill|killall|pgrep\" docs/x", "rg 'pgrep|kill' scripts",
+                  "python3 - <<'E'\npkill killall pgrep | kill\nE", "ps -p 12; kill 12", "pgrep foo"):
+            self.assertFalse(self.bash(c), c)
+
     def test_settings_register_both_guards(self):
         cfg = json.loads((SCRIPTS.parent / ".claude/settings.json").read_text())
         hooks = {e["matcher"]: e["hooks"][0]["command"] for e in cfg["hooks"]["PreToolUse"]}
