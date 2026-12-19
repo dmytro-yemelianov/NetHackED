@@ -69,10 +69,12 @@ level floor
 mon 53 mnum=150 species=150 cham=-1 x=14 y=5 mux=0 muy=0 mhp=97 mhpmax=97 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":55,"otyp":315,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
 hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=56 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=9 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":47,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":49,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":50,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":52,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 150 born=1 died=0 flags=0
+cmd key m
 cmd key s
 rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(82)=33 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
@@ -84,11 +86,13 @@ call dobuzz - type=-25 nd=4 sx=13 sy=5 dx=-1 dy=0 sayhit=1 saymiss=1 forcemiss=0
 rng rn2(7)=1 @dobuzz zap.c:4824
 rng rn2(20)=2 @zap_hit zap.c:4710
 msg The blast of lightning hits you!
-call zhitu - type=-25 nd=4 fltxt=blast of lightning sx=8 sy=5
+call zhitu - type=-25 nd=4 fltxt="blast of lightning" sx=8 sy=5
 rng d(4,6)=16 @zhitu zap.c:4512
 rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(3)=0 @zhitu zap.c:4523
+call destroy_items - who=0 dmgtyp=6 dmg_in=16
 rng rn2(5)=3 @destroy_items zap.c:5999
+ret destroy_items 0
 hero hp=1984
 ret zhitu -
 rng d(4,50)=118 @dobuzz zap.c:4990
@@ -100,6 +104,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=27 @regen_hp allmain.c:662
 rng rn2(82)=45 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(32)=6 @m_move monmove.c:1963
@@ -109,6 +114,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=95 @regen_hp allmain.c:662
 rng rn2(82)=58 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(32)=24 @m_move monmove.c:1963
@@ -118,11 +124,13 @@ rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=99 @regen_hp allmain.c:662
 rng rn2(82)=64 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=9 @regen_hp allmain.c:662
 rng rn2(82)=1 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(32)=4 @m_move monmove.c:1963
@@ -131,16 +139,19 @@ rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=13 @regen_hp allmain.c:662
 rng rn2(82)=80 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=60 @regen_hp allmain.c:662
 rng rn2(82)=41 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=50 @regen_hp allmain.c:662
 rng rn2(82)=68 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(32)=0 @m_move monmove.c:1963
@@ -153,11 +164,13 @@ rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=43 @regen_hp allmain.c:662
 rng rn2(19)=9 @exercise attrib.c:509
 rng rn2(82)=8 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=69 @regen_hp allmain.c:662
 rng rn2(82)=28 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(24)=14 @m_move monmove.c:1963
@@ -167,6 +180,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=7 @regen_hp allmain.c:662
 rng rn2(82)=44 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(32)=29 @m_move monmove.c:1963
@@ -176,11 +190,13 @@ rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=36 @regen_hp allmain.c:662
 rng rn2(82)=31 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=39 @regen_hp allmain.c:662
 rng rn2(82)=32 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(28)=25 @m_move monmove.c:1963
@@ -190,6 +206,7 @@ rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=93 @regen_hp allmain.c:662
 rng rn2(82)=2 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(20)=18 @m_move monmove.c:1963
@@ -199,6 +216,7 @@ rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=10 @regen_hp allmain.c:662
 rng rn2(82)=12 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(16)=5 @m_move monmove.c:1963
@@ -212,7 +230,7 @@ call dobuzz - type=-25 nd=4 sx=10 sy=3 dx=-1 dy=1 sayhit=1 saymiss=1 forcemiss=0
 rng rn2(7)=6 @dobuzz zap.c:4824
 rng rn2(20)=13 @zap_hit zap.c:4710
 msg The blast of lightning hits you!
-call zhitu - type=-25 nd=4 fltxt=blast of lightning sx=8 sy=5
+call zhitu - type=-25 nd=4 fltxt="blast of lightning" sx=8 sy=5
 rng d(4,6)=10 @zhitu zap.c:4512
 rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(3)=2 @zhitu zap.c:4523
@@ -222,11 +240,13 @@ rng d(4,50)=110 @dobuzz zap.c:4990
 rng rn2(75)=55 @bounce_dir zap.c:4669
 rng rn2(20)=13 @zap_hit zap.c:4710
 msg The blast of lightning hits you!
-call zhitu - type=-25 nd=4 fltxt=blast of lightning sx=8 sy=5
+call zhitu - type=-25 nd=4 fltxt="blast of lightning" sx=8 sy=5
 rng d(4,6)=13 @zhitu zap.c:4512
 rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(3)=0 @zhitu zap.c:4523
+call destroy_items - who=0 dmgtyp=6 dmg_in=13
 rng rn2(5)=2 @destroy_items zap.c:5999
+ret destroy_items 0
 hero hp=1965
 ret zhitu -
 rng d(4,50)=106 @dobuzz zap.c:4990
@@ -236,11 +256,13 @@ rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=35 @regen_hp allmain.c:662
 rng rn2(82)=34 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=54 @regen_hp allmain.c:662
 rng rn2(82)=16 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(20)=18 @m_move monmove.c:1963
@@ -250,6 +272,7 @@ rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=39 @regen_hp allmain.c:662
 rng rn2(82)=63 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(32)=6 @m_move monmove.c:1963
@@ -263,11 +286,13 @@ call dobuzz - type=-25 nd=4 sx=11 sy=5 dx=-1 dy=0 sayhit=1 saymiss=1 forcemiss=0
 rng rn2(7)=2 @dobuzz zap.c:4824
 rng rn2(20)=17 @zap_hit zap.c:4710
 msg The blast of lightning hits you!
-call zhitu - type=-25 nd=4 fltxt=blast of lightning sx=8 sy=5
+call zhitu - type=-25 nd=4 fltxt="blast of lightning" sx=8 sy=5
 rng d(4,6)=12 @zhitu zap.c:4512
 rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(3)=0 @zhitu zap.c:4523
+call destroy_items - who=0 dmgtyp=6 dmg_in=12
 rng rn2(5)=2 @destroy_items zap.c:5999
+ret destroy_items 0
 hero hp=1953
 ret zhitu -
 rng d(4,50)=90 @dobuzz zap.c:4990
@@ -278,6 +303,7 @@ rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=12 @regen_hp allmain.c:662
 rng rn2(19)=16 @exercise attrib.c:509
 rng rn2(82)=22 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(32)=3 @m_move monmove.c:1963
@@ -286,6 +312,7 @@ rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=91 @regen_hp allmain.c:662
 rng rn2(82)=63 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(32)=2 @m_move monmove.c:1963
@@ -294,11 +321,13 @@ rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=54 @regen_hp allmain.c:662
 rng rn2(82)=63 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=94 @regen_hp allmain.c:662
 rng rn2(82)=38 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(28)=17 @m_move monmove.c:1963
@@ -308,6 +337,7 @@ rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=54 @regen_hp allmain.c:662
 rng rn2(82)=50 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(20)=7 @m_move monmove.c:1963
@@ -317,11 +347,13 @@ rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=34 @regen_hp allmain.c:662
 rng rn2(82)=66 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=46 @regen_hp allmain.c:662
 rng rn2(82)=65 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(16)=7 @m_move monmove.c:1963
@@ -335,7 +367,7 @@ call dobuzz - type=-25 nd=4 sx=10 sy=7 dx=-1 dy=-1 sayhit=1 saymiss=1 forcemiss=
 rng rn2(7)=1 @dobuzz zap.c:4824
 rng rn2(20)=6 @zap_hit zap.c:4710
 msg The blast of lightning hits you!
-call zhitu - type=-25 nd=4 fltxt=blast of lightning sx=8 sy=5
+call zhitu - type=-25 nd=4 fltxt="blast of lightning" sx=8 sy=5
 rng d(4,6)=16 @zhitu zap.c:4512
 rng rn2(2)=0 @exercise attrib.c:509
 rng rn2(3)=1 @zhitu zap.c:4523
@@ -351,11 +383,13 @@ rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=76 @regen_hp allmain.c:662
 rng rn2(82)=32 @moveloop_core allmain.c:360
 rng rn2(31)=3 @moveloop_core allmain.c:415
+cmd key m
 cmd key s
 rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=86 @regen_hp allmain.c:662
 rng rn2(82)=69 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(12)=4 @m_move monmove.c:1963
@@ -365,6 +399,7 @@ rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=42 @regen_hp allmain.c:662
 rng rn2(82)=74 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(19)=10 @exercise attrib.c:509
 msg You feel an unseen monster!
@@ -389,6 +424,7 @@ rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=6 @regen_hp allmain.c:662
 rng rn2(19)=6 @exercise attrib.c:509
 rng rn2(82)=45 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rnd(21)=11 @mattacku mhitu.c:807
@@ -410,16 +446,19 @@ rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=10 @regen_hp allmain.c:662
 rng rn2(82)=42 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=40 @regen_hp allmain.c:662
 rng rn2(82)=58 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=41 @regen_hp allmain.c:662
 rng rn2(82)=15 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rnd(21)=2 @mattacku mhitu.c:807
@@ -441,6 +480,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=24 @regen_hp allmain.c:662
 rng rn2(82)=24 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rnd(21)=10 @mattacku mhitu.c:807
@@ -462,6 +502,7 @@ rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=50 @regen_hp allmain.c:662
 rng rn2(82)=54 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rnd(21)=17 @mattacku mhitu.c:807
@@ -487,11 +528,13 @@ rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=35 @regen_hp allmain.c:662
 rng rn2(82)=32 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=11 @regen_hp allmain.c:662
 rng rn2(82)=29 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(32)=24 @m_move monmove.c:1963
@@ -500,6 +543,7 @@ rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=99 @regen_hp allmain.c:662
 rng rn2(82)=45 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(19)=4 @exercise attrib.c:509
 msg You feel an unseen monster!
@@ -527,12 +571,14 @@ rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=55 @regen_hp allmain.c:662
 rng rn2(82)=14 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=94 @regen_hp allmain.c:662
 rng rn2(19)=4 @exercise attrib.c:509
 rng rn2(82)=39 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
