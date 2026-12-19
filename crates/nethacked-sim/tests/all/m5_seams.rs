@@ -222,7 +222,7 @@ fn a_stub_records_its_name_and_changes_nothing() {
         nethacked_sim::mon_types::MTrap::NotCaught
     );
     assert!(!sim.find_misc(id));
-    assert_eq!(sim.take_entered_stubs(), ["mintrap", "find_misc"]);
+    assert_eq!(sim.take_entered_stubs(), ["mintrap"]);
     assert!(events.is_empty());
 }
 

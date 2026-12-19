@@ -16,6 +16,7 @@ mod gear;
 mod grab;
 mod hit;
 mod meal;
+mod misc;
 mod muse;
 mod pets;
 mod ray;

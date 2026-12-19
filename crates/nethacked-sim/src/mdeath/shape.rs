@@ -230,7 +230,7 @@ impl SimulationWorld {
             if seenorsensed {
                 say(events, &Messages::mon_disappears(oldname, self.locale));
             }
-            // not modelled: usmellmon, what the hero smells (M5b)
+            self.usmellmon(self.monsndx(mon), events);
         } else if !seenorsensed {
             say(events, &Messages::mon_appears(&view, self.locale));
         } else {

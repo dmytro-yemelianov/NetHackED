@@ -353,12 +353,4 @@ impl SimulationWorld {
         let mut squares = near.filter_map(|(xx, yy)| isok(xx, yy));
         squares.any(|c| self.m_at(c).is_some_and(|o| o != mon))
     }
-
-    /// C `find_misc(mon)` (muse.c): `mon` looks for an item of other use.
-    /// True when it found one. Stub (M5b): false.
-    // C: muse.c find_misc
-    pub fn find_misc(&mut self, _mon: ActorId) -> bool {
-        self.entered_stub("find_misc");
-        false
-    }
 }

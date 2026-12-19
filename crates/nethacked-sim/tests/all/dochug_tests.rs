@@ -356,7 +356,7 @@ const OURS: [&str; 22] = [
 /// report of F2 with C's call and the Rust one). Q5 owns "Q5"; a row of
 /// `docs/findings.md` is named by its id.
 const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
-    ("items-search", 16, DiffKind::Draw, "mcalcmove", "the hobbit drinks its potion of invisibility, find_misc and use_misc (muse.c), U1 (M5b wave 2); the engine's stubs let it move on"),
+    ("items-search", 16, DiffKind::Message, "drinks a ruby potion", "the hobbit drinks its potion of invisibility: mquaffmsg's line (muse.c), U1's stub (M5b wave 2)"),
     ("shape-armor", 11, DiffKind::Draw, "no draw left", "`s` next to the fire elemental: C's dosearch refuses it, \"You already found a monster.\" (cmd_safety_prevention, do.c:2325, detect.c:2097); the engine has no safe_wait (gap, reported by I1)"),
     ("shape-burst", 47, DiffKind::Hero, "props[15]", "the raven blinds the hero: the engine keeps timed blindness in hero.afflictions, which props_of (oracle/hero_state.rs) does not read (M7)"),
     ("walk-mindflayer", 19, DiffKind::Draw, "mhitm_ad_drin", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (gap, reported by I1)"),

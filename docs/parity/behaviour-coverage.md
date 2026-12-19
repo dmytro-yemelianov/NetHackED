@@ -8,9 +8,9 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Category | Total | Referenced | % |
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
-| Damage types (AD_*) | 47 | 35 | 74% |
-| Objects: wands | 25 | 12 | 48% |
-| Objects: potions | 26 | 6 | 23% |
+| Damage types (AD_*) | 47 | 34 | 72% |
+| Objects: wands | 25 | 13 | 52% |
+| Objects: potions | 26 | 9 | 34% |
 | Objects: scrolls | 23 | 2 | 8% |
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 28 | 100% |
@@ -88,7 +88,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_STON` | `DamageType::Stone` | 3 | ✅ |
 | `AD_STUN` | `DamageType::Stun` | 3 | ✅ |
 | `AD_TLPT` | `DamageType::Teleport` | 1 | ❌ |
-| `AD_WERE` | `DamageType::Lycanthropy` | 3 | ✅ |
+| `AD_WERE` | `DamageType::Lycanthropy` | 3 | ❌ |
 | `AD_WRAP` | `DamageType::Wrap` | 8 | ✅ |
 
 ## Objects: wands
@@ -105,7 +105,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `WAN_STRIKING` | wand of striking | ✅ |
 | `WAN_MAKE_INVISIBLE` | wand of make invisible | ❌ |
 | `WAN_SLOW_MONSTER` | wand of slow monster | ❌ |
-| `WAN_SPEED_MONSTER` | wand of speed monster | ❌ |
+| `WAN_SPEED_MONSTER` | wand of speed monster | ✅ |
 | `WAN_UNDEAD_TURNING` | wand of undead turning | ❌ |
 | `WAN_POLYMORPH` | wand of polymorph | ✅ |
 | `WAN_CANCELLATION` | wand of cancellation | ✅ |
@@ -130,10 +130,10 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `POT_CONFUSION` | potion of confusion | ❌ |
 | `POT_BLINDNESS` | potion of blindness | ❌ |
 | `POT_PARALYSIS` | potion of paralysis | ❌ |
-| `POT_SPEED` | potion of speed | ❌ |
+| `POT_SPEED` | potion of speed | ✅ |
 | `POT_LEVITATION` | potion of levitation | ❌ |
 | `POT_HALLUCINATION` | potion of hallucination | ❌ |
-| `POT_INVISIBILITY` | potion of invisibility | ❌ |
+| `POT_INVISIBILITY` | potion of invisibility | ✅ |
 | `POT_SEE_INVISIBLE` | potion of see invisible | ❌ |
 | `POT_HEALING` | potion of healing | ✅ |
 | `POT_EXTRA_HEALING` | potion of extra healing | ✅ |
@@ -144,7 +144,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `POT_GAIN_ENERGY` | potion of gain energy | ❌ |
 | `POT_SLEEPING` | potion of sleeping | ❌ |
 | `POT_FULL_HEALING` | potion of full healing | ❌ |
-| `POT_POLYMORPH` | potion of polymorph | ❌ |
+| `POT_POLYMORPH` | potion of polymorph | ✅ |
 | `POT_BOOZE` | potion of booze | ❌ |
 | `POT_SICKNESS` | potion of sickness | ❌ |
 | `POT_FRUIT_JUICE` | potion of fruit juice | ❌ |
