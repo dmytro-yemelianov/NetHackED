@@ -160,9 +160,9 @@ const DIRS: [Direction; 8] = [
 // mhitm_ad_sgld, _sedu, _samu, _ssex); one game of the seed.
 const EXPECTED_RUNS: [u64; 4] = [
     6_642_389_373_067_395_203,
-    4_924_814_234_572_306_120,
-    9_782_560_774_139_505_226,
-    16_384_470_771_253_436_206,
+    4_715_774_854_867_715_339,
+    1_409_771_671_368_590_377,
+    11_951_863_540_805_973_485,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -290,9 +290,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // quantum mechanic, genetic engineer, Pestilence, Demogorgon, Scorpius);
 // reverting G2's routing in hero_ad_effect restores G1's values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    1_725_237_242_827_183_309,
-    1_174_934_417_129_028_831,
-    12_793_569_023_783_240_704,
+    17_966_568_342_514_033_538,
+    3_745_832_463_301_382_398,
+    4_344_658_165_868_855_146,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

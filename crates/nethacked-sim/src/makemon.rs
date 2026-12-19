@@ -142,6 +142,9 @@ impl SimulationWorld {
             );
         let mon = self.arena.spawn_actor(rec);
         self.arena.actors[mon].mon.m_id = self.next_ident();
+        if mmflags.contains(MmFlags::EMIN) {
+            self.newemin(mon); // makemon.c:1243
+        }
         self.newmonhp(mon, mndx);
         self.arena.actors[mon].sex = Some(self.sex_at_birth(def, mmflags));
         self.know_traps(mon, def);

@@ -5,7 +5,6 @@ use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
-use nethacked_i18n::Messages;
 #[cfg(test)]
 use nethacked_types::Buc;
 use nethacked_types::{Coord, ItemClass};
@@ -1070,23 +1069,6 @@ impl SimulationWorld {
         let killer = self.poison_killer(cause);
         self.losehp(n, killer, &mut events);
         events
-    }
-
-    /// Foocubus seduction (AD_SEDU).
-    pub(crate) fn seduce_hero(
-        &mut self,
-        attacker: &nethacked_arena::ActorRecord,
-        attacker_id: ActorId,
-        events: &mut Vec<GameEvent>,
-    ) {
-        if self.rn2(2) == 0 {
-            self.stealgold(attacker_id, events);
-        } else {
-            let _ = self.steal(attacker_id, None, events);
-        }
-        // Foocubus teleports away after
-        let who = self.mon_nam(attacker);
-        say(events, &Messages::vanishes(&who, self.locale));
     }
 }
 

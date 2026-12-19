@@ -318,14 +318,11 @@ impl SimulationWorld {
         }
         // mhitu; SYSOPT_SEDUCE: sys.c leaves sysopt.seduce on
         let mcan = self.arena.actors[magr].is_cancelled;
-        if self.could_seduce(magr, mdef, Some(mattk)) == 1 && !mcan {
-            // C doseduce's result: 0 after its headache or dismay line
-            // (mhitu.c:1994-2003); the stub (C2) returns nothing
-            let refused = self.arena.actors[magr].mspec_used != 0 || self.unresponsive();
-            self.doseduce(magr, events);
-            if !refused {
-                (mhm.hitflags, mhm.done) = (MAttk::AGR_DONE, true);
-            }
+        if self.could_seduce(magr, mdef, Some(mattk)) == 1
+            && !mcan
+            && self.doseduce(magr, events) != 0
+        {
+            (mhm.hitflags, mhm.done) = (MAttk::AGR_DONE, true);
         }
     }
 }

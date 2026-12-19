@@ -61,11 +61,16 @@ impl SimulationWorld {
             return events;
         }
 
-        let start = self.begin_hero_action();
+        let mut start = self.begin_hero_action();
         let action = self.redirect_action(action);
         let movement_action = matches!(action, ActionAst::Move(_));
+        let monster_asked = self.monster_asks() && matches!(action, ActionAst::Answer(_));
         self.dispatch(action, &mut events);
         self.hold_time_while_asked(start.0);
+        if monster_asked {
+            // the answer ran the rest of the monsters' loop, which C was in
+            start.0 = self.scheduler.hero_energy;
+        }
         self.end_hero_action(start, movement_action, &mut events);
         events
     }
