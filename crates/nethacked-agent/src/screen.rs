@@ -4,8 +4,7 @@
 use std::collections::HashSet;
 
 use nethacked_arena::{ActorId, ActorRecord, MApType};
-use nethacked_data::symbols::{map_glyph, MAP_SYMS};
-use nethacked_data::{monster_color, MonsterDef, MonsterSpeciesId, ObjIdx, NO_COLOR};
+use nethacked_data::{monster_color, MonsterDef, MonsterSpeciesId, NO_COLOR};
 use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
 
@@ -236,14 +235,12 @@ type Shown = (Glyph, bool, CellKind);
 fn shown_glyph(world: &SimulationWorld, id: ActorId, m: &ActorRecord) -> Shown {
     let rules = &world.ruleset;
     let disguised = world.disguise_shown(id).and_then(|(ap, look)| match ap {
-        MApType::Furniture => MAP_SYMS
-            .get(look as usize)
-            .map(|_| (map_glyph(look as usize), CellKind::Terrain)),
+        MApType::Furniture => world.disguise_glyph(id).map(|g| (g, CellKind::Terrain)),
         MApType::Monster => u16::try_from(look)
             .ok()
             .and_then(|i| rules.monster_by_id(MonsterSpeciesId(i)))
             .map(|d| (def_glyph(Some(d)), CellKind::Monster)),
-        MApType::Object => Some((object_disguise(world, look), CellKind::Object)),
+        MApType::Object => world.disguise_glyph(id).map(|g| (g, CellKind::Object)),
         MApType::Nothing => None,
     });
     match disguised {
@@ -253,16 +250,6 @@ fn shown_glyph(world: &SimulationWorld, id: ActorId, m: &ActorRecord) -> Shown {
             (m.is_tame || m.tameness > 0) && !world.hallucination(), // C: display.c:599
             CellKind::Monster,
         ),
-    }
-}
-
-/// The class symbol and colour of the object a mimic looks like; the strange
-/// object `]` (C `ILLOBJ_CLASS`, `objects[0]`, colour 0) for `otyp` 0.
-fn object_disguise(world: &SimulationWorld, otyp: u32) -> Glyph {
-    let idx = u16::try_from(otyp).ok().and_then(ObjIdx::from_c_otyp);
-    match idx.and_then(|idx| Some((idx, world.ruleset.item_by_id(idx.kind()?)?))) {
-        Some((idx, def)) => (def.class.symbol(), world.oc_color_at(idx)),
-        None => (']', 0),
     }
 }
 
