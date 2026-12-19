@@ -1,6 +1,6 @@
 # Status
 
-**M5b — Living monsters, part 2** (v0.9.0): gate 0 passed (`m5b-gate-0`); wave 1 running, the gate 0 review running. Updated: 2026-12-19.
+**M5b — Living monsters, part 2** (v0.9.0): gate 0 passed (`m5b-gate-0`); wave 1 running; the gate 0 review done (27 findings), repairs S1–S3. Updated: 2026-12-19.
 Latest release: [v0.8.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.8.0) (M5a, [PR #34](https://github.com/dmytro-yemelianov/NetHackED/pull/34), merge `c507629d`). Branch `feat/m5b` from `main`.
 The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cache/nethacked-m5a/reports/`.
 
@@ -18,7 +18,10 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | O7 | oracle | Sonnet | done | c04096c0 | the kit records attacks: 27 `@calls`, `table mhitm` (468 cases), 41 wave-1 traces; `check-lane.sh` 44 PASS, 1 FAIL (the trunk defect fixed in `dda10df1`). Gaps: `hit-tlpt` not recorded (wizard-mode prompt); no cancelled attacker in `mhitm`; the loader ignores `wtail`, `timers`, `level floor` until X2 |
 | X2 | oracle | Sonnet | done | 6ae6eb63, 99d96a6b | the loader reads O7's fields and the 468 `mhitm` rows (`load_mhitm_table`, `replay_mhitm`); two test excuses widened (a minion's `emin` for C1, a worm's `wormno` after `newcham` for L1); `check-lane.sh` 41 PASS; besides the known three, `find-name-tests` took a trace field for a name in `compare_hero` (renamed, `99d96a6b`) |
 | Gate 0 | orchestrator | Opus | done | 037fdaaa | lanes merged (`2367208d`, `d16ca310`, `96c1d9ac`, `f3834ea8`); goldens unmoved; `check-all.sh` 46 steps green; CI green; tag `m5b-gate-0` (local); rows applied (row 56 of monsters-combat); findings F143–F149 and oracle limits O5–O7; F139 closed (Z0); `apply_rows.py` now ends a section at `rows: none` (`df115a91`); the H1 and H2 cards carry X3's and H0's handoff |
-| GR0 | review | Opus | running |  | gate 0 review Workflow `wf_28a994dd-f8b` on `main..037fdaaa` (four finders, four refuters, `reviewer` type) |
+| GR0 | review | Opus | done |  | `wf_28a994dd-f8b` on `main..037fdaaa`: 28 findings, 27 confirmed (GR9-1 to GR9-27), 1 refuted; two high (an undirected `castmu` stub casts every turn, GR9-1; `parse_rows` drops state deltas, GR9-14). Routed: H1 (GR9-8, -11, -12), R1 (-10), M1 (-3, thrown half) sent to the running lanes; L1, Y1, U1 by findings.md; repairs S1, S2, S3 (plan `87262811`); 8 agents, 21.24 $, 455 requests: 0.79 $ a confirmed finding |
+| S1 | sim | Opus | waiting |  | GR9-1, -2, -5, -7, -13; dispatched when a wave-1 port finishes (five ports at most) |
+| S2 | oracle | Sonnet | running |  | GR9-14 to -22: the kit records again, the loader applies deltas and reads the whole `ret` line |
+| S3 | tools | Sonnet | running |  | GR9-23 to -27: `--main` briefs, the kill-by-name guard, two tests |
 | H1 → H2 | hit | Opus | running |  | 2,030 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
 | D1 → D2 | damage | Opus | running |  | 2,081 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
 | G1 → G2 | grab | Opus | running |  | 2,080 C lines; worktree from `037fdaaa`; brief `--handoff X1,X3,H0` |
