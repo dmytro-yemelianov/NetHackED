@@ -16,7 +16,7 @@ use crate::Attr;
 
 impl SimulationWorld {
     /// C `mhis(mon)`: `pronoun_gender(mon, PRONOUN_HALLU)`'s "his".
-    fn mhis(&mut self, mon: ActorId) -> &'static str {
+    pub(crate) fn mhis(&mut self, mon: ActorId) -> &'static str {
         let sex = match self.mon_gender(mon) {
             MonGender::Male => Sex::Male,
             MonGender::Female => Sex::Female,

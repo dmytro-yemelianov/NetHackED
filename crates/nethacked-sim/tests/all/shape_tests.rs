@@ -43,8 +43,11 @@ fn newcham_excuse(_: &str, t: &Trace, d: &CallDiff) -> Option<&'static str> {
     if all(&smell) {
         return Some("usmellmon (not ported)");
     }
-    if d.diffs.iter().any(|x| x.text == "hero uswallow") {
-        return Some("an engulfer that changes shape around the hero (M5b)");
+    // expels ends with spoteffects(TRUE) (mhitu.c:305), whose look_here
+    // tells what lies where she lands
+    let floor = |x: &Diff| x.kind == DiffKind::Message && x.text.contains("lying here on the");
+    if all(&floor) {
+        return Some("spoteffects of the hero an engulfer lets out (M6)");
     }
     // a worm that changes into another form loses its slot in C (`wormgone`, L1)
     let slot = |x: &Diff| x.text.contains(" wormno: C 0, Rust") || x.text.contains(" wtail: ");

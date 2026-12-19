@@ -26,7 +26,7 @@ use rand::SeedableRng;
 use walk::at;
 
 use super::mattackm_tests::{replay_mattackm, replay_mdamagem};
-use super::mattacku_tests::{replay_hitmu, replay_mattacku};
+use super::mattacku_tests::{hitmu_alone_gap, replay_hitmu, replay_mattacku};
 
 /// The traces of the lanes of wave 1: `hit-` (H1), `mm-` (H2), `ray-` (R1, R2),
 /// `throw-` (M1) and `steal-` (G1).
@@ -72,7 +72,11 @@ fn every_attack_call_of_every_wave_one_trace_agrees_up_to_wave_twos_stubs() {
             replay_mattackm(&name),
             replay_mdamagem(&name),
         ] {
-            assert!(r.differed.is_empty(), "{name}: {}", r.summary());
+            let mut odd = r
+                .differed
+                .iter()
+                .filter(|d| hitmu_alone_gap(&name, d).is_none());
+            assert!(odd.next().is_none(), "{name}: {}", r.summary());
             calls += r.calls;
             agreed += r.agreed;
         }

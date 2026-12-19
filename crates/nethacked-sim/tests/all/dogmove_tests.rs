@@ -101,14 +101,10 @@ fn every_dog_move_of_the_traces() {
     println!("dog_move: {calls} calls, {agreed} agreed, held back by {held:?}");
     assert!(calls > 0);
     assert!(bad.is_empty(), "{}", bad.join("\n"));
-    // the stubs of other cards: M5b, D1, D2, V2 (P3's best_target and
-    // pet_ranged_attk are real: a pet's fight waits for E1's passivemm, and
-    // mattacku for U2's find_offensive, M1's mhitm_knockback, E1's passiveum)
+    // the stubs of other cards: M5b, D1, D2, V2
     let others = [
-        "passivemm",
         "find_offensive",
         "mhitm_knockback",
-        "passiveum",
         "relobj",
         "mondead",
         "mondied",

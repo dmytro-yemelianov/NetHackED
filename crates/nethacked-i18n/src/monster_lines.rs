@@ -4,11 +4,12 @@
 //! `fight` for monsters against monsters and for what the hero finds when she
 //! attacks or searches; `hit` for the helpers of the monsters' attacks (M5b); `throw` for missiles,
 //! knockback and hurtling (M5b); `damage` for the elements, erosion and afflictions of their
-//! attacks (M5b); `ray` for the ray, the breath and explosions (M5b); `grab` for thieves (M5b).
+//! attacks (M5b); `ray` for the ray, the breath and explosions (M5b); `grab` for thieves (M5b); `engulf` for engulfing, gazes and passive answers (M5b).
 
 mod create;
 mod damage;
 mod death;
+mod engulf;
 mod fight;
 mod gear;
 mod grab;
@@ -23,6 +24,7 @@ mod turn;
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
+pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt};
 pub use fight::{Futile, MimicLook};
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};

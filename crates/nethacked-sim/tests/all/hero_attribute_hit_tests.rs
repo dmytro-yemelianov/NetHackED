@@ -114,6 +114,9 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                     } else {
                         None
                     };
+                    // C hitum: the ant's passive answers, the rn2(3) of its
+                    // empty slot (uhitm.c:6019)
+                    let _ = expected_rng.random_range(0..3u32);
                     let saved = world.to_save_json().unwrap();
                     let mut loaded = SimulationWorld::from_save_json(
                         &saved,

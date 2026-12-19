@@ -8,7 +8,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Category | Total | Referenced | % |
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
-| Damage types (AD_*) | 47 | 30 | 63% |
+| Damage types (AD_*) | 47 | 34 | 72% |
 | Objects: wands | 25 | 12 | 48% |
 | Objects: potions | 26 | 6 | 23% |
 | Objects: scrolls | 23 | 2 | 8% |
@@ -47,7 +47,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_BLND` | `DamageType::Blind` | 5 | ✅ |
 | `AD_CLRC` | `DamageType::Clerical` | 10 | ❌ |
 | `AD_COLD` | `DamageType::Cold` | 16 | ✅ |
-| `AD_CONF` | `DamageType::Confuse` | 2 | ❌ |
+| `AD_CONF` | `DamageType::Confuse` | 2 | ✅ |
 | `AD_CORR` | `DamageType::Corrode` | 1 | ✅ |
 | `AD_CURS` | `DamageType::Curse` | 1 | ❌ |
 | `AD_DCAY` | `DamageType::Decay` | 1 | ✅ |
@@ -57,12 +57,12 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_DISN` | `DamageType::Disintegrate` | 1 | ✅ |
 | `AD_DRCO` | `DamageType::DrainCon` | 1 | ❌ |
 | `AD_DRDX` | `DamageType::DrainDex` | 1 | ❌ |
-| `AD_DREN` | `DamageType::DrainEnergy` | 1 | ❌ |
+| `AD_DREN` | `DamageType::DrainEnergy` | 1 | ✅ |
 | `AD_DRIN` | `DamageType::DrainInt` | 2 | ✅ |
 | `AD_DRLI` | `DamageType::DrainLife` | 7 | ✅ |
 | `AD_DRST` | `DamageType::DrainStr` | 23 | ✅ |
 | `AD_ELEC` | `DamageType::Elec` | 5 | ✅ |
-| `AD_ENCH` | `DamageType::Disenchant` | 1 | ❌ |
+| `AD_ENCH` | `DamageType::Disenchant` | 1 | ✅ |
 | `AD_FAMN` | `DamageType::Famine` | 1 | ❌ |
 | `AD_FIRE` | `DamageType::Fire` | 14 | ✅ |
 | `AD_HALU` | `DamageType::Hallucinate` | 1 | ✅ |
@@ -86,7 +86,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_SSEX` | `DamageType::SeduceSex` | 1 | ✅ |
 | `AD_STCK` | `DamageType::Sticky` | 5 | ✅ |
 | `AD_STON` | `DamageType::Stone` | 3 | ✅ |
-| `AD_STUN` | `DamageType::Stun` | 3 | ❌ |
+| `AD_STUN` | `DamageType::Stun` | 3 | ✅ |
 | `AD_TLPT` | `DamageType::Teleport` | 1 | ❌ |
 | `AD_WERE` | `DamageType::Lycanthropy` | 3 | ✅ |
 | `AD_WRAP` | `DamageType::Wrap` | 8 | ✅ |

@@ -2542,7 +2542,6 @@ fn test_monster_dragon_breath_and_reflection() {
 }
 
 #[test]
-#[ignore = "waits for M5b: gazemu, Medusa's gaze of m_respond"]
 fn test_monster_medusa_petrification_gaze() {
     let mut sim = SimulationWorld::new_with_seed(42);
     let p_coord = Coord::new_unchecked(10, 10);
@@ -2567,9 +2566,9 @@ fn test_monster_medusa_petrification_gaze() {
     let events = sim.step_player_action(ActionAst::Wait);
     assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("gaze is reflected") || text.contains("погляд"))));
 
-    // Medusa petrified herself and died!
-    let medusa_after = sim.arena.actors.get(medusa_id).unwrap();
-    assert!(medusa_after.is_dead);
+    // Medusa petrified herself and died: she is gone from the level
+    let medusa_after = sim.arena.actors.get(medusa_id);
+    assert!(medusa_after.is_none_or(|m| m.is_dead));
 }
 
 #[test]

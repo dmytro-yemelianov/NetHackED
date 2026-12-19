@@ -9,8 +9,7 @@ use nethacked_arena::{ActorId, ActorSex, ItemLocation};
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::room::{Rect, Room, RoomType};
 use nethacked_types::{
-    Alignment, Attack, AttackType, BranchId, Buc, Coord, DamageType, GazeType, Locale,
-    MonsterSpell, Tile,
+    Alignment, Attack, AttackType, BranchId, Buc, Coord, DamageType, Locale, MonsterSpell, Tile,
 };
 
 use crate::actions::stairs::SANCTUM_DEPTH;
@@ -347,10 +346,24 @@ fn a_theft_stops_the_occupation_first() {
 #[test]
 fn a_confusing_gaze_stops_the_occupation() {
     let mut w = world();
-    let gazer = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    searching(&mut w);
+    let gazer = spawn(&mut w, MonsterSpeciesId::UMBER_HULK, 1);
+    let gaze = Attack {
+        at: AttackType::Gaze,
+        ad: DamageType::Confuse,
+        n: 0,
+        d: 0,
+    };
+    // C gazemu: one gaze in five does nothing (rn2(5))
     let mut events = Vec::new();
-    w.monster_gazes(gazer, GazeType::Confusion, &mut events);
+    for _ in 0..20 {
+        if w.hero.afflictions.transient.confused > 0 {
+            break;
+        }
+        searching(&mut w);
+        w.arena.actors[gazer].mspec_used = 0;
+        events.clear();
+        w.gazemu(gazer, &gaze, &mut events);
+    }
     assert!(
         lines(&events).iter().any(|l| l == "You stop searching."),
         "{events:?}"

@@ -87,7 +87,7 @@ impl SimulationWorld {
 
     /// C `resists_blnd(mon)` of a monster.
     // C: mondata.c resists_blnd
-    fn resists_blnd_mon(&self, mon: ActorId) -> bool {
+    pub(crate) fn resists_blnd_mon(&self, mon: ActorId) -> bool {
         let m = &self.arena.actors[mon].mon;
         let Some(ptr) = self.mdat(mon) else {
             return true;

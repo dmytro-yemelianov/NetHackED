@@ -159,10 +159,10 @@ const DIRS: [Direction; 8] = [
 // M5b G1: seed 3 moves with the thieves' handlers (steal.c, uhitm.c
 // mhitm_ad_sgld, _sedu, _samu, _ssex); one game of the seed.
 const EXPECTED_RUNS: [u64; 4] = [
-    6_642_389_373_067_395_203,
-    4_924_814_234_572_306_120,
-    10_339_879_153_554_703_669,
-    16_384_470_771_253_436_206,
+    1_828_030_741_964_810_200,
+    10_576_302_321_799_474_009,
+    15_209_406_940_955_253_505,
+    17_079_802_200_256_007_953,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -172,15 +172,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    5_709_038_580_559_429_935,
-    12_498_073_845_958_345_669,
-    6_289_487_168_700_594_847,
-    5_747_337_712_319_533_975,
-    15_256_889_301_885_393_766,
+    13_202_238_931_091_132_231,
+    16_665_727_592_498_532_059,
+    2_174_909_681_316_298_358,
+    6_011_177_844_552_516_499,
+    1_047_077_026_578_143_191,
     7_365_890_931_307_357_598,
-    2_431_734_140_432_510_211,
-    13_870_970_642_150_708_683,
-    7_568_762_410_963_612_328,
+    14_157_790_774_784_652_344,
+    6_222_252_392_748_348_667,
+    16_383_169_848_412_371_514,
 ];
 
 #[test]
@@ -290,9 +290,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // quantum mechanic, genetic engineer, Pestilence, Demogorgon, Scorpius);
 // reverting G2's routing in hero_ad_effect restores G1's values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_381_580_242_457_337_375,
-    7_031_292_092_364_112_669,
-    8_050_896_594_858_764_804,
+    5_545_380_003_211_464_954,
+    14_387_124_668_843_752_643,
+    17_405_635_885_090_238_272,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

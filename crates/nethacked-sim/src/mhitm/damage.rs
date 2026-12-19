@@ -130,8 +130,6 @@ impl SimulationWorld {
     /// C mdamagem: the defender is below one hit point. It dies by
     /// `monkilled`, as a zombie's victim or a troll Trollsbane slew; the
     /// killer grows up, after it digested it.
-    // not modelled: the defender put back on its square under its engulfer
-    // (place_monster: the engine keeps no map of monsters)
     // C: mhitm.c mdamagem
     fn mdamagem_kills(
         &mut self,
@@ -142,6 +140,10 @@ impl SimulationWorld {
         hitflags: MAttk,
         events: &mut Vec<GameEvent>,
     ) -> MAttk {
+        if self.m_at(self.arena.actors[mdef].coord) == Some(magr) {
+            // see gulpmm(): the defender is put back on its square
+            self.attack.off_map = Some(magr);
+        }
         let pd = self.mdat(mdef).cloned();
         if matches!(mattk.at, At::Weapon | At::Claw) {
             // C troll_baned: mlet == S_TROLL and the weapon is Trollsbane

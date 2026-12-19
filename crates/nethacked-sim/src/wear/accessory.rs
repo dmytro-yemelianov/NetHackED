@@ -96,9 +96,8 @@ impl SimulationWorld {
             } else if self.otyp(otmp) != Some(K::LENSES) {
                 say(events, Messages::blindf_off_sight(0, loc));
             }
-        } else if was_blind {
-            // not modelled: gulp_blnd_check, an engulfer that blinds (M5b)
-            changed = true;
+        } else if was_blind && !self.gulp_blnd_check(events) {
+            changed = true; // !Blind
             say(events, Messages::blindf_off_sight(2, loc));
         }
         if changed {
