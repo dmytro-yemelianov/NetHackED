@@ -4,11 +4,11 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{
-    flaming, is_demon, is_undead, is_were, noncorporeal, nonliving, slimeproof,
+    flaming, haseyes, is_demon, is_undead, is_were, noncorporeal, nonliving, slimeproof,
 };
 use nethacked_data::monsters::MonsterSpeciesId as Pm;
 use nethacked_data::Prop;
-use nethacked_i18n::{Gait, Locale, Messages};
+use nethacked_i18n::{CastLine, Gait, Locale, Messages};
 use nethacked_types::{Attack, DamageType as D};
 
 use crate::events::GameEvent;
@@ -349,18 +349,81 @@ impl SimulationWorld {
         mhm.damage /= 2;
     }
 
-    /// C `make_confused(xtime, talk)` (potion.c:89). Stub (C1): nothing.
+    /// C `make_confused(xtime, talk)` (potion.c:89): the confusion's
+    /// timeout, "You feel less confused now." when it ends.
     // C: potion.c make_confused
-    #[allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
-    pub fn make_confused(&mut self, _xtime: u32, _talk: bool, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("make_confused");
+    pub fn make_confused(&mut self, xtime: u32, talk: bool, events: &mut Vec<GameEvent>) {
+        let old = self.hero.afflictions.transient.confused;
+        let talk = talk && !self.unaware();
+        if xtime == 0 && old != 0 && talk {
+            say(
+                events,
+                Messages::less_confused_now(self.hallucination(), self.locale),
+            );
+        }
+        self.hero.afflictions.transient.confused = xtime;
     }
 
-    /// C `make_blinded(xtime, talk)` (potion.c:261). Stub (C1): nothing.
+    /// C `make_blinded(xtime, talk)` (potion.c:261): the blindness timeout,
+    /// probed ahead for what would override it, and its lines.
     // C: potion.c make_blinded
-    #[allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
-    pub fn make_blinded(&mut self, _xtime: u32, _talk: bool, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("make_blinded");
+    pub fn make_blinded(&mut self, xtime: u32, talk: bool, events: &mut Vec<GameEvent>) {
+        let old = self.hero.afflictions.transient.blinded;
+        // we probe ahead in case the Eyes of the Overworld are or will be
+        // overriding blindness
+        let u_could_see = !self.blind();
+        self.hero.afflictions.transient.blinded = u32::from(xtime != 0);
+        let can_see_now = !self.blind();
+        self.hero.afflictions.transient.blinded = old;
+        let talk = talk && !self.unaware();
+        if talk {
+            self.make_blinded_line(old, xtime, (u_could_see, can_see_now), events);
+        }
+        // not modelled: set_bc(0) of a Punished hero who goes blind (M7)
+        self.hero.afflictions.transient.blinded = xtime;
+        if u_could_see != can_see_now {
+            self.toggle_blindness();
+        }
+    }
+
+    /// make_blinded's lines (potion.c:276-327).
+    fn make_blinded_line(
+        &mut self,
+        old: u32,
+        xtime: u32,
+        (u_could_see, can_see_now): (bool, bool),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let (hallu, locale) = (self.hallucination(), self.locale);
+        // not modelled: PermaBlind, the blind option, and a form without
+        // eyes or with one (polymorph, M7)
+        let eyeless = !self.youmonst_data().is_none_or(haseyes);
+        let feeling = |w: &Self, twitch: bool| {
+            if eyeless {
+                Messages::strange_feeling(hallu, locale)
+            } else if w.blindfolded() && twitch {
+                Messages::cast_line(CastLine::EyesTwitch, locale)
+            } else if w.blindfolded() {
+                Messages::blinded_timeout(false, hallu, locale) // "itch"
+            } else {
+                // Eyes of the Overworld
+                Messages::vision_for_a_moment(twitch, hallu, locale)
+            }
+        };
+        if can_see_now && !u_could_see {
+            // regaining sight
+            say(events, Messages::blinded_timeout(true, hallu, locale));
+        } else if old != 0 && xtime == 0 {
+            // clearing temporary blindness without toggling blindness
+            say(events, feeling(self, false));
+        }
+        if u_could_see && !can_see_now {
+            // losing sight
+            say(events, Messages::darkness_falls(hallu, locale));
+        } else if old == 0 && xtime != 0 {
+            // setting temporary blindness without toggling blindness
+            say(events, feeling(self, true));
+        }
     }
 
     /// C `make_stunned` (potion.c:107) of a stun that starts or goes on:

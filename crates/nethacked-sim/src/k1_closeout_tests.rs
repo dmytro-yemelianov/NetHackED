@@ -9,8 +9,7 @@ use nethacked_arena::{ActorId, ActorSex, ItemLocation};
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::room::{Rect, Room, RoomType};
 use nethacked_types::{
-    Alignment, Attack, AttackType, BranchId, Buc, Coord, DamageType, GazeType, Locale,
-    MonsterSpell, Tile,
+    Alignment, Attack, AttackType, BranchId, Buc, Coord, DamageType, GazeType, Locale, Tile,
 };
 
 use crate::actions::stairs::SANCTUM_DEPTH;
@@ -387,13 +386,17 @@ fn a_freeze_ends_a_counted_search_once() {
     assert_eq!(stops, 1, "{log:?}");
 }
 
+// C: mcastu.c:208 castmu calls nomul(0) once the caster can cast, before
+// its fumble roll.
 #[test]
 fn a_spell_cast_at_her_ends_a_count() {
     let mut w = world();
-    let caster = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    let rec = w.arena.actors[caster].clone();
+    let caster = spawn(&mut w, MonsterSpeciesId::KOBOLD_SHAMAN, 1);
+    let magc = w.mdat(caster).expect("a kobold shaman").attacks[0];
+    assert_eq!(magc.at, AttackType::Magic);
+    w.arena.actors[caster].mspec_used = 0;
     w.moveloop.multi = 5;
-    w.cast_monster_spell(&rec, MonsterSpell::CauseWounds, &mut Vec::new());
+    w.castmu(caster, &magc, true, true, &mut Vec::new());
     assert_eq!(w.moveloop.multi, 0);
 }
 

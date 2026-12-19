@@ -1,6 +1,6 @@
 //! M5b S1: the engine after the gate 0 review (GR9-1, GR9-5), against C.
 
-use nethacked_sim::{ActionAst, Buc, Coord, SimulationWorld};
+use nethacked_sim::{ActionAst, Buc, Coord, GameEvent, SimulationWorld};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -27,24 +27,32 @@ fn peaceful_caster(name: &str) -> SimulationWorld {
 // C: monmove.c:894-905 dochug calls castmu(mtmp, a, FALSE, FALSE) for a
 // monster that will not attack her; mcastu.c:157-164 castmu returns
 // M_ATTK_MISS without casting when the spell is not undirected or is useless
-// (CURSE_ITEMS is not MCF_INDIRECT; a peaceful caster never summons). Until
-// C1 ports the undirected spells, that call casts nothing.
+// (CURSE_ITEMS is not MCF_INDIRECT; a peaceful caster never summons,
+// mcastu.c:918). What it may cast is HASTE_SELF, once; a cast sets mspec_used
+// (mcastu.c:184) and says "casts a spell" (mcastu.c:217).
 #[test]
 fn a_peaceful_caster_near_the_hero_casts_nothing_undirected() {
     for name in ["demilich", "Archon"] {
         let mut w = peaceful_caster(name);
+        let hero = w.hero_coord();
+        let at = Coord::new_unchecked(hero.x + 3, hero.y);
+        let mon = (w.fmon().into_iter())
+            .find(|&m| w.arena.actors[m].coord == at)
+            .expect(name);
+        // no random monsters: what comes is summoned
+        w.moveloop.debug_mongen = true;
         let before = (cursed_in_pack(&w), w.arena.actors.len());
-        w.take_entered_stubs();
         let mut casts = 0;
         for _ in 0..6 {
-            w.step_player_action(ActionAst::Wait);
-            casts += w
-                .take_entered_stubs()
-                .iter()
-                .filter(|s| **s == "castmu")
-                .count();
+            w.arena.actors[mon].mspec_used = 0;
+            let events = w.step_player_action(ActionAst::Wait);
+            let said = events.iter().any(
+                |e| matches!(e, GameEvent::LogMessage { text } if text.contains("casts a spell")),
+            );
+            assert_eq!(said, w.arena.actors[mon].mspec_used != 0, "{name}");
+            casts += usize::from(said);
         }
-        assert!(casts > 0, "{name} reaches the undirected castmu");
+        assert_eq!(casts, 1, "{name} hastes itself, once");
         let after = (cursed_in_pack(&w), w.arena.actors.len());
         assert_eq!(after, before, "{name}: nothing cursed, nothing summoned");
     }

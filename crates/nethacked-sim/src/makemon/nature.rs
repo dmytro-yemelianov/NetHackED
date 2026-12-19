@@ -221,7 +221,7 @@ impl SimulationWorld {
 
     /// C `u_wield_art(art)`: the hero wields this artifact.
     // C: artifact.c is_art
-    fn u_wield_art(&self, art: &str) -> bool {
+    pub(crate) fn u_wield_art(&self, art: &str) -> bool {
         let uwep = self.uwep().and_then(|id| self.arena.items.get(id));
         uwep.is_some_and(|it| it.artifact_id.as_deref() == Some(art))
     }

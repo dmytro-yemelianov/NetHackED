@@ -6,6 +6,7 @@
 //! knockback and hurtling (M5b); `damage` for the elements, erosion and afflictions of their
 //! attacks (M5b); `ray` for the ray, the breath and explosions (M5b); `grab` for thieves (M5b).
 
+mod cast;
 mod create;
 mod damage;
 mod death;
@@ -20,6 +21,7 @@ mod throw;
 mod travel;
 mod turn;
 
+pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};

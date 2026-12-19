@@ -161,7 +161,7 @@ const DIRS: [Direction; 8] = [
 const EXPECTED_RUNS: [u64; 4] = [
     6_642_389_373_067_395_203,
     4_924_814_234_572_306_120,
-    10_339_879_153_554_703_669,
+    9_782_560_774_139_505_226,
     16_384_470_771_253_436_206,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
@@ -290,9 +290,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // quantum mechanic, genetic engineer, Pestilence, Demogorgon, Scorpius);
 // reverting G2's routing in hero_ad_effect restores G1's values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_381_580_242_457_337_375,
-    7_031_292_092_364_112_669,
-    8_050_896_594_858_764_804,
+    1_725_237_242_827_183_309,
+    1_174_934_417_129_028_831,
+    12_793_569_023_783_240_704,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

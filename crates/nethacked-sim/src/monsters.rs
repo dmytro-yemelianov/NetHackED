@@ -4,7 +4,6 @@
 use nethacked_arena::ActorId;
 #[cfg(test)]
 use nethacked_i18n::{monnam, Messages};
-use nethacked_types::{Buc, MonsterSpell};
 #[cfg(test)]
 use nethacked_types::{GazeEffect, GazeType};
 
@@ -65,34 +64,6 @@ impl SimulationWorld {
                     self.done_in_by(&gazer, how, events);
                 }
             }
-        }
-    }
-
-    /// The sim's spellcaster approximation of AT_MAGC (summon skeletons or
-    /// curse one carried item). Returns `true` when the spell did something.
-    pub(crate) fn cast_monster_spell(
-        &mut self,
-        mon: &nethacked_arena::ActorRecord,
-        spell: MonsterSpell,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        self.nomul(); // C castmu: nomul(0) before the spell
-        match spell {
-            MonsterSpell::SummonMonsters => self.summon_skeletons(mon, events),
-            MonsterSpell::CurseItems => {
-                let carried = self.invent();
-                for item_id in carried {
-                    if let Some(item) = self.arena.items.get_mut(item_id) {
-                        if item.buc != Buc::Cursed {
-                            item.buc = Buc::Cursed;
-                            self.pack_is_cursed(events);
-                            return true;
-                        }
-                    }
-                }
-                false
-            }
-            _ => false,
         }
     }
 

@@ -26,10 +26,24 @@ impl SimulationWorld {
         0
     }
 
-    /// C `monster_census(spotted)` (minion.c). Stub (C2): 0.
+    /// C `monster_census(spotted)` (minion.c:40): the monsters on the
+    /// level, or those the hero sees or senses.
     // C: minion.c monster_census
-    pub fn monster_census(&mut self, _spotted: bool) -> i32 {
-        self.entered_stub("monster_census");
-        0
+    pub fn monster_census(&mut self, spotted: bool) -> i32 {
+        let mut count = 0;
+        for mtmp in self.fmon() {
+            if self.deadmonster(mtmp) {
+                continue;
+            }
+            let m = &self.arena.actors[mtmp];
+            if m.mon.isgd && m.coord.x == 0 {
+                continue;
+            }
+            if spotted && !self.canspotmon(m) {
+                continue;
+            }
+            count += 1;
+        }
+        count
     }
 }
