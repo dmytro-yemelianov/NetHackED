@@ -276,19 +276,22 @@ fn replay_calls_reads_the_new_calls_of_the_attacks() {
 
 /// GR9-14: the lines a call changed are the next row's start. Row 28 (a
 /// brown pudding rots the small shield) leaves the hero's pack changed, and the
-/// next row's staged hero has that pack.
+/// next row's staged hero has that pack. A row with a cloak of protection
+/// (`mc=1`) stages it and the kit's cleanup takes it off again: the pack of
+/// that cleanup is the next row's start too (F150).
 #[test]
 fn a_row_starts_from_what_the_rows_before_it_changed() {
     let rows = load_mhitm_table();
     let mut checked = 0;
     for pair in rows.windows(2) {
-        // A cloak of protection is staged and taken off again by the cleanup.
-        if pair[0].mc || pair[1].mc {
+        // A cloak of protection is staged anew by the row that has one.
+        if pair[1].mc {
             continue;
         }
         let lines: Vec<StateLine> = pair[0]
             .changed
             .iter()
+            .chain(&pair[0].cleaned)
             .filter(|l| l.tag == "hero" && l.fields.contains_key("pack"))
             .cloned()
             .collect();
@@ -368,21 +371,26 @@ fn a_timer_only_the_engine_has_is_reported_in_a_trace_of_o7s_kind() {
         .iter()
         .find(|l| l.tag == "sq" && l.words[..2] == ["9", "5"])
         .unwrap();
-    let mut want = sq.fields.clone();
-    want.get_mut("pile").unwrap()[0]
+    let mut bare = sq.clone();
+    bare.fields.get_mut("pile").unwrap()[0]
         .as_object_mut()
         .unwrap()
         .remove("timers");
     let at = Coord::new_unchecked(9, 5);
-    let timers = |w: &nethacked_sim::SimulationWorld| {
-        sq_diff(w, at, &want)
+    let timers = |l: &oracle::Loader| {
+        let want = l.marked(&bare).fields;
+        sq_diff(&w, at, &want)
             .into_iter()
             .any(|d| d.ends_with("timers"))
     };
-    assert!(timers(&w), "the engine's timer is not C's");
-    let _ = oracle::Loader::new(&oracle::load("hit-phys"));
-    assert!(timers(&w), "hit-phys is of O7's kind too");
-    // a trace recorded before O7
-    let _ = oracle::Loader::new(&oracle::load("altar-drop"));
-    assert!(!timers(&w), "an older trace is not compared");
+    // F151: the rule is the loaded trace's: the older trace's loader is made last
+    // and the first loader still compares under its own rule
+    let o7 = oracle::Loader::new(&oracle::load("hit-phys"));
+    let older = oracle::Loader::new(&oracle::load("altar-drop"));
+    assert!(
+        timers(&o7),
+        "hit-phys is of O7's kind: the engine's timer is not C's"
+    );
+    assert!(!timers(&older), "an older trace is not compared");
+    assert!(timers(&o7), "and the first is compared as before");
 }

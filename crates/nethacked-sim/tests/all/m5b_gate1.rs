@@ -1,7 +1,11 @@
 //! Gate 1 of M5b: the traces of the five attack lanes replayed together, and
 //! what the lanes do in one fight. A lane's own test replays its own traces;
-//! here every call of every wave 1 trace is replayed by the function that
-//! ports it, whichever lane recorded the trace.
+//! here the calls of `mattacku`, `hitmu`, `mattackm`, `mdamagem` (every wave 1
+//! trace), `steal` (every wave 1 trace) and `zhitu` (the `ray-*` traces) are
+//! replayed by the function that ports them, whichever lane recorded the
+//! trace. The lanes' own tests replay the rest: `dobuzz` (`ray_tests`),
+//! `erode_obj` and `destroy_items` (`elements_tests`), `thitu` and `m_throw`
+//! (`missile_tests`), `mhitm_knockback` (`missile_tests`, `oracle_attacks`).
 
 #[path = "support/gear.rs"]
 mod gear;
@@ -76,9 +80,9 @@ fn every_attack_call_of_every_wave_one_trace_agrees_up_to_wave_twos_stubs() {
     assert!(calls > 0 && agreed > 0, "{calls} calls, {agreed} agreed");
 }
 
-// C: steal.c steal; zap.c dobuzz
+// C: steal.c steal
 #[test]
-fn the_steals_and_the_rays_of_every_wave_one_trace_agree_with_c() {
+fn the_steals_of_every_wave_one_trace_agree_with_c() {
     let mut steals = 0;
     for name in wave_one_traces() {
         let t = oracle::load(&name);
@@ -93,10 +97,48 @@ fn the_steals_and_the_rays_of_every_wave_one_trace_agree_with_c() {
     assert!(steals > 0);
 }
 
-/// Every function a wave 1 trace calls is replayed by a test: a function that
-/// is not in this list has no replay yet.
+// C: zap.c zhitu
 #[test]
-fn every_function_the_wave_one_traces_call_has_a_replay() {
+fn the_zhitu_of_the_ray_traces_agree_with_c_up_to_the_stubs_it_calls() {
+    let stubs = [
+        "burnarmor",
+        "destroy_items",
+        "erode_obj",
+        "death_inflicted_by",
+    ];
+    let mut agreed = 0;
+    for name in wave_one_traces().iter().filter(|n| n.starts_with("ray-")) {
+        let t = oracle::load(name);
+        let r = replay_calls(&t, "zhitu", |w, a| {
+            let mut events = Vec::new();
+            let at = at(a.int("sx") as usize, a.int("sy") as usize);
+            let fltxt = a.fields["fltxt"].as_str().expect("fltxt");
+            w.zhitu(
+                a.int("type") as i32,
+                a.int("nd") as i32,
+                fltxt,
+                at,
+                &mut events,
+            );
+            CallOutcome::new(CallRet::Void, events)
+        });
+        agreed += r.agreed;
+        assert!(r.differed.is_empty(), "{name}: {}", r.summary());
+        assert!(
+            r.entered.keys().all(|k| stubs.contains(&k.as_str())),
+            "{name}: {}",
+            r.summary()
+        );
+    }
+    assert!(agreed > 0);
+}
+
+/// A list of the functions the traces call, written by hand: each is replayed
+/// by a test of this file or of its lane (the module doc says which). A trace
+/// that calls a function not in the list has no replay named here yet; the list
+/// does not read the tests, so a replay that is deleted does not shorten it.
+#[test]
+fn every_function_the_wave_one_traces_call_is_in_the_hand_written_replay_list() {
     let replayed = [
         "mattacku",
         "hitmu",

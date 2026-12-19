@@ -49,6 +49,11 @@ pub struct MhitmRow {
     pub msgs: Vec<String>,
     /// The state lines that changed in the call.
     pub changed: Vec<StateLine>,
+    /// The hero lines with a pack that the kit's cleanup wrote after the call:
+    /// the pack C's hero holds when the next row is staged (a cloak of
+    /// protection staged for the row is off again). Apart from `changed`, which
+    /// the call's own comparison reads (F150).
+    pub cleaned: Vec<StateLine>,
     /// `mhm` after the call.
     pub mhm: MhitmData,
     before: Loader,
@@ -157,6 +162,7 @@ fn open_row(line: &StateLine, before: Loader) -> MhitmRow {
         draws: Vec::new(),
         msgs: Vec::new(),
         changed: Vec::new(),
+        cleaned: Vec::new(),
         mhm: MhitmData::default(),
         before,
     }
@@ -186,6 +192,7 @@ pub fn load_mhitm_table() -> Vec<MhitmRow> {
 
 fn parse_rows(text: &str) -> Result<Vec<MhitmRow>, String> {
     let mut l = Loader::new(&Trace::default());
+    l.timers = true; // the kit of O7 wrote every row
     let (mut rows, mut part, mut row): (Vec<MhitmRow>, _, Option<MhitmRow>) =
         (Vec::new(), Part::Staging, None);
     for (n, raw) in text.lines().enumerate() {
@@ -230,19 +237,26 @@ fn parse_rows(text: &str) -> Result<Vec<MhitmRow>, String> {
             }
             _ => {
                 let line = StateLine::parse(tag, rest).map_err(at)?;
-                match (&part, row.as_mut()) {
-                    (Part::Call, Some(r)) => {
-                        // The kit's lines are deltas against what it wrote
-                        // last: the next row starts from them (GR9-14).
-                        l.apply(&line);
-                        r.changed.push(line);
-                    }
-                    _ => l.apply(&line),
-                }
+                keep_line(&mut l, &part, row.as_mut(), line);
             }
         }
     }
     Ok(rows)
+}
+
+/// A state line of a row: the loader takes it, and the row keeps the lines of
+/// the call and the cleanup's pack.
+fn keep_line(l: &mut Loader, part: &Part, row: Option<&mut MhitmRow>, line: StateLine) {
+    l.apply(&line);
+    match (part, row) {
+        // The kit's lines are deltas against what it wrote last: the next row
+        // starts from them (GR9-14).
+        (Part::Call, Some(r)) => r.changed.push(line),
+        (Part::Cleanup, Some(r)) if line.tag == "hero" && line.fields.contains_key("pack") => {
+            r.cleaned.push(line);
+        }
+        _ => {}
+    }
 }
 
 /// The compared `mhm` of a call, as the diff names it.
@@ -261,7 +275,6 @@ pub fn replay_mhitm<F>(row: &MhitmRow, mut f: F) -> CallReport
 where
     F: FnMut(&mut SimulationWorld, &MhitmRow) -> (MhitmData, Vec<GameEvent>),
 {
-    super::objects::set_timers_recorded(true);
     let mut expected = row.before.clone();
     let mut touched = Touched::default();
     for line in &row.changed {
