@@ -34,7 +34,9 @@ const RING_COLUMNS: usize = 80;
 /// and a missile's (C `dothrow.c tmiss` before a miss: the line before is
 /// [`Messages::missile_misses`] or, with the target unseen,
 /// [`Messages::missile_misses_unseen`]; `thitmonst` after a hit: the next line is
-/// [`Messages::missile_hits`], or [`Messages::you_kill`] after a lethal one).
+/// [`Messages::missile_hits`], or [`Messages::you_kill`] after a lethal one),
+/// and a blow that said its own line before (C `hittxt`: the line before is
+/// [`Messages::boomerang_splinters`]).
 /// `DoorToggled` Open / Closed prints "The door opens." / "The door closes."
 /// (C: `lock.c:906`, `:1040`); a broken door prints nothing here (the kick
 /// says its own line). Level changes and every other event print nothing.
@@ -95,7 +97,15 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
                 || (*lethal
                     && [false, true]
                         .iter()
-                        .any(|d| is(next, Messages::you_kill(*d, SENT_B, loc))));
+                        .any(|d| is(next, Messages::you_kill(*d, SENT_B, loc))))
+                // a line that set C's hittxt, which hmon_hitmon_msg_hit then
+                // leaves alone (uhitm.c:913, :1642)
+                || [false, true].iter().any(|m| {
+                    is(
+                        around.prev,
+                        Messages::boomerang_splinters(SENT_B, *m, missile, loc),
+                    )
+                });
             (!paired).then(|| Messages::tui_hit(*damage, *lethal, loc))
         }
         GameEvent::AttackMissed { .. } => {
@@ -327,6 +337,14 @@ mod tests {
                 for (event, text) in lines {
                     let said = GameEvent::LogMessage { text: text.clone() };
                     assert_eq!(messages_for(&[event, said], loc), [text]);
+                }
+                // C uhitm.c:913: the splinters set hittxt, and the blow is
+                // that one line
+                for more in [false, true] {
+                    let boomerang = ObjView::plain("boomerang", 1);
+                    let text = Messages::boomerang_splinters(&whom, more, &boomerang, loc);
+                    let said = GameEvent::LogMessage { text: text.clone() };
+                    assert_eq!(messages_for(&[said, hit(false)], loc), [text]);
                 }
             }
         }
