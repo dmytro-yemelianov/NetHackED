@@ -107,7 +107,7 @@ impl SimulationWorld {
             (def.x as isize - agr.x as isize).signum(),
             (def.y as isize - agr.y as isize).signum(),
         );
-        if !self.knockback_can_move(u_def, def, agr, (dx, dy)) {
+        if !self.knockback_can_move((u_agr, u_def), def, agr, (dx, dy)) {
             return false;
         }
         if !self.knockback_qualifies((magr, mdef), wep, *hitflags) {
@@ -157,11 +157,13 @@ impl SimulationWorld {
     }
 
     /// Whether the first step of the knockback is allowed: C `test_move`
-    /// for the hero, its subset for a monster.
+    /// for the hero, its subset for a monster. The door test reads C's
+    /// `magr->mx, my`, which stay 0 for the hero (uhitm.c:5302-5305), so she
+    /// never knocks a monster out of an intact doorway.
     // C: uhitm.c mhitm_knockback
     fn knockback_can_move(
         &self,
-        u_def: bool,
+        (u_agr, u_def): (bool, bool),
         def: Coord,
         agr: Coord,
         (dx, dy): (isize, isize),
@@ -175,7 +177,12 @@ impl SimulationWorld {
         };
         let door = matches!(self.level.get_tile(def), Tile::Door { .. });
         let doorless = self.doorless_door(def);
-        !(door && def.x != agr.x && def.y != agr.y && !doorless)
+        let m_at = if u_agr {
+            Coord::new_unchecked(0, 0)
+        } else {
+            agr
+        };
+        !(door && def.x != m_at.x && def.y != m_at.y && !doorless)
     }
 
     /// C `doorless_door(x, y)`: a broken door or an empty doorway.

@@ -21,7 +21,7 @@ use nethacked_sim::mgear::NO_WEAPON_WANTED;
 use nethacked_sim::mon_types::MAttk;
 use nethacked_sim::oracle::{self, replay_calls, CallArgs, CallOutcome, CallRet, TraceEvent};
 use nethacked_sim::{Buc, SimulationWorld};
-use nethacked_types::{Attack, AttackType, Coord};
+use nethacked_types::{Attack, AttackType, Coord, DoorState, Tile};
 use rand::SeedableRng;
 use walk::at;
 
@@ -452,6 +452,40 @@ fn knockback_moves_the_hero_one_square() {
         "{lines:?}"
     );
     assert_eq!(w.hero.afflictions.transient.stunned, 0);
+}
+
+/// The hero's blow at a newt east of her that stands in a doorway of `state`.
+fn hero_blow_in_doorway(state: DoorState, draws: &[(&str, i64, i64)]) -> (bool, Vec<String>) {
+    let mut w = walk::room();
+    let (giant, blow) = giant(&mut w);
+    let door = w.arena.actors[giant].coord;
+    w.arena.actors.remove(giant);
+    let newt = foe(&mut w, "newt", door);
+    let tile = Tile::Door {
+        state,
+        trapped: false,
+    };
+    w.level.set_tile(door, tile);
+    gear::tape(&mut w, draws);
+    let (pid, mut hitflags, mut moved) = (w.player_id, MAttk::HIT, false);
+    let lines = gear::said(&mut w, |w, e| {
+        moved = w.mhitm_knockback(pid, newt, &blow, &mut hitflags, false, e);
+    });
+    assert_eq!(w.tape_left(), 0, "{lines:?}");
+    assert_eq!(w.arena.actors[newt].coord == door, !moved);
+    (moved, lines)
+}
+
+// C: uhitm.c mhitm_knockback (uhitm.c:5302-5305: magr->mx, my are 0 for the hero)
+#[test]
+fn the_hero_never_knocks_a_monster_out_of_an_intact_doorway() {
+    let (moved, lines) = hero_blow_in_doorway(DoorState::Open, &[("rn2", 3, 1), ("rn2", 6, 0)]);
+    assert!(!moved && lines.is_empty(), "{lines:?}");
+    // an empty doorway does not hold it: the blow goes on to its draws
+    let on = [("rn2", 2, 1), ("rn2", 2, 1), ("rn2", 4, 1)];
+    let draws = [&[("rn2", 3, 1), ("rn2", 6, 0)][..], &on].concat();
+    let (moved, lines) = hero_blow_in_doorway(DoorState::NoDoor, &draws);
+    assert!(moved, "{lines:?}");
 }
 
 // C: uhitm.c m_is_steadfast (a loadstone), mhitm_knockback
