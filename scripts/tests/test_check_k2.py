@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Tests for K2's checks on scratch trees: check-markers-owned, check-hear-lines, check-oracle-fields.
+Each has one passing and one failing case."""
+import importlib.util
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+S = Path(__file__).resolve().parents[1]
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), S / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class Tree(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, True)
+
+    def put(self, rel, text):
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+
+
+class Markers(Tree):
+    def git(self, *a):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=self.root, check=True, capture_output=True)
+
+    def setUp(self):
+        super().setUp()
+        self.put("docs/superpowers/plans/2026-12-19-m5b-x.md", "### Task S9: repairs\n")
+        self.put("crates/a/src/lib.rs", "// not modelled: old (no owner)\nfn a() {}\n")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "base")
+
+    def run_check(self, baseline):
+        self.put("scripts/b.txt", f"{baseline}\n")
+        return load("check-markers-owned").find(self.root, base="HEAD"), load("check-markers-owned")
+
+    def test_passing_owned_marker_and_old_unowned(self):
+        self.put("crates/a/src/lib.rs", "// not modelled: old (no owner)\nfn a() {}\n// not modelled: x (S9)\n// not ported: y\n// the owner is M6\n")
+        (new, total, _), _ = self.run_check(1)
+        self.assertEqual((new, total), ([], 1))
+
+    def test_failing_added_marker_without_owner(self):
+        self.put("crates/a/src/lib.rs", "// not modelled: old (no owner)\nfn a() {}\n// not ported: new one\n")
+        (new, total, _), _ = self.run_check(1)
+        self.assertEqual(new, [("crates/a/src/lib.rs", 3)])
+        self.assertEqual(total, 2)  # and the count grew past the baseline of 1
+
+
+class Hear(Tree):
+    I18N = 'pub fn faint(l: Locale) -> &\'static str { match l { Locale::En => "You hear a faint noise.", _ => "x" } }\n'
+
+    def test_passing(self):
+        self.put("crates/nethacked-i18n/src/a.rs", self.I18N)
+        self.put("crates/nethacked-sim/src/b.rs", "fn ok(&self) { if self.deaf() && !self.unaware() { return; } Messages::faint(l); }\nfn ok2(&self) { self.you_hear(); Messages::faint(l); }\n")
+        self.assertEqual(load("check-hear-lines").find(self.root), [])
+
+    def test_failing(self):
+        self.put("crates/nethacked-i18n/src/a.rs", self.I18N)
+        self.put("crates/nethacked-sim/src/b.rs", "fn bad(&self) { Messages::faint(l); }\n")
+        self.assertEqual(load("check-hear-lines").find(self.root), [("crates/nethacked-sim/src/b.rs", 1, "bad", "faint")])
+
+
+class Fields(Tree):
+    H = '#define X\nstatic void\norc_hero_text(OSB *b)\n{\n    osb_f(b, "hero x=%d multi=%d "\n "ulevel=%d", 1, 2, 3);\n    osb_put(b, " multi_reason=");\n}\n'
+    M = '\nstatic void\norc_mon_text(OSB *b)\n{\n    osb_f(b, "mon %u mnum=%d", 1, 2);\n    MF(mburied);\n}\n'
+
+    def build(self, hero_rs, mon_rs):
+        self.put("docs/superpowers/plans/2026-12-19-m5b-x.md", "### Task S9: r\n")
+        self.put("scripts/oracle/oraclestate.h", self.H + self.M)
+        self.put("crates/nethacked-sim/src/oracle/hero.rs", hero_rs)
+        self.put("crates/nethacked-sim/src/oracle/hero_state.rs", 'const HELD: [&str; 1] = [\n    "multi_reason",\n];\n')
+        self.put("crates/nethacked-sim/src/oracle/mon_fields.rs", mon_rs)
+        return [(a, b) for a, b, _ in load("check-oracle-fields").find(self.root)]
+
+    NUMS = 'const NUMS: [(&str, Get, Set); 2] = [\n    ("x", a, b),\n    ("multi", a, b),\n];\nconst NUMS2: [(&str, Get, Set); 1] = [\n    ("ulevel", a, b),\n];\n'
+    SK = "const SKIPPED_HERO_FIELDS: [&str; 0] = [\n];\nconst SKIPPED_HERO_FLAGS: [&str; 0] = [\n];\n"
+
+    def test_passing(self):
+        found = self.build(self.NUMS + self.SK, 'const SKIPPED_MON_FIELDS: [&str; 1] = [\n    // buried monsters, M6\n    "mburied",\n];\n')
+        self.assertEqual(found, [])
+
+    def test_failing(self):
+        loop = "fn f() { if [\"multi\"].contains(field) {\n continue;\n } }\n"
+        found = self.build(self.NUMS + loop + self.SK, 'const SKIPPED_MON_FIELDS: [&str; 1] = [\n    // nobody reads it\n    "mburied",\n];\n')
+        self.assertEqual(found, [("hero", "multi"), ("mon", "mburied")])
+
+
+if __name__ == "__main__":
+    unittest.main()

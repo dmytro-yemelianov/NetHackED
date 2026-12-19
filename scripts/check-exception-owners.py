@@ -28,6 +28,11 @@ LAST_FIELD = re.compile(r",\s*" + STRING + r"\s*,?\s*\)")
 ARM = re.compile(r"=>\s*(?:Some\(\s*)?" + STRING)
 CARD_REF = re.compile(r"\bcard ([A-Z]\d+)\b|\b([A-Z]\d+)(?:'s\b| \()")
 TASK = re.compile(r"^### Task ([A-Za-z0-9-]+):", re.M)
+OWNER = re.compile(r"\b(?:F\d+|GR\d+(?:-\d+)?|T\d+|M5c|M[678])\b")
+FILTER_FN = re.compile(r"\bfn (\w+)\s*(?:<[^>]*>)?\(([^{;]*?)\)\s*->\s*(bool|Option<&'static str>)\s*\{", re.S)
+FILTER_NAMES = {"known_gap", "purse", "excuse"}
+SOME = re.compile(r"\bSome\(\s*" + STRING + r"\s*\)", re.S)
+ARM_START = re.compile(r"=>(?!\s*false\b)|^\s*(?:\|\||if\b|else if\b|return\b)")
 
 
 def reasons(path):
@@ -39,6 +44,80 @@ def reasons(path):
             reason = re.sub(r"\\\n\s*", "", m.group(1)).replace("\\\"", '"')
             out.append((text.count("\n", 0, m.start(1)) + 1, " ".join(reason.split())))
     return sorted(set(out))
+
+
+def fn_body(text, start):
+    """The text between the braces of the function whose `{` is at START."""
+    depth, i = 0, start
+    plain = re.sub(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)\'', lambda m: "_" * len(m.group(0)), text)
+    while i < len(text):
+        depth += (plain[i] == "{") - (plain[i] == "}")
+        i += 1
+        if depth == 0:
+            break
+    return text[start + 1:i - 1]
+
+
+def doc_above(lines, idx):
+    """The contiguous comment lines right above line IDX (0-based)."""
+    out = []
+    while idx > 0 and lines[idx - 1].lstrip().startswith("//"):
+        idx -= 1
+        out.append(lines[idx])
+    return " ".join(reversed(out))
+
+
+def top_level_split(expr, sep):
+    parts, depth, cur, i = [], 0, "", 0
+    while i < len(expr):
+        if expr.startswith(sep, i) and depth == 0:
+            parts.append(cur)
+            cur, i = "", i + len(sep)
+            continue
+        depth += expr[i] in "([{"
+        depth -= expr[i] in ")]}"
+        cur += expr[i]
+        i += 1
+    return parts + [cur]
+
+
+def arms_unowned(body, doc, owned):
+    """Does an arm of a bool filter name no owner? Arms: match arms (but `=> false`), `||` clauses, `if` and `return` lines."""
+    lines = body.split("\n")
+    starts = [i for i, ln in enumerate(lines) if ARM_START.search(re.sub(r'"(?:[^"\\]|\\.)*"', '""', ln.split("//")[0]))]
+    if not starts:
+        clauses = [c for c in top_level_split(re.sub(r"//[^\n]*", "", body), "||") if c.strip()]
+        return len(clauses) > 1 or not owned(body + " " + doc)
+    bounds = starts + [len(lines)]
+    for k, st in enumerate(starts):
+        chunk = " ".join(lines[st:bounds[k + 1]]) + " " + doc_above(lines, st) + (doc if len(starts) == 1 else "")
+        if not owned(chunk):
+            return True
+    return False
+
+
+def filters(path, cards):
+    """[(line, reason)] of the filter functions of one test file: a reason a filter returns without an owner,
+    and a bool filter with an arm that has no owner comment."""
+    text = path.read_text()
+    out = []
+    owned = lambda t: bool(OWNER.search(t)) or any(c in cards for c in re.findall(r"\b[A-Z]\d+\b", t))
+    for m in FILTER_FN.finditer(text):
+        name, params, ret = m.groups()
+        if not (re.search(r"\bDiff\b|CallDiff|TurnDiff", params) or name in FILTER_NAMES):
+            continue
+        line = text.count("\n", 0, m.start()) + 1
+        body = fn_body(text, m.end() - 1)
+        if ret == "bool":
+            doc = doc_above(text.split("\n"), line - 1)
+            if arms_unowned(body, doc, owned):
+                out.append((line, f"filter fn {name}: an arm has no owner comment"))
+        else:
+            for sm in SOME.finditer(body):
+                reason = " ".join(re.sub(r"\\\n\s*", "", sm.group(1)).replace('\\"', '"').split())
+                if not owned(reason):
+                    out.append((text.count("\n", 0, m.end() + sm.start()) + 1, reason))
+    return out
 
 
 def cards_of(plan_text):
@@ -74,6 +153,8 @@ def find(root, plan=None):
         for line, reason in reasons(p):
             for why in problems(reason, cards, functions, milestone):
                 found.append((str(p.relative_to(root)), line, reason, why))
+        for line, reason in filters(p, cards):
+            found.append((str(p.relative_to(root)), line, reason, "a filter returns no owner (an F, GR or T row, a card, M5c to M8)"))
     return found
 
 

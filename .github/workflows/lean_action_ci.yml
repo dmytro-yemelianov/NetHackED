@@ -27,6 +27,9 @@ jobs:
       - run: python3 scripts/find-data-copies.py --check
       - run: python3 scripts/find-name-tests.py --check
       - run: python3 scripts/check-exception-owners.py --check
+      - run: python3 scripts/check-markers-owned.py --check
+      - run: python3 scripts/check-hear-lines.py --check
+      - run: python3 scripts/check-oracle-fields.py --check
 
   test-weakening:
     name: test weakening
