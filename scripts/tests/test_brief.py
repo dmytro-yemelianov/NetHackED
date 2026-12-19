@@ -205,6 +205,21 @@ class PartsTests(unittest.TestCase):
         self.assertIn("asked by hand", r.stdout)
         self.assertNotIn("nobody asked", r.stdout)
 
+    def test_a_card_of_a_wave_gets_the_wave_preamble_and_no_other(self):
+        text = ("# M5b plan\n\n## Global Constraints\n\nrules\n\n## Wave 1\n\nwave one shares a.rs\n\n"
+                "### Task S1: Monsters (Opus, lane `monsters`)\n\n**Files:** `crates/nethacked-sim/src/a.rs`.\n\n- [ ] do it\n\n"
+                "## Wave 2\n\nwave two shares b.rs\n\n### Task S2: More (Opus, lane `more`)\n\n- [ ] do more\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = Path(tmp) / "2026-12-13-m5b-monsters.md"
+            plan.write_text(text)
+            r = subprocess.run([sys.executable, str(BRIEF), "--plan", str(plan), "--card", "S1", "--lane", "monsters",
+                                "--model", "opus", "--base", "abc"], capture_output=True, text=True, cwd=REPO,
+                               env=dict(os.environ, HOME=tmp))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("The preamble of Wave 1", r.stdout)
+        self.assertIn("wave one shares a.rs", r.stdout)
+        self.assertNotIn("wave two shares b.rs", r.stdout)
+
     def test_a_plan_name_without_a_milestone_says_how_it_should_look(self):
         with tempfile.TemporaryDirectory() as tmp:
             r = self.run_brief(tmp, "monsters.md")

@@ -131,6 +131,24 @@ def find_cards(lines, hs, cards):
     return out
 
 
+def wave_preambles(lines, hs, cards):
+    """The text between a `## Wave` heading and its first `###` heading, once per wave the cards sit in.
+
+    A wave's preamble settles what its lanes share (files, state, moves at the gate), so every card of it needs it."""
+    out = {}
+    for pos, (_, level, text) in enumerate(hs):
+        if level != 3 or not text.startswith("Task ") or not any(c in task_ids(text) for c in cards):
+            continue
+        wave = next((p for p in range(pos - 1, -1, -1) if hs[p][1] <= 2), None)
+        if wave is None or not hs[wave][2].startswith("Wave"):
+            continue
+        start = hs[wave][0]
+        body = "\n".join(lines[start + 1:hs[wave + 1][0]]).strip()
+        if body:
+            out.setdefault(hs[wave][2], body)
+    return out
+
+
 def batch_name(lines, cards, lane):
     for line in lines:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -322,6 +340,9 @@ def main():
     for src, src_hs, titles in ((flow, headings(flow), WORKER_SECTIONS), (lines, hs, SECTIONS)):
         for text in filter(None, (inlined(src, src_hs, s) for s in titles)):
             w(text + "\n")
+    for wave, text in wave_preambles(lines, hs, cards).items():
+        w(f"The preamble of {wave}, which binds every lane of it:\n")
+        w(text + "\n")
     w("The full text of your cards:\n")
     for c in dict.fromkeys(card_text[c] for c in cards):
         w(c + "\n")
