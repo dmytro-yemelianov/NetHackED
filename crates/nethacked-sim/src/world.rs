@@ -1251,7 +1251,7 @@ impl SimulationWorld {
     }
 
     /// Make hero sick (AD_DISE).
-    pub(crate) fn make_sick(&mut self, _dmg: u32, events: &mut Vec<GameEvent>) {
+    pub(crate) fn hero_make_sick(&mut self, _dmg: u32, events: &mut Vec<GameEvent>) {
         say(events, "You feel deathly sick.");
     }
 
