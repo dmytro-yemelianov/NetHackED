@@ -5,6 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::{create_monster_record, MonsterSpeciesId};
 use nethacked_sim::attack_state::PlnMsg;
 use nethacked_sim::mhitm_ad::MhitmData;
+use nethacked_sim::mon_types::MAttk;
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Attack, AttackType, Coord, DamageType as D};
 #[allow(dead_code)]
@@ -69,7 +70,6 @@ fn every_damage_type_reaches_its_handler() {
     let a = spawn(&mut w, Coord::new_unchecked(10, 10));
     let b = spawn(&mut w, Coord::new_unchecked(11, 10));
     let table = [
-        (D::Phys, "mhitm_ad_phys"),
         (D::Fire, "mhitm_ad_fire"),
         (D::Cold, "mhitm_ad_cold"),
         (D::Elec, "mhitm_ad_elec"),
@@ -128,6 +128,21 @@ fn every_damage_type_reaches_its_handler() {
         assert_eq!(w.take_entered_stubs(), [name], "{ad:?}");
         assert_eq!(mhm.damage, 7, "{ad:?}: a monster defender keeps its damage");
     }
+    // H1 ported mhitm_ad_phys: a bare claw on a monster keeps its damage
+    w.take_entered_stubs();
+    let claw = Attack {
+        at: AttackType::Claw,
+        ad: D::Phys,
+        n: 1,
+        d: 4,
+    };
+    let mut mhm = MhitmData {
+        damage: 7,
+        ..Default::default()
+    };
+    w.mhitm_adtyping(a, &claw, b, &mut mhm, &mut Vec::new());
+    assert!(w.take_entered_stubs().is_empty());
+    assert_eq!(mhm.damage, 7);
     // C's default: no handler, damage 0
     for ad in [
         D::Clerical,
@@ -155,7 +170,7 @@ fn every_damage_type_reaches_its_handler() {
 }
 
 #[test]
-fn a_handler_stub_keeps_todays_damage_on_the_hero() {
+fn a_bare_claw_on_the_hero_keeps_its_damage_and_hits() {
     let mut w = world();
     let a = spawn(&mut w, Coord::new_unchecked(10, 10));
     let hero = w.player_id;
@@ -171,8 +186,9 @@ fn a_handler_stub_keeps_todays_damage_on_the_hero() {
     };
     w.take_entered_stubs();
     w.mhitm_adtyping(a, &attack, hero, &mut mhm, &mut Vec::new());
-    assert_eq!(w.take_entered_stubs(), ["mhitm_ad_phys"]);
+    assert!(w.take_entered_stubs().is_empty(), "H1 ported mhitm_ad_phys");
     assert_eq!((mhm.damage, mhm.done), (5, false));
+    assert!(mhm.hitflags.contains(MAttk::HIT));
 }
 
 #[test]

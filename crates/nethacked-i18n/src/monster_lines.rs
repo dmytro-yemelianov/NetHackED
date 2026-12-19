@@ -18,7 +18,7 @@ pub use create::Near;
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub use fight::{Futile, MimicLook};
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
-pub use hit::{HitVerb, Smile, SwingVerb};
+pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, Smile, SwingVerb, WildMiss};
 pub use meal::{Fading, MealGift, MealSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

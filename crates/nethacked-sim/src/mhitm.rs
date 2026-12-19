@@ -1,5 +1,8 @@
 //! The monsters' attacks on each other that H2 ports (C mhitm.c, explode.c `explmm`). X1 wrote the seams; H2 fills them.
+//! H1 ports `failed_grab` and `rustm`, which `mhitu.c` calls too.
 #![allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
+
+mod grab;
 
 use crate::events::GameEvent;
 use crate::mon_types::MAttk;

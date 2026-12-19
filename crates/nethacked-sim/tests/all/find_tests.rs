@@ -56,7 +56,7 @@ const STOPS: [(&str, usize, &str); 4] = [
     (
         "walk-unseen-bump",
         1,
-        "hitmu of the jackal she felt (mattacku, M5b)",
+        "mhitm_knockback of the jackal she felt, M1's stub (hitmu's damage agrees, F106)",
     ),
     (
         "pet-swap",

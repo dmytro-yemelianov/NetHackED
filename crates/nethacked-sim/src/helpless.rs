@@ -25,6 +25,8 @@ pub enum NoMoveMsg {
     /// do_wear.c armoroff: "You finish taking off your %s." (the armor's
     /// simple name, read from the dressing when the line is said).
     FinishTakingOff,
+    /// mhitu.c mattacku: "The combat suddenly awakens you."
+    CombatAwakens,
 }
 
 impl NoMoveMsg {
@@ -34,6 +36,7 @@ impl NoMoveMsg {
             NoMoveMsg::RegainConsciousness => Messages::regain_consciousness(locale),
             NoMoveMsg::Silent | NoMoveMsg::FinishTakingOff => "",
             NoMoveMsg::FinishDressing => Messages::finish_dressing(locale),
+            NoMoveMsg::CombatAwakens => Messages::combat_awakens(locale),
         }
     }
 }

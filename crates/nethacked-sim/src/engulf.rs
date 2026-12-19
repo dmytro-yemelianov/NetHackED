@@ -48,8 +48,9 @@ impl SimulationWorld {
         MAttk::MISS
     }
 
-    /// C `passiveum(olddata, mon, mattk)` (uhitm.c). Stub (E1): a miss.
-    // C: uhitm.c passiveum
+    /// C `passiveum(olddata, mon, mattk)` (mhitu.c). Stub (E1): a hit, as
+    /// C answers for a form with no passive attack (mhitu.c:2448-2449).
+    // C: mhitu.c passiveum
     pub fn passiveum(
         &mut self,
         _olddata: Option<Mndx>,
@@ -58,7 +59,7 @@ impl SimulationWorld {
         _events: &mut Vec<GameEvent>,
     ) -> MAttk {
         self.entered_stub("passiveum");
-        MAttk::MISS
+        MAttk::HIT
     }
 
     /// C `passivemm(magr, mdef, mhitb, mdead, mwep)` (mhitm.c). Stub (E1): a miss.

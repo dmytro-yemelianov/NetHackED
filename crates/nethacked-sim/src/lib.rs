@@ -46,7 +46,6 @@ pub mod mon_types;
 pub mod monmove;
 mod monnam;
 mod monster_generation;
-mod monster_turn;
 pub mod monsters;
 pub mod moveloop;
 pub mod mtrap;

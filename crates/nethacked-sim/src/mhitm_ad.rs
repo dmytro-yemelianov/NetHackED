@@ -93,8 +93,9 @@ impl SimulationWorld {
         }
     }
 
-    /// What every handler stub does until its card fills it: on the hero, today's `hero_ad_effect`
-    /// of the type (its damage in `mhm.damage`, its `attacker_done` in `mhm.done`); on a monster, nothing.
+    /// What every handler stub does until its card fills it: on the hero, C's `hitmsg` where the
+    /// handler opens with it, then today's `hero_ad_effect` of the type (its damage in
+    /// `mhm.damage`, its `attacker_done` in `mhm.done`); on a monster, nothing.
     pub(crate) fn todays_handler(
         &mut self,
         magr: ActorId,
@@ -108,6 +109,25 @@ impl SimulationWorld {
         };
         if mdef != self.player_id {
             return;
+        }
+        // the handlers whose C mhitu branch has its own lines (uhitm.c)
+        let own_lines = matches!(
+            mattk.ad,
+            D::Blind
+                | D::Wrap
+                | D::Famine
+                | D::Pestilence
+                | D::Death
+                | D::Hallucinate
+                | D::Legs
+                | D::Digest
+                | D::Seduce
+                | D::SeduceSex
+                | D::StealItem
+                | D::Heal
+        );
+        if !own_lines {
+            self.hitmsg(magr, mattk, None, events); // C: uhitm.c mhitm_ad_*
         }
         let dmg = mhm.damage.max(0) as u32;
         let effect = self.hero_ad_effect(&attacker, magr, mattk, dmg, events);

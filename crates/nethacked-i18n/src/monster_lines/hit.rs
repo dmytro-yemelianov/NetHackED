@@ -8,6 +8,9 @@ use crate::grammar::s_suffix;
 use crate::monnam::{monnam_cap, MonsterView};
 use crate::Messages;
 
+mod mhitu;
+pub use mhitu::{GrabTarget, HiddenUnder, Lunge, WildMiss};
+
 /// C `hitmsg`'s verb of the attack (mhitu.c:43-71), by `aatyp`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HitVerb {

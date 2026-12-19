@@ -11,7 +11,7 @@
 //! enhance_weapon_skill`, `add_skills_to_menu`, `show_skills`; `windows.c
 //! dump_add_menu`; `u_init.c Valkyrie[]`, `Skill_V[]`.
 
-use nethacked_agent::messages::messages_for;
+use nethacked_agent::messages::{messages_for, step_messages};
 use nethacked_agent::{AgentSession, Answer, Command, MenuItem, Prompt, PromptKind, Reply};
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::Reply as EngineReply;
@@ -485,9 +485,10 @@ fn a_count_prefix_limits_the_volley_after_fire_assist() {
 /// before a prompt.
 fn said_by(w: &SimulationWorld, actions: &[ActionAst]) -> String {
     let mut twin = w.clone();
-    let lines = actions
-        .iter()
-        .flat_map(|a| messages_for(&twin.step_player_action(a.clone()), Locale::En));
+    let lines = actions.iter().flat_map(|a| {
+        let events = twin.step_player_action(a.clone());
+        step_messages(&events, twin.player_id, Locale::En)
+    });
     lines.map(|l| format!("{l}  ")).collect()
 }
 

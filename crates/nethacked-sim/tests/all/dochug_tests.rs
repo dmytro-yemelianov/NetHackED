@@ -402,8 +402,9 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                "thrwmu" | "m_throw" | "hitmu" | "mattacku" | "gazemu" | "passive"
-                | "mhitm_knockback" => "mattacku and the hero's blow (M5b)",
+                "thrwmu" | "m_throw" | "gazemu" | "passive" | "mhitm_knockback" => {
+                    "the stubs of mattacku and the hero's blow (M5b)"
+                }
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns
@@ -418,8 +419,6 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
         DiffKind::Message if text.contains("You see here") => {
             Some("look_here of a hero who steps on objects (gap of gate 2)")
         }
-        // the stub mattacku's blow says "misses wizard."; C's mattacku, "misses!"
-        DiffKind::Message if text.contains(" misses") => Some("the lines of mattacku (M5b)"),
         DiffKind::Message if text.contains(" wields ") => Some("mon_wield_item of thrwmu (M5b)"),
         DiffKind::Mon if text.contains("weapon_check") => Some("mon_wield_item of mattacku (M5b)"),
         _ => None,

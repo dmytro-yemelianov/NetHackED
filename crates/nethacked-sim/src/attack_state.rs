@@ -35,6 +35,18 @@ pub enum PlnMsg {
     MonTakesOffItem,
 }
 
+/// Where an attack sits, as C's pointer into `mattk[]` names it: the form
+/// whose attacks hold it (an index into the ruleset's monsters) and its slot.
+/// After a change of form, the new form's slot is never the one after the
+/// last (mhitu.c:73-80).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AttackSlot {
+    /// The form, a `Mndx`.
+    pub form: usize,
+    /// The index into that form's attacks.
+    pub slot: usize,
+}
+
 /// C `struct musable` (hack.h:670), the `gm.m` of decl.h:634: what a monster
 /// found to use. A `has_*` of 0 is no capability; otherwise a `MUSE_*` value.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -100,8 +112,12 @@ pub struct AttackGlobals {
     pub last_msg: PlnMsg,
     /// C `gh.hitmsg_mid` (decl.h:457): the `m_id` of the monster whose hit `hitmsg` last told.
     pub hitmsg_mid: u32,
-    /// C `gh.hitmsg_prev` (decl.h:458), a pointer into the monster's attacks: the slot and its `aatyp`.
-    pub hitmsg_prev: Option<(usize, AttackType)>,
+    /// C `gh.hitmsg_prev` (decl.h:458), a pointer into the monster's attacks: its form and slot, and its `aatyp`.
+    pub hitmsg_prev: Option<(AttackSlot, AttackType)>,
+    /// C `mattk` as `mattacku` hands it on (mhitu.c:786): the form and slot of
+    /// the attack under way, `None` for the copy `getmattk` makes or outside
+    /// `mattacku`. `hitmsg` reads it when its caller passes no slot.
+    pub hitmsg_cur: Option<AttackSlot>,
     /// C `gv.vis` (decl.h:1000): set by `mattackm` (mhitm.c:358), read by `mhitm_mgc_atk_negated`.
     pub vis: bool,
     /// C `gs.skipdrin` (decl.h:876): a mind flayer against a headless target.

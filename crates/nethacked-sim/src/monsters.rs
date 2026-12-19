@@ -1,12 +1,15 @@
 //! Tactical monster abilities (Dragon Breath, Gaze, Spellcasting) and pet
-//! feeding. The monster action phase is in `monster_turn.rs`.
+//! feeding. A monster's attacks on the hero are in `mhitu/`.
 
 use nethacked_arena::ActorId;
-use nethacked_i18n::{monnam, Messages};
+#[cfg(test)]
+use nethacked_i18n::monnam;
+use nethacked_i18n::Messages;
 use nethacked_types::{
-    Attack, BreathType, Buc, Coord, DamageType, GazeEffect, GazeType, MonsterSpell, Tile, BOLT_LIM,
-    COLNO, ROWNO,
+    Attack, BreathType, Buc, Coord, DamageType, MonsterSpell, Tile, BOLT_LIM, COLNO, ROWNO,
 };
+#[cfg(test)]
+use nethacked_types::{GazeEffect, GazeType};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -40,6 +43,7 @@ impl SimulationWorld {
         true
     }
 
+    #[cfg(test)] // the game reaches it through mattacku now (H1)
     /// The ranged part of C `mattacku` for a monster with an AT_BREA attack.
     ///
     /// C `dochug` calls `mattacku` when the hero is `inrange`
@@ -114,6 +118,7 @@ impl SimulationWorld {
         true
     }
 
+    #[cfg(test)] // the game reaches it through mattacku now (H1)
     /// Medusa's gaze at the hero (C `m_respond_medusa` -> `gazemu`; the sim
     /// keeps its 30/8-damage approximation, see Known divergences). Damage
     /// goes through [`SimulationWorld::damage_hero`] (C `losehp`).

@@ -39,7 +39,9 @@ pub use monster_lines::{
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
-pub use monster_lines::{Futile, HitVerb, MimicLook, Smile, SwingVerb};
+pub use monster_lines::{
+    Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, Smile, SwingVerb, WildMiss,
+};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

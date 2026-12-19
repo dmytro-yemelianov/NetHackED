@@ -12,6 +12,7 @@ use nethacked_data::{item_skill_id, objclass_of, ItemKindId as K, Prop};
 use nethacked_i18n::{HitVerb, Messages, Smile, SwingVerb};
 use nethacked_types::{Attack, AttackType, Buc, DamageType, Skill};
 
+use crate::attack_state::AttackSlot;
 use crate::end::EndHow;
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
@@ -60,8 +61,9 @@ impl SimulationWorld {
     /// C `hitmsg(mtmp, mattk)`: the line of a monster's hit on the hero; a
     /// seducer that is neither cancelled nor tired smiles instead. `slot` is
     /// where `mattk` sits in the monster's attacks (C's pointer into
-    /// `mattk[]`), `None` for one that `getmattk` copied into its buffer:
-    /// that one is never the slot after the last one.
+    /// `mattk[]`) in its current form; `None` takes the attack `mattacku`
+    /// has under way (`hitmsg_cur`), which is `None` for one that `getmattk`
+    /// copied into its buffer: that one is never the slot after the last one.
     // C: mhitu.c hitmsg
     pub fn hitmsg(
         &mut self,
@@ -70,6 +72,10 @@ impl SimulationWorld {
         slot: Option<usize>,
         events: &mut Vec<GameEvent>,
     ) {
+        let here = match slot {
+            Some(slot) => self.monsndx(mtmp).map(|form| AttackSlot { form, slot }),
+            None => self.attack.hitmsg_cur,
+        };
         let view = self.monster_view(mtmp);
         let compat = self.could_seduce(mtmp, self.player_id, Some(mattk));
         let m = &self.arena.actors[mtmp];
@@ -90,17 +96,19 @@ impl SimulationWorld {
                 mattk.at == AttackType::Kick && self.youmonst_data().is_some_and(thick_skinned);
             // if a monster hits more than once with similar attack, say so
             let again = self.attack.hitmsg_mid == m_id
-                && self
-                    .attack
-                    .hitmsg_prev
-                    .is_some_and(|(prev, prev_at)| slot == Some(prev + 1) && mattk.at == prev_at);
+                && self.attack.hitmsg_prev.is_some_and(|(prev, prev_at)| {
+                    here == Some(AttackSlot {
+                        slot: prev.slot + 1,
+                        ..prev
+                    }) && mattk.at == prev_at
+                });
             say(
                 events,
                 &Messages::monster_hits(&view, verb, again, thick, self.locale),
             );
         }
         self.attack.hitmsg_mid = m_id;
-        self.attack.hitmsg_prev = slot.map(|i| (i, mattk.at));
+        self.attack.hitmsg_prev = here.map(|h| (h, mattk.at));
     }
 
     /// C `mswings_verb(mwep, bash)`: how a monster strikes with `mwep`; a

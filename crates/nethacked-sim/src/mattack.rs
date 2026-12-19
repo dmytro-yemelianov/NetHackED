@@ -1,5 +1,5 @@
-//! A monster's attacks (C mhitu.c `mattacku`, mhitm.c `mattackm`). X1 wrote the
-//! seams; M5b fills them.
+//! A monster's attacks (mhitm.c `mattackm`, mhitu.c `gazemu`). X1 wrote the
+//! seams; M5b fills them. H1 ported `mattacku` (`mhitu/mattacku.rs`).
 #![allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
 
 use nethacked_arena::ActorId;
@@ -10,15 +10,6 @@ use crate::mon_types::MAttk;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `mattacku(mon)` (mhitu.c:483): `mon` attacks the hero. True when the
-    /// attacker is gone. Stub (M5b): today's attack code
-    /// (`monster_turn.rs`), next to where it takes the hero to be.
-    // C: mhitu.c mattacku
-    pub fn mattacku(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        self.entered_stub("mattacku");
-        self.todays_attack_on_hero(mon, events)
-    }
-
     /// C `mattackm(attacker, defender)` (mhitm.c): one monster attacks
     /// another; the `M_ATTK_*` bits say what happened. Stub (M5b): today's
     /// attack code, its result read from the two records; at range it is a

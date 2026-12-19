@@ -102,11 +102,13 @@ fn every_dog_move_of_the_traces() {
     assert!(calls > 0);
     assert!(bad.is_empty(), "{}", bad.join("\n"));
     // the stubs of other cards: M5b, D1, D2, V2 (P3's best_target and
-    // pet_ranged_attk are real: a pet's ranged attack waits for mattackm and
-    // mattacku)
+    // pet_ranged_attk are real: a pet's ranged attack waits for mattackm, and
+    // mattacku for U2's find_offensive, M1's mhitm_knockback, E1's passiveum)
     let others = [
         "mattackm",
-        "mattacku",
+        "find_offensive",
+        "mhitm_knockback",
+        "passiveum",
         "relobj",
         "mondead",
         "mondied",
