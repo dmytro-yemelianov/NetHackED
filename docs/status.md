@@ -1,6 +1,6 @@
 # Status
 
-**M5b — Living monsters, part 2** (v0.9.0): design and plan reviewed and fixed; Prep and wave 0 are next. Updated: 2026-12-19.
+**M5b — Living monsters, part 2** (v0.9.0): wave 0 running. Updated: 2026-12-19.
 Latest release: [v0.8.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.8.0) (M5a, [PR #34](https://github.com/dmytro-yemelianov/NetHackED/pull/34), merge `c507629d`). Branch `feat/m5b` from `main`.
 The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cache/nethacked-m5a/reports/`.
 
@@ -9,8 +9,13 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | Release v0.8.0 | orchestrator | Opus | done | c507629d | 6 exit rows ✅, 30 moved on (owner, 2026-12-18); `check-all.sh` 45 steps, 3,116 tests; CI green on #34 after F142; tag `v0.8.0`; the site serves build `c507629d` |
 | P | orchestrator | Opus | done |  | [design](superpowers/specs/2026-12-19-m5b-attacks-design.md) and [plan](superpowers/plans/2026-12-19-m5b-attacks.md) on Opus (owner, 2026-12-18); 18,521 C lines over the **Ports** lines (wave 0: 284; wave 1: 9,960 in five lanes; wave 2: 8,277), up from 14,914 by the ray, erosion, explosions, afflictions and long worms; the nine design calls agreed by the owner (2026-12-19) |
 | P review | orchestrator | Opus | done |  | find-then-refute Workflow `wf_9abbe6ed-56c` (four finders, four refuters): 68 findings, 57 confirmed, 10 partly, 1 refuted; all fixed in the plan and the design. New: card H0 (shared helpers, Opus, after X1), the calls of wave 2 written by X1, design calls 10–14 for the owner |
-| Prep | orchestrator | Opus | next |  | worktrees `sim`, `oracle`, `tools`, `agent`; the owner's profile hooks (*Waiting on the owner*) |
-| K0 · Z0 · X0 → X1 → H0 · O7 → X2 | tools · agent · sim · oracle | Sonnet (H0 Opus) | waiting |  | wave 0: guards in the repo, F139, tables, state and seams, shared helpers, the kit's attack scenes and its loader |
+| Prep | orchestrator | Opus | done |  | worktrees `sim`, `oracle`, `tools`, `agent` from `d1f186e9`, each with its `NetHack-5.0.0` link; briefs in `~/.cache/nethacked-m5b/briefs/`. This session's profile has no guard hooks; the miwaniza profile's are left to K0's handoff |
+| K0 | tools | Sonnet | running |  | guards in the repo |
+| Z0 | agent | Sonnet | running |  | F139 |
+| X0 → X1 | sim | Sonnet | running |  | tables; state and seams |
+| H0 | sim | Opus | todo |  | after X1's commit |
+| O7 | oracle | Sonnet | running |  | the kit's attack scenes |
+| X2 | oracle | Sonnet | todo |  | after O7's and X1's commits |
 
 ## Carried into M5b
 
@@ -24,5 +29,4 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- The profile's guard hook (`~/.claude-miwaniza/hooks/nethacked-agent-model-guard.py`) refuses the plan's dispatches: its pattern `^M\d+ (batch|repair)` does not match `M5B batch`, it does not know the types `porter`, `worker`, `chore` and `reviewer`, and it refuses an Opus review after 2026-12-18. Update it, or let the orchestrator update it, until K0 puts the repo's copies in `.claude/settings.json`.
-- Design calls 10–14, which the plan's review added (the spec's *Calls made in this design*).
+Nothing. The owner left the open calls to the orchestrator (2026-12-19): design calls 10–14 stand; the miwaniza profile's guard hooks stay as they are until K0's handoff names what to remove.

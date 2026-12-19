@@ -90,7 +90,7 @@ The owner agreed to all nine on 2026-12-19.
 8. **The Wizard is staged, not placed.** His tower is M6. M5b ports his turn, his harassment and what the Amulet does to the hero who carries it; tests stage him with the `stage` action.
 9. **Long worms are M5b** (all of `worm.c`), as M5a's design decided (its call 4).
 
-**Calls the plan's review added** (2026-12-19; the owner can undo any):
+**Calls the plan's review added** (2026-12-19; the owner left them to the orchestrator, who kept all five):
 
 10. **Shared helpers first (H0).** `hitmsg`, `mhitm_mgc_atk_negated`, `magic_negation`, `u_slip_free`, `mdamageu`, `xdrainenergym`, `slept_monst`, `mswings_verb`, `cvt_adtyp_to_mseenres`, `cvt_prop_to_mseenres`, `monstseesu` and `monstunseesu` are called by more than one wave-1 lane, so one Opus card ports them after X1, and the lanes call them as ported. `magic_negation` covers a monster's armor too (monsters-combat row 56).
 11. **The calls of wave-2 functions are written at gate 0**, as stubs at their C call sites, so no wave-2 lane edits another lane's file: `dochug` (`tactics`, `demon_talk`, the muse calls, `castmu`, `wormhitu`, `cuss`), `m_move`, `m_calcdistress` (`were_change`), `normal_shape` (`new_were`), `m_detach` (`wizdeadorgone`, `thiefdead`), the turn loop (`amulet`, `intervene`), `known_hitum` and `thitmonst` (`cutworm`). `resurrect` from `goto_level` waits for the endgame (M6).
