@@ -6,6 +6,8 @@ use nethacked_types::Locale;
 
 use crate::{capitalize_first, Messages};
 
+mod touch;
+
 /// C `steal`'s `curssv`, `slowly` and `was_doffing` (steal.c:534-537).
 pub type Disrobe = (bool, bool, bool);
 

@@ -19,7 +19,7 @@ use walk::{at, room, HERO};
 #[path = "support/one_hero.rs"]
 mod one_hero;
 
-fn lines(events: &[GameEvent]) -> Vec<String> {
+pub(crate) fn lines(events: &[GameEvent]) -> Vec<String> {
     let line = |e: &GameEvent| match e {
         GameEvent::LogMessage { text } => Some(text.clone()),
         _ => None,
@@ -28,7 +28,7 @@ fn lines(events: &[GameEvent]) -> Vec<String> {
 }
 
 /// A female hero alone in a lit room, carrying nothing.
-fn heroine() -> SimulationWorld {
+pub(crate) fn heroine() -> SimulationWorld {
     let mut w = room();
     w.set_locale(Locale::En);
     let pid = w.player_id;
@@ -53,7 +53,18 @@ fn carry(w: &mut SimulationWorld, kind: K, wear: bool) -> ItemId {
 
 /// A monster of `species` next to the hero whose one attack is `ad` and
 /// always hits; it moves once.
-fn thief(w: &mut SimulationWorld, species: M, ad: DamageType) -> ActorId {
+pub(crate) fn thief(w: &mut SimulationWorld, species: M, ad: DamageType) -> ActorId {
+    attacker(w, species, AttackType::Claw, ad)
+}
+
+/// A monster of `species` next to the hero whose one attack is `aatyp` with
+/// `ad` and always hits; it moves once.
+pub(crate) fn attacker(
+    w: &mut SimulationWorld,
+    species: M,
+    aatyp: AttackType,
+    ad: DamageType,
+) -> ActorId {
     let vanilla = Arc::clone(&w.ruleset);
     let mut monsters = vanilla.monsters.clone();
     let def = (monsters.iter_mut())
@@ -61,7 +72,7 @@ fn thief(w: &mut SimulationWorld, species: M, ad: DamageType) -> ActorId {
         .unwrap();
     let (n, d) = (1, 2);
     def.attacks = vec![Attack {
-        at: AttackType::Claw,
+        at: aatyp,
         ad,
         n,
         d,
@@ -94,7 +105,7 @@ fn thief(w: &mut SimulationWorld, species: M, ad: DamageType) -> ActorId {
     id
 }
 
-fn wait(w: &mut SimulationWorld) -> Vec<String> {
+pub(crate) fn wait(w: &mut SimulationWorld) -> Vec<String> {
     lines(&w.step_player_action(ActionAst::Wait))
 }
 
@@ -124,7 +135,7 @@ fn every_steal_of_the_steal_traces_agrees_with_c() {
 /// The row staged where C left the hero after the row before: the loader
 /// stages a row's `changed` lines for its own comparison only, so a theft's
 /// pack is not carried to the next row unless C states it again.
-fn staged_as_c_left_it(rows: &[MhitmRow], i: usize) -> bool {
+pub(crate) fn staged_as_c_left_it(rows: &[MhitmRow], i: usize) -> bool {
     let Some(prev) = i.checked_sub(1).map(|p| &rows[p]) else {
         return true;
     };

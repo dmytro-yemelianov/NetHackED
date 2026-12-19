@@ -1,168 +1,30 @@
-//! Handlers of G2: touches that change the defender (the `mdef == &gy.youmonst`
-//! branch of C uhitm.c `mhitm_ad_heal`, a nurse's care).
+//! Handlers of G2: touches that change the defender. C uhitm.c
+//! `mhitm_ad_poly`, `_halu`, `_famn`, `_pest` and `_dise` here; `_tlpt`,
+//! `_curs`, `_drin` (with `m_slips_free`), `_heal` and `_legs` in the
+//! modules.
 
-use crate::mhitm_ad::MhitmData;
-use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_data::{item_skill, RoleId};
+mod curs;
+mod drin;
+mod heal;
+mod legs;
+mod tlpt;
+
+use nethacked_arena::ActorId;
+use nethacked_data::{mondata, MonsterSpeciesId};
+use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::Messages;
-use nethacked_types::Attack;
-use nethacked_types::ItemClass;
+use nethacked_types::{Attack, DamageType};
 
-use crate::actions::equipment::resolve_item_def;
-use crate::ad_effects::HeroAttackEffect;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::mhitm_ad::MhitmData;
+use crate::mon_types::MAttk;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `mhitm_ad_heal` on the hero: a nurse heals a hero who wields no
-    /// weapon or weapon-tool and wears no armour (and may raise her maximum HP, then
-    /// leave or flee); otherwise a Healer is asked to cooperate every fifth
-    /// turn. A cancelled nurse, or one hitting a cockatrice-formed hero, is
-    /// an ordinary hit. Curing sickness is not modelled (no Sick, M7).
-    // C: uhitm.c mhitm_ad_heal
-    pub(crate) fn nurse_heals(
-        &mut self,
-        nurse: &ActorRecord,
-        nurse_id: ActorId,
-        dmg: u32,
-        events: &mut Vec<GameEvent>,
-    ) -> HeroAttackEffect {
-        let hit = |damage| HeroAttackEffect {
-            damage,
-            attacker_done: false,
-        };
-        if nurse.is_cancelled || self.hero_touch_petrifies() {
-            return hit(dmg);
-        }
-        if !self.hero_bare_for_nurse() {
-            if self.role_id != Some(RoleId::Healer) {
-                return hit(dmg);
-            }
-            if self.scheduler.turn % 5 == 0 {
-                say(events, Messages::doc_cooperate(self.locale));
-            }
-            return hit(0);
-        }
-        let who = self.mon_nam(nurse);
-        say(events, &Messages::nurse_hits(&who, self.locale));
-        let goaway = self.nurse_heal_hp();
-        if self.rn2(3) == 0 {
-            self.exercise(Attr::Str, true, events);
-        }
-        if self.rn2(3) == 0 {
-            self.exercise(Attr::Con, true, events);
-        }
-        let done = goaway || self.rn2(33) == 0;
-        if goaway {
-            self.arena.actors.remove(nurse_id); // C mongone
-        } else if done {
-            self.rloc_unless_restricted(nurse_id, events);
-            let _fleetim = self.d(3, 6); // C monflee(magr, d(3, 6), ...)
-            if let Some(m) = self.arena.actors.get_mut(nurse_id) {
-                m.is_fleeing = true;
-            }
-        }
-        HeroAttackEffect {
-            damage: 0,
-            attacker_done: done,
-        }
-    }
-
-    /// C `mhitm_ad_heal`'s healing: `rnd(7)` hit points; on `!rn2(7)` the
-    /// maximum grows (unpolymorphed, while below `5 * ulevel + d(2 *
-    /// ulevel, 10)`) and `!rn2(13)` sends the nurse away. Returns whether
-    /// she goes.
-    fn nurse_heal_hp(&mut self) -> bool {
-        let polyd = self.hero.polymorph.is_some();
-        let heal = self.rnd(7);
-        let mut goaway = false;
-        let mut raise = false;
-        if self.rn2(7) == 0 {
-            let level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
-            let max_hp = self
-                .arena
-                .actors
-                .get(self.player_id)
-                .map_or(0, |p| p.max_hp);
-            raise = polyd || max_hp < 5 * level + self.d(2 * level, 10);
-            goaway = self.rn2(13) == 0;
-        }
-        let Some(p) = self.arena.actors.get_mut(self.player_id) else {
-            return goaway;
-        };
-        p.max_hp += u32::from(raise);
-        p.hp = (p.hp + heal).min(p.max_hp);
-        let (hp, max) = (p.hp as i32, p.max_hp as i32);
-        match self.hero.polymorph.as_mut() {
-            Some(form) => (form.hp, form.max_hp) = (hp, max), // C u.mh, u.mhmax
-            None => (self.hero.base_hp, self.hero.base_max_hp) = (hp, max),
-        }
-        goaway
-    }
-
-    /// C's nurse check: no weapon or weapon-tool (C `is_weptool`: a tool
-    /// with an `oc_skill`, such as a pick-axe or a unicorn horn) wielded,
-    /// no armour worn.
-    // C: uhitm.c mhitm_ad_heal
-    fn hero_bare_for_nurse(&self) -> bool {
-        let weapon = self.uwep().and_then(|id| self.arena.items.get(id));
-        let armed = weapon.is_some_and(|w| match w.class {
-            ItemClass::Weapon => true,
-            ItemClass::Tool => resolve_item_def(w, &self.ruleset)
-                .and_then(|def| def.id)
-                .and_then(item_skill)
-                .is_some(),
-            _ => false,
-        });
-        !armed && self.worn.armor().next().is_none()
-    }
-}
-
-impl SimulationWorld {
-    /// C `mhitm_ad_tlpt(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
-    // C: uhitm.c mhitm_ad_tlpt
-    pub fn mhitm_ad_tlpt(
-        &mut self,
-        magr: ActorId,
-        mattk: &Attack,
-        mdef: ActorId,
-        mhm: &mut MhitmData,
-        events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("mhitm_ad_tlpt");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
-    }
-
-    /// C `mhitm_ad_curs(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
-    // C: uhitm.c mhitm_ad_curs
-    pub fn mhitm_ad_curs(
-        &mut self,
-        magr: ActorId,
-        mattk: &Attack,
-        mdef: ActorId,
-        mhm: &mut MhitmData,
-        events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("mhitm_ad_curs");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
-    }
-
-    /// C `mhitm_ad_drin(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
-    // C: uhitm.c mhitm_ad_drin
-    pub fn mhitm_ad_drin(
-        &mut self,
-        magr: ActorId,
-        mattk: &Attack,
-        mdef: ActorId,
-        mhm: &mut MhitmData,
-        events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("mhitm_ad_drin");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
-    }
-
-    /// C `mhitm_ad_poly(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    /// C `mhitm_ad_poly(magr, mattk, mdef, mhm)`: unless negated (or the
+    /// attacker's power is spent) and the hit would not kill, `mon_poly`
+    /// changes the defender's form; the hero's own touch needs bare hands.
     // C: uhitm.c mhitm_ad_poly
     pub fn mhitm_ad_poly(
         &mut self,
@@ -172,67 +34,125 @@ impl SimulationWorld {
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
-        self.entered_stub("mhitm_ad_poly");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
+        let negated = self.mhitm_mgc_atk_negated(magr, mdef, false, events)
+            || self.arena.actors[magr].mspec_used != 0;
+        if magr == self.player_id {
+            // uhitm: require weaponless attack in order to honor AD_POLY
+            if self.uwep().is_none() && mhm.damage < self.arena.actors[mdef].hp as i32 {
+                if negated {
+                    // assume that you can tell by touch if blinded
+                    let who = monnam_cap(&self.monster_view(mdef), self.locale);
+                    say(events, &Messages::touch_fails(Some(&who), 1, self.locale));
+                } else {
+                    self.poly_hits(magr, mdef, mhm, events);
+                }
+            }
+        } else if mdef == self.player_id {
+            // mhitu
+            self.handler_hitmsg(magr, mattk, events);
+            // Maybe_Half_Phys(damage) < (Upolyd ? u.mh : u.uhp)
+            let dealt = if self.half_physical_damage() {
+                (mhm.damage + 1) / 2
+            } else {
+                mhm.damage
+            };
+            if dealt < self.arena.actors[self.player_id].hp as i32 {
+                if !negated {
+                    mhm.damage = self.mon_poly(magr, mdef, mhm.damage, events);
+                    (mhm.hitflags, mhm.done) = (mhm.hitflags | MAttk::HIT, true);
+                } else if self.arena.actors[magr].is_cancelled {
+                    say(events, &Messages::touch_fails(None, 1, self.locale));
+                }
+            }
+        } else if mhm.damage < self.arena.actors[mdef].hp as i32 && !negated {
+            // mhitm
+            self.poly_hits(magr, mdef, mhm, events);
+        }
     }
 
-    /// C `mhitm_ad_heal(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
-    // C: uhitm.c mhitm_ad_heal
-    pub fn mhitm_ad_heal(
+    /// uhitm.c:3743-3748, 3765-3770: `mon_poly` on a monster, the flags.
+    fn poly_hits(
         &mut self,
         magr: ActorId,
-        mattk: &Attack,
         mdef: ActorId,
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
-        self.entered_stub("mhitm_ad_heal");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
+        mhm.damage = self.mon_poly(magr, mdef, mhm.damage, events);
+        if self.arena.actors[mdef].hp == 0 {
+            mhm.hitflags = mhm.hitflags | MAttk::DEF_DIED;
+        }
+        mhm.hitflags = mhm.hitflags | MAttk::HIT;
+        mhm.done = true;
     }
 
-    /// C `mhitm_ad_halu(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    /// C `mhitm_ad_halu(magr, mattk, mdef, mhm)`: no damage; an uncancelled
+    /// attacker confuses a monster that has eyes and can see.
     // C: uhitm.c mhitm_ad_halu
     pub fn mhitm_ad_halu(
         &mut self,
         magr: ActorId,
-        mattk: &Attack,
+        _mattk: &Attack,
         mdef: ActorId,
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
-        self.entered_stub("mhitm_ad_halu");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
+        if magr != self.player_id && mdef != self.player_id {
+            // mhitm
+            let d = &self.arena.actors[mdef];
+            let eyes = self.mdat(mdef).is_some_and(mondata::haseyes);
+            if !self.arena.actors[magr].is_cancelled && eyes && d.mon.mcansee {
+                if self.attack.vis && self.canseemon(d) {
+                    // not modelled: pline_mon's highlight of mdef (M8)
+                    let who = monnam_cap(&self.monster_view(mdef), self.locale);
+                    say(
+                        events,
+                        &Messages::looks_confused(&who, d.mon.mconf, self.locale),
+                    );
+                }
+                self.arena.actors[mdef].mon.mconf = true;
+                self.stop_waiting(mdef);
+            }
+        }
+        mhm.damage = 0; // uhitm, mhitu and mhitm alike
     }
 
-    /// C `mhitm_ad_legs(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
-    // C: uhitm.c mhitm_ad_legs
-    pub fn mhitm_ad_legs(
-        &mut self,
-        magr: ActorId,
-        mattk: &Attack,
-        mdef: ActorId,
-        mhm: &mut MhitmData,
-        events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("mhitm_ad_legs");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
-    }
-
-    /// C `mhitm_ad_famn(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    /// C `mhitm_ad_famn(magr, mattk, mdef, mhm)`: Famine's touch shrivels
+    /// the hero's body (hungrier unless fainted) with the normal damage; a
+    /// monster that does not eat is not harmed.
     // C: uhitm.c mhitm_ad_famn
     pub fn mhitm_ad_famn(
         &mut self,
         magr: ActorId,
-        mattk: &Attack,
+        _mattk: &Attack,
         mdef: ActorId,
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
-        self.entered_stub("mhitm_ad_famn");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
+        if mdef == self.player_id && magr != self.player_id {
+            // mhitu; not modelled: pline_mon's highlight of magr (M8)
+            let who = monnam_cap(&self.monster_view(magr), self.locale);
+            say(events, &Messages::body_shrivels(&who, self.locale));
+            self.exercise(Attr::Con, false, events);
+            if !self.fainted() {
+                let n = self.rn1(40, 40);
+                self.more_hungry(n, events);
+            }
+            return; // plus the normal damage
+        }
+        // uhitm goes to mhitm_famn: hero can't polymorph into anything
+        // with this attack. mhitm: a target that doesn't eat isn't harmed
+        let eats = self.mdat(mdef).is_some_and(|pd| {
+            mondata::carnivorous(pd) || mondata::herbivorous(pd) || mondata::metallivorous(pd)
+        });
+        if !eats {
+            mhm.damage = 0;
+        }
     }
 
-    /// C `mhitm_ad_pest(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    /// C `mhitm_ad_pest(magr, mattk, mdef, mhm)`: Pestilence's touch gives
+    /// the hero fever and chills (`diseasemu`) with the normal damage; on a
+    /// monster it is a hit of `AD_DISE`.
     // C: uhitm.c mhitm_ad_pest
     pub fn mhitm_ad_pest(
         &mut self,
@@ -242,11 +162,24 @@ impl SimulationWorld {
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
-        self.entered_stub("mhitm_ad_pest");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
+        if mdef == self.player_id && magr != self.player_id {
+            // mhitu; not modelled: pline_mon's highlight of magr (M8)
+            let who = monnam_cap(&self.monster_view(magr), self.locale);
+            say(events, &Messages::fever_and_chills(&who, self.locale));
+            let _ = self.diseasemu(magr, events);
+            return; // plus the normal damage
+        }
+        // uhitm goes to mhitm_pest; mhitm: the same as AD_DISE
+        let alt_attk = Attack {
+            ad: DamageType::Disease,
+            ..*mattk
+        };
+        self.mhitm_ad_dise(magr, &alt_attk, mdef, mhm, events);
     }
 
-    /// C `mhitm_ad_dise(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    /// C `mhitm_ad_dise(magr, mattk, mdef, mhm)`: the hero falls ill unless
+    /// she resists (then no damage); fungi, ghouls and a monster that
+    /// `defended` against disease take none either.
     // C: uhitm.c mhitm_ad_dise
     pub fn mhitm_ad_dise(
         &mut self,
@@ -256,7 +189,22 @@ impl SimulationWorld {
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
-        self.entered_stub("mhitm_ad_dise");
-        self.todays_handler(magr, mattk, mdef, mhm, events);
+        if mdef == self.player_id && magr != self.player_id {
+            // mhitu
+            self.handler_hitmsg(magr, mattk, events);
+            if !self.diseasemu(magr, events) {
+                mhm.damage = 0;
+            }
+            return;
+        }
+        // uhitm goes to mhitm_dise; mhitm: protected monsters use the same
+        // criteria as for poly'd hero gaining sick resistance
+        let pd = self.mdat(mdef);
+        let fungus = pd.is_some_and(|d| d.glyph == 'F'); // S_FUNGUS
+        let ghoul = pd.and_then(|d| d.id) == Some(MonsterSpeciesId::GHOUL);
+        if fungus || ghoul || self.defended(mdef, DamageType::Disease) {
+            mhm.damage = 0;
+        }
+        // else does ordinary damage
     }
 }

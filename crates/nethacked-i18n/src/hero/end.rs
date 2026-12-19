@@ -196,6 +196,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("blast of poison gas", "подих отруйного газу"),
     ("blast of disintegration", "подих дезінтеграції"),
     ("intelligence drain", "висмоктування розуму"),
+    ("brainlessness", "безмозкість"),
     ("strangulation", "удушення"),
     ("elementary physics", "елементарна фізика"),
     ("boomerang", "бумеранг"),

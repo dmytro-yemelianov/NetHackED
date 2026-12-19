@@ -52,10 +52,19 @@ impl SimulationWorld {
             | DamageType::Seduce
             | DamageType::StealGold
             | DamageType::StealAmulet
-            | DamageType::SeduceSex => {
+            | DamageType::SeduceSex
+            | DamageType::Teleport
+            | DamageType::Curse
+            | DamageType::DrainInt
+            | DamageType::Polymorph
+            | DamageType::Heal
+            | DamageType::Hallucinate
+            | DamageType::Legs
+            | DamageType::Famine
+            | DamageType::Pestilence
+            | DamageType::Disease => {
                 return self.hero_theft_effect(attacker_id, attack, dmg, events)
             }
-            DamageType::Heal => return self.nurse_heals(attacker, attacker_id, dmg, events),
             _ => {}
         }
         HeroAttackEffect {
@@ -64,8 +73,10 @@ impl SimulationWorld {
         }
     }
 
-    /// A thief's hit on the hero: the handlers of card G1 (`mhitm_ad_sgld`,
-    /// `_sedu`, `_samu`, `_ssex`) with today's damage.
+    /// A thief's or a toucher's hit on the hero: the handlers of cards G1
+    /// (`mhitm_ad_sgld`, `_sedu`, `_samu`, `_ssex`) and G2 (`_tlpt`, `_curs`,
+    /// `_drin`, `_poly`, `_heal`, `_halu`, `_legs`, `_famn`, `_pest`,
+    /// `_dise`) with today's damage.
     fn hero_theft_effect(
         &mut self,
         attacker_id: nethacked_arena::ActorId,

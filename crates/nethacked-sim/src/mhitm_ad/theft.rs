@@ -36,7 +36,12 @@ impl SimulationWorld {
     }
 
     /// C `hitmsg(magr, mattk)` from a handler, with the slot of `mattk`.
-    fn handler_hitmsg(&mut self, magr: ActorId, mattk: &Attack, events: &mut Vec<GameEvent>) {
+    pub(crate) fn handler_hitmsg(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        events: &mut Vec<GameEvent>,
+    ) {
         let slot = self.mattk_slot(magr, mattk);
         self.hitmsg(magr, mattk, slot, events);
     }

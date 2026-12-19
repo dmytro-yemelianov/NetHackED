@@ -139,6 +139,7 @@ mod target_tests;
 mod theft_tests;
 mod throw_slip_tests;
 mod throw_tests;
+mod touch_tests;
 mod travel_tests;
 mod wake_tests;
 mod wand_billing_tests;

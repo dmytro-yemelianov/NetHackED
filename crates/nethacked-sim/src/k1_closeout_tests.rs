@@ -194,7 +194,7 @@ fn a_nurse_heals_a_bare_hero_and_exercises_str_and_con() {
 
 /// C uhitm.c mhitm_ad_heal: a wielded weapon-tool (obj.h `is_weptool`, a
 /// tool with an `oc_skill`) arms the hero, so the nurse hits as any
-/// monster; a tool without a skill does not.
+/// monster (`hitmsg`); a tool without a skill does not.
 #[test]
 fn a_nurse_hits_a_hero_wielding_a_weapon_tool() {
     for kind in [
@@ -210,7 +210,7 @@ fn a_nurse_hits_a_hero_wielding_a_weapon_tool() {
         w.set_uwep(Some(worn_id));
         w.attach_tape(Vec::new());
         let (log, effect) = hit(&mut w, nurse, DamageType::Heal);
-        assert!(log.is_empty(), "{kind:?}: {log:?}");
+        assert_eq!(log, ["The nurse touches you!"], "{kind:?}");
         assert_eq!(
             (effect.damage, effect.attacker_done),
             (4, false),
@@ -251,7 +251,8 @@ fn a_nurse_goes_away_on_rn2_13() {
     ));
     let (_, effect) = hit(&mut w, nurse, DamageType::Heal);
     assert_eq!(w.tape_left(), 0);
-    assert!(effect.attacker_done && !w.arena.actors.contains_key(nurse));
+    // C mongone: DEADMONSTER, hp 0
+    assert!(effect.attacker_done && w.arena.actors[nurse].hp == 0);
 }
 
 fn killer(w: &mut SimulationWorld, mon: ActorId) -> String {
