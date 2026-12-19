@@ -107,6 +107,7 @@ The owner agreed to all nine on 2026-12-19.
 19. **`mon_currwep` is the fourth piece of state of wave 2**; X5 adds it with `off_map`.
 20. **`demon-minion` cannot be staged in C** (no `msummon` path reaches a hostile Angel); C2's minion is tested in the world only. `worm_nomove` likewise (no call in any trace).
 21. **Y1 and L1 are two batches of lane `wizard`** (1,071 and 1,271 C lines; 2,342 together, over the cap of 2,200). L1 is a new agent in the same worktree after Y1's commit. Moving L1 to lane `misc` instead would make that lane's chain longer (2,494) and gives nothing: the shared lines are settled in the wave 2 preamble either way.
+22. **F1's open gaps get owners in M5b.** The flight of a badly hurt target in `known_hitum` (uhitm.c:625-633) goes to L1, which already writes that body. `u.ux0`, `u.uy0` and `URETREATING` go to Q1, not M7: C's only reader is `thrwmu`, an M5b function, four turn traces stop at it, and the kit already records the two fields. `touch_artifact` for a monster's `select_hwep` stays M7, with the artifacts. The nine tests M5a left ignored for the attack cards go to Z1. F150 and F151, the trace loader's, go to F2.
 
 ## Goals, non-goals, anti-goals
 
