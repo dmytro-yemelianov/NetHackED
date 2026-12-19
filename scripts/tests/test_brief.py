@@ -35,7 +35,10 @@ class BriefTests(unittest.TestCase):
         self.assertIn("Do not run `scripts/check-lane.sh`", rules)
         self.assertNotIn("Run `bash scripts/check-lane.sh`", rules)
         self.assertNotIn("Run `bash scripts/check-all.sh`", rules)
-        for rule in ("pgrep -f cargo", "/bin/ls", "cp -RL", "<scratchpad>/s3s4/"):
+        for rule in ("pgrep -f cargo", "/bin/ls", "cp -RL", "<scratchpad>/s3s4/",
+                     "only through a replay up to its first stub", "does not assert what the stub returns",
+                     "a tape does not end where another card's stub draws nothing",
+                     "scripts/check-exception-owners.py --check"):
             self.assertIn(rule, rules)
         self.assertIn("Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", out)
         self.assertIn("M3 batch Wear S3,S4", out)

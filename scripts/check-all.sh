@@ -57,7 +57,8 @@ for f in "$dir"/step-*.sh; do
     table+=("$k $label SKIP"); echo "== [$k/$total] $label: skipped (--fast)"; continue
   fi
   echo "== [$k/$total] $label"
-  if bash "$f"; then table+=("$k $label PASS"); else table+=("$k $label FAIL"); failed=$((failed + 1)); echo "== FAILED: $label" >&2; fi
+  t0=$SECONDS
+  if bash "$f"; then table+=("$k $label PASS $((SECONDS - t0))s"); else table+=("$k $label FAIL $((SECONDS - t0))s"); failed=$((failed + 1)); echo "== FAILED: $label" >&2; fi
 done
 
 # the page flow tests: not a `run:` of lean_action_ci.yml, a job of pages.yml
@@ -67,8 +68,9 @@ if [ "$k" -ge "$from" ]; then
     table+=("$k $label SKIP"); echo "== [$k/$k] $label: skipped (--fast)"
   else
     echo "== [$k/$k] $label"
+    t0=$SECONDS
     bash scripts/check-page.sh; rc=$?
-    if [ "$rc" = 0 ]; then table+=("$k $label PASS")
+    if [ "$rc" = 0 ]; then table+=("$k $label PASS $((SECONDS - t0))s")
     elif [ "$rc" = 77 ]; then table+=("$k $label SKIP")
     else table+=("$k $label FAIL"); failed=$((failed + 1)); echo "== FAILED: $label" >&2; fi
   fi

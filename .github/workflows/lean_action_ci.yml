@@ -26,6 +26,7 @@ jobs:
       - run: python3 scripts/check-code-shape.py --base origin/main
       - run: python3 scripts/find-data-copies.py --check
       - run: python3 scripts/find-name-tests.py --check
+      - run: python3 scripts/check-exception-owners.py --check
 
   test-weakening:
     name: test weakening

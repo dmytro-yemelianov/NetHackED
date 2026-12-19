@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 730 | 450 |
+| all | 5099 | 1661 | 731 | 457 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 141 | 89 |
+| combat | 251 | 169 | 142 | 91 |
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1620 | 233 | 53 | 28 |
 | items | 1303 | 541 | 259 | 143 |
 | levelgen | 586 | 122 | 9 | 5 |
-| monsters | 462 | 184 | 155 | 121 |
-| world | 648 | 322 | 83 | 44 |
+| monsters | 462 | 184 | 155 | 125 |
+| world | 648 | 322 | 83 | 45 |
 
 ## By file
 
@@ -80,19 +80,19 @@ Referenced is not the same as ported exactly.
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
 | mhitm.c | combat | 22 | 17 | 17 | 8 |
 | mhitu.c | combat | 30 | 19 | 19 | 13 |
-| minion.c | monsters | 14 | 8 | 7 | 4 |
+| minion.c | monsters | 14 | 8 | 7 | 5 |
 | mklev.c | levelgen | 57 | 22 | 2 | 2 |
 | mkmap.c | levelgen | 14 | 3 | 0 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 2 | 0 |
 | mkobj.c | items | 99 | 23 | 16 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 1 | 1 |
-| mon.c | monsters | 129 | 47 | 41 | 35 |
+| mon.c | monsters | 129 | 47 | 41 | 36 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 13 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
 | mthrowu.c | combat | 28 | 16 | 15 | 8 |
-| muse.c | monsters | 44 | 25 | 25 | 19 |
+| muse.c | monsters | 44 | 25 | 25 | 20 |
 | music.c | items | 14 | 9 | 1 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
@@ -131,7 +131,7 @@ Referenced is not the same as ported exactly.
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
 | spell.c | items | 43 | 20 | 7 | 5 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
-| steal.c | monsters | 16 | 12 | 12 | 7 |
+| steal.c | monsters | 16 | 12 | 12 | 8 |
 | steed.c | monsters | 15 | 10 | 2 | 1 |
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
@@ -140,9 +140,9 @@ Referenced is not the same as ported exactly.
 | timeout.c | world | 54 | 19 | 11 | 3 |
 | topten.c | interface | 24 | 2 | 1 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
-| trap.c | world | 124 | 73 | 14 | 4 |
+| trap.c | world | 124 | 73 | 14 | 5 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
-| uhitm.c | combat | 102 | 80 | 57 | 34 |
+| uhitm.c | combat | 102 | 80 | 58 | 36 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 0 | 0 |
 | version.c | interface | 18 | 2 | 0 | 0 |

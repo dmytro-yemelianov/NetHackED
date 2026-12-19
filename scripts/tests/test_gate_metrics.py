@@ -133,12 +133,55 @@ class GateMetrics(unittest.TestCase):
         self.assertLess(text.index("golden_tests"), text.index("| `nethacked_sim` |"))
         self.assertIn("| dog_move | 120 | 118 | 98% |", text)
 
+    def test_the_merges_and_the_files_that_recur(self):
+        r = self.root
+        for n in (1, 2):
+            run(r, "checkout", "-q", "-b", f"side{n}", "gate-1")
+            (Path(r) / "shared.rs").write_text(f"side {n}\n")
+            (Path(r) / f"own{n}.rs").write_text("x\n")
+            run(r, "add", "-A")
+            run(r, "commit", "-qm", f"lane {n}")
+        run(r, "checkout", "-q", "main")
+        (Path(r) / "shared.rs").write_text("main\n")
+        run(r, "add", "-A")
+        run(r, "commit", "-qm", "main moves")
+        run(r, "merge", "-q", "--no-edit", "-s", "ours", "side1")  # a merge that overlaps in shared.rs
+        run(r, "merge", "-q", "--no-edit", "-s", "ours", "side2")
+        ms = gm.merges(r, "gate-1", "main")
+        self.assertEqual([m[2] for m in ms], [["shared.rs"], ["shared.rs"]])
+        out = gm.merges_section(r, "gate-1", "main")
+        self.assertIn("| 1 |", out)
+        self.assertIn("- `shared.rs`: 2 of 2", out)
+        self.assertNotIn("own1.rs", out)
+
+    def test_the_quiet_log_of_the_one_engine_binary(self):
+        text = (REPO / "scripts" / "tests" / "fixtures" / "sim-after-wizard.log").read_text()
+        bins, _ = gm.parse_log(text)
+        self.assertEqual(len(bins), 1)
+        b = bins[0]
+        self.assertEqual((b["tests"], len(b["failed"]), b["ignored"], b["secs"]), (2043, 17, 13, 40.17))
+        self.assertIn("wizard_tests::nasty_in_gehennom_summons", b["failed"])
+        out, _, _ = gm.log_section(text)
+        self.assertIn("2013 passed, 17 failed, 13 ignored", out)
+
+    def test_the_stamps_of_check_all_with_times_and_without(self):
+        d = Path(self.root) / ".git" / "nethacked-checked"
+        d.mkdir()
+        (d / "aaaaaaaa00000000").write_text("2026-12-19T10:00:00Z\n1 fmt PASS 3s | 2 test PASS 200s | 3 page SKIP\n")
+        (d / "bbbbbbbb00000000").write_text("2026-12-14T10:00:00Z\n1 fmt PASS | 2 test PASS\n")
+        rows = {r[0]: r for r in gm.stamps(self.root)}
+        self.assertEqual(rows["aaaaaaaa"][2:], (3, 203.0))
+        self.assertEqual(rows["bbbbbbbb"][2:], (2, None))
+        out = gm.stamps_section(self.root)
+        self.assertIn("| bbbbbbbb | 2026-12-14T10:00:00Z | 2 | n/a |", out)
+        self.assertIn("carries no time", out)
+
     def test_the_stamps_of_check_all(self):
         d = Path(self.root) / ".git" / "nethacked-checked"
         d.mkdir()
         (d / "abcdef0123456789").write_text("2026-12-14T10:00\nfmt 3s\ntests 200s\n")
         rows = gm.stamps(self.root)
-        self.assertEqual(rows, [("abcdef01", "2026-12-14T10:00", 2, 203.0)])
+        self.assertEqual(rows, [("abcdef01", "2026-12-14T10:00", 2, 203.0)])  # the older, one step a line
 
 
     def test_the_outcome_table_gives_dollars_per_1000_c_lines(self):
@@ -156,6 +199,26 @@ class GateMetrics(unittest.TestCase):
             gm.stubs_left = lambda root, plan: {}
             out = gm.outcome_section(d, str(plan), str(sub))
         self.assertIn("| M5 batch Walk: W1 | W1 | 500 | 0 | 0 | 0.1 | 0.2 |", out)
+
+    def test_a_repair_card_is_priced_per_closed_finding(self):
+        with tempfile.TemporaryDirectory() as d:
+            sub = Path(d) / "s" / "subagents"
+            sub.mkdir(parents=True)
+            line = {"type": "assistant", "timestamp": "2026-12-12T08:00:00Z", "message": {
+                "id": "m1", "model": "claude-sonnet-5-5", "content": [{"type": "text", "text": "ok"}],
+                "usage": {"input_tokens": 0, "cache_read_input_tokens": 1_000_000, "output_tokens": 0}}}
+            (sub / "agent-a.jsonl").write_text(json.dumps(line))
+            (sub / "agent-a.meta.json").write_text(json.dumps({"description": "M5B repair tools S3"}))
+            plan = Path(d) / "plan.md"
+            plan.write_text("### Task S3: repair\n")
+            (Path(d) / "docs").mkdir()
+            (Path(d) / "docs" / "findings.md").write_text(
+                "| F1 | x | y | z | port | fixed (S3 abc123) |\n| F2 | x | y | z | port | fixed (S3, K1) |\n"
+                "| F3 | x | y | z | port | open |\n")
+            gm.card_lines = lambda root, plan, card: 500
+            gm.stubs_left = lambda root, plan: {}
+            out = gm.outcome_section(d, str(plan), str(sub))
+        self.assertIn("| M5B repair tools S3 | S3 | 2 | 0.1 | 0.05 |", out)
 
 
 if __name__ == "__main__":

@@ -1,33 +1,27 @@
-//! The lines of what monsters do (M5a), one file per lane: `create` for a
-//! monster that comes into being, `gear` for what they wear and wield, `meal`
-//! for what they pick up and eat, `turn` for their turn, `pets` for pets,
-//! `fight` for monsters against monsters and for what the hero finds when she
-//! attacks or searches; `hit` for the helpers of the monsters' attacks (M5b); `throw` for missiles,
-//! knockback and hurtling (M5b); `damage` for the elements, erosion and afflictions of their
-//! attacks (M5b); `ray` for the ray, the breath and explosions (M5b); `grab` for thieves (M5b);
-//! `engulf` for engulfing, gazes and passive answers (M5b); `muse` for the items monsters use (M5b);
-//! `minion` for demons and minions and `seduce` for a foocubus (M5b).
+//! The lines of what monsters do (M5a, M5b), one file per lane. The module list below is one line per
+//! module, each with what it holds, so that two lanes that add a module merge without a conflict
+//! (`.gitattributes`: `merge=union`); no prose here names the modules.
 
-mod cast;
-mod create;
-mod damage;
-mod death;
-mod engulf;
-mod fight;
-mod gear;
-mod grab;
-mod hit;
-mod meal;
-mod minion;
-mod misc;
-mod muse;
-mod pets;
-mod ray;
-mod seduce;
-mod throw;
-mod travel;
-mod turn;
-mod wizard;
+mod cast; // a monster's spells (M5b)
+mod create; // a monster that comes into being
+mod damage; // the elements, erosion and afflictions of attacks (M5b)
+mod death; // a monster that dies
+mod engulf; // engulfing, gazes and passive answers (M5b)
+mod fight; // monsters against monsters; what the hero finds when she attacks or searches
+mod gear; // what monsters wear and wield
+mod grab; // thieves (M5b)
+mod hit; // the helpers of the monsters' attacks (M5b)
+mod meal; // what monsters pick up and eat
+mod minion; // demons and minions (M5b)
+mod misc; // a monster's other items and its cures (M5b)
+mod muse; // the items monsters use (M5b)
+mod pets; // pets
+mod ray; // the ray, the breath and explosions (M5b)
+mod seduce; // a foocubus's seduction (M5b)
+mod throw; // missiles, knockback and hurtling (M5b)
+mod travel; // how monsters travel
+mod turn; // a monster's turn
+mod wizard; // the Wizard of Yendor and those who curse the hero (M5b)
 
 pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use create::Near;

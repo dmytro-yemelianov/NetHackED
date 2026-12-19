@@ -39,8 +39,12 @@ redirects, `cp`/`mv` onto a `.rs`, `git apply`, python or perl scripts that writ
 calls and output tokens.
 
 Usage:
-  pipeline_metrics.py SUBAGENTS_DIR [--since 2026-12-11T00:00] [--match M3]
-                      [--json] [--no-main]
+  pipeline_metrics.py SUBAGENTS_DIR... [--since 2026-12-11T00:00] [--match M3]
+                      [--json] [--no-main] [--by-day]
+
+--by-day prints a table of the dollars (list prices) and the minutes idle on a usage limit for each
+calendar day in local time (TZ), over every agent of the directories given; a limit gap that spans
+midnight is cut there.
 """
 
 import argparse
@@ -281,6 +285,46 @@ def idle_cause(events, i, uses, bg, notify_at):
     return "unexpl"
 
 
+def local_day(when):
+    return when.astimezone().date().isoformat()
+
+
+def split_by_day(t0, t1):
+    """[(local calendar day, seconds)] of the span t0..t1, cut at each local midnight."""
+    out, cur = [], t0.astimezone()
+    end = t1.astimezone()
+    while cur < end:
+        nxt = (cur + dt.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        stop = min(nxt, end)
+        out.append((cur.date().isoformat(), (stop - cur).total_seconds()))
+        cur = stop
+    return out
+
+
+def by_day(rq, limit_by_day):
+    """{local day: {"dollars", "limit_min"}}: the list-price cost of the requests that ended that day
+    and the minutes of idle time on a usage limit that fell on it."""
+    days = collections.defaultdict(lambda: {"dollars": 0.0, "limit_min": 0.0})
+    for r in rq.values():
+        days[local_day(ts(r["t"]))]["dollars"] += sum(req_cost(r))
+    for day, minutes in limit_by_day.items():
+        days[day]["limit_min"] += minutes
+    return {d: {k: round(v, 2) for k, v in x.items()} for d, x in sorted(days.items())}
+
+
+def by_day_table(rows):
+    total = collections.defaultdict(lambda: {"dollars": 0.0, "limit_min": 0.0})
+    for r in rows:
+        for day, x in r.get("by_day", {}).items():
+            total[day]["dollars"] += x["dollars"]
+            total[day]["limit_min"] += x["limit_min"]
+    out = ["| day (local) | $ | idle on a usage limit, min |", "|---|---:|---:|"]
+    out += [f"| {d} | {x['dollars']:.2f} | {x['limit_min']:.0f} |" for d, x in sorted(total.items())]
+    out.append(f"| total | {sum(x['dollars'] for x in total.values()):.2f} | "
+               f"{sum(x['limit_min'] for x in total.values()):.0f} |")
+    return "\n".join(out)
+
+
 def analyse(path, name=None, workflow="", run=None):
     meta_path = path[: -len(".jsonl")] + ".meta.json"
     meta = {}
@@ -371,6 +415,7 @@ def analyse(path, name=None, workflow="", run=None):
     idle = 0.0
     idle_at = []  # (event index, seconds)
     idle_by = collections.Counter()
+    limit_by_day = collections.Counter()
     tot = collections.Counter()
     peak = 0
     rewrites = []  # the gap in seconds before each full cache rewrite
@@ -430,7 +475,11 @@ def analyse(path, name=None, workflow="", run=None):
         if gap > IDLE_MIN * 60 and not explained(ev, events[i - 1][1], uses, bg, notify_at):
             idle += gap
             idle_at.append((i, gap))
-            idle_by[idle_cause(events, i, uses, bg, notify_at)] += gap
+            cause = idle_cause(events, i, uses, bg, notify_at)
+            idle_by[cause] += gap
+            if cause == "limit":
+                for day, sec in split_by_day(events[i - 1][1], when):
+                    limit_by_day[day] += sec / 60
             buckets["idle"] += gap
             continue
         if kind == "assistant":
@@ -479,6 +528,7 @@ def analyse(path, name=None, workflow="", run=None):
         "cache_rewrites": len(rewrites),
         "rewrite_gaps_min": [round(g / 60, 1) for g in rewrites],
         "idle_by_cause_min": {c: round(idle_by[c] / 60, 1) for c in CAUSES},
+        "by_day": by_day(rq, limit_by_day),
         "buckets_min": {k: round(v / 60, 1) for k, v in buckets.most_common()},
         "model_before_min": {k: round(v / 60, 1) for k, v in model_by.most_common()},
         "tokens_before": dict(tokens_by.most_common()),
@@ -580,12 +630,17 @@ def main():
     ap.add_argument("--match", default="")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--by-model", action="store_true", help="print the total per model")
+    ap.add_argument("--by-day", action="store_true", help="print only the dollars and the minutes idle on a "
+                    "usage limit per calendar day (local time)")
     ap.add_argument("--no-main", action="store_true", help="leave out the main session's transcript")
     a = ap.parse_args()
     run = Run()
     rows = [r for d in a.dir for r in collect(d, main=not a.no_main, run=run)
             if not ((a.since and r["start"] < a.since) or (a.match and a.match not in r["desc"]))]
     rows.sort(key=lambda r: r["start"])
+    if a.by_day:
+        print(by_day_table(rows))
+        return
     if a.json:
         json.dump(rows, sys.stdout, indent=1)
         print()

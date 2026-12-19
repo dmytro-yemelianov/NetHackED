@@ -3,9 +3,11 @@
 import datetime as dt
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -225,6 +227,37 @@ class Metrics(unittest.TestCase):
             self.assertEqual(rows["orchestrator"]["cache_write_tokens"], 30)
             self.assertEqual(rows["gate2-review: find:gear"]["cache_write_tokens"], 40)
             self.assertEqual(len(pm.collect(str(sess / "subagents"), main=False)), 2)
+
+
+class ByDayTests(unittest.TestCase):
+    def setUp(self):
+        self.old = os.environ.get("TZ")
+        os.environ["TZ"] = "Etc/GMT-2"  # local time is UTC+2: T0 is 10:00 on 12 December
+        time.tzset()
+
+    def tearDown(self):
+        if self.old is None:
+            del os.environ["TZ"]
+        else:
+            os.environ["TZ"] = self.old
+        time.tzset()
+
+    def test_dollars_and_limit_minutes_per_local_day_and_a_gap_cut_at_midnight(self):
+        t = Transcript()
+        t.msg(780, "m1", cw=1_000_000, inp=0, out=0)  # 23:00 local, 12 December: 2.5 dollars
+        t.error(781, "You've hit your individual spend limit · resets 7:40pm", "rate_limit")
+        t.prompt(960, "The usage limit stopped you; it is reset now. Continue.")  # 01:00 on the 13th
+        t.msg(961, "m2", cr=1_000_000, inp=0, out=0)  # 0.10 dollars
+        with tempfile.TemporaryDirectory() as d:
+            sub = Path(d) / "s" / "subagents"
+            sub.mkdir(parents=True)
+            t.write(sub / "agent-a.jsonl")
+            out = subprocess.run([sys.executable, str(REPO / "scripts" / "plan" / "pipeline_metrics.py"),
+                                  str(sub), "--no-main", "--by-day"], capture_output=True, text=True,
+                                 env=dict(os.environ)).stdout
+        self.assertIn("| 2026-12-12 | 2.50 | 59 |", out)
+        self.assertIn("| 2026-12-13 | 0.10 | 120 |", out)
+        self.assertIn("| total | 2.60 | 179 |", out)
 
 
 class CostTests(unittest.TestCase):
