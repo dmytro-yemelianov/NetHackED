@@ -75,6 +75,7 @@ mod m5b_seams;
 mod makemon_tests;
 mod map_object_tests;
 mod mgear_tests;
+mod missile_tests;
 mod mkobj_tests;
 mod mksobj_tests;
 mod monnam_tests;
