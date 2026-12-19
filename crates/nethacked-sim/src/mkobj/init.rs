@@ -304,9 +304,13 @@ impl SimulationWorld {
         self.blessorcurse(id, 4);
     }
 
-    /// Not modelled: C's `made_amulet`, which the engine does not read (M6).
+    /// An amulet: the Amulet of Yendor marks `made_amulet`, which the
+    /// covetous then go for (wizard.c strategy).
     // C: mkobj.c mksobj_init
     fn init_amulet(&mut self, id: ItemId, otyp: Option<K>) {
+        if otyp == Some(K::AMULET_OF_YENDOR) {
+            self.attack.made_amulet = true;
+        }
         let bad = matches!(
             otyp,
             Some(K::AMULET_OF_STRANGULATION | K::AMULET_OF_CHANGE | K::AMULET_OF_RESTFUL_SLEEP)

@@ -102,16 +102,26 @@ impl SimulationWorld {
         }
     }
 
-    /// C `noteleport_level(mon)` for a monster of `pm`.
-    // not modelled: the demon court that keeps others in Gehennom (M6) and a
-    // wand of stasis (M7)
+    /// C `noteleport_level(mon)`: the demon court in Gehennom keeps others
+    /// from teleporting; a no-teleport level keeps all but the covetous.
+    // not modelled: a wand of stasis (M7)
     // C: teleport.c noteleport_level
     pub(crate) fn noteleport_level(&self, mon: ActorId) -> bool {
         let rules = Arc::clone(&self.ruleset);
-        let covetous = rules
-            .monster_for_actor(&self.arena.actors[mon])
-            .is_some_and(mondata::is_covetous);
-        self.level.no_teleport && !covetous
+        let ptr = rules.monster_for_actor(&self.arena.actors[mon]);
+        // C m_blocks_teleporting
+        let court = |d: &MonsterDef| mondata::is_dlord(d) || mondata::is_dprince(d);
+        if self.inhell() && !ptr.is_some_and(court) {
+            // C get_iter_mons: the living on the map
+            let blocks = self.fmon().into_iter().any(|m| {
+                let r = &self.arena.actors[m];
+                r.hp > 0 && r.mon.mstate == 0 && rules.monster_for_actor(r).is_some_and(court)
+            });
+            if blocks {
+                return true;
+            }
+        }
+        self.level.no_teleport && !ptr.is_some_and(mondata::is_covetous)
     }
 
     /// C `rnd_misc_item(mon)`: a type that makes it stronger; only weak

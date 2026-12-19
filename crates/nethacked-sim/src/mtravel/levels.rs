@@ -123,14 +123,6 @@ impl SimulationWorld {
         stalks && (!m.is_fleeing || self.hero_has_amulet())
     }
 
-    /// C `mon_has_amulet(mtmp)`: `mon` carries the Amulet of Yendor.
-    // C: wizard.c mon_has_amulet
-    pub(crate) fn mon_has_amulet(&self, mon: ActorId) -> bool {
-        let pack = self.arena.items_carried_by(mon).into_iter();
-        pack.filter_map(|id| self.arena.items.get(id))
-            .any(crate::actions::items::is_real_amulet)
-    }
-
     /// C `keep_mon_accessible(mon)` (dog.c:768): the Wizard stays on
     /// `migrating_mons` when the hero leaves his level.
     // not modelled: a shopkeeper, priest or guard away from the level of his

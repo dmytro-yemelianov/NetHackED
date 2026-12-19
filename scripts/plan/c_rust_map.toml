@@ -240,7 +240,7 @@ sgn = { rust = "{0}.signum()", args = ["int"], seen = "crates/nethacked-core/src
 SIZE = { rust = "{0}.len()", seen = "NetHack-5.0.0/include/global.h SIZE" }
 near_capacity = { rust = "self.hero_encumbrance()", type = "encumbrance", args = [], seen = "crates/nethacked-sim/src/actions/inventory.rs hero_encumbrance" }
 
-amulet = { rust = "self.amulet(events)", seen = "crates/nethacked-sim/src/wizard.rs amulet" }
+amulet = { rust = "self.amulet(events)", seen = "crates/nethacked-sim/src/wizard/amulet.rs amulet" }
 attrcurse = { rust = "self.attrcurse(events)", seen = "crates/nethacked-sim/src/touch.rs attrcurse" }
 breamm = { rust = "self.breamm({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/ray.rs breamm" }
 breamu = { rust = "self.breamu({0}, {1}, events)", seen = "crates/nethacked-sim/src/ray.rs breamu" }
@@ -249,10 +249,10 @@ burnarmor = { rust = "self.burnarmor({0}, events)", seen = "crates/nethacked-sim
 buzz = { rust = "self.buzz({0}, {1}, {2}, {3}, {4}, events)", seen = "crates/nethacked-sim/src/ray.rs buzz" }
 buzzmu = { rust = "self.buzzmu({0}, {1}, events)", seen = "crates/nethacked-sim/src/mcastu.rs buzzmu" }
 castmu = { rust = "self.castmu({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/mcastu.rs castmu" }
-clonewiz = { rust = "self.clonewiz(events)", seen = "crates/nethacked-sim/src/wizard.rs clonewiz" }
+clonewiz = { rust = "self.clonewiz(events)", seen = "crates/nethacked-sim/src/wizard/nasty.rs clonewiz" }
 could_seduce = { rust = "self.could_seduce({0}, {1}, {2})", seen = "crates/nethacked-sim/src/mhitu.rs could_seduce" }
 count_wsegs = { rust = "self.count_wsegs({0})", seen = "crates/nethacked-sim/src/worm.rs count_wsegs" }
-cuss = { rust = "self.cuss({0}, events)", seen = "crates/nethacked-sim/src/wizard.rs cuss" }
+cuss = { rust = "self.cuss({0}, events)", seen = "crates/nethacked-sim/src/wizard/cuss.rs cuss" }
 cutworm = { rust = "self.cutworm({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/worm.rs cutworm" }
 death_inflicted_by = { rust = "self.death_inflicted_by({0})", seen = "crates/nethacked-sim/src/mcastu.rs death_inflicted_by" }
 demon_talk = { rust = "self.demon_talk({0}, events)", seen = "crates/nethacked-sim/src/minion.rs demon_talk" }
@@ -275,9 +275,9 @@ gazemm = { rust = "self.gazemm({0}, {1}, {2}, events)", seen = "crates/nethacked
 gazemu = { rust = "self.gazemu({0}, {1}, events)", seen = "crates/nethacked-sim/src/mattack.rs gazemu" }
 gulpmm = { rust = "self.gulpmm({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/engulf.rs gulpmm" }
 gulpmu = { rust = "self.gulpmu({0}, {1}, events)", seen = "crates/nethacked-sim/src/engulf.rs gulpmu" }
-has_aggravatables = { rust = "self.has_aggravatables({0})", seen = "crates/nethacked-sim/src/wizard.rs has_aggravatables" }
+has_aggravatables = { rust = "self.has_aggravatables({0})", seen = "crates/nethacked-sim/src/wizard/nasty.rs has_aggravatables" }
 hurtle = { rust = "self.hurtle({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/throw/hurtle.rs hurtle" }
-intervene = { rust = "self.intervene(events)", seen = "crates/nethacked-sim/src/wizard.rs intervene" }
+intervene = { rust = "self.intervene(events)", seen = "crates/nethacked-sim/src/wizard/resurrect.rs intervene" }
 inventory_resistance_check = { rust = "self.inventory_resistance_check({0})", seen = "crates/nethacked-sim/src/elements/destroy.rs inventory_resistance_check" }
 m_lined_up = { rust = "self.m_lined_up({0}, {1})", seen = "crates/nethacked-sim/src/missile.rs m_lined_up" }
 m_throw = { rust = "self.m_throw({0}, {1}, {2}, {3}, {4}, {5}, events)", seen = "crates/nethacked-sim/src/missile/flight.rs m_throw" }
@@ -342,7 +342,7 @@ msummon = { rust = "self.msummon({0}, events)", seen = "crates/nethacked-sim/src
 munslime = { rust = "self.munslime({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/misc.rs munslime" }
 munstone = { rust = "self.munstone({0}, {1}, events)", seen = "crates/nethacked-sim/src/muse/misc.rs munstone" }
 mzapwand = { rust = "self.mzapwand({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs mzapwand" }
-nasty = { rust = "self.nasty({0}, events)", seen = "crates/nethacked-sim/src/wizard.rs nasty" }
+nasty = { rust = "self.nasty({0}, events)", seen = "crates/nethacked-sim/src/wizard/nasty.rs nasty" }
 new_were = { rust = "self.new_were({0}, events)", seen = "crates/nethacked-sim/src/were.rs new_were" }
 paralyze_monst = { rust = "self.paralyze_monst({0}, {1})", seen = "crates/nethacked-sim/src/afflict.rs paralyze_monst" }
 passive = { rust = "self.passive({0}, {1}, {2}, {3}, {4}, {5}, events)", seen = "crates/nethacked-sim/src/engulf.rs passive" }
@@ -354,7 +354,7 @@ precheck = { rust = "self.precheck({0}, {1}, events)", seen = "crates/nethacked-
 redraw_worm = { rust = "self.redraw_worm({0})", seen = "crates/nethacked-sim/src/worm.rs redraw_worm" }
 remove_worm = { rust = "self.remove_worm({0})", seen = "crates/nethacked-sim/src/worm.rs remove_worm" }
 resist = { rust = "self.resist({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/ray.rs resist" }
-resurrect = { rust = "self.resurrect(events)", seen = "crates/nethacked-sim/src/wizard.rs resurrect" }
+resurrect = { rust = "self.resurrect(events)", seen = "crates/nethacked-sim/src/wizard/resurrect.rs resurrect" }
 rnd_hallublast = { rust = "self.rnd_hallublast()", seen = "crates/nethacked-sim/src/missile.rs rnd_hallublast" }
 rndcurse = { rust = "self.rndcurse(events)", seen = "crates/nethacked-sim/src/mcastu.rs rndcurse" }
 see_wsegs = { rust = "self.see_wsegs({0})", seen = "crates/nethacked-sim/src/worm.rs see_wsegs" }
@@ -365,7 +365,7 @@ spitmu = { rust = "self.spitmu({0}, {1}, events)", seen = "crates/nethacked-sim/
 stealamulet = { rust = "self.stealamulet({0}, events)", seen = "crates/nethacked-sim/src/steal.rs stealamulet" }
 stealgold = { rust = "self.stealgold({0}, events)", seen = "crates/nethacked-sim/src/steal.rs stealgold" }
 summonmu = { rust = "self.summonmu({0}, {1}, events)", seen = "crates/nethacked-sim/src/minion.rs summonmu" }
-tactics = { rust = "self.tactics({0}, events)", seen = "crates/nethacked-sim/src/wizard.rs tactics" }
+tactics = { rust = "self.tactics({0}, events)", seen = "crates/nethacked-sim/src/wizard/tactics.rs tactics" }
 thiefdead = { rust = "self.thiefdead()", seen = "crates/nethacked-sim/src/steal.rs thiefdead" }
 thrwmm = { rust = "self.thrwmm({0}, {1}, events)", seen = "crates/nethacked-sim/src/missile/shoot.rs thrwmm" }
 thrwmu = { rust = "self.thrwmu({0}, events)", seen = "crates/nethacked-sim/src/missile/shoot.rs thrwmu" }
@@ -376,7 +376,7 @@ use_misc = { rust = "self.use_misc({0}, events)", seen = "crates/nethacked-sim/s
 use_offensive = { rust = "self.use_offensive({0}, events)", seen = "crates/nethacked-sim/src/muse/offense.rs use_offensive" }
 were_change = { rust = "self.were_change({0}, events)", seen = "crates/nethacked-sim/src/were.rs were_change" }
 were_summon = { rust = "self.were_summon({0}, {1}, events)", seen = "crates/nethacked-sim/src/were.rs were_summon" }
-wizdeadorgone = { rust = "self.wizdeadorgone()", seen = "crates/nethacked-sim/src/wizard.rs wizdeadorgone" }
+wizdeadorgone = { rust = "self.wizdeadorgone()", seen = "crates/nethacked-sim/src/wizard/resurrect.rs wizdeadorgone" }
 worm_cross = { rust = "self.worm_cross({0}, {1}, {2}, {3})", seen = "crates/nethacked-sim/src/worm.rs worm_cross" }
 worm_known = { rust = "self.worm_known({0})", seen = "crates/nethacked-sim/src/worm.rs worm_known" }
 worm_move = { rust = "self.worm_move({0})", seen = "crates/nethacked-sim/src/worm.rs worm_move" }

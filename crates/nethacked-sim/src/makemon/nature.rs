@@ -71,8 +71,6 @@ impl SimulationWorld {
 
     /// A shapeshifter takes a shape; a ghost gets a name; some have an object
     /// of their own (makemon.c:1348-1389). One that changed has no pack.
-    // not modelled: the number of Wizards (M7), and the book of the first one
-    // on the Plane of Earth (M6)
     // C: makemon.c makemon
     pub(super) fn shape_and_name(
         &mut self,
@@ -100,6 +98,11 @@ impl SimulationWorld {
         } else if def.id == Some(M::WIZARD_OF_YENDOR) {
             self.arena.actors[mon].mon.iswiz = true;
             self.attack.no_of_wizards += 1; // makemon.c:1371
+            let earth = self.current_branch == nethacked_types::BranchId::AstralPlane;
+            // C Is_earthlevel: the endgame's level 5 (dungeon.lua "earth")
+            if self.attack.no_of_wizards == 1 && earth && self.depth == 5 {
+                mitem = Some(K::SPE_DIG);
+            }
         } else if def.id == Some(M::GHOST) && !birth.mmflags.contains(MmFlags::NONAME) {
             let name = self.rndghostname();
             self.christen_monst(mon, &name);

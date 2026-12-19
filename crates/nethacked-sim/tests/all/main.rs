@@ -159,6 +159,7 @@ mod wear_tests;
 mod wield_tests;
 mod wish_parse_tests;
 mod wish_tests;
+mod wizard_tests;
 mod worn_property_tests;
 mod worn_tests;
 

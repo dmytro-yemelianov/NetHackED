@@ -19,6 +19,7 @@ mod ray;
 mod throw;
 mod travel;
 mod turn;
+mod wizard;
 
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};

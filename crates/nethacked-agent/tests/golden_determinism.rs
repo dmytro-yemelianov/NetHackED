@@ -158,10 +158,13 @@ const DIRS: [Direction; 8] = [
 // slot made the older one (first case: turn 150, (48,8), seed 2).
 // M5b G1: seed 3 moves with the thieves' handlers (steal.c, uhitm.c
 // mhitm_ad_sgld, _sedu, _samu, _ssex); one game of the seed.
+// M5b Y1: seed 3 moves with `cuss` (wizard.c): its `!rn2(5)` in dochug
+// (monmove.c:984), its run after MMOVE_DONE and its own draws; putting the
+// three back restores the old value.
 const EXPECTED_RUNS: [u64; 4] = [
     6_642_389_373_067_395_203,
     4_924_814_234_572_306_120,
-    10_339_879_153_554_703_669,
+    236_128_028_179_252_466,
     16_384_470_771_253_436_206,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
@@ -289,10 +292,13 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // their handlers. M5b G2: the touches (gremlin, nurse, mind flayers, xan,
 // quantum mechanic, genetic engineer, Pestilence, Demogorgon, Scorpius);
 // reverting G2's routing in hero_ad_effect restores G1's values.
+// M5b Y1: `cuss` (as for seed 3 of the runs) and the covetous monsters'
+// `strategy` and `tactics` (wizard.c), which a stub returning 0 was before;
+// putting both back restores the old values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_381_580_242_457_337_375,
-    7_031_292_092_364_112_669,
-    8_050_896_594_858_764_804,
+    4_192_508_712_969_393_891,
+    10_202_882_727_105_487_332,
+    8_338_364_168_371_207_820,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
