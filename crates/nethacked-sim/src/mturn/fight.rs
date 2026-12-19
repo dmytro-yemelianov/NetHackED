@@ -1,8 +1,7 @@
 //! Monsters against monsters (P3; C mhitm.c `fightm`, `mdisplacem`).
 //!
 //! Not modelled: the attacks themselves (`mattackm`, M5b) and C's
-//! `gb.bhitpos` and `gn.notonhead` that aim them (M5b); long worms
-//! (`remove_worm`, `place_worm_tail_randomly`: M5b); poison gas clouds
+//! `gb.bhitpos` and `gn.notonhead` that aim them (M5b); poison gas clouds
 //! (`update_monster_region`, M6).
 
 use nethacked_arena::{ActorId, MApType};
