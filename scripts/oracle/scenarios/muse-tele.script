@@ -1,0 +1,16 @@
+; muse-tele: a hurt gnome reads a scroll of teleportation and a hurt gnome lord zaps a wand of teleportation
+@want ^call use_defensive
+@state
+@calls find_defensive use_defensive
+@cap 500
+@timeout 60
+setup
+monset gnome hp 2
+monset gnome hpmax 40
+monset gnome_lord hp 2
+monset gnome_lord hpmax 40
+probe
+log on
+repeat 10 keys ms
+log off
+probe

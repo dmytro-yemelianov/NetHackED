@@ -1,0 +1,12 @@
+; engulf-gaze: an umber hulk and a pyrolisk gaze at the hero
+@want (?=.*^call gazemu \d+ aatyp=\d+ adtyp=25 )(?=.*^call gazemu \d+ aatyp=\d+ adtyp=2 )
+@state
+@calls mattacku hitmu gazemu
+@cap 600
+@timeout 60
+setup
+probe
+log on
+repeat 30 keys ms
+log off
+probe

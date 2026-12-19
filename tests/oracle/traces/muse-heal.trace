@@ -1,0 +1,319 @@
+# scenario: muse-heal
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 18
+# Co: 14
+# In: 7
+# Wi: 8
+# Ch: 10
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: muse-heal.lua
+# debug_flags: mongen=on hunger=off
+# seed: 4067062760
+# now: 1797163200
+# end-St: 18
+# end-Dx: 18
+# end-Co: 14
+# end-In: 7
+# end-Wi: 8
+# end-Ch: 10
+# end-hp: 1974
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 11
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:99 99:100 100:98 146:147 147:149 149:146 159:161 160:159 161:162 162:160 166:168 167:171 168:172 169:167 170:166 171:170 172:169 173:200 174:175 175:194 176:198 177:196 178:197 180:174 181:182 182:199 183:184 184:190 185:189 186:191 187:186 188:192 189:173 190:183 191:188 192:178 193:177 194:195 195:180 196:193 197:187 198:181 199:176 200:185 201:206 202:201 203:204 204:202 205:203 206:211 207:208 208:205 210:207 211:210 297:304 298:320 299:313 300:308 301:305 302:321 303:306 304:316 305:303 306:302 307:311 308:314 309:319 310:297 311:307 312:318 313:300 314:301 315:298 316:317 317:310 318:312 319:309 320:315 321:299 323:354 324:326 325:341 326:336 327:350 328:353 329:332 330:349 331:325 332:360 334:335 335:327 336:347 337:363 338:334 339:340 340:344 341:331 342:356 343:362 344:337 345:342 346:328 347:323 348:345 349:346 350:351 351:324 353:361 354:359 355:339 356:358 357:330 358:355 359:338 360:357 361:329 362:343 363:348 366:373 367:399 368:378 369:400 371:384 372:390 373:405 374:395 375:368 376:383 377:376 378:394 379:387 380:389 381:382 382:397 383:401 384:393 386:398 387:375 388:369 389:381 390:366 391:404 392:388 393:372 394:386 395:396 396:371 397:403 398:406 399:367 400:377 401:391 402:392 403:379 404:380 405:374 406:402 410:430 411:418 413:432 414:421 415:435 416:420 417:433 418:434 419:424 420:414 421:437 422:436 423:427 424:429 425:417 426:422 427:416 429:415 430:423 431:425 432:413 433:419 434:431 435:411 436:410 437:426 446:443 457:440
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{5}0100{13}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 11,6 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 58 mnum=167 species=167 cham=-1 x=9 y=6 mux=0 muy=0 mhp=2 mhpmax=40 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":60,"otyp":315,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+mon 54 mnum=166 species=166 cham=-1 x=9 y=5 mux=0 muy=0 mhp=2 mhpmax=40 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":56,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+mon 52 mnum=165 species=165 cham=-1 x=9 y=4 mux=0 muy=0 mhp=2 mhpmax=40 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 minvent=[{"o_id":53,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=61 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=55 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":46,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":50,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":51,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 165 born=1 died=0 flags=0
+vitals 166 born=1 died=0 flags=0
+vitals 167 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 58 mux=8 muy=5
+mon 54 movement=12
+hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+call find_defensive 58 tryescape=0
+ret find_defensive 1 defensive=60 has_defense=18
+call use_defensive 58
+msg The gnomish wizard drinks a pink potion!
+msg The gnomish wizard looks completely healed.
+rng rn2(19)=11 @exercise attrib.c:509
+mon 58 mhp=42 mhpmax=42 minvent=[]
+ret use_defensive 2 defensive=60
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 54 mux=8 muy=5 movement=0
+call find_defensive 54 tryescape=0
+ret find_defensive 1 defensive=56 has_defense=4
+call use_defensive 54
+msg The gnome lord drinks an effervescent potion!
+rng d(6,8)=25 @use_defensive muse.c:1179
+msg The gnome lord looks much better.
+rng rn2(19)=9 @exercise attrib.c:509
+mon 54 mhp=27 minvent=[]
+ret use_defensive 2 defensive=56
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=84 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=12
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call find_defensive 58 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(2)=0 @choose_monster_spell mcastu.c:111
+rng rn2(20)=14 @castmu mcastu.c:208
+msg The air crackles around the gnomish wizard.
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 58 mspec_used=8
+mon 52 mux=8 muy=5 movement=0
+call find_defensive 52 tryescape=0
+ret find_defensive 1 defensive=53 has_defense=3
+call use_defensive 52
+msg The gnome drinks a bubbly potion!
+rng d(6,4)=17 @use_defensive muse.c:1165
+msg The gnome looks better.
+rng rn2(19)=16 @exercise attrib.c:509
+mon 52 mhp=19 minvent=[]
+ret use_defensive 2 defensive=53
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=80 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 58 mspec_used=7
+mon 54 movement=12
+mon 52 movement=12
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call find_defensive 58 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(2)=1 @choose_monster_spell mcastu.c:111
+msg The gnomish wizard points at you, then curses.
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 54 movement=0
+call find_defensive 54 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rnd(20)=8 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 54 weapon_check=1
+mon 52 movement=0
+hero hp=1999
+call find_defensive 52 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rnd(20)=4 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+msg The gnome hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:662
+rng rn2(94)=73 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 58 mspec_used=6
+mon 52 movement=12 weapon_check=1
+hero hp=1994 moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 58 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(2)=1 @choose_monster_spell mcastu.c:111
+msg The gnomish wizard points at you, then curses.
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 52 movement=0
+call find_defensive 52 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rnd(20)=2 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+msg The gnome hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=15 @regen_hp allmain.c:662
+rng rn2(94)=81 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 58 mspec_used=5
+mon 54 movement=12
+hero hp=1988 moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 58 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(2)=1 @choose_monster_spell mcastu.c:111
+msg The gnomish wizard points at you, then curses.
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 54 movement=0
+call find_defensive 54 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(94)=21 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 58 mspec_used=4
+hero hp=1980 moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 58 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(2)=1 @choose_monster_spell mcastu.c:111
+msg The gnomish wizard points at you, then curses.
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(94)=19 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 58 mspec_used=3
+mon 54 movement=12
+mon 52 movement=12
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 58 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(2)=0 @choose_monster_spell mcastu.c:111
+msg The gnomish wizard points at you, then curses.
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 54 movement=0
+call find_defensive 54 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rnd(20)=10 @mattacku mhitu.c:916
+rng d(1,8)=4 @hitmu mhitu.c:1191
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=0
+hero hp=1976
+call find_defensive 52 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rnd(20)=8 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+msg The gnome hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(94)=49 @moveloop_core allmain.c:360
+rng rn2(31)=25 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 58 mspec_used=2
+mon 52 movement=12
+hero hp=1975 moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 58 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(2)=1 @choose_monster_spell mcastu.c:111
+msg The gnomish wizard points at you, then curses.
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 52 movement=0
+call find_defensive 52 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rnd(20)=13 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+msg The gnome hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=69 @regen_hp allmain.c:662
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(94)=12 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 58 mspec_used=1
+hero hp=1974 moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 58 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(2)=0 @choose_monster_spell mcastu.c:111
+msg The gnomish wizard points at you, then curses.
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=69 @regen_hp allmain.c:662
+rng rn2(94)=77 @moveloop_core allmain.c:360

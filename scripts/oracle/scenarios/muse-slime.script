@@ -1,0 +1,16 @@
+; muse-slime: under conflict a green slime touches a gnome who carries a scroll of fire
+@want ^call mdamagem \d+ mdef=\d+ aatyp=\d+ adtyp=40 
+@state
+@calls mattackm mdamagem find_defensive use_defensive use_offensive
+@cap 600
+@timeout 60
+@retry 40
+setup
+key P
+yn $
+yn r
+probe
+log on
+repeat 25 keys ms
+log off
+probe

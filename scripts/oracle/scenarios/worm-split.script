@@ -1,0 +1,17 @@
+; worm-split: the hero cuts a sturdy long worm until a cut splits it
+@want in half
+@state
+@calls cutworm worm_move worm_nomove mattacku
+@cap 800
+@timeout 60
+@retry 40
+setup
+monset long_worm hp 300
+monset long_worm hpmax 300
+key w
+yn e
+probe
+log on
+repeat 40 keys FkFu
+log off
+probe

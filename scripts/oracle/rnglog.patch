@@ -201,11 +201,27 @@
      struct monst *mtmp,   /* caster */
      struct attack *mattk, /* caster's current attack */
      boolean thinks_it_foundyou,    /* might be mistaken if displaced */
+@@ -986,7 +986,7 @@
+ 
+ /* monster uses spell (ranged) */
+ int
+-buzzmu(struct monst *mtmp, struct attack *mattk)
++buzzmu_real(struct monst *mtmp, struct attack *mattk)
+ {
+     /* don't print constant stream of curse messages for 'normal'
+        spellcasting monsters at range */
 --- a/src/mhitm.c
 +++ b/src/mhitm.c
-@@ -17,8 +17,10 @@
- staticfn int gazemm(struct monst *, struct monst *, struct attack *);
- staticfn int gulpmm(struct monst *, struct monst *, struct attack *);
+@@ -14,14 +14,20 @@
+ staticfn void missmm(struct monst *, struct monst *, struct attack *);
+ staticfn int hitmm(struct monst *, struct monst *, struct attack *,
+                  struct obj *, int);
+-staticfn int gazemm(struct monst *, struct monst *, struct attack *);
+-staticfn int gulpmm(struct monst *, struct monst *, struct attack *);
++extern int gazemm(struct monst *, struct monst *, struct attack *);
++extern int gazemm_real(struct monst *, struct monst *, struct attack *);
++extern int gulpmm(struct monst *, struct monst *, struct attack *);
++extern int gulpmm_real(struct monst *, struct monst *, struct attack *);
  staticfn int explmm(struct monst *, struct monst *, struct attack *);
 -staticfn int mdamagem(struct monst *, struct monst *, struct attack *,
 +extern int mdamagem(struct monst *, struct monst *, struct attack *,
@@ -213,9 +229,15 @@
 +extern int mdamagem_real(struct monst *, struct monst *, struct attack *,
 +                    struct obj *, int);
  staticfn void mswingsm(struct monst *, struct monst *, struct obj *);
- staticfn int passivemm(struct monst *, struct monst *, boolean, int,
+-staticfn int passivemm(struct monst *, struct monst *, boolean, int,
++extern int passivemm(struct monst *, struct monst *, boolean, int,
                       struct obj *);
-@@ -290,7 +292,7 @@
++extern int passivemm_real(struct monst *, struct monst *, boolean, int,
++                     struct obj *);
+ 
+ staticfn void
+ noises(struct monst *magr, struct attack *mattk)
+@@ -290,7 +296,7 @@
   * In the case of exploding monsters, the monster dies as well.
   */
  int
@@ -224,7 +246,29 @@
      struct monst *magr,
      struct monst *mdef)
  {
-@@ -1012,8 +1014,8 @@
+@@ -732,8 +738,8 @@
+ }
+ 
+ /* Returns the same values as mdamagem(). */
+-staticfn int
+-gazemm(struct monst *magr, struct monst *mdef, struct attack *mattk)
++int
++gazemm_real(struct monst *magr, struct monst *mdef, struct attack *mattk)
+ {
+     char buf[BUFSZ];
+     /* an Archon's gaze affects target even if Archon itself is blinded */
+@@ -845,8 +851,8 @@
+ }
+ 
+ /* Returns the same values as mattackm(). */
+-staticfn int
+-gulpmm(
++int
++gulpmm_real(
+     struct monst *magr,
+     struct monst *mdef,
+     struct attack *mattk)
+@@ -1012,8 +1018,8 @@
  /*
   *  See comment at top of mattackm(), for return values.
   */
@@ -235,19 +279,52 @@
      struct monst *magr,
      struct monst *mdef,
      struct attack *mattk,
+@@ -1300,8 +1306,8 @@
+  * Passive responses by defenders.  Does not replicate responses already
+  * handled above.  Returns same values as mattackm.
+  */
+-staticfn int
+-passivemm(
++int
++passivemm_real(
+     struct monst *magr,
+     struct monst *mdef,
+     boolean mhitb,
 --- a/src/mhitu.c
 +++ b/src/mhitu.c
-@@ -14,7 +14,8 @@
+@@ -13,14 +13,18 @@
+ staticfn void wildmiss(struct monst *, struct attack *);
  staticfn void calc_mattacku_vars(struct monst *, boolean *, boolean *,
                                   boolean *, boolean *);
- staticfn void summonmu(struct monst *, boolean);
+-staticfn void summonmu(struct monst *, boolean);
 -staticfn int hitmu(struct monst *, struct attack *);
+-staticfn int gulpmu(struct monst *, struct attack *);
++extern void summonmu(struct monst *, boolean);
++extern void summonmu_real(struct monst *, boolean);
 +extern int hitmu(struct monst *, struct attack *);
 +extern int hitmu_real(struct monst *, struct attack *);
- staticfn int gulpmu(struct monst *, struct attack *);
++extern int gulpmu(struct monst *, struct attack *);
++extern int gulpmu_real(struct monst *, struct attack *);
  staticfn int explmu(struct monst *, struct attack *, boolean);
  staticfn void mayberem(struct monst *, const char *, struct obj *,
-@@ -488,7 +489,7 @@
+                        const char *);
+ staticfn int assess_dmg(struct monst *, int);
+-staticfn int passiveum(struct permonst *, struct monst *, struct attack *);
++extern int passiveum(struct permonst *, struct monst *, struct attack *);
++extern int passiveum_real(struct permonst *, struct monst *, struct attack *);
+ 
+ #define ld() ((yyyymmdd((time_t) 0) - (getyear() * 10000L)) == 0xe5)
+ 
+@@ -261,7 +265,7 @@
+ }
+ 
+ void
+-expels(
++expels_real(
+     struct monst *mtmp,
+     struct permonst *mdat, /* if mtmp is polymorphed, mdat != mtmp->data */
+     boolean message)
+@@ -488,7 +492,7 @@
   *              take care of it...
   */
  int
@@ -256,7 +333,18 @@
  {
      struct attack *mattk, alt_attk;
      int i, j = 0, tmp, sum[NATTK];
-@@ -1140,8 +1141,8 @@
+@@ -952,8 +956,8 @@
+ }
+ 
+ /* monster summons help for its fight against hero */
+-staticfn void
+-summonmu(struct monst *mtmp, boolean youseeit)
++void
++summonmu_real(struct monst *mtmp, boolean youseeit)
+ {
+     struct permonst *mdat = mtmp->data;
+ 
+@@ -1140,8 +1144,8 @@
   * hitmu: monster hits you
   * returns MM_ flags
  */
@@ -267,7 +355,27 @@
  {
      struct permonst *mdat = mtmp->data;
      struct permonst *olduasmon = gy.youmonst.data;
-@@ -1982,7 +1983,7 @@
+@@ -1285,8 +1289,8 @@
+ }
+ 
+ /* monster swallows you, or damage if already swallowed (u.uswallow != 0) */
+-staticfn int
+-gulpmu(struct monst *mtmp, struct attack *mattk)
++int
++gulpmu_real(struct monst *mtmp, struct attack *mattk)
+ {
+     struct trap *t = t_at(u.ux, u.uy);
+     int tmp = d((int) mattk->damn, (int) mattk->damd);
+@@ -1665,7 +1669,7 @@
+ 
+ /* monster gazes at you */
+ int
+-gazemu(struct monst *mtmp, struct attack *mattk)
++gazemu_real(struct monst *mtmp, struct attack *mattk)
+ {
+     static const char *const reactions[] = {
+         "confused",              /* [0] */
+@@ -1982,7 +1986,7 @@
  
  /* returns 1 if monster teleported (or hero leaves monster's vicinity) */
  int
@@ -276,6 +384,37 @@
  {
      struct obj *ring, *nring;
      boolean fem = (mon->data == &mons[PM_AMOROUS_DEMON]
+@@ -2431,8 +2435,8 @@
+  *  to know whether hero reverted in order to decide whether passive
+  *  damage applies.
+  */
+-staticfn int
+-passiveum(
++int
++passiveum_real(
+     struct permonst *olduasmon,
+     struct monst *mtmp,
+     struct attack *mattk)
+--- a/src/minion.c
++++ b/src/minion.c
+@@ -56,7 +56,7 @@
+ 
+ /* mon summons a monster */
+ int
+-msummon(struct monst *mon)
++msummon_real(struct monst *mon)
+ {
+     struct permonst *ptr;
+     int dtype = NON_PM, cnt = 0, result = 0, census;
+@@ -260,7 +260,7 @@
+ 
+ /* returns 1 if it won't attack. */
+ int
+-demon_talk(struct monst *mtmp)
++demon_talk_real(struct monst *mtmp)
+ {
+     long cash, demand, offer;
+ 
 --- a/src/mon.c
 +++ b/src/mon.c
 @@ -1844,7 +1844,7 @@
@@ -713,6 +852,15 @@
      struct monst *magr,   /* attacker; might be hero */
      struct monst *mdef,   /* defender; might be hero (only if magr isn't)  */
      struct attack *mattk, /* attack type and damage info */
+@@ -5862,7 +5862,7 @@
+ /*      Special (passive) attacks on you by monsters done here.
+  */
+ int
+-passive(
++passive_real(
+     struct monst *mon,
+     struct obj *weapon, /* uwep or uswapwep or uarmg or uarmf or Null */
+     boolean mhitb,
 --- a/src/weapon.c
 +++ b/src/weapon.c
 @@ -798,7 +798,7 @@
@@ -724,9 +872,59 @@
  {
      struct obj *obj;
      boolean exclaim = TRUE; /* assume mon is planning to attack */
+--- a/src/were.c
++++ b/src/were.c
+@@ -6,7 +6,7 @@
+ #include "hack.h"
+ 
+ void
+-were_change(struct monst *mon)
++were_change_real(struct monst *mon)
+ {
+     if (!is_were(mon->data))
+         return;
+@@ -93,7 +93,7 @@
+ }
+ 
+ void
+-new_were(struct monst *mon)
++new_were_real(struct monst *mon)
+ {
+     int pm;
+ 
+@@ -139,7 +139,7 @@
+ 
+ /* were-creature (even you) summons a horde */
+ int
+-were_summon(
++were_summon_real(
+     struct permonst *ptr,
+     boolean yours,
+     int *visible, /* number of visible helpers created */
 --- a/src/wizard.c
 +++ b/src/wizard.c
-@@ -366,7 +366,7 @@
+@@ -19,7 +19,8 @@
+ staticfn struct obj *on_ground(short);  /* might return NULL obj pointer */
+ staticfn boolean you_have(int);
+ staticfn unsigned long target_on(int, struct monst *) NONNULLARG2;
+-staticfn unsigned long strategy(struct monst *) NONNULLARG1;
++extern unsigned long strategy(struct monst *);
++extern unsigned long strategy_real(struct monst *);
+ 
+ /* adding more neutral creatures will tend to reduce the number of monsters
+    summoned by nasty(); adding more lawful creatures will reduce the number
+@@ -266,8 +267,8 @@
+     return (unsigned long) STRAT_NONE;
+ }
+ 
+-staticfn unsigned long
+-strategy(struct monst *mtmp)
++unsigned long
++strategy_real(struct monst *mtmp)
+ {
+     unsigned long strat, dstrat;
+ 
+@@ -366,7 +367,7 @@
  DISABLE_WARNING_UNREACHABLE_CODE
  
  int
@@ -735,6 +933,24 @@
  {
      unsigned long strat = strategy(mtmp);
      coordxy sx = 0, sy = 0, mx, my;
+@@ -712,7 +713,7 @@
+ 
+ /* Let's resurrect the Wizard, for some unexpected fun. */
+ void
+-resurrect(void)
++resurrect_real(void)
+ {
+     struct monst *mtmp, **mmtmp;
+     long elapsed;
+@@ -782,7 +783,7 @@
+ /* Here, we make trouble for the poor shmuck who actually
+    managed to do in the Wizard. */
+ void
+-intervene(void)
++intervene_real(void)
+ {
+     int which = Is_astralevel(&u.uz) ? rnd(4) : rn2(6);
+ 
 --- a/src/worm.c
 +++ b/src/worm.c
 @@ -193,7 +193,7 @@
@@ -746,6 +962,15 @@
  {
      struct wseg *seg, *new_seg; /* new segment */
      int wnum = worm->wormno;    /* worm number */
+@@ -285,7 +285,7 @@
+  *  The worm doesn't move, so it should shrink.
+  */
+ void
+-worm_nomove(struct monst *worm)
++worm_nomove_real(struct monst *worm)
+ {
+     shrink_worm((int) worm->wormno); /* shrink */
+ 
 @@ -370,7 +370,7 @@
   *  that both halves will survive.
   */

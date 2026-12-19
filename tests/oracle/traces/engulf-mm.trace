@@ -1,0 +1,694 @@
+# scenario: engulf-mm
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/07
+# Dx: 12
+# Co: 12
+# In: 9
+# Wi: 8
+# Ch: 9
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: engulf-mm.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1069124840
+# now: 1797163200
+# end-St: 18/07
+# end-Dx: 12
+# end-Co: 12
+# end-In: 9
+# end-Wi: 8
+# end-Ch: 9
+# end-hp: 1995
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 22
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 99:98 100:99 146:148 147:149 148:146 149:147 159:160 160:162 161:159 162:161 166:169 167:171 169:166 170:172 171:170 172:167 173:174 174:193 175:199 176:178 177:173 178:185 179:195 180:175 181:198 182:190 183:184 184:189 185:181 186:182 187:188 188:177 189:176 190:183 191:179 193:180 194:187 195:186 196:191 198:196 199:194 201:202 202:204 203:211 204:208 205:206 206:207 207:209 208:205 209:210 210:201 211:203 297:320 298:308 299:307 300:316 301:317 302:311 304:312 305:297 306:313 307:304 308:310 310:299 311:321 312:305 313:315 314:298 315:302 316:319 317:306 318:314 319:318 320:301 321:300 323:356 324:339 325:355 326:330 327:345 328:361 329:346 330:349 331:359 332:338 333:324 334:328 335:357 336:353 337:327 338:343 339:348 340:323 341:336 342:332 343:331 344:333 345:354 346:363 347:326 348:341 349:335 350:325 351:347 352:351 353:334 354:352 355:350 356:362 357:329 358:340 359:344 360:342 361:337 362:360 363:358 366:385 367:389 368:406 369:403 370:369 371:366 372:395 373:393 374:372 375:399 376:397 377:394 378:367 379:371 380:378 381:387 382:392 383:374 384:380 385:404 386:377 387:398 388:384 389:375 390:391 391:386 392:390 393:373 394:401 395:402 396:376 397:405 398:379 399:388 400:396 401:400 402:382 403:370 404:368 405:381 406:383 410:433 411:420 412:423 413:412 414:419 415:418 416:434 417:415 418:411 419:426 420:435 421:436 422:430 423:410 424:432 425:414 426:429 428:413 429:437 430:422 432:425 433:428 434:416 435:424 436:417 437:421 448:443 457:440
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{4}0100{14}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 10,3 up=1 ladder=0 to=7,5 traversed=0
+level floor
+sq 10 5 typ=25 flags=0 lit=1 region={"gas":0,"glyph":4024,"ttl":9}
+mon 64 mnum=11 species=11 cham=-1 x=10 y=4 mux=0 muy=0 mhp=22 mhpmax=22 m_lev=5 movement=12 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 63 mnum=106 species=106 cham=-1 x=10 y=5 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=2 movement=12 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 61 mnum=12 species=12 cham=-1 x=9 y=5 mux=0 muy=0 mhp=300 mhpmax=300 m_lev=0 movement=12 mtame=5 mpeaceful=1 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":9,"whistletime":0,"hungrytime":1002,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=25 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=2 ident=67 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=27 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536],[44,262144,0,0]] track={"cnt":1,"pnt":1,"sq":[[8,5]]} pack=[{"o_id":57,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":58,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":59,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":60,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":65,"otyp":186,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1,"owornmask":262144,"invlet":101}]
+vitals 11 born=1 died=0 flags=0
+vitals 12 born=1 died=0 flags=0
+vitals 106 born=1 died=0 flags=16
+cmd key m
+cmd key s
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+mon 64 movement=0
+hero umovement=0
+call mattackm 64 mdef=63
+mon 64 mlstmv=2
+call gazemm 64 mdef=63 aatyp=15 adtyp=2 damn=2 damd=6
+msg The pyrolisk gazes at the fog cloud...
+call mdamagem 64 mdef=63 aatyp=15 adtyp=2 damn=2 damd=6 mwep=0 dieroll=0
+rng d(2,6)=8 @mdamagem mhitm.c:1031
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The fog cloud is boiling!
+rng rn2(5)=1 @destroy_items zap.c:5999
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+mon 63 mhp=4
+ret mdamagem 1
+ret gazemm 1
+rng rn2(3)=0 @passivemm mhitm.c:1369
+rng rnd(21)=14 @mattackm mhitm.c:447
+msg The pyrolisk misses the fog cloud.
+rng rn2(3)=1 @passivemm mhitm.c:1369
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @gazemu mhitu.c:1829
+rng d(2,6)=6 @gazemu mhitu.c:1833
+msg The pyrolisk attacks you with a fiery gaze!
+rng rn2(20)=8 @gazemu mhitu.c:1848
+rng rn2(20)=12 @gazemu mhitu.c:1850
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+mon 64 x=11 y=3 mux=8 muy=5 mtrack=[[10,4],[0,0],[0,0],[0,0]]
+mon 63 movement=0
+hero hp=1994
+call mattackm 63 mdef=61
+rng rnd(20)=16 @mattackm mhitm.c:534
+msg The fog cloud misses the jackal.
+rng rn2(3)=1 @passivemm mhitm.c:1369
+mon 63 mlstmv=2
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+mon 63 x=9 y=4 mux=8 muy=5 mtrack=[[10,5],[0,0],[0,0],[0,0]]
+mon 61 movement=0
+call mattackm 61 mdef=63
+rng rnd(20)=14 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+mon 61 mlstmv=2
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(100)=96 @obj_resists zap.c:1470
+rng rn2(100)=73 @obj_resists zap.c:1470
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rn2(100)=21 @obj_resists zap.c:1470
+rng rn2(100)=65 @obj_resists zap.c:1470
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+mon 61 mux=8 muy=5 edog={"droptime":0,"dropdist":10000,"apport":9,"whistletime":0,"hungrytime":1002,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+call mattackm 61 mdef=63
+rng rnd(20)=10 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=83 @regen_hp allmain.c:662
+rng rn2(76)=27 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(3)=0 @create_gas_cloud region.c:1303
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":4}
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":8}
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call mattackm 61 mdef=63
+rng rnd(20)=5 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+mon 61 mlstmv=3
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(100)=37 @obj_resists zap.c:1470
+rng rn2(100)=76 @obj_resists zap.c:1470
+rng rn2(100)=77 @obj_resists zap.c:1470
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+call mattackm 61 mdef=63
+rng rnd(20)=7 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(76)=57 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":8}
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":7}
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call mattackm 61 mdef=63
+rng rnd(20)=10 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+mon 61 mlstmv=4
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=75 @obj_resists zap.c:1470
+rng rn2(100)=78 @obj_resists zap.c:1470
+rng rn2(100)=18 @obj_resists zap.c:1470
+rng rn2(100)=33 @obj_resists zap.c:1470
+rng rn2(100)=44 @obj_resists zap.c:1470
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+call mattackm 61 mdef=63
+rng rnd(20)=7 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(76)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":12}
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":6}
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 61 mdef=63
+rng rnd(20)=19 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=1 @passivemm mhitm.c:1369
+mon 61 mlstmv=5
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(100)=14 @obj_resists zap.c:1470
+rng rn2(100)=82 @obj_resists zap.c:1470
+rng rn2(100)=82 @obj_resists zap.c:1470
+rng rn2(100)=29 @obj_resists zap.c:1470
+rng rn2(100)=95 @obj_resists zap.c:1470
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+call mattackm 61 mdef=63
+rng rnd(20)=10 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:662
+rng rn2(76)=61 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":16}
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":5}
+mon 61 movement=12
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 63 mdef=61
+rng rnd(20)=8 @mattackm mhitm.c:534
+mon 63 mlstmv=6
+call gulpmm 63 mdef=61 aatyp=11 adtyp=0 damn=1 damd=6
+msg The fog cloud engulfs the jackal.
+mon 63 y=5
+call mdamagem 63 mdef=61 aatyp=11 adtyp=0 damn=1 damd=6 mwep=0 dieroll=0
+rng d(1,6)=5 @mdamagem mhitm.c:1031
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+mon 61 mhp=295
+ret mdamagem 1
+msg The jackal is expelled!
+mon 63 y=4
+ret gulpmm 1
+rng rn2(3)=2 @passivemm mhitm.c:1369
+ret mattackm 1
+rng rn2(4)=1 @fightm mhitm.c:163
+rng rn2(12)=9 @fightm mhitm.c:163
+mon 61 movement=0
+call mattackm 61 mdef=63
+rng rnd(20)=4 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=1 @passivemm mhitm.c:1369
+mon 61 mlstmv=6
+ret mattackm 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(76)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":20}
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":4}
+hero hp=1995 moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 61 mdef=63
+rng rnd(20)=9 @mattackm mhitm.c:447
+msg The jackal misses the fog cloud.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+mon 61 mlstmv=7
+ret mattackm 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(100)=7 @obj_resists zap.c:1470
+rng rn2(100)=42 @obj_resists zap.c:1470
+rng rn2(100)=78 @obj_resists zap.c:1470
+rng rn2(100)=4 @obj_resists zap.c:1470
+rng rn2(100)=10 @obj_resists zap.c:1470
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=0 @dog_move dogmove.c:1255
+rng rnd(5)=4 @score_targ dogmove.c:830
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(76)=26 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(20)=18 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=37 @obj_resists zap.c:1470
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rn2(100)=43 @obj_resists zap.c:1470
+rng rn2(100)=92 @obj_resists zap.c:1470
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=4 @dog_move dogmove.c:1255
+rng rn2(7)=6 @dog_move dogmove.c:1255
+rng rn2(8)=0 @dog_move dogmove.c:1255
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(76)=18 @moveloop_core allmain.c:360
+rng rn2(31)=18 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(2)=0 @linedup mthrowu.c:1369
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(12)=2 @m_move monmove.c:1963
+rng rn2(16)=11 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(12)=8 @dog_move dogmove.c:1257
+rng rn2(12)=10 @dog_move dogmove.c:1257
+rng rn2(12)=11 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(76)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":22}
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":1}
+mon 64 x=9 mtrack=[[10,3],[11,3],[10,4],[0,0]]
+mon 61 x=12 y=7 movement=12 mtrack=[[11,7],[10,6],[9,5],[0,0]]
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 63 mdef=64
+rng rnd(20)=14 @mattackm mhitm.c:534
+msg The fog cloud misses it.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+mon 63 mlstmv=10
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(28)=26 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:852
+rng d(1,6)=1 @gulpmu mhitu.c:1296
+msg The fog cloud engulfs you!
+rng rnd(7)=5 @gulpmu mhitu.c:1396
+msg You are laden with moisture and can barely breathe!
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(12)=5 @dog_move dogmove.c:1257
+rng rn2(12)=5 @dog_move dogmove.c:1257
+rng rn2(12)=6 @dog_move dogmove.c:1257
+rng rn2(12)=5 @dog_move dogmove.c:1257
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(76)=60 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+msg What are you looking for?  The exit?
+rng rn2(3)=0 @create_gas_cloud region.c:1303
+msg You are enveloped in a cloud of steam!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(12)=6 @dog_move dogmove.c:1257
+rng rn2(12)=2 @dog_move dogmove.c:1257
+rng rn2(12)=8 @dog_move dogmove.c:1257
+rng rn2(12)=4 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rn2(12)=6 @dog_move dogmove.c:1257
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(76)=25 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+msg What are you looking for?  The exit?
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(12)=8 @dog_move dogmove.c:1257
+rng rn2(12)=1 @dog_move dogmove.c:1257
+rng rn2(12)=4 @dog_move dogmove.c:1257
+rng rn2(12)=11 @dog_move dogmove.c:1257
+rng rn2(12)=1 @dog_move dogmove.c:1257
+rng rn2(12)=6 @dog_move dogmove.c:1257
+rng rn2(12)=11 @dog_move dogmove.c:1257
+rng rnd(5)=3 @score_targ dogmove.c:830
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(76)=29 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(12)=6 @dog_move dogmove.c:1257
+rng rn2(12)=7 @dog_move dogmove.c:1257
+rng rn2(12)=10 @dog_move dogmove.c:1257
+rng rn2(12)=1 @dog_move dogmove.c:1257
+rng rn2(12)=5 @dog_move dogmove.c:1257
+rng rn2(12)=11 @dog_move dogmove.c:1257
+rng rnd(5)=2 @score_targ dogmove.c:830
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(76)=26 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=87 @obj_resists zap.c:1470
+rng rn2(100)=12 @obj_resists zap.c:1470
+rng rn2(100)=51 @obj_resists zap.c:1470
+rng rn2(100)=35 @obj_resists zap.c:1470
+rng rn2(100)=26 @obj_resists zap.c:1470
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=0 @dog_move dogmove.c:1255
+rng rn2(6)=3 @dog_move dogmove.c:1255
+rng rn2(7)=4 @dog_move dogmove.c:1255
+rng rn2(8)=5 @dog_move dogmove.c:1255
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=49 @regen_hp allmain.c:662
+rng rn2(76)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rn2(100)=57 @obj_resists zap.c:1470
+rng rn2(100)=64 @obj_resists zap.c:1470
+rng rn2(100)=47 @obj_resists zap.c:1470
+rng rn2(100)=70 @obj_resists zap.c:1470
+rng rn2(100)=60 @obj_resists zap.c:1470
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(7)=5 @dog_move dogmove.c:1255
+rng rn2(8)=3 @dog_move dogmove.c:1255
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(76)=18 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(12)=3 @dog_move dogmove.c:1257
+rng rn2(12)=8 @dog_move dogmove.c:1257
+rng rn2(12)=7 @dog_move dogmove.c:1257
+rng rn2(12)=4 @dog_move dogmove.c:1257
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(76)=45 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=19 @obj_resists zap.c:1470
+rng rn2(100)=18 @obj_resists zap.c:1470
+rng rn2(100)=22 @obj_resists zap.c:1470
+rng rn2(100)=20 @obj_resists zap.c:1470
+rng rn2(100)=10 @obj_resists zap.c:1470
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=1 @dog_move dogmove.c:1255
+rng rn2(6)=3 @dog_move dogmove.c:1255
+rng rn2(7)=6 @dog_move dogmove.c:1255
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(76)=14 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(3)=0 @dog_move dogmove.c:1257
+rng rn2(12)=6 @dog_move dogmove.c:1257
+rng rn2(12)=11 @dog_move dogmove.c:1257
+rng rn2(12)=8 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rn2(12)=7 @dog_move dogmove.c:1257
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(76)=13 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=97 @obj_resists zap.c:1470
+rng rn2(100)=90 @obj_resists zap.c:1470
+rng rn2(100)=60 @obj_resists zap.c:1470
+rng rn2(100)=55 @obj_resists zap.c:1470
+rng rn2(100)=13 @obj_resists zap.c:1470
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=0 @dog_move dogmove.c:1255
+rng rn2(6)=4 @dog_move dogmove.c:1255
+rng rn2(7)=3 @dog_move dogmove.c:1255
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(76)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=87 @obj_resists zap.c:1470
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rn2(100)=7 @obj_resists zap.c:1470
+rng rn2(100)=63 @obj_resists zap.c:1470
+rng rn2(100)=12 @obj_resists zap.c:1470
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=0 @dog_move dogmove.c:1255
+rng rn2(6)=0 @dog_move dogmove.c:1255
+rng rn2(7)=6 @dog_move dogmove.c:1255
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=17 @regen_hp allmain.c:662
+rng rn2(76)=7 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=62 @obj_resists zap.c:1470
+rng rn2(100)=31 @obj_resists zap.c:1470
+rng rn2(100)=13 @obj_resists zap.c:1470
+rng rn2(100)=3 @obj_resists zap.c:1470
+rng rn2(100)=40 @obj_resists zap.c:1470
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=0 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(7)=3 @dog_move dogmove.c:1255
+rng rn2(8)=1 @dog_move dogmove.c:1255
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(76)=7 @moveloop_core allmain.c:360

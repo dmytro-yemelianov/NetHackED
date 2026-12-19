@@ -1,0 +1,12 @@
+; cast-priest: a hostile high priest casts at the hero
+@want ^call castmu
+@state
+@calls castmu buzzmu mattacku
+@cap 800
+@timeout 60
+setup
+probe
+log on
+repeat 12 keys ms
+log off
+probe

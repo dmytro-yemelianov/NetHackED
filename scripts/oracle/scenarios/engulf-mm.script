@@ -1,0 +1,18 @@
+; engulf-mm: a pet jackal, a fog cloud and a pyrolisk fight under conflict: gulpmm and gazemm
+@want (?=.*^call gulpmm)(?=.*^call gazemm)
+@state
+@calls mattackm mdamagem gulpmm gazemm
+@cap 600
+@timeout 60
+setup
+key P
+yn $
+yn r
+monset jackal tame 1
+monset jackal hp 300
+monset jackal hpmax 300
+probe
+log on
+repeat 20 keys ms
+log off
+probe

@@ -1,0 +1,17 @@
+; engulf-medusa: Medusa gazes at the hero: stoned (life saving) and then blind in a blindfold
+@want ^call gazemu
+@state
+@calls mattacku gazemu
+@cap 600
+@timeout 60
+setup
+key P
+yn $
+probe
+log on
+repeat 3 keys ms
+key P
+yn $
+repeat 15 keys ms
+log off
+probe

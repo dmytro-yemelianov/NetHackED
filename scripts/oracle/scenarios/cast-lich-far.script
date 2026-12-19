@@ -1,0 +1,13 @@
+; cast-lich-far: a lich casts undirected spells while the hero stays out of its reach (it sees her at distance 6 to 7)
+@want ^call castmu \d+ aatyp=\d+ adtyp=\d+ damn=\d+ damd=\d+ thinks_it_foundyou=0
+@state
+@calls castmu buzzmu mattacku
+@cap 800
+@timeout 60
+@retry 40
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

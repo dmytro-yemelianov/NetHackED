@@ -1,0 +1,512 @@
+# scenario: muse-stone
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 11
+# Co: 18
+# In: 10
+# Wi: 9
+# Ch: 9
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: muse-stone.lua
+# debug_flags: mongen=on hunger=off
+# seed: 298817313
+# now: 1797163200
+# end-St: 18
+# end-Dx: 11
+# end-Co: 18
+# end-In: 10
+# end-Wi: 9
+# end-Ch: 9
+# end-hp: 1978
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 27
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 100:97 146:147 147:146 148:149 149:148 159:162 160:159 161:160 162:161 166:168 167:172 168:171 171:167 172:166 173:197 174:176 175:174 176:178 177:175 178:181 179:173 180:188 181:199 182:196 183:186 184:198 185:177 186:182 187:180 188:189 189:195 191:179 193:187 194:183 195:193 196:194 197:184 198:200 199:185 200:191 201:206 202:209 204:207 205:201 206:210 207:205 208:202 209:211 210:204 211:208 297:310 298:305 299:308 300:311 301:321 303:300 304:307 305:315 306:319 307:306 308:313 309:312 310:320 311:304 312:317 313:303 314:316 315:298 316:297 317:318 318:301 319:309 320:314 321:299 323:325 324:332 325:334 326:329 327:346 328:324 329:340 330:360 331:362 332:349 333:351 334:354 335:347 336:352 337:338 338:330 339:341 340:355 341:342 342:361 343:356 344:328 345:353 346:344 347:350 348:336 349:323 350:359 351:335 352:331 353:333 354:357 355:363 356:327 357:348 359:339 360:337 361:345 362:326 363:343 366:373 367:386 368:378 369:383 370:381 371:403 372:371 373:369 374:391 375:366 376:401 377:374 378:367 379:400 380:387 381:375 382:390 383:377 384:406 385:399 386:389 387:372 388:392 389:394 390:388 391:395 392:393 393:402 394:370 395:380 396:368 397:382 398:405 399:379 400:397 401:376 402:385 403:384 404:396 405:404 406:398 410:426 411:433 412:421 413:412 414:422 415:424 416:423 417:427 418:416 419:420 420:432 421:435 422:428 423:430 424:437 425:434 426:415 427:431 428:413 429:425 430:436 431:429 432:419 433:418 434:410 435:411 436:414 437:417 446:443 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}0801000100{17}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 7,6 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 38 mnum=9 species=9 cham=-1 x=10 y=5 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=3 movement=12 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 36 mnum=166 species=166 cham=-1 x=9 y=5 mux=0 muy=0 mhp=9 mhpmax=9 m_lev=2 movement=12 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":37,"otyp":265,"quan":1,"spe":0,"corpsenm":326,"owt":10,"known":1,"age":1}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=2 ident=41 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=32 uy0=8 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536],[44,262144,0,0]] track={"cnt":1,"pnt":1,"sq":[[8,5]]} pack=[{"o_id":29,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":31,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":33,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":35,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":39,"otyp":186,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1,"owornmask":262144,"invlet":101}]
+vitals 9 born=1 died=0 flags=0
+vitals 166 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+mon 38 movement=0
+hero umovement=0
+call mattackm 38 mdef=36
+rng rnd(20)=7 @mattackm mhitm.c:447
+msg The chickatrice bites the gnome lord.
+mon 38 mlstmv=2
+call mdamagem 38 mdef=36 aatyp=2 adtyp=0 damn=1 damd=2 mwep=0 dieroll=7
+rng d(1,2)=1 @mdamagem mhitm.c:1031
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+mon 36 mhp=8
+ret mdamagem 1
+rng rn2(3)=2 @passivemm mhitm.c:1369
+rng rnd(21)=8 @mattackm mhitm.c:447
+msg The chickatrice touches the gnome lord.
+call mdamagem 38 mdef=36 aatyp=5 adtyp=18 damn=0 damd=0 mwep=0 dieroll=8
+rng d(0,0)=0 @mdamagem mhitm.c:1031
+msg The gnome lord is slowing down.
+msg The gnome lord eats a lizard corpse.
+msg The gnome lord seems limber!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+mon 36 movement=0 mlstmv=2 meating=3 minvent=[]
+ret mdamagem 0
+rng rn2(3)=1 @passivemm mhitm.c:1369
+ret mattackm 1
+rng rn2(4)=0 @fightm mhitm.c:163
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=47 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=45 @moveloop_core allmain.c:360
+rng rn2(31)=19 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=24 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(28)=18 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg The chickatrice just misses!
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The chickatrice touches you!
+rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=14 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(28)=2 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The chickatrice bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=19 @mattacku mhitu.c:810
+msg The chickatrice just misses!
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+mon 38 x=9 y=4 mux=8 muy=5 mtrack=[[10,5],[0,0],[0,0],[0,0]]
+mon 36 mux=8 muy=5 meating=1
+hero hp=1999 moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 36 mdef=38
+rng rnd(20)=16 @mattackm mhitm.c:447
+msg The gnome lord misses the chickatrice.
+rng rn2(3)=1 @passivemm mhitm.c:1369
+mon 36 mlstmv=8 weapon_check=1
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(73)=61 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(28)=13 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The chickatrice bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The chickatrice touches you!
+rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+mon 36 meating=0
+hero hp=1997 moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 36 mdef=38
+rng rnd(20)=10 @mattackm mhitm.c:447
+msg The gnome lord misses the chickatrice.
+rng rn2(3)=1 @passivemm mhitm.c:1369
+mon 36 mlstmv=9
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:916
+msg The gnome lord misses!
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(73)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(73)=13 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+mon 36 movement=12
+hero hp=1998 moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 38 mdef=36
+rng rnd(20)=17 @mattackm mhitm.c:447
+msg The chickatrice misses the gnome lord.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+rng rnd(21)=21 @mattackm mhitm.c:447
+msg The chickatrice misses the gnome lord.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+mon 38 mlstmv=11
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(28)=1 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg The chickatrice misses!
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The chickatrice touches you!
+rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:916
+rng d(1,8)=7 @hitmu mhitu.c:1191
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(73)=22 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+mon 36 movement=0
+hero hp=1991 moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 36 mdef=38
+rng rnd(20)=19 @mattackm mhitm.c:447
+msg The gnome lord misses the chickatrice.
+rng rn2(3)=1 @passivemm mhitm.c:1369
+mon 36 mlstmv=12
+ret mattackm 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:916
+rng d(1,8)=7 @hitmu mhitu.c:1191
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(73)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+hero hp=1985 moves=13 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 36 mdef=38
+rng rnd(20)=3 @mattackm mhitm.c:447
+msg The gnome lord hits the chickatrice.
+mon 36 mlstmv=13
+call mdamagem 36 mdef=38 aatyp=254 adtyp=0 damn=1 damd=8 mwep=0 dieroll=3
+rng d(1,8)=4 @mdamagem mhitm.c:1031
+msg The gnome lord turns to stone!
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=12 @rndmonst_adj makemon.c:1716
+rng rn2(21)=1 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+sq 9 5 pile=[{"o_id":41,"otyp":476,"quan":1,"spe":2,"corpsenm":166,"owt":1050,"known":1,"dknown":1,"age":13}]
+mon 36 mhp=0 mstate=2
+hero ident=42
+vitals 166 born=1 died=1 flags=0
+ret mdamagem 4
+ret mattackm 4
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(73)=19 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(32)=25 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The chickatrice bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The chickatrice touches you!
+rng rn2(3)=1 @mhitm_ad_ston uhitm.c:4215
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=46 @regen_hp allmain.c:662
+rng rn2(73)=11 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(32)=3 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The chickatrice bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The chickatrice touches you!
+rng rn2(3)=0 @mhitm_ad_ston uhitm.c:4215
+msg You hear the chickatrice's hissing!
+rng rn2(10)=2 @mhitm_ad_ston uhitm.c:4245
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(73)=10 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(73)=14 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(73)=45 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(73)=18 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(32)=1 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The chickatrice bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The chickatrice touches you!
+rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(73)=4 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=35 @regen_hp allmain.c:662
+rng rn2(73)=14 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=41 @regen_hp allmain.c:662
+rng rn2(73)=22 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(32)=6 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The chickatrice bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The chickatrice touches you!
+rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=14 @regen_hp allmain.c:662
+rng rn2(73)=34 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(73)=54 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(32)=9 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The chickatrice bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The chickatrice touches you!
+rng rn2(3)=0 @mhitm_ad_ston uhitm.c:4215
+msg You hear the chickatrice's hissing!
+rng rn2(10)=3 @mhitm_ad_ston uhitm.c:4245
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(73)=30 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(73)=42 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(32)=29 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The chickatrice bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The chickatrice touches you!
+rng rn2(3)=2 @mhitm_ad_ston uhitm.c:4215
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=66 @regen_hp allmain.c:662
+rng rn2(73)=46 @moveloop_core allmain.c:360
