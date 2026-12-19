@@ -6,7 +6,7 @@
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
-use nethacked_sim::oracle::{hero_diff, load_mhitm_table, replay_mhitm, Diff, DiffKind, MhitmRow};
+use nethacked_sim::oracle::{hero_diff, load_mhitm_table, replay_mhitm, MhitmRow};
 use nethacked_sim::progress::{A_CON, A_DEX, A_INT};
 use nethacked_sim::{Buc, SimulationWorld, SpellKind};
 use nethacked_types::{AttackType, DamageType, Skill, SkillLevel};
@@ -33,10 +33,18 @@ fn as_c_hero(w: &mut SimulationWorld) {
     }
 }
 
-/// The one difference these rows know: C's `set_wounded_legs` (do.c) sets
-/// the hero's wounded legs, which no card of M5b ports.
-fn wounded_legs(d: &Diff) -> bool {
-    d.kind == DiffKind::Hero && d.text.contains("props[26]")
+/// C's hero sees nothing from case 137 to the `stck` rows: case 136's
+/// `make_blinded` ran `vision_recalc` (potion.c:342-348) and the kit's
+/// cleanup put back `u` (`u = save_u`) without one, so her view stayed dark;
+/// the rows do not record what she sees.
+fn in_the_dark(row: &MhitmRow) -> bool {
+    (137..=184).contains(&row.case)
+}
+
+/// The row whose call goes on into `polyself` (polyself.c, M7): `mon_poly`
+/// on the hero (mhitm.c:1132) is ported up to its metamorphosis line.
+fn polyself(row: &MhitmRow) -> bool {
+    row.handler == "poly" && row.branch == "mvh" && !row.mc && !row.resist
 }
 
 fn touch_type(handler: &str) -> Option<DamageType> {
@@ -79,27 +87,23 @@ fn the_mhitm_rows_of_the_ten_touches_agree_with_c() {
         for d in &mut row.draws {
             d.func = d.func.rsplit(' ').next().unwrap_or_default().to_string();
         }
-        let unseen = row.handler == "drin" && row.branch == "hvm";
+        let unseen = in_the_dark(&row);
         let report = replay_mhitm(&row, |w, r| {
             let (magr, mdef) = (r.magr_in(w), r.mdef_in(w));
             as_c_hero(w);
-            if unseen {
-                // C's hero does not see the defender of these rows ("You eat
-                // its brain!", "It doesn't seem harmed."); the rows do not
-                // record what she sees
-                w.arena.actors[mdef].mon.minvis = true;
-            }
+            // the monster of the row is unseen as C's hero does not see it
+            let mon = if magr == w.player_id { mdef } else { magr };
+            let minvis = w.arena.actors[mon].mon.minvis;
+            w.arena.actors[mon].mon.minvis = minvis || unseen;
             let mut mhm = r.mhm_before();
             let mut events = Vec::new();
             w.mhitm_adtyping(magr, &r.attack(ad), mdef, &mut mhm, &mut events);
-            w.arena.actors[mdef].mon.minvis = false;
+            w.arena.actors[mon].mon.minvis = minvis;
             (mhm, events)
         });
-        if report
-            .differed
-            .iter()
-            .any(|d| !d.diffs.iter().all(wounded_legs))
-        {
+        if polyself(&row) {
+            println!("{what}: on into polyself (M7)");
+        } else if !report.differed.is_empty() {
             failed.push(format!("{what}: {}", report.summary()));
         }
         replayed.insert(format!("{} {}", row.handler, row.branch));

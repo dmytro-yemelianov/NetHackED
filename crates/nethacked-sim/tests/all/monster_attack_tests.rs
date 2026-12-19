@@ -124,6 +124,12 @@ fn red_dragon_adjacent_bites_and_claws_in_order() {
         sim.scheduler.hero_energy = 24;
         let base_before = hero_hp(&sim);
         let events = sim.step_player_action(ActionAst::Wait);
+        if sim.hero_coord() != HERO {
+            // the dragon knocked her back (uhitm.c mhitm_knockback): the
+            // attacks after it are skipped (mhitu.c:780-783), her flight
+            // may hurt her
+            continue;
+        }
         let atks = attack_events(&events, dragon);
         // C red dragon: Br 6d6 (ranged only, mhitu.c:873), B 3d8, C 1d4, C 1d4.
         // Adjacent: no breath, three melee attacks per move.
