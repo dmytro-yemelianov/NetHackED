@@ -1495,6 +1495,39 @@ def attack_tables(mons):
     }
 
 
+def quest_texts():
+    """`angel_cuss` and `demon_cuss` of the `common` table of dat/quest.lua (cuss, wizard.c:846), in C's order."""
+    path = C / "dat" / "quest.lua"
+    lines = path.read_text().split("\n")
+    start = next((i for i, l in enumerate(lines) if l == "   common = {"), None)
+    if start is None:
+        die("quest.lua: no common table")
+    out = {}
+    for name in ("angel_cuss", "demon_cuss"):
+        head = next((i for i in range(start, len(lines)) if lines[i] == f"      {name} = {{"), None)
+        if head is None:
+            die(f"quest.lua: no {name}")
+        recs = []
+        for i in range(head + 1, len(lines)):
+            if lines[i] == "      },":
+                break
+            m = re.fullmatch(r'         "((?:[^"\\]|\\.)*)",', lines[i])
+            if not m:
+                die(f"dat/quest.lua:{i + 1}: cannot read {lines[i]!r}")
+            text = re.sub(r"\\(.)", lambda e: lua_escape(e[1], i + 1), m[1])
+            recs.append({"value": text, "src": f"dat/quest.lua:{i + 1}"})
+        else:
+            die(f"quest.lua: {name} is not closed")
+        out[name] = recs
+    return out
+
+
+def lua_escape(ch, line):
+    if ch in '"\\\'':
+        return ch
+    die(f"dat/quest.lua:{line}: unknown Lua escape \\{ch}")
+
+
 def circles():
     """C `circle_data[]` and `circle_start[]` (vision.c:27, :53): the squares of a circle of sight, by radius."""
     path = C / "src" / "vision.c"
@@ -1587,6 +1620,7 @@ def main():
             "attack tables of M5b (mcastu.c, minion.c, wizard.c, mthrowu.c, zap.c, explode.c, worm.c)",
             *attack_tables(mons).items()),
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
+        "quest_texts.toml": to_toml_tables("cuss lines of dat/quest.lua common (wizard.c cuss)", *quest_texts().items()),
         **u_init_files(objs, mons, arts),
     }
     check = "--check" in sys.argv

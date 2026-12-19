@@ -876,6 +876,15 @@ def render_attack_tables(t):
     return out.rstrip("\n") + "\n"
 
 
+def render_quest_texts(t):
+    """The cuss lines of dat/quest.lua (`com_pager("angel_cuss")` and `"demon_cuss"`, wizard.c:873, :880)."""
+    out = HEADER + "\n"
+    for k in ("angel_cuss", "demon_cuss"):
+        out += slice_of(k.upper(), f"C `{k}` of `common` in dat/quest.lua ({t[k][0]['src']}), in C order.", "&str",
+                        [rs(r["value"]) for r in t[k]])
+    return out.rstrip("\n") + "\n"
+
+
 GRAMMAR_TABLES = ["special_subjs", "one_off", "as_is", "already_plural", "ch_k", "no_men", "no_man", "compounds",
                   "sir_terry_novels", "candy_wrappers", "tintxts", "names", "disco_orders_descr", "capital_mons",
                   "shirt_msgs", "hawaiian_motifs", "apron_msgs"]
@@ -907,6 +916,7 @@ def main():
         "mflags.rs": render_mflags(load("monster_flags.toml", "flag"), load("monsters.toml", "monster")),
         "monster_tables.rs": render_monster_tables({k: load("monster_tables.toml", k) for k in MONSTER_TABLES}, objs, None),
         "attack_tables.rs": render_attack_tables({k: load("attack_tables.toml", k) for k in ATTACK_TABLES}),
+        "quest_texts.rs": render_quest_texts({k: load("quest_texts.toml", k) for k in ("angel_cuss", "demon_cuss")}),
         TYPES_OUT / "circles.rs": render_circles({k: load("circles.toml", k) for k in ("circle_data", "circle_start")}),
         "object_tables.rs": render_object_tables(tables, objs),
         TYPES_OUT / "grammar.rs": render_grammar(grammar),
