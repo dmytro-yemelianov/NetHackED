@@ -19,7 +19,7 @@ use nethacked_sim::oracle::{
     self, load_mhitm_table, replay_calls, replay_mhitm, CallOutcome, CallReport, CallRet,
 };
 use nethacked_sim::{GameEvent, SimulationWorld};
-use nethacked_types::DamageType;
+use nethacked_types::{Attack, AttackType, DamageType};
 use walk::{at, give, grant, room, spawn, HERO};
 
 const HIT_TRACES: [&str; 17] = [
@@ -264,4 +264,54 @@ fn a_second_attack_of_the_same_kind_hits_again_unless_the_form_changed() {
         Some("The red dragon hits again!"),
         "{said:?}"
     );
+}
+
+// C: mhitu.c mattacku (GR10-8: a stub excuses only what follows it)
+#[test]
+fn a_mattacku_that_attacks_twice_differs_though_it_enters_a_stub() {
+    for name in ["hit-phys", "hit-fire", "hit-legs"] {
+        let r = replay_calls(&oracle::load(name), "mattacku", |w, a| {
+            let mon = a.mon.expect("the attacker");
+            let mut events = Vec::new();
+            w.mattacku(mon, &mut events);
+            let gone = w.mattacku(mon, &mut events);
+            CallOutcome::new(CallRet::Int(i64::from(gone)), events)
+        });
+        assert!(
+            r.calls > 0 && r.differed.len() == r.calls,
+            "{name}: {}",
+            r.summary()
+        );
+    }
+}
+
+// C: mhitu.c hitmu (mhitu.c:1209-1212)
+#[test]
+fn a_negative_armor_class_takes_one_to_its_size_off_each_blow_but_leaves_one() {
+    let mut w = arena();
+    w.arena.actors[w.player_id].ac = -30;
+    let jackal = guessing(&mut w, M::JACKAL, HERO);
+    // d(10, 1) is 10 whatever the draws
+    let claw = Attack {
+        at: AttackType::Claw,
+        ad: DamageType::Phys,
+        n: 10,
+        d: 1,
+    };
+    let mut lost = BTreeSet::new();
+    for _ in 0..60 {
+        let before = w.arena.actors[w.player_id].hp;
+        w.hitmu(jackal, &claw, &mut Vec::new());
+        lost.insert(before - w.arena.actors[w.player_id].hp);
+    }
+    // 10 - rnd(30), and never less than 1
+    assert_eq!(lost.first(), Some(&1), "{lost:?}");
+    assert!(
+        lost.len() > 1 && lost.iter().all(|n| (1..=9).contains(n)),
+        "{lost:?}"
+    );
+    w.arena.actors[w.player_id].ac = 0;
+    let before = w.arena.actors[w.player_id].hp;
+    w.hitmu(jackal, &claw, &mut Vec::new());
+    assert_eq!(before - w.arena.actors[w.player_id].hp, 10);
 }

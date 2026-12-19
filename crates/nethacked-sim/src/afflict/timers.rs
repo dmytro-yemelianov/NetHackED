@@ -97,8 +97,10 @@ impl SimulationWorld {
             3 => {
                 self.stop_occupation(events);
                 // C nomul(-3), "getting stoned", You_can_move_again
-                // not modelled: gm.multi_reason "getting stoned" (no MultiReason for it)
                 self.nomul_wake(3, true);
+                // C's multi_reason "getting stoned", which the engine does
+                // not name (end.c fixup_death drops it for a death by stoning)
+                self.moveloop.multi_reason = None;
                 // not modelled: heal_legs(2) of Wounded_legs (M7)
             }
             2 => {

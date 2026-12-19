@@ -92,3 +92,26 @@ fn the_death_says_who_paralysed_the_hero() {
     assert!(w.game_end().is_some());
     assert_eq!(w.multi_reason(), Some("paralyzed by a gelatinous cube"));
 }
+
+/// hack.c nomul (hack.c:4161-4173): the `nomul(-3)` of the stoning's third
+/// line finds the hero more helpless and returns at once, so the cube's
+/// paralysis keeps its turns. Only `nomul(0)` clears the reason; timeout.c
+/// sets "getting stoned" itself, which end.c fixup_death takes away for a
+/// death by stoning: no reason of the paralysis is left at her death.
+#[test]
+fn stoning_leaves_a_longer_paralysis_its_turns_and_its_death_no_reason() {
+    let (mut w, cube) = paralysed();
+    w.mondead(cube, &mut Vec::new());
+    w.hero.afflictions.transient.helpless = 20;
+    w.make_stoned(5, None, 0, None, &mut Vec::new());
+    let mut said = Vec::new();
+    while !said.iter().any(|l| l == "Your limbs have turned to stone.") {
+        said.extend(wait(&mut w));
+    }
+    assert!(w.hero.afflictions.transient.helpless > 3, "{said:?}");
+    while w.game_end().is_none() {
+        wait(&mut w);
+    }
+    assert!(w.hero.afflictions.transient.helpless > 0);
+    assert_eq!(w.multi_reason(), None);
+}

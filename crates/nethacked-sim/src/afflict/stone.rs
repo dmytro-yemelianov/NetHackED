@@ -71,7 +71,7 @@ impl SimulationWorld {
         }
         let mut all = self.ruleset.monsters.iter();
         let to = all.position(|d| d.id == Some(Pm::STONE_GOLEM));
-        let changed = self.newcham(mtmp, to, NO_NC_FLAGS, false, events);
+        let changed = self.newcham(mtmp, to, NO_NC_FLAGS, self.attack.mon_moving, events);
         if changed && seen(self) {
             // C an(pmname(mtmp->data, Mgender(mtmp)))
             let name = self

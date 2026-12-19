@@ -234,6 +234,37 @@ fn a_brown_pudding_rots_leather() {
     assert_eq!(w.arena.items[armor].erosion, 0);
 }
 
+/// C zap.c drain_item (zap.c:1430-1433, :1450): a worn ring of protection
+/// that loses a point leaves `u.uac` to the move loop's `find_ac`.
+#[test]
+fn a_drained_ring_of_protection_changes_the_armor_class_on_the_next_turn() {
+    let mut w = naked();
+    let ring = carry(&mut w, K::RIN_PROTECTION, 1);
+    w.arena.items[ring].enchantment = 1;
+    w.setworn(Some(ring), WornMask::W_RINGL);
+    w.find_ac();
+    let (pid, ac) = (w.player_id, w.arena.actors[w.player_id].ac);
+    let here = w.hero_coord();
+    let disenchanter = w.spawn_monster_by_name("disenchanter", here).unwrap();
+    let claw = Attack {
+        at: AttackType::Claw,
+        ad: DamageType::Disenchant,
+        n: 4,
+        d: 4,
+    };
+    // the cancellation roll, rn2(5) 2 for the left ring, obj_resists
+    let tape = [("rn2", 10, 9), ("rn2", 5, 2), ("rn2", 100, 99)];
+    w.attach_tape(tape.iter().map(|(f, a, r)| draw(f, &[*a], *r)).collect());
+    let mut events = Vec::new();
+    let mut mhm = MhitmData::default();
+    w.mhitm_adtyping(disenchanter, &claw, pid, &mut mhm, &mut events);
+    assert_eq!(w.tape_left(), 0);
+    assert_eq!(w.arena.items[ring].enchantment, 0);
+    assert_eq!(w.arena.actors[pid].ac, ac, "{:?}", lines(&events));
+    w.find_ac();
+    assert_eq!(w.arena.actors[pid].ac, ac + 1);
+}
+
 /// The attack scenes, whose `@calls` will hold `erode_obj` and `destroy_items`.
 const SCENES: [&str; 25] = [
     "hit-corr",
