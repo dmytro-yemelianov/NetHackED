@@ -164,10 +164,10 @@ const DIRS: [Direction; 8] = [
 // M5b L1: all four move with known_hitum's `rn2(25)` flight of a target
 // that lives (uhitm.c:625); taking the draw out restores the old values.
 const EXPECTED_RUNS: [u64; 4] = [
-    1_828_030_741_964_810_200,
-    10_576_302_321_799_474_009,
-    15_209_406_940_955_253_505,
-    17_079_802_200_256_007_953,
+    2_277_982_168_748_533_919,
+    9_146_967_956_035_643_476,
+    15_232_215_801_991_083_432,
+    2_594_575_054_083_547_304,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -179,15 +179,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M5b L1: logs 6 and 7 move with known_hitum's `rn2(25)` flight (uhitm.c:625);
 // taking the draw out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    13_202_238_931_091_132_231,
-    16_665_727_592_498_532_059,
-    2_174_909_681_316_298_358,
-    6_011_177_844_552_516_499,
-    1_047_077_026_578_143_191,
+    9_586_286_541_443_788_847,
+    4_620_498_125_267_723_375,
+    6_616_317_513_872_564_450,
+    6_302_438_827_577_676_669,
+    12_907_406_374_428_857_242,
     7_365_890_931_307_357_598,
-    14_157_790_774_784_652_344,
-    6_222_252_392_748_348_667,
-    16_383_169_848_412_371_514,
+    3_290_399_661_992_636_193,
+    13_704_424_321_991_139_069,
+    12_830_772_680_818_457_779,
 ];
 
 #[test]
@@ -305,9 +305,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // and its oname and stackobj; taking out the draw and the drops restores
 // the old values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_545_380_003_211_464_954,
-    14_387_124_668_843_752_643,
-    17_405_635_885_090_238_272,
+    8_490_825_153_793_712_825,
+    17_630_496_603_516_170_049,
+    2_465_123_695_351_051_560,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
