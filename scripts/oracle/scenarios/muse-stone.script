@@ -1,0 +1,16 @@
+; muse-stone: under conflict a chickatrice touches a gnome lord who carries a lizard corpse
+@want ^call mdamagem \d+ mdef=\d+ aatyp=\d+ adtyp=18 
+@state
+@calls mattackm mdamagem
+@cap 600
+@timeout 60
+@retry 40
+setup
+key P
+yn $
+yn r
+probe
+log on
+repeat 25 keys ms
+log off
+probe

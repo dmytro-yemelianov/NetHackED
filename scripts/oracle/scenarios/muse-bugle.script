@@ -1,0 +1,15 @@
+; muse-bugle: a hurt soldier with a bugle blows it next to sleeping soldiers
+@want ^call use_defensive
+@state
+@calls find_defensive use_defensive
+@cap 600
+@timeout 60
+@seed 7919
+setup
+monset soldier hp 2
+monset soldier hpmax 40
+probe
+log on
+repeat 10 keys ms
+log off
+probe

@@ -1,0 +1,12 @@
+; worm-tail: a long worm and the hero for 200 turns (worm_nomove stays unreached: see tests/oracle/README.md)
+@want ^call worm_move
+@state
+@calls worm_move worm_nomove
+@cap 1500
+@timeout 180
+setup
+probe
+log on
+repeat 200 keys ms
+log off
+probe

@@ -1,0 +1,14 @@
+; demon-horned: a hostile horned devil next to the hero summons (summonmu, msummon)
+@want ^call msummon
+@state
+@calls summonmu msummon
+@cap 1000
+@timeout 180
+@retry 40
+@seed 7919
+setup
+probe
+log on
+repeat 60 keys ms
+log off
+probe

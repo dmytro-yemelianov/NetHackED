@@ -1,0 +1,15 @@
+; wizard-amulet: the Wizard of Yendor next to a hero who carries the Amulet
+@want ^call strategy
+@state
+@calls strategy tactics intervene mattacku
+@cap 1500
+@timeout 240
+setup
+line nothing
+key P
+yn $
+probe
+log on
+repeat 40 keys ms
+log off
+probe

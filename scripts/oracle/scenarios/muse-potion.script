@@ -1,0 +1,12 @@
+; muse-potion: a gnome hurls a potion of sleeping at the hero
+@want ^call use_offensive
+@state
+@calls find_offensive use_offensive m_throw thitu
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 15 keys ms
+log off
+probe

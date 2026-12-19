@@ -1,0 +1,19 @@
+; wizard-dead: the hero kills the Wizard of Yendor, and (when intervene rolls it) he returns
+@want ^call resurrect
+@state
+@calls strategy tactics intervene resurrect
+@cap 3000
+@timeout 300
+@retry 1
+@seed 95028
+setup
+key w
+yn e
+monset Wizard_of_Yendor hp 1
+monset Wizard_of_Yendor hpmax 1
+probe
+log on
+repeat 3 keys Fl
+repeat 500 keys ms
+log off
+probe

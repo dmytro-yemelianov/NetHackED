@@ -1,0 +1,12 @@
+; muse-strike: a gnome zaps a wand of striking at the hero
+@want ^call use_offensive
+@state
+@calls find_offensive use_offensive zhitu
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 15 keys ms
+log off
+probe

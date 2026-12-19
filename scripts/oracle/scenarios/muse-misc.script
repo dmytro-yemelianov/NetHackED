@@ -1,0 +1,13 @@
+; muse-misc: monsters drink gain level and invisibility, open a bag, and a dwarf with a bullwhip faces the wielding hero
+@want ^call use_misc
+@state
+@calls find_misc use_misc
+@cap 800
+@timeout 60
+@retry 40
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

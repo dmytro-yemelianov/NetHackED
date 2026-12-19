@@ -1,0 +1,13 @@
+; demon-succubus: a succubus next to the hero summons (summonmu, msummon)
+@want ^call summonmu
+@state
+@calls summonmu msummon doseduce
+@cap 800
+@timeout 180
+@retry 40
+setup
+probe
+log on
+repeat 60 keys ms
+log off
+probe

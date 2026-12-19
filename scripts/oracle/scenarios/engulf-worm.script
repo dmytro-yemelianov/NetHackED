@@ -1,0 +1,14 @@
+; engulf-worm: a purple worm swallows the hero (AD_DGST); life saving carries her over the digestion
+@want totally digests
+@state
+@calls mattacku gulpmu expels
+@cap 600
+@timeout 60
+setup
+key P
+yn $
+probe
+log on
+repeat 200 keys m.
+log off
+probe

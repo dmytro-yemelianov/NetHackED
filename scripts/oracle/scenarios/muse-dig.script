@@ -1,0 +1,14 @@
+; muse-dig: a hurt gnome zaps a wand of digging down
+@want ^call use_defensive
+@state
+@calls find_defensive use_defensive
+@cap 300
+@timeout 60
+setup
+monset gnome hp 2
+monset gnome hpmax 40
+probe
+log on
+repeat 10 keys ms
+log off
+probe

@@ -1,0 +1,16 @@
+; demon-bribe: a peaceful Asmodeus asks for gold; the hero offers 100
+@want ^call demon_talk
+@state
+@calls demon_talk msummon
+@cap 600
+@timeout 60
+@retry 40
+setup
+yn-default n
+probe
+log on
+repeat 2 keys ms
+line 100
+repeat 10 keys ms
+log off
+probe

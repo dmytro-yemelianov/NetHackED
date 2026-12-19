@@ -1,0 +1,12 @@
+; engulf-ochre: an ochre jelly engulfs the hero (AD_ACID); the hero's blows from outside and inside meet its passive
+@want ^call passive
+@state
+@calls mattacku gulpmu expels passive
+@cap 600
+@timeout 60
+setup
+probe
+log on
+repeat 40 keys Fl
+log off
+probe

@@ -1,0 +1,14 @@
+; engulf-acid: the hero hits an acid blob: the passive, and passive_obj on her weapon (erode_obj)
+@want ^call erode_obj
+@state
+@calls passive erode_obj
+@cap 600
+@timeout 60
+setup
+monset acid_blob hp 700
+monset acid_blob hpmax 700
+probe
+log on
+repeat 60 keys Fl
+log off
+probe
