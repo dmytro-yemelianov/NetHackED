@@ -10,8 +10,8 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | P | orchestrator | Opus | done |  | [design](superpowers/specs/2026-12-19-m5b-attacks-design.md) and [plan](superpowers/plans/2026-12-19-m5b-attacks.md) on Opus (owner, 2026-12-18); 18,521 C lines over the **Ports** lines (wave 0: 284; wave 1: 9,960 in five lanes; wave 2: 8,277), up from 14,914 by the ray, erosion, explosions, afflictions and long worms; the nine design calls agreed by the owner (2026-12-19) |
 | P review | orchestrator | Opus | done |  | find-then-refute Workflow `wf_9abbe6ed-56c` (four finders, four refuters): 68 findings, 57 confirmed, 10 partly, 1 refuted; all fixed in the plan and the design. New: card H0 (shared helpers, Opus, after X1), the calls of wave 2 written by X1, design calls 10–14 for the owner |
 | Prep | orchestrator | Opus | done |  | worktrees `sim`, `oracle`, `tools`, `agent` from `d1f186e9`, each with its `NetHack-5.0.0` link; briefs in `~/.cache/nethacked-m5b/briefs/`. This session's profile has no guard hooks; the miwaniza profile's are left to K0's handoff |
-| K0 | tools | Sonnet | running |  | guards in the repo |
-| Z0 | agent | Sonnet | running |  | F139 |
+| K0 | tools | Sonnet | done | 8ce3bb4a | guards in the repo; `check-lane.sh` 45 PASS, 1 FAIL (`test_call_clusters.py`, a trunk defect of the plan commit, fixed on `feat/m5b`); the report names the miwaniza profile's two `PreToolUse` entries and scripts as removable |
+| Z0 | agent | Sonnet | done | fc6119fe | F139: the screen takes door and object disguises from `disguise_glyph`; `check-lane.sh` PASS (24 steps). Gap: a mimic posing as a monster is still drawn by the screen (`disguise_glyph` gives `None`, memory.rs:106) |
 | X0 → X1 | sim | Sonnet | running |  | tables; state and seams |
 | H0 | sim | Opus | todo |  | after X1's commit |
 | O7 | oracle | Sonnet | running |  | the kit's attack scenes |
