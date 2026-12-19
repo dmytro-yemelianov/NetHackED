@@ -85,7 +85,7 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | 53 | Explode-on-hit (AT_EXPL, `explmu`) | mhitu.c:1591 | ❌ MISSING | no AT_EXPL | No yellow lights or gas spores |
 | 54 | Gaze attacks (`gazemu`) | mhitu.c:1668 | 🟡 PARTIAL | `sim/monsters.rs` `monster_gazes`: Medusa only, flat damage | Simplified |
 | 55 | Hero passive vs monster (`passiveum`) | mhitu.c:2435 | ❌ MISSING | no match | Polymorphed-hero passives do nothing |
-| 56 | Magic cancellation (MC) | mhitu.c `mhitm_mgc_atk_negated` | 🟡 PARTIAL | sim/worn/ac.rs `magic_negation` (C mhitu.c `magic_negation`): worn armor `a_can`, amulet of guarding, divine protection; tests `guarding_ac_and_mc`, `divine_protection_gives_mc_one` (worn_tests.rs) | Hero side as C; the monster side is M5 |
+| 56 | Magic cancellation (MC) | mhitu.c `mhitm_mgc_atk_negated` | 🟡 PARTIAL | sim/mhitm_ad/shared.rs `mhitm_mgc_atk_negated`, sim/worn/ac.rs `magic_negation(mon)`; tests `magic_cancellation_three_stops_nine_in_ten`, `a_cancelled_attacker_is_negated_without_a_draw` (shared_helpers_tests.rs), worn_tests.rs | Hero and monster defenders as C, a cancelled attacker included; the artifacts' SPFX_PROTECT (M7) is not modelled; `gv.vis` is read and stays false until H2's `mattackm` sets it |
 | 57 | AC damage reduction `rnd(-u.uac)` | mhitu.c:1208 | ✅ PRESENT | core/combat.rs:181 | Matches C |
 | **mhitm.c (monster vs monster)** |||||
 | 58 | `mattackm` to-hit and damage | mhitm.c:293, 375-441, 1016 | ✅ PRESENT | `core/combat.rs` `mhitm_to_hit`, `sim/combat.rs` `resolve_monster_attacks` | Pet fights use C numbers |
