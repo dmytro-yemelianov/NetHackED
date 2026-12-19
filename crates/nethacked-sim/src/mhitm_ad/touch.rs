@@ -1,9 +1,11 @@
 //! Handlers of G2: touches that change the defender (the `mdef == &gy.youmonst`
 //! branch of C uhitm.c `mhitm_ad_heal`, a nurse's care).
 
+use crate::mhitm_ad::MhitmData;
 use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::{item_skill, RoleId};
 use nethacked_i18n::Messages;
+use nethacked_types::Attack;
 use nethacked_types::ItemClass;
 
 use crate::actions::equipment::resolve_item_def;
@@ -114,5 +116,147 @@ impl SimulationWorld {
             _ => false,
         });
         !armed && self.worn.armor().next().is_none()
+    }
+}
+
+impl SimulationWorld {
+    /// C `mhitm_ad_tlpt(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_tlpt
+    pub fn mhitm_ad_tlpt(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_tlpt");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
+    }
+
+    /// C `mhitm_ad_curs(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_curs
+    pub fn mhitm_ad_curs(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_curs");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
+    }
+
+    /// C `mhitm_ad_drin(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_drin
+    pub fn mhitm_ad_drin(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_drin");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
+    }
+
+    /// C `mhitm_ad_poly(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_poly
+    pub fn mhitm_ad_poly(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_poly");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
+    }
+
+    /// C `mhitm_ad_heal(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_heal
+    pub fn mhitm_ad_heal(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_heal");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
+    }
+
+    /// C `mhitm_ad_halu(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_halu
+    pub fn mhitm_ad_halu(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_halu");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
+    }
+
+    /// C `mhitm_ad_legs(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_legs
+    pub fn mhitm_ad_legs(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_legs");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
+    }
+
+    /// C `mhitm_ad_famn(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_famn
+    pub fn mhitm_ad_famn(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_famn");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
+    }
+
+    /// C `mhitm_ad_pest(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_pest
+    pub fn mhitm_ad_pest(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_pest");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
+    }
+
+    /// C `mhitm_ad_dise(magr, mattk, mdef, mhm)` (uhitm.c). Stub (G2): today's `hero_ad_effect` for the hero.
+    // C: uhitm.c mhitm_ad_dise
+    pub fn mhitm_ad_dise(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        mdef: ActorId,
+        mhm: &mut MhitmData,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("mhitm_ad_dise");
+        self.todays_handler(magr, mattk, mdef, mhm, events);
     }
 }

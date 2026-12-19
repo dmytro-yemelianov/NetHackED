@@ -76,6 +76,23 @@ impl SimulationWorld {
         if hero_ac < 0 {
             let _ac_value = self.rnd(hero_ac.unsigned_abs());
         }
+        self.monster_breath_lined_up(mon_id, mon, breath, pc, events)
+    }
+
+    /// The part of C `mattacku`'s `AT_BREA` that follows the range check
+    /// (`breamu`, mthrowu.c:1107): the `m_lined_up` test, the `mspec_used`
+    /// test and `!rn2(3)`, the breath itself and the cooldown. Returns
+    /// whether the monster breathed. `breamu` and `monster_ranged_breath` call it.
+    // C: mthrowu.c breamu
+    pub(crate) fn monster_breath_lined_up(
+        &mut self,
+        mon_id: ActorId,
+        mon: &nethacked_arena::ActorRecord,
+        breath: &Attack,
+        pc: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let dist = mon.coord.chebyshev_distance(pc);
         if !(dist < BOLT_LIM as usize && self.is_line_clear(mon.coord, pc)) {
             return false;
         }

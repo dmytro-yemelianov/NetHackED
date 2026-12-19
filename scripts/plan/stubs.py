@@ -25,6 +25,14 @@ REPO = Path(__file__).resolve().parents[2]
 CRATES = ("nethacked-sim", "nethacked-i18n")
 
 
+def expand_braces(name):
+    """`mhitm_ad_{fire,cold}` is `mhitm_ad_fire` and `mhitm_ad_cold`."""
+    m = re.fullmatch(r"(\w*)\{([\w,]+)\}(\w*)", name)
+    if not m:
+        return [name]
+    return [m[1] + part + m[3] for part in m[2].split(",")]
+
+
 def table(plan):
     """[(card, function)] of the plan's stub table, in its order."""
     lines = plan.splitlines()
@@ -36,7 +44,8 @@ def table(plan):
         if not line.startswith("|"):
             break
         cells = [c.strip() for c in line.strip("|").split("|")]
-        found += [(cells[1], name) for name in re.findall(r"`(\w+)(?:\([^`]*)?`", cells[0])]
+        for name in re.findall(r"`([\w{},]+)(?:\([^`]*)?`", cells[0]):
+            found += [(cells[1], n) for n in expand_braces(name)]
     return found
 
 

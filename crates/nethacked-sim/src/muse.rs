@@ -2,6 +2,10 @@
 
 use nethacked_arena::ActorId;
 
+mod defensive;
+mod misc;
+mod offense;
+
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
