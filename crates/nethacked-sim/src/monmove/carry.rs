@@ -22,7 +22,7 @@ const MAX_CARR_CAP: i64 = 1000;
 const WT_HUMAN: i64 = 1450;
 /// C `WT_TOOMUCH_DIAGONAL` (weight.h): a heavier load does not pass a tight
 /// diagonal.
-const WT_TOOMUCH_DIAGONAL: i64 = 600;
+pub(crate) const WT_TOOMUCH_DIAGONAL: i64 = 600;
 
 /// C `max_mon_load(mon)`: what a monster of this type can carry at most, a
 /// human's capacity by its weight (or size), half of it when not strong.

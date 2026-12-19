@@ -279,6 +279,7 @@ impl SimulationWorld {
             let view = self.observed_view(single);
             let name = objnam::xname(&view, Locale::En);
             let knm = objnam::killer_xname(&view);
+            // typed: C's own test of the text, attrib.c:335 isupper(*reason)
             let upper = name.starts_with(|c: char| c.is_ascii_uppercase());
             let reason = if upper { name } else { format!("The {name}") };
             // not modelled: `fatal` 0 after a life-saved hit (the

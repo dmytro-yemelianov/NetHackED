@@ -78,6 +78,7 @@ impl SimulationWorld {
             return (onm, knm);
         };
         let lower = name.to_ascii_lowercase();
+        // typed: C's own test of the text, mthrowu.c:97-98 strncmpi(name, "the ", 4)
         let article = ["the ", "an ", "a "].iter().any(|a| lower.starts_with(a));
         let knm = if article {
             Killer::by(name)

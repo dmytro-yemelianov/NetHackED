@@ -18,6 +18,7 @@ use crate::events::GameEvent;
 use crate::helpless::NoMoveMsg;
 use crate::mon_types::MTrap;
 use crate::mon_types::MmFlags;
+use crate::monmove::carry::WT_TOOMUCH_DIAGONAL;
 use crate::monmove::flags::nodiag;
 use crate::mtrap::mintrapflags::FORCEBUNGLE;
 use crate::uhitm::Shown;
@@ -26,9 +27,6 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 /// C hack.h `HURTLING`: the `mintrap` flag of a monster hurtling through
 /// the air.
 const HURTLING: u32 = 0x80;
-
-/// C hack.h `WT_TOOMUCH_DIAGONAL`.
-const WT_TOOMUCH_DIAGONAL: u32 = 600;
 
 impl SimulationWorld {
     /// C `walk_path(src_cc, dest_cc, check_proc, arg)`: the squares of the
@@ -222,7 +220,7 @@ impl SimulationWorld {
             return Some("touching the edge of the universe");
         }
         if diagonal && self.hero_squeezes(u, at) {
-            let too_much = self.hero_carried_weight() > WT_TOOMUCH_DIAGONAL;
+            let too_much = i64::from(self.hero_carried_weight()) > WT_TOOMUCH_DIAGONAL;
             if self.youmonst_data().is_some_and(bigmonst) || too_much {
                 say(events, Messages::wedged_in_crevice(too_much, self.locale));
                 return Some("wedging into a narrow crevice");
