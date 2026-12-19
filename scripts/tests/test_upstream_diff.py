@@ -32,6 +32,8 @@ FIX = ("char *otmpname = distant_name(otmp, doname);\n\n                if (flag
 def copy_tree(dst, subs=("src", "include")):
     for sub in subs:
         shutil.copytree(C / sub, Path(dst) / sub, symlinks=False)
+    (Path(dst) / "dat").mkdir(exist_ok=True)  # c_tables.py reads dat/quest.lua (X4)
+    shutil.copy(C / "dat" / "quest.lua", Path(dst) / "dat" / "quest.lua")
     for p in Path(dst).rglob("*"):
         p.chmod(p.stat().st_mode | 0o200)
     return Path(dst)
