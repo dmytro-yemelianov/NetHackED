@@ -98,6 +98,12 @@ The owner agreed to all nine on 2026-12-19.
 13. **Left for M7:** the hero's theft from a monster (`steal_it`), and the damage of a non-weapon or a potion the hero hits with (`hmon_hitmon_misc_obj`, `hmon_hitmon_potion`).
 14. **The markers no card owns** are listed by file in the plan (Q2), each ported or moved to a named milestone.
 
+**Calls made at gate 1** (2026-12-19, by the orchestrator, when the cards of wave 2 were written):
+
+15. **One task records the traces of wave 2 (O8)**, before the wave, in lane `oracle`. Each lane would otherwise edit the kit's `record.py`, `orcattack.h` and `rnglog.patch` at once.
+16. **Three pieces of state are added after X1**, each by its card: `PlnMsg::Enum` (U1), `AttackGlobals.off_map` (E1) and a question variant with the stop and resume of a monster's move (C2). No other.
+17. **`com_pager` for the common texts is Y1's**, with the lines `angel_cuss` and `demon_cuss` extracted from `dat/quest.lua` by X4. The rest of `questpgr.c` stays M8.
+
 ## Goals, non-goals, anti-goals
 
 **Goals:**
