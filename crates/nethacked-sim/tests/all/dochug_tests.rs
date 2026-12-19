@@ -371,6 +371,7 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-dig-claws", 20, DiffKind::Hero, "props[14]", "the umber hulk's gaze (gazemu, mhitu.c:1767) does not make_confused the hero (card Q1)"),
     ("walk-water", 8, DiffKind::Message, "The exit?", "`s` of a swallowed hero: dosearch0 says the line and draws nothing (detect.c:2024; card E2)"),
     ("walk-aggress", 23, DiffKind::Draw, "distfleeck", "`s` of a swallowed hero: dosearch0 says the line and draws nothing (detect.c:2024; card E2)"),
+    ("walk-pudding", 10, DiffKind::Draw, "C made", "the slimed hero turns into a green slime: slimed_to_death's polymon(PM_GREEN_SLIME) (timeout.c:493, M7), then the wizard mode's `Die?` answered no (gap, reported by I1)"),
     ("items-meat-cube", 47, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (gap, reported by I1)"),
     ("pet-abuse", 2, DiffKind::Message, "begin bashing", "do_attack's \"You begin bashing monsters with your bare hands.\" (uhitm.c:539-548) reads gu.unweapon, a hero flag the engine does not keep (F53: a field of state, lane sim)"),
     ("pet-dog", 144, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (gap, reported by I1)"),
@@ -380,7 +381,6 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-lamp", 0, DiffKind::Hero, "age", "`a` of a lamp: begin_burn's age of the lamp differs (M7, apply.c use_lamp: M7-22)"),
-    ("walk-pudding", 1, DiffKind::Draw, "collect_coords", "the hero's iron blow divides the brown pudding: hmon_hitmon_splitmon's clone_mon (uhitm.c:1604-1635), on no card; the engine's blow does not (gap, reported by S7)"),
     ("walk-angry", 13, DiffKind::Draw, "m_move", "the fleeing dwarf by the rock: C's m_move has 5 squares to try against its track (rn2(4 * (cnt - j)), monmove.c:1963), the engine's 8 (monmove/step.rs); the turn replay compares no monster, so where they part is not known (gap, reported by S7)"),
 ];
 

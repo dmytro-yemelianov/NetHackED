@@ -266,4 +266,16 @@ impl Messages {
             Locale::Uk => format!("{who} нападає на вас зненацька!"),
         }
     }
+
+    /// C `hmon_hitmon_splitmon` (uhitm.c:1629): the hero's iron blow divides
+    /// a pudding; `with` is C's `yname(obj)` when she fights with two weapons.
+    pub fn divides_as_you_hit(mon: &MonsterView, with: Option<&str>, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match (locale, with) {
+            (Locale::En, None) => format!("{who} divides as you hit it!"),
+            (Locale::En, Some(obj)) => format!("{who} divides as you hit it with {obj}!"),
+            (Locale::Uk, None) => format!("{who} розділяється від вашого удару!"),
+            (Locale::Uk, Some(obj)) => format!("{who} розділяється від вашого удару: {obj}!"),
+        }
+    }
 }

@@ -204,7 +204,7 @@ impl SimulationWorld {
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
         let hit = (attacker_id, attacker, defender_id, defender);
         self.attack.mkcorpstat_norevive = self.troll_baned(defender_id, weapon.map(|w| w.id));
-        let destroyed = self.hero_lands_melee(hit, (damage, verb), artifact, events);
+        let destroyed = self.hero_lands_melee(hit, (damage, verb), (artifact, weapon), events);
         self.attack.mkcorpstat_norevive = false;
         if destroyed {
             return false;
@@ -407,7 +407,7 @@ impl SimulationWorld {
             &ActorRecord,
         ),
         (damage, verb): (u32, Option<BlowVerb>),
-        artifact: Option<ArtifactKind>,
+        (artifact, weapon): (Option<ArtifactKind>, Option<&WeaponObj>),
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let is_demon_or_undead = self
@@ -447,6 +447,8 @@ impl SimulationWorld {
         if lethal || final_damage >= defender.hp {
             return true;
         }
+        let split = self.hmon_hitmon_splitmon(defender_id, weapon, events);
+        let verb = verb.filter(|_| !split);
         self.hmon_hitmon_msg_hit(defender_id, verb, final_damage, events);
         // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
         self.wakeup(defender_id, true, events);

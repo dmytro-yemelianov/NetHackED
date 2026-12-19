@@ -98,3 +98,29 @@ fn a_missed_sleeper_sleeps_on() {
     assert_eq!(lines[0], "You miss the newt.");
     assert!(w.arena.actors[newt].mon.msleeping, "{lines:?}");
 }
+
+// C: uhitm.c hmon_hitmon_splitmon
+#[test]
+fn an_iron_blow_divides_a_pudding_and_a_wooden_one_does_not() {
+    for (weapon, divides) in [(K::LONG_SWORD, true), (K::CLUB, false)] {
+        let mut w = room();
+        let pudding = spawn(&mut w, M::BROWN_PUDDING, at(HERO.0 + 1, HERO.1));
+        let m = &mut w.arena.actors[pudding];
+        (m.hp, m.max_hp, m.speed) = (100, 100, 0);
+        let hero = w.player_id;
+        let held = walk::give(&mut w, hero, weapon);
+        w.setworn(Some(held), WornMask::W_WEP);
+        let (lines, _) = blow(&mut w, pudding, true);
+        let split = lines.contains(&"The brown pudding divides as you hit it!".to_string());
+        assert_eq!(split, divides, "{weapon:?}: {lines:?}");
+        let kind = w.arena.actors[pudding].species.clone();
+        let puddings = w.arena.actors.iter().filter(|(_, a)| a.species == kind);
+        assert_eq!(puddings.count(), 1 + usize::from(divides), "{weapon:?}");
+        // the line of the divide is the line of the blow
+        assert_eq!(
+            lines.iter().any(|l| l.starts_with("You hit")),
+            !divides,
+            "{lines:?}"
+        );
+    }
+}

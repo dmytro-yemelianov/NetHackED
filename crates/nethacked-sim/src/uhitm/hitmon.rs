@@ -2,10 +2,14 @@
 //! troll whose corpse will not revive and the knockback (C uhitm.c).
 
 use nethacked_arena::{ActorId, ItemId};
+use nethacked_data::{Material, MonsterSpeciesId as M};
+use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
 use crate::mon_types::MAttk;
-use crate::world::SimulationWorld;
+use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
+use crate::weapon::{is_ammo, is_missile, WeaponObj};
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `troll_baned(m, o)`: a troll struck with Trollsbane, whose corpse
@@ -83,5 +87,44 @@ impl SimulationWorld {
         let mut hitflags = MAttk::HIT;
         self.mhitm_knockback(self.player_id, mon, &mattk, &mut hitflags, true, events)
             && hitflags.contains(MAttk::DEF_DIED)
+    }
+
+    /// C `hmon_hitmon_splitmon`: a black or brown pudding the hero hits hand
+    /// to hand with a wielded iron or metal weapon, not ammunition nor a
+    /// missile, divides. Whether it did (C `hmd->hittxt`).
+    // not modelled: hmd->offmap, a pudding jousted off the level (M7)
+    // C: uhitm.c hmon_hitmon_splitmon
+    pub(crate) fn hmon_hitmon_splitmon(
+        &mut self,
+        mon: ActorId,
+        obj: Option<&WeaponObj>,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let pudding = matches!(
+            self.mdat(mon).and_then(|d| d.id),
+            Some(M::BLACK_PUDDING | M::BROWN_PUDDING)
+        );
+        let m = &self.arena.actors[mon];
+        let Some(obj) = obj.filter(|_| pudding && m.hp > 1 && !m.is_cancelled) else {
+            return false;
+        };
+        let twoweap = self.worn.twoweap();
+        let wielded = Some(obj.id) == self.uwep() || (twoweap && Some(obj.id) == self.uswapwep());
+        let metal = matches!(obj.material, Material::Iron | Material::Metal);
+        let thrown = is_ammo(obj.class, obj.skill) || is_missile(obj.class, obj.skill);
+        if !wielded || !metal || thrown {
+            return false;
+        }
+        let Some(mclone) = self.clone_mon(mon, None, false, events) else {
+            return false;
+        };
+        let with = twoweap.then(|| self.yname_observe(obj.id));
+        let view = self.monster_view(mon);
+        say(
+            events,
+            &Messages::divides_as_you_hit(&view, with.as_deref(), self.locale),
+        );
+        self.mintrap(mclone, NO_TRAP_FLAGS, events);
+        true
     }
 }
