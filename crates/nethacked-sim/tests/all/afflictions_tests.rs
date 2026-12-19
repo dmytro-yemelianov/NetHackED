@@ -126,7 +126,11 @@ fn the_lines_of_stoning_come_on_c_turns() {
     assert_eq!(w.stoned_left(), 0);
 }
 
-/// mon.c monstone: the pack goes into the statue, made of the monster.
+/// mon.c monstone: the pack goes into the statue, made of the monster. C
+/// takes the pack from the head of `minvent`, places what resists
+/// (`obj_resists(obj, 0, 0)`, the invocation tools) on the floor, stacks the
+/// rest on `oldminvent` and pops it into the statue: the statue keeps the
+/// pack's order and the floor gets the resisting ones in it, newest on top.
 #[test]
 fn a_monster_turned_to_stone_leaves_a_statue_with_its_pack() {
     let mut w = naked();
@@ -137,9 +141,21 @@ fn a_monster_turned_to_stone_leaves_a_statue_with_its_pack() {
             item.location = ItemLocation::Limbo;
         }
     }
-    let dagger = carry(&mut w, K::DAGGER, 1);
-    w.arena.items[dagger].location = ItemLocation::CarriedBy(lord);
+    let kinds = [
+        K::BELL_OF_OPENING,
+        K::DAGGER,
+        K::CANDELABRUM_OF_INVOCATION,
+        K::ARROW,
+        K::FOOD_RATION,
+    ];
     let mut events = Vec::new();
+    for kind in kinds {
+        let obj = carry(&mut w, kind, 1);
+        w.add_to_minv(lord, obj, &mut events);
+    }
+    let named = |w: &SimulationWorld, ids: &[nethacked_arena::ItemId]| -> Vec<Option<K>> {
+        ids.iter().map(|id| w.otyp(*id)).collect()
+    };
     w.monstone(lord, &mut events);
     assert!(w.arena.actors.get(lord).is_none_or(|m| m.is_dead));
     let statue = w
@@ -149,10 +165,15 @@ fn a_monster_turned_to_stone_leaves_a_statue_with_its_pack() {
         .find(|(id, i)| i.location == ItemLocation::Floor(at) && w.otyp(*id) == Some(K::STATUE))
         .map(|(id, _)| id)
         .expect("a statue where it stood");
-    assert_eq!(
-        w.arena.items[dagger].location,
-        ItemLocation::InContainer(statue)
-    );
+    let inside = nethacked_arena::chain(&w.arena.items, &ItemLocation::InContainer(statue));
+    let want = [Some(K::FOOD_RATION), Some(K::ARROW), Some(K::DAGGER)];
+    assert_eq!(named(&w, &inside), want);
+    let floor = nethacked_arena::chain(&w.arena.items, &ItemLocation::Floor(at));
+    let fell: Vec<_> = (named(&w, &floor).into_iter())
+        .filter(|k| matches!(k, Some(K::BELL_OF_OPENING | K::CANDELABRUM_OF_INVOCATION)))
+        .collect();
+    let want = [Some(K::BELL_OF_OPENING), Some(K::CANDELABRUM_OF_INVOCATION)];
+    assert_eq!(fell, want);
 }
 
 /// uhitm.c mhitm_mgc_atk_negated: a cloak's MC1 stops the attack when

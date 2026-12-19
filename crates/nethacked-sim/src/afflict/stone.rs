@@ -1,7 +1,7 @@
 //! Turning to stone: C uhitm.c `do_stone_u`, `do_stone_mon`; mon.c
 //! `monstone`, `mon_to_stone`.
 
-use nethacked_arena::{ActorId, ActorSex, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ActorSex, ItemId};
 use nethacked_data::mondata::{is_golem, is_neuter, unique_corpstat, verysmall};
 use nethacked_data::monsters::MonsterSpeciesId as Pm;
 use nethacked_data::{ItemKindId as K, Prop};
@@ -128,7 +128,8 @@ impl SimulationWorld {
     ) -> ItemId {
         let at = self.arena.actors[mdef].coord;
         let mut oldminvent = Vec::new();
-        while let Some(obj) = self.minvent_first(mdef) {
+        // C `while ((obj = mdef->minvent) != 0)`: the head of the chain
+        while let Some(obj) = self.minvent(mdef).first().copied() {
             self.extract_from_minvent(mdef, obj, true, true, events);
             if self.otyp(obj) == Some(K::BOULDER) || self.obj_resists(obj, 0, 0) {
                 // not modelled: flooreffects, a boulder that fills a pool (M6)
@@ -159,13 +160,5 @@ impl SimulationWorld {
         let owt = self.weight(otmp);
         self.arena.items[otmp].weight = owt;
         otmp
-    }
-
-    /// C `mon->minvent`: the first object of the monster's pack.
-    fn minvent_first(&self, mon: ActorId) -> Option<ItemId> {
-        let held = |(id, i): (ItemId, &nethacked_arena::ItemRecord)| {
-            (i.location == ItemLocation::CarriedBy(mon)).then_some(id)
-        };
-        self.arena.items.iter().find_map(held)
     }
 }
