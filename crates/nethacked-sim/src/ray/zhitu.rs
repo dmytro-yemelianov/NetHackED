@@ -97,7 +97,7 @@ impl SimulationWorld {
         }
         // not modelled: burn_away_slime, D2's, is not on R1's call line
         // (reported)
-        if self.burnarmor(self.player_id) {
+        if self.burnarmor(self.player_id, events) {
             // "body hit"
             if self.rn2(3) == 0 {
                 self.destroy_items(self.player_id, DamageType::Fire, orig_dam, events);
