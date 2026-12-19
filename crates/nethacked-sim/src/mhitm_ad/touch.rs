@@ -1,9 +1,8 @@
-//! Hero-side effects of monster hits that need more than a line in
-//! `ad_effects.rs`: losing speed (C mhitu.c u_slow_down) and a nurse's
-//! care (the `mdef == &gy.youmonst` branch of C uhitm.c mhitm_ad_heal).
+//! Handlers of G2: touches that change the defender (the `mdef == &gy.youmonst`
+//! branch of C uhitm.c `mhitm_ad_heal`, a nurse's care).
 
 use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_data::{item_skill, MonsterSpeciesId, Prop, RoleId};
+use nethacked_data::{item_skill, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
@@ -14,16 +13,6 @@ use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `u_slow_down`: intrinsic speed is gone; "You slow down.", or
-    /// with speed left from worn items "Your quickness feels less
-    /// natural."; Dex is abused.
-    // C: mhitu.c u_slow_down
-    pub(crate) fn u_slow_down(&mut self, events: &mut Vec<GameEvent>) {
-        self.hero_props.get_mut(Prop::Fast).intrinsic = 0; // C HFast = 0L
-        say(events, Messages::slow_down(self.fast(), self.locale));
-        self.exercise(Attr::Dex, false, events);
-    }
-
     /// C `mhitm_ad_heal` on the hero: a nurse heals a hero who wields no
     /// weapon or weapon-tool and wears no armour (and may raise her maximum HP, then
     /// leave or flee); otherwise a Healer is asked to cooperate every fifth
@@ -125,16 +114,5 @@ impl SimulationWorld {
             _ => false,
         });
         !armed && self.worn.armor().next().is_none()
-    }
-
-    /// C `Upolyd && touch_petrifies(youmonst.data)`.
-    pub(crate) fn hero_touch_petrifies(&self) -> bool {
-        self.hero.polymorph.is_some()
-            && self.youmonst_data().is_some_and(|d| {
-                matches!(
-                    d.id,
-                    Some(MonsterSpeciesId::COCKATRICE | MonsterSpeciesId::CHICKATRICE)
-                )
-            })
     }
 }

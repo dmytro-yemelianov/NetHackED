@@ -31,7 +31,7 @@ mod mattack;
 pub mod mdeath;
 mod memory;
 pub mod mgear;
-mod mhitu_effects;
+pub mod mhitm_ad;
 mod mkobj;
 pub mod mon_types;
 pub mod monmove;
