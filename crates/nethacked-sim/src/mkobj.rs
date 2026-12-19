@@ -157,7 +157,7 @@ impl SimulationWorld {
                 if self.corpsenm(id).is_none() {
                     let m = self.rndmonnum(place);
                     let m = self.undead_to_corpse(m);
-                    let m = if self.no_corpse(m) || self.is_gone(m) {
+                    let m = if self.mv_no_corpse(m) || self.is_gone(m) {
                         self.role_monster().unwrap_or(m)
                     } else {
                         m

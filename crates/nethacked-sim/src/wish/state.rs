@@ -72,7 +72,7 @@ impl SimulationWorld {
             return;
         };
         // a werecreature leaves no corpse in beast form: the human one's
-        if w.typ != Some(K::FIGURINE) && self.no_corpse(mndx) {
+        if w.typ != Some(K::FIGURINE) && self.mv_no_corpse(mndx) {
             let human = counter_were(m).and_then(|human| self.species_index(human));
             mndx = human.unwrap_or(mndx);
         }
@@ -83,7 +83,7 @@ impl SimulationWorld {
                 let food = def.corpse_nutrition != 0;
                 if self.dead_species(mndx, false) {
                     self.put_corpsenm(w.otmp, None); // it's empty
-                } else if common && !self.no_corpse(mndx) && food {
+                } else if common && !self.mv_no_corpse(mndx) && food {
                     self.put_corpsenm(w.otmp, Some(mndx));
                 }
             }
@@ -113,7 +113,7 @@ impl SimulationWorld {
     /// (`ZOMBIFY_MON`, M7).
     // C: objnam.c readobjnam
     fn wished_corpse(&mut self, w: &Making, mut mndx: Mndx, common: bool) {
-        if common && !self.no_corpse(mndx) {
+        if common && !self.mv_no_corpse(mndx) {
             let def = &self.ruleset.monsters[mndx];
             if def.msound == MonsterSound::Guardian {
                 let role = def.id.and_then(guarded_role);
