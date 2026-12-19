@@ -13,6 +13,8 @@ Usage:
 - The runs of `scripts/check-all.sh`: the stamps in `<git common dir>/nethacked-checked/<sha>` (written by
   a run in which every step passed; the first line is the date, the others the steps, a step with `NNs`
   carries its time). Nothing is printed when there are none.
+- A section "Merges": for each merge commit between the two refs, the files both of its sides changed since
+  their merge base, and the files that recur in more than half of the merges.
 - With --plan: the C lines of each card (`engine_map.py --size --card`) and the stubs left per card
   (`stubs.py`); with --subagents too, the output tokens and the dollars (list prices of pipeline_metrics.py) of each agent per C line of the cards in its name.
 """
@@ -100,28 +102,44 @@ RUNNING = re.compile(r"^\s*Running (.+?) \((?:[^)]*/)?([^/)]+?)(?:-[0-9a-f]{8,})
 DOC = re.compile(r"^\s*Doc-tests (\S+)")
 RESULT = re.compile(r"test result: (\w+)\. (\d+) passed; (\d+) failed; (\d+) ignored;.*?finished in ([\d.]+)s")
 TEST_LINE = re.compile(r"^test (\S+) \.\.\. (FAILED)")
+QUIET_FAIL = re.compile(r"^(\S+) --- FAILED\s*$")
+RUNNING_N = re.compile(r"^running \d+ tests?\s*$")
 AGREE = re.compile(r"^\s*(\S[^:]*?): (\d+) calls, (\d+) agreed")
 
 
 def parse_log(text):
-    """Per binary: {name, tests, failed [names], secs}; and the agreement lines."""
+    """Per binary: {name, tests, failed [names], ignored, secs}; and the agreement lines.
+
+    A `cargo test -q -p nethacked-sim --test all` log has no `Running` line: the one binary is named
+    "tests" and its failures come from the `<name> --- FAILED` lines of the quiet output.
+    """
     bins, cur, agree = [], None, []
+
+    def fresh(name, label=""):
+        b = {"name": name, "label": label, "tests": 0, "failed": [], "ignored": 0, "secs": 0.0, "done": False}
+        bins.append(b)
+        return b
+
     for line in text.splitlines():
         m = RUNNING.match(line)
         d = DOC.match(line)
         if m or d:
-            cur = {"name": (m.group(2) if m else "doc-tests " + d.group(1)), "label": m.group(1) if m else "",
-                   "tests": 0, "failed": [], "secs": 0.0}
-            bins.append(cur)
+            cur = fresh(m.group(2) if m else "doc-tests " + d.group(1), m.group(1) if m else "")
             continue
+        if RUNNING_N.match(line) and (cur is None or cur["done"]):
+            cur = fresh("tests")
+        if cur is None and (TEST_LINE.match(line) or QUIET_FAIL.match(line) or RESULT.search(line)):
+            cur = fresh("tests")
         if cur is not None:
-            t = TEST_LINE.match(line)
-            if t:
+            t = TEST_LINE.match(line) or QUIET_FAIL.match(line)
+            if t and t.group(1) not in cur["failed"]:
                 cur["failed"].append(t.group(1))
             r = RESULT.search(line)
             if r:
                 cur["tests"] = int(r.group(2)) + int(r.group(3)) + int(r.group(4))
+                cur["ignored"] = int(r.group(4))
                 cur["secs"] = float(r.group(5))
+                cur["done"] = True
         a = AGREE.match(line)
         if a:
             agree.append((a.group(1), int(a.group(2)), int(a.group(3))))
@@ -133,10 +151,12 @@ def log_section(text):
     out = []
     total = sum(b["secs"] for b in bins)
     ntests = sum(b["tests"] for b in bins)
+    nfailed = sum(len(b["failed"]) for b in bins)
+    nignored = sum(b["ignored"] for b in bins)
     failing = [b for b in bins if b["failed"]]
     out.append("## The test log\n")
-    out.append(f"{len(bins)} test binaries, {ntests} tests, {total:.0f} s in all "
-               f"(the sum of the binaries' own times).\n")
+    out.append(f"{len(bins)} test binaries, {ntests} tests ({ntests - nfailed - nignored} passed, {nfailed} failed, "
+               f"{nignored} ignored), {total:.0f} s in all (the sum of the binaries' own times).\n")
     out.append("### Failing tests by binary\n")
     if not failing:
         out.append("none\n")
@@ -160,8 +180,19 @@ def log_section(text):
     return "\n".join(out), bins, agree
 
 
+def stamp_steps(lines):
+    """(steps, seconds or None) of a stamp's lines after the date.
+
+    check-all.sh writes the table as one line, `k label PASS 12s | k label SKIP | ...` (the time is
+    missing in older stamps and in a SKIP); an older stamp may also hold one step per line.
+    """
+    steps = [x.strip() for line in lines for x in line.split(" | ") if x.strip()]
+    secs = [float(m.group(1)) for x in steps for m in [re.search(r"\b(\d+(?:\.\d+)?)\s*s$", x)] if m]
+    return len(steps), (sum(secs) if secs else None)
+
+
 def stamps(root):
-    """The check-all.sh runs of K1's stamps: [(sha, when, steps, seconds)] by date."""
+    """The check-all.sh runs of K1's stamps: [(sha, when, steps, seconds or None)] by date."""
     common = git(root, "rev-parse", "--git-common-dir").strip()
     d = os.path.join(root if not os.path.isabs(common) else "", common, "nethacked-checked")
     if not os.path.isdir(d):
@@ -177,8 +208,8 @@ def stamps(root):
         when = dt.datetime.fromtimestamp(os.path.getmtime(p)).isoformat(timespec="minutes")
         if lines and re.match(r"\d{4}-\d\d-\d\d", lines[0]):
             when, lines = lines[0], lines[1:]
-        secs = sum(float(m.group(1)) for x in lines for m in [re.search(r"\b(\d+(?:\.\d+)?)\s*s\b", x)] if m)
-        rows.append((sha[:8], when, len(lines), secs))
+        n, secs = stamp_steps(lines)
+        rows.append((sha[:8], when, n, secs))
     return sorted(rows, key=lambda r: r[1])
 
 
@@ -187,7 +218,42 @@ def stamps_section(root):
     if not rows:
         return ""
     out = ["## Runs of check-all.sh (the stamps)\n", "| commit | when | steps | seconds |", "|---|---|---:|---:|"]
-    out += [f"| {s} | {w} | {n} | {t:.0f} |" for s, w, n, t in rows]
+    out += [f"| {s} | {w} | {n} | {'%.0f' % t if t is not None else 'n/a'} |" for s, w, n, t in rows]
+    if any(t is None for *_, t in rows):
+        out += ["", "n/a: the stamp carries no time for its steps (stamps written before check-all.sh timed them)."]
+    return "\n".join(out) + "\n"
+
+
+def changed_files(root, base, tip):
+    return set(git(root, "diff", "--name-only", f"{base}..{tip}").split("\n")) - {""}
+
+
+def merges(root, prev, head):
+    """[(sha, subject, [files both sides changed since their merge base])] of the merge commits of prev..head."""
+    out = []
+    for line in git(root, "log", "--merges", "--format=%H %P\t%s", f"{prev}..{head}").splitlines():
+        left, subject = line.split("\t", 1)
+        sha, *parents = left.split()
+        if len(parents) < 2:
+            continue
+        base = git(root, "merge-base", parents[0], parents[1]).strip()
+        both = changed_files(root, base, parents[0]) & changed_files(root, base, parents[1])
+        out.append((sha[:8], subject, sorted(both)))
+    return out
+
+
+def merges_section(root, prev, head):
+    ms = merges(root, prev, head)
+    out = ["## Merges\n"]
+    if not ms:
+        return "\n".join(out + ["none\n"])
+    out += ["| merge | files both sides changed |", "|---|---:|"]
+    out += [f"| {sha} {subject} | {len(files)} |" for sha, subject, files in ms]
+    count = collections.Counter(f for _, _, files in ms for f in files)
+    recur = [(f, n) for f, n in count.most_common() if 2 * n > len(ms)]
+    out += ["", f"Files in more than half of the {len(ms)} merges:" if recur
+            else f"No file recurs in more than half of the {len(ms)} merges."]
+    out += [f"- `{f}`: {n} of {len(ms)}" for f, n in recur]
     return "\n".join(out) + "\n"
 
 
@@ -217,6 +283,29 @@ def stubs_left(root, plan):
     return left
 
 
+REPAIR_CARD = re.compile(r"^[SI]\d")
+
+
+def closed_findings(root):
+    """{card: [finding ids]} from the `fixed (<card>, ...)` statuses of docs/findings.md."""
+    path = os.path.join(root, "docs", "findings.md")
+    out = collections.defaultdict(list)
+    try:
+        with open(path) as f:
+            text = f.read()
+    except OSError:
+        return out
+    for line in text.splitlines():
+        m = re.match(r"\|\s*(F\d+)\s*\|", line)
+        if not m:
+            continue
+        for grp in re.findall(r"fixed \(([^)]*)\)", line):
+            for card in dict.fromkeys(re.findall(r"\b[A-Z][A-Za-z0-9]*\d[a-z]?\b", grp)):
+                if REPAIR_CARD.match(card):
+                    out[card].append(m.group(1))
+    return out
+
+
 def outcome_section(root, plan, subdir):
     path = plan if os.path.isabs(plan) else os.path.join(root, plan)
     with open(path) as f:
@@ -233,14 +322,28 @@ def outcome_section(root, plan, subdir):
         out += ["### Tokens per C line, by agent\n", "| agent | cards | C lines | output k | tokens per C line | $ | $ per 1,000 C lines |",
                 "|---|---|---:|---:|---:|---:|---:|"]
         known = set(cards)
+        closed = closed_findings(root)
+        repairs = []
         for r in sorted(pm.collect(subdir, main=False), key=lambda r: r["start"]):
             ids = [c for c in re.findall(r"\b[A-Z][A-Za-z0-9]*\d[a-z]?\b", r["desc"]) if c in known]
+            rep = [c for c in dict.fromkeys(ids) if REPAIR_CARD.match(c)]
+            if rep:  # a repair or a meet card is priced per closed finding, below
+                repairs.append((r, rep))
+                continue
             n = sum(lines[c] for c in dict.fromkeys(ids))
             if not ids or not n:
                 continue
             out.append(f"| {r['desc']} | {','.join(dict.fromkeys(ids))} | {n} | {r['output_tokens'] / 1e3:.0f} | "
                        f"{r['output_tokens'] / n:.0f} | {r['dollars']:.1f} | {1000 * r['dollars'] / n:.1f} |")
         out.append("")
+        if repairs:
+            out += ["### Repair and meet cards, per closed finding\n",
+                    "| agent | cards | findings closed | $ | $ per finding |", "|---|---|---:|---:|---:|"]
+            for r, rep in repairs:
+                n = sum(len(closed.get(c, [])) for c in rep)
+                per = f"{r['dollars'] / n:.2f}" if n else "n/a"
+                out.append(f"| {r['desc']} | {','.join(rep)} | {n} | {r['dollars']:.1f} | {per} |")
+            out.append("")
     return "\n".join(out)
 
 
@@ -280,6 +383,7 @@ def main():
         with open(a.test_log, errors="replace") as f:
             text, _, agree = log_section(f.read())
         print(text)
+    print(merges_section(root, a.prev, a.head))
     st = stamps_section(root)
     if st:
         print(st)

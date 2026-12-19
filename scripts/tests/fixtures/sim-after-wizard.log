@@ -1,0 +1,301 @@
+
+running 2043 tests
+....................................................................................... 87/2043
+.............................................................................. 165/2043
+cast_tests::a_hit_of_an_undirected_cast_keeps_the_caster_in_place --- FAILED
+....................................................................................... 253/2043
+....................................................................................... 340/2043
+...........i........... 363/2043
+engulf_tests::every_mattacku_of_the_engulf_traces_agrees_with_c --- FAILED
+............................i.....iii.i.......i........................................ 451/2043
+....................................................................................... 538/2043
+....................................................................................... 625/2043
+....................................................................................... 712/2043
+.. 714/2043
+m5b_gate1::every_attack_call_of_every_wave_one_trace_agrees_up_to_wave_twos_stubs --- FAILED
+....................................................................................... 802/2043
+........................................................ 858/2043
+mattacku_tests::every_mattacku_and_hitmu_call_of_the_hit_traces_agrees_up_to_its_first_stub --- FAILED
+........................................ 899/2043
+dochug_tests::the_turns_of_the_traces --- FAILED
+........................................................... 959/2043
+muse_misc_tests::a_confused_monster_wastes_a_scroll_of_fire --- FAILED
+muse_misc_tests::a_gain_level_potion_is_drunk_and_a_cursed_one_lifts_the_monster_up --- FAILED
+.... 965/2043
+muse_misc_tests::a_monster_zaps_speed_on_itself --- FAILED
+muse_misc_tests::a_monster_polymorphs_by_wand_potion_and_trap --- FAILED
+.... 971/2043
+muse_misc_tests::an_invisible_monster_quaffs_and_a_cursed_potion_aggravates_the_hero --- FAILED
+... 975/2043
+muse_misc_tests::every_use_misc_of_the_trace_agrees_up_to_u1s_stubs --- FAILED
+................. 993/2043
+muse_misc_tests::the_fights_against_stoning_and_slime_agree --- FAILED
+....................................................................................... 1081/2043
+....................................................................................... 1168/2043
+....................................................................................... 1255/2043
+....................... 1278/2043
+passive_gaze_tests::the_archons_gaze_blinds_and_stuns --- FAILED
+....................................................................................... 1366/2043
+.....................................................................................i. 1453/2043
+....................................................................................... 1540/2043
+....................................................................................... 1627/2043
+.............................i......................................................... 1714/2043
+....................................................................................... 1801/2043
+....................................................................................... 1888/2043
+................ 1904/2043
+were_tests::the_were_summon_draws_of_hit_were_wait_for_summonmu_s_stub --- FAILED
+................................................................ 1969/2043
+wizard_tests::intervene_each_of_six --- FAILED
+wizard_tests::intervene_on_the_astral_plane --- FAILED
+.... 1975/2043
+wizard_tests::nasty_in_gehennom_summons --- FAILED
+................................................iiii...............
+failures:
+
+---- cast_tests::a_hit_of_an_undirected_cast_keeps_the_caster_in_place stdout ----
+
+thread 'cast_tests::a_hit_of_an_undirected_cast_keeps_the_caster_in_place' panicked at crates/nethacked-sim/tests/all/cast_tests.rs:215:13:
+assertion `left == right` failed: ["The master lich vanishes and reappears next to you.", "The master lich touches you!", "The master lich casts a spell!", "The master lich is suddenly moving faster."]
+  left: Coord { x: 19, y: 11 }
+ right: Coord { x: 24, y: 10 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- engulf_tests::every_mattacku_of_the_engulf_traces_agrees_with_c stdout ----
+engulf-cube mattacku: mattacku: 17 calls, 3 agreed, 14 differed, 0 entered a stub
+  first: call 0 (event 64), 3 draws agreed
+    Draw: Rust drew rn2(3) at crates/nethacked-sim/src/missile/knockback.rs:87:37; C: rn2([6])=1 at mhitm_knockback uhitm.c:5269
+  skipped fields: {"hero.alignabuse", "hero.dlevel", "hero.dnum", "hero.invoked", "hero.mfemale", "hero.moreluck", "hero.qexpelled", "hero.ublessed", "hero.udemigod", "hero.uhave", "hero.uinvulnerable", "hero.uinwater", "hero.uluck", "hero.ulycn", "hero.ux0", "hero.uy0", "hero.uz0", "level.dlevel", "level.dnum", "level.flags (but noteleport, shortsighted)", "level.ledger", "level.row.roomno", "level.row.seenv", "level.special", "level.stair.ladder", "level.stair.to", "level.stair.traversed", "level.typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)"}
+
+
+thread 'engulf_tests::every_mattacku_of_the_engulf_traces_agrees_with_c' panicked at crates/nethacked-sim/tests/all/engulf_tests.rs:171:9:
+engulf-cube: mattacku: 17 calls, 3 agreed, 14 differed, 0 entered a stub
+  first: call 0 (event 64), 3 draws agreed
+    Draw: Rust drew rn2(3) at crates/nethacked-sim/src/missile/knockback.rs:87:37; C: rn2([6])=1 at mhitm_knockback uhitm.c:5269
+  skipped fields: {"hero.alignabuse", "hero.dlevel", "hero.dnum", "hero.invoked", "hero.mfemale", "hero.moreluck", "hero.qexpelled", "hero.ublessed", "hero.udemigod", "hero.uhave", "hero.uinvulnerable", "hero.uinwater", "hero.uluck", "hero.ulycn", "hero.ux0", "hero.uy0", "hero.uz0", "level.dlevel", "level.dnum", "level.flags (but noteleport, shortsighted)", "level.ledger", "level.row.roomno", "level.row.seenv", "level.special", "level.stair.ladder", "level.stair.to", "level.stair.traversed", "level.typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)"}
+
+
+---- m5b_gate1::every_attack_call_of_every_wave_one_trace_agrees_up_to_wave_twos_stubs stdout ----
+
+thread 'm5b_gate1::every_attack_call_of_every_wave_one_trace_agrees_up_to_wave_twos_stubs' panicked at crates/nethacked-sim/tests/all/m5b_gate1.rs:79:13:
+hit-were: mattacku: 51 calls, 50 agreed, 1 differed, 0 entered a stub
+  first: call 26 (event 678), 9 draws agreed
+    Hero: hero props[9]
+  skipped fields: {"hero.alignabuse", "hero.dlevel", "hero.dnum", "hero.invoked", "hero.mfemale", "hero.moreluck", "hero.qexpelled", "hero.ublessed", "hero.udemigod", "hero.uhave", "hero.uinvulnerable", "hero.uinwater", "hero.uluck", "hero.ulycn", "hero.ux0", "hero.uy0", "hero.uz0", "level.dlevel", "level.dnum", "level.flags (but noteleport, shortsighted)", "level.ledger", "level.row.roomno", "level.row.seenv", "level.special", "level.stair.ladder", "level.stair.to", "level.stair.traversed", "level.typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)"}
+
+
+---- mattacku_tests::every_mattacku_and_hitmu_call_of_the_hit_traces_agrees_up_to_its_first_stub stdout ----
+
+thread 'mattacku_tests::every_mattacku_and_hitmu_call_of_the_hit_traces_agrees_up_to_its_first_stub' panicked at crates/nethacked-sim/tests/all/mattacku_tests.rs:118:13:
+hit-were: mattacku: 51 calls, 50 agreed, 1 differed, 0 entered a stub
+  first: call 26 (event 678), 9 draws agreed
+    Hero: hero props[9]
+  skipped fields: {"hero.alignabuse", "hero.dlevel", "hero.dnum", "hero.invoked", "hero.mfemale", "hero.moreluck", "hero.qexpelled", "hero.ublessed", "hero.udemigod", "hero.uhave", "hero.uinvulnerable", "hero.uinwater", "hero.uluck", "hero.ulycn", "hero.ux0", "hero.uy0", "hero.uz0", "level.dlevel", "level.dnum", "level.flags (but noteleport, shortsighted)", "level.ledger", "level.row.roomno", "level.row.seenv", "level.special", "level.stair.ladder", "level.stair.to", "level.stair.traversed", "level.typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)"}
+
+
+---- dochug_tests::the_turns_of_the_traces stdout ----
+death-belongings: 0 agree, then missum of the hero's blow, L1's known_hitum (M5b wave 2)
+death-corpses: 0 agree, then missum of the hero's blow, L1's known_hitum (M5b wave 2)
+death-growup: 19 agree, then a level without random monsters, rndmongen (M6)
+death-undead: 0 agree, then the hero's blow, uhitm (M5b)
+death-vampire: 0 agree, then traps and gas clouds (M6)
+death-wraith: 15 agree, then a level without random monsters, rndmongen (M6)
+flee-elbereth: 0 agree, then the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)
+flee-scare: 1 agree, then URETREATING of thrwmu: the engine keeps no u.ux0, u.uy0 (gap, M7)
+flee-weak: 0 agree, then missum of the hero's blow, L1's known_hitum (M5b wave 2)
+items-bee-jelly: 20 commands agree
+items-eat: 35 agree, then a level without random monsters, rndmongen (M6)
+items-eat-mimic: 12 agree, then a level without random monsters, rndmongen (M6)
+items-eat-props: 66 agree, then a level without random monsters, rndmongen (M6)
+items-meat-corpse: 1 agree, then the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)
+items-meat-cube: 12 agree, then the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)
+items-meat-metal: 24 agree, then a level without random monsters, rndmongen (M6)
+items-pickup: 15 agree, then a level without random monsters, rndmongen (M6)
+items-search: 38 agree, then a level without random monsters, rndmongen (M6)
+items-wear: 2 agree, then a level without random monsters, rndmongen (M6)
+items-wear-magic: 66 agree, then a level without random monsters, rndmongen (M6)
+items-wear-mithril: 20 agree, then URETREATING of thrwmu: the engine keeps no u.ux0, u.uy0 (gap, M7)
+items-wear-mummy: 14 agree, then a level without random monsters, rndmongen (M6)
+items-wield: 18 agree, then a level without random monsters, rndmongen (M6)
+items-wield-giant: 10 agree, then a level without random monsters, rndmongen (M6)
+items-wield-silver: 0 agree, then traps and gas clouds (M6)
+items-wield-throw: 35 commands agree
+pet-abuse: 2 agree, then the hero's blow on her pet: hmon_hitmon_pet calls abuse_dog, uhitm.c:1595, before the pet dies; the engine's blow does not (M5b)
+pet-apart: 40 commands agree
+pet-away-long: 1 agree, then a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)
+pet-beg: 40 commands agree
+pet-cat: 9 agree, then a level without random monsters, rndmongen (M6)
+pet-crowd: 1 agree, then the fights of the pets with the grid bug (dog_move, mattackm, M5b): C killed it (mhitm.c), the engine still moves it
+pet-dog: 144 agree, then the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (gap, reported by I1)
+pet-left: 1 agree, then makelevel of the new level, mklev.c:1287 (M6)
+pet-nowhere: 0 agree, then a hole under the pet: the engine has no such trap (M6)
+pet-stairs: 2 agree, then makelevel of the new level (M6)
+pet-starve: 345 agree, then a level without random monsters, rndmongen (M6)
+pet-swap: 20 commands agree
+pet-tame: 33 commands agree
+pet-wraith: 60 commands agree
+shape-armor: 11 agree, then `s` next to the fire elemental: C's dosearch refuses it, "You already found a monster." (cmd_safety_prevention, do.c:2325, detect.c:2097); the engine has no safe_wait (gap, reported by I1)
+shape-burst: 51 agree, then a level without random monsters, rndmongen (M6)
+shape-chameleon: 200 commands agree
+shape-vampire: 0 agree, then traps and gas clouds (M6)
+sleep-noise: 0 agree, then `a` of a tooled horn or whistle: C's apply draws are not drawn (M7, music.c: M7-43)
+walk-aggress: 23 agree, then `s` of a swallowed hero: dosearch0 says the line and draws nothing (detect.c:2024), E2 (M5b wave 2)
+walk-bat: 14 agree, then a level without random monsters, rndmongen (M6)
+walk-boulder: 40 commands agree
+walk-boxed: 15 commands agree
+walk-corridor: 30 commands agree
+walk-dig-claws: 40 commands agree
+walk-dig-pick: 21 agree, then a level without random monsters, rndmongen (M6)
+walk-dig-welded: 40 commands agree
+walk-displace: 1 agree, then traps and gas clouds (M6)
+walk-doors: 20 commands agree
+walk-doors-burst: 3 agree, then URETREATING of thrwmu: the engine keeps no u.ux0, u.uy0 (gap, M7)
+walk-doors-key: 25 commands agree
+walk-doors-stuff: 0 agree, then traps and gas clouds (M6)
+walk-doors-under: 0 agree, then traps and gas clouds (M6)
+walk-gridbug: 2 agree, then a level without random monsters, rndmongen (M6)
+walk-hallu: 0 agree, then `q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)
+walk-hidden: 6 agree, then look_here of a hero who steps on objects (gap of gate 2)
+walk-hider: 11 agree, then missum of the hero's blow, L1's known_hitum (M5b wave 2)
+walk-lamp: 0 agree, then `a` of a lamp: begin_burn's age of the lamp differs (M7, apply.c use_lamp: M7-22)
+walk-leprechaun: 1 agree, then leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)
+walk-liquid: 3 agree, then water_damage_chain of a drowned monster's pack (gap of gate 2)
+walk-mimic: 1 agree, then missum of the hero's blow, L1's known_hitum (M5b wave 2)
+walk-mindflayer: 19 agree, then the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (gap, reported by I1)
+walk-peaceful: 40 commands agree
+walk-phase: 15 agree, then a level without random monsters, rndmongen (M6)
+walk-pudding: 0 agree, then missum of the hero's blow, L1's known_hitum (M5b wave 2)
+walk-ranged: 30 commands agree
+walk-room: 0 agree, then a level without random monsters, rndmongen (M6)
+walk-shrieker: 40 commands agree
+walk-squeeze: 26 agree, then select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)
+walk-track: 1 agree, then URETREATING of thrwmu: the engine keeps no u.ux0, u.uy0 (gap, M7)
+walk-trapped: 2 agree, then traps and gas clouds (M6)
+walk-traps-known: 1 agree, then trapeffect_web of a monster: C says "The rust monster is caught in a spider web." (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)
+walk-unicorn: 27 agree, then a level without random monsters, rndmongen (M6)
+walk-unseen: 0 agree, then `q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)
+walk-unseen-bump: 7 agree, then look_here of a hero who steps on objects (gap of gate 2)
+walk-water: 8 agree, then `s` of a swallowed hero: dosearch0 says the line and draws nothing (detect.c:2024), E2 (M5b wave 2)
+1900 commands agree, with 12467 draws of dochug, distfleeck and mcalcmove
+
+thread 'dochug_tests::the_turns_of_the_traces' panicked at crates/nethacked-sim/tests/all/dochug_tests.rs:492:5:
+death-lifesaving: command 1: Message C ["You hit the hill orc.", "The hill orc hits!"], Rust ["wizard hits the hill orc for 4 damage!", "The hill orc hits!"]
+sleep-room: command 4: Message C ["You hit the soldier ant!", "The soldier ant bites!", "The soldier ant misses!", "The dwarf wields a pick-axe!", "The jackal bites!", "The soldier ant just misses!", "The soldier ant stings!", "The soldier ant's sting was poisoned!"], Rust ["wizard hits the soldier ant for 9 damage!", "The soldier ant bites!", "The soldier ant misses!", "The dwarf wields a pick-axe!", "The jackal bites!", "The soldier ant just misses!", "The soldier ant stings!", "The soldier ant's sting was poisoned!"]
+walk-angry: command 0: Message C ["You hit the gnome!", "The gnome gets angry!", "The hobbit exclaims \"Oh my!\" and then turns to flee.", "The dwarf turns to flee.", "The gnome lord turns to flee."], Rust ["wizard hits the gnome for 5 damage!", "The gnome gets angry!", "The hobbit exclaims \"Oh my!\" and then turns to flee.", "The dwarf turns to flee.", "The gnome lord turns to flee."]
+
+---- muse_misc_tests::a_confused_monster_wastes_a_scroll_of_fire stdout ----
+
+thread 'muse_misc_tests::a_confused_monster_wastes_a_scroll_of_fire' panicked at crates/nethacked-sim/tests/all/muse_misc_tests.rs:606:5:
+assertion `left == right` failed
+  left: ["The gnome lord starts turning green.", "The gnome lord reads a scroll labeled PRATYAVAYAH!", "Being confused, the gnome lord mispronounces the magic words...", "Oh, what a pretty fire!"]
+ right: ["The gnome lord starts turning green.", "Oh, what a pretty fire!"]
+
+---- muse_misc_tests::a_gain_level_potion_is_drunk_and_a_cursed_one_lifts_the_monster_up stdout ----
+
+thread 'muse_misc_tests::a_gain_level_potion_is_drunk_and_a_cursed_one_lifts_the_monster_up' panicked at crates/nethacked-sim/tests/all/muse_misc_tests.rs:232:5:
+assertion `left == right` failed
+  left: "The gnome drinks a dark green potion!"
+ right: "The gnome seems more experienced."
+
+---- muse_misc_tests::a_monster_zaps_speed_on_itself stdout ----
+
+thread 'muse_misc_tests::a_monster_zaps_speed_on_itself' panicked at crates/nethacked-sim/tests/all/muse_misc_tests.rs:292:9:
+assertion `left == right` failed
+  left: ["The gnome zaps himself with a brass wand!", "The gnome is suddenly moving faster."]
+ right: ["The gnome is suddenly moving faster."]
+
+---- muse_misc_tests::a_monster_polymorphs_by_wand_potion_and_trap stdout ----
+
+thread 'muse_misc_tests::a_monster_polymorphs_by_wand_potion_and_trap' panicked at crates/nethacked-sim/tests/all/muse_misc_tests.rs:327:5:
+assertion `left == right` failed
+  left: (2, "The gnome drinks a black potion!")
+ right: (2, "The gnome suddenly mutates!")
+
+---- muse_misc_tests::an_invisible_monster_quaffs_and_a_cursed_potion_aggravates_the_hero stdout ----
+
+thread 'muse_misc_tests::an_invisible_monster_quaffs_and_a_cursed_potion_aggravates_the_hero' panicked at crates/nethacked-sim/tests/all/muse_misc_tests.rs:262:5:
+assertion `left == right` failed
+  left: (2, ["The gnome drinks a magenta potion!", "Suddenly you cannot see the gnome."])
+ right: (2, ["Suddenly you cannot see the gnome."])
+
+---- muse_misc_tests::every_use_misc_of_the_trace_agrees_up_to_u1s_stubs stdout ----
+muse-misc: 5 calls, 4 agreed
+  call 4 []: [Diff { kind: Mon, text: "mon 59 minvent: C [{\"age\":1,\"corpsenm\":-1,\"cursed\":1,\"o_id\":65,\"otyp\":34,\"owt\":10,\"quan\":1,\"spe\":0,\"timers\":[]},{\"age\":1,\"corpsenm\":-1,\"dknown\":1,\"known\":1,\"o_id\":61,\"otyp\":219,\"owt\":15,\"quan\":1,\"spe\":0,\"timers\":[]}], Rust [{\"age\":1,\"corpsenm\":-1,\"cursed\":1,\"o_id\":65,\"otyp\":34,\"owt\":10,\"quan\":1,\"spe\":0},{\"age\":1,\"corpsenm\":-1,\"known\":1,\"o_id\":61,\"otyp\":219,\"owt\":15,\"quan\":1,\"spe\":0}]" }]
+use_misc: 5 calls, 4 agreed, 1 differed, held back {}
+
+thread 'muse_misc_tests::every_use_misc_of_the_trace_agrees_up_to_u1s_stubs' panicked at crates/nethacked-sim/tests/all/support/replay.rs:25:9:
+assertion `left == right` failed
+  left: ["muse-misc: CallDiff { call: 4, event: 877, entered: [], draws_agreed: 3, diffs: [Diff { kind: Mon, text: \"mon 59 minvent: C [{\\\"age\\\":1,\\\"corpsenm\\\":-1,\\\"cursed\\\":1,\\\"o_id\\\":65,\\\"otyp\\\":34,\\\"owt\\\":10,\\\"quan\\\":1,\\\"spe\\\":0,\\\"timers\\\":[]},{\\\"age\\\":1,\\\"corpsenm\\\":-1,\\\"dknown\\\":1,\\\"known\\\":1,\\\"o_id\\\":61,\\\"otyp\\\":219,\\\"owt\\\":15,\\\"quan\\\":1,\\\"spe\\\":0,\\\"timers\\\":[]}], Rust [{\\\"age\\\":1,\\\"corpsenm\\\":-1,\\\"cursed\\\":1,\\\"o_id\\\":65,\\\"otyp\\\":34,\\\"owt\\\":10,\\\"quan\\\":1,\\\"spe\\\":0},{\\\"age\\\":1,\\\"corpsenm\\\":-1,\\\"known\\\":1,\\\"o_id\\\":61,\\\"otyp\\\":219,\\\"owt\\\":15,\\\"quan\\\":1,\\\"spe\\\":0}]\" }] }"]
+ right: []
+
+---- muse_misc_tests::the_fights_against_stoning_and_slime_agree stdout ----
+muse-stone: mattackm: 6 calls, 6 agreed, 0 differed, 0 entered a stub
+  skipped fields: {"hero.alignabuse", "hero.dlevel", "hero.dnum", "hero.invoked", "hero.mfemale", "hero.moreluck", "hero.qexpelled", "hero.ublessed", "hero.udemigod", "hero.uhave", "hero.uinvulnerable", "hero.uinwater", "hero.uluck", "hero.ulycn", "hero.ux0", "hero.uy0", "hero.uz0", "level.dlevel", "level.dnum", "level.flags (but noteleport, shortsighted)", "level.ledger", "level.row.roomno", "level.row.seenv", "level.special", "level.stair.ladder", "level.stair.to", "level.stair.traversed", "level.typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)"}
+
+muse-stone: mdamagem: 3 calls, 3 agreed, 0 differed, 0 entered a stub
+  skipped fields: {"hero.alignabuse", "hero.dlevel", "hero.dnum", "hero.invoked", "hero.mfemale", "hero.moreluck", "hero.qexpelled", "hero.ublessed", "hero.udemigod", "hero.uhave", "hero.uinvulnerable", "hero.uinwater", "hero.uluck", "hero.ulycn", "hero.ux0", "hero.uy0", "hero.uz0", "level.dlevel", "level.dnum", "level.flags (but noteleport, shortsighted)", "level.ledger", "level.row.roomno", "level.row.seenv", "level.special", "level.stair.ladder", "level.stair.to", "level.stair.traversed", "level.typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)"}
+
+muse-slime: mattackm: 6 calls, 5 agreed, 1 differed, 0 entered a stub
+  first: call 5 (event 424), 11 draws agreed
+    Draw: Rust drew rn2(6) at crates/nethacked-sim/src/mdeath/xkilled.rs:148:17; C: rn2([3])=0 at corpse_chance mon.c:3248
+  skipped fields: {"hero.alignabuse", "hero.dlevel", "hero.dnum", "hero.invoked", "hero.mfemale", "hero.moreluck", "hero.qexpelled", "hero.ublessed", "hero.udemigod", "hero.uhave", "hero.uinvulnerable", "hero.uinwater", "hero.uluck", "hero.ulycn", "hero.ux0", "hero.uy0", "hero.uz0", "level.dlevel", "level.dnum", "level.flags (but noteleport, shortsighted)", "level.ledger", "level.row.roomno", "level.row.seenv", "level.special", "level.stair.ladder", "level.stair.to", "level.stair.traversed", "level.typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)", "obj.timed"}
+
+
+thread 'muse_misc_tests::the_fights_against_stoning_and_slime_agree' panicked at crates/nethacked-sim/tests/all/muse_misc_tests.rs:99:13:
+muse-slime: mattackm: 6 calls, 5 agreed, 1 differed, 0 entered a stub
+  first: call 5 (event 424), 11 draws agreed
+    Draw: Rust drew rn2(6) at crates/nethacked-sim/src/mdeath/xkilled.rs:148:17; C: rn2([3])=0 at corpse_chance mon.c:3248
+  skipped fields: {"hero.alignabuse", "hero.dlevel", "hero.dnum", "hero.invoked", "hero.mfemale", "hero.moreluck", "hero.qexpelled", "hero.ublessed", "hero.udemigod", "hero.uhave", "hero.uinvulnerable", "hero.uinwater", "hero.uluck", "hero.ulycn", "hero.ux0", "hero.uy0", "hero.uz0", "level.dlevel", "level.dnum", "level.flags (but noteleport, shortsighted)", "level.ledger", "level.row.roomno", "level.row.seenv", "level.special", "level.stair.ladder", "level.stair.to", "level.stair.traversed", "level.typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)", "obj.timed"}
+
+
+---- passive_gaze_tests::the_archons_gaze_blinds_and_stuns stdout ----
+
+thread 'passive_gaze_tests::the_archons_gaze_blinds_and_stuns' panicked at crates/nethacked-sim/tests/all/passive_gaze_tests.rs:110:5:
+[LogMessage { text: "You are blinded by the Archon's radiance!" }, LogMessage { text: "You stagger..." }]
+
+---- were_tests::the_were_summon_draws_of_hit_were_wait_for_summonmu_s_stub stdout ----
+
+thread 'were_tests::the_were_summon_draws_of_hit_were_wait_for_summonmu_s_stub' panicked at crates/nethacked-sim/tests/all/were_tests.rs:206:5:
+{75} {}: mattacku: 51 calls, 50 agreed, 1 differed, 0 entered a stub
+  first: call 26 (event 678), 9 draws agreed
+    Hero: hero props[9]
+  skipped fields: {"hero.alignabuse", "hero.dlevel", "hero.dnum", "hero.invoked", "hero.mfemale", "hero.moreluck", "hero.qexpelled", "hero.ublessed", "hero.udemigod", "hero.uhave", "hero.uinvulnerable", "hero.uinwater", "hero.uluck", "hero.ulycn", "hero.ux0", "hero.uy0", "hero.uz0", "level.dlevel", "level.dnum", "level.flags (but noteleport, shortsighted)", "level.ledger", "level.row.roomno", "level.row.seenv", "level.special", "level.stair.ladder", "level.stair.to", "level.stair.traversed", "level.typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)"}
+
+
+---- wizard_tests::intervene_each_of_six stdout ----
+
+thread 'wizard_tests::intervene_each_of_six' panicked at crates/nethacked-sim/src/mcastu.rs:285:28:
+tape: Rust drew rnd(6) at crates/nethacked-sim/src/mcastu.rs:285:28; C has no draw left
+
+---- wizard_tests::intervene_on_the_astral_plane stdout ----
+
+thread 'wizard_tests::intervene_on_the_astral_plane' panicked at crates/nethacked-sim/src/mcastu.rs:285:28:
+tape: Rust drew rnd(6) at crates/nethacked-sim/src/mcastu.rs:285:28; C has no draw left
+
+---- wizard_tests::nasty_in_gehennom_summons stdout ----
+
+thread 'wizard_tests::nasty_in_gehennom_summons' panicked at crates/nethacked-sim/src/minion/summon.rs:120:29:
+tape: Rust drew rn2(20) at crates/nethacked-sim/src/minion/summon.rs:120:29; C has no draw left
+
+
+failures:
+    cast_tests::a_hit_of_an_undirected_cast_keeps_the_caster_in_place
+    dochug_tests::the_turns_of_the_traces
+    engulf_tests::every_mattacku_of_the_engulf_traces_agrees_with_c
+    m5b_gate1::every_attack_call_of_every_wave_one_trace_agrees_up_to_wave_twos_stubs
+    mattacku_tests::every_mattacku_and_hitmu_call_of_the_hit_traces_agrees_up_to_its_first_stub
+    muse_misc_tests::a_confused_monster_wastes_a_scroll_of_fire
+    muse_misc_tests::a_gain_level_potion_is_drunk_and_a_cursed_one_lifts_the_monster_up
+    muse_misc_tests::a_monster_polymorphs_by_wand_potion_and_trap
+    muse_misc_tests::a_monster_zaps_speed_on_itself
+    muse_misc_tests::an_invisible_monster_quaffs_and_a_cursed_potion_aggravates_the_hero
+    muse_misc_tests::every_use_misc_of_the_trace_agrees_up_to_u1s_stubs
+    muse_misc_tests::the_fights_against_stoning_and_slime_agree
+    passive_gaze_tests::the_archons_gaze_blinds_and_stuns
+    were_tests::the_were_summon_draws_of_hit_were_wait_for_summonmu_s_stub
+    wizard_tests::intervene_each_of_six
+    wizard_tests::intervene_on_the_astral_plane
+    wizard_tests::nasty_in_gehennom_summons
+
+test result: FAILED. 2013 passed; 17 failed; 13 ignored; 0 measured; 0 filtered out; finished in 40.17s
+
+error: test failed, to rerun pass `-p nethacked-sim --test all`

@@ -1,0 +1,12 @@
+# Findings of scripts/check-exception-owners.py that stay, one per line:
+#   <file> | <reason>  # <finding or card>
+# The comment is required. `check-exception-owners.py --check` is a step of the CI workflow, and so of
+# scripts/check-all.sh and check-lane.sh. The orchestrator accepts an entry; an entry that no longer
+# matches fails the check, so a fixed exception is deleted from here.
+crates/nethacked-sim/tests/all/dochug_tests.rs | the hobbit drinks its potion of invisibility, find_misc and use_misc (muse.c), U1 (M5b wave 2); the engine's stubs let it move on  # K1 baseline 2026-12-19, no card owns it: names find_misc; the orchestrator assigns the card
+crates/nethacked-sim/tests/all/dochug_tests.rs | the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)  # K1 baseline 2026-12-19, no card owns it: names the milestone M5b and no card; the orchestrator assigns the card
+crates/nethacked-sim/tests/all/dochug_tests.rs | the fights of the pets with the grid bug (dog_move, mattackm, M5b): C killed it (mhitm.c), the engine still moves it  # K1 baseline 2026-12-19, no card owns it: names the milestone M5b and no card; the orchestrator assigns the card
+crates/nethacked-sim/tests/all/dochug_tests.rs | a long worm's tail in newcham (M5b)  # K1 baseline 2026-12-19, no card owns it: names the milestone M5b and no card; the orchestrator assigns the card
+crates/nethacked-sim/tests/all/dochug_tests.rs | the hero's blow, uhitm (M5b)  # K1 baseline 2026-12-19, no card owns it: names the milestone M5b and no card; the orchestrator assigns the card
+crates/nethacked-sim/tests/all/dochug_tests.rs | the hero's blow on her pet: hmon_hitmon_pet calls abuse_dog, uhitm.c:1595, before the pet dies; the engine's blow does not (M5b)  # K1 baseline 2026-12-19, no card owns it: names the milestone M5b and no card; the orchestrator assigns the card
+crates/nethacked-sim/tests/all/find_tests.rs | passive, the mimic's answer to the hero's blow (M5b)  # K1 baseline 2026-12-19, no card owns it: names the milestone M5b and no card; the orchestrator assigns the card
