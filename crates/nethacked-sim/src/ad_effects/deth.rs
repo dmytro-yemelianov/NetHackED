@@ -4,7 +4,6 @@
 use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::mondata::is_undead;
 use nethacked_i18n::Messages;
-use nethacked_types::Attack;
 
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
@@ -12,25 +11,6 @@ use crate::mhitm_ad::MhitmData;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// `hero_ad_effect`'s call: C `mhitm_ad_deth` with the hero as `mdef`;
-    /// the damage left for the caller.
-    // C: uhitm.c mhitm_ad_deth
-    pub(super) fn hero_ad_deth(
-        &mut self,
-        magr: ActorId,
-        mattk: &Attack,
-        dmg: u32,
-        events: &mut Vec<GameEvent>,
-    ) -> u32 {
-        let mut mhm = MhitmData {
-            damage: dmg as i32,
-            ..MhitmData::default()
-        };
-        self.mhitm_ad_deth(magr, mattk, self.player_id, &mut mhm, events);
-        // not modelled: mhm->permdmg, hitmu's drain of u.uhpmax (H1)
-        mhm.damage.max(0) as u32
-    }
-
     /// C `mhitm_ad_deth`'s mhitu branch: no negation.
     // C: uhitm.c mhitm_ad_deth
     pub(crate) fn deth_hits_hero(

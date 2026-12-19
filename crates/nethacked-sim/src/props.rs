@@ -5,7 +5,6 @@ use std::collections::BTreeMap;
 
 use nethacked_data::props::intrinsic::{INTRINSIC, I_SPECIAL, TIMEOUT};
 use nethacked_data::{Prop, WornMask};
-use nethacked_types::BreathType;
 use serde::{Deserialize, Serialize};
 
 use crate::world::SimulationWorld;
@@ -346,18 +345,5 @@ impl SimulationWorld {
                     .into_iter()
                     .filter_map(|id| self.arena.items.get(id)),
             )
-    }
-
-    /// Whether the hero resists a breath of `breath` (C `zhitu`'s checks).
-    // C: zap.c zhitu
-    pub(crate) fn hero_resists_breath(&self, breath: BreathType) -> bool {
-        match breath {
-            BreathType::Fire => self.fire_resistance(),
-            BreathType::Cold => self.cold_resistance(),
-            BreathType::Shock => self.shock_resistance(),
-            BreathType::Poison => self.poison_resistance(),
-            BreathType::Disintegration => self.disint_resistance(),
-            BreathType::Sleep => self.sleep_resistance(),
-        }
     }
 }

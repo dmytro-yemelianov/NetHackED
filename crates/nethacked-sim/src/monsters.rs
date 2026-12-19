@@ -3,75 +3,15 @@
 
 use nethacked_arena::ActorId;
 #[cfg(test)]
-use nethacked_i18n::monnam;
-use nethacked_i18n::Messages;
-use nethacked_types::{Attack, BreathType, Buc, Coord, DamageType, MonsterSpell, Tile};
+use nethacked_i18n::{monnam, Messages};
+use nethacked_types::{Buc, MonsterSpell};
 #[cfg(test)]
-use nethacked_types::{GazeEffect, GazeType, BOLT_LIM};
+use nethacked_types::{GazeEffect, GazeType};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    #[cfg(test)] // the game reaches it through mattacku now (H1)
-    /// The ranged part of C `mattacku` for a monster with an AT_BREA attack.
-    ///
-    /// C `dochug` calls `mattacku` when the hero is `inrange`
-    /// (`dist2 <= BOLT_LIM * BOLT_LIM`, monmove.c:540), and `mattacku`
-    /// computes `tmp = AC_VALUE(u.uac) + 10 + m_lev` before its attack loop
-    /// (mhitu.c:709), drawing `rnd(-u.uac)` when `u.uac < 0` even though no
-    /// ranged slot uses `tmp`. Then AT_BREA (mhitu.c:873) breathes only at
-    /// range (`range2`), lined up (`m_lined_up`, mthrowu.c:1314: straight or
-    /// diagonal, `distmin < BOLT_LIM`, no blocking terrain), via `breamm`
-    /// (mthrowu.c:1117): `!mspec_used && rn2(3)`, with `rn2(3)` drawn only
-    /// when the cooldown is over; after breathing at the hero,
-    /// `if (!rn2(3)) mspec_used = 8 + rn2(18)` (mthrowu.c:1131-1132).
-    ///
-    /// Returns `true` when the monster breathed (its action for the turn).
-    pub(crate) fn monster_ranged_breath(
-        &mut self,
-        mon_id: ActorId,
-        mon: &nethacked_arena::ActorRecord,
-        breath: &Attack,
-        pc: Coord,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        let dist = mon.coord.chebyshev_distance(pc);
-        if dist <= 1 {
-            return false;
-        }
-        let dx = mon.coord.x.abs_diff(pc.x);
-        let dy = mon.coord.y.abs_diff(pc.y);
-        if dx * dx + dy * dy > (BOLT_LIM * BOLT_LIM) as usize {
-            return false;
-        }
-        // mhitu.c:709 AC_VALUE(u.uac): rnd(-u.uac) when u.uac < 0.
-        let hero_ac = self.arena.actors.get(self.player_id).map_or(10, |p| p.ac); // C u.uac
-        if hero_ac < 0 {
-            let _ac_value = self.rnd(hero_ac.unsigned_abs());
-        }
-        self.monster_breath_lined_up(mon_id, mon, breath, pc, events)
-    }
-
-    /// The part of C `mattacku`'s `AT_BREA` that follows the range check
-    /// (`breamu`, mthrowu.c:1107): the `m_lined_up` test, the `mspec_used`
-    /// test and `!rn2(3)`, the breath itself and the cooldown. Returns
-    /// whether the monster breathed. `breamu` and `monster_ranged_breath` call it.
-    #[cfg(test)] // the game breathes through mattacku, breamu and breamm now (R1)
-                 // C: mthrowu.c breamu
-    pub(crate) fn monster_breath_lined_up(
-        &mut self,
-        mon_id: ActorId,
-        _mon: &nethacked_arena::ActorRecord,
-        breath: &Attack,
-        _pc: Coord,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        // C mattacku AT_BREA -> breamu -> breamm (mthrowu.c:1093)
-        let hero = self.player_id;
-        self.breamm_breathed(mon_id, breath, hero, events).1
-    }
-
     #[cfg(test)] // the game reaches it through mattacku now (H1)
     /// Medusa's gaze at the hero (C `m_respond_medusa` -> `gazemu`; the sim
     /// keeps its 30/8-damage approximation, see Known divergences). Damage
@@ -156,98 +96,6 @@ impl SimulationWorld {
         }
     }
 
-    /// A monster breathes its AT_BREA attack at the hero (C `breamm`
-    /// `mthrowu.c:1093` -> `buzz` `zap.c:4957` -> `zhitu` `zap.c:4406`).
-    ///
-    /// RNG draws after the caller's `rn2(3)` gate, in C order:
-    /// 1. `zap_hit(u.uac, 0)` (`zap.c:4962`): `rn2(20)`, then `rnd(10)` if it
-    ///    was 0, else `rnd(-u.uac)` for `AC_VALUE` when `u.uac < 0`.
-    /// 2. Not reflected: `d(nd, 6)` with `nd = damn` (`zap.c:4422`/`:4441`;
-    ///    `n` draws `rnd(6)`), drawn even when the hero resists.
-    ///
-    /// The `mspec_used` cooldown is applied by the caller (`step_monsters`).
-    /// Not modelled (documented): the `rn1(7, 7)` beam range, bounces,
-    /// item destruction, and the reflected beam's path
-    /// back (it deals no damage here; every breather resists its own element).
-    #[allow(dead_code)] // F1 deletes it: R1 breathes through breamm
-    pub(crate) fn monster_breathes(
-        &mut self,
-        who: &str,
-        attack: &Attack,
-        pc: Coord,
-    ) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let breath = match attack.ad {
-            DamageType::Fire => BreathType::Fire,
-            DamageType::Cold => BreathType::Cold,
-            _ => return events,
-        };
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-        let hero_ac = player.ac /* C u.uac */;
-        let chance = self.rn2(20);
-        let (rnd10, ac_roll) = if chance == 0 {
-            (self.rnd(10), 1)
-        } else if hero_ac < 0 {
-            (1, self.rnd(hero_ac.unsigned_abs()))
-        } else {
-            (1, 1)
-        };
-        if !nethacked_core::combat::zap_hit(hero_ac, 0, chance, rnd10, ac_roll) {
-            events.push(GameEvent::LogMessage {
-                text: Messages::breath_misses(&format!("{breath:?}"), self.locale),
-            });
-            return events;
-        }
-        if self.reflecting() {
-            events.push(GameEvent::LogMessage {
-                text: Messages::breath_reflected(who, self.locale),
-            });
-            return events;
-        }
-        let rolls: Vec<u32> = (0..attack.n).map(|_| self.rnd(6)).collect();
-        let raw_damage =
-            nethacked_core::combat::monster_attack_damage(&Attack { d: 6, ..*attack }, &rolls);
-        let dmg = if self.hero_resists_breath(breath) {
-            0
-        } else {
-            raw_damage
-        };
-        if dmg == 0 {
-            events.push(GameEvent::LogMessage {
-                text: Messages::breath_absorbed(&format!("{breath:?}"), self.locale),
-            });
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: Messages::dragon_breath(who, &format!("{breath:?}"), dmg, self.locale),
-            });
-            // C zhitu -> losehp (hack.c:4256): a polymorphed hero rehumanizes.
-            let killer = crate::end::Killer::an(Messages::breath_killer(breath));
-            self.losehp(i32::try_from(dmg).unwrap_or(i32::MAX), killer, &mut events);
-            if breath == BreathType::Cold
-                && matches!(
-                    self.level.get_tile(pc),
-                    Tile::Pool { frozen: false } | Tile::Moat
-                )
-            {
-                self.level.set_tile(pc, Tile::Pool { frozen: true });
-                events.push(GameEvent::LogMessage {
-                    text: Messages::pool_frozen(self.locale).into(),
-                });
-            }
-        }
-        // C zhitu ZT_FIRE (zap.c:4432): burn_away_slime() runs after the
-        // Fire_resistance check, whether or not the hero resisted.
-        if breath == BreathType::Fire && self.hero.afflictions.sliming.is_some() {
-            nethacked_core::afflictions::cure_sliming(&mut self.hero);
-            events.push(GameEvent::LogMessage {
-                text: Messages::slime_burned(self.locale).to_string(),
-            });
-        }
-        events
-    }
-
     /// Feeds a companion pet: it grows tamer (C dog_eat, dogmove.c). Food
     /// gives it no level and no new species: a pet grows by `grow_up`, from
     /// its kills and from a wraith corpse (makemon.c grow_up, mon.c
@@ -265,65 +113,5 @@ impl SimulationWorld {
         }
         pet.hp = (pet.hp + nutrition / 20).min(pet.max_hp);
         Vec::new()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use nethacked_data::MonsterSpeciesId;
-    use nethacked_types::AttackType;
-    use rand::Rng;
-
-    /// C mattacku computes `AC_VALUE(u.uac)` (mhitu.c:709) before its loop,
-    /// so a breather in range draws `rnd(-u.uac)` when `u.uac < 0` even on
-    /// a turn its breath is on cooldown (`mspec_used`, mthrowu.c:1117), and
-    /// draws nothing when `u.uac >= 0`.
-    #[test]
-    fn ranged_breather_draws_ac_value_before_breath_gate() {
-        let mut sim = SimulationWorld::new_with_seed(5);
-        let pid = sim.player_id;
-        sim.arena.actors.retain(|id, _| id == pid);
-        let hero = Coord::new_unchecked(10, 10);
-        for x in 5..=20 {
-            for y in 5..=15 {
-                sim.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
-            }
-        }
-        sim.arena.actors.get_mut(pid).unwrap().coord = hero;
-        let mut rec = sim
-            .ruleset
-            .create_monster_record_by_id(
-                MonsterSpeciesId::RED_DRAGON,
-                Coord::new_unchecked(13, 10),
-                &mut sim.rng,
-            )
-            .unwrap();
-        rec.mspec_used = 5;
-        let id = sim.arena.spawn_actor(rec);
-        let mon = sim.arena.actors.get(id).unwrap().clone();
-        let breath = *sim
-            .ruleset
-            .monster("red dragon")
-            .unwrap()
-            .attacks
-            .iter()
-            .find(|a| a.at == AttackType::Breath)
-            .unwrap();
-
-        for (ac, draws) in [(-5, true), (0, false), (4, false)] {
-            sim.arena.actors.get_mut(pid).unwrap().ac = ac;
-            let mut expected = sim.rng.clone();
-            if draws {
-                let _: u32 = expected.random_range(1..=5u32);
-            }
-            let mut events = Vec::new();
-            let acted = sim.monster_ranged_breath(id, &mon, &breath, hero, &mut events);
-            assert!(!acted, "cooldown blocks the breath");
-            assert_eq!(
-                sim.rng, expected,
-                "AC {ac}: AC_VALUE draw only when u.uac < 0"
-            );
-        }
     }
 }

@@ -1,16 +1,11 @@
-//! Hero-side effects of a landed monster attack, one handler per C damage
-//! type: the `mdef == &gy.youmonst` ("mhitu") branches of the
-//! `mhitm_ad_*` functions in `uhitm.c`. Each handler may change the damage the
-//! hit deals, like C's `mhm->damage`.
-//!
-//! Damage types without a handler here keep their dice damage (physical);
-//! `docs/parity/behaviour-coverage.md` lists which ones are handled.
+//! What is left of the hero-side effects of a landed monster attack: the
+//! stubs of E1 (`mhitm_ad_stck`, `_wrap`) and W1 (`_were`) still say today's
+//! line. Every other `mhitm_ad_*` handler is ported in `mhitm_ad/`.
 
 use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_i18n::{monnam, Messages};
-use nethacked_types::{Attack, DamageType, Locale};
+use nethacked_i18n::Messages;
+use nethacked_types::{Attack, DamageType};
 
-use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -18,436 +13,37 @@ mod blnd;
 mod deth;
 mod drain_en;
 mod poison;
-use poison::s_suffix;
-
-/// C mhitm_data carries damage and a separate attacker-done result.
-pub(crate) struct HeroAttackEffect {
-    pub damage: u32,
-    pub attacker_done: bool,
-}
 
 impl SimulationWorld {
-    /// C `mhitm_mgc_atk_negated(magr, &youmonst, verbosely)` until F1.
-    fn hero_negates(
-        &mut self,
-        magr: ActorId,
-        verbosely: bool,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        self.mhitm_mgc_atk_negated(magr, self.player_id, verbosely, events)
-    }
-
-    /// Apply the C `mhitm_ad_*` hero branch for `attack` and return the damage
-    /// the hit deals afterwards.
-    pub(crate) fn hero_ad_effect(
+    /// The mhitu branch of the E1 and W1 stubs, until their cards fill them:
+    /// the line of the sticking, coiling or fever, and the damage unchanged.
+    pub(crate) fn todays_effect(
         &mut self,
         attacker: &ActorRecord,
-        attacker_id: nethacked_arena::ActorId,
+        magr: ActorId,
         attack: &Attack,
-        dmg: u32,
         events: &mut Vec<GameEvent>,
-    ) -> HeroAttackEffect {
+    ) {
+        let negated = |w: &mut Self, ev: &mut Vec<GameEvent>| {
+            w.mhitm_mgc_atk_negated(magr, w.player_id, false, ev)
+        };
         match attack.ad {
-            DamageType::StealItem
-            | DamageType::Seduce
-            | DamageType::StealGold
-            | DamageType::StealAmulet
-            | DamageType::SeduceSex
-            | DamageType::Teleport
-            | DamageType::Curse
-            | DamageType::DrainInt
-            | DamageType::Polymorph
-            | DamageType::Heal
-            | DamageType::Hallucinate
-            | DamageType::Legs
-            | DamageType::Famine
-            | DamageType::Pestilence
-            | DamageType::Disease => {
-                return self.hero_theft_effect(attacker_id, attack, dmg, events)
+            // uhitm.c mhitm_ad_stck
+            DamageType::Sticky if !negated(self, events) => {
+                let text = Messages::you_stick_to(&self.mon_nam(attacker), self.locale);
+                say(events, &text);
+            }
+            // uhitm.c mhitm_ad_wrap
+            DamageType::Wrap if !negated(self, events) => {
+                let text = Messages::coils_around_you(&self.mon_nam(attacker), self.locale);
+                say(events, &text);
+            }
+            // uhitm.c mhitm_ad_were
+            DamageType::Lycanthropy if self.rn2(2) == 0 && !negated(self, events) => {
+                let text = Messages::feverish_from_bite(&self.mon_nam(attacker), self.locale);
+                say(events, &text);
             }
             _ => {}
-        }
-        HeroAttackEffect {
-            damage: self.hero_ad_damage(attacker, attacker_id, attack, dmg, events),
-            attacker_done: false,
-        }
-    }
-
-    /// A thief's or a toucher's hit on the hero: the handlers of cards G1
-    /// (`mhitm_ad_sgld`, `_sedu`, `_samu`, `_ssex`) and G2 (`_tlpt`, `_curs`,
-    /// `_drin`, `_poly`, `_heal`, `_halu`, `_legs`, `_famn`, `_pest`,
-    /// `_dise`) with today's damage.
-    fn hero_theft_effect(
-        &mut self,
-        attacker_id: nethacked_arena::ActorId,
-        attack: &Attack,
-        dmg: u32,
-        events: &mut Vec<GameEvent>,
-    ) -> HeroAttackEffect {
-        let mut mhm = crate::mhitm_ad::MhitmData {
-            damage: dmg as i32,
-            ..Default::default()
-        };
-        self.mhitm_adtyping(attacker_id, attack, self.player_id, &mut mhm, events);
-        HeroAttackEffect {
-            damage: mhm.damage.max(0) as u32,
-            attacker_done: mhm.done,
-        }
-    }
-
-    fn hero_ad_damage(
-        &mut self,
-        attacker: &ActorRecord,
-        attacker_id: nethacked_arena::ActorId,
-        attack: &Attack,
-        dmg: u32,
-        events: &mut Vec<GameEvent>,
-    ) -> u32 {
-        if self.arena.actors.get(self.player_id).is_none() {
-            return dmg;
-        }
-        match attack.ad {
-            // uhitm.c:2706-2721
-            DamageType::Elec => {
-                if self.hero_negates(attacker_id, true, events) {
-                    return 0;
-                }
-                say(events, "You get zapped!");
-                if self.shock_resistance() {
-                    say(events, "The zap doesn't shock you!");
-                    return 0;
-                }
-                dmg
-            }
-            // uhitm.c:2750-2765
-            DamageType::Acid => {
-                if attacker.is_cancelled || self.rn2(3) != 0 {
-                    return 0;
-                }
-                if self.acid_resistance() {
-                    say(events, "You're covered in acid, but it seems harmless.");
-                    return 0;
-                }
-                say(events, "You're covered in acid!  It burns!");
-                self.exercise(Attr::Str, false, events);
-                dmg
-            }
-            // C uhitm.c mhitm_ad_blnd
-            DamageType::Blind => self.hero_ad_blnd(attacker, attack.at, dmg, events),
-            // uhitm.c:4403-4409
-            DamageType::Stun => {
-                if self.rn2(4) != 0 {
-                    return dmg;
-                }
-                let t = &mut self.hero.afflictions.transient;
-                if t.stunned == 0 {
-                    say(events, "You stagger...");
-                }
-                t.stunned = t.stunned.saturating_add(dmg);
-                dmg / 2
-            }
-            // uhitm.c:3701-3712
-            DamageType::Confuse => {
-                if self.rn2(4) == 0 && attacker.mspec_used == 0 {
-                    let extra = self.rn2(6);
-                    if let Some(m) = self.arena.actors.get_mut(attacker_id) {
-                        m.mspec_used = m
-                            .mspec_used
-                            .saturating_add(u8::try_from(dmg + extra).unwrap_or(u8::MAX));
-                    }
-                    let t = &mut self.hero.afflictions.transient;
-                    say(
-                        events,
-                        if t.confused > 0 {
-                            "You are getting even more confused."
-                        } else {
-                            "You are getting confused."
-                        },
-                    );
-                    t.confused = t.confused.saturating_add(dmg);
-                }
-                0
-            }
-            // uhitm.c:3492-3507: fall_asleep(-rnd(10)).
-            DamageType::Sleep => {
-                if self.hero.afflictions.transient.helpless == 0
-                    && self.rn2(5) == 0
-                    && !self.hero_negates(attacker_id, true, events)
-                    && !self.sleep_resistance()
-                {
-                    let turns = self.rnd(10);
-                    self.fall_asleep(turns, true, events);
-                    let who = self.mon_nam(attacker);
-                    say(events, &Messages::put_to_sleep_by(&who, self.locale));
-                }
-                dmg
-            }
-            // uhitm.c:3671-3675
-            DamageType::Slow => {
-                let negated = self.hero_negates(attacker_id, false, events);
-                // C HFast: the intrinsic word, not worn speed.
-                let hfast = self.uprop(nethacked_data::Prop::Fast).intrinsic != 0;
-                if !negated && hfast && self.rn2(4) == 0 {
-                    self.u_slow_down(events);
-                }
-                dmg
-            }
-            // uhitm.c:2429-2434 -> drain_en() (trap.c:5200-5240)
-            DamageType::DrainEnergy => {
-                let negated = self.hero_negates(attacker_id, false, events);
-                if !negated && self.rn2(4) == 0 {
-                    self.drain_en(dmg, events);
-                }
-                0
-            }
-            // uhitm.c:2479-2488 -> losexp("life drainage"); Drain resistance
-            // is not carried in Intrinsics yet.
-            DamageType::DrainLife => {
-                if self.rn2(3) == 0 && !self.hero_negates(attacker_id, true, events) {
-                    self.losexp(Some("life drainage"), events);
-                }
-                dmg
-            }
-            // uhitm.c:3143-3158 -> poisoned(buf, A_STR/A_DEX/A_CON, ..., 30, FALSE)
-            DamageType::DrainStr | DamageType::DrainDex | DamageType::DrainCon => {
-                let negated = self.hero_negates(attacker_id, false, events);
-                if !negated && self.rn2(8) == 0 {
-                    let typ = match attack.ad {
-                        DamageType::DrainDex => crate::progress::A_DEX,
-                        DamageType::DrainCon => crate::progress::A_CON,
-                        _ => crate::progress::A_STR,
-                    };
-                    // `poisoned` speaks English only (M5b)
-                    let view = self.view_of_record(attacker);
-                    let monnam = monnam::monnam_cap(&view, Locale::En);
-                    let subj = self.mon_poisons_subj(attacker_id, attack);
-                    let reason = format!("{} {}", s_suffix(&monnam), subj);
-                    // mhitu.c mhitm_ad_drst
-                    self.poisoned((&reason, typ, &view.name), (30, false), events);
-                }
-                dmg
-            }
-            // C: uhitm.c mhitm_ad_plys (the mhitu branch)
-            DamageType::Paralyze => {
-                self.hero_ad_plys(attacker, attacker_id, events);
-                dmg
-            }
-            // uhitm.c:2281-2337 -> erode_armor(ERODE_RUST); completelyrusts -> rehumanize
-            DamageType::Rust => {
-                if !self.hero_negates(attacker_id, false, events) {
-                    self.erode_hero_armor(crate::progress::ErosionKind::Rust, events);
-                }
-                dmg
-            }
-            // uhitm.c:2338-2362 -> erode_armor(ERODE_CORRODE)
-            DamageType::Corrode => {
-                if !self.hero_negates(attacker_id, false, events) {
-                    self.erode_hero_armor(crate::progress::ErosionKind::Corrode, events);
-                }
-                dmg
-            }
-            // uhitm.c:2363-2417 -> erode_armor(ERODE_ROT)
-            DamageType::Decay => {
-                if !self.hero_negates(attacker_id, false, events) {
-                    self.erode_hero_armor(crate::progress::ErosionKind::Rot, events);
-                }
-                dmg
-            }
-            // uhitm.c:3897-3980 -> make_hallucinated(HHallucination + dmg); damage = 0
-            DamageType::Hallucinate => {
-                if !self.hero_negates(attacker_id, false, events) {
-                    let t = &mut self.hero.afflictions.transient;
-                    if t.hallucinating == 0 {
-                        say(events, "You are freaking out.");
-                    } else {
-                        say(events, "You are getting even more confused.");
-                    }
-                    t.hallucinating = t.hallucinating.saturating_add(dmg);
-                }
-                0
-            }
-            // uhitm.c:3832-3836 -> diseasemu(pa) -> make_sick
-            DamageType::Disease => {
-                if self.rn2(2) == 0 && !self.hero_negates(attacker_id, false, events) {
-                    let who = self.mon_nam(attacker);
-                    say(events, &Messages::fever_and_chills_from(&who, self.locale));
-                    let _ = self.diseasemu(attacker_id, events);
-                }
-                dmg
-            }
-            // uhitm.c:3306-3336 -> set_ustuck if !sticks && !negated
-            DamageType::Sticky => {
-                if !self.hero_negates(attacker_id, false, events) {
-                    say(
-                        events,
-                        &Messages::you_stick_to(&self.mon_nam(attacker), self.locale),
-                    );
-                    // ustuck tracking not fully modelled; message only
-                }
-                dmg
-            }
-            // uhitm.c:3337-3430 -> set_ustuck, drowning if in pool
-            DamageType::Wrap => {
-                if !self.hero_negates(attacker_id, false, events) {
-                    let who = self.mon_nam(attacker);
-                    say(events, &Messages::coils_around_you(&who, self.locale));
-                    // ustuck tracking not fully modelled; message only
-                }
-                dmg
-            }
-            // uhitm.c:2790-2858 -> steal gold
-            DamageType::StealGold => {
-                if !self.hero_negates(attacker_id, true, events) {
-                    self.stealgold(attacker_id, events);
-                }
-                0
-            }
-            // uhitm.c:??? -> seduction steal (foocubus)
-            DamageType::Seduce => {
-                if !self.hero_negates(attacker_id, true, events) {
-                    // Foocubus: steal item or gold, then teleport away
-                    self.seduce_hero(attacker, attacker_id, events);
-                }
-                dmg
-            }
-            // uhitm.c:2859-2957 -> teleport hero, damage = 0
-            DamageType::Teleport => {
-                if !self.hero_negates(attacker_id, false, events) {
-                    say(events, "Your position suddenly seems very uncertain!");
-                    self.teleport_hero(events);
-                }
-                0
-            }
-            // uhitm.c:3603-3651 -> drain_item (erode armor/rings)
-            DamageType::Disenchant => {
-                if !self.hero_negates(attacker_id, false, events) {
-                    self.disenchant_hero_item(events);
-                }
-                dmg
-            }
-            // uhitm.c:3168-3305 -> losexp + attr drain (INT)
-            DamageType::DrainInt => {
-                if self.rn2(3) == 0 && !self.hero_negates(attacker_id, true, events) {
-                    self.losexp(Some("intelligence drain"), events);
-                    let view = self.view_of_record(attacker);
-                    let monnam = monnam::monnam_cap(&view, Locale::En);
-                    let reason = format!("{} attack", s_suffix(&monnam));
-                    let a_int = crate::progress::A_INT;
-                    self.poisoned((&reason, a_int, &view.name), (30, false), events);
-                }
-                dmg
-            }
-            // uhitm.c:3729-3776 -> mon_poly (hero polymorph)
-            DamageType::Polymorph => {
-                if !self.hero_negates(attacker_id, false, events) {
-                    say(events, "You feel a change coming over you.");
-                    self.polymorph_hero(dmg, events);
-                }
-                0
-            }
-            // uhitm.c:4203-4264 -> do_stone_u (petrification)
-            DamageType::Stone => {
-                if !self.hero_negates(attacker_id, true, events)
-                    && !self.stone_resistance()
-                    && self.hero.afflictions.petrification.is_none()
-                {
-                    let who = self.mon_nam(attacker);
-                    say(events, &Messages::turns_you_to_stone(&who, self.locale));
-                    self.do_stone_u(attacker_id, events);
-                }
-                dmg
-            }
-            // uhitm.c:3526-3602 -> make_slimed
-            DamageType::Slime => {
-                if self.rn2(4) == 0
-                    && !self.hero_negates(attacker_id, false, events)
-                    && self.hero.afflictions.sliming.is_none()
-                {
-                    say(events, "You don't feel very well.");
-                    self.make_slimed(10, None, events);
-                }
-                dmg
-            }
-            // uhitm.c:4265-4271 -> lycanthropy
-            DamageType::Lycanthropy => {
-                if self.rn2(2) == 0 && !self.hero_negates(attacker_id, false, events) {
-                    let who = self.mon_nam(attacker);
-                    say(events, &Messages::feverish_from_bite(&who, self.locale));
-                    // Lycanthropy not fully modelled; message only
-                }
-                dmg
-            }
-            // uhitm.c:3015-3097 -> curse items (attrcurse)
-            DamageType::Curse => {
-                if self.rn2(10) == 0 && !self.hero_negates(attacker_id, false, events) {
-                    let who = self.mon_nam(attacker);
-                    say(events, &Messages::chuckles(&who, self.locale));
-                    self.curse_hero_items(events);
-                }
-                dmg
-            }
-            // uhitm.c:??? -> clerical spell (angel attacks)
-            DamageType::Clerical => {
-                if !self.hero_negates(attacker_id, true, events) {
-                    self.handle_clerical_attack(attacker, dmg, events);
-                }
-                dmg
-            }
-            // uhitm.c:3837-4295 -> touch of death (Death)
-            DamageType::Death => self.hero_ad_deth(attacker_id, attack, dmg, events),
-            // uhitm.c mhitm_ad_famn: no negation; the normal damage too.
-            DamageType::Famine => {
-                let who = self.mon_nam(attacker);
-                say(events, &Messages::body_shrivels(&who, self.locale));
-                self.exercise(Attr::Con, false, events);
-                if !self.fainted() {
-                    let num = self.rn1(40, 40);
-                    self.more_hungry(num, events);
-                }
-                dmg
-            }
-            // uhitm.c:3808-3836 -> Pestilence: diseasemu -> make_sick
-            DamageType::Pestilence => {
-                if self.rn2(2) == 0 && !self.hero_negates(attacker_id, false, events) {
-                    let who = self.mon_nam(attacker);
-                    say(events, &Messages::reaches_out_with_fever(&who, self.locale));
-                    let _ = self.diseasemu(attacker_id, events);
-                }
-                dmg
-            }
-            // uhitm.c:4570-4750 -> steal Amulet/quest artifact
-            DamageType::StealAmulet => {
-                if !self.hero_negates(attacker_id, true, events) {
-                    self.stealamulet(attacker_id, events);
-                }
-                0
-            }
-            // uhitm.c:4751-4789 -> seduction (foocubus) - alternate
-            DamageType::SeduceSex => {
-                if !self.hero_negates(attacker_id, true, events) {
-                    self.seduce_hero(attacker, attacker_id, events);
-                }
-                dmg
-            }
-            _ => dmg,
-        }
-    }
-
-    /// The mhitu branch of C uhitm.c `mhitm_ad_plys`: unless helpless,
-    /// a third of the time and not negated, she is frozen for `rnd(10)`
-    /// turns, or only stiffens with free action.
-    fn hero_ad_plys(&mut self, attacker: &ActorRecord, magr: ActorId, events: &mut Vec<GameEvent>) {
-        if self.hero_helpless() || self.rn2(3) != 0 || self.hero_negates(magr, true, events) {
-            return;
-        }
-        if self.free_action() {
-            say(events, Messages::momentarily_stiffen(self.locale));
-        } else {
-            let who = (!self.blind()).then(|| self.mon_nam(attacker));
-            say(events, &Messages::frozen_by(who.as_deref(), self.locale));
-            let turns = self.rnd(10);
-            self.nomul_wake(turns, true);
-            self.exercise(Attr::Dex, false, events);
         }
     }
 
@@ -464,6 +60,3 @@ fn say(events: &mut Vec<GameEvent>, text: &str) {
         text: text.to_string(),
     });
 }
-
-#[cfg(test)]
-mod deth_tests;

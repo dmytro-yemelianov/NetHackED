@@ -1072,26 +1072,6 @@ impl SimulationWorld {
         events
     }
 
-    /// C `erode_armor()` for the hero's worn armor.
-    pub(crate) fn erode_hero_armor(
-        &mut self,
-        kind: crate::progress::ErosionKind,
-        events: &mut Vec<GameEvent>,
-    ) {
-        // Armor erosion logic (simplified - messages only for now)
-        match kind {
-            crate::progress::ErosionKind::Rust => {
-                say(events, "Your armor rusts!");
-            }
-            crate::progress::ErosionKind::Corrode => {
-                say(events, "Your armor corrodes!");
-            }
-            crate::progress::ErosionKind::Rot => {
-                say(events, "Your armor rots!");
-            }
-        }
-    }
-
     /// Foocubus seduction (AD_SEDU).
     pub(crate) fn seduce_hero(
         &mut self,
@@ -1107,41 +1087,6 @@ impl SimulationWorld {
         // Foocubus teleports away after
         let who = self.mon_nam(attacker);
         say(events, &Messages::vanishes(&who, self.locale));
-    }
-
-    /// Teleport the hero (AD_TLPT).
-    pub(crate) fn teleport_hero(&mut self, events: &mut Vec<GameEvent>) {
-        // Simplified - just report teleport
-        say(events, "You are teleported!");
-    }
-
-    /// Disenchant hero's item (AD_ENCH).
-    pub(crate) fn disenchant_hero_item(&mut self, events: &mut Vec<GameEvent>) {
-        say(events, "Your equipment feels less effective.");
-    }
-
-    /// Polymorph the hero (AD_POLY).
-    pub(crate) fn polymorph_hero(&mut self, _dmg: u32, events: &mut Vec<GameEvent>) {
-        say(events, "You feel a change coming over you.");
-    }
-
-    /// Curse hero's items (AD_CURS).
-    pub(crate) fn curse_hero_items(&mut self, events: &mut Vec<GameEvent>) {
-        say(
-            events,
-            "You feel a malignant aura surround your possessions.",
-        );
-    }
-
-    /// Handle clerical attack (AD_CLRC) - angel/demon spells
-    pub(crate) fn handle_clerical_attack(
-        &mut self,
-        _attacker: &nethacked_arena::ActorRecord,
-        _dmg: u32,
-        events: &mut Vec<GameEvent>,
-    ) {
-        // Simplified: just report the clerical attack
-        say(events, "A spell is cast at you!");
     }
 }
 

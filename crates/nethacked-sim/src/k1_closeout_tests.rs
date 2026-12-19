@@ -14,7 +14,13 @@ use nethacked_types::{
 };
 
 use crate::actions::stairs::SANCTUM_DEPTH;
-use crate::ad_effects::HeroAttackEffect;
+use crate::mhitm_ad::MhitmData;
+
+/// The damage and the done flag a handler left, as `hero_ad_effect` gave them.
+struct HeroAttackEffect {
+    damage: u32,
+    attacker_done: bool,
+}
 use crate::attributes::Attr;
 use crate::end::EndHow;
 use crate::occupation::Occupation;
@@ -63,7 +69,6 @@ fn spawn(w: &mut SimulationWorld, id: MonsterSpeciesId, dx: usize) -> ActorId {
 }
 
 fn hit(w: &mut SimulationWorld, mon: ActorId, ad: DamageType) -> (Vec<String>, HeroAttackEffect) {
-    let attacker = w.arena.actors[mon].clone();
     let attack = Attack {
         at: AttackType::Touch,
         ad,
@@ -71,7 +76,16 @@ fn hit(w: &mut SimulationWorld, mon: ActorId, ad: DamageType) -> (Vec<String>, H
         d: 6,
     };
     let mut events = Vec::new();
-    let effect = w.hero_ad_effect(&attacker, mon, &attack, 4, &mut events);
+    let mut mhm = MhitmData {
+        damage: 4,
+        ..Default::default()
+    };
+    let hero = w.player_id;
+    w.mhitm_adtyping(mon, &attack, hero, &mut mhm, &mut events);
+    let effect = HeroAttackEffect {
+        damage: mhm.damage.max(0) as u32,
+        attacker_done: mhm.done,
+    };
     (lines(&events), effect)
 }
 
@@ -88,14 +102,20 @@ fn acid_burns_and_abuses_strength() {
     ));
     let (log, effect) = hit(&mut w, m, DamageType::Acid);
     assert_eq!(w.tape_left(), 0);
-    assert_eq!(log, ["You're covered in acid!  It burns!"]);
+    assert_eq!(
+        log,
+        [
+            "The jackal touches you!",
+            "You're covered in acid!  It burns!"
+        ]
+    );
     assert_eq!((effect.damage, exe(&w, Attr::Str)), (4, -1));
 
     // A cancelled monster's acid does nothing and draws nothing.
     w.arena.actors[m].is_cancelled = true;
     w.attach_tape(Vec::new());
     let (log, effect) = hit(&mut w, m, DamageType::Acid);
-    assert!(log.is_empty() && effect.damage == 0);
+    assert!(log == ["The jackal touches you!"] && effect.damage == 0);
 }
 
 #[test]
@@ -110,12 +130,18 @@ fn paralysis_freezes_abuses_dex_and_says_you_can_move_again() {
     ));
     let (log, _) = hit(&mut w, m, DamageType::Paralyze);
     assert_eq!(w.tape_left(), 0);
-    assert_eq!(log, ["You are frozen by the jackal!"]);
+    assert_eq!(
+        log,
+        ["The jackal touches you!", "You are frozen by the jackal!"]
+    );
     assert_eq!(w.hero.afflictions.transient.helpless, 2);
     assert_eq!(exe(&w, Attr::Dex), -1);
     // C `gm.multi >= 0`: a helpless hero is not frozen again, no draw.
     w.attach_tape(Vec::new());
-    assert!(hit(&mut w, m, DamageType::Paralyze).0.is_empty());
+    assert_eq!(
+        hit(&mut w, m, DamageType::Paralyze).0,
+        ["The jackal touches you!"]
+    );
     let mut events = Vec::new();
     w.advance_multi(&mut events);
     w.advance_multi(&mut events);
@@ -137,7 +163,7 @@ fn slowing_takes_intrinsic_speed_and_abuses_dex() {
     ));
     let (log, _) = hit(&mut w, m, DamageType::Slow);
     assert_eq!(w.tape_left(), 0);
-    assert_eq!(log, ["You slow down."]);
+    assert_eq!(log, ["The jackal touches you!", "You slow down."]);
     assert!(!w.fast());
     assert_eq!(exe(&w, Attr::Dex), -1);
 }
@@ -384,11 +410,11 @@ fn a_breath_that_reaches_her_stops_the_occupation() {
             w.arena.actors[dragon].mon.muy,
         ) = (pc.x as i16, pc.y as i16);
         w.vision_recalc();
-        let rec = w.arena.actors[dragon].clone();
         let breath = rec_breath(&w, dragon);
         searching(&mut w);
         let mut events = Vec::new();
-        if w.monster_ranged_breath(dragon, &rec, &breath, pc, &mut events) {
+        w.breamu(dragon, &breath, &mut events);
+        if !events.is_empty() {
             assert!(
                 lines(&events).iter().any(|l| l == "You stop searching."),
                 "{events:?}"

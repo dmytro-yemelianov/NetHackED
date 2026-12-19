@@ -82,9 +82,13 @@ fn cloak_mr_touch_replays_mhitm_ad_deth() {
     for (draw, want) in all {
         let roll = draw.result;
         w.attach_tape(vec![draw]);
-        let attacker = w.arena.actors[death].clone();
         let mut events = Vec::new();
-        let effect = w.hero_ad_effect(&attacker, death, &attack, 30, &mut events);
+        let mut mhm = crate::mhitm_ad::MhitmData {
+            damage: 30,
+            ..Default::default()
+        };
+        let hero = w.player_id;
+        w.mhitm_adtyping(death, &attack, hero, &mut mhm, &mut events);
         assert_eq!(w.tape_left(), 0, "rn2(20)={roll}");
         let got: Vec<String> = events
             .iter()
@@ -95,7 +99,7 @@ fn cloak_mr_touch_replays_mhitm_ad_deth() {
             .collect();
         assert_eq!(got, want, "rn2(20)={roll}");
         assert_eq!(
-            effect.damage,
+            mhm.damage,
             if roll < 5 { 0 } else { 30 },
             "rn2(20)={roll}"
         );
