@@ -55,9 +55,6 @@ pub(crate) fn hitmu_alone_gap(name: &str, d: &CallDiff) -> Option<&'static str> 
             "hitmsg's \" again\": a hitmu alone has no gh.hitmsg_prev of mattacku's last slot",
         );
     }
-    if name == "hit-slim" && all(&|t| t.contains("Yuck!") || t == "hero props[22]") {
-        return Some("Slimed (props[22]), which the loader does not stage on the hero");
-    }
     if name == "hit-sgld" && all(&|t| t.starts_with("mon ") || t.starts_with("hero ")) {
         // steal.c stealgold: the hero's coins stay 100 (C 5), the thief's
         // keep o_id 50 (C 56), the next ident is 55 (C 57)

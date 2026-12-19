@@ -25,14 +25,6 @@ mod one_hero;
 /// Why a recorded `newcham` may differ, but for the stubs of other lanes.
 fn newcham_excuse(_: &str, t: &Trace, d: &CallDiff) -> Option<&'static str> {
     let all = |f: &dyn Fn(&Diff) -> bool| d.diffs.iter().all(f);
-    let smell = |x: &Diff| {
-        x.kind == DiffKind::Message
-            && x.text.ends_with("Rust []")
-            && (x.text.contains("smell") || x.text.contains("stench"))
-    };
-    if all(&smell) {
-        return Some("usmellmon (not ported)");
-    }
     // expels ends with spoteffects(TRUE) (mhitu.c:305), whose look_here
     // tells what lies where she lands
     let floor = |x: &Diff| x.kind == DiffKind::Message && x.text.contains("lying here on the");
