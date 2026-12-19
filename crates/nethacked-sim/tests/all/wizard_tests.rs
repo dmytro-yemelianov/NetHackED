@@ -557,17 +557,26 @@ fn first_pick(first: M) -> String {
     )
 }
 
-// C: wizard.c:607-609: in Gehennom, one time in 10, it summons like the Wizard
+// C: wizard.c:607-609: in Gehennom, one time in 10, it summons like the
+// Wizard (minion.c msummon): here the first demon prince, alone
 #[test]
 fn nasty_in_gehennom_summons() {
     let mut w = room();
     w.current_branch = BranchId::Gehennom;
-    w.attach_tape(tape("rng rn2(10)=0 @nasty wizard.c:607\n"));
+    let princes = M::DEMOGORGON.0 + 1 - M::ORCUS.0;
+    w.attach_open_tape(tape(&format!(
+        "rng rn2(10)=0 @nasty wizard.c:607\nrng rn2(20)=0 @msummon minion.c:86\n\
+         rng rn2({princes})=0 @dprince minion.c:396\nrng rn2(4)=0 @msummon minion.c:89\n"
+    )));
     let before = new_monsters(&w, &[]);
     let mut ev = Vec::new();
-    assert_eq!(w.nasty(None, &mut ev), 0, "msummon is C2's stub");
-    assert!(new_monsters(&w, &before).is_empty());
-    assert_eq!(w.tape_left(), 0);
+    assert_eq!(w.nasty(None, &mut ev), 1);
+    let came = new_monsters(&w, &before);
+    let species = |id: ActorId| w.ruleset.monster_for_actor(&w.arena.actors[id]);
+    let orcus = came
+        .iter()
+        .filter(|&&id| species(id).and_then(|d| d.id) == Some(M::ORCUS));
+    assert_eq!(orcus.count(), 1, "{:?}", lines(&ev));
 }
 
 // C: wizard.c:641-650: an Angel takes no devil; ten tries, then the next of 20
@@ -741,8 +750,14 @@ fn resurrect_leaves_a_wizard_who_cannot_come() {
     assert!(w.migrating[0].actor.mon.iswiz);
 }
 
-fn intervene_with(w: &mut SimulationWorld, which: u32, open: bool) -> Vec<GameEvent> {
-    let draw = tape(&format!("rng rn2(6)={which} @intervene wizard.c:787\n"));
+/// `intervene_with`'s `rest` for a tape whose rest is the world's.
+const OPEN: &str = "open";
+
+/// `intervene` with `which` drawn, then the draws of `rest`, or the world's.
+fn intervene_with(w: &mut SimulationWorld, which: u32, rest: &str) -> Vec<GameEvent> {
+    let first = format!("rng rn2(6)={which} @intervene wizard.c:787\n");
+    let open = rest == OPEN;
+    let draw = tape(&(first + if open { "" } else { rest }));
     if open {
         w.attach_open_tape(draw);
     } else {
@@ -750,6 +765,7 @@ fn intervene_with(w: &mut SimulationWorld, which: u32, open: bool) -> Vec<GameEv
     }
     let mut ev = Vec::new();
     w.intervene(&mut ev);
+    assert!(open || w.tape_left() == 0, "C's draws are all drawn");
     ev
 }
 
@@ -759,16 +775,19 @@ fn intervene_each_of_six() {
     for which in [0, 1] {
         let mut w = room();
         assert_eq!(
-            lines(&intervene_with(&mut w, which, false)),
+            lines(&intervene_with(&mut w, which, "")),
             ["You feel vaguely nervous."]
         );
     }
+    // 2: rndcurse, of an empty pack (sit.c:585, 593)
+    let curse = "rng rnd(6)=3 @rndcurse sit.c:593\n";
     let mut w = room();
     let glow = "You notice a black glow surrounding you.";
-    assert_eq!(lines(&intervene_with(&mut w, 2, false)), [glow]);
+    let aura = "You feel a malignant aura surround you.";
+    assert_eq!(lines(&intervene_with(&mut w, 2, curse)), [glow, aura]);
     let mut w = room();
     grant(&mut w, Prop::Blinded);
-    assert!(lines(&intervene_with(&mut w, 2, false)).is_empty(), "blind");
+    assert_eq!(lines(&intervene_with(&mut w, 2, curse)), [aura], "blind");
     // 3: aggravate wakes the sleeper and frees one that cannot move
     let mut w = room();
     let sleeper = spawn(&mut w, M::JACKAL, at(6, 6));
@@ -783,11 +802,11 @@ fn intervene_each_of_six() {
     assert!(!w.arena.actors[sleeper].mon.msleeping && w.arena.actors[frozen].mon.mcanmove);
     // 4: nasties
     let mut w = room();
-    intervene_with(&mut w, 4, true);
+    intervene_with(&mut w, 4, OPEN);
     assert!(w.arena.actors.iter().count() > 1, "nasties came");
     // 5: he is back
     let mut w = room();
-    intervene_with(&mut w, 5, true);
+    intervene_with(&mut w, 5, OPEN);
     assert_eq!(wizards(&w).len(), 1);
 }
 
@@ -796,10 +815,17 @@ fn intervene_each_of_six() {
 fn intervene_on_the_astral_plane() {
     let mut w = room();
     (w.current_branch, w.depth) = (BranchId::AstralPlane, 1);
-    w.attach_tape(tape("rng rnd(4)=2 @intervene wizard.c:787\n"));
+    w.attach_tape(tape(
+        "rng rnd(4)=2 @intervene wizard.c:787\nrng rnd(6)=1 @rndcurse sit.c:593\n",
+    ));
     let mut ev = Vec::new();
     w.intervene(&mut ev);
-    assert_eq!(lines(&ev), ["You notice a black glow surrounding you."]);
+    let aura = "You feel a malignant aura surround you.";
+    assert_eq!(
+        lines(&ev),
+        ["You notice a black glow surrounding you.", aura]
+    );
+    assert_eq!(w.tape_left(), 0);
 }
 
 // C: wizard.c:815-822

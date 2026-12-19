@@ -194,10 +194,11 @@ fn a_cast_sets_mspec_used_by_level() {
 }
 
 /// GR9-2, C dochug (monmove.c:900-907): an undirected cast that hits
-/// bypasses m_move; a caster whose cast fails walks on.
+/// bypasses m_move; a caster whose cast fails walks on. A demilich, as it is
+/// not covetous: tactics would move a master lich first (monmove.c:782-787).
 #[test]
 fn a_hit_of_an_undirected_cast_keeps_the_caster_in_place() {
-    let (mut w, lich) = caster(MonsterSpeciesId::MASTER_LICH, 17);
+    let (mut w, lich) = caster(MonsterSpeciesId::DEMILICH, 17);
     let (pid, start) = (w.player_id, walk::at(24, 10));
     let (mut cast_, mut walked) = (0, 0);
     for _ in 0..80 {
@@ -209,7 +210,7 @@ fn a_hit_of_an_undirected_cast_keeps_the_caster_in_place() {
         let now = w.arena.actors[lich].coord;
         if lines(&events)
             .iter()
-            .any(|l| l == "The master lich casts a spell!")
+            .any(|l| l == "The demilich casts a spell!")
         {
             cast_ += 1;
             assert_eq!(now, start, "{:?}", lines(&events));
