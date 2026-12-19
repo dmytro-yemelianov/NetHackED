@@ -176,6 +176,29 @@ fn a_monster_turned_to_stone_leaves_a_statue_with_its_pack() {
     assert_eq!(fell, want);
 }
 
+/// C mon.c mon_to_stone, newcham (mon.c:5522-5531): a golem stoned in the
+/// monsters' turn takes stock in its new form, and a scare monster scroll
+/// under the hero beside it sends it fleeing for rn1(9, 2) turns.
+#[test]
+fn a_golem_stoned_in_the_monsters_turn_flees_a_scare_monster_scroll() {
+    for mon_moving in [true, false] {
+        let mut w = naked();
+        let here = w.hero_coord();
+        let scroll = carry(&mut w, K::SCR_SCARE_MONSTER, 1);
+        w.arena.items[scroll].location = ItemLocation::Floor(here);
+        let golem = monster(&mut w, "flesh golem");
+        let m = &mut w.arena.actors[golem];
+        (m.is_peaceful, m.is_tame) = (false, false);
+        (m.mon.mux, m.mon.muy) = (here.x as i16, here.y as i16);
+        w.attack.mon_moving = mon_moving;
+        assert!(w.mon_to_stone(golem, &mut Vec::new()));
+        let m = &w.arena.actors[golem];
+        assert_eq!(m.is_fleeing, mon_moving);
+        let want = if mon_moving { 2..=10 } else { 0..=0 };
+        assert!(want.contains(&m.mon.mfleetim), "{}", m.mon.mfleetim);
+    }
+}
+
 /// uhitm.c mhitm_mgc_atk_negated: a cloak's MC1 stops the attack when
 /// `rn2(10) < 3`, three rolls of ten; else `rn2(8)` asks for the poison.
 #[test]
