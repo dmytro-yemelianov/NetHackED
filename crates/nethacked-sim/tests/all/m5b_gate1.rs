@@ -63,9 +63,10 @@ fn called(name: &str) -> std::collections::BTreeSet<String> {
 
 // C: mhitu.c mattacku, hitmu; mhitm.c mattackm, mdamagem
 #[test]
-fn every_attack_call_of_every_wave_one_trace_agrees_up_to_wave_twos_stubs() {
+fn every_attack_call_of_every_wave_one_trace_agrees() {
     let (mut calls, mut agreed) = (0, 0);
     for name in wave_one_traces() {
+        // whole: no call enters a stub of wave two
         for r in [
             replay_mattacku(&name),
             replay_hitmu(&name),
@@ -77,6 +78,7 @@ fn every_attack_call_of_every_wave_one_trace_agrees_up_to_wave_twos_stubs() {
                 .iter()
                 .filter(|d| hitmu_alone_gap(&name, d).is_none());
             assert!(odd.next().is_none(), "{name}: {}", r.summary());
+            assert!(r.entered.is_empty(), "{name}: {}", r.summary());
             calls += r.calls;
             agreed += r.agreed;
         }
@@ -156,7 +158,7 @@ fn every_function_the_wave_one_traces_call_is_in_the_hand_written_replay_list() 
         "thitu",
         "m_throw",
         "steal",
-        "doseduce", // C2's stub: the rows stop at it
+        "doseduce", // replayed by minion_tests (C2)
     ];
     for name in wave_one_traces() {
         for f in called(&name) {
@@ -168,26 +170,30 @@ fn every_function_the_wave_one_traces_call_is_in_the_hand_written_replay_list() 
 // --- what the lanes do together ---------------------------------------------
 
 /// A hero who is hit by what comes at her and has hit points to spare.
-fn target(w: &mut SimulationWorld) {
+pub(crate) fn target(w: &mut SimulationWorld) {
     let hero = &mut w.arena.actors[w.player_id];
     (hero.ac, hero.hp, hero.max_hp) = (40, 10_000, 10_000);
 }
 
-fn seeded(seed: u64) -> SimulationWorld {
+pub(crate) fn seeded(seed: u64) -> SimulationWorld {
     let mut w = walk::room();
     w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(seed);
     target(&mut w);
     w
 }
 
-fn pack(w: &mut SimulationWorld, kind: K, quantity: u32) -> ItemId {
+pub(crate) fn pack(w: &mut SimulationWorld, kind: K, quantity: u32) -> ItemId {
     let at = ItemLocation::CarriedBy(w.player_id);
     let id = pack_hero::new_object(w, kind, at, Buc::Uncursed, 0);
     w.arena.items[id].quantity = quantity;
     id
 }
 
-fn species(w: &SimulationWorld, mon: ActorId, at_type: AttackType) -> nethacked_types::Attack {
+pub(crate) fn species(
+    w: &SimulationWorld,
+    mon: ActorId,
+    at_type: AttackType,
+) -> nethacked_types::Attack {
     let def = w
         .ruleset
         .monster_for_actor(&w.arena.actors[mon])

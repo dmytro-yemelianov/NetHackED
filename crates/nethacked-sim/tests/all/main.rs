@@ -81,6 +81,7 @@ mod m5_i3_lifetime_tests;
 mod m5_i4_extension_tests;
 mod m5_seams;
 mod m5b_gate1;
+mod m5b_gate2;
 mod m5b_globals;
 mod m5b_seams;
 mod makemon_tests;

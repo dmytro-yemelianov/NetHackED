@@ -366,11 +366,15 @@ fn the_minimal_name_is_for_debugging() {
     assert_eq!(w.actor_at(at(12, 5)), Some(worm));
     assert_eq!(w.minimal_monnam(worm, true), "long worm <12,5>");
     assert_eq!(w.minimal_monnam(worm, false), "long worm <12,5>");
-    // the worm shares a square with a wolf that `actor_at` finds first
-    // (a later spawn reuses a lower arena slot), so the worm is a tail
-    let worm = spawn(&mut w, Pm::LONG_WORM, at(8, 5));
+    // the worm's head shares a square with a wolf and the finder of the
+    // monster on a square (C's `m_at`, which minimal_monnam asks) finds the wolf: the worm is named by its tail
     let _wolf = spawn(&mut w, Pm::WOLF, at(8, 5));
-    assert_ne!(w.actor_at(at(8, 5)), Some(worm));
+    let worm = spawn(&mut w, Pm::LONG_WORM, at(8, 5));
+    assert_ne!(
+        w.actor_at(at(8, 5)),
+        Some(worm),
+        "the setup makes the tail case"
+    );
     assert_eq!(w.minimal_monnam(worm, true), "long worm tail <8,5>");
     assert_eq!(w.minimal_monnam(worm, false), "long worm <8,5>");
     w.arena.actors.remove(worm);

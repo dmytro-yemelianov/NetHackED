@@ -101,21 +101,8 @@ fn every_dog_move_of_the_traces() {
     println!("dog_move: {calls} calls, {agreed} agreed, held back by {held:?}");
     assert!(calls > 0);
     assert!(bad.is_empty(), "{}", bad.join("\n"));
-    // the stubs of other cards: M5b, D1, D2, V2
-    let others = [
-        "find_offensive",
-        "mhitm_knockback",
-        "relobj",
-        "mondead",
-        "mondied",
-        "grow_up",
-        "pm_to_cham",
-        "maybe_unhide_at",
-    ];
-    assert!(
-        held.keys().all(|k| others.contains(&k.as_str())),
-        "{held:?}"
-    );
+    // no call enters the stub of another card
+    assert!(held.is_empty(), "{held:?}");
 }
 
 // ---- the turns of a pet, in the room of `walk` ----

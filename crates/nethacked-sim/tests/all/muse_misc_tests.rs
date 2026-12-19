@@ -32,10 +32,6 @@ const BULLWHIP: i32 = 8;
 const POT_POLYMORPH: i32 = 9;
 const BAG: i32 = 10;
 
-/// U1's stubs (muse.c `precheck`, `mquaffmsg`, `mzapwand`, `mreadmsg`,
-/// `mplayhorn`): a call that enters one compares up to it.
-const U1: [&str; 5] = ["precheck", "mquaffmsg", "mzapwand", "mreadmsg", "mplayhorn"];
-
 /// The functions U3 ports that were stubs.
 const U3: [&str; 5] = [
     "find_misc",
@@ -86,15 +82,15 @@ fn every_find_misc_of_the_trace_agrees() {
 
 // C: muse.c use_misc, mloot_container
 #[test]
-fn every_use_misc_of_the_trace_agrees_up_to_u1s_stubs() {
-    replay::replay_with("use_misc", &["muse-misc"], uses).agrees_but_for(&U1);
+fn every_use_misc_of_the_trace_agrees() {
+    replay::replay_with("use_misc", &["muse-misc"], uses).agrees_but_for(&[]);
 }
 
 /// `ActorRecord.movement` is unsigned: a monster that has moved this turn and
 /// loses its next one (`movement -= NORMAL_SPEED`, muse.c muse_unslime) is
 /// below 0 in C and at 0 in the engine.
 // gap of S7: C's movement is an int
-fn unsigned_movement(d: &oracle::Diff) -> bool {
+pub(crate) fn unsigned_movement(d: &oracle::Diff) -> bool {
     let below = d.text.split_once(" movement: C -");
     d.kind == DiffKind::Mon && below.is_some_and(|(_, rest)| rest.ends_with(", Rust 0"))
 }

@@ -82,7 +82,7 @@ fn replay(name: &str, function: &str) -> CallReport {
 
 /// Why a call that differs from C does, when it is a gap of another card
 /// or of the traces.
-fn known_gap(d: &CallDiff) -> Option<&'static str> {
+pub(crate) fn known_gap(d: &CallDiff) -> Option<&'static str> {
     let texts: Vec<&str> = d.diffs.iter().map(|x| x.text.as_str()).collect();
     let any = |s: &str| texts.iter().any(|t| t.contains(s));
     if any("OK, so you don't die.") {
@@ -202,19 +202,11 @@ fn the_mhitm_rows_of_dgst_stck_and_wrap_agree_with_c() {
         for d in &mut row.draws {
             d.func = d.func.rsplit(' ').next().unwrap_or_default().to_string();
         }
-        // C's hero sees nothing from case 137 to the first `stck` rows: case
-        // 136's make_blinded ran vision_recalc (potion.c:342-348) and the
-        // kit's cleanup put `u` back without one (as touch_tests says)
-        let unseen = (137..=184).contains(&row.case);
         let report = replay_mhitm(&row, |w, r| {
             let (magr, mdef) = (r.magr_in(w), r.mdef_in(w));
-            let mon = if magr == w.player_id { mdef } else { magr };
-            let minvis = w.arena.actors[mon].mon.minvis;
-            w.arena.actors[mon].mon.minvis = minvis || unseen;
             let mut mhm = r.mhm_before();
             let mut events = Vec::new();
             w.mhitm_adtyping(magr, &r.attack(ad), mdef, &mut mhm, &mut events);
-            w.arena.actors[mon].mon.minvis = minvis;
             (mhm, events)
         });
         if report.agreed != report.calls {

@@ -139,7 +139,7 @@ impl SimulationWorld {
         let (x, y) = (mon.coord.x, mon.coord.y);
         let def = self.ruleset.monster_for_actor(mon);
         let worm = def.is_some_and(|def| def.id == Some(MonsterSpeciesId::LONG_WORM));
-        if ckloc && worm && x != 0 && self.actor_at(mon.coord) != Some(id) {
+        if ckloc && worm && x != 0 && self.m_at(mon.coord) != Some(id) {
             let tail = pmname(MonsterSpeciesId::LONG_WORM_TAIL, mgender(mon));
             return format!("{tail} <{x},{y}>");
         }

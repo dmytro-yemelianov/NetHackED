@@ -33,14 +33,6 @@ fn as_c_hero(w: &mut SimulationWorld) {
     }
 }
 
-/// C's hero sees nothing from case 137 to the `stck` rows: case 136's
-/// `make_blinded` ran `vision_recalc` (potion.c:342-348) and the kit's
-/// cleanup put back `u` (`u = save_u`) without one, so her view stayed dark;
-/// the rows do not record what she sees.
-fn in_the_dark(row: &MhitmRow) -> bool {
-    (137..=184).contains(&row.case)
-}
-
 /// The row whose call goes on into `polyself` (polyself.c, M7): `mon_poly`
 /// on the hero (mhitm.c:1132) is ported up to its metamorphosis line.
 fn polyself(row: &MhitmRow) -> bool {
@@ -110,18 +102,12 @@ fn the_mhitm_rows_of_the_ten_touches_agree_with_c() {
         for d in &mut row.draws {
             d.func = d.func.rsplit(' ').next().unwrap_or_default().to_string();
         }
-        let unseen = in_the_dark(&row);
         let report = replay_mhitm(&row, |w, r| {
             let (magr, mdef) = (r.magr_in(w), r.mdef_in(w));
             as_c_hero(w);
-            // the monster of the row is unseen as C's hero does not see it
-            let mon = if magr == w.player_id { mdef } else { magr };
-            let minvis = w.arena.actors[mon].mon.minvis;
-            w.arena.actors[mon].mon.minvis = minvis || unseen;
             let mut mhm = r.mhm_before();
             let mut events = Vec::new();
             w.mhitm_adtyping(magr, &r.attack(ad), mdef, &mut mhm, &mut events);
-            w.arena.actors[mon].mon.minvis = minvis;
             (mhm, events)
         });
         if !report.differed.is_empty() {

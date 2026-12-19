@@ -286,12 +286,10 @@ impl SimulationWorld {
             form.hp = form.hp.min(form.max_hp);
             (p.max_hp, p.hp) = (form.max_hp as u32, form.hp.max(0) as u32);
         } else if !waspolyd {
-            let uhpmin = p.level.max(1);
-            if p.max_hp > uhpmin {
-                p.max_hp = p.max_hp.saturating_sub(dmg as u32).max(uhpmin);
-                p.hp = p.hp.min(p.max_hp);
-                let h = &mut self.hero;
-                (h.base_hp, h.base_max_hp) = (p.hp as i32, p.max_hp as i32);
+            let (uhpmin, uhpmax) = (p.level.max(1) as i32, p.max_hp as i32);
+            if uhpmax > uhpmin {
+                // C setuhpmax: it keeps u.uhppeak
+                self.setuhpmax((uhpmax - dmg).max(uhpmin), false);
             }
         }
     }

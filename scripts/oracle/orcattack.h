@@ -863,6 +863,10 @@ orc_mhm_row(FILE *f, int row, const struct orc_mhm_ad *e, int branch, int mc,
         }
     u = save_u;
     gy.youmonst = save_you;
+    /* T23: the row's make_blinded ran vision_recalc; `u` is back, so the
+       hero's sight is computed again, as the next row finds her */
+    gv.vision_full_recalc = 1;
+    vision_recalc(0);
     if (aid && orc_mon_by_id(aid))
         mongone(orc_mon_by_id(aid));
     if (did && orc_mon_by_id(did))

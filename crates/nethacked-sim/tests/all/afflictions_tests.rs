@@ -29,10 +29,8 @@ fn d2_type(handler: &str) -> Option<DamageType> {
 }
 
 /// The rows that cannot agree yet, by case, and why:
-/// - 138, 160..=163: C says "It": after case 137 staged a blind hero, C's
-///   vision is not recomputed, so C cannot see the attacker;
 /// - 348, 350: the hero's touch calls trap.c `minstapetrify`, not on D2.
-const UNMATCHED: [usize; 7] = [138, 160, 161, 162, 163, 348, 350];
+const UNMATCHED: [usize; 2] = [348, 350];
 
 #[test]
 fn the_mhitm_rows_of_the_eleven_handlers_agree_with_c() {
