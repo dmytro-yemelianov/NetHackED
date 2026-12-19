@@ -123,7 +123,7 @@ impl SimulationWorld {
         events.push(GameEvent::RayDrawn {
             squares: std::mem::take(&mut r.drawn),
         });
-        if r.fireball {
+        if r.fireball && self.ending.game.is_none() {
             let at = Coord::new_unchecked(r.sx as usize, r.sy as usize);
             let dam = self.d(12, 6) as i32;
             self.explode(at, r.kind, dam, 0, EXPL_FIERY, events);
@@ -228,8 +228,11 @@ impl SimulationWorld {
             if self.buzz_monster(r, mon, events) == Flow::Stop {
                 return Flow::Stop;
             }
-        } else if c == self.hero_coord() && r.range >= 0 {
-            self.buzz_hero(r, c, events);
+        } else if c == self.hero_coord()
+            && r.range >= 0
+            && self.buzz_hero(r, c, events) == Flow::Stop
+        {
+            return Flow::Stop; // C zhitu: done() does not return
         }
         // gas that missed or that hit without being reflected leaves a cloud
         if r.gas_hit {
@@ -392,10 +395,11 @@ impl SimulationWorld {
         }
     }
 
-    /// C `dobuzz` at the hero's square (zap.c:4958-4993).
+    /// C `dobuzz` at the hero's square (zap.c:4958-4993). Stop when the ray
+    /// killed her: C's `done` does not return.
     // not modelled: the steed, u.usteed, that the ray may hit instead (M7)
     // C: zap.c dobuzz
-    fn buzz_hero(&mut self, r: &mut Ray, c: Coord, events: &mut Vec<GameEvent>) {
+    fn buzz_hero(&mut self, r: &mut Ray, c: Coord, events: &mut Vec<GameEvent>) -> Flow {
         self.nomul();
         let uac = self.arena.actors[self.player_id].ac; // C u.uac
         if !r.forcemiss && self.zap_hit(uac, false) {
@@ -416,6 +420,9 @@ impl SimulationWorld {
                 // flash_str here only used for killer; suppress hallucination
                 let fltxt = self.flash_str(r.fltyp, true);
                 self.zhitu(r.kind, r.nd, &fltxt, c, events);
+                if self.ending.game.is_some() {
+                    return Flow::Stop;
+                }
                 self.monstunseesu(M_SEEN_REFL);
             }
         } else if !self.blind() {
@@ -431,5 +438,6 @@ impl SimulationWorld {
         }
         self.stop_occupation(events);
         self.nomul();
+        Flow::Go
     }
 }

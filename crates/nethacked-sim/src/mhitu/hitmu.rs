@@ -53,6 +53,9 @@ impl SimulationWorld {
             damage: mhm.damage.max(0) as u32,
             lethal: self.ending.game.is_some(),
         });
+        if self.ending.game.is_some() {
+            return mhm.hitflags; // C mdamageu: done_in_by does not return
+        }
         let res = if mhm.damage != 0 {
             self.passiveum(olduasmon, mon, mattk, events)
         } else {

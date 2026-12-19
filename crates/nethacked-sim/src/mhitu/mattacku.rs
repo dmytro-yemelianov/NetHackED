@@ -39,7 +39,8 @@ struct Round {
 
 impl SimulationWorld {
     /// C `mattacku(mtmp)`: `mon` attacks the hero, or where it takes her to
-    /// be. True when the attacker is gone.
+    /// be. True when the attacker is gone, or when the hero died and was
+    /// not life-saved (C's `done` does not return).
     // C: mhitu.c mattacku
     pub fn mattacku(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         let mut v = self.calc_mattacku_vars(mon);
@@ -140,7 +141,7 @@ impl SimulationWorld {
     }
 
     /// C mattacku's loop over the slots of the form. True when the
-    /// attacker is gone.
+    /// attacker is gone, or the hero died and the game is over.
     fn mattacku_slots(&mut self, r: &mut Round, events: &mut Vec<GameEvent>) -> bool {
         let firstfoundyou = r.v.foundyou;
         for i in 0..NATTK {
@@ -173,6 +174,9 @@ impl SimulationWorld {
                 false => self.monsndx(r.mon).map(|form| AttackSlot { form, slot: i }),
             };
             r.sum[i] = self.mattacku_one(r, &mattk, events);
+            if self.ending.game.is_some() {
+                return true; // C mdamageu: done_in_by does not return (end.c done)
+            }
             // not modelled: bot(), the status line is drawn every step (display)
             // give player a chance of waking up before dying -kaa
             if r.sum[i] == MAttk::HIT {

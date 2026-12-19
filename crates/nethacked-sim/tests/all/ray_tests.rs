@@ -327,3 +327,45 @@ fn the_heros_fire_splits_a_stack_it_burns_in_part() {
     // stack, then next_ident adds the rnd(2)
     assert!(w.ident >= ident + 2, "{} {ident}", w.ident);
 }
+
+/// C `dobuzz` at the hero's square (zap.c:4975-4990): a ray that kills her
+/// ends the game in `zhitu`, and C's `done` does not return, so there is
+/// no flash and the ray does not go on to the jackal behind her.
+#[test]
+fn a_ray_that_kills_the_hero_stops_there() {
+    const M_BREATH_LIGHTNING: i32 = -25;
+    let mut w = lit_room();
+    spawn(&mut w, M::JACKAL, at(HERO.0 - 2, HERO.1));
+    for _ in 0..200 {
+        let p = w.player_id;
+        (w.arena.actors[p].hp, w.arena.actors[p].max_hp) = (1, 1);
+        let mut events = Vec::new();
+        let east = at(HERO.0 + 1, HERO.1);
+        w.dobuzz(
+            M_BREATH_LIGHTNING,
+            6,
+            east,
+            -1,
+            0,
+            false,
+            false,
+            false,
+            &mut events,
+        );
+        if w.ending.game.is_none() {
+            continue;
+        }
+        let said = lines(&events);
+        let died = said
+            .iter()
+            .position(|l| *l == "You die...")
+            .expect("the death line");
+        let after = ["flash", "jackal", "bounces"];
+        let ray_lines = said[died..]
+            .iter()
+            .filter(|l| after.iter().any(|a| l.contains(a)));
+        assert_eq!(ray_lines.count(), 0, "{said:?}");
+        return;
+    }
+    panic!("the ray never hit her");
+}

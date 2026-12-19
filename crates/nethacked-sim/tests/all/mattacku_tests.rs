@@ -349,3 +349,32 @@ fn a_negative_armor_class_takes_one_to_its_size_off_each_blow_but_leaves_one() {
     w.hitmu(jackal, &claw, &mut Vec::new());
     assert_eq!(before - w.arena.actors[w.player_id].hp, 10);
 }
+
+// C: mhitu.c mdamageu (mhitu.c:1924), end.c done: a death that is not
+// life-saved does not return, so no later slot of the round runs.
+#[test]
+fn the_round_stops_when_the_hero_dies() {
+    let mut w = room();
+    let ape = guessing(&mut w, M::APE, HERO);
+    for _ in 0..200 {
+        let p = &mut w.arena.actors[w.player_id];
+        (p.hp, p.max_hp, p.ac) = (1, 1, 10);
+        let mut events = Vec::new();
+        w.mattacku(ape, &mut events);
+        if w.ending.game.is_none() {
+            continue;
+        }
+        let said = lines(&events);
+        let died = said
+            .iter()
+            .position(|l| l == "You die...")
+            .expect("the death line");
+        assert!(!said[died..].iter().any(|l| l.contains("ape")), "{said:?}");
+        let blows = events
+            .iter()
+            .filter(|e| matches!(e, GameEvent::AttackLanded { .. }));
+        assert_eq!(blows.count(), 1, "{said:?}");
+        return;
+    }
+    panic!("the ape never hit");
+}
