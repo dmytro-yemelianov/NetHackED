@@ -48,7 +48,7 @@ function cellRole(cell) {
   if (kind === 'Monster' || kind === 'Warning') return ROLE.monster;
   if (kind === 'Remembered') return ROLE.dim;
   if (kind === 'Object') return ch === '$' ? ROLE.gold : ROLE.item;
-  if (kind === 'Trap') return ROLE.accent;
+  if (kind === 'Trap' || kind === 'Zap') return ROLE.accent;
   if (kind !== 'Terrain') return ROLE.text;
   if (ch === '<' || ch === '>') return ROLE.stairs;
   if (ch === '+' || ((ch === '|' || ch === '-') && color === 3)) return ROLE.door;
