@@ -369,3 +369,36 @@ fn a_ray_that_kills_the_hero_stops_there() {
     }
     panic!("the ray never hit her");
 }
+
+/// C trap.c acid_damage (trap.c:4635-4651), from zap.c zhitu's acid: every
+/// scroll but blank paper turns blank; a scroll of mail only says nothing.
+#[test]
+fn acid_blanks_a_wielded_scroll_of_mail_without_a_word() {
+    const M_BREATH_ACID: i32 = -27;
+    let mut w = lit_room();
+    let hero = w.player_id;
+    let mail = walk::give(&mut w, hero, K::SCR_MAIL);
+    w.setworn(Some(mail), WornMask::W_WEP);
+    for _ in 0..200 {
+        w.arena.actors[hero].hp = 2000;
+        let mut events = Vec::new();
+        let east = at(HERO.0 + 1, HERO.1);
+        w.dobuzz(
+            M_BREATH_ACID,
+            1,
+            east,
+            -1,
+            0,
+            true,
+            false,
+            false,
+            &mut events,
+        );
+        assert!(!said(&events, "fade"), "{:?}", lines(&events));
+        if w.otyp(mail) == Some(K::SCR_BLANK_PAPER) {
+            assert!(!w.arena.items[mail].obj.dknown);
+            return;
+        }
+    }
+    panic!("the acid never reached the scroll");
+}

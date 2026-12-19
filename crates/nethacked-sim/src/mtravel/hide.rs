@@ -7,6 +7,7 @@ use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile, TrapType};
 
+use crate::attack_state::PlnMsg;
 use crate::events::GameEvent;
 use crate::monmove::gait::gait;
 use crate::props::effects::dist2;
@@ -131,6 +132,8 @@ impl SimulationWorld {
                 events,
                 &Messages::you_see_hide(&who, &locomo, &what, self.locale),
             );
+            self.attack.last_msg = PlnMsg::HideUnder; // C mon.c:4794-4796
+            self.attack.last_hider = self.arena.actors[mon].mon.m_id;
         }
         undetected
     }

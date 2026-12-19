@@ -10,6 +10,7 @@ use nethacked_types::{Attack, AttackType as At, DamageType as Ad};
 use crate::events::GameEvent;
 use crate::mdeath::{KilledHow, NC_SHOW_MSG};
 use crate::mhitm_ad::MhitmData;
+use crate::mkobj::species::Mndx;
 use crate::mon_types::MAttk;
 use crate::monmove::aggress::zombie_form;
 use crate::world::{say, SimulationWorld};
@@ -48,6 +49,7 @@ impl SimulationWorld {
         dieroll: i32,
         events: &mut Vec<GameEvent>,
     ) -> MAttk {
+        let pd = self.monsndx(mdef); // C pd = mdef->data, the form before the blow
         let mut mhm = MhitmData {
             damage: self.d(u32::from(mattk.n), u32::from(mattk.d)) as i32,
             hitflags: MAttk::MISS,
@@ -80,7 +82,7 @@ impl SimulationWorld {
                 false => MAttk::HIT,
             };
         }
-        self.mdamagem_kills(magr, mdef, mattk, mwep, mhm.hitflags, events)
+        self.mdamagem_kills((magr, mdef), pd, (mattk, mwep), mhm.hitflags, events)
     }
 
     /// C mdamagem: touching a petrifying monster (or digesting Medusa)
@@ -129,14 +131,14 @@ impl SimulationWorld {
 
     /// C mdamagem: the defender is below one hit point. It dies by
     /// `monkilled`, as a zombie's victim or a troll Trollsbane slew; the
-    /// killer grows up, after it digested it.
+    /// killer grows up, after it digested it. `pd` is its form before the
+    /// blow, which `mondead` may have changed back to its own.
     // C: mhitm.c mdamagem
     fn mdamagem_kills(
         &mut self,
-        magr: ActorId,
-        mdef: ActorId,
-        mattk: &Attack,
-        mwep: Option<ItemId>,
+        (magr, mdef): (ActorId, ActorId),
+        pd: Option<Mndx>,
+        (mattk, mwep): (&Attack, Option<ItemId>),
         hitflags: MAttk,
         events: &mut Vec<GameEvent>,
     ) -> MAttk {
@@ -144,19 +146,19 @@ impl SimulationWorld {
             // see gulpmm(): the defender is put back on its square
             self.attack.off_map = Some(magr);
         }
-        let pd = self.mdat(mdef).cloned();
+        let pd_def = pd.and_then(|i| self.ruleset.monsters.get(i)).cloned();
         if matches!(mattk.at, At::Weapon | At::Claw) {
             // C troll_baned: mlet == S_TROLL and the weapon is Trollsbane
             let trollsbane = mwep.is_some_and(|w| {
                 self.arena.items[w].artifact_id.as_deref() == Some("ART_TROLLSBANE")
             });
             self.attack.mkcorpstat_norevive =
-                pd.as_ref().is_some_and(|d| d.glyph == 'T') && trollsbane;
+                pd_def.as_ref().is_some_and(|d| d.glyph == 'T') && trollsbane;
         }
         self.attack.zombify = mwep.is_none()
             && self.zombie_maker(magr)
             && matches!(mattk.at, At::Touch | At::Claw | At::Bite)
-            && pd.as_ref().and_then(zombie_form).is_some();
+            && pd_def.as_ref().and_then(zombie_form).is_some();
         self.monkilled(mdef, Some(""), KilledHow::Attack(mattk.ad), events);
         self.attack.zombify = false;
         self.attack.mkcorpstat_norevive = false;
@@ -167,7 +169,7 @@ impl SimulationWorld {
             return MAttk::DEF_DIED | MAttk::AGR_DIED;
         }
         if mattk.ad == Ad::Digest {
-            if let Some(res) = self.mdamagem_digests(magr, mdef, events) {
+            if let Some(res) = self.mdamagem_digests(magr, mdef, pd, events) {
                 return res;
             }
         }
@@ -185,9 +187,12 @@ impl SimulationWorld {
         &mut self,
         magr: ActorId,
         mdef: ActorId,
+        pd: Option<Mndx>,
         events: &mut Vec<GameEvent>,
     ) -> Option<MAttk> {
-        let pd_id = self.mdat(mdef).and_then(|d| d.id);
+        let pd_id = pd
+            .and_then(|i| self.ruleset.monsters.get(i))
+            .and_then(|d| d.id);
         let slimeproof_a = self.mdat(magr).is_some_and(slimeproof);
         if self.arena.actors[mdef].mon.cham.is_some() {
             self.newcham(magr, None, NC_SHOW_MSG, true, events);
@@ -203,7 +208,7 @@ impl SimulationWorld {
             let max = self.arena.actors[magr].max_hp as i32;
             self.healmon(magr, max, 0);
         }
-        if let Some(corpse) = self.monsndx(mdef) {
+        if let Some(corpse) = pd {
             self.mon_givit(magr, corpse, events);
         }
         None

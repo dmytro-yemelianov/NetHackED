@@ -301,3 +301,30 @@ fn the_thief_drops_the_item_when_killed() {
     assert!(later.iter().any(|l| l == finish), "{later:?}");
     assert_eq!(carried_by(&w, suit), ItemLocation::CarriedBy(w.player_id));
 }
+
+/// C steal.c stealamulet (steal.c:760) and steal (steal.c:600-602): the
+/// "steals" line clears `iflags.last_msg` as every pline does (pline.c:281),
+/// so the next nymph that takes an unworn item is named, not "She".
+#[test]
+fn a_nymph_after_a_worn_amulet_was_stolen_is_named() {
+    let mut w = heroine();
+    let amulet = carry(&mut w, K::AMULET_OF_YENDOR, false);
+    w.setworn(Some(amulet), nethacked_data::WornMask::W_WEP);
+    let soldier = walk::spawn(&mut w, M::SOLDIER, at(HERO.0 + 1, HERO.1));
+    let mut events = Vec::new();
+    w.stealamulet(soldier, &mut events);
+    assert_eq!(
+        w.arena.items[amulet].location,
+        ItemLocation::CarriedBy(soldier)
+    );
+    let w = &mut reload(&w);
+    carry(w, K::FOOD_RATION, false);
+    let nymph = walk::spawn(w, M::WATER_NYMPH, at(HERO.0 - 1, HERO.1));
+    let mut events = Vec::new();
+    w.steal(nymph, None, &mut events);
+    let said = lines(&events);
+    assert!(
+        said.iter().any(|l| l.starts_with("The water nymph stole")),
+        "{said:?}"
+    );
+}

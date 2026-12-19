@@ -321,12 +321,11 @@ impl SimulationWorld {
         let item = &self.arena.items[obj];
         if item.obj.greased {
             self.grease_protect(obj, None, victim, events);
-        } else if item.class == ItemClass::Scroll
-            && self.otyp(obj) != Some(K::SCR_BLANK_PAPER)
-            // MAIL_STRUCTURES is always defined (global.h:430)
-            && self.otyp(obj) != Some(K::SCR_MAIL)
-        {
-            if !self.blind() && (you || vismon) {
+        } else if item.class == ItemClass::Scroll && self.otyp(obj) != Some(K::SCR_BLANK_PAPER) {
+            // MAIL_STRUCTURES is always defined (global.h:430): mail fades
+            // without a word
+            let mail = self.otyp(obj) == Some(K::SCR_MAIL);
+            if !mail && !self.blind() && (you || vismon) {
                 let plural = self.arena.items[obj].quantity != 1;
                 let verb = Messages::verb_fade(plural, self.locale);
                 let fades = self.aobjnam_observe(obj, Some(verb));

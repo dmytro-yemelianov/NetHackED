@@ -9,6 +9,7 @@ use nethacked_i18n::monnam::{monnam_cap, some_monnam_cap};
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
+use crate::attack_state::PlnMsg;
 use crate::events::GameEvent;
 use crate::mtravel::RLOC_MSG;
 use crate::world::{say, SimulationWorld};
@@ -103,6 +104,7 @@ impl SimulationWorld {
         self.mpickobj(mtmp, otmp, events);
         let who = some_monnam_cap(&self.monster_view(mtmp), self.locale);
         say(events, &Messages::steals_obj(&who, &buf, self.locale));
+        self.attack.last_msg = PlnMsg::Unknown; // as C's pline sets it (steal.c:760)
         let teleports = self.mdat(mtmp).is_some_and(mondata::can_teleport);
         if teleports && !self.tele_restrict(mtmp, events) {
             self.rloc(mtmp, RLOC_MSG, events);

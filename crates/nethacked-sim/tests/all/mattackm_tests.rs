@@ -15,7 +15,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::mon_types::MAttk;
 use nethacked_sim::oracle::{self, replay_calls, CallArgs, CallOutcome, CallReport, CallRet};
 use nethacked_sim::{GameEvent, SimulationWorld};
-use nethacked_types::Locale;
+use nethacked_types::{Attack, AttackType, DamageType, Locale};
 use rand::SeedableRng;
 
 use c_attack::call_attack;
@@ -248,4 +248,73 @@ fn a_golem_that_displaces_a_cockatrice_turns_to_stone() {
         said.contains(&"The jackal turns to stone!".to_string()),
         "{said:?}"
     );
+}
+
+// C: mon.c hideunder (mon.c:4794-4796), mhitm.c mattackm (mhitm.c:342-347):
+// the hider seen going under is told to emerge; another is "suddenly"
+// noticed.
+#[test]
+fn a_hider_seen_going_under_emerges_from_hiding() {
+    use nethacked_arena::ItemLocation;
+    use nethacked_data::create_item_record;
+    let mut w = arena();
+    let hide = |w: &mut SimulationWorld, x: usize| {
+        let c = at(x, HERO.1 + 1);
+        let dagger = create_item_record(
+            K::DAGGER,
+            ItemLocation::Floor(c),
+            nethacked_sim::Buc::Uncursed,
+        );
+        w.arena.spawn_item(dagger);
+        let snake = tough(w, M::GARTER_SNAKE, c);
+        w.arena.actors[snake].mon.m_id = x as u32; // walk::spawn gives none
+        let mut events = Vec::new();
+        assert!(w.hideunder(snake, &mut events), "{:?}", lines(&events));
+        snake
+    };
+    let first = hide(&mut w, HERO.0 - 2);
+    let second = hide(&mut w, HERO.0 + 2);
+    let jackal = tough(&mut w, M::JACKAL, at(HERO.0 + 2, HERO.1 + 2));
+    let (_, said) = fight(&mut w, jackal, second);
+    assert_eq!(
+        said.first().map(String::as_str),
+        Some("The garter snake emerges from hiding.")
+    );
+    let jackal = tough(&mut w, M::JACKAL, at(HERO.0 - 2, HERO.1 + 2));
+    let (_, said) = fight(&mut w, jackal, first);
+    assert_eq!(
+        said.first().map(String::as_str),
+        Some("Suddenly, you notice a garter snake.")
+    );
+}
+
+// C: mhitm.c mdamagem (mhitm.c:1023, :1095-1111), makemon.c grow_up: the
+// engulfer digests the form the defender had before the blow, though
+// mondead gives a chameleon back its own; a wraith is a level, no less.
+#[test]
+fn a_chameleon_digested_in_wraith_form_gives_a_wraiths_level() {
+    let mut w = arena();
+    let worm = spawn(&mut w, M::PURPLE_WORM, at(HERO.0 + 3, HERO.1));
+    let cham = spawn(&mut w, M::CHAMELEON, at(HERO.0 + 4, HERO.1));
+    let own = w.arena.actors[cham].species.clone();
+    let wraith = w
+        .ruleset
+        .monsters
+        .iter()
+        .position(|d| d.id == Some(M::WRAITH));
+    assert!(w.newcham(cham, wraith, 0, false, &mut Vec::new()));
+    w.arena.actors[cham].mon.cham = own;
+    w.arena.actors[cham].hp = 1;
+    let (level, max_hp) = (w.arena.actors[worm].level, w.arena.actors[worm].max_hp);
+    let digest = Attack {
+        at: AttackType::Engulf,
+        ad: DamageType::Digest,
+        n: 1,
+        d: 10,
+    };
+    let r = w.mdamagem(worm, cham, &digest, None, 0, &mut Vec::new());
+    assert!(r.contains(MAttk::DEF_DIED));
+    let gained = w.arena.actors[worm].max_hp - max_hp;
+    assert_eq!(w.arena.actors[worm].level, level + 1);
+    assert!((1..=8).contains(&gained), "{gained}");
 }
