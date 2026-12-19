@@ -157,9 +157,11 @@ pub struct CallReport {
     pub calls: usize,
     /// The calls that agreed in everything.
     pub agreed: usize,
-    /// The calls that differed and entered no stub.
+    /// The calls that differed, with no stub to account for it.
     pub differed: Vec<CallDiff>,
-    /// The calls that differed and entered a stub, by its name.
+    /// The calls whose first difference a stub accounts for, by its name: a
+    /// draw that went wrong right after the stub (no draw agreed between),
+    /// or a return, message or state with every draw agreed (GR10-8).
     pub entered: BTreeMap<String, Vec<CallDiff>>,
     /// The fields of the trace the engine cannot hold, `tag.field`.
     pub skipped: BTreeSet<String>,

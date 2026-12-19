@@ -4,10 +4,11 @@
 
 use crate::world::SimulationWorld;
 
-/// The names of the stubs entered, in order (feature `oracle`).
+/// The names of the stubs entered, in order, each with the draws the tape had
+/// given when it was entered (feature `oracle`).
 #[cfg(feature = "oracle")]
 #[derive(Debug, Default)]
-pub(crate) struct StubLog(std::sync::Mutex<Vec<&'static str>>);
+pub(crate) struct StubLog(std::sync::Mutex<Vec<(&'static str, usize)>>);
 
 #[cfg(feature = "oracle")]
 impl Clone for StubLog {
@@ -21,7 +22,8 @@ impl SimulationWorld {
     #[cfg(feature = "oracle")]
     #[inline]
     pub(crate) fn entered_stub(&self, name: &'static str) {
-        self.replay.entered.0.lock().unwrap().push(name);
+        let at = self.replay.tape.taken();
+        self.replay.entered.0.lock().unwrap().push((name, at));
     }
 
     /// The first line of every stub's body. `name` is the C function.
@@ -32,6 +34,14 @@ impl SimulationWorld {
     /// The stubs entered since the last call, oldest first (feature `oracle`).
     #[cfg(feature = "oracle")]
     pub fn take_entered_stubs(&mut self) -> Vec<&'static str> {
+        let log = self.take_entered_stubs_at();
+        log.into_iter().map(|(name, _)| name).collect()
+    }
+
+    /// [`Self::take_entered_stubs`], each with the draws the tape had given
+    /// when the stub was entered (feature `oracle`).
+    #[cfg(feature = "oracle")]
+    pub fn take_entered_stubs_at(&mut self) -> Vec<(&'static str, usize)> {
         std::mem::take(&mut *self.replay.entered.0.lock().unwrap())
     }
 }

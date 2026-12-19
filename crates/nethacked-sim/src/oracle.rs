@@ -373,6 +373,11 @@ impl Tape {
         self.taken += 1;
         Some(d.result)
     }
+
+    /// The draws taken so far.
+    pub(crate) fn taken(&self) -> usize {
+        self.taken
+    }
 }
 
 /// The world's replay state: the tape and the raw draws.

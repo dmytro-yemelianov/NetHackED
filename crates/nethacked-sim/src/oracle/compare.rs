@@ -42,12 +42,17 @@ pub(super) fn finish_call<F>(
     world.attach_soft_tape(c.draws.clone());
     world.take_entered_stubs();
     let run = catch_unwind(AssertUnwindSafe(|| f(&mut world, &args)));
-    let entered: Vec<String> = world
-        .take_entered_stubs()
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
+    let log = world.take_entered_stubs_at();
     let (taken, left) = (world.tape_taken(), world.tape_left());
+    let first = match &run {
+        Err(p) => match p.downcast_ref::<TapeMiss>() {
+            Some(m) if m.c.is_none() => First::DrawPastC,
+            Some(_) => First::Draw,
+            None => First::Panic,
+        },
+        Ok(_) if left > 0 => First::Draw,
+        Ok(_) => First::Other,
+    };
     let diffs = match run {
         Err(payload) => vec![unwound(payload)],
         Ok(out) => {
@@ -67,20 +72,53 @@ pub(super) fn finish_call<F>(
     let d = CallDiff {
         call,
         event: c.event,
-        entered: entered.clone(),
+        entered: log.iter().map(|(s, _)| s.to_string()).collect(),
         draws_agreed: taken,
         diffs,
     };
-    for name in entered.iter().collect::<BTreeSet<_>>() {
-        report
-            .entered
-            .entry(name.clone())
-            .or_default()
-            .push(d.clone());
+    let excuse = excusing_stubs(&log, first, taken);
+    for name in &excuse {
+        let calls = report.entered.entry(name.to_string()).or_default();
+        calls.push(d.clone());
     }
-    if entered.is_empty() {
+    if excuse.is_empty() {
         report.differed.push(d);
     }
+}
+
+/// The kind of a call's first difference.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum First {
+    /// Rust drew where C had no draw left.
+    DrawPastC,
+    /// A draw that is not C's next, or C's draws that Rust did not make.
+    Draw,
+    /// A panic that is not a draw.
+    Panic,
+    /// Every draw agreed: the return, a message or the state differs.
+    Other,
+}
+
+/// The stubs that can account for a call's first difference (GR10-8). A stub
+/// does less than C's function: it leaves out C's draws, messages and changes
+/// of state, or its result sends the caller elsewhere at once. So a draw that
+/// went wrong is a stub's only when the stub was entered after the last draw
+/// that agreed; a draw Rust makes after C's last one, and a panic, are the
+/// call's own; a difference with every draw agreed is any stub's it entered.
+fn excusing_stubs(
+    log: &[(&'static str, usize)],
+    first: First,
+    taken: usize,
+) -> BTreeSet<&'static str> {
+    let at = |p: usize| match first {
+        First::DrawPastC | First::Panic => false,
+        First::Draw => p == taken,
+        First::Other => p <= taken,
+    };
+    log.iter()
+        .filter(|(_, p)| at(*p))
+        .map(|(s, _)| *s)
+        .collect()
 }
 
 /// What a call that unwound says: a draw that is not C's, or a panic.
