@@ -53,8 +53,10 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | Gate 2 | main |  | done | tag `m5b-gate-2` = f4aa2c4e; check-all 47 steps; CI 50541807772 green | the review (wf_196b4f9c-621, six areas, reviewer on Opus) runs at f4aa2c4e in `.worktrees/review` |
 | E2 | engulf | Opus | running |  | the hero inside an engulfer; `dosearch0` of a swallowed hero |
 | Q1 | fix | Opus | running |  | the carried findings, F177, F180–F182, the stops routed by K1's check |
-| A1 | agent | Sonnet | running |  | attacks in the API: `stage`, the screen's engulfed hero, worm tail, ray and explosion |
-| Z1, Q2, T3, B1 | | | waiting | | Z1 after E2 and Q1 merge (disk, shared files); Q2 after Q1's commit; T3 and B1 after A1's |
+| A1 | agent | Sonnet | done | ba1ddc05, merge 2a01f652 | `stage` of a pack, a held, engulfed, stoning, slimed or sick hero, a worm's tail, the Wizard; the screen's stomach (`swallowed`), tails and `AgentSession::effects()` with a ray's path; wasm `effects_json()`; the explosion's event to Q2, F183 (M7), F184 (M8) |
+| T3 | terminal | Sonnet | running |  | the terminal draws A1's screen and effects; the Ukrainian conditions |
+| B1 | browser | Sonnet | running |  | the page draws A1's screen and effects |
+| Z1, Q2 | | | waiting | | Z1 after E2 and Q1 merge (disk, shared files); Q2 after Q1's commit |
 
 ## Carried into M5b
 
