@@ -412,7 +412,8 @@ impl SimulationWorld {
     }
 
     /// Phase four: it attacks the hero if it can, one attack set per
-    /// monster. True when it died.
+    /// monster, unless it is done moving; then a vile one may insult her.
+    /// True when it died.
     // not modelled: quest_talk (M5c)
     // C: monmove.c dochug
     fn standard_attacks(
@@ -422,30 +423,31 @@ impl SimulationWorld {
         moved: Moved,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if moved.status == MMove::Done {
-            return false;
-        }
         let peaceful = self.arena.actors[mon].is_peaceful;
-        if peaceful && (!self.conflict() || self.resist_conflict(mon)) {
-            return false;
+        let hostile = !peaceful || (self.conflict() && !self.resist_conflict(mon));
+        if moved.status != MMove::Done && hostile {
+            let ready = (reach.inrange && !reach.scared) || moved.panicattk;
+            let hero_hp = self.arena.actors.get(self.player_id).map_or(0, |p| p.hp);
+            if ready
+                && !self.noattacks(&self.arena.actors[mon])
+                && hero_hp > 0
+                && self.mattacku(mon, events)
+            {
+                return true; // monster died (e.g. exploded)
+            }
+            if let Some(r) = self.monster_resume() {
+                r.reach = Some((reach.inrange, reach.nearby, reach.scared)); // she asks
+                return false;
+            }
+            return self.after_attacks(mon, reach, events);
         }
-        let ready = (reach.inrange && !reach.scared) || moved.panicattk;
-        let hero_hp = self.arena.actors.get(self.player_id).map_or(0, |p| p.hp);
-        if ready
-            && !self.noattacks(&self.arena.actors[mon])
-            && hero_hp > 0
-            && self.mattacku(mon, events)
-        {
-            return true; // monster died (e.g. exploded)
-        }
-        if let Some(r) = self.monster_resume() {
-            r.reach = Some((reach.inrange, reach.nearby, reach.scared)); // she asks
-            return false;
-        }
-        self.after_attacks(mon, reach, events)
+        self.cuss_at_her(mon, reach, events);
+        false
     }
 
-    /// The end of phase four: a long worm's tail, and a vile monster's curse.
+    /// The end of phase four after `mattacku`, also run when the hero has
+    /// answered a monster's question: a long worm's tail, and a vile
+    /// monster's curse.
     fn after_attacks(&mut self, mon: ActorId, reach: Reach, events: &mut Vec<GameEvent>) -> bool {
         if self.arena.actors[mon].mon.wormno != 0 && self.wormhitu(mon, events) {
             return true; // monmove.c:975

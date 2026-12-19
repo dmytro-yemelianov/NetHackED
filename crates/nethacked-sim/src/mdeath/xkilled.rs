@@ -125,7 +125,7 @@ impl SimulationWorld {
             // corpse--none if hero was inside the monster
             if !wasinside && self.corpse_chance(mon, events) {
                 // not modelled: zombify (M7) and the buried corpse (M6)
-                self.make_corpse(mon);
+                self.make_corpse(mon, events);
             }
         }
     }

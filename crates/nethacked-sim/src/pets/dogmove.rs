@@ -312,7 +312,7 @@ impl SimulationWorld {
         if self.m_digweapon_check(mon, c.to, events) {
             return MMove::Nothing;
         }
-        // not modelled: a long worm's tail (M5b)
+        // insert a worm_move() if worms ever begin to eat things
         let wasseen = self.canseemon(&self.arena.actors[mon]);
         self.arena.actors[mon].coord = c.to;
         if c.reluctant && (wasseen || self.canseemon(&self.arena.actors[mon])) {

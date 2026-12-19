@@ -108,7 +108,7 @@ impl SimulationWorld {
     /// map. Another catches up with the time it was away and comes by its
     /// code (`from`: the level it left, C `mtrack[2]`). False when it found
     /// no room; the Wizard then waits in limbo.
-    // not modelled: a shopkeeper's residency (M5c); a long worm's tail (M5b)
+    // not modelled: a shopkeeper's residency (M5c)
     // C: dog.c mon_arrive
     pub fn mon_arrive_from(
         &mut self,
@@ -118,6 +118,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         self.arrives_newest(mon);
+        self.worm_arrives(mon);
         let hero = self.hero_coord();
         let m = &mut self.arena.actors[mon];
         m.mon.mstate |= MON_STILL_ARRIVING;

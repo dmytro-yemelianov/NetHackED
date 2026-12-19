@@ -109,9 +109,9 @@ impl SimulationWorld {
     /// (none in column 0) and put on `c`; its track is cleared, it aims again,
     /// one who holds the hero lets go or takes her along, and the hero is
     /// told what she sees of it. A trapped one is tried by its new trap.
-    // not modelled: a long worm's tail (M5b); a shopkeeper who leaves his
-    // shop, and the shop's goods it carries (M5c); a monster's light region
-    // (M6); `check_special_room` of a hero taken along (M5c)
+    // not modelled: a shopkeeper who leaves his shop, and the shop's goods
+    // it carries (M5c); a monster's light region (M6); `check_special_room`
+    // of a hero taken along (M5c)
     // C: teleport.c rloc_to_core
     fn rloc_to_core(&mut self, mon: ActorId, c: Coord, flags: u32, events: &mut Vec<GameEvent>) {
         let from = self.arena.actors[mon].coord;
@@ -122,6 +122,7 @@ impl SimulationWorld {
             return;
         }
         let (hero, mut telemsg, mut appearmsg) = (self.hero_coord(), false, appearmsg);
+        let worm = self.arena.actors[mon].mon.wormno != 0;
         if from.x != 0 {
             if domsg && self.canspotmon(&self.arena.actors[mon]) {
                 if self.couldsee(c) || self.sensemon(&self.arena.actors[mon]) {
@@ -137,10 +138,16 @@ impl SimulationWorld {
                 from,
                 to: c,
             });
+            if worm {
+                self.remove_worm(mon);
+            }
         }
         self.mon_track_clear(mon);
         self.arena.actors[mon].coord = c; // place_monster
         self.arena.actors[mon].mon.mstate = MON_FLOOR;
+        if worm {
+            self.place_worm_tail_randomly(mon, c); // now put down tail
+        }
         self.rloc_takes_along(mon, c, events);
         self.maybe_unhide_at(c, events);
         self.set_apparxy(mon);

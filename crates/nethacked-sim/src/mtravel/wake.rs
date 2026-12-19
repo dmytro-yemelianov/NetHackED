@@ -1,5 +1,5 @@
 //! Waking (V2; C mon.c `wakeup`, `wake_msg`, `wake_nearby`, `wake_nearto`,
-//! `seemimic`, wizard.c `aggravate`).
+//! `seemimic`).
 #![allow(clippy::ptr_arg)] // the seams keep C's `events` vector for their callers
 
 use nethacked_arena::{ActorId, MApType};
@@ -8,7 +8,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 
 use crate::events::GameEvent;
-use crate::makemon::{STRAT_APPEARMSG, STRAT_WAITFORU, STRAT_WAITMASK};
+use crate::makemon::STRAT_WAITMASK;
 use crate::props::effects::dist2;
 use crate::sight::is_lightblocker_mappear;
 use crate::world::{say, SimulationWorld};
@@ -118,25 +118,5 @@ impl SimulationWorld {
             self.unblock_point(at);
         }
         self.shows_up(mon); // newsym
-    }
-
-    /// C `aggravate()` (wizard.c:494): every monster of the level wakes and
-    /// stops waiting, and a paralysed one moves again by `rn2(5)`.
-    // not modelled: the Wizard's Tower, whose inside and outside do not hear
-    // each other (M6)
-    // C: wizard.c aggravate
-    pub fn aggravate(&mut self, _events: &mut Vec<GameEvent>) {
-        for mon in self.fmon() {
-            if self.arena.actors[mon].hp == 0 {
-                continue;
-            }
-            let m = &mut self.arena.actors[mon].mon;
-            m.mstrategy &= !(STRAT_WAITFORU | STRAT_APPEARMSG);
-            m.msleeping = false;
-            if !m.mcanmove && self.rn2(5) == 0 {
-                let m = &mut self.arena.actors[mon].mon;
-                (m.mfrozen, m.mcanmove) = (0, true);
-            }
-        }
     }
 }

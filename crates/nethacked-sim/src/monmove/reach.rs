@@ -48,19 +48,32 @@ impl SimulationWorld {
         crate::throw::is_pool(self.level.get_tile(c))
     }
 
-    /// C `m_at(x, y)`: the monster at `c`, never the hero, and never the actor
-    /// `attack.off_map` names (C leaves it at `mx == 0`).
+    /// Whether the diagonal step passes between two adjacent segments of a
+    /// long worm (which may still be attacked that way): C's
+    /// `m_at(x, ny) && m_at(nx, y) && worm_cross(x, y, nx, ny) && !m_at(nx, ny)
+    /// && (nx != u.ux || ny != u.uy)`.
+    // C: mon.c mfndpos
+    fn between_segments(&self, from: Coord, at: Coord) -> bool {
+        let (x, y, nx, ny) = (from.x as i32, from.y as i32, at.x as i32, at.y as i32);
+        let side = |a: usize, b: usize| self.m_at(Coord::new_unchecked(a, b)).is_some();
+        side(from.x, at.y)
+            && side(at.x, from.y)
+            && self.worm_cross(x, y, nx, ny)
+            && self.m_at(at).is_none()
+            && at != self.hero_coord()
+    }
+
+    /// C `m_at(x, y)`: the monster at `c`, or the long worm with a segment of
+    /// its tail there; never the hero, and never the actor `attack.off_map`
+    /// names (C leaves it at `mx == 0`).
     // C: rm.h m_at
     pub(crate) fn m_at(&self, c: Coord) -> Option<ActorId> {
+        let off_map = |id: ActorId| self.attack.off_map == Some(id);
         let mut actors = self.arena.actors.iter();
-        actors
-            .find(|(id, m)| {
-                *id != self.player_id
-                    && m.coord == c
-                    && !m.is_dead
-                    && self.attack.off_map != Some(*id)
-            })
-            .map(|(id, _)| id)
+        let head = actors
+            .find(|(id, m)| *id != self.player_id && m.coord == c && !m.is_dead && !off_map(*id))
+            .map(|(id, _)| id);
+        head.or_else(|| self.worm_tail_at(c).filter(|&w| !off_map(w)))
     }
 
     /// C `mon->mux`, `mon->muy`: where `mon` takes the hero to be.
@@ -254,10 +267,10 @@ impl SimulationWorld {
             let is_door = |t: &Tile| matches!(t, Tile::Door { .. });
             let nowtyp = self.level.get_tile(walk.from);
             let rogue = self.current_branch == BranchId::RogueLevel;
-            // not modelled: between two segments of a long worm (worm_cross, M5b)
             if nodiag(mdat)
                 || !self.can_step(walk.from, at)
                 || (rogue && (is_door(nowtyp) || is_door(ntyp)))
+                || self.between_segments(walk.from, at)
             {
                 return false;
             }

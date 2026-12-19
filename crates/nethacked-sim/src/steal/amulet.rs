@@ -14,13 +14,6 @@ use crate::mtravel::RLOC_MSG;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `any_quest_artifact(o)`: `oartifact >= ART_ORB_OF_DETECTION`; the
-    /// artifacts' kinds follow C's `artilist`, the quest artifacts last.
-    fn any_quest_artifact(&self, o: ItemId) -> bool {
-        let quest = K::ART_ORB_OF_DETECTION.0..=K::ART_EYE_OF_THE_AETHIOPICA.0;
-        self.otyp(o).is_some_and(|k| quest.contains(&k.0))
-    }
-
     /// One of `found`, C's walk that keeps the last one, or picks the
     /// `rnd(n)`th when there are more.
     fn pick_one(&mut self, found: Vec<ItemId>) -> Option<ItemId> {

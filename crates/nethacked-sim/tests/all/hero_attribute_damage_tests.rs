@@ -143,6 +143,9 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                             // (uhitm.c:1806) and becomes 1 (uhitm.c:1812).
                             let roll = expected_rng.random_range(1..=die) + enchant;
                             let bonus = if roll > 0 { skill_damage + dbon } else { 0 };
+                            // C known_hitum: the target that lives draws its
+                            // flight (uhitm.c:625)
+                            let _ = expected_rng.random_range(0..25u32);
                             Some((roll + bonus).max(1) as u32)
                         } else {
                             None
@@ -228,6 +231,8 @@ fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     let mut expected_rng = world.rng.clone();
     let _ = expected_rng.random_range(1..=20u32);
     let damage = expected_rng.random_range(1..=2u32);
+    // C known_hitum: the target that lives draws its flight (uhitm.c:625)
+    let _ = expected_rng.random_range(0..25u32);
     // C hitum: the ant's passive answers, the rn2(3) of its empty slot
     // (uhitm.c:6019)
     let _ = expected_rng.random_range(0..3u32);

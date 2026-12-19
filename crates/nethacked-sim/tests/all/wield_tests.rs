@@ -417,8 +417,8 @@ fn wield_cursed_trace_replays() {
 
 /// The trace's draws at the sites the engine models in `x`, `X` and one
 /// `F` attack: the golem's movement (`mcalcmove`), but not its turn (it is
-/// held still here: its attacks are M5b's), the golem's `passive` and no
-/// `known_hitum` flight roll (M5b).
+/// held still here: its attacks are M5b's), `known_hitum`'s flight roll and
+/// the golem's `passive`.
 fn engine_draws(t: &Trace) -> Vec<oracle::Draw> {
     let kept = [
         "mcalcmove",
@@ -426,6 +426,7 @@ fn engine_draws(t: &Trace) -> Vec<oracle::Draw> {
         "exercise",
         "hitum",
         "dmgval",
+        "known_hitum",
         "passive",
         "maybe_generate_rnd_mon",
         "moveloop_core",

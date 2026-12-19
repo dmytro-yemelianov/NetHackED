@@ -27,7 +27,10 @@ impl SimulationWorld {
         m.perminvis = !cursed_potion;
         if !m.invis_blkd {
             m.minvis = m.perminvis;
-            // not modelled: newsym and see_wsegs, the map is drawn every step
+            // newsym, the map is drawn every step
+            if self.arena.actors[mon].mon.wormno != 0 {
+                self.see_wsegs(mon); // and any tail too
+            }
         }
     }
 

@@ -37,10 +37,13 @@ pub(crate) enum Shown {
 impl SimulationWorld {
     /// What the map shows at `at` now: a monster she spots (a mimic as what
     /// it plays), the digit of one she is warned of, else what she remembers.
-    // not modelled: the tail of a long worm (M5b)
     // C: display.h glyph_at; display.c newsym, display_monster
     pub(crate) fn glyph_at(&self, at: Coord) -> Shown {
-        if let Some(mon) = self.m_at(at) {
+        if let Some(mon) = self.m_at(at).filter(|&m| self.arena.actors[m].coord != at) {
+            if self.wseg_shown(mon, at) {
+                return Shown::Monster(None); // a long worm's tail
+            }
+        } else if let Some(mon) = self.m_at(at) {
             let m = &self.arena.actors[mon];
             if self.canspotmon(m) {
                 let sensed = self.protection_from_shape_changers() || self.sensemon(m);
@@ -72,6 +75,21 @@ impl SimulationWorld {
         match self.trap_glyph(at) == Some(glyph) {
             true => Shown::Cmap(self.seen_trap_sym(at).unwrap_or_default()),
             false => Shown::Cmap(self.terrain_sym(at)),
+        }
+    }
+
+    /// Whether the map shows the segment of `worm`'s tail at `at`: in sight
+    /// when the worm is not invisible to her, out of sight when she senses
+    /// it; never by warning.
+    // C: display.c newsym
+    fn wseg_shown(&self, worm: ActorId, at: Coord) -> bool {
+        let m = &self.arena.actors[worm];
+        if at == self.hero_coord() {
+            return false;
+        }
+        match self.cansee(at) {
+            true => self.mon_visible(m),
+            false => self.sensemon(m),
         }
     }
 
@@ -111,7 +129,8 @@ impl SimulationWorld {
             return false; // `F`: the caller maps the 'I' after the blow
         }
         // the cases which change what the map shows return without reading it
-        let glyph = self.glyph_at(self.arena.actors[mtmp].coord);
+        let at = self.attack.bhitpos.unwrap_or(self.arena.actors[mtmp].coord);
+        let glyph = self.glyph_at(at);
         let marked = matches!(glyph, Shown::Warning | Shown::Invisible);
         let m = &self.arena.actors[mtmp];
         let under = !self.blind() && m.mon.mundetected && self.mdat(mtmp).is_some_and(hides_under);

@@ -1,8 +1,7 @@
 //! Monsters against monsters (P3; C mhitm.c `fightm`, `mdisplacem`).
 //!
 //! Not modelled: the attacks themselves (`mattackm`, M5b) and C's
-//! `gb.bhitpos` and `gn.notonhead` that aim them (M5b); long worms
-//! (`remove_worm`, `place_worm_tail_randomly`: M5b); poison gas clouds
+//! `gb.bhitpos` and `gn.notonhead` that aim them (M5b); poison gas clouds
 //! (`update_monster_region`, M6).
 
 use nethacked_arena::{ActorId, MApType};
@@ -131,8 +130,15 @@ impl SimulationWorld {
         if let Some(stoned) = self.pushes_cockatrice(attacker, defender, vis, quietly, events) {
             return stoned;
         }
+        let worm = self.arena.actors[defender].mon.wormno != 0;
+        if worm {
+            self.remove_worm(defender);
+        }
         self.arena.actors[attacker].coord = tx;
         self.arena.actors[defender].coord = fx;
+        if worm {
+            self.place_worm_tail_randomly(defender, fx); // now put down tail
+        }
         if vis && !quietly {
             let rider = self.mdat(attacker).is_some_and(is_rider);
             let (magr, mdef) = (self.monster_view(attacker), self.monster_view(defender));

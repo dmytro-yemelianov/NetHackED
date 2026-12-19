@@ -1,0 +1,50 @@
+//! A blow that the hero's target lives through (C `uhitm.c` the end of
+//! `known_hitum`): it may flee, take the blow as a miss, or lose part of its
+//! tail.
+
+use nethacked_arena::ActorId;
+use nethacked_types::Coord;
+
+use crate::events::GameEvent;
+use crate::mdeath::sticks;
+use crate::world::SimulationWorld;
+
+impl SimulationWorld {
+    /// `known_hitum` after a blow that `mon` lives through: one badly hurt
+    /// flees one time in 25 (and lets go of the hero, if it only held her),
+    /// a blow that took no hit points was a miss, and a long worm hit is cut
+    /// at `at`.
+    // C: uhitm.c known_hitum
+    pub(super) fn blow_survived(
+        &mut self,
+        mon: ActorId,
+        (at, oldhp): (Coord, u32),
+        slice_or_chop: bool,
+        mhit: &mut bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let flees = self.rn2(25) == 0;
+        let m = &self.arena.actors[mon];
+        if flees && m.hp < m.max_hp / 2 && !self.engulfing_u(mon) {
+            // maybe should regurgitate if swallowed?
+            let fleetime = if self.rn2(3) == 0 {
+                self.rnd(100) as i32
+            } else {
+                0
+            };
+            self.monflee(mon, fleetime, false, true, events);
+            let sticky = self.youmonst_data().is_some_and(sticks);
+            if self.plight.ustuck == Some(mon) && !self.plight.uswallow && !sticky {
+                self.set_ustuck(None);
+            }
+        }
+        // Vorpal Blade hit converted to miss; could be headless monster or
+        // worm tail
+        if self.arena.actors[mon].hp == oldhp {
+            *mhit = false;
+        }
+        if self.arena.actors[mon].mon.wormno != 0 && *mhit {
+            self.cutworm(mon, at, slice_or_chop, events);
+        }
+    }
+}

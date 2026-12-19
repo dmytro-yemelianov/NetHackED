@@ -50,11 +50,25 @@ pub use choice::ClassPick;
 /// C `STRAT_APPEARMSG` (monst.h:172): its arrival is told once.
 pub(crate) const STRAT_APPEARMSG: u32 = 0x8000_0000;
 /// C `STRAT_WAITFORU` (monst.h:177).
-pub(crate) const STRAT_WAITFORU: u32 = 0x2000_0000;
+pub const STRAT_WAITFORU: u32 = 0x2000_0000;
 /// C `STRAT_CLOSE` (monst.h:178).
 pub(crate) const STRAT_CLOSE: u32 = 0x1000_0000;
 /// C `STRAT_WAITMASK` (monst.h:179): `STRAT_CLOSE | STRAT_WAITFORU`.
 pub(crate) const STRAT_WAITMASK: u32 = STRAT_CLOSE | STRAT_WAITFORU;
+/// C `STRAT_HEAL` (monst.h:180): a covetous monster hides and recovers.
+pub const STRAT_HEAL: u32 = 0x0800_0000;
+/// C `STRAT_GROUND` (monst.h:181): what it wants lies on the floor.
+pub const STRAT_GROUND: u32 = 0x0400_0000;
+/// C `STRAT_MONSTR` (monst.h:182): another monster carries it.
+pub const STRAT_MONSTR: u32 = 0x0200_0000;
+/// C `STRAT_PLAYER` (monst.h:183): the hero carries it.
+pub const STRAT_PLAYER: u32 = 0x0100_0000;
+/// C `STRAT_NONE` (monst.h:184).
+pub const STRAT_NONE: u32 = 0;
+/// C `STRAT_STRATMASK` (monst.h:185).
+pub const STRAT_STRATMASK: u32 = 0x0f00_0000;
+/// C `STRAT_GOAL` (monst.h:187): the want (`M3_WANTS*`) it goes for.
+pub const STRAT_GOAL: u32 = 0x0000_00ff;
 
 /// What C `makemon` keeps in its locals while it makes one monster.
 #[derive(Debug, Clone, Copy)]

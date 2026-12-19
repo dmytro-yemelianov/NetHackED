@@ -27,6 +27,7 @@ mod seduce;
 mod throw;
 mod travel;
 mod turn;
+mod wizard;
 
 pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use create::Near;

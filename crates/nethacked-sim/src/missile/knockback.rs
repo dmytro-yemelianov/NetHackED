@@ -242,8 +242,12 @@ impl SimulationWorld {
             if self.hero_cant_squeeze_thru(you, passes) {
                 return false;
             }
+        } else if dx != 0 && dy != 0 {
+            let (ux, uy) = (u.x as i32, u.y as i32);
+            if self.worm_cross(ux, uy, at.x as i32, at.y as i32) {
+                return false; // consecutive long worm segments in the way
+            }
         }
-        // not modelled: worm_cross, a long worm in the way (M5b worm.c)
         let leaves_door = matches!(self.level.get_tile(u), Tile::Door { .. });
         !(dx != 0 && dy != 0 && !passes && leaves_door && !self.doorless_door(u))
     }

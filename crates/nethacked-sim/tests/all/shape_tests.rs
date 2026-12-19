@@ -15,22 +15,12 @@ use gear::{give_worn, monster, said};
 use nethacked_arena::{ActorId, ActorSpecies};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm, WornMask};
 use nethacked_sim::mdeath::{NC_SHOW_MSG, XKILL_GIVEMSG};
-use nethacked_sim::oracle::{CallDiff, Diff, DiffKind, Trace, TraceEvent};
+use nethacked_sim::oracle::{CallDiff, Diff, DiffKind, Trace};
 use nethacked_sim::{Buc, SimulationWorld};
 use pack_hero::hero;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
-
-/// Whether the call of event `at` made a long worm, whose tail C places
-/// (`initworm`, mon.c:5452).
-fn long_worm(t: &Trace, at: usize) -> bool {
-    let call = t.events[at..]
-        .iter()
-        .take_while(|e| !matches!(e, TraceEvent::State { tag, .. } if tag == "ret"));
-    call.into_iter()
-        .any(|e| matches!(e, TraceEvent::Rng(d) if d.site.starts_with("newcham mon.c:5452")))
-}
 
 /// Why a recorded `newcham` may differ, but for the stubs of other lanes.
 fn newcham_excuse(_: &str, t: &Trace, d: &CallDiff) -> Option<&'static str> {
@@ -48,11 +38,6 @@ fn newcham_excuse(_: &str, t: &Trace, d: &CallDiff) -> Option<&'static str> {
     let floor = |x: &Diff| x.kind == DiffKind::Message && x.text.contains("lying here on the");
     if all(&floor) {
         return Some("spoteffects of the hero an engulfer lets out (M6)");
-    }
-    // a worm that changes into another form loses its slot in C (`wormgone`, L1)
-    let slot = |x: &Diff| x.text.contains(" wormno: C 0, Rust") || x.text.contains(" wtail: ");
-    if long_worm(t, d.event) || d.diffs.iter().any(slot) {
-        return Some("a long worm's tail (M5b)");
     }
     if all(&|x| x.text.contains(" meverseen: C 0, Rust 1")) && replay::gas(t, d.event) {
         return Some("a gas cloud hides it (M6)");

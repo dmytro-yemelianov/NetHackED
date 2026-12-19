@@ -413,6 +413,14 @@ fn is_neuter_line(f: &Fields) -> bool {
     bits.is_some_and(|b| b.flags2 & nethacked_data::mflags::M2_NEUTER != 0)
 }
 
+/// Whether `k` is the `wtail` of a worm whose trace has none: C's `wtails`
+/// always hold the head's square, so a worm with a slot and no `wtail` comes
+/// from a trace recorded before the kit wrote the field (shape-chameleon).
+fn unrecorded_tail(k: &str, want: &Fields) -> bool {
+    let wormno = want.get("wormno").and_then(Value::as_i64).unwrap_or(0);
+    k == "wtail" && wormno != 0 && !want.contains_key("wtail")
+}
+
 /// The names of the fields on which two merged lines of a monster differ,
 /// the fields the engine cannot hold left out; `mon_diff` and the replay of
 /// calls use it.
@@ -427,7 +435,7 @@ pub(super) fn compare_mon(got: &Fields, want: &Fields) -> Vec<String> {
         if k == "female" && sexless {
             continue;
         }
-        if SKIPPED_MON_FIELDS.contains(&k.as_str()) || k == "minvent" {
+        if SKIPPED_MON_FIELDS.contains(&k.as_str()) || k == "minvent" || unrecorded_tail(k, want) {
             continue;
         }
         let (g, w) = (got.get(k).unwrap_or(&zero), want.get(k).unwrap_or(&zero));

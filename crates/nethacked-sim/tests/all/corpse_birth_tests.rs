@@ -363,7 +363,7 @@ fn public_nocorpse_death_returns_before_any_initialization_draw() {
     let id = world.arena.spawn_actor(actor);
     let expected_rng = world.rng.clone();
     let t0 = world.scheduler.turn;
-    world.make_corpse(id); // D1: a death now draws corpse_chance first
+    world.make_corpse(id, &mut Vec::new()); // D1: a death now draws corpse_chance first
     assert!(world.arena.items.is_empty());
     assert!(world.object_timers.entries().is_empty());
     assert_eq!(
@@ -496,7 +496,7 @@ fn public_legacy_unknown_sex_keeps_zero_flags_and_load_adds_no_draws() {
     let mut expected_rng = world.rng.clone();
     let t0 = world.scheduler.turn;
     let delay = c_initial_draws(&mut expected_rng, 1);
-    world.make_corpse(id); // D1: a death now draws corpse_chance first
+    world.make_corpse(id, &mut Vec::new()); // D1: a death now draws corpse_chance first
     assert_eq!(
         world.rng.clone().next_u64(),
         after_turns(&expected_rng, &world, t0).next_u64()

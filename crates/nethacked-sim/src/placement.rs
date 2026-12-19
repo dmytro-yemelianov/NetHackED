@@ -44,14 +44,17 @@ pub(crate) fn hellish(branch: BranchId) -> bool {
 }
 
 impl SimulationWorld {
-    /// C `m_at(x, y)`: the monster on the square. The hero is none, and the
-    /// steed she rides is not on the map.
+    /// C `m_at(x, y)`: the monster on the square, or the long worm with a
+    /// segment of its tail there. The hero is none, and the steed she rides
+    /// is not on the map.
     // C: rm.h m_at
     pub(crate) fn mon_at(&self, c: Coord) -> Option<ActorId> {
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id);
         let mut actors = self.arena.actors.iter();
         let here = |id: ActorId| id != self.player_id && Some(id) != steed;
-        actors.find_map(|(id, a)| (a.coord == c && !a.is_dead && here(id)).then_some(id))
+        let head =
+            actors.find_map(|(id, a)| (a.coord == c && !a.is_dead && here(id)).then_some(id));
+        head.or_else(|| self.worm_tail_at(c))
     }
 
     /// C `enexto(cc, xx, yy, mdat)`: the good place closest to `center` that
@@ -207,7 +210,6 @@ impl SimulationWorld {
     /// one that arrives: its own square is good for it, the hero's only for
     /// her steed and for the engulfer that holds her, and `onscary` asks the
     /// monster itself.
-    // not modelled: a long worm, whose own square is never good (M5b)
     // C: teleport.c goodpos
     pub(crate) fn goodpos_mon(&mut self, c: Coord, mon: ActorId, gpflags: MmFlags) -> bool {
         if !((1..COLNO).contains(&c.x) && c.y < ROWNO) {
@@ -219,7 +221,13 @@ impl SimulationWorld {
             return false;
         }
         let avoid = gpflags.contains(MmFlags::GP_AVOID_MONPOS);
-        if self.mon_at(c).is_some_and(|other| avoid || other != mon) {
+        // a long worm is never placed in its own location (its head or a
+        // segment of its tail)
+        let worm = self.arena.actors[mon].mon.wormno != 0;
+        if self
+            .mon_at(c)
+            .is_some_and(|other| avoid || other != mon || worm)
+        {
             return false;
         }
         let rules = Arc::clone(&self.ruleset);

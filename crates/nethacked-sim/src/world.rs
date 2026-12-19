@@ -1028,15 +1028,13 @@ impl SimulationWorld {
         }
     }
 
-    /// Find actor occupying a specific coordinate.
+    /// Find actor occupying a specific coordinate, or the long worm with a segment of its tail there.
     pub fn actor_at(&self, coord: Coord) -> Option<ActorId> {
-        self.arena.actors.iter().find_map(|(id, actor)| {
-            if actor.coord == coord && !actor.is_dead {
-                Some(id)
-            } else {
-                None
-            }
-        })
+        let mut actors = self.arena.actors.iter();
+        let here = actors
+            .find(|(_, a)| a.coord == coord && !a.is_dead)
+            .map(|(id, _)| id);
+        here.or_else(|| self.worm_tail_at(coord))
     }
 
     /// Luck timeout period in turns for the hero's current state (C `timeout.c:595-620`).

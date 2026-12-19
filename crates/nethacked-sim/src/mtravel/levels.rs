@@ -3,6 +3,7 @@
 
 use nethacked_arena::{ActorId, ActorRecord, MCoord};
 use nethacked_core::branch::level_depth;
+use nethacked_data::attack_tables::MAX_NUM_WORMS;
 use nethacked_data::mflags::M2_STALK;
 use nethacked_data::mondata::{emits_light, is_rider};
 use nethacked_data::MonsterSpeciesId as M;
@@ -95,10 +96,11 @@ impl SimulationWorld {
             }
             return false;
         }
-        let _num_segs = self.mon_leave(mon);
+        let num_segs = self.mon_leave(mon);
         self.relmon(mon, Some(MonList::MyDogs));
         let m = &mut self.arena.actors[mon];
         m.coord = off_map();
+        m.mon.wormno = num_segs;
         m.mon.mlstmv = self.scheduler.turn as i64;
         true
     }
@@ -123,14 +125,6 @@ impl SimulationWorld {
         stalks && (!m.is_fleeing || self.hero_has_amulet())
     }
 
-    /// C `mon_has_amulet(mtmp)`: `mon` carries the Amulet of Yendor.
-    // C: wizard.c mon_has_amulet
-    pub(crate) fn mon_has_amulet(&self, mon: ActorId) -> bool {
-        let pack = self.arena.items_carried_by(mon).into_iter();
-        pack.filter_map(|id| self.arena.items.get(id))
-            .any(crate::actions::items::is_real_amulet)
-    }
-
     /// C `keep_mon_accessible(mon)` (dog.c:768): the Wizard stays on
     /// `migrating_mons` when the hero leaves his level.
     // not modelled: a shopkeeper, priest or guard away from the level of his
@@ -141,18 +135,25 @@ impl SimulationWorld {
     }
 
     /// C `mon_leave(mtmp)` (dog.c:729): what is settled before `mon` leaves
-    /// the level; the number of its tail's segments.
+    /// the level; the number of its tail's segments, which `wormno` holds
+    /// while it is away (so at most `MAX_NUM_WORMS - 1`).
     // not modelled: `no_charge` of its pack and a shopkeeper's residency
-    // (M5c); a long worm's tail (M5b)
+    // (M5c)
     // C: dog.c mon_leave
-    fn mon_leave(&mut self, _mon: ActorId) -> i32 {
-        0
+    fn mon_leave(&mut self, mon: ActorId) -> u8 {
+        if self.arena.actors[mon].mon.wormno == 0 {
+            return 0;
+        }
+        // a long worm's tail goes before it; the head stays on its square
+        let cnt = self.count_wsegs(mon);
+        self.wormgone(mon);
+        cnt.min(MAX_NUM_WORMS - 1) as u8
     }
 
     /// C `migrate_to_level(mtmp, tolev, xyloc, cc)` (dog.c:887): `mon` and
     /// its pack go to `migrating_mons`, bound for `to`; `xyloc` (a `MIGR_*`
     /// code) and `cc` (else its square) say where it will arrive.
-    // not modelled: a leash (M7); the Wizard's Tower (M6); a long worm (M5b)
+    // not modelled: a leash (M7); the Wizard's Tower (M6)
     // C: dog.c migrate_to_level
     pub fn migrate_to_level(
         &mut self,
@@ -163,7 +164,7 @@ impl SimulationWorld {
     ) {
         let at = self.arena.actors[mon].coord;
         let light = self.mdat(mon).is_some_and(|d| emits_light(d) != 0);
-        let _num_segs = self.mon_leave(mon);
+        let num_segs = self.mon_leave(mon);
         self.relmon(mon, Some(MonList::Migrating));
         let here = (self.current_branch, self.depth);
         let up = level_depth(to.0, to.1) < level_depth(here.0, here.1);
@@ -172,6 +173,7 @@ impl SimulationWorld {
             return;
         };
         mig.actor.mon.mstate |= MON_MIGRATING;
+        mig.actor.mon.wormno = num_segs;
         mig.actor.mon.mlstmv = self.scheduler.turn as i64;
         mig.mux = to.0;
         mig.muy = to.1;

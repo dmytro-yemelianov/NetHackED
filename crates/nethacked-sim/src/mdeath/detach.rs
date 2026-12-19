@@ -26,7 +26,9 @@ impl SimulationWorld {
         self.arena.actors[mon].mon.mtrapped = false;
         self.unstuck(mon, events); // mon is not swallowing or holding you
         if onmap {
-            // C remove_monster; not modelled: a long worm's tail (L1)
+            if self.arena.actors[mon].mon.wormno != 0 {
+                self.remove_worm(mon); // C: mon.c mon_leaving_level
+            }
             self.arena.actors[mon].mon.mundetected = false; // for migration
                                                             // unhide mimic in case its shape has been blocking line of sight
             let ap = self.arena.actors[mon].mon.m_ap_type;
@@ -70,7 +72,10 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.m_id == self.attack.stealmid {
             self.thiefdead(); // mon.c:2783
         }
-        // not modelled: shkgone (M5c); wormgone (M5b)
+        // not modelled: shkgone (M5c)
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.wormgone(mon); // C: mon.c m_detach
+        }
         if self.current_branch == BranchId::AstralPlane {
             self.arena.actors[mon].mon.mstate |= MON_ENDGAME_FREE;
         }

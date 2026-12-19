@@ -90,8 +90,7 @@ impl SimulationWorld {
         let cussing = self
             .mdat(mon)
             .is_some_and(|d| d.msound == MonsterSound::Cuss);
-        if vile && cussing && self.couldsee(m.coord) {
-            // C: `&& !rn2(5)`. Y1 draws it with the real `cuss`; drawing it now would move the goldens.
+        if vile && cussing && self.couldsee(m.coord) && self.rn2(5) == 0 {
             self.cuss(mon, events);
         }
     }

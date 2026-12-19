@@ -6,7 +6,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, DoorState, Tile};
 
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The door rule of C `test_move` for the single step `from` -> `to`:
@@ -84,6 +84,9 @@ impl SimulationWorld {
             return events;
         }
         self.unmap_invisible(target_coord);
+        if self.worm_in_your_way(player.coord, target_coord, &mut events) {
+            return events; // C test_move fails: no time passes
+        }
         if let Some(boulder_id) = self.floor_boulder_at(target_coord) {
             // Boulder pushing mechanics are modeled in Lean 4
             self.push_boulder(boulder_id, target_coord, dir, move_cost)
@@ -115,10 +118,27 @@ impl SimulationWorld {
                 self.scheduler.hero_act(move_cost);
             }
         } else {
-            self.do_attack(target_id, false, &mut events);
+            self.do_attack((target_id, to), false, &mut events);
             self.scheduler.hero_act(move_cost);
         }
         events
+    }
+
+    /// C `test_move`'s diagonal step between two consecutive segments of a
+    /// long worm, at `<ux, y>` and `<x, uy>`: "%s is in your way."
+    // not modelled: the squeeze between two squares of rock before it, which
+    // the hero's step does not test (M6)
+    // C: hack.c test_move
+    fn worm_in_your_way(&self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) -> bool {
+        let (ux, uy, x, y) = (from.x as i32, from.y as i32, to.x as i32, to.y as i32);
+        if ux == x || uy == y || !self.worm_cross(ux, uy, x, y) {
+            return false;
+        }
+        if let Some(worm) = self.m_at(Coord::new_unchecked(from.x, to.y)) {
+            let line = Messages::worm_in_your_way(&self.monster_view(worm), self.locale);
+            say(events, &line);
+        }
+        true
     }
 
     /// The hero moves onto the empty square `to`: opens a closed door, lowers

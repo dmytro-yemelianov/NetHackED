@@ -158,6 +158,11 @@ const DIRS: [Direction; 8] = [
 // slot made the older one (first case: turn 150, (48,8), seed 2).
 // M5b G1: seed 3 moves with the thieves' handlers (steal.c, uhitm.c
 // mhitm_ad_sgld, _sedu, _samu, _ssex); one game of the seed.
+// M5b Y1: seed 3 moves with `cuss` (wizard.c): its `!rn2(5)` in dochug
+// (monmove.c:984), its run after MMOVE_DONE and its own draws; putting the
+// three back restores the old value.
+// M5b L1: all four move with known_hitum's `rn2(25)` flight of a target
+// that lives (uhitm.c:625); taking the draw out restores the old values.
 const EXPECTED_RUNS: [u64; 4] = [
     1_828_030_741_964_810_200,
     10_576_302_321_799_474_009,
@@ -171,6 +176,8 @@ const EXPECTED_RUNS: [u64; 4] = [
 // alternate lance is fire-assist's swap plan (no line, no time); the
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
+// M5b L1: logs 6 and 7 move with known_hitum's `rn2(25)` flight (uhitm.c:625);
+// taking the draw out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
     13_202_238_931_091_132_231,
     16_665_727_592_498_532_059,
@@ -289,6 +296,14 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // their handlers. M5b G2: the touches (gremlin, nurse, mind flayers, xan,
 // quantum mechanic, genetic engineer, Pestilence, Demogorgon, Scorpius);
 // reverting G2's routing in hero_ad_effect restores G1's values.
+// M5b Y1: `cuss` (as for seed 3 of the runs) and the covetous monsters'
+// `strategy` and `tactics` (wizard.c), which a stub returning 0 was before;
+// putting both back restores the old values.
+// M5b L1: all three move with known_hitum's `rn2(25)` flight (uhitm.c:625),
+// the Valkyrie's also with make_corpse's drops (mon.c:582-731: dragon
+// scales, unicorn horn, worm tooth, a golem's remains, a pudding's glob)
+// and its oname and stackobj; taking out the draw and the drops restores
+// the old values.
 const EXPECTED_COMBAT: [u64; 3] = [
     5_545_380_003_211_464_954,
     14_387_124_668_843_752_643,

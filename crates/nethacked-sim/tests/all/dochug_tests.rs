@@ -370,7 +370,6 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("pet-left", 2, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
     ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, DiffKind::Draw, "makelevel", "makelevel of the new level (M6)"),
-    ("shape-chameleon", 151, DiffKind::Draw, "newcham", "a long worm's tail in newcham (M5b)"),
     ("death-lifesaving", 0, DiffKind::Draw, "passive", "hmon's FALSE for a monster killed then life-saved (uhitm.c:1903, 1934): the engine's known_hitum says it lives, so passive draws its rn2(3), uhitm.c:6019 (L1, M5b wave 2)"),
     ("walk-dig-claws", 20, DiffKind::Hero, "props[14]", "make_confused, X5's stub: the umber hulk's gaze (gazemu, mhitu.c:1767) leaves the hero clear-headed (M5b wave 2)"),
     ("walk-water", 8, DiffKind::Message, "The exit?", "`s` of a swallowed hero: dosearch0 says the line and draws nothing (detect.c:2024), E2 (M5b wave 2)"),
@@ -408,8 +407,6 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 "thrwmu" if text.contains("mthrowu.c:1258") => {
                     "URETREATING of thrwmu: the engine keeps no u.ux0, u.uy0 (gap, M7)"
                 }
-                // known_hitum's `!rn2(25) && mhp < mhpmax / 2` flight of the target
-                "known_hitum" => "the 1 in 25 flight of the hero's blow, uhitm.c:625 (gap, M5-22)",
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns

@@ -71,8 +71,6 @@ impl SimulationWorld {
 
     /// A shapeshifter takes a shape; a ghost gets a name; some have an object
     /// of their own (makemon.c:1348-1389). One that changed has no pack.
-    // not modelled: the number of Wizards (M7), and the book of the first one
-    // on the Plane of Earth (M6)
     // C: makemon.c makemon
     pub(super) fn shape_and_name(
         &mut self,
@@ -100,6 +98,11 @@ impl SimulationWorld {
         } else if def.id == Some(M::WIZARD_OF_YENDOR) {
             self.arena.actors[mon].mon.iswiz = true;
             self.attack.no_of_wizards += 1; // makemon.c:1371
+            let earth = self.current_branch == nethacked_types::BranchId::AstralPlane;
+            // C Is_earthlevel: the endgame's level 5 (dungeon.lua "earth")
+            if self.attack.no_of_wizards == 1 && earth && self.depth == 5 {
+                mitem = Some(K::SPE_DIG);
+            }
         } else if def.id == Some(M::GHOST) && !birth.mmflags.contains(MmFlags::NONAME) {
             let name = self.rndghostname();
             self.christen_monst(mon, &name);
@@ -145,7 +148,6 @@ impl SimulationWorld {
     /// The last changes of its attitude, and what killing it means for the
     /// hero (makemon.c:1403-1429): a prince to be bribed, a raven and its
     /// beak, a cleric or an Angel who is some god's minion.
-    // not modelled: a long worm's tail, whose length C draws here (M5b)
     // C: makemon.c makemon
     pub(super) fn change_of_heart(&mut self, birth: &Birth, def: &MonsterDef) {
         let mon = birth.mon;
@@ -163,8 +165,10 @@ impl SimulationWorld {
         if def.id == Some(M::RAVEN) && beak {
             self.arena.actors[mon].is_peaceful = true;
         }
-        if def.id == Some(M::LONG_WORM) && !birth.mmflags.contains(MmFlags::NOTAIL) {
-            self.rn2(5);
+        let allowtail = !birth.mmflags.contains(MmFlags::NOTAIL);
+        if def.id == Some(M::LONG_WORM) && self.new_worm_tail(mon, allowtail) {
+            let at = self.arena.actors[mon].coord;
+            (self.count_wsegs(mon) != 0).then(|| self.place_worm_tail_randomly(mon, at));
         }
         let minion = match def.id {
             Some(M::ALIGNED_CLERIC | M::HIGH_CLERIC) => !epri && !emin,

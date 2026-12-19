@@ -2,7 +2,7 @@
 //! `pickvampshape`, `validvamp`, `valid_vampshiftform`).
 
 use nethacked_arena::ActorId;
-use nethacked_data::{mondata, ItemKindId as K, MonsterSpeciesId as Pm};
+use nethacked_data::{mondata, MonsterSpeciesId as Pm};
 use nethacked_i18n::{DoorSmash, Messages};
 use nethacked_types::{Coord, DoorState, Tile};
 
@@ -155,20 +155,6 @@ impl SimulationWorld {
     /// C `is_pool_or_lava(x, y)`.
     fn is_pool_or_lava(&self, at: Coord) -> bool {
         self.is_pool(at) || matches!(self.level.get_tile(at), Tile::Lava)
-    }
-
-    /// C `mon_has_special(mon)`: it carries the Amulet, an invocation item
-    /// or a quest artifact.
-    // C: wizard.c mon_has_special
-    pub(crate) fn mon_has_special(&self, mon: ActorId) -> bool {
-        let special = nethacked_data::object_tables::UNIQ_OBJS;
-        // C any_quest_artifact: the artifact of any role's quest
-        let quest = |k: K| k >= K::ART_ORB_OF_DETECTION;
-        let pack = self.minvent(mon).into_iter();
-        pack.into_iter().any(|o| {
-            self.otyp(o)
-                .is_some_and(|k| special.contains(&k) || quest(k))
-        })
     }
 
     /// C `valid_vampshiftform(base, form)`: `form` is a shape a vampire of
