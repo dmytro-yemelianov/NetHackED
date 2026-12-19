@@ -5,7 +5,7 @@
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::{get_item_archetype, WornMask};
+use nethacked_data::WornMask;
 use nethacked_i18n::Erosion;
 
 mod destroy;
@@ -115,7 +115,8 @@ impl SimulationWorld {
     /// trap.c:118: "<material> <helm or hat>", burnarmor's name of a helmet.
     fn helm_burn_name(&self, item: ItemId) -> String {
         let kind = self.otyp(Some(item));
-        let material = kind.map_or("mysterious", |k| get_item_archetype(k).material);
+        // C: trap.c:117-118 `materialnm[objects[item->otyp].oc_material]`
+        let material = kind.map_or("mysterious", |k| self.oc_material(k).name());
         format!("{material} {}", self.helm_simple_name(item))
     }
 
