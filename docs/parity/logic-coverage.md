@@ -9,16 +9,16 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 626 | 335 |
+| all | 5099 | 1661 | 637 | 342 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 99 | 29 |
+| combat | 251 | 169 | 105 | 35 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 52 | 28 |
-| items | 1303 | 541 | 232 | 128 |
+| items | 1303 | 541 | 237 | 129 |
 | levelgen | 586 | 122 | 8 | 5 |
 | monsters | 462 | 184 | 138 | 90 |
 | world | 648 | 322 | 70 | 39 |
@@ -52,7 +52,7 @@ Referenced is not the same as ported exactly.
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
 | dokick.c | world | 22 | 15 | 2 | 2 |
-| dothrow.c | items | 39 | 21 | 16 | 11 |
+| dothrow.c | items | 39 | 21 | 20 | 12 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 112 | 12 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
@@ -91,7 +91,7 @@ Referenced is not the same as ported exactly.
 | monmove.c | monsters | 52 | 21 | 21 | 13 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
-| mthrowu.c | combat | 28 | 16 | 9 | 2 |
+| mthrowu.c | combat | 28 | 16 | 15 | 8 |
 | muse.c | monsters | 44 | 25 | 19 | 5 |
 | music.c | items | 14 | 9 | 0 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
@@ -106,7 +106,7 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 12 | 9 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
-| potion.c | items | 66 | 50 | 21 | 11 |
+| potion.c | items | 66 | 50 | 22 | 11 |
 | pray.c | hero | 45 | 28 | 5 | 1 |
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
