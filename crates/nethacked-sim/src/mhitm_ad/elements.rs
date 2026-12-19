@@ -346,7 +346,7 @@ impl SimulationWorld {
             };
         }
         if let Some(obj) = obj.filter(|o| self.drain_item(Some(*o), false)) {
-            let seem = self.yobjnam2_observe(obj, Some("seem"));
+            let seem = self.yobjnam2_observe(obj, Some(Messages::verb_seem(self.locale)));
             say(events, &Messages::seems_less_effective(&seem, self.locale));
         }
     }

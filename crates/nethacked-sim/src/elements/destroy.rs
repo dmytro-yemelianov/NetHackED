@@ -332,13 +332,6 @@ impl SimulationWorld {
         dindx: usize,
         events: &mut Vec<GameEvent>,
     ) {
-        let mult = match (cnt, quan) {
-            (1, 1) => "",
-            (1, _) => "One of ",
-            _ if cnt < quan => "Some of ",
-            (_, 2) => "Both of ",
-            _ => "All of ",
-        };
         let name = match cnt == 1 && quan == 1 {
             true => self.yname2_observe(obj),
             false => self.yname_observe(obj),
@@ -346,7 +339,7 @@ impl SimulationWorld {
         let how = DESTROY_STRINGS[dindx][usize::from(cnt > 1)];
         say(
             events,
-            &Messages::items_destroyed(mult, &name, how, self.locale),
+            &Messages::items_destroyed(cnt, quan, &name, dindx, how, self.locale),
         );
     }
 

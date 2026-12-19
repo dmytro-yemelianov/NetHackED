@@ -257,7 +257,7 @@ impl SimulationWorld {
                 say(events, &text);
             }
             None if you || vismon => {
-                let are = self.yobjnam2_observe(otmp, Some("are"));
+                let are = self.yobjnam2_observe(otmp, Some(Messages::verb_are(self.locale)));
                 say(events, &Messages::grease_protects(&are, self.locale));
             }
             _ => {}
@@ -325,7 +325,9 @@ impl SimulationWorld {
             && self.otyp(obj) != Some(K::SCR_MAIL)
         {
             if !self.blind() && (you || vismon) {
-                let fades = self.aobjnam_observe(obj, Some("fade"));
+                let plural = self.arena.items[obj].quantity != 1;
+                let verb = Messages::verb_fade(plural, self.locale);
+                let fades = self.aobjnam_observe(obj, Some(verb));
                 let view = victim.filter(|_| !you).map(|v| self.monster_view(v));
                 let h = view.as_ref().map_or(Holder::You, Holder::Mon);
                 say(events, &Messages::scroll_fades(h, &fades, self.locale));

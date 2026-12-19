@@ -3,12 +3,13 @@
 //! `acid_damage`, zap.c `maybe_destroy_item` and mon.c `golemeffects`.
 
 mod afflict;
+mod words;
 
 use nethacked_types::Locale;
 
 use crate::grammar::{s_suffix, the, vtense};
 use crate::monnam::{mon_nam, monnam_cap, MonsterView};
-use crate::Messages;
+use crate::{capitalize_first, Messages};
 
 /// Who holds an object a line of erosion names: the hero ("Your"), nobody
 /// ("The") or a monster (its possessive name).
@@ -152,7 +153,11 @@ impl Messages {
                 vtense(Some(ostr), "are"),
                 e.bythe()
             ),
-            Locale::Uk => format!("{}{ostr}: не зазнає шкоди ({}).", h.uk(), e.bythe()),
+            Locale::Uk => capitalize_first(&format!(
+                "{}{ostr} не зазнає шкоди від {}.",
+                h.uk(),
+                e.bythe_uk()
+            )),
         }
     }
 
@@ -226,7 +231,7 @@ impl Messages {
                     _ => format!("Your {ostr} {are} {txt}"),
                 }
             }
-            Locale::Uk => format!("{}{ostr} захищає шар мастила!", h.uk()),
+            Locale::Uk => capitalize_first(&format!("{}{ostr} захищає шар мастила!", h.uk())),
         }
     }
 
@@ -234,7 +239,7 @@ impl Messages {
     pub fn grease_protects(yobjnam_are: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("{yobjnam_are} protected by the layer of grease!"),
-            Locale::Uk => format!("{yobjnam_are}: захищає шар мастила!"),
+            Locale::Uk => format!("{yobjnam_are} шаром мастила!"),
         }
     }
 
@@ -251,7 +256,7 @@ impl Messages {
     pub fn scroll_fades(h: Holder, aobjnam: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("{} {aobjnam}.", h.cap(locale)),
-            Locale::Uk => format!("{}{aobjnam} вицвітає.", h.uk()),
+            Locale::Uk => capitalize_first(&format!("{}{aobjnam}.", h.uk())),
         }
     }
 
@@ -266,13 +271,36 @@ impl Messages {
         }
     }
 
-    /// C maybe_destroy_item (zap.c:5909): "Some of your potions boil and
-    /// explode!" `mult` is `""`, `"One of "`, `"Some of "`, `"Both of "` or
-    /// `"All of "`; `how` is the line of `destroy_strings`.
-    pub fn items_destroyed(mult: &str, name: &str, how: &str, locale: Locale) -> String {
+    /// C maybe_destroy_item (zap.c:5903-5911): "Some of your potions boil and
+    /// explode!" `cnt` of the `quan` in the stack are destroyed; `dindx` and
+    /// `how` (English) are the line of `destroy_strings`.
+    pub fn items_destroyed(
+        cnt: u32,
+        quan: u32,
+        name: &str,
+        dindx: usize,
+        how: &str,
+        locale: Locale,
+    ) -> String {
         match locale {
-            Locale::En => format!("{mult}{name} {how}!"),
-            Locale::Uk => format!("{mult}{name}: {how}!"),
+            Locale::En => {
+                let mult = match (cnt, quan) {
+                    (1, 1) => "",
+                    (1, _) => "One of ",
+                    _ if cnt < quan => "Some of ",
+                    (_, 2) => "Both of ",
+                    _ => "All of ",
+                };
+                format!("{mult}{name} {how}!")
+            }
+            Locale::Uk => {
+                let count = Self::destroyed_count_uk(cnt, quan);
+                let how = Self::destroyed_how_uk(dindx, cnt > 1);
+                match count.is_empty() {
+                    true => format!("{name} {how}!"),
+                    false => format!("{name}: {count}{how}!"),
+                }
+            }
         }
     }
 
@@ -465,7 +493,7 @@ impl Messages {
     pub fn seems_less_effective(yobjnam_seem: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("{yobjnam_seem} less effective."),
-            Locale::Uk => format!("{yobjnam_seem}: тепер слабше."),
+            Locale::Uk => format!("{yobjnam_seem} ослаблено."),
         }
     }
 }
