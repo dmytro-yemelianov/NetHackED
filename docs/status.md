@@ -34,12 +34,14 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | Cards of wave 2 | orchestrator | Opus | done | e5b7ccc5, 16a680f6, 70012428, e55e5668 | nine cards in full; review `wf_83bf7c17-2ac` (72 findings, 71 confirmed or partly, 1 refuted) applied; new card X5 (the seams of wave 2); Y1 and L1 two batches of lane `wizard`; `brief.py` inlines the wave's preamble (`34283bc5`) |
 | F1 | main | Sonnet | done | 3deec5a5, cf0dbcb4, 21436ded | the old attack model out (`hero_ad_effect`, `monster_ranged_breath`); `m5b_gate1.rs` replays every attack and theft call of the wave 1 traces; F44, T21, T22 fixed. Its gaps got owners (26355c30): the flight in `known_hitum` L1, `u.ux0`/`URETREATING` Q1, nine ignored tests Z1, F150/F151 F2 |
 | X5 | main | Sonnet | done | 56be553b | `off_map`, `mon_currwep`, `known_hitum`'s `mhit`, stubs `make_blinded`/`make_confused`, `WIZAPP` from C, `no_of_wizards` loaded and compared |
-| Gate 1 | orchestrator | Opus | done | 48acf09d | `check-all.sh` green, CI 50490644522 green, tag `m5b-gate-1`; metrics in `docs/pipeline-metrics.md`; review `wf_3d450df4-8ca` running |
-| E1 | engulf | Opus | running |  | from `m5b-gate-1` |
-| U1 → U2 | muse | Opus | running |  | from `m5b-gate-1` |
-| U3 → W1 | misc | Opus | running |  | from `m5b-gate-1` |
-| C1 → C2 | cast | Opus | running |  | from `m5b-gate-1` |
-| Y1 | wizard | Opus | running |  | from `m5b-gate-1`; L1 after Y1's commit, a new agent |
+| Gate 1 | orchestrator | Opus | done | 48acf09d | `check-all.sh` green, CI 50490644522 green, tag `m5b-gate-1`; metrics in `docs/pipeline-metrics.md`; review `wf_3d450df4-8ca`: 6 findings, all confirmed (GR10-1 to GR10-6), routed to S4, S5 and E1; a second round of seven narrow finders (`wf_47a0a96c-0f3`) died on the weekly limit and runs again after 2026-12-25 |
+| E1 | engulf | Opus | paused |  | from `m5b-gate-1`; paused at the weekly limit of Opus (2026-12-19), resumed by SendMessage after 2026-12-25; the uncommitted work is kept in `refs/wip/m5b-engulf`; told the C facts of GR10-6 |
+| U1 → U2 | muse | Opus | paused |  | from `m5b-gate-1`; paused at the weekly limit of Opus (2026-12-19), resumed by SendMessage after 2026-12-25; the uncommitted work is kept in `refs/wip/m5b-muse` |
+| U3 → W1 | misc | Opus | paused |  | from `m5b-gate-1`; paused at the weekly limit of Opus (2026-12-19), resumed by SendMessage after 2026-12-25; the uncommitted work is kept in `refs/wip/m5b-misc` |
+| C1 → C2 | cast | Opus | paused |  | from `m5b-gate-1`; paused at the weekly limit of Opus (2026-12-19), resumed by SendMessage after 2026-12-25; the uncommitted work is kept in `refs/wip/m5b-cast` |
+| Y1 | wizard | Opus | paused |  | from `m5b-gate-1`; paused at the weekly limit of Opus (2026-12-19), resumed by SendMessage after 2026-12-25; the uncommitted work is kept in `refs/wip/m5b-wizard`; L1 after Y1's commit, a new agent |
+| S4 | sim | Opus | waits |  | GR10-1 to GR10-3, from `m5b-gate-1` after 2026-12-25 |
+| S5 | oracle | Sonnet | running |  | GR10-4, GR10-5, F150, F151, from `m5b-gate-1` |
 
 ## Carried into M5b
 
