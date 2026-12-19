@@ -245,7 +245,7 @@ attrcurse = { rust = "self.attrcurse(events)", seen = "crates/nethacked-sim/src/
 breamm = { rust = "self.breamm({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/ray.rs breamm" }
 breamu = { rust = "self.breamu({0}, {1}, events)", seen = "crates/nethacked-sim/src/ray.rs breamu" }
 burn_away_slime = { rust = "self.burn_away_slime(events)", seen = "crates/nethacked-sim/src/afflict.rs burn_away_slime" }
-burnarmor = { rust = "self.burnarmor({0})", seen = "crates/nethacked-sim/src/elements.rs burnarmor" }
+burnarmor = { rust = "self.burnarmor({0}, events)", seen = "crates/nethacked-sim/src/elements.rs burnarmor" }
 buzz = { rust = "self.buzz({0}, {1}, {2}, {3}, {4}, events)", seen = "crates/nethacked-sim/src/ray.rs buzz" }
 buzzmu = { rust = "self.buzzmu({0}, {1}, events)", seen = "crates/nethacked-sim/src/mcastu.rs buzzmu" }
 castmu = { rust = "self.castmu({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/mcastu.rs castmu" }
@@ -332,7 +332,7 @@ mintrap = { rust = "self.mintrap({0}, {1}, events)", seen = "crates/nethacked-si
 mon_consume_unstone = { rust = "self.mon_consume_unstone({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/muse/misc.rs mon_consume_unstone" }
 mon_explodes = { rust = "self.mon_explodes({0}, {1}, events)", seen = "crates/nethacked-sim/src/explode.rs mon_explodes" }
 mon_poly = { rust = "self.mon_poly({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/touch.rs mon_poly" }
-mon_to_stone = { rust = "self.mon_to_stone({0})", seen = "crates/nethacked-sim/src/afflict.rs mon_to_stone" }
+mon_to_stone = { rust = "self.mon_to_stone({0}, events)", seen = "crates/nethacked-sim/src/afflict/stone.rs mon_to_stone" }
 monster_census = { rust = "self.monster_census({0})", seen = "crates/nethacked-sim/src/minion.rs monster_census" }
 monstone = { rust = "self.monstone({0}, events)", seen = "crates/nethacked-sim/src/afflict.rs monstone" }
 mplayhorn = { rust = "self.mplayhorn({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/muse/defensive.rs mplayhorn" }

@@ -172,15 +172,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    14_142_033_153_303_163_167,
-    9_240_058_882_522_226_163,
-    12_935_771_280_286_661_949,
-    735_004_066_184_548_395,
-    14_806_652_997_907_354_004,
-    10_596_443_596_296_096_192,
+    5_709_038_580_559_429_935,
+    12_498_073_845_958_345_669,
+    6_289_487_168_700_594_847,
+    5_747_337_712_319_533_975,
+    15_256_889_301_885_393_766,
+    7_365_890_931_307_357_598,
     2_431_734_140_432_510_211,
-    7_942_915_139_993_059_329,
-    17_628_480_382_737_269_344,
+    13_870_970_642_150_708_683,
+    7_568_762_410_963_612_328,
 ];
 
 #[test]
@@ -290,9 +290,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // quantum mechanic, genetic engineer, Pestilence, Demogorgon, Scorpius);
 // reverting G2's routing in hero_ad_effect restores G1's values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    16_437_552_350_155_261_477,
-    2_710_734_469_339_765_205,
-    18_293_796_382_695_267_027,
+    5_381_580_242_457_337_375,
+    7_031_292_092_364_112_669,
+    8_050_896_594_858_764_804,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

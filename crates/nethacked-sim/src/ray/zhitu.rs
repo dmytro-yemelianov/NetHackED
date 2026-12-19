@@ -58,7 +58,8 @@ impl SimulationWorld {
             ZT_POISON_GAS => {
                 // not modelled: C's fatal of 15; the engine's poisoned
                 // rolls one in 30 (reported)
-                self.poisoned("blast", crate::progress::A_DEX, "poisoned blast", events);
+                let a_dex = crate::progress::A_DEX; // zap.c:4526
+                self.poisoned(("blast", a_dex, "poisoned blast"), (15, false), events);
                 0
             }
             ZT_ACID => self.zhitu_acid(nd, events),
@@ -97,7 +98,7 @@ impl SimulationWorld {
         }
         // not modelled: burn_away_slime, D2's, is not on R1's call line
         // (reported)
-        if self.burnarmor(self.player_id) {
+        if self.burnarmor(self.player_id, events) {
             // "body hit"
             if self.rn2(3) == 0 {
                 self.destroy_items(self.player_id, DamageType::Fire, orig_dam, events);

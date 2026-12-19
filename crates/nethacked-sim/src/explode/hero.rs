@@ -39,7 +39,7 @@ impl SimulationWorld {
             damu = maybe_half_phys(damu, self.half_physical_damage());
         }
         if b.adtyp == DamageType::Fire {
-            self.burnarmor(self.player_id);
+            self.burnarmor(self.player_id, events);
             // not modelled: ignite_items(invent) (M7)
         }
         self.destroy_items(self.player_id, b.adtyp, b.dam, events);

@@ -581,7 +581,7 @@ def render_object_tables(t, objs):
     idx = lambda n: f"ObjIdx({index[n]})"
     cls = lambda n: f"ItemClass::{pick(CLASS, n, 'object_tables')}"
     where = lambda k: t[k][0]["src"]
-    out = (HEADER + "use nethacked_types::ItemClass;\n\nuse crate::{ItemKindId, MonsterSpeciesId, ObjIdx};\n\n"
+    out = (HEADER + "use nethacked_types::ItemClass;\n\nuse crate::{ItemKindId, Material, MonsterSpeciesId, ObjIdx};\n\n"
            "/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by `ObjIdx` (C's index minus 18).\n"
            "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct ORange {\n    /// Name.\n"
            "    pub name: &'static str,\n    /// Object class.\n    pub oclass: ItemClass,\n"
@@ -622,6 +622,10 @@ def render_object_tables(t, objs):
                     "C takes the first row whose name starts the string.", "AltSpl",
                     [f"AltSpl {{ name: {rs(r['name'])}, species: MonsterSpeciesId::{r['species']}, "
                      f"gender: GenderHint::{r['gender'].capitalize()} }}" for r in t["alt_names"]])
+    out += slice_of("MATERIALNM", f"C `materialnm[]` ({where('materialnm')}), by `enum obj_material_types`.", "&str",
+                    [rs(r["value"]) for r in t["materialnm"]])
+    out += ("impl Material {\n    /// C `materialnm[material]` (decl.c:90): the material's word.\n"
+            "    pub const fn name(self) -> &'static str {\n        MATERIALNM[self as usize]\n    }\n}\n")
     return out.rstrip("\n") + "\n"
 
 
@@ -889,7 +893,7 @@ GRAMMAR_TABLES = ["special_subjs", "one_off", "as_is", "already_plural", "ch_k",
                   "sir_terry_novels", "candy_wrappers", "tintxts", "names", "disco_orders_descr", "capital_mons",
                   "shirt_msgs", "hawaiian_motifs", "apron_msgs"]
 OBJECT_TABLES = ["japanese_items", "wrp", "wrpsym", "o_ranges", "spellings", "shuffle_classes", "shuffle_types",
-                 "uniq_objs", "def_inv_order", "dknowns", "grownups", "alt_names"]
+                 "uniq_objs", "def_inv_order", "dknowns", "grownups", "alt_names", "materialnm"]
 MONSTER_TABLES = ["nasties", "rwep", "pwep", "arwep", "hwep", "mimic_syms", "furnsyms", "ghostnames", "shtype", "quick_mimic"]
 COLORS = {}  # set by main(): C colour name -> index
 

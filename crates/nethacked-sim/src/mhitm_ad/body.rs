@@ -70,7 +70,7 @@ impl SimulationWorld {
                 let monnam = monnam_cap(&view, Locale::En);
                 let subj = self.mon_poisons_subj(magr, mattk);
                 let buf = format!("{} {subj}", s_suffix(&monnam));
-                self.poisoned(&buf, ptmp, &view.name, events);
+                self.poisoned((&buf, ptmp, &view.name), (30, false), events); // uhitm.c:3157
             }
         } else if !negated && self.rn2(8) == 0 {
             self.mhitm_really_poison(magr, mattk, mdef, mhm, events);

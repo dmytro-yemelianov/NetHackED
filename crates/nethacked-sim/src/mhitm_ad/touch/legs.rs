@@ -2,7 +2,8 @@
 //! scratch on the shin).
 
 use nethacked_arena::ActorId;
-use nethacked_data::{mondata, ItemKindId as K};
+use nethacked_data::props::intrinsic::TIMEOUT;
+use nethacked_data::{mondata, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::Messages;
 use nethacked_types::Attack;
@@ -76,10 +77,57 @@ impl SimulationWorld {
             say(events, &line(5));
         }
         let dex = self.hero_attr(crate::progress::A_DEX);
-        let _timex = self.rnd((60 - dex) as u32);
-        // not modelled: set_wounded_legs(side, timex), do.c's; no card of
-        // M5b ports it, and nothing would end the timeout: no heal_legs (M7)
+        let timex = self.rnd((60 - dex) as u32);
+        let side = if right {
+            WornMask::W_RINGR
+        } else {
+            WornMask::W_RINGL
+        };
+        self.set_wounded_legs(side, timex, events);
         self.exercise(Attr::Str, false, events);
         self.exercise(Attr::Dex, false, events);
+    }
+    /// C `set_wounded_legs(side, timex)`: the hero's legs are wounded for
+    /// `timex` turns at least, which costs her a point of Dexterity the
+    /// first time; `side` is `LEFT_SIDE` or `RIGHT_SIDE` (the ring bits).
+    // not modelled: the steed that gets the wound instead (M7)
+    // C: do.c set_wounded_legs
+    pub(crate) fn set_wounded_legs(&mut self, side: WornMask, timex: u32, ev: &mut Vec<GameEvent>) {
+        if !self.wounded_legs() {
+            self.progress.atemp[crate::progress::A_DEX] -= 1;
+        }
+        let timeout = self.uprop(Prop::WoundedLegs).intrinsic & TIMEOUT;
+        if !self.wounded_legs() || timeout < timex {
+            self.set_itimeout(Prop::WoundedLegs, i64::from(timex));
+        }
+        // both legs heal together (do.c:2439-2443)
+        self.hero_props.get_mut(Prop::WoundedLegs).extrinsic |= side.bits();
+        self.encumber_msg(ev);
+    }
+
+    /// C `heal_legs(how)`: the wound heals and the Dexterity it took comes
+    /// back; `how` 0 ordinary, 1 dismounting, 2 limbs turning to stone
+    /// (no line).
+    // not modelled: the steed's legs (M7), body_part(LEG) of a polymorphed
+    // form (M7)
+    // C: do.c heal_legs
+    pub(crate) fn heal_legs(&mut self, how: u8, events: &mut Vec<GameEvent>) {
+        if !self.wounded_legs() {
+            return;
+        }
+        let atemp = &mut self.progress.atemp[crate::progress::A_DEX];
+        if *atemp < 0 {
+            *atemp += 1;
+        }
+        if how != 2 {
+            let both = WornMask::W_RINGL.bits() | WornMask::W_RINGR.bits();
+            let legs = self.uprop(Prop::WoundedLegs).extrinsic & both == both;
+            say(events, Messages::legs_feel_better(legs, self.locale));
+        }
+        let words = self.hero_props.get_mut(Prop::WoundedLegs);
+        (words.intrinsic, words.extrinsic) = (0, 0);
+        if how == 0 {
+            self.encumber_msg(events);
+        }
     }
 }

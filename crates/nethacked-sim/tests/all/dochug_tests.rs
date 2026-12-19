@@ -356,7 +356,10 @@ const OURS: [&str; 22] = [
 /// report of F2 with C's call and the Rust one). Q5 owns "Q5"; a row of
 /// `docs/findings.md` is named by its id.
 const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
-    ("death-wraith", 6, DiffKind::Draw, "mhitm_knockback", "mdamagem calls mhitm_knockback after its mhitm_adtyping, mhitm.c:1061, which draws rn2(3), uhitm.c:5258; the engine has no knockback (M5b)"),
+    ("items-search", 16, DiffKind::Draw, "mcalcmove", "the hobbit drinks its potion of invisibility, find_misc and use_misc (muse.c), U1 (M5b wave 2); the engine's stubs let it move on"),
+    ("shape-armor", 11, DiffKind::Draw, "no draw left", "`s` next to the fire elemental: C's dosearch refuses it, \"You already found a monster.\" (cmd_safety_prevention, do.c:2325, detect.c:2097); the engine has no safe_wait (gap, reported by I1)"),
+    ("shape-burst", 47, DiffKind::Hero, "props[15]", "the raven blinds the hero: the engine keeps timed blindness in hero.afflictions, which props_of (oracle/hero_state.rs) does not read (M7)"),
+    ("walk-mindflayer", 19, DiffKind::Draw, "mhitm_ad_drin", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (gap, reported by I1)"),
     ("items-meat-corpse", 1, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
     ("items-meat-cube", 12, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
     ("items-meat-metal", 15, DiffKind::Draw, "monmulti", "monmulti of thrwmu (M5b)"),
@@ -396,7 +399,7 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                "thrwmu" | "m_throw" | "gazemu" | "passive" | "mhitm_knockback" | "known_hitum" => {
+                "thrwmu" | "m_throw" | "gazemu" | "passive" | "known_hitum" => {
                     "the stubs of mattacku and the hero's blow (M5b)"
                 }
                 "passivemm" => "the passive response of a pet's victim, E1's passivemm (M5b)",
@@ -404,9 +407,12 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns
                 "water_damage" => "water_damage_chain of a drowned monster's pack (gap of gate 2)",
-                "moveloop_core" if text.contains("makemon") => {
+                // C's makemon returns at once on a level without rndmongen
+                // (makemon.c:1168), before the regen_hp of the turn's end
+                "moveloop_core" | "regen_hp" if text.contains("makemon") => {
                     "a level without random monsters, rndmongen (M6)"
                 }
+                "gulpmu" => "gulpmu of an engulfer, E1 (M5b wave 2)",
                 _ => return None,
             })
         }

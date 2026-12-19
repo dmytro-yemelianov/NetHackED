@@ -146,7 +146,7 @@ impl SimulationWorld {
     // C: part of m_consume_obj (mon.c); mondata.c poly_when_stoned
     fn eats_stoning(&mut self, mon: ActorId, vis: bool, events: &mut Vec<GameEvent>) {
         if self.poly_when_stoned(mon) {
-            self.mon_to_stone_with(mon, events);
+            self.mon_to_stone(mon, events);
             return;
         }
         if self.mon_resists_elem(mon, Prop::StoneRes) {

@@ -29,6 +29,7 @@ C_TAG = nhv.tag(C)  # github.com/NetHack/NetHack tag the tree must match
 DEFINES = ["MAIL_STRUCTURES"]  # unconditional in include/global.h
 EXPECT_OBJECTS = 463  # objects[] minus strange object, generics and terminator
 EXPECT_MONSTERS = 383
+EXPECT_MATERIALS = 22  # enum obj_material_types: 0 (mysterious) .. 21 (stone)
 
 
 def die(msg):
@@ -621,7 +622,11 @@ def m4_tables(objs, mons):
         "grownups": grownups(mons),
         "alt_names": alt_names(mons),
         "dknowns": classref(table_rows(src / "mkobj.c", "dknowns[] =", ["class"], ["class"]), "class"),
+        # decl.c:90, indexed by `enum obj_material_types` (objclass.h): one word per material, 0..LAST_MATERIAL
+        "materialnm": table_rows(src / "decl.c", "*materialnm[] =", ["value"], ["str"], terminator=False),
     }
+    if len(tables["materialnm"]) != EXPECT_MATERIALS:
+        die(f"{len(tables['materialnm'])} materialnm words, expected {EXPECT_MATERIALS}")
     return grammar, tables
 
 

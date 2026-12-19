@@ -124,9 +124,13 @@ impl SimulationWorld {
             damage: final_damage,
             lethal,
         });
-        let (a, d) = self.names_in_a_blow(attacker, defender);
-        let text = nethacked_i18n::Messages::attack_hit(&a, &d, final_damage, self.locale);
-        events.push(GameEvent::LogMessage { text });
+        // C uhitm.c hmon_hitmon_msg_hit: a blow that destroys its target has
+        // no line of its own, only killed()'s
+        if !lethal || defender_id == self.player_id {
+            let (a, d) = self.names_in_a_blow(attacker, defender);
+            let text = nethacked_i18n::Messages::attack_hit(&a, &d, final_damage, self.locale);
+            events.push(GameEvent::LogMessage { text });
+        }
         if lethal && defender_id == self.player_id {
             self.done_in_by(attacker, crate::end::EndHow::Died, events);
             // C done returns from life saving; mattacku's next attack rolls.

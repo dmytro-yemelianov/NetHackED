@@ -282,11 +282,18 @@ impl SimulationWorld {
             // typed: C's own test of the text, attrib.c:335 isupper(*reason)
             let upper = name.starts_with(|c: char| c.is_ascii_uppercase());
             let reason = if upper { name } else { format!("The {name}") };
-            // not modelled: `fatal` 0 after a life-saved hit (the
-            // mortality is past `oldumort`) and the thrown weapon's milder
-            // loss: the engine's `poisoned` has one strength
-            let _ = oldumort;
-            self.poisoned(&reason, crate::progress::A_STR, &knm, events);
+            // if damage triggered life-saving, poison is limited to attrib
+            // loss (mthrowu.c:750-753)
+            let fatal = if self.ending.umortality > oldumort {
+                0
+            } else {
+                10
+            };
+            self.poisoned(
+                (&reason, crate::progress::A_STR, &knm),
+                (fatal, true),
+                events,
+            );
         }
         let otyp = self.otyp(single);
         if self.can_blnd_obj(self.player_id, single) {

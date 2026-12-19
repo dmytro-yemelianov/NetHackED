@@ -5,9 +5,10 @@
 //! `mon_avoiding_this_attack`. C's `ranged_attk_assessed` is `#if 0`: it
 //! has no body to port.
 
-use nethacked_arena::{ActorId, ActorSex};
+use nethacked_arena::ActorId;
 use nethacked_data::mondata::{humanoid, is_animal, is_neuter, perceives};
 use nethacked_data::monsters::MonsterSpeciesId as Pm;
+use nethacked_i18n::monnam::Sex;
 use nethacked_i18n::Messages;
 use nethacked_types::{Attack, DamageType as Ad};
 
@@ -76,13 +77,17 @@ impl SimulationWorld {
         }
     }
 
-    /// C `gender(mtmp)`: 2 for a neuter form, else 1 for a female.
-    // C: mondata.c gender
+    /// C `gender(mtmp)` as a number: 2 for a neuter form, else 1 for a
+    /// female; the gender is the one of the monster's name (i18n `gender`).
     fn gender(&self, mon: ActorId) -> i32 {
-        if self.mdat(mon).is_some_and(is_neuter) {
-            return 2;
+        let view = crate::monnam::view_of(&self.ruleset, &self.arena.actors[mon], true, true);
+        match nethacked_i18n::monnam::gender(&view) {
+            // the index of genders[] (role.c:688)
+            Sex::Male => 0,
+            Sex::Female => 1,
+            Sex::Neuter => 2,
+            Sex::Group => 3,
         }
-        i32::from(self.arena.actors[mon].sex == Some(ActorSex::Female))
     }
 
     /// C `poly_gender()`: the hero's gender in her form, 2 for none.

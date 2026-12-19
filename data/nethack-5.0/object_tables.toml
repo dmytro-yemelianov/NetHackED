@@ -1354,3 +1354,91 @@ src = "src/mkobj.c:828"
 [[dknowns]]
 class = "venom"
 src = "src/mkobj.c:828"
+
+[[materialnm]]
+value = "mysterious"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "liquid"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "wax"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "organic"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "flesh"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "paper"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "cloth"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "leather"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "wooden"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "bone"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "dragonhide"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "iron"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "metal"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "copper"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "silver"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "gold"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "platinum"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "mithril"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "plastic"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "glass"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "gemstone"
+src = "src/decl.c:90"
+
+[[materialnm]]
+value = "stone"
+src = "src/decl.c:90"

@@ -222,7 +222,8 @@ impl SimulationWorld {
                     let monnam = monnam::monnam_cap(&view, Locale::En);
                     let subj = self.mon_poisons_subj(attacker_id, attack);
                     let reason = format!("{} {}", s_suffix(&monnam), subj);
-                    self.poisoned(&reason, typ, &view.name, events);
+                    // mhitu.c mhitm_ad_drst
+                    self.poisoned((&reason, typ, &view.name), (30, false), events);
                 }
                 dmg
             }
@@ -331,7 +332,8 @@ impl SimulationWorld {
                     let view = self.view_of_record(attacker);
                     let monnam = monnam::monnam_cap(&view, Locale::En);
                     let reason = format!("{} attack", s_suffix(&monnam));
-                    self.poisoned(&reason, crate::progress::A_INT, &view.name, events);
+                    let a_int = crate::progress::A_INT;
+                    self.poisoned((&reason, a_int, &view.name), (30, false), events);
                 }
                 dmg
             }

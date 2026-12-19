@@ -288,12 +288,13 @@ impl SimulationWorld {
     }
 
     /// C `start_corpse_timeout(body)`: when the corpse rots away, or a
-    /// troll's revives. Not modelled: the revival of a Rider (its delay is
-    /// drawn) and of a zombie's victim (`zombify`), both M7.
+    /// troll's revives. Not modelled: the revival of a Rider and the rising
+    /// of a zombie's victim (`zombify`), both M7; their delays are drawn.
     // C: mkobj.c start_corpse_timeout
     pub(crate) fn start_corpse_timeout(&mut self, id: ItemId, m: Mndx, place: Birthplace) {
         let def = &self.ruleset.monsters[m];
         let (policy, troll) = (def.corpse_timeout_policy, def.glyph == 'T');
+        let zombie = crate::monmove::aggress::zombie_form(def).is_some();
         if policy == CorpseTimeoutPolicy::Never {
             return; // a lizard or a lichen
         }
@@ -316,6 +317,9 @@ impl SimulationWorld {
             if let Some(delay) = revives {
                 recipe = CorpseTimeoutRecipe::Revive { sampled_at, delay };
             }
+        } else if self.attack.zombify && zombie && !self.arena.items[id].corpse_no_revive {
+            // not modelled: the ZOMBIFY_MON timer, zombify_mon (M7); it rots
+            let _when = 5 + self.rn2(15); // rn1(15, 5), 5..19
         }
         self.install_corpse_timers(id, vec![CorpseTimerOperation::Start(recipe)])
             .expect("a new corpse's deadline fits the world clock");

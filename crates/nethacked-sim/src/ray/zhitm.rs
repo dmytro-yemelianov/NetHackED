@@ -97,7 +97,7 @@ impl SimulationWorld {
             if self.resists_elem(mon, Prop::ColdRes) {
                 tmp += 7;
             }
-            if self.burnarmor(mon) && self.rn2(3) == 0 {
+            if self.burnarmor(mon, events) && self.rn2(3) == 0 {
                 tmp += self.destroy_items(mon, DamageType::Fire, orig_dmg, events);
                 // not modelled: ignite_items of its pack (M7)
             }

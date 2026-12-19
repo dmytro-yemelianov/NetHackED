@@ -507,11 +507,15 @@ fn one_that_covets_attacks_who_has_the_goal() {
     let newt = spawn(&mut w, M::NEWT, at(11, 11));
     w.arena.actors[newt].hp = 1000;
     w.arena.actors[newt].max_hp = 1000;
+    // Vlad's bite drains a level; one of level 0 dies of it (uhitm.c:2509)
+    w.arena.actors[newt].level = 20;
     (
         w.arena.actors[vlad].mon.mgoal.x,
         w.arena.actors[vlad].mon.mgoal.y,
     ) = (11, 11);
     for _ in 0..20 {
+        // Vlad's blow may knock the newt back (uhitm.c mhitm_knockback)
+        w.arena.actors[newt].coord = at(11, 11);
         assert_eq!(w.m_move(vlad, false, &mut Vec::new()), MMove::Moved);
         assert_eq!(w.arena.actors[vlad].coord, at(10, 10));
     }
@@ -829,13 +833,16 @@ fn one_hits_back() {
             for m in [orc, ant] {
                 (w.arena.actors[m].hp, w.arena.actors[m].max_hp) = (500, 500);
             }
+            // the orc's blow may knock it back (uhitm.c mhitm_knockback)
+            w.arena.actors[ant].coord = at(11, 10);
             w.arena.actors[ant].movement = movement;
             let r = w.m_move_aggress(orc, at(11, 10), &mut Vec::new());
             assert_eq!(r, MMove::Done);
             left.insert((movement, w.arena.actors[ant].movement));
         }
     }
-    let all = [(12, 0), (12, 12), (24, 12), (24, 24)];
+    // knocked back, it loses its movement (dothrow.c:1136 mhurtle)
+    let all = [(12, 0), (12, 12), (24, 0), (24, 12), (24, 24)];
     assert_eq!(left.into_iter().collect::<Vec<_>>(), all);
     // it dies of the answer
     let dies = (0..300).any(|_| {

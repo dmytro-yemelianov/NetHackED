@@ -297,7 +297,15 @@ fn play(
     actual.attach_soft_tape(draws);
     actual.take_entered_stubs();
     actual.moveloop.multi = count;
-    let run = catch_unwind(AssertUnwindSafe(|| actual.step_player_action(action)));
+    let run = catch_unwind(AssertUnwindSafe(|| {
+        let mut events = actual.step_player_action(action);
+        // C reads no command while the hero is helpless (allmain.c:379-387,
+        // 532-536): the turns she cannot act are the command's she lost them in
+        while actual.hero_helpless() && actual.hero_in_play() {
+            events.extend(actual.step_player_action(ActionAst::Wait));
+        }
+        events
+    }));
     let events = match run {
         Ok(e) => e,
         Err(p) => {

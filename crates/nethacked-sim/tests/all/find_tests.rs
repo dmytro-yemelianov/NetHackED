@@ -55,8 +55,8 @@ const STOPS: [(&str, usize, &str); 4] = [
     ),
     (
         "walk-unseen-bump",
-        1,
-        "mhitm_knockback of the jackal she felt, M1's stub (hitmu's damage agrees, F106)",
+        7,
+        "look_here of a hero who steps on objects (gap of gate 2)",
     ),
     (
         "pet-swap",
