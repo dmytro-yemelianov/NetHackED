@@ -363,7 +363,12 @@ impl SimulationWorld {
                 self.arena.actors[mon].is_cancelled = true;
             }
         }
-        // not modelled: new_were, a were creature's human form (M5b)
+        if self
+            .mdat(mon)
+            .is_some_and(|d| mondata::is_were(d) && d.glyph != '@')
+        {
+            self.new_were(mon, events); // mon.c:4446
+        }
         let m = &self.arena.actors[mon];
         if m.mon.m_ap_type != MApType::Nothing {
             if m.mon.meating == 0 {

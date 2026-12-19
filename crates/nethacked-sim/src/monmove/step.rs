@@ -257,9 +257,8 @@ impl SimulationWorld {
         let flag = self.mon_allowflags(mon);
         let data = self.mfndpos(mon, flag);
         if data.is_empty() && !is_unicorn(ptr) {
-            // not modelled: use_defensive, what find_defensive found (M5b)
-            let saved = self.find_defensive(mon, true);
-            return if saved { MMove::Done } else { MMove::NoMoves };
+            let saved = self.find_defensive(mon, true) && self.use_defensive(mon, events) != 0;
+            return if saved { MMove::Done } else { MMove::NoMoves }; // monmove.c:1927
         }
         if let Some(to) = self.choose_square(mon, ptr, aim, &data) {
             if let Some(stays) = self.steps_to(step, to, events) {

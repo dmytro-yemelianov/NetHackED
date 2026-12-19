@@ -122,3 +122,16 @@ impl SimulationWorld {
         0
     }
 }
+
+/// C `is_blade(obj) || is_axe(obj)` (objclass.h): a weapon of the dagger to
+/// the saber skills, or an axe, cuts a long worm in two.
+// C: uhitm.c hitum
+pub(crate) fn slice_or_chop(w: &crate::weapon::WeaponObj) -> bool {
+    use nethacked_types::{ItemClass, Skill};
+    let Some((skill, _)) = w.skill else {
+        return false;
+    };
+    let blade = w.class == ItemClass::Weapon
+        && (Skill::Dagger as u8..=Skill::Saber as u8).contains(&(skill as u8));
+    blade || skill == Skill::Axe
+}

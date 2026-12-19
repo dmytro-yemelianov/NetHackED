@@ -64,7 +64,9 @@ impl SimulationWorld {
             tmp += self.thrown_weapon_hit(&wobj, shot, &target);
             if tmp >= dieroll {
                 let wasthrown = shot.thrown.is_some();
+                let chopper = wobj.skill.is_some_and(|(s, _)| s == Skill::Axe);
                 self.hmon_thrown(mon, &defender, &wobj, &target, shot, events);
+                self.cut_thrown_worm(mon, chopper, events); // dothrow.c:2207
                 self.exercise(Attr::Dex, true, events);
                 if wasthrown && shot.thrown.is_none() {
                     return true;
@@ -319,6 +321,18 @@ impl SimulationWorld {
             broken = false;
         }
         broken
+    }
+
+    /// C `thitmonst`'s `if (hmon(..)) { if (mon->wormno) cutworm(..) }`: the
+    /// hit monster, if it lives and is a long worm, is cut where it was hit.
+    // C: dothrow.c thitmonst
+    fn cut_thrown_worm(&mut self, mon: ActorId, chopper: bool, events: &mut Vec<GameEvent>) {
+        let Some(m) = self.arena.actors.get(mon).filter(|m| !m.is_dead) else {
+            return;
+        };
+        if m.mon.wormno != 0 {
+            self.cutworm(mon, m.coord, chopper, events);
+        }
     }
 
     /// C `hmon(mon, obj, HMON_THROWN, dieroll)` for a thrown weapon: the
