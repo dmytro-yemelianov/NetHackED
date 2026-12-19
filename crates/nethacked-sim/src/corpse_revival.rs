@@ -53,6 +53,7 @@ impl SimulationWorld {
             return;
         }
         // rot this corpse away; not modelled: a Rider, who usually tries again
+        // (M7, as in start_corpse_timeout)
         let target = ObjectTimerTarget::Active(id);
         let rots = |w: &Self| {
             let mut timers = w.object_timers.entries().iter();
