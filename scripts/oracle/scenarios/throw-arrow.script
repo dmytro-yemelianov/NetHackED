@@ -1,0 +1,12 @@
+; throw-arrow: a Woodland-elf shoots arrows
+@want ^call m_throw
+@state
+@calls m_throw thitu
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 25 keys ms
+log off
+probe

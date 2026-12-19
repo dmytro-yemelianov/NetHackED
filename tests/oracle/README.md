@@ -285,6 +285,12 @@ fumaroles stormy temperature nfountains nsinks`) and `debug_mongen`
 valley sanctum wiz1 bigroom juiblex mineend sokoban endgame hell quest mines wtower vtower invocation}`,
 one 0/1 for each kind of special level the level is (`oraclestate.h`; `stateline.py` keeps it as one JSON object).
 
+**`level floor`** (O7, F135; old traces have none): `level floor <o_id> ...`, every
+object on the floor of the level in the order of `fobj` (the newest placed first,
+`place_object`), at the level's start. The `pile=` of a square is that square's own
+order. A replay that puts the objects down by `o_id` gets the order wrong for an
+object C placed again (a deep one brought up); this line is the order to use.
+
 **`level looks`** (O6; old traces have none): `level looks <otyp>:<descr_idx> ...`,
 each kind whose `oc_descr_idx` is not its own, in `otyp` order, as `init_objects`
 (o_init.c `shuffle_all`, `randomize_gem_colors`) left them. A line with no word
@@ -369,7 +375,11 @@ track, oldest first, `settrack` in track.c) and `pack=[objects]`. The line has
 also `ux0 uy0 uz0=<dnum>,<dlevel>` (the position before the last move),
 `uinwater ulycn mfemale uexp uen uenmax usleep`, the quest and ending flags
 `qexpelled udemigod invoked`, and the game flags `verbose in_mklev
-no_of_wizards debug_mongen` (`oraclestate.h`, the `hero` writer).
+no_of_wizards debug_mongen` (`oraclestate.h`, the `hero` writer). O7 adds
+`uswldtim usick_type uhppeak ublessed` (`u.uswldtim`, `u.usick_type`, `u.uhppeak`,
+`u.ublessed`; old traces lack them). The timeouts of stoning, sliming and sickness
+and every intrinsic a curse takes (`attrcurse`) were in `props` already (the
+`intrinsic` word of `Stoned`, `Slimed`, `Sick`, `FIRE_RES`, ...) and are not written twice.
 
 **`vitals <species> born= died= flags=`**: `svm.mvitals[species]` for each
 species whose three values differ from the start (0, 0, and `geno &
@@ -656,3 +666,67 @@ what `stops.py --check` holds the run to. O5 recorded the wishes of F66 (a
 capital `Female`/`Male`/`Neuter` after `statue of a`: a hang) and F67
 (`Helmet`, `Gloves`: a stack overflow, SIGSEGV), each with its small-letter
 control. CPU time of a hang depends on what else the Mac runs.
+
+## Attacks (M5b, O7)
+
+**New lines of the state.** The `hero` line: `uswldtim usick_type uhppeak ublessed`.
+The `mon` line: `emin={"min_align":n,"renegade":0|1}` (inside the `mextra` group,
+with `mcorpsenm`), `wtail={"grow":<wgrowtime>,"sq":[[x,y]...]}` for a long worm (the tail
+end first, up to the square of the head; `worm.c` `wtails`, read by the patch's
+`oracle_wtail`). An object (`pack`, `pile`, `minvent`, `contents`):
+`timers=[[function,turn]...]`, each timer of the object that `peek_timer` finds
+(`timeout.h`: 1 `ROT_CORPSE`, 2 `REVIVE_MON`, ...), written when `timed` is set.
+`seen_resistance` was on the `mon` line already.
+
+**`@calls`** has the attack code as well: `mattacku hitmu mattackm mdamagem
+mhitm_knockback dobuzz zhitm zhitu explode m_throw thitu ohitmon steal doseduce
+castmu find_defensive use_defensive find_offensive use_offensive find_misc use_misc
+tactics cutworm worm_move erode_obj destroy_items resist` (`scripts/oracle/orcattack.h`).
+A call is `call <fn> <m_id|-> <args>`, `ret <fn> <result>`. `<m_id>` is the monster that
+acts (the hero is `hero` in an argument, never an id); a function with no monster has `-`.
+The arguments are `key=value`: an attack as `aatyp adtyp damn damd`, an object as
+its `o_id` (and `otyp`). The `ret` of `zhitm` adds `ootmp=<o_id>`, that of `mhitm_knockback`
+`hitflags=<n>` (after the call), that of the `use_*` and `find_offensive/misc`
+`defensive=` or `offensive=` or `misc=` (`o_id` of the chosen item), and that of `find_defensive`
+`defensive= has_defense=`.
+
+**`mhitm/mhitm.rows`** (scenario `mhitm`, the hero at (8,5) in an empty room): the
+driver calls every `mhitm_ad_*` handler of uhitm.c (39), and for each the three branches
+`hvm` (hero hits monster), `mvh` (monster hits hero), `mvm` (monster hits monster), each
+with `mc=0|1` (a cloak of protection, MC3, on the defender) and `resist=0|1` (the defender
+has the resistance of the damage type: a `MR_` bit or the hero's property, else a species
+that has it; for a type that has none, no difference); 468 cases. A case is the
+state lines of its staging (the attacker and defender as `mon` lines; the hero's changes),
+`case <n> <handler> <branch> mc= resist= seed= aatyp= adtyp= damn= damd= magr= mdef= damage= dieroll=`
+(`magr`/`mdef` 0 for the hero; `seed`: the core rng is seeded with it just before the call,
+`init_isaac64(seed, rn2)`), the draws and messages of the call (`rng`, `msg`), the lines
+that changed, `mhm damage= hitflags= done= permdmg= specialdmg= dieroll=` (the
+`struct mhitm_data` after the call), `cleanup`, the lines of the removal (`mongone`, the
+hero as before) and `end`. `damage` is 4 and `dieroll` 10 before the call. Not staged:
+a polymorphed hero, a cancelled attacker (`mcan`), a defender's armor beyond the cloak,
+an attack with a weapon, the hero's pack after a row (rust and the like stay: the next row's
+`hero` line carries it). The rows run with wizard mode off (`flags.debug`): it makes
+`tele()` ask where the hero goes. The hero has life saving as an amulet's, so that `AD_DETH`
+does not end the game. `AD_TLPT` on the hero (`mvh`) therefore teleports her; the table
+puts her back.
+
+**Traces of wave 1 (O7).** One scenario per line of the table; each has `@want` for its
+subject.
+
+| Trace | Covers | Calls recorded |
+|---|---|---|
+| `hit-phys rust corr dcay fire drst drli ston slee plys sgld stck slim ench legs heal were` | one species per damage type next to the hero (giant ant, gray ooze, black pudding, brown pudding, fire ant, killer bee, vampire, chickatrice, homunculus, gelatinous cube, leprechaun with gold, large mimic, green slime, disenchanter, xan, nurse, werejackal) | mattacku hitmu |
+| `mm-phys fire drst ston rust` | a tame jackal (60 hit points) fights a giant ant, a fire ant, a killer bee, a chickatrice, a gray ooze | mattackm mdamagem mhitm_knockback |
+| `ray-fire cold elec sleep acid poison` | the dragon of that colour breathes along row 5, five squares away | dobuzz zhitu |
+| `boom-gas` | the hero hits a gas spore, which explodes | explode |
+| `boom-light`, `boom-sphere` | a yellow light and a flaming sphere explode at the hero | mattacku hitmu explode |
+| `throw-dart`, `throw-dagger`, `throw-arrow` | a gnome lord with darts, a hill orc with daggers, a Woodland-elf with a bow throw or shoot along row 5 | m_throw thitu |
+| `steal-nymph`, `steal-monkey`, `steal-seduce` | a wood nymph and a monkey steal; an incubus seduces (`doseduce`) | mattacku steal doseduce |
+| `worm-cut` | the hero cuts a long worm with a sword; the tail (`wtail`) is in the state | cutworm worm_move mattacku |
+| `corpse-timer` | the hero kills a jackal; its corpse has `timers` (F135) | mattacku |
+
+Not recorded: `hit-tlpt` (a quantum mechanic teleports the hero: C in wizard mode asks where,
+and the script cannot answer at a turn that depends on the seed), the other scenarios
+of the spec's Part 10 (wave 2: engulf, muse, cast, wizard, the nymph's armor over turns,
+the soldier's volley with several kinds): they come with their lanes. A scenario that
+the seed does not let C stage is not recorded.

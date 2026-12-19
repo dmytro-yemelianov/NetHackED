@@ -1,0 +1,321 @@
+# scenario: steal-nymph
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 11
+# Co: 16
+# In: 10
+# Wi: 8
+# Ch: 11
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: steal-nymph.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1370810326
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 11
+# end-Co: 16
+# end-In: 10
+# end-Wi: 8
+# end-Ch: 11
+# end-hp: 2000
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 16
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 99:97 146:148 147:149 148:146 149:147 159:162 160:161 161:160 162:159 166:168 167:166 168:172 169:170 170:167 171:169 172:171 173:182 174:191 175:199 176:175 177:188 178:198 179:189 180:190 181:200 182:173 183:184 184:187 185:196 186:183 187:195 188:176 189:194 190:178 191:193 192:185 193:197 194:192 195:179 196:181 197:174 198:186 199:180 200:177 201:208 202:204 203:202 204:210 205:206 206:203 207:205 208:211 209:201 210:207 211:209 297:315 298:310 299:297 300:309 301:312 303:320 304:308 305:314 306:303 307:300 308:304 309:319 310:316 311:307 312:318 313:317 314:311 315:313 316:321 317:306 318:301 319:298 320:305 321:299 323:324 324:344 325:356 326:323 327:345 328:343 329:355 330:340 331:359 332:334 333:328 334:358 335:325 336:332 337:352 338:362 339:333 340:326 341:347 342:331 343:348 344:341 345:336 346:338 347:360 348:354 349:346 350:327 351:353 352:351 353:335 354:361 355:357 356:363 357:337 358:350 359:342 360:349 361:330 362:339 363:329 366:404 367:388 368:383 369:390 370:387 371:395 372:391 373:384 374:373 375:366 376:369 377:374 378:389 379:382 380:386 381:401 382:380 383:367 384:405 386:400 387:397 388:398 389:393 390:368 391:396 392:403 393:371 394:381 395:372 396:370 397:392 398:399 399:375 400:406 401:376 402:378 403:394 404:377 405:402 406:379 410:413 411:420 412:436 413:418 414:437 415:412 416:435 417:434 418:411 419:432 420:426 421:419 422:425 423:429 424:431 425:421 426:423 427:414 428:433 429:410 430:417 431:415 432:424 433:430 434:428 435:427 436:416 437:422 446:443 448:443 457:440
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{7}0100{11}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 13,3 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 44 mnum=67 species=67 cham=-1 x=9 y=5 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 minvent=[{"o_id":48,"otyp":333,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":47,"otyp":312,"quan":1,"spe":0,"corpsenm":0,"owt":20,"cursed":1,"known":1,"age":1},{"o_id":46,"otyp":230,"quan":1,"spe":0,"corpsenm":-1,"owt":13,"known":1,"age":1}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=50 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=60 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":38,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":39,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":40,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":42,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 67 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=31 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 44 mux=8 muy=5
+hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+call mattacku 44
+rng rnd(20)=14 @mattacku mhitu.c:807
+rng d(0,0)=0 @hitmu mhitu.c:1188
+call steal 44
+rng rn2(8)=4 @steal steal.c:421
+msg The wood nymph charms you.  You gladly hand over your shield.
+msg She stole an uncursed +3 small shield.
+mon 44 mavenge=1 minvent=[{"o_id":40,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":99},{"o_id":48,"otyp":333,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":47,"otyp":312,"quan":1,"spe":0,"corpsenm":0,"owt":20,"cursed":1,"known":1,"age":1},{"o_id":46,"otyp":230,"quan":1,"spe":0,"corpsenm":-1,"owt":13,"known":1,"age":1}]
+hero pack=[{"o_id":38,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":39,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":42,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+ret steal 1
+rng rnd(79)=69 @rloc teleport.c:1850
+rng rn2(21)=12 @rloc teleport.c:1851
+rng rnd(79)=72 @rloc teleport.c:1850
+rng rn2(21)=0 @rloc teleport.c:1851
+rng rnd(79)=76 @rloc teleport.c:1850
+rng rn2(21)=3 @rloc teleport.c:1851
+rng rnd(79)=74 @rloc teleport.c:1850
+rng rn2(21)=5 @rloc teleport.c:1851
+rng rnd(79)=15 @rloc teleport.c:1850
+rng rn2(21)=17 @rloc teleport.c:1851
+rng rnd(79)=38 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=37 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=30 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=7 @rloc teleport.c:1850
+rng rn2(21)=10 @rloc teleport.c:1851
+rng rnd(79)=76 @rloc teleport.c:1850
+rng rn2(21)=10 @rloc teleport.c:1851
+rng rnd(79)=41 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=43 @rloc teleport.c:1850
+rng rn2(21)=5 @rloc teleport.c:1851
+rng rnd(79)=12 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=69 @rloc teleport.c:1850
+rng rn2(21)=20 @rloc teleport.c:1851
+rng rnd(79)=20 @rloc teleport.c:1850
+rng rn2(21)=9 @rloc teleport.c:1851
+rng rnd(79)=73 @rloc teleport.c:1850
+rng rn2(21)=17 @rloc teleport.c:1851
+rng rnd(79)=6 @rloc teleport.c:1850
+rng rn2(21)=17 @rloc teleport.c:1851
+rng rnd(79)=16 @rloc teleport.c:1850
+rng rn2(21)=11 @rloc teleport.c:1851
+rng rnd(79)=66 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=24 @rloc teleport.c:1850
+rng rn2(21)=16 @rloc teleport.c:1851
+rng rnd(79)=10 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=73 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=26 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=43 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=49 @rloc teleport.c:1850
+rng rn2(21)=2 @rloc teleport.c:1851
+rng rnd(79)=38 @rloc teleport.c:1850
+rng rn2(21)=11 @rloc teleport.c:1851
+rng rnd(79)=42 @rloc teleport.c:1850
+rng rn2(21)=7 @rloc teleport.c:1851
+rng rnd(79)=13 @rloc teleport.c:1850
+rng rn2(21)=8 @rloc teleport.c:1851
+rng rnd(79)=49 @rloc teleport.c:1850
+rng rn2(21)=0 @rloc teleport.c:1851
+rng rnd(79)=63 @rloc teleport.c:1850
+rng rn2(21)=6 @rloc teleport.c:1851
+rng rnd(79)=61 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=53 @rloc teleport.c:1850
+rng rn2(21)=20 @rloc teleport.c:1851
+rng rnd(79)=10 @rloc teleport.c:1850
+rng rn2(21)=9 @rloc teleport.c:1851
+rng rnd(79)=64 @rloc teleport.c:1850
+rng rn2(21)=17 @rloc teleport.c:1851
+rng rnd(79)=51 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=29 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=63 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=22 @rloc teleport.c:1850
+rng rn2(21)=1 @rloc teleport.c:1851
+rng rnd(79)=27 @rloc teleport.c:1850
+rng rn2(21)=15 @rloc teleport.c:1851
+rng rnd(79)=11 @rloc teleport.c:1850
+rng rn2(21)=3 @rloc teleport.c:1851
+msg The wood nymph vanishes and reappears close by.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+mon 44 x=11 y=3 mflee=1
+ret mattacku 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=44 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=20 @dochug monmove.c:745
+rng rn2(25)=1 @dochug monmove.c:759
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=24 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=36 @dochug monmove.c:745
+rng rn2(25)=2 @dochug monmove.c:759
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(20)=0 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=46 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=4 @dochug monmove.c:745
+rng rn2(25)=24 @dochug monmove.c:759
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(28)=20 @m_move monmove.c:1963
+rng rn2(32)=20 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=37 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=5 @dochug monmove.c:745
+rng rn2(25)=15 @dochug monmove.c:759
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(24)=23 @m_move monmove.c:1963
+rng rn2(32)=6 @m_move monmove.c:1963
+rng rn2(28)=2 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=28 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=6 @dochug monmove.c:745
+rng rn2(25)=8 @dochug monmove.c:759
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(28)=12 @m_move monmove.c:1963
+rng rn2(32)=18 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=6 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=31 @dochug monmove.c:745
+rng rn2(25)=14 @dochug monmove.c:759
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=5 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=16 @dochug monmove.c:745
+rng rn2(25)=14 @dochug monmove.c:759
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(28)=10 @m_move monmove.c:1963
+rng rn2(32)=18 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=2 @exercise attrib.c:509
+rng rn2(73)=18 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=36 @dochug monmove.c:745
+rng rn2(25)=8 @dochug monmove.c:759
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(20)=18 @m_move monmove.c:1963
+rng rn2(16)=6 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=21 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=38 @dochug monmove.c:745
+rng rn2(25)=12 @dochug monmove.c:759
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=5 @m_move monmove.c:1963
+rng rn2(12)=4 @m_move monmove.c:1963
+rng rn2(20)=15 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=27 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=13 @dochug monmove.c:745
+rng rn2(25)=20 @dochug monmove.c:759
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=11 @m_move monmove.c:1963
+rng rn2(20)=8 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=63 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=33 @dochug monmove.c:745
+rng rn2(25)=1 @dochug monmove.c:759
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=31 @m_move monmove.c:1963
+rng rn2(20)=8 @m_move monmove.c:1963
+rng rn2(28)=1 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=1 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=33 @dochug monmove.c:745
+rng rn2(25)=13 @dochug monmove.c:759
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(32)=5 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(40)=10 @dochug monmove.c:745
+rng rn2(25)=3 @dochug monmove.c:759
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=2 @m_move monmove.c:1963
+rng rn2(20)=11 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=22 @moveloop_core allmain.c:360

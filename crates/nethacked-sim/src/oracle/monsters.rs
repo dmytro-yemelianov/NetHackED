@@ -8,6 +8,7 @@ use nethacked_data::MonsterSpeciesId;
 use nethacked_types::Coord;
 use serde_json::{json, Value};
 
+use super::attack_fields::{apply_emin, apply_wtail, emin_json, wtail_json};
 use super::loader::{int, merge, mon_by_id, Loader};
 use super::mon_fields::{all_ints, known, SKIPPED_MON_FIELDS};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
@@ -247,6 +248,8 @@ impl Loader {
         if has("edog") {
             a.mon.edog = f.get("edog").and_then(edog);
         }
+        apply_emin(a, f, full);
+        apply_wtail(&mut self.world, aid, f);
         self.apply_pack(aid, f, full);
     }
 
@@ -369,6 +372,12 @@ fn write_rest(w: &SimulationWorld, id: ActorId, f: &mut Fields) {
             "ogoal": [g.x, g.y], "abuse": e.abuse, "revivals": e.revivals,
             "mhpmax_penalty": e.mhpmax_penalty, "killed_by_u": e.killed_by_u as i64}),
         );
+    }
+    if let Some(e) = emin_json(a) {
+        f.insert("emin".into(), e);
+    }
+    if let Some(t) = wtail_json(w, id) {
+        f.insert("wtail".into(), t);
     }
     let pack = chain_fields(w, &ItemLocation::CarriedBy(id));
     if !pack.is_empty() {

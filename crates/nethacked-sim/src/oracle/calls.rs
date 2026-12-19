@@ -34,6 +34,8 @@ pub struct CallOutcome {
     pub ret: CallRet,
     pub poss: Option<Vec<(i64, i64, i64)>>,
     pub events: Vec<GameEvent>,
+    /// Differences the caller found itself (`replay_mhitm`: `mhitm_data`).
+    pub extra: Vec<Diff>,
 }
 
 impl CallOutcome {
@@ -42,6 +44,7 @@ impl CallOutcome {
             ret,
             poss: None,
             events,
+            extra: Vec::new(),
         }
     }
 }

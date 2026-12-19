@@ -76,7 +76,8 @@ fn lines_before(t: &Trace) -> Vec<Option<String>> {
 
 /// Whether only C's line names the god of a priest or of an angel (priest.c
 /// `priestname`, M5c), and the gear that C's `mongets` makes proof against
-/// rust for a minion of a priest's god (`mon_aligntyp` of an `epri`, M5c).
+/// rust for a minion of a priest's god (`mon_aligntyp` of an `epri`, M5c), and
+/// the `emin` that makemon.c gives it (C1; X2 compares the field now).
 fn of_a_god(diffs: &[Diff]) -> bool {
     let proofed = |t: &str| t.replace("\"oerodeproof\":1,", "");
     let same_pack = |text: &str| {
@@ -87,7 +88,8 @@ fn of_a_god(diffs: &[Diff]) -> bool {
     diffs.iter().all(|d| {
         let (c, rust) = d.text.split_once("Rust").unwrap_or((&d.text, ""));
         let name = d.kind == DiffKind::Message && c.contains(" of ") && !rust.contains(" of ");
-        name || (d.kind == DiffKind::Mon && same_pack(&d.text) == Some(true))
+        let emin = d.kind == DiffKind::Mon && d.text.contains(" emin: C ");
+        name || emin || (d.kind == DiffKind::Mon && same_pack(&d.text) == Some(true))
     })
 }
 

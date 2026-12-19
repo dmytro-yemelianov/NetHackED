@@ -1,0 +1,12 @@
+; corpse-timer: the hero kills a jackal and a newt; their corpses start timers (F135)
+@want \"timers\":
+@state
+@calls mattacku
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 12 keys Fl
+log off
+probe

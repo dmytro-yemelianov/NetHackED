@@ -1,0 +1,12 @@
+; hit-rust: a gray ooze bites (AD_RUST)
+@want ^call hitmu
+@state
+@calls mattacku hitmu
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 12 keys ms
+log off
+probe

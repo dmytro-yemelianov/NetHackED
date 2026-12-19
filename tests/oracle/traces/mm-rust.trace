@@ -1,0 +1,350 @@
+# scenario: mm-rust
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 12
+# Co: 18
+# In: 7
+# Wi: 12
+# Ch: 7
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: mm-rust.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2698922143
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 12
+# end-Co: 18
+# end-In: 7
+# end-Wi: 12
+# end-Ch: 7
+# end-hp: 2000
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 12
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 99:98 100:99 146:148 147:149 148:146 149:147 161:162 162:161 166:168 168:170 169:171 170:166 171:169 173:189 174:177 175:182 176:194 177:186 178:174 179:175 180:198 181:190 182:176 183:199 184:196 185:195 186:185 187:188 188:180 189:187 190:183 191:181 192:184 193:197 194:179 195:191 196:192 197:173 198:178 199:200 200:193 201:210 202:206 203:208 204:211 205:207 206:209 207:201 208:203 209:202 210:204 211:205 297:300 298:311 300:304 301:318 302:313 303:317 304:309 305:320 306:316 307:314 308:310 309:305 310:312 311:321 312:297 313:306 314:307 315:298 316:319 317:315 318:308 319:302 320:303 321:301 323:331 324:356 325:338 326:339 327:340 328:343 329:327 330:324 331:346 332:361 333:357 334:354 336:350 337:347 338:359 339:344 340:329 342:323 343:353 344:333 345:336 346:325 347:358 348:355 349:326 350:352 351:345 352:330 353:348 354:342 355:349 356:351 357:332 358:328 359:362 360:363 361:337 362:334 363:360 366:384 367:394 368:370 369:388 370:403 371:368 372:376 373:399 374:379 375:374 376:386 377:371 378:390 379:375 380:369 381:380 382:405 383:377 384:391 385:401 386:367 387:398 388:387 389:383 390:404 391:400 392:372 393:395 394:397 395:373 397:385 398:393 399:366 400:406 401:381 402:392 403:382 404:389 405:378 406:402 410:421 411:416 412:420 413:429 414:415 415:424 416:422 417:418 418:426 419:430 420:437 421:423 422:425 423:413 424:432 425:419 426:417 427:410 429:433 430:436 431:414 432:434 433:435 434:412 435:411 436:427 437:431 446:443 457:445 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{4}0100{14}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 10,3 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 51 mnum=206 species=206 cham=-1 x=10 y=5 mux=0 muy=0 mhp=15 mhpmax=15 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 49 mnum=12 species=12 cham=-1 x=9 y=5 mux=0 muy=0 mhp=60 mhpmax=60 m_lev=0 movement=0 mtame=5 mpeaceful=1 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":7,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=52 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=26 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":43,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":44,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":46,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":48,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 12 born=1 died=0 flags=0
+vitals 206 born=1 died=0 flags=16
+cmd key s
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=41 @moveloop_core allmain.c:360
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=78 @obj_resists zap.c:1470
+rng rn2(100)=56 @obj_resists zap.c:1470
+rng rn2(100)=29 @obj_resists zap.c:1470
+rng rn2(100)=33 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=1 @dog_move dogmove.c:1255
+mon 49 mux=8 muy=5 edog={"droptime":0,"dropdist":10000,"apport":7,"whistletime":0,"hungrytime":1001,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=18 @mattackm mhitm.c:443
+msg The jackal misses the gray ooze.
+rng rn2(3)=0 @passivemm mhitm.c:1365
+mon 49 mlstmv=2
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=23 @moveloop_core allmain.c:360
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=82 @obj_resists zap.c:1470
+rng rn2(100)=43 @obj_resists zap.c:1470
+rng rn2(100)=76 @obj_resists zap.c:1470
+rng rn2(100)=95 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=0 @dog_move dogmove.c:1255
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=13 @mattackm mhitm.c:443
+msg The jackal misses the gray ooze.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 49 mlstmv=3
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=50 @moveloop_core allmain.c:360
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=37 @obj_resists zap.c:1470
+rng rn2(100)=89 @obj_resists zap.c:1470
+rng rn2(100)=5 @obj_resists zap.c:1470
+rng rn2(100)=76 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=1 @dog_move dogmove.c:1255
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=2 @mattackm mhitm.c:443
+msg The jackal bites the gray ooze.
+mon 49 mlstmv=4
+call mdamagem 49 mdef=51 aatyp=2 adtyp=0 damn=1 damd=2 mwep=0 dieroll=2
+rng d(1,2)=2 @mdamagem mhitm.c:1027
+call mhitm_knockback - magr=49 mdef=51 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 51 mhp=13
+ret mdamagem 1
+rng rn2(3)=1 @passivemm mhitm.c:1365
+ret mattackm 1
+rng rn2(4)=0 @dog_move dogmove.c:1158
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=0 @moveloop_core allmain.c:360
+rng rnd(3)=1 @moveloop_core allmain.c:361
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(100)=9 @obj_resists zap.c:1470
+rng rn2(100)=27 @obj_resists zap.c:1470
+rng rn2(100)=40 @obj_resists zap.c:1470
+rng rn2(100)=83 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=2 @dog_move dogmove.c:1255
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=20 @mattackm mhitm.c:443
+msg The jackal misses the gray ooze.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+mon 49 mlstmv=5
+ret mattackm 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=11 @moveloop_core allmain.c:360
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=63 @obj_resists zap.c:1470
+rng rn2(100)=46 @obj_resists zap.c:1470
+rng rn2(100)=99 @obj_resists zap.c:1470
+rng rn2(100)=88 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=3 @mattackm mhitm.c:443
+msg The jackal bites the gray ooze.
+mon 49 mlstmv=6
+call mdamagem 49 mdef=51 aatyp=2 adtyp=0 damn=1 damd=2 mwep=0 dieroll=3
+rng d(1,2)=2 @mdamagem mhitm.c:1027
+call mhitm_knockback - magr=49 mdef=51 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 51 mhp=11
+ret mdamagem 1
+rng rn2(3)=2 @passivemm mhitm.c:1365
+ret mattackm 1
+rng rn2(4)=1 @dog_move dogmove.c:1158
+call mattackm 51 mdef=49
+rng rnd(20)=7 @mattackm mhitm.c:443
+msg The gray ooze bites the jackal.
+mon 51 mlstmv=6
+call mdamagem 51 mdef=49 aatyp=2 adtyp=24 damn=2 damd=8 mwep=0 dieroll=7
+rng d(2,8)=16 @mdamagem mhitm.c:1027
+rng rn2(5)=2 @erode_armor uhitm.c:137
+rng rn2(5)=1 @erode_armor uhitm.c:137
+call mhitm_knockback - magr=51 mdef=49 aatyp=2 adtyp=24 damn=2 damd=8 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+ret mdamagem 0
+rng rn2(3)=0 @passivemm mhitm.c:1365
+ret mattackm 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=66 @moveloop_core allmain.c:360
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=40 @obj_resists zap.c:1470
+rng rn2(100)=32 @obj_resists zap.c:1470
+rng rn2(100)=98 @obj_resists zap.c:1470
+rng rn2(100)=70 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=8 @mattackm mhitm.c:443
+msg The jackal misses the gray ooze.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+mon 49 mlstmv=7
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=0 @moveloop_core allmain.c:360
+rng rnd(3)=1 @moveloop_core allmain.c:361
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(100)=11 @obj_resists zap.c:1470
+rng rn2(100)=9 @obj_resists zap.c:1470
+rng rn2(100)=84 @obj_resists zap.c:1470
+rng rn2(100)=35 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=13 @mattackm mhitm.c:443
+msg The jackal misses the gray ooze.
+rng rn2(3)=0 @passivemm mhitm.c:1365
+mon 49 mlstmv=8
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=42 @moveloop_core allmain.c:360
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=92 @obj_resists zap.c:1470
+rng rn2(100)=11 @obj_resists zap.c:1470
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rn2(100)=88 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=2 @dog_move dogmove.c:1255
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=10 @mattackm mhitm.c:443
+msg The jackal misses the gray ooze.
+rng rn2(3)=2 @passivemm mhitm.c:1365
+mon 49 mlstmv=9
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(100)=78 @obj_resists zap.c:1470
+rng rn2(100)=44 @obj_resists zap.c:1470
+rng rn2(100)=61 @obj_resists zap.c:1470
+rng rn2(100)=6 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=1 @dog_move dogmove.c:1255
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=19 @mattackm mhitm.c:443
+msg The jackal misses the gray ooze.
+rng rn2(3)=1 @passivemm mhitm.c:1365
+mon 49 mlstmv=10
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=29 @moveloop_core allmain.c:360
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(100)=16 @obj_resists zap.c:1470
+rng rn2(100)=25 @obj_resists zap.c:1470
+rng rn2(100)=28 @obj_resists zap.c:1470
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+mon 51 x=9 y=4 mux=8 muy=5 mtrack=[[10,5],[0,0],[0,0],[0,0]]
+hero moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 49 mdef=51
+rng rnd(20)=10 @mattackm mhitm.c:443
+msg The jackal misses the gray ooze.
+rng rn2(3)=0 @passivemm mhitm.c:1365
+mon 49 mlstmv=11
+ret mattackm 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=59 @moveloop_core allmain.c:360
+cmd key s
+msg You already found a monster.  Use 'm' prefix to force another search.
+cmd key s
+cmd key s
+cmd key s

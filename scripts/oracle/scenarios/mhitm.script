@@ -1,0 +1,11 @@
+; mhitm: every mhitm_ad_* handler of uhitm.c, for the three branches (hero hits
+; monster, monster hits hero, monster hits monster), the defender with and
+; without a cloak of protection, resisting and not; the rows are written by
+; `table mhitm` (orcattack.h), each seeded with its own number.
+@table mhitm
+@lua mhitm
+@timeout 120
+setup
+probe
+log on
+table mhitm

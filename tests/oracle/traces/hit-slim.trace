@@ -1,0 +1,226 @@
+# scenario: hit-slim
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 14
+# Co: 16
+# In: 7
+# Wi: 9
+# Ch: 9
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: hit-slim.lua
+# debug_flags: mongen=on hunger=off
+# seed: 303603421
+# now: 1797163200
+# end-St: 18/02
+# end-Dx: 14
+# end-Co: 16
+# end-In: 7
+# end-Wi: 9
+# end-Ch: 9
+# end-hp: 1983
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 13
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:100 100:98 146:148 147:146 148:147 159:161 160:162 161:159 162:160 166:170 167:172 169:171 170:167 171:169 172:166 173:177 174:196 175:174 176:191 177:195 178:184 179:182 180:190 181:192 182:193 183:198 184:188 185:197 186:194 187:179 188:181 189:183 190:186 191:175 192:187 193:178 194:173 195:180 196:200 197:185 198:189 199:176 200:199 201:207 202:201 203:210 204:208 206:209 207:202 208:204 209:211 210:206 211:203 297:314 298:310 299:301 300:298 301:321 302:315 303:309 304:312 305:311 306:305 307:318 308:317 309:308 310:320 311:319 312:303 313:304 314:306 315:297 316:299 317:316 318:307 319:300 320:302 321:313 323:325 324:345 325:353 326:332 327:329 328:331 329:356 330:341 331:338 332:355 333:357 334:335 335:323 336:359 337:350 338:361 339:349 340:347 341:324 342:340 343:339 344:348 345:326 346:333 347:354 348:363 349:358 350:342 351:360 352:328 353:346 354:330 355:351 356:343 357:336 358:334 359:337 360:344 361:327 362:352 363:362 366:369 367:381 368:372 369:403 370:380 371:406 372:376 373:386 374:389 375:370 376:384 377:368 379:395 380:398 381:405 382:374 383:396 384:366 385:393 386:400 387:375 388:377 389:367 390:401 391:387 392:399 393:390 394:397 395:382 396:371 397:402 398:383 399:391 400:373 401:379 402:404 403:388 404:392 405:394 406:385 410:420 412:437 413:430 414:416 415:422 416:410 417:423 418:436 419:432 420:412 421:431 422:434 423:429 424:418 425:424 426:413 427:421 428:427 429:425 430:415 431:435 432:414 433:426 434:417 435:428 436:433 437:419 446:443 448:443
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{6}0100{12}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 12,7 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 81 mnum=208 species=208 cham=-1 x=9 y=5 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=83 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=61 uy0=11 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":72,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":74,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":76,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":78,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":80,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1231,"invlet":101}]
+vitals 208 born=1 died=0 flags=16
+cmd key m
+cmd key s
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=14 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=29 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=42 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 81 mux=8 muy=5
+hero moves=4 umovement=0 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call mattacku 81
+rng rnd(20)=19 @mattacku mhitu.c:807
+call hitmu 81 aatyp=5 adtyp=40 damn=1 damd=4
+rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The green slime touches you!
+msg You don't feel very well.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1997 props=[[2,0,0,352321536],[22,0,0,10]]
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(82)=76 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+msg You are turning a little green.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(82)=34 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+hero moves=6 props=[[2,0,0,352321536],[22,0,0,8]] track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 81
+rng rnd(20)=7 @mattacku mhitu.c:807
+call hitmu 81 aatyp=5 adtyp=40 damn=1 damd=4
+rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The green slime touches you!
+msg Yuck!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1994
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(82)=56 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+msg Your limbs are getting oozy.
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(82)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+hero moves=8 props=[[2,0,0,352321536],[22,0,0,6]] track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 81
+rng rnd(20)=17 @mattacku mhitu.c:807
+call hitmu 81 aatyp=5 adtyp=40 damn=1 damd=4
+rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The green slime touches you!
+msg Yuck!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1990
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(82)=13 @moveloop_core allmain.c:360
+rng rn2(31)=17 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+msg Your skin begins to peel away.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(19)=4 @exercise attrib.c:509
+rng rn2(82)=58 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(100)=56 @regen_hp allmain.c:662
+rng rn2(82)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+hero moves=11 props=[[2,0,0,352321536],[22,0,0,3]] track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 81
+rng rnd(20)=7 @mattacku mhitu.c:807
+call hitmu 81 aatyp=5 adtyp=40 damn=1 damd=4
+rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The green slime touches you!
+msg Yuck!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1987
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+msg You are turning into a green slime.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(82)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+hero moves=12 props=[[2,0,0,352321536],[22,0,0,2]] track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 81
+rng rnd(20)=1 @mattacku mhitu.c:807
+call hitmu 81 aatyp=5 adtyp=40 damn=1 damd=4
+rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The green slime touches you!
+msg Yuck!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1983
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(82)=41 @moveloop_core allmain.c:360

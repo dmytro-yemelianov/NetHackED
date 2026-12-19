@@ -1,0 +1,155 @@
+# scenario: boom-gas
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 14
+# Co: 15
+# In: 9
+# Wi: 10
+# Ch: 8
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: boom-gas.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1909617249
+# now: 1797163200
+# end-St: 18
+# end-Dx: 14
+# end-Co: 15
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 8
+# end-hp: 1989
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 6
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 11
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 100:98 146:148 147:146 148:147 159:161 160:159 161:162 162:160 166:168 167:169 168:170 169:167 170:171 171:166 173:195 174:200 175:185 176:192 178:194 179:187 180:191 181:178 182:179 183:175 184:180 185:174 186:198 187:184 188:190 189:182 190:181 191:189 192:176 193:183 194:196 195:193 196:173 197:186 198:188 200:197 201:211 203:210 204:206 205:201 206:205 207:203 209:204 210:207 211:209 297:315 298:320 299:319 300:302 301:313 302:307 303:316 304:297 306:312 307:306 308:309 309:300 310:317 311:304 312:321 313:311 314:298 315:318 316:314 317:310 318:301 319:299 320:303 321:308 323:341 325:357 326:333 327:326 328:358 329:325 330:346 331:363 332:352 333:340 334:330 335:328 336:323 337:344 338:355 339:362 340:361 341:335 342:353 343:350 344:359 345:348 346:338 347:339 348:337 349:354 350:351 351:336 352:334 353:347 354:327 355:356 356:329 357:331 358:342 359:349 360:345 361:343 362:360 363:332 366:381 367:396 368:394 369:386 370:368 371:383 372:392 373:379 374:384 375:377 376:391 377:375 378:380 379:366 380:378 381:376 382:405 383:369 384:406 385:395 386:373 387:400 388:401 389:385 390:397 391:398 392:399 393:387 394:402 395:393 396:388 397:372 398:404 399:389 400:374 401:371 402:370 403:382 404:403 405:390 406:367 410:423 411:410 412:427 413:433 414:430 415:432 416:419 417:421 418:416 419:417 420:414 421:422 422:431 423:434 424:415 425:429 426:418 427:412 428:424 429:428 430:413 431:425 432:437 433:426 434:435 435:411 436:420 437:436 446:443 448:443 457:445
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{16}01000002080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 22,3 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 51 mnum=27 species=27 cham=-1 x=9 y=5 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=52 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=20 uy0=11 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":45,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":47,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":50,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 27 born=1 died=0 flags=16
+cmd key F
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=17 @hitum uhitm.c:780
+msg You miss the gas spore.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=21 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=19 @hitum uhitm.c:780
+msg You miss the gas spore.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=25 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(6)=1 @dmgval weapon.c:265
+msg You kill the gas spore!
+rng rn2(6)=5 @xkilled mon.c:3587
+rng d(4,6)=10 @corpse_chance mon.c:3203
+rng d(4,6)=11 @mon_explodes explode.c:1026
+mon 51 mhp=0 mstate=2
+hero moves=3 ux0=8 uy0=5 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+vitals 27 born=1 died=1 flags=16
+call explode - x=9 y=5 type=-1 dam=11 olet=20 expltype=1
+msg Boom!
+msg You are caught in the gas spore's explosion!
+rng rn2(5)=1 @destroy_items zap.c:5999
+rng rn2(2)=1 @exercise attrib.c:509
+hero hp=1989
+ret explode -
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(82)=81 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(82)=66 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(82)=49 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(82)=29 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(82)=46 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=44 @regen_hp allmain.c:662
+rng rn2(82)=47 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:662
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(82)=28 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+msg You attack thin air.
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(82)=60 @moveloop_core allmain.c:360

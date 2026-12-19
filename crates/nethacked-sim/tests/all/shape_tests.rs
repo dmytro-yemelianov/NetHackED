@@ -46,7 +46,9 @@ fn newcham_excuse(_: &str, t: &Trace, d: &CallDiff) -> Option<&'static str> {
     if d.diffs.iter().any(|x| x.text == "hero uswallow") {
         return Some("an engulfer that changes shape around the hero (M5b)");
     }
-    if long_worm(t, d.event) {
+    // a worm that changes into another form loses its slot in C (`wormgone`, L1)
+    let slot = |x: &Diff| x.text.contains(" wormno: C 0, Rust") || x.text.contains(" wtail: ");
+    if long_worm(t, d.event) || d.diffs.iter().any(slot) {
         return Some("a long worm's tail (M5b)");
     }
     if all(&|x| x.text.contains(" meverseen: C 0, Rust 1")) && replay::gas(t, d.event) {
