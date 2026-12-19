@@ -304,8 +304,8 @@ impl SimulationWorld {
             return false;
         }
         let i = self.rn2(30);
-        if i == 0 {
-            let loss: u32 = 6 + (0..4).map(|_| self.rnd(6)).sum::<u32>();
+        if i == 0 && typ != A_CHA {
+            let loss: u32 = 6 + self.d(4, 6); // attrib.c:364
             let hp = self.arena.actors.get(self.player_id).map_or(0, |p| p.hp);
             if hp <= loss {
                 say(events, "The poison was deadly...");
@@ -329,7 +329,7 @@ impl SimulationWorld {
                 return true;
             }
         } else {
-            let loss = (0..2).map(|_| self.rnd(2) as i32).sum::<i32>(); // d(2,2)
+            let loss = self.d(2, 2) as i32; // attrib.c:395
             if self.adjattrib_into(Attr::ALL[typ], -loss, 1, events) {
                 say(events, poison_tell(typ));
             }
