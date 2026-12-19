@@ -592,9 +592,6 @@ orc_mon_text(OSB *b, struct monst *m, int offlevel)
                   (int) ESHK(m)->shk.y, (int) ESHK(m)->shd.x,
                   (int) ESHK(m)->shd.y, ESHK(m)->shoptype,
                   (int) ESHK(m)->shoproom, ESHK(m)->billct);
-        if (has_emin(m))
-            osb_f(b, " emin={\"min_align\":%d,\"renegade\":%d}",
-                  (int) EMIN(m)->min_align, (int) EMIN(m)->renegade);
     }
     if (m->minvent) {
         osb_put(b, " minvent=");

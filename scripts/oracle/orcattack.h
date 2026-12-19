@@ -39,6 +39,35 @@ extern int erode_obj_real(struct obj *, const char *, int, int);
 extern int destroy_items_real(struct monst *, int, int);
 extern int resist_real(struct monst *, char, int, int);
 extern int hitmu(struct monst *, struct attack *);
+extern int gulpmu_real(struct monst *, struct attack *);
+extern int gazemu_real(struct monst *, struct attack *);
+extern int gulpmm_real(struct monst *, struct monst *, struct attack *);
+extern int gazemm_real(struct monst *, struct monst *, struct attack *);
+extern void expels_real(struct monst *, struct permonst *, boolean);
+extern int passive_real(struct monst *, struct obj *, boolean, boolean, uchar,
+                        boolean);
+extern int passivemm_real(struct monst *, struct monst *, boolean, int,
+                          struct obj *);
+extern int passiveum_real(struct permonst *, struct monst *, struct attack *);
+extern int buzzmu_real(struct monst *, struct attack *);
+extern int msummon_real(struct monst *);
+extern int demon_talk_real(struct monst *);
+extern void summonmu_real(struct monst *, boolean);
+extern void were_change_real(struct monst *);
+extern void new_were_real(struct monst *);
+extern int were_summon_real(struct permonst *, boolean, int *, char *);
+extern unsigned long strategy_real(struct monst *);
+extern void intervene_real(void);
+extern void resurrect_real(void);
+extern void worm_nomove_real(struct monst *);
+extern int gulpmu(struct monst *, struct attack *);
+extern int gulpmm(struct monst *, struct monst *, struct attack *);
+extern int gazemm(struct monst *, struct monst *, struct attack *);
+extern int passivemm(struct monst *, struct monst *, boolean, int,
+                     struct obj *);
+extern int passiveum(struct permonst *, struct monst *, struct attack *);
+extern void summonmu(struct monst *, boolean);
+extern unsigned long strategy(struct monst *);
 extern int mdamagem(struct monst *, struct monst *, struct attack *,
                     struct obj *, int);
 extern void zhitu(int, int, const char *, coordxy, coordxy);
@@ -402,6 +431,196 @@ worm_move(struct monst *worm)
     worm_move_real(worm);
     if (on)
         orc_call_end("worm_move", "-");
+}
+
+/* O8: the calls of wave 2 (E1, C1, C2, W1, Y1, L1) */
+#define ORC_PM(p) ((p) ? (int) monsndx(p) : -1)
+
+#define ORC_ATK_CALL(ret, nm)                                            \
+    ret nm(struct monst *mtmp, struct attack *mattk)                     \
+    {                                                                    \
+        ORC_ON(#nm);                                                     \
+        char a[96];                                                      \
+        ret n;                                                           \
+        if (on) {                                                        \
+            orc_atk(a, sizeof a, mattk);                                 \
+            orc_call_begin(#nm, mtmp, a);                                \
+        }                                                                \
+        n = nm##_real(mtmp, mattk);                                      \
+        if (on)                                                          \
+            ORC_RET(#nm, "%d", (int) n);                                 \
+        return n;                                                        \
+    }
+ORC_ATK_CALL(int, gulpmu)
+ORC_ATK_CALL(int, gazemu)
+ORC_ATK_CALL(int, buzzmu)
+
+#define ORC_MM_CALL(nm)                                                  \
+    int nm(struct monst *magr, struct monst *mdef, struct attack *mattk) \
+    {                                                                    \
+        ORC_ON(#nm);                                                     \
+        char a[160], t[96];                                              \
+        int n;                                                           \
+        if (on) {                                                        \
+            orc_atk(t, sizeof t, mattk);                                 \
+            snprintf(a, sizeof a, "mdef=%u %s", ORC_WHO(mdef), t);       \
+            orc_call_begin(#nm, magr, a);                                \
+        }                                                                \
+        n = nm##_real(magr, mdef, mattk);                                \
+        if (on)                                                          \
+            ORC_RET(#nm, "%d", n);                                       \
+        return n;                                                        \
+    }
+ORC_MM_CALL(gulpmm)
+ORC_MM_CALL(gazemm)
+
+void
+expels(struct monst *mtmp, struct permonst *mdat, boolean message)
+{
+    ORC_ON("expels");
+    char a[64];
+
+    if (on) {
+        snprintf(a, sizeof a, "mdat=%d message=%d", ORC_PM(mdat),
+                 (int) message);
+        orc_call_begin("expels", mtmp, a);
+    }
+    expels_real(mtmp, mdat, message);
+    if (on)
+        orc_call_end("expels", "-");
+}
+
+int
+passive(struct monst *mon, struct obj *weapon, boolean mhitb,
+        boolean maliveb, uchar aatyp, boolean wep_was_destroyed)
+{
+    ORC_ON("passive");
+    char a[128];
+    int n;
+
+    if (on) {
+        snprintf(a, sizeof a,
+                 "weapon=%u mhitb=%d maliveb=%d aatyp=%d wep_was_destroyed=%d",
+                 ORC_OID(weapon), (int) mhitb, (int) maliveb, (int) aatyp,
+                 (int) wep_was_destroyed);
+        orc_call_begin("passive", mon, a);
+    }
+    n = passive_real(mon, weapon, mhitb, maliveb, aatyp, wep_was_destroyed);
+    if (on)
+        ORC_RET("passive", "%d", n);
+    return n;
+}
+
+int
+passivemm(struct monst *magr, struct monst *mdef, boolean mhitb, int mdead,
+          struct obj *mwep)
+{
+    ORC_ON("passivemm");
+    char a[96];
+    int n;
+
+    if (on) {
+        snprintf(a, sizeof a, "mdef=%u mhitb=%d mdead=%d mwep=%u",
+                 ORC_WHO(mdef), (int) mhitb, mdead, ORC_OID(mwep));
+        orc_call_begin("passivemm", magr, a);
+    }
+    n = passivemm_real(magr, mdef, mhitb, mdead, mwep);
+    if (on)
+        ORC_RET("passivemm", "%d", n);
+    return n;
+}
+
+int
+passiveum(struct permonst *olduasmon, struct monst *mtmp, struct attack *mattk)
+{
+    ORC_ON("passiveum");
+    char a[128], t[96];
+    int n;
+
+    if (on) {
+        orc_atk(t, sizeof t, mattk);
+        snprintf(a, sizeof a, "olduasmon=%d %s", ORC_PM(olduasmon), t);
+        orc_call_begin("passiveum", mtmp, a);
+    }
+    n = passiveum_real(olduasmon, mtmp, mattk);
+    if (on)
+        ORC_RET("passiveum", "%d", n);
+    return n;
+}
+
+#define ORC_MON_CALL(ret, nm, fmt)                                       \
+    ret nm(struct monst *mon)                                            \
+    {                                                                    \
+        ORC_ON(#nm);                                                     \
+        ret n;                                                           \
+        if (on)                                                          \
+            orc_call_begin(#nm, mon, "");                                \
+        n = nm##_real(mon);                                              \
+        if (on)                                                          \
+            ORC_RET(#nm, fmt, n);                                        \
+        return n;                                                        \
+    }
+ORC_MON_CALL(int, msummon, "%d")
+ORC_MON_CALL(int, demon_talk, "%d")
+ORC_MON_CALL(unsigned long, strategy, "%lu")
+
+#define ORC_MON_VOID(nm)                                                 \
+    void nm(struct monst *mon)                                           \
+    {                                                                    \
+        ORC_ON(#nm);                                                     \
+        if (on)                                                          \
+            orc_call_begin(#nm, mon, "");                                \
+        nm##_real(mon);                                                  \
+        if (on)                                                          \
+            orc_call_end(#nm, "-");                                      \
+    }
+ORC_MON_VOID(new_were)
+ORC_MON_VOID(were_change)
+ORC_MON_VOID(worm_nomove)
+
+#define ORC_NOARG_VOID(nm)                                               \
+    void nm(void)                                                        \
+    {                                                                    \
+        ORC_ON(#nm);                                                     \
+        if (on)                                                          \
+            orc_call_begin(#nm, (struct monst *) 0, "");                 \
+        nm##_real();                                                     \
+        if (on)                                                          \
+            orc_call_end(#nm, "-");                                      \
+    }
+ORC_NOARG_VOID(intervene)
+ORC_NOARG_VOID(resurrect)
+
+void
+summonmu(struct monst *mtmp, boolean youseeit)
+{
+    ORC_ON("summonmu");
+    char a[32];
+
+    if (on) {
+        snprintf(a, sizeof a, "youseeit=%d", (int) youseeit);
+        orc_call_begin("summonmu", mtmp, a);
+    }
+    summonmu_real(mtmp, youseeit);
+    if (on)
+        orc_call_end("summonmu", "-");
+}
+
+int
+were_summon(struct permonst *ptr, boolean yours, int *visible, char *genbuf)
+{
+    ORC_ON("were_summon");
+    char a[64];
+    int n;
+
+    if (on) {
+        snprintf(a, sizeof a, "ptr=%d yours=%d", ORC_PM(ptr), (int) yours);
+        orc_call_begin("were_summon", (struct monst *) 0, a);
+    }
+    n = were_summon_real(ptr, yours, visible, genbuf);
+    if (on)
+        ORC_RET("were_summon", "%d visible=%d", n, visible ? *visible : 0);
+    return n;
 }
 
 int
