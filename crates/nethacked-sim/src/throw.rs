@@ -5,14 +5,16 @@ mod boomerang;
 mod breaks;
 mod flight;
 mod gold;
+mod hurtle;
 mod skip;
 mod thit;
 mod unicorn;
 mod up;
 mod volley;
 
-pub(crate) use flight::{closed_door, throwing_weapon, zap_pos};
+pub(crate) use flight::{closed_door, isok, throwing_weapon, zap_pos};
 pub(crate) use skip::is_pool;
+pub(crate) use volley::multishot_class_bonus;
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;

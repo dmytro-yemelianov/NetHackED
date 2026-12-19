@@ -403,7 +403,7 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
             }
             Some(match function {
                 "thrwmu" | "m_throw" | "hitmu" | "mattacku" | "gazemu" | "passive"
-                | "mhitm_knockback" => "mattacku and the hero's blow (M5b)",
+                | "mhitm_knockback" | "known_hitum" => "mattacku and the hero's blow (M5b)",
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns

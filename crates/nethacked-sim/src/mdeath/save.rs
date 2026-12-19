@@ -86,9 +86,7 @@ impl SimulationWorld {
             self.arena.items[obj].quantity -= 1;
             self.set_own_weight(obj);
         } else {
-            // C m_useupall
-            self.extract_from_minvent(mon, obj, true, false, events);
-            self.dealloc_obj(obj);
+            self.m_useupall(mon, obj, events);
         }
     }
 }

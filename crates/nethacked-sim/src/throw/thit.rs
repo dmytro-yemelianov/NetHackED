@@ -5,7 +5,7 @@ use nethacked_arena::{ActorId, ActorRecord, ItemId};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{mondata, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId, RaceId};
 use nethacked_i18n::Messages;
-use nethacked_types::{ItemClass, Skill};
+use nethacked_types::{Coord, ItemClass, Skill};
 
 use super::Shot;
 use crate::actions::equipment::resolve_item_def;
@@ -66,7 +66,7 @@ impl SimulationWorld {
                 let wasthrown = shot.thrown.is_some();
                 let chopper = wobj.skill.is_some_and(|(s, _)| s == Skill::Axe);
                 self.hmon_thrown(mon, &defender, &wobj, &target, shot, events);
-                self.cut_thrown_worm(mon, chopper, events); // dothrow.c:2207
+                self.cut_thrown_worm(mon, shot.bhitpos, chopper, events); // dothrow.c:2207
                 self.exercise(Attr::Dex, true, events);
                 if wasthrown && shot.thrown.is_none() {
                     return true;
@@ -176,7 +176,7 @@ impl SimulationWorld {
         let dist = self.hero_coord().chebyshev_distance(defender.coord) as i32;
         tmp += (3 - dist).max(-4);
         tmp += self.bow_glove_penalty();
-        tmp += self.omon_adj(defender, wobj, target);
+        tmp += self.omon_adj(mon, wobj, target, true);
         let orc = self
             .ruleset
             .monster_for_actor(defender)
@@ -237,21 +237,32 @@ impl SimulationWorld {
         tmp
     }
 
-    /// How easy `mon` is to hit with `obj`. Not modelled: a sleeping or
-    /// paralysed monster (the engine has no such state, M5b), so no
-    /// `rn2(10)` wake-up draw; the heavy iron ball and a boulder (M6, M7).
+    /// How easy `mon` is to hit with `obj`: its size, a sleeping or
+    /// immobile target, the missile. A target that notices (`mon_notices`,
+    /// the hero's throw) may come out of paralysis. Not modelled: the heavy
+    /// iron ball and a boulder (M6, M7).
     // C: dothrow.c omon_adj
-    fn omon_adj(
-        &self,
-        mon: &nethacked_arena::ActorRecord,
+    pub(crate) fn omon_adj(
+        &mut self,
+        mon: ActorId,
         obj: &WeaponObj,
         target: &Target,
+        mon_notices: bool,
     ) -> i32 {
-        let def = self.ruleset.monster_for_actor(mon);
+        let m = &self.arena.actors[mon];
+        let def = self.ruleset.monster_for_actor(m);
         let mut tmp = def.map_or(0, |d| msize(d.size) - msize(MonsterSize::Medium));
-        let immobile = def.is_some_and(|d| d.speed == 0);
-        if immobile {
+        if m.mon.msleeping {
+            tmp += 2;
+        }
+        let mmove = def.map_or(0, |d| d.speed);
+        if !m.mon.mcanmove || mmove == 0 {
             tmp += 4;
+            if mon_notices && mmove != 0 && self.rn2(10) == 0 {
+                let m = &mut self.arena.actors[mon].mon;
+                m.mcanmove = true;
+                m.mfrozen = 0;
+            }
         }
         let weaponlike = matches!(obj.class, ItemClass::Weapon | ItemClass::Gem)
             || is_weptool(obj.class, obj.skill);
@@ -295,7 +306,7 @@ impl SimulationWorld {
     /// Whether a missile that hit breaks (`obfree`). Not modelled:
     /// `svc.context.mon_moving` (always the hero's).
     // C: dothrow.c should_mulch_missile
-    fn should_mulch_missile(&mut self, obj: &WeaponObj) -> bool {
+    pub(crate) fn should_mulch_missile(&mut self, obj: &WeaponObj) -> bool {
         let magic = self
             .arena
             .items
@@ -312,7 +323,14 @@ impl SimulationWorld {
         } else {
             self.rn2(4) == 0
         };
-        if obj.blessed && self.rnl(4) == 0 {
+        let mon_moving = self.attack.mon_moving;
+        if obj.blessed
+            && (if mon_moving {
+                self.rn2(3) == 0
+            } else {
+                self.rnl(4) == 0
+            })
+        {
             broken = false;
         }
         // Flint and hard gems don't break easily
@@ -324,14 +342,21 @@ impl SimulationWorld {
     }
 
     /// C `thitmonst`'s `if (hmon(..)) { if (mon->wormno) cutworm(..) }`: the
-    /// hit monster, if it lives and is a long worm, is cut where it was hit.
+    /// hit monster, if it lives and is a long worm, is cut where it was hit
+    /// (`gb.bhitpos`, `at`): never on the head.
     // C: dothrow.c thitmonst
-    fn cut_thrown_worm(&mut self, mon: ActorId, chopper: bool, events: &mut Vec<GameEvent>) {
+    fn cut_thrown_worm(
+        &mut self,
+        mon: ActorId,
+        at: Coord,
+        chopper: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         let Some(m) = self.arena.actors.get(mon).filter(|m| !m.is_dead) else {
             return;
         };
         if m.mon.wormno != 0 {
-            self.cutworm(mon, m.coord, chopper, events);
+            self.cutworm(mon, at, chopper, events);
         }
     }
 

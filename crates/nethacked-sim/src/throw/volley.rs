@@ -1,6 +1,7 @@
 //! The volley: C `throw_obj`, its multishot and `endmultishot`.
 
 use nethacked_arena::ItemId;
+use nethacked_data::ruleset::role_monster;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop, RaceId, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_types::{Direction, ItemClass, Skill, SkillLevel};
@@ -11,15 +12,37 @@ use crate::weapon::{ammo_and_launcher, is_ammo, weapon_type, WeaponObj};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
-/// C `multishot_class_bonus` (dothrow.c:39) for the engine's roles: the
-/// Rogue's daggers and the Monk's shuriken.
-fn multishot_class_bonus(role: Option<RoleId>, ammo: &WeaponObj) -> u32 {
+/// C `multishot_class_bonus(pm, ammo, launcher)` (dothrow.c:39): a volley
+/// bonus of the role (or the monster) `pm` for its own missiles.
+// C: dothrow.c multishot_class_bonus
+pub(crate) fn multishot_class_bonus(
+    pm: Option<MonsterSpeciesId>,
+    ammo: &WeaponObj,
+    launcher: Option<&WeaponObj>,
+) -> u32 {
+    use MonsterSpeciesId as M;
     let skill = ammo.skill;
-    match role {
-        Some(RoleId::Monk) if skill == Some((Skill::Shuriken, true)) => 1,
-        Some(RoleId::Rogue) if skill == Some((Skill::Dagger, false)) => 1,
-        _ => 0,
-    }
+    let ya_yumi = ammo.otyp == Some(K::YA) && launcher.is_some_and(|l| l.otyp == Some(K::YUMI));
+    let bonus = match pm {
+        // give bonus for low-tech gear
+        Some(M::CAVE_DWELLER) => {
+            skill == Some((Skill::Sling, true)) || skill == Some((Skill::Spear, false))
+        }
+        // allow higher volley count despite skill limitation
+        Some(M::MONK) => skill == Some((Skill::Shuriken, true)),
+        // arbitrary; encourage use of other missiles beside daggers
+        Some(M::RANGER) => skill != Some((Skill::Dagger, false)),
+        // possibly should add knives...
+        Some(M::ROGUE) => skill == Some((Skill::Dagger, false)),
+        Some(M::NINJA) => {
+            let own = skill == Some((Skill::Shuriken, true)) || skill == Some((Skill::Dart, true));
+            return u32::from(own) + u32::from(ya_yumi); // FALLTHROUGH to the Samurai
+        }
+        // role-specific launcher and its ammo
+        Some(M::SAMURAI) => ya_yumi,
+        _ => false,
+    };
+    u32::from(bonus)
 }
 
 impl SimulationWorld {
@@ -192,7 +215,7 @@ impl SimulationWorld {
         if matches!(level, SkillLevel::Expert | SkillLevel::Skilled) && !weakmultishot {
             multishot += 1;
         }
-        multishot += multishot_class_bonus(role, obj);
+        multishot += multishot_class_bonus(role.map(role_monster), obj, uwep.as_ref());
         if !weakmultishot {
             multishot += self.race_multishot(obj, uwep.as_ref());
         }
