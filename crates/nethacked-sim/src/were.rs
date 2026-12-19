@@ -6,7 +6,8 @@ mod smell;
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{is_human, is_were};
-use nethacked_data::MonsterSpeciesId as M;
+use nethacked_data::props::intrinsic::FROMFORM;
+use nethacked_data::{MonsterSpeciesId as M, Prop};
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
@@ -57,7 +58,14 @@ impl SimulationWorld {
     // C: were.c set_ulycn
     pub fn set_ulycn(&mut self, which: Option<Mndx>) {
         self.plight.ulycn = which;
-        // not modelled: set_uasmon, the lycanthrope's Drain_resistance (M7)
+        // add or remove lycanthrope's innate intrinsics (Drain_resistance):
+        // C set_uasmon's PROPSET(DRAIN_RES, resists_drli(&youmonst)), whose
+        // `u.ulycn >= LOW_PM` is the one part an unpolymorphed hero meets
+        // not modelled: the rest of set_uasmon, a polymorphed form (M7)
+        match which {
+            Some(_) => self.set_intrinsic(Prop::DrainRes, FROMFORM),
+            None => self.clear_intrinsic(Prop::DrainRes, FROMFORM),
+        }
     }
 
     /// C `were_change(mon)`: a lycanthrope in human form turns beast with

@@ -30,9 +30,6 @@ use pack_hero::{hero, new_object};
 
 use super::mattacku_tests::replay_mattacku;
 
-/// The functions W1 ports that were stubs.
-const W1: [&str; 4] = ["were_change", "new_were", "were_summon", "mhitm_ad_were"];
-
 /// The index of species `pm` among the ruleset's (C `monsndx`).
 fn mndx(w: &SimulationWorld, pm: M) -> usize {
     let at = w.ruleset.monsters.iter().position(|d| d.id == Some(pm));
@@ -176,11 +173,11 @@ fn the_were_change_draws_of_hit_were_agree() {
     }
 }
 
-// C: were.c were_summon (were.c:155, were.c:166)
+// C: were.c were_summon (were.c:155, were.c:166), mhitu.c summonmu
 #[test]
-fn the_were_summon_draws_of_hit_were_wait_for_summonmu_s_stub() {
-    // hit-were draws were_summon only inside summonmu (C2's stub): each
-    // mattacku call that holds one compares up to that stub
+fn the_were_summon_draws_of_hit_were_agree_through_summonmu() {
+    // hit-were draws were_summon inside summonmu, which C2 ported: each
+    // mattacku call that holds one agrees whole, with no stub entered
     let t = oracle::load("hit-were");
     let (mut call, mut holding) = (None, BTreeSet::new());
     for (i, e) in t.events.iter().enumerate() {
@@ -196,20 +193,13 @@ fn the_were_summon_draws_of_hit_were_wait_for_summonmu_s_stub() {
     }
     assert!(!holding.is_empty(), "hit-were summons");
     let r = replay_mattacku("hit-were");
-    let held: BTreeSet<usize> = r
-        .entered
-        .get("summonmu")
-        .into_iter()
-        .flatten()
-        .map(|d| d.event)
-        .collect();
+    let differed: BTreeSet<usize> = r.differed.iter().map(|d| d.event).collect();
     assert!(
-        holding.is_subset(&held),
-        "{holding:?} {held:?}: {}",
+        holding.is_disjoint(&differed),
+        "{holding:?}: {}",
         r.summary()
     );
-    let ours = r.entered.keys().any(|s| W1.contains(&s.as_str()));
-    assert!(!ours && r.differed.is_empty(), "{}", r.summary());
+    assert!(r.entered.is_empty(), "{}", r.summary());
 }
 
 // C: were.c were_change, new_were, were_summon
@@ -682,4 +672,21 @@ fn a_shapechange_out_of_sight_smells_the_new_form() {
     });
     let den = "You detect an odor reminiscent of an animal's den.";
     assert_eq!(lines, [den]);
+}
+
+// C: were.c set_ulycn (were.c:232-237), polyself.c set_uasmon (polyself.c:77),
+// mondata.c resists_drli: a lycanthrope resists drain in her own form too.
+#[test]
+fn lycanthropy_gives_drain_resistance_and_its_cure_takes_it() {
+    let mut w = hero();
+    let wolf = w
+        .ruleset
+        .monsters
+        .iter()
+        .position(|d| d.id == Some(M::WEREWOLF));
+    assert!(!w.drain_resistance());
+    w.set_ulycn(wolf);
+    assert!(w.drain_resistance());
+    w.set_ulycn(None);
+    assert!(!w.drain_resistance());
 }
