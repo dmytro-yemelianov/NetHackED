@@ -269,11 +269,14 @@ impl SimulationWorld {
             }
         } else if mon.is_tame {
             self.adjalign_by(-15, lim); // bad!!
+            let dreams = self.unaware();
             let line = match self.hallucination() {
-                false => Messages::distant_thunder(self.locale),
-                true => Messages::studio_audience(self.locale),
+                false => Messages::distant_thunder(dreams, self.locale),
+                true => Messages::studio_audience(dreams, self.locale),
             };
-            say(events, line);
+            if self.you_hear().is_some() {
+                say(events, &line);
+            }
             // not modelled: the livelog of a murdered pet
         } else if mon.is_peaceful {
             self.adjalign_by(-5, lim);

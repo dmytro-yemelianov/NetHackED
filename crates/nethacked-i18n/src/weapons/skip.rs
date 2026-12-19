@@ -5,31 +5,34 @@ use nethacked_types::Locale;
 
 use crate::grammar::otense;
 use crate::objnam::{is_plural, yname, yname2, ObjView, Whose};
-use crate::Messages;
+use crate::{Messages, Sense};
 
 impl Messages {
     /// C `bhit` (zap.c:3950, 3953): "The rock skips.", "The rock skips
-    /// again."; blind, "You hear the rock skip."
+    /// again."; blind, "You hear the rock skip." (`You_hear`, whose dream
+    /// form `dreams` is C `Unaware`)
     pub fn rock_skips(
         o: &ObjView,
         whose: Whose,
         again: bool,
         blind: bool,
+        dreams: bool,
         locale: Locale,
     ) -> String {
+        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
         match (locale, blind) {
             (Locale::En, false) => {
                 let again = if again { " again" } else { "" };
                 let skip = otense(is_plural(o, whose), "skip");
                 format!("{} {skip}{again}.", yname2(o, whose, locale))
             }
-            (Locale::En, true) => format!("You hear {} skip.", yname(o, whose, locale)),
+            (Locale::En, true) => format!("{you} {} skip.", yname(o, whose, locale)),
             (Locale::Uk, false) => {
                 let again = if again { " знову" } else { "" };
                 format!("{} підстрибує{again}.", yname2(o, whose, locale))
             }
             (Locale::Uk, true) => {
-                format!("Ви чуєте, як {} підстрибує.", yname(o, whose, locale))
+                format!("{you}, як {} підстрибує.", yname(o, whose, locale))
             }
         }
     }

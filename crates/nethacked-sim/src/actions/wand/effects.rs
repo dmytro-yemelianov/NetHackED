@@ -169,7 +169,7 @@ fn kill_alignment<E>(
     } else if defender.is_tame {
         hero.adjust_alignment(-15, limit)?;
         events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::distant_thunder(session.locale).into(),
+            text: nethacked_i18n::Messages::distant_thunder(false, session.locale),
         });
     } else if defender.is_peaceful {
         hero.adjust_alignment(-5, limit)?;

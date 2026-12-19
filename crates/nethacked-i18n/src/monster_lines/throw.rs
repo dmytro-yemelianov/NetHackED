@@ -6,7 +6,7 @@ use nethacked_types::Locale;
 
 use crate::grammar::{an, cap_the, s_suffix, the};
 use crate::monnam::{mon_nam, monnam_cap, MonsterView};
-use crate::{capitalize_first, Messages, MonGender, MonHand};
+use crate::{capitalize_first, Messages, MonGender, MonHand, Sense};
 
 mod hurtle;
 
@@ -421,11 +421,14 @@ impl Messages {
     }
 
     /// C `return_from_mtoss` (mthrowu.c:910).
-    pub fn hear_land_near(mon: &MonsterView, locale: Locale) -> String {
+    /// `dreams` is C `Unaware`, the dream form of `You_hear`; C passes
+    /// `Something`, capital.
+    pub fn hear_land_near(dreams: bool, mon: &MonsterView, locale: Locale) -> String {
+        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
         let who = mon_nam(mon, locale);
         match locale {
-            Locale::En => format!("You hear something land near {who}."),
-            Locale::Uk => format!("Ви чуєте, як щось падає біля {who}."),
+            Locale::En => format!("{you} Something land near {who}."),
+            Locale::Uk => format!("{you}, як щось падає біля {who}."),
         }
     }
 
@@ -445,17 +448,21 @@ impl Messages {
     }
 
     /// C `return_from_mtoss` (mthrowu.c:919).
-    pub fn hear_thud(mon: &MonsterView, locale: Locale) -> String {
+    /// `dreams` is C `Unaware`, the dream form of `You_hear`.
+    pub fn hear_thud(dreams: bool, mon: &MonsterView, locale: Locale) -> String {
+        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
         let who = mon_nam(mon, locale);
         match locale {
-            Locale::En => format!("You hear something hit {who} with a thud!"),
-            Locale::Uk => format!("Ви чуєте, як щось глухо б'є {who}!"),
+            Locale::En => format!("{you} something hit {who} with a thud!"),
+            Locale::Uk => format!("{you}, як щось глухо б'є {who}!"),
         }
     }
 
     /// C `return_from_mtoss` (mthrowu.c:930).
-    pub fn hear_loud_snap(locale: Locale) -> &'static str {
-        pick(locale, "You hear a loud snap!", "Ви чуєте гучний тріск!")
+    /// `dreams` is C `Unaware`, the dream form of `You_hear`.
+    pub fn hear_loud_snap(dreams: bool, locale: Locale) -> String {
+        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
+        format!("{you} {}!", pick(locale, "a loud snap", "гучний тріск"))
     }
 
     /// C `spitmm` (mthrowu.c:1023).
@@ -468,12 +475,11 @@ impl Messages {
     }
 
     /// C `spitmm` (mthrowu.c:1027).
-    pub fn hear_dry_rattle(locale: Locale) -> &'static str {
-        pick(
-            locale,
-            "You hear a dry rattle nearby.",
-            "Ви чуєте поблизу сухе хрипіння.",
-        )
+    /// `dreams` is C `Unaware`, the dream form of `You_hear`.
+    pub fn hear_dry_rattle(dreams: bool, locale: Locale) -> String {
+        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
+        let what = pick(locale, "a dry rattle nearby", "поблизу сухе хрипіння");
+        format!("{you} {what}.")
     }
 
     /// C `spitmm` (mthrowu.c:1052).

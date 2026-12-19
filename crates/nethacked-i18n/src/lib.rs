@@ -714,10 +714,12 @@ impl Messages {
     }
 
     /// C `mon.c:3710`: killing a tame pet.
-    pub fn distant_thunder(locale: Locale) -> &'static str {
+    /// `dreams` is C `Unaware`, the dream form of `You_hear`.
+    pub fn distant_thunder(dreams: bool, locale: Locale) -> String {
+        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
         match locale {
-            Locale::En => "You hear the rumble of distant thunder...",
-            Locale::Uk => "Ви чуєте гуркіт далекого грому...",
+            Locale::En => format!("{you} the rumble of distant thunder..."),
+            Locale::Uk => format!("{you} гуркіт далекого грому..."),
         }
     }
 
@@ -2272,7 +2274,7 @@ mod tests {
             "Це була погана ідея..."
         );
         assert_eq!(
-            Messages::distant_thunder(Locale::Uk),
+            Messages::distant_thunder(false, Locale::Uk),
             "Ви чуєте гуркіт далекого грому..."
         );
     }

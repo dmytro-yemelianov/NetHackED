@@ -43,8 +43,11 @@ impl SimulationWorld {
             }
         } else {
             // it didn't make it back to thrower's location
-            if !self.deaf() {
-                say(events, Messages::hear_loud_snap(self.locale));
+            if self.you_hear().is_some() {
+                say(
+                    events,
+                    &Messages::hear_loud_snap(self.unaware(), self.locale),
+                );
             }
             notcaught = true;
         }
@@ -116,8 +119,8 @@ impl SimulationWorld {
                 Messages::flies_back_hitting(&flies, &view, g, self.locale)
             }
             (false, _) if self.deaf() => return,
-            (false, false) => Messages::hear_land_near(&view, self.locale),
-            (false, true) => Messages::hear_thud(&view, self.locale),
+            (false, false) => Messages::hear_land_near(self.unaware(), &view, self.locale),
+            (false, true) => Messages::hear_thud(self.unaware(), &view, self.locale),
         };
         say(events, &line);
     }

@@ -82,14 +82,18 @@ impl SimulationWorld {
                 skip.in_skip = true;
                 // Yname2 or yname (zap.c:3949-3953) name it, blind or not
                 self.observe_for_name(obj);
+                let blind = self.blind();
                 let line = Messages::rock_skips(
                     name.obj(),
                     name.whose(),
                     skip.count > 0,
-                    self.blind(),
+                    blind,
+                    self.unaware(),
                     self.locale,
                 );
-                say(events, &line);
+                if !blind || self.you_hear().is_some() {
+                    say(events, &line);
+                }
                 skip.count += 1;
             } else if skip.start > skip.end + 1 {
                 skip.start -= 1;

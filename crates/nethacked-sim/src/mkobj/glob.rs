@@ -165,7 +165,12 @@ impl SimulationWorld {
         // the player will know something happened inside his own inventory
         if !((!self.blind() && visible) || inpack) {
             // not modelled: Soundeffect(se_faint_sloshing) (sound)
-            say(events, Messages::faint_sloshing(self.locale));
+            if self.you_hear().is_some() {
+                say(
+                    events,
+                    &Messages::faint_sloshing(self.unaware(), self.locale),
+                );
+            }
         } else if self.hallucination() {
             if onfloor {
                 say(events, Messages::floor_melting(self.locale));

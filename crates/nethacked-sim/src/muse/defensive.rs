@@ -180,7 +180,7 @@ impl SimulationWorld {
             say(events, &Messages::mon_plays(&view, &bugle, self.locale));
         } else if !self.deaf() {
             // not modelled: Soundeffect (M8)
-            let dreams = self.unconscious();
+            let dreams = self.unaware(); // You_hear's dream form
             say(events, &Messages::you_hear_reveille(dreams, self.locale));
         }
         self.awaken_soldiers(Some(u.mon), events);

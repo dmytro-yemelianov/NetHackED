@@ -206,11 +206,12 @@ impl SimulationWorld {
         self.moveloop.usleep = true;
     }
 
-    /// C `Unaware`: helpless and unconscious (asleep or fainted).
-    // C: hack.c unconscious; eat.c is_fainted
+    /// C `Unaware` (youprop.h:399): helpless and unconscious (asleep, or
+    /// coming to as nomovemsg tells) or fainted.
+    // C: trap.c unconscious; eat.c is_fainted
     pub(crate) fn unaware(&self) -> bool {
-        let ml = &self.moveloop;
-        self.hero.afflictions.transient.helpless > 0 && (ml.usleep || ml.fainted)
+        let fainted = self.hero.afflictions.transient.helpless > 0 && self.moveloop.fainted;
+        self.unconscious() || fainted
     }
 
     /// C `nh_timeout()` (timeout.c) for the hero's transient afflictions,
