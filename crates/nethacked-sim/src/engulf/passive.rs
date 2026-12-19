@@ -286,7 +286,8 @@ impl SimulationWorld {
                 let whom = self.mon_nam(&self.arena.actors[mon]);
                 say(events, &Messages::frozen_by(Some(&whom), self.locale));
                 self.nomul_wake(tmp as u32, true);
-                // not modelled: dynamic_multi_reason(mon, "frozen", FALSE)
+                // set gm.multi_reason; 3.6.x used "frozen by a monster"
+                self.dynamic_multi_reason(mon, "frozen", false);
                 self.exercise(Attr::Dex, false, events);
             }
             DamageType::Cold if near => self.passive_chills(mon, tmp, events),
@@ -346,7 +347,6 @@ impl SimulationWorld {
 
     /// C `passive`'s floating eye: one that sees freezes the hero who sees
     /// it, unless her reflection, hallucination or free action helps.
-    // not modelled: dynamic_multi_reason(mon, "frozen", TRUE)
     // C: part of uhitm.c passive
     fn passive_eye(&mut self, mon: ActorId, tmp: i32, events: &mut Vec<GameEvent>) {
         if !self.canseemon(&self.arena.actors[mon]) {
@@ -376,6 +376,8 @@ impl SimulationWorld {
             say(events, &Messages::frozen_by_gaze(&view, false, self.locale));
             let long = !(self.acurr(Attr::Wis) > 12 || self.rn2(4) != 0);
             self.nomul_wake(if long { 127 } else { tmp as u32 }, true);
+            // set gm.multi_reason; 3.6.x used "frozen by a monster's gaze"
+            self.dynamic_multi_reason(mon, "frozen", true);
         }
     }
 

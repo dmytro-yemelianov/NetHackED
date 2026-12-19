@@ -105,6 +105,8 @@ fn paralyze_for_four_plus_level() {
     let (_, said) = cast(&mut w, mon, (true, true), tape);
     assert_eq!(said[1], "You are frozen in place!");
     assert_eq!((w.hero.afflictions.transient.helpless, hp(&w)), (14, 186));
+    // mcastu.c:765
+    assert_eq!(w.multi_reason(), Some("paralyzed by a monster"));
 }
 
 /// F48, C mcast_paralyze (mcastu.c:750-755): free action stiffens her for
