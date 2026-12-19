@@ -92,5 +92,5 @@ fn the_not_affected_line_is_ukrainian() {
         line.starts_with("Ваш ") && line.ends_with(" від окиснення."),
         "{line}"
     );
-    assert!(!has_latin(line.split(" ").next_back().unwrap()));
+    assert!(!has_latin(line.split(' ').next_back().unwrap()));
 }
