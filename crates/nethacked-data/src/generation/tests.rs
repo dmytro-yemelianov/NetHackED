@@ -100,6 +100,20 @@ fn a_class_goes_from_the_weakest_to_the_strongest() {
         let hard: Vec<u32> = order.iter().map(|m| rs.monsters[*m].difficulty).collect();
         assert!(!order.is_empty() && hard.is_sorted(), "{class}: {hard:?}");
     }
+    // equal difficulties in the order the oracle's qsort leaves them
+    // (makemon.c:1824), not the order of the index
+    let named = |class| -> Vec<String> {
+        let order = mongen_order(&rs, class);
+        order.iter().map(|m| rs.monsters[*m].name.clone()).collect()
+    };
+    let golems = named('\'');
+    assert_eq!(
+        golems[..4],
+        ["paper golem", "straw golem", "gold golem", "rope golem"]
+    );
+    assert_eq!(named('&')[..2], ["djinni", "incubus"]); // the amorous demon
+    let riders = &named('&')[18..21];
+    assert_eq!(riders, ["Famine", "Death", "Pestilence"]);
     assert_eq!(mclass_maxf(&rs, '@'), 3); // the nurse
     assert_eq!(
         mclass_maxf(&rs, ';'),
