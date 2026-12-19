@@ -12,6 +12,7 @@ mod body;
 mod elements;
 mod engulf;
 mod phys;
+pub mod shared;
 mod theft;
 mod touch;
 mod were;
