@@ -11,7 +11,7 @@ use serde_json::Value;
 pub type Fields = BTreeMap<String, Value>;
 
 /// One state line: `tag`, the leading bare words and numbers, the fields.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct StateLine {
     pub tag: String,
     pub words: Vec<String>,

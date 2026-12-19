@@ -1,7 +1,7 @@
 ; hit-were: a werejackal bites (AD_WERE)
 @want ^call hitmu
 @state
-@calls mattacku hitmu
+@calls mattacku hitmu erode_obj destroy_items
 @cap 300
 @timeout 60
 setup

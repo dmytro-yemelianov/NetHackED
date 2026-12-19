@@ -683,12 +683,22 @@ mhitm_knockback dobuzz zhitm zhitu explode m_throw thitu ohitmon steal doseduce
 castmu find_defensive use_defensive find_offensive use_offensive find_misc use_misc
 tactics cutworm worm_move erode_obj destroy_items resist` (`scripts/oracle/orcattack.h`).
 A call is `call <fn> <m_id|-> <args>`, `ret <fn> <result>`. `<m_id>` is the monster that
-acts (the hero is `hero` in an argument, never an id); a function with no monster has `-`.
-The arguments are `key=value`: an attack as `aatyp adtyp damn damd`, an object as
+acts; a function with no monster has `-`. The hero in an argument (`magr=`, `mdef=`,
+`who=`) is **0** (`ORC_WHO`, C's `&gy.youmonst`), never the word `hero`; the loader maps it
+(`CallArgs::actor`: 0 is the player, any other number an `m_id`). The arguments are `key=value`;
+a text is in double quotes (`fltxt="blast of fire"`, `name="falling rock"`) and the loader
+reads it with its spaces. The rest are: an attack as `aatyp adtyp damn damd`, an object as
 its `o_id` (and `otyp`). The `ret` of `zhitm` adds `ootmp=<o_id>`, that of `mhitm_knockback`
 `hitflags=<n>` (after the call), that of the `use_*` and `find_offensive/misc`
 `defensive=` or `offensive=` or `misc=` (`o_id` of the chosen item), and that of `find_defensive`
-`defensive= has_defense=`.
+`defensive= has_defense=`. `replay_calls` gives the adapter the whole `ret` line
+(`CallArgs::ret`, `ret_int`); an adapter that fills `CallOutcome::results` has those fields
+compared with C's, one that leaves it empty has them named in the report's `skipped` as `ret.<field>`.
+
+**`timers`.** In a trace of O7's kind (its `hero` line has `uhppeak`) the kit writes `timers`
+for every object that has one, so a missing key means C has none and a timer the engine alone
+has is reported. The traces recorded before O7 keep the old rule: a missing key is not compared
+(`objects::timers_recorded`).
 
 **`mhitm/mhitm.rows`** (scenario `mhitm`, the hero at (8,5) in an empty room): the
 driver calls every `mhitm_ad_*` handler of uhitm.c (39), and for each the three branches
@@ -704,8 +714,9 @@ that changed, `mhm damage= hitflags= done= permdmg= specialdmg= dieroll=` (the
 `struct mhitm_data` after the call), `cleanup`, the lines of the removal (`mongone`, the
 hero as before) and `end`. `damage` is 4 and `dieroll` 10 before the call. Not staged:
 a polymorphed hero, a cancelled attacker (`mcan`), a defender's armor beyond the cloak,
-an attack with a weapon, the hero's pack after a row (rust and the like stay: the next row's
-`hero` line carries it). The rows run with wizard mode off (`flags.debug`): it makes
+an attack with a weapon. What a call changes in the hero's pack or on the floor (rust, a stolen
+item, a statue) stays: the kit's lines are deltas, and the loader applies each row's lines to the
+running state, so the next row starts from them (the hero in the next row is staged by its own lines). The rows run with wizard mode off (`flags.debug`): it makes
 `tele()` ask where the hero goes. The hero has life saving as an amulet's, so that `AD_DETH`
 does not end the game. `AD_TLPT` on the hero (`mvh`) therefore teleports her; the table
 puts her back.
@@ -715,14 +726,14 @@ subject.
 
 | Trace | Covers | Calls recorded |
 |---|---|---|
-| `hit-phys rust corr dcay fire drst drli ston slee plys sgld stck slim ench legs heal were` | one species per damage type next to the hero (giant ant, gray ooze, black pudding, brown pudding, fire ant, killer bee, vampire, chickatrice, homunculus, gelatinous cube, leprechaun with gold, large mimic, green slime, disenchanter, xan, nurse, werejackal) | mattacku hitmu |
-| `mm-phys fire drst ston rust` | a tame jackal (60 hit points) fights a giant ant, a fire ant, a killer bee, a chickatrice, a gray ooze | mattackm mdamagem mhitm_knockback |
-| `ray-fire cold elec sleep acid poison` | the dragon of that colour breathes along row 5, five squares away | dobuzz zhitu |
-| `boom-gas` | the hero hits a gas spore, which explodes | explode |
-| `boom-light`, `boom-sphere` | a yellow light and a flaming sphere explode at the hero | mattacku hitmu explode |
+| `hit-phys rust corr dcay fire drst drli ston slee plys sgld stck slim ench legs heal were` | one species per damage type next to the hero (giant ant, gray ooze, black pudding, brown pudding, fire ant, killer bee, wraith, chickatrice, homunculus, gelatinous cube, leprechaun with gold, large mimic, green slime, disenchanter, xan, nurse, werejackal); `hit-drli`'s wraith drains a level-8 hero (`#levelchange`; a vampire starts as a bat, a shapeshifter, whose bites are AD_PHYS and AD_DRST); `hit-dcay` holds the rot of the small shield | mattacku hitmu erode_obj destroy_items |
+| `mm-phys fire drst ston rust` | a tame jackal (60 hit points) next to a giant ant, a fire ant, a killer bee, a chickatrice, a gray ooze. `mm-fire`, `mm-drst` and `mm-ston` have the hero wear a ring of conflict, so the named monster attacks the jackal: each holds `mdamagem` calls of its damage type (AD_FIRE 2, AD_DRST 7, AD_STON 18) with the jackal as `mdef`, and `mm-ston`'s jackal sleeps so that it does not touch the chickatrice first (`@want` requires the call). The others: the jackal's attack on it | mattackm mdamagem mhitm_knockback |
+| `ray-fire cold elec sleep acid poison` | the dragon of that colour breathes along row 5, five squares away | dobuzz zhitu erode_obj destroy_items |
+| `boom-gas` | the hero hits a gas spore, which explodes | explode erode_obj destroy_items |
+| `boom-light`, `boom-sphere` | a yellow light and a flaming sphere explode at the hero | mattacku hitmu explode erode_obj destroy_items |
 | `throw-dart`, `throw-dagger`, `throw-arrow` | a gnome lord with darts, a hill orc with daggers, a Woodland-elf with a bow throw or shoot along row 5 | m_throw thitu |
 | `steal-nymph`, `steal-monkey`, `steal-seduce` | a wood nymph and a monkey steal; an incubus seduces (`doseduce`) | mattacku steal doseduce |
-| `worm-cut` | the hero cuts a long worm with a sword; the tail (`wtail`) is in the state | cutworm worm_move mattacku |
+| `worm-cut` | the hero wields a +0 long sword (`e`: `cuttier=1`) and hits the tail squares north and north-east of her: `cutworm` calls past the head, the cut chance (`rnd(20)`), the cut tail; the tail (`wtail`) is in the state | cutworm worm_move mattacku |
 | `corpse-timer` | the hero kills a jackal; its corpse has `timers` (F135) | mattacku |
 
 Not recorded: `hit-tlpt` (a quantum mechanic teleports the hero: C in wizard mode asks where,

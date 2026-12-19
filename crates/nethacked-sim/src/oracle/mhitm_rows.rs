@@ -222,7 +222,12 @@ fn parse_rows(text: &str) -> Result<Vec<MhitmRow>, String> {
             _ => {
                 let line = StateLine::parse(tag, rest).map_err(at)?;
                 match (&part, row.as_mut()) {
-                    (Part::Call, Some(r)) => r.changed.push(line),
+                    (Part::Call, Some(r)) => {
+                        // The kit's lines are deltas against what it wrote
+                        // last: the next row starts from them (GR9-14).
+                        l.apply(&line);
+                        r.changed.push(line);
+                    }
                     _ => l.apply(&line),
                 }
             }
@@ -247,6 +252,7 @@ pub fn replay_mhitm<F>(row: &MhitmRow, mut f: F) -> CallReport
 where
     F: FnMut(&mut SimulationWorld, &MhitmRow) -> (MhitmData, Vec<GameEvent>),
 {
+    super::objects::set_timers_recorded(true);
     let mut expected = row.before.clone();
     let mut touched = Touched::default();
     for line in &row.changed {
@@ -269,6 +275,7 @@ where
         msgs: row.msgs.clone(),
         poss: Vec::new(),
         touched,
+        ret: StateLine::default(),
     };
     let mut report = CallReport {
         function: name,

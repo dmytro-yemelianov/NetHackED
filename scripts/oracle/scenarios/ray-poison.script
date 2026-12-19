@@ -1,7 +1,7 @@
 ; ray-poison: a green dragon breathes poison gas
 @want ^call dobuzz
 @state
-@calls dobuzz zhitu
+@calls dobuzz zhitu erode_obj destroy_items
 @cap 400
 @timeout 60
 setup

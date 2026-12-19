@@ -30,7 +30,7 @@
 # end-In: 9
 # end-Wi: 9
 # end-Ch: 7
-# end-hp: 1642
+# end-hp: 1308
 # end-hpmax: 2000
 # end-pw: 2
 # end-pwmax: 2
@@ -38,7 +38,7 @@
 # end-exp: 0
 # end-dlvl: 1
 # end-nutrition: 900
-# end-moves: 13
+# end-moves: 42
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
@@ -69,10 +69,12 @@ level floor
 mon 52 mnum=151 species=151 cham=-1 x=14 y=5 mux=0 muy=0 mhp=89 mhpmax=89 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=6 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
 hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=54 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=61 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":47,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":50,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 151 born=1 died=0 flags=0
+cmd key m
 cmd key s
 rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(91)=34 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
@@ -92,7 +94,7 @@ sq 9 5 region={"gas":1,"glyph":4091,"ttl":4}
 sq 10 5 region={"gas":1,"glyph":4091,"ttl":4}
 sq 11 5 region={"gas":1,"glyph":4091,"ttl":6}
 sq 12 5 region={"gas":1,"glyph":4091,"ttl":4}
-call zhitu - type=-26 nd=4 fltxt=blast of poison gas sx=8 sy=5
+call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=8 @poisoned attrib.c:362
 rng rn2(10)=3 @poisoned attrib.c:388
 hero hp=1991
@@ -112,6 +114,7 @@ msg You cough and spit blood!
 rng rnd(8)=1 @inside_gas_cloud region.c:1122
 rng rn2(100)=3 @regen_hp allmain.c:662
 rng rn2(91)=48 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(2)=1 @linedup mthrowu.c:1369
@@ -134,7 +137,7 @@ rng rn2(3)=1 @create_gas_cloud region.c:1303
 rng rn2(3)=0 @create_gas_cloud region.c:1303
 rng rn2(20)=13 @zap_hit zap.c:4710
 msg The blast of poison gas hits you!
-call zhitu - type=-26 nd=4 fltxt=blast of poison gas sx=8 sy=5
+call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=7 @poisoned attrib.c:362
 rng rn2(10)=0 @poisoned attrib.c:388
 hero hp=1980
@@ -147,7 +150,7 @@ rng rn2(3)=0 @create_gas_cloud region.c:1303
 rng rn2(20)=16 @zap_hit zap.c:4710
 msg The blast of poison gas hits you!
 sq 6 5 region={"gas":1,"glyph":4091,"ttl":5}
-call zhitu - type=-26 nd=4 fltxt=blast of poison gas sx=8 sy=5
+call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=7 @poisoned attrib.c:362
 rng rn2(10)=0 @poisoned attrib.c:388
 hero hp=1974
@@ -170,6 +173,7 @@ msg You cough and spit blood!
 rng rnd(8)=1 @inside_gas_cloud region.c:1122
 rng rn2(100)=63 @regen_hp allmain.c:662
 rng rn2(91)=78 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(2)=0 @linedup mthrowu.c:1369
@@ -192,7 +196,7 @@ rng rn2(3)=2 @create_gas_cloud region.c:1303
 rng rn2(3)=0 @create_gas_cloud region.c:1303
 rng rn2(20)=1 @zap_hit zap.c:4710
 msg The blast of poison gas hits you!
-call zhitu - type=-26 nd=4 fltxt=blast of poison gas sx=8 sy=5
+call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=7 @poisoned attrib.c:362
 rng rn2(10)=5 @poisoned attrib.c:388
 hero hp=1935
@@ -204,7 +208,7 @@ rng rn2(3)=1 @create_gas_cloud region.c:1303
 rng rn2(3)=2 @create_gas_cloud region.c:1303
 rng rn2(20)=2 @zap_hit zap.c:4710
 msg The blast of poison gas hits you!
-call zhitu - type=-26 nd=4 fltxt=blast of poison gas sx=8 sy=5
+call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=2 @poisoned attrib.c:362
 rng d(2,2)=2 @poisoned attrib.c:395
 msg Your muscles won't obey you!
@@ -234,6 +238,7 @@ msg You cough and spit blood!
 rng rnd(8)=3 @inside_gas_cloud region.c:1122
 rng rn2(100)=7 @regen_hp allmain.c:662
 rng rn2(85)=66 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
@@ -256,6 +261,7 @@ msg You cough and spit blood!
 rng rnd(8)=1 @inside_gas_cloud region.c:1122
 rng rn2(100)=20 @regen_hp allmain.c:662
 rng rn2(85)=24 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
@@ -278,6 +284,7 @@ msg You cough and spit blood!
 rng rnd(8)=2 @inside_gas_cloud region.c:1122
 rng rn2(100)=97 @regen_hp allmain.c:662
 rng rn2(85)=49 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(2)=1 @linedup mthrowu.c:1369
@@ -305,6 +312,7 @@ msg You cough and spit blood!
 rng rnd(8)=6 @inside_gas_cloud region.c:1122
 rng rn2(100)=70 @regen_hp allmain.c:662
 rng rn2(85)=24 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(2)=1 @linedup mthrowu.c:1369
@@ -329,6 +337,7 @@ rng rnd(8)=3 @inside_gas_cloud region.c:1122
 msg The gas cloud around you dissipates.
 rng rn2(100)=92 @regen_hp allmain.c:662
 rng rn2(85)=40 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(19)=15 @exercise attrib.c:509
 msg You feel an unseen monster!
@@ -363,6 +372,7 @@ rng rn2(100)=43 @regen_hp allmain.c:662
 rng rn2(19)=16 @exercise attrib.c:509
 rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(85)=34 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(2)=0 @linedup mthrowu.c:1369
@@ -382,6 +392,7 @@ rng rnd(4)=2 @inside_gas_cloud region.c:1122
 msg You sense some gas clouds dissipate.
 rng rn2(100)=63 @regen_hp allmain.c:662
 rng rn2(85)=3 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(19)=3 @exercise attrib.c:509
 msg You feel an unseen monster!
@@ -415,6 +426,7 @@ msg You sense some gas clouds dissipate.
 rng rn2(100)=20 @regen_hp allmain.c:662
 rng rn2(85)=0 @moveloop_core allmain.c:360
 rng rnd(3)=2 @moveloop_core allmain.c:361
+cmd key m
 cmd key s
 rng rn2(19)=12 @exercise attrib.c:509
 msg You feel an unseen monster!
@@ -425,32 +437,475 @@ msg The gas cloud around you dissipates.
 rng rn2(100)=29 @regen_hp allmain.c:662
 rng rn2(85)=62 @moveloop_core allmain.c:360
 rng rn2(31)=24 @moveloop_core allmain.c:415
+cmd key m
 cmd key s
-msg You already found a monster.  Use 'm' prefix to force another search.
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=8 @mattacku mhitu.c:807
+rng d(3,8)=13 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=14 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=5 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(2)=0 @mhitm_knockback uhitm.c:5374
+rng rn2(2)=0 @mhitm_knockback uhitm.c:5374
+msg The green dragon knocks you backward with a powerful strike!
+msg Ouch!
+rng rnd(3)=3 @hurtle_step dothrow.c:835
+rng rn2(4)=2 @mhitm_knockback uhitm.c:5397
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=31 @regen_hp allmain.c:662
+rng rn2(85)=22 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=3 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(85)=24 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(85)=40 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(21)=15 @mattacku mhitu.c:807
+rng d(3,8)=14 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=3 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=17 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(85)=45 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=16 @mattacku mhitu.c:807
+rng d(3,8)=12 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=1 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=23 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(85)=52 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(21)=15 @mattacku mhitu.c:807
+rng d(3,8)=17 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=13 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=21 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(85)=46 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=19 @mattacku mhitu.c:807
+rng d(3,8)=15 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=8 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=10 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(19)=4 @exercise attrib.c:509
+rng rn2(85)=49 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=41 @regen_hp allmain.c:662
+rng rn2(85)=78 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(21)=18 @mattacku mhitu.c:807
+rng d(3,8)=17 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=15 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=1 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=92 @regen_hp allmain.c:662
+rng rn2(85)=16 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=81 @regen_hp allmain.c:662
+rng rn2(85)=37 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=31 @regen_hp allmain.c:662
+rng rn2(85)=74 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(21)=11 @mattacku mhitu.c:807
+rng d(3,8)=9 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=6 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=2 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(85)=33 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(21)=2 @mattacku mhitu.c:807
+rng d(3,8)=21 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=14 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=1 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(85)=36 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(21)=4 @mattacku mhitu.c:807
+rng d(3,8)=18 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=14 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=13 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=23 @regen_hp allmain.c:662
+rng rn2(85)=70 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=13 @mattacku mhitu.c:807
+rng d(3,8)=15 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=1 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=10 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(85)=44 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(85)=53 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:662
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(85)=77 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=15 @mattacku mhitu.c:807
+rng d(3,8)=14 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=18 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=13 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(85)=44 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=14 @mattacku mhitu.c:807
+rng d(3,8)=13 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=18 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=15 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(85)=3 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(21)=11 @mattacku mhitu.c:807
+rng d(3,8)=13 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=9 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=3 @mattacku mhitu.c:807
+rng d(1,4)=3 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(85)=30 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(85)=46 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(85)=29 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(21)=21 @mattacku mhitu.c:807
+rng d(3,8)=14 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=12 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(85)=54 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(21)=12 @mattacku mhitu.c:807
+rng d(3,8)=7 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=8 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=11 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(85)=41 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=94 @regen_hp allmain.c:662
+rng rn2(85)=73 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(21)=6 @mattacku mhitu.c:807
+rng d(3,8)=11 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=16 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(85)=40 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=8 @mattacku mhitu.c:807
+rng d(3,8)=16 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=21 @mattacku mhitu.c:807
+rng d(1,4)=2 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=21 @mattacku mhitu.c:807
+rng d(1,4)=4 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(85)=81 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(85)=76 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(21)=17 @mattacku mhitu.c:807
+rng d(3,8)=9 @hitmu mhitu.c:1188
+msg The green dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=16 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=5 @mattacku mhitu.c:807
+rng d(1,4)=1 @hitmu mhitu.c:1188
+msg The green dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(85)=78 @moveloop_core allmain.c:360

@@ -51,6 +51,10 @@ pub(super) fn finish_call<F>(
     let diffs = match run {
         Err(payload) => vec![unwound(payload)],
         Ok(out) => {
+            if out.results.is_empty() {
+                let names = c.ret.fields.keys().map(|k| format!("ret.{k}"));
+                report.skipped.extend(names);
+            }
             let mut d = compare_outcome(&out, &world, &c, ret.as_deref(), left);
             d.extend(compare_state(&world, l, &c.touched));
             d
@@ -136,6 +140,7 @@ fn compare_outcome(
             format!("C {:?}, Rust {rust_msgs:?}", c.msgs),
         ));
     }
+    d.extend(ret_fields(out, c));
     d.extend(out.extra.iter().cloned());
     if let Some(poss) = &out.poss {
         if *poss != c.poss {
@@ -378,4 +383,24 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
         }
     }
     out
+}
+
+/// The result fields of C's `ret` line against what the adapter computed.
+/// An adapter that computes none leaves them unchecked (`skipped` names them).
+fn ret_fields(out: &CallOutcome, c: &Capture) -> Vec<Diff> {
+    if out.results.is_empty() {
+        return Vec::new();
+    }
+    let mut d = Vec::new();
+    for (k, v) in &c.ret.fields {
+        let want = v.as_i64();
+        match out.results.get(k) {
+            Some(got) if Some(*got) == want => {}
+            got => d.push(diff(
+                DiffKind::Return,
+                format!("ret {k}: C {v}, Rust {got:?}"),
+            )),
+        }
+    }
+    d
 }

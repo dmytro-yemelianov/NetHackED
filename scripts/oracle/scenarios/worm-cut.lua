@@ -1,4 +1,4 @@
--- worm-cut: the hero cuts a long worm with her sword (cutworm, worm_move)
+-- worm-cut: the hero wields a long sword (invlet e) and hits the long worm's tail (cutworm, worm_move)
 nh.debug_flags({ mongen = true, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip", "nomongen");
@@ -18,3 +18,4 @@ for k, v in pairs(nh.stairways()) do des.terrain(v.x, v.y, "."); end
 u.uhp = 2000; u.uhpmax = 2000;
 des.monster({ id = "long worm", x = 9, y = 5, peaceful = 0, asleep = 0 });
 u.uhp = 2000;
+u.giveobj(obj.new("uncursed +0 long sword"));

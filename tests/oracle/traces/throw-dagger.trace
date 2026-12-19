@@ -30,7 +30,7 @@
 # end-In: 7
 # end-Wi: 9
 # end-Ch: 12
-# end-hp: 1997
+# end-hp: 1930
 # end-hpmax: 2000
 # end-pw: 2
 # end-pwmax: 2
@@ -38,7 +38,7 @@
 # end-exp: 0
 # end-dlvl: 1
 # end-nutrition: 900
-# end-moves: 8
+# end-moves: 26
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
@@ -69,10 +69,12 @@ level floor
 mon 59 mnum=73 species=73 cham=-1 x=14 y=5 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 minvent=[{"o_id":63,"otyp":34,"quan":6,"spe":0,"corpsenm":-1,"owt":60,"age":1}]
 hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=64 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=27 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":52,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":54,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":56,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":57,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 73 born=1 died=0 flags=0
+cmd key m
 cmd key s
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=47 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
@@ -90,7 +92,7 @@ rng rn2(87)=55 @u_catch_thrown_obj mthrowu.c:541
 rng rnd(4)=1 @dmgval weapon.c:265
 mon 59 minvent=[{"o_id":63,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1}]
 hero ident=66
-call thitu - tlev=6 dam=1 obj=64 name=-
+call thitu - tlev=6 dam=1 obj=64 name="-"
 rng rnd(20)=13 @thitu mthrowu.c:106
 msg You are almost hit by a dagger.
 ret thitu 0
@@ -100,6 +102,7 @@ ret m_throw -
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=59 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(32)=13 @m_move monmove.c:1963
@@ -117,7 +120,7 @@ rng rn2(87)=38 @u_catch_thrown_obj mthrowu.c:541
 rng rnd(4)=1 @dmgval weapon.c:265
 mon 59 minvent=[{"o_id":63,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1}]
 hero ident=68
-call thitu - tlev=7 dam=1 obj=66 name=-
+call thitu - tlev=7 dam=1 obj=66 name="-"
 rng rnd(20)=1 @thitu mthrowu.c:106
 msg You are hit by a dagger.
 rng rn2(2)=0 @exercise attrib.c:509
@@ -129,6 +132,7 @@ rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=45 @regen_hp allmain.c:662
 rng rn2(79)=24 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(32)=15 @m_move monmove.c:1963
@@ -145,7 +149,7 @@ rng rn2(87)=22 @u_catch_thrown_obj mthrowu.c:541
 rng rnd(4)=2 @dmgval weapon.c:265
 mon 59 minvent=[{"o_id":63,"otyp":34,"quan":3,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1}]
 hero ident=70
-call thitu - tlev=8 dam=2 obj=68 name=-
+call thitu - tlev=8 dam=2 obj=68 name="-"
 rng rnd(20)=14 @thitu mthrowu.c:106
 msg You are almost hit by a dagger.
 ret thitu 0
@@ -156,6 +160,7 @@ rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=48 @regen_hp allmain.c:662
 rng rn2(79)=5 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(32)=19 @m_move monmove.c:1963
@@ -171,7 +176,7 @@ rng rn2(87)=57 @u_catch_thrown_obj mthrowu.c:541
 rng rnd(4)=2 @dmgval weapon.c:265
 mon 59 minvent=[{"o_id":63,"otyp":34,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1}]
 hero ident=71
-call thitu - tlev=9 dam=2 obj=70 name=-
+call thitu - tlev=9 dam=2 obj=70 name="-"
 rng rnd(20)=12 @thitu mthrowu.c:106
 msg You are hit by a dagger.
 rng rn2(2)=1 @exercise attrib.c:509
@@ -183,6 +188,7 @@ rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=75 @regen_hp allmain.c:662
 rng rn2(79)=64 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 msg The hill orc wields 2 daggers!
@@ -190,6 +196,7 @@ rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=76 @regen_hp allmain.c:662
 rng rn2(79)=53 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(32)=21 @m_move monmove.c:1963
@@ -198,22 +205,218 @@ rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=65 @regen_hp allmain.c:662
 rng rn2(79)=66 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
-msg You already found a monster.  Use 'm' prefix to force another search.
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=12 @mattacku mhitu.c:913
+rng d(1,6)=4 @hitmu mhitu.c:1188
+rng rnd(4)=4 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(79)=32 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:662
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(79)=19 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=15 @mattacku mhitu.c:913
+rng d(1,6)=4 @hitmu mhitu.c:1188
+rng rnd(4)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(79)=58 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(79)=64 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=12 @mattacku mhitu.c:913
+rng d(1,6)=4 @hitmu mhitu.c:1188
+rng rnd(4)=2 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(79)=56 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=17 @mattacku mhitu.c:913
+rng d(1,6)=3 @hitmu mhitu.c:1188
+rng rnd(4)=3 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:662
+rng rn2(79)=38 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=2 @mattacku mhitu.c:913
+rng d(1,6)=6 @hitmu mhitu.c:1188
+rng rnd(4)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:662
+rng rn2(79)=60 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=14 @mattacku mhitu.c:913
+rng d(1,6)=5 @hitmu mhitu.c:1188
+rng rnd(4)=2 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(79)=75 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=5 @mattacku mhitu.c:913
+rng d(1,6)=4 @hitmu mhitu.c:1188
+rng rnd(4)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(79)=29 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=11 @mattacku mhitu.c:913
+rng d(1,6)=5 @hitmu mhitu.c:1188
+rng rnd(4)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(79)=38 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=19 @mattacku mhitu.c:913
+msg The hill orc just misses!
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=10 @regen_hp allmain.c:662
+rng rn2(79)=18 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=16 @mattacku mhitu.c:913
+rng d(1,6)=4 @hitmu mhitu.c:1188
+rng rnd(4)=4 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(79)=15 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=20 @mattacku mhitu.c:913
+msg The hill orc misses!
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(79)=55 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=2 @mattacku mhitu.c:913
+rng d(1,6)=6 @hitmu mhitu.c:1188
+rng rnd(4)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(79)=20 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=18 @mattacku mhitu.c:913
+rng d(1,6)=2 @hitmu mhitu.c:1188
+rng rnd(4)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(79)=39 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(79)=78 @moveloop_core allmain.c:360
+rng rn2(31)=15 @moveloop_core allmain.c:415
+cmd key m
 cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The hill orc thrusts one of her daggers.
+rng rnd(20)=5 @mattacku mhitu.c:913
+rng d(1,6)=5 @hitmu mhitu.c:1188
+rng rnd(4)=1 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(79)=29 @moveloop_core allmain.c:360
+cmd key m
 cmd key s
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=78 @regen_hp allmain.c:662
+rng rn2(79)=43 @moveloop_core allmain.c:360
