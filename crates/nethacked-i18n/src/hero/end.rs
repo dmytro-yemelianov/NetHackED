@@ -1,5 +1,6 @@
 //! The end of the game (C end.c done, done_in_by, really_done; topten.c
 //! formatkiller): its lines and the killer names. Owned by the sim lane (M2).
+use crate::monnam::{monnam_cap, MonsterView};
 use crate::Messages;
 use nethacked_types::{BreathType, Locale};
 
@@ -43,6 +44,16 @@ impl Messages {
         match locale {
             Locale::En => "Unfortunately you are still genocided...",
             Locale::Uk => "На жаль, вас усе ще знищено геноцидом...",
+        }
+    }
+
+    /// C `savelife` (end.c:753): the monster that held the life-saved hero
+    /// lets her go.
+    pub fn savelife_releases_you(mon: &MonsterView, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} releases you."),
+            Locale::Uk => format!("{who} відпускає вас."),
         }
     }
 
