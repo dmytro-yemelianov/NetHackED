@@ -282,7 +282,7 @@ impl SimulationWorld {
             .flatten();
         let rules = std::sync::Arc::clone(&self.ruleset);
         let def = pm.map(|m| &rules.monsters[m]);
-        let Some(cc) = self.enexto_core(at, def, MmFlags::NONE) else {
+        let Some(cc) = self.enexto_maybe(at, def) else {
             return 0;
         };
         self.mzapwand(u.mon, obj, false, events);
@@ -321,8 +321,7 @@ impl SimulationWorld {
         for _ in 0..cnt {
             // `fish' potentially gives bias towards water locations; `pm' is
             // what to actually create (0 => random)
-            let Some(cc) = self.enexto_core(at, fish.map(|f| &rules.monsters[f]), MmFlags::NONE)
-            else {
+            let Some(cc) = self.enexto_maybe(at, fish.map(|f| &rules.monsters[f])) else {
                 break;
             };
             let made = self.makemon(pm, Some(cc), MmFlags::NONE, events);

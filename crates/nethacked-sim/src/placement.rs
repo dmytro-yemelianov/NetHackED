@@ -64,6 +64,18 @@ impl SimulationWorld {
         self.enexto_gpflags(center, mdat, MmFlags::NONE)
     }
 
+    /// [`Self::enexto`] of a `mdat` that may be none: C's null, which
+    /// `enexto_core` places as the hero's own species.
+    // C: teleport.c enexto
+    pub(crate) fn enexto_maybe(
+        &mut self,
+        center: Coord,
+        mdat: Option<&MonsterDef>,
+    ) -> Option<Coord> {
+        self.enexto_core(center, mdat, MmFlags::GP_CHECKSCARY)
+            .or_else(|| self.enexto_core(center, mdat, MmFlags::NONE))
+    }
+
     /// [`Self::enexto`] with more flags for `goodpos`.
     // C: teleport.c enexto_gpflags
     pub fn enexto_gpflags(
