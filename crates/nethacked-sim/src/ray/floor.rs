@@ -113,14 +113,13 @@ impl SimulationWorld {
     /// C `burn_floor_objects(x, y, give_feedback, u_caused)` (zap.c:4598):
     /// scrolls, spellbooks and globs of green slime on `at` burn, each one
     /// on `rn2(3)` 0; the number burned.
-    // not modelled: ignite_items, a candle or lamp the fire lights (M7);
-    // useupf's bill when the hero burned a shop's goods (M5c)
+    // not modelled: ignite_items, a candle or lamp the fire lights (M7)
     // C: zap.c burn_floor_objects
     pub(crate) fn burn_floor_objects(
         &mut self,
         at: Coord,
         give_feedback: bool,
-        _u_caused: bool,
+        u_caused: bool,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         let mut cnt = 0;
@@ -145,7 +144,10 @@ impl SimulationWorld {
             }
             // save name before potential delobj()
             let names = give_feedback.then(|| self.burnt_names(obj, at, scrquan));
-            if delquan < scrquan {
+            // useupf(), which charges, only if hero caused damage
+            if u_caused {
+                self.useupf(obj, delquan, events);
+            } else if delquan < scrquan {
                 self.arena.items[obj].quantity -= delquan;
                 self.set_own_weight(obj);
             } else {
@@ -159,6 +161,20 @@ impl SimulationWorld {
             }
         }
         cnt
+    }
+
+    /// C `useupf(obj, numused)`: `numused` of a floor stack are used up; a
+    /// stack with more is split first, so the rest keeps its object.
+    // not modelled: the shop's bill for its goods (addtobill, stolen_value,
+    // M5c); a polymorphed hero hidden under the stack hides again (M7)
+    // C: invent.c useupf
+    pub(crate) fn useupf(&mut self, obj: ItemId, numused: u32, events: &mut Vec<GameEvent>) {
+        let otmp = if self.arena.items[obj].quantity > numused {
+            self.splitobj(obj, numused)
+        } else {
+            obj
+        };
+        self.delobj(otmp, events);
     }
 
     /// `burn_floor_objects`'s names of one and of two of `obj` (zap.c:4625-4632).

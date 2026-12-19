@@ -295,3 +295,35 @@ fn an_unseeing_dragon_breathes_where_it_guesses() {
     assert!(path.iter().all(|(c, _)| c.x == 25), "{path:?}");
     assert!(!said(&events, "you"), "{:?}", lines(&events));
 }
+
+/// C zap.c burn_floor_objects (zap.c:4634-4641): the hero's fire burns part
+/// of a stack through invent.c useupf, which splits it first (mkobj.c
+/// splitobj, a `rnd(2)` of `next_ident`); the stack keeps its object.
+#[test]
+fn the_heros_fire_splits_a_stack_it_burns_in_part() {
+    let mut w = room();
+    let c = at(HERO.0 + 4, HERO.1);
+    let scrolls = walk::drop_at(&mut w, c, K::SCR_IDENTIFY);
+    w.arena.items[scrolls].quantity = 5;
+    let (o_id, ident) = (w.arena.items[scrolls].obj.o_id, w.ident);
+    let draw = |func: &str, arg: i64, result: i64| oracle::Draw {
+        func: func.into(),
+        args: vec![arg],
+        result,
+        site: String::new(),
+    };
+    // obj_resists, one rn2(3) a scroll (one burns), next_ident
+    let mut tape = vec![draw("rn2", 100, 99), draw("rn2", 3, 0)];
+    tape.extend((0..4).map(|_| draw("rn2", 3, 1)));
+    tape.push(draw("rnd", 2, 2));
+    w.attach_open_tape(tape);
+    let mut events = Vec::new();
+    let fiery = nethacked_data::attack_tables::EXPL_FIERY;
+    w.explode_as(c, 11, 10, 0, fiery, "", &mut events);
+    assert_eq!(w.tape_left(), 0, "{:?}", lines(&events));
+    assert_eq!(w.arena.items[scrolls].quantity, 4);
+    assert_eq!(w.arena.items[scrolls].obj.o_id, o_id);
+    // nextoid takes the first number at or past `ident` that prices as the
+    // stack, then next_ident adds the rnd(2)
+    assert!(w.ident >= ident + 2, "{} {ident}", w.ident);
+}
