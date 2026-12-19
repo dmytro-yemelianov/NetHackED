@@ -307,10 +307,9 @@ fn searching(w: &mut SimulationWorld) {
 fn a_theft_stops_the_occupation_first() {
     let mut w = world();
     let thief = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    let rec = w.arena.actors[thief].clone();
     searching(&mut w);
     let mut events = Vec::new();
-    w.steal_hero_item(&rec, thief, &mut events);
+    w.steal(thief, None, &mut events);
     assert_eq!(
         lines(&events).first().map(String::as_str),
         Some("You stop searching.")

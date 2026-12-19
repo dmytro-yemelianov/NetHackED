@@ -8,7 +8,7 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::mondata::{mindless, telepathic};
 use nethacked_data::{Material, MonsterSound, MonsterSpeciesId as M};
 use nethacked_i18n::{Locks, Messages};
-use nethacked_types::{AttackType, Buc, Coord, ItemClass};
+use nethacked_types::{AttackType, Buc, Coord};
 
 use crate::end::Killer;
 use crate::events::GameEvent;
@@ -261,12 +261,13 @@ impl SimulationWorld {
         0
     }
 
-    /// C `findgold(chain)`: the gold of the hero's pack or of a monster's.
-    // C: invent.c findgold
+    /// C `findgold(chain)`: the first gold piece of a monster's pack (the
+    /// hero's gold is the purse, `player_gold`).
+    // C: steal.c findgold
     pub(crate) fn findgold(&self, owner: ActorId) -> Option<ItemId> {
         let pack = self.minvent(owner).into_iter();
         pack.into_iter()
-            .find(|o| self.arena.items[*o].class == ItemClass::Coin)
+            .find(|o| self.otyp(*o) == Some(nethacked_data::ItemKindId::GOLD_PIECE))
     }
 
     /// C `leppie_stash(mon)`: an unseen leprechaun with gold on a room's floor

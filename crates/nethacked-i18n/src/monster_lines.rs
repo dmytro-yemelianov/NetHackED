@@ -2,12 +2,14 @@
 //! monster that comes into being, `gear` for what they wear and wield, `meal`
 //! for what they pick up and eat, `turn` for their turn, `pets` for pets,
 //! `fight` for monsters against monsters and for what the hero finds when she
-//! attacks or searches; `hit` for the helpers of the monsters' attacks (M5b).
+//! attacks or searches; `hit` for the helpers of the monsters' attacks (M5b),
+//! `grab` for thieves.
 
 mod create;
 mod death;
 mod fight;
 mod gear;
+mod grab;
 mod hit;
 mod meal;
 mod pets;
