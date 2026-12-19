@@ -75,12 +75,15 @@ impl SimulationWorld {
         if deadly {
             self.arena.items[otmp].obj.wishedfor = true;
         }
-        // not modelled: "slip" and "out of your reach", on the air level, in
-        // the water (M6) and inside a monster (M5b)
-        let away = self.no_floor_here();
+        // not modelled: "slip", on the air level and in the water (M6)
+        let inside = self.plight.uswallow;
+        let away = !inside && self.no_floor_here();
         let verb = Messages::wish_falls_verb(away, deadly, self.locale);
         let it = self.aobjnam_observe(otmp, Some(verb));
-        let oops = Messages::wish_falls(&it, away, deadly, self.locale);
+        let oops = match inside {
+            true => Messages::wish_out_of_reach(&it, self.locale),
+            false => Messages::wish_falls(&it, away, deadly, self.locale),
+        };
         self.hold_another_object(otmp, Some(oops), None, events);
         let notice = self.rn1(100, 50);
         self.divine_state.prayer_timeout += notice as u32;

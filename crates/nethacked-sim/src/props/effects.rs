@@ -178,8 +178,8 @@ impl SimulationWorld {
     /// unless blind or sensing herself.
     // C: display.h canspotself
     pub fn canspotself(&self) -> bool {
-        // not modelled: u.uswallow, u.uundetected (M5b, M7)
-        let canseeself = self.blind() || !self.invisible();
+        // not modelled: u.uundetected (M7)
+        let canseeself = self.blind() || self.plight.uswallow || !self.invisible();
         let senseself = self.unblind_telepat() || self.h_or_e(Prop::DetectMonsters);
         canseeself || senseself
     }

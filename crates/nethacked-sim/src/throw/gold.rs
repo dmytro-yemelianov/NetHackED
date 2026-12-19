@@ -65,7 +65,12 @@ impl SimulationWorld {
     // C: dothrow.c throw_gold
     fn throw_gold(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) {
         self.freeinv(obj);
-        // not modelled: u.uswallow, "The gold disappears into %s." (M5b)
+        if let Some(mon) = self.engulfer() {
+            let into = self.engulfer_entrails(mon);
+            say(events, &Messages::gold_disappears_into(&into, self.locale));
+            self.add_to_minv(mon, obj, events);
+            return;
+        }
         let mut shot = Shot::new(dir, self.hero_coord());
         if shot.dz < 0 {
             self.gold_falls_back(events);

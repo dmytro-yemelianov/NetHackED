@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 731 | 457 |
+| all | 5099 | 1661 | 734 | 460 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 142 | 91 |
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1620 | 233 | 53 | 28 |
-| items | 1303 | 541 | 259 | 143 |
+| items | 1303 | 541 | 259 | 144 |
 | levelgen | 586 | 122 | 9 | 5 |
-| monsters | 462 | 184 | 155 | 125 |
-| world | 648 | 322 | 83 | 45 |
+| monsters | 462 | 184 | 155 | 126 |
+| world | 648 | 322 | 86 | 46 |
 
 ## By file
 
@@ -42,11 +42,11 @@ Referenced is not the same as ported exactly.
 | date.c | interface | 2 | 0 | 0 | 0 |
 | dbridge.c | world | 28 | 8 | 0 | 0 |
 | decl.c | interface | 3 | 0 | 0 | 0 |
-| detect.c | world | 42 | 22 | 4 | 2 |
+| detect.c | world | 42 | 22 | 5 | 2 |
 | dig.c | world | 34 | 19 | 5 | 2 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
-| do.c | world | 44 | 33 | 13 | 8 |
+| do.c | world | 44 | 33 | 15 | 9 |
 | do_name.c | interface | 55 | 12 | 10 | 3 |
 | do_wear.c | items | 79 | 42 | 37 | 17 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
@@ -86,7 +86,7 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 2 | 0 |
 | mkobj.c | items | 99 | 23 | 16 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 1 | 1 |
-| mon.c | monsters | 129 | 47 | 41 | 36 |
+| mon.c | monsters | 129 | 47 | 41 | 37 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 13 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
@@ -103,7 +103,7 @@ Referenced is not the same as ported exactly.
 | objnam.c | items | 87 | 9 | 7 | 2 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
-| pickup.c | items | 66 | 32 | 12 | 9 |
+| pickup.c | items | 66 | 32 | 12 | 10 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 3 | 2 |
 | potion.c | items | 66 | 50 | 24 | 14 |

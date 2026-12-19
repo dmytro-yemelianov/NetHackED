@@ -8,13 +8,15 @@
 //! no "read" mark on engravings. A blind `:` passes no time here (C takes a
 //! move).
 
+use nethacked_arena::ActorId;
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_data::get_patron_deity;
-use nethacked_i18n::{t_explain, Messages};
+use nethacked_data::mondata::digests;
+use nethacked_i18n::{an, t_explain, Messages};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile};
 
-use crate::look::{floor_names, terrain_lookat, trap_lookat};
+use crate::look::{floor_names, self_lookat, terrain_lookat, trap_lookat};
 use crate::session::AgentSession;
 
 /// C `flags.pile_limit` default: from this many objects on, a step names none.
@@ -28,6 +30,9 @@ impl AgentSession {
     pub fn look_here(&mut self) -> Vec<String> {
         let here = self.player_coord();
         let w = self.world_mut();
+        if let Some(mon) = w.engulfer() {
+            return look_inside(w, mon);
+        }
         match here {
             Some(here) => look_here(w, here, 0),
             None => vec![Messages::no_objects_here(w.locale).into()],
@@ -101,6 +106,30 @@ fn look_here(w: &mut SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String
         lines.extend(floor_names(w, here));
         lines.extend(engraving);
     }
+    lines
+}
+
+/// C `look_here` of a hero inside an engulfer: what is lying in it, and the
+/// hero among its swallowed creatures (`display_minventory` with
+/// `INCLUDE_HERO`); its lines are messages.
+// C: invent.c look_here
+fn look_inside(w: &mut SimulationWorld, mon: ActorId) -> Vec<String> {
+    let (loc, blind) = (w.locale, hero_blind(w));
+    let into = w.engulfer_stomach_name(mon);
+    let mut lines = vec![Messages::look_around_inside(blind, &into, loc)];
+    let minvent = w.minvent(mon);
+    if minvent.is_empty() {
+        lines.push(no_objects_here(blind, loc).into());
+        return lines;
+    }
+    // not modelled: feel_cockatrice of each corpse in it, which the look
+    // cannot do as for the floor (M7); the class headings of
+    // display_minventory's menu (M7: the look gives lines, not a menu)
+    lines.push(Messages::engulfer_contents(&into, blind, loc));
+    lines.extend(minvent.iter().map(|&id| w.doname_observe(id)));
+    let ptr = w.ruleset.monster_for_actor(&w.arena.actors[mon]);
+    lines.push(Messages::swallowed_creatures(ptr.is_some_and(digests), loc).into());
+    lines.push(an(&self_lookat(w)));
     lines
 }
 

@@ -63,8 +63,8 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 }
 
 impl SimulationWorld {
-    /// Throw `obj` (out of the inventory) along `shot`. Not modelled: an
-    /// engulfer (`u.uswallow`, M5b), a steed's potion (M7), levitation's
+    /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
+    /// the hero is inside. Not modelled: a steed's potion (M7), levitation's
     /// `hurtle` (M6), iron bars, webs and shade_miss on the path (M5b),
     /// `flooreffects` (M6), a shopkeeper's catch and shop costs (M5c),
     /// `container_impact_dmg` and light sources (M7).
@@ -95,7 +95,12 @@ impl SimulationWorld {
         }
         shot.returning = tethered || wobj.otyp == Some(K::BOOMERANG);
         let mut mon = None;
-        if shot.dz != 0 {
+        if let Some(m) = self.engulfer() {
+            // not modelled: the heavy iron ball and its chain (M7)
+            mon = Some(m);
+            shot.bhitpos = self.arena.actors[m].coord;
+            shot.returning = tethered;
+        } else if shot.dz != 0 {
             self.throw_vertical(obj, wep_mask, twoweap, impaired, shot, events);
             return;
         } else if wobj.otyp == Some(K::BOOMERANG) {
@@ -113,16 +118,48 @@ impl SimulationWorld {
             let range = self.throw_range(&wobj, tethered, events);
             mon = self.bhit(obj, shot, range, events);
         }
-        // C throwit_mon_hit
-        if let Some(m) = mon {
-            if self.thitmonst(m, obj, shot, events) {
-                shot.thrown = None;
-            }
-        }
+        self.throwit_mon_hit(mon, obj, shot, events);
         if shot.thrown.is_none() {
+            return;
+        } else if self.plight.uswallow && !shot.returning {
+            self.swallowit(obj, shot, events);
             return;
         }
         self.missile_lands(obj, twoweap, impaired, shot, events);
+    }
+
+    /// C `throwit_mon_hit(obj, mon)`: the missile hits `mon`. One that kills
+    /// the engulfer the hero is inside goes with its belongings (C
+    /// `gt.thrownobj`, mon.c xkilled).
+    // C: dothrow.c throwit_mon_hit
+    fn throwit_mon_hit(
+        &mut self,
+        mon: Option<ActorId>,
+        obj: ItemId,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let Some(m) = mon else {
+            return;
+        };
+        let inside = self.plight.uswallow && !shot.returning;
+        self.attack.thrownobj = inside.then_some(obj);
+        if self.thitmonst(m, obj, shot, events) {
+            shot.thrown = None;
+        }
+        if inside && self.attack.thrownobj.take().is_none() {
+            shot.thrown = None; // xkilled gave it to the engulfer
+        }
+    }
+
+    /// C `swallowit(obj)`: the missile stays inside the engulfer.
+    // C: dothrow.c swallowit
+    fn swallowit(&mut self, obj: ItemId, shot: &mut Shot, events: &mut Vec<GameEvent>) {
+        // not modelled: the heavy iron ball (M7)
+        shot.thrown = None;
+        if let Some(mon) = self.plight.ustuck {
+            self.mpickobj(mon, obj, events);
+        }
     }
 
     /// C `Confusion || Stunned || Blind || Hallucination || Fumbling`.
@@ -322,7 +359,7 @@ impl SimulationWorld {
                     );
                     self.catch_missile(obj, twoweap, events);
                 } else {
-                    self.missed_catch(obj, events);
+                    self.missed_catch(obj, shot, events);
                 }
                 return;
             }
@@ -331,6 +368,10 @@ impl SimulationWorld {
                 events,
                 &Messages::missile_returns(name.obj(), name.whose(), false, self.locale),
             );
+            if self.plight.uswallow {
+                self.swallowit(obj, shot, events);
+                return;
+            }
         }
         let at = shot.bhitpos;
         let soft = is_soft(self.level.get_tile(at));
@@ -361,7 +402,7 @@ impl SimulationWorld {
     }
 
     /// A returning missile not caught (dothrow.c:1730-1757).
-    fn missed_catch(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+    fn missed_catch(&mut self, obj: ItemId, shot: &mut Shot, events: &mut Vec<GameEvent>) {
         let mut dmg = self.rn2(2) as i32;
         // Tobjnam names it, except for "Something" when blind and no damage
         // (dothrow.c:1733-1742)
@@ -388,6 +429,10 @@ impl SimulationWorld {
             // C killer_xname(obj), KILLED_BY (dothrow.c:1747): "an aklys"
             let killer = self.killer_xname_observe(obj);
             self.losehp(dmg, Killer::by(killer), events);
+        }
+        if self.plight.uswallow {
+            self.swallowit(obj, shot, events);
+            return;
         }
         self.dropy(obj, events);
     }

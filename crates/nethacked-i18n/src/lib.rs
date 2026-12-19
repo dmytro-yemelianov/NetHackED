@@ -30,6 +30,7 @@ mod worn_menus;
 
 pub use counts::currency;
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
+pub(crate) use equipment::surface_uk;
 pub use equipment::Fixture;
 pub use gait::Gait;
 pub use identifying::{GemGift, Reappears};
@@ -39,7 +40,7 @@ pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
-pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt};
+pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
@@ -1955,22 +1956,6 @@ impl Messages {
             Locale::En => "You can't move diagonally out of an intact doorway.",
             Locale::Uk => "Ви не можете рухатися по діагоналі з непошкодженого дверного прорізу.",
         }
-    }
-}
-
-/// C `dungeon.c surface` names after "на" (locative).
-fn surface_uk(surface: &str) -> &'static str {
-    match surface {
-        "water" => "воді",
-        "ice" => "льоду",
-        "lava" => "лаві",
-        "bridge" => "мосту",
-        "altar" => "вівтарі",
-        "stairs" => "сходах",
-        "wall" => "стіні",
-        "doorway" => "порозі",
-        "floor" => "підлозі",
-        _ => "землі",
     }
 }
 

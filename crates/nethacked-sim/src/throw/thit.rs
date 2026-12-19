@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, ActorRecord, ItemId};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{mondata, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId, RaceId};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Inside, Messages};
 use nethacked_types::{Coord, ItemClass, Skill};
 
 use super::Shot;
@@ -30,12 +30,12 @@ fn msize(size: MonsterSize) -> i32 {
 }
 
 impl SimulationWorld {
-    /// `obj` flies at `mon`: to-hit, then the hit or the miss. Returns
-    /// whether the object is gone. Not modelled: an engulfer's sure hit
-    /// (M5b); the quest leader catching the quest artifact (M7); the heavy
-    /// iron ball and a boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
-    /// on a non-weapon, M5b); a potion's `potionhit` (M7); `passive_obj`
-    /// (U-20); `cutworm` (U-08).
+    /// `obj` flies at `mon`: to-hit, then the hit or the miss; the engulfer
+    /// the hero is inside is hit for sure. Returns whether the object is
+    /// gone. Not modelled: the quest leader catching the quest artifact
+    /// (M7); the heavy iron ball and a boulder (M6, M7); eggs, cream pies
+    /// and venom (`hmon_hitmon_misc_obj` on a non-weapon, M5b); a potion's
+    /// `potionhit` (M7); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
         &mut self,
@@ -52,6 +52,7 @@ impl SimulationWorld {
         };
         // not modelled: HMON_APPLIED (use_pole, M7) and HMON_KICKED (M7)
         let target = self.weapon_target(&defender);
+        let guaranteed_hit = self.engulfing_u(mon);
         let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
         if self.is_gift_to_unicorn(&defender, &wobj) {
             return self.unicorn_catches(mon, obj, events);
@@ -81,38 +82,41 @@ impl SimulationWorld {
         } else if matches!(
             wobj.otyp,
             Some(K::EGG | K::CREAM_PIE | K::BLINDING_VENOM | K::ACID_VENOM)
-        ) && dex > self.rnd(25) as i32
+        ) && (guaranteed_hit || dex > self.rnd(25) as i32)
         {
-            // not modelled: hmon_hitmon_misc_obj's egg, pie and venom
-            // effects (M7); hmon uses the object up
+            // not modelled: hmon_hitmon_misc_obj's effects (M7); hmon uses it up
             self.hmon_thrown(mon, &defender, &wobj, &target, shot, events);
             self.arena.destroy_item(obj);
             return true;
-        } else if wobj.class == ItemClass::Potion && dex > self.rnd(25) as i32 {
+        } else if wobj.class == ItemClass::Potion && (guaranteed_hit || dex > self.rnd(25) as i32) {
             // not modelled: potionhit (M7); the potion is used up
             self.arena.destroy_item(obj);
             return true;
         } else {
-            return self.thrown_treat(mon, &wobj, &defender, shot, events);
+            return self.thrown_treat(mon, &wobj, &defender, guaranteed_hit, shot, events);
         }
         false
     }
 
     /// The end of `thitmonst`: food that a domestic animal, or a pet that
-    /// likes it, takes (`tamedog`), else a miss. Returns whether the object
-    /// is gone.
+    /// likes it, takes (`tamedog`), else the engulfer's inside, else a miss.
+    /// Returns whether the object is gone.
     // C: dothrow.c thitmonst
     fn thrown_treat(
         &mut self,
         mon: ActorId,
         wobj: &WeaponObj,
         defender: &ActorRecord,
+        guaranteed_hit: bool,
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let treat = self.befriend_with_obj(mon, wobj.id)
             || (defender.tameness > 0 && self.dogfood(mon, wobj.id) <= DogFood::Accfood);
-        if !treat {
+        if !treat && guaranteed_hit {
+            self.vanishes_inside(mon, wobj.id, events);
+            return false;
+        } else if !treat {
             self.tmiss(wobj, defender, shot, true, events);
             return false;
         }
@@ -124,6 +128,29 @@ impl SimulationWorld {
         m.msleeping = false;
         m.mstrategy &= !STRAT_WAITMASK;
         false
+    }
+
+    /// The missile thrown inside an engulfer vanishes into it (dothrow.c:
+    /// 2276-2299).
+    // C: dothrow.c thitmonst
+    fn vanishes_inside(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+        // this assumes that guaranteed_hit is due to swallowing
+        self.wakeup(mon, true, events);
+        // not modelled: minstapetrify of an animal engulfer that a
+        // cockatrice corpse hits, not ported (M6)
+        let md = self.mdat(mon);
+        let inside = match (
+            md.is_some_and(mondata::digests),
+            md.is_some_and(mondata::is_whirly),
+        ) {
+            (true, _) => Inside::Entrails,
+            (false, true) => Inside::Currents,
+            (false, false) => Inside::Bare,
+        };
+        let into = self.engulfer_inside(mon, inside);
+        let view = self.observed_view(obj);
+        let line = Messages::vanishes_into(&view, self.whose(obj), &into, self.locale);
+        say(events, &line);
     }
 
     /// C `befriend_with_obj(ptr, obj)` (mondata.h:255): a banana for a monkey
@@ -151,7 +178,7 @@ impl SimulationWorld {
     /// The to-hit base of a missile at `mon` before the die (dothrow.c
     /// thitmonst: Luck, AC, the rings of increase accuracy, level, Dex,
     /// distance, gloves, the target's size and speed, an Elf against an
-    /// orc).
+    /// orc, and the sure hit on the engulfer the hero is inside).
     fn thitmonst_tmp(
         &mut self,
         mon: ActorId,
@@ -183,6 +210,9 @@ impl SimulationWorld {
             .is_some_and(nethacked_data::mondata::is_orc);
         if orc && self.hero_race == RaceId::Elf {
             tmp += 1;
+        }
+        if self.engulfing_u(mon) {
+            tmp += 1000; // Guaranteed hit
         }
         tmp
     }

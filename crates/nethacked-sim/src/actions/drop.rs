@@ -1,9 +1,10 @@
 //! Dropping (C `do.c`): `d`, with and without a count, and what puts an
 //! object on the floor at the hero's feet (`dropx`, `dropy`, `dropz`).
 
-use nethacked_arena::{HowLost, ItemId};
+use nethacked_arena::{ActorId, HowLost, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_i18n::Messages;
+use nethacked_data::mondata::digests;
+use nethacked_i18n::{Inside, Messages};
 use nethacked_types::Tile;
 
 use crate::events::GameEvent;
@@ -49,16 +50,20 @@ impl SimulationWorld {
         // not modelled: better_not_try_to_drop_that's question about a
         // cockatrice corpse (M7)
         self.leave_slots(obj);
-        // not modelled: u.uswallow, "You drop %s into %s." (M5b), dosinkring
-        // (M7) and finesse_ahriman (M7)
-        if !self.can_reach_floor() {
-            self.say_drop(obj, events);
-            self.freeinv(obj);
-            self.hitfloor(obj, true, events);
-            return true;
-        }
-        if !self.on_altar() {
-            self.say_drop(obj, events);
+        if let Some(mon) = self.engulfer() {
+            // barrier between you and the floor; flags.verbose is on
+            self.say_drop_into(mon, obj, events);
+        } else {
+            // not modelled: dosinkring (M7) and finesse_ahriman (M7)
+            if !self.can_reach_floor() {
+                self.say_drop(obj, events);
+                self.freeinv(obj);
+                self.hitfloor(obj, true, events);
+                return true;
+            }
+            if !self.on_altar() {
+                self.say_drop(obj, events);
+            }
         }
         self.arena.items[obj].obj.how_lost = HowLost::Dropped;
         self.dropx(obj, events);
@@ -69,6 +74,21 @@ impl SimulationWorld {
     fn say_drop(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let name = self.doname_observe(obj);
         say(events, &Messages::you_drop(&name, self.locale));
+    }
+
+    /// "You drop <doname> into <the engulfer>.": an unpaid object is named by
+    /// `yobjnam`, and a digesting engulfer by its stomach.
+    // C: do.c drop
+    fn say_drop_into(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let into = match self.mdat(mon).is_some_and(digests) {
+            true => self.engulfer_stomach_name(mon),
+            false => self.engulfer_inside(mon, Inside::Bare),
+        };
+        let onam = match self.is_unpaid(obj) {
+            true => self.yobjnam_observe(obj, None),
+            false => self.doname_observe(obj),
+        };
+        say(events, &Messages::drop_into(&onam, &into, self.locale));
     }
 
     /// C `IS_ALTAR` of the hero's square.
@@ -95,26 +115,30 @@ impl SimulationWorld {
     pub(crate) fn dropx(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.freeinv(obj);
         // not modelled: ship_object, a hole or trap door below (M6)
-        if self.on_altar() {
+        if self.on_altar() && !self.plight.uswallow {
             self.doaltarobj(obj, events); // set bknown
         }
         self.dropy(obj, events);
     }
 
     /// Puts an object no one holds on the floor at the hero's feet, where it
-    /// joins a stack.
-    // C: do.c dropy
+    /// joins a stack, or into the engulfer she is inside.
+    // C: do.c dropy, dropz
     pub(crate) fn dropy(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.leave_slots(obj);
-        // not modelled: flooreffects (M6), container_impact_dmg,
-        // impact_disturbs_zombies and sellobj (M5c)
-        let here = self.hero_coord();
-        self.place_object(obj, here);
-        events.push(GameEvent::ItemDropped {
-            actor: self.player_id,
-            item: obj,
-        });
-        self.stackobj(obj, events);
+        if let Some(mon) = self.engulfer() {
+            self.dropz_inside(mon, obj, events);
+        } else {
+            // not modelled: flooreffects (M6), container_impact_dmg,
+            // impact_disturbs_zombies and sellobj (M5c)
+            let here = self.hero_coord();
+            self.place_object(obj, here);
+            events.push(GameEvent::ItemDropped {
+                actor: self.player_id,
+                item: obj,
+            });
+            self.stackobj(obj, events);
+        }
         self.encumber_msg(events);
     }
 }

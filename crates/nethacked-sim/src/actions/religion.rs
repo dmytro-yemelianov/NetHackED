@@ -136,8 +136,8 @@ impl SimulationWorld {
         }
     }
 
-    /// `at_your_feet` for a god's gift. Not modelled: an engulfer (M5b) and
-    /// the feet of another form (M7).
+    /// `at_your_feet` for a god's gift, or into the engulfer the hero is
+    /// inside. Not modelled: the feet of another form (M7).
     // part of C `bestow_artifact` and `at_your_feet` (pray.c)
     fn gift_lands(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
         let what = (!self.blind()).then(|| {
@@ -145,7 +145,14 @@ impl SimulationWorld {
             let simple = (!self.hallucination()).then(|| self.ansimpleoname(id));
             Messages::divine_gift(simple.as_deref(), &named, self.locale)
         });
-        let line = Messages::at_your_feet(what.as_deref(), self.levitation(), self.locale);
+        let line = match self.engulfer() {
+            // barrier between you and the floor
+            Some(mon) => {
+                let into = self.engulfer_stomach_name(mon);
+                Messages::drops_into(what.as_deref(), &into, self.locale)
+            }
+            None => Messages::at_your_feet(what.as_deref(), self.levitation(), self.locale),
+        };
         say(events, &line);
     }
 

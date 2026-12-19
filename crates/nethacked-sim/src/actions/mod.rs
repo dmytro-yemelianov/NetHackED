@@ -214,8 +214,10 @@ impl SimulationWorld {
     /// `fund` while she can see. C has no line for nothing found.
     // C: detect.c dosearch0
     pub(crate) fn dosearch0(&mut self, aflag: bool, events: &mut Vec<GameEvent>) {
-        // not modelled: u.uswallow's "What are you looking for? The exit?"
-        // (engulfing, M5b) and a wielded artifact's SPFX_SEARCH (M7)
+        if self.search_inside(aflag, events) {
+            return;
+        }
+        // not modelled: a wielded artifact's SPFX_SEARCH (M7)
         let lenses = self.otyp(self.worn.ublindf) == Some(ItemKindId::LENSES);
         let fund = if lenses && !self.blind() { 2 } else { 0 };
         let here = self.hero_coord();

@@ -37,6 +37,7 @@ mod drop_line_tests;
 mod elements_tests;
 mod encumbrance_tests;
 mod end_tests;
+mod engulf_inside_tests;
 mod engulf_tests;
 mod eq02_amulet_slot_tests;
 mod eq03_zap_halfphys_tests;

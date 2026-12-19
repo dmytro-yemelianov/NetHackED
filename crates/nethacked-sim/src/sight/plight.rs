@@ -23,9 +23,9 @@ pub struct UEvent {
     pub udemigod: bool,
 }
 
-/// C `struct you`'s words for the view and for who holds the hero. In play
-/// they keep their first values: traps come with M6, being engulfed and held
-/// with M5b, the Eyes of the Overworld with M7.
+/// C `struct you`'s words for the view and for who holds the hero. Traps
+/// come with M6 and the Eyes of the Overworld with M7; until then those keep
+/// their first values.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct HeroPlight {

@@ -10,8 +10,10 @@ use crate::Messages;
 
 mod gaze;
 mod hold;
+mod inside;
 mod passive;
 
+pub use inside::{Inside, Kept};
 pub use passive::Felt;
 
 /// How an engulfer holds what it took in: C `digests`, `enfolds`, else it
