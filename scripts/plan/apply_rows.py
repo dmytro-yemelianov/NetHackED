@@ -60,6 +60,8 @@ def sections(path):
             bad.append((i, f"text after `rows:`: put each row on its own `- ` line (or write `rows: none`)"))
             continue
         if rest == "none":
+            if i < len(lines) and lines[i].startswith("- "):
+                bad.append((i + 1, "a row line after `rows: none`: write `rows:` before the rows"))
             continue  # `rows: none` is the whole section: the next line (`findings:`, ...) is not a row
         while i < len(lines) and lines[i].strip():
             nxt = lines[i]

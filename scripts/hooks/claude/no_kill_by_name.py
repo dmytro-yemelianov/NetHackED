@@ -12,16 +12,85 @@ import json
 import re
 import sys
 
-# where a command word can start: line start, after ; & | ( ` { or a keyword or
-# a wrapper, or at the start of a `-c` string
-START = (
-    r"(?:^|[;&|(`{]|\b(?:then|do|else|sudo|command|exec|nohup|env|time)\s|"
-    r"\bxargs\s+(?:-\S+\s+(?:\d+\s+)?)*|\s-c\s+[\"'])\s*(?:\S*/)?"
+# what may stand before a command word: keywords and wrappers with their options
+WRAP = (
+    r"(?:(?:if|then|do|else|elif|while|until|!|sudo|command|exec|nohup|env|time|nice|timeout|xargs)\s+"
+    r"(?:(?:-\S+|\w+=\S*|\d+[smhd]?)\s+)*)*"
 )
-BY_NAME = re.compile(START + r"(?:pkill|killall)\b", re.M)
-PGREP_KILL = re.compile(
-    START + r"kill\b[^;\n]*(?:\$\(|`)[^)`]*\bpgrep\b|\bpgrep\b[^;\n]*\|[^;\n]*\bkill\b", re.M
-)
+# where a command word can start: line start or after ; & | ( ` { , then wrappers
+START = r"(?:^|[;&|(`{])\s*" + WRAP + r"(?:\S*/)?"
+
+
+def word(*names):
+    return re.compile(START + r"(?:" + "|".join(names) + r")\b", re.M)
+
+
+BY_NAME = word("pkill", "killall")
+PGREP = word("pgrep", "pidof")
+SEEK = word("ps", "lsof")
+KILL = word("kill")
+LSOF_C = re.compile(START + r"lsof\b[^;&|\n]*\s-\w*c", re.M)
+PIPELINE = re.compile(r"\||\$\(|`|\bwhile\b|\bfor\b|\bxargs\b")
+SHELL = r"\b(?:ba|z|da)?sh\b"
+SHELL_C = re.compile(SHELL + r"[^;&|\n\"']*\s-\w*c\s+$|\beval\s+$")
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1")
+SUBST = re.compile(r"\$\([^)]*\)?|`[^`]*`?")
+
+
+def drop_heredocs(command):
+    """Blank the body of every here-document that is not fed to a shell."""
+    out, end, keep = [], None, False
+    for line in command.split("\n"):
+        if end is not None:
+            if line.strip() == end:
+                end = None
+                out.append(line)
+            elif keep:
+                out.append(line)
+            continue
+        out.append(line)
+        m = HEREDOC.search(line)
+        if m:
+            end = m.group(2)
+            keep = bool(re.search(SHELL + r"|\beval\b", line[: m.start()]))
+    return "\n".join(out)
+
+
+def mask(command):
+    """Blank the text of quoted strings, so that a grep pattern naming the words is
+    text. A string handed to `sh -c` or `eval` is code and stays; so does a command
+    substitution inside double quotes."""
+    s, out, i = command, [], 0
+    while i < len(s):
+        c = s[i]
+        if c == "\\":
+            out.append(s[i : i + 2])
+            i += 2
+        elif c in "'\"":
+            j = i + 1
+            while j < len(s) and s[j] != c:
+                j += 2 if (s[j] == "\\" and c == '"') else 1
+            body = s[i + 1 : j]
+            if SHELL_C.search("".join(out)):
+                out.append(";" + body + ";")
+            elif c == '"':
+                out.append('"' + "".join(m.group(0) for m in SUBST.finditer(body)) + '"')
+            else:
+                out.append("''")
+            i = j + 1
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def denied(command):
+    text = mask(drop_heredocs(command))
+    if BY_NAME.search(text) or LSOF_C.search(text):
+        return True
+    if PGREP.search(text) and KILL.search(text):
+        return True
+    return bool(SEEK.search(text) and KILL.search(text) and PIPELINE.search(text))
 
 
 def main():
@@ -32,7 +101,7 @@ def main():
     if data.get("tool_name") != "Bash":
         return 0
     command = (data.get("tool_input") or {}).get("command") or ""
-    if BY_NAME.search(command) or PGREP_KILL.search(command):
+    if denied(command):
         json.dump(
             {
                 "hookSpecificOutput": {

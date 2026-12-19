@@ -360,7 +360,12 @@ def main():
     w("- A waiting loop ends by a PID or by a file that your own command writes, never by `pgrep -f cargo`: the other lanes keep such a loop alive forever.")
     w(f"- `ls` is an alias of a program that can hang here: call `/bin/ls`. `{nhv.DEFAULT_TREE}` is a symlink to the one real C tree: never write through it, and copy it only with `cp -RL`.")
     w(f"- Scratch files go to a folder of your own, `<scratchpad>/{joined.lower()}/`: every agent of this session shares the scratchpad, and two lost a log to another's file of the same name.")
-    w("- Commit in the worktree; do not push. Do not touch `docs/status.md`, the parity tables, `docs/findings.md` or the hub.")
+    if a.main:
+        w("- Commit in the main checkout; do not push. Do not touch `docs/status.md` or the hub. The files your card names are yours: "
+          "Cw edits the parity tables only through `scripts/plan/apply_rows.py` and closes rows of `docs/findings.md` by hand; "
+          "F1 and F2 edit tests and sim code and leave the parity tables and `docs/findings.md` to Cw.")
+    else:
+        w("- Commit in the worktree; do not push. Do not touch `docs/status.md`, the parity tables, `docs/findings.md` or the hub.")
     w("- Commit subjects start with `feat:`, `fix:`, `split:`, `test:` or `docs:` and end with:")
     w("```")
     w(f"Co-Authored-By: Claude {model} 5.5 <noreply@anthropic.com>")
