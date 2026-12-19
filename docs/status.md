@@ -56,7 +56,7 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | A1 | agent | Sonnet | done | ba1ddc05, merge 2a01f652 | `stage` of a pack, a held, engulfed, stoning, slimed or sick hero, a worm's tail, the Wizard; the screen's stomach (`swallowed`), tails and `AgentSession::effects()` with a ray's path; wasm `effects_json()`; the explosion's event to Q2, F183 (M7), F184 (M8) |
 | T3 | terminal | Sonnet | done | 1b6cbb5a, 8c900931, merge 32b39922 | the terminal draws `session.effects()` by squares (`ScreenEffect::squares`); the Ukrainian `FoodPois`, `TermIll`, `Grab` as adjectives |
 | B1 | browser | Sonnet | done | 86edebd4, merge 06d635c2 | the page lays `effects_json` squares over the screen; F185 (redraw) to Q2, F186 (ray colour) to M8 |
-| K2 | tools | Sonnet | running |  | four kinds of gate 2's review as checks of the lane check: markers and replay filters name an owner, `You_hear` lines, every field of the kit compared |
+| K2 | tools | Sonnet | done | 863a4297, 17f98d18, merge ed3f1dc5 | `check-markers-owned.py` (197 without an owner, the count may not grow), replay filters in `check-exception-owners.py`, `check-hear-lines.py`, `check-oracle-fields.py`; in CI, check-lane and check-all; what they found today goes to S9 and Q2 |
 | Z1, Q2, S9 | | | waiting | | Z1 and S9 (GR11-1 to -12, Opus, lane `repair`) after E2 and Q1 merge; Q2 after Q1's commit |
 
 ## Carried into M5b
