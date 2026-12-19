@@ -362,7 +362,7 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-mindflayer", 19, DiffKind::Draw, "mhitm_ad_drin", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (gap, reported by I1)"),
     ("items-meat-corpse", 1, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
     ("items-meat-cube", 12, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (M5b, corpse_revival.rs)"),
-    ("items-meat-metal", 15, DiffKind::Draw, "monmulti", "monmulti of thrwmu (M5b)"),
+    ("walk-squeeze", 26, DiffKind::Message, "wields", "select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)"),
     ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
     ("walk-traps-known", 3, DiffKind::Message, "spider web", "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
@@ -399,9 +399,14 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                "thrwmu" | "m_throw" | "gazemu" | "passive" | "known_hitum" => {
-                    "the stubs of mattacku and the hero's blow (M5b)"
+                "gazemu" | "passive" => "the stubs of gazemu and passive, E1 (M5b wave 2)",
+                // the engine keeps no u.ux0, u.uy0 (oracle/hero.rs, M7): thrwmu never
+                // sees the hero retreat (missile/shoot.rs, thrwmu)
+                "thrwmu" if text.contains("mthrowu.c:1258") => {
+                    "URETREATING of thrwmu: the engine keeps no u.ux0, u.uy0 (gap, M7)"
                 }
+                // known_hitum's `!rn2(25) && mhp < mhpmax / 2` flight of the target
+                "known_hitum" => "the 1 in 25 flight of the hero's blow, uhitm.c:625 (gap, M5-22)",
                 "passivemm" => "the passive response of a pet's victim, E1's passivemm (M5b)",
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
@@ -420,8 +425,6 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
         DiffKind::Message if text.contains("You see here") => {
             Some("look_here of a hero who steps on objects (gap of gate 2)")
         }
-        DiffKind::Message if text.contains(" wields ") => Some("mon_wield_item of thrwmu (M5b)"),
-        DiffKind::Mon if text.contains("weapon_check") => Some("mon_wield_item of mattacku (M5b)"),
         _ => None,
     }
 }

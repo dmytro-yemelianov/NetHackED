@@ -201,7 +201,16 @@ fn parse_rows(text: &str) -> Result<Vec<MhitmRow>, String> {
                 let r = row
                     .as_mut()
                     .ok_or_else(|| at("a draw outside a case".into()))?;
-                let t = super::parse(raw).map_err(at)?;
+                // `rng 10 rn2(5)=2 @...`: the kit numbers a row's draws; the number is no part
+                // of the function's name
+                let numbered = rest
+                    .split_once(' ')
+                    .filter(|(n, _)| n.parse::<u32>().is_ok());
+                let line = match (tag, numbered) {
+                    ("rng", Some((_, draw))) => format!("rng {draw}"),
+                    _ => raw.to_string(),
+                };
+                let t = super::parse(&line).map_err(at)?;
                 match t.events.into_iter().next() {
                     Some(TraceEvent::Rng(d)) => r.draws.push(d),
                     Some(TraceEvent::Msg(m)) => r.msgs.push(m),

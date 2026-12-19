@@ -9,7 +9,6 @@ use nethacked_sim::elements::ErodeType;
 use nethacked_sim::mhitm_ad::MhitmData;
 use nethacked_sim::oracle::{
     self, load_mhitm_table, replay_calls, replay_mhitm, CallArgs, CallOutcome, CallRet, Draw,
-    MhitmRow,
 };
 use nethacked_sim::{Buc, GameEvent, Gender, SimulationWorld, WornMask, ALL_WORN};
 use nethacked_types::{Attack, AttackType, DamageType, Locale};
@@ -30,23 +29,9 @@ fn d1_type(handler: &str) -> Option<DamageType> {
     })
 }
 
-/// The rows of `mhitm.rows`. Its `rng` lines carry the draw's index
-/// (`rng 10 rn2(5)=2 @...`), which the loader reads into the function's name
-/// (`10 rn2`): no draw of a row could agree. Until the loader drops it, the
-/// name keeps its last word here.
-pub(crate) fn mhitm_rows() -> Vec<MhitmRow> {
-    let mut rows = load_mhitm_table();
-    for d in rows.iter_mut().flat_map(|r| r.draws.iter_mut()) {
-        if let Some((_, func)) = d.func.rsplit_once(' ') {
-            d.func = func.to_string();
-        }
-    }
-    rows
-}
-
 /// Replays every row of `handlers` through `mhitm_adtyping`; the rows that differ, with why.
 pub(crate) fn replay_rows(handlers: fn(&str) -> Option<DamageType>) -> (usize, Vec<String>) {
-    let rows = mhitm_rows();
+    let rows = load_mhitm_table();
     let (mut n, mut bad) = (0, Vec::new());
     for row in rows.iter() {
         let Some(ad) = handlers(&row.handler) else {

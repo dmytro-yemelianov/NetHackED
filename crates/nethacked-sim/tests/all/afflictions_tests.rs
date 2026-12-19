@@ -29,13 +29,10 @@ fn d2_type(handler: &str) -> Option<DamageType> {
 }
 
 /// The rows that cannot agree yet, by case, and why:
-/// - 136, 232, 233, 269: C's `props[15]`, `[22]`, `[14]`; the engine keeps
-///   timed blindness, sliming and confusion in `hero.afflictions`, which
-///   the trace adapter (oracle/hero_state.rs `props_of`) does not read;
 /// - 138, 160..=163: C says "It": after case 137 staged a blind hero, C's
 ///   vision is not recomputed, so C cannot see the attacker;
 /// - 348, 350: the hero's touch calls trap.c `minstapetrify`, not on D2.
-const UNMATCHED: [usize; 11] = [136, 138, 160, 161, 162, 163, 232, 233, 269, 348, 350];
+const UNMATCHED: [usize; 7] = [138, 160, 161, 162, 163, 348, 350];
 
 #[test]
 fn the_mhitm_rows_of_the_eleven_handlers_agree_with_c() {

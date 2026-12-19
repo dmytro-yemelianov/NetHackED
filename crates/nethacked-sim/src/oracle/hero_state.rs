@@ -164,13 +164,36 @@ fn apply_plight(w: &mut SimulationWorld, int: impl Fn(&str) -> Option<i64>) -> b
     true
 }
 
+/// The timeout of a property the engine keeps in `hero.afflictions`: C's `u.uprops[p].intrinsic & TIMEOUT`.
+fn timed_prop(w: &SimulationWorld, p: Prop) -> u32 {
+    let a = &w.hero.afflictions;
+    match p {
+        Prop::Blinded => a.transient.blinded,
+        Prop::Confusion => a.transient.confused,
+        Prop::Stunned => a.transient.stunned,
+        Prop::Halluc => a.transient.hallucinating,
+        Prop::Slimed => a
+            .sliming
+            .as_ref()
+            .map_or(0, |s| u32::from(s.turns_remaining)),
+        Prop::Stoned => a
+            .petrification
+            .as_ref()
+            .map_or(0, |s| u32::from(s.turns_remaining)),
+        _ => 0,
+    }
+}
+
 /// `props=[[prop, extrinsic, blocked, intrinsic]...]`, every property with a
 /// word that is not 0, in C's order.
 fn props_of(w: &SimulationWorld) -> Value {
     let list: Vec<Value> = Prop::ALL
         .into_iter()
         .filter_map(|p| {
-            let u = w.uprop(p);
+            let mut u = w.uprop(p);
+            // C keeps the timeout in the low bits of `intrinsic`; the engine
+            // keeps these in `hero.afflictions`
+            u.intrinsic |= timed_prop(w, p);
             let any = u.extrinsic != 0 || u.blocked != 0 || u.intrinsic != 0;
             any.then(|| json!([p as u8, u.extrinsic, u.blocked, u.intrinsic]))
         })
