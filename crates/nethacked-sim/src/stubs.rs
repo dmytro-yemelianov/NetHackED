@@ -43,7 +43,7 @@ impl SimulationWorld {
     #[cfg(feature = "oracle")]
     pub fn take_entered_stubs_but_m5c(&mut self) -> Vec<(&'static str, usize)> {
         let mut log = self.take_entered_stubs_at();
-        log.retain(|(name, _)| !M5C_STUBS.contains(name));
+        log.retain(|(name, _)| M5C_STUBS.binary_search(name).is_err());
         log
     }
 
