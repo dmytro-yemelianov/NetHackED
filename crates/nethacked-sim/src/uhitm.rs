@@ -20,6 +20,7 @@ mod blow_msg;
 mod checks;
 mod hitmon;
 mod mimic;
+mod roll;
 mod survived;
 mod weapon_hit;
 
@@ -160,7 +161,7 @@ impl SimulationWorld {
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
         let target = self.weapon_target(&defender);
         let target_ac = self.find_mac(mon);
-        let tmp = self.find_roll_to_hit(attacker.level, target_ac, roll.as_ref(), &target);
+        let tmp = self.find_roll_to_hit((mon, attacker.level), target_ac, roll.as_ref(), &target);
         let dieroll = self.rnd(20);
         let mut mhit = attack_hits(dieroll, tmp) || self.plight.uswallow;
         if attack_hits(dieroll, tmp) && twohits < 2 {
@@ -236,14 +237,15 @@ impl SimulationWorld {
     // C: uhitm.c find_roll_to_hit
     fn find_roll_to_hit(
         &self,
-        level: u32,
+        (mdef, level): (ActorId, u32),
         target_ac: i32,
         weapon: Option<&WeaponObj>,
         mon: &Target,
     ) -> i32 {
         let mut tmp = to_hit_value(level as i32, self.player_luck, 0, 0, target_ac)
             .saturating_add(self.hero_attribute_hit_bonus(level))
-            .saturating_add(self.progress.uhitinc);
+            .saturating_add(self.progress.uhitinc)
+            .saturating_add(self.roll_to_hit_state(mdef));
         if let Some(w) = weapon {
             tmp += self.hitval(w, mon);
         }

@@ -124,3 +124,32 @@ fn an_iron_blow_divides_a_pudding_and_a_wooden_one_does_not() {
         );
     }
 }
+
+/// The least `u.uhitinc` at which the hero's blow, every die at its
+/// highest, lands on a newt that `how` leaves in some state.
+fn least_sure_hit(how: fn(&mut nethacked_arena::ActorRecord)) -> i32 {
+    (-10..60)
+        .find(|bonus| {
+            let mut w = room();
+            let mon = newt(&mut w);
+            how(&mut w.arena.actors[mon]);
+            w.progress.uhitinc = *bonus;
+            w.attach_raw(vec![19; 64]);
+            let c = w.arena.actors[mon].coord;
+            let events = w.step_player_action(ActionAst::MeleeAttack(c));
+            events
+                .iter()
+                .any(|e| matches!(e, GameEvent::AttackLanded { .. }))
+        })
+        .expect("some bonus hits")
+}
+
+// C: uhitm.c find_roll_to_hit
+#[test]
+fn a_sleeping_or_helpless_target_is_easier_to_hit() {
+    let awake = least_sure_hit(|_| {});
+    assert_eq!(least_sure_hit(|m| m.mon.msleeping = true), awake - 2);
+    assert_eq!(least_sure_hit(|m| m.mon.mcanmove = false), awake - 4);
+    assert_eq!(least_sure_hit(|m| m.is_fleeing = true), awake - 2);
+    assert_eq!(least_sure_hit(|m| m.mon.mstun = true), awake - 2);
+}
