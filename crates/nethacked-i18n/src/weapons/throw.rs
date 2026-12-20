@@ -5,19 +5,29 @@ use nethacked_types::Locale;
 
 use crate::ending::ordin;
 use crate::grammar::{cap_the, otense, the, vtense};
-use crate::objnam::{doname2, is_plural, mshot_xname, tobjnam, xname, ObjView, Whose};
+
+use crate::objnam::{
+    cxname, doname2, is_plural, mshot_xname, singular, tobjnam, xname, ObjView, Whose,
+};
 use crate::{capitalize_first, tn, Messages};
 
 impl Messages {
     /// C `throw_obj` (dothrow.c:245): "You throw 2 daggers.", "You shoot 3
     /// arrows."
     pub fn you_volley(shoot: bool, n: u32, o: &ObjView, locale: Locale) -> String {
-        // C: (multishot == 1) ? singular(obj, xname) : xname(obj)
-        let volley = ObjView {
-            quan: n,
-            ..o.clone()
+        // C: (multishot == 1) ? singular(obj, xname) : xname(obj); the
+        // stack holds at least `n`
+        let name = if n == 1 {
+            singular(o, &cxname, locale)
+        } else {
+            xname(
+                &ObjView {
+                    quan: n,
+                    ..o.clone()
+                },
+                locale,
+            )
         };
-        let name = xname(&volley, locale);
         match locale {
             Locale::En => {
                 let verb = if shoot { "shoot" } else { "throw" };

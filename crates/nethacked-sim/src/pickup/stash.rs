@@ -45,7 +45,7 @@ impl SimulationWorld {
                 self.weldmsg(Some(obj), events);
                 return Stashed::Kept;
             }
-            self.setuwep(None);
+            self.setuwep(None, events);
         } else if Some(obj) == self.uswapwep() {
             self.set_uswapwep(None);
         } else if Some(obj) == self.uquiver() {

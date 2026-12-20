@@ -208,7 +208,7 @@ impl SimulationWorld {
             self.blindf_off(Some(obj), events);
         } else if mask.intersects(WornMask::W_WEAPONS) {
             if self.uwep() == Some(obj) {
-                self.uwepgone();
+                self.uwepgone(events);
             }
             if self.uswapwep() == Some(obj) {
                 self.uswapwepgone();

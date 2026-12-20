@@ -261,7 +261,9 @@ impl SimulationWorld {
             return false;
         }
         let soft = amorphous(you) || is_whirly(you) || noncorporeal(you) || slithy(you);
-        (bigmonst(you) && !soft) || self.hero_carried_weight() > 600 || self.sokoban_rules()
+        // lugging too much junk? (WT_TOOMUCH_DIAGONAL)
+        let amt = self.inv_weight() + i64::from(self.hero_weight_capacity());
+        (bigmonst(you) && !soft) || amt > 600 || self.sokoban_rules()
     }
 
     /// The tests of C `mhitm_knockback` between the step and the steadfast

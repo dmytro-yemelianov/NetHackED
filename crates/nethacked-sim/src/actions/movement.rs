@@ -7,6 +7,8 @@ use nethacked_types::{Coord, Direction, DoorState, Tile};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
+use crate::Attr;
+use nethacked_data::Prop;
 
 impl SimulationWorld {
     /// The door rule of C `test_move` for the single step `from` -> `to`:
@@ -44,6 +46,8 @@ impl SimulationWorld {
     /// (hack.c:2843); broken and empty doorways (`doorless_door`,
     /// hack.c:4063) allow it. Pet and peaceful swaps are refused the same way
     /// (`test_move` precedes `domove_swap_with_pet`, hack.c:2098).
+    // not modelled: the `m` prefix's bump into a monster, `domove_bump_mon`
+    // (M8)
     pub(crate) fn handle_move(&mut self, dir: Direction) -> Vec<GameEvent> {
         let at = self.hero_coord();
         let _ = self.block_door(at, &mut Vec::new());
@@ -53,37 +57,32 @@ impl SimulationWorld {
             return Vec::new();
         };
 
-        // Released C hack.c:2616-2635 blocks before movement/displacement or
-        // bump combat. P09 owns burden slowdown and precise action scheduling.
-        if self.hero_encumbrance() == nethacked_core::inventory::EncumbranceTier::Overloaded {
-            self.scheduler.hero_act(NORMAL_SPEED);
-            return vec![GameEvent::LogMessage {
-                text: "You collapse under your load.".into(),
-            }];
+        if let Some(events) = self.carrying_too_much() {
+            return events;
         }
 
         let move_cost = self.hero_move_cost();
         let (dx, dy) = dir.delta();
         let nx = player.coord.x as isize + dx;
         let ny = player.coord.y as isize + dy;
-        let Some(target_coord) = Coord::new(nx as usize, ny as usize) else {
-            return Vec::new();
+        let Some(target_coord) = crate::monmove::isok(nx as i32, ny as i32) else {
+            return self.move_out_of_bounds();
         };
+        let mut events = Vec::new();
+        if self.escape_from_sticky_mon(target_coord, &mut events) {
+            self.scheduler.hero_act(move_cost);
+            return events;
+        }
         let door_blocked = self
             .diagonal_door_block_between(player.coord, target_coord)
             .is_some();
         self.plight.set_u0(player.coord); // C hack.c:2780
         if let Some(target_id) = self.actor_at(target_coord) {
-            return self.move_into_actor(
-                target_id,
-                player.coord,
-                target_coord,
-                door_blocked,
-                move_cost,
-            );
+            let to = (player.coord, target_coord);
+            events.extend(self.move_into_actor(target_id, to.0, to.1, door_blocked, move_cost));
+            return events;
         }
         // not modelled: iron bars and webs (M6)
-        let mut events = Vec::new();
         if self.domove_fight_empty(target_coord, false, &mut events) {
             self.scheduler.hero_act(move_cost);
             return events;
@@ -92,12 +91,14 @@ impl SimulationWorld {
         if self.worm_in_your_way(player.coord, target_coord, &mut events) {
             return events; // C test_move fails: no time passes
         }
-        if let Some(boulder_id) = self.floor_boulder_at(target_coord) {
+        let stepped = if let Some(boulder_id) = self.floor_boulder_at(target_coord) {
             // Boulder pushing mechanics are modeled in Lean 4
             self.push_boulder(boulder_id, target_coord, dir, move_cost)
         } else {
             self.move_onto_tile(player.coord, target_coord, door_blocked, move_cost)
-        }
+        };
+        events.extend(stepped);
+        events
     }
 
     /// The hero moves into the actor `target_id` at `to`: a safe monster
@@ -105,6 +106,8 @@ impl SimulationWorld {
     /// other is attacked ([`Self::do_attack`]) if she knows it is there or it
     /// hides under something or in water. Under a ceiling hider she does not
     /// know of she walks on ([`Self::walks_under`]).
+    // not modelled: a displacer beast that swaps places with the hero
+    // instead, `goodpos` (M7)
     // C: hack.c domove_attackmon_at, domove_swap_with_pet
     fn move_into_actor(
         &mut self,
@@ -129,9 +132,11 @@ impl SimulationWorld {
             if took_time {
                 self.scheduler.hero_act(move_cost);
             }
-        } else {
-            self.do_attack((target_id, to), false, &mut events);
+        } else if self.do_attack((target_id, to), false, &mut events) {
             self.scheduler.hero_act(move_cost);
+        } else {
+            // C do_attack's FALSE: she stumbles on into the square
+            events.extend(self.move_onto_tile(from, to, door_blocked, move_cost));
         }
         events
     }
@@ -165,18 +170,9 @@ impl SimulationWorld {
         let tile = self.level.get_tile(to).clone();
         match tile {
             Tile::Door {
-                state: DoorState::Closed,
-                trapped,
-            } => {
-                let state = DoorState::Open;
-                self.level.set_tile(to, Tile::Door { state, trapped });
-                self.unblock_point(to);
-                self.scheduler.hero_act(move_cost);
-                vec![GameEvent::DoorToggled {
-                    coord: to,
-                    new_state: state,
-                }]
-            }
+                state: DoorState::Closed | DoorState::Locked,
+                ..
+            } => self.closed_door_in_the_way(from, to, move_cost),
             Tile::Drawbridge { open: false } => {
                 self.level.set_tile(to, Tile::Drawbridge { open: true });
                 self.scheduler.hero_act(move_cost);
@@ -193,5 +189,74 @@ impl SimulationWorld {
                 text: Messages::bump_wall(self.locale).into(),
             }],
         }
+    }
+
+    /// C `carrying_too_much()`'s test: `Some(overloaded)` when the load
+    /// stops the step (an overload, or a strain with the hit points low).
+    // not modelled: Is_airlevel, where any load moves (M6)
+    pub(crate) fn too_much_to_move(&self) -> Option<bool> {
+        use nethacked_core::inventory::EncumbranceTier as E;
+        let wtcap = self.hero_encumbrance();
+        let p = self.arena.actors.get(self.player_id)?;
+        // not modelled: a polymorphed hero's `u.mh < 5 && u.mh != u.mhmax` (M7)
+        let weak = p.hp < 10 && p.hp != p.max_hp;
+        (wtcap >= E::Overloaded || (wtcap > E::Stressed && weak)).then_some(wtcap >= E::Overloaded)
+    }
+
+    /// C `carrying_too_much()`: the hero who carries too much does not
+    /// move; it takes the move.
+    // C: hack.c carrying_too_much
+    fn carrying_too_much(&mut self) -> Option<Vec<GameEvent>> {
+        let overloaded = self.too_much_to_move()?;
+        let mut events = Vec::new();
+        say(
+            &mut events,
+            Messages::too_much_to_move(overloaded, self.locale),
+        );
+        if !overloaded {
+            self.exercise(Attr::Con, false, &mut events);
+        }
+        self.nomul();
+        self.scheduler.hero_act(NORMAL_SPEED);
+        Some(events)
+    }
+
+    /// C `test_move`'s closed door for a step: the hero tries to open it
+    /// (`doopen_indir`), which takes no time (C `context.move = (ux != u.ux
+    /// || uy != u.uy)`); confused, stunned or fumbling, straight at it, she
+    /// bumps into it (and spends the move) if impaired, else is told so.
+    // not modelled: the option `autoopen`, on (M8); the forms that pass,
+    // ooze or tunnel through (M7); a steed (M7); `feel_location` of a
+    // blind hero (M6)
+    // C: hack.c test_move
+    fn closed_door_in_the_way(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
+        let t = &self.hero.afflictions.transient;
+        let (confused, stunned) = (t.confused > 0, t.stunned > 0);
+        let fumble = self.uprop(Prop::Fumbling);
+        let fumbling = fumble.intrinsic != 0 || fumble.extrinsic != 0;
+        let mut events = Vec::new();
+        if self.move_ctx.run == 0 && !confused && !stunned && !fumbling {
+            let energy = self.scheduler.hero_energy;
+            events = self.handle_open_door(to);
+            self.scheduler.hero_energy = energy;
+            let still = |s: &DoorState| matches!(s, DoorState::Closed | DoorState::Locked);
+            if matches!(self.level.get_tile(to), Tile::Door { state, .. } if still(state)) {
+                self.nomul();
+            }
+            return events;
+        }
+        if from.x == to.x || from.y == to.y {
+            let impaired = self.blind() || stunned || self.acurr(Attr::Dex) < 10 || fumbling;
+            say(
+                &mut events,
+                Messages::closed_door_ahead(impaired, self.locale),
+            );
+            if impaired {
+                self.exercise(Attr::Dex, false, &mut events);
+                self.scheduler.hero_act(move_cost);
+            }
+        }
+        self.nomul();
+        events
     }
 }

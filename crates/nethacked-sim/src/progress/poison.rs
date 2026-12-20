@@ -38,20 +38,13 @@ impl SimulationWorld {
             let hp = self.arena.actors.get(self.player_id).map_or(0, |p| p.hp);
             if hp <= loss {
                 say(events, Messages::poison_was_deadly(false, self.locale));
-                return self.poisoned_to_death(pkiller, events);
+                let died = self.poisoned_to_death(pkiller, events);
+                if !died {
+                    self.encumber_msg(events); // attrib.c:407, saved
+                }
+                return died;
             }
-            let level = self.hero_level();
-            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                p.max_hp = p.max_hp.saturating_sub(loss / 2).max(level.max(3));
-                p.hp = p.hp.saturating_sub(loss).min(p.max_hp).max(1);
-            }
-            let loss = if typ != A_CON { -1 } else { -3 };
-            if self.adjattrib_into(Attr::Con, loss, 1, events) {
-                say(events, &self.poisontell(A_CON, true));
-            }
-            if typ != A_CON && self.adjattrib_into(Attr::ALL[typ], -3, 1, events) {
-                say(events, &self.poisontell(typ, true));
-            }
+            self.poison_drains(typ, loss, events);
         } else if i > 5 {
             // HP damage; more likely--but less severe--with missiles
             let loss = if thrown_weapon {
@@ -72,7 +65,26 @@ impl SimulationWorld {
                 say(events, &self.poisontell(typ, true));
             }
         }
+        self.encumber_msg(events);
         false
+    }
+
+    /// attrib.c:373-382: a poison that is not deadly takes `loss` hit points
+    /// and maximum hit points, and Constitution and `typ`.
+    // C: part of `poisoned` (attrib.c)
+    fn poison_drains(&mut self, typ: usize, loss: u32, events: &mut Vec<GameEvent>) {
+        let level = self.hero_level();
+        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
+            p.max_hp = p.max_hp.saturating_sub(loss / 2).max(level.max(3));
+            p.hp = p.hp.saturating_sub(loss).min(p.max_hp).max(1);
+        }
+        let loss = if typ != A_CON { -1 } else { -3 };
+        if self.adjattrib_into(Attr::Con, loss, 1, events) {
+            say(events, &self.poisontell(A_CON, true));
+        }
+        if typ != A_CON && self.adjattrib_into(Attr::ALL[typ], -3, 1, events) {
+            say(events, &self.poisontell(typ, true));
+        }
     }
 
     /// The line of an attribute lost to poison: gear that holds strength or

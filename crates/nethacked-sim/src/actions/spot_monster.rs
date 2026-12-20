@@ -32,7 +32,6 @@ impl SimulationWorld {
     /// peaceful one she surprises turns hostile); then it is moved aside.
     // C: hack.c spoteffects
     pub(crate) fn monster_at_hero_spot(&mut self, events: &mut Vec<GameEvent>) {
-        let _ = self.check_special_room(false, self.hero_coord(), self.hero_coord());
         let here = self.hero_coord();
         let Some(mon) = self.m_at(here).filter(|_| !self.plight.uswallow) else {
             return;

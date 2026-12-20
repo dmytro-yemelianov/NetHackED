@@ -162,6 +162,7 @@ mod simulation_tests;
 mod skills_tests;
 mod sortloot_tests;
 mod stacks_tests;
+mod step_calls_tests;
 mod step_tests;
 mod swap_tests;
 mod t19_json_tests;

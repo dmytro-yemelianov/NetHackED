@@ -63,8 +63,8 @@ impl SimulationWorld {
     /// C `hmon_hitmon_msg_hit` of a blow in melee that left `mon` alive (not
     /// `hmd->destroyed`): "You hit the jackal!". `verb` is `None` when the
     /// blow said its own line (C `hmd->hittxt`).
-    // not modelled: the thrown branch, whose line thitmonst says
-    // (throw/thit.rs), and "You hit it." without flags.verbose, which is on
+    // The thrown branch's line is hmon_thrown's (throw/thit.rs).
+    // not modelled: "You hit it." without the option `verbose`, on (M8)
     // C: uhitm.c hmon_hitmon_msg_hit
     pub(crate) fn hmon_hitmon_msg_hit(
         &mut self,

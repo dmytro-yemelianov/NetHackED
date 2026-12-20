@@ -38,6 +38,8 @@ impl SimulationWorld {
     /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
     /// missile through a xorn hero (M7); the rubber hose, bag of tricks and
     /// sacks of `harmless_missile` (M6).
+    // not modelled: `poly_when_stoned`, whose `polymon` saves a hero from
+    // the egg and the corpse (M7)
     // C: dothrow.c toss_up
     pub(crate) fn toss_up(
         &mut self,
@@ -67,12 +69,7 @@ impl SimulationWorld {
             // not modelled: potionhit (M7); the potion is used up
             self.arena.destroy_item(obj);
         } else if self.breaktest(obj) {
-            let petrifier = self.toss_up_petrifier(obj);
-            self.breakmsg(obj, !self.blind(), events);
-            self.breakobj(obj, here, true, true, events);
-            if petrifier && wobj.otyp == Some(K::EGG) {
-                self.toss_up_petrify(events);
-            }
+            self.toss_up_breaks(obj, &wobj, events);
         } else if harmless_missile(wobj.otyp, wobj.class, wobj.material) {
             say(
                 events,
@@ -81,6 +78,49 @@ impl SimulationWorld {
             self.hitfloor(obj, false, events);
         } else {
             self.toss_up_hits_head(obj, &wobj, events);
+        }
+    }
+
+    /// A breakable object breaks on the hero's head (dothrow.c:1290-1335):
+    /// a cockatrice egg stones her, a pie or venom covers her face and may
+    /// blind her.
+    // C: dothrow.c toss_up
+    fn toss_up_breaks(&mut self, obj: ItemId, wobj: &WeaponObj, events: &mut Vec<GameEvent>) {
+        let here = self.hero_coord();
+        let petrifier = self.toss_up_petrifier(obj);
+        let face = matches!(wobj.otyp, Some(K::CREAM_PIE | K::BLINDING_VENOM));
+        // need to check for blindness result prior to destroying obj
+        let blindinc = match face && self.can_blnd_obj(self.player_id, obj) {
+            true => self.rnd(25),
+            false => 0,
+        };
+        self.breakmsg(obj, !self.blind(), events);
+        let gone = self.breakobj(obj, here, true, true, events);
+        if petrifier && wobj.otyp == Some(K::EGG) && !self.stone_resistance() {
+            self.toss_up_petrify(if gone { None } else { Some(obj) }, events);
+            return;
+        }
+        if face || wobj.otyp == Some(K::EGG) {
+            say(events, Messages::toss_up_face(self.locale));
+            if blindinc > 0 {
+                if wobj.otyp == Some(K::BLINDING_VENOM) && !self.blind() {
+                    say(events, Messages::toss_up_blinds(self.locale));
+                }
+                self.plight.ucreamed += blindinc;
+                let xtime = self
+                    .hero
+                    .afflictions
+                    .transient
+                    .blinded
+                    .saturating_add(blindinc);
+                self.make_blinded(xtime, false, events);
+                if !self.blind() {
+                    say(events, Messages::vision_quickly_clears(self.locale));
+                }
+            }
+        }
+        if !gone {
+            self.hitfloor(obj, false, events);
         }
     }
 
@@ -100,16 +140,17 @@ impl SimulationWorld {
     }
 
     /// "You turn to stone.", killed by "elementary physics" (dothrow.c:
-    /// 1302-1307, 1399-1408). Not modelled: `poly_when_stoned` (M7).
-    fn toss_up_petrify(&mut self, events: &mut Vec<GameEvent>) {
-        if self.stone_resistance() {
-            return;
-        }
+    /// 1302-1307, 1399-1408); what is left of `obj` drops.
+    // C: dothrow.c toss_up
+    fn toss_up_petrify(&mut self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
         if let Some(h) = self.worn_in(ArmorSlot::Helmet) {
             let helm = if self.hard_helmet(h) { "helm" } else { "hat" };
             say(events, &Messages::helm_fails(helm, self.locale));
         }
         say(events, Messages::toss_up_stoned(self.locale));
+        if let Some(obj) = obj {
+            self.dropy(obj, events); // bypass most of hitfloor()
+        }
         events.extend(self.end_game(EndHow::Stoning, Killer::by("elementary physics")));
     }
 
@@ -122,6 +163,8 @@ impl SimulationWorld {
     }
 
     /// The falling object hits the hero (dothrow.c:1340-1424).
+    // not modelled: a stone missile through a xorn hero, and its `hit`
+    // line (M7)
     fn toss_up_hits_head(&mut self, obj: ItemId, wobj: &WeaponObj, events: &mut Vec<GameEvent>) {
         let is_silver = wobj.material == Material::Silver;
         let me = self.hero_target();
@@ -159,9 +202,7 @@ impl SimulationWorld {
         if helmet.is_some() {
             self.toss_up_helmet_line(hard, !petrifier, less_damage, dmg, events);
         } else if petrifier && !self.stone_resistance() {
-            let here = self.hero_coord();
-            self.place_object(obj, here);
-            self.toss_up_petrify(events);
+            self.toss_up_petrify(Some(obj), events);
             return;
         }
         if is_silver && me.hates_silver {

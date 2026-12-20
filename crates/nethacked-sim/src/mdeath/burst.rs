@@ -24,7 +24,9 @@ impl SimulationWorld {
     /// of body armor, cloak and shirt if it is big, slips out of them if it
     /// is small; then gloves and shield for no hands, the helmet for horns,
     /// boots for no feet, and the saddle. A mummy wrapping stays on where it
-    /// fits. Not modelled: the steed (M7).
+    /// fits.
+    // not modelled: the steed that can no longer be ridden, its touch's
+    // `instapetrify` and `dismount_steed` (M7)
     // C: worn.c mon_break_armor
     pub fn mon_break_armor(&mut self, mon: ActorId, polyspot: bool, events: &mut Vec<GameEvent>) {
         let rules = std::sync::Arc::clone(&self.ruleset);

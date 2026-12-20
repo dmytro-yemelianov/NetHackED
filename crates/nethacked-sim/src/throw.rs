@@ -73,6 +73,16 @@ impl Shot {
         }
     }
 
+    /// C `throwit_return(clear_thrownobj)`: the missile no longer returns,
+    /// and with `clear` no throw is in flight.
+    // C: dothrow.c throwit_return
+    pub(crate) fn throwit_return(&mut self, clear: bool) {
+        self.returning = false;
+        if clear {
+            self.thrown = None;
+        }
+    }
+
     /// C `mshot_xname`'s ordinal: `Some(i)` within a volley of this type.
     pub(crate) fn ordinal(&self, otyp: Option<K>) -> Option<u32> {
         (self.n > 1 && self.o == otyp).then_some(self.i)
@@ -157,6 +167,8 @@ impl SimulationWorld {
     /// polearm's or bullwhip's apply (`use_pole`, `use_whip`, M7). C's
     /// `doquiver_core("fire")` when the quiver is empty is
     /// [`Self::fire_refill`] (A2 asks its question).
+    // not modelled: the option `autoquiver` (off by default), with
+    // `autoquiver` and its `prinv` line (M8)
     // C: dothrow.c dofire
     pub(crate) fn fire(&mut self, dir: Direction) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -239,6 +251,8 @@ impl SimulationWorld {
     /// else `x` (when something is wielded) and `w` of a carried
     /// launcher, then `f` again. `None`: `f` fires now. The engine has no
     /// command queue; A2 sends these in turn.
+    // not modelled here: the queue's `cmdq_add_ec` of `doswapweapon`,
+    // `dowield` and `dofire`: the client sends the plan (M8)
     // C: dothrow.c dofire
     pub fn fireassist(&self, dir: Direction) -> Option<Vec<ActionAst>> {
         let uwep = self.uwep().and_then(|w| self.weapon_obj(w));

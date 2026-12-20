@@ -1,7 +1,7 @@
 //! A missile's flight: C `throwit`, its path (`bhit` for `THROWN_WEAPON`)
 //! and the landing.
 
-use nethacked_arena::{ActorId, HowLost, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, HowLost, ItemId};
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile, BOLT_LIM};
@@ -90,10 +90,7 @@ impl SimulationWorld {
             impaired |= self.throw_slips(&wobj, greased, shot, events);
         }
         self.little_stamina(&wobj, shot, events);
-        shot.thrown = Some(obj);
-        if let Some(item) = self.arena.items.get_mut(obj) {
-            item.obj.how_lost = HowLost::Thrown;
-        }
+        self.mark_thrown(obj, shot);
         shot.returning = tethered || wobj.otyp == Some(K::BOOMERANG);
         let mut mon = None;
         if let Some(m) = self.engulfer() {
@@ -109,6 +106,7 @@ impl SimulationWorld {
                 Some(None) => {
                     self.exercise(Attr::Dex, true, events);
                     self.return_throw_to_inv(obj, wep_mask, twoweap, shot, events);
+                    shot.throwit_return(true);
                     return;
                 }
                 Some(Some(m)) => mon = Some(m),
@@ -121,12 +119,24 @@ impl SimulationWorld {
         }
         self.throwit_mon_hit(mon, obj, shot, events);
         if shot.thrown.is_none() {
+            shot.throwit_return(true); // alert shk caught it
             return;
         } else if self.plight.uswallow && !shot.returning {
             self.swallowit(obj, shot, events);
             return;
         }
-        self.missile_lands(obj, twoweap, impaired, shot, events);
+        self.missile_lands(obj, mon, twoweap, impaired, shot, events);
+        shot.throwit_return(false);
+    }
+
+    /// dothrow.c:1562-1563: `gt.thrownobj = obj`, lost by throwing
+    /// (`LOST_THROWN`).
+    // C: part of `throwit` (dothrow.c)
+    fn mark_thrown(&mut self, obj: ItemId, shot: &mut Shot) {
+        shot.thrown = Some(obj);
+        if let Some(item) = self.arena.items.get_mut(obj) {
+            item.obj.how_lost = HowLost::Thrown;
+        }
     }
 
     /// C `throwit_mon_hit(obj, mon)`: the missile hits `mon`. One that kills
@@ -226,16 +236,7 @@ impl SimulationWorld {
         if !(weak && (shot.dx != 0 || shot.dy != 0 || shot.dz < 1)) {
             return;
         }
-        // C calc_capacity(obj->owt): the load with the missile still held
-        // a moment only: the number stays, as the object stays where it is
-        let at = self.arena.items.get(wobj.id).map(|i| i.location.clone());
-        if let Some(item) = self.arena.items.get_mut(wobj.id) {
-            item.location = ItemLocation::CarriedBy(self.player_id);
-        }
-        let tier = self.hero_encumbrance();
-        if let (Some(item), Some(at)) = (self.arena.items.get_mut(wobj.id), at) {
-            item.location = at;
-        }
+        let tier = self.calc_capacity(i64::from(wobj.owt));
         if tier > nethacked_core::inventory::EncumbranceTier::Burdened {
             let name = self.obj_name_observe(wobj.id);
             say(events, &Messages::little_stamina(name.obj(), self.locale));
@@ -349,6 +350,7 @@ impl SimulationWorld {
     fn missile_lands(
         &mut self,
         obj: ItemId,
+        mon: Option<ActorId>,
         twoweap: bool,
         impaired: bool,
         shot: &mut Shot,
@@ -389,6 +391,11 @@ impl SimulationWorld {
             let heavy = self.arena.items.get(obj).is_some_and(|i| i.weight > 9);
             say(events, Messages::splash_or_plop(heavy, self.locale));
         }
+        self.obj_no_longer_held(obj);
+        if mon.is_some_and(|m| self.shk_snatches_pick(m, obj, at, events)) {
+            shot.thrown = None;
+            return;
+        }
         shot.thrown = None;
         self.place_object(obj, at);
         self.stackobj(obj, events);
@@ -402,7 +409,7 @@ impl SimulationWorld {
         if self.uquiver() == Some(obj) {
             self.set_uquiver(None);
         }
-        self.setuwep(Some(obj));
+        self.setuwep(Some(obj), events);
         self.set_twoweap(twoweap);
     }
 
@@ -466,7 +473,7 @@ impl SimulationWorld {
             self.set_uquiver(None);
         }
         if wep_mask.intersects(WornMask::W_WEP) && self.uwep().is_none() {
-            self.setuwep(Some(obj));
+            self.setuwep(Some(obj), events);
         } else if wep_mask.intersects(WornMask::W_SWAPWEP) && self.uswapwep().is_none() {
             self.set_uswapwep(Some(obj));
         } else if wep_mask.intersects(WornMask::W_QUIVER) && self.uquiver().is_none() {

@@ -18,7 +18,7 @@ impl SimulationWorld {
     // C: hack.c weight_cap
     pub fn hero_weight_capacity(&self) -> u32 {
         // not modelled: forms (M7), a strong steed (M7), the Plane of Air
-        // (M6), and Boots_on's levitation boots while donning (S3)
+        // (M6), and `Boots_on`'s levitation boots while donning (M7)
         let levitating = self.levitation();
         let legs = self.uprop(Prop::WoundedLegs).extrinsic;
         let sides = [WornMask::W_RINGL, WornMask::W_RINGR];
@@ -47,6 +47,15 @@ impl SimulationWorld {
             self.hero_carried_weight(),
             self.hero_weight_capacity(),
         )
+    }
+
+    /// C `calc_capacity(xtra_wt)`: the encumbrance with `xtra_wt` more
+    /// carried.
+    // C: hack.c calc_capacity
+    pub(crate) fn calc_capacity(&self, xtra_wt: i64) -> nethacked_core::inventory::EncumbranceTier {
+        let wc = self.hero_weight_capacity();
+        let wt = self.inv_weight() + xtra_wt + i64::from(wc);
+        nethacked_core::inventory::encumbrance_tier(wt.max(0) as u32, wc)
     }
 
     /// Builds the C `mbag_explodes` view of an arena item and its recursive

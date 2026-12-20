@@ -194,6 +194,14 @@ impl Messages {
         }
     }
 
+    /// C `do_attack` (uhitm.c:561): the leprechaun dodged.
+    pub fn miss_wildly_and_stumble(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You miss wildly and stumble forwards.",
+            Locale::Uk => "Ви шалено промахуєтесь і спотикаєтесь уперед.",
+        }
+    }
+
     /// C `do_attack` (uhitm.c:531), the hero too loaded to fight.
     pub fn cannot_fight_loaded(locale: Locale) -> &'static str {
         match locale {

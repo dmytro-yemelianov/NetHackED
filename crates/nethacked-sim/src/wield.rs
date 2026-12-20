@@ -100,6 +100,9 @@ impl SimulationWorld {
     // C: wield.c dowield
     fn dowield(&mut self, wep: Option<ItemId>, events: &mut Vec<GameEvent>) -> bool {
         // not modelled: gm.multi = 0, the count prefix's repeat (none: no repeat)
+        // not modelled: getobj's counted split, its `unsplitobj`, and the
+        // quivered stack's prompts with their `Shk_Your` line (M8); the
+        // option `pushweapon`, off, and its `setuswapwep` (M8)
         if self.cantwield() {
             say(events, Messages::dont_be_ridiculous(self.locale));
             return false;
@@ -128,8 +131,6 @@ impl SimulationWorld {
     /// `dowield`'s `wielding:` label.
     fn wielding(&mut self, wep: Option<ItemId>, events: &mut Vec<GameEvent>) -> bool {
         let result = self.ready_weapon(wep, events);
-        // not modelled: flags.pushweapon (off by default) pushing the old
-        // weapon to the alternate slot
         self.untwoweapon(events);
         result
     }
@@ -148,7 +149,7 @@ impl SimulationWorld {
                     events,
                     &Messages::now_empty_handed(false, gloves, self.locale),
                 );
-                self.setuwep(None);
+                self.setuwep(None, events);
                 return true;
             }
             say(events, Messages::already_empty_handed(gloves, self.locale));
@@ -182,7 +183,7 @@ impl SimulationWorld {
             let line = self.prinv(None, wep, Some(self.wep_phrase(&obj)), 0);
             say(events, &line);
         }
-        self.setuwep(Some(wep));
+        self.setuwep(Some(wep), events);
         events.push(GameEvent::ItemWielded {
             actor: self.player_id,
             item: wep,
@@ -197,14 +198,33 @@ impl SimulationWorld {
         true
     }
 
-    /// C `setuwep(obj)`. Not modelled: Ogresmasher's status line and an
-    /// artifact light's "stops shining" (M7); `gu.unweapon` (see `dowield`).
+    /// C `setuwep(obj)`: an artifact light let go stops shining. Not
+    /// modelled: Ogresmasher's status line, drawn every step;
+    /// `gu.unweapon` (see `dowield`).
     // C: wield.c setuwep
-    pub(crate) fn setuwep(&mut self, obj: Option<ItemId>) {
-        if obj == self.uwep() {
+    pub(crate) fn setuwep(&mut self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
+        let olduwep = self.uwep();
+        if obj == olduwep {
             return;
         }
         self.set_uwep(obj);
+        if let Some(old) = olduwep {
+            self.stop_shining(old, events);
+        }
+    }
+
+    /// An artifact light that is lit goes out: C `end_burn(obj, FALSE)`
+    /// and, unless blind, "<The obj> stops shining.".
+    // C: wield.c setuwep, uwepgone
+    fn stop_shining(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        if !(self.artifact_light(obj) && self.arena.items[obj].obj.lamplit) {
+            return;
+        }
+        self.end_artifact_light(obj);
+        if !self.blind() {
+            let tobj = self.tobjnam_observe(obj, Some("stop"));
+            say(events, &Messages::stops_shining(&tobj, self.locale));
+        }
     }
 
     /// C `will_weld(obj)` (wield.c:68): cursed and an erodeable weapon or
@@ -281,10 +301,11 @@ impl SimulationWorld {
     }
 
     /// `uwepgone()`: the wielded weapon is gone (destroyed, stolen). Not
-    /// modelled: an artifact light's "stops shining" (M7), `gu.unweapon`.
+    /// modelled: `gu.unweapon`.
     // C: wield.c uwepgone
-    pub fn uwepgone(&mut self) {
-        if self.uwep().is_some() {
+    pub fn uwepgone(&mut self, events: &mut Vec<GameEvent>) {
+        if let Some(uwep) = self.uwep() {
+            self.stop_shining(uwep, events);
             self.setworn(None, WornMask::W_WEP);
         }
     }

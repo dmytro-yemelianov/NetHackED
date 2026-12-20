@@ -33,7 +33,7 @@ pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
 pub(crate) use equipment::surface_uk;
 pub use equipment::Fixture;
 pub use gait::Gait;
-pub use hero::StairPassage;
+pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::ZhituLine;

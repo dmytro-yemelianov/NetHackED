@@ -169,8 +169,8 @@ const DIRS: [Direction; 8] = [
 const EXPECTED_RUNS: [u64; 4] = [
     14_051_350_867_706_142_672,
     5_702_787_723_445_319_906,
-    18_433_508_665_350_881_873,
-    7_114_683_631_949_806_506,
+    1_616_889_391_480_776_800,
+    632_140_206_413_063_031,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -308,9 +308,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // and its oname and stackobj; taking out the draw and the drops restores
 // the old values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    1_022_373_902_737_333_990,
-    731_846_801_808_932_068,
-    11_246_116_932_084_245_690,
+    8_043_860_359_419_658_247,
+    1_151_169_179_391_336_484,
+    2_060_656_839_016_659_692,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

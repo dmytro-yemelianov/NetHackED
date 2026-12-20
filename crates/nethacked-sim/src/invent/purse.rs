@@ -62,6 +62,13 @@ impl SimulationWorld {
         self.arena.destroy_item(obj);
     }
 
+    /// C `unsplitobj(obj)` of gold split off the purse: a throw that did
+    /// not happen puts it back.
+    // C: mkobj.c unsplitobj
+    pub(crate) fn unsplit_purse(&mut self, obj: ItemId) {
+        self.fill_purse(obj);
+    }
+
     /// `coins` of the purse as an object that no one holds. If gold is left
     /// there, C splits them off its stack: a new object, with one draw for its
     /// `o_id`.

@@ -147,7 +147,7 @@ impl SimulationWorld {
     /// C's refusals in their order: a pit with a boulder (no line), the
     /// diagonal of a grid bug, a boulder under the hero, a narrow gap, a
     /// trap, a square it may not have. `Some(None)`: refused silently.
-    // not modelled: handle_tip of a trapped pet (no tips)
+    // not modelled: `handle_tip` of a trapped pet, a tip window (M8)
     // C: hack.c domove_swap_with_pet
     fn refuses_to_swap(
         &mut self,

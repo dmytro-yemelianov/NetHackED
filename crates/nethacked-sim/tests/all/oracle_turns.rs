@@ -280,7 +280,10 @@ fn a_strained_hero_passes_out_and_can_move_again() {
         w.arena.items.get_mut(ball).unwrap().weight += 10;
     }
     assert_eq!(w.hero_encumbrance(), EncumbranceTier::Strained);
+    // at full hit points: C carrying_too_much refuses a Strained step at
+    // uhp < 10 && uhp != uhpmax (hack.c:2620-2626)
     w.arena.actors.get_mut(pid).unwrap().hp = 1;
+    w.arena.actors.get_mut(pid).unwrap().max_hp = 1;
     w.hero.base_hp = 1;
     w.scheduler.turn = 29;
     w.moveloop.multi = 5;

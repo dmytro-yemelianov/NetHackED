@@ -177,6 +177,8 @@ impl SimulationWorld {
     /// C `pluslvl(incr)`: `incr` for experience points; `false` for a potion
     /// of gain level, a wraith corpse or `#levelchange`. A polymorphed hero's
     /// form does not gain `monhp_per_lvl` yet.
+    // not modelled: a polymorphed hero's form, with its `monhp_per_lvl`
+    // (M7)
     // C: exper.c pluslvl
     pub(crate) fn pluslvl(&mut self, incr: bool, events: &mut Vec<GameEvent>) {
         if !incr {
@@ -211,6 +213,8 @@ impl SimulationWorld {
     /// C `losexp(drainer)`; `None` is C's null drainer (divine anger,
     /// `#levelchange`), never fatal. Drain resistance is not modelled.
     /// Returns `true` when the drain killed a level-1 hero.
+    // not modelled: a polymorphed hero's form, with its `monhp_per_lvl`
+    // and `rehumanize` (M7)
     // C: exper.c losexp
     pub(crate) fn losexp(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
         let level = self.hero_level();
