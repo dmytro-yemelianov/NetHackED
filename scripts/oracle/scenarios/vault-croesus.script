@@ -1,0 +1,15 @@
+; vault-croesus: the hero sits in a closed vault; after VAULT_GUARD_TIME (30) turns
+; a guard digs in (C: invault, gd_move) and asks her name: she says "Croesus"
+; and the guard apologises and leaves; 10 more turns
+@turns
+@want Croesus
+@cap 600
+@timeout 60
+setup
+probe
+log on
+repeat 30 key s
+line Croesus
+repeat 10 key s
+log off
+probe

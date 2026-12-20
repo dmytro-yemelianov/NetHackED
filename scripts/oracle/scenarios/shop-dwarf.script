@@ -1,0 +1,13 @@
+; shop-dwarf: a hostile dwarf with a pick-axe outside the south wall of a general
+; store, the hero in its corner: the dwarf digs through the wall (C: mdig_tunnel,
+; add_damage); the shopkeeper's repair follows; 40 turns
+@turns
+@want crashing rock|Gone
+@cap 600
+@timeout 60
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

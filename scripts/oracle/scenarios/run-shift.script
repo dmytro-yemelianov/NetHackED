@@ -1,0 +1,19 @@
+; run-shift: shift-run (L, J, H, K: context.run 1) through room A, the door and the corridor; each stops at what lets it: the dagger, the door, the gold, the fork, the newt
+@turns
+@want ^msg You see here 20 gold
+@lua run-rooms
+@cap 400
+@timeout 60
+setup
+probe
+log on
+key L
+key L
+key L
+key L
+key L
+key J
+key L
+key L
+log off
+probe

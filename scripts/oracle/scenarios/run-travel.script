@@ -1,0 +1,44 @@
+; run-travel: first run east with L to see the corridor and room B, then travel (`_`,
+; context.travel, context.mv) with the getpos hotkeys: `<` the staircase, `o` an object, `m` a monster,
+; each picked by `.`; the newt is in the way
+@turns
+@want ^msg Where do you want to travel to
+@lua run-rooms
+@cap 600
+@timeout 60
+setup
+probe
+log on
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key L
+key _
+key <
+key .
+key _
+key o
+key .
+key _
+key o
+key .
+key _
+key m
+key .
+key _
+key .
+key .
+log off
+probe

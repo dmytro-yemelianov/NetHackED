@@ -227,13 +227,16 @@ fn set_xy(w: &mut SimulationWorld, x: Option<i64>, y: Option<i64>) {
 }
 
 fn all_nums() -> impl Iterator<Item = &'static (&'static str, Get, Set)> {
-    NUMS.iter().chain(NUMS2.iter())
+    NUMS.iter()
+        .chain(NUMS2.iter())
+        .chain(super::shop_state::NUMS3.iter())
 }
 
 fn is_known(key: &str) -> bool {
     all_nums().any(|n| n.0 == key)
         || SKIPPED_HERO_FIELDS.contains(&key)
         || SKIPPED_HERO_FLAGS.contains(&key)
+        || super::shop_state::ROOM_LISTS.contains(&key)
         || super::hero_state::HELD.contains(&key)
         || ["track", "pack"].contains(&key)
 }
@@ -250,6 +253,7 @@ impl Loader {
                 set(&mut self.world, v);
             }
         }
+        super::shop_state::apply_room_lists(&mut self.world, &line.fields);
         if line.fields.contains_key("moves") {
             sync_corpse_ages(&mut self.world);
         }
@@ -350,6 +354,7 @@ pub fn hero_fields(w: &SimulationWorld) -> Fields {
     for (name, get, _) in all_nums() {
         f.insert((*name).into(), get(w).into());
     }
+    super::shop_state::room_list_fields(w, &mut f);
     f.extend(held_fields(w));
     let pack = chain_fields(w, &ItemLocation::CarriedBy(w.player_id));
     f.insert("pack".into(), pack.into());
@@ -385,6 +390,11 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             "dex",
             "con",
             "cha",
+            "uinvault",
+            "tx",
+            "ty",
+            "run",
+            "travel",
         ]
         .contains(field);
         if new && !want.contains_key(*field) {
@@ -392,6 +402,11 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
         }
         if int(got, field) != int(want, field) {
             out.push(key);
+        }
+    }
+    for key in super::shop_state::ROOM_LISTS {
+        if want.contains_key(key) && got.get(key) != want.get(key) {
+            out.push(key.into());
         }
     }
     out.extend(compare_held(got, want));

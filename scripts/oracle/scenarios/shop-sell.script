@@ -1,0 +1,30 @@
+; shop-sell: the hero picks up a sack of two objects, walks into the general store
+; and drops things: a dagger (sold: `y`), a scroll (offer refused: `n`), the sack
+; with its contents (sold), a cursed potion of water; then `d` of her gold
+; (no offer for gold; it becomes credit) and `p`
+@turns
+@want ^msg .*offers? .*\n(?:.*\n)*?msg You sold
+@timeout 60
+setup
+probe
+log on
+key ,
+keys kkk
+keys ss
+key k
+key u
+key d
+yn a
+yn y
+key d
+yn b
+yn n
+key d
+yn c
+yn y
+key d
+yn d
+yn y
+key p
+log off
+probe

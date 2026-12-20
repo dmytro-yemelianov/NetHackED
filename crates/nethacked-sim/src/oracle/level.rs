@@ -4,34 +4,30 @@
 //! become the nearest `Tile`, and the report says so.
 
 use nethacked_arena::ItemLocation;
-use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_dungeon::level::DungeonLevel;
-use nethacked_types::{Alignment, Coord, DoorState, Tile, TrapRecord, TrapState, TrapType};
+use nethacked_types::{Alignment, Coord, DoorState, Tile};
 use nethacked_types::{COLNO, ROWNO};
-use serde_json::{json, Value};
+use serde_json::Value;
 
 use super::loader::{int, merge, Loader};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
+use super::shop_state::doors_of;
+use super::sq_things::{engr_json, trap_json};
 use super::state::{plane, write_plane, Fields, StateLine};
 use crate::world::SimulationWorld;
+use nethacked_dungeon::level::SqRoom;
 
-const SQ_KEYS: [&str; 7] = ["typ", "flags", "lit", "trap", "engr", "pile", "region"];
-
-/// C `ttyp` and the engine's trap type (trap.h:60-81).
-const TRAPS: [(i64, TrapType); 13] = [
-    (1, TrapType::Arrow),
-    (2, TrapType::Dart),
-    (3, TrapType::RockFall),
-    (8, TrapType::SleepingGas),
-    (9, TrapType::Rust),
-    (10, TrapType::Fire),
-    (11, TrapType::Pit),
-    (12, TrapType::SpikedPit),
-    (15, TrapType::Teleport),
-    (16, TrapType::LevelTeleport),
-    (18, TrapType::Web),
-    (21, TrapType::AntiMagic),
-    (22, TrapType::Polymorph),
+const SQ_KEYS: [&str; 10] = [
+    "typ",
+    "flags",
+    "lit",
+    "trap",
+    "engr",
+    "pile",
+    "region",
+    "doormask",
+    "edge",
+    "horizontal",
 ];
 
 fn align_mask(a: Alignment) -> i64 {
@@ -113,6 +109,19 @@ pub(super) fn typ_of(t: &Tile) -> (i64, i64) {
     }
 }
 
+/// The keys of a `sq` line that are in [`SqRoom`].
+const SQ_ROOM_KEYS: [&str; 5] = ["typ", "flags", "doormask", "edge", "horizontal"];
+
+/// The [`SqRoom`] of a square's model.
+fn sq_room_of(model: &Fields) -> SqRoom {
+    SqRoom {
+        roomno: int(model, "roomno") as u8,
+        edge: int(model, "edge") != 0,
+        horizontal: int(model, "horizontal") != 0,
+        doormask: int(model, "doormask") as u8,
+    }
+}
+
 fn coord(x: i64, y: i64) -> Coord {
     Coord::new_unchecked(x as usize, y as usize)
 }
@@ -132,6 +141,8 @@ impl Loader {
                 let ids = line.words.iter().skip(1);
                 self.floor = ids.filter_map(|w| w.parse().ok()).collect();
             }
+            // C: mklev.c add_door; svd.doors
+            Some("doors") => self.world.level.doors = doors_of(&line.words),
             other => panic!("unknown level line {other:?}"),
         }
     }
@@ -159,6 +170,7 @@ impl Loader {
         (self.sq, self.mons, self.rows) = Default::default();
         self.off.clear();
         self.world.migrating.clear();
+        self.residents.clear();
         (self.fresh, self.block) = (Vec::new(), true);
         assert_eq!(
             (int(&line.fields, "cols"), int(&line.fields, "rows")),
@@ -191,12 +203,8 @@ impl Loader {
                 plane(text, 2).unwrap_or_else(|e| panic!("level row {y} {k}: {e}")),
             );
         }
-        // seenv: vision_recalc vision.c:514,530,651 (S1 must add it);
-        // roomno: follows from the `level room` lines (`in_rooms`), but for an
-        // irregular room (M6)
-        for k in ["seenv", "roomno"] {
-            self.skip("level", &format!("row.{k}"));
-        }
+        // seenv: vision_recalc vision.c:514,530,651 (S1 must add it)
+        self.skip("level", "row.seenv");
         let get =
             |k: &str, x: usize| planes.get(k).and_then(|p| p.get(x)).copied().unwrap_or(0) as i64;
         let mut lossy = false;
@@ -217,6 +225,27 @@ impl Loader {
             );
         }
         self.rows.insert(y, planes);
+        for x in 1..COLNO {
+            self.set_sq_room(x, y);
+        }
+    }
+
+    /// The square's `roomno`, `edge`, `horizontal` and `doormask` from its model.
+    // C: rm.h struct rm roomno, edge, horizontal, doormask
+    pub(super) fn set_sq_room(&mut self, x: usize, y: usize) {
+        let room = sq_room_of(&self.sq_model(x, y));
+        if room.doormask != 0 {
+            self.skip(
+                "sq",
+                "doormask (held in SqRoom, compared as the door's Tile)",
+            );
+        }
+        let c = coord(x as i64, y as i64);
+        if room == SqRoom::default() {
+            self.world.level.sq.remove(&c);
+        } else {
+            self.world.level.sq.insert(c, room);
+        }
     }
 
     fn level_stair(&mut self, line: &StateLine) {
@@ -253,9 +282,16 @@ impl Loader {
             f.insert("typ".into(), (get("typ") - 128).into());
             f.insert("flags".into(), get("flags").into());
             f.insert("lit".into(), (get("bits") >> 1 & 1).into());
+            f.insert("horizontal".into(), (get("bits") & 1).into());
+            f.insert("edge".into(), (get("bits") >> 3 & 1).into());
+            f.insert("roomno".into(), get("roomno").into());
         }
         if let Some(own) = self.sq.get(&(x, y)) {
             merge(&mut f, own);
+        }
+        if !f.contains_key("doormask") && matches!(int(&f, "typ"), 14 | 23) {
+            let flags = f.get("flags").cloned();
+            f.extend(flags.map(|v| ("doormask".to_string(), v)));
         }
         f
     }
@@ -273,6 +309,9 @@ impl Loader {
         merge(model, &line.fields);
         let f = &line.fields;
         let c = coord(x as i64, y as i64);
+        if SQ_ROOM_KEYS.iter().any(|k| f.contains_key(*k)) {
+            self.set_sq_room(x, y);
+        }
         if f.contains_key("typ") || f.contains_key("flags") {
             let all = self.sq_model(x, y);
             let up = c == self.world.level.stairs_up;
@@ -304,91 +343,6 @@ impl Loader {
             self.skip("sq", "region");
         }
     }
-
-    fn set_trap(&mut self, c: Coord, t: &Value) {
-        self.world.level.traps.remove(&c);
-        let n = |k: &str| t.get(k).and_then(Value::as_i64).unwrap_or(0);
-        if t.as_object().is_none_or(|o| o.is_empty()) {
-            return;
-        }
-        let Some((_, trap_type)) = TRAPS.iter().find(|(c, _)| *c == n("ttyp")) else {
-            self.skip(
-                "sq",
-                "trap (a type the engine has no TrapType for is not placed)",
-            );
-            return;
-        };
-        let state = if n("seen") != 0 {
-            TrapState::Revealed
-        } else {
-            TrapState::Hidden
-        };
-        let rec = TrapRecord {
-            id: c.x * 100 + c.y,
-            trap_type: *trap_type,
-            state,
-            coord: c,
-        };
-        self.world.level.traps.insert(c, rec);
-        for k in ["once", "madeby_u", "dnum", "dlevel", "launch"] {
-            self.skip("sq", &format!("trap.{k}"));
-        }
-    }
-
-    fn set_engraving(&mut self, c: Coord, e: &Value) {
-        self.world.level.engravings.remove(&c);
-        if e.as_object().is_none_or(|o| o.is_empty()) {
-            return;
-        }
-        let text = e
-            .get("text")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_string();
-        let kind = e.get("type").and_then(Value::as_i64).unwrap_or(1);
-        if kind > 4 {
-            // C's ENGR_BLOOD and HEADSTONE: the engine has dust, carved, burned and marked
-            self.skip("sq", "engr.type (blood and headstone are held as dust)");
-        }
-        let medium = match kind {
-            2 => EngravingMedium::Carved(0),
-            3 => EngravingMedium::Burned,
-            4 => EngravingMedium::Marked(0),
-            _ => EngravingMedium::Dust(0),
-        };
-        self.world
-            .level
-            .engravings
-            .insert(c, Engraving { text, medium });
-        for k in ["guardobjects", "nowipeout", "time"] {
-            self.skip("sq", &format!("engr.{k}"));
-        }
-    }
-}
-
-/// The trap and the engraving of a square as the `sq` line writes them.
-fn trap_json(w: &SimulationWorld, c: Coord) -> Value {
-    let Some(t) = w.level.traps.get(&c) else {
-        return json!({});
-    };
-    let ttyp = TRAPS
-        .iter()
-        .find(|(_, tt)| *tt == t.trap_type)
-        .map_or(0, |(n, _)| *n);
-    json!({"ttyp": ttyp, "seen": (t.state == TrapState::Revealed) as i64})
-}
-
-fn engr_json(w: &SimulationWorld, c: Coord) -> Value {
-    let Some(e) = w.level.engravings.get(&c) else {
-        return json!({});
-    };
-    let ty = match e.medium {
-        EngravingMedium::Dust(_) => 1,
-        EngravingMedium::Carved(_) => 2,
-        EngravingMedium::Burned => 3,
-        EngravingMedium::Marked(_) => 4,
-    };
-    json!({"text": e.text, "type": ty})
 }
 
 /// The square as a `sq` line writes the fields the engine holds.
@@ -421,6 +375,7 @@ pub fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     if int(&got, "lit") != int(model, "lit") {
         out.push("lit".into());
     }
+    out.extend(room_diff(w, c, model));
     let same = |k: &str| {
         let (g, m) = (got.get(k), model.get(k));
         let zero = |v: Option<&Value>| v.is_none_or(|v| v.as_object().is_none_or(|o| o.is_empty()));
@@ -457,6 +412,27 @@ pub fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     out
 }
 
+/// The names of the fields of [`SqRoom`] that differ from the model.
+fn room_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
+    let (got, want) = (
+        w.level.sq.get(&c).copied().unwrap_or_default(),
+        sq_room_of(model),
+    );
+    let mut out = Vec::new();
+    for (name, same) in [
+        ("roomno", got.roomno == want.roomno),
+        ("edge", got.edge == want.edge),
+        ("horizontal", got.horizontal == want.horizontal),
+        // not compared: the engine's door code keeps the door's state in its `Tile` and not in
+        // `SqRoom::doormask` (doors.rs, M6); the `Tile` is compared as `typ`
+    ] {
+        if !same {
+            out.push(name.to_string());
+        }
+    }
+    out
+}
+
 /// The `level` rows and the `sq` lines of the squares with something on
 /// them, written from the world (what [`super::block_of`] puts after `level begin`).
 pub(super) fn level_lines(w: &SimulationWorld) -> Vec<String> {
@@ -466,12 +442,26 @@ pub(super) fn level_lines(w: &SimulationWorld) -> Vec<String> {
         let typ: Vec<u32> = (0..COLNO).map(|x| (at(x).0 + 128) as u32).collect();
         let flags: Vec<u32> = (0..COLNO).map(|x| at(x).1 as u32).collect();
         let lit = |x: usize| w.level.lit_at(coord(x as i64, y as i64));
-        let bits: Vec<u32> = (0..COLNO).map(|x| (lit(x) as u32) << 1).collect();
+        let room = |x: usize| {
+            w.level
+                .sq
+                .get(&coord(x as i64, y as i64))
+                .copied()
+                .unwrap_or_default()
+        };
+        let bits: Vec<u32> = (0..COLNO)
+            .map(|x| {
+                let r = room(x);
+                u32::from(r.horizontal) | (lit(x) as u32) << 1 | u32::from(r.edge) << 3
+            })
+            .collect();
+        let roomno: Vec<u32> = (0..COLNO).map(|x| u32::from(room(x).roomno)).collect();
         out.push(format!(
-            "level row {y} typ={} flags={} bits={}",
+            "level row {y} typ={} flags={} bits={} roomno={}",
             write_plane(&typ),
             write_plane(&flags),
-            write_plane(&bits)
+            write_plane(&bits),
+            write_plane(&roomno)
         ));
     }
     out

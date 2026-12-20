@@ -61,6 +61,7 @@ pub fn block_of(w: &SimulationWorld) -> Vec<String> {
     out.push(super::looks::looks_line(w));
     out.extend(level_lines(w));
     out.extend(super::rooms::room_lines(w));
+    out.push(super::shop_state::doors_line(w));
     out.extend(sq_lines(w));
     for id in w.fmon() {
         let id_word = w.arena.actors[id].mon.m_id.to_string();

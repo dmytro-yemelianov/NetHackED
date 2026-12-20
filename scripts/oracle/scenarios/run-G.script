@@ -1,0 +1,20 @@
+; run-g: g-run (context.run 2): `g` then a direction; it stops at interesting things sooner than G
+@turns
+@lua run-rooms
+@cap 400
+@timeout 60
+setup
+probe
+log on
+key g
+key l
+key g
+key l
+key g
+key l
+key g
+key l
+key g
+key l
+log off
+probe

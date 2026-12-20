@@ -5,13 +5,12 @@
 use nethacked_dungeon::room::{Rect, Room, RoomType};
 use nethacked_types::{Alignment, Coord, Tile};
 
-use super::loader::{int, Loader};
+use super::loader::{int, mon_by_id, Loader};
 use super::state::{Fields, StateLine};
 use crate::world::SimulationWorld;
 
-/// C `SHOPBASE` and `TEMPLE` (include/mkroom.h:62-66). `SHOPBASE` is the
-/// general store itself (mkroom.c:203 `SHOPBASE + i`, `shtypes[0]`), the
-/// engine's one kind of shop.
+/// C `SHOPBASE` and `TEMPLE` (include/mkroom.h:62-66): the engine's coarse [`RoomType`] is
+/// a shop from `SHOPBASE` up; `Room::rtype` holds C's number.
 const SHOPBASE: i64 = 14;
 const TEMPLE: i64 = 10;
 
@@ -41,23 +40,31 @@ impl Loader {
         };
         let rtype = int(f, "rtype");
         let kind = match rtype {
-            0 => RoomType::Normal,
             TEMPLE => RoomType::Temple {
                 alignment: altar_in(&self.world, rect),
             },
             t if t >= SHOPBASE => RoomType::Shop,
-            _ => {
-                self.skip(
-                    "level",
-                    "room.rtype (the engine has normal, shop and temple)",
-                );
-                RoomType::Normal
-            }
+            _ => RoomType::Normal,
         };
-        let room = Room::new(rect, kind).with_dark(int(f, "rlit") == 0);
+        let mut room = Room::new(rect, kind).with_dark(int(f, "rlit") == 0);
+        // C: mkroom.h struct mkroom: every rtype is held as C's number
+        room.rtype = rtype as i8;
+        room.orig_rtype = f.get("orig_rtype").map_or(rtype, |_| int(f, "orig_rtype")) as i8;
+        room.irregular = int(f, "irregular") != 0;
+        room.doorct = int(f, "doorct") as i8;
+        room.nsubrooms = int(f, "nsubrooms") as i8;
+        room.fdoor = int(f, "fdoor") as i32;
+        self.residents.push(int(f, "resident") as u32);
         self.world.level.rooms.push(room);
-        for k in ["irregular", "doorct", "nsubrooms"] {
-            self.skip("level", &format!("room.{k}"));
+    }
+
+    /// The `resident` of each room, once the monsters of the block are made.
+    pub(super) fn set_residents(&mut self) {
+        let ids: Vec<_> = (self.residents.iter())
+            .map(|m| (*m != 0).then(|| mon_by_id(&self.world, *m)).flatten())
+            .collect();
+        for (room, id) in self.world.level.rooms.iter_mut().zip(ids) {
+            room.resident = id;
         }
     }
 }
@@ -66,19 +73,24 @@ impl Loader {
 pub(super) fn room_lines(w: &SimulationWorld) -> Vec<String> {
     let mut out = Vec::new();
     for (i, r) in w.level.rooms.iter().enumerate() {
-        let rtype = match r.room_type {
-            RoomType::Normal => 0,
-            RoomType::Temple { .. } => TEMPLE,
-            RoomType::Shop => SHOPBASE,
-        };
+        let resident = r
+            .resident
+            .and_then(|id| w.arena.actors.get(id))
+            .map_or(0, |a| i64::from(a.mon.m_id));
         let mut f = Fields::new();
         for (k, v) in [
-            ("rtype", rtype),
+            ("rtype", i64::from(r.rtype)),
             ("lx", r.rect.x1 as i64 + 1),
             ("hx", r.rect.x2 as i64 - 1),
             ("ly", r.rect.y1 as i64 + 1),
             ("hy", r.rect.y2 as i64 - 1),
             ("rlit", i64::from(!r.is_dark)),
+            ("irregular", i64::from(r.irregular)),
+            ("doorct", i64::from(r.doorct)),
+            ("nsubrooms", i64::from(r.nsubrooms)),
+            ("fdoor", i64::from(r.fdoor)),
+            ("orig_rtype", i64::from(r.orig_rtype)),
+            ("resident", resident),
         ] {
             f.insert(k.into(), v.into());
         }

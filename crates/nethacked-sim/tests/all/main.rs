@@ -118,6 +118,7 @@ mod oracle_dice;
 mod oracle_door;
 mod oracle_experience;
 mod oracle_loader;
+mod oracle_shops;
 mod oracle_turns;
 mod pager_tests;
 mod passive_gaze_tests;

@@ -1,0 +1,205 @@
+# scenario: temple-coaligned
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 15
+# Dx: 16
+# Co: 17
+# In: 9
+# Wi: 10
+# Ch: 8
+# hp: 400
+# hpmax: 400
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: temple-coaligned.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3355795840
+# now: 1797163200
+# end-St: 15
+# end-Dx: 16
+# end-Co: 17
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 8
+# end-hp: 400
+# end-hpmax: 400
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 10
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=1 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":1,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:100 99:98 100:97 146:147 147:148 148:149 149:146 159:161 160:162 161:160 162:159 166:167 167:169 168:166 169:170 170:168 171:172 172:171 173:183 174:200 175:191 176:193 177:176 178:199 179:174 180:182 181:175 182:185 183:186 184:181 185:187 186:180 187:190 188:196 189:173 190:198 191:197 192:194 193:188 194:179 196:189 197:177 198:192 199:184 200:178 201:207 202:206 203:211 204:208 205:203 206:209 207:201 208:204 209:210 210:202 211:205 297:321 298:315 299:298 300:303 301:308 302:304 303:305 304:318 305:311 306:313 307:319 308:297 310:299 311:301 312:300 313:314 314:320 315:316 316:310 317:306 318:307 319:302 320:312 321:317 323:353 324:354 325:347 326:328 327:337 328:340 329:331 330:339 331:342 332:360 333:332 334:348 335:345 336:357 337:359 338:344 339:323 340:333 341:325 342:361 343:334 344:351 345:346 346:330 347:355 348:349 349:362 350:341 351:327 352:324 353:352 354:336 355:363 356:329 357:335 358:343 359:358 360:338 361:350 362:356 363:326 366:375 367:386 368:392 369:402 370:403 371:372 372:371 373:396 374:380 375:405 376:383 377:404 378:377 379:367 380:369 381:376 382:368 383:391 384:397 385:378 386:366 387:390 388:381 389:400 390:385 391:393 392:401 393:374 394:370 395:379 396:373 397:388 398:406 400:382 401:394 402:398 403:395 404:389 405:384 406:387 410:411 411:429 412:415 413:434 415:435 416:424 417:423 418:410 419:428 420:436 421:419 422:426 423:420 424:431 425:422 426:427 427:430 428:437 429:417 430:425 431:433 432:418 433:413 434:416 435:421 436:432 437:412 446:443 457:440 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{17}08{9}0O{54} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 2 typ=20{18}2322{5}2420{55} flags=0O{17}0801{7}080O{54} bits=000002{16}0B0B0F{3}0B0B02{54}00 seenv=00{20}0G0W1000{57} roomno=00{18}03{7}00{55}
+level row 3 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0A02020602020A02{54}00 seenv=00{21}0W00{58} roomno=00{18}03{7}00{55}
+level row 4 typ=20{18}212P2P2W2P2P2120{55} flags=0O{17}080100000A000002080O{54} bits=000002{16}0A02020602020A02{54}00 seenv=00{21}0W00{58} roomno=00{18}03{7}00{55}
+level row 5 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0A02020602020A02{54}00 seenv=00{21}0W00{58} roomno=00{18}03{7}00{55}
+level row 6 typ=20{18}2522222N22222620{55} flags=0O{17}0800{3}0200{3}080O{54} bits=000002{15}060B{3}0F0B{3}0602{53}00 seenv=00{17}0G00{3}0W00{3}1000{54} roomno=00{18}03{7}00{55}
+level row 7 typ=20{18}2P{7}20{55} flags=0O{17}0800{7}080O{54} bits=000002{15}0600{7}0602{53}00 seenv=00{17}0G00{7}1000{54} roomno=00{80}
+level row 8 typ=20{18}2P{7}20{55} flags=0O{17}0800{7}080O{54} bits=000002{15}0600{7}0602{53}00 seenv=00{17}0G00000G0W1000001000{54} roomno=00{80}
+level row 9 typ=20{18}2P{6}2Q20{55} flags=0O{17}0800{6}01080O{54} bits=000002{15}0600{7}0602{53}00 seenv=00{17}080000083/2000002000{54} roomno=00{80}
+level row 10 typ=20{80} flags=0O{17}08{9}0O{54} bits=000002{15}06{9}02{53}00 seenv=00{17}04{4}0201{4}00{54} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level room 0 rtype=10 lx=19 hx=23 ly=3 hy=5 rlit=1 irregular=0 doorct=1 nsubrooms=0 fdoor=0 orig_rtype=10 resident=0
+level doors n=1 21,6
+level stair 24,9 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 42 mnum=275 species=275 cham=-1 x=20 y=4 mux=0 muy=0 mhp=58 mhpmax=58 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] ispriest=1 mgenmklev=1 mtrapseen=-1 misc_worn_check=10 mcorpsenm=-1 epri={"shralign":0,"shroom":3,"shrpos":[21,4],"shrdnum":0,"shrdlevel":1,"cheapskate_count":0,"intone_time":0,"enter_time":0,"hostile_time":0,"peaceful_time":0} minvent=[{"o_id":55,"otyp":373,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":53,"otyp":371,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":51,"otyp":366,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":49,"otyp":438,"quan":21,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":47,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":46,"otyp":143,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":44,"otyp":73,"quan":1,"spe":2,"corpsenm":-1,"owt":30,"age":1}]
+hero x=21 y=9 dnum=0 dlevel=1 hp=400 hpmax=400 ulevel=1 str=15 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=57 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=3000 ux0=48 uy0=7 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=10 dex=16 con=17 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":56,"otyp":438,"quan":3000,"spe":0,"corpsenm":-1,"owt":30,"known":1,"age":1,"invlet":36}]
+vitals 275 born=1 died=0 flags=0
+cmd key k
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=192 @dosounds sounds.c:330
+rng rn2(88)=85 @moveloop_core allmain.c:360
+mon 42 movement=12
+hero y=8 moves=2 ux0=21 uy0=9 track={"cnt":1,"pnt":1,"sq":[[21,8]]}
+cmd key k
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(11)=3 @choose_monster_spell mcastu.c:111
+rng rn2(3)=1 @pri_move priest.c:194
+rng rn2(3)=2 @pri_move priest.c:195
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=52 @dosounds sounds.c:330
+rng rn2(88)=49 @moveloop_core allmain.c:360
+mon 42 y=5 mux=21 muy=7 meverseen=1
+hero y=7 moves=3 uy0=8 track={"cnt":2,"pnt":2,"sq":[[21,8],[21,7]]}
+cmd key k
+msg The priest of Odin intones:
+rng d(10,500)=3730 @intemple priest.c:443
+msg "Pilgrim, you enter a sacred place!"
+rng d(10,100)=344 @intemple priest.c:471
+msg You experience an unusual sense of peace.
+rng d(10,20)=128 @intemple priest.c:491
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(11)=7 @choose_monster_spell mcastu.c:111
+rng rn2(3)=2 @pri_move priest.c:194
+rng rn2(3)=2 @pri_move priest.c:195
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=196 @dosounds sounds.c:330
+rng rn2(88)=20 @moveloop_core allmain.c:360
+mon 42 x=21 muy=6 epri={"shralign":0,"shroom":3,"shrpos":[21,4],"shrdnum":0,"shrdlevel":1,"cheapskate_count":0,"intone_time":3733,"enter_time":347,"hostile_time":0,"peaceful_time":131}
+hero y=6 moves=4 uy0=7 track={"cnt":3,"pnt":3,"sq":[[21,8],[21,7],[21,6]]}
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(11)=3 @choose_monster_spell mcastu.c:111
+rng rn2(3)=0 @pri_move priest.c:194
+rng rn2(3)=1 @pri_move priest.c:195
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=116 @dosounds sounds.c:330
+rng rn2(88)=9 @moveloop_core allmain.c:360
+mon 42 x=20 y=4
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[21,8],[21,7],[21,6],[21,6]]}
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(11)=2 @choose_monster_spell mcastu.c:111
+rng rn2(3)=2 @pri_move priest.c:194
+rng rn2(3)=1 @pri_move priest.c:195
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=197 @dosounds sounds.c:330
+rng rn2(88)=83 @moveloop_core allmain.c:360
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6]]}
+cmd key k
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(11)=1 @choose_monster_spell mcastu.c:111
+rng rn2(3)=2 @pri_move priest.c:194
+rng rn2(3)=2 @pri_move priest.c:195
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=176 @dosounds sounds.c:330
+rng rn2(88)=68 @moveloop_core allmain.c:360
+mon 42 x=21 muy=5
+hero y=5 moves=7 uy0=6 track={"cnt":6,"pnt":6,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5]]}
+cmd key k
+rng rn2(7)=4 @do_attack uhitm.c:474
+msg You stop.  The priest of Odin doesn't want to swap places.
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(11)=7 @choose_monster_spell mcastu.c:111
+rng rn2(3)=1 @pri_move priest.c:194
+rng rn2(3)=1 @pri_move priest.c:195
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=126 @dosounds sounds.c:330
+rng rn2(88)=31 @moveloop_core allmain.c:360
+hero moves=8 uy0=5 track={"cnt":7,"pnt":7,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[21,5]]}
+cmd key #
+cmd ext chat
+ask Talk to whom? (in what direction)
+cmd yn k
+rng rn2(101)=34 @priest_talk priest.c:638
+msg The priest of Odin asks you for a contribution for the temple (base 184).
+ask How much will you offer (suggested: 920 or 1840)?
+cmd line 50
+msg You give the priest of Odin 50 zorkmids.
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg "Cheapskate."
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(11)=7 @choose_monster_spell mcastu.c:111
+rng rn2(3)=1 @pri_move priest.c:194
+rng rn2(3)=1 @pri_move priest.c:195
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=103 @dosounds sounds.c:330
+rng rn2(88)=79 @moveloop_core allmain.c:360
+mon 42 epri={"shralign":0,"shroom":3,"shrpos":[21,4],"shrdnum":0,"shrdlevel":1,"cheapskate_count":1,"intone_time":3733,"enter_time":347,"hostile_time":0,"peaceful_time":131} minvent=[{"o_id":55,"otyp":373,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":53,"otyp":371,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":51,"otyp":366,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":60,"otyp":438,"quan":71,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":47,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":46,"otyp":143,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":44,"otyp":73,"quan":1,"spe":2,"corpsenm":-1,"owt":30,"age":1}]
+hero moves=9 ident=62 gold=2950 track={"cnt":8,"pnt":8,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[21,5],[21,5]]} pack=[{"o_id":56,"otyp":438,"quan":2950,"spe":0,"corpsenm":-1,"owt":30,"known":1,"age":1,"invlet":36}]
+cmd key #
+cmd ext chat
+ask Talk to whom? (in what direction)
+cmd yn k
+rng rn2(101)=62 @priest_talk priest.c:638
+msg The priest of Odin asks you for a contribution for the temple (base 252).
+ask How much will you offer (suggested: 756 or 1512)?
+cmd line 1600
+msg You give the priest of Odin 1600 zorkmids.
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @priest_talk priest.c:695
+msg "Thou hast been rewarded for thy devotion."
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(11)=5 @choose_monster_spell mcastu.c:111
+rng rn2(3)=1 @pri_move priest.c:194
+rng rn2(3)=0 @pri_move priest.c:195
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=118 @dosounds sounds.c:330
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(88)=71 @moveloop_core allmain.c:360
+rng rn2(31)=4 @moveloop_core allmain.c:415
+mon 42 y=3 minvent=[{"o_id":55,"otyp":373,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":53,"otyp":371,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":51,"otyp":366,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":60,"otyp":438,"quan":1671,"spe":0,"corpsenm":-1,"owt":17,"known":1,"age":1},{"o_id":47,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":46,"otyp":143,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":44,"otyp":73,"quan":1,"spe":2,"corpsenm":-1,"owt":30,"age":1}]
+hero moves=10 ident=66 ac=5 gold=1350 ublessed=5 props=[[2,0,0,352321536],[59,0,0,67108864]] track={"cnt":9,"pnt":9,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[21,5],[21,5],[21,5]]} pack=[{"o_id":56,"otyp":438,"quan":1350,"spe":0,"corpsenm":-1,"owt":14,"known":1,"age":1,"invlet":36}]

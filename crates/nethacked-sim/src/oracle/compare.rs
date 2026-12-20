@@ -16,6 +16,7 @@ use super::hero::{compare_hero, hero_fields, vflags};
 use super::level::sq_diff;
 use super::loader::{mon_by_id, Loader};
 use super::monsters::{compare_mon, mon_fields};
+use super::rooms::room_lines;
 use super::state::Fields;
 use super::TapeMiss;
 use crate::events::GameEvent;
@@ -274,7 +275,8 @@ fn changed_squares(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Change
             let differ = g.tiles[x][y] != e.tiles[x][y]
                 || g.lit_at(c) != e.lit_at(c)
                 || g.traps.get(&c) != e.traps.get(&c)
-                || g.engravings.get(&c) != e.engravings.get(&c);
+                || g.engravings.get(&c) != e.engravings.get(&c)
+                || g.sq.get(&c) != e.sq.get(&c);
             if differ {
                 ch.sqs.insert((x, y));
             }
@@ -370,6 +372,23 @@ fn mon_diffs(got: &SimulationWorld, l: &Loader, m: u32) -> Vec<Diff> {
     }
 }
 
+/// The parts of the level that differ between two worlds: its rooms (as the `level room` lines
+/// write them), doors, stairs and teleport ban.
+pub fn level_diff(got: &SimulationWorld, exp: &SimulationWorld) -> Vec<&'static str> {
+    let (g, e) = (&got.level, &exp.level);
+    [
+        ("rooms", room_lines(got) == room_lines(exp)),
+        ("doors", g.doors == e.doors),
+        ("stairs_up", g.stairs_up == e.stairs_up),
+        ("stairs_down", g.stairs_down == e.stairs_down),
+        ("noteleport", g.no_teleport == e.no_teleport),
+    ]
+    .into_iter()
+    .filter(|(_, same)| !same)
+    .map(|(name, _)| name)
+    .collect()
+}
+
 /// What differs between `got` and the world the lines of the trace made
 /// (`l`): the entities the lines name, and every one Rust changed.
 pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> Vec<Diff> {
@@ -389,18 +408,11 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
             out.push(diff(kind, format!("sq {x},{y} {n}")));
         }
     }
-    // the level's own parts: its rooms, stairs and teleport ban
-    let (g, e) = (&got.level, &l.world.level);
-    for (name, same) in [
-        ("rooms", g.rooms == e.rooms),
-        ("stairs_up", g.stairs_up == e.stairs_up),
-        ("stairs_down", g.stairs_down == e.stairs_down),
-        ("noteleport", g.no_teleport == e.no_teleport),
-    ] {
-        if !same {
-            out.push(diff(DiffKind::Square, format!("level {name}")));
-        }
-    }
+    out.extend(
+        level_diff(got, &l.world)
+            .into_iter()
+            .map(|name| diff(DiffKind::Square, format!("level {name}"))),
+    );
     out.extend(ch.orphans.iter().map(|t| diff(DiffKind::Object, t.clone())));
     if ch.hero && !l.hero.is_empty() {
         for n in compare_hero(&hero_fields(got), &l.hero) {

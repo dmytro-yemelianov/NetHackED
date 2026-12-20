@@ -96,6 +96,11 @@ def compared_hero(root):
     for m in re.finditer(r"if \[([^\]]*)\]\.contains\(field\) \{\s*continue;", hero):
         skip_loop |= set(re.findall(r'"(\w+)"', m.group(1)))
     held = set(re.findall(r'"(\w+)",', block((root / ORACLE / "hero_state.rs").read_text(), "HELD")))
+    # X2: the keys of shop_state.rs, the numbers of NUMS3 and the room lists of ROOM_LISTS
+    shop = (root / ORACLE / "shop_state.rs").read_text()
+    nums |= set(re.findall(r'\(\s*"(\w+)",', block(shop, "NUMS3")))
+    lists = re.search(r"ROOM_LISTS: \[&str; \d+\] = \[([^\]]*)\]", shop)
+    held |= set(re.findall(r'"(\w+)"', lists.group(1))) if lists else set()
     return (nums - skip_loop) | held | {"track", "pack"}, skip_loop
 
 

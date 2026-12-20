@@ -796,3 +796,49 @@ unsigned `STRAT_` word. The hero has 2000 hit points; `mongen` is off.
   and the seed is one where that does not happen first.
 - The lizard corpse of `muse-stone` is eaten by `munstone` (in `mattackm`), not by `find_defensive`
   (which looks for one only when the monster is confused or stunned).
+
+## Shops, temples, vaults and runs (O1)
+
+**New lines and keys of the state.**
+
+- `level doors n=<doorindex> x,y x,y ...`: `svd.doors[0..doorindex-1]`, one
+  `x,y` per door; written in the level block and again in a turn's diff when it
+  changes.
+- `sq`: ` doormask=N` (for `DOOR` and `SDOOR`), ` edge=1` and ` horizontal=1`,
+  each only when nonzero.
+- `level room`: ` fdoor=N orig_rtype=N resident=<m_id>` after `nsubrooms`.
+- `hero`: ` uinvault=N tx=N ty=N run=N travel=N ushops=[..] ushops0=[..]`
+  (the shop room numbers, as `u.ushops` and `u.ushops0`) before `multi_reason`.
+- `mon`: the JSON of the whole of `epri` (`shralign shroom shrpos shrdnum
+  shrdlevel cheapskate_count intone_time enter_time hostile_time
+  peaceful_time`), `eshk` (`following shk shd shoptype shoproom billct robbed
+  credit debit loan surcharge dismiss_kops shdnum shdlevel break_seq
+  seq_peaceful visitct customer shknam`, `bill` as `[[bo_id,useup,price,bquan],
+  ...]`) and `egd` (`fcbeg fcend vroom gdx gdy ogx ogy gddnum gddlevel warncnt
+  dropgoldcnt gddone witness`, `fakecorr` as `[[fx,fy,ftyp,flags],...]` below
+  `fcend`). 5.0 has no `pbanned` and no shopkeeper `cheapskate`; the count is
+  `epri.cheapskate_count`.
+
+**Traces.** All `@turns`. `@plainlevel` ones: see the plain-level section of
+`scripts/oracle/README.md` (C's plain path makes no doors or corridors;
+`level-door` is a named deviation).
+
+| trace | covers |
+|---|---|
+| `level-plain-01..03` | levels 1, 3 and 4 of three seeds, C's plain path (no doors, no corridors) |
+| `level-door-01..03` | the same with `topologize`: doors, corridors, vaults; seeds 2 and 3 have shops |
+| `shop-{general,armor,scroll,potion,weapon,food,ring,wand,tool,book,health,candle}` | one shop of each of C's 12 types: enter (the greeting), pick up, pay (`p`) |
+| `shop-sell` | selling: dagger and potion sold, scroll refused, a sack with contents |
+| `shop-useup-{eat,quaff,read,zap,break}` | using up unpaid goods (usage fee) in shop-food, -potion, -scroll, -wand games, and breaking one |
+| `shop-pickaxe` | entering a shop with a pick-axe |
+| `shop-leave` | bumping the shopkeeper while owing (`dopay`); the hero does not leave |
+| `shop-teleport` | robbery by scroll of teleportation, the Kops |
+| `shop-striking`, `shop-giant`, `shop-dwarf` | the door broken by the hero's striking, by a giant, a wall dug by a dwarf (the repair) |
+| `temple-coaligned`, `-pious`, `-generous`, `-none` | donations 50 and 1600, 1000, 3000, 0 to a co-aligned priestess |
+| `temple-cross` | a cross-aligned priestess: the forbidding feeling, a donation, the attack and the god's lightning |
+| `vault-croesus`, `vault-fred`, `vault-stay` | the guard after 30 turns: "Croesus"; a false name and following (fake corridor); a false name and staying |
+| `run-shift`, `run-bigG`, `run-smallg`, `run-travel` | `L`, `G`, `g` and `_` through two rooms and a corridor with a fork (`run-rooms.lua`) |
+
+Not recorded: a shop made by `mklev` (none in the plain path), and a vault
+guard of a vault `mklev` made (the vault is staged by Lua). The travel hotkey
+`<` finds nothing in `run-travel` (the stairs are unseen), which C reports.
