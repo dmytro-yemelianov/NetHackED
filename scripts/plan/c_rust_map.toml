@@ -249,6 +249,75 @@ Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-s
 "gs.stairs" = { rust = "self.level.stairs", place = true, seen = "crates/nethacked-dungeon/src/level.rs stairs" }
 "rooms[]" = { rust = "self.level.rooms[{0} as usize]", type = "struct mkroom", place = true, args = ["int"], seen = "crates/nethacked-dungeon/src/level.rs rooms" }
 "levl[][].roomno" = { rust = "self.level.roomno(Coord::new_unchecked({0} as usize, {1} as usize))", args = ["int", "int"], seen = "crates/nethacked-dungeon/src/level.rs roomno" }
+# From the `map:` lines of report H0
+inside_shop = { rust = "w.inside_shop(c)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::inside_shop" }
+inhishop = { rust = "w.inhishop(shkp)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::inhishop" }
+shop_keeper = { rust = "w.shop_keeper(rmno)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::shop_keeper" }
+tended_shop = { rust = "w.tended_shop(sroom_idx)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::tended_shop" }
+next_shkp = { rust = "w.next_shkp(&chain, withbill)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::next_shkp" }
+onbill = { rust = "w.onbill(obj, shkp, silent)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::onbill" }
+onshopbill = { rust = "w.onshopbill(obj, shkp, silent)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::onshopbill" }
+costly_spot = { rust = "w.costly_spot(c)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::costly_spot" }
+costly_adjacent = { rust = "w.costly_adjacent(shkp, c)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::costly_adjacent" }
+shk_impaired = { rust = "w.shk_impaired(shkp)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::shk_impaired" }
+is_fshk = { rust = "w.is_fshk(mtmp)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::is_fshk" }
+find_objowner = { rust = "w.find_objowner(obj, c)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::find_objowner" }
+noisy_shop = { rust = "w.noisy_shop(sroom_idx, events)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::noisy_shop" }
+angry_shk_exists = { rust = "w.angry_shk_exists()", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::angry_shk_exists" }
+rile_shk = { rust = "w.rile_shk(shkp)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::rile_shk" }
+contained_gold = { rust = "w.contained_gold(obj, even_if_unknown)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::contained_gold" }
+count_contents = { rust = "w.count_contents(container, nested, quantity, everything, newdrop)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::count_contents" }
+o_on = { rust = "w.o_on(o_id, &objchn)", seen = "crates/nethacked-sim/src/shk/query.rs SimulationWorld::o_on" }
+shk_owns = { rust = "w.shk_owns(obj)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::shk_owns" }
+mon_owns = { rust = "w.mon_owns(obj)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::mon_owns" }
+shk_your = { rust = "w.shk_your(obj)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::shk_your" }
+Shk_Your = { rust = "w.shk_your_cap(obj)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::shk_your_cap" }
+shkname = { rust = "w.shkname(mtmp)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::shkname" }
+Shknam = { rust = "w.shknam_cap(mtmp)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::shknam_cap" }
+shkname_is_pname = { rust = "w.shkname_is_pname(mtmp)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::shkname_is_pname" }
+is_izchak = { rust = "w.is_izchak(shkp, override_hallucination)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::is_izchak" }
+saleable = { rust = "w.saleable(shkp, obj)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::saleable" }
+veggy_item = { rust = "w.veggy_item(obj, otyp)", seen = "crates/nethacked-sim/src/shk/query/names.rs SimulationWorld::veggy_item" }
+in_rooms = { rust = "w.in_rooms(c, typewanted)", seen = "crates/nethacked-sim/src/shk/query/rooms.rs SimulationWorld::in_rooms" }
+"*in_rooms" = { rust = "w.in_rooms(c, typewanted).first()", seen = "crates/nethacked-sim/src/shk/query/rooms.rs SimulationWorld::in_rooms" }
+in_town = { rust = "w.in_town(c)", seen = "crates/nethacked-sim/src/shk/query/rooms.rs SimulationWorld::in_town" }
+monstinroom = { rust = "w.monstinroom(mdat, roomno)", seen = "crates/nethacked-sim/src/shk/query/rooms.rs SimulationWorld::monstinroom" }
+furniture_present = { rust = "w.furniture_present(&tile, roomno)", seen = "crates/nethacked-sim/src/shk/query/rooms.rs SimulationWorld::furniture_present" }
+move_update = { rust = "w.move_update(newlev)", seen = "crates/nethacked-sim/src/shk/query/rooms.rs SimulationWorld::move_update" }
+inside_room = { rust = "w.inside_room(room_idx, c)", seen = "crates/nethacked-sim/src/shk/query/rooms.rs SimulationWorld::inside_room" }
+search_special = { rust = "w.search_special(typ)", seen = "crates/nethacked-sim/src/shk/query/rooms.rs SimulationWorld::search_special" }
+on_level = { rust = "on_level(&lev1, &lev2)", seen = "crates/nethacked-sim/src/shk/query/rooms.rs on_level" }
+angry_guards = { rust = "w.angry_guards(silent, events)", seen = "crates/nethacked-sim/src/shk/query/watch.rs SimulationWorld::angry_guards" }
+pacify_guard = { rust = "w.pacify_guard(mtmp)", seen = "crates/nethacked-sim/src/shk/query/watch.rs SimulationWorld::pacify_guard" }
+pacify_guards = { rust = "w.pacify_guards()", seen = "crates/nethacked-sim/src/shk/query/watch.rs SimulationWorld::pacify_guards" }
+temple_occupied = { rust = "w.temple_occupied(&array)", seen = "crates/nethacked-sim/src/priest/query.rs SimulationWorld::temple_occupied" }
+histemple_at = { rust = "w.histemple_at(priest, c)", seen = "crates/nethacked-sim/src/priest/query.rs SimulationWorld::histemple_at" }
+inhistemple = { rust = "w.inhistemple(priest)", seen = "crates/nethacked-sim/src/priest/query.rs SimulationWorld::inhistemple" }
+has_shrine = { rust = "w.has_shrine(pri)", seen = "crates/nethacked-sim/src/priest/query.rs SimulationWorld::has_shrine" }
+findpriest = { rust = "w.findpriest(roomno)", seen = "crates/nethacked-sim/src/priest/query.rs SimulationWorld::findpriest" }
+p_coaligned = { rust = "w.p_coaligned(&priest_rec)", seen = "crates/nethacked-sim/src/priest/query.rs SimulationWorld::p_coaligned" }
+in_your_sanctuary = { rust = "w.in_your_sanctuary(mon, c)", seen = "crates/nethacked-sim/src/priest/query.rs SimulationWorld::in_your_sanctuary" }
+move_special = { rust = "w.move_special(mtmp, in_his_shop, appr, uondoor, avoid, om, gg, events)", seen = "crates/nethacked-sim/src/priest/query.rs SimulationWorld::move_special" }
+bogon_is_pname = { rust = "bogon_is_pname(code)", seen = "crates/nethacked-sim/src/priest/query.rs bogon_is_pname" }
+vault_occupied = { rust = "w.vault_occupied(&array)", seen = "crates/nethacked-sim/src/vault/query.rs SimulationWorld::vault_occupied" }
+findgd = { rust = "w.findgd()", seen = "crates/nethacked-sim/src/vault/query.rs SimulationWorld::findgd" }
+in_fcorridor = { rust = "w.in_fcorridor(grd, c)", seen = "crates/nethacked-sim/src/vault/query.rs SimulationWorld::in_fcorridor" }
+vault_gd_watching = { rust = "w.vault_gd_watching(activity)", seen = "crates/nethacked-sim/src/vault/query.rs SimulationWorld::vault_gd_watching" }
+gd_sound = { rust = "w.gd_sound()", seen = "crates/nethacked-sim/src/vault/query.rs SimulationWorld::gd_sound" }
+hidden_gold = { rust = "w.hidden_gold(even_if_unknown)", seen = "crates/nethacked-sim/src/vault/query.rs SimulationWorld::hidden_gold" }
+parkguard = { rust = "w.parkguard(grd)", seen = "crates/nethacked-sim/src/vault/query.rs SimulationWorld::parkguard" }
+priestname = { rust = "w.priestname(&mon_rec, article, reveal_high_priest, do_hallu)", seen = "crates/nethacked-sim/src/killer.rs SimulationWorld::priestname" }
+mon_aligntyp = { rust = "w.mon_aligntyp(&mon_rec)", seen = "crates/nethacked-sim/src/minion.rs SimulationWorld::mon_aligntyp" }
+# From the `map:` lines of report Q3
+EMIN = { rust = "self.arena.actors[m].mon.emin", seen = "crates/nethacked-arena/src/mon_state.rs emin" }
+min_align = { rust = "e.min_align", seen = "crates/nethacked-arena/src/mon_state.rs min_align" }
+currency = { rust = "self.currency(amount)", seen = "crates/nethacked-sim/src/invent/purse.rs currency" }
+findgold = { rust = "self.findgold(mon)", seen = "crates/nethacked-sim/src/mturn/special.rs findgold" }
+newexplevel = { rust = "self.newexplevel(events)", seen = "crates/nethacked-sim/src/experience.rs newexplevel" }
+more_experienced = { rust = "crate::end::more_experienced(&mut self.progress, exp, rexp)", seen = "crates/nethacked-sim/src/end.rs more_experienced" }
+see_nearby_monsters = { rust = "self.see_nearby_monsters()", seen = "crates/nethacked-sim/src/mtravel/notice.rs see_nearby_monsters" }
+mhis = { rust = "crate::seduce::sex_of(self.mon_gender(m)).his(locale)", seen = "crates/nethacked-sim/src/mgear/wield.rs mon_gender" }
+Some_Monnam = { rust = "some_monnam_cap(&self.augmented_view(m), locale)", seen = "crates/nethacked-sim/src/monnam.rs augmented_view" }
 
 [call]
 # M4 object state (X1)
@@ -525,6 +594,8 @@ ESHK = { rust = "self.arena.actors[{0}].mon.eshk.as_mut().unwrap()", type = "str
 EPRI = { rust = "self.arena.actors[{0}].mon.epri.as_mut().unwrap()", type = "struct epri *", args = ["struct monst *"], seen = "crates/nethacked-arena/src/mon_state.rs epri" }
 EGD = { rust = "self.arena.actors[{0}].mon.egd.as_mut().unwrap()", type = "struct egd *", args = ["struct monst *"], seen = "crates/nethacked-arena/src/mon_state.rs egd" }
 OMID = { rust = "self.arena.items[{0}].obj.omid", type = "option", args = ["struct obj *"], seen = "crates/nethacked-arena/src/obj_state.rs omid" }
+# From the `map:` lines of report H0
+get_shop_item = { rust = "w.get_shop_item({0})", seen = "crates/nethacked-sim/src/makemon/mimic.rs SimulationWorld::get_shop_item" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
