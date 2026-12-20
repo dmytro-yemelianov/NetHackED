@@ -260,7 +260,7 @@ impl SimulationWorld {
         if self.is_botlevel() {
             // can't dig further if there's already a pit (or other trap)
             // here, or if pit creation fails for some reason
-            if self.trap_at(at).is_some() || !self.maketrap_dug(at) {
+            if self.trap_at(at).is_some() || !self.maketrap(at) {
                 if u.vismon {
                     let surface = self.surface(at);
                     say(events, &Messages::too_hard_to_dig(surface, self.locale));
@@ -271,7 +271,7 @@ impl SimulationWorld {
             // mintrap(FORCEBUNGLE) (M6)
             return 2;
         }
-        if !self.maketrap_dug(at) {
+        if !self.maketrap(at) {
             return 2;
         }
         // not modelled: the hole made, its lines, fill_pit and the fall to
@@ -282,7 +282,7 @@ impl SimulationWorld {
     /// C `maketrap(x, y, PIT)` or `maketrap(x, y, HOLE)` of a monster's wand
     /// of digging. Stub (M6): no trap is made, as when C's fails.
     // C: trap.c maketrap
-    fn maketrap_dug(&mut self, _at: Coord) -> bool {
+    pub fn maketrap(&mut self, _at: Coord) -> bool {
         self.entered_stub("maketrap");
         false
     }

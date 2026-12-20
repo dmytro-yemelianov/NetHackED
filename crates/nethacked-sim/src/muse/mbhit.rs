@@ -83,7 +83,7 @@ impl SimulationWorld {
     /// C `bhito(obj, otmp)` (zap.c): the wand `otmp` hits the object `obj`.
     /// Stub (M7): nothing happens.
     // C: zap.c bhito
-    fn bhito(&mut self, _obj: ItemId, _otmp: ItemId) -> i32 {
+    pub fn bhito(&mut self, _obj: ItemId, _otmp: ItemId) -> i32 {
         self.entered_stub("bhito");
         0
     }
