@@ -1,6 +1,6 @@
 # Status
 
-**M5c — Shops, temples and vaults** (v0.10.0): spec and plan reviewed, the owner's calls agreed (2026-12-20); wave 0 runs: K0 and D0 merged, O1, X1 and X2 checked, H0 in flight. Updated: 2026-12-20.
+**M5c — Shops, temples and vaults** (v0.10.0): spec and plan reviewed, the owner's calls agreed (2026-12-20); wave 0 runs: K0 and D0 merged, O1, X1, X2 and H0 checked, Q1 → Q3 in flight. Beside it, the first-person view on `feat/view` (W1 → W3 in flight). Updated: 2026-12-20.
 Latest release: [v0.9.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.9.0) (M5b, [PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35), merge `e89fa97a`).
 The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cache/nethacked-m5b/reports/`.
 
@@ -15,9 +15,10 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | X1 | sim | Sonnet | checked | 27f6e04b | 103 stubs, the state, five commands, `m5c_seams` (7 tests); goldens unmoved. `check-lane.sh` 50 PASS, 5 FAIL (a hear-lines entry and parity evidence naming the moved `leave_shop_unpaid`, `gd.doorindex` marked a place, two generated files), fixed by the orchestrator in 27f6e04b. Adds `doinvbill` (P2) to the plan's stub table. The replay compare drops the M5c stubs from its log (`take_entered_stubs_but_m5c`): the suites before M5c compare as they did, but a wave 1 trace that reaches another lane's stub is not excused by it; settled at gate 0, before wave 1's briefs |
 | D0 | crates | Sonnet | done | 35e793e3, a3b07d93, 4ffbd75f, merge 55262e09 | `owner-runtime` and eight crates gone (−122,365 lines); `check-lane.sh` 47 PASS, 8 FAIL, then fixed: two wand test files lost their `mod` lines, links to the crates' READMEs, three hero.md rows cited code that was never built (now cite `nh_timeout_props`, `slimed_to_death`, `make_blinded`), stale generated files; `--calls` the trunk's |
 | O1 → X2 | oracle | Sonnet | checked | 57cd32d9, 200a34d0 | 42 traces; the kit's `NH_ORACLE_PLAINLEVEL` (`@plainlevel`, and `@plainlevel topologize`, F198); `check-lane.sh` 54 PASS, 1 FAIL: the trunk `--calls`. Found F198 and F199 (C 5.0). X2 (7ef5accb) from lane oracle with lane sim 27f6e04b merged (1db35ce9): the loader reads and compares O1's rooms, doors, extensions, bill and the hero's shops, 11 tests; `check-lane.sh` 53 PASS, 2 FAIL (two generated files), fixed in 200a34d0. The door's state is compared as its `Tile`; X1's `SqRoom::doormask` repeats it and nothing sets it: one of the two goes at gate 0. A dead resident is not cleared from its room (`set_residency`, S1 and T1) |
-| H0 | sim | Opus | in flight | | from 27f6e04b |
-| Q1 → Q2 → Q3 | fix | Opus | waits | | after H0; Q3 also after X2 |
+| H0 | sim | Opus | checked | 218cfa35, f9ec600b | the 58 predicates; 7 tests rebuilt with `Test-change:` trailers; `check-lane.sh` 51 PASS, 4 FAIL (the whistle's marker had no owner, now M8; three generated files), fixed in f9ec600b. Gaps: L3's makers do not fill eshk/epri; the hallucinated `shkname` wants an extraction; `has_shrine` wants `altarmask`; the shopkeeper's death line |
+| Q1 → Q2 → Q3 | fix | Opus | in flight | | `lane/fix` from f9ec600b with `lane/oracle` merged (81ec6a02) |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
+| View | view | Opus, then Sonnet | in flight | 10b18ed5, 2aa4f5e3 | the owner's request 2026-12-20, beside M5c on `feat/view` (from `main`): the contract `nethacked-scene` (version 1, 19 tests) and the [design](https://github.com/dmytro-yemelianov/NetHackED/blob/feat/view/docs/superpowers/specs/2026-12-20-first-person-view-design.md); W1 → W3 (the engine, `View`, the page) in flight; the translator T1 after v0.10.0 |
 
 ## Carried into M5c
 
