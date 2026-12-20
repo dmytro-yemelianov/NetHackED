@@ -1,4 +1,4 @@
-//! A monster's other items (C muse.c, M5b U3): `find_misc` picks one, or a
+//! A monster's other items (C muse.c, card U3): `find_misc` picks one, or a
 //! polymorph trap next to the monster, and `use_misc` uses it. The bag is in
 //! `loot.rs`, the bullwhip in `whip.rs`, the cures of stoning and sliming in
 //! `unslime.rs` and `stone.rs`, the polymorphs in `poly.rs`.

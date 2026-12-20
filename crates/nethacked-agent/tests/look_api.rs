@@ -439,3 +439,58 @@ fn a_look_names_the_top_object() {
         "{lines:?}"
     );
 }
+
+/// A cockatrice corpse on the hero's square.
+fn put_cockatrice_corpse(w: &mut SimulationWorld, c: Coord) {
+    let loc = ItemLocation::Floor(c);
+    let mut item = w
+        .ruleset
+        .create_item_record_by_id(I::CORPSE, loc, Buc::Uncursed)
+        .unwrap();
+    item.corpse_species = Some(nethacked_arena::CorpseSpecies::Vanilla("COCKATRICE".into()));
+    w.arena.spawn_item(item);
+}
+
+// C: invent.c:4282-4285 look_here, 4343 feel_cockatrice; trap.c:3850 instapetrify
+#[test]
+fn a_blind_look_feels_the_cockatrice_corpse_and_turns_her_to_stone() {
+    let mut w = lit_room();
+    put_cockatrice_corpse(&mut w, HERO);
+    w.hero.afflictions.transient.blinded = 50;
+    let mut s = session(w.clone());
+    let lines = done(s.command(Command::Look, &[]));
+    assert_eq!(lines[0], "You try to feel what is lying here on the floor.");
+    assert!(lines[1].starts_with("You feel here") && lines[1].ends_with("cockatrice corpse."));
+    assert_eq!(
+        lines[2..4],
+        [
+            "Touching the cockatrice corpse is a fatal mistake...",
+            "You turn to stone...",
+        ]
+    );
+    assert!(s.world().game_end().is_some());
+    // seen, the corpse is not touched
+    w.hero.afflictions.transient.blinded = 0;
+    let mut s = session(w);
+    let seen = done(s.command(Command::Look, &[]));
+    assert!(
+        seen.len() == 1 && seen[0].starts_with("You see here"),
+        "{seen:?}"
+    );
+    assert!(s.world().game_end().is_none());
+}
+
+// C: invent.c:4292-4310 look_here: the list stops at the corpse she feels
+#[test]
+fn a_blind_look_at_a_pile_stops_at_the_cockatrice_corpse() {
+    let mut w = lit_room();
+    put_items(&mut w, I::DAGGER, HERO, 1);
+    put_cockatrice_corpse(&mut w, HERO);
+    put_items(&mut w, I::POT_WATER, HERO, 1);
+    w.hero.afflictions.transient.blinded = 50;
+    let lines = done(session(w).command(Command::Look, &[]));
+    let felt = lines.iter().position(|l| l.ends_with("corpse..."));
+    let touch = lines.iter().position(|l| l.starts_with("Touching"));
+    assert!(felt.is_some() && touch == felt.map(|f| f + 1), "{lines:?}");
+    assert!(!lines.iter().any(|l| l.contains("water")), "{lines:?}");
+}

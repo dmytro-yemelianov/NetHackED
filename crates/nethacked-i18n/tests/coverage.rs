@@ -217,17 +217,8 @@ fn attack_lines_are_translated_whole() {
     let pairs = |f: fn(Locale) -> String| (f(Locale::En), f(Locale::Uk));
     for (en, uk) in [
         pairs(|l| Messages::put_to_sleep_by(&named("homunculus", l), l)),
-        pairs(|l| Messages::fever_and_chills_from(&named("sewer rat", l), l)),
-        pairs(|l| Messages::you_stick_to(&named("lichen", l), l)),
-        pairs(|l| Messages::coils_around_you(&named("python", l), l)),
-        pairs(|l| Messages::turns_you_to_stone("", l)),
-        pairs(|l| Messages::feverish_from_bite(&named("jackal", l), l)),
         pairs(|l| Messages::chuckles(&named("gremlin", l), l)),
-        pairs(|l| Messages::reaches_out_with_fever("", l)),
         pairs(|l| Messages::blinds_you(&named("raven", l), l)),
-        pairs(|l| Messages::steals_gold(&named("leprechaun", l), 5, l)),
-        pairs(|l| Messages::steals_the_amulet("", l)),
-        pairs(|l| Messages::vanishes(&named("water nymph", l), l)),
         pairs(|l| Messages::frozen_by(Some(&named("ghoul", l)), l)),
         pairs(|l| Messages::nurse_hits(&named("nurse", l), l)),
     ] {

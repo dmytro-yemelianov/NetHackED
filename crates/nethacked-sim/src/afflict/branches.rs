@@ -364,6 +364,31 @@ impl SimulationWorld {
         self.hero.afflictions.transient.confused = xtime;
     }
 
+    /// C `make_hallucinated(xtime, talk, 0L)` (potion.c:369): the timeout of
+    /// hallucination and whether it changed what the hero sees, with C's
+    /// line when `talk`; the worn mask is `make_hallucinated_worn`
+    /// (wear/body.rs). Not modelled: when `talk` ends a hallucination that
+    /// changed nothing, strange_feeling's or the eyes' line, and eatmupdate of a
+    /// hero mimicking an orange (polyself, M7).
+    // C: potion.c make_hallucinated
+    pub fn make_hallucinated(
+        &mut self,
+        xtime: u32,
+        talk: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let old = self.hero.afflictions.transient.hallucinating;
+        let talk = talk && !self.unaware();
+        let resists = self.uprop(Prop::HallucRes).extrinsic != 0;
+        let changed = !resists && ((old != 0) != (xtime != 0));
+        self.hero.afflictions.transient.hallucinating = xtime;
+        if changed && talk {
+            let line = Messages::halluc_toggled(xtime != 0, self.blind(), self.locale);
+            say(events, line);
+        }
+        changed
+    }
+
     /// C `make_blinded(xtime, talk)` (potion.c:261): the blindness timeout,
     /// probed ahead for what would override it, and its lines.
     // C: potion.c make_blinded

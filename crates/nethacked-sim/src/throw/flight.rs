@@ -65,7 +65,7 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
     /// the hero is inside. Not modelled: a steed's potion (M7), levitation's
-    /// `hurtle` (M6), iron bars, webs and shade_miss on the path (M5b),
+    /// `hurtle` (M6), iron bars and webs on the path (M6), shade_miss (M7),
     /// `flooreffects` (M6), a shopkeeper's catch and shop costs (M5c),
     /// `container_impact_dmg` and light sources (M7).
     // C: dothrow.c throwit

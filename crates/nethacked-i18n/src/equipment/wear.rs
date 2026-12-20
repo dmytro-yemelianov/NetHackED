@@ -5,7 +5,7 @@ use crate::{Locale, Messages};
 
 /// C's simple garment and body-part words as the Ukrainian line needs them
 /// (nominative); an unknown word stays as it is.
-pub(super) fn wear_word_uk(en: &str) -> &str {
+pub(crate) fn wear_word_uk(en: &str) -> &str {
     match en {
         "armor" => "обладунок",
         "suit" | "mail" => "обладунок",

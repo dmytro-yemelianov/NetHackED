@@ -188,7 +188,8 @@ impl SimulationWorld {
             return;
         }
         if mask.intersects(WornMask::W_ARMOR) {
-            // not modelled: uskin, a polymorphed dragon's scales (M7)
+            // not modelled: uskin, a polymorphed dragon's scales, and
+            // skinback() (M7)
             if let Some(slot) = self.armcat(obj) {
                 self.slot_off(slot, events);
             }

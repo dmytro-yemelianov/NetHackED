@@ -1,5 +1,5 @@
 //! The lines of missiles that monsters throw, shoot and spit, of knockback
-//! and of hurtling (M5b M1): C mthrowu.c, dothrow.c `hurtle`, `mhurtle`,
+//! and of hurtling (card M1): C mthrowu.c, dothrow.c `hurtle`, `mhurtle`,
 //! uhitm.c `mhitm_knockback`, potion.c `make_stunned`.
 
 use nethacked_types::Locale;

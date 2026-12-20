@@ -55,10 +55,9 @@ impl SimulationWorld {
             let def = self.ruleset.item_by_id(K::GOLD_PIECE);
             let gold_price = def.map_or(1, |d| d.cost);
             let tmp = self.somegold(self.player_gold).div_ceil(gold_price);
-            // splitobj or setnotworn, then freeinv: the purse's part
-            let Some(ygold) = self.getobj_gold(Some(tmp.min(quan))) else {
-                return;
-            };
+            // splitobj, then freeinv: the purse's part; not modelled:
+            // setnotworn() of quivered gold, the purse being a count (M7)
+            let ygold = self.purse_coins(tmp.min(quan));
             self.add_to_minv(mtmp, ygold, events);
             say(events, Messages::purse_lighter(self.locale));
             self.thief_gets_away(mtmp, events);

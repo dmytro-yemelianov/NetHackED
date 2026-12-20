@@ -275,7 +275,7 @@ impl SimulationWorld {
         let line = Messages::throw_corpse_bare_handed(&species, self.locale);
         say(events, &line);
         let killer = format!("throwing {} bare-handed", self.killer_xname_observe(obj));
-        self.instapetrify_wielded(&killer, events);
+        self.instapetrify(&killer, events);
         self.ending.game.is_some()
     }
 

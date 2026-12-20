@@ -1,4 +1,4 @@
-//! The lines of holding, wrapping and digesting (M5b E1): C uhitm.c
+//! The lines of holding, wrapping and digesting (card E1): C uhitm.c
 //! `mhitm_ad_stck`, `mhitm_ad_wrap`, `mhitm_ad_dgst`.
 
 use nethacked_types::Locale;

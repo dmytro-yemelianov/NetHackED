@@ -73,7 +73,7 @@ pub(crate) fn query_objlist(
     }
     // also a corpse that `allow` does not let through
     let mut items = objs.iter().filter_map(|obj| obj.item());
-    if flags.feel_cockatrice && items.any(|id| w.will_feel_cockatrice(id)) {
+    if flags.feel_cockatrice && items.any(|id| w.will_feel_cockatrice(id, false)) {
         return Ok(Objlist::Cockatrice);
     }
     let rows = objlist_rows(w, &allowed, flags);

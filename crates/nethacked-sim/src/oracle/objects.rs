@@ -57,7 +57,7 @@ pub const SKIPPED_OBJ_FIELDS: [&str; 5] = [
     // C `usecount`: no place; apply.c (M7)
     "usecount",
     // C `timed`: `object_timers` holds the timers, but the trace has no expiry to
-    // start one with; mon.c meatcorpse (G3), revive timers (M5b)
+    // start one with; mon.c meatcorpse (G3), revive timers (start_corpse_timeout's Riders, M7)
     "timed",
 ];
 

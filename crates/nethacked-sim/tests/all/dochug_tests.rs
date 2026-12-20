@@ -356,14 +356,13 @@ const OURS: [&str; 22] = [
 /// report of F2 with C's call and the Rust one). Q5 owns "Q5"; a row of
 /// `docs/findings.md` is named by its id.
 const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
-    ("shape-armor", 11, DiffKind::Draw, "no draw left", "`s` next to the fire elemental: C's dosearch refuses it, \"You already found a monster.\" (cmd_safety_prevention, do.c:2325, detect.c:2097); the engine has no safe_wait (F189, card Q2)"),
     ("shape-burst", 47, DiffKind::Hero, "props[15]", "the raven blinds the hero: the engine keeps timed blindness in hero.afflictions, which props_of (oracle/hero_state.rs) does not read (M7)"),
     ("walk-mindflayer", 19, DiffKind::Draw, "mhitm_ad_drin", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (F188, later M8)"),
     ("walk-squeeze", 26, DiffKind::Message, "wields", "select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)"),
     ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
     ("walk-traps-known", 3, DiffKind::Message, "spider web", "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
-    ("pet-crowd", 4, DiffKind::Draw, "no draw left", "`s` beside the hostile jackal: C's cmd_safety_prevention (do.c:2325) says \"You already found a monster.\" and takes no time, the engine searches; the replay cannot tell the forced `m s` from `s`: the engine has no `m` prefix (iflags.menu_requested, an ActionAst variant) nor flags.safe_wait (M8, options and command prefixes)"),
+    ("pet-crowd", 5, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
     ("pet-left", 2, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
     ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, DiffKind::Draw, "makelevel", "makelevel of the new level (M6)"),

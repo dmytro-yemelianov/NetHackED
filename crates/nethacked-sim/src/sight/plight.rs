@@ -16,7 +16,7 @@ pub enum UTrapType {
     BuriedBall,
 }
 
-/// C `u.uevent` (you.h:242): what the hero has done, as far as M5b reads it.
+/// C `u.uevent` (you.h:242): what the hero has done, as far as the engine reads it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UEvent {
     /// C `u.uevent.udemigod`: she carried the Amulet out of the Valley of the Dead and a god has taken notice.

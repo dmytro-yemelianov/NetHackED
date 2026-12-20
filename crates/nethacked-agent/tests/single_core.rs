@@ -7,6 +7,9 @@ use nethacked_sim::{ActionAst, SimulationWorld};
 fn session_steps_the_legacy_core() {
     let mut s = AgentSession::new(7).unwrap();
     let mut w = SimulationWorld::new_with_seed(7);
+    // the session draws the map when it starts; a kobold next to the hero
+    // has the rest refused (do.c cmd_safety_prevention), which draws nothing
+    w.update_memory();
     let obs = s.step(ActionAst::Wait).unwrap();
     let events = w.step_player_action(ActionAst::Wait);
     assert_eq!(s.last_events, events);

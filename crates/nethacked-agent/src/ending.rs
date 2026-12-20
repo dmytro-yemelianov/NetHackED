@@ -109,7 +109,7 @@ impl AgentSession {
     pub(crate) fn quit(&mut self) -> Reply {
         let events = self.world_mut().end_game(EndHow::Quit, Killer::default());
         let messages = step_messages(&events, self.world().player_id, self.world().locale);
-        self.last_events = events;
+        self.set_last_events(events);
         self.remember_lines(&messages);
         Reply::Done {
             events: self.last_events.clone(),

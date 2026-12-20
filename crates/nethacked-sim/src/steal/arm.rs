@@ -69,7 +69,9 @@ impl SimulationWorld {
         if !steals || dist2(m.coord, self.hero_coord()) > 2 {
             return;
         }
-        // not modelled: subfrombill, a shop's bill for stolen goods (M5c)
+        if self.is_unpaid(otmp) {
+            self.off_the_bill(otmp); // subfrombill(otmp, shop_keeper(*u.ushops))
+        }
         self.freeinv(otmp);
         let who = monnam_cap(&self.monster_view(mtmp), self.locale);
         let what = self.doname_observe(otmp);

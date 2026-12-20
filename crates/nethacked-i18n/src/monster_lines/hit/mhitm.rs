@@ -1,4 +1,4 @@
-//! The lines of a monster's attacks on another monster (M5b H2): C mhitm.c
+//! The lines of a monster's attacks on another monster (card H2): C mhitm.c
 //! `mattackm`, `missmm`, `hitmm`, `noises`, `mswingsm` and `explmm`
 //! (its leash line waits for the leash, M7).
 

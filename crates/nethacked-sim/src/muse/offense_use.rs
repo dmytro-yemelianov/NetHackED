@@ -19,7 +19,7 @@ use crate::world::SimulationWorld;
 
 /// C `BZ_OFS_WAN(otyp)` (hack.h:1477): a ray wand's kind from
 /// `WAN_MAGIC_MISSILE`.
-fn bz_ofs_wan(otyp: K) -> i32 {
+pub(crate) fn bz_ofs_wan(otyp: K) -> i32 {
     let c = |k: K| i32::from(k.obj_index().c_otyp());
     (c(otyp) - c(K::WAN_MAGIC_MISSILE)).abs() % 10
 }

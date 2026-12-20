@@ -193,7 +193,7 @@ pub const SKIPPED_HERO_FIELDS: [&str; 12] = [
     // u.uhave: no flags; makemon.c:1332, :1389, peace_minded :2294, levl_follower
     // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack, M6
     "uhave",
-    // u.uinvulnerable: no state; m_poisongas_ok mon.c:353, mattacku (M5b), M8
+    // u.uinvulnerable: no state (prayer's, M7); m_poisongas_ok mon.c:353, mattacku
     "uinvulnerable",
     // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
     // (P), goto_level (M6, branches)
@@ -291,7 +291,7 @@ impl Loader {
         self.world.births.insert(m, born);
         self.world.ending.died.insert(m, died);
         set_vflags(&mut self.world, m, int(&line.fields, "flags"));
-        // G_KNOWN (4) and MV_KNOWS_EGG (8): no place; mkobj egg naming (M5b), makemon (C1)
+        // G_KNOWN (4) and MV_KNOWS_EGG (8): no place; mkobj egg naming (eggs, M7), makemon (C1)
         if int(&line.fields, "flags") & 12 != 0 {
             self.skip("vitals", "flags G_KNOWN, MV_KNOWS_EGG");
         }

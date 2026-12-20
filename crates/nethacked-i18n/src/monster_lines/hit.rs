@@ -1,5 +1,5 @@
 //! The lines of the helpers that the handlers of the monsters' attacks share
-//! (M5b H0): C mhitu.c `hitmsg`, `mswings_verb`, `u_slip_free`, uhitm.c
+//! (card H0): C mhitu.c `hitmsg`, `mswings_verb`, `u_slip_free`, uhitm.c
 //! `mhitm_mgc_atk_negated`, mhitm.c `slept_monst` and `xdrainenergym`.
 
 use nethacked_types::Locale;

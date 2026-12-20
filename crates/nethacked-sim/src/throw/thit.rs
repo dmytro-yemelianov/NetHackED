@@ -1,7 +1,7 @@
 //! A missile reaches a monster: C `thitmonst`, `omon_adj`, `tmiss`,
 //! `should_mulch_missile` and the thrown hit (`hmon`).
 
-use nethacked_arena::{ActorId, ActorRecord, ItemId};
+use nethacked_arena::{ActorId, ActorRecord, ItemId, MApType};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{mondata, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId, RaceId};
 use nethacked_i18n::{Inside, Messages};
@@ -34,7 +34,7 @@ impl SimulationWorld {
     /// the hero is inside is hit for sure. Returns whether the object is
     /// gone. Not modelled: the quest leader catching the quest artifact
     /// (M7); the heavy iron ball and a boulder (M6, M7); eggs, cream pies
-    /// and venom (`hmon_hitmon_misc_obj` on a non-weapon, M5b); a potion's
+    /// and venom (`hmon_hitmon_misc_obj` on a non-weapon: objects, M7); a potion's
     /// `potionhit` (M7); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
@@ -55,7 +55,7 @@ impl SimulationWorld {
         let guaranteed_hit = self.engulfing_u(mon);
         let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
         if self.is_gift_to_unicorn(&defender, &wobj) {
-            return self.unicorn_catches(mon, obj, events);
+            return self.unicorn_catches((mon, &defender), &wobj, shot, events);
         }
         let dex = self.acurr(Attr::Dex);
         let dieroll = self.rnd(20) as i32;
@@ -114,8 +114,7 @@ impl SimulationWorld {
         let treat = self.befriend_with_obj(mon, wobj.id)
             || (defender.tameness > 0 && self.dogfood(mon, wobj.id) <= DogFood::Accfood);
         if !treat && guaranteed_hit {
-            self.vanishes_inside(mon, wobj.id, events);
-            return false;
+            return self.vanishes_inside(mon, wobj.id, events);
         } else if !treat {
             self.tmiss(wobj, defender, shot, true, events);
             return false;
@@ -133,12 +132,23 @@ impl SimulationWorld {
     /// The missile thrown inside an engulfer vanishes into it (dothrow.c:
     /// 2276-2299).
     // C: dothrow.c thitmonst
-    fn vanishes_inside(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+    fn vanishes_inside(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         // this assumes that guaranteed_hit is due to swallowing
         self.wakeup(mon, true, events);
-        // not modelled: minstapetrify of an animal engulfer that a
-        // cockatrice corpse hits, not ported (M6)
-        let md = self.mdat(mon);
+        let md = self.mdat(mon).cloned();
+        let corpse = self
+            .corpsenm(obj)
+            .filter(|_| self.otyp(obj) == Some(K::CORPSE));
+        let petrifies = corpse.is_some_and(|m| mondata::touch_petrifies(&self.ruleset.monsters[m]));
+        if petrifies && md.as_ref().is_some_and(mondata::is_animal) {
+            self.minstapetrify(mon, true, events);
+            // Don't leave a cockatrice corpse available in a statue
+            if !self.plight.uswallow {
+                self.arena.destroy_item(obj);
+                return true;
+            }
+        }
+        let md = md.as_ref();
         let inside = match (
             md.is_some_and(mondata::digests),
             md.is_some_and(mondata::is_whirly),
@@ -151,6 +161,7 @@ impl SimulationWorld {
         let view = self.observed_view(obj);
         let line = Messages::vanishes_into(&view, self.whose(obj), &into, self.locale);
         say(events, &line);
+        false
     }
 
     /// C `befriend_with_obj(ptr, obj)` (mondata.h:255): a banana for a monkey
@@ -308,7 +319,7 @@ impl SimulationWorld {
 
     /// The thrown object misses `mon`.
     // C: dothrow.c tmiss
-    fn tmiss(
+    pub(super) fn tmiss(
         &mut self,
         obj: &WeaponObj,
         mon: &nethacked_arena::ActorRecord,
@@ -318,8 +329,10 @@ impl SimulationWorld {
     ) {
         let name = self.obj_name_observe(obj.id);
         let ordinal = shot.ordinal(obj.otyp);
-        // not modelled: a mimic that looks like an object or furniture (M5b)
-        let line = if self.canseemon(mon) {
+        // not "misses the mimic": one that looks like an object or furniture
+        let ap = mon.mon.m_ap_type;
+        let seen = matches!(ap, MApType::Nothing | MApType::Monster);
+        let line = if self.canseemon(mon) && seen {
             let target = self.mon_nam(mon);
             Messages::missile_misses(name.obj(), ordinal, &target, self.locale)
         } else {

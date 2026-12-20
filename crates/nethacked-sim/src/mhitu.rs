@@ -1,4 +1,4 @@
-//! The monsters' attacks on the hero (C mhitu.c, M5b H1): `mattacku` and
+//! The monsters' attacks on the hero (C mhitu.c, card H1): `mattacku` and
 //! the attack it picks (`getmattk`), the hit (`hitmu`), the misses
 //! (`missmu`, `mswings`, `wildmiss`), the exploders (`explmu`), and the
 //! helpers `could_seduce`, `cloneu`, `assess_dmg` and

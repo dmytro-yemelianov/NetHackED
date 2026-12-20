@@ -65,8 +65,8 @@ impl SimulationWorld {
     pub(crate) fn remembered_object(&self, at: Coord) -> Option<ObjGlyph> {
         let shown = self.remembered_glyph(at)?;
         // not modelled: an object the map still shows and that is gone: the
-        // memory has its symbol, not its type (M6); buried objects (M7); a
-        // mimic (M5b)
+        // memory has its symbol, not its type (M6); buried objects (M7); the
+        // object a mimic plays, which the memory does not keep (display, M8)
         let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == shown;
         let id = self.arena.items_at_floor(at).into_iter().find(is_shown)?;
         if self.hallucination() {

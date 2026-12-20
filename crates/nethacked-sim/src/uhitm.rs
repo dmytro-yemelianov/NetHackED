@@ -292,7 +292,8 @@ impl SimulationWorld {
             self.hmon_hitmon_weapon(hmd, obj, mon, events);
         } else {
             // not modelled: hmon_hitmon_potion and hmon_hitmon_misc_obj
-            // (C's weight-based damage of a non-weapon, M5b); the engine
+            // (C's weight-based damage of a non-weapon, its eggs, cream pies
+            // and potions: objects, M7); the engine
             // rolls the item's die, else rnd(2).
             let die = if mon.big { obj.ldam } else { obj.sdam };
             let die = if die == 0 { 2 } else { die };

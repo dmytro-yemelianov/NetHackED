@@ -183,8 +183,8 @@ const EXPECTED_RUNS: [u64; 4] = [
 // taking the draw out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
     5_107_374_500_063_411_481,
-    11_986_836_948_607_397_158,
-    11_342_389_671_903_863_837,
+    17_980_537_989_229_220_814,
+    15_443_254_034_446_937_516,
     9_761_599_818_547_543_282,
     17_330_177_000_851_934_578,
     9_157_471_807_824_982_088,
@@ -308,9 +308,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // and its oname and stackobj; taking out the draw and the drops restores
 // the old values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    1_511_447_295_140_582_083,
-    8_622_098_330_741_343_334,
-    6_985_905_196_489_215_502,
+    1_022_373_902_737_333_990,
+    731_846_801_808_932_068,
+    11_246_116_932_084_245_690,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

@@ -1,4 +1,4 @@
-//! The lines of the gazes (M5b E1): C mhitu.c `gazemu`, mhitm.c `gazemm`.
+//! The lines of the gazes (card E1): C mhitu.c `gazemu`, mhitm.c `gazemm`.
 
 use nethacked_types::Locale;
 

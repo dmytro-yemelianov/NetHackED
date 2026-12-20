@@ -5,7 +5,7 @@
 use nethacked_arena::ActorId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::mondata::{bigmonst, touch_petrifies};
-use nethacked_data::{MonsterSize, Prop};
+use nethacked_data::{MonsterSize, Prop, WornMask};
 use nethacked_i18n::grammar::an;
 use nethacked_i18n::monnam::{a_monnam, x_monnam, Article, AUGMENT_IT, EXACT_NAME};
 use nethacked_i18n::monnam::{SUPPRESS_NAME, SUPPRESS_SADDLE};
@@ -158,7 +158,7 @@ impl SimulationWorld {
         self.vision_recalc();
         // not modelled: switch_terrain (M7), check_special_room (M5c); water
         // and lava on the path, drown and "You move over %s." (M6); the traps
-        // on the path, dotrap and "You pass right over %s." (M6)
+        // on the path, dotrap() and "You pass right over %s." (M6)
         *range = (*range - 1).max(0); // make sure our range never goes negative
         true
     }
@@ -252,8 +252,10 @@ impl SimulationWorld {
             let name = data.as_ref().map_or(String::new(), |d| an(&d.name));
             self.instapetrify(&format!("bumping into {name}"), events);
         }
-        // not modelled: minstapetrify of a monster that touches a petrifying
-        // hero form (trap.c, M6)
+        let bare = self.which_armor(mon, WornMask::W_ARMU | WornMask::W_ARM | WornMask::W_ARMC);
+        if self.youmonst_data().is_some_and(touch_petrifies) && bare.is_none() {
+            self.minstapetrify(mon, true, events);
+        }
         self.wake_nearto(at, 10, events);
     }
 
@@ -273,6 +275,22 @@ impl SimulationWorld {
     }
 
     /// C `uarmu || uarm || uarmc`.
+    /// C `mhurtle_step`: `mon` turns to stone by touching `other` without a
+    /// shirt, suit or cloak on.
+    // C: dothrow.c mhurtle_step
+    fn touch_stones(
+        &mut self,
+        mon: ActorId,
+        other: ActorId,
+        byplayer: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let bare = self.which_armor(mon, WornMask::W_ARMU | WornMask::W_ARM | WornMask::W_ARMC);
+        if self.mdat(other).is_some_and(touch_petrifies) && bare.is_none() {
+            self.minstapetrify(mon, byplayer, events);
+        }
+    }
+
     fn hero_body_armored(&self) -> bool {
         [ArmorSlot::Shirt, ArmorSlot::Suit, ArmorSlot::Cloak]
             .into_iter()
@@ -395,8 +413,10 @@ impl SimulationWorld {
                 say(events, &line);
             }
             self.wakeup(mtmp, !self.attack.mon_moving, events);
-            // not modelled: minstapetrify of either by touching the other
-            // (trap.c, M6)
+            // check whether 'mon' is turned to stone by touching 'mtmp', and
+            // whether 'mtmp' is by being touched by 'mon'
+            self.touch_stones(mon, mtmp, !self.attack.mon_moving, events);
+            self.touch_stones(mtmp, mon, !self.attack.mon_moving, events);
         } else if at == self.hero_coord() {
             self.mhurtle_into_hero(mon, events);
         }
@@ -410,7 +430,12 @@ impl SimulationWorld {
         let view = self.monster_view(mon);
         say(events, &Messages::mon_bumps_into_you(&view, self.locale));
         self.stop_occupation(events);
-        // not modelled: minstapetrify of `mon` by a petrifying hero form (M6)
+        // check whether 'mon' is turned to stone by touching poly'd hero
+        let bare = self.which_armor(mon, WornMask::W_ARMU | WornMask::W_ARM | WornMask::W_ARMC);
+        if self.hero_touch_petrifies() && bare.is_none() {
+            // give poly'd hero credit/blame despite a monster causing it
+            self.minstapetrify(mon, true, events);
+        }
         let stony = self.mdat(mon).is_some_and(touch_petrifies);
         if stony && !self.hero_body_armored() {
             // "{your,a} hurtling cockatrice" w/o assigned name

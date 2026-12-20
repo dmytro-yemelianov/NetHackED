@@ -1,4 +1,4 @@
-//! The lines of rays, breath and explosions (M5b R1, R2): C zap.c `dobuzz`,
+//! The lines of rays, breath and explosions (cards R1, R2): C zap.c `dobuzz`,
 //! `zhitu`, `hit`, `miss`, `disintegrate_mon`, `flashburn`,
 //! `burn_floor_objects`, `zap_over_floor`; mthrowu.c `breamm`; muse.c
 //! `ureflects` and `mon_reflects`'s line from `dobuzz`. A zap text is C's

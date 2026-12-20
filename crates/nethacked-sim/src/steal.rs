@@ -23,7 +23,9 @@ impl SimulationWorld {
         let stealarm = self.attack.stealoid != 0 && self.attack.stealmid != 0;
         self.attack.stealmid = 0;
         if stealarm {
-            // afternmv = unstolenarm: stealoid alone
+            // afternmv = unstolenarm: stealoid alone. Not modelled:
+            // ga.afternmv as a function; stealarm() and unstolenarm() run
+            // from theft_afternmv by stealoid and stealmid (M8)
             self.moveloop.nomovemsg = None;
         }
     }

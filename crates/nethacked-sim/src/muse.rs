@@ -1,4 +1,4 @@
-//! A monster uses an item (C muse.c). X1 wrote the seams; M5b fills them.
+//! A monster uses an item (C muse.c). X1 wrote the seams; cards U1 to U3 fill them.
 
 use std::sync::Arc;
 
@@ -18,6 +18,8 @@ mod offense_use;
 mod precheck;
 mod scroll_earth;
 mod tele_level;
+
+pub(crate) use offense_use::bz_ofs_wan;
 
 use crate::monmove::isok;
 use crate::monmove::traps::ttyp;

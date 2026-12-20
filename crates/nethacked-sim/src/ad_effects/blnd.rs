@@ -30,10 +30,8 @@ impl SimulationWorld {
                 let who = self.mon_nam(magr);
                 super::say(events, &Messages::blinds_you(&who, self.locale));
             }
-            // C make_blinded(BlindedTimeout + damage, FALSE): no line;
-            // toggle_blindness only redraws (display)
-            let t = &mut self.hero.afflictions.transient;
-            t.blinded = t.blinded.saturating_add(dmg);
+            let xtime = self.hero.afflictions.transient.blinded.saturating_add(dmg);
+            self.make_blinded(xtime, false, events);
             if !self.blind() {
                 // => Eyes of the Overworld
                 super::say(events, Messages::vision_quickly_clears(self.locale));
@@ -118,8 +116,9 @@ impl SimulationWorld {
             | AttackType::Breath => !magr.is_cancelled && !self.resists_blnd_hero(),
             // an object is used, and other objects cannot cause blindness yet
             AttackType::Weapon | AttackType::Spit | AttackType::Passive => false,
-            // not modelled: u.ucreamed, a cream pie on the face (M5b)
-            AttackType::Engulf => !(self.blindfolded() || self.unaware()),
+            AttackType::Engulf => {
+                !(self.blindfolded() || self.unaware() || self.plight.ucreamed > 0)
+            }
             // e.g. raven: all ublindf, including lenses, protect, and so
             // does a visor, told by the helmet's look in this game
             AttackType::Claw => {

@@ -87,7 +87,7 @@ fn waits(w: &mut SimulationWorld, id: ActorId, n: usize) -> (Vec<u64>, Vec<usize
     let mut actions = vec![];
     for _ in 0..n {
         let before = w.scheduler.turn;
-        let e = w.step_player_action(ActionAst::Wait);
+        let e = w.step_menu_requested(ActionAst::Wait);
         turns.push(w.scheduler.turn - before);
         actions.push(moved(&e, id));
     }
@@ -188,7 +188,7 @@ fn public_native_speed_counts_and_unconditional_allocation_draws() {
     ] {
         let mut w = world();
         let id = monster(&mut w, speed, 70, 10);
-        assert_eq!(moved(&w.step_player_action(ActionAst::Wait), id), 0);
+        assert_eq!(moved(&w.step_menu_requested(ActionAst::Wait), id), 0);
         assert_eq!(w.arena.actors[id].movement, credit);
         assert_eq!(w.rng.next_u64(), stream(&w, 1, 1, false));
     }
@@ -206,15 +206,15 @@ fn public_credit_thresholds_and_snapshot_pass_order() {
         let mut w = world();
         let id = monster(&mut w, 0, 70, 10);
         w.arena.actors[id].movement = credit;
-        assert_eq!(moved(&w.step_player_action(ActionAst::Wait), id), count);
+        assert_eq!(moved(&w.step_menu_requested(ActionAst::Wait), id), count);
         assert_eq!(w.arena.actors[id].movement, remainder);
         assert_eq!(w.scheduler.turn, 2);
     }
     let mut w = world();
     let a = monster(&mut w, 24, 70, 5);
     let b = monster(&mut w, 24, 70, 15);
-    w.step_player_action(ActionAst::Wait);
-    let e = w.step_player_action(ActionAst::Wait);
+    w.step_menu_requested(ActionAst::Wait);
+    let e = w.step_menu_requested(ActionAst::Wait);
     let order: Vec<_> = e
         .iter()
         .filter_map(|e| match e {
@@ -253,7 +253,7 @@ fn public_fast_slow_hero_and_live_speed_properties() {
         };
         for (turn, gain) in turns.into_iter().zip(energies) {
             let before = w.scheduler.turn;
-            w.step_player_action(ActionAst::Wait);
+            w.step_menu_requested(ActionAst::Wait);
             assert_eq!(w.scheduler.turn - before, turn);
             assert_eq!(w.scheduler.hero_energy, gain);
         }
@@ -345,7 +345,7 @@ fn pickup_drop_attributes_and_nested_bag_change_actual_gain() {
     assert_eq!(w.hero_carried_weight(), 649);
     assert_eq!(w.hero_encumbrance(), Tier::Unencumbered);
     let before = w.scheduler.turn;
-    w.step_player_action(ActionAst::Wait);
+    w.step_menu_requested(ActionAst::Wait);
     assert_eq!(w.scheduler.turn - before, 1);
 }
 #[test]
@@ -364,7 +364,7 @@ fn no_time_refusal_dead_actor_and_hero_death_stop_actions() {
     assert_eq!(w.arena.actors[id].movement, 24);
     assert_eq!(w.scheduler.turn, turn);
     w.arena.actors[id].is_dead = true;
-    w.step_player_action(ActionAst::Wait);
+    w.step_menu_requested(ActionAst::Wait);
     // the dead spends none; the new turn allots to every monster of fmon,
     // the dead too (allmain.c:228-234, GR6-2): 24 more for speed 24
     assert_eq!(w.arena.actors[id].movement, 48);
@@ -377,7 +377,7 @@ fn no_time_refusal_dead_actor_and_hero_death_stop_actions() {
     w.arena.actors[w.player_id].hp = 1;
     w.arena.actors[w.player_id].ac = 100;
     w.arena.actors[first].level = 100;
-    let e = w.step_player_action(ActionAst::Wait);
+    let e = w.step_menu_requested(ActionAst::Wait);
     assert!(w.arena.actors[w.player_id].is_dead);
     assert_eq!(moved(&e, later), 0);
     assert_eq!(w.arena.actors[later].movement, 36);
@@ -396,8 +396,8 @@ fn full_save_holes_credit_native_continuation_and_legacy_defaults() {
     assert_eq!(copy.arena.actors[id].movement, 23);
     for _ in 0..4 {
         assert_eq!(
-            w.step_player_action(ActionAst::Wait),
-            copy.step_player_action(ActionAst::Wait)
+            w.step_menu_requested(ActionAst::Wait),
+            copy.step_menu_requested(ActionAst::Wait)
         );
         assert_eq!(
             serde_json::from_str::<serde_json::Value>(&w.to_save_json().unwrap()).unwrap(),

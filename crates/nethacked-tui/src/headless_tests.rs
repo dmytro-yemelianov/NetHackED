@@ -65,7 +65,8 @@ fn a_breath_is_drawn_square_by_square_over_the_map() {
     let mut s = staged(r#"{"monsters":[{"name":"red dragon","dx":4,"dy":0}],"hp":500}"#);
     let mut fx = Vec::new();
     for _ in 0..60 {
-        s.step(nethacked_sim::ActionAst::Wait).unwrap();
+        s.step_menu_requested(nethacked_sim::ActionAst::Wait)
+            .unwrap();
         fx = s.effects();
         if !fx.is_empty() {
             break;

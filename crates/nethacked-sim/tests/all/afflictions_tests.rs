@@ -28,9 +28,9 @@ fn d2_type(handler: &str) -> Option<DamageType> {
     })
 }
 
-/// The rows that cannot agree yet, by case, and why:
-/// - 348, 350: the hero's touch calls trap.c `minstapetrify`, not on D2.
-const UNMATCHED: [usize; 2] = [348, 350];
+/// The rows that cannot agree yet, by case: none since Q2 ported trap.c
+/// `minstapetrify` (348, 350, the hero's touch).
+const UNMATCHED: [usize; 0] = [];
 
 #[test]
 fn the_mhitm_rows_of_the_eleven_handlers_agree_with_c() {
@@ -68,10 +68,12 @@ fn lines_by_turn(events: &[GameEvent], turn: &mut u64, out: &mut Vec<(u64, Strin
 }
 
 /// Waits until the hero dies, at most `turns` turns; the lines by turn.
+/// The rests are forced (C `m.`): do.c cmd_safety_prevention refuses a
+/// plain one while `danger_uprops` (stoned, slimed, strangled, sick).
 fn wait_to_death(w: &mut SimulationWorld, turns: u64) -> Vec<(u64, String)> {
     let (start, mut turn, mut out) = (w.scheduler.turn, w.scheduler.turn, Vec::new());
     while !w.arena.actors[w.player_id].is_dead && w.scheduler.turn < start + turns {
-        let events = w.step_player_action(ActionAst::Wait);
+        let events = w.step_menu_requested(ActionAst::Wait);
         lines_by_turn(&events, &mut turn, &mut out);
     }
     out.into_iter().map(|(t, l)| (t - start, l)).collect()

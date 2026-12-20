@@ -829,7 +829,7 @@ fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() 
     expected.random_range(0..2u32);
     c_knockback(&mut expected);
     let hp = sim.arena.actors.get(sim.player_id).unwrap().hp;
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
     assert_eq!(
         events
             .iter()
@@ -870,7 +870,7 @@ fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() 
     expected.random_range(0..5u32);
     sim.arena.actors[id].movement = 12;
     sim.scheduler.hero_energy = 24;
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
     assert!(
         sim.arena
             .actors
@@ -919,7 +919,7 @@ fn ordinary_nymph_teleports_with_source_xy_draws_but_animal_or_restricted_level_
             from
         };
         assert_ne!(to, sim.hero_coord());
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         assert_eq!(
             events
                 .iter()
@@ -1001,7 +1001,7 @@ fn cancelled_animal_theft_uses_no_inventory_or_armor_mc_draw() {
     let mut expected = sim.rng.clone();
     c_attack_turn(&mut expected);
     c_knockback(&mut expected);
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
     assert!(!events
         .iter()
         .any(|e| matches!(e, GameEvent::ItemStolen { .. })));

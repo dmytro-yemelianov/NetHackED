@@ -142,9 +142,11 @@ impl SimulationWorld {
         hitflags: MAttk,
         events: &mut Vec<GameEvent>,
     ) -> MAttk {
-        if self.m_at(self.arena.actors[mdef].coord) == Some(magr) {
+        let at = self.arena.actors[mdef].coord;
+        if self.m_at(at) == Some(magr) {
             // see gulpmm(): the defender is put back on its square
             self.attack.off_map = Some(magr);
+            self.place_monster(mdef, at);
         }
         let pd_def = pd.and_then(|i| self.ruleset.monsters.get(i)).cloned();
         if matches!(mattk.at, At::Weapon | At::Claw) {

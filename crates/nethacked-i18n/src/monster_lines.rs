@@ -1,28 +1,28 @@
-//! The lines of what monsters do (M5a, M5b), one file per lane. The module list below is one line per
+//! The lines of what monsters do (M5a and the attacks), one file per lane. The module list below is one line per
 //! module, each with what it holds, so that two lanes that add a module merge without a conflict
 //! (`.gitattributes`: `merge=union`); no prose here names the modules.
 
-mod cast; // a monster's spells (M5b)
+mod cast; // a monster's spells
 mod create; // a monster that comes into being
-mod damage; // the elements, erosion and afflictions of attacks (M5b)
+mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
-mod engulf; // engulfing, gazes and passive answers (M5b)
+mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
-mod fix; // the findings M5b carried to its last wave (Q1)
+mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
 mod gear; // what monsters wear and wield
-mod grab; // thieves (M5b)
-mod hit; // the helpers of the monsters' attacks (M5b)
+mod grab; // thieves
+mod hit; // the helpers of the monsters' attacks
 mod meal; // what monsters pick up and eat
-mod minion; // demons and minions (M5b)
-mod misc; // a monster's other items and its cures (M5b)
-mod muse; // the items monsters use (M5b)
+mod minion; // demons and minions
+mod misc; // a monster's other items and its cures
+mod muse; // the items monsters use
 mod pets; // pets
-mod ray; // the ray, the breath and explosions (M5b)
-mod seduce; // a foocubus's seduction (M5b)
-mod throw; // missiles, knockback and hurtling (M5b)
+mod ray; // the ray, the breath and explosions
+mod seduce; // a foocubus's seduction
+mod throw; // missiles, knockback and hurtling
 mod travel; // how monsters travel
 mod turn; // a monster's turn
-mod wizard; // the Wizard of Yendor and those who curse the hero (M5b)
+mod wizard; // the Wizard of Yendor and those who curse the hero
 
 pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use create::Near;
@@ -30,7 +30,8 @@ pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
-pub use fix::RiderRise;
+pub(crate) use fix::named_killer_uk;
+pub use fix::{ArmorDust, Lapidify, RiderRise, SafeCmd};
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};
 pub use meal::{Fading, MealGift, MealSound};

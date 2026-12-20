@@ -175,17 +175,91 @@ fn a_breath_is_an_effect_with_c_symbols_and_colours() {
     .unwrap();
     let mut rays = Vec::new();
     for _ in 0..60 {
-        s.step(ActionAst::Wait).unwrap();
+        s.step_menu_requested(ActionAst::Wait).unwrap();
         rays = s.effects();
         if !rays.is_empty() {
             break;
         }
     }
-    let ScreenEffect::Ray { squares } = rays.first().expect("the dragon breathed");
+    let Some(ScreenEffect::Ray { squares }) = rays.first() else {
+        panic!("the dragon breathed: {rays:?}");
+    };
     assert!(!squares.is_empty());
     // a horizontal fire ray: C's S_hbeam in zapcolors[fire]
     assert!(squares
         .iter()
         .all(|(_, c)| c.kind == CellKind::Zap && c.color == 9));
     assert!(squares.iter().any(|(_, c)| c.ch == '-'));
+}
+
+// C: explode.c:388-438 explode's tmp_at, mon_explodes (adtyp_to_expltype:
+// a gas spore's AD_PHYS is EXPL_NOXIOUS); display.c explodecolors[]
+#[test]
+fn a_gas_spore_blast_is_an_effect_drawn_once() {
+    use nethacked_data::symbols::{cmap, MAP_SYMS};
+    let mut s = dev();
+    stage(
+        &mut s,
+        json!({"monsters":[{"name":"gas spore","dx":1,"dy":0}],"hp":500}),
+    )
+    .unwrap();
+    let spore = s.player_coord().unwrap();
+    let spore = nethacked_sim::Coord::new_unchecked(spore.x + 1, spore.y);
+    let mut fx = Vec::new();
+    for _ in 0..60 {
+        s.step(ActionAst::MeleeAttack(spore)).unwrap();
+        fx = s.effects();
+        if !fx.is_empty() {
+            break;
+        }
+    }
+    let Some(ScreenEffect::Explosion { squares }) = fx.first() else {
+        panic!("the spore burst: {fx:?}");
+    };
+    assert_eq!(squares.len(), 9);
+    assert!(squares
+        .iter()
+        .all(|(_, c)| c.kind == CellKind::Zap && c.color == 2));
+    let mc = MAP_SYMS[cmap::S_expl_mc].symbol;
+    assert_eq!(squares[4], (spore, squares[4].1));
+    assert_eq!(squares[4].1.ch, mc);
+    assert_eq!(fx[0].squares(), &squares[..]);
+    // F185: a redraw without a step draws none (tmp_at, DISP_END)
+    assert!(s.effects().is_empty());
+}
+
+// C: do.c cmd_safety_prevention, donull; detect.c dosearch (F189)
+#[test]
+fn a_search_or_rest_next_to_a_hostile_is_refused_unless_forced() {
+    use nethacked_agent::{Command, Reply};
+    let mut s = dev();
+    stage(
+        &mut s,
+        json!({"monsters":[{"name":"jackal","dx":1,"dy":0}],"hp":500}),
+    )
+    .unwrap();
+    let turn = s.world().scheduler.turn;
+    let Reply::Done { messages, .. } = s.command(Command::Search, &[]) else {
+        panic!("search");
+    };
+    assert_eq!(
+        messages,
+        ["You already found a monster.  Use 'm' prefix to force another search."]
+    );
+    // a Norep: the same refusal again says nothing
+    let Reply::Done { messages, .. } = s.command(Command::Search, &[]) else {
+        panic!("search");
+    };
+    assert!(messages.is_empty(), "{messages:?}");
+    let Reply::Done { messages, .. } = s.command(Command::Wait, &[]) else {
+        panic!("wait");
+    };
+    assert_eq!(
+        messages,
+        ["Are you waiting to get hit?  Use 'm' prefix to force a no-op (to rest)."]
+    );
+    assert_eq!(s.world().scheduler.turn, turn);
+    // `m s`: forced, the search takes its turn
+    s.step_menu_requested(ActionAst::Search).unwrap();
+    assert!(s.world().scheduler.turn > turn || s.world().game_end().is_some());
 }

@@ -1,4 +1,4 @@
-//! The lines of a monster that cures its stoning or its sliming (M5b U3):
+//! The lines of a monster that cures its stoning or its sliming (card U3):
 //! C muse.c `mon_consume_unstone` and `muse_unslime`.
 
 use nethacked_types::Locale;

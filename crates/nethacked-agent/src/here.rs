@@ -8,15 +8,18 @@
 //! no "read" mark on engravings. A blind `:` passes no time here (C takes a
 //! move).
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_data::get_patron_deity;
 use nethacked_data::mondata::digests;
 use nethacked_i18n::{an, t_explain, Messages};
-use nethacked_sim::SimulationWorld;
+use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile};
 
+use crate::command::Plan;
+use crate::ending::game_over;
 use crate::look::{floor_names, self_lookat, terrain_lookat, trap_lookat};
+use crate::messages::step_messages;
 use crate::session::AgentSession;
 
 /// C `flags.pile_limit` default: from this many objects on, a step names none.
@@ -28,15 +31,29 @@ impl AgentSession {
     /// Takes `&mut self`: C `look_here` names each object by `doname`,
     /// which makes it observed, and the engine form needs the world.
     pub fn look_here(&mut self) -> Vec<String> {
+        self.look_here_felt().0
+    }
+
+    /// `:` (C `dolook`): the look, and a corpse it feels.
+    pub(crate) fn look(&mut self) -> Plan {
+        match self.look_here_felt() {
+            (lines, events) if events.is_empty() => Plan::Tell(lines),
+            (lines, events) => Plan::Felt(lines, events),
+        }
+    }
+
+    /// [`Self::look_here`] with the events of a cockatrice corpse the hero
+    /// feels for (C `feel_cockatrice`); their lines are in the look's.
+    pub(crate) fn look_here_felt(&mut self) -> (Vec<String>, Vec<GameEvent>) {
         let here = self.player_coord();
         let w = self.world_mut();
-        if let Some(mon) = w.engulfer() {
-            return look_inside(w, mon);
-        }
-        match here {
-            Some(here) => look_here(w, here, 0),
-            None => vec![Messages::no_objects_here(w.locale).into()],
-        }
+        let mut events = Vec::new();
+        let lines = match (w.engulfer(), here) {
+            (Some(mon), _) => look_inside(w, mon, &mut events),
+            (None, Some(here)) => look_here(w, here, 0, &mut events),
+            (None, None) => vec![Messages::no_objects_here(w.locale).into()],
+        };
+        (lines, events)
     }
 
     /// C `pickup.c check_here` after a step that moved the hero off `from`.
@@ -48,11 +65,38 @@ impl AgentSession {
             return Vec::new();
         };
         let w = self.world_mut();
-        match w.arena.items_at_floor(here).len() {
+        let mut events = Vec::new();
+        let lines = match w.arena.items_at_floor(here).len() {
             0 => read_engr_at(w, here),
-            count => look_here(w, here, count),
-        }
+            count => look_here(w, here, count, &mut events),
+        };
+        self.last_events.append(&mut events);
+        lines
     }
+}
+
+/// C `feel_cockatrice(otmp, FALSE)` from the look: its lines go after the
+/// look's, its events to the step. True when the game ended.
+fn feel(
+    w: &mut SimulationWorld,
+    obj: ItemId,
+    lines: &mut Vec<String>,
+    events: &mut Vec<GameEvent>,
+) -> bool {
+    let mut felt = Vec::new();
+    w.feel_cockatrice(obj, false, &mut felt);
+    lines.extend(step_messages(&felt, w.player_id, w.locale));
+    events.append(&mut felt);
+    game_over(w)
+}
+
+/// The first object of the pile at `here` that the hero feels to be a
+/// cockatrice corpse (C `otmp->otyp == CORPSE && will_feel_cockatrice`).
+fn felt_corpse(w: &SimulationWorld, here: Coord) -> Option<(usize, ItemId)> {
+    let pile = w.arena.items_at_floor(here);
+    pile.into_iter()
+        .enumerate()
+        .find(|&(_, id)| w.will_feel_cockatrice(id, false))
 }
 
 /// C `Blind`.
@@ -63,7 +107,12 @@ fn hero_blind(w: &SimulationWorld) -> bool {
 /// C `look_here(obj_cnt, 0)`; `obj_cnt` is 0 for `:`. With several objects C
 /// shows a window (feature line, blank line, title, objects); here its lines
 /// are messages and the blank line is left out.
-fn look_here(w: &mut SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String> {
+fn look_here(
+    w: &mut SimulationWorld,
+    here: Coord,
+    obj_cnt: usize,
+    events: &mut Vec<GameEvent>,
+) -> Vec<String> {
     let loc = w.locale;
     let blind = hero_blind(w);
     let skip_objects = obj_cnt >= PILE_LIMIT;
@@ -93,6 +142,10 @@ fn look_here(w: &mut SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String
     } else if skip_objects {
         lines.extend(engraving);
         lines.push(Messages::objects_here(obj_cnt, loc).into());
+        if let Some((_, id)) = felt_corpse(w, here) {
+            lines.push(felt_in_pile(w, id, obj_cnt));
+            feel(w, id, &mut lines, events);
+        }
     } else if count == 1 {
         // naming observes the object: only a line that is printed names one
         let name = floor_names(w, here).remove(0);
@@ -101,19 +154,55 @@ fn look_here(w: &mut SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String
             true => Messages::you_feel_here(&name, loc),
             false => Messages::you_see_here(&name, loc),
         });
+        let id = w.arena.items_at_floor(here)[0];
+        feel(w, id, &mut lines, events);
     } else {
         lines.push(things_here(blind, loc).into());
-        lines.extend(floor_names(w, here));
+        if list_pile(w, here, &mut lines, events) {
+            return lines;
+        }
         lines.extend(engraving);
     }
     lines
+}
+
+/// C `look_here`'s window of a pile: the names, up to the corpse the hero
+/// feels, which ends in "..." and is touched. True when the game ended.
+fn list_pile(
+    w: &mut SimulationWorld,
+    here: Coord,
+    lines: &mut Vec<String>,
+    events: &mut Vec<GameEvent>,
+) -> bool {
+    let felt = felt_corpse(w, here);
+    let ids = w.arena.items_at_floor(here);
+    let n = felt.map_or(ids.len(), |(at, _)| at + 1);
+    let mut names: Vec<String> = ids[..n].iter().map(|&id| w.doname_observe(id)).collect();
+    if let Some(last) = names.last_mut().filter(|_| felt.is_some()) {
+        last.push_str("...");
+    }
+    lines.extend(names);
+    felt.is_some_and(|(_, id)| feel(w, id, lines, events))
+}
+
+/// C `look_here` of a pile too big to list, the corpse the hero feels in it
+/// (invent.c:4267).
+fn felt_in_pile(w: &SimulationWorld, id: ItemId, obj_cnt: usize) -> String {
+    let article = nethacked_i18n::objnam::Cxn {
+        article: true,
+        ..Default::default()
+    };
+    let corpse = w.corpse_xname(id, "", article);
+    let stack = w.arena.items[id].quantity > 1;
+    let golem = w.u_poly_when_stoned();
+    Messages::felt_cockatrice_in_pile(obj_cnt, stack, &corpse, golem, w.locale)
 }
 
 /// C `look_here` of a hero inside an engulfer: what is lying in it, and the
 /// hero among its swallowed creatures (`display_minventory` with
 /// `INCLUDE_HERO`); its lines are messages.
 // C: invent.c look_here
-fn look_inside(w: &mut SimulationWorld, mon: ActorId) -> Vec<String> {
+fn look_inside(w: &mut SimulationWorld, mon: ActorId, events: &mut Vec<GameEvent>) -> Vec<String> {
     let (loc, blind) = (w.locale, hero_blind(w));
     let into = w.engulfer_stomach_name(mon);
     let mut lines = vec![Messages::look_around_inside(blind, &into, loc)];
@@ -122,9 +211,13 @@ fn look_inside(w: &mut SimulationWorld, mon: ActorId) -> Vec<String> {
         lines.push(no_objects_here(blind, loc).into());
         return lines;
     }
-    // not modelled: feel_cockatrice of each corpse in it, which the look
-    // cannot do as for the floor (M7); the class headings of
-    // display_minventory's menu (M7: the look gives lines, not a menu)
+    for &id in &minvent {
+        if feel(w, id, &mut lines, events) {
+            return lines;
+        }
+    }
+    // not modelled: the class headings of display_minventory's menu (M7:
+    // the look gives lines, not a menu)
     lines.push(Messages::engulfer_contents(&into, blind, loc));
     lines.extend(minvent.iter().map(|&id| w.doname_observe(id)));
     let ptr = w.ruleset.monster_for_actor(&w.arena.actors[mon]);

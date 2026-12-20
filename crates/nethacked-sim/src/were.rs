@@ -1,4 +1,4 @@
-//! Lycanthropes (C were.c, M5b W1): a werecreature changes form by day and
+//! Lycanthropes (C were.c, card W1): a werecreature changes form by day and
 //! night, summons its kin, and its bite gives the hero lycanthropy. What the
 //! hero smells of a new form out of sight is in `were/smell.rs`.
 

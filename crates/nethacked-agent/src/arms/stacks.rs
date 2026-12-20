@@ -53,9 +53,8 @@ impl AgentSession {
         let picked = match menus::query_objlist(w, &pile, flags, ask, &enough, answers)? {
             Objlist::Picked(picked) => picked,
             Objlist::Nothing => Vec::new(),
-            // not modelled: touching the corpse turns the hero to stone
-            // (look_here's feel_cockatrice, M5b)
-            Objlist::Cockatrice => return Ok(Plan::Tell(self.look_here())),
+            // C query_objlist's look_here: touching the corpse turns her to stone
+            Objlist::Cockatrice => return Ok(self.look()),
         };
         if picked.is_empty() {
             return nothing();

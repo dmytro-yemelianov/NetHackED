@@ -65,12 +65,14 @@ impl SimulationWorld {
             };
             self.hitmsg(magr, mattk, None, events);
             if !negated && self.rn2(8) == 0 {
-                // `poisoned` speaks English only (M5b)
                 let view = self.monster_view(magr);
                 let monnam = monnam_cap(&view, Locale::En);
                 let subj = self.mon_poisons_subj(magr, mattk);
                 let buf = format!("{} {subj}", s_suffix(&monnam));
-                self.poisoned((&buf, ptmp, &view.name), (30, false), events); // uhitm.c:3157
+                // attrib.c:334's line of `buf`, in the hero's language
+                let told = Messages::mon_attack_poisoned(&view, subj, self.locale);
+                let why = (buf.as_str(), told.as_str());
+                self.poisoned(why, (ptmp, &view.name), (30, false), events); // uhitm.c:3157
             }
         } else if !negated && self.rn2(8) == 0 {
             self.mhitm_really_poison(magr, mattk, mdef, mhm, events);
@@ -114,7 +116,7 @@ impl SimulationWorld {
     ) {
         if magr == self.player_id {
             if !self.munstone(mdef, true, events) {
-                // not modelled: minstapetrify(mdef, TRUE), not on card D2 (reported)
+                self.minstapetrify(mdef, true, events);
             }
             mhm.damage = 0;
         } else if mdef == self.player_id {
@@ -325,13 +327,10 @@ impl SimulationWorld {
                 let more = mhm.damage + self.rn2(6) as i32;
                 let m = &mut self.arena.actors[magr];
                 m.mspec_used = (i32::from(m.mspec_used) + more).clamp(0, 255) as u8;
-                let t = &mut self.hero.afflictions.transient;
-                say(
-                    events,
-                    Messages::getting_confused(t.confused > 0, self.locale),
-                );
-                // C make_confused(HConfusion + damage, FALSE): no line
-                t.confused = t.confused.saturating_add(mhm.damage.max(0) as u32);
+                let old = self.hero.afflictions.transient.confused;
+                say(events, Messages::getting_confused(old > 0, self.locale));
+                let xtime = old.saturating_add(mhm.damage.max(0) as u32);
+                self.make_confused(xtime, false, events);
             }
             mhm.damage = 0;
         } else if !mcan && !self.arena.actors[mdef].mon.mconf && mspec_used == 0 {

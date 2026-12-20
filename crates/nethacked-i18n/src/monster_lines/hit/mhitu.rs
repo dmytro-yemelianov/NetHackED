@@ -1,4 +1,4 @@
-//! The lines of a monster's attacks on the hero (M5b H1): C mhitu.c
+//! The lines of a monster's attacks on the hero (card H1): C mhitu.c
 //! `missmu`, `mswings`, `wildmiss`, `mattacku`, `hitmu`, `explmu` and
 //! `assess_dmg`; mhitm.c `failed_grab`; uhitm.c `mhitm_ad_phys`.
 

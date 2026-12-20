@@ -1,4 +1,4 @@
-//! The lines of the other touches (M5b G2): uhitm.c `mhitm_ad_tlpt`,
+//! The lines of the other touches (card G2): uhitm.c `mhitm_ad_tlpt`,
 //! `_curs`, `_drin`, `_poly`, `_halu`, `_legs`, `_pest`, `m_slips_free`;
 //! eat.c `eat_brains`, mhitm.c `mon_poly`, mhitu.c `diseasemu`, sit.c
 //! `attrcurse`, weapon.c `drain_weapon_skill` and teleport.c `u_teleport_mon`.

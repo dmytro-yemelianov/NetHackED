@@ -21,9 +21,8 @@ impl SimulationWorld {
         if coin {
             // coins don't have bless/curse status
             self.arena.items[id].buc = Buc::Uncursed;
-        } else {
-            // not modelled: an object that lands in a monster's move, which
-            // breaks no conduct (M5b)
+        } else if !self.attack.mon_moving {
+            // KMH, conduct: not by an object that lands in a monster's move
             record_altar_action(&mut self.conducts);
         }
         let buc = self.arena.items[id].buc;

@@ -1,4 +1,4 @@
-//! The tables and constants of the monsters' attacks (M5b), read from C by `scripts/extract/c_tables.py`.
+//! The tables and constants of the monsters' attacks, read from C by `scripts/extract/c_tables.py`.
 //!
 //! `MCAST_DATA`, `MON_CLERIC_SPELLS`, `MON_WIZARD_SPELLS`, `ELEMENTALS`, `RANDOM_INSULT`,
 //! `RANDOM_MALEDICTION`, `HALLUBLASTS`, `FLASH_TYPES`, `DESTROY_STRINGS`, `EXPLOSION`, the `ZT_*`,

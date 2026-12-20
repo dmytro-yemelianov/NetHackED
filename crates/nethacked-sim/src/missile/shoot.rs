@@ -347,7 +347,7 @@ impl SimulationWorld {
         let otmp = self.mksobj(venom, true, false);
         let dm = distmin(at, tat);
         if self.rn2((BOLT_LIM - dm).max(1) as u32) != 0 {
-            self.dealloc_obj(otmp); // obj_extract_self, obfree
+            self.obfree(otmp); // obj_extract_self
             return MAttk::MISS;
         }
         if self.canseemon(&self.arena.actors[mtmp]) {

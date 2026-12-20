@@ -163,7 +163,7 @@ fn ring_question(burns: u32) -> Option<(SimulationWorld, ActorId, ActorId, ItemI
     }
     // the monsters have no movement on the first turn
     for _ in 0..3 {
-        w.step_player_action(ActionAst::Search);
+        w.step_menu_requested(ActionAst::Search);
         if w.pending.is_some() {
             break;
         }
@@ -199,7 +199,7 @@ fn a_seduction_question_stops_the_monsters_and_resumes_them() {
         w.scheduler.turn,
     );
     // another command is refused while she asks
-    w.step_player_action(ActionAst::Search);
+    w.step_menu_requested(ActionAst::Search);
     assert_eq!((w.arena.actors[jackal].coord, w.scheduler.turn), (at, turn));
     let said = lines(&w.step_player_action(ActionAst::Answer(Reply::Yes)));
     assert!(w.pending.is_none(), "{said:?}");

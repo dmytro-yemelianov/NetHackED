@@ -79,8 +79,9 @@ impl SimulationWorld {
         mhm.damage = 0;
     }
 
-    /// C's tail of a golem a monster destroys: `monkilled`, then the attacker
-    /// grows up from the kill (uhitm.c:2603-2612).
+    /// The tail of mhitm_ad_fire, mhitm_ad_rust and mhitm_ad_dcay for a golem
+    /// a monster destroys: `monkilled`, then the attacker grows up from the
+    /// kill.
     pub(crate) fn mhitm_killed(
         &mut self,
         magr: ActorId,
@@ -136,7 +137,7 @@ impl SimulationWorld {
             }
             if self.youmonst_data().is_some_and(completely) {
                 say(events, Messages::you_rust_or_rot(rot, self.locale));
-                // not modelled: rehumanize, the polymorphed hero's form (M7)
+                // rehumanize: see mhitm_ad_rust and mhitm_ad_dcay
                 return;
             }
             self.erode_armor(mdef, hurt, events);

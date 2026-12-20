@@ -132,7 +132,7 @@ impl SimulationWorld {
             };
             self.newcham(mon, to, flags, false, events);
         } else if could_petrify {
-            // not modelled: minstapetrify(u.ustuck, TRUE), not ported (trap.c, M6)
+            self.minstapetrify(mon, true, events);
         } else if pm == Some(Pm::WRAITH) {
             self.grow_up(mon, None, events);
         } else if pm == Some(Pm::NURSE) {

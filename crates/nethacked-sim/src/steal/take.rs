@@ -36,7 +36,8 @@ impl SimulationWorld {
     /// C's result: -1 the thief died, 0 she stays (also while armor comes off
     /// over turns), 1 she flees.
     // not modelled: Punished, the ball and chain and a buried ball, whose
-    // draws need them (M6); uskin, a polymorphed hero's scales (M7)
+    // chain openholdingtrap() lets go and whose draws need them (M6); uskin,
+    // a polymorphed hero's scales (M7)
     // C: steal.c steal
     pub fn steal(
         &mut self,
@@ -251,7 +252,9 @@ impl SimulationWorld {
         if !self.h_or_e(Prop::Conflict) {
             self.arena.actors[t.mtmp].mon.mavenge = true;
         }
-        // not modelled: subfrombill, a shop's bill for stolen goods (M5c)
+        if self.is_unpaid(otmp) {
+            self.off_the_bill(otmp); // subfrombill(otmp, shop_keeper(*u.ushops))
+        }
         self.freeinv(otmp);
         let nymph = self.mdat(t.mtmp).is_some_and(|d| d.glyph == 'n'); // S_NYMPH
         if self.last_msg(events) == PlnMsg::MonTakesOffItem && nymph {
@@ -275,8 +278,8 @@ impl SimulationWorld {
         self.mpickobj(t.mtmp, otmp, events);
         let gloved = self.arena.actors[t.mtmp].mon.misc_worn_check & WornMask::W_ARMG.0 != 0;
         if could_petrify && !gloved {
-            // not modelled: minstapetrify, and C's -1 for the thief that
-            // turns to stone (D2)
+            self.minstapetrify(t.mtmp, true, events);
+            return -1;
         }
         if self.hero_helpless() {
             0

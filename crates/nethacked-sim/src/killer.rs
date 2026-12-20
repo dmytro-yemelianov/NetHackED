@@ -1,11 +1,14 @@
 //! C end.c `done_in_by`'s killer: how a monster that killed the hero is
 //! named. The forms the engine can mark are the unique monster, the
-//! temple priest (C `ispriest`: the aligned cleric) and the ghost of a
-//! bones file (its name "ghost of <hero>"). Not modelled: the shopkeeper
-//! (no shopkeeper names, M5c), invisible and named monsters (M5b),
-//! imitators and the hallucinated form.
+//! temple priest (C `ispriest`: the aligned cleric), the ghost of a
+//! bones file (its name "ghost of <hero>"), an invisible, a
+//! hallucinogen-distorted and a named monster. Not modelled: the
+//! shopkeeper (no shopkeeper names, M5c), the imitators ("imitating",
+//! "disguised as", "in bat form", text, M8) and the bones file's "of"
+//! (`has_ebones`, M8).
 
 use nethacked_arena::{ActorRecord, ActorSex};
+use nethacked_data::mondata::type_is_pname;
 use nethacked_data::{get_pantheon_for_role, MonsterSpeciesId};
 use nethacked_dungeon::room::RoomType;
 use nethacked_types::{Alignment, BranchId};
@@ -20,24 +23,42 @@ impl SimulationWorld {
     /// C `done_in_by`'s `svk.killer`: "the X" (`KILLED_BY`) for a unique
     /// monster unless its name is a proper name, "the ghost of <name>"
     /// (`KILLED_BY`) for a named ghost, "priest of <god>" for a temple
-    /// priest, else the species name (`KILLED_BY_AN`).
+    /// priest, else the species name and "called <name>" (`KILLED_BY_AN`);
+    /// "invisible " and "hallucinogen-distorted " before the name.
     // C: end.c done_in_by
     pub(crate) fn done_in_by_killer(&self, mon: &ActorRecord) -> Killer {
         let def = self.ruleset.monster_for_actor(mon);
-        let name = def.map_or_else(|| mon.name.clone(), |d| d.name.clone());
         let ghost = def.is_some_and(|d| d.id == Some(MonsterSpeciesId::GHOST));
-        if let Some(who) = mon.name.strip_prefix("ghost of ").filter(|_| ghost) {
-            return Killer::by(format!("the ghost of {who}"));
+        // the bones file's ghost keeps its hero's name in its own
+        let bones = mon.name.strip_prefix("ghost of ").filter(|_| ghost);
+        let given = mon.mon.mgivenname.as_deref().or(bones);
+        let priest = is_temple_priest(&self.ruleset, mon);
+        let mut buf = String::new();
+        let unique = def.filter(|d| d.is_unique && !priest);
+        if unique.is_some_and(|d| !type_is_pname(d)) || (ghost && given.is_some()) {
+            buf.push_str("the ");
         }
-        if is_temple_priest(&self.ruleset, mon) {
-            return Killer::an(self.priestname(mon));
+        let by = unique.is_some() || (ghost && given.is_some());
+        if mon.mon.minvis {
+            buf.push_str("invisible ");
         }
-        match def {
-            Some(d) if d.is_unique && !nethacked_data::mondata::type_is_pname(d) => {
-                Killer::by(format!("the {name}"))
-            }
-            Some(d) if d.is_unique => Killer::by(name),
-            _ => Killer::an(name),
+        if self.hallucination() && self.canspotmon(mon) {
+            buf.push_str("hallucinogen-distorted ");
+        }
+        if ghost {
+            buf.push_str("ghost");
+            given.inspect(|n| buf.push_str(&format!(" of {n}")));
+        } else if priest {
+            // m_monnam
+            buf.push_str(&self.priestname(mon));
+        } else {
+            buf.push_str(&def.map_or_else(|| mon.name.clone(), |d| d.name.clone()));
+            given.inspect(|n| buf.push_str(&format!(" called {n}")));
+        }
+        if by {
+            Killer::by(buf)
+        } else {
+            Killer::an(buf)
         }
     }
 

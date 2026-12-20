@@ -14,13 +14,12 @@ use nethacked_arena::{
 };
 use nethacked_core::{
     energy::{SchedulerState, NORMAL_SPEED},
-    engraving::Engraving,
     QuestProgress, QuestState,
 };
 use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_data::WandDir;
 use nethacked_dungeon::DungeonLevel;
-use nethacked_types::{BranchId, ConductTracker, Coord, Direction, GenocideRegistry, Locale, Tile};
+use nethacked_types::{BranchId, ConductTracker, Coord, Direction, GenocideRegistry, Locale};
 use rand_chacha::ChaCha8Rng;
 use std::collections::BTreeSet;
 
@@ -207,47 +206,6 @@ impl Actors for LegacyActors<'_> {
     }
     fn genocided(&self, name: &str, glyph: char) -> bool {
         nethacked_core::genocide::is_genocided(self.genocide, name, glyph)
-    }
-}
-struct LegacyGeography<'a> {
-    level: &'a mut DungeonLevel,
-    shown: &'a mut Vec<Disclosure>,
-}
-impl GeographyFacts for LegacyGeography<'_> {
-    fn tile(&self, coord: Coord) -> Tile {
-        self.level.get_tile(coord).clone()
-    }
-    fn trajectory(&self, origin: Coord, dir: Direction, energy: u32) -> Vec<Coord> {
-        nethacked_dungeon::trace_beam_path(self.level, origin, dir, energy)
-    }
-    fn engraving(&self, coord: Coord) -> Option<Engraving> {
-        self.level.get_engraving(coord).cloned()
-    }
-}
-impl Geography for LegacyGeography<'_> {
-    fn disclose(&mut self, shown: Disclosure) {
-        self.shown.push(shown);
-    }
-    fn reveal_secret_door(&mut self, coord: Coord) -> bool {
-        let tile = self.level.get_tile_mut(coord);
-        if matches!(tile, Tile::SecretDoor { .. }) {
-            tile.reveal_secret_door();
-            true
-        } else {
-            false
-        }
-    }
-    fn collapse_drawbridge(&mut self, coord: Coord) {
-        self.level.set_tile(coord, Tile::Moat);
-    }
-    fn break_door(&mut self, coord: Coord) {
-        self.level.get_tile_mut(coord).break_door();
-    }
-    fn freeze_pool(&mut self, coord: Coord) {
-        self.level.set_tile(coord, Tile::Pool { frozen: true });
-    }
-    fn erase_engraving(&mut self, coord: Coord) {
-        self.level.remove_engraving(coord);
     }
 }
 struct LegacyClock<'a> {
@@ -751,10 +709,7 @@ fn zap_world(
         stored_billing(&world.stored_levels),
         &mut world.arena.actors,
         &world.genocide_registry,
-        &mut LegacyGeography {
-            level: &mut world.level,
-            shown,
-        },
+        &mut LegacyGeography::new(&mut world.level, shown, world.plight.uswallow),
         &mut world.scheduler,
         &mut world.object_timers,
         preflight,
@@ -779,26 +734,8 @@ fn zap_world(
     for drop in kill_drops {
         world.leave_kill_drop(drop, &mut outcome.events);
     }
-    polymorph_after_zap(world, shown, &mut outcome.events);
+    after_zap(world, (shown, outcome.survivor, dir), &mut outcome.events);
     outcome
-}
-
-/// C bhitm's newcham, with its lines, also after the zap. Not modelled:
-/// resist and the system shock of rn2(25) (M7).
-// C: part of zap.c bhitm
-fn polymorph_after_zap(
-    world: &mut SimulationWorld,
-    shown: &[Disclosure],
-    events: &mut Vec<GameEvent>,
-) {
-    let changed = shown.iter().filter_map(|d| match d {
-        Disclosure::Polymorphed(at) => world.actor_at(*at),
-        _ => None,
-    });
-    let flags = crate::mdeath::NC_SHOW_MSG | crate::mdeath::NC_VIA_WAND_OR_SPELL;
-    for mon in changed.collect::<Vec<_>>() {
-        world.newcham(mon, None, flags, false, events); // the hero's zap
-    }
 }
 
 pub(super) fn zap(
@@ -845,20 +782,11 @@ pub(super) fn zap(
     events
 }
 
-/// zap.c:2677-2679 `if (obj && obj->spe < 0)`: only a surviving negative-charge
-/// wand reaches the accepted LIFE finalizer, which emits the dust line itself.
-/// The test keeps the others (including definition-less ones the finalizer
-/// would refuse before its sign check, world.rs:1001-1003) away from it.
-pub(super) fn turn_to_dust(world: &mut SimulationWorld, wand: ItemId, events: &mut Vec<GameEvent>) {
-    let object = world.arena.items.get(wand);
-    let spent = object.is_some_and(|object| object.enchantment < 0);
-    if spent && world.finalize_wand_lifetime(Some(wand), events).is_err() {
-        events.push(GameEvent::LogMessage {
-            text: "The wand cannot be retired: its accounting is inconsistent.".into(),
-        });
-    }
-}
-
+mod after_zap;
+mod geography;
+use after_zap::after_zap;
+pub(super) use after_zap::turn_to_dust;
+use geography::LegacyGeography;
 mod backfire_tail;
 use backfire_tail::backfire_world;
 

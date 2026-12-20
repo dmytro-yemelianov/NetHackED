@@ -36,7 +36,7 @@ impl AgentSession {
                 break;
             }
         }
-        self.last_events = events;
+        self.set_last_events(events);
         self.remember_lines(&messages);
         Reply::Done {
             events: self.last_events.clone(),

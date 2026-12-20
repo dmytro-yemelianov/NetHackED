@@ -2,6 +2,8 @@
 //! monsters the blast strikes; `explosionmask`.
 
 use nethacked_arena::{ActorId, MApType};
+use nethacked_data::attack_tables::EXPLOSION;
+use nethacked_data::symbols::cmap;
 use nethacked_data::{mondata, ItemKindId as K, ObjIdx, Prop, RoleId, WandDir};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DamageType, ItemClass};
@@ -46,6 +48,8 @@ pub(super) struct Boom {
     pub(super) killer: String,
     pub(super) generic: bool,
     pub(super) mask: [[u8; 3]; 3],
+    /// C `expltype`, the colour of the blast.
+    pub(super) expltype: i32,
     /// C `uhurt`: 0 unhurt, 1 items damaged, 2 she and her items damaged.
     pub(super) uhurt: u8,
 }
@@ -168,6 +172,7 @@ impl SimulationWorld {
             killer,
             generic,
             mask,
+            expltype,
             uhurt,
         })
     }
@@ -240,12 +245,34 @@ impl SimulationWorld {
         visible
     }
 
+    /// C `explode`'s `tmp_at` of the blast (explode.c:388-438): each square
+    /// on the map, with its part of `explosion[3][3]`. Not modelled: the
+    /// shield effect of `flags.sparkle`, which ends on the same blast (M8).
+    fn boom_drawn(&self, b: &Boom) -> GameEvent {
+        let mut squares = Vec::new();
+        for (i, (mask, glyphs)) in b.mask.iter().zip(EXPLOSION).enumerate() {
+            for (j, (&m, glyph)) in mask.iter().zip(glyphs).enumerate() {
+                if m == EXPL_SKIP {
+                    continue;
+                }
+                let (xx, yy) = (b.at.x + i - 1, b.at.y + j - 1);
+                let part = glyph - cmap::S_expl_tl;
+                squares.push((Coord::new_unchecked(xx, yy), part as u8));
+            }
+        }
+        GameEvent::ExplosionDrawn {
+            expltype: b.expltype as u8,
+            squares,
+        }
+    }
+
     /// C `explode`'s show and sound (explode.c:384-453): an unseen blast
     /// is heard; else "Boom!".
     fn boom_show(&mut self, b: &mut Boom, visible: bool, events: &mut Vec<GameEvent>) {
         let mut didmsg = false;
         if visible {
-            // not modelled: tmp_at's blast and the shield effect (display)
+            // Start the explosion
+            events.push(self.boom_drawn(b));
         } else {
             if b.olet == MON_EXPLODE || b.olet == TRAP_EXPLODE {
                 b.str = "explosion".into();

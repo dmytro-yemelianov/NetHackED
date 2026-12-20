@@ -1,4 +1,4 @@
-//! The verbs and count words of the lines of erosion and destruction (M5b S8):
+//! The verbs and count words of the lines of erosion and destruction (card S8):
 //! C trap.c `erode_obj`, `grease_protect`, `acid_damage`, uhitm.c
 //! `mhitm_ad_ench` and zap.c `maybe_destroy_item`. A verb handed to
 //! `aobjnam` or `yobjnam2` comes localized (the rule of `wish_falls_verb`).

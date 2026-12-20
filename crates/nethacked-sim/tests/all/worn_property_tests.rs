@@ -182,7 +182,7 @@ fn attack(sim: &mut SimulationWorld, id: nethacked_arena::ActorId, breath: bool,
         mon.mon.seen_resistance = 0;
         sim.arena.actors[id].movement = 12;
         sim.scheduler.hero_energy = 24;
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         let hp = sim.arena.actors.get(sim.player_id).unwrap().hp;
         if breath {
             if hp < 5000 {
@@ -356,8 +356,8 @@ fn owned_renamed_custom_and_explicit_clear_metadata_survive_full_midoperation_sa
                 .unwrap();
                 while sim.dressing().is_some() {
                     assert_eq!(
-                        sim.step_player_action(ActionAst::Wait),
-                        loaded.step_player_action(ActionAst::Wait)
+                        sim.step_menu_requested(ActionAst::Wait),
+                        loaded.step_menu_requested(ActionAst::Wait)
                     );
                     assert_eq!(effective(&sim), effective(&loaded));
                     assert_eq!(
@@ -376,8 +376,8 @@ fn owned_renamed_custom_and_explicit_clear_metadata_survive_full_midoperation_sa
                 sim.scheduler.hero_energy = 24;
                 loaded.scheduler.hero_energy = 24;
                 assert_eq!(
-                    sim.step_player_action(ActionAst::Wait),
-                    loaded.step_player_action(ActionAst::Wait)
+                    sim.step_menu_requested(ActionAst::Wait),
+                    loaded.step_menu_requested(ActionAst::Wait)
                 );
                 assert_eq!(
                     serde_json::from_str::<serde_json::Value>(&sim.to_save_json().unwrap())
@@ -479,7 +479,7 @@ fn native_public_attack_draws_preserve_c_hp_guard_order_with_and_without_worn_so
                         > expected.random_range(0..100u32) as i32,
                 )
             };
-            let events = sim.step_player_action(ActionAst::Wait);
+            let events = sim.step_menu_requested(ActionAst::Wait);
             let hp = sim.arena.actors.get(sim.player_id).unwrap().hp;
             assert_eq!(hp, 5000 - if worn { 0 } else { raw - heal }, "{events:?}");
             if breath {

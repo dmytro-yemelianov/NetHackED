@@ -1,4 +1,4 @@
-//! Rays and breath (M5b R1): C zap.c `buzz`, `dobuzz`, `zhitm`, `zhitu`,
+//! Rays and breath (card R1): C zap.c `buzz`, `dobuzz`, `zhitm`, `zhitu`,
 //! `zap_hit`, `zap_over_floor`, `burn_floor_objects`, `resist`,
 //! `disintegrate_mon`, `flashburn`; mthrowu.c `breamu`, `breamm`,
 //! `breathwep_name`; muse.c `ureflects`.
@@ -132,7 +132,7 @@ impl SimulationWorld {
         let resisted = (self.rn2((100 + alev - dlev) as u32) as i32) < mr;
         let mut damage = damage;
         if resisted {
-            // not modelled: shieldeff_mon when `tell` (display)
+            // not modelled: shieldeff_mon when `tell` (display, M8)
             damage = (damage + 1) / 2;
         }
         if damage != 0 {
@@ -228,30 +228,43 @@ impl SimulationWorld {
         force: &str,
         events: &mut Vec<GameEvent>,
     ) {
-        let rec = &self.arena.actors[mon];
-        let seen = self.attack.bhitpos.is_some_and(|c| self.cansee(c));
-        let verbosely = seen || self.canspotmon(rec) || self.engulfing_u(mon);
-        let target = if verbosely {
-            self.mon_nam(rec)
-        } else {
-            Messages::ray_it(self.locale).to_string()
-        };
+        let target = self.hit_target(mon);
         say(
             events,
             &Messages::ray_hits(fltxt, &target, force, self.locale),
         );
     }
 
+    /// Whom C `hit(str, mtmp, force)` names: the monster, or "it" when the
+    /// hero sees neither the square `gb.bhitpos` nor the monster.
+    // C: zap.c hit
+    pub(crate) fn hit_target(&self, mon: ActorId) -> String {
+        let rec = &self.arena.actors[mon];
+        let seen = self.attack.bhitpos.is_some_and(|c| self.cansee(c));
+        let verbosely =
+            mon == self.player_id || seen || self.canspotmon(rec) || self.engulfing_u(mon);
+        match verbosely {
+            true => self.mon_nam(rec),
+            false => Messages::ray_it(self.locale).to_string(),
+        }
+    }
+
+    /// Whom C `miss(str, mtmp)` names, as [`Self::hit_target`] but for an
+    /// engulfer.
+    // C: zap.c miss
+    pub(crate) fn miss_target(&self, mon: ActorId) -> String {
+        let rec = &self.arena.actors[mon];
+        let seen = self.attack.bhitpos.is_some_and(|c| self.cansee(c));
+        match seen || self.canspotmon(rec) {
+            true => self.mon_nam(rec),
+            false => Messages::ray_it(self.locale).to_string(),
+        }
+    }
+
     /// C `miss(str, mtmp)` (zap.c:3571) for a ray: "The sleep ray misses it."
     // C: zap.c miss
     pub(crate) fn ray_miss(&mut self, fltxt: &str, mon: ActorId, events: &mut Vec<GameEvent>) {
-        let rec = &self.arena.actors[mon];
-        let seen = self.attack.bhitpos.is_some_and(|c| self.cansee(c));
-        let target = if seen || self.canspotmon(rec) {
-            self.mon_nam(rec)
-        } else {
-            Messages::ray_it(self.locale).to_string()
-        };
+        let target = self.miss_target(mon);
         say(events, &Messages::ray_misses(fltxt, &target, self.locale));
     }
 
@@ -291,12 +304,8 @@ impl SimulationWorld {
     ) -> bool {
         if !self.resists_blnd_hero() {
             say(events, Messages::blinded_by_the_flash(false, self.locale));
-            // C make_blinded(duration, FALSE)
-            let could_see = !self.blind();
-            self.hero.afflictions.transient.blinded = duration.clamp(0, i64::from(u32::MAX)) as u32;
-            if could_see && self.blind() {
-                self.toggle_blindness();
-            }
+            let xtime = duration.clamp(0, i64::from(u32::MAX)) as u32;
+            self.make_blinded(xtime, false, events);
             if !self.blind() {
                 say(events, Messages::blinded_by_the_flash(true, self.locale));
             }

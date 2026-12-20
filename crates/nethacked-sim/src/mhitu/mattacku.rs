@@ -64,7 +64,8 @@ impl SimulationWorld {
         }
         // not modelled: u.usteed, riding (M7)
         // not modelled: u.uundetected and a hero posing as an object or a
-        // monster, which the attack finds out (M7)
+        // monster, which the attack finds out: its place_monster, killed(),
+        // set_ustuck and unmul() (M7)
         let tmp = self.mattacku_tohit(mon);
         if self.mattacku_summons(mon, v, events) {
             return false;

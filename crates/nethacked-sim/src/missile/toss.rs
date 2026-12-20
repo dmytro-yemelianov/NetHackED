@@ -62,12 +62,12 @@ impl SimulationWorld {
             }
         }
         if notcaught {
-            // not modelled: snuff_candle (no returning candle), ship_object
+            // not modelled: snuff_candle (no returning candle, M7); ship_object
             // down a hole and flooreffects (M6)
             self.place_object(otmp, at);
             self.stackobj(otmp, events);
-            // not modelled: "Splash!" in water or lava (M6); a light it
-            // sheds (vision)
+            // not modelled: "Splash!" or "Plop!" by weight() in water or lava
+            // (M6); a light it sheds (vision)
         }
     }
 

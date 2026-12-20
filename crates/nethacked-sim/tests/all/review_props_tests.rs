@@ -96,7 +96,7 @@ fn teleportitis_never_lands_in_a_closed_door() {
     put_on(&mut w, ring);
     for _ in 0..1500 {
         w.player_nutrition = 900;
-        w.step_player_action(ActionAst::Wait);
+        w.step_menu_requested(ActionAst::Wait);
         let tile = w.level.get_tile(w.hero_coord()).clone();
         assert!(!matches!(tile, Tile::Door { .. }), "landed on {tile:?}");
     }
@@ -168,7 +168,7 @@ fn clawed(w: &mut SimulationWorld, id: ActorId) -> (Vec<String>, usize) {
     let (mut got, mut hits) = (Vec::new(), 0);
     for _ in 0..10 {
         w.arena.actors[id].movement = 12;
-        let events = w.step_player_action(ActionAst::Wait);
+        let events = w.step_menu_requested(ActionAst::Wait);
         let landed = |e: &&GameEvent| matches!(e, GameEvent::AttackLanded { attacker, .. } if *attacker == id);
         hits += events.iter().filter(landed).count();
         got.extend(lines(&events));
@@ -231,7 +231,7 @@ fn blindness_running_out_under_a_blindfold_itches() {
     let fold = carry(&mut w, K::BLINDFOLD);
     let mut got = lines(&put_on(&mut w, fold));
     while w.hero.afflictions.transient.blinded > 0 {
-        got.extend(lines(&w.step_player_action(ActionAst::Wait)));
+        got.extend(lines(&w.step_menu_requested(ActionAst::Wait)));
     }
     assert!(w.blind());
     assert!(

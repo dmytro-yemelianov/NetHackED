@@ -33,6 +33,8 @@ impl SimulationWorld {
         if magr == self.player_id || mdef != self.player_id {
             self.fire_hits_monster(magr, mattk, mdef, mhm, events);
         } else {
+            // not modelled: rehumanize() of a hero whose form goes up in
+            // flames (polyself, M7)
             self.fire_hits_hero(magr, mattk, mhm, events);
         }
     }
@@ -111,7 +113,7 @@ impl SimulationWorld {
         if self.youmonst_data().is_some_and(completelyburns) {
             say(events, Messages::go_up_in_flames(self.locale));
             self.monstunseesu(M_SEEN_FIRE);
-            // not modelled: rehumanize, the polymorphed hero's form (M7)
+            // rehumanize: see mhitm_ad_fire
             return;
         } else if self.fire_resistance() {
             say(
@@ -269,6 +271,7 @@ impl SimulationWorld {
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
+        // not modelled: rehumanize() of a hero whose form rusts away (polyself, M7)
         self.erodes_body(magr, mattk, mdef, ErodeType::Rust, mhm, events);
     }
 
@@ -311,6 +314,7 @@ impl SimulationWorld {
         mhm: &mut MhitmData,
         events: &mut Vec<GameEvent>,
     ) {
+        // not modelled: rehumanize() of a hero whose form rots away (polyself, M7)
         self.erodes_body(magr, mattk, mdef, ErodeType::Rot, mhm, events);
     }
 

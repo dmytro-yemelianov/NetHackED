@@ -5,6 +5,10 @@
 //! wands of `zapnodir`, `bhitm` and `zap_map`.
 pub(super) mod creation;
 mod effects;
+mod engulfed;
+mod findit;
+mod outcome;
+pub use outcome::*;
 pub mod ports;
 mod usage_fee;
 use crate::GameEvent;
@@ -65,37 +69,6 @@ pub fn try_zap<E>(
         selection, player_id, dir, energy, objects, actors, geography, hero, clock, rng, session,
     )
     .map(|outcome| outcome.events)
-}
-
-#[derive(Debug)]
-pub struct WandOutcome {
-    pub events: Vec<GameEvent>,
-    pub survivor: Option<ItemId>,
-    /// The cursed wand blew up (zap.c:2647): the caller owns the remaining
-    /// backfire body (text, damage, retirement, exercise, time). `survivor`
-    /// is `None` and no time was spent.
-    pub backfire: Option<Backfire>,
-    /// The Rust-only backfire preflight refused the zap before any charge,
-    /// draw or time; the refusal line is already in `events`.
-    pub refusal: Option<WandRefusal>,
-}
-
-/// A successful cursed backfire roll after a successful charge. The caller
-/// must compose the rest of C `backfire()` (zap.c:2604-2614, 2649-2652).
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Backfire {
-    /// The exploding wand's generation-checked identity.
-    pub wand: ItemId,
-    /// The charge after the successful zap (C `otmp->spe` at zap.c:2611).
-    pub post_charge: i8,
-}
-
-/// Rust-only typed refusal of a zap (C has no such refusal).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum WandRefusal {
-    /// The backfire-eligible wand could not be retired consistently.
-    BackfireRetirement(crate::billing::BillError),
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -330,34 +303,18 @@ pub fn try_zap_with_survivor<E>(
             return Ok(());
         }
         if resolved_id == Some(ItemKindId::WAN_SECRET_DOOR_DETECTION) {
-            let mut revealed = 0;
-            for dy in -3..=3 {
-                for dx in -3..=3 {
-                    let nx = player.coord.x as i32 + dx;
-                    let ny = player.coord.y as i32 + dy;
-                    if nx >= 0
-                        && nx < COLNO as i32
-                        && ny >= 0
-                        && ny < ROWNO as i32
-                        && geography
-                            .reveal_secret_door(Coord::new_unchecked(nx as usize, ny as usize))?
-                    {
-                        revealed += 1;
-                    }
-                }
-            }
-            events.extend(message(if revealed > 0 {
-                nethacked_i18n::Messages::secret_doors_found(revealed, session.locale)
-            } else {
-                "You feel a tingling sensation, but sense no hidden doors.".into()
-            }));
+            let revealed = findit::reveal_secret_doors(player.coord, geography)?;
+            events.extend(message(findit::told(revealed, session.locale)));
             geography.disclose(Disclosure::SecretDoors)?;
             clock.hero_act()?;
             return Ok(());
         }
+        if engulfed::strikes_engulfer(oc_dir, dir, geography, clock)? {
+            return Ok(());
+        }
         let path = geography.trajectory(player.coord, dir, energy)?;
         events.push(GameEvent::BeamPropagated { path: path.clone() });
-        // not modelled: the wand of digging, a ray too, for its zap_dig (M7)
+        // not modelled: the wand of digging, a ray too, for its zap_dig out of an engulfer (M7)
         let ray = oc_dir == Some(WandDir::Ray) && resolved_id != Some(ItemKindId::WAN_DIGGING);
         if ray && dir != Direction::None {
             geography.disclose(Disclosure::Ray)?;

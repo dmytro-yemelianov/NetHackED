@@ -1,8 +1,7 @@
 //! A pet's turn (P2; C dogmove.c `dog_move`, `finish_meating`).
 //!
 //! Not modelled: the leash and the steed (M7), a guardian angel and what
-//! conflict does to it (M5c), regions (`m_in_out_region`, M6). `mattackm`
-//! and `mattacku` are M5b's: a pet fights as far as today's code goes.
+//! conflict does to it (M5c), regions (`m_in_out_region`, M6).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;

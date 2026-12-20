@@ -1,6 +1,6 @@
 //! Whom a pet fights (P2; C dogmove.c `dog_move`, its fight; mondata.c
-//! `max_passive_dmg`; muse.c `mon_reflects`). `mattackm` is M5b's stub: the
-//! pet fights as far as today's code goes.
+//! `max_passive_dmg`; muse.c `mon_reflects`). `mattackm` aims by C's `gb.bhitpos` and
+//! `gn.notonhead`.
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::*;

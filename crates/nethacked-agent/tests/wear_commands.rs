@@ -354,6 +354,9 @@ fn strangulation_death_runs_end_flow_once() {
     assert_eq!(s.status().conditions, ["Strngl"]);
     let mut lines = Vec::new();
     for _ in 0..10 {
+        // a count: C refuses a lone search to a strangled hero
+        // (do.c cmd_safety_prevention, danger_uprops)
+        s.command(Command::Count(9), &[]);
         if let Reply::Done { messages, .. } = s.command(Command::Search, &[]) {
             lines.extend(messages);
         }

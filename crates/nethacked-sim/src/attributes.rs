@@ -49,7 +49,7 @@ impl Attr {
 /// C `STR18(100)`: 18/**.
 const STR18_100: i32 = 118;
 /// C `STR19(25)`: the encoded strength cap.
-const STR19_25: i32 = 125;
+pub(crate) const STR19_25: i32 = 125;
 
 /// C `botl.c get_strength_str` for Str, the plain number for the others:
 /// "18/50", "18/**", "25".

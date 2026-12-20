@@ -1,4 +1,4 @@
-//! The handler of C's `mhitm_ad_were` (uhitm.c, M5b W1): a lycanthrope's
+//! The handler of C's `mhitm_ad_were` (uhitm.c, card W1): a lycanthrope's
 //! bite gives the hero lycanthropy.
 
 use crate::attributes::Attr;

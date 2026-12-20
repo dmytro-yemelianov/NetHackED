@@ -32,6 +32,15 @@ pub enum GameEvent {
     RayDrawn {
         squares: Vec<(Coord, u8)>,
     },
+    /// C `explode`'s `tmp_at(DISP_BEAM, ...)` to `tmp_at(DISP_END, 0)`
+    /// (explode.c:388-438): the squares of a blast the hero sees, columns
+    /// first as C draws them, each with its part of the blast, the offset of
+    /// `explosion[i][j]` from `S_expl_tl` (0..9); `expltype` is C's
+    /// `enum explosion_types`, which gives the colour.
+    ExplosionDrawn {
+        expltype: u8,
+        squares: Vec<(Coord, u8)>,
+    },
     DoorToggled {
         coord: Coord,
         new_state: DoorState,

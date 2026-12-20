@@ -1,4 +1,4 @@
-//! The lines of lycanthropes (M5b W1): C were.c `were_change`, `new_were`,
+//! The lines of lycanthropes (card W1): C were.c `were_change`, `new_were`,
 //! uhitm.c `mhitm_ad_were` and what the hero smells, mon.c `usmellmon`.
 
 use nethacked_types::Locale;

@@ -46,7 +46,7 @@ fn transient_timers_decrement_once_and_recover_once_per_world_turn() {
         let mut all_events = Vec::new();
         for elapsed in 1..=duration + 1 {
             let before = world.scheduler.turn;
-            let events = world.step_player_action(ActionAst::Wait);
+            let events = world.step_menu_requested(ActionAst::Wait);
             assert_eq!(world.scheduler.turn, before + 1);
             let remaining = duration.saturating_sub(elapsed);
             assert_eq!(world.hero.afflictions.transient, timers(remaining));
@@ -74,7 +74,7 @@ fn multiple_hero_actions_in_one_world_turn_do_not_tick_timers() {
     world.hero.afflictions.transient = timers(2);
     for action in 1..=6 {
         let before = world.scheduler.turn;
-        let events = world.step_player_action(ActionAst::Wait);
+        let events = world.step_menu_requested(ActionAst::Wait);
         let advances = u64::from(action % 2 == 0);
         assert_eq!(world.scheduler.turn, before + advances);
         assert_eq!(
@@ -108,7 +108,7 @@ fn lethal_afflictions_count_down_in_nh_timeout() {
             world.hero.afflictions.transient = timers(u32::from(duration));
             for elapsed in 1..=duration {
                 let before = world.scheduler.turn;
-                let events = world.step_player_action(ActionAst::Wait);
+                let events = world.step_menu_requested(ActionAst::Wait);
                 assert_eq!(world.scheduler.turn, before + 1);
                 let last = elapsed == duration;
                 assert_eq!(world.arena.actors[world.player_id].is_dead, last);
@@ -123,7 +123,7 @@ fn lethal_afflictions_count_down_in_nh_timeout() {
                 }
             }
             let turn = world.scheduler.turn;
-            assert!(world.step_player_action(ActionAst::Wait).is_empty());
+            assert!(world.step_menu_requested(ActionAst::Wait).is_empty());
             assert_eq!(world.scheduler.turn, turn);
         }
     }
@@ -134,7 +134,7 @@ fn petrification_keeps_precedence_over_sliming() {
     let mut world = isolated_world();
     world.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 1 });
     world.hero.afflictions.sliming = Some(SlimingState { turns_remaining: 1 });
-    world.step_player_action(ActionAst::Wait);
+    world.step_menu_requested(ActionAst::Wait);
     assert!(world.arena.actors[world.player_id].is_dead);
     // C: STONED (18) runs out first and done() never returns to SLIMED (22)
     assert_eq!(world.stoned_left(), 0);

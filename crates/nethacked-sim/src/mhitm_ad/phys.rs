@@ -176,13 +176,15 @@ impl SimulationWorld {
         if !was_poisoned || self.attack.mhitu_dieroll > 5 {
             return;
         }
-        // `poisoned` speaks English only (M5b)
         let view = self.monster_view(magr);
         let monnam = monnam_cap(&view, Locale::En);
         let subj = self.mon_poisons_subj(magr, mattk);
         let buf = format!("{} {subj}", s_suffix(&monnam));
+        // the same line as attrib.c:334's of `buf`, in the hero's language
+        let told = Messages::mon_attack_poisoned(&view, subj, self.locale);
         self.poisoned(
-            (&buf, crate::progress::A_STR, &view.name),
+            (&buf, &told),
+            (crate::progress::A_STR, &view.name),
             (10, false),
             events,
         );

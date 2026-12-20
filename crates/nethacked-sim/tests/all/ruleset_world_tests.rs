@@ -80,7 +80,7 @@ fn combat_reads_world_ruleset_jackal_custom_attacks() {
             .get(world.player_id)
             .map(|a| a.hp)
             .unwrap_or(0);
-        world.step_player_action(ActionAst::Wait);
+        world.step_menu_requested(ActionAst::Wait);
         let curr_hp = world
             .arena
             .actors
@@ -171,7 +171,7 @@ fn spawn_pack_added_monster_without_enum_id() {
 
     let start_hp = world.arena.actors.get(world.player_id).unwrap().hp;
     for _ in 0..50 {
-        world.step_player_action(ActionAst::Wait);
+        world.step_menu_requested(ActionAst::Wait);
     }
     let end_hp = world.arena.actors.get(world.player_id).unwrap().hp;
     assert!(
