@@ -9,6 +9,7 @@ use crate::messages::{step_messages, MessageRing};
 use crate::observation::{ActorObservation, GameObservation, TileInspection};
 use crate::save::Greeting;
 use crate::screen::{screen_of, screen_with, Screen};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// High-level session managing an interactive agent interaction.
 ///
@@ -28,6 +29,9 @@ pub struct AgentSession {
     pub(crate) prefix: u32,
     /// Dev mode: the `stage` action is allowed. Off unless a frontend turns it on.
     dev: bool,
+    /// The last step's effects were drawn (C `tmp_at(DISP_END, 0)` lets
+    /// them go): [`Self::effects`] gives them once.
+    effects_drawn: AtomicBool,
 }
 
 impl AgentSession {
@@ -65,6 +69,7 @@ impl AgentSession {
             count: 0,
             prefix: 0,
             dev: false,
+            effects_drawn: AtomicBool::new(false),
         })
     }
 
@@ -104,9 +109,19 @@ impl AgentSession {
     }
 
     /// What the last step drew over the map for a moment: the path of each
-    /// ray, in order (`effects.rs`).
+    /// ray and each blast, in order (`effects.rs`). They are given once: a
+    /// redraw without a step draws none (C display.c `tmp_at`, `DISP_END`).
     pub fn effects(&self) -> Vec<crate::effects::ScreenEffect> {
+        if self.effects_drawn.swap(true, Ordering::Relaxed) {
+            return Vec::new();
+        }
         crate::effects::effects_of(&self.last_events)
+    }
+
+    /// The events of the step just taken, whose effects are not drawn yet.
+    pub(crate) fn set_last_events(&mut self, events: Vec<GameEvent>) {
+        self.last_events = events;
+        self.effects_drawn.store(false, Ordering::Relaxed);
     }
 
     pub fn get_observation(&self) -> GameObservation {
@@ -127,7 +142,8 @@ impl AgentSession {
 
     /// Step the world once; return the step's lines.
     pub(crate) fn step_lines(&mut self, action: ActionAst) -> Vec<String> {
-        self.last_events = self.world.step_player_action(action);
+        let events = self.world.step_player_action(action);
+        self.set_last_events(events);
         step_messages(&self.last_events, self.world.player_id, self.world.locale)
     }
 

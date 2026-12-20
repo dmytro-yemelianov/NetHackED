@@ -308,9 +308,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // and its oname and stackobj; taking out the draw and the drops restores
 // the old values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    1_511_447_295_140_582_083,
-    8_622_098_330_741_343_334,
-    6_985_905_196_489_215_502,
+    17_774_475_069_078_685_160,
+    13_019_840_453_731_717_911,
+    16_846_763_690_041_934_676,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

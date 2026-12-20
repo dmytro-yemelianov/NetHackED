@@ -298,7 +298,7 @@ impl AgentSession {
             }
             Ok(Plan::Felt(messages, events)) => {
                 self.remember_lines(&messages);
-                self.last_events = events;
+                self.set_last_events(events);
                 Reply::Done {
                     events: self.last_events.clone(),
                     messages,
