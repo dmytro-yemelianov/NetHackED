@@ -77,7 +77,7 @@ The cards take 44 (1,122 lines): 25 small functions of the Q cards' own files
 (766 lines), the stairs list of `stairs.c` for L2, three helpers of running for
 R1, and the rest beside the card that calls them. Below what is routed the
 other 216 drop out. `--owners` then passes: 377 unported functions reached, all
-with an owner.
+with an owner (364 once the cards' Ports lines own what they name, 2026-12-20).
 
 **Engine:**
 - **Levels.** `crates/nethacked-dungeon/src/generator.rs` (152 lines, the `rand`
@@ -187,7 +187,8 @@ M5c items of 15 rows on (its *Exit* table).
 
 ## Calls made in this design
 
-For the owner to agree or change.
+The owner agreed calls 1, 2, 4, 5 and 10 (2026-12-20). Calls 3 and 6 to 9 follow
+`c_file_milestones.toml` and the decisions above, and were not put to the owner.
 
 1. **C's ordinary level comes into M5c** (from M6), on its path without themed
    rooms: `makelevel`, `makerooms`, `makecorridors`, `join`, the doors, the
