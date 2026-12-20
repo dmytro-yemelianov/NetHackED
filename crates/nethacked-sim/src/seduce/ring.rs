@@ -115,7 +115,14 @@ impl SimulationWorld {
             return RingAsk::NotAsked;
         }
         let (prefix, suffix, last_r) = Messages::ring_looks_pretty(wear, self.locale);
-        let prompt = self.safe_qbuf_observe(prefix, suffix, ring, &objnam::xname, Some(&objnam::simpleonames), last_r);
+        let prompt = self.safe_qbuf_observe(
+            prefix,
+            suffix,
+            ring,
+            &objnam::xname,
+            Some(&objnam::simpleonames),
+            last_r,
+        );
         self.makeknown(K::RIN_ADORNMENT);
         let stage = MonsterStage::SeduceRing {
             ring,

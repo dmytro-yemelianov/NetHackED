@@ -155,12 +155,23 @@ impl Messages {
     /// `safe_qbuf`'s prefix and suffix around its name, and the name of last
     /// resort. The Ukrainian question names the ring after a feminine noun,
     /// so that the ring's own gender never has to agree with it.
-    pub fn ring_looks_pretty(wear: bool, locale: Locale) -> (&'static str, &'static str, &'static str) {
+    pub fn ring_looks_pretty(
+        wear: bool,
+        locale: Locale,
+    ) -> (&'static str, &'static str, &'static str) {
         match (locale, wear) {
             (Locale::En, false) => ("\"That ", " looks pretty.  May I have it?\"", "ring"),
-            (Locale::En, true) => ("\"That ", " looks pretty.  Would you wear it for me?\"", "ring"),
+            (Locale::En, true) => (
+                "\"That ",
+                " looks pretty.  Would you wear it for me?\"",
+                "ring",
+            ),
             (Locale::Uk, false) => ("\"Яка гарна річ: ", ".  Можна мені її?\"", "каблучка"),
-            (Locale::Uk, true) => ("\"Яка гарна річ: ", ".  Чи вдягнете ви її для мене?\"", "каблучка"),
+            (Locale::Uk, true) => (
+                "\"Яка гарна річ: ",
+                ".  Чи вдягнете ви її для мене?\"",
+                "каблучка",
+            ),
         }
     }
 
