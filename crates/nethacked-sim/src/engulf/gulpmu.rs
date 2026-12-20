@@ -21,7 +21,8 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 impl SimulationWorld {
     /// C `gulpmu(mtmp, mattk)`: `mon` swallows the hero, or hurts her when
     /// it already holds her.
-    // not modelled: the ball and chain of a Punished hero (M7)
+    // not modelled: the ball and chain of a Punished hero, `unplacebc` and
+    // `placebc` (M7)
     // C: mhitu.c gulpmu
     pub fn gulpmu(&mut self, mon: ActorId, mattk: &Attack, events: &mut Vec<GameEvent>) -> MAttk {
         let tmp = self.d(u32::from(mattk.n), u32::from(mattk.d)) as i32;
@@ -82,7 +83,7 @@ impl SimulationWorld {
             return Some(MAttk::MISS);
         }
         self.arena.actors[mon].mon.mtrapped = false; // no longer on old trap
-        self.arena.actors[mon].coord = here;
+        self.place_monster(mon, here); // remove_monster
         self.set_ustuck(Some(mon));
         let ptr = self.mdat(mon).expect("an engulfer has a form");
         let (kind, lit) = (engulfer_kind(ptr), flaming(ptr));
@@ -101,9 +102,9 @@ impl SimulationWorld {
         }
         let you_petrify = self.youmonst_data().is_some_and(touch_petrifies);
         if you_petrify && !self.resists_elem(mon, Prop::StoneRes) {
-            self.arena.actors[mon].coord = omc;
-            // not modelled: minstapetrify(mtmp, TRUE), the engulfer turned
-            // to stone by swallowing a cockatrice hero (M7)
+            self.place_monster(mon, omc); // remove_monster
+                                          // not modelled: minstapetrify(mtmp, TRUE), the engulfer turned
+                                          // to stone by swallowing a cockatrice hero (M7)
             self.set_ustuck(None);
             let dead = self.deadmonster(mon);
             return Some(if dead { MAttk::AGR_DIED } else { MAttk::MISS });
