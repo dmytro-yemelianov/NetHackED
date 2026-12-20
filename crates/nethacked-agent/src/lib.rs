@@ -33,6 +33,8 @@ mod queue;
 mod rip;
 pub mod rpc;
 pub mod save;
+pub mod scene;
+mod scene_look;
 pub mod screen;
 pub mod session;
 pub mod stage;
