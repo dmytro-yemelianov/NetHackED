@@ -142,6 +142,48 @@ class CallTreeTest(unittest.TestCase):
         blocks = ct.comment_blocks(lines, 1, 3)
         self.assertEqual([t for _, t in blocks], ["not modelled: the trap (M6)", "C: a.c hit", "more of the marker"])
 
+    def test_live_owners(self):
+        ct._STATUS.clear()
+        ct._STATUS.update({"F9": "open; M6 (the regions)", "F8": "fixed (Q2, 9834da71)", "F7": "open; M5b card A1"})
+        try:
+            self.assertTrue(self.t.live("M7"))
+            self.assertTrue(self.t.live("interface"))
+            self.assertTrue(self.t.live("F9"))
+            self.assertFalse(self.t.live("F8"))           # fixed: owns nothing
+            self.assertFalse(self.t.live("F7"))           # still on a card of the plan
+            self.assertFalse(self.t.live("V1"))           # a closed card
+            self.assertFalse(self.t.live("M5b card A1"))  # the plan's own card
+            self.assertFalse(self.t.live(None))
+        finally:
+            ct._STATUS.clear()
+
+    def test_closed_owner_does_not_excuse(self):
+        d = Path(self.tmp.name)
+        for owner, excused in (("V1", False), ("M7", True)):
+            (d / "crates" / "x" / "src" / "lib.rs").write_text(
+                RUST.replace("// not modelled: u.uundetected, hiding (M7)",
+                             f"// not modelled: sting, the sting ({owner})"))
+            r = ct.Rust(rust_fns(), d / "crates", self.c)
+            t = ct.Tree(self.c, r, {"files": {"a.c": "done", "b.c": "M7"}, "functions": {}}, d / "plan.md")
+            miss = {g[1]: e for g, _, e, _ in t.missing_calls(("a.c", "attack"))}
+            self.assertEqual(miss["sting"], excused, owner)
+
+    def test_error_paths_and_drawing_text(self):
+        g = {"functions": [
+            fn("an", 1, 1, ["panic"]),
+            fn("panic", 2, 2, [], rng=1),
+            fn("currency", 3, 3, [], rng=1),
+            fn("talk", 4, 4, ["an", "currency"]),
+        ], "tables": []}
+        for f in g["functions"]:
+            if f["name"] in ("an", "currency"):
+                f["ret"] = "const char *"
+        c = ct.C(g, Path(self.tmp.name))
+        self.assertFalse(c.observable(("a.c", "an")))  # only through panic
+        self.assertFalse(c.draws(("a.c", "an")))
+        callees = {k[1] for k, _ in c.edges(c.by_key[("a.c", "talk")])}
+        self.assertEqual(callees, {"currency"})       # a text builder that draws stays; one that does not goes
+
     def test_unowned(self):
         self.t.ms["b.c"] = "done"
         self.assertIsNone(self.t.owner(("b.c", "deep")))

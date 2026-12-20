@@ -47,6 +47,14 @@ archive. The reasons are in
   `brief.py` puts the card's own items in each brief; a card is done when its
   items are cleared: the call made, the function ported or tagged, or named
   in a marker with an owner.
+- Only a live owner excuses a call or owns a function: M5c and later, the
+  interface (`ui`), or a findings.md row whose status names a later
+  milestone. A marker that names a card of the plan, a shipped card or
+  milestone (`V1`, `M3`), a fixed row or no owner excuses nothing (2026-12-20:
+  such markers hid calls to `abuse_dog`, `erode_armor` and `rnd_hallublast`,
+  all ported). C's error paths (`panic`, `impossible`) are leaves, and a text
+  builder (`char *`) counts only when it draws: the engine composes its own
+  text, but `currency` and `x_monnam` roll under hallucination.
 - Draft against C and the code, not from memory: card and sheet each C
   function a card names, and copy every C text from
   `data/nethack-5.0/logic-messages.tsv`.
@@ -161,6 +169,7 @@ archive. The reasons are in
 - Worker: its targeted tests, `cargo fmt`, and `cargo clippy -p <crate>
   --all-targets -- -D warnings` for each crate it touched. At the end of the batch the orchestrator runs `scripts/check-lane.sh` in the lane's worktree on the batch's last commit and sends the agent what fails (the brief says so).
 - Full gate: `scripts/check-all.sh` on the merged tree, and CI, once per wave, on the milestone branch.
+- The last gate of a milestone: `python3 scripts/plan/exit_rows.py --spec <design>` reads the design's `## Exit` table and judges each row by the call tree: `ok`, `later` (all that is left belongs to later milestones; the earlier ports' calls go to the next plan's wave 0), or `gap`. It also lists every findings.md row still open on a card of the plan. It exits 1 on either; the gate closes when it passes, or with the owner's word for a row.
 - Models (design Part 2, owner's rule): porting C into the engine on Opus; frontends, tools and mechanical work (moving readers, fixture values, compile fixes) on Sonnet; wave chores on Haiku. Fable only for planning, or a review when the owner asks for it.
 - Free OpenCode models (owner, 2026-12-13): a small repair that a check accepts (a test, dead code, a small table) may run on a free OpenCode model through `scripts/plan/opencode_repair.sh <worktree> <brief> [model] [minutes]`: its own HOME, edits only inside the worktree, shell only cargo and read-only git, a time limit, no commit. The orchestrator reads the diff, runs the checks and commits, naming the model in the message. Default `opencode/hy4-flash-free`; `opencode/muse-ember-1.1-free` when exactness matters (daily cap). Engine ports stay on Opus.
 - Frontend and test cards stage state with the `stage` text action (dev mode: `AgentSession::set_dev`, terminal `--dev` or `NETHACKED_DEV=1`, web `?dev=1`): `{"items":[{"name":"dagger","qty":3,"buc":"uncursed","spe":0,"worn":"wield|quiver|armor|ring_left|ring_right|amulet"}],"intrinsics":[{"prop":"Strangled","timeout":N}],"monsters":[{"name":"jackal","dx":3,"dy":0,"peaceful":false}],"skills":{"dagger":"Basic","slots":3},"hp":N,"level":N,"question":{"kind":"lift|identify|wish|call","prompt":"text","items":[carried indices]}}`, every field optional. A staged `question` sets the pending question (`lift`: yes/no/quit about a dagger put under the hero, `identify`: menu of the `items`, `wish` and `call`: a line); answer it with the `answer` action (`text`: y/n/q, the line, or `row[:count]` words) or `answer_quit`.

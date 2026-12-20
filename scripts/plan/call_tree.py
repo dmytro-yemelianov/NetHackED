@@ -41,7 +41,14 @@ TOOL = ROOT / "tools" / "rust-calls"
 TOOL_BIN = ROOT / "target" / "rust-calls" / "release" / "rust-calls"
 DEPTH = 4
 
-LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS)  # how C draws, prints and asks: the engine has its own
+# C's error paths: a bug's report, never a game's play. Through them every function that might
+# fail looked as if it drew or printed (`an` -> `panic` -> ... -> `wipeout_text`'s rn2).
+ERROR_PATHS = {"panic", "impossible", "NH_abort", "nh_terminate", "raw_printf", "vraw_printf", "paniclog",
+               "nhassert_failed", "NH_panictrace_libc", "NH_panictrace_gdb", "sanity_check", "config_error_add"}
+# calls whose callee draws only on a branch the caller never takes: erode_obj_text seeds
+# wipeout_text with o_id ^ ubirthday (read.c:94), and a seed draws nothing (engrave.c:133)
+SEEDED = {("erode_obj_text", "wipeout_text")}
+LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS) | ERROR_PATHS  # how C draws, prints and asks: the engine has its own
 MARKER_RE = re.compile(r"not (?:modell?ed|ported)", re.I)
 OWNER_RE = re.compile(r"\b(M5b card [A-Z]+\d+|card [A-Z]+\d+|M5c|M6|M7|M8|F\d+|T\d+|GR\d+-\d+|[A-Z]\d+)\b")
 CITE_DOC = re.compile(r"\bC:?[ \t]+`([A-Za-z_]\w*)")  # C `savelife(how)` (end.c)
@@ -166,8 +173,9 @@ class C:
         """A text builder (returns `char *`): the engine composes its text through its own messages."""
         return "char *" in self.by_key[k].get("ret", "")
 
-    def observable(self, k, _memo={}):
+    def observable(self, k):
         """Does `k`, or anything it calls, draw, print or ask? A call left out then shows in a trace."""
+        _memo = self.__dict__.setdefault("_obs_memo", {})
         if k in _memo:
             return _memo[k]
         _memo[k] = False  # a cycle counts as silent until shown otherwise
@@ -175,9 +183,27 @@ class C:
         res = bool(f["rng"] or f["msg"] or f["prompts"])
         if not res:
             for n in f["calls"] + f["refs"]:
-                if n in LEAVES:
+                if n in LEAVES or (f["name"], n) in SEEDED:
                     continue
                 if any(self.observable((g["file"], g["name"])) for g in self.resolve(n, f["file"])):
+                    res = True
+                    break
+        _memo[k] = res
+        return res
+
+    def draws(self, k):
+        """Does `k`, or anything it calls, draw from the core random numbers (not the display's)?"""
+        _memo = self.__dict__.setdefault("_draws_memo", {})
+        if k in _memo:
+            return _memo[k]
+        _memo[k] = False
+        f = self.by_key[k]
+        res = bool(f["rng"])
+        if not res:
+            for n in f["calls"] + f["refs"]:
+                if n in LEAVES or (f["name"], n) in SEEDED:
+                    continue
+                if any(self.draws((g["file"], g["name"])) for g in self.resolve(n, f["file"])):
                     res = True
                     break
         _memo[k] = res
@@ -191,7 +217,9 @@ class C:
                 if n in LEAVES:
                     continue
                 for g in self.resolve(n, f["file"]):
-                    if self.text((g["file"], g["name"])):
+                    # the engine composes text through its own messages; a text builder that draws
+                    # (`rnd_hallublast`, `x_monnam` hallucinating) is still a call a trace sees
+                    if self.text((g["file"], g["name"])) and not self.draws((g["file"], g["name"])):
                         continue
                     out.append(((g["file"], g["name"]), how))
         for k in sorted(self.table_users().get((f["file"], f["name"]), ())):
@@ -247,6 +275,7 @@ class Rust:
         self.tests = defaultdict(set)     # C key -> test fn indices
         self.markers = defaultdict(list)  # C key -> [(rust fn index or None, owner or None, rel:line)]
         self.marked_in = defaultdict(set)  # rust fn index -> C names its markers name
+        self.marked_by = defaultdict(lambda: defaultdict(set))  # rust fn index -> C name -> owners (None: none)
         self.marker_texts = defaultdict(list)  # rust fn index -> [(marker text, its owner or None)]
         texts = {}
         for i, f in enumerate(fns):
@@ -295,6 +324,7 @@ class Rust:
                                 names.add(n)
                         for n in names:
                             self.marked_in[i].add(n)
+                            self.marked_by[i][n].add(own.group(1) if own else None)
                             for g in c.by_name.get(n, []):
                                 self.markers[(g["file"], g["name"])].append(
                                     (i, own.group(1) if own else None, f"{rel}:{first}"))
@@ -354,6 +384,21 @@ def plan_cards(plan):
     return ports, named
 
 
+LATER_OWNERS = ("M5c", "M6", "M7", "M8", "interface")
+FINDINGS = ROOT / "docs" / "findings.md"
+_STATUS = {}
+
+
+def finding_status():
+    """docs/findings.md: row id -> its Status cell (the last one)."""
+    if not _STATUS and FINDINGS.exists():
+        for line in FINDINGS.read_text().splitlines():
+            m = re.match(r"\| ((?:F|T)\d+|GR\d+-\d+) \|", line)
+            if m:
+                _STATUS[m.group(1)] = line.rstrip().rstrip("|").rsplit("|", 1)[-1].strip()
+    return _STATUS
+
+
 class Tree:
     def __init__(self, c, rust, milestones, plan=None, plan_label="M5b"):
         self.c, self.r = c, rust
@@ -373,7 +418,9 @@ class Tree:
             return "interface" if fo == "ui" else fo
         for _, own, _ in self.r.markers.get(k, ()):
             if own:
-                return self.norm_owner(own)
+                o = self.norm_owner(own)
+                if o.startswith(self.plan_label) or self.live(o):
+                    return o  # a closed card's or a fixed row's marker owns nothing
         if k[1] in self.named:
             return f"{self.plan_label} card {self.named[k[1]]}"
         if k in self.via_guard:
@@ -395,6 +442,22 @@ class Tree:
         card = own.split()[-1]
         return f"{self.plan_label} card {card}" if card in self.card_ports or card in self.named.values() else own
 
+    def live(self, own):
+        """Whether a marker's owner still owns what it names: a later milestone, or a finding row whose
+        status names one. A card of the plan, a closed milestone or card (`M3`, `V1`), a fixed row or no
+        owner does not: a call such a marker names counts as missing (2026-12-20: `abuse_dog`,
+        `erode_armor`, `monkilled` and `rnd_hallublast` were ported, and markers owned by finished cards
+        still excused their calls)."""
+        if not own:
+            return False
+        own = self.norm_owner(own)
+        if own in LATER_OWNERS:
+            return True
+        if re.fullmatch(r"(F|T)\d+|GR\d+-\d+", own):
+            st = finding_status().get(own, "")
+            return re.match(r"(open|later)\b[^|]*\b(M5c|M6|M7|M8)\b", st) is not None
+        return False
+
     def guard_marker(self, k, g):
         """A marker of `k`'s port that names the condition every call of `g` in `k` sits under: -> its owner
         ("" when it has none), or None when some call is not under a marked condition."""
@@ -412,6 +475,22 @@ class Tree:
             owners.append(next((o for o in hit if o), ""))
         return next((o for o in owners if o), "")
 
+    def text_below(self, g):
+        """The text builders `g` calls, through text builders only."""
+        _memo = self.__dict__.setdefault("_text_memo", {})
+        if g not in _memo:
+            seen, q = set(), [g]
+            while q:
+                x = q.pop()
+                for n in self.c.by_key[x]["calls"]:
+                    for h in self.c.resolve(n, x[0]):
+                        hk = (h["file"], h["name"])
+                        if hk not in seen and self.c.text(hk):
+                            seen.add(hk)
+                            q.append(hk)
+            _memo[g] = seen
+        return _memo[g]
+
     def missing_calls(self, k):
         """The C calls of ported `k` that its Rust does not make: -> [(callee key, how, excused by marker)]."""
         f = self.c.by_key[k]
@@ -423,9 +502,16 @@ class Tree:
             targets = self.r.ports.get(g)
             if not targets:
                 continue  # unported: the closure lists it
+            if self.c.text(g):
+                # the engine builds a name or a phrase its own way: `Monnam` is made when its
+                # Rust reaches the port of `x_monnam`, which `Monnam` comes down to
+                targets = set(targets)
+                for h in self.text_below(g):
+                    targets |= self.r.ports.get(h, set())
             if starts & targets or self.r.reaches(starts, targets):
                 continue
-            excused = any(g[1] in self.r.marked_in[i] for i in starts) or self.guard_marker(k, g) is not None
+            excused = any(self.live(o) for i in starts for o in self.r.marked_by[i].get(g[1], ())) \
+                or self.live(self.guard_marker(k, g))
             out.append((g, how, excused, self.c.observable(g)))
         return out
 
