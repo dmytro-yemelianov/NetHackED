@@ -230,12 +230,12 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> i64 {
         // C: impossible() for no payment, or more than she has
-        if amount <= 0 || i64::from(self.player_gold) < amount {
+        if amount <= 0 || self.money_cnt() < amount {
             return 0;
         }
-        let Some(ygold) = self.getobj_gold(Some(amount as u32)) else {
-            return 0;
-        };
+        // not modelled: `remove_worn_item` of quivered gold, as the purse is
+        // no object that a slot can hold (M7)
+        let ygold = self.purse_coins(amount as u32);
         self.add_to_minv(mon, ygold, events);
         amount
     }
