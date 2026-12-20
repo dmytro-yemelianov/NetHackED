@@ -7,8 +7,9 @@ use nethacked_data::items::Material;
 use nethacked_data::mondata::{thick_skinned, touch_petrifies};
 use nethacked_data::monsters::MonsterSpeciesId as Pm;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
-use nethacked_i18n::monnam::mon_nam_too;
-use nethacked_i18n::Messages;
+use nethacked_i18n::grammar::s_suffix;
+use nethacked_i18n::monnam::{mon_nam_too, monnam_cap};
+use nethacked_i18n::{Locale, Messages};
 use nethacked_types::{Attack, AttackType as At};
 
 use crate::attributes::Attr;
@@ -157,6 +158,34 @@ impl SimulationWorld {
             return;
         }
         self.phys_weapon_wounds(magr, otmp, &obj, mhm, events);
+        self.phys_weapon_poisons(magr, mattk, (otmp, &obj), events);
+    }
+
+    /// C mhitm_ad_phys: a poisoned weapon (`was_poisoned`) poisons the hero
+    /// on a to-hit roll of 5 or less, as poisoned ammo does (fatal 10).
+    // C: uhitm.c mhitm_ad_phys
+    fn phys_weapon_poisons(
+        &mut self,
+        magr: ActorId,
+        mattk: &Attack,
+        (otmp, obj): (ItemId, &WeaponObj),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let grimtooth = obj.artifact.as_deref() == Some("ART_GRIMTOOTH"); // permapoisoned
+        let was_poisoned = self.arena.items[otmp].poisoned || grimtooth;
+        if !was_poisoned || self.attack.mhitu_dieroll > 5 {
+            return;
+        }
+        // `poisoned` speaks English only (M5b)
+        let view = self.monster_view(magr);
+        let monnam = monnam_cap(&view, Locale::En);
+        let subj = self.mon_poisons_subj(magr, mattk);
+        let buf = format!("{} {subj}", s_suffix(&monnam));
+        self.poisoned(
+            (&buf, crate::progress::A_STR, &view.name),
+            (10, false),
+            events,
+        );
     }
 
     /// C mhitm_ad_phys: what the weapon's blow does to the hero beyond its
@@ -210,9 +239,6 @@ impl SimulationWorld {
             }
         }
         self.rustm(self.player_id, otmp, events);
-        // not modelled: a poisoned weapon with mhitu_dieroll <= 5 calls
-        // poisoned(buf, A_STR, pmname, 10, FALSE); the engine's poisoned()
-        // rolls as for 30 (gap)
     }
 
     /// C mhitm_ad_phys, a monster's blow on a monster.
