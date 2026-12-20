@@ -43,7 +43,7 @@ impl SimulationWorld {
     /// C `U_CAN_REGEN()` (allmain.c:621): Regeneration, or Sleepy while
     /// asleep.
     pub(crate) fn u_can_regen(&self) -> bool {
-        self.regeneration() || (self.sleepy() && self.moveloop.usleep)
+        self.regeneration() || (self.sleepy() && self.moveloop.usleep != 0)
     }
 
     /// C `unconscious()`: helpless and asleep or coming round from a faint.
@@ -53,7 +53,7 @@ impl SimulationWorld {
             return false;
         }
         // C "You awake" and "You are consci" are not engine lines.
-        self.moveloop.usleep || self.moveloop.nomovemsg == Some(NoMoveMsg::RegainConsciousness)
+        self.moveloop.usleep != 0 || self.moveloop.nomovemsg == Some(NoMoveMsg::RegainConsciousness)
     }
 
     /// C `gethungry`'s even `accessorytime` cases (eat.c:3223-3272): 0 a

@@ -91,11 +91,6 @@ impl SimulationWorld {
             turn: self.scheduler.turn,
         });
 
-        self.tick_timeouts(events);
-
-        if self.hero_gone() {
-            return;
-        }
         self.nh_timeout_props(moved, events);
         if self.hero_gone() {
             return;

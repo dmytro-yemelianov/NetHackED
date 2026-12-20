@@ -79,7 +79,7 @@ impl SimulationWorld {
         // dispose of monster and make cadaver
         let vamp_rise_msg = if self.attack.stoned {
             self.monstone(mon, events);
-            false // not modelled: a stoned vampire that rises (vamp_stone, M7)
+            false // monstone's vamp_stone: only vamprises sets it (mon.c:2945)
         } else {
             self.mondead_as(mon, self.dying(nocorpse), events)
         };

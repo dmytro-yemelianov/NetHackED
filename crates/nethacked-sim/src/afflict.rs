@@ -92,7 +92,7 @@ impl SimulationWorld {
         }
         // not modelled: delayed_killer(STONED, killedby, killer) and
         // dealloc_killer: the engine keeps no delayed killer (a state field,
-        // reported), so the end takes C's default "killed by petrification"
+        // F160, M5c), so the end takes C's default "killed by petrification"
     }
 
     /// C `make_slimed(time, msg)`: sliming starts or stops.
@@ -105,7 +105,7 @@ impl SimulationWorld {
                 say(events, msg);
             }
         }
-        // not modelled: dealloc_killer (no delayed killer), and the green
+        // not modelled: dealloc_killer (no delayed killer, F160, M5c), and the green
         // slime the hero looks like late in the countdown (display, M8)
     }
 
@@ -154,7 +154,7 @@ impl SimulationWorld {
         if self.uprop(Prop::Sick).intrinsic != 0 {
             self.exercise(crate::attributes::Attr::Con, false, events);
             // not modelled: delayed_killer(SICK, kpfx, cause): no delayed
-            // killer; the end takes C's default
+            // killer (F160, M5c); the end takes C's default
         }
     }
 
@@ -183,7 +183,7 @@ impl SimulationWorld {
             return 0;
         }
         // not modelled: kformat and kname, pmname or the() of a unique: no
-        // delayed killer is kept (reported)
+        // delayed killer is kept (F160, M5c)
         let _ = mon;
         self.make_stoned(5, None, 0, None, events);
         1

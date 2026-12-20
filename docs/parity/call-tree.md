@@ -10,25 +10,26 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1352 | 713 | 639 | 21,373 | 205 | 261 |
-| M5b | 346 | 302 | 44 | 2,346 | 32 | 73 |
+| done | 1352 | 713 | 639 | 21,373 | 202 | 260 |
+| M5b | 346 | 302 | 44 | 2,346 | 20 | 73 |
 | M5c | 202 | 21 | 181 | 7,025 | 15 | 17 |
 | M6 | 738 | 88 | 650 | 25,652 | 73 | 96 |
-| M7 | 990 | 322 | 668 | 29,174 | 318 | 177 |
+| M7 | 990 | 322 | 668 | 29,174 | 305 | 178 |
 | M8 | 262 | 21 | 241 | 10,354 | 14 | 20 |
 | ui | 1185 | 45 | 1140 | 33,081 | 6 | 28 |
-| **all** | 5075 | 1512 | 3563 | 129,005 | 663 | 672 |
+| **all** | 5075 | 1512 | 3563 | 129,005 | 635 | 672 |
 
 ## The plan's tree (M5b)
 
-329 functions on the cards' **Ports** lines, 323 ported; 88 calls their Rust does not make and no marker excuses (17 observable, the rest silent; silent ones in italics); 134 unported functions they reach (5,081 C lines), 0 of them without an owner.
+329 functions on the cards' **Ports** lines, 323 ported; 69 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 134 unported functions they reach (5,081 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
+| M5b card Q2 | 1 | 20 |
 | M5c | 16 | 670 |
 | M6 | 46 | 1,479 |
 | M7 | 54 | 2,625 |
-| M8 | 10 | 191 |
+| M8 | 9 | 171 |
 | interface | 8 | 116 |
 
 ### C1
@@ -101,7 +102,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | do.c `flooreffects` | 1 | `monstone` | 198 | M6 |
 | do_name.c `a_monnam` | 1 | `mon_to_stone` | 5 | M7 |
 | eat.c `Popeye` | 1 | `slime_dialogue` | 37 | M7 |
-| end.c `dealloc_killer` | 1 | `make_sick` | 20 | M8 |
+| end.c `dealloc_killer` | 1 | `make_sick` | 20 | M5b card Q2 |
 | end.c `delayed_killer` | 1 | `make_sick` | 17 | M7 |
 | end.c `find_delayed_killer` | 1 | `make_sick` | 10 | M7 |
 | potion.c `make_vomiting` | 1 | `stoned_dialogue` | 13 | M7 |
@@ -143,11 +144,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### G1
 
-16 ports, 16 ported, 11 missing calls, 14 unported functions reached.
+16 ports, 16 ported, 3 missing calls, 14 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| steal.c `remove_worn_item` | `Armor_off`, `Boots_off`, `Cloak_off`, `Gloves_off`, `Helmet_off`, `Shield_off`, `Shirt_off`, `setworn` |
 | steal.c `stealgold` | *`money_cnt`*, *`g_at`*, *`findgold`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -198,13 +198,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### H1
 
-17 ports, 17 ported, 9 missing calls, 12 unported functions reached.
+17 ports, 17 ported, 8 missing calls, 12 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | mhitu.c `getmattk` | *`is_art`* |
 | mhitu.c `hitmu` | *`minuhpmax`*, *`is_quest_artifact`* |
-| mhitu.c `mattacku` | `enexto`, *`is_art`*, *`dmgtype_fromattack`*, *`sticks`* |
+| mhitu.c `mattacku` | *`is_art`*, *`dmgtype_fromattack`*, *`sticks`* |
 | uhitm.c `mhitm_ad_phys` | *`Mgender`*, *`sticks`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -268,12 +268,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### M1
 
-24 ports, 22 ported, 16 missing calls, 28 unported functions reached.
+24 ports, 22 ported, 12 missing calls, 28 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| dothrow.c `hurtle_step` | `weight_cap`, `trapname`, *`is_lava`*, *`is_pool`*, *`sobj_at`*, *`t_at`* |
-| mthrowu.c `monshoot` | `singular` |
+| dothrow.c `hurtle_step` | *`is_lava`*, *`is_pool`*, *`sobj_at`* |
 | mthrowu.c `return_from_mtoss` | *`isok`*, *`is_lava`*, *`is_pool`*, *`is_flammable`* |
 | mthrowu.c `thrwmm` | *`is_art`* |
 | mthrowu.c `thrwmu` | *`is_art`* |
@@ -325,12 +324,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-14 ports, 14 ported, 9 missing calls, 28 unported functions reached.
+14 ports, 14 ported, 6 missing calls, 28 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| mthrowu.c `breathwep_name` | `rnd_hallublast` |
-| zap.c `zap_over_floor` | `draft_message`, *`isok`*, *`is_ice`*, *`is_lava`*, *`is_pool`*, *`cvt_sdoor_to_door`*, *`t_at`*, *`recalc_block_point`* |
+| zap.c `zap_over_floor` | *`isok`*, *`is_ice`*, *`is_lava`*, *`is_pool`*, *`t_at`*, *`recalc_block_point`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -394,14 +392,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S10
 
-4 ports, 4 ported, 4 missing calls, 0 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| monmove.c `mind_blast` | `monkilled` |
-| mthrowu.c `breathwep_name` | `rnd_hallublast` |
-| mthrowu.c `monshoot` | `singular` |
-| zap.c `flash_str` | `rnd_hallublast` |
+4 ports, 4 ported, 0 missing calls, 0 unported functions reached.
 
 ### U1
 
@@ -504,11 +495,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Y1
 
-26 ports, 26 ported, 3 missing calls, 7 unported functions reached.
+26 ports, 26 ported, 2 missing calls, 7 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| wizard.c `amulet` | `Tobjnam` |
 | wizard.c `pick_nasty` | *`big_to_little`* |
 | wizard.c `strategy` | *`inhishop`* |
 
@@ -604,11 +594,9 @@ Silent calls are in italics.
 | do_wear.c `armor_or_accessory_off` | `remove_worn_item` |
 | do_wear.c `cancel_don` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback) |
 | do_wear.c `canwearobj` | *`breakarm`*, *`num_horns`*, *`racial_exception`*, *`sliparm`*, `silly_thing` |
-| do_wear.c `do_takeoff` | `Armor_off`, `Boots_off`, `Cloak_off`, `Gloves_off`, `Helmet_off`, `Shield_off`, `Shirt_off` |
 | do_wear.c `doffing` | `Armor_off` (callback), `Boots_off` (callback), `Cloak_off` (callback), `Gloves_off` (callback), `Helmet_off` (callback), `Shield_off` (callback), `Shirt_off` (callback) |
 | do_wear.c `donning` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback) |
 | do_wear.c `toggle_stealth` | `x_monnam` |
-| do_wear.c `wornarm_destroyed` | `Armor_off`, `Boots_off`, `Cloak_off`, `Gloves_off`, `Helmet_off`, `Shield_off`, `Shirt_off` |
 | dog.c `discard_migrations` | `discard_minvent`, `obfree` |
 | dog.c `dogfood` | *`is_quest_artifact`* |
 | dog.c `keepdogs` | *`ledger_no`* |
@@ -624,7 +612,7 @@ Silent calls are in italics.
 | dothrow.c `breakobj` | `delobj`, `explode` |
 | dothrow.c `dofire` | *`acurr`*, *`is_art`*, `doswapweapon` (callback), `dowield` (callback), `prinv` |
 | dothrow.c `hitfloor` | *`t_at`* |
-| dothrow.c `hurtle_step` | *`is_lava`*, *`is_pool`*, *`sobj_at`*, *`t_at`*, `trapname`, `weight_cap` |
+| dothrow.c `hurtle_step` | *`is_lava`*, *`is_pool`*, *`sobj_at`* |
 | dothrow.c `thitmonst` | *`is_quest_artifact`*, `delobj`, `obfree` |
 | dothrow.c `throw_gold` | *`dmgtype_fromattack`*, `unsplitobj` |
 | dothrow.c `throw_obj` | *`is_art`*, *`is_quest_artifact`*, `remove_worn_item`, `singular`, `throw_gold` |
@@ -723,7 +711,7 @@ Silent calls are in italics.
 | mhitu.c `getmattk` | *`is_art`* |
 | mhitu.c `gulpmu` | *`incr_itimeout`* |
 | mhitu.c `hitmu` | *`is_quest_artifact`*, *`minuhpmax`* |
-| mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`is_art`*, *`sticks`*, `enexto` |
+| mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`is_art`*, *`sticks`* |
 | mklev.c `clear_level_structures` | *`In_hell`* |
 | mklev.c `fill_ordinary_room` | *`depth`*, *`level_difficulty`*, *`occupied`*, `add_to_container`, `maketrap`, `mkcorpstat`, `mksobj_at` |
 | mklev.c `makelevel` | *`In_hell`*, *`clear_level_structures`*, *`depth`* |
@@ -793,7 +781,6 @@ Silent calls are in italics.
 | monmove.c `m_break_boulder` | *`sobj_at`* |
 | monmove.c `m_everyturn_effect` | *`closed_door`* |
 | monmove.c `m_move` | *`noteleport_level`*, *`place_monster`* |
-| monmove.c `mind_blast` | `monkilled` |
 | monmove.c `mon_yells` | `pronoun_gender` |
 | monmove.c `monflee` | *`artifact_light`* |
 | monmove.c `msg_mon_movement` | `Monnam` |
@@ -802,8 +789,6 @@ Silent calls are in italics.
 | monmove.c `set_apparxy` | *`money_cnt`* |
 | monmove.c `soko_allow_web` | *`clear_path`* |
 | mthrowu.c `blocking_terrain` | *`isok`* |
-| mthrowu.c `breathwep_name` | `rnd_hallublast` |
-| mthrowu.c `monshoot` | `singular` |
 | mthrowu.c `return_from_mtoss` | *`is_flammable`*, *`is_lava`*, *`is_pool`*, *`isok`* |
 | mthrowu.c `thrwmm` | *`is_art`* |
 | mthrowu.c `thrwmu` | *`is_art`* |
@@ -913,7 +898,6 @@ Silent calls are in italics.
 | steal.c `mdrop_special_objs` | `extract_from_minvent` |
 | steal.c `mpickobj` | *`Mgender`*, *`attacktype`* |
 | steal.c `relobj` | *`findgold`*, `Monnam`, `obfree` |
-| steal.c `remove_worn_item` | `Armor_off`, `Boots_off`, `Cloak_off`, `Gloves_off`, `Helmet_off`, `Shield_off`, `Shirt_off`, `setworn` |
 | steal.c `stealgold` | *`findgold`*, *`g_at`*, *`money_cnt`* |
 | steed.c `place_monster` | *`isok`* |
 | teleport.c `enexto_core` | *`set_mon_data`* |
@@ -928,7 +912,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`artifact_light`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | *`artifact_light`*, `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`* |
-| timeout.c `nh_timeout` | *`carrying`*, `useup` |
+| timeout.c `nh_timeout` | *`carrying`*, *`is_fainted`*, *`name_to_mon`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |
@@ -975,7 +959,6 @@ Silent calls are in italics.
 | wield.c `setuwep` | *`artifact_light`*, *`is_art`*, `Tobjnam`, `end_burn` |
 | wield.c `uwepgone` | *`artifact_light`*, `Tobjnam`, `end_burn` |
 | wield.c `wield_tool` | `setuswapwep` |
-| wizard.c `amulet` | `Tobjnam` |
 | wizard.c `pick_nasty` | *`big_to_little`* |
 | wizard.c `strategy` | *`inhishop`* |
 | worn.c `m_dowear_type` | *`is_art`* |
@@ -987,11 +970,10 @@ Silent calls are in italics.
 | zap.c `bhitm` | *`adjalign`*, *`find_mac`*, *`m_is_steadfast`*, *`resists_drli`*, *`which_armor`*, `abuse_dog`, `healmon`, `killed`, `mcureblindness`, `mdrop_obj`, `mhurtle`, `miss`, `mon_set_minvis`, `monflee`, `monhp_per_lvl`, `newcham`, `newexplevel`, `seemimic`, `set_mimic_sym`, `sleep_monst`, `slept_monst`, `that_is_a_mimic`, `u_teleport_mon` |
 | zap.c `bhito` | *`get_obj_location`*, *`set_cknown_lknown`*, `Monnam`, `Tobjnam`, `cxname_singular`, `drain_item`, `exercise`, `fracture_rock`, `hero_breaks`, `hideunder`, `learnwand`, `maybe_unhide_at`, `observe_object`, `revive`, `xname` |
 | zap.c `boomhit` | *`In_hell`*, `throwit_mon_hit`, `wake_nearto` |
-| zap.c `flash_str` | `rnd_hallublast` |
 | zap.c `fracture_rock` | *`get_obj_location`*, `breakobj`, `xname` |
 | zap.c `montraits` | *`dmgtype`*, `restore_cham` |
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
 | zap.c `revive` | *`get_container_location`*, *`get_obj_location`*, `Monnam`, `add_to_minv`, `delobj_core`, `m_useup`, `mon_adjust_speed`, `mongone`, `newcham`, `obfree`, `seemimic`, `tamedog`, `useup`, `wary_dog` |
 | zap.c `weffects` | `bhito` (callback) |
 | zap.c `zap_map` | *`cvt_sdoor_to_door`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `destroy_drawbridge`, `draft_message`, `trapname`, `wipe_engr_at` |
-| zap.c `zap_over_floor` | *`cvt_sdoor_to_door`*, *`is_ice`*, *`is_lava`*, *`is_pool`*, *`isok`*, *`recalc_block_point`*, *`t_at`*, `draft_message` |
+| zap.c `zap_over_floor` | *`is_ice`*, *`is_lava`*, *`is_pool`*, *`isok`*, *`recalc_block_point`*, *`t_at`* |

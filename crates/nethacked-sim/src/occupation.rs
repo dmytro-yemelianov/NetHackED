@@ -65,7 +65,6 @@ impl SimulationWorld {
             return false;
         };
         let hallu = self.hero.afflictions.transient.hallucinating > 0;
-        let engraving = self.level.get_engraving(hero.coord);
         let (_, spotted) = self.compute_perception();
         self.arena.actors.iter().any(|(id, m)| {
             let (dx, dy) = (
@@ -80,7 +79,7 @@ impl SimulationWorld {
                 && (hallu || (!m.is_peaceful && !m.is_tame && !self.noattacks(m)))
                 && !(m.mon.mundetected && self.ruleset.monster_for_actor(m).is_some_and(is_hider))
                 && !m.mon.msleeping && m.mon.mcanmove // !helpless(mtmp)
-                && !self.elbereth_scares(m, engraving)
+                && !self.onscary(hero.coord, id)
                 && spotted.contains(&id)
         })
     }

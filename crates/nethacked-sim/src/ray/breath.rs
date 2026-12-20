@@ -36,11 +36,13 @@ fn sgn(n: i32) -> i32 {
 }
 
 impl SimulationWorld {
-    /// C `breathwep_name(typ)` (mthrowu.c:1083): "fire", "frost", ..
-    // not modelled: a hallucinating hero's rnd_hallublast; M1's stub is not
-    // on R1's call line (reported)
+    /// C `breathwep_name(typ)` (mthrowu.c:1083): "fire", "frost", ..; a
+    /// hallucinating hero sees a silly name instead.
     // C: mthrowu.c breathwep_name
-    pub(crate) fn breathwep_name(&self, ofs: i32) -> &'static str {
+    pub(crate) fn breathwep_name(&mut self, ofs: i32) -> &'static str {
+        if self.hallucination() {
+            return self.rnd_hallublast();
+        }
         Messages::breathwep(ofs as usize)
     }
 

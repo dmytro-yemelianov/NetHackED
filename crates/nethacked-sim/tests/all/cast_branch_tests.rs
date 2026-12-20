@@ -541,7 +541,7 @@ fn the_end_of_confusion_is_said_when_awake() {
     for (asleep, said) in [(true, 0), (false, 1)] {
         w.hero.afflictions.transient.confused = 5;
         w.hero.afflictions.transient.helpless = u32::from(asleep) * 3;
-        w.moveloop.usleep = asleep;
+        w.moveloop.usleep = u64::from(asleep);
         let mut events = Vec::new();
         w.make_confused(0, true, &mut events);
         assert_eq!(lines(&events).len(), said);

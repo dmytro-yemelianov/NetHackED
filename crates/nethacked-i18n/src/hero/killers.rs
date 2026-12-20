@@ -61,6 +61,11 @@ pub(super) fn composite_uk(name: &str) -> Option<String> {
             return Some(format!("{uk} голими руками: {}", object_uk(inner)));
         }
     }
+    // C eat.c:670 eat_brains: a Rider's brain
+    if let Some(rider) = name.strip_prefix("unwisely ate the brain of ") {
+        let rider = t_monster(&rider.to_lowercase(), Locale::Uk);
+        return Some(format!("необачно з'їдений мозок: {rider}"));
+    }
     // C timeout.c:1258
     if let Some(corpse) = name.strip_prefix("tripping over ") {
         return Some(format!("спіткнення об {}", object_uk(corpse)));

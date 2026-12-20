@@ -220,7 +220,7 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
     // not polymorphed: the form is the role's (a polymorph is M7)
     f.insert("umonster".into(), role_mnum(w).into());
     f.insert("umonnum".into(), role_mnum(w).into());
-    f.insert("usleep".into(), i64::from(w.moveloop.usleep).into());
+    f.insert("usleep".into(), (w.moveloop.usleep as i64).into());
     let steed = w.hero.mount.as_ref().map(|m| m.steed_id);
     f.insert("usteed".into(), m_id_of(w, steed).into());
     for (key, v) in plight_fields(w) {
@@ -363,7 +363,7 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
             .1;
     }
     if let Some(v) = int("usleep") {
-        w.moveloop.usleep = v != 0;
+        w.moveloop.usleep = v as u64;
     }
     if let Some(text) = f.get("multi_reason").and_then(Value::as_str) {
         apply_multi_reason(w, text);
@@ -405,11 +405,6 @@ pub(super) fn compare_held(got: &Fields, want: &Fields) -> Vec<String> {
     for key in HELD.iter().filter(plain) {
         let Some(w) = want.get(*key).and_then(Value::as_i64) else {
             continue;
-        };
-        let w = if *key == "usleep" {
-            i64::from(w != 0)
-        } else {
-            w
         };
         if key == &"umonnum" && Some(w) != want.get("umonster").and_then(Value::as_i64) {
             continue;

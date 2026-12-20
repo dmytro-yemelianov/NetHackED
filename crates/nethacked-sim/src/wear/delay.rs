@@ -6,6 +6,7 @@
 //! remove_worn_item.
 
 use nethacked_arena::ItemId;
+use nethacked_core::ac::ArmorSlot::{Boots, Cloak, Gloves, Helmet, Shield, Shirt, Suit};
 use nethacked_core::ActionAst;
 use nethacked_data::WornMask;
 use nethacked_i18n::Messages;
@@ -34,7 +35,7 @@ impl SimulationWorld {
             (NoMoveMsg::FinishTakingOff, MultiReason::Disrobing)
         };
         self.nomul_helpless(delay, msg, why);
-        self.moveloop.usleep = false;
+        self.moveloop.usleep = 0;
     }
 
     /// C reads no command while the armor's delay runs (`nomul(-delay)`,
@@ -190,8 +191,14 @@ impl SimulationWorld {
         if mask.intersects(WornMask::W_ARMOR) {
             // not modelled: uskin, a polymorphed dragon's scales, and
             // skinback() (M7)
-            if let Some(slot) = self.armcat(obj) {
-                self.slot_off(slot, events);
+            // C's `obj == uarm`, `uarmc`, `uarmf`, `uarmg`, `uarmh`, `uarms`, `uarmu`
+            let held = [Suit, Cloak, Boots, Gloves, Helmet, Shield, Shirt]
+                .into_iter()
+                .find(|s| self.worn.worn_in(*s) == Some(obj));
+            match held {
+                Some(slot) => self.slot_off(slot, events),
+                // catchall -- should never happen
+                None => self.setworn(None, WornMask(mask.0 & WornMask::W_ARMOR.0)),
             }
         } else if mask.intersects(WornMask::W_AMUL) {
             self.amulet_off(events);

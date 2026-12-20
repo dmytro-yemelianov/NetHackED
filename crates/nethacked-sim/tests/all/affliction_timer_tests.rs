@@ -4,13 +4,15 @@ use nethacked_types::{PetrificationState, SlimingState, TransientAfflictions};
 #[path = "support/one_hero.rs"]
 mod one_hero;
 
-/// The blindness runs out while the hero still hallucinates: C nh_timeout
-/// handles BLINDED (15) before HALLUC (23), so make_blinded's line is the
-/// hallucinating one.
-const RECOVERIES: [&str; 4] = [
-    "You feel a bit steadier now.",
-    "You feel less confused now.",
+/// The stun, the confusion and the blindness run out while the hero still
+/// hallucinates: C nh_timeout handles STUNNED (13), CONFUSION (14) and
+/// BLINDED (15) before HALLUC (23), so their lines are the hallucinating
+/// ones (potion.c make_stunned, make_confused, make_blinded).
+const RECOVERIES: [&str; 5] = [
+    "You feel less wobbly now.",
+    "You feel less trippy now.",
     "Far out!  Everything is all cosmic again!",
+    "Everything looks SO boring now.",
     "You wake up.",
 ];
 

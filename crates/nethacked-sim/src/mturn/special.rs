@@ -8,10 +8,11 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::mondata::{mindless, telepathic};
 use nethacked_data::{Material, MonsterSound, MonsterSpeciesId as M};
 use nethacked_i18n::{Locks, Messages};
-use nethacked_types::{AttackType, Buc, Coord};
+use nethacked_types::{AttackType, Buc, Coord, DamageType};
 
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::mdeath::KilledHow;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
 use crate::props::effects::dist2;
@@ -143,7 +144,6 @@ impl SimulationWorld {
 
     /// The monsters of the other side with a mind: a telepathic one
     /// (`rn2(2)`, or blinded) or one in ten wakes and loses `rnd(15)`.
-    // not modelled: monkilled's line of its death (D1); it dies by mondied
     // C: monmove.c mind_blast
     fn blast_hits_monsters(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let peaceful = self.arena.actors[mon].is_peaceful;
@@ -177,7 +177,8 @@ impl SimulationWorld {
             let m = &mut self.arena.actors[m2];
             m.hp = m.hp.saturating_sub(dmg);
             if m.hp == 0 {
-                self.mondied(m2, events);
+                let how = KilledHow::Attack(DamageType::DrainInt);
+                self.monkilled(m2, Some(""), how, events);
             }
         }
     }

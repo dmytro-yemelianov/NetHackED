@@ -117,6 +117,13 @@ impl Messages {
         }
     }
 
+    /// C `flash_str` (zap.c:6440) of a hallucinating hero: "blast of
+    /// <thing>", C's English, which the lines that take a ray put in
+    /// Ukrainian.
+    pub fn hallu_flash(thing: &str) -> String {
+        format!("blast of {thing}")
+    }
+
     /// C `dobuzz` (zap.c:4964): "The blast of fire hits you!"
     pub fn ray_hits_you(zap: &str, locale: Locale) -> String {
         match locale {
@@ -338,6 +345,25 @@ impl Messages {
                 }
             ),
             (Locale::Uk, false) => "Ви відчуваєте вібрацію.".to_string(),
+        }
+    }
+
+    /// C `zap_over_floor` (zap.c:5405): "Your bolt reveals a secret door."
+    pub fn ray_reveals_secret_door(yourzap: bool, zapverb: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let whose = if yourzap { "Your" } else { "The" };
+                format!("{whose} {zapverb} reveals a secret door.")
+            }
+            Locale::Uk => {
+                let (yours, the) = match zapverb {
+                    "bolt" => ("Ваш заряд", "Заряд"),
+                    "spell" => ("Ваше закляття", "Закляття"),
+                    _ => ("Ваш подих", "Подих"),
+                };
+                let who = if yourzap { yours } else { the };
+                format!("{who} відкриває таємні двері.")
+            }
         }
     }
 

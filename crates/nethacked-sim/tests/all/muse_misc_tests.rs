@@ -302,7 +302,7 @@ fn a_cursed_potion_of_invisibility_jolts_a_sleeper_awake() {
     let mut w = hero();
     let gnome = neighbour(&mut w, "gnome", 11);
     w.hero.afflictions.transient.helpless = 20;
-    w.moveloop.usleep = true;
+    w.moveloop.usleep = 1;
     let cursed = give(&mut w, gnome, K::POT_INVISIBILITY, Buc::Cursed, 0);
     let (_, lines) = use_it(&mut w, gnome, Some(cursed), POT_INVISIBILITY);
     let dreamed = "You dream that you feel aggravated at the gnome.";

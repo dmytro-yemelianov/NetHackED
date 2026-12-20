@@ -168,7 +168,7 @@ impl SimulationWorld {
             let name = objnam::xname(&view, self.locale);
             return Messages::volley_onm(multishot, &name, self.locale);
         }
-        let one = objnam::singular(&view, &objnam::xname, self.locale);
+        let one = self.singular_observe(otmp, &objnam::xname);
         Messages::thitu_onm(&one, objnam::obj_is_pname(&view), false, self.locale)
     }
 
