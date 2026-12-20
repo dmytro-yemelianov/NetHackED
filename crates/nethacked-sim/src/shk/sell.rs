@@ -1,7 +1,7 @@
 //! The stubs of card P2 that other lanes call (X1): each enters `entered_stub` and does what
 //! the engine does today at its C call site, until P2 replaces it.
 
-#![allow(unused_imports, clippy::too_many_arguments)]
+#![allow(unused_imports, clippy::too_many_arguments, clippy::ptr_arg)]
 
 use nethacked_arena::{ActorId, DLevel, ItemId};
 use nethacked_dungeon::Stairway;

@@ -1,7 +1,7 @@
 //! The stubs of card S1 that other lanes call (X1): each enters `entered_stub` and does what
 //! the engine does today at its C call site, until S1 replaces it.
 
-#![allow(unused_imports, clippy::too_many_arguments)]
+#![allow(unused_imports, clippy::too_many_arguments, clippy::ptr_arg)]
 
 use nethacked_arena::{ActorId, DLevel, ItemId};
 use nethacked_types::{BranchId, Coord, Direction};
@@ -33,7 +33,7 @@ impl SimulationWorld {
         }
         // Turn shopkeeper hostile
         for (_, actor) in self.arena.actors.iter_mut() {
-            if actor.name == "shopkeeper" && !actor.is_dead {
+            if actor.mon.isshk && !actor.is_dead {
                 actor.is_peaceful = false;
             }
         }
