@@ -28,5 +28,17 @@ class PlanFindingsTest(unittest.TestCase):
             self.assertEqual(er.plan_findings(p, "M5c"), [])
 
 
+class PlanRowsTest(unittest.TestCase):
+    def test_plan_rows(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "monsters.md").write_text(
+                "| # | Mechanic | C | Status |\n|---|---|---|---|\n"
+                "| 26 | Stoning | mon.c | 🟡 PARTIAL | open: statues (monstone, M5b) |\n"
+                "| 27 | Approach | monmove.c | 🟡 PARTIAL | open: the leash (M7) |\n")
+            (Path(d) / "call-tree.md").write_text("| M5b | 1 |\n")
+            (Path(d) / "flow.md").write_text("| Mechanic | Status |\n| Main loop | 🟡 (M5b card Z1) |\n")
+            self.assertEqual(er.plan_rows(d, "M5b"), [("flow.md", "Main loop"), ("monsters.md", "Stoning")])
+
+
 if __name__ == "__main__":
     unittest.main()
