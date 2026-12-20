@@ -120,7 +120,7 @@ fn thief(w: &mut SimulationWorld) -> ActorId {
 /// The nymph's turn: she steals the one thing the hero has.
 fn robbed(w: &mut SimulationWorld, worn: ItemId) -> Vec<String> {
     let nymph = thief(w);
-    let events = w.step_player_action(ActionAst::Wait);
+    let events = w.step_menu_requested(ActionAst::Wait);
     let stolen = GameEvent::ItemStolen {
         actor: nymph,
         item: worn,
@@ -148,7 +148,7 @@ fn stolen_amulet_of_strangulation_frees_the_throat() {
     assert_eq!(got[2], "You can breathe more easily!");
     assert!(!w.strangled());
     for _ in 0..8 {
-        w.step_player_action(ActionAst::Search);
+        w.step_menu_requested(ActionAst::Search);
     }
     assert!(w.game_end().is_none(), "no suffocation after the theft");
 }
@@ -238,7 +238,7 @@ fn gauntlets(spe: i8) -> (SimulationWorld, ItemId, ItemId) {
     let gloves = carry(&mut w, K::GAUNTLETS_OF_DEXTERITY, spe);
     w.step_player_action(ActionAst::Wear(index(&w, gloves)));
     while w.dressing().is_some() {
-        w.step_player_action(ActionAst::Wait);
+        w.step_menu_requested(ActionAst::Wait);
     }
     let scroll = carry(&mut w, K::SCR_ENCHANT_ARMOR, 0);
     (w, gloves, scroll)

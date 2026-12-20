@@ -1,10 +1,13 @@
 //! The lines of the findings that M5b carried to its last wave (card Q1): a
 //! corpse that revives (C do.c `revive_corpse`, `revive_mon`); the markers
-//! card Q2 ported are in `fix/markers.rs`.
+//! card Q2 ported are in `fix/markers.rs`, its refused search and rest in
+//! `fix/safety.rs`.
 
 mod markers;
+mod safety;
 
 pub use markers::Lapidify;
+pub use safety::SafeCmd;
 
 use nethacked_types::Locale;
 

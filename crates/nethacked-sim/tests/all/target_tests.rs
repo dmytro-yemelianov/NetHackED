@@ -396,7 +396,7 @@ fn under_conflict_a_monster_fights_in_its_turn() {
     let mut released = false;
     for _ in 0..40 {
         w.arena.actors[a].movement = 12;
-        let ev = w.step_player_action(ActionAst::Wait);
+        let ev = w.step_menu_requested(ActionAst::Wait);
         if lines(&ev).iter().any(|l| l == "The jackal releases you!") {
             released = true;
             assert!(blows(&ev, a).contains(&b));

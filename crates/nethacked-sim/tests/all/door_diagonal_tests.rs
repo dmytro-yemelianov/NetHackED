@@ -434,7 +434,7 @@ fn hostile_monster_never_steps_diagonally_across_a_doorway() {
     let mut steps = Vec::new();
     let mut reached = false;
     for _ in 0..20 {
-        let events = w.step_player_action(ActionAst::Wait);
+        let events = w.step_menu_requested(ActionAst::Wait);
         steps.extend(moves_of(&events, jackal));
         let jc = w.arena.actors.get(jackal).unwrap().coord;
         if jc.chebyshev_distance(hero(&w)) <= 1 {
@@ -468,7 +468,7 @@ fn monster_adjacent_diagonally_to_hero_in_doorway_still_attacks() {
     ));
     let mut attacked = false;
     for _ in 0..12 {
-        let events = w.step_player_action(ActionAst::Wait);
+        let events = w.step_menu_requested(ActionAst::Wait);
         if events.iter().any(|e| {
             matches!(
                 e,
@@ -504,7 +504,7 @@ fn pet_following_hero_does_not_cut_door_diagonal() {
     w.initedog(pet, true);
     let mut steps = Vec::new();
     for _ in 0..60 {
-        let events = w.step_player_action(ActionAst::Wait);
+        let events = w.step_menu_requested(ActionAst::Wait);
         steps.extend(moves_of(&events, pet));
     }
     for (from, to) in &steps {
@@ -544,7 +544,7 @@ fn peaceful_wander_never_diagonal_through_door() {
     let id = w.arena.spawn_actor(p);
     let mut steps = Vec::new();
     for _ in 0..200 {
-        let events = w.step_player_action(ActionAst::Wait);
+        let events = w.step_menu_requested(ActionAst::Wait);
         steps.extend(moves_of(&events, id));
     }
     assert!(steps.len() > 50, "the peaceful wanders: {}", steps.len());
@@ -573,7 +573,7 @@ fn broken_door_lets_monster_step_diagonally() {
         ));
         let mut first = None;
         for _ in 0..6 {
-            let events = w.step_player_action(ActionAst::Wait);
+            let events = w.step_menu_requested(ActionAst::Wait);
             if let Some(m) = moves_of(&events, jackal).first() {
                 first = Some(*m);
                 break;
@@ -596,7 +596,7 @@ fn fleeing_monster_never_steps_diagonally_out_of_a_doorway() {
     let jackal = w.arena.spawn_actor(jackal);
     let mut steps = Vec::new();
     for _ in 0..3 {
-        let events = w.step_player_action(ActionAst::Wait);
+        let events = w.step_menu_requested(ActionAst::Wait);
         steps.extend(moves_of(&events, jackal));
     }
     assert_eq!(steps.first(), Some(&(door_c, c(42, 10))), "{steps:?}");

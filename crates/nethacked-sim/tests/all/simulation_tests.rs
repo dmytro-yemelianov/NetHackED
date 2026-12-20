@@ -26,7 +26,7 @@ fn test_simulation_world_init() {
 #[test]
 fn test_simulation_step_wait() {
     let mut world = SimulationWorld::new_with_seed(100);
-    let events = world.step_player_action(ActionAst::Wait);
+    let events = world.step_menu_requested(ActionAst::Wait);
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::TurnAdvanced { .. })));
@@ -799,7 +799,7 @@ fn test_monster_dijkstra_hunting() {
         .coord
         .chebyshev_distance(p_coord);
     if init_dist > 1 {
-        sim.step_player_action(ActionAst::Wait);
+        sim.step_menu_requested(ActionAst::Wait);
 
         let new_dist = sim
             .arena
@@ -879,7 +879,7 @@ fn test_elbereth_repels_monsters() {
 
     let initial_player_hp = sim.arena.actors.get(sim.player_id).unwrap().hp;
     sim.arena.actors[goblin_id].movement = 12;
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
 
     assert_eq!(
         sim.arena.actors.get(sim.player_id).unwrap().hp,
@@ -1075,7 +1075,7 @@ fn test_nutrition_decay_and_eating() {
     assert_eq!(sim.player_nutrition, 900);
 
     for _ in 0..10 {
-        sim.step_player_action(ActionAst::Wait);
+        sim.step_menu_requested(ActionAst::Wait);
     }
     assert!(sim.player_nutrition < 900);
 
@@ -1441,7 +1441,7 @@ fn test_companion_pet_attacks_hostile() {
 
     // Player waits, allowing monster turn to tick
     sim.arena.actors[_pet_id].movement = 12;
-    let _events = sim.step_player_action(ActionAst::Wait);
+    let _events = sim.step_menu_requested(ActionAst::Wait);
 
     // Goblin should have taken combat damage from little dog; movemon ends
     // with dmonsfree (mon.c:1340), so a killed goblin is gone
@@ -1510,7 +1510,7 @@ fn test_companion_pet_buc_reluctance() {
     // (the test puts the sword down unseen): "something".
     sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     sim.arena.actors[pet_id].movement = 12;
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
     let reluctant = |events: &[GameEvent]| {
         events.iter().any(|e| {
             matches!(e, GameEvent::LogMessage { text }
@@ -1531,7 +1531,7 @@ fn test_companion_pet_buc_reluctance() {
     sim.arena.actors[pet_id].coord = pet_coord;
 
     // Next turn: pet now willingly steps onto the uncursed item tile
-    let events2 = sim.step_player_action(ActionAst::Wait);
+    let events2 = sim.step_menu_requested(ActionAst::Wait);
     assert!(!reluctant(&events2), "{events2:?}");
     // M5a X2: the draws follow C's `fmon`, so this pet's speed credit buys it
     // two steps this turn: it crosses the tile instead of stopping on it.
@@ -2524,7 +2524,7 @@ fn test_monster_dragon_breath_and_reflection() {
     let mut reflected = false;
     for _ in 0..30 {
         sim.arena.actors.get_mut(dragon_id).unwrap().coord = dragon_coord;
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         if events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "But it reflects from your medallion!")) {
             reflected = true;
             break;
@@ -2563,7 +2563,7 @@ fn test_monster_medusa_petrification_gaze() {
     let medusa_id = sim.arena.spawn_actor(medusa);
 
     sim.arena.actors[medusa_id].movement = 12;
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
     assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("gaze is reflected") || text.contains("погляд"))));
 
     // Medusa petrified herself and died: she is gone from the level
@@ -3719,7 +3719,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
 
     let mut poly_dropped = false;
     for _ in 0..20 {
-        sim.step_player_action(ActionAst::Wait);
+        sim.step_menu_requested(ActionAst::Wait);
         if sim.hero.polymorph.is_none() {
             poly_dropped = true;
             break;
@@ -4041,7 +4041,7 @@ fn test_petrification_countdown_and_lizard_cure() {
     sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 5 });
 
     // Step wait -> ticks down
-    sim.step_player_action(ActionAst::Wait);
+    sim.step_menu_requested(ActionAst::Wait);
     assert_eq!(
         sim.hero
             .afflictions
@@ -4052,7 +4052,7 @@ fn test_petrification_countdown_and_lizard_cure() {
         4
     );
 
-    sim.step_player_action(ActionAst::Wait);
+    sim.step_menu_requested(ActionAst::Wait);
     assert_eq!(
         sim.hero
             .afflictions
@@ -4149,7 +4149,7 @@ fn test_petrification_fatal_countdown() {
     sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 2 });
 
     // Step wait -> ticks down
-    sim.step_player_action(ActionAst::Wait);
+    sim.step_menu_requested(ActionAst::Wait);
     assert_eq!(
         sim.hero
             .afflictions
@@ -4161,7 +4161,7 @@ fn test_petrification_fatal_countdown() {
     );
 
     // Step wait -> fatal
-    sim.step_player_action(ActionAst::Wait);
+    sim.step_menu_requested(ActionAst::Wait);
 
     // Actor is dead
     assert!(sim.arena.actors.get(sim.player_id).unwrap().is_dead);
@@ -4447,7 +4447,7 @@ fn test_trap_trigger_and_search_reveal() {
 
     // Search -> Trap Revealed (C dosearch0 finds it on !rnl(8))
     for _ in 0..100 {
-        sim.step_player_action(ActionAst::Search);
+        sim.step_menu_requested(ActionAst::Search);
         if sim.level.traps[&trap_coord].state != nethacked_types::TrapState::Hidden {
             break;
         }
@@ -4686,7 +4686,7 @@ fn test_luck_decay_fires_every_300_with_amulet() {
         if sim.scheduler.turn >= 300 {
             break;
         }
-        sim.step_player_action(ActionAst::Wait);
+        sim.step_menu_requested(ActionAst::Wait);
     }
     assert!(sim.scheduler.turn >= 300);
     assert_eq!(

@@ -162,7 +162,7 @@ fn search(w: &mut SimulationWorld, n: usize) -> Vec<GameEvent> {
         if w.game_end().is_some() {
             break;
         }
-        events.extend(w.step_player_action(ActionAst::Search));
+        events.extend(w.step_menu_requested(ActionAst::Search));
     }
     events
 }
@@ -188,7 +188,7 @@ fn strangulation_kills_on_sixth_turn() {
     let got = lines(&events);
     assert_eq!(got.last().unwrap(), "You suffocate.");
     assert!(
-        w.step_player_action(ActionAst::Search).is_empty(),
+        w.step_menu_requested(ActionAst::Search).is_empty(),
         "the end flow ran once"
     );
 }
@@ -217,8 +217,8 @@ fn strangled_survives_a_save() {
         SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap();
     assert!(back.strangled());
     for _ in 0..5 {
-        let a = w.step_player_action(ActionAst::Search);
-        assert_eq!(a, back.step_player_action(ActionAst::Search));
+        let a = w.step_menu_requested(ActionAst::Search);
+        assert_eq!(a, back.step_menu_requested(ActionAst::Search));
     }
     assert_eq!(back.killer_text(), w.killer_text());
     assert!(back.game_end().is_some());

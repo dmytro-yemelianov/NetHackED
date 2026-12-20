@@ -133,6 +133,16 @@ impl AgentSession {
         Ok(self.get_observation())
     }
 
+    /// [`Self::step`] after C's `m` prefix: a search or a rest next to a
+    /// monster is forced (do.c `cmd_safety_prevention`).
+    pub fn step_menu_requested(&mut self, action: ActionAst) -> Result<GameObservation, String> {
+        let events = self.world.step_menu_requested(action);
+        self.set_last_events(events);
+        let lines = step_messages(&self.last_events, self.world.player_id, self.world.locale);
+        self.remember_lines(&lines);
+        Ok(self.get_observation())
+    }
+
     /// Step the world once; return the step's lines, also kept in the ring.
     pub(crate) fn advance(&mut self, action: ActionAst) -> Vec<String> {
         let lines = self.step_lines(action);

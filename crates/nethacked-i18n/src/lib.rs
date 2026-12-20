@@ -49,7 +49,7 @@ pub use monster_lines::{Escape, Healed, MuseSound};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
-pub use monster_lines::{Lapidify, RiderRise};
+pub use monster_lines::{Lapidify, RiderRise, SafeCmd};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

@@ -106,7 +106,7 @@ pub(crate) fn attacker(
 }
 
 pub(crate) fn wait(w: &mut SimulationWorld) -> Vec<String> {
-    lines(&w.step_player_action(ActionAst::Wait))
+    lines(&w.step_menu_requested(ActionAst::Wait))
 }
 
 fn reload(w: &SimulationWorld) -> SimulationWorld {

@@ -327,7 +327,7 @@ fn free_action_resists_paralysis() {
         let mut log = Vec::new();
         let mut helpless = false;
         for _ in 0..200 {
-            log.extend(lines(&w.step_player_action(ActionAst::Wait)));
+            log.extend(lines(&w.step_menu_requested(ActionAst::Wait)));
             helpless |= w.hero.afflictions.transient.helpless > 0;
             set_hp(&mut w, 5000, 5000);
         }
@@ -454,10 +454,10 @@ fn ring_regeneration_rest_replays_the_trace() {
     oracle::hero_from_header(&mut w, &t);
     put_on(&mut w, K::RIN_REGENERATION, 0, WornMask::W_RINGR);
     w.attach_tape(oracle::draws(&t));
-    let mut events = w.step_player_action(ActionAst::Search);
+    let mut events = w.step_menu_requested(ActionAst::Search);
     for count in counts(&t) {
         w.moveloop.multi = count;
-        events.extend(w.step_player_action(ActionAst::Search));
+        events.extend(w.step_menu_requested(ActionAst::Search));
     }
     assert_eq!(w.tape_left(), 0, "C draws Rust did not make");
     let p = &w.arena.actors[w.player_id];

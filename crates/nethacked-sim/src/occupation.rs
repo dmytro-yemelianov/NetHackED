@@ -3,9 +3,11 @@
 //! that takes several turns (a meal, a counted search or rest) runs inside
 //! one step, a hero's move at a time, until it ends or is interrupted.
 
-use nethacked_arena::{ActorId, ActorRecord};
+use nethacked_arena::{ActorId, ActorRecord, MApType};
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
-use nethacked_i18n::Messages;
+use nethacked_data::mondata::is_hider;
+use nethacked_data::Prop;
+use nethacked_i18n::{Messages, SafeCmd};
 use nethacked_types::AttackType;
 use serde::{Deserialize, Serialize};
 
@@ -54,8 +56,9 @@ impl SimulationWorld {
     }
 
     /// C `monster_nearby`: a hostile monster that can attack (any monster
-    /// when hallucinating), next to the hero, not scared by her square and
-    /// seen or sensed. Mimics, hiders and helpless monsters are not modelled.
+    /// when hallucinating), next to the hero, not posing as furniture or an
+    /// object, not hiding, not helpless, not scared by her square and seen
+    /// or sensed.
     // C: hack.c monster_nearby
     pub fn monster_nearby(&self) -> bool {
         let Some(hero) = self.arena.actors.get(self.player_id) else {
@@ -73,7 +76,10 @@ impl SimulationWorld {
                 && !m.is_dead
                 && m.hp > 0
                 && dx.max(dy) == 1
+                && !matches!(m.mon.m_ap_type, MApType::Furniture | MApType::Object)
                 && (hallu || (!m.is_peaceful && !m.is_tame && !self.noattacks(m)))
+                && !(m.mon.mundetected && self.ruleset.monster_for_actor(m).is_some_and(is_hider))
+                && !m.mon.msleeping && m.mon.mcanmove // !helpless(mtmp)
                 && !self.elbereth_scares(m, engraving)
                 && spotted.contains(&id)
         })
@@ -87,6 +93,59 @@ impl SimulationWorld {
                 .iter()
                 .all(|a| matches!(a.at, AttackType::Passive | AttackType::Boom))
         })
+    }
+
+    /// C `danger_uprops`: stoned, slimed, strangled or sick.
+    // C: do.c danger_uprops
+    fn danger_uprops(&self) -> bool {
+        let sick = self.uprop(Prop::Sick).intrinsic != 0;
+        self.stoned_left() != 0 || self.slimed_left() != 0 || self.strangled() || sick
+    }
+
+    /// C `cmd_safety_prevention` with `flags.safe_wait` and
+    /// `iflags.cmdassist` on, their defaults: a command neither forced by
+    /// the `m` prefix (`menu_requested`) nor counted is refused while a
+    /// monster that may hit stands next to the hero or a deadly illness
+    /// runs. The line is a `Norep`; the refused command takes no time.
+    // C: do.c cmd_safety_prevention
+    pub(crate) fn cmd_safety_prevention(
+        &mut self,
+        cmd: SafeCmd,
+        menu_requested: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if menu_requested || self.moveloop.multi != 0 {
+            return false;
+        }
+        let line = if self.monster_nearby() {
+            Messages::safety_monster_nearby(cmd, self.locale)
+        } else if self.danger_uprops() {
+            Messages::safety_danger(cmd, self.locale)
+        } else {
+            return false;
+        };
+        self.norep(events, line);
+        true
+    }
+
+    /// The first lines of C `dosearch` and `donull`: `cmd_safety_prevention`
+    /// refuses the search or the rest. A helpless hero reads no command, so
+    /// the turns she waits out are not refused.
+    // C: detect.c dosearch; do.c donull
+    pub(crate) fn refuses_unsafe(
+        &mut self,
+        action: &ActionAst,
+        menu_requested: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let cmd = match action {
+            ActionAst::Search => SafeCmd::Search,
+            ActionAst::Wait => SafeCmd::Wait,
+            _ => return false,
+        };
+        self.hero_in_play()
+            && !self.hero_helpless()
+            && self.cmd_safety_prevention(cmd, menu_requested, events)
     }
 
     /// C `parse` and `rhack` for the step's command: a count loses one

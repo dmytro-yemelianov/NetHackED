@@ -175,7 +175,7 @@ fn a_breath_is_an_effect_with_c_symbols_and_colours() {
     .unwrap();
     let mut rays = Vec::new();
     for _ in 0..60 {
-        s.step(ActionAst::Wait).unwrap();
+        s.step_menu_requested(ActionAst::Wait).unwrap();
         rays = s.effects();
         if !rays.is_empty() {
             break;
@@ -226,4 +226,40 @@ fn a_gas_spore_blast_is_an_effect_drawn_once() {
     assert_eq!(fx[0].squares(), &squares[..]);
     // F185: a redraw without a step draws none (tmp_at, DISP_END)
     assert!(s.effects().is_empty());
+}
+
+// C: do.c cmd_safety_prevention, donull; detect.c dosearch (F189)
+#[test]
+fn a_search_or_rest_next_to_a_hostile_is_refused_unless_forced() {
+    use nethacked_agent::{Command, Reply};
+    let mut s = dev();
+    stage(
+        &mut s,
+        json!({"monsters":[{"name":"jackal","dx":1,"dy":0}],"hp":500}),
+    )
+    .unwrap();
+    let turn = s.world().scheduler.turn;
+    let Reply::Done { messages, .. } = s.command(Command::Search, &[]) else {
+        panic!("search");
+    };
+    assert_eq!(
+        messages,
+        ["You already found a monster.  Use 'm' prefix to force another search."]
+    );
+    // a Norep: the same refusal again says nothing
+    let Reply::Done { messages, .. } = s.command(Command::Search, &[]) else {
+        panic!("search");
+    };
+    assert!(messages.is_empty(), "{messages:?}");
+    let Reply::Done { messages, .. } = s.command(Command::Wait, &[]) else {
+        panic!("wait");
+    };
+    assert_eq!(
+        messages,
+        ["Are you waiting to get hit?  Use 'm' prefix to force a no-op (to rest)."]
+    );
+    assert_eq!(s.world().scheduler.turn, turn);
+    // `m s`: forced, the search takes its turn
+    s.step_menu_requested(ActionAst::Search).unwrap();
+    assert!(s.world().scheduler.turn > turn || s.world().game_end().is_some());
 }
