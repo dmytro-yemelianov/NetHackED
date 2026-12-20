@@ -10,18 +10,20 @@ use nethacked_i18n::grammar::an;
 use nethacked_i18n::monnam::{a_monnam, x_monnam, Article, AUGMENT_IT, EXACT_NAME};
 use nethacked_i18n::monnam::{SUPPRESS_NAME, SUPPRESS_SADDLE};
 use nethacked_i18n::{Messages, MonGender};
-use nethacked_types::{Coord, DoorState, Tile};
+use nethacked_types::{Coord, DoorState, Tile, TrapState, TrapType};
 
 use super::flight::{closed_door, isok, zap_pos};
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::helpless::MultiReason;
 use crate::helpless::NoMoveMsg;
+use crate::memory::trapname;
 use crate::mon_types::MTrap;
 use crate::mon_types::MmFlags;
 use crate::monmove::carry::WT_TOOMUCH_DIAGONAL;
 use crate::monmove::flags::nodiag;
 use crate::mtrap::mintrapflags::FORCEBUNGLE;
+use crate::mtravel::is_pit;
 use crate::uhitm::Shown;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
@@ -157,10 +159,36 @@ impl SimulationWorld {
         self.place_steed_with_hero();
         self.vision_recalc();
         // not modelled: switch_terrain (M7), check_special_room (M5c); water
-        // and lava on the path, drown and "You move over %s." (M6); the traps
-        // on the path, dotrap() and "You pass right over %s." (M6)
+        // and lava on the path, drown and "You move over %s." (M6)
+        if let Some(ret) = self.hurtle_trap(at, range, events) {
+            return ret;
+        }
         *range = (*range - 1).max(0); // make sure our range never goes negative
         true
+    }
+
+    /// `hurtle_step`'s trap on the path (dothrow.c:944-966), never stopping
+    /// short: `Some` of its return when the trap ends the step. The
+    /// engine's traps have no magic portal, vibrating square, hole or trap
+    /// door (M6).
+    fn hurtle_trap(&mut self, at: Coord, range: &mut i32, ev: &mut Vec<GameEvent>) -> Option<bool> {
+        let ttyp = self.trap_at(at)?;
+        if ttyp == TrapType::Fire {
+            // not modelled: dotrap(ttmp, NO_TRAP_FLAGS), trap.c (M6)
+        } else if is_pit(ttyp) && self.sokoban_rules() {
+            // air currents overcome the recoil in Sokoban
+            // not modelled: dotrap(ttmp, NO_TRAP_FLAGS), trap.c (M6)
+            *range = 0;
+            return Some(true);
+        } else {
+            // a pit of the map, with no trap record, is in plain sight
+            let seen = self.level.traps.get(&at);
+            if seen.is_none_or(|t| t.state == TrapState::Revealed) {
+                let name = trapname(ttyp);
+                say(ev, &Messages::pass_right_over(name, self.locale));
+            }
+        }
+        None
     }
 
     /// Whether the hero's diagonal step `u` -> `at` goes between two rocks
@@ -220,7 +248,8 @@ impl SimulationWorld {
             return Some("touching the edge of the universe");
         }
         if diagonal && self.hero_squeezes(u, at) {
-            let too_much = i64::from(self.hero_carried_weight()) > WT_TOOMUCH_DIAGONAL;
+            let pack = self.inv_weight() + i64::from(self.hero_weight_capacity());
+            let too_much = pack > WT_TOOMUCH_DIAGONAL;
             if self.youmonst_data().is_some_and(bigmonst) || too_much {
                 say(events, Messages::wedged_in_crevice(too_much, self.locale));
                 return Some("wedging into a narrow crevice");

@@ -6,7 +6,3 @@ crates/nethacked-sim/src/actions/wand/effects.rs | kill_alignment | distant_thun
 crates/nethacked-sim/src/music.rs | ready_for_battle | you_hear_battle_gear  # C: music.c:182-184 tests !Deaf and says a Norep of a literal "You hear", no You_hear and no dream form
 crates/nethacked-sim/src/owner_persistence/runtime/movement_actions.rs | execute_move | shopkeeper_shout  # T16 (owner runtime); M5c (shops): the line is in no C file
 crates/nethacked-sim/src/owner_persistence/runtime/services.rs | on_actor_killed | distant_thunder  # T16 (owner runtime); the hero world's is mdeath/xkilled.rs kill_alignment
-crates/nethacked-sim/src/mhitm_ad/touch/curs.rs | mhitm_ad_curs | curse_line  # found by K4 (GR12-13): curse_line's arm 1 is You_hear (uhitm.c:3046), the site tests deaf() but not unaware(); the orchestrator names an owner
-crates/nethacked-sim/src/mhitm_ad/touch/curs.rs | curs_hero | curse_line  # found by K4 (GR12-13): curse_line's arm 1 is You_hear (uhitm.c:3046), the site tests deaf() but not unaware(); the orchestrator names an owner
-crates/nethacked-sim/src/mhitm_ad/touch/curs.rs | curs_mhitm | curse_line  # found by K4 (GR12-13): curse_line's arm 1 is You_hear (uhitm.c:3046), the site tests deaf() but not unaware(); the orchestrator names an owner
-crates/nethacked-sim/src/mhitm_ad/touch/curs.rs | clay_golem_destroyed | curse_line  # found by K4 (GR12-13): curse_line's arm 1 is You_hear (uhitm.c:3046), the site tests deaf() but not unaware(); the orchestrator names an owner

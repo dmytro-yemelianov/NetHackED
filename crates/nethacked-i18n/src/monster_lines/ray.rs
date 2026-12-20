@@ -348,6 +348,25 @@ impl Messages {
         }
     }
 
+    /// C `zap_over_floor` (zap.c:5405): "Your bolt reveals a secret door."
+    pub fn ray_reveals_secret_door(yourzap: bool, zapverb: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let whose = if yourzap { "Your" } else { "The" };
+                format!("{whose} {zapverb} reveals a secret door.")
+            }
+            Locale::Uk => {
+                let (yours, the) = match zapverb {
+                    "bolt" => ("Ваш заряд", "Заряд"),
+                    "spell" => ("Ваше закляття", "Закляття"),
+                    _ => ("Ваш подих", "Подих"),
+                };
+                let who = if yourzap { yours } else { the };
+                format!("{who} відкриває таємні двері.")
+            }
+        }
+    }
+
     /// C `zap_over_floor` (zap.c:5457): an exploding wand's blast at a door.
     pub fn door_remains_intact(locale: Locale) -> &'static str {
         match locale {

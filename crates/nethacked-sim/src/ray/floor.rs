@@ -5,7 +5,7 @@ use nethacked_arena::ItemId;
 use nethacked_data::attack_tables::{zaptype, ZT_FIRE};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, ItemClass};
+use nethacked_types::{BranchId, Coord, ItemClass, Tile};
 
 use super::{zt_breath, zt_spell};
 use crate::events::GameEvent;
@@ -23,8 +23,7 @@ impl SimulationWorld {
     // that melts (melt_ice), a pool that boils into a pit (maketrap(), then
     // dotrap() or mintrap()), water or lava that freezes (bury_objs, then
     // start_melt_ice_timeout), a fountain, iron bars, the clouds of steam
-    // and of poison gas (create_gas_cloud); a secret door that it shows,
-    // and a door that it breaks (M6)
+    // and of poison gas (create_gas_cloud); a door that it breaks (M6)
     // C: zap.c zap_over_floor
     pub(crate) fn zap_over_floor(
         &mut self,
@@ -50,6 +49,7 @@ impl SimulationWorld {
             Some(K::POT_OIL | K::SCR_FIRE) => exploding = None, // "the blast"
             _ => {}
         }
+        self.ray_meets_sdoor(at, (see_it, yourzap, zapverb), events);
         if closed_door(self.level.get_tile(at)) {
             rangemod = -1000;
             self.ray_meets_door(
@@ -77,6 +77,26 @@ impl SimulationWorld {
             }
         }
         rangemod
+    }
+
+    /// `zap_over_floor`'s secret door (zap.c:5396-5408): it is revealed,
+    /// converted into a regular door.
+    fn ray_meets_sdoor(
+        &mut self,
+        at: Coord,
+        (see_it, yourzap, zapverb): (bool, bool, &str),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let Tile::SecretDoor { locked } = *self.level.get_tile(at) else {
+            return;
+        };
+        self.cvt_sdoor_to_door(at, locked);
+        if see_it {
+            let line = Messages::ray_reveals_secret_door(yourzap, zapverb, self.locale);
+            say(events, &line);
+        } else if self.current_branch == BranchId::RogueLevel {
+            self.draft_message(false, events); // "You feel a draft." (open doorway)
+        }
     }
 
     /// `zap_over_floor`'s closed door (zap.c:5409-5476): fire, frost,

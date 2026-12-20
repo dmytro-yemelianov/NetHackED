@@ -26,7 +26,8 @@ impl SimulationWorld {
         }
     }
 
-    /// The slot's `_off` (C `armoroff`, `do_takeoff`, `remove_worn_item`).
+    /// The slot's `_off`, as C's `armoroff`, `do_takeoff` and
+    /// `remove_worn_item` choose it: a helper of theirs, no port.
     pub(crate) fn slot_off(&mut self, slot: ArmorSlot, events: &mut Vec<GameEvent>) {
         match slot {
             ArmorSlot::Suit => self.armor_off(events),

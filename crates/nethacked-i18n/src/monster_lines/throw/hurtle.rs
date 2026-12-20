@@ -92,6 +92,15 @@ impl Messages {
         )
     }
 
+    /// C `hurtle_step` (dothrow.c:964): "You pass right over a <trap>."
+    /// with `trapname(ttyp, FALSE)`.
+    pub fn pass_right_over(trap: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You pass right over {}.", an(trap)),
+            Locale::Uk => format!("Ви пролітаєте прямо над пасткою: {trap}."),
+        }
+    }
+
     /// C `hurtle_step` (dothrow.c:931, 934): over a moat, a pool or lava.
     pub fn move_over(what: &str, lava: bool, locale: Locale) -> String {
         match (locale, lava) {

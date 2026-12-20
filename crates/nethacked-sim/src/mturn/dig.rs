@@ -114,7 +114,7 @@ impl SimulationWorld {
     /// C `cvt_sdoor_to_door(lev)`: a secret door becomes a closed door, or a
     /// doorway on the Rogue level.
     // C: detect.c cvt_sdoor_to_door
-    fn cvt_sdoor_to_door(&mut self, at: Coord, locked: bool) {
+    pub(crate) fn cvt_sdoor_to_door(&mut self, at: Coord, locked: bool) {
         let state = match (self.current_branch == BranchId::RogueLevel, locked) {
             (true, _) => DoorState::NoDoor,
             (false, true) => DoorState::Locked,

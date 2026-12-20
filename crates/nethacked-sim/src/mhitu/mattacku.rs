@@ -62,8 +62,9 @@ impl SimulationWorld {
         }
         // not modelled: u.usteed, riding (M7)
         // not modelled: u.uundetected and a hero posing as an object or a
-        // monster, which the attack finds out: its place_monster, killed(),
-        // set_ustuck and unmul() (M7)
+        // monster, which the attack finds out: the ceiling hider's fall and
+        // its `enexto` (mhitu.c:565, :590), place_monster, killed(),
+        // set_ustuck and unmul() (M7, polymorph)
         let tmp = self.mattacku_tohit(mon);
         if self.mattacku_summons(mon, v, events) {
             return false;

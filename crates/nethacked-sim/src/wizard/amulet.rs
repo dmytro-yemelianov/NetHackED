@@ -32,8 +32,9 @@ impl SimulationWorld {
     /// C `amulet()`: once a turn while the hero has the Amulet. Worn or
     /// wielded, it feels a magic portal one time in 15; a sleeping Wizard
     /// wakes one time in 40, and one not next to her lets her know.
-    // not modelled: the magic portal it feels (wizard.c:74-86, "%s hot!",
-    // "%s very warm.", "%s warm."): the engine's traps have none (M6)
+    // not modelled: the magic portal it feels (wizard.c:74-86, `Tobjnam`'s
+    // "%s hot!", "%s very warm.", "%s warm."): the engine's traps have none
+    // (M6)
     // C: wizard.c amulet
     pub fn amulet(&mut self, events: &mut Vec<GameEvent>) {
         let yendor = |w: &Self, o: Option<ItemId>| w.otyp(o) == Some(K::AMULET_OF_YENDOR);

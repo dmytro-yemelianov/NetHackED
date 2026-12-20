@@ -310,7 +310,7 @@ impl SimulationWorld {
 
     /// C `inv_weight()`: the pack's weight less the carrying capacity.
     // C: hack.c inv_weight
-    fn inv_weight(&self) -> i64 {
+    pub(crate) fn inv_weight(&self) -> i64 {
         i64::from(self.hero_carried_weight()) - i64::from(self.hero_weight_capacity())
     }
 
