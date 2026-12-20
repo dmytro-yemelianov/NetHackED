@@ -801,39 +801,6 @@ fn polymorph_after_zap(
     }
 }
 
-/// [`backfire_working`] over the World's disjoint fields (the legacy caller).
-fn backfire_world(
-    world: &mut SimulationWorld,
-    backfire: wand::Backfire,
-    events: &mut Vec<GameEvent>,
-) -> Result<BackfireEnd, BackfireError> {
-    let explodes = world.suddenly_explodes(backfire.wand);
-    backfire_working(
-        backfire,
-        Some(explodes),
-        world.player_id,
-        (world.load(), world.half_physical_damage()),
-        &world.ruleset,
-        world.locale,
-        &mut world.arena.items,
-        &mut crate::item_lifetime::WornRefs {
-            worn: &mut world.worn,
-            props: &mut world.hero_props,
-            wizard: world.role_id == Some(nethacked_data::RoleId::Wizard),
-        },
-        &mut world.object_timers,
-        &mut world.billing,
-        &mut world.unpaid_items,
-        stored_billing(&world.stored_levels),
-        &mut world.arena.actors,
-        &mut world.hero,
-        &mut world.progress,
-        &mut world.scheduler,
-        &mut world.rng,
-        events,
-    )
-}
-
 pub(super) fn zap(
     world: &mut SimulationWorld,
     selection: wand::Selection,
@@ -891,6 +858,9 @@ pub(super) fn turn_to_dust(world: &mut SimulationWorld, wand: ItemId, events: &m
         });
     }
 }
+
+mod backfire_tail;
+use backfire_tail::backfire_world;
 
 #[cfg(test)]
 mod b1_pre_tests;
