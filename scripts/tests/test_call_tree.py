@@ -191,6 +191,12 @@ class CallTreeTest(unittest.TestCase):
         self.r.marked_by[next(iter(self.r.ports[("a.c", "attack")]))]["sting"].add("M7")
         self.assertEqual(self.t.open_calls(), [])           # a live owner excuses it
 
+    def test_part_of_makes_the_call(self):
+        names = lambda: {g[1] for g, *_ in self.t.missing_calls(("a.c", "attack"))}
+        self.assertIn("sting", names())  # ported, never reached
+        self.r.parts[("a.c", "sting")] = {next(i for i, f in enumerate(self.r.fns) if f["name"] == "helper")}
+        self.assertNotIn("sting", {g[1] for g, *_ in self.t.missing_calls(("a.c", "attack"))})
+
     def test_unowned(self):
         self.t.ms["b.c"] = "done"
         self.assertIsNone(self.t.owner(("b.c", "deep")))
@@ -262,6 +268,17 @@ class K4Test(unittest.TestCase):
         self.assertTrue(r.ports[("a.c", "hit")])        # a `#[cfg(test)] use` marks nothing after it
         self.assertNotIn("helper_t", r.by_name)         # a test fn is no hop of reaches()
         self.assertIn("render", r.by_name)
+
+    def test_part_of_tag_reaches_but_ports_nothing(self):
+        text = "// C: part of `hit` (a.c)\nfn view() {}\n\nfn root() { view(); }\n"
+        def item(name, start, calls):
+            return {"file": "x/src/lib.rs", "name": name, "owner": None, "start": start, "sig": start,
+                    "end": start, "test": False, "calls": calls}
+        r = self.rust(text, [item("view", 2, []), item("root", 4, ["view"])], [fn("hit", 1, 1, [])])
+        self.assertFalse(r.ports.get(("a.c", "hit")))              # no port
+        self.assertEqual(len(r.parts[("a.c", "hit")]), 1)          # a share of one
+        root = {i for i, f in enumerate(r.fns) if f["name"] == "root"}
+        self.assertTrue(r.reaches(root, r.parts[("a.c", "hit")]))
 
     def test_src_file_name_decides_nothing(self):
         text = "// C: a.c hit\nfn real_port() {}\n"

@@ -52,6 +52,7 @@ LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS) | ERROR_PATHS  # how C draws, prints 
 MARKER_RE = re.compile(r"not (?:modell?ed|ported)", re.I)
 OWNER_RE = re.compile(r"\b(M5b card [A-Z]+\d+|card [A-Z]+\d+|M5c|M6|M7|M8|F\d+|T\d+|GR\d+-\d+|[A-Z]\d+)\b")
 TAG_LIST = re.compile(r"(?:,\s*|\s+and\s+)([A-Za-z_]\w*)")  # the next name of a tag's list
+PART_RE = re.compile(r"\bC:\s*part of\b(.*)")  # `// C: part of `x_monnam` (do_name.c)`: no port, a share of one
 CITE_DOC = re.compile(r"\bC:?[ \t]+`([A-Za-z_]\w*)")  # C `savelife(how)` (end.c)
 # the text, the frontends and the save format cite C too, but port none of its mechanics
 NOT_PORTS = ("nethacked-i18n/", "nethacked-tui/", "nethacked-wasm/", "nethacked-py/", "nethacked-agent/",
@@ -282,6 +283,7 @@ class Rust:
         self.by_name = defaultdict(list)
         self.tags = defaultdict(set)      # rust fn index -> C keys it ports
         self.ports = defaultdict(set)     # C key -> rust fn indices (non-test)
+        self.parts = defaultdict(set)     # C key -> rust fn indices tagged `part of` it: they reach it, port nothing
         self.tests = defaultdict(set)     # C key -> test fn indices
         self.markers = defaultdict(list)  # C key -> [(rust fn index or None, owner or None, rel:line)]
         self.marked_in = defaultdict(set)  # rust fn index -> C names its markers name
@@ -328,6 +330,16 @@ class Rust:
                         cands = c.by_name.get(m.group(1), [])
                         pick = [g for g in cands if g["file"] in files] or [g for g in cands if not g["static"]] or cands
                         keys |= {(g["file"], g["name"]) for g in pick}
+                    pm = PART_RE.search(text)
+                    if pm and not MARKER_RE.search(text):
+                        if not test and not text_only:
+                            hint = set(re.findall(r"([A-Za-z0-9_]+\.c)\b", pm.group(1)))
+                            for n in re.findall(r"`([A-Za-z_]\w*)", pm.group(1)):
+                                cands = c.by_name.get(n, [])
+                                pick = [g for g in cands if g["file"] in hint] or [g for g in cands if not g["static"]] or cands
+                                for g in pick:
+                                    self.parts[(g["file"], g["name"])].add(i)
+                        continue
                     if MARKER_RE.search(text):
                         own = OWNER_RE.search(text)
                         self.marker_texts[i].append((text, own.group(1) if own else None))
@@ -519,12 +531,13 @@ class Tree:
             targets = self.r.ports.get(g)
             if not targets:
                 continue  # unported: the closure lists it
+            targets = set(targets) | self.r.parts.get(g, set())  # a fn tagged `part of` g makes the call too
             if self.c.text(g):
                 # the engine builds a name or a phrase its own way: `Monnam` is made when its
                 # Rust reaches the port of `x_monnam`, which `Monnam` comes down to
                 targets = set(targets)
                 for h in self.text_below(g):
-                    targets |= self.r.ports.get(h, set())
+                    targets |= self.r.ports.get(h, set()) | self.r.parts.get(h, set())
             if starts & targets or self.r.reaches(starts, targets):
                 continue
             excused = any(self.live(o) for i in starts for o in self.r.marked_by[i].get(g[1], ())) \

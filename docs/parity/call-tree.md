@@ -10,18 +10,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1352 | 713 | 639 | 21,373 | 208 | 263 |
-| M5b | 346 | 302 | 44 | 2,346 | 36 | 73 |
+| done | 1352 | 713 | 639 | 21,373 | 205 | 261 |
+| M5b | 346 | 302 | 44 | 2,346 | 32 | 73 |
 | M5c | 202 | 21 | 181 | 7,025 | 15 | 17 |
 | M6 | 738 | 88 | 650 | 25,652 | 73 | 96 |
-| M7 | 990 | 322 | 668 | 29,174 | 317 | 177 |
+| M7 | 990 | 322 | 668 | 29,174 | 318 | 177 |
 | M8 | 262 | 21 | 241 | 10,354 | 14 | 20 |
 | ui | 1185 | 45 | 1140 | 33,081 | 6 | 28 |
-| **all** | 5075 | 1512 | 3563 | 129,005 | 669 | 674 |
+| **all** | 5075 | 1512 | 3563 | 129,005 | 663 | 672 |
 
 ## The plan's tree (M5b)
 
-329 functions on the cards' **Ports** lines, 323 ported; 92 calls their Rust does not make and no marker excuses (21 observable, the rest silent; silent ones in italics); 134 unported functions they reach (5,081 C lines), 0 of them without an owner.
+329 functions on the cards' **Ports** lines, 323 ported; 88 calls their Rust does not make and no marker excuses (17 observable, the rest silent; silent ones in italics); 134 unported functions they reach (5,081 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -198,13 +198,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### H1
 
-17 ports, 17 ported, 11 missing calls, 12 unported functions reached.
+17 ports, 17 ported, 9 missing calls, 12 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | mhitu.c `getmattk` | *`is_art`* |
 | mhitu.c `hitmu` | *`minuhpmax`*, *`is_quest_artifact`* |
-| mhitu.c `mattacku` | `Monnam`, `mon_nam`, `enexto`, *`is_art`*, *`dmgtype_fromattack`*, *`sticks`* |
+| mhitu.c `mattacku` | `enexto`, *`is_art`*, *`dmgtype_fromattack`*, *`sticks`* |
 | uhitm.c `mhitm_ad_phys` | *`Mgender`*, *`sticks`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -268,13 +268,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### M1
 
-24 ports, 22 ported, 18 missing calls, 28 unported functions reached.
+24 ports, 22 ported, 16 missing calls, 28 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | dothrow.c `hurtle_step` | `weight_cap`, `trapname`, *`is_lava`*, *`is_pool`*, *`sobj_at`*, *`t_at`* |
 | mthrowu.c `monshoot` | `singular` |
-| mthrowu.c `ohitmon` | `Monnam`, `mon_nam` |
 | mthrowu.c `return_from_mtoss` | *`isok`*, *`is_lava`*, *`is_pool`*, *`is_flammable`* |
 | mthrowu.c `thrwmm` | *`is_art`* |
 | mthrowu.c `thrwmu` | *`is_art`* |
@@ -724,7 +723,7 @@ Silent calls are in italics.
 | mhitu.c `getmattk` | *`is_art`* |
 | mhitu.c `gulpmu` | *`incr_itimeout`* |
 | mhitu.c `hitmu` | *`is_quest_artifact`*, *`minuhpmax`* |
-| mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`is_art`*, *`sticks`*, `Monnam`, `enexto`, `mon_nam` |
+| mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`is_art`*, *`sticks`*, `enexto` |
 | mklev.c `clear_level_structures` | *`In_hell`* |
 | mklev.c `fill_ordinary_room` | *`depth`*, *`level_difficulty`*, *`occupied`*, `add_to_container`, `maketrap`, `mkcorpstat`, `mksobj_at` |
 | mklev.c `makelevel` | *`In_hell`*, *`clear_level_structures`*, *`depth`* |
@@ -749,7 +748,7 @@ Silent calls are in italics.
 | mon.c `corpse_chance` | *`Mgender`* |
 | mon.c `dead_species` | *`big_to_little`* |
 | mon.c `hideunder` | *`is_pool_or_lava`* |
-| mon.c `m_consume_obj` | *`Resists_Elem`*, *`dmgtype`*, `Monnam`, `explode`, `mon_to_stone`, `monstone` |
+| mon.c `m_consume_obj` | *`dmgtype`*, `explode` |
 | mon.c `m_into_limbo` | *`ledger_no`* |
 | mon.c `m_poisongas_ok` | *`attacktype_fordmg`* |
 | mon.c `m_respond` | *`um_dist`* |
@@ -805,7 +804,6 @@ Silent calls are in italics.
 | mthrowu.c `blocking_terrain` | *`isok`* |
 | mthrowu.c `breathwep_name` | `rnd_hallublast` |
 | mthrowu.c `monshoot` | `singular` |
-| mthrowu.c `ohitmon` | `Monnam`, `mon_nam` |
 | mthrowu.c `return_from_mtoss` | *`is_flammable`*, *`is_lava`*, *`is_pool`*, *`isok`* |
 | mthrowu.c `thrwmm` | *`is_art`* |
 | mthrowu.c `thrwmu` | *`is_art`* |
@@ -963,7 +961,6 @@ Silent calls are in italics.
 | uhitm.c `mhitm_ad_wrap` | *`sticks`* |
 | uhitm.c `mhitm_knockback` | *`which_armor`* |
 | uhitm.c `that_is_a_mimic` | *`dealloc_obj`* |
-| vision.c `block_point` | *`does_block`* |
 | vision.c `vision_recalc` | *`is_pool`*, *`isok`*, `notice_all_mons` |
 | vision.c `vision_reset` | *`does_block`* |
 | weapon.c `abon` | *`adj_lev`* |
@@ -987,7 +984,7 @@ Silent calls are in italics.
 | worn.c `setworn` | *`is_art`* |
 | worn.c `update_mon_extrinsics` | *`is_art`* |
 | zap.c `bhit` | *`In_hell`*, *`is_pool_or_lava`*, *`sobj_at`*, *`t_at`*, `doorlock`, `test_move` |
-| zap.c `bhitm` | *`adjalign`*, *`find_mac`*, *`m_is_steadfast`*, *`resists_drli`*, *`which_armor`*, `abuse_dog`, `healmon`, `killed`, `mcureblindness`, `mdrop_obj`, `mhurtle`, `miss`, `mon_set_minvis`, `monflee`, `monhp_per_lvl`, `newexplevel`, `seemimic`, `set_mimic_sym`, `sleep_monst`, `slept_monst`, `that_is_a_mimic`, `u_teleport_mon` |
+| zap.c `bhitm` | *`adjalign`*, *`find_mac`*, *`m_is_steadfast`*, *`resists_drli`*, *`which_armor`*, `abuse_dog`, `healmon`, `killed`, `mcureblindness`, `mdrop_obj`, `mhurtle`, `miss`, `mon_set_minvis`, `monflee`, `monhp_per_lvl`, `newcham`, `newexplevel`, `seemimic`, `set_mimic_sym`, `sleep_monst`, `slept_monst`, `that_is_a_mimic`, `u_teleport_mon` |
 | zap.c `bhito` | *`get_obj_location`*, *`set_cknown_lknown`*, `Monnam`, `Tobjnam`, `cxname_singular`, `drain_item`, `exercise`, `fracture_rock`, `hero_breaks`, `hideunder`, `learnwand`, `maybe_unhide_at`, `observe_object`, `revive`, `xname` |
 | zap.c `boomhit` | *`In_hell`*, `throwit_mon_hit`, `wake_nearto` |
 | zap.c `flash_str` | `rnd_hallublast` |
