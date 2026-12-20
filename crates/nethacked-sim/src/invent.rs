@@ -17,6 +17,7 @@ pub use show::{invletter_value, InvRow, InvView};
 pub use sortloot::SortLoot;
 
 use nethacked_arena::{sort_invent, ItemId};
+use nethacked_data::ItemKindId;
 
 use crate::world::SimulationWorld;
 
@@ -30,5 +31,14 @@ impl SimulationWorld {
         let mut ids = self.arena.items_carried_by(self.player_id);
         sort_invent(&self.arena.items, &mut ids);
         ids
+    }
+
+    /// C `carrying(type)`: the first object of `otyp` in the hero's pack,
+    /// not inside a container.
+    // C: invent.c carrying
+    pub(crate) fn carrying(&self, otyp: ItemKindId) -> Option<ItemId> {
+        self.invent()
+            .into_iter()
+            .find(|&o| self.otyp(o) == Some(otyp))
     }
 }

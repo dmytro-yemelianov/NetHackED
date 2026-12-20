@@ -301,7 +301,8 @@ impl SimulationWorld {
             }
             // not modelled: update_inventory, frontends draw every step
         }
-        // not modelled: the steed's saddle, rn2(4) (riding, M7)
+        // not modelled: the steed's saddle, rn2(4) and
+        // `which_armor(u.usteed, W_SADDLE)` (riding, M7)
     }
 
     /// C `death_inflicted_by(outbuf, deathreason, mtmp)` (mcastu.c:358):

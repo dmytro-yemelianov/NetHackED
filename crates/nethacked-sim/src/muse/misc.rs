@@ -217,7 +217,11 @@ impl SimulationWorld {
         self.mquaffmsg(mon, obj, events);
         if self.arena.items[obj].buc == Buc::Cursed {
             let view = self.monster_view(mon);
-            let above = self.mon_level_above();
+            let tolevel = self
+                .can_rise_up()
+                .then(|| self.get_level(self.cur_depth() - 1));
+            // insurance against future changes...
+            let above = tolevel.filter(|&to| to != (self.current_branch, self.depth));
             if vismon {
                 let line = match above {
                     Some(_) => {
@@ -250,20 +254,22 @@ impl SimulationWorld {
         2
     }
 
-    /// C `Can_rise_up(mx, my, &u.uz)` and `get_level(depth - 1)`: the level
-    /// above, for a cursed potion of gain level; none from the top of the
-    /// Dungeons, Sokoban or the endgame.
+    /// C `Can_rise_up(mx, my, &u.uz)`: a cursed potion of gain level lifts
+    /// through the ceiling, but not from the endgame or Sokoban; from the
+    /// first level of a dungeon only of one that stairs up leave (the Mines,
+    /// Gehennom), not the top of the Dungeons.
     // C: dungeon.c Can_rise_up
-    // not modelled: the top of the Wizard's tower (M6)
-    fn mon_level_above(&self) -> Option<(BranchId, usize)> {
+    fn can_rise_up(&self) -> bool {
+        // not modelled: `In_W_tower`, the inside of the Wizard's tower on its
+        // top level (M6)
         let (branch, depth) = (self.current_branch, self.depth);
         match branch {
-            BranchId::Sokoban | BranchId::AstralPlane => None,
-            _ if depth > 1 => Some((branch, depth - 1)),
+            BranchId::Sokoban | BranchId::AstralPlane => false,
+            _ if depth > 1 => true,
             BranchId::GnomishMines | BranchId::Gehennom => {
-                exit_branch(BranchCoord { branch, depth }).map(|p| (p.branch, p.depth))
+                exit_branch(BranchCoord { branch, depth }).is_some()
             }
-            _ => None,
+            _ => false,
         }
     }
 

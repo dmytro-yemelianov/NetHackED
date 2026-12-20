@@ -167,18 +167,19 @@
 "worn.c nxt_unbypassed_obj" = "ui"
 "cmd.c dirtocoord" = "ui"
 "cmd.c xytodir" = "ui"
-# reached from M5b's ports (2026-12-20): Q3 tags the engine's own version or marks it with an owner
+# reached from M5b's ports (2026-12-20): Q3 tags the engine's own version or marks it with an owner;
+# a later owner here is Q3's marker, with its reason
 "hack.c money_cnt" = "M5b card Q3"
 "invent.c carrying" = "M5b card Q3"
-"invent.c u_carried_gloves" = "M5b card Q3"
+"invent.c u_carried_gloves" = "M7"  # doseduce's leap-day line: the engine has no date
 "mondata.c dmgtype_fromattack" = "M5b card Q3"
 "objnam.c obj_is_pname" = "M5b card Q3"
-"monmove.c dissolve_bars" = "M5b card Q3"
-"end.c delayed_killer" = "M5b card Q3"
-"end.c find_delayed_killer" = "M5b card Q3"
-"hack.c set_uinwater" = "M5b card Q3"
-"mkobj.c obj_ice_effects" = "M5b card Q3"
-"mkobj.c obj_timer_checks" = "M5b card Q3"
-"mkobj.c maybe_adjust_light" = "M5b card Q3"
-"do.c boulder_hits_pool" = "M5b card Q3"
+"monmove.c dissolve_bars" = "M6"  # the engine's levels have no iron bars
+"end.c delayed_killer" = "M7"  # the engine keeps no list of delayed killers (a field of state)
+"end.c find_delayed_killer" = "M7"  # the same list
+"hack.c set_uinwater" = "M6"  # the engine keeps no u.uinwater
+"mkobj.c obj_ice_effects" = "M6"  # zap_over_floor's water that freezes
+"mkobj.c obj_timer_checks" = "M6"  # a corpse on ice: the engine keeps no on_ice
+"mkobj.c maybe_adjust_light" = "M7"  # a lit artifact's radius, light.c
+"do.c boulder_hits_pool" = "M6"  # a boulder that fills a pool: u.uinwater, bury_objs
 "stairs.c stairway_find_type_dir" = "M5b card Q3"

@@ -243,13 +243,13 @@ pub fn hug_throttles(m: &MonsterDef) -> bool {
 }
 
 /// C `digests(ptr)` (include/mondata.h:71).
-// C: mondata.h digests
+// C: mondata.h digests, mondata.c dmgtype_fromattack
 pub fn digests(m: &MonsterDef) -> bool {
     m.attacks.iter().any(|a| a.ad == DamageType::Digest && a.at == AttackType::Engulf)
 }
 
 /// C `enfolds(ptr)` (include/mondata.h:73).
-// C: mondata.h enfolds
+// C: mondata.h enfolds, mondata.c dmgtype_fromattack
 pub fn enfolds(m: &MonsterDef) -> bool {
     m.attacks.iter().any(|a| a.ad == DamageType::Wrap && a.at == AttackType::Engulf)
 }
@@ -305,7 +305,7 @@ pub fn telepathic(m: &MonsterDef) -> bool {
 }
 
 /// C `is_armed(ptr)` (include/mondata.h:87).
-// C: mondata.h is_armed
+// C: mondata.h is_armed, mondata.c attacktype
 pub fn is_armed(m: &MonsterDef) -> bool {
     m.attacks.iter().any(|a| a.at == AttackType::Weapon)
 }
@@ -487,7 +487,7 @@ pub fn strongmonst(m: &MonsterDef) -> bool {
 }
 
 /// C `can_breathe(ptr)` (include/mondata.h:122).
-// C: mondata.h can_breathe
+// C: mondata.h can_breathe, mondata.c attacktype
 pub fn can_breathe(m: &MonsterDef) -> bool {
     m.attacks.iter().any(|a| a.at == AttackType::Breath)
 }

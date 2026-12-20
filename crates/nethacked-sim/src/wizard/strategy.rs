@@ -99,9 +99,7 @@ impl SimulationWorld {
     /// C `choose_stairs(sx, sy, dir)`: the stairs a monster that heals goes
     /// to, those in the direction `dir` (up for true) that the dungeon
     /// builds, else a branch's, else those the other way.
-    // not modelled: ladders, which the engine's levels have none of (M6);
-    // its levels keep no `gs.stairs` list but their own stairs and one
-    // branch's, the branch's first as C's `stairway_add` puts it
+    // not modelled: ladders, which the engine's levels have none of (M6)
     // C: wizard.c choose_stairs
     pub(super) fn choose_stairs(&self, dir: bool) -> Option<Coord> {
         let stdir = if builds_up(self.current_branch) {
@@ -109,24 +107,30 @@ impl SimulationWorld {
         } else {
             !dir
         };
-        let branch = self.branch_stairs();
-        let own = |up: bool| {
-            let at = if up {
-                self.level.stairs_up
-            } else {
-                self.level.stairs_down
+        // look for stairs in direction 'stdir' (True: up, False: down)
+        self.stairway_find_type_dir(stdir)
+            // no stairs; look for branch stairs in any direction
+            .or(self.branch_stairs().map(|(at, _)| at))
+            // if no branch stairs, check for regular stairs in opposite
+            // direction
+            .or_else(|| self.stairway_find_type_dir(!stdir))
+    }
+
+    /// C `stairway_find_type_dir(FALSE, up)`: the first stairs of
+    /// `gs.stairs` that go `up`. A level keeps no such list but its own
+    /// stairs and one branch's, the branch's first as `stairway_add` puts it.
+    // C: stairs.c stairway_find_type_dir
+    fn stairway_find_type_dir(&self, up: bool) -> Option<Coord> {
+        // not modelled: a ladder, `isladder` TRUE: the engine's levels have
+        // none (M6)
+        let branch = self.branch_stairs().filter(|&(_, u)| u == up);
+        branch.map(|(at, _)| at).or_else(|| {
+            let at = match up {
+                true => self.level.stairs_up,
+                false => self.level.stairs_down,
             };
             matches!(self.level.get_tile(at), Tile::Stairs { up: u } if *u == up).then_some(at)
-        };
-        let way = |up: bool| {
-            branch
-                .filter(|&(_, u)| u == up)
-                .map(|(at, _)| at)
-                .or_else(|| own(up))
-        };
-        way(stdir)
-            .or(branch.map(|(at, _)| at))
-            .or_else(|| way(!stdir))
+        })
     }
 
     /// The level's staircase to another dungeon and whether it goes up.

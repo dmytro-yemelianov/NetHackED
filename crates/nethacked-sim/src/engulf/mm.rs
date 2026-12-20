@@ -47,7 +47,7 @@ impl SimulationWorld {
         // leave the defender in the chain but off the map; the engulfer
         // takes its square
         self.attack.off_map = Some(mdef);
-        self.arena.actors[magr].coord = d;
+        self.place_monster(magr, d); // remove_monster of both
         self.attack.mswallower = Some(magr); // match gulpmu() above
         let mut status = self.mdamagem(magr, mdef, mattk, None, 0, events);
         self.attack.mswallower = None;
@@ -58,7 +58,7 @@ impl SimulationWorld {
             // an engulfer that took in a defender on an inhospitable spot
             // goes back to its own
             let good = self.goodpos_mon(d, magr, MmFlags::IGNOREWATER);
-            self.arena.actors[magr].coord = if good { d } else { a };
+            self.place_monster(magr, if good { d } else { a });
             self.attack.off_map = None;
             let here = self.arena.actors[magr].coord;
             if self.minliquid(magr, true, events)
@@ -74,7 +74,7 @@ impl SimulationWorld {
                 say(events, &Messages::mon_is_expelled(&view, how, self.locale));
             }
             self.attack.off_map = None;
-            self.arena.actors[magr].coord = a;
+            self.place_monster(magr, a);
         }
         status
     }

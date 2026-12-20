@@ -141,9 +141,8 @@ impl SimulationWorld {
             return 0;
         };
         let vistrapspot = self.cansee(tc);
-        let trap = self.level.traps.get_mut(&tc);
-        if let Some(t) = trap.filter(|_| vis || vistrapspot) {
-            t.state = TrapState::Revealed; // seetrap
+        if vis || vistrapspot {
+            self.seetrap(tc);
         }
         if vismon || vistrapspot {
             let tseen = self.level.traps.get(&tc);
@@ -158,7 +157,7 @@ impl SimulationWorld {
             );
         }
         let from = self.arena.actors[mon].coord;
-        self.arena.actors[mon].coord = tc; // remove_monster, place_monster
+        self.place_monster(mon, tc); // remove_monster
         events.push(GameEvent::ActorMoved {
             actor: mon,
             from,

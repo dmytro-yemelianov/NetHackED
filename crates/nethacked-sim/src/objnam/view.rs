@@ -33,6 +33,13 @@ impl SimulationWorld {
         view
     }
 
+    /// C `obj_is_pname(obj)`: an artifact with a name that the hero knows
+    /// fully (or the game is over) is called by that name.
+    // C: objnam.c obj_is_pname
+    pub fn obj_is_pname(&self, id: ItemId) -> bool {
+        nethacked_i18n::objnam::obj_is_pname(&self.obj_view_unobserved(id))
+    }
+
     /// The object with the knowledge it has now (C's `gd.distantname`: the
     /// hero names it from a distance and observes nothing).
     pub fn obj_view_unobserved(&self, id: ItemId) -> ObjView {
