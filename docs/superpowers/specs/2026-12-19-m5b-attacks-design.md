@@ -243,17 +243,58 @@ No batch is over 2,200 lines (the plan's *Batching*, from `--size`). Wave 1 has 
 
 ## Exit
 
+The targets marked *moved on* were ✅ or "✅ when their other milestones' items are done" until the close of M5b. `scripts/plan/exit_rows.py` checked each row against the code and the call tree: every open item belongs to a later milestone or to the interface (ui), none to a card of M5b, and the owner moved them on (2026-12-20).
+
 | Row | Target |
 |---|---|
-| monsters-combat 35–57 (`mhitu.c`), 72–74 (`muse.c`), 111–112 (`wizard.c`) | ✅; the roadmap's exit sections |
-| monsters-combat 110 (the Wizard's resurrection) | 🟡, with only his placement left (M6, call 8) |
-| monsters-combat 58–60, 65, 70, 71, 75–77, 89–93, 109, 113, 121 (C's summoning: `mcast_summon_mons`, `nasty`) | ✅ |
-| monsters-combat 3 "MR %" | 🟡 at least: `resist` is call 1; ✅ if its other items are done |
-| monsters-combat 26 (`monstone`), and M5b's items of rows 10, 14, 16, 20, 27, 31, 59, 80, 83, 85, 87 | ✅ when their other milestones' items are done; else 🟡 with only those items left |
-| objects-dungeon "Vision / line of sight" | 🟡, with only M6's items left (the worm's tail is drawn) |
-| flow-ui "Main turn loop" | 🟡, with sounds (M5c), polymorph and the hero's lycanthropy (M7) left |
-
-A row whose open items all belong to later milestones may move on by the owner's word, as in M5a.
+| monsters-combat 35, 42, 49, 52, 57, 58, 70, 71, 89–92, 121 | ✅ |
+| monsters-combat 36 AD_PHYS | 🟡, moved on: artifact_hit and shade_miss are M7's |
+| monsters-combat 37 AD_FIRE / AD_COLD (resistance zeroes damage) | 🟡, moved on: the hero as the attacker (damageum, M7-18: only a polymorphed hero reaches that branch); ignite_items after her pack burns (M7). burnarmor is ported (`sim/elements.rs:75`) and called where C calls it (zap, explode, mcastu, gazemu); C's mhitm_ad_fire does not call it |
+| monsters-combat 38 AD_DRST / DRDX / DRCO (poison, attribute loss, instadeath) | 🟡, moved on: the hero as the attacker (damageum, M7-18: only a polymorphed hero reaches that branch) |
+| monsters-combat 39 AD_DRLI (level drain) | 🟡, moved on: the hero as the attacker (damageum, M7-18: only a polymorphed hero reaches that branch) |
+| monsters-combat 40 AD_STON (stoning touch) | 🟡, moved on: the hero's own stoning touch (trap.c minstapetrify), the new moon, the delayed killer's name, flooreffects of a boulder that falls out (M6) |
+| monsters-combat 41 AD_SLOW / AD_PLYS / AD_STUN | 🟡, moved on: riding's line (the steed, M7); the potion (potion.c, M7) and the chest trap (trap.c, M6) set their reasons with their own code |
+| monsters-combat 43 AD_SGLD / AD_SITM / AD_SEDU (gold and item theft) | 🟡, moved on: the hero's own theft (steal_it, with hmonas, M7-18); shop bills for stolen goods (M5c) |
+| monsters-combat 44 AD_SSEX (seduction, foocubi) | 🟡, moved on: a polymorphed hero's body parts in the lines (M7), the date of February 29 (ld) |
+| monsters-combat 45 AD_ELEC / AD_ACID / AD_MAGM / AD_SLEE / AD_DISN | 🟡, moved on: the hero as the attacker (damageum, M7-18: only a polymorphed hero reaches that branch) |
+| monsters-combat 46 AD_RUST / AD_CORR / AD_DCAY / AD_ENCH (equipment damage) | 🟡, moved on: the hero as the attacker (damageum, M7-18: only a polymorphed hero reaches that branch) |
+| monsters-combat 47 AD_BLND / AD_CONF / AD_HALU | 🟡, moved on: the hero as the attacker (damageum, M7-18: only a polymorphed hero reaches that branch) |
+| monsters-combat 48 AD_TLPT / AD_LEGS / AD_STCK / AD_WRAP / AD_DGST (engulf-digest) | 🟡, moved on: wounded legs are not set (set_wounded_legs, F164); a polymorphed hero's Swimming against a drowning wrap, the steed and the leash and the ball and chain of gulpmu (M7); snuff_lit of her lit objects and reset_utrap (M6); reset_occupations (M5c) |
+| monsters-combat 50 AD_DISE / AD_PEST / AD_FAMN / AD_DETH (Riders) | 🟡, moved on: no Riders yet (M6) |
+| monsters-combat 51 AD_SLIM / AD_POLY / AD_HEAL / AD_DRIN / AD_CURS / AD_RBRE | 🟡, moved on: the hero's own polymorph by AD_POLY (polyself, M7); no wall clock, so a gremlin never curses the hero (night() is false, M7) |
+| monsters-combat 53 Explode-on-hit (AT_EXPL, `explmu`) | 🟡, moved on: ugolemeffects of a golem form (M7); is_waterwall of the Plane of Water (M6) |
+| monsters-combat 54 Gaze attacks (`gazemu`) | 🟡, moved on: ugolemeffects and poly_when_stoned of a golem form, and ignite_items of a pyrolisk's fire (M7) |
+| monsters-combat 55 Hero passive vs monster (`passiveum`) | 🟡, moved on: the hero has no monster form before M7 (polymon, rehumanize, split_mon of the hero) |
+| monsters-combat 56 Magic cancellation (MC) | 🟡, moved on: the artifacts' SPFX_PROTECT (M7) |
+| monsters-combat 72 Defensive item use (healing potions, teleport, digging to escape) | 🟡, moved on: trap doors, holes and ladders (M6); the hole a wand of digging makes (maketrap is not ported, trap.c, M6); bhito on objects (M7) |
+| monsters-combat 73 Offensive item use (attack wands, potions, scrolls) | 🟡, moved on: the boulders of the scroll of earth (M7); potionhit on what a potion hits (M7); in_your_sanctuary (M5c); the Rogue level and the Plane of Earth (M6) |
+| monsters-combat 74 Misc item use (speed, invisibility, polymorph) | 🟡, moved on: a monster that loses its next move ends at movement 0, not below it (ActorRecord.movement is unsigned; finding F179, M5c) |
+| monsters-combat 111 Post-Amulet harassment (`intervene`, `nasty`, `aggravate`, `cuss`) | 🟡, moved on: the magic portal the worn Amulet feels (`amulet`, wizard.c:74-86, M6); the Wizard's Tower (M6); a hallucinated glow colour (M8); the Ukrainian texts of the pager (the tables are English; F195, M6) |
+| monsters-combat 112 Covetous `tactics` (steal and teleport) | 🟡, moved on: the Wizard's Tower (M6); ladders (M6); a shopkeeper or priest at home (M5c) |
+| monsters-combat 110 Wizard of Yendor placement and resurrection (`resurrect`) | 🟡, moved on: nothing places him in his Tower (M6); the call when she changes level (do.c:1889, M6) |
+| monsters-combat 59 Hostiles attacking pets, monster infighting (`fightm`) | 🟡, moved on: gas clouds (update_monster_region, M6) |
+| monsters-combat 60 `passivemm`, `gulpmm` | 🟡, moved on: snuff_lit of a swallowed monster's lights (M6) |
+| monsters-combat 65 Floating-eye passive paralysis, acid passive, etc. (`passive`) | 🟡, moved on: a golem form's ugolemeffects, poly_when_stoned and hliquid (M7) |
+| monsters-combat 75 Monster throws or fires missiles (`thrwmu`, `m_throw`, `monmulti`) | 🟡, moved on: iron bars and sinks (M6); potionhit and shade_miss (M7) |
+| monsters-combat 76 Spit (`spitmu`) | 🟡, moved on: the sound of the rattle (Soundeffect, ui) |
+| monsters-combat 77 Breath (`breamm`) | 🟡, moved on: the poison gas cloud (create_gas_cloud, M6); the steed (M7); ignite_items (M7); shop damage (M5c) |
+| monsters-combat 93 `summon_minion` (god's minion on prayer or anger) | 🟡, moved on: its callers, prayer and the altar (M6, M7) |
+| monsters-combat 109 Long worms (segments, `cutworm`) | 🟡, moved on: the hero hidden under a tail (M7); count_wsegs in dig.c and trap.c (M6); sp_lev's flips and mkmaze's remove_worm calls (M6); riding (M7); mstatusline's wseg_at (M8); detect_wsegs (M7); size_wseg and the sanity checks (M8) |
+| monsters-combat 113 Monster explosions (gas spore, light) and fireball area damage | 🟡, moved on: scatter and burning oil (M6, M7); golems and ignition (ugolemeffects, ignite_items, M7); shop damage (M5c) |
+| monsters-combat 3 "MR %" | 🟡, moved on: the hero's own wands and spells that hit a monster outside the ray code (bhitm, spelleffects) do not call it yet (M7, zap.c and spell.c); shieldeff_mon of a resisted blow (M8) |
+| monsters-combat 26 Lifesaving, vampire shifting, stoning monsters (`monstone`) | 🟡, moved on: the hero's bare touch of a cockatrice that stones a monster at once (minstapetrify, F159); a boulder that fills a pool (flooreffects, M6); the end_burn of a lit object and the snuff_lit of a statue's pack (light sources, M6); the hero swallowed by a digester who jumps through the new statue (M5c); a stoned vampire that rises (vamp_stone, M7) |
+| monsters-combat 10 Starting weapons (`m_initweap`) | 🟡, moved on: the monarch of elves on the Plane of Earth and the Rogue level (M6) |
+| monsters-combat 14 Monster growth from kills (`grow_up`) | 🟡, moved on: the threshold of the elemental planes (is_home_elemental, M7) |
+| monsters-combat 16 Corpse on death (`make_corpse`, `corpse_chance`) | 🟡, moved on: burying and graveyards (CORPSTAT_BURIED, bury_an_obj, M6); bypass_obj (M6); a revived horn's degraded_horn and the globs' SHRINK_GLOB timers (M7); globby_bill_fixup (M5c) |
+| monsters-combat 20 Shapeshifters (chameleon, `newcham`) | 🟡, moved on: the Rogue level's upper case and second draw (M6); wiz_force_cham_form (M6); mselftouch of a cockatrice corpse in hand and bypass_obj (M6); the steed, the leash, a monster's cancellation and an endgame player monster's title (M7) |
+| monsters-combat 27 Approach hero | 🟡, moved on: shk_move, gd_move, pri_move, quest_talk and a vault guard that vanished (M5c); gas clouds (m_in_out_region), the demon court's noteleport_level, trees that need an axe, W_NONDIGGABLE walls (M6); a hero who mimics an object or throws boulders (M7) |
+| monsters-combat 31 Sleeping or waiting monsters, `disturb` | 🟡, moved on: the buried zombies that disturb_buried_zombies wakes (mon.c:4398, M6); the hider that wakeup uncovers under forcefight (mon.c:4344-4348; the engine keeps no forcefight flag, F109); the priest and the shopkeeper in wakeup's tail (M5c); the Wizard's Tower in aggravate (wizard.c:497-503, M6) |
+| monsters-combat 80 Pets follow on stairs (`keepdogs`, `losedogs`) | 🟡, moved on: the leash (M7), the Wizard and shopkeepers who follow (M5c) |
+| monsters-combat 83 Pet goal and movement (`dog_goal`, `dog_move`) | 🟡, moved on: the leash and the steed (M7); a guardian angel (lose_guardian_angel, M5c); EMIN and EPRI alignments (M5c); dog_move's calls of goodpos, pronoun_gender, set_apparxy and whimper, and mon_offmap after dog_invent (M5c wave 0: dogmove.c is a done file) |
+| monsters-combat 85 Pet displacement | 🟡, moved on: the god's anger (u.ugangr, M7) |
+| monsters-combat 87 Abuse, `wary_dog`, untaming, killing-pet penalty | 🟡, moved on: a kick (dokick.c:72, kick_monster is not ported, M5c wave 0: dokick.c is a done file); a pet freed from a bear trap (trap.c:5486, M6); a wand's blow at a pet (zap.c:415, M7); a revived corpse's or a statue's wary_dog (zap.c:1005 M7, trap.c:766 M6); m_unleash (M7); make_happy_shk (M5c); spoteffects and flooreffects of a kill (M6) |
+| objects-dungeon "Vision / line of sight" | 🟡, moved on: under water and gas clouds, the Rogue level and detection through water (M6); a hero in a glowing shape and Warn_of_mon (M7) |
+| flow-ui "Main turn loop" | 🟡, moved on: the sounds of a level (dosounds, M5c); polymorph and the hero's lycanthropy (the delayed change of teleportitis_and_polymorph, M7) |
 
 ## Done when
 
