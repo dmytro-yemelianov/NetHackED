@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "plan"))
 import call_tree as ct  # noqa: E402
 
 PARITY = ROOT / "docs" / "parity"
-LATER = ("M5c", "M6", "M7", "M8", "interface")
+LATER = ct.LATER_OWNERS  # every owner after M5b; a plan narrows it to its own (`t.later`)
 
 
 def spec_rows(spec):
@@ -125,10 +125,10 @@ def row_functions(c, cells):
     return keys
 
 
-def group(owner):
+def group(owner, later=LATER):
     if owner is None:
         return "no owner"
-    for m in LATER:
+    for m in later:
         if owner.startswith(m):
             return m
     return owner
@@ -145,12 +145,12 @@ def judge(t, keys, plan_ports):
             mc = [(k, g, "call") for g, _, excused, obs in t.missing_calls(k) if obs and not excused]
             (missing if k in plan_ports else earlier).extend(mc)
     clo = t.closure(set(keys))
-    by = Counter(group(t.owner(g)) for g in clo)
+    by = Counter(group(t.owner(g), t.later) for g in clo)
     mine = lambda k: k in plan_ports or (t.owner(k) or "").startswith(t.plan_label)  # noqa: E731
-    unowned = [g for g in clo if group(t.owner(g)) not in LATER]
+    unowned = [g for g in clo if group(t.owner(g), t.later) not in t.later]
     own = sorted(g for g in unowned if mine(clo[g][1]) or mine(g))
     earlier_reached = sorted(g for g in unowned if g not in own)
-    own_roots = [k for k in unported if group(t.owner(k)) not in LATER]
+    own_roots = [k for k in unported if group(t.owner(k), t.later) not in t.later]
     if own_roots or missing or own:
         verdict = "gap"
     elif unported or clo:
@@ -254,7 +254,7 @@ def main(argv=None):
         if own:
             left.append("reached, the milestone's or no owner: " + ", ".join(f"`{g[1]}`" for g in own[:8])
                         + (f" and {len(own) - 8} more" if len(own) > 8 else ""))
-        later = {m: n for m, n in by.items() if m in LATER}
+        later = {m: n for m, n in by.items() if m in t.later}
         if later:
             left.append("later: " + ", ".join(f"{m} {n}" for m, n in sorted(later.items())))
         names = ", ".join(f"`{k[1]}`" for k in sorted(keys, key=lambda k: k[1])[:6]) + (" ..." if len(keys) > 6 else "")

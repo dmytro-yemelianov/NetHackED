@@ -16,8 +16,9 @@ A C function is *ported* when a non-test Rust fn cites it in a comment of its ow
 `file.c:123` inside the function's lines) that is not a `not modelled` / `not ported` marker. A Rust fn
 *makes* a C call when it, or an untagged helper it calls (up to four calls deep), calls a fn that cites
 the callee. A marker in the port that names the callee excuses the call. An unported function's owner,
-in order: a marker naming it with an owner (M5c to M8, an F/T/GR row, a card); a card of the plan that
-names it; the milestone of its file. A file of a shipped milestone owns nothing: such a function is
+in order: a marker naming it with an owner (a milestone after the plan's, an F/T/GR row, a card); a card of the plan
+that names it; the milestone of its file. The plan's milestone comes from its file name (`-m5c-` is M5c): a
+marker that names it excuses nothing, since the plan's cards must clear it. A file of a shipped milestone owns nothing: such a function is
 unrouted.
 """
 import argparse
@@ -50,7 +51,7 @@ ERROR_PATHS = {"panic", "impossible", "NH_abort", "nh_terminate", "raw_printf", 
 SEEDED = {("erode_obj_text", "wipeout_text")}
 LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS) | ERROR_PATHS  # how C draws, prints and asks: the engine has its own
 MARKER_RE = re.compile(r"not (?:modell?ed|ported)", re.I)
-OWNER_RE = re.compile(r"\b(M5b card [A-Z]+\d+|card [A-Z]+\d+|M5c|M6|M7|M8|F\d+|T\d+|GR\d+-\d+|[A-Z]\d+)\b")
+OWNER_RE = re.compile(r"\b(M\d+[a-z]? card [A-Z]+\d+|card [A-Z]+\d+|M5c|M6|M7|M8|F\d+|T\d+|GR\d+-\d+|[A-Z]\d+)\b")
 TAG_LIST = re.compile(r"(?:,\s*|\s+and\s+)([A-Za-z_]\w*)")  # the next name of a tag's list
 PART_RE = re.compile(r"\bC:\s*part of\b(.*)")  # `// C: part of `x_monnam` (do_name.c)`: no port, a share of one
 CITE_DOC = re.compile(r"\bC:?[ \t]+`([A-Za-z_]\w*)")  # C `savelife(how)` (end.c)
@@ -58,7 +59,8 @@ CITE_DOC = re.compile(r"\bC:?[ \t]+`([A-Za-z_]\w*)")  # C `savelife(how)` (end.c
 # hop. The i18n crate is not one of them: the engine calls it, and C's text builders (`x_monnam`, `YMonnam`,
 # `mon_nam`) are ported there (MESSAGES).
 NOT_PORTS = ("nethacked-tui/", "nethacked-wasm/", "nethacked-py/", "nethacked-agent/",
-             "nethacked-persistence/")
+             "nethacked-persistence/",
+             "nethacked-sim/src/oracle")  # the trace loader cites the C it reads, and ports none of it
 GENERIC = {"new", "get", "set", "init", "run", "main", "done", "reset", "update", "clear", "find", "next", "add",
            "remove", "insert", "push", "pop", "len", "is_empty", "contains", "default", "from", "into", "fmt"}
 # A fn of the message crate ports a C text builder (returns `char *`); a tag of it that names any other C
@@ -296,6 +298,8 @@ class Rust:
         self.marked_in = defaultdict(set)  # rust fn index -> C names its markers name
         self.marked_by = defaultdict(lambda: defaultdict(set))  # rust fn index -> C name -> owners (None: none)
         self.marker_texts = defaultdict(list)  # rust fn index -> [(marker text, its owner or None)]
+        self.stubs = defaultdict(set)     # C key -> rust fn indices whose body is `self.entered_stub(..)`: no port
+        self.stub_fns = set()
         texts = {}
         by_file = defaultdict(list)
         for i, f in enumerate(fns):
@@ -314,6 +318,8 @@ class Rust:
                 test = f["test"] or in_tests
                 f["test"] = test
                 f["text"] = text_only
+                if not test and any('entered_stub("' in l for l in lines[f["start"] - 1:f["end"]]):
+                    self.stub_fns.add(i)
                 lo = f["start"]
                 while lo > 1 and lines[lo - 2].strip().startswith(("//", "#[")):
                     lo -= 1
@@ -375,6 +381,9 @@ class Rust:
 
     def add_tag(self, i, k):
         f = self.fns[i]
+        if i in self.stub_fns:
+            self.stubs[k].add(i)  # a stub stands in for its card's port; the function stays unported
+            return
         if f["file"].startswith(MESSAGES) and not f["test"] and k in self._c.by_key and not self._c.text(k):
             self.parts[k].add(i)  # a message: a share of the C function whose lines it renders (MESSAGES)
             return
@@ -423,7 +432,34 @@ def plan_cards(plan):
     return ports, named
 
 
-LATER_OWNERS = ("M5c", "M6", "M7", "M8", "interface")
+def card_meta(plan):
+    """card -> (wave, lane, order), from `## Wave N` and `### Task X: ... (..., lane `l`, ...)`; lane None when the
+    card runs on the main checkout."""
+    wave, out = None, {}
+    pat = r"^(?:## Wave (\d+)|### Task ([A-Z]+\d+)\b(.*))$"
+    for i, m in enumerate(re.finditer(pat, Path(plan).read_text(), re.M)):
+        if m.group(1):
+            wave = int(m.group(1))
+            continue
+        lane = re.search(r"lane `([\w-]+)`", m.group(3) or "")
+        out[m.group(2)] = (wave, lane.group(1) if lane else None, i)
+    return out
+
+
+MILESTONES_AHEAD = ("M5c", "M6", "M7", "M8")  # the milestones not shipped, in order
+LATER_OWNERS = MILESTONES_AHEAD + ("interface",)
+
+
+def milestone_of(plan):
+    """`.../2026-12-20-m5c-shops.md` -> `M5c`; a plan without a milestone in its name keeps M5b's label."""
+    m = re.search(r"-(m\d+[a-z]?)-", Path(plan).name) if plan else None
+    return m.group(1)[0].upper() + m.group(1)[1:] if m else "M5b"
+
+
+def later_owners(label):
+    """The owners that excuse a call while `label`'s plan runs: the milestones after it, and the interface."""
+    ahead = MILESTONES_AHEAD[MILESTONES_AHEAD.index(label) + 1:] if label in MILESTONES_AHEAD else MILESTONES_AHEAD
+    return ahead + ("interface",)
 FINDINGS = ROOT / "docs" / "findings.md"
 _STATUS = {}
 
@@ -444,7 +480,12 @@ class Tree:
         self.ms, self.fn_owners = milestones["files"], milestones.get("functions", {})
         self.via_guard = {}  # unported function -> the owner of the marker on the branch that calls it
         self.plan_label = plan_label
+        self.later = later_owners(plan_label)
         self.card_ports, self.named = plan_cards(plan) if plan else ({}, {})
+        self.ported_by = {}  # name -> the first card whose Ports line names it
+        for card, names in self.card_ports.items():
+            for n in names:
+                self.ported_by.setdefault(n, card)
 
     def status(self, k):
         if self.r.ports.get(k):
@@ -455,6 +496,8 @@ class Tree:
         fo = self.fn_owners.get(f"{k[0]} {k[1]}")
         if fo:
             return "interface" if fo == "ui" else fo
+        if k[1] in self.ported_by:  # the plan's Ports line beats an older marker (2026-12-20: `block_door`,
+            return f"{self.plan_label} card {self.ported_by[k[1]]}"  # `sellobj`, `subfrombill` read as M6's)
         for _, own, _ in self.r.markers.get(k, ()):
             if own:
                 o = self.norm_owner(own)
@@ -474,12 +517,16 @@ class Tree:
         return None
 
     def norm_owner(self, own):
-        if own in ("M5c", "M6", "M7", "M8") or re.fullmatch(r"(F|T)\d+|GR\d+-\d+", own):
+        """A marker's owner as the plan reads it. A card is this plan's only when the marker names the plan's
+        milestone with it (`M5c card S1`): card ids repeat between plans, so another milestone's card
+        (`M5b card H0`) or a bare id (`A1`, `card C1`) is a closed card's and owns nothing (2026-12-20: M3's
+        `A1` on `query_category` read as M5c's A1)."""
+        if own in MILESTONES_AHEAD or re.fullmatch(r"(F|T)\d+|GR\d+-\d+", own):
             return own
-        if own.startswith(self.plan_label):
-            return own
-        card = own.split()[-1]
-        return f"{self.plan_label} card {card}" if card in self.card_ports or card in self.named.values() else own
+        m = re.fullmatch(rf"{re.escape(self.plan_label)}(?: card)? ([A-Z]+\d+)", own)
+        if m and (m.group(1) in self.card_ports or m.group(1) in self.named.values()):
+            return f"{self.plan_label} card {m.group(1)}"
+        return own
 
     def live(self, own):
         """Whether a marker's owner still owns what it names: a later milestone, or a finding row whose
@@ -490,11 +537,12 @@ class Tree:
         if not own:
             return False
         own = self.norm_owner(own)
-        if own in LATER_OWNERS:
+        if own in self.later:
             return True
         if re.fullmatch(r"(F|T)\d+|GR\d+-\d+", own):
             st = finding_status().get(own, "")
-            return re.match(r"(open|later)\b[^|]*\b(M5c|M6|M7|M8)\b", st) is not None
+            ahead = "|".join(m for m in self.later if m != "interface")
+            return bool(ahead) and re.match(rf"(open|later)\b[^|]*\b({ahead})\b", st) is not None
         return False
 
     def guard_marker(self, k, g):
@@ -621,7 +669,7 @@ def build(plan=None, crates=ROOT / "crates", src=None):
     c = C(graph, src or cl.nhv.tree(ROOT))
     rust = Rust(rust_fns(crates), crates, c)
     ms = tomllib.loads(MILESTONES.read_text())
-    return Tree(c, rust, ms, plan)
+    return Tree(c, rust, ms, plan, milestone_of(plan))
 
 
 def summary(t):
@@ -732,14 +780,172 @@ def render_plan(t):
     return out
 
 
+def seams(t, meta):
+    """What the plan's lanes need of each other, from the call graph.
+
+    A card *makes calls* when every function on its Ports line is ported (Q1-Q3: done callers); the others port.
+    A call from a porting card X to a function of card Y needs a stub when Y has not landed when X runs: Y is
+    in a later wave, or in the same wave in another lane, or later in X's own lane. A ported function that no
+    porting card replaces and that calls an unported function of a card is a done caller: X1 writes that call
+    through the stub. -> (calls: card -> [(callee key, its card, stub?, engine has it)], stubs: callee key ->
+    (card, set of caller labels), done: callee key -> [(caller key, sites)])."""
+    home = {}
+    for card in sorted(t.card_ports, key=lambda c: meta.get(c, (9, None, 999))[2]):
+        for n in t.card_ports[card]:
+            for f in t.c.by_name.get(n, []):
+                home.setdefault((f["file"], f["name"]), card)
+    pt = t.plan_tree()
+    makes_calls = {c for c, keys in pt.items() if keys and all(t.status(k) == "ported" for k in keys)}
+
+    def later(y, x):
+        wy, ly, oy = meta.get(y, (None, None, 0))
+        wx, lx, ox = meta.get(x, (None, None, 0))
+        if wy is None or wx is None:
+            return False
+        return wy > wx or (wy == wx and (ly != lx or oy > ox))
+
+    def callable_(g):  # the engine has a function (or a stub) of C's name: a caller calls it, the card replaces it
+        return any(t.r.fns[i]["name"] == g[1] for i in t.r.ports.get(g, set()) | t.r.stubs.get(g, set()))
+
+    calls, stubs, done = defaultdict(list), {}, defaultdict(list)
+    for card, keys in pt.items():
+        if card in makes_calls:
+            continue
+        for k in sorted(keys):
+            for g, how in t.c.edges(t.c.by_key[k]):
+                y = home.get(g)
+                if y is None or y == card or y in makes_calls or g in {e[0] for e in calls[card]}:
+                    continue
+                if not later(y, card):
+                    calls[card].append((g, y, "landed"))
+                elif callable_(g):
+                    calls[card].append((g, y, "engine"))
+                else:
+                    calls[card].append((g, y, "stub"))
+                    stubs.setdefault(g, (y, set()))[1].add(card)
+    for f in t.c.funcs:
+        k = (f["file"], f["name"])
+        if t.status(k) != "ported" or (home.get(k) and home[k] not in makes_calls):
+            continue
+        for g, how in t.c.edges(f):
+            y = home.get(g)
+            if y is None or y in makes_calls or meta.get(y, (0,))[0] in (None, 0):
+                continue
+            there = t.r.ports.get(g, set()) | t.r.stubs.get(g, set())
+            if there and t.r.reaches(t.r.ports[k], there):
+                continue  # the call is written: to the port, or to X1's stub
+            if t.r.ports.get(g) and callable_(g):
+                continue  # an engine port of C's name that the caller does not reach: `--calls` reports it
+            done[g].append((k, f.get("sites", {}).get(g[1], [])))
+            stubs.setdefault(g, (y, set()))[1].add("X1")
+    return calls, stubs, done
+
+
+def later_draws(t):
+    """card -> [(caller key, callee key, its owner)]: the calls of a card's ports into a function a later
+    milestone owns that draws. A marker there leaves C's draws out, so the card's traces part from C at that
+    call (2026-12-20, the M5c plan review: `litstate_rnd`, `cardinal_nextto_room`, `Is_branchlev`,
+    `crawl_destination` and `search_special` were each found by a reviewer)."""
+    out = defaultdict(list)
+    for card, keys in t.plan_tree().items():
+        if keys and all(t.status(k) == "ported" for k in keys):
+            continue  # a card that makes calls: its ports' traces are the engine's today
+        for k in sorted(keys):
+            for g, how in t.c.edges(t.c.by_key[k]):
+                own = t.owner(g)
+                if t.status(g) == "ported" or own not in t.later or own == "interface" or not t.c.draws(g):
+                    continue
+                out[card].append((k, g, own))
+    return out
+
+
+def calls_lines(plan):
+    """card -> the backticked names of its `**Calls into other lanes:**` line, or None when it has none."""
+    out, card = {}, None
+    for line in Path(plan).read_text().splitlines():
+        m = re.match(r"###\s+Task\s+([A-Z]+\d+)\b", line)
+        if m:
+            card = m.group(1)
+        elif card and line.startswith("**Calls into other lanes:**"):
+            out[card] = set(re.findall(r"`(\w+)`", line))
+    return out
+
+
+def check_seams(t, meta, plan):
+    """The plan's Calls lines and stub table against the call graph: -> [problem]."""
+    import stubs as stubs_tool  # noqa: E402 (scripts/plan, beside this file)
+    calls, stubs, _ = seams(t, meta)
+    lines, bad = calls_lines(plan), []
+    for card in sorted(calls, key=lambda c: meta.get(c, (9, None, 999))[2]):
+        want = {g[1] for g, y, how in calls[card] if how != "landed"}
+        have = lines.get(card)
+        if have is None:
+            bad.append(f"card {card}: no line **Calls into other lanes:** (the graph has {len(want)} calls)")
+            continue
+        for n in sorted(want - have):
+            bad.append(f"card {card}: calls `{n}` of another lane, and its Calls line does not name it")
+        for n in sorted(have - want - {k[1] for k in t.plan_tree().get(card, ())}):
+            if not any(g[1] == n for g, _, _ in calls[card]):
+                bad.append(f"card {card}: its Calls line names `{n}`, which its ports do not call")
+    table = {n for _, n in stubs_tool.table(Path(plan).read_text())}
+    for g, (y, who) in sorted(stubs.items(), key=lambda x: x[0][1]):
+        if g[1] not in table:
+            bad.append(f"stub `{g[1]}` ({y}, called by {', '.join(sorted(who))}) is not in the table | Stub | Card |")
+    return bad
+
+
+def render_seams(t, meta):
+    calls, stubs, done = seams(t, meta)
+    order = lambda c: meta.get(c, (9, None, 999))[2]
+    out = ["## Calls into other lanes", "",
+           "Through a stub, or the engine's function of C's name (*engine*) that the card replaces in place; the",
+           "cards that landed at an earlier gate are only named.", ""]
+    for card in sorted(calls, key=order):
+        parts, landed = defaultdict(list), set()
+        lane = meta.get(card, (None, None))[1]
+        for g, y, how in calls[card]:
+            if how == "landed":
+                if meta.get(y, (None, None))[1] != lane:
+                    landed.add(y)
+            else:
+                parts[y].append(f"`{g[1]}`" + (" (engine)" if how == "engine" else ""))
+        line = "; ".join(f"{', '.join(sorted(v, key=str.lower))} ({y})" for y, v in sorted(parts.items(), key=lambda x: order(x[0])))
+        tail = f"landed: {', '.join(sorted(landed, key=order))}" if landed else ""
+        out.append(f"- **{card}:** " + ("; ".join(x for x in (line, tail) if x) or "none"))
+    out += ["", "## Stubs", "", "| Stub | Card | Callers |", "|---|---|---|"]
+    for g, (y, who) in sorted(stubs.items(), key=lambda x: (order(x[1][0]), x[0][1])):
+        out.append(f"| `{g[1]}` | {y} | {', '.join(sorted(who, key=order))} |")
+    out += ["", "## Calls of done ports into the cards", "",
+            "Each is written through the callee's stub (X1). The section reads none when every call is written.", "",
+            "| Callee (card) | Callers (C line of the call) |", "|---|---|"]
+    if not done:
+        out[-2:] = ["none"]
+    for g, cs in sorted(done.items(), key=lambda x: (order(stubs[x[0]][0]), x[0][1])):
+        who = "; ".join(f"`{k[1]}` ({k[0]}:{','.join(map(str, s))})" if s else f"`{k[1]}` ({k[0]})" for k, s in sorted(cs))
+        out.append(f"| `{g[1]}` ({stubs[g][0]}) | {who} |")
+    ld = later_draws(t)
+    out += ["", "## Calls into later milestones that draw", "",
+            "A marker at one of these leaves C's draws out: the card's trace parts from C there. Port the callee",
+            "on the card, or say in the card where its traces stop.", ""]
+    for card in sorted(ld, key=order):
+        out.append(f"- **{card}:** " + "; ".join(
+            f"`{k[1]}` → `{g[1]}` ({g[0]}:{t.c.by_key[g]['line']}, {own})" for k, g, own in ld[card]))
+    return "\n".join(out) + "\n"
+
+
 def card_block(t, cards):
     """The calls each card's ports leave out and the unported functions they reach: markdown for a brief."""
     pt = t.plan_tree()
     roots = set().union(*pt.values()) if pt else set()
     allclo = t.closure(roots)  # also fills the owners that branch markers give
-    out = []
+    out, ld = [], later_draws(t)
     for card in cards:
         keys = pt.get(card, set())
+        if ld.get(card):
+            out += [f"#### {card}: calls into later milestones that draw (scripts/plan/call_tree.py)", ""]
+            out += [f"- `{k[1]}` calls `{g[1]}` ({g[0]}:{t.c.by_key[g]['line']}, {own}): a trace that reaches this call "
+                    f"is compared up to it, and the card's report says so." for k, g, own in ld[card]]
+            out.append("")
         sub = allclo  # a card owns functions anywhere in the plan's tree
         miss = {k: [g for g in t.missing_calls(k) if not g[2]] for k in sorted(keys) if t.status(k) == "ported"}
         mine = sorted(g for g in sub if (t.owner(g) or "").endswith(f"card {card}"))
@@ -770,9 +976,22 @@ def main(argv=None):
     ap.add_argument("--calls", action="store_true",
                     help="exit 1 when a ported root of a card of the plan misses an observable call no live owner excuses")
     ap.add_argument("--cards", help="comma-separated card ids: print their calls block for a brief")
+    ap.add_argument("--seams", action="store_true",
+                    help="print each card's calls into other lanes, the stubs they need and the done ports' calls into the cards")
+    ap.add_argument("--seams-check", action="store_true",
+                    help="exit 1 when a card's Calls line or the stub table disagrees with the call graph")
     a = ap.parse_args(argv)
     plan = Path(a.plan) if a.plan else max((ROOT / "docs" / "superpowers" / "plans").glob("*.md"))
     t = build(plan)
+    if a.seams_check:
+        bad = check_seams(t, card_meta(plan), plan)
+        for b in bad:
+            print(b)
+        print(f"{plan.name}: {len(bad)} seams the plan does not name")
+        return 1 if bad else 0
+    if a.seams:
+        print(render_seams(t, card_meta(plan)), end="")
+        return 0
     if a.cards:
         print(card_block(t, [x.strip() for x in a.cards.split(",") if x.strip()]))
         return 0

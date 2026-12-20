@@ -38,6 +38,20 @@ archive. The reasons are in
   marker that names the function, or the condition of the C branch that calls
   it, with an owner; a card that names it; the milestone of its file. A file
   of a shipped milestone owns nothing. It must pass before the plan's review.
+- The calls between the plan's lanes come from the graph too (2026-12-20: 10
+  of the 47 findings of M5c's plan review were such calls, missed by hand).
+  `call_tree.py --seams --plan <plan>` prints each card's **Calls into other
+  lanes** line, the stubs they need (a call to a card in a later wave, another
+  lane of the same wave, or later in the card's own lane), the calls of done
+  ports into the cards (X1 writes them through the stubs, and the section
+  reads `none` when it has), and each card's calls into a later milestone's
+  function that draws (6 more of those findings: the card's trace stops at
+  such a call, so port the callee on the card or say where it stops). Paste
+  the lines and the stub table (`| Stub | Card | Body until then |`) into the
+  plan; `--seams-check` fails while a card's line or the table disagrees with
+  the graph, and must pass before the review. A function whose body starts
+  with `entered_stub(` is a stub, not a port. A card's Ports line owns a
+  function before any older marker does.
 - `docs/parity/call-tree.md` (generated, `scripts/regen-generated.sh`) lists,
   for every ported C function, the C calls its Rust does not make: neither
   directly nor through untagged helpers up to four calls deep (the engine's

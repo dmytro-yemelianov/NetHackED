@@ -103,6 +103,26 @@ class BriefTests(unittest.TestCase):
         self.assertNotIn("lines of the map:", r.stdout)
 
 
+class FindingsRowsTests(unittest.TestCase):
+    def test_a_status_with_a_plan_label_belongs_to_that_plans_card(self):
+        spec = importlib.util.spec_from_file_location("brief_mod", BRIEF)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        rows = [
+            "| F1 | a | b | c | open; M5b Q3 (old) |",
+            "| F2 | a | b | c | open; M5c Q3 (new) |",
+            "| F3 | a | b | c | open; M5c Q1 (other card) |",
+            "| F4 | a | b | c | fixed (M5c Q3, abc) |",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "findings.md"
+            path.write_text("\n".join(rows) + "\n")
+            got = mod.findings_rows(["Q3"], "Fixes", "M5c", path)
+            self.assertEqual([r.split()[1] for r in got], ["F2"])
+            got = mod.findings_rows(["Q3"], "Fixes", "M5b", path)
+            self.assertEqual([r.split()[1] for r in got], ["F1"])
+
+
 class RhythmTests(unittest.TestCase):
     """The batch ends with the commit and the report; the report is in the worktree, git-ignored."""
 

@@ -9,7 +9,7 @@
 # An unassigned file is an error.
 [files]
 
-# shipped (M0 to M5a): what is unported here is routed by hand
+# shipped (M0 to M5b): what is unported here is routed by hand
 "allmain.c" = "done"
 "attrib.c" = "done"
 "cmd.c" = "done"
@@ -39,19 +39,19 @@
 "wield.c" = "done"
 "worn.c" = "done"
 
-# M5b: attacks, items in monsters' hands, the Wizard
-"explode.c" = "M5b"
-"mcastu.c" = "M5b"
-"mhitm.c" = "M5b"
-"mhitu.c" = "M5b"
-"minion.c" = "M5b"
-"mthrowu.c" = "M5b"
-"muse.c" = "M5b"
-"steal.c" = "M5b"
-"uhitm.c" = "M5b"
-"were.c" = "M5b"
-"wizard.c" = "M5b"
-"worm.c" = "M5b"
+# shipped with M5b (v0.9.0, 2026-12-20): attacks, items in monsters' hands, the Wizard
+"explode.c" = "done"
+"mcastu.c" = "done"
+"mhitm.c" = "done"
+"mhitu.c" = "done"
+"minion.c" = "done"
+"mthrowu.c" = "done"
+"muse.c" = "done"
+"steal.c" = "done"
+"uhitm.c" = "done"
+"were.c" = "done"
+"wizard.c" = "done"
+"worm.c" = "done"
 
 # M5c: shops, vault guards, priests
 "priest.c" = "M5c"
@@ -216,3 +216,106 @@
 # the roadmap names it; hack.c is a done file, so the next plan places it (M5c, wave 0)
 "hack.c lookaround" = "M5c"
 "hack.c end_running" = "M5c"
+# M5c's plan (2026-12-20) makes the done ports' callers roots of its Q cards; these are what they reach that no port and
+# no marker owns, routed by theme. What M5c takes is named on its cards instead.
+# the command queue, extended commands, counts and key reading: the frontends' own
+"cmd.c can_do_extcmd" = "ui"
+"cmd.c cmd_from_func" = "ui"
+"cmd.c cmdbind_get" = "ui"
+"cmd.c cmdq_add_ec" = "ui"
+"cmd.c cmdq_add_int" = "ui"
+"cmd.c cmdq_add_key" = "ui"
+"cmd.c cmdq_peek" = "ui"
+"cmd.c cmdq_pop" = "ui"
+"cmd.c cmdq_shift" = "ui"
+"cmd.c do_repeat" = "ui"
+"cmd.c do_reqmenu" = "ui"
+"cmd.c doextcmd" = "ui"
+"cmd.c dummyfunction" = "ui"
+"cmd.c dxdy_moveok" = "ui"
+"cmd.c ext_func_tab_from_func" = "ui"
+"cmd.c get_count" = "ui"
+"cmd.c readchar" = "ui"
+"cmd.c reset_cmd_vars" = "ui"
+"cmd.c enter_explore_mode" = "ui"
+"cmd.c dolookaround" = "ui"  # a description of the hero's surroundings for screen readers
+# menus, buffers, save files, signals, the dump log and wizard mode
+"invent.c adjust_ok" = "ui"
+"invent.c free_pickinv_cache" = "ui"
+"invent.c is_inuse" = "ui"
+"invent.c prepare_perminvent" = "ui"
+"invent.c reroll_menu" = "ui"
+"invent.c unsortloot" = "ui"
+"pickup.c add_valid_menu_class" = "ui"
+"pickup.c allow_all" = "ui"
+"pickup.c allow_category" = "ui"
+"pickup.c count_justpicked" = "ui"
+"pickup.c find_justpicked" = "ui"
+"pickup.c menu_class_present" = "ui"
+"pickup.c query_classes" = "ui"
+"pickup.c query_category" = "ui"
+"objnam.c maybereleaseobuf" = "ui"
+"objnam.c releaseobuf" = "ui"
+"objnam.c wizterrainwish" = "ui"
+"wield.c wield_ok" = "ui"
+"vision.c get_unused_cs" = "ui"
+"rnd.c reseed_random" = "ui"  # reseeds from the system's entropy, never in a replayed game
+"allmain.c timet_delta" = "ui"
+"do.c save_currentstate" = "ui"
+"do.c currentlevel_rewrite" = "ui"
+"end.c done1" = "ui"
+"end.c done_hangup" = "ui"
+"end.c done_intr" = "ui"
+"end.c dump_everything" = "ui"
+"end.c fuzzer_savelife" = "ui"
+"end.c should_query_disclose_option" = "ui"
+"end.c container_contents" = "ui"  # the disclosure of the dead hero's containers
+# the end of the game's lists and bones
+"end.c get_valuables" = "M8"
+"end.c sort_valuables" = "M8"
+"end.c done_object_cleanup" = "M8"
+"pickup.c autopick" = "M8"  # pickup_types and the autopickup exceptions are options
+"pickup.c describe_decor" = "M8"  # the mention_decor option
+# the levels M6 adds: their terrain, traps, regions, planes and the objects that fall between levels
+"hack.c air_turbulence" = "M6"
+"hack.c water_turbulence" = "M6"
+"hack.c slippery_ice_fumbling" = "M6"
+"hack.c swim_move_danger" = "M6"
+"hack.c invocation_pos" = "M6"
+"hack.c avoid_trap_andor_region" = "M6"
+"hack.c trapmove" = "M6"  # a hero held by a bear trap, a web, a pit, lava or a buried ball
+"do.c temperature_change_msg" = "M6"
+"do.c final_level" = "M6"
+"dokick.c obj_delivery" = "M6"
+# polymorph, riding, artifacts, the objects' effects and the god's anger
+"hack.c still_chewing" = "M7"
+"hack.c dosinkfall" = "M7"  # levitation's end over a sink
+"uhitm.c hmonas" = "M7"
+"uhitm.c explum" = "M7"
+"uhitm.c joust" = "M7"
+"uhitm.c hmon_hitmon_jousting" = "M7"
+"uhitm.c hmon_hitmon_msg_lightobj" = "M7"
+"uhitm.c nohandglow" = "M7"
+"dothrow.c release_camera_demon" = "M7"
+"explode.c explode_oil" = "M7"
+"pickup.c is_boh_item_gone" = "M7"
+"pickup.c mbag_item_gone" = "M7"
+"makemon.c summon_furies" = "M7"
+"mon.c kill_genocided_monsters" = "M7"
+"objnam.c the_unique_obj" = "M7"  # artifact_score's names of the quest artifacts
+"do.c maybe_lvltport_feedback" = "M7"
+# the kick: the engine's handle_kick (actions/doors.rs) breaks a door its own way; kicking monsters and objects
+# (cluster U-27) comes with the remaining hero systems
+"dokick.c dokick" = "M7"
+"do.c hellish_smoke_mesg" = "M6"
+"mkobj.c add_to_migration" = "M6"  # an object that falls to the level below, as obj_delivery
+"pickup.c force_decor" = "M8"
+"pickup.c count_categories" = "ui"
+"invent.c count_buc" = "ui"
+"makemon.c bagotricks" = "M7"
+"mkobj.c hornoplenty" = "M7"
+# the guardian angel comes with the Astral Plane's levels (M5c's spec, call 5)
+"minion.c gain_guardian_angel" = "M6"
+"minion.c lose_guardian_angel" = "M6"
+"mklev.c mk_knox_portal" = "M6"  # Fort Ludios (M5c's spec, call 9)
+"hack.c disturb_buried_zombies" = "M6"  # the zombies of graves, which M6's levels make
