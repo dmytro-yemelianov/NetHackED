@@ -244,7 +244,7 @@ Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-s
 "gn.nsubroom" = { rust = "self.mklev_globals.nsubroom", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs nsubroom" }
 "gs.subrooms" = { rust = "self.mklev_globals.subrooms", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs subrooms" }
 "svn.nroom" = { rust = "self.level.nroom", place = true, seen = "crates/nethacked-dungeon/src/level.rs nroom" }
-"gd.doorindex" = { rust = "self.level.doors.len()", place = true, seen = "crates/nethacked-dungeon/src/level.rs doors" }
+"gd.doorindex" = { rust = "self.level.doors.len()", seen = "crates/nethacked-dungeon/src/level.rs doors" }
 "gb.billobjs" = { rust = "self.level.billobjs", place = true, seen = "crates/nethacked-dungeon/src/level.rs billobjs" }
 "gs.stairs" = { rust = "self.level.stairs", place = true, seen = "crates/nethacked-dungeon/src/level.rs stairs" }
 "rooms[]" = { rust = "self.level.rooms[{0} as usize]", type = "struct mkroom", place = true, args = ["int"], seen = "crates/nethacked-dungeon/src/level.rs rooms" }
