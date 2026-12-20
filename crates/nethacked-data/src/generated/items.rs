@@ -12790,7 +12790,7 @@ pub static ITEM_SKILLS: &[Option<(&str, bool)>] = &[
     None,
 ];
 
-/// C `objects[].oc_skill` by id as a [`Skill`](nethacked_types::Skill) and whether C
+/// C `objects[].oc_skill` by id as a [`Skill`] and whether C
 /// negates it (ammunition and missiles); `None` is `P_NONE`.
 pub static ITEM_SKILL_IDS: &[Option<(nethacked_types::Skill, bool)>] = &[
     Some((nethacked_types::Skill::Bow, true)),
