@@ -184,9 +184,99 @@ class CallTreeTest(unittest.TestCase):
         callees = {k[1] for k, _ in c.edges(c.by_key[("a.c", "talk")])}
         self.assertEqual(callees, {"currency"})       # a text builder that draws stays; one that does not goes
 
+    def test_open_calls(self):
+        self.t.card_ports = {"A1": {"attack"}}
+        got = [(card, k[1], g[1]) for card, k, g, how in self.t.open_calls()]
+        self.assertEqual(got, [("A1", "attack", "sting")])  # observable, ported, never called, no owner
+        self.r.marked_by[next(iter(self.r.ports[("a.c", "attack")]))]["sting"].add("M7")
+        self.assertEqual(self.t.open_calls(), [])           # a live owner excuses it
+
     def test_unowned(self):
         self.t.ms["b.c"] = "done"
         self.assertIsNone(self.t.owner(("b.c", "deep")))
+
+
+SIG_C = textwrap.dedent("""\
+    void
+    walk(int some_flag, int other_flag)
+    {
+        first(some_flag);
+        if (rare_cond(other_flag))
+            second(other_flag);
+        third();
+    }
+    """)
+
+
+class K4Test(unittest.TestCase):
+    """GR12-8, -19, -9, -10 and the tags that name several functions."""
+
+    def c(self, src, funcs, tmp):
+        (Path(tmp) / "src").mkdir()
+        (Path(tmp) / "src" / "a.c").write_text(src)
+        return ct.C({"functions": funcs, "tables": []}, tmp)
+
+    def test_signature_is_no_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = self.c(SIG_C, [fn("walk", 2, 8, [])], tmp)
+            self.assertEqual(c.guards(("a.c", "walk"), 4), set())  # `some_flag`, `other_flag` guard nothing
+
+    def test_braceless_if_guards_the_line_below(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = self.c(SIG_C, [fn("walk", 2, 8, [])], tmp)
+            self.assertIn("rare_cond", c.guards(("a.c", "walk"), 6))
+            self.assertEqual(c.guards(("a.c", "walk"), 7), set())  # the line after the guarded statement
+
+    def test_doc_comment_and_marker_are_two_blocks(self):
+        lines = ["/// Does the thing.", "// not modelled: x (M7)", "fn f() {}"]
+        self.assertEqual(ct.comment_blocks(lines, 1, 3),
+                         [(1, "Does the thing."), (2, "not modelled: x (M7)")])
+
+    def rust(self, text, fns, graph):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        (root / "src").mkdir()
+        (root / "src" / "a.c").write_text("\n" * 40)
+        (root / "crates" / "x" / "src").mkdir(parents=True)
+        (root / "crates" / "x" / "src" / "lib.rs").write_text(text)
+        c = ct.C({"functions": graph, "tables": []}, root)
+        return ct.Rust(fns, root / "crates", c)
+
+    def test_tag_naming_two_functions(self):
+        text = "// C: a.c hit, sting\nfn side() {}\n"
+        f = [{"file": "x/src/lib.rs", "name": "side", "owner": None, "start": 2, "sig": 2, "end": 2,
+              "test": False, "calls": []}]
+        r = self.rust(text, f, [fn("hit", 1, 1, []), fn("sting", 2, 2, [])])
+        self.assertTrue(r.ports[("a.c", "hit")])
+        self.assertTrue(r.ports[("a.c", "sting")])
+
+    def test_test_status_is_the_items_own(self):
+        text = ("#[cfg(test)]\nuse std::fmt;\n\n// C: a.c hit\nfn real_port() { helper_t(); }\n\n"
+                "fn helper_t() {}\n")
+        def item(name, start, test):
+            return {"file": "x/src/lib.rs", "name": name, "owner": None, "start": start, "sig": start,
+                    "end": start, "test": test, "calls": []}
+        f = [item("real_port", 5, False), item("helper_t", 7, True), item("render", 9, False)]
+        r = self.rust(text, f, [fn("hit", 1, 1, [])])
+        self.assertTrue(r.ports[("a.c", "hit")])        # a `#[cfg(test)] use` marks nothing after it
+        self.assertNotIn("helper_t", r.by_name)         # a test fn is no hop of reaches()
+        self.assertIn("render", r.by_name)
+
+    def test_src_file_name_decides_nothing(self):
+        text = "// C: a.c hit\nfn real_port() {}\n"
+        f = [{"file": "x/src/mon_tests.rs", "name": "real_port", "owner": None, "start": 2, "sig": 2, "end": 2,
+              "test": False, "calls": []}]
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        (root / "src").mkdir()
+        (root / "src" / "a.c").write_text("\n" * 5)
+        (root / "crates" / "x" / "src").mkdir(parents=True)
+        (root / "crates" / "x" / "src" / "mon_tests.rs").write_text(text)
+        c = ct.C({"functions": [fn("hit", 1, 1, [])], "tables": []}, root)
+        r = ct.Rust(f, root / "crates", c)
+        self.assertTrue(r.ports[("a.c", "hit")])
 
 
 if __name__ == "__main__":
