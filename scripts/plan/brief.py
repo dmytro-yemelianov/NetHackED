@@ -209,7 +209,8 @@ def report_handoffs(reports, cards, lane, before=()):
 
 def findings_rows(cards, batch, label=None, path=None):
     """The open rows of docs/findings.md for the cards. A status that names `<plan label> <card>` (`M5c Q3`)
-    belongs to that plan's card only, so a card id that a later plan reuses does not pick up the earlier one's rows."""
+    belongs to that plan's card only, so a card id that a later plan reuses does not pick up the earlier one's rows.
+    So does a row tagged `(M5b)` in any cell, as the oracle limits are."""
     path = path or REPO / "docs" / "findings.md"
     if not path.exists():
         return []
@@ -225,6 +226,9 @@ def findings_rows(cards, batch, label=None, path=None):
             continue
         last = cells[-1]
         if last.lower().startswith("fixed"):
+            continue
+        tagged = re.findall(r"\((M\d+[a-z]?)\)", line)
+        if label and tagged and label not in tagged:
             continue
         named = [m.group(1) for p in labelled for m in p.finditer(last)]
         if named:
