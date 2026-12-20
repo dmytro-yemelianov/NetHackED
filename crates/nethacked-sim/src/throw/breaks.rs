@@ -120,6 +120,11 @@ impl SimulationWorld {
         _from_invent: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        self.check_shop_obj(obj, at, true, events);
+        if let Some(shkp) = self.any_shopkeeper() {
+            self.make_angry_shk(shkp, at, events);
+        }
+        let _ = self.stolen_value(obj, at, false, false, events);
         let Some(o) = self.weapon_obj(obj) else {
             return false;
         };

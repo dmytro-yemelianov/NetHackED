@@ -45,7 +45,7 @@ impl SimulationWorld {
 
     /// C `shk.c` `get_cost_of_shop_item` (card B1): a stub until its card replaces it.
     // C: shk.c get_cost_of_shop_item
-    pub fn get_cost_of_shop_item(&mut self, _obj: ItemId, _nochrg: &mut i32) -> i64 {
+    pub fn get_cost_of_shop_item(&self, _obj: ItemId, _nochrg: &mut i32) -> i64 {
         self.entered_stub("get_cost_of_shop_item");
         0
     }
@@ -59,7 +59,7 @@ impl SimulationWorld {
 
     /// C `shk.c` `record_price_quote` (card B1): a stub until its card replaces it.
     // C: shk.c record_price_quote
-    pub fn record_price_quote(&mut self, _otyp: i32, _price: u64, _buyprice: bool) {
+    pub fn record_price_quote(&self, _otyp: i32, _price: u64, _buyprice: bool) {
         self.entered_stub("record_price_quote");
     }
 }

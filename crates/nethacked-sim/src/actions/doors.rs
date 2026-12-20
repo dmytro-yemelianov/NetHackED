@@ -20,6 +20,7 @@ impl SimulationWorld {
     /// the hero is confused or stunned.
     // C: lock.c doopen_indir
     pub(crate) fn handle_open_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
+        self.add_damage(target_coord, crate::shk::SHOP_DOOR_COST);
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id) else {
             return events;

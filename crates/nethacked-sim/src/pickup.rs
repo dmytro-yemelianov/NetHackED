@@ -277,6 +277,8 @@ impl SimulationWorld {
     /// comes whole.
     // C: pickup.c pickup_object, out_container
     fn part_of(&mut self, obj: ItemId, count: u32) -> ItemId {
+        self.addtobill(obj, true, false, false, &mut Vec::new());
+        self.pick_pick(obj, &mut Vec::new());
         let whole = self.arena.items[obj].quantity == count;
         if whole || self.otyp(obj) == Some(K::LOADSTONE) {
             return obj;
@@ -289,6 +291,8 @@ impl SimulationWorld {
     /// then (`addinv`), where its line counts it.
     // C: pickup.c pick_obj, out_container
     fn pick_obj(&mut self, obj: ItemId, count: u32, events: &mut Vec<GameEvent>) {
+        self.addtobill(obj, true, false, false, events);
+        self.remote_burglary(self.hero_coord(), events);
         let obj = self.part_of(obj, count);
         let removing = matches!(self.arena.items[obj].location, ItemLocation::InContainer(_));
         if self.arena.items[obj].class == ItemClass::Coin {

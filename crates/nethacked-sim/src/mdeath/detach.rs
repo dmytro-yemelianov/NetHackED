@@ -51,6 +51,7 @@ impl SimulationWorld {
         due_to_death: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        self.shkgone(mon);
         // not modelled: m_unleash, the leash (M7)
         let lit = mptr.is_some_and(|m| mondata::emits_light(&self.ruleset.monsters[m]) > 0);
         if lit {

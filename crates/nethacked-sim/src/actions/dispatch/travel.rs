@@ -8,6 +8,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 
 impl SimulationWorld {
     /// The commands of moving about.
+    // C: cmd.c rhack
     pub(super) fn dispatch_travel(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
         match action {
             ActionAst::Move(dir) => events.extend(self.domove(dir)),

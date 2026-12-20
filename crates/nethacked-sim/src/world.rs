@@ -442,6 +442,8 @@ impl SimulationWorld {
         let ruleset = self.ruleset.clone();
         starting::spawn_starting_floor_items(&ruleset, &self.level, &mut self.arena);
         self.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
+        self.u_on_upstairs();
+        let _ = self.check_special_room(true, self.hero_coord(), self.hero_coord());
     }
 
     /// Initialize a new deterministic simulation world with a custom character configuration.

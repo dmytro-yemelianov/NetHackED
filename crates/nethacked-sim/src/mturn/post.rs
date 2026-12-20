@@ -56,6 +56,8 @@ impl SimulationWorld {
         can: DoorTools,
         events: &mut Vec<GameEvent>,
     ) -> MMove {
+        self.add_damage(self.arena.actors[mon].coord, 0);
+        self.after_shk_move(mon, events);
         let at = self.arena.actors[mon].coord;
         let canseeit = self.cansee(at);
         if mmoved == MMove::Moved {

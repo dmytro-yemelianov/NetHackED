@@ -290,6 +290,7 @@ impl SimulationWorld {
     /// C `losehp(n, knam, k_format)` (hack.c) through `damage_hero`: at
     /// death "You die..." and `done(DIED)`. Returns whether the game ended.
     pub(crate) fn losehp(&mut self, n: i32, killer: Killer, events: &mut Vec<GameEvent>) -> bool {
+        self.end_running(true);
         if self.ending.game.is_none() && self.damage_hero(n, events) {
             say(events, Messages::you_die(self.locale));
             events.extend(self.end_game(EndHow::Died, killer));
@@ -365,6 +366,11 @@ impl SimulationWorld {
     /// C `really_done` (end.c): the quit and escape killer formats, the
     /// score and the end record.
     fn really_done(&mut self, mut how: EndHow, mut killer: Killer) {
+        let ev = &mut Vec::new();
+        let _ = self.paybill(0, false, ev);
+        self.paygd(false, ev);
+        self.clearpriests();
+        self.finish_paybill(ev);
         if how == EndHow::Quit {
             killer.format = KillerFormat::NoKillerPrefix;
             if self

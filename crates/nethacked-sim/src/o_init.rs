@@ -248,6 +248,7 @@ impl SimulationWorld {
         mark_as_encountered: bool,
         credit_hero: bool,
     ) {
+        self.gem_learned(0, &mut Vec::new());
         let idx = kind.obj_index();
         self.discover_object_at(idx, mark_as_known, mark_as_encountered, credit_hero);
     }
@@ -296,6 +297,7 @@ impl SimulationWorld {
     /// leaves the discoveries unless it is known or was encountered.
     // C: o_init.c undiscover_object
     pub fn undiscover_object(&mut self, idx: ObjIdx) {
+        self.gem_learned(0, &mut Vec::new());
         if self.oc_name_known_at(idx) || self.oc_encountered_at(idx) {
             return;
         }

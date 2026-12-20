@@ -378,6 +378,7 @@ impl SimulationWorld {
     /// above, landing as C `goto_level` places a hero from below.
     // C: potion.c peffect_gain_level, dungeon.c Can_rise_up, do.c goto_level
     fn rise_through_ceiling(&mut self, events: &mut Vec<GameEvent>) {
+        let _ = self.stairway_find_special_dir(true);
         let (branch, depth) = (self.current_branch, self.depth);
         let top = branch == BranchId::DungeonsOfDoom && depth == 1;
         let above = match branch {

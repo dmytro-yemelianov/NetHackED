@@ -50,6 +50,9 @@ impl SimulationWorld {
     // not modelled: zap_dig outside an engulfer (M7)
     // C: part of dig.c zap_dig
     fn zap_dig_engulfed(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
+        self.add_damage(self.hero_coord(), crate::shk::SHOP_WALL_COST);
+        self.watch_dig(Some(mtmp), self.hero_coord(), true, events);
+        self.pay_for_damage("dig into", false, events);
         let Some(ptr) = self.mdat(mtmp) else {
             return;
         };

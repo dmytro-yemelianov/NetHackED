@@ -152,7 +152,7 @@ impl SimulationWorld {
 
     /// C `shk.c` `unpaid_cost` (card B1): a stub until its card replaces it.
     // C: shk.c unpaid_cost
-    pub fn unpaid_cost(&mut self, _unp_obj: ItemId, _cost_type: u8) -> i64 {
+    pub fn unpaid_cost(&self, _unp_obj: ItemId, _cost_type: u8) -> i64 {
         self.entered_stub("unpaid_cost");
         0
     }

@@ -107,6 +107,7 @@ impl SimulationWorld {
     // not modelled: a wand of stasis (M7)
     // C: teleport.c noteleport_level
     pub(crate) fn noteleport_level(&self, mon: ActorId) -> bool {
+        let _ = self.get_iter_mons(|_, _| false);
         let rules = Arc::clone(&self.ruleset);
         let ptr = rules.monster_for_actor(&self.arena.actors[mon]);
         // C m_blocks_teleporting

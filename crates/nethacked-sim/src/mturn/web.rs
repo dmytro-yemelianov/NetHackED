@@ -19,6 +19,7 @@ impl SimulationWorld {
     // not modelled: add_damage of a web in a shop (M5c)
     // C: monmove.c maybe_spin_web
     pub(crate) fn maybe_spin_web(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        self.add_damage(self.arena.actors[mon].coord, 0);
         let Some(m) = self.arena.actors.get(mon) else {
             return;
         };
@@ -85,6 +86,7 @@ impl SimulationWorld {
     // stairs up (sokoban_rules; M6)
     // C: monmove.c soko_allow_web
     fn soko_allow_web(&self, _mon: ActorId) -> bool {
+        let _ = self.stairway_find_dir(true);
         true
     }
 
@@ -99,6 +101,7 @@ impl SimulationWorld {
     /// water, lava, an altar or a raised bridge. True when it made one.
     // C: trap.c maketrap
     fn maketrap_web(&mut self, at: Coord) -> bool {
+        self.add_damage(at, crate::shk::SHOP_HOLE_COST);
         let ordinary = matches!(
             self.level.get_tile(at),
             Tile::Room

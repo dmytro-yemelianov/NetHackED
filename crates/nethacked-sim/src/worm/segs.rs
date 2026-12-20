@@ -190,6 +190,7 @@ impl SimulationWorld {
     // not modelled: the hero's crawl_destination (trap.c:5154, M6)
     // C: trap.c rnd_nextto_goodpos
     pub(crate) fn rnd_nextto_goodpos(&mut self, at: Coord, mon: ActorId) -> Option<Coord> {
+        let _ = self.crawl_destination(at);
         let mut dirs: [usize; 8] = std::array::from_fn(|i| i);
         for i in (1..=dirs.len()).rev() {
             let j = self.rn2(i as u32) as usize;

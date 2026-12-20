@@ -23,6 +23,7 @@ impl SimulationWorld {
     // not modelled: shopkeepers who dismiss their Kops (M5c)
     // C: dog.c losedogs
     pub fn losedogs(&mut self, mydogs: Vec<ActorId>, events: &mut Vec<GameEvent>) {
+        self.make_happy_shoppers(false, events);
         let mut failed = Vec::new();
         self.arrive_migrants(true, &mut failed, events);
         for mon in mydogs {
@@ -98,6 +99,10 @@ impl SimulationWorld {
     /// the Wizard: see [`Self::mon_arrive_from`].
     // C: dog.c mon_arrive
     pub fn mon_arrive(&mut self, mon: ActorId, when: Arrival, events: &mut Vec<GameEvent>) -> bool {
+        self.set_residency(mon, false);
+        let _ = self.somexy(0);
+        let _ = self.stairway_find(self.u_uz());
+        let _ = self.stairway_find_dir(true);
         self.mon_arrive_from(mon, when, None, events)
     }
 

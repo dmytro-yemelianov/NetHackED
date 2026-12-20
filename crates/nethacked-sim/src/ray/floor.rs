@@ -33,6 +33,7 @@ impl SimulationWorld {
         exploding_wand_typ: Option<K>,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
+        self.add_damage(at, crate::shk::SHOP_BARS_COST);
         let see_it = self.cansee(at);
         let mut rangemod = 0;
         let damgtype = zaptype(kind) % 10;
@@ -192,6 +193,8 @@ impl SimulationWorld {
     // M5c); a polymorphed hero hidden under the stack hides again (M7)
     // C: invent.c useupf
     pub(crate) fn useupf(&mut self, obj: ItemId, numused: u32, events: &mut Vec<GameEvent>) {
+        self.addtobill(obj, false, false, false, events);
+        let _ = self.stolen_value(obj, self.hero_coord(), false, false, events);
         let otmp = if self.arena.items[obj].quantity > numused {
             self.splitobj(obj, numused)
         } else {

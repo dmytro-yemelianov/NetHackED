@@ -47,6 +47,8 @@ impl SimulationWorld {
     /// passes.
     // C: do.c dodown
     pub(crate) fn dodown_checks(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        self.set_move_cmd(b'>' as i32, 0);
+        let _ = self.u_rooted(events);
         if self.dodown_levitation(events) {
             return true;
         }

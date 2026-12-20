@@ -14,6 +14,7 @@ impl SimulationWorld {
     /// door, so C draws nothing between its `learnwand` and this one.
     // C: zap.c weffects, zapnodir, bhitm, bhit, zap_map
     pub(crate) fn zap_discloses(&mut self, obj: ItemId, shown: &[Disclosure]) {
+        self.make_engr_at(self.hero_coord(), "", "", 0, 0);
         if shown.is_empty() {
             return;
         }

@@ -77,3 +77,12 @@ impl SimulationWorld {
         None
     }
 }
+
+impl SimulationWorld {
+    /// `I` with a bill: the count of the unpaid objects (`mode` 0), or the itemized list (1).
+    // C: shk.c doinvbill
+    pub fn doinvbill(&mut self, _mode: i32) -> i32 {
+        self.entered_stub("doinvbill");
+        0
+    }
+}

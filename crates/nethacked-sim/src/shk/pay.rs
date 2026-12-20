@@ -19,11 +19,10 @@ impl SimulationWorld {
 }
 
 impl SimulationWorld {
-    /// `p`: pay the bill (C returns `ECMD_TIME` or not): the engine's `handle_pay` over the bill,
-    /// until P1.
+    /// `p`: pay the bill. The engine pays through `ActionAst::Pay`; P1 routes both here.
     // C: shk.c dopay
     pub fn dopay(&mut self) -> Vec<GameEvent> {
         self.entered_stub("dopay");
-        self.handle_pay()
+        Vec::new()
     }
 }

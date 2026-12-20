@@ -28,6 +28,7 @@ impl SimulationWorld {
                 // C: invent.c dotypeinv (`Iu`: the unpaid objects)
                 let carried = self.invent();
                 let _ = self.count_unpaid(&carried);
+                let _ = self.doinvbill(0);
             }
             other => debug_assert!(false, "{other:?} is not a shop command"),
         }

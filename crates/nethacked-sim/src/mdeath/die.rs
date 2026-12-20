@@ -85,6 +85,7 @@ impl SimulationWorld {
     /// [`Self::dmonsfree`].
     // C: mon.c mondead
     pub fn mondead(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let _ = self.grddead(mon);
         self.mondead_as(mon, self.dying(false), events);
     }
 
@@ -319,6 +320,7 @@ impl SimulationWorld {
     /// quest artifact.
     // C: mon.c mongone
     pub fn mongone(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let _ = self.grddead(mon);
         self.arena.actors[mon].hp = 0; // can skip some inventory bookkeeping
                                        // not modelled: a vault guard kept at <0,0> (grddead, M5c)
         self.unstuck(mon, events);

@@ -68,6 +68,9 @@ impl SimulationWorld {
     /// object loses one point, and what the hero wears with it.
     // C: zap.c drain_item
     pub(crate) fn drain_item(&mut self, obj: Option<ItemId>, _by_you: bool) -> bool {
+        if let Some(obj) = obj {
+            self.costly_alteration(obj, crate::shk::COST_DRAIN, &mut Vec::new());
+        }
         let Some(obj) = obj else { return false };
         let otyp = self.otyp(obj);
         let item = &self.arena.items[obj];

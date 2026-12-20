@@ -120,6 +120,7 @@ impl SimulationWorld {
         ef_flags: u32,
         events: &mut Vec<GameEvent>,
     ) -> ErodeResult {
+        self.costly_alteration(otmp, crate::shk::COST_DEGRD, events);
         let print = ef_flags & EF_VERBOSE != 0;
         let seen = self.erode_seen(otmp);
         let Some(k) = self.erosion_kind(otmp, kind, seen.uvictim) else {

@@ -77,6 +77,7 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
+        self.check_shop_obj(obj, self.hero_coord(), false, events);
         let Some(wobj) = self.weapon_obj(obj) else {
             return;
         };
@@ -139,6 +140,9 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
+        if let Some(mon) = mon {
+            self.hot_pursuit(mon, events);
+        }
         let Some(m) = mon else {
             return;
         };
@@ -241,8 +245,7 @@ impl SimulationWorld {
     }
 
     /// Up or down (dothrow.c throwit): a returning missile comes back
-    /// from the ceiling, anything else goes up and falls, or hits the
-    /// floor.
+    /// from the ceiling, anything else goes up and falls, or hits the floor.
     fn throw_vertical(
         &mut self,
         obj: ItemId,
@@ -314,6 +317,9 @@ impl SimulationWorld {
         mut range: i32,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
+        self.add_damage(self.hero_coord(), crate::shk::SHOP_DOOR_COST);
+        self.pay_for_damage("destroy", false, events);
+        let _ = self.shkcatch(obj, self.hero_coord(), events);
         shot.bhitpos = self.hero_coord();
         let mut skip = self.rock_skip(obj, range);
         while range > 0 {
@@ -339,8 +345,7 @@ impl SimulationWorld {
         None
     }
 
-    /// The end of `throwit`: a returning missile's catch, breaking, then
-    /// the floor.
+    /// The end of `throwit`: a returning missile's catch, breaking, then the floor.
     fn missile_lands(
         &mut self,
         obj: ItemId,
@@ -474,8 +479,7 @@ impl SimulationWorld {
     }
 
     /// Undoes the volley's last split if `obj` is a half of it and the pack
-    /// has the other, so that it cannot merge with some other stack. Whether
-    /// it did.
+    /// has the other, so that it cannot merge with some other stack. Whether it did.
     // C: dothrow.c return_throw_to_inv
     fn undo_split(&mut self, obj: ItemId, shot: &Shot, events: &mut Vec<GameEvent>) -> bool {
         let Some((child, parent)) = shot.split else {
