@@ -52,6 +52,7 @@ The initial counts above are historical. The checked-in parity summary has chang
 | v0.6.0 | M3 equipment ([PR #32](https://github.com/dmytro-yemelianov/NetHackED/pull/32)): C's properties (`u.uprops`) and worn slots; armor, rings and amulets with C's delays and effects; wielding, two weapons and the quiver; weapon skills and `#enhance`; throwing and firing (`dothrow.c`); encumbrance; C's starting kits. Parity 84 → 122 ✅ of 543. |
 | v0.7.0 | M4 identification and items ([PR #33](https://github.com/dmytro-yemelianov/NetHackED/pull/33)): looks shuffled for each game and what the hero knows of each object; C's names (`xname`, `doname`) with articles, plurals and their Ukrainian forms; objects created as `mksobj` and `mkobj` create them; stacks, letters and weights of the pack; the wishing parser; scrolls, potions, wands and the altar that identify; `\`, the backtick, `I`, `C`, `#name`, `#adjust`, the pick-up menu; questions inside an action; the tty menu window in the terminal and the browser, with touch controls. Parity 122 → 131 ✅ of 543. |
 | v0.8.0 | M5a living monsters, part 1 ([PR #34](https://github.com/dmytro-yemelianov/NetHackED/pull/34)): the monsters' turn as C's (`movemon`, `dochug`, `m_move`); birth with groups, weapons and inventory; death, corpses, drops and `grow_up`; migration between levels; C's sight with the `I` of an unseen monster and mimics that give nothing away; the pet's `makedog`, `dog_move`, eating and apport, with a pet picker and `C` in both frontends; the turn replay of C's monster traces, 881 commands draw by draw. 6 of the 36 exit rows ✅, 30 🟡 moved on to M5b–M8 (owner, 2026-12-18) |
+| v0.9.0 | M5b monsters' attacks ([PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35)): every melee attack type of `mattacku` and `mattackm`; rays, breath and explosions; missiles, spit and knockback; theft and seduction; engulfing, gazes and passive counter-attacks; the items monsters use (`muse.c`); were creatures, monster spells, demons and minions; the Wizard of Yendor and long worms; C's whole call graph (clang) joined to the engine (`syn`), so every C function has a port or an owner and every observable call of a port is made or owned. 13 of the 60 exit rows ✅, 47 🟡 moved on to M5c–M8 (owner, 2026-12-20) |
 
 ## Milestones
 
@@ -147,7 +148,7 @@ cites; the page counts what is still open, so its figure falls as the releases l
 | Release | Part | What it holds | C lines |
 |---|---|---|---:|
 | v0.8.0 | [M5a](superpowers/specs/2026-12-13-m5a-monsters-design.md) | how monsters move, wake, appear and grow; what the hero sees; the pet | 16,239 |
-| v0.9.0 | M5b | monsters' attacks, their use of items, the Wizard of Yendor | 14,914 |
+| v0.9.0 | [M5b](superpowers/specs/2026-12-19-m5b-attacks-design.md) | monsters' attacks, their use of items, the Wizard of Yendor | 14,914 |
 | v0.10.0 | M5c | shops, vault guards, temple priests | 7,874 |
 
 Each part has its own specification, plan, branch review and pull request.
