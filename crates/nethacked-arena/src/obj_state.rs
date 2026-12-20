@@ -112,14 +112,6 @@ impl ObjState {
         self.omailcmd = None;
     }
 
-    // C: mkobj.c copy_oextra (the name, the monster, the id and the mail command)
-    pub fn copy_oextra(&mut self, src: &ObjState) {
-        self.oname = src.oname.clone();
-        self.omonst = src.omonst.clone();
-        self.omid = src.omid;
-        self.omailcmd = src.omailcmd.clone();
-    }
-
     // C: do_name.c new_oname
     pub fn new_oname(&mut self, name: &str) {
         self.oname = Some(name.to_string());

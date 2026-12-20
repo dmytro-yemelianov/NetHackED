@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1087 | 611 | 21,876 | 13 | 439 |
+| done | 1698 | 1087 | 611 | 21,876 | 12 | 439 |
 | M5c | 202 | 65 | 137 | 6,349 | 15 | 35 |
 | M6 | 738 | 91 | 647 | 25,679 | 70 | 110 |
 | M7 | 990 | 328 | 662 | 29,455 | 258 | 195 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 50 | 1135 | 32,971 | 6 | 39 |
-| **all** | 5075 | 1646 | 3429 | 126,604 | 380 | 844 |
+| **all** | 5075 | 1646 | 3429 | 126,604 | 379 | 844 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 220 ported; 262 calls their Rust does not make and no marker excuses (33 observable, the rest silent; silent ones in italics); 338 unported functions they reach (13,851 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 220 ported; 261 calls their Rust does not make and no marker excuses (32 observable, the rest silent; silent ones in italics); 338 unported functions they reach (13,851 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -1197,14 +1197,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### X1
 
-21 ports, 21 ported, 25 missing calls, 2 unported functions reached.
+21 ports, 21 ported, 24 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | do_name.c `new_oname` | *`free_oname`*, *`newoextra`* |
 | makemon.c `newmcorpsenm` | *`newmextra`* |
 | makemon.c `newmextra` | *`init_mextra`* |
-| mkobj.c `copy_oextra` | `oname`, *`new_omailcmd`*, *`newoextra`*, *`newomid`*, *`newomonst`*, *`copy_mextra`* |
+| mkobj.c `copy_oextra` | *`new_omailcmd`*, *`newoextra`*, *`newomid`*, *`newomonst`*, *`copy_mextra`* |
 | mkobj.c `new_omailcmd` | *`free_omailcmd`*, *`newoextra`* |
 | mkobj.c `newoextra` | *`init_oextra`* |
 | mkobj.c `newomid` | *`newoextra`* |
@@ -1220,6 +1220,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mon.c `dealloc_mextra` | 1 | `dealloc_monst` | 25 | interface |
 
 ### X3
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### Y1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### Y2
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
@@ -1440,7 +1448,7 @@ Silent calls are in italics.
 | mklev.c `occupied` | *`is_lava`*, *`is_pool`*, *`t_at`* |
 | mkmaze.c `put_lregion_here` | *`t_at`*, `m_into_limbo`, `u_on_newpos` |
 | mkobj.c `bless` | *`arti_light_radius`*, *`weight`* |
-| mkobj.c `copy_oextra` | *`copy_mextra`*, *`new_omailcmd`*, *`newoextra`*, *`newomid`*, *`newomonst`*, `oname` |
+| mkobj.c `copy_oextra` | *`copy_mextra`*, *`new_omailcmd`*, *`newoextra`*, *`newomid`*, *`newomonst`* |
 | mkobj.c `curse` | *`arti_light_radius`* |
 | mkobj.c `discard_minvent` | *`artifact_exists`* |
 | mkobj.c `get_mtraits` | *`copy_mextra`* |
