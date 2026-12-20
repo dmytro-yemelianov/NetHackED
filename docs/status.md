@@ -28,4 +28,4 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-Whether to report F198 and F199 (C 5.0) upstream: drafts only, after a look at NetHack's `NetHack-5.0` branch. The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.
+Whether to report F198 (C 5.0: the level without themed rooms digs no corridor) upstream; it is unchanged on NetHack's `NetHack-5.0` branch (6f2edd957ae4). F199 is fixed there already. The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.
