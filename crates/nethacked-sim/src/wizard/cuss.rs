@@ -88,6 +88,9 @@ impl SimulationWorld {
     // C: questpgr.c com_pager
     // C: questpgr.c com_pager_core
     pub(crate) fn com_pager(&mut self, msgid: &str, events: &mut Vec<GameEvent>) {
+        // not modelled: a text's synopsis, convert_line and putmsghistory
+        // (questpgr.c:597-608): only the ^P history gets it, and the common
+        // texts asked so far have none (M6, the quest texts)
         let texts = match msgid {
             "angel_cuss" => ANGEL_CUSS,
             "demon_cuss" => DEMON_CUSS,

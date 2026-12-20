@@ -1,6 +1,6 @@
 //! `cloak-mr-touch` replayed through C's `mhitm_ad_deth` (uhitm.c), the
 //! hero branch: a Valkyrie in a cloak of magic resistance touched by Death.
-//! Death's `mattacku`, `hitmu`'s dice and the knockback are M5b; each touch
+//! Death's `mattacku`, `hitmu`'s dice and the knockback are other tests'; each touch
 //! here takes C's `rn2(20)` from the trace and must say what C said.
 
 use nethacked_arena::{ActorId, ItemLocation};

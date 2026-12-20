@@ -10,18 +10,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1352 | 706 | 646 | 21,625 | 214 | 212 |
+| done | 1352 | 706 | 646 | 21,625 | 213 | 212 |
 | M5b | 346 | 302 | 44 | 2,346 | 17 | 68 |
 | M5c | 202 | 20 | 182 | 7,035 | 11 | 12 |
 | M6 | 738 | 84 | 654 | 25,973 | 77 | 79 |
 | M7 | 990 | 311 | 679 | 29,791 | 285 | 124 |
-| M8 | 262 | 20 | 242 | 10,500 | 22 | 12 |
+| M8 | 262 | 20 | 242 | 10,500 | 21 | 12 |
 | ui | 1185 | 45 | 1140 | 33,081 | 9 | 24 |
-| **all** | 5075 | 1488 | 3587 | 130,351 | 635 | 531 |
+| **all** | 5075 | 1488 | 3587 | 130,351 | 633 | 531 |
 
 ## The plan's tree (M5b)
 
-327 functions on the cards' **Ports** lines, 321 ported; 67 calls their Rust does not make and no marker excuses (2 observable, the rest silent; silent ones in italics); 126 unported functions they reach (5,315 C lines), 0 of them without an owner.
+327 functions on the cards' **Ports** lines, 321 ported; 65 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 126 unported functions they reach (5,315 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -228,11 +228,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L1
 
-34 ports, 30 ported, 5 missing calls, 8 unported functions reached.
+34 ports, 30 ported, 4 missing calls, 8 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| mkobj.c `obj_absorb` | `start_glob_timeout` |
 | mkobj.c `obj_nexto_xy` | *`nxtobj`*, *`sobj_at`* |
 | mon.c `make_corpse` | *`free_mgivenname`*, *`dmgtype`* |
 
@@ -466,11 +465,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Y1
 
-26 ports, 26 ported, 2 missing calls, 9 unported functions reached.
+26 ports, 26 ported, 1 missing calls, 9 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| questpgr.c `com_pager_core` | `convert_line` |
 | wizard.c `pick_nasty` | *`big_to_little`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -693,7 +691,6 @@ Silent calls are in italics.
 | mkobj.c `mkcorpstat` | `mksobj_at` |
 | mkobj.c `mkobj` | *`In_hell`* |
 | mkobj.c `mksobj` | `oname` |
-| mkobj.c `obj_absorb` | `start_glob_timeout` |
 | mkobj.c `obj_nexto_xy` | *`nxtobj`*, *`sobj_at`* |
 | mkobj.c `place_object` | *`block_point`*, *`isok`*, `obj_no_longer_held` |
 | mkobj.c `rndmonnum_adj` | *`In_hell`* |
@@ -811,7 +808,6 @@ Silent calls are in italics.
 | priest.c `priest_talk` | *`adjalign`*, *`incr_itimeout`*, *`money_cnt`*, *`p_coaligned`*, `exercise`, `pronoun_gender` |
 | priest.c `priestini` | *`mon_learns_traps`*, *`p_coaligned`*, `curse`, `mkobj`, `rloc`, `uncurse`, `which_armor` |
 | priest.c `priestname` | *`mon_aligntyp`* |
-| questpgr.c `com_pager_core` | `convert_line` |
 | read.c `do_class_genocide` | `done`, `mongone`, `name_to_mon`, `rehumanize` |
 | read.c `do_genocide` | *`adjalign`*, *`monster_census`*, `done`, `name_to_mon`, `rehumanize`, `rndmonst` |
 | read.c `doread` | *`bcsign`*, *`is_art`*, `seffects`, `study_book`, `trycall` |

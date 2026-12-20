@@ -107,6 +107,10 @@ impl SimulationWorld {
             a.obj.oeaten = o1wt + o2wt;
         }
         a.quantity = 1;
+        // not modelled: the average of the two globs' SHRINK_GLOB timers and
+        // start_glob_timeout with it (mkobj.c:3738-3742); the engine keeps no
+        // glob timers (M7, as init_glob). The average is never below 1, so C
+        // draws nothing there.
         // get rid of second glob, return augmented first one
         self.dealloc_obj(obj2);
         obj1
