@@ -13,7 +13,7 @@ mod one_hero;
 /// The hero alone on `tile`, with a potion of sleeping she has not seen
 /// yet, in her pack or at her feet, and its look.
 fn world(tile: Tile, carried: bool) -> (SimulationWorld, ItemId, String) {
-    let mut w = one_hero::new(3);
+    let mut w = one_hero::new(8);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

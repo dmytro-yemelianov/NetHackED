@@ -137,7 +137,12 @@ impl SimulationWorld {
     /// C `finddpos(&cc, dir, aroom)`: a place for a door in the wall of room `aroom` that
     /// faces `dir`, by chance in twenty tries, else the first.
     // C: mklev.c finddpos
-    fn finddpos(&mut self, dir: Direction, aroom: usize, scorr: &Scorr) -> Option<(i32, i32)> {
+    pub(super) fn finddpos(
+        &mut self,
+        dir: Direction,
+        aroom: usize,
+        scorr: &Scorr,
+    ) -> Option<(i32, i32)> {
         let r = self.interior(aroom);
         let (x1, x2, y1, y2) = match dir {
             Direction::North => (r.lx, r.hx, r.ly - 1, r.ly - 1),

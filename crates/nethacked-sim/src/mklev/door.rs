@@ -30,9 +30,15 @@ impl SimulationWorld {
 
     /// C `dosdoor(x, y, aroom, type)`: a door of room `aroom` at `at`, secret (`sdoor`) only
     /// in a wall; open, closed, locked, trapped or none by chance, and a shop's always open.
-    // not modelled: Is_rogue_level's doorless doors (M6)
+    // not modelled: on_level (Is_rogue_level), the Rogue level's doorless doors (M6)
     // C: mklev.c dosdoor
-    fn dosdoor(&mut self, at: Coord, aroom: usize, sdoor: bool, events: &mut Vec<GameEvent>) {
+    pub(super) fn dosdoor(
+        &mut self,
+        at: Coord,
+        aroom: usize,
+        sdoor: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         let shdoor = !self.in_rooms(at, SHOPBASE).is_empty();
         let sdoor = sdoor && matches!(self.level.get_tile(at), Tile::Wall { .. });
         let tile = if sdoor {
@@ -96,7 +102,7 @@ impl SimulationWorld {
     }
 
     /// C `level_difficulty()` of the level being made.
-    fn level_difficulty_here(&self) -> i32 {
+    pub(super) fn level_difficulty_here(&self) -> i32 {
         self.level_difficulty(self.current_branch, self.depth)
     }
 

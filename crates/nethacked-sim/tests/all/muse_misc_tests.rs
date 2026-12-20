@@ -644,11 +644,12 @@ fn a_confused_monster_wastes_a_scroll_of_fire() {
     let mut cured = true;
     let lines = said(&mut w, |w, ev| cured = w.munslime(lord, false, ev));
     assert!(!cured);
+    let label = w.oc_descr(K::SCR_FIRE).unwrap();
     assert_eq!(
         lines,
         [
             "The gnome lord starts turning green.",
-            "The gnome lord reads a scroll labeled PRATYAVAYAH!",
+            &format!("The gnome lord reads a scroll labeled {label}!"),
             "Being confused, the gnome lord mispronounces the magic words...",
             "Oh, what a pretty fire!"
         ]

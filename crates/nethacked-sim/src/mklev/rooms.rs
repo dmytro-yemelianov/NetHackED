@@ -166,7 +166,8 @@ impl SimulationWorld {
     /// them. C's `qsort` is not stable: two rooms of one `lx` may come out either way.
     // C: mklev.c sort_rooms
     pub fn sort_rooms(&mut self) {
-        self.level.rooms.sort_by_key(mkroom_cmp);
+        // C's qsort by the sign of the comparison
+        self.level.rooms.sort_by(|x, y| mkroom_cmp(x, y).cmp(&0));
         let mut ri = [0u8; MAXNROFROOMS + 1];
         for (i, room) in self.level.rooms.iter().enumerate() {
             ri[room.roomnoidx as usize] = i as u8;
@@ -182,6 +183,10 @@ impl SimulationWorld {
 
 /// C `mkroom_cmp(x, y)`: rooms go by their left edge.
 // C: mklev.c mkroom_cmp
-fn mkroom_cmp(room: &Room) -> usize {
-    room.x1 + 1
+fn mkroom_cmp(x: &Room, y: &Room) -> i32 {
+    let (xlx, ylx) = (x.x1 + 1, y.x1 + 1);
+    if xlx < ylx {
+        return -1;
+    }
+    i32::from(xlx > ylx)
 }

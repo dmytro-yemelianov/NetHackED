@@ -13,7 +13,7 @@ use rand::RngCore;
 mod one_hero;
 
 fn world() -> SimulationWorld {
-    let mut w = one_hero::new(804);
+    let mut w = one_hero::new(806);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
     w.setworn(None, nethacked_sim::ALL_WORN);

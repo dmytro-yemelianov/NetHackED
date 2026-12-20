@@ -96,7 +96,7 @@ fn at(x: usize, y: usize) -> Coord {
 fn hall() -> SimulationWorld {
     // no pet: its draws at the start would change the fights' rolls
     let mut w = one_hero::with(
-        11,
+        12,
         nethacked_data::CharacterConfig {
             pettype: nethacked_data::PetType::None,
             ..Default::default()

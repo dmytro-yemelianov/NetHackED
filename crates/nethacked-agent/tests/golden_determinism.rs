@@ -167,10 +167,10 @@ const DIRS: [Direction; 8] = [
 // dynamic_multi_reason): a frozen hero is unresponsive to a thief (steal.c:133,
 // :517); `unresponsive` blind to "frozen" restores the old value.
 const EXPECTED_RUNS: [u64; 4] = [
-    14_051_350_867_706_142_672,
-    13_585_850_105_455_054_783,
-    17_516_305_763_375_534_447,
-    10_549_959_457_194_414_775,
+    9_136_225_114_159_948_830,
+    2_693_250_363_751_278_017,
+    2_446_663_596_104_884_383,
+    15_490_363_479_704_199_205,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -182,15 +182,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M5b L1: logs 6 and 7 move with known_hitum's `rn2(25)` flight (uhitm.c:625);
 // taking the draw out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    5_107_374_500_063_411_481,
-    17_980_537_989_229_220_814,
-    15_443_254_034_446_937_516,
-    9_761_599_818_547_543_282,
-    17_330_177_000_851_934_578,
-    9_157_471_807_824_982_088,
-    3_628_144_109_472_772_703,
-    1_162_692_557_116_554_068,
-    13_787_759_392_782_131_500,
+    5_677_428_126_969_733_518,
+    12_760_234_689_815_063_996,
+    11_078_370_967_771_159_250,
+    12_705_911_419_572_011_150,
+    5_066_726_899_696_767_602,
+    8_000_758_450_191_587_333,
+    13_492_505_375_169_631_542,
+    12_378_599_117_044_899_914,
+    3_425_626_607_771_492_742,
 ];
 
 #[test]
@@ -308,9 +308,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // and its oname and stackobj; taking out the draw and the drops restores
 // the old values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    1_022_373_902_737_333_990,
-    731_846_801_808_932_068,
-    11_246_116_932_084_245_690,
+    15_556_024_664_385_566_145,
+    16_155_368_787_710_031_663,
+    11_125_446_830_013_089_876,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

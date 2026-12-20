@@ -38,6 +38,7 @@ fn hero(role: RoleId) -> SimulationWorld {
         w.arena.destroy_item(id);
     }
     w.level.rooms.clear(); // without rooms the level is lit
+    w.level.lit = None; // no grid of light: the rooms answer
     w.lastinvnr = 3; // a kit of four
     for x in 4..=21 {
         for y in 0..=10 {

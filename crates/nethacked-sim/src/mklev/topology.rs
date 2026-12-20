@@ -23,7 +23,7 @@ pub(super) fn is_any_door(tile: &Tile) -> bool {
 
 /// C `IS_FURNITURE(typ)` (rm.h:138): stairs and altars, of those the engine has.
 // C: rm.h IS_FURNITURE
-fn is_furniture(tile: &Tile) -> bool {
+pub(super) fn is_furniture(tile: &Tile) -> bool {
     matches!(
         tile,
         Tile::Stairs { .. }

@@ -76,6 +76,18 @@ fn hero(t: &Trace) -> SimulationWorld {
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
+    // the new floor holds nothing (her kit has no container)
+    let hers = ItemLocation::CarriedBy(pid);
+    let in_pack = |w: &SimulationWorld, id| w.arena.items[id].location == hers;
+    let others: Vec<_> = w
+        .arena
+        .items
+        .keys()
+        .filter(|id| !in_pack(&w, *id))
+        .collect();
+    for id in others {
+        w.arena.destroy_item(id);
+    }
     w.arena.actors[pid].coord = Coord::new_unchecked(10, 5);
     // C's numbers: the next object's, and the dagger's a wish adds to
     w.ident = 48;

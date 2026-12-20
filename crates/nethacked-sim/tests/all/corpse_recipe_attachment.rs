@@ -365,6 +365,11 @@ fn public_descend_generates_sampled_timers_with_actual_clock_and_hero_level() {
             .items
             .iter()
             .filter_map(|(id, item)| item.is_corpse().then_some(id))
+            // C makemon.c m_initinv: the cat in Schroedinger's box (spe 1) does not rot
+            .filter(|id| match world.arena.items[*id].location {
+                ItemLocation::InContainer(bx) => world.arena.items[bx].enchantment != 1,
+                _ => true,
+            })
             .collect();
         assert_eq!(world.object_timers.entries().len(), corpses.len());
         for id in corpses {

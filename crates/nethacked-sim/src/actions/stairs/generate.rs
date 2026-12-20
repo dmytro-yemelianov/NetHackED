@@ -1,6 +1,7 @@
 //! The levels the engine makes, by dungeon and depth (the arms of
 //! `unpack_or_generate_level`).
 
+use nethacked_core::branch::branch_entrance_depth;
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_dungeon::DungeonLevel;
 use nethacked_dungeon::{
@@ -302,6 +303,9 @@ impl SimulationWorld {
         });
     }
 
+    /// An ordinary level (C `mklev`), with the engine's stairs into the Quest, the objects of
+    /// its rooms and the Amulet at the bottom.
+    // C: do.c goto_level (mklev.c mklev)
     fn gen_dungeon(
         &mut self,
         branch: BranchId,
@@ -309,10 +313,10 @@ impl SimulationWorld {
         place: Birthplace,
         events: &mut Vec<GameEvent>,
     ) {
-        self.mklev(events); // C: do.c goto_level (mklev.c mklev)
-        place_branch_stairs(&mut self.level, branch, depth);
-
-        self.fill_rooms_with_monsters(events);
+        self.mklev(events);
+        if branch == BranchId::DungeonsOfDoom && depth == branch_entrance_depth(BranchId::Quest) {
+            place_quest_stairs(&mut self.level);
+        }
 
         // C mklev.c fill_ordinary_room: the rooms' random objects.
         self.fill_rooms_with_objects(place);
@@ -330,56 +334,24 @@ impl SimulationWorld {
     }
 }
 
-/// The stairs into the branches of the Dungeons of Doom.
-fn place_branch_stairs(new_level: &mut DungeonLevel, branch: BranchId, depth: usize) {
-    if branch == BranchId::DungeonsOfDoom && depth == 3 {
-        if let Some(room) = new_level.rooms.get(1) {
-            let branch_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-            new_level.set_tile(
-                branch_coord,
-                Tile::BranchStairs {
-                    branch: BranchId::GnomishMines,
-                    level: 1,
-                    up: false,
-                },
-            );
-        }
-    }
-    if branch == BranchId::DungeonsOfDoom && depth == 4 {
-        if let Some(room) = new_level.rooms.get(1) {
-            let branch_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-            new_level.set_tile(
-                branch_coord,
-                Tile::BranchStairs {
-                    branch: BranchId::Sokoban,
-                    level: 1,
-                    up: false,
-                },
-            );
-        }
-        if let Some(room) = new_level.rooms.get(2) {
-            let quest_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-            new_level.set_tile(
-                quest_coord,
-                Tile::BranchStairs {
-                    branch: BranchId::Quest,
-                    level: 1,
-                    up: false,
-                },
-            );
-        }
-    }
-    if branch == BranchId::DungeonsOfDoom && depth == 5 {
-        if let Some(room) = new_level.rooms.first() {
-            let branch_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-            new_level.set_tile(
-                branch_coord,
-                Tile::BranchStairs {
-                    branch: BranchId::Gehennom,
-                    level: 1,
-                    up: false,
-                },
-            );
-        }
+/// The engine's stairs down into the Quest: the first floor square of the third room, or of
+/// the first after it, that holds nothing.
+// not modelled: the Quest's portal (C place_branch, mkportal), on a level C draws (M6)
+fn place_quest_stairs(level: &mut DungeonLevel) {
+    let n = level.rooms.len();
+    let floor = (0..n).map(|i| level.rooms[(i + 2) % n]).find_map(|room| {
+        let squares = (room.y1 + 1..room.y2)
+            .flat_map(|y| (room.x1 + 1..room.x2).map(move |x| Coord::new_unchecked(x, y)));
+        squares
+            .into_iter()
+            .find(|c| *level.get_tile(*c) == Tile::Room && !level.traps.contains_key(c))
+    });
+    if let Some(at) = floor {
+        let quest = Tile::BranchStairs {
+            branch: BranchId::Quest,
+            level: 1,
+            up: false,
+        };
+        level.set_tile(at, quest);
     }
 }
