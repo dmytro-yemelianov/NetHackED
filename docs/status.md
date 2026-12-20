@@ -59,6 +59,7 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | K2 | tools | Sonnet | done | 863a4297, 17f98d18, merge ed3f1dc5 | `check-markers-owned.py` (197 without an owner, the count may not grow), replay filters in `check-exception-owners.py`, `check-hear-lines.py`, `check-oracle-fields.py`; in CI, check-lane and check-all; what they found today goes to S9 and Q2 |
 | S9 | repair | Opus | done | a125b40d to 958076e3, merge a8a8a0a1 | GR11-1 to -6 and -8 to -12 fixed, GR11-7 narrowed (F190 to M7); savelife expels and releases; baseline of unowned markers 187 |
 | K3 | main | orchestrator | done | cbdb1c1c | the C call tree: `c_calls.py` (clang), `tools/rust-calls` (syn), `call_tree.py` (`--owners` in CI, `--cards` in briefs); 157 functions M5b's ports reach, each with an owner; 141 calls their Rust does not make (74 observable) to Q2 |
+| S10 | repair | Opus | running | | the 13 findings still on M5b's cards, the four calls the live-owner rule showed (91f19114), gate 3's review findings |
 | gate 3 | main | | next | | Q1, Z1, Q3, Q2 merged (15198e02): no observable call left in M5b's ports, no M5b marker left in the code; then check-all, CI, tag m5b-gate-3, one review |
 
 ## Carried into M5b
