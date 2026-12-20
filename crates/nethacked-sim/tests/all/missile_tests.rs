@@ -415,6 +415,27 @@ fn a_cobra_spits_blinding_venom() {
     assert!(w.hero.afflictions.transient.blinded > 0);
 }
 
+// C: mhitu.c mattacku (AT_SPIT from afar calls spitmu, mhitu.c:880), mthrowu.c spitmu
+#[test]
+fn a_cobra_in_line_spits_in_its_turn_through_mattacku() {
+    let mut w = walk::room();
+    target(&mut w, true);
+    let cobra = foe(&mut w, "cobra", at(27, 10));
+    let lines = gear::said(&mut w, |w, e| {
+        w.mattacku(cobra, e);
+    });
+    // spitmm draws rn2(BOLT_LIM - distmin) and spits only on 0; this seed spits
+    assert!(
+        lines.iter().any(|l| l == "The cobra spits venom!"),
+        "{lines:?}"
+    );
+    assert!(
+        lines.iter().any(|l| l == "The venom blinds you."),
+        "{lines:?}"
+    );
+    assert!(w.hero.afflictions.transient.blinded > 0);
+}
+
 // C: mthrowu.c m_lined_up (mux, muy for the hero), monshoot
 #[test]
 fn an_unseeing_archer_shoots_where_it_guesses() {
