@@ -23,7 +23,9 @@ Six, all reproduced in C 5.0 and unchanged on NetHack's default branch
 `NetHack-5.0` (the first five at 90e95d98d0fe, 2026-12-12; F92 at 2b331affeb06,
 2026-12-13). No player setting or debug mode is needed. All six were sent on
 2026-12-13 with the owner's consent. The DevTeam fixed 1777, 1778, 1779 and 1781
-the same day (commits 5195a7895e, b08935e852, b79505b3f2, d0e22290b8). Every other
+the same day (commits 5195a7895e, b08935e852, b79505b3f2, d0e22290b8), 1787 (F92)
+on 2026-12-14 (64793a634c) and 1780 (F71) on 2026-12-18 (a3705256cc): all six are
+fixed upstream. Every other
 C-side oddity found so far is marked by the DevTeam in the source or is a
 limitation of our oracle.
 
