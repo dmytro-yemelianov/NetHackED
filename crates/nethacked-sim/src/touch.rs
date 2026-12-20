@@ -241,8 +241,8 @@ impl SimulationWorld {
     /// ill with the monster's name as the cause. Returns whether she did.
     // C: mhitu.c diseasemu
     pub fn diseasemu(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        // C Sick_resistance; not modelled: defends(AD_DISE, uwep), an artifact (M7)
-        if self.h_or_e(Prop::SickRes) {
+        // C Sick_resistance (defended); its artifact is defended's (M7)
+        if self.sick_resistance() {
             say(events, Messages::slight_illness(self.locale));
             return false;
         }

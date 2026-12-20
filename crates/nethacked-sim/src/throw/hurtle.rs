@@ -158,7 +158,7 @@ impl SimulationWorld {
         self.vision_recalc();
         // not modelled: switch_terrain (M7), check_special_room (M5c); water
         // and lava on the path, drown and "You move over %s." (M6); the traps
-        // on the path, dotrap and "You pass right over %s." (M6)
+        // on the path, dotrap() and "You pass right over %s." (M6)
         *range = (*range - 1).max(0); // make sure our range never goes negative
         true
     }

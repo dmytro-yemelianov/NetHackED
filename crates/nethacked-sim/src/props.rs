@@ -95,6 +95,14 @@ impl SimulationWorld {
         self.hero_props.get(p)
     }
 
+    /// C `Sick_resistance`: the intrinsic or worn resistance, or a suit of
+    /// dragon scales or a dragon's form that defends against disease.
+    // C: youprop.h Sick_resistance
+    pub(crate) fn sick_resistance(&self) -> bool {
+        self.h_or_e(Prop::SickRes)
+            || self.defended(self.player_id, nethacked_types::DamageType::Disease)
+    }
+
     pub(crate) fn h_or_e(&self, p: Prop) -> bool {
         let w = self.uprop(p);
         w.intrinsic != 0 || w.extrinsic != 0

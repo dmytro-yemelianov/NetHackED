@@ -37,7 +37,7 @@ impl SimulationWorld {
             Messages::monster_misses(&view, nearmiss, self.locale)
         };
         say(events, &line);
-        self.attacked_hero(self.player_id, events); // stop_occupation
+        self.stop_occupation(events);
     }
 
     /// C `mswings(mtmp, otemp, bash)`: the hero sees the monster swing its

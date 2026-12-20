@@ -75,19 +75,26 @@ impl SimulationWorld {
         }
         self.attack.mesg_given = 0;
         if blindinc > 0 {
-            self.mthrow_blinds(blindinc);
+            self.mthrow_blinds(blindinc, events);
         }
         self.attack.thrownobj = None;
     }
 
     /// The end of `m_throw`: the venom or the pie in the hero's eyes.
     // C: mthrowu.c m_throw
-    fn mthrow_blinds(&mut self, blindinc: u32) {
+    fn mthrow_blinds(&mut self, blindinc: u32, events: &mut Vec<GameEvent>) {
         self.plight.ucreamed += blindinc;
-        let t = &mut self.hero.afflictions.transient;
-        t.blinded = t.blinded.saturating_add(blindinc);
-        // not modelled: Your1(vision_clears) under the Eyes of the
-        // Overworld (M7)
+        let xtime = self
+            .hero
+            .afflictions
+            .transient
+            .blinded
+            .saturating_add(blindinc);
+        self.make_blinded(xtime, false, events);
+        if !self.blind() {
+            // Your1(vision_clears): the Eyes of the Overworld
+            say(events, Messages::vision_quickly_clears(self.locale));
+        }
     }
 
     /// C `MT_FLIGHTCHECK(pre, forcehit)`: the square after `at` stops the
@@ -316,7 +323,7 @@ impl SimulationWorld {
         if otyp == Some(K::EGG) {
             let stoned = self.hero.afflictions.petrification.is_some();
             // not modelled: a golem form that turns to a stone golem
-            // instead (poly_when_stoned, polymon, M7)
+            // instead (poly_when_stoned, polymon(), M7)
             if !stoned && !self.stone_resistance() {
                 self.make_stoned(5, None, KILLED_BY, Some(""), events);
             }

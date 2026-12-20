@@ -123,7 +123,7 @@ impl SimulationWorld {
         let old = i64::from(self.uprop(Prop::Sick).intrinsic);
         let usick = i32::from(self.plight.usick_type);
         if time > 0 {
-            if self.h_or_e(Prop::SickRes) {
+            if self.sick_resistance() {
                 return;
             }
             if old == 0 {

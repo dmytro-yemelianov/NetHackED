@@ -325,13 +325,10 @@ impl SimulationWorld {
                 let more = mhm.damage + self.rn2(6) as i32;
                 let m = &mut self.arena.actors[magr];
                 m.mspec_used = (i32::from(m.mspec_used) + more).clamp(0, 255) as u8;
-                let t = &mut self.hero.afflictions.transient;
-                say(
-                    events,
-                    Messages::getting_confused(t.confused > 0, self.locale),
-                );
-                // C make_confused(HConfusion + damage, FALSE): no line
-                t.confused = t.confused.saturating_add(mhm.damage.max(0) as u32);
+                let old = self.hero.afflictions.transient.confused;
+                say(events, Messages::getting_confused(old > 0, self.locale));
+                let xtime = old.saturating_add(mhm.damage.max(0) as u32);
+                self.make_confused(xtime, false, events);
             }
             mhm.damage = 0;
         } else if !mcan && !self.arena.actors[mdef].mon.mconf && mspec_used == 0 {

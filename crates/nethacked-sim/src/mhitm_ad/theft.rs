@@ -230,8 +230,10 @@ impl SimulationWorld {
 
     /// uhitm.c:4698-4747: a monster takes the first object of another's pack
     /// (not a cursed one for a pet); a nymph then teleports.
-    // not modelled: dismount_steed when a steed's saddle is taken (M7);
+    // not modelled: dismount_steed when a steed's saddle, which_armor(mdef,
+    // W_SADDLE), is taken (M7);
     // mselftouch, a cockatrice corpse the victim now wields (M7)
+    // C: uhitm.c mhitm_ad_sedu
     fn sedu_mhitm(
         &mut self,
         magr: ActorId,

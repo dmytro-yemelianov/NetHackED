@@ -66,9 +66,10 @@ impl SimulationWorld {
     }
 
     /// C `subfrombill` for what a monster takes: the object and what is in it
-    /// are no longer on the bill.
+    /// are no longer on the bill. Not modelled: sub_one_frombill's part of a
+    /// stack left on the bill as used up (shk.c, M6).
     // C: part of mpickobj (steal.c:641)
-    fn off_the_bill(&mut self, obj: ItemId) {
+    pub(crate) fn off_the_bill(&mut self, obj: ItemId) {
         if self.is_unpaid(obj) {
             self.remove_unpaid(obj);
         }

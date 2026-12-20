@@ -38,7 +38,7 @@ impl SimulationWorld {
         if tmp < self.rnd(20) as i32 {
             if !ismimic {
                 if vis {
-                    let target = self.mon_nam(&self.arena.actors[mtmp]);
+                    let target = self.miss_target(mtmp); // miss()
                     let shot = self.mshot_ordinal(otmp);
                     let line = self
                         .distant_name(otmp, |v, l| Messages::missile_misses(v, shot, &target, l));
@@ -169,7 +169,7 @@ impl SimulationWorld {
         } else if vis {
             let g = harmless.then(|| self.mon_gender(mtmp));
             let how = Messages::ohitmon_how(g, damage, self.locale);
-            let target = self.mon_nam(&self.arena.actors[mtmp]);
+            let target = self.hit_target(mtmp); // hit()
             let shot = self.mshot_ordinal(otmp);
             self.distant_name(otmp, |v, l| {
                 Messages::missile_hits(v, shot, &target, &how, l)

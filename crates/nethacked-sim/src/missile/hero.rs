@@ -256,6 +256,6 @@ impl SimulationWorld {
     // C: mthrowu.c m_useupall
     pub(crate) fn m_useupall(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.extract_from_minvent(mon, obj, true, false, events);
-        self.dealloc_obj(obj);
+        self.obfree(obj);
     }
 }

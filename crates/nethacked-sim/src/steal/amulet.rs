@@ -93,7 +93,9 @@ impl SimulationWorld {
         if self.owornmask(otmp).bits() != 0 {
             self.worn_item_removal(mtmp, otmp, events);
         }
-        // not modelled: subfrombill, a shop's bill for stolen goods (M5c)
+        if self.is_unpaid(otmp) {
+            self.off_the_bill(otmp); // subfrombill(otmp, shop_keeper(*u.ushops))
+        }
         self.freeinv(otmp);
         let buf = self.doname_observe(otmp);
         events.push(GameEvent::ItemStolen {
@@ -132,7 +134,9 @@ impl SimulationWorld {
             if self.owornmask(obj).bits() != 0 {
                 self.remove_worn_item(obj, events);
             }
-            // not modelled: subfrombill, a shop's bill (M5c)
+            if self.is_unpaid(obj) {
+                self.off_the_bill(obj); // subfrombill(obj, shop_keeper(*u.ushops))
+            }
             let yname = self.yname_observe(obj);
             let line = if self.cansee(self.arena.actors[mon].coord) {
                 let who = some_monnam_cap(&self.monster_view(mon), loc);

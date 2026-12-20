@@ -2,7 +2,6 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::monsters::MonsterSpeciesId as Pm;
-use nethacked_data::Prop;
 use nethacked_i18n::Messages;
 use nethacked_types::{Attack, AttackType as At, DamageType as Ad};
 
@@ -97,8 +96,7 @@ impl SimulationWorld {
             self.rnd((*tmp).max(0) as u32) > self.hero_level()
         } {
             say(events, Messages::blast_of_light(Some(true), self.locale));
-            // make_blinded((long) tmp, FALSE): the timeout becomes tmp
-            self.hero.afflictions.transient.blinded = (*tmp).max(0) as u32;
+            self.make_blinded((*tmp).max(0) as u32, false, events);
             if !self.blind() {
                 say(events, Messages::blast_of_light(Some(false), self.locale));
             }
@@ -123,13 +121,8 @@ impl SimulationWorld {
             say(events, Messages::kaleidoscopic_light(None, self.locale));
         }
         self.mondead(mon, events); // remove it from map now
-                                   // make_hallucinated(HHallucination + tmp, FALSE, 0L)
         let old = self.hero.afflictions.transient.hallucinating;
-        let xtime = old.saturating_add(tmp.max(0) as u32);
-        let resists = self.uprop(Prop::HallucRes).extrinsic != 0;
-        let chg = !resists && ((old != 0) != (xtime != 0));
-        self.hero.afflictions.transient.hallucinating = xtime;
-        // not modelled: make_hallucinated's redraw when it changed (display)
+        let chg = self.make_hallucinated(old.saturating_add(tmp.max(0) as u32), false, events);
         say(
             events,
             Messages::kaleidoscopic_light(Some(chg), self.locale),

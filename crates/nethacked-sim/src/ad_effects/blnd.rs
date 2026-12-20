@@ -30,10 +30,8 @@ impl SimulationWorld {
                 let who = self.mon_nam(magr);
                 super::say(events, &Messages::blinds_you(&who, self.locale));
             }
-            // C make_blinded(BlindedTimeout + damage, FALSE): no line;
-            // toggle_blindness only redraws (display)
-            let t = &mut self.hero.afflictions.transient;
-            t.blinded = t.blinded.saturating_add(dmg);
+            let xtime = self.hero.afflictions.transient.blinded.saturating_add(dmg);
+            self.make_blinded(xtime, false, events);
             if !self.blind() {
                 // => Eyes of the Overworld
                 super::say(events, Messages::vision_quickly_clears(self.locale));

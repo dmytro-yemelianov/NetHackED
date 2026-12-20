@@ -20,9 +20,11 @@ impl SimulationWorld {
     /// exploding_wand_typ)` (zap.c:5141): the ray of `kind` over `at`; the
     /// change to its range (-1000 at a closed door, which takes it).
     // not modelled: what the ray does to the terrain: a web that burns, ice
-    // that melts, water that boils or freezes, a fountain, lava, iron bars,
-    // the clouds of steam and of poison gas (create_gas_cloud); a secret
-    // door that it shows, and a door that it breaks (M6)
+    // that melts (melt_ice), a pool that boils into a pit (maketrap(), then
+    // dotrap() or mintrap()), water or lava that freezes (bury_objs, then
+    // start_melt_ice_timeout), a fountain, iron bars, the clouds of steam
+    // and of poison gas (create_gas_cloud); a secret door that it shows,
+    // and a door that it breaks (M6)
     // C: zap.c zap_over_floor
     pub(crate) fn zap_over_floor(
         &mut self,
@@ -96,8 +98,9 @@ impl SimulationWorld {
             _ => exploding == Some(K::WAN_STRIKING),
         };
         if breaks {
-            // not modelled: the door that the ray destroys, its line and the
-            // shop's bill (M6, M5c)
+            // not modelled: the door that the ray destroys, its line, the
+            // shop's bill and stop_occupation() of a hero picking its lock
+            // (M6, M5c)
             return;
         }
         let line = if !see_it {

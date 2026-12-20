@@ -252,7 +252,7 @@ impl SimulationWorld {
                 || Some(otmp) == m_amulet;
             if !resists {
                 self.extract_from_minvent(mon, otmp, true, true, events);
-                self.dealloc_obj(otmp);
+                self.obfree(otmp);
             }
         }
         if kind < 0 {
