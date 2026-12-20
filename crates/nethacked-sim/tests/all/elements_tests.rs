@@ -3,7 +3,6 @@
 //! the pack: `erode_obj`, `erode_armor`, `destroy_items` (trap.c, zap.c).
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{CharacterConfig, ItemKindId as K, RaceId, RoleId};
 use nethacked_sim::elements::ErodeType;
 use nethacked_sim::mhitm_ad::MhitmData;
