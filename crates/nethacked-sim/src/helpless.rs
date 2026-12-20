@@ -214,7 +214,7 @@ impl SimulationWorld {
         let helpless = &mut self.hero.afflictions.transient.helpless;
         if *helpless <= turns {
             *helpless = turns;
-            (ml.multi, ml.interrupted, ml.usleep) = (0, true, false);
+            (ml.multi, ml.interrupted, ml.usleep) = (0, true, 0);
             if turns == 0 {
                 ml.multi_reason = None;
             }
@@ -237,7 +237,7 @@ impl SimulationWorld {
         self.stop_occupation(events);
         self.nomul_wake(turns, !wakeup_msg);
         self.moveloop.multi_reason = Some(MultiReason::Sleeping);
-        self.moveloop.usleep = true;
+        self.moveloop.usleep = self.scheduler.turn;
     }
 
     /// C `Unaware` (youprop.h:399): helpless and unconscious (asleep, or
@@ -248,11 +248,11 @@ impl SimulationWorld {
         self.unconscious() || fainted
     }
 
-    /// C `nh_timeout()` (timeout.c) for the hero's transient afflictions,
-    /// once per turn: counters run down and announce their end. The
-    /// helplessness is not one of them: it runs down last in the turn
-    /// ([`Self::advance_multi`]).
-    // C: timeout.c nh_timeout
+    /// The legacy owner runtime's countdown of the hero's transient
+    /// afflictions; the game's is `nh_timeout_props` (props/timeout.rs),
+    /// in C's order of the properties (F162). The helplessness is not one
+    /// of them: it runs down last in the turn ([`Self::advance_multi`]).
+    #[cfg(all(test, feature = "owner-runtime"))]
     pub(crate) fn tick_timeouts(
         &mut self,
         events: &mut Vec<GameEvent>,
@@ -276,7 +276,7 @@ impl SimulationWorld {
     /// asked before it does: "You can see again." when sight comes back,
     /// else under a blindfold "Your eyes momentarily itch."; none while
     /// `Unaware`.
-    // C: potion.c make_blinded
+    #[cfg(all(test, feature = "owner-runtime"))]
     fn blinded_timeout_line(&self) -> Option<&'static str> {
         if self.unaware() {
             return None;
@@ -341,7 +341,7 @@ impl SimulationWorld {
     pub(crate) fn after_unmul(&mut self, events: &mut Vec<GameEvent>) {
         let ml = &mut self.moveloop;
         let survived = ml.nomovemsg.take() == Some(NoMoveMsg::Survived);
-        (ml.multi_reason, ml.usleep) = (None, false);
+        (ml.multi_reason, ml.usleep) = (None, 0);
         if survived {
             if let Some(form) = self.polymorph_name() {
                 say(events, &Messages::you_are_form(&form, self.locale));

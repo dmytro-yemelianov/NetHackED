@@ -3,7 +3,8 @@
 //! card Q2 ported are in `fix/markers.rs`, `fix/thrown.rs`, `fix/killer.rs`
 //! and `fix/poison.rs`, its refused search and rest in `fix/safety.rs`, the
 //! armor a disintegration breath destroys in `fix/dust.rs`, a zap from
-//! inside an engulfer in `fix/engulfed.rs`.
+//! inside an engulfer in `fix/engulfed.rs`; card S10's end of a stun in
+//! `fix/timeout.rs`.
 
 mod dust;
 mod engulfed;
@@ -12,6 +13,7 @@ mod markers;
 mod poison;
 mod safety;
 mod thrown;
+mod timeout;
 
 pub use dust::ArmorDust;
 pub(crate) use killer::named_killer_uk;

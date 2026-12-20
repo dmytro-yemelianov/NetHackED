@@ -40,6 +40,11 @@ fn killers_with_a_name_inside_are_said_in_ukrainian() {
         uk("touching a cockatrice corpse bare-handed"),
         "дотик голими руками: труп (кокатрис)"
     );
+    // F160: eat.c:670 eat_brains, NO_KILLER_PREFIX
+    assert_eq!(
+        uk("unwisely ate the brain of Death"),
+        "необачно з'їдений мозок: Смерть"
+    );
     assert_eq!(
         uk("tripping over a cockatrice corpse"),
         "спіткнення об труп (кокатрис)"

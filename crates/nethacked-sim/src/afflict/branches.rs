@@ -280,7 +280,7 @@ impl SimulationWorld {
         match line {
             1 | 2 => mhm.damage = 0,
             // not modelled: delayed_killer(SLIMED, KILLED_BY_AN, pmname): no
-            // delayed killer is kept (reported)
+            // delayed killer is kept (F160, M5c)
             3 => self.make_slimed(10, None, events),
             _ => {}
         }
@@ -451,13 +451,19 @@ impl SimulationWorld {
         }
     }
 
-    /// C `make_stunned` (potion.c:107) of a stun that starts or goes on:
-    /// "You stagger..." only when it starts. Its end (`!xtime && old`) is the
-    /// timeout's (passive_afflictions.rs); no caller here passes 0.
+    /// C `make_stunned` (potion.c:107): "You feel a bit steadier now." when
+    /// the stun ends, "You stagger..." when it starts.
     // C: potion.c make_stunned
     pub(crate) fn make_stunned(&mut self, xtime: u32, talk: bool, events: &mut Vec<GameEvent>) {
         let old = self.hero.afflictions.transient.stunned;
-        if xtime > 0 && old == 0 && talk && !self.unaware() {
+        let talk = talk && !self.unaware();
+        if xtime == 0 && old != 0 && talk {
+            say(
+                events,
+                Messages::steadier_now(self.hallucination(), self.locale),
+            );
+        }
+        if xtime > 0 && old == 0 && talk {
             // not modelled: u.usteed's "You wobble in the saddle." (riding, M7)
             let g = self.youmonst_data().map_or(Gait::Walks, gait);
             let verb = Messages::stagger(g, "stagger", Locale::En);

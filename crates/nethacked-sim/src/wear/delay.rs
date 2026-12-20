@@ -34,7 +34,7 @@ impl SimulationWorld {
             (NoMoveMsg::FinishTakingOff, MultiReason::Disrobing)
         };
         self.nomul_helpless(delay, msg, why);
-        self.moveloop.usleep = false;
+        self.moveloop.usleep = 0;
     }
 
     /// C reads no command while the armor's delay runs (`nomul(-delay)`,

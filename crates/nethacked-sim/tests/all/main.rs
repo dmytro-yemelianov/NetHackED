@@ -148,6 +148,7 @@ mod ring_bonus_tests;
 mod round_tests;
 mod ruleset_world_tests;
 mod s10_calls_tests;
+mod s10_findings_tests;
 mod s8_uk_element_lines_tests;
 mod save_load_tests;
 mod saved_monster_traits_tests;

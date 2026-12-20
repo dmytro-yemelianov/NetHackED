@@ -1,8 +1,10 @@
 //! Current Rust raw affliction phase; scheduling is owned by its caller.
+//! The legacy owner runtime's: the game counts these down in
+//! `nh_timeout_props` (props/timeout.rs).
+#![cfg(feature = "owner-runtime")]
 use crate::GameEvent;
 use nethacked_core::afflictions::{tick_state, AfflictionTickResult};
 use nethacked_types::AfflictionState;
-#[cfg(feature = "owner-runtime")]
 pub(crate) fn recovery(
     state: &mut AfflictionState,
 ) -> (AfflictionTickResult, bool, Vec<GameEvent>) {

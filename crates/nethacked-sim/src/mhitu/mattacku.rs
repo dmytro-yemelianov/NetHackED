@@ -33,8 +33,6 @@ struct Round {
     skipnonmagc: bool,
     /// `mdat == &mons[PM_MEDUSA]`, read after a were's change of form.
     medusa: bool,
-    /// The hero was asleep before this round (see `wakes`).
-    asleep: bool,
 }
 
 impl SimulationWorld {
@@ -80,7 +78,6 @@ impl SimulationWorld {
         }
         self.attack.skipdrin = false; // [see mattackm(mhitm.c)]
         let medusa = self.mdat(mon).is_some_and(|d| d.id == Some(Pm::MEDUSA));
-        let asleep = self.moveloop.usleep;
         let mut r = Round {
             mon,
             i: 0,
@@ -90,7 +87,6 @@ impl SimulationWorld {
             sum: [MAttk::MISS; NATTK],
             skipnonmagc: false,
             medusa,
-            asleep,
         };
         let gone = self.mattacku_slots(&mut r, events);
         self.attack.hitmsg_cur = None;
@@ -181,7 +177,7 @@ impl SimulationWorld {
             // not modelled: bot(), the status line is drawn every step (display)
             // give player a chance of waking up before dying -kaa
             if r.sum[i] == MAttk::HIT {
-                self.mattacku_wakes(r.asleep);
+                self.mattacku_wakes();
             }
             if r.sum[i].contains(MAttk::AGR_DIED) {
                 return true; // attacker dead
@@ -193,12 +189,10 @@ impl SimulationWorld {
         false
     }
 
-    /// C mattacku: a hit may wake a sleeping hero.
-    fn mattacku_wakes(&mut self, asleep: bool) {
-        // C `u.usleep < moves`: u.usleep is a flag here, not the turn she
-        // fell asleep, so a hero put to sleep in this round does not roll.
-        // not modelled: one put to sleep earlier this turn by another monster rolls (gap)
-        if self.moveloop.usleep && asleep && self.rn2(10) == 0 {
+    /// C mattacku: a hit may wake a hero put to sleep before this turn.
+    fn mattacku_wakes(&mut self) {
+        let usleep = self.moveloop.usleep;
+        if usleep != 0 && usleep < self.scheduler.turn && self.rn2(10) == 0 {
             self.hero.afflictions.transient.helpless = 1; // multi = -1
             self.moveloop.multi = 0;
             self.moveloop.nomovemsg = Some(NoMoveMsg::CombatAwakens);

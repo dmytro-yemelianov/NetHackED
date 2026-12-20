@@ -4,8 +4,8 @@
 //! mhitu.c `u_slow_down`. The longer branches are in `crate::afflict`.
 
 use nethacked_arena::{ActorId, MSpeed};
-use nethacked_data::mondata::is_undead;
-use nethacked_data::{MonsterSpeciesId, Prop};
+use nethacked_data::mondata::{is_undead, touch_petrifies};
+use nethacked_data::Prop;
 use nethacked_i18n::grammar::s_suffix;
 use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::{Locale, Messages};
@@ -31,13 +31,7 @@ impl SimulationWorld {
 
     /// C `Upolyd && touch_petrifies(youmonst.data)`.
     pub(crate) fn hero_touch_petrifies(&self) -> bool {
-        self.hero.polymorph.is_some()
-            && self.youmonst_data().is_some_and(|d| {
-                matches!(
-                    d.id,
-                    Some(MonsterSpeciesId::COCKATRICE | MonsterSpeciesId::CHICKATRICE)
-                )
-            })
+        self.hero.polymorph.is_some() && self.youmonst_data().is_some_and(touch_petrifies)
     }
 }
 

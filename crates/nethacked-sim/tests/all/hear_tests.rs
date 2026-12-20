@@ -36,7 +36,7 @@ fn beside_a_gnome(ears: Ears) -> (SimulationWorld, ActorId) {
     match ears {
         Ears::DeafAsleep => {
             w.hero.afflictions.transient.helpless = 5;
-            w.moveloop.usleep = true;
+            w.moveloop.usleep = 1;
         }
         // trap.c:6784 unconscious: "You regain con..."
         Ears::ComingTo => {

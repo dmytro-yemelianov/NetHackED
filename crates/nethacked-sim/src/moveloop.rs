@@ -47,11 +47,28 @@ pub struct MoveLoop {
     /// C `newuhs`'s `save_hs` while `saved_hs`: the hunger state a meal
     /// began in, compared at its end.
     pub save_hs: Option<nethacked_core::HungerState>,
-    /// C `u.usleep != 0`: put to sleep (`fall_asleep`), until `unmul`.
-    pub usleep: bool,
+    /// C `u.usleep`: the turn she was put to sleep in (`fall_asleep`), 0
+    /// when she was not, until `unmul`. A save of a flag reads as turn 1.
+    #[serde(deserialize_with = "turn_or_flag")]
+    pub usleep: u64,
     /// `handle_kick` set `kickedloc` during this command (never saved).
     #[serde(skip)]
     pub kicked_now: bool,
+}
+
+/// `MoveLoop::usleep` from a save: the turn, or a flag of an older save
+/// (`true` reads as turn 1, before any turn of the game).
+fn turn_or_flag<'de, D: serde::Deserializer<'de>>(d: D) -> Result<u64, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum TurnOrFlag {
+        Turn(u64),
+        Flag(bool),
+    }
+    Ok(match TurnOrFlag::deserialize(d)? {
+        TurnOrFlag::Turn(t) => t,
+        TurnOrFlag::Flag(f) => u64::from(f),
+    })
 }
 
 impl SimulationWorld {
@@ -155,7 +172,7 @@ impl SimulationWorld {
             let (level, con) = (hero.level, self.acurr(Attr::Con));
             let mut heal = crate::turns::natural_hp_heal(level, con, |bound| self.rn2(bound));
             heal += u32::from(can_regen);
-            heal += u32::from(self.sleepy() && self.moveloop.usleep);
+            heal += u32::from(self.sleepy() && self.moveloop.usleep != 0);
             heal
         } else {
             0
