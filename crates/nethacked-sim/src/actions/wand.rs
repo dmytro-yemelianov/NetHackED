@@ -5,6 +5,7 @@
 //! wands of `zapnodir`, `bhitm` and `zap_map`.
 pub(super) mod creation;
 mod effects;
+mod findit;
 pub mod ports;
 mod usage_fee;
 use crate::GameEvent;
@@ -330,22 +331,7 @@ pub fn try_zap_with_survivor<E>(
             return Ok(());
         }
         if resolved_id == Some(ItemKindId::WAN_SECRET_DOOR_DETECTION) {
-            let mut revealed = 0;
-            for dy in -3..=3 {
-                for dx in -3..=3 {
-                    let nx = player.coord.x as i32 + dx;
-                    let ny = player.coord.y as i32 + dy;
-                    if nx >= 0
-                        && nx < COLNO as i32
-                        && ny >= 0
-                        && ny < ROWNO as i32
-                        && geography
-                            .reveal_secret_door(Coord::new_unchecked(nx as usize, ny as usize))?
-                    {
-                        revealed += 1;
-                    }
-                }
-            }
+            let revealed = findit::reveal_secret_doors(player.coord, geography)?;
             events.extend(message(if revealed > 0 {
                 nethacked_i18n::Messages::secret_doors_found(revealed, session.locale)
             } else {

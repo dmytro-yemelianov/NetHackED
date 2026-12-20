@@ -783,24 +783,6 @@ fn zap_world(
     outcome
 }
 
-/// C bhitm's newcham, with its lines, also after the zap. Not modelled:
-/// resist and the system shock of rn2(25) (M7).
-// C: part of zap.c bhitm
-fn polymorph_after_zap(
-    world: &mut SimulationWorld,
-    shown: &[Disclosure],
-    events: &mut Vec<GameEvent>,
-) {
-    let changed = shown.iter().filter_map(|d| match d {
-        Disclosure::Polymorphed(at) => world.actor_at(*at),
-        _ => None,
-    });
-    let flags = crate::mdeath::NC_SHOW_MSG | crate::mdeath::NC_VIA_WAND_OR_SPELL;
-    for mon in changed.collect::<Vec<_>>() {
-        world.newcham(mon, None, flags, false, events); // the hero's zap
-    }
-}
-
 pub(super) fn zap(
     world: &mut SimulationWorld,
     selection: wand::Selection,
@@ -845,20 +827,9 @@ pub(super) fn zap(
     events
 }
 
-/// zap.c:2677-2679 `if (obj && obj->spe < 0)`: only a surviving negative-charge
-/// wand reaches the accepted LIFE finalizer, which emits the dust line itself.
-/// The test keeps the others (including definition-less ones the finalizer
-/// would refuse before its sign check, world.rs:1001-1003) away from it.
-pub(super) fn turn_to_dust(world: &mut SimulationWorld, wand: ItemId, events: &mut Vec<GameEvent>) {
-    let object = world.arena.items.get(wand);
-    let spent = object.is_some_and(|object| object.enchantment < 0);
-    if spent && world.finalize_wand_lifetime(Some(wand), events).is_err() {
-        events.push(GameEvent::LogMessage {
-            text: "The wand cannot be retired: its accounting is inconsistent.".into(),
-        });
-    }
-}
-
+mod after_zap;
+use after_zap::polymorph_after_zap;
+pub(super) use after_zap::turn_to_dust;
 mod backfire_tail;
 use backfire_tail::backfire_world;
 
