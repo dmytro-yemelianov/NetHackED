@@ -106,7 +106,7 @@ with an owner (364 once the cards' Ports lines own what they name, 2026-12-20).
 - **Markers.** 132 lines of product code name M5c as the owner of something
   left out.
 - **The October crates.** The feature `owner-runtime` of `nethacked-sim`
-  (finding F192) compiles `crates/nethacked-sim/src/owner_persistence` (49,834
+  (finding F192) compiles crates/nethacked-sim/src/owner_persistence (gone, D0) (49,834
   lines) and eight crates nothing else uses: `nethacked-kernel`,
   `nethacked-owners`, `nethacked-owner-services`, `nethacked-persistence`,
   `nethacked-inputs`, `nethacked-resources`, `nethacked-timers` and

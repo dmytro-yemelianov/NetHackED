@@ -205,21 +205,6 @@ impl SimulationWorld {
         self.player_nutrition = uhunger;
         self.newuhs(old, true, events);
     }
-
-    /// The legacy owner runtime's hunger step: one point, no draw.
-    #[cfg(all(test, feature = "owner-runtime"))]
-    pub(crate) fn tick_passive_metabolism(&mut self, events: &mut Vec<GameEvent>) {
-        let n = self.player_nutrition;
-        self.player_nutrition = n.saturating_sub(1);
-        self.newuhs(n, true, events);
-    }
-
-    /// The legacy owner runtime's HP step.
-    #[cfg(all(test, feature = "owner-runtime"))]
-    pub(crate) fn regenerate_natural_hero_hp(&mut self, moved: bool) {
-        let wtcap = self.hero_encumbrance();
-        self.regen_hp(wtcap, moved, &mut Vec::new());
-    }
 }
 
 /// C `heal = (u.ulevel + ACURR(A_CON)) > rn2(100)`; the natural path

@@ -9,11 +9,12 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | P | orchestrator | Opus | done | 233a4ed3, 0b35524e | [design](superpowers/specs/2026-12-20-m5c-shops-design.md) and [plan](superpowers/plans/2026-12-20-m5c-shops.md) from `call_tree.py`: 13,356 C lines over the cards; `--owners` 364 reached, 0 without owner; `--seams-check` 0; 102 stubs in the plan's table |
 | P review | orchestrator | Opus | done | 0b35524e | find-then-refute Workflow `wf_6329c2fc-f11`: 47 findings, none refuted, all applied by a Sonnet worker; 16 of them are now checked by `--seams-check` and the later draws |
 | Owner | owner | | done | | calls 1 (C's level without themed rooms), 2 (`#chat` and sounds), 4 (D0 deletes `owner-runtime`), 5 (the angel to M6) and 10 (the kick to M7) agreed, 2026-12-20 |
-| Prep | orchestrator | Opus | in flight | | worktrees `sim`, `oracle`, `tools`, `crates`; briefs in `~/.cache/nethacked-m5c/briefs/` |
-| K0 | tools | Sonnet | next | | after Prep |
-| X0 → X1 | sim | Sonnet | next | | X0 after Prep; X1 after D0's merge |
-| D0 | crates | Sonnet | next | | after Prep; merges before X1 is cut |
-| O1 → X2 | oracle | Sonnet | next | | X2 after O1's and X1's commits |
+| Prep | orchestrator | Opus | done | 2b21ed9b | worktrees `sim`, `oracle`, `tools`, `crates`; briefs in `~/.cache/nethacked-m5c/briefs/` |
+| K0 | tools | Sonnet | checked | e2d712d8 | `map_lines.py`, `findings:` in `apply_rows.py`, `marker_defs.py` (GR12-20); `check-lane.sh` 54 PASS, 1 FAIL: `call_tree.py --calls`, a trunk defect (fixed, 8131bf40). Left: the bare `M5` of `scripts/name-tests-allowed.txt` |
+| X0 | sim | Sonnet | checked | 5d693132, d68bf207 | 26 arrays from C by name and line (`c_array` runs the preprocessor on `#if` bodies); `HALLU_SOUNDS` reads `H_SOUNDS`; `check-lane.sh` 54 PASS, 1 FAIL: the same trunk `--calls` |
+| X1 | sim | Sonnet | waits | | after D0's merge |
+| D0 | crates | Sonnet | checked | 35e793e3, a3b07d93, 4ffbd75f | `owner-runtime` and eight crates gone (−122,365 lines); `check-lane.sh` 47 PASS, 8 FAIL, then fixed: two wand test files lost their `mod` lines, links to the crates' READMEs, three hero.md rows cited code that was never built (now cite `nh_timeout_props`, `slimed_to_death`, `make_blinded`), stale generated files; `--calls` the trunk's |
+| O1 → X2 | oracle | Sonnet | O1 in flight | | X2 after O1's and X1's commits |
 | H0 | sim | Opus | waits | | after X1 |
 | Q1 → Q2 → Q3 | fix | Opus | waits | | after H0; Q3 also after X2 |
 

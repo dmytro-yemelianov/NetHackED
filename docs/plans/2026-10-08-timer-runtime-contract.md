@@ -32,7 +32,7 @@ Allowed edits: Cargo.toml/lock, new timer crate, this contract, minimal kernel p
 
 ## M4c-timer-queue implementation mapping
 
-The optional [timer crate](../../crates/nethacked-timers/README.md) implements this
+The optional timer crate (`nethacked-timers`, removed by M5c D0, F192; in git before 35e793e3) implements this
 contract with strict `Request`/`Outcome`, detached `Profile::select` plus `ready`,
 current resource stamps, authenticated queue permits, captured callbacks, and
 fresh one-shot adoption. `Running` publication releases the queue borrow before

@@ -9,17 +9,6 @@ use nethacked_types::{DamageType, Locale};
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
-/// Attack used for an actor whose name resolves to no bestiary archetype
-/// (custom or renamed actors): a single `d(1, 6)` hand-to-hand hit, the
-/// pre-D2 sim's one-d6 monster attack. Not a C rule; documented divergence.
-#[cfg(feature = "owner-runtime")]
-pub(crate) const FALLBACK_ATTACK: nethacked_types::Attack = nethacked_types::Attack {
-    at: nethacked_types::AttackType::Claw,
-    ad: DamageType::Phys,
-    n: 1,
-    d: 6,
-};
-
 mod kill_line;
 pub(crate) use kill_line::you_kill;
 

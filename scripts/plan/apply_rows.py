@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply the `rows:` sections of worker reports to the parity tables in docs/parity/.
 
-  apply_rows.py <report>... [--check] [--later-wins] [--parity DIR]
+  apply_rows.py <report>... [--check] [--later-wins] [--parity DIR] [--findings FILE]
 
 A report's `rows:` section is the line `rows:` (or `rows: none`) followed by one
 line per row, nothing else, no wrapping (the form is in scripts/plan/brief.py,
@@ -19,6 +19,11 @@ the old cell. A row that two reports of one call write is refused
 unless --later-wins: then the later report wins. A row at `✅ PRESENT` is never lowered unless the line says `lower:`:
 a `🟡` line for it is printed as `kept` and changes nothing. Reports are read in the
 order given and the state is kept in memory.
+
+A report's `findings:` line (`F108, F160`, bare ids, or `none`) sets the Status cell (last column) of
+each such row of docs/findings.md (--findings FILE) to `fixed (<slice>, <sha>)`: the slice is the report's
+file name without its extension, the sha the first one of its `commits:` section. A row already at
+that text is left; an id with no row is refused.
 
 Every line is checked before anything is written. A line it cannot parse, a table
 file it does not know, a row it cannot find (or finds twice), or a table without
@@ -73,6 +78,64 @@ def sections(path):
             else:
                 bad.append((i, "cannot parse: a line of the `rows:` section is not a `- ` row line (end the section with a blank line)"))
     return rows, bad
+
+
+FIND_RE = re.compile(r"^(?:#+\s*|\*\*)?findings:(?:\*\*)?\s*(?P<rest>.*)$")
+COMMIT_RE = re.compile(r"^(?:#+\s*|\*\*)?commits:(?:\*\*)?(?P<rest>.*)$")
+SHA_RE = re.compile(r"\b[0-9a-f]{7,40}\b")
+
+
+def finding_ids(path):
+    """([(line_no, id)], [(line_no, reason)]) of a report's `findings:` line."""
+    ids, bad = [], []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        m = FIND_RE.match(line.strip()) if not line.startswith(" ") else None
+        if not m:
+            continue
+        rest = m.group("rest").strip()
+        if rest == "none":
+            continue
+        for tok in [t for t in re.split(r"[,\s]+", rest) if t]:
+            if re.fullmatch(r"F\d+", tok):
+                ids.append((n, tok))
+            else:
+                bad.append((n, f"`{tok}` is not a finding id: write `F33, F56` or `none`"))
+    return ids, bad
+
+
+def first_commit(path):
+    """The first sha of the report's `commits:` section (the line and the `- ` lines after it)."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        m = COMMIT_RE.match(line.strip())
+        if m:
+            block = [m.group("rest")]
+            for nxt in lines[i + 1:]:
+                if not nxt.startswith(("- ", " ")):
+                    break
+                block.append(nxt)
+            hit = SHA_RE.search(" ".join(block))
+            return hit.group(0) if hit else None
+    return None
+
+
+def apply_findings(fpath, wants):
+    """wants: [(where, id, text)] -> (new file text or None, changes, errors)."""
+    lines = fpath.read_text(encoding="utf-8").split("\n")
+    errors, changes = [], []
+    for where, fid, text in wants:
+        hit = [i for i, l in enumerate(lines) if re.match(rf"\|\s*{fid}\s*\|", l)]
+        if len(hit) != 1:
+            errors.append(f"{where}: finding {fid} is in {fpath.name} {len(hit)} times")
+            continue
+        i = hit[0]
+        marks = [m.start() for m in PIPE.finditer(lines[i])]
+        a, b = marks[-2] + 1, marks[-1]
+        old = lines[i][a:b].strip()
+        if old != text:
+            changes.append(f"{fpath.name}:{i + 1} {fid}: status: {old} -> {text}   [{where}]")
+            lines[i] = lines[i][:a] + " " + text + " " + lines[i][b:]
+    return "\n".join(lines), changes, errors
 
 
 def parse(line):
@@ -134,16 +197,24 @@ def main():
     ap.add_argument("reports", nargs="+")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--later-wins", action="store_true", help="two reports write one row: the later one wins, no refusal")
+    ap.add_argument("--findings", default=str(REPO / "docs" / "findings.md"))
     ap.add_argument("--parity", default=str(REPO / "docs" / "parity"))
     a = ap.parse_args()
     pdir = Path(a.parity)
     tables, errors, changes, kept, seen, written = {}, [], [], [], 0, {}
+    wants = []
 
     for rp in a.reports:
         rpath = Path(rp).expanduser()
         if not rpath.is_file():
             print(f"apply_rows.py: no report {rp}", file=sys.stderr)
             sys.exit(2)
+        ids, fbad = finding_ids(rpath)
+        errors += [f"{rpath.name}:{n}: {why}" for n, why in fbad]
+        sha = first_commit(rpath) if ids else None
+        if ids and not sha:
+            errors.append(f"{rpath.name}:{ids[0][0]}: `findings:` names rows but the report has no `commits:` sha")
+        wants += [(f"{rpath.name}:{n}", fid, f"fixed ({rpath.stem}, {sha})") for n, fid in ids if sha]
         rows, bad = sections(rpath)
         errors += [f"{rpath.name}:{n}: {why}" for n, why in bad]
         for n, text in rows:
@@ -186,6 +257,11 @@ def main():
                     changes.append(f'{d["file"]}:{i + 1} "{d["row"]}": {field}: {before} -> {value}   [{where}]')
                     t.set_cell(i, col, value)
 
+    ftext = None
+    if wants:
+        ftext, fchanges, ferrors = apply_findings(Path(a.findings), wants)
+        changes += fchanges
+        errors += ferrors
     if errors:
         for e in errors:
             print(e, file=sys.stderr)
@@ -198,6 +274,8 @@ def main():
     print(f"apply_rows: {seen} row line(s), {len(changes)} field change(s), {len(kept)} kept")
     if a.check:
         sys.exit(1 if changes else 0)
+    if ftext is not None and ftext != Path(a.findings).read_text(encoding="utf-8"):
+        Path(a.findings).write_text(ftext, encoding="utf-8")
     for name, t in sorted(tables.items()):
         text = "\n".join(t.lines)
         if text != t.path.read_text(encoding="utf-8"):
