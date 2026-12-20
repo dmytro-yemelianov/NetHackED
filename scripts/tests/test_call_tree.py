@@ -337,7 +337,7 @@ class PlanMilestone(unittest.TestCase):
         self.assertEqual(t.norm_owner("A1"), "A1")                    # a bare id: an older plan's card
         self.assertFalse(t.live("M5b card H0"))
         self.assertTrue(t.live("M6"))
-        self.assertEqual(ct.OWNER_RE.search("not modelled: x (M5b card H0)").group(1), "M5b card H0")
+        self.assertEqual(ct.marker_owner("not modelled: x (M5b card H0)"), "M5b card H0")
 
 
 

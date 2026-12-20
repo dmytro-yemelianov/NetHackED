@@ -50,8 +50,7 @@ ERROR_PATHS = {"panic", "impossible", "NH_abort", "nh_terminate", "raw_printf", 
 # wipeout_text with o_id ^ ubirthday (read.c:94), and a seed draws nothing (engrave.c:133)
 SEEDED = {("erode_obj_text", "wipeout_text")}
 LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS) | ERROR_PATHS  # how C draws, prints and asks: the engine has its own
-MARKER_RE = re.compile(r"not (?:modell?ed|ported)", re.I)
-OWNER_RE = re.compile(r"\b(M\d+[a-z]? card [A-Z]+\d+|card [A-Z]+\d+|M5c|M6|M7|M8|F\d+|T\d+|GR\d+-\d+|[A-Z]\d+)\b")
+from marker_defs import MARKER_RE, marker_owner  # one definition with check-markers-owned.py (GR12-20)
 TAG_LIST = re.compile(r"(?:,\s*|\s+and\s+)([A-Za-z_]\w*)")  # the next name of a tag's list
 PART_RE = re.compile(r"\bC:\s*part of\b(.*)")  # `// C: part of `x_monnam` (do_name.c)`: no port, a share of one
 CITE_DOC = re.compile(r"\bC:?[ \t]+`([A-Za-z_]\w*)")  # C `savelife(how)` (end.c)
@@ -354,8 +353,8 @@ class Rust:
                                     self.parts[(g["file"], g["name"])].add(i)
                         continue
                     if MARKER_RE.search(text):
-                        own = OWNER_RE.search(text)
-                        self.marker_texts[i].append((text, own.group(1) if own else None))
+                        own = marker_owner(text)
+                        self.marker_texts[i].append((text, own))
                         names = {k[1] for k in keys}
                         for m in IDENT_RE.finditer(text):
                             n = next(x for x in m.groups() if x)
@@ -363,10 +362,10 @@ class Rust:
                                 names.add(n)
                         for n in names:
                             self.marked_in[i].add(n)
-                            self.marked_by[i][n].add(own.group(1) if own else None)
+                            self.marked_by[i][n].add(own)
                             for g in c.by_name.get(n, []):
                                 self.markers[(g["file"], g["name"])].append(
-                                    (i, own.group(1) if own else None, f"{rel}:{first}"))
+                                    (i, own, f"{rel}:{first}"))
                     else:
                         for k in keys:
                             self.add_tag(i, k)

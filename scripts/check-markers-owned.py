@@ -20,15 +20,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-MARK = re.compile(r"(?<![/!])//(?![/!]).*\bnot (?:modelled|ported)\b", re.I)
+sys.path.insert(0, str(HERE / "plan"))
+from marker_defs import MARKER_RE, owner_rx as _owner_rx  # one definition with call_tree.py (GR12-20)
+
+MARK = re.compile(r"(?<![/!])//(?![/!]).*\b" + MARKER_RE.pattern + r"\b", re.I)
 COMMENT = re.compile(r"^\s*//(?![/!])")
 TASK = re.compile(r"^### Task ([A-Za-z0-9-]+):", re.M)
-FIXED_OWNER = r"F\d+|GR\d+(?:-\d+)?|T\d+|M5c|M[678]"
-
-
 def owner_rx(plan_text):
-    cards = "|".join(sorted({re.escape(c) for c in TASK.findall(plan_text)}, key=len, reverse=True))
-    return re.compile(rf"\b(?:{FIXED_OWNER}{'|' + cards if cards else ''})\b")
+    return _owner_rx(TASK.findall(plan_text))
 
 
 def markers(path, rx):
