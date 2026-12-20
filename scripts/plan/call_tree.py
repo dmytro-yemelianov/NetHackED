@@ -220,10 +220,14 @@ def comment_blocks(lines, lo, hi):
         s = lines[i - 1].strip() if 0 < i <= len(lines) else ""
         j = s.find("//")
         if j >= 0:
+            body = s[j + 2:].lstrip("/!").strip()
+            if body.startswith("C:") and cur:  # a `// C:` tag line is a block of its own (Q3: a marker
+                out.append((first, " ".join(cur)))  # beside it made the tag a marker)
+                cur = []
             if not cur:
                 first = i
-            cur.append(s[j + 2:].lstrip("/!").strip())
-            if j > 0:  # code then a trailing comment: a block of its own
+            cur.append(body)
+            if j > 0 or body.startswith("C:"):  # code then a trailing comment, or a tag: a block of its own
                 out.append((first, " ".join(cur)))
                 cur = []
         elif cur:
