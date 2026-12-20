@@ -54,8 +54,6 @@ impl SimulationWorld {
         self.set_uhp(hp, hp);
         (self.player_pw, self.player_max_pw) = (pw, pw);
         self.init_hero_attributes();
-        // C moveloop_preamble's set_wear(NULL), before its seer_turn draw
-        self.set_wear(&mut Vec::new());
         self.moveloop_preamble();
     }
 
@@ -157,12 +155,6 @@ impl SimulationWorld {
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
             p.level = level;
         }
-    }
-
-    /// C `more_experienced(exp, 0)` then `newexplevel()`.
-    pub(crate) fn gain_experience(&mut self, exp: u64, events: &mut Vec<GameEvent>) {
-        crate::end::more_experienced(&mut self.progress, exp, 0);
-        self.newexplevel(events);
     }
 
     /// C `newexplevel()`: one level once the points reach the next one.

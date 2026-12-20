@@ -202,10 +202,9 @@ impl SimulationWorld {
             if cost == 0 {
                 say(events, Messages::on_the_house(self.deaf(), self.locale));
             } else {
-                say(
-                    events,
-                    &Messages::takes_for_services(&who, cost, self.locale),
-                );
+                let cur = self.currency(cost);
+                let line = Messages::takes_for_services(&who, cost, &cur, self.locale);
+                say(events, &line);
                 self.money2mon(mon, cost, events);
             }
         }

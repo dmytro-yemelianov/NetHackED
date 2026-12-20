@@ -58,8 +58,8 @@ impl SimulationWorld {
     /// takes the name away. An artifact keeps its own.
     // C: do_name.c oname
     pub fn oname(&mut self, id: ItemId, name: &str) {
-        // not modelled: exist_artifact, artifact_exists and what a new
-        // artifact changes: untwoweapon, set_artifact_intrinsic, and the
+        // not modelled: `exist_artifact`, `artifact_exists` and what a new
+        // artifact changes: `untwoweapon`, `set_artifact_intrinsic`, and the
         // `alter_cost` of an unpaid one (M7)
         if let Some(obj) = self.arena.items.get_mut(id) {
             if obj.artifact_id.is_none() {

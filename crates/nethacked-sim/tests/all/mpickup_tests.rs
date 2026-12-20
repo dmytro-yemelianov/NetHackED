@@ -540,11 +540,15 @@ fn a_scroll_labeled_yum_yum_tastes_good() {
     for (buc, yum) in [(Buc::Blessed, "Yum!"), (Buc::Uncursed, "Yum.")] {
         let mut w = hero();
         let cube = monster(&mut w, "gelatinous cube", 11);
-        let all = w.objects.indices();
-        let yum_yum = all
-            .filter_map(|idx| idx.kind())
-            .find(|k| w.oc_descr(*k) == Some("YUM YUM"))
-            .expect("a scroll has this label");
+        // C's extra labels are shuffled into use (objects.h:1229): shuffle
+        // again until a scroll has this one
+        let yum_yum = loop {
+            let mut all = w.objects.indices().filter_map(|idx| idx.kind());
+            if let Some(k) = all.find(|k| w.oc_descr(*k) == Some("YUM YUM")) {
+                break k;
+            }
+            w.init_objects();
+        };
         let at = w.arena.actors[cube].coord;
         new_object(&mut w, yum_yum, ItemLocation::Floor(at), buc, 0);
         if yum_yum == K::SCR_SCARE_MONSTER {

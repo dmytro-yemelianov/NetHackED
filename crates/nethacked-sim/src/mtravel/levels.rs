@@ -244,7 +244,7 @@ impl SimulationWorld {
     /// C `deal_with_overcrowding(mon)` (mon.c:3986): `mon` has no room, so it
     /// waits in limbo to come back.
     // not modelled: the endgame's `elemental_clog` (M8), which spares those
-    // `ok_to_obliterate` keeps
+    // `ok_to_obliterate` keeps; the `m_monnam` of a debug line (M8)
     // C: mon.c deal_with_overcrowding
     pub fn deal_with_overcrowding(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         self.m_into_limbo(mon, events);
@@ -268,7 +268,9 @@ impl SimulationWorld {
     /// C `discard_migrations()` (dog.c:938): on the way into the endgame, the
     /// monsters bound for the levels left behind are gone, with their packs;
     /// the Wizard and those bound for the endgame stay.
-    // not modelled: the objects on their way to another level (M6)
+    // not modelled: the objects on their way to another level (M6); C's
+    // `discard_minvent` and `obfree` of a pack, which goes with its record,
+    // and the light of one that emits it (`del_light_source`, M6)
     // C: dog.c discard_migrations
     pub fn discard_migrations(&mut self) {
         let endgame = |b: BranchId| b == BranchId::AstralPlane;

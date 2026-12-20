@@ -86,11 +86,12 @@ impl SimulationWorld {
         }
         self.m_everyturn_effect(mon);
         let m = &mut self.arena.actors[mon];
-        if m.movement < NORMAL_SPEED {
+        let speed = NORMAL_SPEED as i32;
+        if m.movement < speed {
             return;
         }
-        m.movement -= NORMAL_SPEED;
-        if m.movement >= NORMAL_SPEED {
+        m.movement -= speed;
+        if m.movement >= speed {
             *somebody_can_move = true;
         }
         if self.vision.full_recalc {

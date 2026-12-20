@@ -59,4 +59,16 @@ impl SimulationWorld {
             }
         }
     }
+
+    /// The end of C `newgame` (allmain.c:827-850), after the kit: the armor
+    /// class it gives, then the monsters the hero notices.
+    // not modelled: `com_pager` of the legacy text, an option off in the
+    // engine (M8); `welcome` (allmain.c:843), the greeting, which the agent
+    // gives (nethacked-agent session.rs `welcome`); `mklev`'s stand-in, the
+    // engine's generator (card L2)
+    // C: allmain.c newgame
+    pub(crate) fn newgame_end(&mut self) {
+        self.recompute_hero_ac();
+        self.notice_all_mons(true, &mut Vec::new());
+    }
 }

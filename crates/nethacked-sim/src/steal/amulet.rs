@@ -106,7 +106,7 @@ impl SimulationWorld {
             item: otmp,
         });
         self.mpickobj(mtmp, otmp, events);
-        let who = some_monnam_cap(&self.monster_view(mtmp), self.locale);
+        let who = some_monnam_cap(&self.augmented_view(mtmp), self.locale);
         say(events, &Messages::steals_obj(&who, &buf, self.locale));
         let teleports = self.mdat(mtmp).is_some_and(mondata::can_teleport);
         if teleports && !self.tele_restrict(mtmp, events) {
@@ -143,7 +143,7 @@ impl SimulationWorld {
             }
             let yname = self.yname_observe(obj);
             let line = if self.cansee(self.arena.actors[mon].coord) {
-                let who = some_monnam_cap(&self.monster_view(mon), loc);
+                let who = some_monnam_cap(&self.augmented_view(mon), loc);
                 let plural = self.arena.items[obj].quantity > 1;
                 Messages::absorbs_from_you(&who, &yname, plural, loc)
             } else {

@@ -365,6 +365,11 @@ impl SimulationWorld {
 
     /// C `really_done` (end.c): the quit and escape killer formats, the
     /// score and the end record.
+    // not modelled: bones (M8): the pets kept by `keepdogs` (end.c:1298),
+    // the hero's grave and corpse of `mk_named_object` (end.c:1313) and
+    // `savebones` (end.c:1365); the end pages (M8): the pets with their
+    // `mon_nam` (end.c:1456) and the valuables, each a `mksobj` named with
+    // its `currency` and freed by `obfree` (end.c:1501-1512)
     fn really_done(&mut self, mut how: EndHow, mut killer: Killer) {
         let ev = &mut Vec::new();
         let _ = self.paybill(0, false, ev);

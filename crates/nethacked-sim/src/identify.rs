@@ -204,7 +204,9 @@ impl SimulationWorld {
 
     /// `discover_object(otyp, TRUE, TRUE, FALSE)` and the four knowledge bits,
     /// as `really_done` and `artifact_score` set them.
-    // C: end.c really_done
+    // not modelled: C's `disclose` of the end, its questions and its
+    // `display_inventory` (M8), whose name this shares
+    // C: end.c really_done, artifact_score
     fn disclose(&mut self, id: ItemId) {
         if let Some(idx) = self.obj_idx(id) {
             self.discover_object_at(idx, true, true, false);
@@ -217,7 +219,9 @@ impl SimulationWorld {
     }
 
     /// What `artifact_score` learns of the artifacts and unique items of
-    /// `list` and its containers. Not modelled: their score and lines (M8).
+    /// `list` and its containers.
+    // not modelled: their score, `arti_cost`, and their lines with the
+    // `currency` of each (M8)
     // C: end.c artifact_score
     fn artifact_score(&mut self, list: &[ItemId]) {
         for &id in list {

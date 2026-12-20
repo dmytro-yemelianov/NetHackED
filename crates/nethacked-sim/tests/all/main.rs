@@ -93,6 +93,7 @@ mod minion_tests;
 mod missile_tests;
 mod mkobj_tests;
 mod mksobj_tests;
+mod mon_calls_tests;
 mod monnam_tests;
 mod monster_attack_tests;
 mod monster_creation_wand_tests;

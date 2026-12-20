@@ -13,7 +13,7 @@ use nethacked_core::engraving::EngravingMedium;
 use nethacked_data::get_patron_deity;
 use nethacked_data::mondata::digests;
 use nethacked_i18n::{an, t_explain, Messages};
-use nethacked_sim::{GameEvent, SimulationWorld};
+use nethacked_sim::{GameEvent, SimulationWorld, PILE_LIMIT};
 use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile};
 
 use crate::command::Plan;
@@ -21,9 +21,6 @@ use crate::ending::game_over;
 use crate::look::{floor_names, self_lookat, terrain_lookat, trap_lookat};
 use crate::messages::step_messages;
 use crate::session::AgentSession;
-
-/// C `flags.pile_limit` default: from this many objects on, a step names none.
-const PILE_LIMIT: usize = 5;
 
 impl AgentSession {
     /// What lies under the hero (C `invent.c look_here`, as `:` calls it).

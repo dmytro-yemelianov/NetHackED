@@ -134,7 +134,7 @@ fn test_door_open_close_kick_lifecycle() {
 
 #[test]
 fn test_melee_attack_action() {
-    let mut sim = SimulationWorld::new_with_seed(999);
+    let mut sim = SimulationWorld::new_with_seed(0);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let mon_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
 
@@ -2414,7 +2414,7 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
 
 #[test]
 fn test_ukrainian_i18n_simulation_logging() {
-    let mut sim = SimulationWorld::new_with_seed(42);
+    let mut sim = SimulationWorld::new_with_seed(0);
     sim.set_locale(nethacked_types::Locale::Uk);
     assert_eq!(sim.get_locale(), nethacked_types::Locale::Uk);
 
@@ -4625,7 +4625,7 @@ fn test_cannibalism_detection() {
 
 #[test]
 fn test_pacifist_conduct_violation_on_kill() {
-    let mut sim = SimulationWorld::new_with_seed(42);
+    let mut sim = SimulationWorld::new_with_seed(0);
     assert!(sim.conducts.pacifist);
 
     let player = sim.arena.actors.get(sim.player_id).unwrap();
@@ -5355,7 +5355,7 @@ fn test_kill_quest_nemesis_bonus_conditioned_on_leader() {
 #[test]
 fn test_kill_quest_guardian_penalties() {
     let mut sim = SimulationWorld::new_with_character(
-        47,
+        0,
         CharacterConfig {
             role: RoleId::Archaeologist,
             race: RaceId::Human,

@@ -187,6 +187,9 @@ fn a_running_hero_finds_the_door_closed() {
 #[test]
 fn a_cream_pie_thrown_up_lands_on_the_face() {
     let mut w = hero();
+    // a stream where the pie lands on her face: C's
+    // rndencode draw (allmain.c:72) moved the old one
+    w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(2);
     carry(&mut w, K::CREAM_PIE, 1);
     let up = ActionAst::Throw {
         item: 0,

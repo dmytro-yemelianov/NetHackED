@@ -14,6 +14,17 @@ use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
 impl SimulationWorld {
+    /// C `currency(amount)`: "zorkmid(s)", or for a hallucinating hero one
+    /// of C's `currencies[]`, a `rn2(21)` (invent.c:1546-1553).
+    // C: invent.c currency
+    pub(crate) fn currency(&mut self, amount: i64) -> String {
+        if self.hallucination() {
+            let roll = self.rn2(nethacked_i18n::CURRENCIES.len() as u32) as usize;
+            return nethacked_i18n::hallucinated_currency(roll, amount);
+        }
+        nethacked_i18n::currency(amount, self.locale).to_string()
+    }
+
     /// Whether the hero carries nothing (C `!gi.invent`): her gold is a stack
     /// of the pack.
     pub fn pack_is_empty(&self) -> bool {

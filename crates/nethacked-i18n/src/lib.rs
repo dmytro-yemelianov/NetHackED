@@ -28,7 +28,7 @@ mod weapons;
 mod wish;
 mod worn_menus;
 
-pub use counts::currency;
+pub use counts::{currency, hallucinated_currency, CURRENCIES};
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
 pub(crate) use equipment::surface_uk;
 pub use equipment::Fixture;

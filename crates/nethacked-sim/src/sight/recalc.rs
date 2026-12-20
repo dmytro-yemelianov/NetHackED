@@ -36,7 +36,7 @@ impl SimulationWorld {
             return;
         }
         self.vision = self.view_from_here();
-        // not modelled: notice_all_mons (V2)
+        self.notice_all_mons(true, &mut Vec::new()); // vision.c:856
     }
 
     /// C `newsym` of each square the hero's step brings into view

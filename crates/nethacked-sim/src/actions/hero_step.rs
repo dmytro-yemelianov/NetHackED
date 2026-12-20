@@ -133,7 +133,7 @@ impl SimulationWorld {
     // not modelled: switch_terrain and pooleffects (M6), `dosinkfall` (M6),
     // the Warning of thin ice (M6)
     // C: hack.c spoteffects
-    fn spoteffects(&mut self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) {
+    pub(crate) fn spoteffects(&mut self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) {
         events.extend(self.check_special_room(false, from, to));
         let mut trap = self.level.traps.get(&to).map(|t| t.trap_type);
         let mut pick = true;

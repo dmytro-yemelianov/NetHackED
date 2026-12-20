@@ -72,7 +72,8 @@ impl SimulationWorld {
     /// C `see_monster_closeup(mtmp, photo)` (mon.c:5971): the hero has seen
     /// `mon`'s kind next to her, or photographed it.
     // not modelled: `mvitals[].seen_close` and `photographed`, the counts of
-    // the hero's lifelist (M8), and a tourist's photographs (M7)
+    // the hero's lifelist (M8), and a tourist's photographs, her
+    // `more_experienced` and `newexplevel` (M7)
     // C: mon.c see_monster_closeup
     pub fn see_monster_closeup(&mut self, _mon: ActorId, _photo: bool) {}
 

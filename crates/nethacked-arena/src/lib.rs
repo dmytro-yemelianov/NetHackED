@@ -156,9 +156,9 @@ pub struct ActorRecord {
     pub ac: i32,
     pub level: u32,
     pub speed: u32,
-    /// C per-monster movement credit; constructors and legacy loads start at zero.
+    /// C `short movement` (monst.h), signed: a monster can owe; starts at 0.
     #[serde(default)]
-    pub movement: u32,
+    pub movement: i32,
     pub alignment: Alignment,
     pub intrinsics: Intrinsics,
     pub is_player: bool,

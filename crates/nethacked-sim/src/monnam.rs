@@ -98,6 +98,19 @@ impl SimulationWorld {
         self.view_of_record(&self.arena.actors[id])
     }
 
+    /// [`Self::monster_view`] for C's `AUGMENT_IT` names (`some_mon_nam`,
+    /// `Some_Monnam`): a hallucinating hero's "someone" or "something" for an
+    /// unseen monster is `!rn2(2)` (do_name.c:879-881).
+    // C: part of `x_monnam` (do_name.c)
+    pub(crate) fn augmented_view(&mut self, id: ActorId) -> MonsterView {
+        let mut view = self.monster_view(id);
+        let known = view.spotted || view.steed || view.engulfer || view.game_over;
+        if !known && self.hallucination() {
+            view.someone = self.rn2(2) == 0;
+        }
+        view
+    }
+
     /// [`Self::monster_view`] of a monster whose record the caller holds: one
     /// that is dead or not in the arena.
     // C: part of `x_monnam` (do_name.c)

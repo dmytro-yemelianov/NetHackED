@@ -264,7 +264,7 @@ impl SimulationWorld {
     fn hurtle_bump(&mut self, mon: ActorId, at: Coord, events: &mut Vec<GameEvent>) {
         let glyph = self.glyph_at(at);
         self.arena.actors[mon].mon.mundetected = false; // wakeup() will handle mimic
-        let view = self.monster_view(mon);
+        let view = self.augmented_view(mon);
         let named = self.arena.actors[mon].mon.mgivenname.is_some();
         let suppress = if named { SUPPRESS_SADDLE } else { 0 } | AUGMENT_IT;
         let mnam = x_monnam(&view, Article::A, None, suppress, false, self.locale);

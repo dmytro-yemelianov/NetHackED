@@ -47,6 +47,8 @@ impl SimulationWorld {
 
     /// [`Self::xkilled`] with C's `iflags.sad_feeling` (`minliquid` sets it
     /// for a pet the hero does not see), said after the death.
+    // not modelled: the mail daemon's scroll of mail, its `mksobj_at`
+    // (mon.c:3579), as the engine has no mail (M8)
     // C: mon.c xkilled
     pub(crate) fn xkilled_as(
         &mut self,
@@ -100,7 +102,6 @@ impl SimulationWorld {
         } else if !nocorpse {
             self.xkilled_leaves(mon, (mndx, at), wasinside, events);
         }
-        // not modelled: spoteffects of a hero inside it (M6)
         let rec = self.arena.actors[mon].clone();
         self.punish_the_kill(&rec, mndx, events);
         let nk = mndx.and_then(|m| self.ruleset.monsters[m].id);
@@ -130,8 +131,8 @@ impl SimulationWorld {
     }
 
     /// C `xkilled`'s drops where `mon` died: the treasure, and its corpse
-    /// unless the hero was inside it.
-    // not modelled: LEVEL_SPECIFIC_NOCORPSE (M6); the mail daemon's scroll
+    /// unless the hero was inside it, who is then put back on her square.
+    // not modelled: LEVEL_SPECIFIC_NOCORPSE (M6)
     // C: part of mon.c xkilled
     fn xkilled_leaves(
         &mut self,
@@ -154,6 +155,11 @@ impl SimulationWorld {
                 self.make_corpse(mon, events);
                 self.attack.zombify = false;
             }
+        }
+        if wasinside {
+            // poor man's expels(); C's `goto cleanup` skips it (mon.c:3638)
+            let here = self.hero_coord();
+            self.spoteffects(here, here, events);
         }
     }
 
@@ -302,7 +308,7 @@ impl SimulationWorld {
         let probably = self.quest_state.progress == QuestProgress::Completed;
         say(events, Messages::bad_idea(probably, self.locale));
         // not modelled: context.mon_moving, the hero kills in her own move
-        self.anger_quest_guardians();
+        self.anger_quest_guardians(events);
     }
 
     /// C `adjalign(n)` with the turn's limit.

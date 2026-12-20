@@ -110,8 +110,7 @@ impl SimulationWorld {
     /// its own; a pony wears a saddle and a little dog has the role's name.
     /// No pet (`'n'`) draws nothing.
     // not modelled: the options dogname, catname and horsename, and
-    // petname_used (A2); a pauper hero, whose pony has no saddle (M7); and
-    // see_monster_closeup, the Tourist's photograph (M7)
+    // petname_used (A2); a pauper hero, whose pony has no saddle (M7)
     // C: dog.c makedog
     pub fn makedog(&mut self, preferred: PetType, events: &mut Vec<GameEvent>) -> Option<ActorId> {
         if preferred == PetType::None {
@@ -136,6 +135,11 @@ impl SimulationWorld {
             if pettype == M::PONY {
                 self.put_saddle_on_mon(None, mon, events);
             }
+            // its type has been seen up close; a tourist's, photographed
+            self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+            self.attack.notonhead = false;
+            let photo = self.carrying(nethacked_data::ItemKindId::EXPENSIVE_CAMERA);
+            self.see_monster_closeup(mon, photo.is_some());
         }
         if !petname.is_empty() {
             self.christen_monst(mon, petname);

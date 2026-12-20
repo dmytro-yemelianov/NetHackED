@@ -1,8 +1,6 @@
 //! Melee combat resolution and damage application.
 
 use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_core::peace::{adjalign, alignlim};
-use nethacked_data::monsters::MonsterSound;
 use nethacked_i18n::monnam::{mon_nam, monnam_cap, MonsterView};
 use nethacked_types::{DamageType, Locale};
 
@@ -136,39 +134,20 @@ impl SimulationWorld {
         lethal
     }
 
-    /// C `iter_mons(anger_quest_guardians)` (`mon.c:3733-3739`): each quest
-    /// guardian gets `setmangry(mtmp, TRUE)` (`mon.c:4265-4318`). Only a
-    /// peaceful, non-tame guardian turns hostile, costing `adjalign(-1)`.
-    /// `setmangry` never calls `set_malign`, so the guardian keeps its peaceful
-    /// `malign`. Not modelled: the per-guardian Elbereth hypocrisy check and the
-    /// "gets angry!" messages.
-    pub fn anger_quest_guardians(&mut self) {
-        let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        let guardian_ids: Vec<ActorId> = self
-            .fmon()
-            .into_iter()
-            .map(|id| (id, &self.arena.actors[id]))
-            .filter(|(_, actor)| {
-                !actor.is_dead
-                    && (actor.name.eq_ignore_ascii_case(quest_cfg.guardian_name)
-                        || self
-                            .ruleset
-                            .monster_for_actor(actor)
-                            .is_some_and(|m| m.msound == MonsterSound::Guardian))
-            })
-            .map(|(id, _)| id)
-            .collect();
-
-        let lim = alignlim(self.scheduler.turn);
-        for id in guardian_ids {
-            let Some(mon) = self.arena.actors.get_mut(id) else {
-                continue;
-            };
-            if !mon.is_peaceful || mon.is_tame {
-                continue;
+    /// C `iter_mons(anger_quest_guardians)` (mon.c:3684): each monster of
+    /// the role's guardian kind (`urole.guardnum`) gets `setmangry(mtmp,
+    /// TRUE)`.
+    // C: mon.c anger_quest_guardians
+    pub fn anger_quest_guardians(&mut self, events: &mut Vec<GameEvent>) {
+        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let Some(guardnum) = self.ruleset.monster(quest.guardian_name).and_then(|d| d.id) else {
+            return;
+        };
+        for mon in self.fmon() {
+            let alive = self.arena.actors.get(mon).is_some_and(|m| m.hp > 0);
+            if alive && self.mdat(mon).and_then(|d| d.id) == Some(guardnum) {
+                self.setmangry(mon, true, events);
             }
-            mon.is_peaceful = false;
-            self.alignment_record = adjalign(self.alignment_record, -1, lim);
         }
     }
 
