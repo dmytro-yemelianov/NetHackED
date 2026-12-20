@@ -5,6 +5,7 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::grammar::the;
+use nethacked_i18n::objnam;
 use nethacked_i18n::Messages;
 
 use super::Step;
@@ -107,14 +108,14 @@ impl SimulationWorld {
         }
     }
 
-    /// Her question about `ring`, when `!Deaf && rn2(20) < ACURR(A_CHA)`.
-    // not modelled: safe_qbuf's shorter names for a long one
+    /// Her question about `ring`, when `!Deaf && rn2(20) < ACURR(A_CHA)`:
+    /// `safe_qbuf` with `xname`, then `simpleonames` for a name too long.
     fn ask_for_ring(&mut self, mon: ActorId, s: &Seduction, ring: ItemId, wear: bool) -> RingAsk {
         if self.deaf() || self.rn2(20) as i32 >= self.acurr(Attr::Cha) {
             return RingAsk::NotAsked;
         }
-        let name = self.xname_observe(ring);
-        let prompt = Messages::ring_looks_pretty(&name, wear, self.locale);
+        let (prefix, suffix, last_r) = Messages::ring_looks_pretty(wear, self.locale);
+        let prompt = self.safe_qbuf_observe(prefix, suffix, ring, &objnam::xname, Some(&objnam::simpleonames), last_r);
         self.makeknown(K::RIN_ADORNMENT);
         let stage = MonsterStage::SeduceRing {
             ring,

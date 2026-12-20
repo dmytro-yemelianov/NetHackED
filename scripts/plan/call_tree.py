@@ -54,11 +54,17 @@ OWNER_RE = re.compile(r"\b(M5b card [A-Z]+\d+|card [A-Z]+\d+|M5c|M6|M7|M8|F\d+|T
 TAG_LIST = re.compile(r"(?:,\s*|\s+and\s+)([A-Za-z_]\w*)")  # the next name of a tag's list
 PART_RE = re.compile(r"\bC:\s*part of\b(.*)")  # `// C: part of `x_monnam` (do_name.c)`: no port, a share of one
 CITE_DOC = re.compile(r"\bC:?[ \t]+`([A-Za-z_]\w*)")  # C `savelife(how)` (end.c)
-# the text, the frontends and the save format cite C too, but port none of its mechanics
-NOT_PORTS = ("nethacked-i18n/", "nethacked-tui/", "nethacked-wasm/", "nethacked-py/", "nethacked-agent/",
+# The frontends and the save format cite C too, but port none of its mechanics: no fn of theirs is a port or a
+# hop. The i18n crate is not one of them: the engine calls it, and C's text builders (`x_monnam`, `YMonnam`,
+# `mon_nam`) are ported there (MESSAGES).
+NOT_PORTS = ("nethacked-tui/", "nethacked-wasm/", "nethacked-py/", "nethacked-agent/",
              "nethacked-persistence/")
 GENERIC = {"new", "get", "set", "init", "run", "main", "done", "reset", "update", "clear", "find", "next", "add",
            "remove", "insert", "push", "pop", "len", "is_empty", "contains", "default", "from", "into", "fmt"}
+# A fn of the message crate ports a C text builder (returns `char *`); a tag of it that names any other C
+# function names the function whose lines it renders: a share of it (`part of`), never its port
+# (2026-12-20: `dismount_steed`'s message made the steed's logic look ported).
+MESSAGES = ("nethacked-i18n/",)
 IDENT_RE = re.compile(r"`([A-Za-z_]\w*)|\b([a-z]\w*_\w+)\b|\b([a-z_]\w*)\s*\(")
 
 
@@ -279,6 +285,7 @@ def comment_blocks(lines, lo, hi):
 
 class Rust:
     def __init__(self, fns, crates, c):
+        self._c = c
         self.fns = fns
         self.by_name = defaultdict(list)
         self.tags = defaultdict(set)      # rust fn index -> C keys it ports
@@ -368,6 +375,9 @@ class Rust:
 
     def add_tag(self, i, k):
         f = self.fns[i]
+        if f["file"].startswith(MESSAGES) and not f["test"] and k in self._c.by_key and not self._c.text(k):
+            self.parts[k].add(i)  # a message: a share of the C function whose lines it renders (MESSAGES)
+            return
         self.tags[i].add(k)
         if f["test"]:
             self.tests[k].add(i)

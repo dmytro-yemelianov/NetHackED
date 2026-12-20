@@ -151,20 +151,16 @@ impl Messages {
         }
     }
 
-    /// C `doseduce` (mhitu.c:2033, :2069): "\"That %s looks pretty.  May I
-    /// have it?\"" or "...  Would you wear it for me?\"".
-    pub fn ring_looks_pretty(ring: &str, wear: bool, locale: Locale) -> String {
-        match wear {
-            false => tr(
-                locale,
-                format!("\"That {ring} looks pretty.  May I have it?\""),
-                format!("\"Який гарний {ring}.  Можна мені його?\""),
-            ),
-            true => tr(
-                locale,
-                format!("\"That {ring} looks pretty.  Would you wear it for me?\""),
-                format!("\"Який гарний {ring}.  Чи вдягнете ви його для мене?\""),
-            ),
+    /// C `doseduce` (mhitu.c:2033, 2064): her question about a ring, as
+    /// `safe_qbuf`'s prefix and suffix around its name, and the name of last
+    /// resort. The Ukrainian question names the ring after a feminine noun,
+    /// so that the ring's own gender never has to agree with it.
+    pub fn ring_looks_pretty(wear: bool, locale: Locale) -> (&'static str, &'static str, &'static str) {
+        match (locale, wear) {
+            (Locale::En, false) => ("\"That ", " looks pretty.  May I have it?\"", "ring"),
+            (Locale::En, true) => ("\"That ", " looks pretty.  Would you wear it for me?\"", "ring"),
+            (Locale::Uk, false) => ("\"Яка гарна річ: ", ".  Можна мені її?\"", "каблучка"),
+            (Locale::Uk, true) => ("\"Яка гарна річ: ", ".  Чи вдягнете ви її для мене?\"", "каблучка"),
         }
     }
 

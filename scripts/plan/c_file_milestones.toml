@@ -183,13 +183,8 @@
 "worn.c nxt_unbypassed_obj" = "ui"
 "cmd.c dirtocoord" = "ui"
 "cmd.c xytodir" = "ui"
-# reached from M5b's ports (2026-12-20): Q3 tags the engine's own version or marks it with an owner;
-# a later owner here is Q3's marker, with its reason
-"hack.c money_cnt" = "M5b card Q3"
-"invent.c carrying" = "M5b card Q3"
+# reached from M5b's ports (2026-12-20): Q3 ported or tagged the rest; these are its markers' owners
 "invent.c u_carried_gloves" = "M7"  # doseduce's leap-day line: the engine has no date
-"mondata.c dmgtype_fromattack" = "M5b card Q3"
-"objnam.c obj_is_pname" = "M5b card Q3"
 "monmove.c dissolve_bars" = "M6"  # the engine's levels have no iron bars
 "end.c delayed_killer" = "M7"  # the engine keeps no list of delayed killers (a field of state)
 "end.c find_delayed_killer" = "M7"  # the same list
@@ -198,4 +193,26 @@
 "mkobj.c obj_timer_checks" = "M6"  # a corpse on ice: the engine keeps no on_ice
 "mkobj.c maybe_adjust_light" = "M7"  # a lit artifact's radius, light.c
 "do.c boulder_hits_pool" = "M6"  # a boulder that fills a pool: u.uinwater, bury_objs
-"stairs.c stairway_find_type_dir" = "M5b card Q3"
+# reached from moveloop_core (exit_rows, 2026-12-20). C's memory and its object list bits: the engine's arena
+# frees what it drops and walks its lists without marks, as obj_extract_self and bypass_objlist above
+"mkobj.c dealloc_obj_real" = "ui"
+"mkobj.c dealloc_oextra" = "ui"
+"mkobj.c free_omonst" = "ui"
+"mkobj.c clear_splitobjs" = "ui"
+"mkobj.c dobjsfree" = "ui"
+"mon.c dealloc_mextra" = "ui"
+"worn.c clear_bypass" = "ui"
+"worn.c clear_bypasses" = "ui"
+# the input's end and the frontend's delay while running: the frontends' own
+"cmd.c end_of_input" = "ui"
+"hack.c runmode_delay_output" = "ui"
+# a deferred level change (u.utotype: level teleport, trap doors, portals) and the hero in water or lava
+"do.c deferred_goto" = "M6"
+"hack.c pooleffects" = "M6"
+"hack.c avoid_moving_on_liquid" = "M6"  # paranoid_confirm:swim, the engine's levels have no pools
+"hack.c avoid_moving_on_trap" = "M6"  # paranoid_confirm:trap, with the trap types M6 adds
+"hack.c classify_terrain" = "M6"  # the two above's helper
+# running (context.run): the engine's hero has no run mode (hero.md:139, flow-ui.md:77 are ❌) and no milestone of
+# the roadmap names it; hack.c is a done file, so the next plan places it (M5c, wave 0)
+"hack.c lookaround" = "M5c"
+"hack.c end_running" = "M5c"
