@@ -14,13 +14,12 @@ use nethacked_arena::{
 };
 use nethacked_core::{
     energy::{SchedulerState, NORMAL_SPEED},
-    engraving::Engraving,
     QuestProgress, QuestState,
 };
 use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_data::WandDir;
 use nethacked_dungeon::DungeonLevel;
-use nethacked_types::{BranchId, ConductTracker, Coord, Direction, GenocideRegistry, Locale, Tile};
+use nethacked_types::{BranchId, ConductTracker, Coord, Direction, GenocideRegistry, Locale};
 use rand_chacha::ChaCha8Rng;
 use std::collections::BTreeSet;
 
@@ -207,47 +206,6 @@ impl Actors for LegacyActors<'_> {
     }
     fn genocided(&self, name: &str, glyph: char) -> bool {
         nethacked_core::genocide::is_genocided(self.genocide, name, glyph)
-    }
-}
-struct LegacyGeography<'a> {
-    level: &'a mut DungeonLevel,
-    shown: &'a mut Vec<Disclosure>,
-}
-impl GeographyFacts for LegacyGeography<'_> {
-    fn tile(&self, coord: Coord) -> Tile {
-        self.level.get_tile(coord).clone()
-    }
-    fn trajectory(&self, origin: Coord, dir: Direction, energy: u32) -> Vec<Coord> {
-        nethacked_dungeon::trace_beam_path(self.level, origin, dir, energy)
-    }
-    fn engraving(&self, coord: Coord) -> Option<Engraving> {
-        self.level.get_engraving(coord).cloned()
-    }
-}
-impl Geography for LegacyGeography<'_> {
-    fn disclose(&mut self, shown: Disclosure) {
-        self.shown.push(shown);
-    }
-    fn reveal_secret_door(&mut self, coord: Coord) -> bool {
-        let tile = self.level.get_tile_mut(coord);
-        if matches!(tile, Tile::SecretDoor { .. }) {
-            tile.reveal_secret_door();
-            true
-        } else {
-            false
-        }
-    }
-    fn collapse_drawbridge(&mut self, coord: Coord) {
-        self.level.set_tile(coord, Tile::Moat);
-    }
-    fn break_door(&mut self, coord: Coord) {
-        self.level.get_tile_mut(coord).break_door();
-    }
-    fn freeze_pool(&mut self, coord: Coord) {
-        self.level.set_tile(coord, Tile::Pool { frozen: true });
-    }
-    fn erase_engraving(&mut self, coord: Coord) {
-        self.level.remove_engraving(coord);
     }
 }
 struct LegacyClock<'a> {
@@ -828,8 +786,10 @@ pub(super) fn zap(
 }
 
 mod after_zap;
+mod geography;
 use after_zap::polymorph_after_zap;
 pub(super) use after_zap::turn_to_dust;
+use geography::LegacyGeography;
 mod backfire_tail;
 use backfire_tail::backfire_world;
 
