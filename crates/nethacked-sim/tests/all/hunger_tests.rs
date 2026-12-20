@@ -194,7 +194,8 @@ fn a_save_without_the_helplessness_fields_loads() {
 
 /// C newuhs: a fainted hero who starves gets `u.uhs = STARVED` (so
 /// `is_fainted()` is false) before "You die from starvation."; the
-/// helplessness and its reason stay for the death record.
+/// helplessness stays for the death record, its reason in end.c
+/// fixup_death's word, "fainted".
 #[test]
 fn starving_while_fainted_ends_starved_not_fainted() {
     let mut w = alone(5, RoleId::Valkyrie);
@@ -206,7 +207,7 @@ fn starving_while_fainted_ends_starved_not_fainted() {
     assert!(wait(&mut w).contains(&"You die from starvation.".into()));
     assert!(!w.fainted());
     assert_eq!(w.hunger_state(), HungerState::Starved);
-    assert_eq!(w.multi_reason(), Some("fainted from lack of food"));
+    assert_eq!(w.multi_reason(), Some("fainted"));
 }
 
 /// C u.uhs is STARVED only on the death path: a hero who lives below

@@ -84,6 +84,12 @@ pub enum MultiReason {
     FrozenByAPotion,
     /// trap.c chest_trap, a trapped box's paralysis (M6).
     FrozenByATrap,
+    /// dothrow.c hurtle.
+    MovingThroughTheAir,
+    /// timeout.c stoned_dialogue.
+    GettingStoned,
+    /// end.c fixup_death's word for a death by starving while fainted.
+    Fainted,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -104,6 +110,9 @@ impl MultiReason {
             MultiReason::ParalyzedByAMonster => "paralyzed by a monster",
             MultiReason::FrozenByAPotion => "frozen by a potion",
             MultiReason::FrozenByATrap => "frozen by a trap",
+            MultiReason::MovingThroughTheAir => "moving through the air",
+            MultiReason::GettingStoned => "getting stoned",
+            MultiReason::Fainted => "fainted",
             MultiReason::Dynamic(why) => &why.text,
         }
     }
@@ -155,6 +164,27 @@ impl SimulationWorld {
                 let cut = why.text.find(' ').unwrap_or(why.text.len());
                 why.text.truncate(cut);
             }
+        }
+    }
+
+    /// C `fixup_death(how)`: the helplessness the death itself caused is
+    /// not its ", while ..." (end.c `death_fixups`): a death by stoning
+    /// drops "getting stoned" and hides the helplessness, a death by
+    /// starving says "fainted" for "fainted from lack of food".
+    // C: end.c fixup_death
+    pub(crate) fn fixup_death(&mut self, how: crate::end::EndHow) {
+        use crate::end::EndHow;
+        let ml = &mut self.moveloop;
+        match (how, ml.multi_reason.as_ref()) {
+            (EndHow::Stoning, Some(MultiReason::GettingStoned)) => {
+                ml.multi_reason = None;
+                ml.multi = 0;
+                self.hero.afflictions.transient.helpless = 0;
+            }
+            (EndHow::Starving, Some(MultiReason::FaintedFromHunger)) => {
+                ml.multi_reason = Some(MultiReason::Fainted);
+            }
+            _ => {}
         }
     }
 

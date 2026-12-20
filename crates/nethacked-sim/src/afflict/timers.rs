@@ -16,6 +16,7 @@ use nethacked_types::{PetrificationState, SlimingState};
 use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
+use crate::helpless::MultiReason;
 use crate::world::{say, SimulationWorld};
 
 /// C `SICK_NONVOMITABLE` (you.h:400): illness.
@@ -98,9 +99,7 @@ impl SimulationWorld {
                 self.stop_occupation(events);
                 // C nomul(-3), "getting stoned", You_can_move_again
                 self.nomul_wake(3, true);
-                // C's multi_reason "getting stoned", which the engine does
-                // not name (end.c fixup_death drops it for a death by stoning)
-                self.moveloop.multi_reason = None;
+                self.moveloop.multi_reason = Some(MultiReason::GettingStoned);
                 // not modelled: heal_legs(2) of Wounded_legs (M7)
             }
             2 => {

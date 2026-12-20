@@ -15,6 +15,7 @@ use nethacked_types::{Coord, DoorState, Tile};
 use super::flight::{closed_door, isok, zap_pos};
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::helpless::MultiReason;
 use crate::helpless::NoMoveMsg;
 use crate::mon_types::MTrap;
 use crate::mon_types::MmFlags;
@@ -86,9 +87,7 @@ impl SimulationWorld {
             return; // paranoia
         }
         self.nomul_wake(range.max(0) as u32, false);
-        // C's multi_reason "moving through the air", which the engine does
-        // not name
-        self.moveloop.multi_reason = None;
+        self.moveloop.multi_reason = Some(MultiReason::MovingThroughTheAir);
         self.moveloop.nomovemsg = Some(NoMoveMsg::Silent); // it just happens
         if verbose {
             say(events, Messages::hurtle_away(range > 1, self.locale));

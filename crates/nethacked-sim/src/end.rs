@@ -462,6 +462,7 @@ impl SimulationWorld {
         if matches!(how, EndHow::Escaped | EndHow::Panicked) {
             killer.format = KillerFormat::NoKillerPrefix;
         }
+        self.fixup_death(how);
         let deepest = self.deepest_level();
         let gain = i64::from(self.player_gold) - i64::from(self.ending.umoney0);
         let score = final_score(self.progress.urexp, gain, how, deepest);
