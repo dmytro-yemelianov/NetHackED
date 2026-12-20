@@ -73,6 +73,8 @@ mod look_lines_tests;
 mod m4_gate1;
 mod m4_seams;
 mod m4_seams_wave2;
+mod m5_i2_wand_fallibility_tests;
+mod m5_i2_wand_shared_tests;
 mod m5_gate1;
 mod m5_seams;
 mod m5b_gate1;

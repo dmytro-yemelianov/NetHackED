@@ -30,7 +30,7 @@ Run focused package tests/clippy/fmt and explicit wasm32 builds of both kernel a
 
 ## M3b concrete implementation correspondence
 
-The optional [resource crate](../../crates/nethacked-resources/README.md) implements
+The optional resource crate (`nethacked-resources`, removed by M5c D0, F192; in git before 35e793e3) implements
 ordinary guest-called read/prepare/commit ports. Its README records the complete
 Lean definitions 1–224 adapter table and trust boundary. Concretely:
 

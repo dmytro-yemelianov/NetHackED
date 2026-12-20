@@ -38,7 +38,7 @@ Use existing kernel/resources/serde/serde_json; wat is already available for tes
 
 ## M4b implementation mapping and review scope
 
-The optional [workflow crate](../../crates/nethacked-workflows/README.md) implements
+The optional workflow crate (`nethacked-workflows`, removed by M5c D0, F192; in git before 35e793e3) implements
 this protocol with frozen finite `Program`, private bounded frames, real retained
 native/Wasm invocation, tagged byte-array outcomes, exact tickets and terminal
 runtime faults. The README defines concrete Lean mappings, conservative trace
