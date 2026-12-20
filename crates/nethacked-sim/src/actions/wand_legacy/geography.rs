@@ -8,8 +8,26 @@ use nethacked_types::{Coord, Direction, Tile};
 pub(super) struct LegacyGeography<'a> {
     pub(super) level: &'a mut DungeonLevel,
     pub(super) shown: &'a mut Vec<Disclosure>,
+    /// C `u.uswallow` as the zap starts.
+    pub(super) engulfed: bool,
+}
+impl<'a> LegacyGeography<'a> {
+    pub(super) fn new(
+        level: &'a mut DungeonLevel,
+        shown: &'a mut Vec<Disclosure>,
+        engulfed: bool,
+    ) -> Self {
+        Self {
+            level,
+            shown,
+            engulfed,
+        }
+    }
 }
 impl GeographyFacts for LegacyGeography<'_> {
+    fn engulfed(&self) -> bool {
+        self.engulfed
+    }
     fn tile(&self, coord: Coord) -> Tile {
         self.level.get_tile(coord).clone()
     }

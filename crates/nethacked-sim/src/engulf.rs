@@ -24,6 +24,7 @@ mod inside;
 mod mm;
 mod passive;
 mod passive_mon;
+mod zapped;
 
 pub(crate) use inside::engulfer_stomach;
 

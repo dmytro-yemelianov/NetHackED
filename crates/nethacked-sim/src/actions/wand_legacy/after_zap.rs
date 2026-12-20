@@ -1,15 +1,30 @@
-//! What the legacy zap does once its wand is spent: C bhitm's newcham of
-//! the monsters it changed, and the wand that turns to dust.
+//! What the legacy zap does once its wand is spent: what it does to the
+//! engulfer around the hero, C bhitm's newcham of the monsters it changed,
+//! and the wand that turns to dust.
 
 use super::Disclosure;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 use nethacked_arena::ItemId;
+use nethacked_types::Direction;
+
+/// What the zap leaves to the world: the engulfer it strikes (C
+/// `weffects` with `u.uswallow`), then the monsters it changed.
+pub(super) fn after_zap(
+    world: &mut SimulationWorld,
+    (shown, survivor, dir): (&[Disclosure], Option<ItemId>, Direction),
+    events: &mut Vec<GameEvent>,
+) {
+    if let Some(wand) = survivor.filter(|_| shown.contains(&Disclosure::Engulfer)) {
+        world.zap_engulfer(wand, dir, events);
+    }
+    polymorph_after_zap(world, shown, events);
+}
 
 /// C bhitm's newcham, with its lines, also after the zap. Not modelled:
 /// resist and the system shock of rn2(25) (M7).
 // C: part of zap.c bhitm
-pub(super) fn polymorph_after_zap(
+fn polymorph_after_zap(
     world: &mut SimulationWorld,
     shown: &[Disclosure],
     events: &mut Vec<GameEvent>,

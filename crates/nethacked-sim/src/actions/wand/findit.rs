@@ -2,7 +2,7 @@
 //! (zap.c `zapnodir`'s `findit`, as the engine has it).
 
 use super::ports::TryGeography;
-use nethacked_types::{Coord, COLNO, ROWNO};
+use nethacked_types::{Coord, Locale, COLNO, ROWNO};
 
 /// How many secret doors within three squares of `center` the zap shows.
 pub(super) fn reveal_secret_doors<E>(
@@ -25,4 +25,13 @@ pub(super) fn reveal_secret_doors<E>(
         }
     }
     Ok(revealed)
+}
+
+/// What the hero is told of the doors the zap showed.
+pub(super) fn told(revealed: usize, locale: Locale) -> String {
+    if revealed > 0 {
+        nethacked_i18n::Messages::secret_doors_found(revealed, locale)
+    } else {
+        "You feel a tingling sensation, but sense no hidden doors.".into()
+    }
 }

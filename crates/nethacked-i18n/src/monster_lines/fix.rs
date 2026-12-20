@@ -1,10 +1,12 @@
 //! The lines of the findings carried to the attacks' last wave (card Q1): a
 //! corpse that revives (C do.c `revive_corpse`, `revive_mon`); the markers
-//! card Q2 ported are in `fix/markers.rs`, `fix/thrown.rs` and `fix/killer.rs`, its refused
-//! search and rest in `fix/safety.rs`, the armor a disintegration breath
-//! destroys in `fix/dust.rs`.
+//! card Q2 ported are in `fix/markers.rs`, `fix/thrown.rs`, `fix/killer.rs`
+//! and `fix/poison.rs`, its refused search and rest in `fix/safety.rs`, the
+//! armor a disintegration breath destroys in `fix/dust.rs`, a zap from
+//! inside an engulfer in `fix/engulfed.rs`.
 
 mod dust;
+mod engulfed;
 mod killer;
 mod markers;
 mod poison;

@@ -709,10 +709,7 @@ fn zap_world(
         stored_billing(&world.stored_levels),
         &mut world.arena.actors,
         &world.genocide_registry,
-        &mut LegacyGeography {
-            level: &mut world.level,
-            shown,
-        },
+        &mut LegacyGeography::new(&mut world.level, shown, world.plight.uswallow),
         &mut world.scheduler,
         &mut world.object_timers,
         preflight,
@@ -737,7 +734,7 @@ fn zap_world(
     for drop in kill_drops {
         world.leave_kill_drop(drop, &mut outcome.events);
     }
-    polymorph_after_zap(world, shown, &mut outcome.events);
+    after_zap(world, (shown, outcome.survivor, dir), &mut outcome.events);
     outcome
 }
 
@@ -787,7 +784,7 @@ pub(super) fn zap(
 
 mod after_zap;
 mod geography;
-use after_zap::polymorph_after_zap;
+use after_zap::after_zap;
 pub(super) use after_zap::turn_to_dust;
 use geography::LegacyGeography;
 mod backfire_tail;

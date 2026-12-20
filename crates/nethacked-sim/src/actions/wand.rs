@@ -5,6 +5,7 @@
 //! wands of `zapnodir`, `bhitm` and `zap_map`.
 pub(super) mod creation;
 mod effects;
+mod engulfed;
 mod findit;
 mod outcome;
 pub use outcome::*;
@@ -303,18 +304,17 @@ pub fn try_zap_with_survivor<E>(
         }
         if resolved_id == Some(ItemKindId::WAN_SECRET_DOOR_DETECTION) {
             let revealed = findit::reveal_secret_doors(player.coord, geography)?;
-            events.extend(message(if revealed > 0 {
-                nethacked_i18n::Messages::secret_doors_found(revealed, session.locale)
-            } else {
-                "You feel a tingling sensation, but sense no hidden doors.".into()
-            }));
+            events.extend(message(findit::told(revealed, session.locale)));
             geography.disclose(Disclosure::SecretDoors)?;
             clock.hero_act()?;
             return Ok(());
         }
+        if engulfed::strikes_engulfer(oc_dir, dir, geography, clock)? {
+            return Ok(());
+        }
         let path = geography.trajectory(player.coord, dir, energy)?;
         events.push(GameEvent::BeamPropagated { path: path.clone() });
-        // not modelled: the wand of digging, a ray too, for its zap_dig (M7)
+        // not modelled: the wand of digging, a ray too, for its zap_dig out of an engulfer (M7)
         let ray = oc_dir == Some(WandDir::Ray) && resolved_id != Some(ItemKindId::WAN_DIGGING);
         if ray && dir != Direction::None {
             geography.disclose(Disclosure::Ray)?;

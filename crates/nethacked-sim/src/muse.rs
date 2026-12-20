@@ -19,6 +19,8 @@ mod precheck;
 mod scroll_earth;
 mod tele_level;
 
+pub(crate) use offense_use::bz_ofs_wan;
+
 use crate::monmove::isok;
 use crate::monmove::traps::ttyp;
 use crate::props::effects::dist2;

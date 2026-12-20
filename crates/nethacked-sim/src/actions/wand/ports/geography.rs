@@ -26,9 +26,16 @@ pub enum Disclosure {
     DoorBroken(Coord),
     /// A wand of striking destroyed a drawbridge (`zap_map`).
     DrawbridgeDestroyed,
+    /// The hero zapped inside an engulfer (`weffects` with `u.uswallow`):
+    /// the caller does what the wand does to it.
+    Engulfer,
 }
 
 pub trait GeographyFacts {
+    /// C `u.uswallow`: the hero is inside an engulfer. Default: never.
+    fn engulfed(&self) -> bool {
+        false
+    }
     fn tile(&self, coord: Coord) -> Tile;
     fn trajectory(&self, origin: Coord, direction: Direction, energy: u32) -> Vec<Coord>;
     fn engraving(&self, coord: Coord) -> Option<Engraving>;
@@ -45,12 +52,19 @@ pub trait Geography: GeographyFacts {
 }
 
 pub trait TryGeographyFacts<E> {
+    /// See [`GeographyFacts::engulfed`]. Default: never.
+    fn engulfed(&self) -> Result<bool, E> {
+        Ok(false)
+    }
     fn tile(&self, coord: Coord) -> Result<Tile, E>;
     fn trajectory(&self, origin: Coord, direction: Direction, energy: u32)
         -> Result<Vec<Coord>, E>;
     fn engraving(&self, coord: Coord) -> Result<Option<Engraving>, E>;
 }
 impl<T: GeographyFacts> TryGeographyFacts<std::convert::Infallible> for InfalliblePort<'_, T> {
+    fn engulfed(&self) -> Result<bool, std::convert::Infallible> {
+        Ok(self.0.engulfed())
+    }
     fn tile(&self, coord: Coord) -> Result<Tile, std::convert::Infallible> {
         Ok(self.0.tile(coord))
     }
