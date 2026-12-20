@@ -176,7 +176,7 @@ impl SimulationWorld {
             Some(K::POT_OIL) => self.arena.items[id].obj.age = MAX_OIL_IN_FLASK,
             Some(K::SPE_NOVEL) => {
                 let title = self.noveltitle(None).1;
-                self.arena.items[id].obj.oname = Some(title.to_owned());
+                self.oname(id, title);
             }
             _ => {}
         }

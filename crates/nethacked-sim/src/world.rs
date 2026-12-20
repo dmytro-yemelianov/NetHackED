@@ -428,7 +428,7 @@ impl SimulationWorld {
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();
-        sim.recompute_hero_ac();
+        sim.newgame_end();
         sim
     }
 

@@ -112,10 +112,10 @@ impl SimulationWorld {
         at: Option<Coord>,
         flags: CorpstatFlags,
     ) -> ItemId {
-        let id = self.mksobj(objtype, flags.init, false);
-        if let Some(at) = at {
-            self.place_object(id, at);
-        }
+        let id = match at {
+            Some(at) => self.mksobj_at(objtype, at, flags.init, false),
+            None => self.mksobj(objtype, flags.init, false),
+        };
         // the gender and the historic statue replace what mksobj drew
         self.arena.items[id].enchantment = flags.spe;
         // via envrmt rather than flags
@@ -307,7 +307,7 @@ impl SimulationWorld {
         };
         let id = self.mkcorpstat(objtype, None, ptr, at, flags);
         if let Some(name) = name {
-            self.arena.items[id].obj.oname = Some(name.to_owned());
+            self.oname(id, name);
         }
         id
     }

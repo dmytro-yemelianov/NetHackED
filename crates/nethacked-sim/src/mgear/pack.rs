@@ -92,9 +92,28 @@ impl SimulationWorld {
             .corpsenm(obj)
             .is_some_and(|m| !self.dead_species(m, true))
         {
-            // C: timeout.c attach_fig_transform_timeout, rnd(9000) + 200 turns
-            // not modelled: the timer FIG_TRANSFORM itself (M6)
-            self.rnd(9000);
+            self.attach_fig_transform_timeout(obj);
+        }
+    }
+
+    /// C `attach_fig_transform_timeout(figurine)`: the figurine will
+    /// transform `rnd(9000) + 200` turns from now.
+    // C: timeout.c attach_fig_transform_timeout
+    pub(crate) fn attach_fig_transform_timeout(&mut self, _figurine: ItemId) {
+        // not modelled: the timer FIG_TRANSFORM itself (M7)
+        let _ = self.rnd(9000) + 200;
+    }
+
+    /// C's test of `curse` and `set_corpsenm` before the figurine's timer: a
+    /// species still alive, and the hero or a monster carries it.
+    pub(crate) fn held_figurine_transforms(&mut self, obj: ItemId) {
+        let held = matches!(self.arena.items[obj].location, ItemLocation::CarriedBy(_));
+        if held
+            && self
+                .corpsenm(obj)
+                .is_some_and(|m| !self.dead_species(m, true))
+        {
+            self.attach_fig_transform_timeout(obj);
         }
     }
 
@@ -182,7 +201,6 @@ impl SimulationWorld {
     /// worm tooth; a fixed one does so one time in ten.
     // C: do.c obj_no_longer_held
     pub fn obj_no_longer_held(&mut self, obj: ItemId) {
-        self.costly_alteration(obj, crate::shk::COST_DEGRD, &mut Vec::new());
         for inner in self.arena.items_in_container(obj) {
             self.obj_no_longer_held(inner);
         }
@@ -190,7 +208,10 @@ impl SimulationWorld {
             return;
         }
         if !self.arena.items[obj].proofed || self.rn2(10) == 0 {
-            // not modelled: costly_alteration of the shop's goods (M5c)
+            // if monsters aren't moving, assume player is responsible
+            if !self.attack.mon_moving && self.ending.game.is_none() {
+                self.costly_alteration(obj, crate::shk::COST_DEGRD, &mut Vec::new());
+            }
             self.set_otyp(obj, K::WORM_TOOTH);
             self.arena.items[obj].proofed = false;
         }

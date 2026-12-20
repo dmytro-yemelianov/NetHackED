@@ -41,26 +41,21 @@ fn hidden_snake(w: &mut SimulationWorld) -> ActorId {
     snake
 }
 
-/// Where the traces of V3 stop, by command, and whose the difference is.
-const STOPS: [(&str, usize, &str); 2] = [
-    (
-        "walk-hidden",
-        6,
-        "look_here of a hero who steps on objects (F108, M5c card Q1)",
-    ),
-    (
-        "walk-unseen-bump",
-        7,
-        "look_here of a hero who steps on objects (F108, M5c card Q1)",
-    ),
-];
+/// The traces of V3: a hidden monster found by a step, and by a bump.
+const TRACES: [&str; 2] = ["walk-hidden", "walk-unseen-bump"];
 
+// C: hack.c spoteffects; pickup.c pickup, check_here; invent.c look_here
 #[test]
 fn the_traces_of_what_the_hero_finds() {
-    for (name, stop, why) in STOPS {
+    for name in TRACES {
         let report = replay_turns(&oracle::load(name));
         let d = report.difference.as_ref();
-        assert_eq!(d.map(|d| d.command), Some(stop), "{name}, {why}: {d:?}");
+        assert!(
+            d.is_none() && report.stopped.is_none(),
+            "{name}: {d:?} {:?}",
+            report.stopped
+        );
+        assert_eq!(report.agreed, report.played, "{name}");
     }
 }
 

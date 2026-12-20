@@ -57,7 +57,7 @@ impl SimulationWorld {
         if !self.monnear(mtmp, self.hero_coord()) {
             return 0;
         }
-        let monnambuf = some_monnam_cap(&self.monster_view(mtmp), self.locale);
+        let monnambuf = some_monnam_cap(&self.augmented_view(mtmp), self.locale);
         let mut t = Theft {
             mtmp,
             monkey,

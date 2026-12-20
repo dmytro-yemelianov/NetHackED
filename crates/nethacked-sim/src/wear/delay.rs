@@ -166,7 +166,7 @@ impl SimulationWorld {
         let mask = self.worn.owornmask(obj);
         let weapon = mask.intersects(WornMask::W_WEAPONS);
         let accessory = mask.intersects(WornMask::W_ACCESSORY);
-        let monnam = nethacked_i18n::monnam::some_monnam_cap(&self.monster_view(mon), loc);
+        let monnam = nethacked_i18n::monnam::some_monnam_cap(&self.augmented_view(mon), loc);
         let line = Messages::mon_removes_worn(&monnam, weapon, accessory, &objbuf, loc);
         self.say_flagged(events, &line, PlnMsg::MonTakesOffItem);
         // removal might trigger more messages (due to loss of Lev|Fly)
@@ -208,7 +208,7 @@ impl SimulationWorld {
             self.blindf_off(Some(obj), events);
         } else if mask.intersects(WornMask::W_WEAPONS) {
             if self.uwep() == Some(obj) {
-                self.uwepgone();
+                self.uwepgone(events);
             }
             if self.uswapwep() == Some(obj) {
                 self.uswapwepgone();

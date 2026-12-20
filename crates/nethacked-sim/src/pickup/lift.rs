@@ -3,7 +3,7 @@
 //! (`lift_object`).
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_core::inventory::{encumbrance_tier, EncumbranceTier};
+use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{grammar, objnam, Messages};
 use nethacked_types::{BranchId, ItemClass, Locale};
@@ -308,9 +308,7 @@ impl SimulationWorld {
     fn ask_to_lift(&mut self, obj: ItemId, removing: bool, load: Load) -> Lift {
         let count = load.count;
         let prev_encumbr = self.hero_encumbrance().max(PICKUP_BURDEN);
-        // C calc_capacity(new_wt - old_wt)
-        let carried = i64::from(self.hero_carried_weight()) + load.after - load.before;
-        let next_encumbr = encumbrance_tier(carried.max(0) as u32, self.hero_weight_capacity());
+        let next_encumbr = self.calc_capacity(load.after - load.before);
         if next_encumbr <= prev_encumbr {
             return Lift::Take(count);
         }

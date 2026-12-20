@@ -14,7 +14,23 @@ impl SimulationWorld {
     /// wields and the tools it uses (`droppables`), and says what it drops.
     // C: steal.c relobj
     pub fn relobj(&mut self, mon: ActorId, _show: i32, is_pet: bool, events: &mut Vec<GameEvent>) {
-        // not modelled: a vault guard's gold, which vanishes (M5c)
+        // vault guard's gold goes away rather than be dropped...
+        let guard_gold = self
+            .findgold(mon)
+            .filter(|_| self.arena.actors[mon].mon.isgd);
+        if let Some(otmp) = guard_gold {
+            let m = &self.arena.actors[mon];
+            if self.canspotmon(m) {
+                let seen = self.canseemon(m);
+                let who = nethacked_i18n::monnam::monnam(&self.monster_view(mon), self.locale);
+                say(
+                    events,
+                    &Messages::guard_gold_vanishes(&who, seen, self.locale),
+                );
+            }
+            self.extract_from_minvent(mon, otmp, false, true, events);
+            self.obfree(otmp);
+        }
         loop {
             let otmp = if is_pet {
                 self.droppables(mon)
@@ -66,8 +82,8 @@ impl SimulationWorld {
     pub fn mdrop_special_objs(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         for obj in self.minvent(mon) {
             if self.obj_resists(obj, 0, 0) || self.is_quest_artifact(obj) {
-                // not modelled: rloco of a migrating monster's, which is on no
-                // map (M6)
+                // not modelled: the `extract_from_minvent` and `rloco` of a
+                // migrating monster's, which is on no map (M6)
                 self.mdrop_obj(mon, obj, false, events);
             }
         }

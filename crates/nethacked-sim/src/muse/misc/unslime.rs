@@ -334,7 +334,7 @@ impl SimulationWorld {
         }
         let moves = self.scheduler.turn as i64;
         let a = &mut self.arena.actors[mon];
-        a.movement = a.movement.saturating_sub(NORMAL_SPEED);
+        a.movement -= NORMAL_SPEED as i32;
         a.mon.mlstmv = moves;
     }
 

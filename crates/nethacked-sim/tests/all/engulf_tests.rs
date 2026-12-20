@@ -250,6 +250,9 @@ fn swallowed_by(w: &mut SimulationWorld, mon: ActorId, mattk: &Attack) -> Vec<Ga
 #[test]
 fn a_fog_cloud_engulfs_the_hero_and_expels_her_after_the_time_it_drew() {
     let mut w = lit_room();
+    // a stream where it drew three turns or more: C's
+    // rndencode draw (allmain.c:72) moved the old one
+    w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(0);
     let fog = spawn(&mut w, M::FOG_CLOUD, east());
     let mattk = attack(AttackType::Engulf, DamageType::Phys, 1, 6);
     let events = swallowed_by(&mut w, fog, &mattk);

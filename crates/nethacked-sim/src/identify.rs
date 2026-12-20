@@ -29,7 +29,7 @@ fn is_container(otyp: K) -> bool {
 }
 
 /// C `Is_box(o)` (obj.h:338).
-fn is_box(otyp: K) -> bool {
+pub(crate) fn is_box(otyp: K) -> bool {
     matches!(otyp, K::LARGE_BOX | K::CHEST)
 }
 
@@ -159,7 +159,7 @@ impl SimulationWorld {
     /// Called when the hero regains sight: what she picked up while blind is
     /// now seen. C's `xname` does it; its two side effects are here.
     // C: invent.c learn_unseen_invent
-    pub fn learn_unseen_invent(&mut self) {
+    pub fn learn_unseen_invent(&mut self, events: &mut Vec<GameEvent>) {
         if self.blind() {
             return; // sanity check
         }
@@ -178,7 +178,7 @@ impl SimulationWorld {
             if cleric {
                 self.arena.items[id].obj.bknown = true;
             }
-            self.addinv_core2(id);
+            self.addinv_core2(id, events); // you react to seeing the object
         }
     }
 
@@ -204,7 +204,9 @@ impl SimulationWorld {
 
     /// `discover_object(otyp, TRUE, TRUE, FALSE)` and the four knowledge bits,
     /// as `really_done` and `artifact_score` set them.
-    // C: end.c really_done
+    // not modelled: C's `disclose` of the end, its questions and its
+    // `display_inventory` (M8), whose name this shares
+    // C: end.c really_done, artifact_score
     fn disclose(&mut self, id: ItemId) {
         if let Some(idx) = self.obj_idx(id) {
             self.discover_object_at(idx, true, true, false);
@@ -217,7 +219,9 @@ impl SimulationWorld {
     }
 
     /// What `artifact_score` learns of the artifacts and unique items of
-    /// `list` and its containers. Not modelled: their score and lines (M8).
+    /// `list` and its containers.
+    // not modelled: their score, `arti_cost`, and their lines with the
+    // `currency` of each (M8)
     // C: end.c artifact_score
     fn artifact_score(&mut self, list: &[ItemId]) {
         for &id in list {

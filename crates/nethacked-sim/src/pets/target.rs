@@ -148,20 +148,17 @@ impl SimulationWorld {
     /// at (a quest friend, a peaceful one of the pet's own faith, a
     /// neighbour, the hero or a pet, one with a friend behind it); else
     /// `Ok` with what it is worth.
-    // not modelled: C's `EMIN(mon)->min_align` and `EPRI(mon)->shralign`
-    // (M5c) and the Astral Plane's priests (M8): two monsters of faith are
-    // taken to be of one faith
+    // not modelled: the Astral Plane's priests (M8)
     // C: dogmove.c score_targ
     fn weigh_target(&mut self, mon: ActorId, mtarg: ActorId) -> Result<i64, i64> {
         let (m, t) = (&self.arena.actors[mon], &self.arena.actors[mtarg]);
-        let faith1 = m.mon.isminion || m.mon.ispriest;
-        let faith2 = t.mon.isminion || t.mon.ispriest;
+        let (faith1, faith2) = (faith(m), faith(t));
         // never target quest friendlies
         if self.quest_friend(mtarg) {
             return Err(-5000);
         }
         // angelic beings do not gaze at coaligned priests
-        if faith1 && faith2 && t.is_peaceful {
+        if faith1.is_some() && faith1 == faith2 && t.is_peaceful {
             return Err(-5000);
         }
         // is it adjacent? (C's hero stands at <0,0> here, `gy.youmonst.mx`:
@@ -339,5 +336,20 @@ impl SimulationWorld {
         self.attack.bhitpos = Some(self.arena.actors[mon].coord);
         self.attack.notonhead = false;
         self.mattackm(mtarg, mon, events).contains(MAttk::DEF_DIED)
+    }
+}
+
+/// dogmove.c:754-765: the alignment of a minion (`EMIN(mon)->min_align`) or
+/// a priest (`EPRI(mon)->shralign`); `None` for any other monster. One with
+/// no record of it is of C's `A_NONE`.
+// C: part of `score_targ` (dogmove.c)
+fn faith(a: &nethacked_arena::ActorRecord) -> Option<i8> {
+    let none = nethacked_core::peace::A_NONE;
+    if a.mon.isminion {
+        Some(a.mon.emin.as_ref().map_or(none, |e| e.min_align))
+    } else if a.mon.ispriest {
+        Some(a.mon.epri.as_ref().map_or(none, |e| e.shralign))
+    } else {
+        None
     }
 }

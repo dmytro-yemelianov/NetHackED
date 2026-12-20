@@ -135,8 +135,9 @@ impl SimulationWorld {
         if ispet && mimics.contains(&species) {
             self.quickmimic(mon, events);
         }
-        // C explodes an egg of a pyrolisk here, but it asks for the `corpsenm`
-        // of a corpse (mon.c:1448), which an egg never has
+        // not modelled: the `explode` of a pyrolisk's egg (mon.c:1447-1448),
+        // which asks for the `corpsenm` of a corpse (mon.c:1410), which an
+        // egg never has: C never reaches it (M8)
         if let Some(corpse) = meal.corpse {
             self.mon_givit(mon, corpse, events);
         }

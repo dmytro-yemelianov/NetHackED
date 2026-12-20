@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{mondata, ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_types::{Buc, ItemClass};
 
@@ -55,12 +55,7 @@ impl SimulationWorld {
             let gold = self.mksobj(K::GOLD_PIECE, false, false);
             self.arena.items[gold].quantity = amount;
             self.set_own_weight(gold);
-            // C add_to_minv, the part of mpickobj that does not ask who sees it
-            let mut pack = self.arena.items_carried_by(mon).into_iter();
-            if !pack.any(|otmp| self.merged(otmp, gold, events)) {
-                let at = ItemLocation::CarriedBy(mon);
-                self.arena.set_location(gold, at);
-            }
+            let _ = self.add_to_minv(mon, gold, events);
         }
     }
 

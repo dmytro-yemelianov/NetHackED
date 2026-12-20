@@ -5,7 +5,7 @@
 use nethacked_types::Locale;
 
 use crate::grammar::s_suffix;
-use crate::monnam::{adjmonnam_cap, mon_nam, monnam_cap, y_monnam, y_monnam_cap, MonsterView};
+use crate::monnam::{adjmonnam_cap, mon_nam, monnam_cap, y_monnam, y_monnam_cap, MonsterView, Sex};
 use crate::{capitalize_first, Messages};
 
 /// How the hero learns of a thing: C `You_see`, `You_hear`, `You_feel`
@@ -404,6 +404,18 @@ impl Messages {
             (Locale::Uk, Some(m), Some(g)) => format!("{} сердито {g}!", who(m)),
             (Locale::Uk, Some(m), None) => format!("{} кричить:", who(m)),
             (Locale::Uk, None, _) => "Ви чуєте, як хтось кричить:".to_string(),
+        }
+    }
+
+    /// C `mon_yells` (monmove.c:110-114): "shakes %s head" for a monster
+    /// without limbs, else "waves %s arms" (`mhis`, `mbodypart`).
+    pub fn angry_gesture(nolimbs: bool, his: Sex, locale: Locale) -> String {
+        let his = his.his(locale);
+        match (locale, nolimbs) {
+            (Locale::En, true) => format!("shakes {his} head"),
+            (Locale::En, false) => format!("waves {his} arms"),
+            (Locale::Uk, true) => "хитає головою".to_string(),
+            (Locale::Uk, false) => "махає руками".to_string(),
         }
     }
 

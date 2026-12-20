@@ -15,7 +15,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
-| Objects: tools | 50 | 7 | 14% |
+| Objects: tools | 50 | 8 | 16% |
 
 ## Attack types (AT_*)
 
@@ -299,7 +299,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `BRASS_LANTERN` | brass lantern | ❌ |
 | `OIL_LAMP` | oil lamp | ❌ |
 | `MAGIC_LAMP` | magic lamp | ❌ |
-| `EXPENSIVE_CAMERA` | expensive camera | ❌ |
+| `EXPENSIVE_CAMERA` | expensive camera | ✅ |
 | `MIRROR` | mirror | ❌ |
 | `CRYSTAL_BALL` | crystal ball | ❌ |
 | `LENSES` | lenses | ✅ |

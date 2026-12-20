@@ -87,8 +87,9 @@ impl SimulationWorld {
     }
 
     /// `disguise` and whether the name is plural ("gold pieces"), for
-    /// C's `vtense(what, "appear")` (makemon.c:1495).
-    // C: makemon.c makemon
+    /// C's `vtense(what, "appear")` (makemon.c:1495): makemon's
+    /// `mhidden_description(mtmp, MHID_ARTICLE | MHID_ALTMON)` (makemon.c:1487).
+    // C: part of `mhidden_description` (pager.c)
     pub(crate) fn disguise_plural(&mut self, mon: ActorId) -> (String, bool) {
         let m = &self.arena.actors[mon];
         let (shape, look) = (m.mon.m_ap_type, m.mon.mappearance);

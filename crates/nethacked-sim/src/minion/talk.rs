@@ -43,7 +43,6 @@ impl SimulationWorld {
     /// question is set ([`Self::monster_asks`]).
     // C: minion.c demon_talk
     pub fn demon_talk(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) -> i64 {
-        // not modelled: currency()'s hallucinated names, ROLL_FROM(currencies) (invent.c:1546) (M5c, F193)
         if self.u_wield_art("ART_EXCALIBUR") || self.u_wield_art("ART_DEMONBANE") {
             let seen = self.canspotmon(&self.arena.actors[mtmp]);
             let who = seen.then(|| a_monnam_cap(&self.monster_view(mtmp), self.locale));
@@ -145,10 +144,9 @@ impl SimulationWorld {
         }
         let who = a_monnam_cap(&self.monster_view(mtmp), self.locale);
         if !self.deaf() {
-            say(
-                events,
-                &Messages::demands_for_passage(&who, demand, self.locale),
-            );
+            let cur = self.currency(demand);
+            let line = Messages::demands_for_passage(&who, demand, &cur, self.locale);
+            say(events, &line);
         } else if self.canseemon(&self.arena.actors[mtmp]) {
             say(events, &Messages::seems_demanding(&who, self.locale));
         }
@@ -192,7 +190,6 @@ impl SimulationWorld {
         reply: &Reply,
         events: &mut Vec<GameEvent>,
     ) -> i64 {
-        // not modelled: currency()'s hallucinated names, ROLL_FROM(currencies) (invent.c:1546) (M5c, F193)
         let offer = match reply {
             Reply::Text(buf) => scan_long(buf),
             _ => 0, // Escape
@@ -216,7 +213,9 @@ impl SimulationWorld {
             say(events, &Messages::give_gold(&who, None, self.locale));
             offer = umoney;
         } else {
-            say(events, &Messages::give_gold(&who, Some(offer), self.locale));
+            let cur = self.currency(offer);
+            let line = Messages::give_gold(&who, Some((offer, &cur)), self.locale);
+            say(events, &line);
         }
         self.money2mon(mtmp, offer, events);
         offer

@@ -53,7 +53,7 @@ fn carry(w: &mut SimulationWorld, name: &str) -> usize {
 }
 
 /// A hostile `species` at `at`, ready to move (`movement`) or not.
-fn monster(w: &mut SimulationWorld, species: MonsterSpeciesId, at: Coord, movement: u32) {
+fn monster(w: &mut SimulationWorld, species: MonsterSpeciesId, at: Coord, movement: i32) {
     let id = w.spawn_monster_near(species, at).unwrap();
     let m = w.arena.actors.get_mut(id).unwrap();
     (m.coord, m.is_peaceful, m.is_tame, m.movement) = (at, false, false, movement);

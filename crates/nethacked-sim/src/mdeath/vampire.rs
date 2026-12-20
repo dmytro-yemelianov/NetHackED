@@ -49,7 +49,8 @@ impl SimulationWorld {
             how.disintegested || odd,
             self.unaware(),
         );
-        let old = self.monster_view(mon);
+        // C's x_monnam of the old form draws even when nobody sees it
+        let old = self.augmented_view(mon);
         let at = self.arena.actors[mon].coord;
         let m = &mut self.arena.actors[mon];
         (m.mon.mcanmove, m.mon.mfrozen) = (true, 0);

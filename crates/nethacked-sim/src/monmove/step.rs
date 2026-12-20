@@ -442,9 +442,12 @@ impl SimulationWorld {
             return MMove::Died;
         }
         let hit = mstatus.contains(MAttk::HIT) && !mstatus.contains(MAttk::DEF_DIED);
-        if hit && self.rn2(4) != 0 && self.arena.actors[mtmp2].movement > self.rn2(NORMAL_SPEED) {
+        if hit
+            && self.rn2(4) != 0
+            && self.arena.actors[mtmp2].movement > self.rn2(NORMAL_SPEED) as i32
+        {
             let movement = &mut self.arena.actors[mtmp2].movement;
-            *movement = movement.saturating_sub(NORMAL_SPEED);
+            *movement -= NORMAL_SPEED as i32;
             // the return attack: here mon is the defender
             self.attack.bhitpos = Some(self.arena.actors[mon].coord);
             self.attack.notonhead = false;

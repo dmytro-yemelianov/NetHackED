@@ -35,7 +35,6 @@ impl SimulationWorld {
     /// waits: C's answer cannot make it 0).
     // C: mhitu.c doseduce
     pub fn doseduce(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> i32 {
-        // not modelled: currency()'s hallucinated names, ROLL_FROM(currencies) (invent.c:1546) (M5c, F193)
         let m = &self.arena.actors[mon];
         let female = m.sex == Some(nethacked_arena::ActorSex::Female);
         let fem = self

@@ -409,10 +409,6 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 _ => return None,
             })
         }
-        // gap of gate 2: nothing says what lies under the hero who steps on objects
-        DiffKind::Message if text.contains("You see here") => {
-            Some("look_here of a hero who steps on objects (F108, M5c)")
-        }
         _ => None,
     }
 }

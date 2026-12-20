@@ -221,6 +221,9 @@ fn a_crowded_stair_sends_the_last_one_away() {
 #[test]
 fn a_teleported_monster_forgets_its_track() {
     let mut w = room();
+    // a stream where it lands elsewhere: C's
+    // rndencode draw (allmain.c:72) moved the old one
+    w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(0);
     let orc = mon(&mut w, M::HILL_ORC, at(25, 12), 1101);
     w.arena.actors[orc].mon.mtrack[0] = MCoord { x: 24, y: 12 };
     assert!(w.rloc(orc, 0, &mut Vec::new()));

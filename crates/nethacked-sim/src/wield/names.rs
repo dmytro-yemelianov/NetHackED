@@ -93,6 +93,8 @@ impl SimulationWorld {
     /// the whole stack), with `phrase` in place of its own (`None`: the slots
     /// it fills). A part is named as a stack of `quan`, its slot's phrase too,
     /// and tells the stack's total. `doname` observes the object.
+    // not modelled: xprname's cost column (`currency`), for the cost that
+    // only the lists of unpaid objects (`dounpaid`, `Iu`) give (M8)
     // C: invent.c prinv, xprname
     pub(crate) fn prinv(
         &mut self,

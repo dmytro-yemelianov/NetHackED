@@ -173,8 +173,8 @@ impl SimulationWorld {
     }
 
     /// C `some_mon_nam(mon)`: "the newt", or "someone" unseen.
-    fn some_mon_nam(&self, mon: ActorId) -> String {
-        let view = self.monster_view(mon);
+    fn some_mon_nam(&mut self, mon: ActorId) -> String {
+        let view = self.augmented_view(mon);
         nethacked_i18n::monnam::some_mon_nam(&view, self.locale)
     }
 

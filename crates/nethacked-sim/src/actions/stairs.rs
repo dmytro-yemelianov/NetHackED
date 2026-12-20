@@ -244,6 +244,11 @@ impl SimulationWorld {
         events
     }
 
+    /// The command `>`: down the stairs, or a branch's.
+    // not modelled: a trap door or a hole (`dotrap` at a seen pit, a huge
+    // form's squeeze and its `losehp`), and dungeon.c's `next_level` with
+    // its stairways (the engine reads the level off the tile) (M6)
+    // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
@@ -311,9 +316,6 @@ impl SimulationWorld {
                 }
 
                 self.goto_level(self.current_branch, self.depth + 1, true, &mut events);
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::descend_deeper(self.shown_level(), self.locale),
-                });
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             Tile::BranchStairs {
@@ -322,13 +324,6 @@ impl SimulationWorld {
                 up: false,
             } => {
                 self.goto_level(branch, level, true, &mut events);
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::enter_branch(
-                        &format!("{branch:?}"),
-                        level,
-                        self.locale,
-                    ),
-                });
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             _ => {
@@ -418,12 +413,6 @@ impl SimulationWorld {
                     }
 
                     self.goto_level(self.current_branch, self.depth - 1, false, &mut events);
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::ascend_to_level(
-                            self.shown_level(),
-                            self.locale,
-                        ),
-                    });
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if self.current_branch == BranchId::DungeonsOfDoom {
                     // Surface check for Victory with Amulet of Yendor
@@ -452,13 +441,6 @@ impl SimulationWorld {
                         depth: self.depth,
                     }) {
                         self.goto_level(parent.branch, parent.depth, false, &mut events);
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::return_to_branch_level(
-                                &format!("{:?}", parent.branch),
-                                parent.depth,
-                                self.locale,
-                            ),
-                        });
                         self.scheduler.hero_act(NORMAL_SPEED);
                     }
                 }
@@ -487,13 +469,6 @@ impl SimulationWorld {
                 }
 
                 self.goto_level(branch, level, false, &mut events);
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::return_to_branch_level(
-                        &format!("{branch:?}"),
-                        level,
-                        self.locale,
-                    ),
-                });
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             _ => {

@@ -116,8 +116,8 @@ impl SimulationWorld {
     ) {
         self.alter_cost(uwep, 0);
         self.costly_alteration(uwep, crate::shk::COST_DEGRD, events);
-        // not modelled: a worm tooth or a crysknife, an artifact that resists
-        // the change of its name (M7)
+        // not modelled: a worm tooth or a crysknife, a stack fused with its
+        // `encumber_msg`; an artifact that resists the change of its name (M7)
         let (blind, loc) = (self.blind(), self.locale);
         let raised = otmp.buc != Buc::Cursed; // C amount >= 0
         let who = self.yobjnam2_observe(uwep, None);
@@ -125,8 +125,7 @@ impl SimulationWorld {
         let EnchantOutcome::Changed(spe) = outcome else {
             let line = Messages::weapon_evaporates(&who, plural, raised, blind, loc);
             say(events, &line);
-            self.setnotworn(uwep); // useupall
-            self.arena.destroy_item(uwep);
+            self.useupall(uwep); // let all of them disappear
             return;
         };
         let item = &mut self.arena.items[uwep];

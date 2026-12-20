@@ -56,7 +56,12 @@ impl SimulationWorld {
 
 impl SimulationWorld {
     /// An object tipped out of a container onto a shop's floor is billed to the hero.
-    // not modelled: the `#tip` command itself (B1's bill; no F row yet)
+    // not modelled: the `#tip` command itself, which has no `ActionAst`:
+    // `tipcontainer_checks`, `tipcontainer_gettarget`, the spill (`dropy`,
+    // `hitfloor`, `doaltarobj`, `add_to_container`, `removed_from_icebox`),
+    // its lines (`Doname2`, `doname`, `xname`, `currency`, `encumber_msg`),
+    // a bag of holding's `do_boh_explosion` and `losehp`, and the shop's
+    // `useup`, `useupf` and `obfree` (M8)
     // C: pickup.c tipcontainer
     pub fn tipcontainer_bill(
         &mut self,

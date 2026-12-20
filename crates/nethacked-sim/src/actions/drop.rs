@@ -51,12 +51,17 @@ impl SimulationWorld {
         }
         // not modelled: better_not_try_to_drop_that's question about a
         // cockatrice corpse (M7)
-        self.leave_slots(obj);
+        if Some(obj) == self.uwep() && self.welded_learn(Some(obj)) {
+            self.weldmsg(Some(obj), events);
+            return false;
+        }
+        self.leave_slots(obj, events);
         if let Some(mon) = self.engulfer() {
             // barrier between you and the floor; flags.verbose is on
             self.say_drop_into(mon, obj, events);
         } else {
-            // not modelled: dosinkring (M7) and finesse_ahriman (M7)
+            // not modelled: dosinkring (M7) and finesse_ahriman, with the
+            // `float_down` of the Heart of Ahriman's levitation (M7)
             if !self.can_reach_floor() {
                 self.say_drop(obj, events);
                 self.freeinv(obj);
@@ -100,9 +105,9 @@ impl SimulationWorld {
     }
 
     /// `drop`'s and `dropz`'s `setuwep`, `setuqwep` and `setuswapwep`.
-    fn leave_slots(&mut self, obj: ItemId) {
+    fn leave_slots(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         if Some(obj) == self.uwep() {
-            self.setuwep(None);
+            self.setuwep(None, events);
         }
         if Some(obj) == self.uquiver() {
             self.set_uquiver(None);
@@ -127,7 +132,7 @@ impl SimulationWorld {
     /// joins a stack, or into the engulfer she is inside.
     // C: do.c dropy, dropz
     pub(crate) fn dropy(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        self.leave_slots(obj);
+        self.leave_slots(obj, events);
         if let Some(mon) = self.engulfer() {
             self.dropz_inside(mon, obj, events);
         } else {

@@ -15,6 +15,7 @@ impl SimulationWorld {
     /// wielded after. The apply commands that call it are not ported yet
     /// (M6). Not modelled: `flags.pushweapon` (off by default) and
     /// `gu.unweapon` (see `dowield`).
+    // not modelled: the option `pushweapon`, off, and its `setuswapwep` (M8)
     // C: wield.c wield_tool
     pub fn wield_tool(
         &mut self,
@@ -82,7 +83,7 @@ impl SimulationWorld {
                 events,
                 &Messages::now_wield(named.obj(), phrase, self.locale),
             );
-            self.setuwep(Some(obj));
+            self.setuwep(Some(obj), events);
         }
         if self.uwep().is_some_and(|w| w != obj) {
             return false; // rewielded old object after dying

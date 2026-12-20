@@ -27,7 +27,7 @@ const INTS: [(&str, Get, Set); 49] = [
     (
         "movement",
         |a| a.movement as i64,
-        |a, v| a.movement = v.max(0) as u32,
+        |a, v| a.movement = v as i32,
     ),
     (
         "mtame",

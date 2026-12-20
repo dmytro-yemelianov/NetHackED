@@ -315,7 +315,11 @@ impl SimulationWorld {
             // close
             self.map_invisible(at);
         }
-        let view = self.monster_view(mon);
+        let view = if recognize {
+            self.monster_view(mon)
+        } else {
+            self.augmented_view(mon)
+        };
         x_monnam(&view, Article::A, None, mflags, false, self.locale)
     }
 

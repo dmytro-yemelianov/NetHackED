@@ -3,7 +3,7 @@
 //! parked owner runtime's older equipment state. The wearing itself is
 //! `crate::wear`.
 use nethacked_arena::{ItemId, ItemRecord};
-use nethacked_data::{ItemDef, Ruleset, WornMask};
+use nethacked_data::{ItemDef, Ruleset};
 use serde::{Deserialize, Serialize};
 
 use crate::SimulationWorld;
@@ -47,14 +47,6 @@ pub fn invent_confers_half_physical_damage<'a>(
 }
 
 impl SimulationWorld {
-    /// Worn armor or accessories: the items the drop, stash, quiver and fire
-    /// guards refuse (C `canletgo`, `in_container`, `doquiver_core`:
-    /// `owornmask & (W_ARMOR | W_ACCESSORY)`).
-    pub(crate) fn selected_suit_is_worn(&self, id: ItemId) -> bool {
-        self.owornmask(id)
-            .intersects(WornMask::W_ARMOR | WornMask::W_ACCESSORY)
-    }
-
     /// C dig.c:2164–2167 removes worn references before corpse disposal
     /// (C `setnotworn`). A vanished item must not remain a dressing target.
     /// C's `obfree` and `setnotworn` leave the AC as it was: `find_ac` runs

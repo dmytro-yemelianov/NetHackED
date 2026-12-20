@@ -211,12 +211,15 @@ impl SimulationWorld {
         if stack.class == ItemClass::Coin {
             stack.obj.bknown = false;
         }
-        if stack.obj.oname.is_none() {
-            stack.obj.oname.clone_from(&part.obj.oname);
+        self.set_own_weight(otmp);
+        if let Some(name) = part.obj.oname.as_deref() {
+            if self.arena.items[otmp].obj.oname.is_none() {
+                self.oname(otmp, name);
+            }
         }
+        let stack = &mut self.arena.items[otmp];
         let carried = stack.location == invent;
         stack.obj.pickup_prev |= part.obj.pickup_prev && carried;
-        self.set_own_weight(otmp);
         // not modelled: obj_merge_light_sources, the bypass bit (M7)
         // really should merge the timeouts
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));

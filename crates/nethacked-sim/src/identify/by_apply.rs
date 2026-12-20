@@ -138,16 +138,6 @@ impl SimulationWorld {
         Messages::suddenly_explodes(&self.xname_observe(otmp), self.locale)
     }
 
-    /// `in_container`'s line for `obj`, which is in no slot now.
-    // C: pickup.c in_container
-    pub(crate) fn put_into_line(&mut self, obj: ItemId, container: ItemId) -> String {
-        self.sellobj_state(crate::shk::SELL_DELIBERATE);
-        self.sellobj(obj, self.hero_coord(), &mut Vec::new());
-        self.addtobill(container, true, false, false, &mut Vec::new());
-        let (name, container) = (self.doname_observe(obj), self.xname_observe(container));
-        Messages::you_put_into(&name, &container, self.locale)
-    }
-
     /// The engine's refusal to put a thing into `obj`; C offers containers
     /// only.
     pub(crate) fn not_a_container(&mut self, obj: ItemId) -> String {

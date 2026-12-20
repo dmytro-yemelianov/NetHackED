@@ -140,9 +140,8 @@ impl SimulationWorld {
         } else if pm == Some(Pm::NURSE) {
             let max = self.arena.actors[mon].max_hp;
             self.healmon(mon, max as i32, 0);
-            // C mcureblindness(u.ustuck, FALSE): not seen from inside
-            let m = &mut self.arena.actors[mon].mon;
-            (m.mcansee, m.mblinded) = (true, 0);
+            // FALSE: don't realize that sight is cured from inside
+            self.mcureblindness(mon, &mut Vec::new());
         }
         self.delobj(obj, events); // always used up
         true

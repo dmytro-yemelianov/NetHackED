@@ -55,6 +55,8 @@ impl SimulationWorld {
     /// The sortloot order marks the types it lists as encountered, so their
     /// "* " is gone the next time (`sortloot_descr` is only meant to ask
     /// `loot_classify` for numbers, but that observes the object it is given).
+    // not modelled here: the `m` prefix's menu of the orders
+    // (`choose_disco_sort`): the interface sets it (`set_discosort`) (M8)
     // C: o_init.c dodiscovered
     pub fn dodiscovered(&mut self) -> Vec<DiscoLine> {
         let order = self.disco_order();
@@ -118,6 +120,8 @@ impl SimulationWorld {
 
     /// `` ` ``: the discoveries of one class. Empty when there is none: C then
     /// says [`Messages::havent_discovered_any`].
+    // not modelled here: the `m` prefix's menu of the orders
+    // (`choose_disco_sort`): the interface sets it (`set_discosort`) (M8)
     // C: o_init.c doclassdisco
     pub fn doclassdisco(&mut self, class: DiscoClass) -> Vec<DiscoLine> {
         let order = self.disco_order();

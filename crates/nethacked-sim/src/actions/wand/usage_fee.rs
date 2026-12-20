@@ -2,44 +2,7 @@
 use super::{message, ports::*};
 use crate::GameEvent;
 use nethacked_arena::ItemId;
-
-/// C `currencies[]` (invent.c:1521-1543), verbatim and in order; a
-/// hallucinating hero's `currency()` rolls one of them (invent.c:1550).
-const CURRENCIES: [&str; 21] = [
-    "Altarian Dollar",
-    "Ankh-Morpork Dollar",
-    "auric",
-    "buckazoid",
-    "cirbozoid",
-    "credit chit",
-    "cubit",
-    "Flanian Pobble Bead",
-    "fretzer",
-    "imperial credit",
-    "Hong Kong Luna Dollar",
-    "kongbuck",
-    "nanite",
-    "quatloo",
-    "simoleon",
-    "solari",
-    "spacebuck",
-    "sporebuck",
-    "Triganic Pu",
-    "woolong",
-    "zorkmid",
-];
-
-/// invent.c:1551-1552 `if (amount != 1L) res = makeplural(res)`. For every
-/// [`CURRENCIES`] entry C `makeplural` (objnam.c:2836-3022) reaches only its
-/// default arm, appending a lowercase "s" (objnam.c:3015-3016): no entry is
-/// a compound, as-is or one-off word or ends in a special suffix.
-fn currency_plural(unit: &str, amount: u32) -> String {
-    if amount == 1 {
-        unit.to_string()
-    } else {
-        format!("{unit}s")
-    }
-}
+use nethacked_i18n::{hallucinated_currency, CURRENCIES};
 
 /// C zap.c:2642 `check_unpaid` -> shk.c:5687-5733 `check_unpaid_usage` of a
 /// wand with `spe` charges: after the selection and the preflight, before the
@@ -71,9 +34,10 @@ pub(super) fn check_unpaid_usage<E>(
     // ROLL_FROM(currencies) : "zorkmid"`, one `rn2(SIZE(currencies))`
     // (hack.h:1493); invent.c:1551 pluralizes unless the amount is 1.
     let unit = if hero.hallucinating()? {
-        CURRENCIES[rng.sample(WandDraw::Below(CURRENCIES.len() as u32))? as usize]
+        let roll = rng.sample(WandDraw::Below(CURRENCIES.len() as u32))? as usize;
+        hallucinated_currency(roll, fee.into())
     } else {
-        "zorkmid"
+        nethacked_i18n::currency(fee, nethacked_types::Locale::En).to_string()
     };
     // shk.c:5727 guard (hero Deaf, muteshk) unmodelled: always speaks; debit
     // (:5732) unconditional. `verbalize` adds the quotes (pline.c:476-490).
@@ -82,7 +46,7 @@ pub(super) fn check_unpaid_usage<E>(
         "\"{}{}Usage fee, {fee} {}.\"",
         if hey { "Hey!  " } else { "" },
         if ahem { "Ahem.  " } else { "" },
-        currency_plural(unit, fee),
+        unit,
     )));
     // shk.c:5730 `exercise(A_WIS, TRUE)`.
     exercise_wisdom(hero, rng)?;

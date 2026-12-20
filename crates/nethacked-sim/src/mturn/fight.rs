@@ -77,8 +77,8 @@ impl SimulationWorld {
         let hit = result.contains(MAttk::HIT) && !result.contains(MAttk::DEF_DIED);
         if hit && self.rn2(4) != 0 {
             let movement = self.arena.actors[other].movement;
-            if movement > self.rn2(NORMAL_SPEED) {
-                self.arena.actors[other].movement = movement.saturating_sub(NORMAL_SPEED);
+            if movement > self.rn2(NORMAL_SPEED) as i32 {
+                self.arena.actors[other].movement = movement - NORMAL_SPEED as i32;
                 self.attack.bhitpos = Some(self.arena.actors[mon].coord);
                 self.attack.notonhead = false;
                 self.mattackm(other, mon, events); // the return attack
