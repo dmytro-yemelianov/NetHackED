@@ -39,11 +39,12 @@ pub(super) fn finish_call<F>(
     let call = report.calls;
     report.calls += 1;
     let mut world = c.before.clone();
+    let m5c = world.m5c_level();
     let args = c.args(&world);
     world.attach_soft_tape(c.draws.clone());
     world.take_entered_stubs();
     let run = catch_unwind(AssertUnwindSafe(|| f(&mut world, &args)));
-    let log = world.take_entered_stubs_but_m5c();
+    let log = world.take_entered_stubs_but_m5c(m5c);
     let (taken, left) = (world.tape_taken(), world.tape_left());
     let first = match &run {
         Err(p) => match p.downcast_ref::<TapeMiss>() {

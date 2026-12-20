@@ -54,7 +54,9 @@ pub(super) fn tile_of(typ: i64, flags: i64, up: bool) -> Tile {
     match typ {
         1 | 3..=13 | 22 => Tile::Wall { horizontal: false },
         2 => Tile::Wall { horizontal: true },
-        14 => Tile::SecretDoor { locked: false },
+        14 => Tile::SecretDoor {
+            locked: flags & 0x8 != 0,
+        },
         16 => Tile::Pool { frozen: false },
         17 | 18 => Tile::Moat,
         19 => Tile::Drawbridge { open: false },
@@ -98,7 +100,7 @@ pub(super) fn typ_of(t: &Tile) -> (i64, i64) {
             };
             (23, m | if *trapped { 0x10 } else { 0 })
         }
-        Tile::SecretDoor { .. } => (14, 0),
+        Tile::SecretDoor { locked } => (14, if *locked { 8 } else { 0 }),
         Tile::Stairs { .. } | Tile::BranchStairs { .. } => (26, 0),
         Tile::Altar { align } | Tile::HighAltar { align } => (32, align_mask(*align)),
         Tile::Drawbridge { open } => (if *open { 34 } else { 19 }, 0),
@@ -109,8 +111,8 @@ pub(super) fn typ_of(t: &Tile) -> (i64, i64) {
     }
 }
 
-/// The keys of a `sq` line that are in [`SqRoom`].
-const SQ_ROOM_KEYS: [&str; 5] = ["typ", "flags", "doormask", "edge", "horizontal"];
+/// The keys of a `sq` line that are in [`SqRoom`] (its `doormask` is `flags`, read as the `Tile`).
+const SQ_ROOM_KEYS: [&str; 2] = ["edge", "horizontal"];
 
 /// The [`SqRoom`] of a square's model.
 fn sq_room_of(model: &Fields) -> SqRoom {
@@ -118,7 +120,6 @@ fn sq_room_of(model: &Fields) -> SqRoom {
         roomno: int(model, "roomno") as u8,
         edge: int(model, "edge") != 0,
         horizontal: int(model, "horizontal") != 0,
-        doormask: int(model, "doormask") as u8,
     }
 }
 
@@ -230,16 +231,10 @@ impl Loader {
         }
     }
 
-    /// The square's `roomno`, `edge`, `horizontal` and `doormask` from its model.
-    // C: rm.h struct rm roomno, edge, horizontal, doormask
+    /// The square's `roomno`, `edge` and `horizontal` from its model.
+    // C: rm.h struct rm roomno, edge, horizontal
     pub(super) fn set_sq_room(&mut self, x: usize, y: usize) {
         let room = sq_room_of(&self.sq_model(x, y));
-        if room.doormask != 0 {
-            self.skip(
-                "sq",
-                "doormask (held in SqRoom, compared as the door's Tile)",
-            );
-        }
         let c = coord(x as i64, y as i64);
         if room == SqRoom::default() {
             self.world.level.sq.remove(&c);
@@ -288,10 +283,6 @@ impl Loader {
         }
         if let Some(own) = self.sq.get(&(x, y)) {
             merge(&mut f, own);
-        }
-        if !f.contains_key("doormask") && matches!(int(&f, "typ"), 14 | 23) {
-            let flags = f.get("flags").cloned();
-            f.extend(flags.map(|v| ("doormask".to_string(), v)));
         }
         f
     }
@@ -423,8 +414,6 @@ fn room_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
         ("roomno", got.roomno == want.roomno),
         ("edge", got.edge == want.edge),
         ("horizontal", got.horizontal == want.horizontal),
-        // not compared: the engine's door code keeps the door's state in its `Tile` and not in
-        // `SqRoom::doormask` (doors.rs, M6); the `Tile` is compared as `typ`
     ] {
         if !same {
             out.push(name.to_string());

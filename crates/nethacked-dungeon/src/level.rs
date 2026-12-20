@@ -35,7 +35,8 @@ impl Utrack {
 }
 
 /// What C keeps per square about rooms (`struct rm`: `roomno` rm.h:168, `edge` :169, `horizontal`
-/// :164, `doormask`:213). The grid is sparse: a square with none of these is the default.
+/// :164). The grid is sparse: a square with none of these is the default. A door's `doormask`
+/// (rm.h:213, C's `flags`) is its `Tile`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SqRoom {
     /// `roomno`: [`NO_ROOM`], [`SHARED`], `SHARED_PLUS` or the room's index plus [`ROOMOFFSET`].
@@ -44,8 +45,6 @@ pub struct SqRoom {
     pub edge: bool,
     /// `horizontal`: the wall or door is horizontal.
     pub horizontal: bool,
-    /// `doormask`: the door's state bits.
-    pub doormask: u8,
 }
 
 /// C `struct levelflags` (rm.h:430): the hints about what is on the level. `noteleport` and
@@ -143,7 +142,7 @@ pub struct DungeonLevel {
     /// C `svn.nroom`: the number of ordinary rooms (the vault is after them).
     #[serde(default, skip_serializing_if = "is_zero_usize")]
     pub nroom: usize,
-    /// C `levl[x][y].roomno`, `.edge`, `.horizontal`, `.doormask` of the squares that have any.
+    /// C `levl[x][y].roomno`, `.edge`, `.horizontal` of the squares that have any.
     #[serde(default, with = "coord_map", skip_serializing_if = "HashMap::is_empty")]
     pub sq: HashMap<Coord, SqRoom>,
     /// C `level.flags` of `struct levelflags` that tell what the level holds.

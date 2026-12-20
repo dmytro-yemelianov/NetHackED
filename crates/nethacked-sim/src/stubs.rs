@@ -38,12 +38,27 @@ impl SimulationWorld {
         log.into_iter().map(|(name, _)| name).collect()
     }
 
-    /// [`Self::take_entered_stubs_at`] without the stubs of [`M5C_STUBS`]: they draw nothing, so a replay
-    /// goes on through them and is compared up to the stubs of the other lanes (feature `oracle`).
+    /// Whether the C functions of [`M5C_STUBS`] can show on this level: one of its rooms is a shop, a
+    /// temple or a vault (gate 0 of M5c). Elsewhere they return before they draw, say or change
+    /// anything that shows, so a replay goes on through their stubs (feature `oracle`).
     #[cfg(feature = "oracle")]
-    pub fn take_entered_stubs_but_m5c(&mut self) -> Vec<(&'static str, usize)> {
+    pub fn m5c_level(&self) -> bool {
+        use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT};
+        let rooms = self.level.rooms.iter();
+        rooms
+            .map(|r| r.rtype)
+            .any(|t| t == VAULT || t == TEMPLE || t >= SHOPBASE)
+    }
+
+    /// [`Self::take_entered_stubs_at`], without the stubs of [`M5C_STUBS`] unless `m5c_level`
+    /// ([`Self::m5c_level`] of the world before the call): a difference after one of them is its
+    /// card's only on a level where C's function does something (feature `oracle`).
+    #[cfg(feature = "oracle")]
+    pub fn take_entered_stubs_but_m5c(&mut self, m5c_level: bool) -> Vec<(&'static str, usize)> {
         let mut log = self.take_entered_stubs_at();
-        log.retain(|(name, _)| M5C_STUBS.binary_search(name).is_err());
+        if !m5c_level {
+            log.retain(|(name, _)| M5C_STUBS.binary_search(name).is_err());
+        }
         log
     }
 

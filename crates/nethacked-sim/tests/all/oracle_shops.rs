@@ -11,7 +11,7 @@ use nethacked_sim::oracle::{
     sq_diff, sq_fields, Fields, Loader, MonLine, StateLine, Trace, TraceEvent,
 };
 use nethacked_sim::SimulationWorld;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, DoorState, Tile};
 use serde_json::{json, Value};
 
 type Edit = (&'static str, fn(&mut SimulationWorld));
@@ -354,8 +354,9 @@ fn the_hero_keys_of_o1_are_applied_written_back_and_compared() {
 fn a_planted_difference_in_a_door_edge_orientation_or_room_number_is_found() {
     let w = end_world("level-door-02");
     let mut doors: Vec<Coord> = (w.level.sq.iter())
-        .filter(|(c, s)| {
-            s.doormask != 0 && matches!(w.level.get_tile(**c), nethacked_types::Tile::Door { .. })
+        .filter(|(c, _)| {
+            let tile = w.level.get_tile(**c);
+            matches!(tile, Tile::Door { state, .. } if *state != DoorState::NoDoor)
         })
         .map(|(c, _)| *c)
         .collect();
@@ -368,7 +369,6 @@ fn a_planted_difference_in_a_door_edge_orientation_or_room_number_is_found() {
             ("roomno", s.roomno as i64),
             ("edge", s.edge as i64),
             ("horizontal", s.horizontal as i64),
-            ("doormask", s.doormask as i64),
         ] {
             m.insert(k.into(), v.into());
         }
@@ -382,7 +382,7 @@ fn a_planted_difference_in_a_door_edge_orientation_or_room_number_is_found() {
         });
         assert_eq!(sq_diff(&w, c, &m), vec![key.to_string()]);
     }
-    // a door's mask is the door's `Tile` (M6 keeps `SqRoom::doormask`): found as the terrain
+    // a door's mask is C's `flags` (rm.h:213), held as the door's `Tile`: found as the terrain
     let m = model(&|m| {
         m.insert("flags".into(), (if m["flags"] == 4 { 2 } else { 4 }).into());
     });
