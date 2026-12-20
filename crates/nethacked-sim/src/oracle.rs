@@ -23,6 +23,8 @@ mod monsters;
 mod objects;
 mod risings;
 mod rooms;
+mod shop_state;
+mod sq_things;
 mod state;
 mod tables;
 mod turns;
@@ -33,6 +35,7 @@ pub use block::block_of;
 pub use calls::{
     replay_calls, CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Diff, DiffKind,
 };
+pub use compare::level_diff;
 pub use hero::{hero_diff, hero_fields, SKIPPED_HERO_FIELDS};
 pub use level::{sq_diff, sq_fields};
 pub use loader::{mon_by_id, world_from_trace, world_with_skipped, Loader};

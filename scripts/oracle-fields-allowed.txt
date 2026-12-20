@@ -2,10 +2,3 @@
 #   <hero|mon> | <key> | <reason>  # <owner>
 # The comment is required. An entry that no longer matches fails the check, so a field that is compared
 # or skipped with an owner is deleted from here.
-hero | run | context.run, the run mode (0 walk, 1 shift, 2 g, 3 G, 8 travel)  # X2
-hero | travel | context.travel, travel in progress  # X2
-hero | tx | u.tx, the travel destination x (iflags.travelcc is not written)  # X2
-hero | ty | u.ty, the travel destination y  # X2
-hero | uinvault | u.uinvault, the turns in a vault; the guard comes at multiples of 30  # X2
-hero | ushops | u.ushops, the shop rooms the hero is in  # X2
-hero | ushops0 | u.ushops0, the shop rooms the hero was in last turn  # X2
