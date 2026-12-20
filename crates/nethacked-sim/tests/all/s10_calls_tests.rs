@@ -159,3 +159,31 @@ fn a_returning_aklys_is_told_once_in_five_hundred_moves() {
     let (_, told) = aklys_volleys(&mut w, orc, 200);
     assert_eq!(told, 1);
 }
+
+// C: mthrowu.c:883 `static long do_not_annoy` is not in the save: a restore
+// runs in a new process (save.c:56-65 ends with nh_terminate), where it is 0
+#[test]
+fn a_restore_forgets_when_the_aklys_line_was_said() {
+    use nethacked_data::{ItemKindId as K, WornMask};
+    use nethacked_types::Tile;
+    let mut w = room();
+    w.vision_recalc();
+    let here = w.hero_coord();
+    for x in here.x - 1..=here.x + 4 {
+        w.level.set_tile(walk::at(x, here.y - 1), Tile::Stone);
+        w.level.set_tile(walk::at(x, here.y + 1), Tile::Stone);
+    }
+    let orc = spawn(&mut w, M::HILL_ORC, walk::at(here.x + 3, here.y));
+    let aklys = walk::give(&mut w, orc, K::AKLYS);
+    w.arena.actors[orc].mon.mw = Some(aklys);
+    w.arena.items[aklys].obj.owornmask = WornMask::W_WEP.bits();
+    let (_, told) = aklys_volleys(&mut w, orc, 200);
+    assert_eq!(told, 1);
+    assert_ne!(w.attack.do_not_annoy, 0);
+    let json = w.to_save_json().unwrap();
+    let mut w = SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap();
+    assert_eq!(w.attack.do_not_annoy, 0);
+    // within 500 moves of the last line, yet said again after the restore
+    let (_, told) = aklys_volleys(&mut w, orc, 200);
+    assert_eq!(told, 1);
+}

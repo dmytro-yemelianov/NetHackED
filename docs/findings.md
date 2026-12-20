@@ -731,6 +731,14 @@ An Opus 5.5 find-then-refute review of `m5b-gate-2..6a3f383e`, 2026-12-20, `wf_8
 | GR12-20 | scripts/check-markers-owned.py:23 | check-markers-owned skips `///` and `//!` markers that call_tree honours; harmless since 91f19114 (an owner-less marker excuses nothing), but the two tools count different markers | low | later M5c (one marker definition for both tools) |
 | GR12-21 | scripts/plan/call_tree.py:638 | No CI step fails on an observable missing call; `--check` only compares the page | low | fixed (K4, 2f3fbb3d; S10 closed the calls it lists) |
 
+## Close review of M5b (GR13)
+
+An Opus 5.5 find-then-refute review of `6a3f383e..b575c542` (S10's repairs and the calls the tree showed, which came after gate 3's review), 2026-12-20, `wf_99e776e8-7f1`: one finder and one refuter, of the `reviewer` type. 3 findings: 1 confirmed, 2 refuted. Refuted: `a_bolt_reveals_a_secret_door` asserts a closed door where C's fire then burns it (the burning is the owned gap of `ray_meets_door`, M6); `ray_meets_sdoor` skips C's `recalc_block_point` (zap.c:5398), but `set_tile` bumps the level's revision and the view is rebuilt at once (the refuter's scratch test on the Rogue level).
+
+| ID | Where | What | Severity | Status |
+|---|---|---|---|---|
+| GR13-1 | crates/nethacked-sim/src/attack_state.rs:174 | `do_not_annoy` (a2345422, F154) was saved with `AttackGlobals`; in C it is a static of `return_from_mtoss` (mthrowu.c:883), 0 after a restore, so the aklys line is said again where the port kept silent | low | fixed (`#[serde(skip)]`; s10_calls_tests `a_restore_forgets_when_the_aklys_line_was_said`, fails without it) |
+
 ## Oracle limits (not bugs)
 
 | ID | Scenario | Limit |

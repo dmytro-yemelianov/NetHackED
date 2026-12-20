@@ -171,6 +171,8 @@ pub struct AttackGlobals {
     pub mon_currwep: Option<ItemId>,
     /// C `do_not_annoy`, a static of `return_from_mtoss` (mthrowu.c:883): the
     /// turn of the last "returns to its hand" line, said once in 500 moves.
+    /// Not saved: a restore starts a new process, where C's static is 0.
+    #[serde(skip)]
     pub do_not_annoy: i64,
     /// C's monster left in the chain but off the map, which `m_at` skips: the defender `gulpmm` took in, whose square its engulfer holds (mhitm.c:898-905); a dying one put back on its square becomes the engulfer (mhitm.c:1075-1079).
     pub off_map: Option<ActorId>,
