@@ -142,6 +142,9 @@ impl Ruleset {
 
     /// C pickup.c:2790–2797 uses saved monster species first for thaw norevive;
     /// mkobj.c:1401–1425 still samples the timeout family from the body's species.
+    /// The saved monster is C's `get_mtraits(obj, FALSE)`.
+    // not modelled: a glob, which shrinks again (`start_glob_timeout`) (M7)
+    // C: mkobj.c get_mtraits
     pub fn corpse_revival_definition<'a>(&'a self, item: &ItemRecord) -> CorpseDefinition<'a> {
         if let Some(traits) = &item.saved_monster_traits {
             // Unknown original identity cannot be replaced by body or name.

@@ -6,6 +6,9 @@ mod end;
 mod helpless;
 mod killers;
 mod occupation;
+mod stairs;
+
+pub use stairs::StairPassage;
 
 /// C's `ceiling()` text in Ukrainian, accusative.
 fn ceiling_uk(what: &str) -> &'static str {

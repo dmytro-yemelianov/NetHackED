@@ -29,7 +29,7 @@ fn is_container(otyp: K) -> bool {
 }
 
 /// C `Is_box(o)` (obj.h:338).
-fn is_box(otyp: K) -> bool {
+pub(crate) fn is_box(otyp: K) -> bool {
     matches!(otyp, K::LARGE_BOX | K::CHEST)
 }
 
@@ -159,7 +159,7 @@ impl SimulationWorld {
     /// Called when the hero regains sight: what she picked up while blind is
     /// now seen. C's `xname` does it; its two side effects are here.
     // C: invent.c learn_unseen_invent
-    pub fn learn_unseen_invent(&mut self) {
+    pub fn learn_unseen_invent(&mut self, events: &mut Vec<GameEvent>) {
         if self.blind() {
             return; // sanity check
         }
@@ -178,7 +178,7 @@ impl SimulationWorld {
             if cleric {
                 self.arena.items[id].obj.bknown = true;
             }
-            self.addinv_core2(id);
+            self.addinv_core2(id, events); // you react to seeing the object
         }
     }
 

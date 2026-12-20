@@ -260,8 +260,7 @@ impl SimulationWorld {
     }
 
     /// C `set_corpsenm(obj, id)`: the species, the weight it gives, and the
-    /// timer of a corpse or an egg. Not modelled: the transformation timer of
-    /// a carried figurine (`FIG_TRANSFORM`, M7).
+    /// timer of a corpse, an egg or a carried figurine.
     // C: mkobj.c set_corpsenm
     pub(crate) fn set_corpsenm(&mut self, id: ItemId, m: Option<Mndx>, place: Birthplace) {
         self.cancel_object_timers(ObjectTimerTarget::Active(id));
@@ -280,6 +279,7 @@ impl SimulationWorld {
             (Some(K::EGG), Some(m)) if !self.dead_species(m, true) => {
                 self.attach_egg_hatch_timeout(id);
             }
+            (Some(K::FIGURINE), Some(_)) => self.held_figurine_transforms(id),
             _ => {}
         }
         if otyp != Some(K::EGG) {

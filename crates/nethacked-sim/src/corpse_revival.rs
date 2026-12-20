@@ -48,12 +48,14 @@ impl SimulationWorld {
             CorpseDefinition::Owned(body) if is_ordinary_troll(body) => {}
             _ => return,
         }
+        // not modelled: a Rider's revival (M7, as in start_corpse_timeout): it
+        // bumps a monster out of its way (`rloc`, `Monnam`) and usually tries
+        // again (`rider_revival_time`)
         // if we succeed, the corpse is gone
         if self.revive_corpse(id, events) {
             return;
         }
-        // rot this corpse away; not modelled: a Rider, who usually tries again
-        // (M7, as in start_corpse_timeout)
+        // rot this corpse away
         let target = ObjectTimerTarget::Active(id);
         let rots = |w: &Self| {
             let mut timers = w.object_timers.entries().iter();

@@ -51,12 +51,17 @@ impl SimulationWorld {
         }
         // not modelled: better_not_try_to_drop_that's question about a
         // cockatrice corpse (M7)
+        if Some(obj) == self.uwep() && self.welded_learn(Some(obj)) {
+            self.weldmsg(Some(obj), events);
+            return false;
+        }
         self.leave_slots(obj);
         if let Some(mon) = self.engulfer() {
             // barrier between you and the floor; flags.verbose is on
             self.say_drop_into(mon, obj, events);
         } else {
-            // not modelled: dosinkring (M7) and finesse_ahriman (M7)
+            // not modelled: dosinkring (M7) and finesse_ahriman, with the
+            // `float_down` of the Heart of Ahriman's levitation (M7)
             if !self.can_reach_floor() {
                 self.say_drop(obj, events);
                 self.freeinv(obj);

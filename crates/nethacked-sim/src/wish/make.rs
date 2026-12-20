@@ -170,8 +170,8 @@ impl SimulationWorld {
     }
 
     /// "lit": a lamp, a candle or burning oil, if there is anything to burn.
-    /// Not modelled: `begin_burn`'s light source on the map and the timer that
-    /// uses the fuel up (M7).
+    /// Not modelled: `place_object` at the hero for `begin_burn`'s light
+    /// source on the map, and the timer that uses the fuel up (M7).
     // C: objnam.c readobjnam
     fn wished_light(&mut self, w: &Making) {
         let burns = matches!(

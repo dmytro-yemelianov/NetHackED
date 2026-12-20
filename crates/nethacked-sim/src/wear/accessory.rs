@@ -66,7 +66,7 @@ impl SimulationWorld {
             say(events, Messages::blindf_on_sight(1, loc));
         }
         if changed {
-            self.toggle_blindness();
+            self.toggle_blindness(events);
         }
     }
 
@@ -101,7 +101,7 @@ impl SimulationWorld {
             say(events, Messages::blindf_off_sight(2, loc));
         }
         if changed {
-            self.toggle_blindness();
+            self.toggle_blindness(events);
         }
     }
 
@@ -109,9 +109,9 @@ impl SimulationWorld {
     /// up blind. Its vision recalculation and Sting's glow are display only:
     /// the frontends draw each step.
     // C: potion.c toggle_blindness
-    pub(crate) fn toggle_blindness(&mut self) {
+    pub(crate) fn toggle_blindness(&mut self, events: &mut Vec<GameEvent>) {
         if !self.blind() {
-            self.learn_unseen_invent();
+            self.learn_unseen_invent(events);
         }
     }
 }

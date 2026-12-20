@@ -216,6 +216,10 @@ pub struct ObjView {
     /// C `shk_owns` or `mon_owns` for `shk_your`: "Izchak's" (or "the") for
     /// a shop's object, "the goblin's" for a monster's; `None` for neither.
     pub owner: Option<String>,
+    /// C `is_unpaid(obj)` of `doname_base` (objnam.c:1654): whether the
+    /// object itself is unpaid (else its contents are), and its
+    /// `unpaid_cost(obj, COST_CONTENTS)`; `None` when nothing in it is.
+    pub unpaid: Option<(bool, i64)>,
 }
 
 impl Default for TypeView {
@@ -285,6 +289,7 @@ impl Default for ObjView {
             cleric: false,
             samurai: false,
             owner: None,
+            unpaid: None,
         }
     }
 }

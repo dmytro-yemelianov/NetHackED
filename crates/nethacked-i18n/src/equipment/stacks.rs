@@ -1,5 +1,6 @@
-//! Texts of stacks: merging them (C invent.c `merged`) and lifting them
-//! (pickup.c `carry_count`, `lift_object`, `pickup_object`).
+//! Texts of stacks: merging them (C invent.c `merged`), lifting them
+//! (pickup.c `carry_count`, `lift_object`, `pickup_object`) and reading a
+//! scroll's label once it is held (invent.c `addinv_core2`).
 
 use crate::grammar::otense;
 use crate::{Locale, Messages};
@@ -169,6 +170,15 @@ impl Messages {
         match locale {
             Locale::En => format!("Touching {what} is a fatal mistake."),
             Locale::Uk => format!("Торкнутися голіруч ({what}) — фатальна помилка."),
+        }
+    }
+
+    /// C `addinv_core2` (invent.c:1040): an Archeologist reads the label of a
+    /// scroll she picks up; `what` is its `yname`.
+    pub fn decipher_the_label(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You decipher the label on {what}."),
+            Locale::Uk => format!("Ви розбираєте напис на етикетці: {what}."),
         }
     }
 }

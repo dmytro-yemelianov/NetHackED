@@ -8,6 +8,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, Tile, TrapType};
 
 use crate::events::GameEvent;
+use crate::mtravel::is_pit;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -114,12 +115,16 @@ impl SimulationWorld {
             to,
         }];
         events.extend(self.smudge_left_engraving(from));
-        if let Some(e) = self.level.get_engraving(to) {
-            events.push(GameEvent::LogMessage {
-                text: Messages::floor_engraving_text(&e.text, self.locale),
-            });
+        // C spoteffects: if not a pit, pickup before triggering trap; if
+        // pit, trigger trap before pickup
+        let pit = (self.level.traps.get(&to)).is_some_and(|t| is_pit(t.trap_type));
+        if !pit {
+            let _ = self.autopickup(&mut events);
         }
         events.extend(self.spring_trap_on_hero(to));
+        if pit {
+            let _ = self.autopickup(&mut events);
+        }
         events.extend(self.check_special_room(false, from, to));
         self.monster_at_hero_spot(&mut events);
         self.scheduler.hero_act(move_cost);

@@ -56,7 +56,8 @@ impl AgentSession {
         (lines, events)
     }
 
-    /// C `pickup.c check_here` after a step that moved the hero off `from`.
+    /// The window of the pile C `pickup.c check_here` shows after a step
+    /// that moved the hero off `from`; the look's lines are the step's.
     pub(crate) fn check_here(&mut self, from: Option<Coord>) -> Vec<String> {
         let Some(here) = self
             .player_coord()
@@ -65,13 +66,8 @@ impl AgentSession {
             return Vec::new();
         };
         let w = self.world_mut();
-        let mut events = Vec::new();
-        let lines = match w.arena.items_at_floor(here).len() {
-            0 => read_engr_at(w, here),
-            count => look_here(w, here, count, &mut events),
-        };
-        self.last_events.append(&mut events);
-        lines
+        let count = w.arena.items_at_floor(here).len();
+        w.here_window(count)
     }
 }
 

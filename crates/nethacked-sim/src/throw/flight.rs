@@ -490,9 +490,4 @@ impl SimulationWorld {
             && self.invent().contains(&other)
             && self.unsplitobj(child, parent, events)
     }
-
-    /// C `place_object(obj, x, y)`.
-    pub(crate) fn place_object(&mut self, obj: ItemId, at: Coord) {
-        self.arena.set_location(obj, ItemLocation::Floor(at));
-    }
 }

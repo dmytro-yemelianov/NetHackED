@@ -64,6 +64,7 @@ mod ice_box_tests;
 mod identify_scroll_tests;
 mod integrity_tests;
 mod invent_show_tests;
+mod item_calls_tests;
 mod item_definition_identity_tests;
 mod item_initialization_tests;
 mod killer_names;

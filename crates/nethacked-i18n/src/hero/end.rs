@@ -188,6 +188,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("turned into green slime", "обернувся на зелений слиз"),
     ("exhaustion", "виснаження"),
     ("overexertion", "перенапруження"),
+    ("tumbling down a flight of stairs", "падіння сходами вниз"),
     (
         "quit while already on Charon's boat",
         "вийшов із гри вже в човні Харона",

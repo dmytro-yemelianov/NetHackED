@@ -116,6 +116,9 @@ impl SimulationWorld {
     /// getobj's cancel. A count of the whole stack splits nothing, nor
     /// does an unsplittable stack. Not modelled: the cursed loadstone's
     /// `corpsenm` kludge for `canletgo` (M6).
+    // not modelled here: getobj's prompt, which the interface asks: its
+    // lists (`sortloot`) and its refusal of an object the command would not
+    // take (`silly_thing`, which the command says, as `drink` does) (M8)
     // C: invent.c getobj (split_otmp)
     pub(crate) fn getobj_split(
         &mut self,

@@ -130,6 +130,9 @@ impl SimulationWorld {
     /// The amount to split off a stack, for the item menu's "split": a stack
     /// of two needs no question, and `amount` is what was typed at it. The
     /// split itself is `ActionAst::Adjust` with the count.
+    // not modelled here: the item menu's queued split, `splitobj` and
+    // `doorganize_core`: the interface sends `ActionAst::Adjust` with the
+    // count, whose `doorganize` splits (M8)
     // C: invent.c adjust_split
     pub fn adjust_split(&self, obj: ItemId, amount: Option<u32>) -> SplitAmount {
         let quan = self.arena.items.get(obj).map_or(0, |item| item.quantity);
@@ -177,6 +180,8 @@ impl SimulationWorld {
 
     /// The stack `getobj` picks for the letter `from` and a typed count, or
     /// the line it refuses them with. The purse has the letter `$`.
+    // not modelled here: the hands `-`, which the command layer refuses with
+    // `mime_action`'s line before a stack is looked for (M8)
     // C: invent.c getobj
     fn stack_to_adjust(&self, from: char, count: Option<u32>) -> Result<ItemId, String> {
         if from == GOLD_SYM && self.player_gold > 0 && !self.check_invent_gold() {
@@ -200,6 +205,9 @@ impl SimulationWorld {
     /// off that stack and goes back to it when the slot is refused or the
     /// pack too full. A letter that is none ends the action; C asks again,
     /// which the agent does.
+    // not modelled here: the list of the letters in use that the answer `?`
+    // shows (`display_used_invlets`): the interface asks before the command
+    // (M8)
     // C: invent.c doorganize_core
     fn doorganize_core(
         &mut self,
