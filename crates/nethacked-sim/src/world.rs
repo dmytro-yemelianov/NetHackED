@@ -678,17 +678,6 @@ impl SimulationWorld {
         self
     }
 
-    /// Consume hidden detached state, catch up once, then validate the result.
-    #[cfg(feature = "owner-runtime")]
-    pub(crate) fn complete_native_import(self) -> Result<Self, LoadError> {
-        let world = self.catch_up_native_import();
-        world
-            .validate_billing_snapshot()
-            .map_err(|error| LoadError::Json(format!("billing: {error:?}")))?;
-        world.validate_object_timers().map_err(LoadError::Json)?;
-        Ok(world)
-    }
-
     /// Register imported, cached and explicitly mutated records without RNG.
     pub fn register_existing_artifacts(&mut self) {
         let rules = &self.ruleset;

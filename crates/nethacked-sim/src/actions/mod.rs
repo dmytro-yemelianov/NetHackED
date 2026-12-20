@@ -1,8 +1,6 @@
 //! Action execution and dispatch across modular domain handlers.
 
 mod burden;
-#[cfg(feature = "owner-runtime")]
-pub mod command_frame;
 mod dispatch;
 pub mod doors;
 mod drop;

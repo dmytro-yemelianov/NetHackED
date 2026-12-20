@@ -31,7 +31,7 @@ Keep existing tests/helpers/assertions/goldens byte unchanged. Allowed edits: Ca
 ## M4c implementation handoff
 
 The implementation and protocol/trust/Lean mapping documentation are in
-[`nethacked-inputs`](../../crates/nethacked-inputs/README.md). Production dependencies
+`nethacked-inputs` (`nethacked-inputs`, removed by M5c D0, F192; in git before 35e793e3). Production dependencies
 are the existing kernel, serde and serde_json. Tests alone compose workflows,
 resources and wat; no kernel, workflow, resource or domain source changes.
 

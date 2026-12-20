@@ -81,7 +81,7 @@ uarms = { rust = "self.equipment.worn(ArmorSlot::Shield)", type = "option", seen
 uarmg = { rust = "self.equipment.worn(ArmorSlot::Gloves)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
 uarmf = { rust = "self.equipment.worn(ArmorSlot::Boots)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
 uarmu = { rust = "self.equipment.worn(ArmorSlot::Shirt)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
-uamul = { rust = "self.equipment.amulet", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs amulet" }
+uamul = { rust = "self.worn.uamul", type = "option", seen = "crates/nethacked-sim/src/worn.rs uamul" }
 # Constants the engine defines under C's name, with C's value
 A_STR = { rust = "A_STR", seen = "crates/nethacked-sim/src/progress.rs A_STR" }
 A_INT = { rust = "A_INT", seen = "crates/nethacked-sim/src/progress.rs A_INT" }
