@@ -11,6 +11,7 @@ use nethacked_types::{DamageType, ItemClass};
 
 use super::{c_oclass, zt_breath, zt_spell, MAGIC_COOKIE};
 use crate::afflict::NOTELL;
+use crate::elements::ErodeType;
 use crate::events::GameEvent;
 use crate::mdeath::{KilledHow, XKILL_NOCORPSE, XKILL_NOMSG};
 use crate::world::{say, SimulationWorld};
@@ -131,8 +132,7 @@ impl SimulationWorld {
             self.acid_damage(mw, events);
         }
         if self.rn2(6) == 0 {
-            // not modelled: erode_armor(mon, ERODE_CORRODE), D1's stub, is
-            // not on R1's call line (reported)
+            self.erode_armor(mon, ErodeType::Corrode, events);
         }
         tmp
     }

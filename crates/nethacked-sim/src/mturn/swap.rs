@@ -215,8 +215,7 @@ impl SimulationWorld {
     /// What the square does to the monster that was put there: water and
     /// lava, then the trap. A death is the hero's kill, with `rn2(4)` for the
     /// guilt (hack.c:2213).
-    // not modelled: abuse_dog of a pet caught or sent away (P1); u.ugangr
-    // (M7); livelog
+    // not modelled: u.ugangr (M7); livelog
     // C: hack.c domove_swap_with_pet
     fn swapped_into_danger(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let victim = self.arena.actors[mon].clone();
@@ -229,6 +228,8 @@ impl SimulationWorld {
         match result {
             MTrap::NotCaught => {}
             MTrap::Caught | MTrap::Moved => {
+                // there's already been a trap message, reinforce it
+                self.abuse_dog(mon, events);
                 self.alignment_record = nethacked_core::adjalign(self.alignment_record, -3, lim);
             }
             MTrap::Killed => {

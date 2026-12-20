@@ -213,7 +213,10 @@ impl SimulationWorld {
         let n = n.max(0);
         // not modelled: disp.botl, the status line is drawn every step (M3)
         // not modelled: showdamage(n), iflags.showdamage is an option the engine has not (M3)
-        // u.mh -= n and rehumanize() below 1, or u.uhp -= n: damage_hero
+
+        // u.mh -= n, or u.uhp -= n: damage_hero
+        // not modelled: rehumanize() below 1; damage_hero reverts her form
+        // its own way, and rehumanize comes with polymorph (M7)
         let died = self.damage_hero(n, events);
         let p = &mut self.arena.actors[self.player_id];
         p.hp = p.hp.min(p.max_hp); // u.mh > u.mhmax, u.uhp > u.uhpmax

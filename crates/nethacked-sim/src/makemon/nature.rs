@@ -19,7 +19,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// Whether it is peaceful, then the case of its class: a mimic's
     /// disguise, a hiding place, a sleeper, an old grudge (makemon.c:1299-1347).
-    // not modelled: `new_light_source` of a glowing one (sight asks `emits_light`, S1)
+    // not modelled: `new_light_source` of a glowing one (sight asks `emits_light`; light sources are M6's)
     // C: makemon.c makemon
     pub(super) fn settle_in(
         &mut self,

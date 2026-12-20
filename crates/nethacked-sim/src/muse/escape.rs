@@ -23,7 +23,7 @@ pub(super) const MIGR_RANDOM: i16 = 0;
 
 /// C `stairway`: where a stair leads. `to` is `None` for the up stairs of
 /// the first level, out of the dungeon.
-pub(super) struct Stairway {
+pub(crate) struct Stairway {
     pub up: bool,
     pub to: Option<(BranchId, usize)>,
 }
@@ -33,7 +33,7 @@ impl SimulationWorld {
     /// branch's first level lead to the level it was entered from.
     // not modelled: ladders (M6)
     // C: stairs.c stairway_at
-    pub(super) fn stairway_at(&self, c: Coord) -> Option<Stairway> {
+    pub(crate) fn stairway_at(&self, c: Coord) -> Option<Stairway> {
         let (b, depth) = (self.current_branch, self.depth);
         let to = match *self.level.get_tile(c) {
             Tile::Stairs { up: false } => (false, Some((b, depth + 1))),
@@ -47,6 +47,12 @@ impl SimulationWorld {
             _ => return None,
         };
         Some(Stairway { up: to.0, to: to.1 })
+    }
+
+    /// C `On_stairs(x, y)`: stairs (or, in C, a ladder) at `c`.
+    // C: stairs.c On_stairs
+    pub(crate) fn on_stairs(&self, c: Coord) -> bool {
+        self.stairway_at(c).is_some()
     }
 
     /// C `ledger_no(&u.uz) == 1`: the first level of the Dungeons of Doom.

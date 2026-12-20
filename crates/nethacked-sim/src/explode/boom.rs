@@ -349,8 +349,9 @@ impl SimulationWorld {
         }
         let mut mdam = 0;
         if mask & EXPL_MON != 0 {
-            // not modelled: golemeffects(mtmp, adtyp, dam), mon.c, which no
-            // lane ports (reported)
+            // damage from burning items is not of the blast's type: ignored
+            // for golemeffects (explode.c:518-524)
+            self.golemeffects(mtmp, b.adtyp, b.dam, events);
         } else {
             // resist with 0 and do the damage here, to tell it first
             mdam = b.dam;

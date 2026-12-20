@@ -158,6 +158,22 @@
 # C's plumbing: the engine keeps objects, timers' arguments and directions in its own types
 "hack.c obj_to_any" = "ui"
 "hack.c long_to_any" = "ui"
+"hack.c monst_to_any" = "ui"
+"mon.c iter_mons" = "ui"
+# frontends redraw the inventory and the status line after every step (M3)
+"invent.c update_inventory" = "ui"
+# iflags.showdamage, an option the engine has not (hack.c showdamage prints "[-N pts.]")
+"hack.c showdamage" = "ui"
+# the name variants over x_monnam: nethacked-i18n composes them with C's flags; the hallucinated draw they share is F193's
+"do_name.c Amonnam" = "M5c"
+"do_name.c Some_Monnam" = "M5c"
+"do_name.c m_monnam" = "M5c"
+"do_name.c mon_nam_too" = "M5c"
+"do_name.c noit_Monnam" = "M5c"
+"do_name.c noit_mon_nam" = "M5c"
+"do_name.c noname_monnam" = "M5c"
+"do_name.c Adjmonnam" = "M5c"
+"do_name.c monverbself" = "M5c"
 "end.c panic" = "ui"
 "end.c NH_abort" = "ui"
 "mkobj.c obj_extract_self" = "ui"

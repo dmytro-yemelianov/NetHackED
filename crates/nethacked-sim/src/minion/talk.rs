@@ -43,6 +43,7 @@ impl SimulationWorld {
     /// question is set ([`Self::monster_asks`]).
     // C: minion.c demon_talk
     pub fn demon_talk(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) -> i64 {
+        // not modelled: currency()'s hallucinated names, ROLL_FROM(currencies) (invent.c:1546) (M5c, F193)
         if self.u_wield_art("ART_EXCALIBUR") || self.u_wield_art("ART_DEMONBANE") {
             let seen = self.canspotmon(&self.arena.actors[mtmp]);
             let who = seen.then(|| a_monnam_cap(&self.monster_view(mtmp), self.locale));
@@ -191,6 +192,7 @@ impl SimulationWorld {
         reply: &Reply,
         events: &mut Vec<GameEvent>,
     ) -> i64 {
+        // not modelled: currency()'s hallucinated names, ROLL_FROM(currencies) (invent.c:1546) (M5c, F193)
         let offer = match reply {
             Reply::Text(buf) => scan_long(buf),
             _ => 0, // Escape
