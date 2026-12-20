@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use nethacked_arena::ActorId;
 use nethacked_data::MonsterSpeciesId as M;
-use nethacked_dungeon::{Room, RoomType};
+use nethacked_dungeon::Room;
 use nethacked_types::{Coord, Tile};
 
 use crate::events::GameEvent;
@@ -40,14 +40,8 @@ impl SimulationWorld {
     // not modelled: the web of a giant spider (mklev.c:976-978, M6)
     // C: mklev.c fill_ordinary_room
     pub(crate) fn fill_rooms_with_monsters(&mut self, events: &mut Vec<GameEvent>) {
-        let rooms = self.level.rooms.clone();
-        for room in rooms.iter().filter(|r| r.room_type == RoomType::Normal) {
-            if !self.hero_has_amulet() && self.rn2(3) != 0 {
-                continue;
-            }
-            if let Some(at) = self.somexyspace(room) {
-                self.makemon(None, Some(at), MmFlags::NOGRP, events);
-            }
+        for croom in 0..self.level.rooms.len() {
+            self.fill_ordinary_room(croom, true, events);
         }
     }
 

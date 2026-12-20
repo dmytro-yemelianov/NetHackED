@@ -243,7 +243,7 @@ pub fn replay(
     let mut ev = Vec::new();
     let r = catch_unwind(AssertUnwindSafe(|| call(&mut w, &mut ev)));
     // a draw refused after a stub of another lane: compared up to the stub
-    let stub = w.take_entered_stubs().first().copied();
+    let stub = w.take_entered_stubs_but_m5c().first().map(|s| s.0);
     if let (Err(e), None) = (&r, stub) {
         let why = e
             .downcast_ref::<String>()

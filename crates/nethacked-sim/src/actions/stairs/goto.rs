@@ -20,7 +20,6 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         self.stairway_free_all();
-        self.mklev(events);
         self.u_on_upstairs();
         self.u_on_dnstairs();
         self.u_on_sstairs(0);

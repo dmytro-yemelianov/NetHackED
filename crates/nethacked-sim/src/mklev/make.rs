@@ -40,11 +40,15 @@ impl SimulationWorld {
         self.level = nethacked_dungeon::generate_dungeon_level(&mut self.rng);
     }
 
-    /// A random spot of room `croom`, `None` when it has none free (C returns `FALSE`).
+    /// A random square of room `croom` (C `somexy`: two draws for a rectangle).
+    // not modelled: an irregular room or a subroom (L2)
     // C: mkroom.c somexy
     pub fn somexy(&mut self, croom: usize) -> Option<Coord> {
         self.entered_stub("somexy");
         let room = self.level.rooms.get(croom).copied()?;
-        self.somexyspace(&room)
+        // C's lx..hx is the floor; the engine's room has its walls
+        let x = self.rn1((room.x2 - room.x1 - 1) as u32, room.x1 as i32 + 1);
+        let y = self.rn1((room.y2 - room.y1 - 1) as u32, room.y1 as i32 + 1);
+        Some(Coord::new_unchecked(x as usize, y as usize))
     }
 }

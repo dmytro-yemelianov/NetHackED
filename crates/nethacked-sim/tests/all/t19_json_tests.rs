@@ -279,8 +279,8 @@ fn the_json_of_every_action_is_what_it_was() {
     let item = serde_json::from_str(r#"{"idx":10,"version":1}"#).unwrap();
     let actions = every_action(&world, item);
     let seen: std::collections::BTreeSet<_> = actions.iter().map(variant).collect();
-    assert_eq!(seen.len(), 59, "an action is missing from the list");
-    assert_eq!(seen.last(), Some(&58));
+    assert_eq!(seen.len(), 64, "an action is missing from the list");
+    assert_eq!(seen.last(), Some(&63));
     let want: Vec<&str> = ACTIONS.lines().collect();
     assert_eq!(actions.len(), want.len());
     for (action, line) in actions.iter().zip(&want) {
