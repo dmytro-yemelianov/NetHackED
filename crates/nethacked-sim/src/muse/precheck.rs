@@ -5,8 +5,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemClass, MonsterSpeciesId as Pm};
 use nethacked_i18n::monnam::{
-    mon_nam, pronoun_gender, x_monnam, Article, AUGMENT_IT, SUPPRESS_INVISIBLE, SUPPRESS_IT,
-    SUPPRESS_SADDLE,
+    mon_nam, x_monnam, Article, AUGMENT_IT, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_SADDLE,
 };
 use nethacked_i18n::objnam;
 use nethacked_i18n::{Messages, MuseSound};
@@ -17,6 +16,7 @@ use crate::mdeath::KilledHow;
 use crate::mon_types::MmFlags;
 use crate::pets::same_race;
 use crate::props::effects::dist2;
+use crate::seduce::sex_of;
 use crate::world::{say, SimulationWorld};
 
 /// C `WAND_BACKFIRE_CHANCE` (hack.h:1410).
@@ -286,7 +286,7 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.mconf {
             let who = match vismon {
                 true => mon_nam(&view, self.locale),
-                false => pronoun_gender(&view, false).he(self.locale).to_string(),
+                false => sex_of(self.mon_gender(mon)).he(self.locale).to_string(), // mhe
             };
             say(events, &Messages::mispronounces(&who, self.locale));
         }

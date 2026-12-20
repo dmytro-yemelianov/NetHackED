@@ -180,7 +180,7 @@ impl SimulationWorld {
         self.attack.m_using = true;
         self.attack.buzzer = Some(mon);
         let range = self.rn1(8, 6);
-        self.mbhit(mon, range, otmp, events);
+        self.mbhit(mon, range, Self::mbhitm, Self::bhito, otmp, events);
         self.attack.buzzer = None;
         // note: 'otmp' might have been destroyed (drawbridge destruction)
         self.attack.m_using = false;

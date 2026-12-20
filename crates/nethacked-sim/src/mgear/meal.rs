@@ -72,7 +72,7 @@ impl SimulationWorld {
     }
 
     // C: shk.c obfree (its part for a thing that merged with nothing)
-    fn obfree(&mut self, obj: ItemId) {
+    pub(crate) fn obfree(&mut self, obj: ItemId) {
         for inner in self.arena.items_in_container(obj) {
             self.obfree(inner);
         }

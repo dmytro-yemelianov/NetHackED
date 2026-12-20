@@ -125,7 +125,7 @@ impl SimulationWorld {
         self.mzapwand(mon, obj, false, events);
         self.attack.m_using = true;
         let range = self.rn1(8, 6);
-        self.mbhit(mon, range, obj, events);
+        self.mbhit(mon, range, Self::mbhitm, Self::bhito, obj, events);
         // monster learns that teleportation isn't useful here
         if how == MUSE_WAN_TELEPORTATION && self.noteleport_level(mon) {
             self.mon_learns_traps(mon, TrapType::Teleport);
@@ -241,7 +241,7 @@ impl SimulationWorld {
             self.trycall(otmp);
         }
         // already removed from mtmp->minvent so not 'm_useup(mtmp, otmp)'
-        self.arena.destroy_item(otmp); // C obfree
+        self.obfree(otmp);
         2
     }
 

@@ -157,7 +157,7 @@ impl SimulationWorld {
             );
         }
         let from = self.arena.actors[mon].coord;
-        self.arena.actors[mon].coord = tc; // remove_monster, place_monster
+        self.place_monster(mon, tc); // remove_monster
         events.push(GameEvent::ActorMoved {
             actor: mon,
             from,

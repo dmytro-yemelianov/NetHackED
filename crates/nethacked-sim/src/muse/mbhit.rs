@@ -18,16 +18,27 @@ use crate::ray::{c_oclass, exclam};
 use crate::throw::{closed_door, zap_pos};
 use crate::world::{say, SimulationWorld};
 
+/// C `int (*fhitm)(struct monst *, struct obj *)`, a monster's wand hitting
+/// a monster (the hero for `None`).
+pub(super) type FHitM =
+    fn(&mut SimulationWorld, Option<ActorId>, ItemId, &mut Vec<GameEvent>) -> i32;
+/// C `int (*fhito)(struct obj *, struct obj *)`, a wand hitting an object.
+pub(super) type FHitO = fn(&mut SimulationWorld, ItemId, ItemId) -> i32;
+
 impl SimulationWorld {
-    /// C `mbhit(mon, range, fhitm, fhito, obj)` with `mbhitm` and `bhito`:
-    /// the wand `obj` flies from `mon` toward where it takes the hero to be.
-    // not modelled: find_drawbridge and destroy_drawbridge; doorlock of a
-    // wand of striking and add_damage (M6)
+    /// C `mbhit(mon, range, fhitm, fhito, obj)`: the wand `obj` flies from
+    /// `mon` toward where it takes the hero to be, `fhitm` on whom it meets
+    /// and `fhito` on the objects it passes.
+    // not modelled: `find_drawbridge` and `destroy_drawbridge`; `doorlock`
+    // of a wand of striking, its `makeknown` (`discover_object`) and
+    // `add_damage` (M6)
     // C: muse.c mbhit
     pub(super) fn mbhit(
         &mut self,
         mon: ActorId,
         range: i32,
+        fhitm: FHitM,
+        fhito: FHitO,
         obj: ItemId,
         events: &mut Vec<GameEvent>,
     ) {
@@ -45,16 +56,16 @@ impl SimulationWorld {
             pos = c;
             self.attack.bhitpos = Some(c);
             if c == self.hero_coord() {
-                self.mbhitm(None, obj, events);
+                fhitm(self, None, obj, events);
                 range -= 3;
             } else if let Some(m) = self.m_at(c) {
                 if self.cansee(c) && !self.canspotmon(&self.arena.actors[m]) {
                     self.map_invisible(c);
                 }
-                self.mbhitm(Some(m), obj, events);
+                fhitm(self, Some(m), obj, events);
                 range -= 3;
             }
-            if self.fhito_loc(obj, c) {
+            if self.fhito_loc(obj, c, fhito) {
                 range -= 1;
             }
             let tile = self.level.get_tile(c);
@@ -71,11 +82,11 @@ impl SimulationWorld {
     /// C `fhito_loc(obj, tx, ty, bhito)`: the wand hits the objects on the
     /// square; true when it did something to one.
     // C: muse.c fhito_loc
-    fn fhito_loc(&mut self, obj: ItemId, at: Coord) -> bool {
+    fn fhito_loc(&mut self, obj: ItemId, at: Coord, fhito: FHitO) -> bool {
         let pile = self.arena.items_at_floor(at);
         let mut hitanything = 0;
         for otmp in pile {
-            hitanything += self.bhito(otmp, obj);
+            hitanything += fhito(self, otmp, obj);
         }
         hitanything != 0
     }
@@ -83,7 +94,7 @@ impl SimulationWorld {
     /// C `bhito(obj, otmp)` (zap.c): the wand `otmp` hits the object `obj`.
     /// Stub (M7): nothing happens.
     // C: zap.c bhito
-    fn bhito(&mut self, _obj: ItemId, _otmp: ItemId) -> i32 {
+    pub(super) fn bhito(&mut self, _obj: ItemId, _otmp: ItemId) -> i32 {
         self.entered_stub("bhito");
         0
     }
@@ -92,7 +103,12 @@ impl SimulationWorld {
     /// `None`.
     // not modelled: cancel_monst of a wand of cancellation (M7)
     // C: muse.c mbhitm
-    fn mbhitm(&mut self, target: Option<ActorId>, obj: ItemId, events: &mut Vec<GameEvent>) -> i32 {
+    pub(super) fn mbhitm(
+        &mut self,
+        target: Option<ActorId>,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> i32 {
         let otyp = self.otyp(obj);
         if let Some(m) = target.filter(|_| otyp != Some(K::WAN_UNDEAD_TURNING)) {
             self.arena.actors[m].mon.msleeping = false;

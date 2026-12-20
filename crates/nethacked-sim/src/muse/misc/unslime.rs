@@ -9,7 +9,6 @@ use nethacked_data::mondata::{
     haseyes, is_animal, is_floater, mindless, nohands, nonliving, slimeproof,
 };
 use nethacked_data::ItemKindId as K;
-use nethacked_i18n::monnam::pronoun_gender;
 use nethacked_i18n::Messages;
 use nethacked_types::{AttackType, Coord, DamageType, ItemClass, TrapState, TrapType};
 
@@ -22,6 +21,7 @@ use crate::monmove::wants::can_blow;
 use crate::mtrap::mintrapflags::FORCETRAP;
 use crate::props::accessible_at;
 use crate::ray::{c_oclass, exclam};
+use crate::seduce::sex_of;
 use crate::world::{say, SimulationWorld};
 
 /// C `CLR_GREEN`, `CLR_BRIGHT_GREEN` (color.h:16, :24).
@@ -149,8 +149,8 @@ impl SimulationWorld {
 
     /// `muse_unslime`'s fire trap: `mon` steps onto it (without `rloc`) and
     /// sets it off.
+    /// The map is drawn from the level: no `newsym` of the two squares.
     // C: muse.c muse_unslime
-    // not modelled: newsym of the two squares (display)
     fn unslime_by_trap(&mut self, mon: ActorId, tc: Coord, vis: bool, events: &mut Vec<GameEvent>) {
         let seen = self
             .level
@@ -167,7 +167,7 @@ impl SimulationWorld {
                 );
             }
         } else {
-            self.arena.actors[mon].coord = tc; // remove_monster, place_monster
+            self.place_monster(mon, tc); // remove_monster
             events.push(GameEvent::ActorMoved {
                 actor: mon,
                 from,
@@ -246,7 +246,6 @@ impl SimulationWorld {
     /// `muse_unslime`'s potion of oil, lit (it takes both actions) and
     /// drunk: C's `d(3, 4)`, and whether the hero sees it now.
     // C: muse.c muse_unslime
-    // not modelled: begin_burn, the light of the burning potion (M6)
     fn unslime_by_oil(
         &mut self,
         mon: ActorId,
@@ -265,6 +264,7 @@ impl SimulationWorld {
             let name = self.ansimpleoname(obj);
             say(events, &Messages::mon_ignites(&view, &name, self.locale));
         }
+        // not modelled: `begin_burn`, the light of the burning potion (M6)
         // a burning potion may make it seen
         let vis = vis || self.canseemon(&self.arena.actors[mon]);
         if vis {
@@ -272,7 +272,7 @@ impl SimulationWorld {
                 self.observe_object(obj); // the hero watches it drink
             }
             let who = match saw_lit {
-                true => pronoun_gender(&view, false).he(self.locale).to_string(),
+                true => sex_of(self.mon_gender(mon)).he(self.locale).to_string(), // mhe
                 false => nethacked_i18n::monnam::monnam_cap(&view, self.locale),
             };
             let name = self.simpleonames(obj);
