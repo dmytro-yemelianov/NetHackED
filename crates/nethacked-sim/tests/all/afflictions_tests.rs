@@ -68,10 +68,12 @@ fn lines_by_turn(events: &[GameEvent], turn: &mut u64, out: &mut Vec<(u64, Strin
 }
 
 /// Waits until the hero dies, at most `turns` turns; the lines by turn.
+/// The rests are forced (C `m.`): do.c cmd_safety_prevention refuses a
+/// plain one while `danger_uprops` (stoned, slimed, strangled, sick).
 fn wait_to_death(w: &mut SimulationWorld, turns: u64) -> Vec<(u64, String)> {
     let (start, mut turn, mut out) = (w.scheduler.turn, w.scheduler.turn, Vec::new());
     while !w.arena.actors[w.player_id].is_dead && w.scheduler.turn < start + turns {
-        let events = w.step_player_action(ActionAst::Wait);
+        let events = w.step_menu_requested(ActionAst::Wait);
         lines_by_turn(&events, &mut turn, &mut out);
     }
     out.into_iter().map(|(t, l)| (t - start, l)).collect()

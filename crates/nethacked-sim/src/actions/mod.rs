@@ -41,8 +41,8 @@ impl SimulationWorld {
     }
 
     /// The hero's command after C's `m` prefix (`iflags.menu_requested`):
-    /// a search or a rest next to a monster is forced
-    /// (`cmd_safety_prevention`); a move is one already.
+    /// a search or a rest next to a monster or in a deadly illness is
+    /// forced (`cmd_safety_prevention`); a move is one already.
     pub fn step_menu_requested(&mut self, action: ActionAst) -> Vec<GameEvent> {
         self.step_command(action, true)
     }
