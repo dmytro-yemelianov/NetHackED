@@ -7,7 +7,8 @@ A marker is a plain `//` comment line (not `///` or `//!`) of crates/**/*.rs tha
 named in that line or in the comment lines right after it: an F, GR or T row of docs/findings.md
 (`F183`, `GR11-2`, `T3`), a card of the newest plan (`### Task S9:`), or a later milestone (M5c to M8).
 Two rules: (1) a marker added since REV names an owner; REV is --base, else $CHECK_BASE (check-lane.py
-sets it to the lane's base), else the last `*-gate-*` tag (none: this rule is skipped);
+sets it to the lane's base), else the nearest `*-gate-*` or release `v*` tag that HEAD reaches (a
+release closes its milestone's gates, so M5b's last gate tag is not M5c's base; none: this rule is skipped);
 (2) the markers without an owner (the baseline) do not grow: scripts/markers-owned-baseline.txt holds
 their count. --check exits 1 on a finding. Standard library only.
 """
@@ -49,10 +50,11 @@ def rust_files(root):
     return sorted((root / "crates").rglob("*.rs"))
 
 
-def last_gate_tag(root):
-    p = subprocess.run(["git", "tag", "--list", "*-gate-*", "--sort=v:refname"], cwd=root, capture_output=True, text=True)
-    tags = p.stdout.split()
-    return tags[-1] if tags else None
+def last_base_tag(root):
+    """The nearest gate or release tag that HEAD reaches, else None."""
+    p = subprocess.run(["git", "describe", "--tags", "--abbrev=0", "--match", "*-gate-*", "--match", "v[0-9]*", "HEAD"],
+                       cwd=root, capture_output=True, text=True)
+    return p.stdout.strip() or None if p.returncode == 0 else None
 
 
 def added_lines(root, base):
@@ -74,7 +76,7 @@ def find(root, plan=None, base=None):
     root = Path(root)
     plan = Path(plan) if plan else sorted((root / "docs/superpowers/plans").glob("*.md"))[-1]
     rx = owner_rx(plan.read_text())
-    base = base or os.environ.get("CHECK_BASE") or last_gate_tag(root)
+    base = base or os.environ.get("CHECK_BASE") or last_base_tag(root)
     added = added_lines(root, base) if base else {}
     new, total = [], 0
     for p in rust_files(root):
