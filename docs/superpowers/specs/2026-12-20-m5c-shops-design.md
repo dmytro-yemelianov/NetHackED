@@ -362,7 +362,7 @@ The owner agreed calls 1, 2, 4, 5 and 10 (2026-12-20). Calls 3 and 6 to 9 follow
 
 | Trace | What it records | Replayed by |
 |---|---|---|
-| `level-*` | ordinary levels from three seeds: rooms, doors, vault, shop | L1, L2, L3 |
+| `level-plain-*`, `level-door-*` | ordinary levels from three seeds: C's plain path (rooms only, F198), and with each room topologized (doors, corridors; shops on seeds 2 and 3) | L1, L2, L3 |
 | `shop-*` | the hero enters each type of shop, picks up, pays, sells, uses up, leaves unpaid; a monster breaks a door, a dwarf digs a wall, a wand of striking breaks a door | L3, B1, P1, P2, S1, S2 |
 | `temple-*` | a co-aligned and a cross-aligned temple; a donation; the priest attacked | T1, C1 |
 | `vault-*` | the hero in a vault, the guard, the name, following and not following | V1 |
@@ -462,7 +462,10 @@ headstone and unfinished engraving are retagged (`make_grave` M7, `mkgrave` M6,
   `themerms.lua` (dat/dungeon.lua:13), and `makerooms` asks it for each room
   (mklev.c:415). M5c ports the path without themed rooms, and the kit records
   `level-*` traces on that path with its `NH_ORACLE_PLAINLEVEL` switch; a
-  level of the real game is not yet C's, until M6.
+  level of the real game is not yet C's, until M6. On that path C 5.0 digs no
+  corridor (F198: no room has its `roomno` before `makecorridors`); the port
+  topologizes each room as it is made, as the themed path's `build_room`
+  does, and the kit records that deviation as `level-door-*`.
 - **Wizard mode changes C's draws in a level.** The kit runs C with `-D`, and
   `pick_room` has `|| wizard` (mkroom.c:237), so the room a temple or a shop
   takes would differ. The switch clears `flags.debug` around `mklev`, and no

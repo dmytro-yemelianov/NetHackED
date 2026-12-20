@@ -1,6 +1,6 @@
 # Status
 
-**M5c — Shops, temples and vaults** (v0.10.0): spec and plan reviewed, the owner's calls agreed (2026-12-20); wave 0 starts. Updated: 2026-12-20.
+**M5c — Shops, temples and vaults** (v0.10.0): spec and plan reviewed, the owner's calls agreed (2026-12-20); wave 0 runs: K0 and D0 merged, O1 checked, X1 next. Updated: 2026-12-20.
 Latest release: [v0.9.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.9.0) (M5b, [PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35), merge `e89fa97a`).
 The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cache/nethacked-m5b/reports/`.
 
@@ -10,17 +10,17 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | P review | orchestrator | Opus | done | 0b35524e | find-then-refute Workflow `wf_6329c2fc-f11`: 47 findings, none refuted, all applied by a Sonnet worker; 16 of them are now checked by `--seams-check` and the later draws |
 | Owner | owner | | done | | calls 1 (C's level without themed rooms), 2 (`#chat` and sounds), 4 (D0 deletes `owner-runtime`), 5 (the angel to M6) and 10 (the kick to M7) agreed, 2026-12-20 |
 | Prep | orchestrator | Opus | done | 2b21ed9b | worktrees `sim`, `oracle`, `tools`, `crates`; briefs in `~/.cache/nethacked-m5c/briefs/` |
-| K0 | tools | Sonnet | checked | e2d712d8 | `map_lines.py`, `findings:` in `apply_rows.py`, `marker_defs.py` (GR12-20); `check-lane.sh` 54 PASS, 1 FAIL: `call_tree.py --calls`, a trunk defect (fixed, 8131bf40). Left: the bare `M5` of `scripts/name-tests-allowed.txt` |
+| K0 | tools | Sonnet | done | e2d712d8, merge ac2131d9 | `map_lines.py`, `findings:` in `apply_rows.py`, `marker_defs.py` (GR12-20); `check-lane.sh` 54 PASS, 1 FAIL: `call_tree.py --calls`, a trunk defect (fixed, 8131bf40). Left: the bare `M5` of `scripts/name-tests-allowed.txt` |
 | X0 | sim | Sonnet | checked | 5d693132, d68bf207 | 26 arrays from C by name and line (`c_array` runs the preprocessor on `#if` bodies); `HALLU_SOUNDS` reads `H_SOUNDS`; `check-lane.sh` 54 PASS, 1 FAIL: the same trunk `--calls` |
-| X1 | sim | Sonnet | waits | | after D0's merge |
-| D0 | crates | Sonnet | checked | 35e793e3, a3b07d93, 4ffbd75f | `owner-runtime` and eight crates gone (−122,365 lines); `check-lane.sh` 47 PASS, 8 FAIL, then fixed: two wand test files lost their `mod` lines, links to the crates' READMEs, three hero.md rows cited code that was never built (now cite `nh_timeout_props`, `slimed_to_death`, `make_blinded`), stale generated files; `--calls` the trunk's |
-| O1 → X2 | oracle | Sonnet | O1 in flight | | X2 after O1's and X1's commits |
+| X1 | sim | Sonnet | in flight | | from lane sim with `feat/m5c` d72a3a9c merged (`check-all` and CI on d72a3a9c; its marker rule's base was M5b's last gate tag, now the nearest gate or release tag) |
+| D0 | crates | Sonnet | done | 35e793e3, a3b07d93, 4ffbd75f, merge 55262e09 | `owner-runtime` and eight crates gone (−122,365 lines); `check-lane.sh` 47 PASS, 8 FAIL, then fixed: two wand test files lost their `mod` lines, links to the crates' READMEs, three hero.md rows cited code that was never built (now cite `nh_timeout_props`, `slimed_to_death`, `make_blinded`), stale generated files; `--calls` the trunk's |
+| O1 → X2 | oracle | Sonnet | O1 checked | 57cd32d9 | 42 traces; the kit's `NH_ORACLE_PLAINLEVEL` (`@plainlevel`, and `@plainlevel topologize`, F198); `check-lane.sh` 54 PASS, 1 FAIL: the trunk `--calls`. Found F198 and F199 (C 5.0). X2 after X1's commits |
 | H0 | sim | Opus | waits | | after X1 |
 | Q1 → Q2 → Q3 | fix | Opus | waits | | after H0; Q3 also after X2 |
 
 ## Carried into M5c
 
-- Open findings that name M5c, each routed to its card in the last cell of its row of [findings.md](findings.md): F101 (Q3), F108 (Q1), F138 (Q4, its M5c part), F160, F179, F193, F197 (Q3), F192 (D0).
+- Open findings that name M5c, each routed to its card in the last cell of its row of [findings.md](findings.md): F101 (Q3), F108 (Q1), F138 (Q4, its M5c part), F160, F179, F193, F197 (Q3), F192 (D0), F198 (L1), F199 (V1).
 
 ## Open, for later milestones
 
@@ -28,4 +28,4 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-Nothing. The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.
+Whether to report F198 and F199 (C 5.0) upstream: drafts only, after a look at NetHack's `NetHack-5.0` branch. The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.
