@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 717 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 934 unported functions remain, with 1038 calls among them.
+- **Graph.** 1664 mechanics functions. 717 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 937 unported functions remain, with 1046 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (3, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A and M5B plans (below): at most 12 functions and 694 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -110,7 +110,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 19 | 95 | 6579 | 100 | 315 | 7 | 8 | 4 |
-| M6 Dungeon breadth | 20 | 140 | 7487 | 359 | 168 | 11 | 0 | 9 |
+| M6 Dungeon breadth | 21 | 143 | 7731 | 359 | 182 | 11 | 0 | 10 |
 | M7 Content breadth | 49 | 298 | 22197 | 550 | 1347 | 35 | 12 | 2 |
 | M8 Text, flavor and meta | 10 | 52 | 3289 | 12 | 49 | 3 | 7 | 0 |
 | unassigned, first called from M5 | 9 | 60 | 3553 | 47 | 185 | 0 | 0 | 0 |
@@ -118,7 +118,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 14 | 90 | 5700 | 90 | 296 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 35 | 150 | 8926 | 119 | 318 | 0 | 0 | 0 |
-| all | 162 | 934 | 59987 | 1340 | 2812 | | | |
+| all | 163 | 937 | 60231 | 1340 | 2826 | | | |
 
 ## Calls against the milestone order
 
@@ -165,16 +165,16 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M6 — Dungeon breadth
 
-20 clusters, 140 functions, 7487 C lines, 359 draws, 168 messages.
+21 clusters, 143 functions, 7731 C lines, 359 draws, 182 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
-| M6-01 | dungeon.c: parent_dlevel, init_level, place_level, init_dungeon_dungeons, init_castle_tune, earth_sense, assign_rnd_level, induced_align, print_dungeon, print_level_annotation, query_annotation | 468 | 11 | 2 | area | - | - |
+| M6-01 | dungeon.c: parent_dlevel, init_level, place_level, init_dungeon_levels, init_dungeon_branches, init_dungeon_dungeons, init_castle_tune, init_dungeons, earth_sense, assign_rnd_level, induced_align, print_dungeon | 639 | 11 | 9 | area | - | - |
 | M6-02 | bones.c: give_to_nearby_mon, can_make_bones, fix_ghostly_obj | 77 | 2 | 1 | area | - | - |
 | M6-03 | mkroom.c: pick_room, mkundead, morguemon, mkswamp, shrine_pos, somex, somey, courtmon | 151 | 17 | 0 | rows | objects-dungeon: Zoos, throne rooms, beehives, barracks, graveyards, morgues, leprechaun halls, cockatrice nests, anthills, swamps | - |
 | M6-04 | extralev.c: roguejoin, roguecorr, miniwalk, makeroguerooms, corr, makerogueghost | 316 | 41 | 0 | area | - | U-03 |
 | M6-05 | mkmaze.c: set_levltyp_lit, maze0xy, maze_remove_deadends, create_maze, walkfrom, mkportal, fumaroles, maybe_adjust_hero_bubble | 242 | 13 | 2 | rows | objects-dungeon: Gehennom mazes | U-03, U-12 |
-| M6-06 | mklev.c: maybe_sdoor; mkmap.c: join_map; selvar.c: selection_rndcoord; sp_lev.c: lvlfill_swamp, rnddoor, rndtrap, get_room_loc, dig_corridor, maze1xy, fill_empty_maze, splev_initlev, generate_way_out_method | 480 | 26 | 0 | area | - | U-03 |
+| M6-06 | mklev.c: maybe_sdoor; mkmap.c: join_map; selvar.c: selection_rndcoord; sp_lev.c: lvlfill_swamp, rnddoor, rndtrap, get_room_loc, dig_corridor, maze1xy, fill_empty_maze, splev_initlev, generate_way_out_method | 480 | 26 | 1 | area | - | U-03 |
 | M6-07 | mon.c: shieldeff_mon; trap.c: trapeffect_arrow_trap, trapeffect_dart_trap, trapeffect_fire_trap, trapeffect_magic_trap, trapeffect_poly_trap, steedintrap, dofiretrap, domagictrap, thitm | 668 | 31 | 41 | rows | objects-dungeon: Trap effects | M7-09, M7-11, M7-32, U-03, U-08, U-13 |
 | M6-08 | trap.c: trapeffect_anti_magic, trapeffect_landmine, trapeffect_rolling_boulder_trap, launch_obj, drain_en | 659 | 22 | 25 | rows | objects-dungeon: Trap effects | U-02, U-04, U-07, U-11 |
 | M6-09 | sp_lev.c: find_montype, lspo_monster, lspo_map | 451 | 6 | 0 | area | - | - |
@@ -182,13 +182,14 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M6-11 | trap.c: mu_maybe_destroy_web, reset_utrap, trapeffect_bear_trap, trapeffect_web, untrap_prob, reward_untrap, try_lift, help_monster_out, openholdingtrap, sink_into_lava, trapname | 683 | 22 | 41 | rows | objects-dungeon: Trap effects | - |
 | M6-12 | trap.c: fall_through, trapeffect_rocktrap, trapeffect_sqky_board, trapeffect_slp_gas_trap, trapeffect_rust_trap, trapeffect_hole, pot_acid_damage, water_damage; weapon.c: wet_a_towel | 673 | 15 | 48 | rows | objects-dungeon: Trap effects | U-02, U-03, U-14 |
 | M6-13 | mkmap.c: init_fill, litstate_rnd | 20 | 4 | 0 | rows | objects-dungeon: Lit/dark rooms | - |
-| M6-14 | mklev.c: water_has_kelp, mineralize, mkaltar, mkgrave, mk_knox_portal | 197 | 15 | 0 | rows | objects-dungeon: Fountains, sinks, thrones, graves, trees, iron bars, ladders, altars in rooms | - |
-| M6-15 | nhlua.c: nhl_pline, nhl_verbalize, nhl_getlin, nhl_menu, nhl_text, nhl_rn2, nhl_random, nhl_test, nhl_gamestate | 286 | 3 | 4 | area | - | M8-01, U-03 |
-| M6-16 | rect.c: rnd_rect | 3 | 1 | 0 | area | - | - |
-| M6-17 | sp_lev.c: get_location, check_room, create_room, create_subroom, create_door, noncoalignment, build_room, lspo_gold, random_wdir, l_table_getset_feature_flag, lspo_replace_terrain, lspo_drawbridge | 676 | 39 | 0 | area | - | U-03 |
-| M6-18 | mklev.c: makerooms, makecorridors, mktrap_victim, traptype_rnd, traptype_roguelvl, mktrap, generate_stairs_find_room, mkfount; mkmaze.c: pick_vibrasquare_location, populate_maze, makemaz, mazexy | 673 | 38 | 1 | rows | objects-dungeon: Room-and-corridor generation; objects-dungeon: Fountains, sinks, thrones, graves, trees, iron bars, ladders, altars in rooms; objects-dungeon: Trap generation on levels | U-03 |
-| M6-19 | mklev.c: finddpos, dosdoor, place_niche, makeniche, make_niches, makelevel; mkroom.c: mk_zoo_thronemon, fill_zoo, squadmon; sp_lev.c: fill_special_room | 680 | 51 | 0 | rows | objects-dungeon: Doors, secret doors, secret corridors; objects-dungeon: Vaults and vault guards, niches, closets | M7-24, U-03, U-07 |
-| M6-20 | trap.c: trapeffect_vibrating_square | 39 | 0 | 2 | rows | objects-dungeon: Trap effects | - |
+| M6-14 | mklev.c: water_has_kelp, mineralize, mkaltar, mkgrave, mk_knox_portal | 197 | 15 | 1 | rows | objects-dungeon: Fountains, sinks, thrones, graves, trees, iron bars, ladders, altars in rooms | - |
+| M6-15 | nhlua.c: nhl_pline, nhl_verbalize, nhl_getlin, nhl_menu, nhl_text, nhl_rn2, nhl_random, nhl_test, nhl_gamestate | 286 | 3 | 5 | area | - | M8-01, U-03 |
+| M6-16 | dungeon.c: print_level_annotation, query_annotation | 73 | 0 | 1 | area | - | - |
+| M6-17 | rect.c: rnd_rect | 3 | 1 | 0 | area | - | - |
+| M6-18 | sp_lev.c: get_location, check_room, create_room, create_subroom, create_door, noncoalignment, build_room, lspo_gold, random_wdir, l_table_getset_feature_flag, lspo_replace_terrain, lspo_drawbridge | 676 | 39 | 2 | area | - | U-03 |
+| M6-19 | mklev.c: makerooms, makecorridors, mktrap_victim, traptype_rnd, traptype_roguelvl, mktrap, generate_stairs_find_room, mkfount; mkmaze.c: pick_vibrasquare_location, populate_maze, makemaz, mazexy | 673 | 38 | 1 | rows | objects-dungeon: Room-and-corridor generation; objects-dungeon: Fountains, sinks, thrones, graves, trees, iron bars, ladders, altars in rooms; objects-dungeon: Trap generation on levels | U-03 |
+| M6-20 | mklev.c: finddpos, dosdoor, place_niche, makeniche, make_niches, makelevel; mkroom.c: mk_zoo_thronemon, fill_zoo, squadmon; sp_lev.c: fill_special_room | 680 | 51 | 1 | rows | objects-dungeon: Doors, secret doors, secret corridors; objects-dungeon: Vaults and vault guards, niches, closets | M7-24, U-03, U-07 |
+| M6-21 | trap.c: trapeffect_vibrating_square | 39 | 0 | 2 | rows | objects-dungeon: Trap effects | - |
 
 ## M7 — Content breadth
 

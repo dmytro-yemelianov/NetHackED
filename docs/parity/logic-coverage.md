@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 734 | 460 |
+| all | 5081 | 1664 | 734 | 460 |
 
 ## By area
 
@@ -17,9 +17,9 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 142 | 91 |
 | hero | 229 | 90 | 30 | 20 |
-| interface | 1620 | 233 | 53 | 28 |
+| interface | 1616 | 233 | 53 | 28 |
 | items | 1303 | 541 | 259 | 144 |
-| levelgen | 586 | 122 | 9 | 5 |
+| levelgen | 572 | 125 | 9 | 5 |
 | monsters | 462 | 184 | 155 | 126 |
 | world | 648 | 322 | 86 | 46 |
 
@@ -38,7 +38,7 @@ Referenced is not the same as ported exactly.
 | calendar.c | interface | 11 | 0 | 0 | 0 |
 | cfgfiles.c | interface | 92 | 5 | 0 | 0 |
 | cmd.c | interface | 148 | 36 | 5 | 3 |
-| coloratt.c | interface | 28 | 2 | 0 | 0 |
+| coloratt.c | interface | 24 | 2 | 0 | 0 |
 | date.c | interface | 2 | 0 | 0 | 0 |
 | dbridge.c | world | 28 | 8 | 0 | 0 |
 | decl.c | interface | 3 | 0 | 0 | 0 |
@@ -54,7 +54,7 @@ Referenced is not the same as ported exactly.
 | dokick.c | world | 22 | 15 | 2 | 2 |
 | dothrow.c | items | 39 | 21 | 20 | 13 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
-| dungeon.c | levelgen | 112 | 12 | 1 | 0 |
+| dungeon.c | levelgen | 110 | 15 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 20 | 8 |
 | end.c | interface | 29 | 9 | 6 | 5 |
@@ -95,8 +95,8 @@ Referenced is not the same as ported exactly.
 | muse.c | monsters | 44 | 25 | 25 | 20 |
 | music.c | items | 14 | 9 | 1 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
-| nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
-| nhlua.c | levelgen | 98 | 9 | 0 | 0 |
+| nhlsel.c | levelgen | 33 | 0 | 0 | 0 |
+| nhlua.c | levelgen | 89 | 9 | 0 | 0 |
 | nhmd4.c | interface | 4 | 0 | 0 | 0 |
 | o_init.c | items | 27 | 7 | 7 | 4 |
 | objects.c | items | 1 | 0 | 0 | 0 |
@@ -128,7 +128,7 @@ Referenced is not the same as ported exactly.
 | shknam.c | items | 17 | 7 | 1 | 0 |
 | sit.c | items | 7 | 7 | 3 | 2 |
 | sounds.c | interface | 28 | 15 | 6 | 2 |
-| sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
+| sp_lev.c | levelgen | 142 | 28 | 1 | 1 |
 | spell.c | items | 43 | 20 | 7 | 5 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |
@@ -161,10 +161,3 @@ Referenced is not the same as ported exactly.
 ## Regex-fallback files
 
 - `alloc.c`
-- `coloratt.c`
-- `dungeon.c`
-- `mklev.c`
-- `nhlobj.c`
-- `nhlsel.c`
-- `nhlua.c`
-- `sp_lev.c`

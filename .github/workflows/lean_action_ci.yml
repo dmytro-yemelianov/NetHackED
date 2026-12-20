@@ -124,6 +124,9 @@ jobs:
       - run: python3 scripts/tests/test_pipeline_metrics.py
       - run: python3 scripts/tests/test_behaviour_coverage.py
       - run: python3 scripts/plan/call_clusters.py --check
+      - run: python3 scripts/tests/test_call_tree.py
+      - run: python3 scripts/plan/call_tree.py --check
+      - run: python3 scripts/plan/call_tree.py --owners
       - run: python3 scripts/tests/test_code_shape.py
       - run: python3 scripts/tests/test_hooks.py
       - run: python3 scripts/tests/test_gate_metrics.py

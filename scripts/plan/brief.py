@@ -293,6 +293,13 @@ def main():
         ported.append(c)
         r = run([sys.executable, str(HERE / "engine_map.py"), "--card", c, "--plan", str(plan)])
         parts.append(f"# Engine map: card {c}\n\n" + (r.stdout if r.returncode == 0 else f"(no engine map: {r.stderr.strip()})\n"))
+    # the calls the cards' ports leave out and the unported functions they reach (the C call tree)
+    if ported:
+        r = run([sys.executable, str(HERE / "call_tree.py"), "--plan", str(plan), "--cards", ",".join(ported)])
+        if r.returncode == 0 and r.stdout.strip():
+            parts.append("# The C call tree of these cards\n\nEach item is one C call the port's Rust does not make, "
+                         "or one unported function the card owns. Clear every item: make the call, port or tag the "
+                         "function, or name it in a `not modelled` marker with its owner.\n\n" + r.stdout)
     variants = run([sys.executable, str(HERE / "api_map.py")]).stdout
     commands = re.findall(r"^## Command::(\w+)", variants, re.M)
     named = sorted({t for c in cards for tick in re.findall(r"`([^`]+)`", card_text[c])

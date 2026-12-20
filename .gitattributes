@@ -13,3 +13,4 @@ crates/nethacked-i18n/src/monster_lines.rs merge=union
 # The goldens: our side; the orchestrator regenerates them at every gate with scripts/update-goldens.py,
 # and a lane proves each golden it moves in its report.
 crates/nethacked-agent/tests/golden_determinism.rs merge=regen
+docs/parity/call-tree.md merge=regen

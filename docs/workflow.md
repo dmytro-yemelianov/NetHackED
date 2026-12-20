@@ -25,6 +25,28 @@ archive. The reasons are in
 
 ## Writing a plan
 
+- Start from the call tree, not from a list of functions (owner, 2026-12-20).
+  `data/nethack-5.0/call-graph.json` holds every C function with a body, its
+  direct calls, the functions it passes as callbacks, the dispatch tables, and
+  the line of each call (`scripts/extract/c_calls.py --build`, clang on all
+  130 files; rebuild it when the C tree, `scripts/extract/stubs/` or the
+  script change). `python3 scripts/plan/call_tree.py --owners --plan <plan>`
+  walks from every function on the cards' **Ports** lines through the
+  unported functions they call, stopping at one a later milestone owns, and
+  fails on a function without an owner. An owner is, in order: an entry of
+  `[functions]` in `scripts/plan/c_file_milestones.toml`; a `not modelled`
+  marker that names the function, or the condition of the C branch that calls
+  it, with an owner; a card that names it; the milestone of its file. A file
+  of a shipped milestone owns nothing. It must pass before the plan's review.
+- `docs/parity/call-tree.md` (generated, `scripts/regen-generated.sh`) lists,
+  for every ported C function, the C calls its Rust does not make: neither
+  directly nor through untagged helpers up to four calls deep (the engine's
+  fns come from syn, `tools/rust-calls`), and no marker of the port names the
+  callee or the condition of the branch the call sits in. A call is
+  *observable* when the callee, or what it calls, draws, prints or asks.
+  `brief.py` puts the card's own items in each brief; a card is done when its
+  items are cleared: the call made, the function ported or tagged, or named
+  in a marker with an owner.
 - Draft against C and the code, not from memory: card and sheet each C
   function a card names, and copy every C text from
   `data/nethack-5.0/logic-messages.tsv`.
@@ -116,7 +138,7 @@ archive. The reasons are in
 - Before the merges of a gate, run `python3 scripts/plan/lane_collisions.py <milestone>-gate-<n-1> lane/<a> lane/<b> ...` (every lane of the wave). It lists the `// C: <file>.c <function>` markers and the method or function names that two lanes added since their merge base, the same name added twice on one lane, and the files that conflict in a trial merge of each pair (`git merge-tree`; nothing is checked out). Exit 1 means work done twice: settle which copy stays, and tell the lane, before the merge.
 - At a gate the parity tables are not edited by hand: run `python3 scripts/plan/apply_rows.py --check <report> <report> ...` on the wave's reports (earlier first: a later report wins for a row), then without `--check`. It writes the status, the evidence and the note of each row, prints each change old -> new, never lowers a `✅ PRESENT` row without `lower:` in the line, and refuses (with `<report>:<line>`) a line it cannot read or a row it cannot find, writing nothing. The Haiku step Cw is left with what a tool cannot write: notes that fit no row line, closed findings and the commit.
 - `python3 scripts/plan/pipeline_metrics.py <subagents dir> [<later session's dir> ...] --since <time>` prints what each agent cost at list prices and what made the cost (context, compactions, tool calls per request, rewrites), each message once across sessions; `gate_metrics.py` gives dollars per 1,000 C lines of a card. Judge a card by that, not by output tokens: output is 13 to 23% of the cost. The script also splits each worker's wall time; a gap of more than 10 minutes that no background command or test run of the agent explains is `idle` (a sleeping machine, a dropped network), and `active` is wall minus idle. Plan from `active`. Its first `.rs` edit counts edits through Bash too.
-- After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
+- After any merge, run `scripts/regen-generated.sh`: it rebuilds the generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`, `call-tree.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
 - **Merge attributes** (`.gitattributes`). `merge=union` keeps both sides' lines where two branches add lines at the same place, for `scripts/plan/c_rust_map.toml`, `crates/nethacked-sim/tests/all/main.rs` and `crates/nethacked-i18n/src/monster_lines.rs` (the module lists; the module doc of the last names no module, so a union cannot duplicate prose). `merge=regen` keeps our side for the generated files and for `crates/nethacked-agent/tests/golden_determinism.rs`: the orchestrator regenerates the goldens at every gate with `python3 scripts/update-goldens.py`, and a lane proves each golden it moves in its report. A union merge does not check that the result is right: a conflict in code shows as a build error, and two entries of one key in the map fail the map's own load (`tomllib` refuses them). So after a union merge the orchestrator builds the workspace (`cargo build --workspace --all-targets`) and loads the map (`python3 scripts/tests/test_c_rust_map.py`). `scripts/tests/test_merge_attributes.py` tests each attribute on a throwaway repository.
 - `python3 scripts/check-exception-owners.py --check` (a step of CI, so of `check-lane.sh` and `check-all.sh`) reads the reasons of the exception tables of `crates/nethacked-sim/tests/all/*.rs`: a reason that names a card of the current plan must name a card that exists, and each C function it names must be in that card's text; a reason that names the plan's milestone and no card fails. `scripts/exception-owners-allowed.txt` holds the cases the orchestrator accepts, each with its finding or card; an entry that no longer matches fails. It reads the replay filters of those files too (`known_gap`, `purse`, the `excuse` functions): each reason a filter returns names an owner (an F, GR or T row, a card, M5c to M8), and each arm of a `bool` filter has an owner comment.
 - `python3 scripts/check-markers-owned.py --check` (CI, `check-lane.sh`, `check-all.sh`): a `// not modelled` or `// not ported` comment that a diff adds names an owner (an F, GR or T row of `docs/findings.md`, a card of the current plan, M5c to M8). The diff is against the lane's base (`CHECK_BASE`, set by `check-lane.py`), else the last `*-gate-*` tag; the markers without an owner today (`scripts/markers-owned-baseline.txt`) do not grow.
