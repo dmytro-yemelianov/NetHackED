@@ -1,12 +1,11 @@
 //! The end of the game: C end.c `done` (with `savelife`), `done_in_by` and
 //! `really_done`'s score, hack.c `losehp`'s death, and mon.c `mondead`'s
 //! `mvitals[].died`. The score's running part, C `u.urexp`, is
-//! [`HeroProgress::urexp`], kept by [`more_experienced`].
+//! `HeroProgress::urexp`, kept by `more_experienced`.
 
 use std::collections::BTreeMap;
 
 use nethacked_arena::ActorRecord;
-use nethacked_core::afflictions::AfflictionTickResult;
 use nethacked_core::{level_depth, shown_level};
 use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::Messages;
@@ -14,17 +13,14 @@ use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
 use crate::actions::wand_legacy::BackfireEnd;
-use crate::helpless::{MultiReason, NoMoveMsg};
-use crate::progress::{HeroProgress, A_CON};
+use crate::progress::HeroProgress;
 use crate::world::{KillerFormat, LoseHpOutcome, SimulationWorld};
 use crate::GameEvent;
 
+mod savelife;
+
 /// C `pickup.c` killer of a bag of holding's explosion.
 pub const MAGICAL_EXPLOSION: &str = "magical explosion";
-/// C `timeout.c nh_timeout` killer of stoning without a delayed killer.
-const PETRIFICATION: &str = "killed by petrification";
-/// C `timeout.c slimed_to_death` killer without a delayed killer.
-const GREEN_SLIME: &str = "turned into green slime";
 /// C `really_done` killer of a quit at 0 HP.
 const CHARONS_BOAT: &str = "quit while already on Charon's boat";
 
@@ -287,6 +283,7 @@ impl SimulationWorld {
         };
         say(events, line);
         let killer = self.done_in_by_killer(mon);
+        self.fix_multi_reason_for(mon.mon.m_id);
         events.extend(self.end_game(how, killer));
     }
 
@@ -336,27 +333,6 @@ impl SimulationWorld {
         self.ending.game.is_some()
     }
 
-    /// C `nh_timeout`'s fatal timers (timeout.c): stoning, "killed by
-    /// petrification", and sliming, "turned into green slime" (the sim keeps
-    /// no delayed killer). A life-saved hero no longer has the timer, as in
-    /// C, where it ran out; a dead one keeps it at 0.
-    pub(crate) fn end_by_affliction(&mut self, result: &AfflictionTickResult) -> Vec<GameEvent> {
-        let (how, name) = match result {
-            AfflictionTickResult::StoneDeath => (EndHow::Stoning, PETRIFICATION),
-            AfflictionTickResult::SlimeDeath => (EndHow::TurnedSlime, GREEN_SLIME),
-            AfflictionTickResult::Survived => return Vec::new(),
-        };
-        let events = self.end_game(how, Killer::bare(name));
-        if self.ending.game.is_none() {
-            let afflictions = &mut self.hero.afflictions;
-            match how {
-                EndHow::Stoning => afflictions.petrification = None,
-                _ => afflictions.sliming = None,
-            }
-        }
-        events
-    }
-
     /// `GameEvent::Victory`, then `done(ASCENDED)`.
     pub(crate) fn ascend(&mut self, events: &mut Vec<GameEvent>) {
         events.push(GameEvent::Victory);
@@ -386,62 +362,6 @@ impl SimulationWorld {
         }
     }
 
-    /// C `done`'s life-saving block (end.c): the messages, the amulet used
-    /// up, Con down one (`adjattrib(A_CON, -1, TRUE)`), then `savelife`.
-    fn use_up_lifesaver(&mut self, how: EndHow, events: &mut Vec<GameEvent>) {
-        let blind = self.blind();
-        for line in Messages::lifesaved(blind, how == EndHow::Choking, self.locale) {
-            say(events, line);
-        }
-        if let Some(id) = self.uamul() {
-            self.setnotworn(id);
-            self.arena.destroy_item(id);
-        }
-        self.adjattrib_into(crate::attributes::Attr::Con, -1, 1, events);
-        self.savelife(how, events);
-    }
-
-    /// C `savelife(how)` (end.c): HP back to `50 + 10 * (Con / 2)` within a
-    /// maximum of at least `max(level, 10)`, both forms when polymorphed,
-    /// `init_uhunger` below 500 nutrition or after choking, and the hero
-    /// helpless for the rest of the turn (`multi = -1`) with its
-    /// `nomovemsg` and `multi_reason`. Not modelled: the sickness cure (no
-    /// Sick, M7), `context.move = 0` and releasing a holder (no `u.ustuck`).
-    fn savelife(&mut self, how: EndHow, events: &mut Vec<GameEvent>) {
-        let givehp = 50 + 10 * (self.hero_attr(A_CON) / 2);
-        let Some(p) = self.arena.actors.get_mut(self.player_id) else {
-            return;
-        };
-        p.level = p.level.max(1);
-        let h = &mut self.hero;
-        if h.polymorph.is_none() {
-            h.base_max_hp = i32::try_from(p.max_hp).unwrap_or(i32::MAX);
-        }
-        h.base_max_hp = h
-            .base_max_hp
-            .max(i32::try_from(p.level).unwrap_or(1).max(10));
-        h.base_hp = h.base_max_hp.min(givehp);
-        let (hp, max_hp) = match &mut h.polymorph {
-            Some(poly) => {
-                poly.hp = poly.max_hp.min(givehp);
-                (poly.hp, poly.max_hp)
-            }
-            None => (h.base_hp, h.base_max_hp),
-        };
-        p.hp = hp.max(0) as u32;
-        p.max_hp = max_hp.max(0) as u32;
-        p.is_dead = false;
-        if self.player_nutrition < 500 || how == EndHow::Choking {
-            self.init_uhunger(events);
-        }
-        let why = if self.role_id == Some(nethacked_data::RoleId::Tourist) {
-            MultiReason::ToyedWithByFate
-        } else {
-            MultiReason::CheatDeath
-        };
-        self.nomul_helpless(1, NoMoveMsg::Survived, why);
-    }
-
     /// C `really_done` (end.c): the quit and escape killer formats, the
     /// score and the end record.
     fn really_done(&mut self, mut how: EndHow, mut killer: Killer) {
@@ -461,6 +381,7 @@ impl SimulationWorld {
         if matches!(how, EndHow::Escaped | EndHow::Panicked) {
             killer.format = KillerFormat::NoKillerPrefix;
         }
+        self.fixup_death(how);
         let deepest = self.deepest_level();
         let gain = i64::from(self.player_gold) - i64::from(self.ending.umoney0);
         let score = final_score(self.progress.urexp, gain, how, deepest);

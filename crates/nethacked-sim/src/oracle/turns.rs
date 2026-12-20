@@ -251,6 +251,8 @@ impl Turns {
             }
         };
         self.report.played += 1;
+        // C's `m` prefix forces a search or a rest (iflags.menu_requested)
+        let forced = group.iter().any(|g| g == "key m");
         let (draws, msgs) = (
             std::mem::take(&mut self.draws),
             std::mem::take(&mut self.msgs),
@@ -258,7 +260,7 @@ impl Turns {
         let found = play(
             actual,
             action,
-            count,
+            (count, forced),
             draws,
             &msgs,
             &self.exp,
@@ -284,11 +286,27 @@ impl Turns {
 
 type Found = Option<(Option<u32>, DiffKind, String)>;
 
-/// Plays one action on `actual` and compares it with the expected world.
+/// The hero's command, after C's `m` prefix when `forced`. C reads no
+/// command while the hero is helpless (allmain.c:379-387, 532-536): the turns
+/// she cannot act are the command's she lost them in.
+fn step(actual: &mut SimulationWorld, action: ActionAst, forced: bool) -> Vec<GameEvent> {
+    let mut events = if forced {
+        actual.step_menu_requested(action)
+    } else {
+        actual.step_player_action(action)
+    };
+    while actual.hero_helpless() && actual.hero_in_play() {
+        events.extend(actual.step_player_action(ActionAst::Wait));
+    }
+    events
+}
+
+/// Plays one action on `actual` (after C's `m` prefix when `forced`) and
+/// compares it with the expected world.
 fn play(
     actual: &mut SimulationWorld,
     action: ActionAst,
-    count: u32,
+    (count, forced): (u32, bool),
     draws: Vec<Draw>,
     msgs: &[String],
     exp: &Loader,
@@ -297,7 +315,7 @@ fn play(
     actual.attach_soft_tape(draws);
     actual.take_entered_stubs();
     actual.moveloop.multi = count;
-    let run = catch_unwind(AssertUnwindSafe(|| actual.step_player_action(action)));
+    let run = catch_unwind(AssertUnwindSafe(|| step(actual, action, forced)));
     let events = match run {
         Ok(e) => e,
         Err(p) => {

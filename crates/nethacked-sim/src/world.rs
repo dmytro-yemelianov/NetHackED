@@ -1,4 +1,3 @@
-use rand::Rng;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
@@ -6,8 +5,9 @@ use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
-use nethacked_i18n::Messages;
-use nethacked_types::{Buc, Coord, ItemClass};
+#[cfg(test)]
+use nethacked_types::Buc;
+use nethacked_types::{Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
 pub const DEFAULT_PLAYER_CON: i32 = 10;
@@ -17,6 +17,8 @@ use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
+
+mod starting;
 
 pub(crate) use crate::billing::{bill_ledger, validate_bill_object};
 
@@ -340,6 +342,18 @@ pub struct SimulationWorld {
     /// C `struct you`: how far the hero sees, and what holds her.
     #[serde(default, skip_serializing_if = "crate::sight::HeroPlight::is_default")]
     pub plight: crate::sight::HeroPlight,
+    /// C's globals of the monsters' attacks (`gm.m_using`, `iflags.last_msg`, ...).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::attack_state::AttackGlobals::is_default"
+    )]
+    pub attack: crate::attack_state::AttackGlobals,
+    /// C `wheads`, `wtails` and `wgrowtime`: the long worms of this level.
+    #[serde(default, skip_serializing_if = "crate::worm::Worms::is_default")]
+    pub worms: crate::worm::Worms,
+    /// The long worms of the levels the hero is not on, by level (as `stored_levels`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub stored_worms: Vec<((nethacked_types::BranchId, usize), crate::worm::Worms)>,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -356,40 +370,6 @@ pub const INITIAL_ALIGNMENT_RECORD: i32 = 10;
 
 /// Default maximum length of the sliding window for `event_log` (prevents unbounded memory growth).
 pub const DEFAULT_MAX_EVENT_LOG_LEN: usize = 10_000;
-
-/// C's starting floor items next to the up stairs, from the item catalog.
-fn spawn_starting_floor_items(ruleset: &Ruleset, level: &DungeonLevel, arena: &mut EntityArena) {
-    // Spawn starting floor items near stairs from declarative item catalog
-    let item_coord1 =
-        Coord::new(level.stairs_up.x + 1, level.stairs_up.y).unwrap_or(level.stairs_up);
-    if let Some(it) = ruleset.create_item_record_by_id(
-        ItemKindId::SILVER_SABER,
-        ItemLocation::Floor(item_coord1),
-        Buc::Uncursed,
-    ) {
-        arena.spawn_item(it);
-    }
-
-    let item_coord2 =
-        Coord::new(level.stairs_up.x, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
-    if let Some(it) = ruleset.create_item_record_by_id(
-        ItemKindId::POT_HEALING,
-        ItemLocation::Floor(item_coord2),
-        Buc::Blessed,
-    ) {
-        arena.spawn_item(it);
-    }
-
-    let item_coord3 =
-        Coord::new(level.stairs_up.x + 1, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
-    if let Some(it) = ruleset.create_item_record_by_id(
-        ItemKindId::BAG_OF_HOLDING,
-        ItemLocation::Floor(item_coord3),
-        Buc::Uncursed,
-    ) {
-        arena.spawn_item(it);
-    }
-}
 
 pub fn default_rng() -> ChaCha8Rng {
     ChaCha8Rng::seed_from_u64(0)
@@ -470,7 +450,7 @@ impl SimulationWorld {
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
 
-        spawn_starting_floor_items(&ruleset, &level, &mut arena);
+        starting::spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
@@ -496,15 +476,7 @@ impl SimulationWorld {
             divine_protection: 0,
             priest_cheapskate: 0,
             player_luck: 0,
-            hero: nethacked_types::Hero {
-                base_hp: arena.actors[player_id].hp as i32,
-                base_max_hp: arena.actors[player_id].max_hp as i32,
-                polymorph: None,
-                lycanthropy: None,
-                afflictions: nethacked_types::AfflictionState::default(),
-                skills: nethacked_types::SkillTree::default(),
-                mount: None,
-            },
+            hero: starting::starting_hero(&arena.actors[player_id]),
             locale: nethacked_types::Locale::En,
             arena,
             bones_storage: Vec::new(),
@@ -541,6 +513,9 @@ impl SimulationWorld {
             in_mklev: false,
             vision: Default::default(),
             plight: Default::default(),
+            attack: Default::default(),
+            worms: Default::default(),
+            stored_worms: Vec::new(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
@@ -1032,6 +1007,7 @@ impl SimulationWorld {
 
     /// Append game events to the event log, maintaining a sliding window limit if configured.
     pub fn record_events(&mut self, events: &[GameEvent]) {
+        self.lines_told(events);
         self.event_log.extend(events.iter().cloned());
         let cap = self
             .max_event_log_len
@@ -1053,15 +1029,13 @@ impl SimulationWorld {
         }
     }
 
-    /// Find actor occupying a specific coordinate.
+    /// Find actor occupying a specific coordinate, or the long worm with a segment of its tail there.
     pub fn actor_at(&self, coord: Coord) -> Option<ActorId> {
-        self.arena.actors.iter().find_map(|(id, actor)| {
-            if actor.coord == coord && !actor.is_dead {
-                Some(id)
-            } else {
-                None
-            }
-        })
+        let mut actors = self.arena.actors.iter();
+        let here = actors
+            .find(|(_, a)| a.coord == coord && !a.is_dead)
+            .map(|(id, _)| id);
+        here.or_else(|| self.worm_tail_at(coord))
     }
 
     /// Luck timeout period in turns for the hero's current state (C `timeout.c:595-620`).
@@ -1094,194 +1068,6 @@ impl SimulationWorld {
         let killer = self.poison_killer(cause);
         self.losehp(n, killer, &mut events);
         events
-    }
-
-    /// C `erode_armor()` for the hero's worn armor.
-    pub(crate) fn erode_hero_armor(
-        &mut self,
-        kind: crate::progress::ErosionKind,
-        events: &mut Vec<GameEvent>,
-    ) {
-        // Armor erosion logic (simplified - messages only for now)
-        match kind {
-            crate::progress::ErosionKind::Rust => {
-                say(events, "Your armor rusts!");
-            }
-            crate::progress::ErosionKind::Corrode => {
-                say(events, "Your armor corrodes!");
-            }
-            crate::progress::ErosionKind::Rot => {
-                say(events, "Your armor rots!");
-            }
-        }
-    }
-
-    /// C steal.c:409-448 selection and substitutions. Returns true when steal
-    /// asks the attacker to flee (successful transfer or empty inventory).
-    pub(crate) fn steal_hero_item(
-        &mut self,
-        attacker: &nethacked_arena::ActorRecord,
-        attacker_id: ActorId,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        use nethacked_core::ac::ArmorSlot;
-        let suit = self.worn_in(ArmorSlot::Suit);
-        let cloak = self.worn_in(ArmorSlot::Cloak);
-        let carried: Vec<_> = self
-            .invent()
-            .into_iter()
-            .filter(|id| {
-                !(suit.is_some() && Some(*id) == cloak)
-                    && self
-                        .arena
-                        .items
-                        .get(*id)
-                        .is_some_and(|item| item.class != ItemClass::Coin)
-            })
-            .collect();
-        // steal.c:414-427: a worn item weighs 5 in the pick.
-        let worn = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
-        let weights: Vec<u32> = carried
-            .iter()
-            .map(|id| 1 + 4 * u32::from(self.owornmask(*id).intersects(worn)))
-            .collect();
-        let total: u32 = weights.iter().sum();
-        if total == 0 {
-            return true;
-        }
-        let mut choice = self.rng.random_range(0..total);
-        let Some(id) = carried.into_iter().zip(weights).find_map(|(id, w)| {
-            if choice < w {
-                Some(id)
-            } else {
-                choice -= w;
-                None
-            }
-        }) else {
-            return false;
-        };
-        let id = self.steal_outer_item(id);
-        self.notice_theft(id, events);
-        if self.owornmask(id).intersects(WornMask::W_ARMOR) {
-            // Forced delayed removal of selected worn armor remains unsupported;
-            // stop_donning is real, but no transfer/flee success is fabricated.
-            say(events, "The thief cannot finish removing your worn armor.");
-            return false;
-        }
-        let (thief, named) = self.thief_takes_off(attacker, id, events);
-        events.push(GameEvent::ItemStolen {
-            actor: attacker_id,
-            item: id,
-        });
-        self.stole((attacker, &thief), id, named, events);
-        self.arena.items[id].obj.how_lost = nethacked_arena::HowLost::Stolen;
-        self.mpickobj(attacker_id, id, events);
-        true
-    }
-
-    /// C steal.c:433-448: the outer worn item that blocks `id` is stolen
-    /// instead (gloves over a ring, the weapon over gloves, a cloak over the
-    /// suit, either over the shirt).
-    fn steal_outer_item(&self, mut id: ItemId) -> ItemId {
-        use nethacked_core::ac::ArmorSlot;
-        let (suit, cloak) = (
-            self.worn_in(ArmorSlot::Suit),
-            self.worn_in(ArmorSlot::Cloak),
-        );
-        let gloves = self.worn_in(ArmorSlot::Gloves);
-        if self.owornmask(id).intersects(WornMask::W_RING) && gloves.is_some() {
-            id = gloves.unwrap();
-        }
-        if Some(id) == gloves && self.uwep().is_some() {
-            id = self.uwep().unwrap();
-        } else if Some(id) == suit && cloak.is_some() {
-            id = cloak.unwrap();
-        } else if Some(id) == self.worn_in(ArmorSlot::Shirt) {
-            if let Some(outer) = cloak.or(suit) {
-                id = outer;
-            }
-        }
-        id
-    }
-
-    /// Steal gold from the hero (AD_SGLD).
-    pub(crate) fn steal_hero_gold(
-        &mut self,
-        attacker: &nethacked_arena::ActorRecord,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let stolen = (self.player_gold as f32 * 0.1).max(1.0) as u32;
-        let stolen = stolen.min(self.player_gold);
-        self.player_gold = self.player_gold.saturating_sub(stolen);
-        let who = self.mon_nam(attacker);
-        say(events, &Messages::steals_gold(&who, stolen, self.locale));
-    }
-
-    /// Foocubus seduction (AD_SEDU).
-    pub(crate) fn seduce_hero(
-        &mut self,
-        attacker: &nethacked_arena::ActorRecord,
-        attacker_id: ActorId,
-        events: &mut Vec<GameEvent>,
-    ) {
-        if self.rn2(2) == 0 {
-            self.steal_hero_gold(attacker, events);
-        } else {
-            let _ = self.steal_hero_item(attacker, attacker_id, events);
-        }
-        // Foocubus teleports away after
-        let who = self.mon_nam(attacker);
-        say(events, &Messages::vanishes(&who, self.locale));
-    }
-
-    /// Teleport the hero (AD_TLPT).
-    pub(crate) fn teleport_hero(&mut self, events: &mut Vec<GameEvent>) {
-        // Simplified - just report teleport
-        say(events, "You are teleported!");
-    }
-
-    /// Disenchant hero's item (AD_ENCH).
-    pub(crate) fn disenchant_hero_item(&mut self, events: &mut Vec<GameEvent>) {
-        say(events, "Your equipment feels less effective.");
-    }
-
-    /// Polymorph the hero (AD_POLY).
-    pub(crate) fn polymorph_hero(&mut self, _dmg: u32, events: &mut Vec<GameEvent>) {
-        say(events, "You feel a change coming over you.");
-    }
-
-    /// Make hero sick (AD_DISE).
-    pub(crate) fn make_sick(&mut self, _dmg: u32, events: &mut Vec<GameEvent>) {
-        say(events, "You feel deathly sick.");
-    }
-
-    /// Curse hero's items (AD_CURS).
-    pub(crate) fn curse_hero_items(&mut self, events: &mut Vec<GameEvent>) {
-        say(
-            events,
-            "You feel a malignant aura surround your possessions.",
-        );
-    }
-
-    /// Handle clerical attack (AD_CLRC) - angel/demon spells
-    pub(crate) fn handle_clerical_attack(
-        &mut self,
-        _attacker: &nethacked_arena::ActorRecord,
-        _dmg: u32,
-        events: &mut Vec<GameEvent>,
-    ) {
-        // Simplified: just report the clerical attack
-        say(events, "A spell is cast at you!");
-    }
-
-    /// Steal Amulet/quest artifact (AD_SAMU)
-    pub(crate) fn steal_hero_amulet(
-        &mut self,
-        attacker: &nethacked_arena::ActorRecord,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let who = self.mon_nam(attacker);
-        say(events, &Messages::steals_the_amulet(&who, self.locale));
     }
 }
 
@@ -1321,7 +1107,7 @@ pub enum LoseHpOutcome {
     Rehumanized,
     /// Unpolymorphed death (`hack.c:4282-4288`): "You die..." was emitted.
     /// Terminal for the backfire; the caller ends the game with the killer
-    /// ([`SimulationWorld::end_after_backfire`]).
+    /// (`SimulationWorld::end_after_backfire`).
     Died {
         killer: String,
         format: KillerFormat,

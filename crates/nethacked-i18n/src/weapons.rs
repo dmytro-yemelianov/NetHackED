@@ -4,6 +4,7 @@ use nethacked_types::{Locale, Skill};
 
 use crate::Messages;
 
+mod blow;
 mod gold;
 mod kill;
 mod objnam;
@@ -12,6 +13,7 @@ mod throw;
 mod unseen;
 mod wield;
 
+pub use blow::BlowVerb;
 pub use gold::GoldThanks;
 pub use throw::{BreakLine, TossUpHead};
 

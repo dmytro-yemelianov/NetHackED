@@ -202,13 +202,14 @@ impl SimulationWorld {
         }
     }
 
-    /// An object lands at the hero's feet. Not modelled: a seen trap's
-    /// surface (M6), `ship_object` (U-30) and an engulfer (M5b).
+    /// An object lands at the hero's feet, or in the engulfer she is inside.
+    /// Not modelled: a seen trap's surface (M6), `ship_object` (U-30) and
+    /// `u.uinwater` (M6).
     // C: dothrow.c hitfloor
     pub(crate) fn hitfloor(&mut self, obj: ItemId, verbosely: bool, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
-        if is_soft(&tile) {
+        if is_soft(&tile) || self.plight.uswallow {
             self.dropy(obj, events);
             return;
         }
@@ -234,7 +235,8 @@ impl SimulationWorld {
         if self.hero_breaks(obj, here, events) {
             return;
         }
-        // C dropz(obj, TRUE); not modelled: the impact (M5b)
+        // C dropz(obj, TRUE); not modelled: the impact, container_impact_dmg (M7)
+        // and impact_disturbs_zombies (M5c), as in dropy
         self.dropy(obj, events);
     }
 }

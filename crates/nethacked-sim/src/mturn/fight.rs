@@ -1,14 +1,12 @@
 //! Monsters against monsters (P3; C mhitm.c `fightm`, `mdisplacem`).
 //!
-//! Not modelled: the attacks themselves (`mattackm`, M5b) and C's
-//! `gb.bhitpos` and `gn.notonhead` that aim them (M5b); long worms
-//! (`remove_worm`, `place_worm_tail_randomly`: M5b); poison gas clouds
-//! (`update_monster_region`, M6).
+//! `mattackm` aims by C's `gb.bhitpos` and `gn.notonhead`. Not modelled:
+//! poison gas clouds (`update_monster_region`, M6).
 
 use nethacked_arena::{ActorId, MApType};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::{is_golem, is_rider, touch_petrifies};
-use nethacked_data::{MonsterSpeciesId as M, Prop, WornMask};
+use nethacked_data::{MonsterDef, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
@@ -66,6 +64,8 @@ impl SimulationWorld {
         has_u_swallowed: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        self.attack.bhitpos = Some(self.arena.actors[other].coord);
+        self.attack.notonhead = false;
         let result = self.mattackm(mon, other, events);
         if result.contains(MAttk::AGR_DIED) {
             return true; // mon died
@@ -79,6 +79,8 @@ impl SimulationWorld {
             let movement = self.arena.actors[other].movement;
             if movement > self.rn2(NORMAL_SPEED) {
                 self.arena.actors[other].movement = movement.saturating_sub(NORMAL_SPEED);
+                self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+                self.attack.notonhead = false;
                 self.mattackm(other, mon, events); // the return attack
             }
         }
@@ -123,11 +125,19 @@ impl SimulationWorld {
         // the hero observes it if she can spot both
         let vis = self.canspotmon(&self.arena.actors[attacker])
             && self.canspotmon(&self.arena.actors[defender]);
+        self.attack.vis = vis; // C's gv.vis, which the blows after it read
         if let Some(stoned) = self.pushes_cockatrice(attacker, defender, vis, quietly, events) {
             return stoned;
         }
+        let worm = self.arena.actors[defender].mon.wormno != 0;
+        if worm {
+            self.remove_worm(defender);
+        }
         self.arena.actors[attacker].coord = tx;
         self.arena.actors[defender].coord = fx;
+        if worm {
+            self.place_worm_tail_randomly(defender, fx); // now put down tail
+        }
         if vis && !quietly {
             let rider = self.mdat(attacker).is_some_and(is_rider);
             let (magr, mdef) = (self.monster_view(attacker), self.monster_view(defender));
@@ -176,8 +186,7 @@ impl SimulationWorld {
             return None;
         }
         if self.poly_when_stoned(magr) {
-            // not modelled: mon_to_stone (mon.c:3748), the golem that turns
-            // into a stone golem (M5b)
+            self.mon_to_stone(magr, events);
             return Some(MAttk::HIT); // no damage during the polymorph
         }
         if !quietly && self.canspotmon(&self.arena.actors[magr]) {
@@ -190,9 +199,7 @@ impl SimulationWorld {
             }
             say(events, &Messages::mon_turns_to_stone(&view, self.locale));
         }
-        // not modelled: monstone (mon.c:3287), the statue with the pack in it
-        // and the vampire that only changes its shape (M5b)
-        self.mondead(magr, events);
+        self.monstone(magr, events);
         let m = &self.arena.actors[magr];
         if m.hp > 0 {
             return Some(MAttk::HIT); // lifesaved
@@ -207,9 +214,13 @@ impl SimulationWorld {
     /// golem turns into one, while stone golems are not genocided.
     // C: mondata.c poly_when_stoned
     pub(crate) fn poly_when_stoned(&self, mon: ActorId) -> bool {
+        self.poly_when_stoned_ptr(self.mdat(mon))
+    }
+
+    /// C `poly_when_stoned(ptr)` of a form, the hero's `gy.youmonst.data` too.
+    pub(crate) fn poly_when_stoned_ptr(&self, data: Option<&MonsterDef>) -> bool {
         let stone_golem = self.ruleset.monster_by_id(M::STONE_GOLEM);
         let genod = stone_golem.is_some_and(|d| self.actor_is_genocided(&d.name));
-        let data = self.mdat(mon);
         data.is_some_and(|d| is_golem(d) && d.id != Some(M::STONE_GOLEM)) && !genod
     }
 }

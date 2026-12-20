@@ -1,0 +1,152 @@
+//! C explode.c `explode`'s injury of the hero, and
+//! `engulfer_explosion_msg`.
+
+use nethacked_data::mondata;
+use nethacked_i18n::Messages;
+use nethacked_types::{DamageType, ItemClass};
+
+use super::boom::Boom;
+use super::{MON_EXPLODE, TRAP_EXPLODE};
+use crate::attributes::Attr;
+use crate::end::{EndHow, Killer};
+use crate::events::GameEvent;
+use crate::monmove::lined::cvt_adtyp_to_mseenres;
+use crate::ray::c_oclass;
+use crate::world::{maybe_half_phys, say, SimulationWorld};
+
+impl SimulationWorld {
+    /// C `explode`'s injury of the hero (explode.c:584-680): she is told,
+    /// her gear burns, she takes the damage and may die of it.
+    pub(super) fn boom_hero(&mut self, b: &Boom, events: &mut Vec<GameEvent>) {
+        let scroll = c_oclass(ItemClass::Scroll);
+        let mut caught = None;
+        // any monster-induced explosion, or a player-induced one other than
+        // a scroll of fire; not modelled: flags.verbose off
+        if b.kind < 0 || b.olet != scroll {
+            // not modelled: do_hallu's rndmonnam (reported)
+            say(
+                events,
+                &Messages::you_caught_in_explosion(&b.str, self.locale),
+            );
+            // iflags.last_msg = PLNMSG_CAUGHT_IN_EXPLOSION
+            caught = Some(events.len() - 1);
+        }
+        // do property damage first, in case we end up leaving bones
+        if b.adtyp == DamageType::Fire {
+            self.burn_away_slime(events);
+        }
+        // not modelled: Invulnerable, "You are unharmed!" (prayer, M7)
+        let mut damu = b.damu;
+        if matches!(b.adtyp, DamageType::Phys | DamageType::Acid) {
+            damu = maybe_half_phys(damu, self.half_physical_damage());
+        }
+        if b.adtyp == DamageType::Fire {
+            self.burnarmor(self.player_id, events);
+            // not modelled: ignite_items(invent) (M7)
+        }
+        self.destroy_items(self.player_id, b.adtyp, b.dam, events);
+        // not modelled: ugolemeffects(adtyp, damu) (M7)
+        let mut dead = false;
+        if b.uhurt == 2 {
+            // a poly'd hero grabbing another victim takes double damage
+            let at = b.at;
+            if b.grabbing
+                .is_some_and(|xy| crate::props::effects::dist2(xy, at) <= 2)
+            {
+                damu *= 2;
+            }
+            // u.mh or u.uhp; damage_hero's core rehumanizes a polyform that
+            // dies; not modelled: rehumanize()'s own deaths (Unchanging, M7)
+            dead = self.damage_hero(damu, events);
+        }
+        // You resisted the damage, lets not keep that to ourselves
+        let seen = cvt_adtyp_to_mseenres(b.adtyp);
+        if b.uhurt == 1 {
+            self.monstseesu(seen);
+        } else {
+            self.monstunseesu(seen);
+        }
+        if dead {
+            self.boom_hero_dies(b, caught, events);
+        }
+        self.exercise(Attr::Str, false, events);
+    }
+
+    /// C `explode` (explode.c:637-676): the blast killed the hero; how it
+    /// is told and written.
+    fn boom_hero_dies(&mut self, b: &Boom, caught: Option<usize>, events: &mut Vec<GameEvent>) {
+        // not modelled: "it" of a neuter polyform (M7)
+        let (uhim, uhis) = if self.hero_female() {
+            ("her", "her")
+        } else {
+            ("him", "his")
+        };
+        let killer = if b.olet == MON_EXPLODE {
+            // an unseen blast keeps svk.killer.name, "gas spore's explosion"
+            Killer::an(if b.generic { &b.killer } else { &b.str })
+        } else if b.olet == TRAP_EXPLODE {
+            Killer::bare(format!("caught {uhim}self in a {}", b.str))
+        } else if b.kind >= 0 && b.olet != c_oclass(ItemClass::Scroll) {
+            Killer::bare(format!("caught {uhim}self in {uhis} own {}", b.str))
+        } else if ["tower of flame", "fireball"]
+            .iter()
+            .any(|s| b.str.eq_ignore_ascii_case(s))
+        {
+            Killer::an(&b.str)
+        } else {
+            Killer::by(&b.str)
+        };
+        // not modelled: PLNMSG_TOWER_OF_FLAME of seffects, which no message
+        // keeps here
+        let last = events
+            .iter()
+            .rposition(|e| matches!(e, GameEvent::LogMessage { .. }));
+        let it = caught.is_some() && last == caught;
+        say(
+            events,
+            &Messages::explosion_is_fatal(it, &b.str, self.locale),
+        );
+        let how = if b.adtyp == DamageType::Fire {
+            EndHow::Burning
+        } else {
+            EndHow::Died
+        };
+        events.extend(self.end_game(how, killer));
+    }
+
+    /// C `engulfer_explosion_msg(adtyp, olet)` (explode.c:118): what the
+    /// blast does to the hero's engulfer.
+    // C: explode.c engulfer_explosion_msg
+    pub(super) fn engulfer_explosion_msg(
+        &mut self,
+        adtyp: DamageType,
+        olet: i32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        use DamageType as D;
+        let Some(ustuck) = self.plight.ustuck else {
+            return;
+        };
+        let digests = self.mdat(ustuck).is_some_and(mondata::digests);
+        let wand = olet == c_oclass(ItemClass::Wand);
+        let adj = match (digests, adtyp) {
+            (true, D::Fire) => "heartburn",
+            (false, D::Fire) => "toasted",
+            (_, D::Cold) => "chilly",
+            (true, D::Disintegrate) if wand => "irradiated by pure energy",
+            (false, D::Disintegrate) if wand => "overwhelmed by pure energy",
+            (_, D::Disintegrate) => "perforated",
+            (_, D::Elec) => "shocked",
+            (true, D::DrainStr) => "poisoned",
+            (false, D::DrainStr) => "intoxicated",
+            (true, D::Acid) => "an upset stomach",
+            (false, D::Acid) => "burned",
+            _ => "fried",
+        };
+        let name = self.ray_monnam(ustuck);
+        say(
+            events,
+            &Messages::engulfer_gets(&name, digests, adj, self.locale),
+        );
+    }
+}

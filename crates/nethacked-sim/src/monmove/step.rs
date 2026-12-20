@@ -65,13 +65,16 @@ impl SimulationWorld {
                 open,
             },
         };
-        // not modelled: a long worm, which goes to not_special here, shrinks
-        // when it stays and grows its tail behind it (wormno; M5b)
-        if self.arena.actors[mon].tameness > 0 {
+        // a long worm goes to not_special
+        let worm = self.arena.actors[mon].mon.wormno != 0;
+        if !worm && self.arena.actors[mon].tameness > 0 {
             let mmoved = self.dog_move(mon, after, events);
             return self.after_step(step, mmoved, events);
         }
-        if let Some(moved) = self.special_step(step, ptr, events) {
+        if let Some(moved) = (!worm)
+            .then(|| self.special_step(step, ptr, events))
+            .flatten()
+        {
             return moved;
         }
         // inside an engulfer the hero is out of reach of the others
@@ -132,7 +135,9 @@ impl SimulationWorld {
     ) -> Option<MMove> {
         let mon = step.mon;
         if is_covetous(ptr) {
-            if let Some(intruder) = self.intruder(mon) {
+            if let Some((intruder, goal)) = self.intruder(mon) {
+                self.attack.bhitpos = Some(goal);
+                self.attack.notonhead = self.arena.actors[intruder].coord != goal;
                 let status = self.mattackm(mon, intruder, events);
                 return Some(if status.contains(MAttk::AGR_DIED) {
                     MMove::Died
@@ -168,13 +173,13 @@ impl SimulationWorld {
     }
 
     /// The monster on the object that `mon` covets, or with it, if it is
-    /// next to `mon`.
+    /// next to `mon`, and its square.
     // C: monmove.c m_move
-    fn intruder(&self, mon: ActorId) -> Option<ActorId> {
+    fn intruder(&self, mon: ActorId) -> Option<(ActorId, Coord)> {
         let m = &self.arena.actors[mon];
         let goal = isok(i32::from(m.mon.mgoal.x), i32::from(m.mon.mgoal.y))?;
         let intruder = self.m_at(goal).filter(|i| *i != mon)?;
-        (dist2(m.coord, goal) <= 2).then_some(intruder)
+        (dist2(m.coord, goal) <= 2).then_some((intruder, goal))
     }
 
     /// Where an ordinary monster goes: to or from where it takes the hero to
@@ -257,9 +262,8 @@ impl SimulationWorld {
         let flag = self.mon_allowflags(mon);
         let data = self.mfndpos(mon, flag);
         if data.is_empty() && !is_unicorn(ptr) {
-            // not modelled: use_defensive, what find_defensive found (M5b)
-            let saved = self.find_defensive(mon, true);
-            return if saved { MMove::Done } else { MMove::NoMoves };
+            let saved = self.find_defensive(mon, true) && self.use_defensive(mon, events) != 0;
+            return if saved { MMove::Done } else { MMove::NoMoves }; // monmove.c:1927
         }
         if let Some(to) = self.choose_square(mon, ptr, aim, &data) {
             if let Some(stays) = self.steps_to(step, to, events) {
@@ -270,6 +274,10 @@ impl SimulationWorld {
         if is_unicorn(ptr) && self.rn2(2) != 0 && !self.tele_restrict(mon, events) {
             self.rloc(mon, RLOC_MSG, events);
             return MMove::Moved;
+        }
+        // a long worm that failed to move drops the end of its tail
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.worm_nomove(mon); // C: monmove.c m_move
         }
         self.after_step(step, MMove::Nothing, events)
     }
@@ -389,6 +397,10 @@ impl SimulationWorld {
         self.m_postmove_effect(mon);
         self.arena.actors[mon].coord = ni;
         self.msg_mon_movement(mon, step.from, events);
+        // a long worm's new segment joins the head to the tail
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.worm_move(mon); // C: monmove.c m_move
+        }
         self.maybe_unhide_at(ni, events);
         self.mon_track_add(mon, step.from);
         None
@@ -419,6 +431,8 @@ impl SimulationWorld {
         let Some(mtmp2) = self.m_at(c) else {
             return MMove::Done;
         };
+        self.attack.bhitpos = Some(c);
+        self.attack.notonhead = self.arena.actors[mtmp2].coord != c;
         let mstatus = self.mattackm(mon, mtmp2, events);
         let dead = self.arena.actors.get(mon).is_none_or(|m| m.is_dead);
         if mstatus.contains(MAttk::AGR_DIED) || dead {
@@ -429,6 +443,8 @@ impl SimulationWorld {
             let movement = &mut self.arena.actors[mtmp2].movement;
             *movement = movement.saturating_sub(NORMAL_SPEED);
             // the return attack: here mon is the defender
+            self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+            self.attack.notonhead = false;
             let mstatus = self.mattackm(mtmp2, mon, events);
             if mstatus.contains(MAttk::DEF_DIED) {
                 return MMove::Died;

@@ -604,3 +604,28 @@ fn the_order_after_a_step() {
         assert_eq!(r, mmoved);
     }
 }
+
+// C: hack.c domove_core: vision_recalc(1) (hack.c:2972) newsyms what comes
+// into view as the hero steps, and display.c display_monster sets
+// meverseen; then the monster turns invisible in its turn (muse.c use_misc)
+#[test]
+fn a_monster_seen_as_the_hero_steps_has_been_seen_when_it_vanishes() {
+    let mut w = room();
+    // behind a wall before her step, through its gap after it
+    for y in 5..=15 {
+        w.level.set_tile(at(22, y), Tile::Stone);
+    }
+    w.level.set_tile(at(22, 10), Tile::Room);
+    let gnome = spawn(&mut w, M::GNOME, at(26, 12));
+    w.arena.actors[gnome].movement = 12;
+    give(&mut w, gnome, K::POT_INVISIBILITY);
+    w.vision_recalc();
+    assert!(!w.arena.actors[gnome].mon.meverseen);
+    let east = nethacked_sim::ActionAst::Move(nethacked_types::Direction::East);
+    let events = w.step_player_action(east);
+    let said =
+        |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text.contains("drinks"));
+    assert!(events.iter().any(said), "{events:?}");
+    let m = &w.arena.actors[gnome];
+    assert!(m.mon.minvis && m.mon.meverseen);
+}

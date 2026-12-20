@@ -248,11 +248,13 @@ fn a_hungry_pet_attacks_from_afar_one_time_in_five() {
     let jackal = foe(&mut w, M::JACKAL, at(11, 8), 0, 7);
     let hungrytime = w.arena.actors[dog].mon.edog.as_ref().unwrap().hungrytime;
     let shoot = |w: &mut SimulationWorld, tape: Vec<Draw>| {
-        w.take_entered_stubs();
+        // mattackm marks the pet as moved this turn (mhitm.c:366)
+        let now = w.scheduler.turn as i64;
+        w.arena.actors[dog].mon.mlstmv = now - 1;
         w.attach_tape(tape);
         let r = w.pet_ranged_attk(dog, false, &mut Vec::new());
         assert_eq!(w.tape_left(), 0);
-        (r, w.take_entered_stubs().contains(&"mattackm"))
+        (r, w.arena.actors[dog].mon.mlstmv == now)
     };
     let hungry = |r: i64| draw("rn2", 5, r, "pet_ranged_attk dogmove.c:907");
     // hungry: moves > hungrytime + DOG_HUNGRY (300)
@@ -281,11 +283,12 @@ fn a_hungry_pet_attacks_from_afar_one_time_in_five() {
     w.scheduler.turn = hungrytime as u64;
     w.arena.actors[dog].mon.mconf = true;
     thinks(&mut w, dog, at(12, 8));
-    w.take_entered_stubs();
+    w.attack.bhitpos = None;
     w.attach_open_tape(vec![conf(1, 748), fuzz(2), conf(1, 832)]);
     assert_eq!(w.pet_ranged_attk(dog, false, &mut Vec::new()), MMove::Done);
     assert_eq!(w.tape_left(), 0);
-    assert!(w.take_entered_stubs().contains(&"mattacku"));
+    // mattacku aims at the hero's square (mhitu.c:459)
+    assert_eq!(w.attack.bhitpos, Some(w.hero_coord()));
 }
 
 // C: dogmove.c pet_ranged_attk (dogmove.c:964-965)
@@ -393,7 +396,7 @@ fn under_conflict_a_monster_fights_in_its_turn() {
     let mut released = false;
     for _ in 0..40 {
         w.arena.actors[a].movement = 12;
-        let ev = w.step_player_action(ActionAst::Wait);
+        let ev = w.step_menu_requested(ActionAst::Wait);
         if lines(&ev).iter().any(|l| l == "The jackal releases you!") {
             released = true;
             assert!(blows(&ev, a).contains(&b));
@@ -471,13 +474,17 @@ fn a_cockatrice_cannot_be_pushed_bare_handed() {
     assert_eq!(lines(&ev)[..2], said);
     assert_eq!(w.arena.actors[dwarf].hp, 0);
     assert_eq!(w.arena.actors[cock].coord, at(10, 8));
-    // a golem would become a stone golem (mon_to_stone, M5b): no swap
+    // a golem becomes a stone golem (mon_to_stone, mon.c:3748-3760): no
+    // swap; newcham draws mgender_from_permonst's rn2(10), the stone golem
+    // being of no one sex (mon.c:5269)
     let golem = foe(&mut w, M::PAPER_GOLEM, at(9, 8), 3, 20);
     let mut ev = Vec::new();
-    w.attach_tape(vec![push(2)]);
+    let gender = draw("rn2", 10, 3, "mgender_from_permonst mon.c:5269");
+    w.attach_tape(vec![push(2), gender]);
     assert_eq!(w.mdisplacem(golem, cock, false, &mut ev), MAttk::HIT);
     assert_eq!(w.arena.actors[golem].coord, at(9, 8));
-    assert!(ev.is_empty());
+    let now = ["The paper golem solidifies...", "Now it's a stone golem."];
+    assert_eq!(lines(&ev), now);
     // a pet that dies so out of the hero's sight: a peculiarly sad feeling
     for y in 5..=15 {
         w.level.set_tile(at(15, y), Tile::Stone);

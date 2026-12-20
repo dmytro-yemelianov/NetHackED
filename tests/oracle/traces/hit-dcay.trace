@@ -1,0 +1,182 @@
+# scenario: hit-dcay
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 10
+# Co: 17
+# In: 7
+# Wi: 12
+# Ch: 11
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: hit-dcay.lua
+# debug_flags: mongen=on hunger=off
+# seed: 682095520
+# now: 1797163200
+# end-St: 18
+# end-Dx: 10
+# end-Co: 17
+# end-In: 7
+# end-Wi: 12
+# end-Ch: 11
+# end-hp: 2000
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 13
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 100:98 146:148 148:149 149:146 159:162 160:159 162:160 166:169 167:172 168:171 169:170 170:167 171:168 172:166 173:178 174:186 175:184 176:175 177:181 178:195 179:193 180:174 181:196 182:191 183:177 184:182 185:187 186:173 187:183 188:190 189:176 190:188 191:185 192:180 193:179 195:198 196:189 197:192 198:197 201:204 203:205 204:207 205:211 206:209 207:203 208:201 209:208 210:206 211:210 297:306 298:308 299:298 300:316 301:314 302:319 303:320 304:297 305:312 306:311 308:303 309:318 310:301 311:313 312:300 313:299 314:310 315:302 316:304 317:321 318:315 319:305 320:309 321:317 323:342 324:339 325:357 326:328 327:352 328:323 329:337 330:332 331:355 332:334 333:351 334:345 335:327 336:361 337:353 338:343 339:335 340:329 341:359 342:360 343:333 344:324 345:331 346:362 347:356 348:346 349:348 350:341 351:349 352:358 353:340 355:347 356:338 357:363 358:344 359:325 360:330 361:326 362:350 363:336 366:385 367:366 368:397 369:381 370:367 372:392 373:376 374:398 375:391 376:390 377:406 378:373 379:405 380:368 381:384 382:383 383:377 384:402 385:389 386:393 387:379 388:378 389:372 390:399 391:401 392:394 393:375 394:382 395:387 396:369 397:380 398:386 399:374 400:370 401:400 402:403 403:388 405:395 406:396 411:416 412:428 413:434 414:420 415:423 416:418 417:435 418:431 419:413 420:426 421:411 422:433 423:419 424:417 425:412 426:421 427:424 428:437 429:430 430:415 431:422 433:429 434:427 435:414 436:425 437:436 446:443 457:440 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{7}0100{11}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 13,3 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 52 mnum=207 species=207 cham=-1 x=9 y=5 mux=0 muy=0 mhp=22 mhpmax=22 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=53 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=70 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=12 dex=10 con=17 cha=11 multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":43,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":45,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":47,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":49,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":50,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1378,"invlet":101}]
+vitals 207 born=1 died=0 flags=16
+cmd key m
+cmd key s
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=22 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=26 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 52 mux=8 muy=5
+hero moves=5 umovement=0 mon_moving=1 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=11 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=34 damn=0 damd=0
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The brown pudding bites!
+rng rn2(5)=4 @erode_armor uhitm.c:137
+rng rn2(5)=0 @erode_armor uhitm.c:137
+rng rn2(5)=2 @erode_armor uhitm.c:137
+call erode_obj - obj=47 otyp=150 type=2 ef_flags=1 ostr="small shield"
+msg Your small shield rots!
+hero pack=[{"o_id":43,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":45,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":47,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"oeroded2":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":49,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":50,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1378,"invlet":101}]
+ret erode_obj 2
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=47 @moveloop_core allmain.c:360
+rng rn2(31)=8 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+hero moves=8 ac=7 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=15 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=34 damn=0 damd=0
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The brown pudding bites!
+rng rn2(5)=4 @erode_armor uhitm.c:137
+rng rn2(5)=3 @erode_armor uhitm.c:137
+rng rn2(5)=2 @erode_armor uhitm.c:137
+call erode_obj - obj=47 otyp=150 type=2 ef_flags=1 ostr="small shield"
+msg Your small shield rots further!
+hero pack=[{"o_id":43,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":45,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":47,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"oeroded2":2,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":49,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":50,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1378,"invlet":101}]
+ret erode_obj 2
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=29 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(70)=21 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=6 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=34 damn=0 damd=0
+rng d(0,0)=0 @hitmu mhitu.c:1191
+msg The brown pudding bites!
+rng rn2(5)=1 @erode_armor uhitm.c:137
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=62 @moveloop_core allmain.c:360

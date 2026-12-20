@@ -33,15 +33,29 @@ impl SimulationWorld {
     /// [`Self::canseemon`] in a given view.
     // C: display.h _canseemon
     pub(super) fn seen_in(&self, view: &Vision, mon: &ActorRecord) -> bool {
-        // not modelled: the tail of a long worm (`worm_known`, M5b)
-        (view.cansee.contains(mon.coord) || self.see_with_infrared(view, mon))
-            && self.mon_visible(mon)
+        let seen = if mon.mon.wormno != 0 {
+            self.worm_known_in(view, mon)
+        } else {
+            view.cansee.contains(mon.coord) || self.see_with_infrared(view, mon)
+        };
+        seen && self.mon_visible(mon)
+    }
+
+    /// C `worm_known(mon)` in a given view: a square of the worm, its head's
+    /// (C's segment under the head) or its tail's, is seen.
+    // C: worm.c worm_known
+    fn worm_known_in(&self, view: &Vision, mon: &ActorRecord) -> bool {
+        let tail = self.worms.segments[usize::from(mon.mon.wormno)]
+            .iter()
+            .skip(1);
+        let mut segs = std::iter::once(&mon.coord).chain(tail);
+        segs.any(|&c| c.x != 0 && view.cansee.contains(c))
     }
 
     /// C `mon_visible(mon)`: in a place the hero sees the monster would be
     /// seen: it is not invisible to her and not hiding.
     // C: display.h _mon_visible
-    fn mon_visible(&self, mon: &ActorRecord) -> bool {
+    pub(crate) fn mon_visible(&self, mon: &ActorRecord) -> bool {
         (!mon.mon.minvis || self.see_invisible()) && !mon.mon.mundetected
     }
 
@@ -100,10 +114,14 @@ impl SimulationWorld {
         let view = self.view();
         let useemon = self.seen_in(&view, mon);
         let minvis = mon.mon.minvis;
-        // not modelled: a worm's tail (M5b); MONSEEN_WARNMON (Warn_of_mon, M7)
+        // not modelled: MONSEEN_WARNMON (Warn_of_mon, M7)
         let xray = i64::from(self.plight.xray_range.max(0)).pow(2);
         let near = dist2(mon.coord, self.hero_coord()) <= xray;
-        let in_view = view.cansee.contains(mon.coord) && view.couldsee.contains(mon.coord);
+        let in_view = if mon.mon.wormno != 0 {
+            self.worm_known_in(&view, mon)
+        } else {
+            view.cansee.contains(mon.coord) && view.couldsee.contains(mon.coord)
+        };
         let ways = [
             (in_view && self.mon_visible(mon) && !minvis, MONSEEN_NORMAL),
             (useemon && minvis, MONSEEN_SEEINVIS),

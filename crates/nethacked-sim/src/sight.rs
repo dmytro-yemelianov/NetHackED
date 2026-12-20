@@ -1,7 +1,7 @@
 //! What the hero sees and senses: the squares in view (C `viz_array`), the
 //! monsters she sees, spots and senses (display.h), and the perception the
-//! map is drawn from. How the view is computed is in [`recalc`], what blocks
-//! it in [`block`], which monsters she makes out in [`spot`].
+//! map is drawn from. How the view is computed is in `recalc`, what blocks
+//! it in `block`, which monsters she makes out in `spot`.
 
 use std::borrow::Cow;
 use std::collections::HashSet;
@@ -18,7 +18,7 @@ mod recalc;
 mod spot;
 
 pub(crate) use block::is_lightblocker_mappear;
-pub use plight::{HeroPlight, UTrapType};
+pub use plight::{HeroPlight, UEvent, UTrapType};
 pub use spot::{
     MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
     MONSEEN_XRAYVIS,

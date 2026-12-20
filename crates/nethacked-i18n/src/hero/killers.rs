@@ -44,6 +44,10 @@ fn doing_uk(head: &str) -> String {
 /// A killer name of the forms the sim builds around a name, in Ukrainian;
 /// `None` for any other. No commas: the end line makes them semicolons.
 pub(super) fn composite_uk(name: &str) -> Option<String> {
+    // C end.c done_in_by: an invisible, distorted or named monster
+    if let Some(uk) = crate::monster_lines::named_killer_uk(name) {
+        return Some(uk);
+    }
     // C dothrow.c:146, wield.c:150, invent.c:4357
     for (verb, uk) in [
         ("throwing ", "кидання"),
@@ -56,6 +60,11 @@ pub(super) fn composite_uk(name: &str) -> Option<String> {
         if let Some(inner) = inner {
             return Some(format!("{uk} голими руками: {}", object_uk(inner)));
         }
+    }
+    // C eat.c:670 eat_brains: a Rider's brain
+    if let Some(rider) = name.strip_prefix("unwisely ate the brain of ") {
+        let rider = t_monster(&rider.to_lowercase(), Locale::Uk);
+        return Some(format!("необачно з'їдений мозок: {rider}"));
     }
     // C timeout.c:1258
     if let Some(corpse) = name.strip_prefix("tripping over ") {

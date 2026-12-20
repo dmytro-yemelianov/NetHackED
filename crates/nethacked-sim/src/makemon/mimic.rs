@@ -189,13 +189,13 @@ impl SimulationWorld {
         let m = self.rndmonnum(place);
         let number = |w: &Self, m: Mndx| w.ruleset.monsters[m].id.map(|i| i32::from(i.0));
         match kind {
-            Some(K::CORPSE) if self.no_corpse(m) => {
+            Some(K::CORPSE) if self.mv_no_corpse(m) => {
                 let roles = u32::from(M::WIZARD.0 - M::ARCHEOLOGIST.0) + 1;
                 Some(self.rn1(roles, i32::from(M::ARCHEOLOGIST.0)))
             }
             // a generic egg, an empty tin
             Some(K::EGG) if self.can_be_hatched(m).is_none() => None,
-            Some(K::TIN) if self.no_corpse(m) => None,
+            Some(K::TIN) if self.mv_no_corpse(m) => None,
             _ => number(self, m),
         }
     }

@@ -10,11 +10,12 @@ use serde_json::{json, Value};
 
 use super::loader::mon_by_id;
 use super::state::Fields;
+use crate::helpless::{DynamicReason, MultiReason};
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
 
 /// The keys of a `hero` line held here (applied, written, compared).
-pub(super) const HELD: [&str; 20] = [
+pub(super) const HELD: [&str; 21] = [
     "props",
     "align",
     "role",
@@ -35,6 +36,7 @@ pub(super) const HELD: [&str; 20] = [
     "debug_mongen",
     "in_mklev",
     "verbose",
+    "multi_reason",
 ];
 
 /// C's roles: (`urole.mnum`, name, the engine's id when it has one).
@@ -164,13 +166,36 @@ fn apply_plight(w: &mut SimulationWorld, int: impl Fn(&str) -> Option<i64>) -> b
     true
 }
 
+/// The timeout of a property the engine keeps in `hero.afflictions`: C's `u.uprops[p].intrinsic & TIMEOUT`.
+fn timed_prop(w: &SimulationWorld, p: Prop) -> u32 {
+    let a = &w.hero.afflictions;
+    match p {
+        Prop::Blinded => a.transient.blinded,
+        Prop::Confusion => a.transient.confused,
+        Prop::Stunned => a.transient.stunned,
+        Prop::Halluc => a.transient.hallucinating,
+        Prop::Slimed => a
+            .sliming
+            .as_ref()
+            .map_or(0, |s| u32::from(s.turns_remaining)),
+        Prop::Stoned => a
+            .petrification
+            .as_ref()
+            .map_or(0, |s| u32::from(s.turns_remaining)),
+        _ => 0,
+    }
+}
+
 /// `props=[[prop, extrinsic, blocked, intrinsic]...]`, every property with a
 /// word that is not 0, in C's order.
 fn props_of(w: &SimulationWorld) -> Value {
     let list: Vec<Value> = Prop::ALL
         .into_iter()
         .filter_map(|p| {
-            let u = w.uprop(p);
+            let mut u = w.uprop(p);
+            // C keeps the timeout in the low bits of `intrinsic`; the engine
+            // keeps these in `hero.afflictions`
+            u.intrinsic |= timed_prop(w, p);
             let any = u.extrinsic != 0 || u.blocked != 0 || u.intrinsic != 0;
             any.then(|| json!([p as u8, u.extrinsic, u.blocked, u.intrinsic]))
         })
@@ -195,7 +220,7 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
     // not polymorphed: the form is the role's (a polymorph is M7)
     f.insert("umonster".into(), role_mnum(w).into());
     f.insert("umonnum".into(), role_mnum(w).into());
-    f.insert("usleep".into(), i64::from(w.moveloop.usleep).into());
+    f.insert("usleep".into(), (w.moveloop.usleep as i64).into());
     let steed = w.hero.mount.as_ref().map(|m| m.steed_id);
     f.insert("usteed".into(), m_id_of(w, steed).into());
     for (key, v) in plight_fields(w) {
@@ -207,7 +232,44 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
     );
     f.insert("in_mklev".into(), i64::from(w.in_mklev).into());
     f.insert("verbose".into(), 1.into());
+    // C keeps gm.multi_reason until nomul(0) or unmul clears it, past the
+    // end of the helplessness when nomul(0) set none (steal.c:550)
+    let why = w
+        .moveloop
+        .multi_reason
+        .as_ref()
+        .map_or("", MultiReason::text);
+    f.insert("multi_reason".into(), why.into());
     f
+}
+
+/// C `gm.multi_reason` from its text: one the engine names, or a
+/// `dynamic_multi_reason` (the line has no `m_id`: the engine's own stays
+/// while its text is the same).
+fn apply_multi_reason(w: &mut SimulationWorld, text: &str) {
+    use MultiReason as R;
+    let ours = w.moveloop.multi_reason.as_ref().map(MultiReason::text);
+    if text.is_empty() || ours == Some(text) {
+        w.moveloop.multi_reason = w.moveloop.multi_reason.take().filter(|_| !text.is_empty());
+        return;
+    }
+    let named = [
+        R::CheatDeath,
+        R::ToyedWithByFate,
+        R::FaintedFromHunger,
+        R::Sleeping,
+        R::Fumbling,
+        R::DressingUp,
+        R::Disrobing,
+        R::ReadingABook,
+        R::TakingOffClothes,
+        R::ParalyzedByAMonster,
+        R::FrozenByAPotion,
+        R::FrozenByATrap,
+    ];
+    let text = text.to_string();
+    let why = named.into_iter().find(|r| r.text() == text);
+    w.moveloop.multi_reason = Some(why.unwrap_or(R::Dynamic(DynamicReason { m_id: 0, text })));
 }
 
 /// Sets the properties from `props=[[prop, extrinsic, blocked, intrinsic]...]`:
@@ -221,6 +283,37 @@ fn apply_props(w: &mut SimulationWorld, list: &[Value]) {
         let words = w.hero_props.get_mut(p);
         (words.extrinsic, words.blocked, words.intrinsic) = (n(1) as u32, n(2) as u32, n(3) as u32);
     }
+    stage_timed_props(w);
+    // the lines record no u.atemp: C's ATEMP(A_DEX) is -1 while the legs are
+    // wounded and 0 else (do.c set_wounded_legs, heal_legs; attrib.c:465)
+    w.progress.atemp[crate::progress::A_DEX] = -i32::from(w.wounded_legs());
+}
+
+/// C keeps the timeout of these in the low bits of `u.uprops[p].intrinsic`;
+/// the engine reads it from `hero.afflictions` (F178): it is moved there.
+fn stage_timed_props(w: &mut SimulationWorld) {
+    use nethacked_data::props::intrinsic::TIMEOUT;
+    let a = |w: &SimulationWorld, p| w.uprop(p).intrinsic & TIMEOUT;
+    let (blind, conf, stun) = (
+        a(w, Prop::Blinded),
+        a(w, Prop::Confusion),
+        a(w, Prop::Stunned),
+    );
+    let (hallu, slime, stone) = (a(w, Prop::Halluc), a(w, Prop::Slimed), a(w, Prop::Stoned));
+    for p in [
+        Prop::Blinded,
+        Prop::Confusion,
+        Prop::Stunned,
+        Prop::Halluc,
+        Prop::Slimed,
+        Prop::Stoned,
+    ] {
+        w.hero_props.get_mut(p).intrinsic &= !TIMEOUT;
+    }
+    let t = &mut w.hero.afflictions.transient;
+    (t.blinded, t.confused, t.stunned, t.hallucinating) = (blind, conf, stun, hallu);
+    w.set_body_timer(Prop::Slimed, i64::from(slime));
+    w.set_body_timer(Prop::Stoned, i64::from(stone));
 }
 
 fn apply_role(w: &mut SimulationWorld, mnum: i64) {
@@ -270,7 +363,10 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
             .1;
     }
     if let Some(v) = int("usleep") {
-        w.moveloop.usleep = v != 0;
+        w.moveloop.usleep = v as u64;
+    }
+    if let Some(text) = f.get("multi_reason").and_then(Value::as_str) {
+        apply_multi_reason(w, text);
     }
     if let Some(v) = int("debug_mongen") {
         w.moveloop.debug_mongen = v != 0;
@@ -297,14 +393,18 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
 /// The names of the held fields that differ; `want` is the merged line.
 pub(super) fn compare_held(got: &Fields, want: &Fields) -> Vec<String> {
     let mut out = Vec::new();
-    for key in HELD.iter().filter(|k| **k != "props" && **k != "verbose") {
+    let text = |f: &Fields| {
+        f.get("multi_reason")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+    };
+    if want.contains_key("multi_reason") && text(got) != text(want) {
+        out.push("multi_reason".to_string());
+    }
+    let plain = |k: &&&str| !["props", "verbose", "multi_reason"].contains(*k);
+    for key in HELD.iter().filter(plain) {
         let Some(w) = want.get(*key).and_then(Value::as_i64) else {
             continue;
-        };
-        let w = if *key == "usleep" {
-            i64::from(w != 0)
-        } else {
-            w
         };
         if key == &"umonnum" && Some(w) != want.get("umonster").and_then(Value::as_i64) {
             continue;

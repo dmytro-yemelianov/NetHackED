@@ -138,20 +138,20 @@ pub fn ac_value(ac: i32, ac_roll: u32) -> i32 {
     }
 }
 
-/// Does a ray (monster breath) hit the hero? C `zap_hit(u.uac, 0)` (`zap.c:4705`),
-/// called from `buzz` (`zap.c:4962`):
+/// C `zap_hit(ac, type)` (`zap.c:4705`): does a zap, spell or breath strike armor class `ac`?
+/// `rn2(20)`: 0 gives `rnd(10) < ac + bonus`, else `3 - chance < AC_VALUE(ac) + bonus`.
 ///
-/// `chance = rn2(20); if (!chance) return rnd(10) < ac; ac = AC_VALUE(ac); return 3 - chance < ac;`
-///
+/// - `spell_bonus`: C's `spell_hit_bonus(type)` for a spell of the hero, else 0.
 /// - `chance`: the `rn2(20)` draw, range `0..=19`; clamped to at most 19.
 /// - `rnd10`: the `rnd(10)` draw, range `1..=10`, used only when `chance == 0`; clamped.
 /// - `ac_roll`: the `AC_VALUE` `rnd(-ac)` draw, used only when `chance != 0` and `ac < 0`.
-pub fn zap_hit(ac: i32, chance: u32, rnd10: u32, ac_roll: u32) -> bool {
+// C: zap.c zap_hit
+pub fn zap_hit(ac: i32, spell_bonus: i32, chance: u32, rnd10: u32, ac_roll: u32) -> bool {
     let chance = chance.min(19) as i32;
     if chance == 0 {
-        return (rnd10.clamp(1, 10) as i32) < ac;
+        return (rnd10.clamp(1, 10) as i32) < ac + spell_bonus;
     }
-    3 - chance < ac_value(ac, ac_roll)
+    3 - chance < ac_value(ac, ac_roll) + spell_bonus
 }
 
 /// Hit test: `mhit = tmp > dieroll` with `dieroll = rnd(20)`
@@ -519,15 +519,15 @@ mod tests {
     #[test]
     fn zap_hit_c_rule() {
         // chance 0: rnd(10) < ac
-        assert!(zap_hit(10, 0, 9, 1));
-        assert!(!zap_hit(10, 0, 10, 1));
-        assert!(!zap_hit(0, 0, 1, 1));
+        assert!(zap_hit(10, 0, 0, 9, 1));
+        assert!(!zap_hit(10, 0, 0, 10, 1));
+        assert!(!zap_hit(0, 0, 0, 1, 1));
         // chance != 0: 3 - chance < AC_VALUE(ac)
-        assert!(zap_hit(0, 4, 1, 1));
-        assert!(!zap_hit(0, 3, 1, 1));
-        assert!(zap_hit(-5, 19, 1, 5)); // -16 < -5
-        assert!(!zap_hit(-5, 2, 1, 5)); // 1 < -5 is false
-        assert!(zap_hit(-5, 9, 1, 1)); // -6 < -1
+        assert!(zap_hit(0, 0, 4, 1, 1));
+        assert!(!zap_hit(0, 0, 3, 1, 1));
+        assert!(zap_hit(-5, 0, 19, 1, 5)); // -16 < -5
+        assert!(!zap_hit(-5, 0, 2, 1, 5)); // 1 < -5 is false
+        assert!(zap_hit(-5, 0, 9, 1, 1)); // -6 < -1
         assert_eq!(ac_value(-5, 0), -1);
         assert_eq!(ac_value(-5, 99), -5);
         assert_eq!(ac_value(3, 99), 3);

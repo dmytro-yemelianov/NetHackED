@@ -87,12 +87,14 @@ impl SimulationWorld {
         };
         let (a, d) = (&self.arena.actors[magr], &self.arena.actors[mdef]);
         let diagonal = a.coord.x != d.coord.x && a.coord.y != d.coord.y;
-        // not modelled: a long worm with segments stays where it is (M5b)
+        let worm = d.mon.wormno != 0;
         let may = is_displacer(pa)
             && (!is_displacer(pd) || a.level > d.level)
             // no displacing grid bugs diagonally, nor trapped ones
             && !(diagonal && nodiag(pd))
             && !d.mon.mtrapped
+            // nor a long worm with segments
+            && (!worm || self.count_wsegs(mdef) == 0)
             // a Rider moves anything; others the same size or smaller
             && (is_rider(pa) || pa.size >= pd.size);
         if may {

@@ -1,0 +1,17 @@
+; engulf-eye: the hero hits a floating eye (passive AD_PLYS), then again with a blindfold on
+@want ^call passive
+@state
+@calls passive
+@cap 400
+@timeout 60
+setup
+monset floating_eye hp 300
+monset floating_eye hpmax 300
+probe
+log on
+repeat 6 keys Fl
+key P
+yn $
+repeat 6 keys Fl
+log off
+probe

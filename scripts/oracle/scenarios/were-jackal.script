@@ -1,0 +1,14 @@
+; were-jackal: a werejackal near the hero for 300 turns: it changes form and summons
+@want ^call were_summon
+@state
+@calls were_change new_were were_summon summonmu
+@cap 1000
+@timeout 240
+@retry 40
+@now 2026-12-13T23:00
+setup
+probe
+log on
+repeat 60 keys ms
+log off
+probe

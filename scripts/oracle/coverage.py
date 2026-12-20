@@ -5,7 +5,7 @@ usage: coverage.py <lcov> <out.tsv>   (coverage.sh makes the lcov file)
 
 The lcov file is of the patched copy of the C tree; its lines are mapped to the real tree
 (the tree of scripts/nhversion.py) by a diff of each file against the patched one, and the functions come from
-the **Ports** lines of the monster plan, as scripts/plan/engine_map.py reads them, with their
+the **Ports** lines of the monster plan (M5a) and the attack plan (M5b), as scripts/plan/engine_map.py reads them, with their
 line ranges from data/<version>/logic-index.json.
 """
 import difflib
@@ -21,7 +21,9 @@ sys.path.insert(0, str(ROOT / "scripts" / "extract"))
 import engine_map  # noqa: E402
 import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 
-PLAN = ROOT / "docs/superpowers/plans/2026-12-13-m5a-monsters.md"
+# the monster plan (M5a) and the attack plan (M5b, O8): each card's functions, by card id
+PLANS = [ROOT / "docs/superpowers/plans/2026-12-13-m5a-monsters.md",
+         ROOT / "docs/superpowers/plans/2026-12-19-m5b-attacks.md"]
 INDEX = nhv.data_dir(ROOT) / "logic-index.json"
 REAL = nhv.tree(ROOT)
 
@@ -30,10 +32,17 @@ def cards():
     """[(task id, [record])]: the functions of each task's **Ports** line, resolved in the index or
     in the C source by engine_map's CTree, with their `file`, `line` and `end`."""
     em = engine_map.EngineMap(ROOT, None)
-    text = PLAN.read_text()
+    out = []
+    for plan in PLANS:
+        out += plan_cards(em, plan)
+    return out
+
+
+def plan_cards(em, plan):
+    text = plan.read_text()
     out = []
     for m in re.finditer(r"^#{2,4} Task (\w+)\b", text, re.M):
-        names = engine_map.card_functions(PLAN, m.group(1), set(em.c.by_name), em.c.resolved)
+        names = engine_map.card_functions(plan, m.group(1), set(em.c.by_name), em.c.resolved)
         recs, seen = [], set()
         for n in names:
             for r in em.c.resolve(n):

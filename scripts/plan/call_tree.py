@@ -1,0 +1,808 @@
+#!/usr/bin/env python3
+"""The C call tree against the engine: the ports, the calls each port leaves out, and an owner for every unported function.
+
+  (no flag)        write docs/parity/call-tree.md
+  --plan P         the tree of plan P: for each card, its **Ports**, the calls their Rust leaves out,
+                   and every unported function they reach, transitively, with its owner
+  --check          with --plan: exit 1 when a function the plan's ports reach has no owner;
+                   without: exit 1 when docs/parity/call-tree.md is stale
+  --json           print the data instead
+
+Inputs: data/<version>/call-graph.json (scripts/extract/c_calls.py: every C function, calls, callbacks,
+dispatch tables, from clang's AST), every fn of crates/ from syn (tools/rust-calls), the plan's cards,
+scripts/plan/c_file_milestones.toml.
+
+A C function is *ported* when a non-test Rust fn cites it in a comment of its own (`// C: file.c func`,
+`file.c:123` inside the function's lines) that is not a `not modelled` / `not ported` marker. A Rust fn
+*makes* a C call when it, or an untagged helper it calls (up to four calls deep), calls a fn that cites
+the callee. A marker in the port that names the callee excuses the call. An unported function's owner,
+in order: a marker naming it with an owner (M5c to M8, an F/T/GR row, a card); a card of the plan that
+names it; the milestone of its file. A file of a shipped milestone owns nothing: such a function is
+unrouted.
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from collections import defaultdict, deque
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "extract"))
+sys.path.insert(0, str(ROOT / "scripts" / "plan"))
+import c_logic as cl  # noqa: E402
+
+GRAPH = cl.nhv.data_dir(ROOT) / "call-graph.json"
+MILESTONES = ROOT / "scripts" / "plan" / "c_file_milestones.toml"
+PAGE = ROOT / "docs" / "parity" / "call-tree.md"
+TOOL = ROOT / "tools" / "rust-calls"
+TOOL_BIN = ROOT / "target" / "rust-calls" / "release" / "rust-calls"
+DEPTH = 4
+
+# C's error paths: a bug's report, never a game's play. Through them every function that might
+# fail looked as if it drew or printed (`an` -> `panic` -> ... -> `wipeout_text`'s rn2).
+ERROR_PATHS = {"panic", "impossible", "NH_abort", "nh_terminate", "raw_printf", "vraw_printf", "paniclog",
+               "nhassert_failed", "NH_panictrace_libc", "NH_panictrace_gdb", "sanity_check", "config_error_add"}
+# calls whose callee draws only on a branch the caller never takes: erode_obj_text seeds
+# wipeout_text with o_id ^ ubirthday (read.c:94), and a seed draws nothing (engrave.c:133)
+SEEDED = {("erode_obj_text", "wipeout_text")}
+LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS) | ERROR_PATHS  # how C draws, prints and asks: the engine has its own
+MARKER_RE = re.compile(r"not (?:modell?ed|ported)", re.I)
+OWNER_RE = re.compile(r"\b(M5b card [A-Z]+\d+|card [A-Z]+\d+|M5c|M6|M7|M8|F\d+|T\d+|GR\d+-\d+|[A-Z]\d+)\b")
+TAG_LIST = re.compile(r"(?:,\s*|\s+and\s+)([A-Za-z_]\w*)")  # the next name of a tag's list
+PART_RE = re.compile(r"\bC:\s*part of\b(.*)")  # `// C: part of `x_monnam` (do_name.c)`: no port, a share of one
+CITE_DOC = re.compile(r"\bC:?[ \t]+`([A-Za-z_]\w*)")  # C `savelife(how)` (end.c)
+# The frontends and the save format cite C too, but port none of its mechanics: no fn of theirs is a port or a
+# hop. The i18n crate is not one of them: the engine calls it, and C's text builders (`x_monnam`, `YMonnam`,
+# `mon_nam`) are ported there (MESSAGES).
+NOT_PORTS = ("nethacked-tui/", "nethacked-wasm/", "nethacked-py/", "nethacked-agent/",
+             "nethacked-persistence/")
+GENERIC = {"new", "get", "set", "init", "run", "main", "done", "reset", "update", "clear", "find", "next", "add",
+           "remove", "insert", "push", "pop", "len", "is_empty", "contains", "default", "from", "into", "fmt"}
+# A fn of the message crate ports a C text builder (returns `char *`); a tag of it that names any other C
+# function names the function whose lines it renders: a share of it (`part of`), never its port
+# (2026-12-20: `dismount_steed`'s message made the steed's logic look ported).
+MESSAGES = ("nethacked-i18n/",)
+IDENT_RE = re.compile(r"`([A-Za-z_]\w*)|\b([a-z]\w*_\w+)\b|\b([a-z_]\w*)\s*\(")
+
+
+# ---------------------------------------------------------------- C
+
+STOP = {"mtmp", "mdat", "mattk", "magr", "mdef", "youmonst", "data", "ptr", "NULL", "TRUE", "FALSE", "return",
+        "else", "sizeof", "char", "int", "boolean", "obj", "otmp", "while", "for", "switch", "case", "break",
+        "struct", "const", "void", "long", "unsigned", "static", "mon", "monst", "flags", "context", "svc", "gy",
+        "gm", "gc", "gs", "gl", "gn", "ga", "gb", "gd", "ge", "gf", "gg", "gh", "gi", "gk", "go", "gp", "gq", "gr",
+        "gt", "gv", "gw", "gx", "gz", "svb", "svd", "svl", "svm", "svn", "svp", "svq", "svs", "svt", "svu", "svx"}
+TOKEN_RE = re.compile(r"\b(?:u\.[a-z_]\w*(?:\.[a-z_]\w*)?|[A-Za-z_]\w{3,})\b")
+
+
+class C:
+    def __init__(self, graph, src):
+        self.funcs = graph["functions"]
+        self.by_key = {(f["file"], f["name"]): f for f in self.funcs}
+        self.by_name = defaultdict(list)
+        for f in self.funcs:
+            self.by_name[f["name"]].append(f)
+        self.by_file = defaultdict(list)
+        for f in self.funcs:
+            self.by_file[f["file"]].append(f)
+        self.tables = graph["tables"]
+        self.src = Path(src)
+        self._table_users = None
+
+    def resolve(self, name, from_file):
+        cands = self.by_name.get(name, [])
+        same = [f for f in cands if f["file"] == from_file]
+        if same:
+            return same
+        glob = [f for f in cands if not f["static"]]
+        return glob or cands
+
+    def at_line(self, file, line):
+        for f in self.by_file.get(file, []):
+            if f["line"] <= line <= f["end"]:
+                return f
+        return None
+
+    def lines(self, file):
+        if not hasattr(self, "_lines"):
+            self._lines = {}
+        if file not in self._lines:
+            p = self.src / "src" / file
+            self._lines[file] = p.read_text(errors="replace").split("\n") if p.exists() else []
+        return self._lines[file]
+
+    def guards(self, k, line):
+        """The words of the conditions that enclose the C line `line` of function `k`: `if`, `else if`, `case`,
+        loop headers, and a brace-less `if` just above."""
+        f = self.by_key[k]
+        L = self.lines(f["file"])
+        heads, depth = [], 0
+        # the function's own opening brace: its head is the signature, no guard
+        own = next((n for n in range(f["line"], f["end"] + 1) if "{" in re.sub(r"/\*.*?\*/|//.*$", "", L[n - 1])), None)
+        i = line - 1
+        prev = L[i - 1] if 0 < i <= len(L) else ""
+        # a brace-less guard: the statement just above ends in `)` and starts with if / else if / for / while
+        j = i  # 1-based number of the line directly above the call
+        while j >= f["line"] and j > 0 and L[j - 1].strip() == "":
+            j -= 1
+        if j > 0 and re.match(r"\s*(\}?\s*else\s+)?(if|for|while)\b", L[j - 1]) and not L[j - 1].rstrip().endswith((";", "{")):
+            heads.append(L[j - 1])
+        for n in range(line - 1, f["line"] - 1, -1):
+            t = re.sub(r"/\*.*?\*/|//.*$|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])'", "", L[n - 1])
+            if re.match(r"\s*case\b|\s*default\s*:", t) and depth == 0:
+                heads.append(t)
+            for ch in reversed(t):
+                if ch == "}":
+                    depth += 1
+                elif ch == "{":
+                    if depth == 0 and n == own:
+                        pass
+                    elif depth == 0:
+                        h = [t]
+                        m = n
+                        while not re.search(r"\b(if|for|while|switch|else|do)\b", " ".join(h)) and m > f["line"] and len(h) < 4:
+                            m -= 1
+                            h.insert(0, L[m - 1])
+                        heads.append(" ".join(h))
+                    else:
+                        depth -= 1
+            depth = max(depth, -1) if False else depth
+        # the innermost two guards that say something: an outer `if (!u.uswallow)` excuses nothing by itself
+        words, used = set(), 0
+        for h in heads:
+            ws = {w for w in TOKEN_RE.findall(h)
+                  if w != f["name"] and w not in STOP
+                  and (w.startswith("u.") or "_" in w or w[0].isupper())}
+            if ws:
+                words |= ws
+                used += 1
+                if used == 2:
+                    break
+        return words
+
+    def table_users(self):
+        """function key -> the functions of the dispatch tables its body names."""
+        if self._table_users is None:
+            self._table_users = defaultdict(set)
+            texts = {}
+            for t in self.tables:
+                pat = re.compile(rf"\b{re.escape(t['var'])}\b")
+                for f in self.funcs:
+                    if f["file"] not in texts:
+                        p = self.src / "src" / f["file"]
+                        texts[f["file"]] = p.read_text(errors="replace").split("\n") if p.exists() else []
+                    body = "\n".join(texts[f["file"]][f["line"] - 1:f["end"]])
+                    if pat.search(body):
+                        for n in t["funcs"]:
+                            for g in self.resolve(n, t["file"]):
+                                self._table_users[(f["file"], f["name"])].add((g["file"], g["name"]))
+        return self._table_users
+
+    def text(self, k):
+        """A text builder (returns `char *`): the engine composes its text through its own messages."""
+        return "char *" in self.by_key[k].get("ret", "")
+
+    def observable(self, k):
+        """Does `k`, or anything it calls, draw, print or ask? A call left out then shows in a trace."""
+        _memo = self.__dict__.setdefault("_obs_memo", {})
+        if k in _memo:
+            return _memo[k]
+        _memo[k] = False  # a cycle counts as silent until shown otherwise
+        f = self.by_key[k]
+        res = bool(f["rng"] or f["msg"] or f["prompts"])
+        if not res:
+            for n in f["calls"] + f["refs"]:
+                if n in LEAVES or (f["name"], n) in SEEDED:
+                    continue
+                if any(self.observable((g["file"], g["name"])) for g in self.resolve(n, f["file"])):
+                    res = True
+                    break
+        _memo[k] = res
+        return res
+
+    def draws(self, k):
+        """Does `k`, or anything it calls, draw from the core random numbers (not the display's)?"""
+        _memo = self.__dict__.setdefault("_draws_memo", {})
+        if k in _memo:
+            return _memo[k]
+        _memo[k] = False
+        f = self.by_key[k]
+        res = bool(f["rng"])
+        if not res:
+            for n in f["calls"] + f["refs"]:
+                if n in LEAVES or (f["name"], n) in SEEDED:
+                    continue
+                if any(self.draws((g["file"], g["name"])) for g in self.resolve(n, f["file"])):
+                    res = True
+                    break
+        _memo[k] = res
+        return res
+
+    def edges(self, f):
+        """-> [(callee key, how)] with how in call, callback, table."""
+        out = []
+        for how, names in (("call", f["calls"]), ("callback", f["refs"])):
+            for n in names:
+                if n in LEAVES:
+                    continue
+                for g in self.resolve(n, f["file"]):
+                    # the engine composes text through its own messages; a text builder that draws
+                    # (`rnd_hallublast`, `x_monnam` hallucinating) is still a call a trace sees
+                    if self.text((g["file"], g["name"])) and not self.draws((g["file"], g["name"])):
+                        continue
+                    out.append(((g["file"], g["name"]), how))
+        for k in sorted(self.table_users().get((f["file"], f["name"]), ())):
+            out.append((k, "table"))
+        return out
+
+
+# ---------------------------------------------------------------- Rust
+
+def rust_fns(crates):
+    files = [str(p) for p, _ in cl.rust_files(crates)]
+    srcs = sorted(TOOL.rglob("*.rs")) + [TOOL / "Cargo.toml"]
+    if not TOOL_BIN.exists() or any(s.stat().st_mtime > TOOL_BIN.stat().st_mtime for s in srcs):
+        subprocess.run(["cargo", "build", "--release", "--quiet", "--manifest-path", str(TOOL / "Cargo.toml"),
+                        "--target-dir", str(ROOT / "target" / "rust-calls")], check=True)
+    p = subprocess.run([str(TOOL_BIN), str(crates)] + files, capture_output=True, text=True)
+    if p.returncode != 0:
+        raise SystemExit(f"rust-calls failed:\n{p.stderr[-2000:]}")
+    return [json.loads(l) for l in p.stdout.splitlines() if l.strip()]
+
+
+def comment_blocks(lines, lo, hi):
+    """Contiguous `//` runs in lines[lo..hi] (1-based, inclusive): -> [(first line, text)]."""
+    out, cur, first, was_doc = [], [], None, False
+    for i in range(lo, hi + 1):
+        s = lines[i - 1].strip() if 0 < i <= len(lines) else ""
+        j = s.find("//")
+        if j >= 0:
+            doc = s.startswith(("///", "//!"))
+            if cur and doc != was_doc:  # a doc comment and the `//` comment below it are two blocks
+                out.append((first, " ".join(cur)))
+                cur = []
+            was_doc = doc
+            body = s[j + 2:].lstrip("/!").strip()
+            if body.startswith("C:") and cur:  # a `// C:` tag line is a block of its own (Q3: a marker
+                out.append((first, " ".join(cur)))  # beside it made the tag a marker)
+                cur = []
+            if not cur:
+                first = i
+            cur.append(body)
+            if j > 0 or body.startswith("C:"):  # code then a trailing comment, or a tag: a block of its own
+                out.append((first, " ".join(cur)))
+                cur = []
+        elif cur:
+            out.append((first, " ".join(cur)))
+            cur = []
+    if cur:
+        out.append((first, " ".join(cur)))
+    return out
+
+
+class Rust:
+    def __init__(self, fns, crates, c):
+        self._c = c
+        self.fns = fns
+        self.by_name = defaultdict(list)
+        self.tags = defaultdict(set)      # rust fn index -> C keys it ports
+        self.ports = defaultdict(set)     # C key -> rust fn indices (non-test)
+        self.parts = defaultdict(set)     # C key -> rust fn indices tagged `part of` it: they reach it, port nothing
+        self.tests = defaultdict(set)     # C key -> test fn indices
+        self.markers = defaultdict(list)  # C key -> [(rust fn index or None, owner or None, rel:line)]
+        self.marked_in = defaultdict(set)  # rust fn index -> C names its markers name
+        self.marked_by = defaultdict(lambda: defaultdict(set))  # rust fn index -> C name -> owners (None: none)
+        self.marker_texts = defaultdict(list)  # rust fn index -> [(marker text, its owner or None)]
+        texts = {}
+        by_file = defaultdict(list)
+        for i, f in enumerate(fns):
+            by_file[f["file"]].append(i)
+        known = set(c.by_name)
+        for rel, idx in by_file.items():
+            lines = (Path(crates) / rel).read_text(errors="replace").split("\n")
+            texts[rel] = lines
+            parts = rel.split("/")
+            # a test item is what rust-calls flags (its own cfg span); the file decides only under tests/, or a
+            # `*_tests.rs` outside src/
+            in_tests = "tests" in parts[:-1] or ("src" not in parts and re.search(r"(^|_)tests\.rs$", parts[-1]) is not None)
+            text_only = rel.startswith(NOT_PORTS)
+            for i in idx:
+                f = fns[i]
+                test = f["test"] or in_tests
+                f["test"] = test
+                f["text"] = text_only
+                lo = f["start"]
+                while lo > 1 and lines[lo - 2].strip().startswith(("//", "#[")):
+                    lo -= 1
+                for first, text in comment_blocks(lines, lo, f["end"]):
+                    keys = set()
+                    for m in cl.CITE_NAME.finditer(text):
+                        if (m.group(1), m.group(2)) in c.by_key:
+                            keys.add((m.group(1), m.group(2)))
+                        # a tag that names several functions of the file: `// C: vision.c right_side, left_side`
+                        pos = m.end()
+                        while (more := TAG_LIST.match(text, pos)):
+                            pos = more.end()
+                            if (m.group(1), more.group(1)) in c.by_key:
+                                keys.add((m.group(1), more.group(1)))
+                    for m in cl.CITE_LINE.finditer(text):
+                        g = c.at_line(m.group(1), int(m.group(2)))
+                        if g:
+                            keys.add((g["file"], g["name"]))
+                    files = set(re.findall(r"([A-Za-z0-9_]+\.c)\b", text))
+                    for m in CITE_DOC.finditer(text):
+                        cands = c.by_name.get(m.group(1), [])
+                        pick = [g for g in cands if g["file"] in files] or [g for g in cands if not g["static"]] or cands
+                        keys |= {(g["file"], g["name"]) for g in pick}
+                    pm = PART_RE.search(text)
+                    if pm and not MARKER_RE.search(text):
+                        if not test and not text_only:
+                            hint = set(re.findall(r"([A-Za-z0-9_]+\.c)\b", pm.group(1)))
+                            for n in re.findall(r"`([A-Za-z_]\w*)", pm.group(1)):
+                                cands = c.by_name.get(n, [])
+                                pick = [g for g in cands if g["file"] in hint] or [g for g in cands if not g["static"]] or cands
+                                for g in pick:
+                                    self.parts[(g["file"], g["name"])].add(i)
+                        continue
+                    if MARKER_RE.search(text):
+                        own = OWNER_RE.search(text)
+                        self.marker_texts[i].append((text, own.group(1) if own else None))
+                        names = {k[1] for k in keys}
+                        for m in IDENT_RE.finditer(text):
+                            n = next(x for x in m.groups() if x)
+                            if n in known:
+                                names.add(n)
+                        for n in names:
+                            self.marked_in[i].add(n)
+                            self.marked_by[i][n].add(own.group(1) if own else None)
+                            for g in c.by_name.get(n, []):
+                                self.markers[(g["file"], g["name"])].append(
+                                    (i, own.group(1) if own else None, f"{rel}:{first}"))
+                    else:
+                        for k in keys:
+                            self.add_tag(i, k)
+                if not test and not text_only and f["name"] in c.by_name and f["name"] not in GENERIC:
+                    cands = c.by_name[f["name"]]
+                    for g in [g for g in cands if not g["static"]] or cands:
+                        self.add_tag(i, (g["file"], g["name"]))
+        for i, f in enumerate(fns):  # the hops of reaches(): ports and helpers, no test and no frontend fn
+            if not f["test"] and not f["text"]:
+                self.by_name[f["name"]].append(i)
+        self.tagged = {i for i in self.tags if not fns[i]["test"] and not fns[i]["text"]}
+
+    def add_tag(self, i, k):
+        f = self.fns[i]
+        if f["file"].startswith(MESSAGES) and not f["test"] and k in self._c.by_key and not self._c.text(k):
+            self.parts[k].add(i)  # a message: a share of the C function whose lines it renders (MESSAGES)
+            return
+        self.tags[i].add(k)
+        if f["test"]:
+            self.tests[k].add(i)
+        elif not f["text"]:
+            self.ports[k].add(i)
+
+    def reaches(self, starts, targets):
+        """Does a fn of `starts` reach a fn of `targets`, through untagged helpers, within DEPTH calls?"""
+        seen, q = set(starts), deque((s, 0) for s in starts)
+        while q:
+            i, d = q.popleft()
+            if d >= DEPTH:
+                continue
+            for n in self.fns[i]["calls"]:
+                for j in self.by_name.get(n, ()):
+                    if j in targets:
+                        return True
+                    if j in seen:
+                        continue
+                    seen.add(j)
+                    if j not in self.tagged:  # a helper: look inside; a port of another C function: stop
+                        q.append((j, d + 1))
+        return False
+
+
+# ---------------------------------------------------------------- the tree
+
+def plan_cards(plan):
+    """-> (card -> ports names, name -> first card that names it backticked)."""
+    import engine_map
+    text = Path(plan).read_text()
+    heads = list(re.finditer(r"^### Task ([A-Z]+\d+)\b.*$", text, re.M))
+    ports, named = {}, {}
+    for h, nxt in zip(heads, heads[1:] + [None]):
+        card = h.group(1)
+        sec = text[h.end():nxt.start() if nxt else len(text)]
+        sec = sec[:m.start()] if (m := re.search(r"^#{1,2} ", sec, re.M)) else sec
+        pl = engine_map.ports_lines(sec)
+        if pl:
+            ports[card] = engine_map.ports_names(pl, lambda w: True)
+        for n in re.findall(r"`([A-Za-z_]\w*)", sec):
+            named.setdefault(n, card)
+    return ports, named
+
+
+LATER_OWNERS = ("M5c", "M6", "M7", "M8", "interface")
+FINDINGS = ROOT / "docs" / "findings.md"
+_STATUS = {}
+
+
+def finding_status():
+    """docs/findings.md: row id -> its Status cell (the last one)."""
+    if not _STATUS and FINDINGS.exists():
+        for line in FINDINGS.read_text().splitlines():
+            m = re.match(r"\| ((?:F|T)\d+|GR\d+-\d+) \|", line)
+            if m:
+                _STATUS[m.group(1)] = line.rstrip().rstrip("|").rsplit("|", 1)[-1].strip()
+    return _STATUS
+
+
+class Tree:
+    def __init__(self, c, rust, milestones, plan=None, plan_label="M5b"):
+        self.c, self.r = c, rust
+        self.ms, self.fn_owners = milestones["files"], milestones.get("functions", {})
+        self.via_guard = {}  # unported function -> the owner of the marker on the branch that calls it
+        self.plan_label = plan_label
+        self.card_ports, self.named = plan_cards(plan) if plan else ({}, {})
+
+    def status(self, k):
+        if self.r.ports.get(k):
+            return "ported"
+        return "unported"
+
+    def owner(self, k):
+        fo = self.fn_owners.get(f"{k[0]} {k[1]}")
+        if fo:
+            return "interface" if fo == "ui" else fo
+        for _, own, _ in self.r.markers.get(k, ()):
+            if own:
+                o = self.norm_owner(own)
+                if o.startswith(self.plan_label) or self.live(o):
+                    return o  # a closed card's or a fixed row's marker owns nothing
+        if k[1] in self.named:
+            return f"{self.plan_label} card {self.named[k[1]]}"
+        if k in self.via_guard:
+            return self.via_guard[k]
+        m = self.ms.get(k[0])
+        if m in ("ui",):
+            return "interface"
+        if m and m != "done":
+            return m
+        if self.r.markers.get(k):
+            return None  # a marker without owner
+        return None
+
+    def norm_owner(self, own):
+        if own in ("M5c", "M6", "M7", "M8") or re.fullmatch(r"(F|T)\d+|GR\d+-\d+", own):
+            return own
+        if own.startswith(self.plan_label):
+            return own
+        card = own.split()[-1]
+        return f"{self.plan_label} card {card}" if card in self.card_ports or card in self.named.values() else own
+
+    def live(self, own):
+        """Whether a marker's owner still owns what it names: a later milestone, or a finding row whose
+        status names one. A card of the plan, a closed milestone or card (`M3`, `V1`), a fixed row or no
+        owner does not: a call such a marker names counts as missing (2026-12-20: `abuse_dog`,
+        `erode_armor`, `monkilled` and `rnd_hallublast` were ported, and markers owned by finished cards
+        still excused their calls)."""
+        if not own:
+            return False
+        own = self.norm_owner(own)
+        if own in LATER_OWNERS:
+            return True
+        if re.fullmatch(r"(F|T)\d+|GR\d+-\d+", own):
+            st = finding_status().get(own, "")
+            return re.match(r"(open|later)\b[^|]*\b(M5c|M6|M7|M8)\b", st) is not None
+        return False
+
+    def guard_marker(self, k, g):
+        """A marker of `k`'s port that names the condition every call of `g` in `k` sits under: -> its owner
+        ("" when it has none), or None when some call is not under a marked condition."""
+        starts = self.r.ports.get(k, set())
+        marks = [m for i in starts for m in self.r.marker_texts[i]]
+        sites = self.c.by_key[k].get("sites", {}).get(g[1], [])
+        if not marks or not sites:
+            return None
+        owners = []
+        for at in sites:
+            words = self.c.guards(k, at)
+            hit = [own for t, own in marks if any(re.search(rf"(?<![\w.]){re.escape(w)}\b", t) for w in words)]
+            if not hit:
+                return None
+            owners.append(next((o for o in hit if o), ""))
+        return next((o for o in owners if o), "")
+
+    def text_below(self, g):
+        """The text builders `g` calls, through text builders only."""
+        _memo = self.__dict__.setdefault("_text_memo", {})
+        if g not in _memo:
+            seen, q = set(), [g]
+            while q:
+                x = q.pop()
+                for n in self.c.by_key[x]["calls"]:
+                    for h in self.c.resolve(n, x[0]):
+                        hk = (h["file"], h["name"])
+                        if hk not in seen and self.c.text(hk):
+                            seen.add(hk)
+                            q.append(hk)
+            _memo[g] = seen
+        return _memo[g]
+
+    def missing_calls(self, k):
+        """The C calls of ported `k` that its Rust does not make: -> [(callee key, how, excused by marker)]."""
+        f = self.c.by_key[k]
+        starts = self.r.ports.get(k, set())
+        out = []
+        for g, how in self.c.edges(f):
+            if g == k or g[0] in ("pline.c",) or self.ms.get(g[0]) == "ui":
+                continue
+            targets = self.r.ports.get(g)
+            if not targets:
+                continue  # unported: the closure lists it
+            targets = set(targets) | self.r.parts.get(g, set())  # a fn tagged `part of` g makes the call too
+            if self.c.text(g):
+                # the engine builds a name or a phrase its own way: `Monnam` is made when its
+                # Rust reaches the port of `x_monnam`, which `Monnam` comes down to
+                targets = set(targets)
+                for h in self.text_below(g):
+                    targets |= self.r.ports.get(h, set()) | self.r.parts.get(h, set())
+            if starts & targets or self.r.reaches(starts, targets):
+                continue
+            excused = any(self.live(o) for i in starts for o in self.r.marked_by[i].get(g[1], ())) \
+                or self.live(self.guard_marker(k, g))
+            out.append((g, how, excused, self.c.observable(g)))
+        return out
+
+    def open_calls(self):
+        """The observable calls the ported roots of the plan's cards miss and no live owner excuses:
+        -> [(card, root key, callee key, how)]."""
+        out = []
+        for card, keys in sorted(self.plan_tree().items()):
+            for k in sorted(keys):
+                if self.status(k) != "ported":
+                    continue
+                for g, how, excused, obs in self.missing_calls(k):
+                    if obs and not excused:
+                        out.append((card, k, g, how))
+        return out
+
+    def closure(self, roots, stop_later=True):
+        """Every unported function reachable from `roots` through unported ones: key -> (depth, parent, how)."""
+        seen = {}
+        q = deque()
+        for k in sorted(roots):
+            for g, how in self.c.edges(self.c.by_key[k]):
+                q.append((g, k, how, 1))
+        while q:
+            g, par, how, d = q.popleft()
+            if g in seen or g in roots or self.status(g) == "ported":
+                continue
+            if g[0] == "pline.c" or self.ms.get(g[0]) == "ui":
+                continue
+            seen[g] = (d, par, how)
+            if self.owner(g) is None and g not in self.via_guard:
+                gm = self.guard_marker(par, g)
+                if gm:
+                    self.via_guard[g] = self.norm_owner(gm)
+            own = self.owner(g)
+            if stop_later and own is not None and not own.startswith(self.plan_label):
+                continue  # a later milestone owns it, and the calls under it
+            for h, how2 in self.c.edges(self.c.by_key[g]):
+                q.append((h, g, how2, d + 1))
+        return seen
+
+    def plan_tree(self):
+        out = {}
+        for card, names in self.card_ports.items():
+            keys = set()
+            for n in names:
+                keys |= {(f["file"], f["name"]) for f in self.c.by_name.get(n, [])}
+            out[card] = keys
+        return out
+
+
+def fmt_call(g, how, obs):
+    s = f"`{g[1]}`" + ("" if how == "call" else f" ({how})")
+    return s if obs else f"*{s}*"
+
+
+def lines_of(f):
+    return f["end"] - f["line"] + 1
+
+
+def mech(f):
+    return bool(f["rng"] or f["msg"] or f["prompts"])
+
+
+def build(plan=None, crates=ROOT / "crates", src=None):
+    graph = json.loads(GRAPH.read_text())
+    c = C(graph, src or cl.nhv.tree(ROOT))
+    rust = Rust(rust_fns(crates), crates, c)
+    ms = tomllib.loads(MILESTONES.read_text())
+    return Tree(c, rust, ms, plan)
+
+
+def summary(t):
+    c = t.c
+    tot = defaultdict(lambda: [0, 0])
+    for f in c.funcs:
+        k = (f["file"], f["name"])
+        m = t.ms.get(f["file"], "?")
+        st = t.status(k)
+        tot[(m, st)][0] += 1
+        tot[(m, st)][1] += lines_of(f)
+    return tot
+
+
+def render_page(t):
+    c = t.c
+    out = ["# The C call tree against the engine", "",
+           "Generated by `scripts/plan/call_tree.py` from `data/nethack-5.0/call-graph.json` (clang), the engine's fns "
+           "(syn, `tools/rust-calls`) and `scripts/plan/c_file_milestones.toml`; do not edit.", "",
+           "A C function is ported when a non-test Rust fn cites it outside a `not modelled` marker. A missing call is "
+           "a call of a ported C function to another ported one that its Rust does not make (directly or through "
+           "untagged helpers). Unported functions are counted by the milestone of their file.", ""]
+    ported = [f for f in c.funcs if t.status((f["file"], f["name"])) == "ported"]
+    out += ["## Totals", "",
+            "Missing calls: observable (the callee or what it calls draws, prints or asks, so a trace shows it) / silent.", "",
+            "| Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |",
+            "|---|---:|---:|---:|---:|---:|---:|"]
+    rows = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
+    gaps_all = []
+    for f in c.funcs:
+        k = (f["file"], f["name"])
+        m = t.ms.get(f["file"], "?")
+        r = rows[m]
+        r[0] += 1
+        if t.status(k) == "ported":
+            r[1] += 1
+            miss = [g for g in t.missing_calls(k) if not g[2]]
+            r[4] += sum(1 for g in miss if g[3])
+            r[5] += sum(1 for g in miss if not g[3])
+            gaps_all += [(k, g) for g in miss]
+        else:
+            r[2] += 1
+            r[3] += lines_of(f)
+    order = ["done", "M5b", "M5c", "M6", "M7", "M8", "ui"]
+    for m in order + sorted(set(rows) - set(order)):
+        if m in rows:
+            r = rows[m]
+            out.append(f"| {m} | {r[0]} | {r[1]} | {r[2]} | {r[3]:,} | {r[4]} | {r[5]} |")
+    a = [sum(rows[m][i] for m in rows) for i in range(6)]
+    out += [f"| **all** | {a[0]} | {a[1]} | {a[2]} | {a[3]:,} | {a[4]} | {a[5]} |", ""]
+    if t.card_ports:
+        out += render_plan(t)
+    out += ["## Missing calls of every port, by file", "", "Silent calls are in italics.", "",
+            "| Port | Calls, missing in its Rust |", "|---|---|"]
+    by_port = defaultdict(list)
+    for k, (g, how, _, obs) in gaps_all:
+        by_port[k].append(fmt_call(g, how, obs))
+    for k in sorted(by_port):
+        out.append(f"| {k[0]} `{k[1]}` | {', '.join(sorted(by_port[k]))} |")
+    out.append("")
+    return "\n".join(out)
+
+
+def render_plan(t):
+    c = t.c
+    pt = t.plan_tree()
+    roots = set().union(*pt.values()) if pt else set()
+    clo = t.closure(roots)
+    out = [f"## The plan's tree ({t.plan_label})", ""]
+    n_ported = sum(1 for k in roots if t.status(k) == "ported")
+    miss = {k: [g for g in t.missing_calls(k) if not g[2]] for k in roots if t.status(k) == "ported"}
+    unrouted = {g: v for g, v in clo.items() if t.owner(g) is None}
+    obs = sum(1 for v in miss.values() for g in v if g[3])
+    out += [f"{len(roots)} functions on the cards' **Ports** lines, {n_ported} ported; "
+            f"{sum(len(v) for v in miss.values())} calls their Rust does not make and no marker excuses "
+            f"({obs} observable, the rest silent; silent ones in italics); "
+            f"{len(clo)} unported functions they reach ({sum(lines_of(c.by_key[g]) for g in clo):,} C lines), "
+            f"{len(unrouted)} of them without an owner.", ""]
+    by_owner = defaultdict(list)
+    for g in clo:
+        by_owner[t.owner(g) or "NONE"].append(g)
+    out += ["| Owner | Reached unported functions | C lines |", "|---|---:|---:|"]
+    for o in sorted(by_owner, key=lambda o: (o != "NONE", o)):
+        out.append(f"| {o} | {len(by_owner[o])} | {sum(lines_of(c.by_key[g]) for g in by_owner[o]):,} |")
+    out.append("")
+    for card in sorted(pt, key=lambda x: (re.sub(r"\d", "", x), int(re.sub(r"\D", "", x) or 0))):
+        keys = pt[card]
+        sub = t.closure(keys)
+        cm = {k: miss.get(k, []) for k in keys}
+        nm = sum(len(v) for v in cm.values())
+        out += [f"### {card}", "",
+                f"{len(keys)} ports, {sum(1 for k in keys if t.status(k) == 'ported')} ported, {nm} missing calls, "
+                f"{len(sub)} unported functions reached.", ""]
+        if nm:
+            out += ["| Port | Missing calls |", "|---|---|"]
+            for k in sorted(cm):
+                if cm[k]:
+                    out.append(f"| {k[0]} `{k[1]}` | " + ", ".join(
+                        fmt_call(g, how, obs) for g, how, _, obs in sorted(cm[k], key=lambda x: (not x[3], x[0]))) + " |")
+            out.append("")
+        if sub:
+            out += ["| Reached | Depth | From | C lines | Owner |", "|---|---:|---|---:|---|"]
+            for g in sorted(sub, key=lambda g: (sub[g][0], g)):
+                d, par, how = sub[g]
+                out.append(f"| {g[0]} `{g[1]}` | {d} | `{par[1]}`" + ("" if how == "call" else f" ({how})") +
+                           f" | {lines_of(c.by_key[g])} | {t.owner(g) or '**none**'} |")
+            out.append("")
+    return out
+
+
+def card_block(t, cards):
+    """The calls each card's ports leave out and the unported functions they reach: markdown for a brief."""
+    pt = t.plan_tree()
+    roots = set().union(*pt.values()) if pt else set()
+    allclo = t.closure(roots)  # also fills the owners that branch markers give
+    out = []
+    for card in cards:
+        keys = pt.get(card, set())
+        sub = allclo  # a card owns functions anywhere in the plan's tree
+        miss = {k: [g for g in t.missing_calls(k) if not g[2]] for k in sorted(keys) if t.status(k) == "ported"}
+        mine = sorted(g for g in sub if (t.owner(g) or "").endswith(f"card {card}"))
+        if not any(miss.values()) and not mine:
+            continue
+        out.append(f"#### {card}: the C calls of its ports (scripts/plan/call_tree.py)")
+        out.append("")
+        for k, gs in miss.items():
+            for g, how, _, obs in gs:
+                f = t.c.by_key[k]
+                at = ", ".join(f"{k[0]}:{n}" for n in f.get("sites", {}).get(g[1], [])) or k[0]
+                out.append(f"- `{k[1]}` calls `{g[1]}` ({how}, {at}){'' if obs else ', silent'}: its Rust does not. "
+                           f"Make the call, or name `{g[1]}` in a `not modelled` marker of the port with an owner.")
+        for g in mine:
+            d, par, how = sub[g]
+            out.append(f"- `{g[1]}` ({g[0]}:{t.c.by_key[g]['line']}, {lines_of(t.c.by_key[g])} lines) is reached "
+                       f"from `{par[1]}` and this card owns it: port it, tag the engine's own version "
+                       f"(`// C: {g[0]} {g[1]}`), or mark it with a later owner.")
+        out.append("")
+    return "\n".join(out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--plan", help="a plan under docs/superpowers/plans/ (default: the latest)")
+    ap.add_argument("--check", action="store_true", help="exit 1 when docs/parity/call-tree.md is stale")
+    ap.add_argument("--owners", action="store_true", help="exit 1 when a function the plan's ports reach has no owner")
+    ap.add_argument("--calls", action="store_true",
+                    help="exit 1 when a ported root of a card of the plan misses an observable call no live owner excuses")
+    ap.add_argument("--cards", help="comma-separated card ids: print their calls block for a brief")
+    a = ap.parse_args(argv)
+    plan = Path(a.plan) if a.plan else max((ROOT / "docs" / "superpowers" / "plans").glob("*.md"))
+    t = build(plan)
+    if a.cards:
+        print(card_block(t, [x.strip() for x in a.cards.split(",") if x.strip()]))
+        return 0
+    if a.calls:
+        bad = t.open_calls()
+        for card, k, g, how in bad:
+            at = ", ".join(f"{k[0]}:{n}" for n in t.c.by_key[k].get("sites", {}).get(g[1], [])) or k[0]
+            print(f"card {card}: `{k[1]}` calls `{g[1]}` ({how}, {at}): its Rust does not, and no live owner excuses it")
+        print(f"{plan.name}: {len(bad)} observable missing calls without a live owner")
+        return 1 if bad else 0
+    if a.owners:
+        roots = set().union(*t.plan_tree().values()) if t.card_ports else set()
+        clo = t.closure(roots)
+        bad = sorted(g for g in clo if t.owner(g) is None)
+        for g in bad:
+            d, par, how = clo[g]
+            print(f"no owner: {g[0]} {g[1]} (depth {d}, from {par[1]}, {how})")
+        print(f"{plan.name}: {len(clo)} unported functions reached, {len(bad)} without an owner")
+        return 1 if bad else 0
+    page = render_page(t)
+    if a.check:
+        if not PAGE.exists() or PAGE.read_text() != page:
+            print(f"{PAGE.relative_to(ROOT)} is stale: run scripts/plan/call_tree.py")
+            return 1
+        print("call tree up to date")
+        return 0
+    PAGE.write_text(page)
+    print(f"{PAGE.relative_to(ROOT)}: {page.count(chr(10))} lines")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

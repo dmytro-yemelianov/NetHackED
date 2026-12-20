@@ -6,7 +6,7 @@
 //! returns; [`SimulationWorld::pending`] stays set until an
 //! [`nethacked_core::ActionAst::Answer`] settles it. While it is set no other
 //! action takes time and the monsters do not move
-//! ([`SimulationWorld::refuse_while_pending`]).
+//! (`SimulationWorld::refuse_while_pending`).
 //!
 //! The questions: `Lift` (K2, pickup.c `lift_object`), `Identify` (D3,
 //! invent.c `identify_pack`), `Wish` (Q2, zap.c `makewish`), `Call` (D2,
@@ -16,7 +16,7 @@
 //!
 //! A question may come after the command spent its energy. C asks before the
 //! monsters move, so the energy waits in the question (`spent`) and the
-//! answer spends it ([`SimulationWorld::hold_time_while_asked`]).
+//! answer spends it (`SimulationWorld::hold_time_while_asked`).
 
 use nethacked_arena::ItemId;
 use nethacked_core::{ActionAst, Reply};
@@ -30,6 +30,7 @@ mod call;
 mod climb;
 mod identify;
 mod lift;
+mod monster;
 mod wish;
 
 pub use attack::AttackQuestion;
@@ -38,6 +39,7 @@ pub use climb::ClimbQuestion;
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
+pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use wish::{WishGiver, WishQuestion};
 
 /// One offered object of a menu question.
@@ -67,6 +69,9 @@ pub enum PendingQuestion {
     Climb(ClimbQuestion),
     /// uhitm.c `attack_checks` before a peaceful monster.
     Attack(AttackQuestion),
+    /// A monster's question in its move: minion.c `bribe`, mhitu.c
+    /// `doseduce` and `mayberem`.
+    Monster(MonsterQuestion),
 }
 
 /// How a question is answered.
@@ -101,6 +106,7 @@ impl SimulationWorld {
             PendingQuestion::Call(q) => q.view(),
             PendingQuestion::Climb(q) => q.view(),
             PendingQuestion::Attack(q) => q.view(),
+            PendingQuestion::Monster(q) => q.view(),
         })
     }
 
@@ -155,6 +161,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Identify(_)) => self.answer_identify(reply),
             Some(PendingQuestion::Climb(_)) => self.answer_climb(reply),
             Some(PendingQuestion::Attack(_)) => self.answer_attack(reply),
+            Some(PendingQuestion::Monster(_)) => self.answer_monster(reply),
         }
     }
 }

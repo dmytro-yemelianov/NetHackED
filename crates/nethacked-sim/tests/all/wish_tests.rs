@@ -361,6 +361,29 @@ fn an_enchantment_is_capped_by_a_draw_and_by_luck() {
     assert_eq!(spe("-3 expensive camera", 0), [0].into());
 }
 
+// C: objnam.c readobjnam (objnam.c:5072-5073, 5097-5098): debug mode
+// honours any count of what merges and any enchantment within SPE_LIM
+#[test]
+fn debug_mode_hides_the_count_and_enchantment_caps() {
+    let mut w = HERO.clone();
+    w.player_luck = -1;
+    let mut wish = |text: &str| match w.readobjnam(Some(text), true) {
+        Wished::Object(id) => (w.arena.items[id].quantity, w.arena.items[id].enchantment),
+        other => panic!("{text}: {other:?}"),
+    };
+    for _ in 0..30 {
+        assert_eq!(wish("6 potions of healing").0, 6);
+        assert_eq!(wish("21 arrows").0, 21);
+        assert_eq!(wish("20 daggers").0, 20);
+        assert_eq!(wish("+9 long sword").1, 9);
+        assert_eq!(wish("+3 small shield").1, 3, "a bad Luck turns nothing");
+        assert_eq!(wish("+3 ring of conflict").1, 3);
+        assert_eq!(wish("-3 wand of sleep").1, -3);
+        assert_eq!(wish("+150 long sword").1, 99, "SPE_LIM");
+    }
+    assert_eq!(wish("2 long swords").0, 1, "they do not merge");
+}
+
 // C: objnam.c readobjnam, "prevent wishing abuse"
 #[test]
 fn a_wished_wand_of_wishing_is_empty() {
@@ -470,6 +493,20 @@ fn a_species_is_given_where_it_can_be() {
     assert!(all_empty("statue of a newt") && !all_empty("statue of a gnome"));
     let mail = all("white dragon scale mail", 0, name);
     assert_eq!(mail, ["white dragon scale mail".into()].into());
+}
+
+// C: objnam.c readobjnam, `svm.mvitals[].mvflags & G_NOCORPSE`, which a
+// genocide sets (read.c do_genocide)
+#[test]
+fn a_genocided_species_leaves_no_wished_corpse() {
+    let mut w = HERO.clone();
+    w.genocide_registry.genocided_species.insert("newt".into());
+    for _ in 0..30 {
+        let Wished::Object(id) = w.readobjnam(Some("newt corpse"), false) else {
+            panic!("a corpse")
+        };
+        assert_ne!(species(&w.arena.items[id]), Some("NEWT".into()));
+    }
 }
 
 // C: objnam.c readobjnam, oname; do_name.c lookup_novel

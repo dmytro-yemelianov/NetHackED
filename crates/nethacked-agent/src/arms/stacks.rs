@@ -22,15 +22,16 @@ const ADJUST_TRIES: u32 = 5;
 impl AgentSession {
     /// `,`: one object is picked up at once, of a pile the hero picks. With a
     /// count before the command, `n_or_more`: the stacks that have so many,
-    /// and that many of one. The engine says what stops her. Not modelled:
-    /// `all_but_uchain` (M6), the belongings of an engulfer (M5b), the old
+    /// and that many of one; inside an engulfer, of its belongings. The engine
+    /// says what stops her. Not modelled: `all_but_uchain` (M6), the old
     /// style interface (M8).
     // C: hack.c dopickup; pickup.c pickup, n_or_more
     pub(crate) fn pick_up(&mut self, answers: &mut Answers) -> Arm {
         let count = self.prefix;
         let w = self.world_mut();
-        let pile = w.arena.items_at_floor(w.hero_coord());
-        if pile.is_empty() || !w.can_reach_floor() {
+        let pile = w.pickup_pile();
+        let inside = w.engulfer().is_some(); // C pickup_checks, loot_mon
+        if pile.is_empty() || (!inside && !w.can_reach_floor()) {
             return Ok(Plan::Act(ActionAst::PickUp));
         }
         let (title, how) = match count {
@@ -52,9 +53,8 @@ impl AgentSession {
         let picked = match menus::query_objlist(w, &pile, flags, ask, &enough, answers)? {
             Objlist::Picked(picked) => picked,
             Objlist::Nothing => Vec::new(),
-            // not modelled: touching the corpse turns the hero to stone
-            // (look_here's feel_cockatrice, M5b)
-            Objlist::Cockatrice => return Ok(Plan::Tell(self.look_here())),
+            // C query_objlist's look_here: touching the corpse turns her to stone
+            Objlist::Cockatrice => return Ok(self.look()),
         };
         if picked.is_empty() {
             return nothing();

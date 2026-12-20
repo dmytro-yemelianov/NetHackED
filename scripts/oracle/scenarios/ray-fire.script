@@ -1,0 +1,12 @@
+; ray-fire: a red dragon breathes fire along row 5
+@want ^call dobuzz
+@state
+@calls dobuzz zhitu erode_obj destroy_items
+@cap 400
+@timeout 60
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

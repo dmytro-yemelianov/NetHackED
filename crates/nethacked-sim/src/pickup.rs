@@ -38,18 +38,32 @@ impl SimulationWorld {
         self.pickup(picks.into_iter().collect(), events);
     }
 
+    /// The pile `,` picks from: the objects at the hero's feet, top first, or
+    /// the belongings of the engulfer she is inside (C `pickup`'s
+    /// `objchain_p`).
+    // C: pickup.c pickup
+    pub fn pickup_pile(&self) -> Vec<ItemId> {
+        match self.engulfer() {
+            Some(mon) => self.minvent(mon),
+            None => self.arena.items_at_floor(self.hero_coord()),
+        }
+    }
+
     /// `,` with the picks of a menu: each is an index into the pile (the order
-    /// of `items_at_floor`: the top object is 0) and a count, 0 for all of it. A menu gives each
-    /// object once, and nothing that is not there: an index out of range
-    /// refuses the list.
+    /// of [`Self::pickup_pile`]: the top object is 0) and a count, 0 for all of
+    /// it. A menu gives each object once, and nothing that is not there: an
+    /// index out of range refuses the list. What the engulfer wears stays.
     // C: hack.c dopickup; pickup.c query_objlist
     pub(crate) fn dopickup_some(&mut self, picks: &[(usize, u32)], events: &mut Vec<GameEvent>) {
-        let pile = self.arena.items_at_floor(self.hero_coord());
+        let pile = self.pickup_pile();
         let mut list: Vec<(ItemId, u32)> = Vec::new();
         for (index, count) in picks {
             let Some(&obj) = pile.get(*index) else {
                 return say(events, self.nothing_to_lift());
             };
+            if self.worn_by_engulfer(obj, events) {
+                continue;
+            }
             if !list.iter().any(|(listed, _)| *listed == obj) {
                 list.push((obj, (*count).min(self.arena.items[obj].quantity)));
             }
@@ -62,15 +76,20 @@ impl SimulationWorld {
 
     /// Picks up the objects of `picks`, in this order. Not modelled: the menu
     /// itself (A2), the class questions of the old style interface (the engine
-    /// has no `menustyle`), autopickup and `n_or_more`'s menu, an engulfer's
-    /// belongings (M5b), `notake` and `hideunder` (M7).
+    /// has no `menustyle`), autopickup and `n_or_more`'s menu, `notake` and
+    /// `hideunder` (M7).
     // C: hack.c dopickup; pickup.c pickup
     fn pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
-        // C pickup_checks takes no time
-        if picks.is_empty() {
+        if let Some(mon) = self.engulfer() {
+            if self.minvent(mon).is_empty() {
+                self.nothing_inside_to_pick_up(mon, events);
+                return self.scheduler.hero_act(NORMAL_SPEED);
+            }
+            // C loot_mon; not modelled: its saddle question (M7)
+        } else if picks.is_empty() {
+            // C pickup_checks takes no time
             return say(events, self.nothing_to_lift());
-        }
-        if let Some(line) = self.cannot_reach_floor_line() {
+        } else if let Some(line) = self.cannot_reach_floor_line() {
             return say(events, &line);
         }
         self.pickup_encumbrance = 0; // for pickup_prinv
@@ -78,8 +97,7 @@ impl SimulationWorld {
         self.menu_pickup(picks, events);
     }
 
-    /// What `,` says where no object lies. Not modelled: an engulfer (M5b);
-    /// water and lava, which the hero cannot stand over yet (M6); a throne, a
+    /// What `,` says where no object lies. Not modelled: water and lava, which the hero cannot stand over yet (M6); a throne, a
     /// sink, a grave and a fountain, which no tile is (M7).
     // C: part of `pickup_checks` (hack.c)
     fn nothing_to_lift(&self) -> &'static str {
@@ -131,8 +149,8 @@ impl SimulationWorld {
         self.scheduler.hero_act(NORMAL_SPEED);
     }
 
-    /// Picks up `count` of `obj` from the floor, 0 for all of it. Not modelled:
-    /// `uchain` (M6), an engulfer's belongings (M5b), `touch_artifact` (M7),
+    /// Picks up `count` of `obj` from the floor or the engulfer, 0 for all of
+    /// it. Not modelled: `uchain` (M6), `touch_artifact` (M7),
     /// `rider_corpse_revival` (M7), `fix_ghostly_obj` (M6).
     // C: pickup.c pickup_object
     pub(crate) fn pickup_object(
@@ -150,6 +168,9 @@ impl SimulationWorld {
         // do this first: we may not have had a chance to look at it yet
         if !self.blind() {
             self.observe_object(obj);
+        }
+        if self.worn_by_engulfer(obj, events) {
+            return Pickup::Nothing;
         }
         if self.fatal_corpse_mistake(obj, events) {
             return Pickup::Stop;

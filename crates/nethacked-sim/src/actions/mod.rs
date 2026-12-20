@@ -16,6 +16,7 @@ pub mod items;
 pub mod movement;
 pub mod ranged;
 pub mod religion;
+mod spot_monster;
 pub mod stairs;
 pub mod wand;
 pub(crate) mod wand_legacy;
@@ -36,11 +37,29 @@ impl SimulationWorld {
     /// with `moveloop.multi` set to its count) runs here a move at a time
     /// until it ends or is interrupted.
     pub fn step_player_action(&mut self, action: ActionAst) -> Vec<GameEvent> {
+        self.step_command(action, false)
+    }
+
+    /// The hero's command after C's `m` prefix (`iflags.menu_requested`):
+    /// a search or a rest next to a monster or in a deadly illness is
+    /// forced (`cmd_safety_prevention`); a move is one already.
+    pub fn step_menu_requested(&mut self, action: ActionAst) -> Vec<GameEvent> {
+        self.step_command(action, true)
+    }
+
+    /// One command of the hero, with or without C's `m` prefix.
+    fn step_command(&mut self, action: ActionAst, menu_requested: bool) -> Vec<GameEvent> {
         if let Some(events) = self.refuse_while_pending(&action) {
             return events;
         }
         let mut events = self.finish_armor_delay(&action);
         self.begin_command(&action);
+        let mut refused = Vec::new();
+        if self.refuses_unsafe(&action, menu_requested, &mut refused) {
+            self.record_events(&refused);
+            events.append(&mut refused);
+            return events;
+        }
         events.extend(self.act(action));
         self.run_occupation(&mut events);
         events
@@ -61,11 +80,16 @@ impl SimulationWorld {
             return events;
         }
 
-        let start = self.begin_hero_action();
+        let mut start = self.begin_hero_action();
         let action = self.redirect_action(action);
         let movement_action = matches!(action, ActionAst::Move(_));
+        let monster_asked = self.monster_asks() && matches!(action, ActionAst::Answer(_));
         self.dispatch(action, &mut events);
         self.hold_time_while_asked(start.0);
+        if monster_asked {
+            // the answer ran the rest of the monsters' loop, which C was in
+            start.0 = self.scheduler.hero_energy;
+        }
         self.end_hero_action(start, movement_action, &mut events);
         events
     }
@@ -169,6 +193,7 @@ impl SimulationWorld {
             });
         if moved {
             self.vision_recalc(); // C hack.c:2972
+            self.newsym_monsters_in_view();
         }
         // C hack.c:2708 after the hero's step, cmd.c:3824 after any other command
         // that takes time and is not a kick
@@ -209,8 +234,10 @@ impl SimulationWorld {
     /// `fund` while she can see. C has no line for nothing found.
     // C: detect.c dosearch0
     pub(crate) fn dosearch0(&mut self, aflag: bool, events: &mut Vec<GameEvent>) {
-        // not modelled: u.uswallow's "What are you looking for? The exit?"
-        // (engulfing, M5b) and a wielded artifact's SPFX_SEARCH (M7)
+        if self.search_inside(aflag, events) {
+            return;
+        }
+        // not modelled: a wielded artifact's SPFX_SEARCH (M7)
         let lenses = self.otyp(self.worn.ublindf) == Some(ItemKindId::LENSES);
         let fund = if lenses && !self.blind() { 2 } else { 0 };
         let here = self.hero_coord();

@@ -222,7 +222,7 @@ fn a_stub_records_its_name_and_changes_nothing() {
         nethacked_sim::mon_types::MTrap::NotCaught
     );
     assert!(!sim.find_misc(id));
-    assert_eq!(sim.take_entered_stubs(), ["mintrap", "find_misc"]);
+    assert_eq!(sim.take_entered_stubs(), ["mintrap"]);
     assert!(events.is_empty());
 }
 
@@ -277,7 +277,7 @@ fn two_jackals_act_newest_first() {
     for m in [older, newer] {
         sim.arena.actors.get_mut(m).unwrap().movement = 12;
     }
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
     let attackers: Vec<ActorId> = events
         .iter()
         .filter_map(|e| match e {

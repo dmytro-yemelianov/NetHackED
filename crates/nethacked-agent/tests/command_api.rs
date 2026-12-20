@@ -366,10 +366,12 @@ fn messages_for_skips_attack_event_paired_with_log_message() {
     let mut w = arena(11);
     let east = c(41, 10);
     let mut jackal = monster(MonsterSpeciesId::JACKAL, east);
-    jackal.ac = 30; // the hero always hits
     jackal.hp = 1000;
     jackal.max_hp = 1000;
     w.arena.spawn_actor(jackal);
+    // `find_mac` reads the species' armor class (F1): luck makes the hero's
+    // blow a sure hit
+    w.player_luck = 13;
     let events = w.step_player_action(ActionAst::MeleeAttack(east));
     let landed = events
         .iter()

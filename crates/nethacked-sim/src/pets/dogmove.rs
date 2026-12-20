@@ -1,8 +1,7 @@
 //! A pet's turn (P2; C dogmove.c `dog_move`, `finish_meating`).
 //!
 //! Not modelled: the leash and the steed (M7), a guardian angel and what
-//! conflict does to it (M5c), regions (`m_in_out_region`, M6). `mattackm`
-//! and `mattacku` are M5b's: a pet fights as far as today's code goes.
+//! conflict does to it (M5c), regions (`m_in_out_region`, M6).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;
@@ -312,7 +311,7 @@ impl SimulationWorld {
         if self.m_digweapon_check(mon, c.to, events) {
             return MMove::Nothing;
         }
-        // not modelled: a long worm's tail (M5b)
+        // insert a worm_move() if worms ever begin to eat things
         let wasseen = self.canseemon(&self.arena.actors[mon]);
         self.arena.actors[mon].coord = c.to;
         if c.reluctant && (wasseen || self.canseemon(&self.arena.actors[mon])) {

@@ -47,11 +47,28 @@ pub struct MoveLoop {
     /// C `newuhs`'s `save_hs` while `saved_hs`: the hunger state a meal
     /// began in, compared at its end.
     pub save_hs: Option<nethacked_core::HungerState>,
-    /// C `u.usleep != 0`: put to sleep (`fall_asleep`), until `unmul`.
-    pub usleep: bool,
+    /// C `u.usleep`: the turn she was put to sleep in (`fall_asleep`), 0
+    /// when she was not, until `unmul`. A save of a flag reads as turn 1.
+    #[serde(deserialize_with = "turn_or_flag")]
+    pub usleep: u64,
     /// `handle_kick` set `kickedloc` during this command (never saved).
     #[serde(skip)]
     pub kicked_now: bool,
+}
+
+/// `MoveLoop::usleep` from a save: the turn, or a flag of an older save
+/// (`true` reads as turn 1, before any turn of the game).
+fn turn_or_flag<'de, D: serde::Deserializer<'de>>(d: D) -> Result<u64, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum TurnOrFlag {
+        Turn(u64),
+        Flag(bool),
+    }
+    Ok(match TurnOrFlag::deserialize(d)? {
+        TurnOrFlag::Turn(t) => t,
+        TurnOrFlag::Flag(f) => u64::from(f),
+    })
 }
 
 impl SimulationWorld {
@@ -94,10 +111,29 @@ impl SimulationWorld {
             return;
         }
         events.extend(self.exerchk());
+        if self.hero_has_amulet() {
+            self.amulet(events); // allmain.c:358
+        }
         let dex = self.acurr(Attr::Dex).max(0) as u32;
         if self.rn2(40 + dex * 3) == 0 {
             let cnt = self.rnd(3);
             events.extend(self.u_wipe_engr(cnt));
+        }
+        self.demigod_intervenes(events);
+    }
+
+    /// C `moveloop_core`'s `u.udg_cnt` (allmain.c:362): a demigod's countdown
+    /// to `intervene`, which sets it again to `rn1(200, 50)`.
+    // not modelled: u.uinvulnerable (prayer's, M7)
+    // C: allmain.c moveloop_core
+    fn demigod_intervenes(&mut self, events: &mut Vec<GameEvent>) {
+        if !self.plight.uevent.udemigod {
+            return;
+        }
+        self.plight.udg_cnt = self.plight.udg_cnt.saturating_sub(1);
+        if self.plight.udg_cnt == 0 {
+            self.intervene(events);
+            self.plight.udg_cnt = self.rn1(200, 50) as u32;
         }
     }
 
@@ -136,7 +172,7 @@ impl SimulationWorld {
             let (level, con) = (hero.level, self.acurr(Attr::Con));
             let mut heal = crate::turns::natural_hp_heal(level, con, |bound| self.rn2(bound));
             heal += u32::from(can_regen);
-            heal += u32::from(self.sleepy() && self.moveloop.usleep);
+            heal += u32::from(self.sleepy() && self.moveloop.usleep != 0);
             heal
         } else {
             0
@@ -174,6 +210,18 @@ impl SimulationWorld {
         if self.player_pw == self.player_max_pw {
             self.interrupt_multi(Messages::full_of_energy(self.locale), events);
         }
+    }
+
+    /// C `overexertion()`: combat increases metabolism; heavily loaded, it
+    /// costs a hit point two turns in three. Whether she fainted (C
+    /// `multi < 0`).
+    // C: hack.c overexertion
+    pub(crate) fn overexertion(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        self.gethungry(events);
+        if self.scheduler.turn % 3 != 0 && self.hero_encumbrance() >= Cap::Strained {
+            self.overexert_hp(events);
+        }
+        self.hero_helpless()
     }
 
     /// C `overexert_hp`: one hit point, or at 1 HP the hero passes out for

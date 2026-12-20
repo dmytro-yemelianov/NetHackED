@@ -1,0 +1,12 @@
+; steal-seduce: an incubus seduces the hero (doseduce, answers n)
+@want ^call doseduce
+@state
+@calls doseduce steal
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 10 keys ms
+log off
+probe

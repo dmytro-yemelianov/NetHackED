@@ -9,6 +9,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{AttackType, Buc, ItemClass};
 
 use crate::events::GameEvent;
+use crate::mdeath::sticks;
 use crate::mgear::species::attacktype;
 use crate::mgear::NEED_HTH_WEAPON;
 use crate::mon_types::DogFood;
@@ -20,9 +21,7 @@ impl SimulationWorld {
     /// is tame now, or caught and ate its food; a monster that is not tamed
     /// is still made peaceful and stops fleeing.
     // not modelled: the full moon at night, when a dog refuses food (the
-    // engine has no clock); expels, an engulfer that lets the hero out
-    // (M5b); a polymorphed hero who sticks to it (M7); make_happy_shk (M5c);
-    // the quest leader (M7)
+    // engine has no clock); make_happy_shk (M5c); the quest leader (M7)
     // C: dog.c tamedog
     pub fn tamedog(
         &mut self,
@@ -108,8 +107,12 @@ impl SimulationWorld {
         self.arena.actors[mon].is_fleeing = false;
         self.arena.actors[mon].mon.mfleetim = 0;
         // a grabber lets go now, tame or not
-        if self.plight.ustuck == Some(mon) && !self.plight.uswallow {
-            self.unstuck(mon, events);
+        if self.plight.ustuck == Some(mon) {
+            if self.plight.uswallow {
+                self.expels(mon, self.monsndx(mon), true, events);
+            } else if !self.youmonst_data().is_some_and(sticks) {
+                self.unstuck(mon, events);
+            }
         }
         Some(givemsg)
     }
@@ -201,7 +204,9 @@ impl SimulationWorld {
             let line = Messages::mon_seems_friendly(&view, self.hallucination(), self.locale);
             say(events, &line);
         }
-        // not modelled: redraw_worm (M5b)
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.redraw_worm(mon); // C: dog.c tamedog
+        }
         if self
             .mdat(mon)
             .is_some_and(|d| attacktype(d, AttackType::Weapon))
@@ -302,7 +307,7 @@ impl SimulationWorld {
     /// C `abuse_dog(mtmp)`: a pet is mistreated: one less tame, half with
     /// aggravation or conflict. It yelps on `rn2(mtame)`, else growls; one
     /// that is leaving the level is silent.
-    // not modelled: m_unleash (M7); redraw_worm (M5b)
+    // not modelled: m_unleash (M7)
     // C: dog.c abuse_dog
     pub fn abuse_dog(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let tame = self.arena.actors[mon].tameness;
@@ -327,6 +332,9 @@ impl SimulationWorld {
                 self.yelp(mon, events);
             } else {
                 self.growl(mon, events); // give them a moment's worry
+            }
+            if tame == 0 && self.arena.actors[mon].mon.wormno != 0 {
+                self.redraw_worm(mon); // C: dog.c abuse_dog
             }
         }
     }

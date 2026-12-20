@@ -467,23 +467,24 @@ proptest! {
     }
 
     // -------------------------------------------------------------
-    // C reference: zap.c:4705 zap_hit(u.uac, 0) for a breath ray at the hero.
+    // C reference: zap.c:4705 zap_hit(ac, type), with spell_hit_bonus(type).
     // -------------------------------------------------------------
     #[test]
     fn prop_zap_hit_matches_c(
         ac in -30i32..15,
+        spell_bonus in -7i32..4,
         chance in 0u32..25,
         rnd10 in 0u32..15,
         ac_roll in 0u32..40
     ) {
         let c = chance.min(19) as i32;
         let expected = if c == 0 {
-            (rnd10.clamp(1, 10) as i32) < ac
+            (rnd10.clamp(1, 10) as i32) < ac + spell_bonus
         } else {
             let acv = if ac >= 0 { ac } else { -(ac_roll.clamp(1, (-ac) as u32) as i32) };
-            3 - c < acv
+            3 - c < acv + spell_bonus
         };
-        prop_assert_eq!(zap_hit(ac, chance, rnd10, ac_roll), expected);
+        prop_assert_eq!(zap_hit(ac, spell_bonus, chance, rnd10, ac_roll), expected);
     }
 
     // -------------------------------------------------------------
@@ -2118,7 +2119,7 @@ proptest! {
     // Theorems: Status Afflictions
     // -------------------------------------------------------------
     #[test]
-    fn prop_petrification_countdown_and_cure(
+    fn prop_petrification_is_left_to_nh_timeout_and_cured(
         turns in 1u8..10,
     ) {
         use nethacked_core::afflictions::{tick_afflictions, cure_petrification, AfflictionTickResult};
@@ -2135,14 +2136,16 @@ proptest! {
             skills: Default::default(),
         };
 
-        // Decrement by ticks
-        for _ in 0..turns - 1 {
+        // The simulation's nh_timeout counts it down (C timeout.c), not
+        // tick_afflictions: the timer stays and the hero survives.
+        for _ in 0..turns {
             let res = tick_afflictions(&mut hero);
             prop_assert_eq!(res, AfflictionTickResult::Survived);
         }
-
-        let final_res = tick_afflictions(&mut hero);
-        prop_assert_eq!(final_res, AfflictionTickResult::StoneDeath);
+        prop_assert_eq!(
+            hero.afflictions.petrification.as_ref().map(|s| s.turns_remaining),
+            Some(turns)
+        );
 
         // Reset and cure
         hero.afflictions.petrification = Some(PetrificationState { turns_remaining: turns });
@@ -2154,7 +2157,7 @@ proptest! {
     }
 
     #[test]
-    fn prop_sliming_countdown_and_cure(
+    fn prop_sliming_is_left_to_nh_timeout_and_cured(
         turns in 1u8..10,
     ) {
         use nethacked_core::afflictions::{tick_afflictions, cure_sliming, AfflictionTickResult};
@@ -2171,14 +2174,16 @@ proptest! {
             skills: Default::default(),
         };
 
-        // Decrement by ticks
-        for _ in 0..turns - 1 {
+        // The simulation's nh_timeout counts it down (C timeout.c), not
+        // tick_afflictions: the timer stays and the hero survives.
+        for _ in 0..turns {
             let res = tick_afflictions(&mut hero);
             prop_assert_eq!(res, AfflictionTickResult::Survived);
         }
-
-        let final_res = tick_afflictions(&mut hero);
-        prop_assert_eq!(final_res, AfflictionTickResult::SlimeDeath);
+        prop_assert_eq!(
+            hero.afflictions.sliming.as_ref().map(|s| s.turns_remaining),
+            Some(turns)
+        );
 
         // Reset and cure
         hero.afflictions.sliming = Some(SlimingState { turns_remaining: turns });

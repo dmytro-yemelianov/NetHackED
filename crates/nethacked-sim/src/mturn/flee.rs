@@ -123,26 +123,30 @@ impl SimulationWorld {
         }
     }
 
-    /// C `release_hero(mon)`: the monster that holds the hero lets go.
-    // not modelled: expels, the engulfer spits her out (M5b); a polymorphed
-    // hero who sticks to it (sticks, M7)
+    /// C `release_hero(mon)`: the monster that holds the hero lets go, an
+    /// engulfer spits her out.
     // C: monmove.c release_hero
     pub(crate) fn release_hero(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        if self.plight.ustuck != Some(mon) || self.plight.uswallow {
+        if self.plight.ustuck != Some(mon) {
             return;
         }
-        self.unstuck(mon, events); // let go
-        say(events, Messages::you_get_released(self.locale));
+        if self.plight.uswallow {
+            let mdat = self.monsndx(mon);
+            self.expels(mon, mdat, true, events);
+        } else if !self.youmonst_data().is_some_and(crate::mdeath::sticks) {
+            self.unstuck(mon, events); // let go
+            say(events, Messages::you_get_released(self.locale));
+        }
     }
 
     /// C `set_ustuck(mon)`: who holds the hero; nobody also ends being
     /// engulfed.
-    // not modelled: u.uswldtim (M5b)
     // C: mon.c set_ustuck
     pub fn set_ustuck(&mut self, mon: Option<ActorId>) {
         self.plight.ustuck = mon;
         if mon.is_none() {
             self.plight.uswallow = false;
+            self.plight.uswldtim = 0;
         }
     }
 

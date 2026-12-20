@@ -1,0 +1,378 @@
+# scenario: hit-slee
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 10
+# Co: 18
+# In: 9
+# Wi: 10
+# Ch: 8
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: hit-slee.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3239731107
+# now: 1797163200
+# end-St: 18/02
+# end-Dx: 10
+# end-Co: 18
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 8
+# end-hp: 1972
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 18
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:97 99:98 100:99 146:148 148:146 161:162 162:161 168:172 169:171 170:168 171:169 172:170 173:192 174:173 175:176 176:184 178:200 179:194 180:174 181:186 182:190 183:195 184:178 185:182 186:183 187:197 188:199 189:198 190:185 191:189 192:179 194:196 195:181 196:191 197:188 198:175 199:180 200:187 202:204 203:205 204:202 205:209 206:208 207:211 208:210 209:207 210:206 211:203 297:310 298:317 299:297 300:313 301:318 302:314 303:306 304:307 305:302 306:305 307:298 308:303 309:320 310:319 312:316 313:304 314:321 315:312 316:299 317:309 318:315 319:308 320:300 321:301 324:341 325:359 326:339 327:350 328:330 329:360 330:356 331:337 332:336 333:362 334:324 336:340 337:361 338:349 339:342 340:355 341:343 342:332 343:325 344:333 345:357 346:328 347:354 348:327 349:334 350:363 351:326 352:344 353:348 354:346 355:351 356:353 357:338 358:347 359:329 360:358 361:331 362:352 363:345 366:402 367:401 368:396 369:391 371:389 373:379 374:371 375:394 376:386 377:375 378:374 379:406 380:373 382:403 383:367 384:388 385:382 386:400 387:378 388:369 389:398 390:404 391:368 392:385 393:377 394:405 395:392 396:393 398:376 399:366 400:383 401:387 402:384 403:390 404:395 405:380 406:399 410:427 411:429 412:431 413:426 414:433 415:432 416:413 417:437 418:430 419:436 420:410 421:414 422:424 423:415 424:420 425:416 426:418 427:434 428:411 429:428 430:423 431:412 432:417 433:425 434:421 436:422 437:419 446:443 448:443 457:443 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{18}0102080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 24,5 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 52 mnum=51 species=51 cham=-1 x=9 y=5 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=53 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=21 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":47,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":50,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":51,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1261,"invlet":101}]
+vitals 51 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=66 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 52 mux=8 muy=5
+hero moves=2 umovement=0 mon_moving=1 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+call mattacku 52
+rng rnd(20)=10 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=3 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1997
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(70)=30 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+hero hp=1998 moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=14 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=1 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1995
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(70)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=10 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=1 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1992
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(70)=41 @moveloop_core allmain.c:360
+rng rn2(31)=30 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=8 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=2 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1991
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(70)=33 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=11 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=3 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1989
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:662
+rng rn2(70)=63 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=14 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=2 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1988
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(70)=0 @moveloop_core allmain.c:360
+rng rnd(3)=2 @moveloop_core allmain.c:361
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=12 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=0 @mhitm_ad_slee uhitm.c:3495
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+rng rnd(10)=6 @mhitm_ad_slee uhitm.c:3502
+msg You are put to sleep by the homunculus!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1985 usleep=8 multi=-6 multi_reason="sleeping"
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(70)=39 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+hero moves=9 multi=-5 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=3 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1982
+ret hitmu 1
+rng rn2(10)=8 @mattacku mhitu.c:944
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(70)=65 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+hero moves=10 multi=-4 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=20 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1981
+ret hitmu 1
+rng rn2(10)=3 @mattacku mhitu.c:944
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(70)=52 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+hero hp=1982 moves=11 multi=-3 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=14 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1981
+ret hitmu 1
+rng rn2(10)=3 @mattacku mhitu.c:944
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=92 @regen_hp allmain.c:662
+rng rn2(70)=43 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+hero moves=12 multi=-2 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=2 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1980
+ret hitmu 1
+rng rn2(10)=4 @mattacku mhitu.c:944
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=23 @regen_hp allmain.c:662
+rng rn2(70)=55 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+hero moves=13 multi=-1 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=11 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=2 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1978
+ret hitmu 1
+rng rn2(10)=9 @mattacku mhitu.c:944
+ret mattacku 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(70)=4 @moveloop_core allmain.c:360
+msg You wake up.
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+hero moves=14 usleep=0 multi=0 multi_reason="" track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=5 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=2 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1977
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(70)=33 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+hero moves=15 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=9 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=2 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1976
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(70)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+hero moves=16 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=5 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=1 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=3 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1975
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(70)=66 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+hero moves=17 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 52
+rng rnd(20)=5 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=4 damn=1 damd=3
+rng d(1,3)=3 @hitmu mhitu.c:1191
+msg The homunculus bites!
+rng rn2(5)=3 @mhitm_ad_slee uhitm.c:3495
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1972
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=51 @regen_hp allmain.c:662
+rng rn2(70)=55 @moveloop_core allmain.c:360

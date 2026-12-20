@@ -6,16 +6,22 @@ use nethacked_core::combat::{
     attack_hits, ordinary_hero_attribute_hit_bonus, ordinary_hero_strength_damage_bonus,
     to_hit_value,
 };
-use nethacked_types::{ArtifactKind, ItemClass, Skill};
+use nethacked_i18n::BlowVerb;
+use nethacked_types::{ArtifactKind, AttackType as At, ItemClass, Skill};
 use rand::RngCore;
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
 use crate::world::SimulationWorld;
+use crate::worm::slice_or_chop;
 
+mod blow_msg;
 mod checks;
+mod hitmon;
 mod mimic;
+mod roll;
+mod survived;
 mod weapon_hit;
 
 pub(crate) use checks::Shown;
@@ -40,6 +46,8 @@ pub(crate) struct HitData {
     pub(crate) use_weapon_skill: bool,
     pub(crate) train_weapon_skill: bool,
     pub(crate) get_dmg_bonus: bool,
+    /// C `hittxt`: the blow said its own line.
+    pub(crate) hittxt: bool,
 }
 
 impl HitData {
@@ -51,6 +59,7 @@ impl HitData {
             use_weapon_skill: false,
             train_weapon_skill: false,
             get_dmg_bonus: true,
+            hittxt: false,
         }
     }
 }
@@ -61,10 +70,14 @@ impl SimulationWorld {
         attacker_id: ActorId,
         defender_id: ActorId,
     ) -> Vec<GameEvent> {
-        if attacker_id != self.player_id {
-            return self.resolve_monster_attacks(attacker_id, defender_id).0;
-        }
         let mut events = Vec::new();
+        if attacker_id != self.player_id {
+            // C mattackm's caller aims it at the defender's square (fightm)
+            self.attack.bhitpos = self.arena.actors.get(defender_id).map(|d| d.coord);
+            self.attack.notonhead = false;
+            self.mattackm(attacker_id, defender_id, &mut events);
+            return events;
+        }
         // C do_attack (uhitm.c:536-537), which runs before hitum
         if self.worn().twoweap() && !self.can_twoweapon(&mut events) {
             self.untwoweapon(&mut events);
@@ -74,18 +87,19 @@ impl SimulationWorld {
     }
 
     /// The hero's weapon attack: one hit, or two with two weapons (or a
-    /// martial artist's double punch). Returns whether `mon` lives. Not
-    /// modelled: Cleaver's `hitum_cleave` (M7, cluster U-20);
-    /// `mon_maybe_unparalyze` (M7-35); `passive`, the target's passive
-    /// response (cluster U-20, unassigned); `go.override_confirmation`
-    /// (Stormbringer, M7).
+    /// martial artist's double punch), each answered by the target's
+    /// `passive`. Returns whether `mon` lives. Not modelled: Cleaver's
+    /// `hitum_cleave` (M7, cluster U-20); `mon_maybe_unparalyze` (M7-35);
+    /// `go.override_confirmation` (Stormbringer, M7).
     // C: uhitm.c hitum
     fn hitum(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let wepbefore = self.uwep();
         let secondwep = if self.worn().twoweap() {
             self.uswapwep()
         } else {
             None
         };
+        let oldumort = self.ending.umortality;
         let twohits = if self.uwep().is_some() {
             self.worn().twoweap()
         } else {
@@ -95,20 +109,40 @@ impl SimulationWorld {
             return false;
         };
         let uwep = self.uwep();
-        let mut malive = self.hitum_one(mon, (uwep, uwep), u8::from(twohits), events);
-        // second passive counter-attack only occurs if second attack hits
-        let still_there = || self.actor_at(at) == Some(mon);
-        if twohits && malive && still_there() && !self.hero_helpless() && self.ending.game.is_none()
-        {
+        let (mut malive, mhit) = self.hitum_one(mon, (uwep, uwep), u8::from(twohits), events);
+        let wep_was_destroyed = wepbefore.is_some() && self.uwep().is_none();
+        self.passive(
+            mon,
+            self.uwep(),
+            mhit,
+            malive,
+            At::Weapon,
+            wep_was_destroyed,
+            events,
+        );
+        // second attack for two-weapon combat or skilled unarmed combat;
+        // won't occur if hero became paralyzed by passive counter-attack, or
+        // if hero was killed by passive counter-attack and got life-saved,
+        // or if monster was killed or knocked to different location
+        let still_there = self.actor_at(at) == Some(mon);
+        let stopped = self.hero_helpless() || self.ending.umortality > oldumort;
+        if twohits && malive && still_there && !stopped && self.ending.game.is_none() {
             // C rolls the second to-hit with uswapwep, two weapons or not
             let roll = self.uswapwep();
-            malive = self.hitum_one(mon, (roll, secondwep), 2, events);
+            let mhit;
+            (malive, mhit) = self.hitum_one(mon, (roll, secondwep), 2, events);
+            // second passive counter-attack only occurs if second attack hits
+            if mhit {
+                let gone = secondwep.is_some() && self.uswapwep().is_none();
+                self.passive(mon, secondwep, mhit, malive, At::Weapon, gone, events);
+            }
         }
         malive
     }
 
     /// One of `hitum`'s attacks: the to-hit roll with `roll`, then
-    /// `known_hitum` with `weapon`. Only the first exercises Dex.
+    /// `known_hitum` with `weapon`. Only the first exercises Dex. Whether
+    /// `mon` lives, and whether the blow hit: a swallowed hero always hits.
     // C: uhitm.c hitum
     fn hitum_one(
         &mut self,
@@ -116,32 +150,31 @@ impl SimulationWorld {
         (roll, weapon): (Option<ItemId>, Option<ItemId>),
         twohits: u8,
         events: &mut Vec<GameEvent>,
-    ) -> bool {
+    ) -> (bool, bool) {
         let Some(attacker) = self.arena.actors.get(self.player_id).cloned() else {
-            return false;
+            return (false, false);
         };
         let Some(defender) = self.arena.actors.get(mon).cloned() else {
-            return false;
+            return (false, false);
         };
         let roll = roll.and_then(|id| self.weapon_obj(id));
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
         let target = self.weapon_target(&defender);
         let target_ac = self.find_mac(mon);
-        let tmp = self.find_roll_to_hit(attacker.level, target_ac, roll.as_ref(), &target);
+        let tmp = self.find_roll_to_hit((mon, attacker.level), target_ac, roll.as_ref(), &target);
         let dieroll = self.rnd(20);
-        // not modelled: u.uswallow's sure hit (M5b)
-        let mhit = attack_hits(dieroll, tmp);
-        if mhit && twohits < 2 {
+        let mut mhit = attack_hits(dieroll, tmp) || self.plight.uswallow;
+        if attack_hits(dieroll, tmp) && twohits < 2 {
             self.exercise(Attr::Dex, true, events);
         }
         let hit = (self.player_id, &attacker, mon, &defender);
-        self.known_hitum(hit, weapon.as_ref(), &target, mhit, twohits, events)
+        let malive = self.known_hitum(hit, weapon.as_ref(), &target, &mut mhit, twohits, events);
+        (malive, mhit)
     }
 
-    /// The outcome of a rolled attack: a miss, or the hit's damage.
-    /// Returns whether the target lives. Not modelled: the conduct's
-    /// `weaphit` (M5b), the 1 in 25 flight of a badly hurt target
-    /// (`monflee`, M5-22) and a long worm's cut (`cutworm`, cluster U-08).
+    /// The outcome of a rolled attack: a miss, or the hit's damage on the
+    /// square the hero aims at (`bhitpos`). Returns whether the target lives.
+    // not modelled: the conduct's `weaphit` (conducts, M7)
     // C: uhitm.c known_hitum
     fn known_hitum(
         &mut self,
@@ -153,20 +186,32 @@ impl SimulationWorld {
         ),
         weapon: Option<&WeaponObj>,
         mon: &Target,
-        mhit: bool,
+        mhit: &mut bool,
         twohits: u8,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if !mhit {
+        if !*mhit {
             self.push_miss(attacker_id, attacker, defender_id, defender, events);
-            // C missum (uhitm.c:5212-5213)
-            self.wakeup(defender_id, true, events);
             return true;
         }
-        let damage = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
+        let chop = weapon.is_some_and(slice_or_chop); // C remembers it: hmon may destroy the weapon
+        let oldhp = self.arena.actors[defender_id].hp;
+        // we hit the monster; be careful: it might die or be knocked into a
+        // different location
+        let at = self.attack.bhitpos.unwrap_or(defender.coord);
+        self.attack.notonhead = self.arena.actors[defender_id].coord != at;
+        let (damage, hittxt) = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
+        let verb = (!hittxt).then(|| self.blow_verb(weapon));
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
         let hit = (attacker_id, attacker, defender_id, defender);
-        !self.hero_lands_melee(hit, damage, artifact, events)
+        self.attack.mkcorpstat_norevive = self.troll_baned(defender_id, weapon.map(|w| w.id));
+        let destroyed = self.hero_lands_melee(hit, (damage, verb), (artifact, weapon), events);
+        self.attack.mkcorpstat_norevive = false;
+        if destroyed {
+            return false;
+        }
+        self.blow_survived(defender_id, (at, oldhp), chop, mhit, events);
+        true
     }
 
     /// Bare hands at Skilled or better strike twice, sometimes.
@@ -192,22 +237,23 @@ impl SimulationWorld {
     // C: uhitm.c find_roll_to_hit
     fn find_roll_to_hit(
         &self,
-        level: u32,
+        (mdef, level): (ActorId, u32),
         target_ac: i32,
         weapon: Option<&WeaponObj>,
         mon: &Target,
     ) -> i32 {
         let mut tmp = to_hit_value(level as i32, self.player_luck, 0, 0, target_ac)
             .saturating_add(self.hero_attribute_hit_bonus(level))
-            .saturating_add(self.progress.uhitinc);
+            .saturating_add(self.progress.uhitinc)
+            .saturating_add(self.roll_to_hit_state(mdef));
         if let Some(w) = weapon {
             tmp += self.hitval(w, mon);
         }
         tmp + self.weapon_hit_bonus(weapon)
     }
 
-    /// The damage of a landed hit, with the skill's bonus and practice.
-    /// Not modelled: poisoned weapons (`hmon_hitmon_poison`, U-61);
+    /// The damage of a landed hit, with the skill's bonus and practice, and
+    /// whether the blow said its own line (C `hmd.hittxt`). Not modelled: poisoned weapons (`hmon_hitmon_poison`, U-61);
     /// `shade_miss`'s message (M7); jousting and the stagger (M7).
     // C: uhitm.c hmon_hitmon (the damage)
     pub(crate) fn hmon_hitmon(
@@ -217,7 +263,7 @@ impl SimulationWorld {
         thrown: Hmon,
         twohits: u8,
         events: &mut Vec<GameEvent>,
-    ) -> u32 {
+    ) -> (u32, bool) {
         let mut hmd = HitData::new(thrown, twohits);
         self.hmon_hitmon_do_hit(&mut hmd, obj, mon, events);
         if hmd.dmg > 0 {
@@ -226,7 +272,7 @@ impl SimulationWorld {
         if hmd.dmg < 1 {
             hmd.dmg = i32::from(hmd.get_dmg_bonus && !mon.shade);
         }
-        hmd.dmg as u32
+        (hmd.dmg as u32, hmd.hittxt)
     }
 
     // C: uhitm.c hmon_hitmon_do_hit
@@ -246,7 +292,8 @@ impl SimulationWorld {
             self.hmon_hitmon_weapon(hmd, obj, mon, events);
         } else {
             // not modelled: hmon_hitmon_potion and hmon_hitmon_misc_obj
-            // (C's weight-based damage of a non-weapon, M5b); the engine
+            // (C's weight-based damage of a non-weapon, its eggs, cream pies
+            // and potions: objects, M7); the engine
             // rolls the item's die, else rnd(2).
             let die = if mon.big { obj.ldam } else { obj.sdam };
             let die = if die == 0 { 2 } else { die };
@@ -352,7 +399,8 @@ impl SimulationWorld {
     }
 
     /// A landed hero hit: the artifact's damage, the vorpal blade's
-    /// beheading, the damage and the target's waking.
+    /// beheading, the damage and the target's waking. Returns whether it
+    /// died of the blow (C `hmd.destroyed`).
     fn hero_lands_melee(
         &mut self,
         (attacker_id, attacker, defender_id, defender): (
@@ -361,8 +409,8 @@ impl SimulationWorld {
             ActorId,
             &ActorRecord,
         ),
-        damage: u32,
-        artifact: Option<ArtifactKind>,
+        (damage, verb): (u32, Option<BlowVerb>),
+        (artifact, weapon): (Option<ArtifactKind>, Option<&WeaponObj>),
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let is_demon_or_undead = self
@@ -386,6 +434,8 @@ impl SimulationWorld {
                 text: nethacked_i18n::Messages::vorpal_decapitate(&who, self.locale),
             });
         }
+        let destroyed = decap || final_damage >= defender.hp;
+        self.hmon_hitmon_pet(defender_id, final_damage, destroyed, events);
         let lethal = self.land_hit(
             attacker_id,
             attacker,
@@ -395,11 +445,17 @@ impl SimulationWorld {
             decap,
             events,
         );
-        // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
-        if !lethal {
-            self.wakeup(defender_id, true, events);
+        // C hmd.destroyed: it died of the blow, also when life saving brought
+        // it back; known_hitum's `malive` is its negation
+        if lethal || final_damage >= defender.hp {
+            return true;
         }
-        lethal
+        let split = self.hmon_hitmon_splitmon(defender_id, weapon, events);
+        let verb = verb.filter(|_| !split);
+        self.hmon_hitmon_msg_hit(defender_id, verb, final_damage, events);
+        // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
+        self.wakeup(defender_id, true, events);
+        self.hero_knockback(defender_id, final_damage, events)
     }
 }
 

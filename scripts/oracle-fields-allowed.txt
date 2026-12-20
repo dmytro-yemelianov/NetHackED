@@ -1,0 +1,4 @@
+# Fields of scripts/oracle/oraclestate.h that scripts/check-oracle-fields.py finds not compared, one per line:
+#   <hero|mon> | <key> | <reason>  # <owner>
+# The comment is required. An entry that no longer matches fails the check, so a field that is compared
+# or skipped with an owner is deleted from here.

@@ -25,10 +25,10 @@ pub enum Fit {
     /// Accepted; the command refuses it in its own words.
     ExcludeSelectable,
     /// Accepted but not listed; the command refuses it in its own words,
-    /// and "else" joins "You don't have anything to <verb>." (C
+    /// and "else" joins "You don't have anything to `<verb>`." (C
     /// `GETOBJ_EXCLUDE_INACCESS`).
     Inaccess,
-    /// "That is a silly thing to <verb>." (C `GETOBJ_EXCLUDE`).
+    /// "That is a silly thing to `<verb>`." (C `GETOBJ_EXCLUDE`).
     Exclude,
 }
 

@@ -8,6 +8,7 @@ use crate::progress::{A_CHA, A_CON, A_DEX, A_INT, A_STR, A_WIS};
 use crate::world::SimulationWorld;
 
 mod adapters;
+mod attack_fields;
 mod block;
 mod calls;
 mod compare;
@@ -16,6 +17,7 @@ mod hero_state;
 mod level;
 mod loader;
 mod looks;
+mod mhitm_rows;
 mod mon_fields;
 mod monsters;
 mod objects;
@@ -26,13 +28,15 @@ mod tables;
 mod turns;
 
 pub use adapters::stub_call;
+pub use attack_fields::floor_order;
 pub use block::block_of;
 pub use calls::{
     replay_calls, CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Diff, DiffKind,
 };
-pub use hero::{hero_fields, SKIPPED_HERO_FIELDS};
+pub use hero::{hero_diff, hero_fields, SKIPPED_HERO_FIELDS};
 pub use level::{sq_diff, sq_fields};
 pub use loader::{mon_by_id, world_from_trace, world_with_skipped, Loader};
+pub use mhitm_rows::{load_mhitm_table, replay_mhitm, MhitmRow};
 pub use mon_fields::SKIPPED_MON_FIELDS;
 pub use monsters::{mon_diff, mon_fields, MonLine};
 pub use objects::SKIPPED_OBJ_FIELDS;
@@ -368,6 +372,11 @@ impl Tape {
         }
         self.taken += 1;
         Some(d.result)
+    }
+
+    /// The draws taken so far.
+    pub(crate) fn taken(&self) -> usize {
+        self.taken
     }
 }
 

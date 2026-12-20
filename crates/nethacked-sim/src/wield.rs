@@ -9,7 +9,6 @@ use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSize, MonsterSpeciesId,
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, ItemClass, SlotId};
 
-use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::weapon::{is_weptool, WeaponObj};
 use crate::world::{say, SimulationWorld};
@@ -262,20 +261,8 @@ impl SimulationWorld {
             &Messages::wield_corpse_bare_handed(&name, self.locale),
         );
         let killer = format!("wielding {} bare-handed", self.killer_xname_observe(id));
-        self.instapetrify_wielded(&killer, events);
+        self.instapetrify(&killer, events);
         true
-    }
-
-    /// C `instapetrify(str)` for the wield case (sim's own copy in
-    /// props/timeout.rs is private to that module).
-    // C: trap.c instapetrify
-    pub(crate) fn instapetrify_wielded(&mut self, killer: &str, events: &mut Vec<GameEvent>) {
-        if self.stone_resistance() {
-            return;
-        }
-        // not modelled: poly_when_stoned (polymon(PM_STONE_GOLEM), M7)
-        say(events, Messages::petrification_death(self.locale));
-        events.extend(self.end_game(EndHow::Stoning, Killer::by(killer)));
     }
 
     /// C `gy.youmonst.data`: the polymorphed form, else the role's monster.

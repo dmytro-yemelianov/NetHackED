@@ -34,6 +34,13 @@ pub struct CallOutcome {
     pub ret: CallRet,
     pub poss: Option<Vec<(i64, i64, i64)>>,
     pub events: Vec<GameEvent>,
+    /// The result fields of the `ret` line the function computes
+    /// (`hitflags`, `ootmp`, `defensive`, `offensive`, `misc`, `has_defense`),
+    /// compared with C's. Empty: the ret's fields are not compared and the
+    /// report's `skipped` names them as `ret.<field>`.
+    pub results: BTreeMap<String, i64>,
+    /// Differences the caller found itself (`replay_mhitm`: `mhitm_data`).
+    pub extra: Vec<Diff>,
 }
 
 impl CallOutcome {
@@ -42,6 +49,8 @@ impl CallOutcome {
             ret,
             poss: None,
             events,
+            results: BTreeMap::new(),
+            extra: Vec::new(),
         }
     }
 }
@@ -54,6 +63,9 @@ pub struct CallArgs {
     pub mon: Option<ActorId>,
     /// Its `m_id`, `None` for `-`.
     pub m_id: Option<u32>,
+    /// The whole `ret` line of the call: its first word is the result, the
+    /// rest are the fields the kit adds (`hitflags=`, `ootmp=`, ...).
+    pub ret: StateLine,
     /// `name=value` arguments (a species is its number or the text `-`).
     pub fields: Fields,
 }
@@ -62,6 +74,22 @@ impl CallArgs {
     /// The number `name`, 0 if the call has none.
     pub fn int(&self, name: &str) -> i64 {
         self.fields.get(name).and_then(|v| v.as_i64()).unwrap_or(0)
+    }
+
+    /// The number `name` of the `ret` line, `None` if it has none.
+    pub fn ret_int(&self, name: &str) -> Option<i64> {
+        self.ret.fields.get(name).and_then(|v| v.as_i64())
+    }
+
+    /// The actor an argument names: C's `m_id`, where 0 is the hero
+    /// (`ORC_WHO`, `&gy.youmonst`), as `magr=` and `mdef=` and `who=` write it.
+    pub fn actor(&self, w: &SimulationWorld, name: &str) -> Option<ActorId> {
+        let n = self.fields.get(name)?.as_u64()? as u32;
+        if n == 0 {
+            Some(w.player_id)
+        } else {
+            mon_by_id(w, n)
+        }
     }
 
     /// A boolean argument.
@@ -129,9 +157,11 @@ pub struct CallReport {
     pub calls: usize,
     /// The calls that agreed in everything.
     pub agreed: usize,
-    /// The calls that differed and entered no stub.
+    /// The calls that differed, with no stub to account for it.
     pub differed: Vec<CallDiff>,
-    /// The calls that differed and entered a stub, by its name.
+    /// The calls whose first difference a stub accounts for, by its name: a
+    /// draw that went wrong right after the stub (no draw agreed between),
+    /// or a return, message or state with every draw agreed (GR10-8).
     pub entered: BTreeMap<String, Vec<CallDiff>>,
     /// The fields of the trace the engine cannot hold, `tag.field`.
     pub skipped: BTreeSet<String>,
@@ -217,6 +247,7 @@ pub(super) struct Capture {
     pub(super) msgs: Vec<String>,
     pub(super) poss: Vec<(i64, i64, i64)>,
     pub(super) touched: Touched,
+    pub(super) ret: StateLine,
 }
 
 impl Capture {
@@ -230,6 +261,7 @@ impl Capture {
             msgs: Vec::new(),
             poss: Vec::new(),
             touched: Touched::default(),
+            ret: StateLine::default(),
         }
     }
 
@@ -251,6 +283,7 @@ impl Capture {
             function: self.line.words[0].clone(),
             mon: m_id.and_then(|m| mon_by_id(w, m)),
             m_id,
+            ret: self.ret.clone(),
             fields: self.line.fields.clone(),
         }
     }
@@ -297,14 +330,16 @@ where
             "ret" => {
                 stack.pop();
                 if cap.as_ref().is_some_and(|c| c.depth == stack.len()) {
-                    let c = cap.take().expect("capture");
-                    finish_call(&mut report, &mut f, &l, c, line.words.get(1).cloned());
+                    let mut c = cap.take().expect("capture");
+                    let ret = line.words.get(1).cloned();
+                    c.ret = line;
+                    finish_call(&mut report, &mut f, &l, c, ret);
                 }
             }
             _ => cap.iter_mut().for_each(|c| c.touch(&line)),
         }
     }
-    report.skipped = l.skipped;
+    report.skipped.extend(l.skipped);
     report
 }
 

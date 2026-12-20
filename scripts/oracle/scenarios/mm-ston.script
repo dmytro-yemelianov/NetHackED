@@ -1,0 +1,19 @@
+; mm-ston: a tame jackal fights a chickatrice
+@want ^call mdamagem \d+ mdef=\d+ aatyp=\d+ adtyp=18
+@state
+@calls mattackm mdamagem mhitm_knockback
+@cap 300
+@timeout 60
+setup
+key P
+yn e
+yn r
+monset jackal tame 1
+monset jackal hp 60
+monset jackal hpmax 60
+monset jackal asleep 1
+probe
+log on
+repeat 30 keys ms
+log off
+probe

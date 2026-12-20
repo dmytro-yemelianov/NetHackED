@@ -156,11 +156,21 @@ const DIRS: [Direction; 8] = [
 // object of equal rank, and the top one is the newest (mkobj.c place_object):
 // of two corpses it took the one in the higher arena slot, which a reused
 // slot made the older one (first case: turn 150, (48,8), seed 2).
+// M5b G1: seed 3 moves with the thieves' handlers (steal.c, uhitm.c
+// mhitm_ad_sgld, _sedu, _samu, _ssex); one game of the seed.
+// M5b Y1: seed 3 moves with `cuss` (wizard.c): its `!rn2(5)` in dochug
+// (monmove.c:984), its run after MMOVE_DONE and its own draws; putting the
+// three back restores the old value.
+// M5b L1: all four move with known_hitum's `rn2(25)` flight of a target
+// that lives (uhitm.c:625); taking the draw out restores the old values.
+// M5b S9: seed 2 moves with the passive freeze's multi_reason (uhitm.c:104
+// dynamic_multi_reason): a frozen hero is unresponsive to a thief (steal.c:133,
+// :517); `unresponsive` blind to "frozen" restores the old value.
 const EXPECTED_RUNS: [u64; 4] = [
-    6_260_319_209_858_313_996,
-    6_033_588_624_505_865_406,
-    2_631_903_918_287_266_836,
-    8_327_332_193_853_258_563,
+    14_051_350_867_706_142_672,
+    13_585_850_105_455_054_783,
+    17_516_305_763_375_534_447,
+    10_549_959_457_194_414_775,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -169,16 +179,18 @@ const EXPECTED_RUNS: [u64; 4] = [
 // alternate lance is fire-assist's swap plan (no line, no time); the
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
+// M5b L1: logs 6 and 7 move with known_hitum's `rn2(25)` flight (uhitm.c:625);
+// taking the draw out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    9_170_689_039_532_097_883,
-    9_240_058_882_522_226_163,
-    4_635_892_578_521_911_826,
-    3_653_801_797_092_629_313,
-    1_739_081_707_872_290_298,
-    10_596_443_596_296_096_192,
-    14_443_239_684_574_716_815,
-    7_942_915_139_993_059_329,
-    9_127_135_824_913_897_056,
+    5_107_374_500_063_411_481,
+    17_980_537_989_229_220_814,
+    15_443_254_034_446_937_516,
+    9_761_599_818_547_543_282,
+    17_330_177_000_851_934_578,
+    9_157_471_807_824_982_088,
+    3_628_144_109_472_772_703,
+    1_162_692_557_116_554_068,
+    13_787_759_392_782_131_500,
 ];
 
 #[test]
@@ -283,10 +295,22 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
+// M5b G1: the thieves (leprechaun, monkey, incubus, the Wizard...) reach
+// their handlers. M5b G2: the touches (gremlin, nurse, mind flayers, xan,
+// quantum mechanic, genetic engineer, Pestilence, Demogorgon, Scorpius);
+// reverting G2's routing in hero_ad_effect restores G1's values.
+// M5b Y1: `cuss` (as for seed 3 of the runs) and the covetous monsters'
+// `strategy` and `tactics` (wizard.c), which a stub returning 0 was before;
+// putting both back restores the old values.
+// M5b L1: all three move with known_hitum's `rn2(25)` flight (uhitm.c:625),
+// the Valkyrie's also with make_corpse's drops (mon.c:582-731: dragon
+// scales, unicorn horn, worm tooth, a golem's remains, a pudding's glob)
+// and its oname and stackobj; taking out the draw and the drops restores
+// the old values.
 const EXPECTED_COMBAT: [u64; 3] = [
-    12_955_503_025_594_568_510,
-    4_740_787_050_342_691_423,
-    11_693_062_308_609_310_296,
+    1_022_373_902_737_333_990,
+    731_846_801_808_932_068,
+    11_246_116_932_084_245_690,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

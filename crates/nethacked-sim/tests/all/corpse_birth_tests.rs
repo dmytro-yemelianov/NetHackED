@@ -321,9 +321,13 @@ fn public_wish_passes_actual_genocide_registry_to_initial_selection() {
     c_wish_draws(&mut expected_rng);
     let _: u32 = expected_rng.random_range(1..=2); // next_ident
                                                    // No common candidate: C rndmonnum Plan B ignores G_GONE, and draws until
-                                                   // the one species that is not nogen comes.
+                                                   // the one species that is not nogen comes. Its genocide set G_NOCORPSE in
+                                                   // mvitals, so mksobj_init tries 50 times and makes a human's corpse
+                                                   // (mkobj.c:900-911).
     let jackal = M::JACKAL.index() as u32;
-    while expected_rng.random_range(0..M::LONG_WORM_TAIL.index() as u32) != jackal {}
+    for _ in 0..50 {
+        while expected_rng.random_range(0..M::LONG_WORM_TAIL.index() as u32) != jackal {}
+    }
     let _: u32 = expected_rng.random_range(0..2);
     let delay = c_rot_delay(&mut expected_rng, 10);
     c_notice(&mut expected_rng);
@@ -340,7 +344,7 @@ fn public_wish_passes_actual_genocide_registry_to_initial_selection() {
         .unwrap();
     assert_eq!(
         corpse.corpse_species,
-        Some(CorpseSpecies::Vanilla("JACKAL".into()))
+        Some(CorpseSpecies::Vanilla("HUMAN".into()))
     );
     assert_eq!(world.object_timers.entries()[0].due, 73 + delay as u64);
 }
@@ -363,7 +367,7 @@ fn public_nocorpse_death_returns_before_any_initialization_draw() {
     let id = world.arena.spawn_actor(actor);
     let expected_rng = world.rng.clone();
     let t0 = world.scheduler.turn;
-    world.make_corpse(id); // D1: a death now draws corpse_chance first
+    world.make_corpse(id, &mut Vec::new()); // D1: a death now draws corpse_chance first
     assert!(world.arena.items.is_empty());
     assert!(world.object_timers.entries().is_empty());
     assert_eq!(
@@ -496,7 +500,7 @@ fn public_legacy_unknown_sex_keeps_zero_flags_and_load_adds_no_draws() {
     let mut expected_rng = world.rng.clone();
     let t0 = world.scheduler.turn;
     let delay = c_initial_draws(&mut expected_rng, 1);
-    world.make_corpse(id); // D1: a death now draws corpse_chance first
+    world.make_corpse(id, &mut Vec::new()); // D1: a death now draws corpse_chance first
     assert_eq!(
         world.rng.clone().next_u64(),
         after_turns(&expected_rng, &world, t0).next_u64()

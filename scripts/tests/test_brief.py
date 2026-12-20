@@ -35,7 +35,10 @@ class BriefTests(unittest.TestCase):
         self.assertIn("Do not run `scripts/check-lane.sh`", rules)
         self.assertNotIn("Run `bash scripts/check-lane.sh`", rules)
         self.assertNotIn("Run `bash scripts/check-all.sh`", rules)
-        for rule in ("pgrep -f cargo", "/bin/ls", "cp -RL", "<scratchpad>/s3s4/"):
+        for rule in ("pgrep -f cargo", "/bin/ls", "cp -RL", "<scratchpad>/s3s4/",
+                     "only through a replay up to its first stub", "does not assert what the stub returns",
+                     "a tape does not end where another card's stub draws nothing",
+                     "scripts/check-exception-owners.py --check"):
             self.assertIn(rule, rules)
         self.assertIn("Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", out)
         self.assertIn("M3 batch Wear S3,S4", out)
@@ -205,11 +208,60 @@ class PartsTests(unittest.TestCase):
         self.assertIn("asked by hand", r.stdout)
         self.assertNotIn("nobody asked", r.stdout)
 
+    def test_a_card_of_a_wave_gets_the_wave_preamble_and_no_other(self):
+        text = ("# M5b plan\n\n## Global Constraints\n\nrules\n\n## Wave 1\n\nwave one shares a.rs\n\n"
+                "### Task S1: Monsters (Opus, lane `monsters`)\n\n**Files:** `crates/nethacked-sim/src/a.rs`.\n\n- [ ] do it\n\n"
+                "## Wave 2\n\nwave two shares b.rs\n\n### Task S2: More (Opus, lane `more`)\n\n- [ ] do more\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = Path(tmp) / "2026-12-13-m5b-monsters.md"
+            plan.write_text(text)
+            r = subprocess.run([sys.executable, str(BRIEF), "--plan", str(plan), "--card", "S1", "--lane", "monsters",
+                                "--model", "opus", "--base", "abc"], capture_output=True, text=True, cwd=REPO,
+                               env=dict(os.environ, HOME=tmp))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("The preamble of Wave 1", r.stdout)
+        self.assertIn("wave one shares a.rs", r.stdout)
+        self.assertNotIn("wave two shares b.rs", r.stdout)
+
     def test_a_plan_name_without_a_milestone_says_how_it_should_look(self):
         with tempfile.TemporaryDirectory() as tmp:
             r = self.run_brief(tmp, "monsters.md")
             self.assertEqual(r.returncode, 2)
             self.assertIn("-m<number>[<part letter>]-", r.stderr)
+
+
+class MainBriefTests(unittest.TestCase):
+    PLAN = "docs/superpowers/plans/2026-12-19-m5b-attacks.md"
+
+    def run_plan(self, *args):
+        return subprocess.run([sys.executable, str(BRIEF), "--plan", self.PLAN, "--card", "K0", *args],
+                              capture_output=True, text=True, cwd=REPO)
+
+    def test_main_brief_names_no_worktree(self):
+        r = self.run_plan("--main", "--model", "sonnet")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("`MAIN`", r.stdout)
+        self.assertNotIn("Worktree `", r.stdout)
+        self.assertNotIn("branch `lane/", r.stdout)
+
+    def test_lane_is_needed_without_main(self):
+        self.assertNotEqual(self.run_plan("--model", "sonnet").returncode, 0)
+
+    def test_every_brief_inlines_lane_ownership(self):
+        # F1's card does not name the section, so only SECTIONS can put it in the brief
+        for args in (("--main",), ("--lane", "tools")):
+            r = subprocess.run([sys.executable, str(BRIEF), "--plan", self.PLAN, "--card", "F1", *args, "--model", "sonnet"],
+                               capture_output=True, text=True, cwd=REPO)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("#### Lane ownership", r.stdout)
+
+    def test_main_brief_lets_the_card_touch_its_files(self):
+        r = subprocess.run([sys.executable, str(BRIEF), "--plan", self.PLAN, "--card", "Cw", "--main", "--model", "haiku"],
+                           capture_output=True, text=True, cwd=REPO)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("Do not touch `docs/status.md`, the parity tables", r.stdout)
+        self.assertIn("apply_rows.py", r.stdout.split("## Rules")[1])
+        self.assertIn("Commit in the main checkout", r.stdout)
 
 
 if __name__ == "__main__":

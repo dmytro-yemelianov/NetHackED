@@ -16,7 +16,7 @@ use crate::endpages::{
     attributes_page, conduct_page, genocided, genocided_page, overview_page, vanquished_page,
 };
 use crate::getobj::Answers;
-use crate::messages::messages_for;
+use crate::messages::step_messages;
 use crate::rip::{death_text, dnum, end_window, hero_name, is_female};
 use crate::session::AgentSession;
 use crate::topten::{rank, record_line, score_page, TopTenEntry};
@@ -108,8 +108,8 @@ impl AgentSession {
     /// C `done(QUIT)`: the game ends where it stands; no time passes.
     pub(crate) fn quit(&mut self) -> Reply {
         let events = self.world_mut().end_game(EndHow::Quit, Killer::default());
-        let messages = messages_for(&events, self.world().locale);
-        self.last_events = events;
+        let messages = step_messages(&events, self.world().player_id, self.world().locale);
+        self.set_last_events(events);
         self.remember_lines(&messages);
         Reply::Done {
             events: self.last_events.clone(),
@@ -320,7 +320,7 @@ const DEATH_FIXUPS: [DeathFixup; 2] = [
 /// sleep) when it names one, else C's fallback "helpless" (paralysis), else
 /// the dressing the sim tracks. `None` when not helpless or `unmulti` hid it.
 // C: end.c fixup_death (called by really_done before the record is written)
-fn helpless_reason(w: &SimulationWorld, how: EndHow) -> Option<&'static str> {
+fn helpless_reason(w: &SimulationWorld, how: EndHow) -> Option<&str> {
     let mut reason = w.multi_reason();
     if let Some(r) = reason {
         if let Some(fix) = DEATH_FIXUPS.iter().find(|f| f.why == how && f.exclude == r) {

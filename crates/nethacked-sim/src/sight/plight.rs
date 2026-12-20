@@ -16,9 +16,16 @@ pub enum UTrapType {
     BuriedBall,
 }
 
-/// C `struct you`'s words for the view and for who holds the hero. In play
-/// they keep their first values: traps come with M6, being engulfed and held
-/// with M5b, the Eyes of the Overworld with M7.
+/// C `u.uevent` (you.h:242): what the hero has done, as far as the engine reads it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UEvent {
+    /// C `u.uevent.udemigod`: she carried the Amulet out of the Valley of the Dead and a god has taken notice.
+    pub udemigod: bool,
+}
+
+/// C `struct you`'s words for the view and for who holds the hero. Traps
+/// come with M6 and the Eyes of the Overworld with M7; until then those keep
+/// their first values.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct HeroPlight {
@@ -36,6 +43,30 @@ pub struct HeroPlight {
     pub ustuck: Option<ActorId>,
     /// C `u.uundetected`: she hides, in the form of a hider (M7).
     pub uundetected: bool,
+    /// C `u.uswldtim`: how long she has been swallowed (you.h:428).
+    pub uswldtim: u32,
+    /// C `u.ulycn`: the lycanthrope she became, a monster index (`NON_PM` is `None`).
+    pub ulycn: Option<crate::mkobj::species::Mndx>,
+    /// C `u.usick_type`: `SICK_VOMITABLE` (1) and `SICK_NONVOMITABLE` (2) (you.h:399).
+    pub usick_type: u8,
+    /// C `u.uhppeak`: the highest `uhpmax` so far (a new hero starts at 0 here, C at `uhpmax`).
+    pub uhppeak: i32,
+    /// C `u.uenpeak`: the highest `uenmax` so far.
+    pub uenpeak: i32,
+    /// C `u.udg_cnt`: the turns until a demigod is noticed (`intervene`).
+    pub udg_cnt: u32,
+    /// C `u.ucreamed`: the turns her face is covered with cream.
+    pub ucreamed: u32,
+    /// C `u.uevent`.
+    pub uevent: UEvent,
+    /// C `u.ux0`, `u.uy0`: her square before her last move (hack.c:2780,
+    /// teleport.c:490, monmove.c:1651).
+    // not modelled: set also by drop_ball (ball.c:929) and float_down
+    // (trap.c:4077), the ball and chain (M7); savebones (bones.c:561), the
+    // hero off the map while bones are saved (M7); flip_level (sp_lev.c:907),
+    // flipped levels (M7); move_into_trap (trap.c:5407), #untrap (M7)
+    pub ux0: i16,
+    pub uy0: i16,
 }
 
 /// A new hero (C u_init.c:1019).
@@ -49,6 +80,16 @@ impl Default for HeroPlight {
             uswallow: false,
             ustuck: None,
             uundetected: false,
+            uswldtim: 0,
+            ulycn: None,
+            usick_type: 0,
+            uhppeak: 0,
+            uenpeak: 0,
+            udg_cnt: 0,
+            ucreamed: 0,
+            uevent: UEvent::default(),
+            ux0: 0,
+            uy0: 0,
         }
     }
 }
@@ -56,6 +97,17 @@ impl Default for HeroPlight {
 impl HeroPlight {
     pub(crate) fn is_default(&self) -> bool {
         *self == Self::default()
+    }
+
+    /// C `u.ux0`, `u.uy0` as a square.
+    pub(crate) fn u0(&self) -> nethacked_types::Coord {
+        let at = |v: i16| v.max(0) as usize;
+        nethacked_types::Coord::new_unchecked(at(self.ux0), at(self.uy0))
+    }
+
+    /// C `u.ux0 = u.ux, u.uy0 = u.uy`.
+    pub(crate) fn set_u0(&mut self, here: nethacked_types::Coord) {
+        (self.ux0, self.uy0) = (here.x as i16, here.y as i16);
     }
 
     /// C `u.utrap && u.utraptype == TT_PIT`.

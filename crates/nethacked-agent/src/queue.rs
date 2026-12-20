@@ -11,7 +11,7 @@ use crate::arms::fired;
 use crate::command::Reply;
 use crate::ending::game_over;
 use crate::getobj::carried_ids;
-use crate::messages::messages_for;
+use crate::messages::step_messages;
 use crate::session::AgentSession;
 
 impl AgentSession {
@@ -30,13 +30,13 @@ impl AgentSession {
                 action => action,
             };
             let (mut step, go_on) = queued_step(self.world_mut(), action);
-            messages.extend(messages_for(&step, locale));
+            messages.extend(step_messages(&step, self.world().player_id, locale));
             events.append(&mut step);
             if !go_on {
                 break;
             }
         }
-        self.last_events = events;
+        self.set_last_events(events);
         self.remember_lines(&messages);
         Reply::Done {
             events: self.last_events.clone(),
@@ -74,7 +74,7 @@ pub(crate) fn ahead(w: &SimulationWorld, mut steps: Vec<ActionAst>, assist: bool
     let mut sim = w.clone();
     let mut run = |sim: &mut SimulationWorld, action: &ActionAst| {
         let (events, go_on) = queued_step(sim, action.clone());
-        lines.extend(messages_for(&events, sim.locale));
+        lines.extend(step_messages(&events, sim.player_id, sim.locale));
         go_on
     };
     let mut asks = steps.iter().all(|step| run(&mut sim, step));

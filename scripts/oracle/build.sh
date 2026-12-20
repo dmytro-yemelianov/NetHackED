@@ -64,7 +64,7 @@ fi
 
 # 1b. the state code is a file of the kit: copy it when it changed; rnd.c
 #     includes it, so touch that file to have it compiled again
-for f in oraclestate.h orcmondata.h; do
+for f in oraclestate.h orcmondata.h orcattack.h; do
     if ! cmp -s "$KIT/$f" "$NH/src/$f" 2> /dev/null; then
         cp "$KIT/$f" "$NH/src/$f"
         touch "$NH/src/rnd.c"

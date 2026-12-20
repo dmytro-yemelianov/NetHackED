@@ -1,0 +1,12 @@
+; hit-sgld: a leprechaun hits (AD_SGLD)
+@want ^call hitmu
+@state
+@calls mattacku hitmu erode_obj destroy_items
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 12 keys ms
+log off
+probe

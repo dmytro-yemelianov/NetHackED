@@ -4,13 +4,15 @@ use nethacked_types::{PetrificationState, SlimingState, TransientAfflictions};
 #[path = "support/one_hero.rs"]
 mod one_hero;
 
-/// The blindness runs out while the hero still hallucinates: C nh_timeout
-/// handles BLINDED (15) before HALLUC (23), so make_blinded's line is the
-/// hallucinating one.
-const RECOVERIES: [&str; 4] = [
-    "You feel a bit steadier now.",
-    "You feel less confused now.",
+/// The stun, the confusion and the blindness run out while the hero still
+/// hallucinates: C nh_timeout handles STUNNED (13), CONFUSION (14) and
+/// BLINDED (15) before HALLUC (23), so their lines are the hallucinating
+/// ones (potion.c make_stunned, make_confused, make_blinded).
+const RECOVERIES: [&str; 5] = [
+    "You feel less wobbly now.",
+    "You feel less trippy now.",
     "Far out!  Everything is all cosmic again!",
+    "Everything looks SO boring now.",
     "You wake up.",
 ];
 
@@ -46,7 +48,7 @@ fn transient_timers_decrement_once_and_recover_once_per_world_turn() {
         let mut all_events = Vec::new();
         for elapsed in 1..=duration + 1 {
             let before = world.scheduler.turn;
-            let events = world.step_player_action(ActionAst::Wait);
+            let events = world.step_menu_requested(ActionAst::Wait);
             assert_eq!(world.scheduler.turn, before + 1);
             let remaining = duration.saturating_sub(elapsed);
             assert_eq!(world.hero.afflictions.transient, timers(remaining));
@@ -74,7 +76,7 @@ fn multiple_hero_actions_in_one_world_turn_do_not_tick_timers() {
     world.hero.afflictions.transient = timers(2);
     for action in 1..=6 {
         let before = world.scheduler.turn;
-        let events = world.step_player_action(ActionAst::Wait);
+        let events = world.step_menu_requested(ActionAst::Wait);
         let advances = u64::from(action % 2 == 0);
         assert_eq!(world.scheduler.turn, before + advances);
         assert_eq!(
@@ -87,8 +89,12 @@ fn multiple_hero_actions_in_one_world_turn_do_not_tick_timers() {
     }
 }
 
+/// C timeout.c nh_timeout counts Stoned and Slimed down with the other
+/// timeouts and ends the game when one runs out; STUNNED (13) and
+/// CONFUSION (14) come before STONED (18) and SLIMED (22), so their lines
+/// come on the last turn too.
 #[test]
-fn lethal_afflictions_keep_their_countdown_and_skip_transient_recovery() {
+fn lethal_afflictions_count_down_in_nh_timeout() {
     for petrifying in [true, false] {
         for duration in [1u8, 2, 4] {
             let mut world = isolated_world();
@@ -104,41 +110,22 @@ fn lethal_afflictions_keep_their_countdown_and_skip_transient_recovery() {
             world.hero.afflictions.transient = timers(u32::from(duration));
             for elapsed in 1..=duration {
                 let before = world.scheduler.turn;
-                let events = world.step_player_action(ActionAst::Wait);
+                let events = world.step_menu_requested(ActionAst::Wait);
                 assert_eq!(world.scheduler.turn, before + 1);
-                assert_eq!(
-                    world.arena.actors[world.player_id].is_dead,
-                    elapsed == duration
-                );
-                let remaining = if petrifying {
-                    world
-                        .hero
-                        .afflictions
-                        .petrification
-                        .as_ref()
-                        .unwrap()
-                        .turns_remaining
+                let last = elapsed == duration;
+                assert_eq!(world.arena.actors[world.player_id].is_dead, last);
+                let left = if petrifying {
+                    world.stoned_left()
                 } else {
-                    world
-                        .hero
-                        .afflictions
-                        .sliming
-                        .as_ref()
-                        .unwrap()
-                        .turns_remaining
+                    world.slimed_left()
                 };
-                assert_eq!(remaining, duration - elapsed);
-                assert_eq!(
-                    world.hero.afflictions.transient,
-                    timers(u32::from(duration - elapsed).max(1))
-                );
-                for message in RECOVERIES {
-                    assert_eq!(message_count(&events, message), 0);
+                assert_eq!(left, i64::from(duration - elapsed));
+                for message in &RECOVERIES[..2] {
+                    assert_eq!(message_count(&events, message), usize::from(last));
                 }
             }
-            assert!(world.blind());
             let turn = world.scheduler.turn;
-            assert!(world.step_player_action(ActionAst::Wait).is_empty());
+            assert!(world.step_menu_requested(ActionAst::Wait).is_empty());
             assert_eq!(world.scheduler.turn, turn);
         }
     }
@@ -149,26 +136,9 @@ fn petrification_keeps_precedence_over_sliming() {
     let mut world = isolated_world();
     world.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 1 });
     world.hero.afflictions.sliming = Some(SlimingState { turns_remaining: 1 });
-    world.step_player_action(ActionAst::Wait);
+    world.step_menu_requested(ActionAst::Wait);
     assert!(world.arena.actors[world.player_id].is_dead);
-    assert_eq!(
-        world
-            .hero
-            .afflictions
-            .petrification
-            .as_ref()
-            .unwrap()
-            .turns_remaining,
-        0
-    );
-    assert_eq!(
-        world
-            .hero
-            .afflictions
-            .sliming
-            .as_ref()
-            .unwrap()
-            .turns_remaining,
-        1
-    );
+    // C: STONED (18) runs out first and done() never returns to SLIMED (22)
+    assert_eq!(world.stoned_left(), 0);
+    assert_eq!(world.slimed_left(), 1);
 }

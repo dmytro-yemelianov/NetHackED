@@ -23,7 +23,7 @@ pub(crate) fn mgender(mon: &ActorRecord) -> MonGender {
 /// C `mon_pmname(mon)`: the species' name by the monster's sex. A species of a
 /// custom ruleset has one name; a record without a species keeps its own.
 // C: do_name.c mon_pmname
-fn mon_pmname(def: Option<&MonsterDef>, mon: &ActorRecord) -> String {
+pub(crate) fn mon_pmname(def: Option<&MonsterDef>, mon: &ActorRecord) -> String {
     match def {
         Some(MonsterDef { id: Some(id), .. }) => pmname(*id, mgender(mon)).into(),
         Some(def) => def.name.clone(),
@@ -139,7 +139,7 @@ impl SimulationWorld {
         let (x, y) = (mon.coord.x, mon.coord.y);
         let def = self.ruleset.monster_for_actor(mon);
         let worm = def.is_some_and(|def| def.id == Some(MonsterSpeciesId::LONG_WORM));
-        if ckloc && worm && x != 0 && self.actor_at(mon.coord) != Some(id) {
+        if ckloc && worm && x != 0 && self.m_at(mon.coord) != Some(id) {
             let tail = pmname(MonsterSpeciesId::LONG_WORM_TAIL, mgender(mon));
             return format!("{tail} <{x},{y}>");
         }
@@ -164,6 +164,6 @@ impl SimulationWorld {
         if let Some(m) = self.arena.actors.get_mut(mon) {
             m.mon.mgivenname = (!name.is_empty()).then_some(name);
         }
-        // not modelled: update_inventory for a leash (M5b)
+        // not modelled: update_inventory for a leash (the leash's, M7)
     }
 }

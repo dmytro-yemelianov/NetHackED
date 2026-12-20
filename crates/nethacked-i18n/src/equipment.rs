@@ -149,6 +149,8 @@ pub(crate) fn surface_onto_uk(surface: &str) -> &'static str {
         "wall" => "стіну",
         "doorway" => "поріг",
         "floor" => "підлогу",
+        "maw" => "пащу",
+        "husk" => "оболонку",
         _ => "землю",
     }
 }
@@ -262,6 +264,24 @@ impl Messages {
     }
 }
 
+/// C `dungeon.c surface` names after "на" (locative).
+pub(crate) fn surface_uk(surface: &str) -> &'static str {
+    match surface {
+        "water" => "воді",
+        "ice" => "льоду",
+        "lava" => "лаві",
+        "bridge" => "мосту",
+        "altar" => "вівтарі",
+        "stairs" => "сходах",
+        "wall" => "стіні",
+        "doorway" => "порозі",
+        "floor" => "підлозі",
+        "maw" => "пащі",
+        "husk" => "оболонці",
+        _ => "землі",
+    }
+}
+
 /// C `dungeon.c surface` names after "до" (genitive, "to").
 fn surface_to_uk(surface: &str) -> &'static str {
     match surface {
@@ -274,6 +294,8 @@ fn surface_to_uk(surface: &str) -> &'static str {
         "wall" => "стіни",
         "doorway" => "порогу",
         "floor" => "підлоги",
+        "maw" => "пащі",
+        "husk" => "оболонки",
         _ => "землі",
     }
 }
@@ -283,6 +305,7 @@ mod accessories;
 mod stacks;
 mod theft;
 mod wear;
+pub(crate) use wear::wear_word_uk;
 mod wear_effects;
 
 pub use stacks::Fixture;

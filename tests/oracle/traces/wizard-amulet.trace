@@ -1,0 +1,3323 @@
+# scenario: wizard-amulet
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/04
+# Dx: 11
+# Co: 18
+# In: 9
+# Wi: 8
+# Ch: 7
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: wizard-amulet.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1955641097
+# now: 1797163200
+# end-St: 3
+# end-Dx: 11
+# end-Co: 18
+# end-In: 9
+# end-Wi: 8
+# end-Ch: 7
+# end-hp: 972
+# end-hpmax: 1924
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 42
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 100:97 146:147 147:148 148:149 149:146 159:160 160:162 161:159 162:161 166:171 168:169 169:168 170:166 171:172 172:170 173:197 174:200 175:190 176:179 177:199 178:191 179:188 180:183 181:194 182:184 183:193 184:176 185:178 186:182 187:198 188:175 189:185 190:196 191:174 192:177 193:173 194:181 195:189 196:180 197:187 198:192 199:186 200:195 201:209 202:203 203:205 204:211 205:201 207:204 208:202 209:208 211:207 297:305 298:316 299:309 300:311 301:299 302:310 303:300 304:315 305:306 306:302 307:313 308:318 309:321 310:301 311:308 313:314 314:297 315:303 316:317 317:320 318:319 319:298 320:307 321:304 323:350 324:337 325:343 326:348 327:325 328:352 329:351 330:354 331:329 332:346 333:361 334:330 335:332 336:327 337:324 338:357 339:362 340:328 341:360 342:341 343:345 344:359 345:347 346:338 347:342 348:336 349:333 350:344 351:326 352:349 353:335 354:334 355:323 356:353 357:363 358:331 359:356 360:339 361:358 362:355 363:340 366:378 367:390 368:403 369:402 370:366 371:368 372:375 373:406 374:373 375:384 376:405 377:395 378:399 379:404 380:370 381:379 383:400 384:393 385:376 386:380 387:394 388:372 390:392 391:396 392:371 393:387 394:374 395:367 396:397 397:377 398:385 399:401 400:391 401:386 402:381 403:388 404:398 405:369 406:383 410:434 411:436 412:433 413:418 414:424 415:430 416:412 417:413 418:423 420:435 421:431 422:420 423:426 424:428 425:410 426:414 427:432 428:417 429:416 430:429 431:415 432:422 433:421 434:425 435:411 436:437 437:427 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{11}0100{7}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 17,6 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 38 mnum=285 species=285 cham=-1 x=9 y=5 mux=0 muy=0 mhp=156 mhpmax=156 m_lev=30 movement=12 mtame=0 mpeaceful=0 malign=20 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] iswiz=1 meverseen=1 mstrategy=2684354560 minvent=[{"o_id":39,"otyp":309,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=1 moves=2 ident=44 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=24 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=1 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":1,"pnt":1,"sq":[[8,5]]} pack=[{"o_id":32,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":33,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":35,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":36,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":40,"otyp":233,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1,"invlet":101},{"o_id":42,"otyp":213,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"blessed":1,"dknown":1,"age":1,"owornmask":65536,"invlet":102}]
+vitals 285 born=1 died=0 flags=1
+cmd key m
+cmd key s
+mon 38 mux=8 muy=5 movement=0 mstrategy=2147483648
+hero umovement=0
+call tactics 38
+call strategy 38
+mon 38 mgoal=[8,5]
+ret strategy 16777217
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=7 @collect_coords teleport.c:700
+rng rn2(15)=3 @collect_coords teleport.c:700
+rng rn2(14)=11 @collect_coords teleport.c:700
+rng rn2(13)=0 @collect_coords teleport.c:700
+rng rn2(12)=6 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=5 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=5 @collect_coords teleport.c:700
+rng rn2(23)=13 @collect_coords teleport.c:700
+rng rn2(22)=7 @collect_coords teleport.c:700
+rng rn2(21)=16 @collect_coords teleport.c:700
+rng rn2(20)=18 @collect_coords teleport.c:700
+rng rn2(19)=13 @collect_coords teleport.c:700
+rng rn2(18)=11 @collect_coords teleport.c:700
+rng rn2(17)=13 @collect_coords teleport.c:700
+rng rn2(16)=5 @collect_coords teleport.c:700
+rng rn2(15)=4 @collect_coords teleport.c:700
+rng rn2(14)=6 @collect_coords teleport.c:700
+rng rn2(13)=7 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+msg The Wizard of Yendor vanishes and reappears next to you.
+mon 38 x=7 y=4 mstrategy=16777217
+ret tactics 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Wizard of Yendor drinks a murky potion!
+msg The Wizard of Yendor seems more experienced.
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(8)=8 @grow_up makemon.c:2103
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(15)=2 @amulet wizard.c:74
+rng rn2(73)=44 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+mon 38 mhp=164 mhpmax=164 m_lev=31 minvent=[]
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=11 @collect_coords teleport.c:700
+rng rn2(15)=14 @collect_coords teleport.c:700
+rng rn2(14)=7 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=1 @collect_coords teleport.c:700
+rng rn2(23)=17 @collect_coords teleport.c:700
+rng rn2(22)=7 @collect_coords teleport.c:700
+rng rn2(21)=18 @collect_coords teleport.c:700
+rng rn2(20)=0 @collect_coords teleport.c:700
+rng rn2(19)=18 @collect_coords teleport.c:700
+rng rn2(18)=4 @collect_coords teleport.c:700
+rng rn2(17)=16 @collect_coords teleport.c:700
+rng rn2(16)=15 @collect_coords teleport.c:700
+rng rn2(15)=4 @collect_coords teleport.c:700
+rng rn2(14)=9 @collect_coords teleport.c:700
+rng rn2(13)=4 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+msg The Wizard of Yendor vanishes and reappears next to you.
+mon 38 x=9 y=6
+ret tactics 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(2,12)=12 @hitmu mhitu.c:1191
+msg The Wizard of Yendor hits!
+rng rn2(20)=5 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=9 @choose_monster_spell mcastu.c:111
+rng rn2(310)=150 @castmu mcastu.c:208
+msg The Wizard of Yendor casts a spell at you!
+rng d(16,6)=45 @castmu mcastu.c:243
+rng rn2(4)=3 @destroy_arm do_wear.c:3282
+rng rn2(1)=0 @destroy_arm do_wear.c:3297
+msg Your small shield smoulders!
+rng rn2(1)=0 @destroy_arm do_wear.c:3297
+msg Your small shield smoulders further!
+rng rn2(1)=0 @destroy_arm do_wear.c:3297
+msg Your small shield smoulders completely!
+rng rn2(1)=0 @destroy_arm do_wear.c:3297
+msg Your small shield smoulders away!
+rng rn2(100)=3 @obj_resists zap.c:1470
+mon 38 mspec_used=2
+hero hp=1988 pack=[{"o_id":32,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":33,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":36,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":40,"otyp":233,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1,"invlet":101},{"o_id":42,"otyp":213,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"blessed":1,"dknown":1,"age":1,"owornmask":65536,"invlet":102}]
+ret mattacku 0
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(15)=13 @amulet wizard.c:74
+rng rn2(73)=58 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+mon 38 mspec_used=1
+hero moves=4 ac=10 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=15 @collect_coords teleport.c:700
+rng rn2(15)=3 @collect_coords teleport.c:700
+rng rn2(14)=9 @collect_coords teleport.c:700
+rng rn2(13)=5 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=3 @collect_coords teleport.c:700
+rng rn2(23)=15 @collect_coords teleport.c:700
+rng rn2(22)=12 @collect_coords teleport.c:700
+rng rn2(21)=1 @collect_coords teleport.c:700
+rng rn2(20)=3 @collect_coords teleport.c:700
+rng rn2(19)=18 @collect_coords teleport.c:700
+rng rn2(18)=12 @collect_coords teleport.c:700
+rng rn2(17)=13 @collect_coords teleport.c:700
+rng rn2(16)=12 @collect_coords teleport.c:700
+rng rn2(15)=6 @collect_coords teleport.c:700
+rng rn2(14)=11 @collect_coords teleport.c:700
+rng rn2(13)=9 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+msg The Wizard of Yendor vanishes and reappears next to you.
+mon 38 x=7 y=5
+ret tactics 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,12)=21 @hitmu mhitu.c:1191
+msg The Wizard of Yendor hits!
+rng rn2(20)=4 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=13 @choose_monster_spell mcastu.c:111
+rng rn2(100)=95 @spell_would_be_useless mcastu.c:953
+msg The Wizard of Yendor points at you, then curses.
+hero hp=1967
+ret mattacku 0
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(15)=9 @amulet wizard.c:74
+rng rn2(73)=15 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+mon 38 mspec_used=0
+hero hp=1968 moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=14 @collect_coords teleport.c:700
+rng rn2(15)=5 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=10 @collect_coords teleport.c:700
+rng rn2(12)=6 @collect_coords teleport.c:700
+rng rn2(11)=4 @collect_coords teleport.c:700
+rng rn2(10)=6 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=5 @collect_coords teleport.c:700
+rng rn2(23)=20 @collect_coords teleport.c:700
+rng rn2(22)=14 @collect_coords teleport.c:700
+rng rn2(21)=9 @collect_coords teleport.c:700
+rng rn2(20)=15 @collect_coords teleport.c:700
+rng rn2(19)=4 @collect_coords teleport.c:700
+rng rn2(18)=16 @collect_coords teleport.c:700
+rng rn2(17)=15 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=12 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=1 @collect_coords teleport.c:700
+rng rn2(11)=5 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+msg The Wizard of Yendor vanishes and reappears next to you.
+mon 38 x=9 y=4
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(2,12)=10 @hitmu mhitu.c:1191
+msg The Wizard of Yendor hits!
+rng rn2(20)=17 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=13 @choose_monster_spell mcastu.c:111
+rng rn2(100)=3 @spell_would_be_useless mcastu.c:953
+rng rn2(310)=241 @castmu mcastu.c:208
+msg The Wizard of Yendor casts a spell at you!
+rng d(16,6)=64 @castmu mcastu.c:243
+msg You feel as if you need some help.
+msg You feel a malignant aura surround you.
+rng rnd(6)=4 @rndcurse sit.c:593
+rng rnd(5)=5 @rndcurse sit.c:596
+rng rnd(5)=4 @rndcurse sit.c:596
+rng rnd(5)=2 @rndcurse sit.c:596
+rng rnd(5)=3 @rndcurse sit.c:596
+mon 38 mspec_used=2
+hero hp=1958 pack=[{"o_id":32,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":33,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":36,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":40,"otyp":233,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"cursed":1,"known":1,"age":1,"invlet":101},{"o_id":42,"otyp":213,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1,"owornmask":65536,"invlet":102}]
+ret mattacku 0
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(15)=4 @amulet wizard.c:74
+rng rn2(73)=25 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+mon 38 mspec_used=1
+hero hp=1959 moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=4 @collect_coords teleport.c:700
+rng rn2(15)=14 @collect_coords teleport.c:700
+rng rn2(14)=5 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=8 @collect_coords teleport.c:700
+rng rn2(23)=19 @collect_coords teleport.c:700
+rng rn2(22)=16 @collect_coords teleport.c:700
+rng rn2(21)=16 @collect_coords teleport.c:700
+rng rn2(20)=9 @collect_coords teleport.c:700
+rng rn2(19)=17 @collect_coords teleport.c:700
+rng rn2(18)=2 @collect_coords teleport.c:700
+rng rn2(17)=12 @collect_coords teleport.c:700
+rng rn2(16)=13 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=3 @collect_coords teleport.c:700
+rng rn2(13)=4 @collect_coords teleport.c:700
+rng rn2(12)=0 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+msg The Wizard of Yendor vanishes and reappears next to you.
+mon 38 x=8 y=6
+ret tactics 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(2,12)=17 @hitmu mhitu.c:1191
+msg The Wizard of Yendor hits!
+rng rn2(20)=13 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=29 @choose_monster_spell mcastu.c:111
+rng rn2(20)=14 @choose_monster_spell mcastu.c:112
+rng rn2(20)=19 @choose_monster_spell mcastu.c:113
+msg The Wizard of Yendor points all around, then curses.
+hero hp=1942
+ret mattacku 0
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=53 @regen_hp allmain.c:662
+rng rn2(15)=4 @amulet wizard.c:74
+rng rn2(73)=55 @moveloop_core allmain.c:360
+rng rn2(31)=24 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+mon 38 mspec_used=0
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=4 @collect_coords teleport.c:700
+rng rn2(14)=12 @collect_coords teleport.c:700
+rng rn2(13)=4 @collect_coords teleport.c:700
+rng rn2(12)=11 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=16 @collect_coords teleport.c:700
+rng rn2(23)=19 @collect_coords teleport.c:700
+rng rn2(22)=0 @collect_coords teleport.c:700
+rng rn2(21)=17 @collect_coords teleport.c:700
+rng rn2(20)=13 @collect_coords teleport.c:700
+rng rn2(19)=5 @collect_coords teleport.c:700
+rng rn2(18)=3 @collect_coords teleport.c:700
+rng rn2(17)=13 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=2 @collect_coords teleport.c:700
+rng rn2(14)=10 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=2 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+msg The Wizard of Yendor vanishes and reappears next to you.
+mon 38 y=4
+ret tactics 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,12)=12 @hitmu mhitu.c:1191
+msg The Wizard of Yendor hits!
+rng rn2(20)=1 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=17 @choose_monster_spell mcastu.c:111
+rng rn2(310)=135 @castmu mcastu.c:208
+msg The Wizard of Yendor casts a spell!
+rng d(16,6)=58 @castmu mcastu.c:243
+rng rn2(10)=8 @nasty wizard.c:608
+rng rnd(1)=1 @nasty wizard.c:621
+rng rn2(44)=2 @pick_nasty wizard.c:542
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=6 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=0 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=7 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=1 @collect_coords teleport.c:700
+rng rn2(23)=2 @collect_coords teleport.c:700
+rng rn2(22)=1 @collect_coords teleport.c:700
+rng rn2(21)=11 @collect_coords teleport.c:700
+rng rn2(20)=7 @collect_coords teleport.c:700
+rng rn2(19)=15 @collect_coords teleport.c:700
+rng rn2(18)=5 @collect_coords teleport.c:700
+rng rn2(17)=12 @collect_coords teleport.c:700
+rng rn2(16)=10 @collect_coords teleport.c:700
+rng rn2(15)=2 @collect_coords teleport.c:700
+rng rn2(14)=4 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=32 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=25 @m_initinv makemon.c:826
+rng rn2(100)=87 @m_initinv makemon.c:828
+rng rn2(100)=22 @makemon makemon.c:1447
+rng rnd(4)=4 @nasty wizard.c:696
+msg "Destroy the thief, my pet!"
+mon 44 mnum=153 species=153 cham=-1 x=7 y=6 mux=0 muy=0 mhp=32 mhpmax=32 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mspec_used=4 female=1 minvis=1 perminvis=1
+mon 38 mspec_used=2
+hero hp=1930 ident=46
+vitals 153 born=1 died=0 flags=0
+ret mattacku 0
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=67 @regen_hp allmain.c:662
+rng rn2(15)=5 @amulet wizard.c:74
+rng rn2(73)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(19)=5 @exercise attrib.c:509
+msg You feel an unseen monster!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 44 mux=8 muy=5 mspec_used=3
+mon 38 movement=12 mspec_used=1
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(4,4)=7 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1923
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=11 @collect_coords teleport.c:700
+rng rn2(15)=14 @collect_coords teleport.c:700
+rng rn2(14)=12 @collect_coords teleport.c:700
+rng rn2(13)=1 @collect_coords teleport.c:700
+rng rn2(12)=0 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=5 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=4 @collect_coords teleport.c:700
+rng rn2(23)=5 @collect_coords teleport.c:700
+rng rn2(22)=8 @collect_coords teleport.c:700
+rng rn2(21)=16 @collect_coords teleport.c:700
+rng rn2(20)=0 @collect_coords teleport.c:700
+rng rn2(19)=3 @collect_coords teleport.c:700
+rng rn2(18)=6 @collect_coords teleport.c:700
+rng rn2(17)=0 @collect_coords teleport.c:700
+rng rn2(16)=5 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=11 @collect_coords teleport.c:700
+rng rn2(13)=10 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=4 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+msg The Wizard of Yendor vanishes and reappears next to you.
+mon 38 x=7 y=5
+ret tactics 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(2,12)=14 @hitmu mhitu.c:1191
+msg The Wizard of Yendor hits!
+rng rn2(20)=5 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=7 @choose_monster_spell mcastu.c:111
+msg The Wizard of Yendor points at you, then curses.
+hero hp=1909
+ret mattacku 0
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=3 @cuss wizard.c:852
+rng rn2(28)=21 @cuss wizard.c:854
+rng rn2(11)=8 @cuss wizard.c:869
+rng rn2(28)=2 @cuss wizard.c:870
+msg "Thou art doomed, caitiff!"
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(15)=10 @amulet wizard.c:74
+rng rn2(73)=24 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 44 mspec_used=2
+mon 38 movement=12 mspec_used=0
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(4,4)=6 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1903
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=6 @collect_coords teleport.c:700
+rng rn2(15)=5 @collect_coords teleport.c:700
+rng rn2(14)=2 @collect_coords teleport.c:700
+rng rn2(13)=9 @collect_coords teleport.c:700
+rng rn2(12)=4 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=15 @collect_coords teleport.c:700
+rng rn2(23)=18 @collect_coords teleport.c:700
+rng rn2(22)=17 @collect_coords teleport.c:700
+rng rn2(21)=18 @collect_coords teleport.c:700
+rng rn2(20)=1 @collect_coords teleport.c:700
+rng rn2(19)=17 @collect_coords teleport.c:700
+rng rn2(18)=1 @collect_coords teleport.c:700
+rng rn2(17)=12 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=5 @collect_coords teleport.c:700
+rng rn2(14)=0 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=11 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+msg The Wizard of Yendor vanishes and reappears next to you.
+mon 38 x=9
+ret tactics 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,12)=6 @hitmu mhitu.c:1191
+msg The Wizard of Yendor hits!
+rng rn2(20)=1 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=4 @choose_monster_spell mcastu.c:111
+rng rn2(310)=59 @castmu mcastu.c:208
+msg The Wizard of Yendor casts a spell!
+rng d(16,6)=56 @castmu mcastu.c:243
+msg The Wizard of Yendor suddenly disappears!
+mon 38 mspec_used=2 minvis=1 perminvis=1
+hero hp=1897
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(19)=9 @exercise attrib.c:509
+rng rn2(15)=2 @amulet wizard.c:74
+rng rn2(73)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 44 mspec_used=1
+mon 38 movement=12 mspec_used=1
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(4,4)=11 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1886
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=12 @collect_coords teleport.c:700
+rng rn2(15)=14 @collect_coords teleport.c:700
+rng rn2(14)=1 @collect_coords teleport.c:700
+rng rn2(13)=0 @collect_coords teleport.c:700
+rng rn2(12)=7 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=5 @collect_coords teleport.c:700
+rng rn2(23)=14 @collect_coords teleport.c:700
+rng rn2(22)=12 @collect_coords teleport.c:700
+rng rn2(21)=4 @collect_coords teleport.c:700
+rng rn2(20)=3 @collect_coords teleport.c:700
+rng rn2(19)=7 @collect_coords teleport.c:700
+rng rn2(18)=5 @collect_coords teleport.c:700
+rng rn2(17)=7 @collect_coords teleport.c:700
+rng rn2(16)=9 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=0 @collect_coords teleport.c:700
+rng rn2(13)=7 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+mon 38 y=6
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(5)=0 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(2,12)=17 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=10 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=2 @choose_monster_spell mcastu.c:111
+rng rn2(4)=0 @cursetxt mcastu.c:81
+msg You hear a mumbled curse.
+hero hp=1869
+ret mattacku 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(15)=11 @amulet wizard.c:74
+rng rn2(73)=14 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 44 mspec_used=0
+mon 38 movement=12 mspec_used=0
+hero moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(4,4)=8 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1861
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=3 @collect_coords teleport.c:700
+rng rn2(15)=12 @collect_coords teleport.c:700
+rng rn2(14)=1 @collect_coords teleport.c:700
+rng rn2(13)=5 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=5 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=23 @collect_coords teleport.c:700
+rng rn2(23)=9 @collect_coords teleport.c:700
+rng rn2(22)=8 @collect_coords teleport.c:700
+rng rn2(21)=7 @collect_coords teleport.c:700
+rng rn2(20)=14 @collect_coords teleport.c:700
+rng rn2(19)=1 @collect_coords teleport.c:700
+rng rn2(18)=1 @collect_coords teleport.c:700
+rng rn2(17)=0 @collect_coords teleport.c:700
+rng rn2(16)=0 @collect_coords teleport.c:700
+rng rn2(15)=7 @collect_coords teleport.c:700
+rng rn2(14)=7 @collect_coords teleport.c:700
+rng rn2(13)=5 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=2 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+mon 38 x=8
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(2,12)=10 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=18 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=11 @choose_monster_spell mcastu.c:111
+rng rn2(310)=240 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=62 @castmu mcastu.c:243
+msg You feel as if you need some help.
+msg You feel a malignant aura surround you.
+rng rnd(6)=2 @rndcurse sit.c:593
+rng rnd(5)=3 @rndcurse sit.c:596
+rng rnd(5)=4 @rndcurse sit.c:596
+mon 38 mspec_used=2
+hero hp=1851
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(15)=0 @amulet wizard.c:74
+rng rn2(73)=14 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(3)=0 @m_move monmove.c:1871
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=2 @m_move monmove.c:1970
+rng rn2(4)=1 @m_move monmove.c:1970
+rng rn2(5)=4 @m_move monmove.c:1970
+rng rn2(6)=0 @m_move monmove.c:1970
+rng rn2(7)=1 @m_move monmove.c:1970
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 38 movement=12 mspec_used=1
+hero moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(4,4)=9 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1842
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 16777217
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=14 @collect_coords teleport.c:700
+rng rn2(15)=13 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=5 @collect_coords teleport.c:700
+rng rn2(12)=4 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=14 @collect_coords teleport.c:700
+rng rn2(23)=19 @collect_coords teleport.c:700
+rng rn2(22)=3 @collect_coords teleport.c:700
+rng rn2(21)=12 @collect_coords teleport.c:700
+rng rn2(20)=13 @collect_coords teleport.c:700
+rng rn2(19)=4 @collect_coords teleport.c:700
+rng rn2(18)=2 @collect_coords teleport.c:700
+rng rn2(17)=10 @collect_coords teleport.c:700
+rng rn2(16)=12 @collect_coords teleport.c:700
+rng rn2(15)=13 @collect_coords teleport.c:700
+rng rn2(14)=5 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=10 @collect_coords teleport.c:700
+rng rn2(10)=0 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+mon 38 x=9
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,12)=18 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=0 @mhitm_ad_samu uhitm.c:4583
+msg Someone removes your Amulet of Yendor.
+msg You were wearing the Amulet of Yendor.
+msg Someone steals the Amulet of Yendor!
+rng rnd(79)=47 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=78 @rloc teleport.c:1850
+rng rn2(21)=10 @rloc teleport.c:1851
+rng rnd(79)=24 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=31 @rloc teleport.c:1850
+rng rn2(21)=8 @rloc teleport.c:1851
+rng rnd(79)=51 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=47 @rloc teleport.c:1850
+rng rn2(21)=11 @rloc teleport.c:1851
+rng rnd(79)=48 @rloc teleport.c:1850
+rng rn2(21)=17 @rloc teleport.c:1851
+rng rnd(79)=51 @rloc teleport.c:1850
+rng rn2(21)=20 @rloc teleport.c:1851
+rng rnd(79)=62 @rloc teleport.c:1850
+rng rn2(21)=9 @rloc teleport.c:1851
+rng rnd(79)=26 @rloc teleport.c:1850
+rng rn2(21)=3 @rloc teleport.c:1851
+rng rnd(79)=37 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=13 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=60 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=56 @rloc teleport.c:1850
+rng rn2(21)=8 @rloc teleport.c:1851
+rng rnd(79)=11 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=51 @rloc teleport.c:1850
+rng rn2(21)=6 @rloc teleport.c:1851
+rng rnd(79)=43 @rloc teleport.c:1850
+rng rn2(21)=3 @rloc teleport.c:1851
+rng rnd(79)=68 @rloc teleport.c:1850
+rng rn2(21)=6 @rloc teleport.c:1851
+rng rnd(79)=31 @rloc teleport.c:1850
+rng rn2(21)=10 @rloc teleport.c:1851
+rng rnd(79)=19 @rloc teleport.c:1850
+rng rn2(21)=9 @rloc teleport.c:1851
+rng rnd(79)=7 @rloc teleport.c:1850
+rng rn2(21)=10 @rloc teleport.c:1851
+rng rnd(79)=79 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=71 @rloc teleport.c:1850
+rng rn2(21)=4 @rloc teleport.c:1851
+rng rnd(79)=50 @rloc teleport.c:1850
+rng rn2(21)=3 @rloc teleport.c:1851
+rng rnd(79)=69 @rloc teleport.c:1850
+rng rn2(21)=7 @rloc teleport.c:1851
+rng rnd(79)=9 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=70 @rloc teleport.c:1850
+rng rn2(21)=0 @rloc teleport.c:1851
+rng rnd(79)=58 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=75 @rloc teleport.c:1850
+rng rn2(21)=17 @rloc teleport.c:1851
+rng rnd(79)=56 @rloc teleport.c:1850
+rng rn2(21)=7 @rloc teleport.c:1851
+rng rnd(79)=48 @rloc teleport.c:1850
+rng rn2(21)=15 @rloc teleport.c:1851
+rng rnd(79)=28 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=57 @rloc teleport.c:1850
+rng rn2(21)=7 @rloc teleport.c:1851
+rng rnd(79)=78 @rloc teleport.c:1850
+rng rn2(21)=15 @rloc teleport.c:1851
+rng rnd(79)=43 @rloc teleport.c:1850
+rng rn2(21)=17 @rloc teleport.c:1851
+rng rnd(79)=53 @rloc teleport.c:1850
+rng rn2(21)=12 @rloc teleport.c:1851
+rng rnd(79)=58 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=10 @rloc teleport.c:1850
+rng rn2(21)=16 @rloc teleport.c:1851
+rng rnd(79)=51 @rloc teleport.c:1850
+rng rn2(21)=12 @rloc teleport.c:1851
+rng rnd(79)=63 @rloc teleport.c:1850
+rng rn2(21)=15 @rloc teleport.c:1851
+rng rnd(79)=68 @rloc teleport.c:1850
+rng rn2(21)=2 @rloc teleport.c:1851
+rng rnd(79)=62 @rloc teleport.c:1850
+rng rn2(21)=10 @rloc teleport.c:1851
+rng rnd(79)=11 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=8 @rloc teleport.c:1850
+rng rn2(21)=6 @rloc teleport.c:1851
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=21 @choose_monster_spell mcastu.c:111
+rng rn2(20)=9 @choose_monster_spell mcastu.c:112
+rng rn2(20)=7 @choose_monster_spell mcastu.c:113
+msg You hear a mumbled curse.
+mon 38 x=8 minvent=[{"o_id":42,"otyp":213,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1,"invlet":102}]
+hero hp=1824 uhave=0 pack=[{"o_id":32,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":33,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":36,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":40,"otyp":233,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"cursed":1,"known":1,"age":1,"invlet":101}]
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(73)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=1 @m_move monmove.c:1871
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 38 movement=12 mspec_used=0
+hero hp=1825 moves=13 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(4,4)=8 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1817
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+mon 38 mgoal=[]
+ret strategy 0
+rng rn2(5)=2 @tactics wizard.c:414
+mon 38 mstrategy=0
+ret tactics 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(2,12)=11 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=10 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=28 @choose_monster_spell mcastu.c:111
+rng rn2(20)=6 @choose_monster_spell mcastu.c:112
+rng rn2(20)=7 @choose_monster_spell mcastu.c:113
+rng rn2(310)=306 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=55 @castmu mcastu.c:243
+msg You suddenly feel weaker!
+rng rnd(25)=24 @mcast_weaken_you mcastu.c:481
+rng rn2(4)=0 @losestr attrib.c:235
+rng rn2(4)=1 @losestr attrib.c:235
+rng rn2(4)=2 @losestr attrib.c:235
+rng rn2(4)=1 @losestr attrib.c:235
+rng rn2(4)=3 @losestr attrib.c:235
+mon 38 mspec_used=2
+hero hp=1784 hpmax=1978 str=3 uhppeak=1978
+ret mattacku 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(73)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 38 movement=12 mspec_used=1
+hero moves=14 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(4,4)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1771
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=9 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=2 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=4 @collect_coords teleport.c:700
+rng rn2(23)=18 @collect_coords teleport.c:700
+rng rn2(22)=9 @collect_coords teleport.c:700
+rng rn2(21)=1 @collect_coords teleport.c:700
+rng rn2(20)=8 @collect_coords teleport.c:700
+rng rn2(19)=0 @collect_coords teleport.c:700
+rng rn2(18)=8 @collect_coords teleport.c:700
+rng rn2(17)=10 @collect_coords teleport.c:700
+rng rn2(16)=7 @collect_coords teleport.c:700
+rng rn2(15)=3 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+mon 38 x=7 y=4
+ret tactics 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,12)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=0 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=14 @choose_monster_spell mcastu.c:111
+rng rn2(100)=8 @spell_would_be_useless mcastu.c:953
+rng rn2(4)=3 @cursetxt mcastu.c:81
+hero hp=1758
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=56 @regen_hp allmain.c:662
+rng rn2(73)=26 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=1 @m_move monmove.c:1871
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 38 movement=12 mspec_used=0
+hero moves=15 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(4,4)=8 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1750
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=3 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,12)=5 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=15 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=25 @choose_monster_spell mcastu.c:111
+rng rn2(20)=14 @choose_monster_spell mcastu.c:112
+rng rn2(20)=11 @choose_monster_spell mcastu.c:113
+rng rn2(310)=63 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=59 @castmu mcastu.c:243
+msg You feel as if you need some help.
+msg You feel a malignant aura surround you.
+rng rnd(6)=1 @rndcurse sit.c:593
+rng rnd(4)=3 @rndcurse sit.c:596
+mon 38 mspec_used=2
+hero hp=1745
+ret mattacku 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=66 @regen_hp allmain.c:662
+rng rn2(73)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+rng rn2(4)=1 @dochug monmove.c:886
+mon 38 movement=12 mspec_used=1
+hero moves=16 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(4,4)=9 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1736
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=1 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(2,12)=8 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=16 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=16 @choose_monster_spell mcastu.c:111
+msg You hear a mumbled curse.
+hero hp=1728
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(73)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 38 movement=12 mspec_used=0
+hero hp=1729 moves=17 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(4,4)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1716
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=9 @collect_coords teleport.c:700
+rng rn2(15)=6 @collect_coords teleport.c:700
+rng rn2(14)=3 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=9 @collect_coords teleport.c:700
+rng rn2(23)=22 @collect_coords teleport.c:700
+rng rn2(22)=15 @collect_coords teleport.c:700
+rng rn2(21)=3 @collect_coords teleport.c:700
+rng rn2(20)=8 @collect_coords teleport.c:700
+rng rn2(19)=10 @collect_coords teleport.c:700
+rng rn2(18)=1 @collect_coords teleport.c:700
+rng rn2(17)=12 @collect_coords teleport.c:700
+rng rn2(16)=3 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=7 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=6 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+mon 38 x=8
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(31)=0 @choose_monster_spell mcastu.c:111
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 38 x=9 y=3 mtrack=[[8,4],[0,0],[0,0],[0,0]]
+call mattacku 38
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=91 @regen_hp allmain.c:662
+rng rn2(73)=5 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 38 movement=12
+hero moves=18 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(4,4)=8 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1708
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=2 @collect_coords teleport.c:700
+rng rn2(14)=3 @collect_coords teleport.c:700
+rng rn2(13)=12 @collect_coords teleport.c:700
+rng rn2(12)=6 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=2 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=15 @collect_coords teleport.c:700
+rng rn2(23)=12 @collect_coords teleport.c:700
+rng rn2(22)=3 @collect_coords teleport.c:700
+rng rn2(21)=1 @collect_coords teleport.c:700
+rng rn2(20)=9 @collect_coords teleport.c:700
+rng rn2(19)=7 @collect_coords teleport.c:700
+rng rn2(18)=2 @collect_coords teleport.c:700
+rng rn2(17)=12 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=10 @collect_coords teleport.c:700
+rng rn2(14)=6 @collect_coords teleport.c:700
+rng rn2(13)=4 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=6 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+mon 38 y=4 mtrack=[[0,0],[0,0],[0,0],[0,0]]
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,12)=12 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=6 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=2 @choose_monster_spell mcastu.c:111
+rng rn2(310)=28 @castmu mcastu.c:208
+rng d(16,6)=52 @castmu mcastu.c:243
+mon 38 mspec_used=2 mspeed=2 permspeed=2
+hero hp=1696
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(73)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=0 @m_move monmove.c:1871
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=2 @m_move monmove.c:1970
+rng rn2(4)=2 @m_move monmove.c:1970
+rng rn2(5)=2 @m_move monmove.c:1970
+rng rn2(6)=0 @m_move monmove.c:1970
+rng rn2(7)=2 @m_move monmove.c:1970
+rng rn2(8)=5 @m_move monmove.c:1970
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 38 movement=24 mspec_used=1
+hero hp=1697 moves=19 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 44
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(4,4)=7 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1690
+ret mattacku 0
+mon 38 movement=12
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=6 @collect_coords teleport.c:700
+rng rn2(14)=11 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=4 @collect_coords teleport.c:700
+rng rn2(23)=22 @collect_coords teleport.c:700
+rng rn2(22)=9 @collect_coords teleport.c:700
+rng rn2(21)=7 @collect_coords teleport.c:700
+rng rn2(20)=17 @collect_coords teleport.c:700
+rng rn2(19)=17 @collect_coords teleport.c:700
+rng rn2(18)=10 @collect_coords teleport.c:700
+rng rn2(17)=5 @collect_coords teleport.c:700
+rng rn2(16)=4 @collect_coords teleport.c:700
+rng rn2(15)=10 @collect_coords teleport.c:700
+rng rn2(14)=2 @collect_coords teleport.c:700
+rng rn2(13)=7 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+mon 38 y=6
+ret tactics 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,12)=16 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=19 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=18 @choose_monster_spell mcastu.c:111
+rng rn2(4)=2 @cursetxt mcastu.c:81
+hero hp=1674
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=2 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,12)=15 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=3 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=15 @choose_monster_spell mcastu.c:111
+rng rn2(4)=1 @cursetxt mcastu.c:81
+hero hp=1659
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(19)=2 @exercise attrib.c:509
+rng rn2(73)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=0 @m_move monmove.c:1871
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=1 @m_move monmove.c:1970
+rng rn2(3)=0 @m_move monmove.c:1970
+rng rn2(4)=1 @m_move monmove.c:1970
+rng rn2(5)=3 @m_move monmove.c:1970
+rng rn2(6)=2 @m_move monmove.c:1970
+rng rn2(7)=5 @m_move monmove.c:1970
+rng rn2(8)=0 @m_move monmove.c:1970
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 44 x=8 y=7 mtrack=[[7,6],[0,0],[0,0],[0,0]]
+mon 38 mspec_used=0
+hero moves=20 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=4 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(31)=15 @choose_monster_spell mcastu.c:111
+rng rn2(310)=243 @castmu mcastu.c:208
+rng rn2(10)=8 @nasty wizard.c:608
+rng rnd(1)=1 @nasty wizard.c:621
+rng rn2(44)=21 @pick_nasty wizard.c:542
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=5 @collect_coords teleport.c:700
+rng rn2(15)=9 @collect_coords teleport.c:700
+rng rn2(14)=5 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=6 @collect_coords teleport.c:700
+rng rn2(11)=4 @collect_coords teleport.c:700
+rng rn2(10)=6 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=8 @collect_coords teleport.c:700
+rng rn2(23)=5 @collect_coords teleport.c:700
+rng rn2(22)=4 @collect_coords teleport.c:700
+rng rn2(21)=1 @collect_coords teleport.c:700
+rng rn2(20)=0 @collect_coords teleport.c:700
+rng rn2(19)=7 @collect_coords teleport.c:700
+rng rn2(18)=2 @collect_coords teleport.c:700
+rng rn2(17)=11 @collect_coords teleport.c:700
+rng rn2(16)=7 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=11 @collect_coords teleport.c:700
+rng rn2(13)=5 @collect_coords teleport.c:700
+rng rn2(12)=0 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(14,4)=29 @newmonhp makemon.c:1036
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=49 @m_initinv makemon.c:826
+rng rn2(100)=69 @m_initinv makemon.c:828
+rng rn2(5)=1 @m_initinv makemon.c:830
+rng rn2(100)=68 @makemon makemon.c:1447
+rng rnd(4)=1 @nasty wizard.c:696
+msg "Destroy the thief, my pet!"
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(73)=5 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 46 mnum=146 species=146 cham=-1 x=8 y=4 mux=8 muy=5 mhp=85 mhpmax=85 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 44 movement=12
+mon 38 movement=12 mspec_used=1
+hero moves=21 ident=48 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+vitals 146 born=1 died=0 flags=0
+call mattacku 46
+rng rnd(21)=6 @mattacku mhitu.c:810
+rng d(3,8)=9 @hitmu mhitu.c:1191
+msg The red dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=4 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The red dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=1 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The red dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1644
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=0 @m_move monmove.c:1871
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=1 @m_move monmove.c:1970
+rng rn2(4)=1 @m_move monmove.c:1970
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 44 x=7 movement=0 mtrack=[[8,7],[7,6],[0,0],[0,0]]
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=4 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(2,12)=9 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=12 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=27 @choose_monster_spell mcastu.c:111
+rng rn2(20)=2 @choose_monster_spell mcastu.c:112
+rng rn2(20)=3 @choose_monster_spell mcastu.c:113
+rng rn2(4)=1 @cursetxt mcastu.c:81
+hero hp=1635
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=51 @regen_hp allmain.c:662
+rng rn2(73)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 44 movement=12
+mon 38 movement=12 mspec_used=0
+hero moves=22 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 46
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(3,8)=9 @hitmu mhitu.c:1191
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The red dragon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(2)=0 @mhitm_knockback uhitm.c:5374
+rng rn2(2)=1 @mhitm_knockback uhitm.c:5374
+msg The red dragon knocks you backward with a powerful blow!
+rng rn2(4)=1 @mhitm_knockback uhitm.c:5397
+mon 46 muy=6
+hero y=6 hp=1625
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=0 @m_move monmove.c:1871
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=0 @m_move monmove.c:1970
+rng rn2(4)=3 @m_move monmove.c:1970
+rng rn2(5)=1 @m_move monmove.c:1970
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 44 y=6 muy=6 movement=0 mtrack=[[7,7],[8,7],[7,6],[0,0]]
+mon 38 muy=6 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=3 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,12)=10 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=12 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=25 @choose_monster_spell mcastu.c:111
+rng rn2(20)=9 @choose_monster_spell mcastu.c:112
+rng rn2(20)=1 @choose_monster_spell mcastu.c:113
+rng rn2(310)=238 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=49 @castmu mcastu.c:243
+msg Your head suddenly aches very painfully!
+mon 38 mspec_used=2
+hero hp=1566
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(73)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(19)=9 @exercise attrib.c:509
+msg You feel an unseen monster!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(32)=27 @m_move monmove.c:1963
+rng rn2(28)=24 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 38 movement=12 mspec_used=1
+hero hp=1567 moves=23 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6]]}
+call mattacku 44
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(4,4)=10 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1557
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=4 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(2,12)=17 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=3 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=30 @choose_monster_spell mcastu.c:111
+rng rn2(20)=18 @choose_monster_spell mcastu.c:112
+rng rn2(20)=13 @choose_monster_spell mcastu.c:113
+rng rn2(100)=92 @spell_would_be_useless mcastu.c:953
+rng rn2(4)=0 @cursetxt mcastu.c:81
+msg You hear a mumbled curse.
+hero hp=1540
+ret mattacku 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(73)=63 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 46 x=9 y=3 mtrack=[[8,4],[0,0],[0,0],[0,0]]
+mon 44 movement=12
+mon 38 movement=12 mspec_used=0
+hero moves=24 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(4,4)=9 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1531
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=4 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,12)=5 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=19 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=8 @choose_monster_spell mcastu.c:111
+rng rn2(310)=104 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=54 @castmu mcastu.c:243
+rng rn2(4)=0 @destroy_arm do_wear.c:3282
+msg Your skin itches.
+mon 38 mspec_used=2
+hero hp=1526
+ret mattacku 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(73)=69 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(20)=7 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 46 x=10 mtrack=[[9,3],[8,4],[0,0],[0,0]]
+mon 44 movement=12
+mon 38 movement=12 mspec_used=1
+hero moves=25 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(32)=1 @m_move monmove.c:1963
+rng rn2(28)=9 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(4,4)=8 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1518
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=1 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,12)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=17 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=7 @choose_monster_spell mcastu.c:111
+rng rn2(4)=0 @cursetxt mcastu.c:81
+msg You hear a mumbled curse.
+hero hp=1505
+ret mattacku 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(73)=13 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(20)=1 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 46 x=11 mtrack=[[10,3],[9,3],[8,4],[0,0]]
+mon 44 movement=12
+mon 38 movement=12 mspec_used=0
+hero moves=26 track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+rng rn2(3)=0 @breamm mthrowu.c:1117
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=1 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(4,4)=9 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1496
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=4 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(2,12)=15 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=11 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=9 @choose_monster_spell mcastu.c:111
+rng rn2(310)=111 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=55 @castmu mcastu.c:243
+rng rn2(4)=2 @destroy_arm do_wear.c:3282
+msg Your skin itches.
+mon 38 mspec_used=2
+hero hp=1481
+ret mattacku 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(73)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(20)=9 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 46 x=12 mtrack=[[11,3],[10,3],[9,3],[8,4]]
+mon 44 movement=12
+mon 38 movement=24 mspec_used=1
+hero moves=27 track={"cnt":26,"pnt":26,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(32)=30 @m_move monmove.c:1963
+rng rn2(28)=22 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(4,4)=8 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1473
+ret mattacku 0
+mon 38 movement=12
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=3 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(5)=3 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,12)=12 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=4 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=30 @choose_monster_spell mcastu.c:111
+rng rn2(20)=7 @choose_monster_spell mcastu.c:112
+rng rn2(20)=1 @choose_monster_spell mcastu.c:113
+rng rn2(4)=2 @cursetxt mcastu.c:81
+hero hp=1461
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=3 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(5)=4 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(2,12)=20 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=18 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=4 @choose_monster_spell mcastu.c:111
+rng rn2(4)=1 @cursetxt mcastu.c:81
+hero hp=1441
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(73)=4 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(20)=1 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 46 x=11 y=4 mtrack=[[12,3],[11,3],[10,3],[9,3]]
+mon 44 movement=12
+mon 38 movement=24 mspec_used=0
+hero moves=28 track={"cnt":27,"pnt":27,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(4,4)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1428
+ret mattacku 0
+mon 38 movement=12
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=6 @collect_coords teleport.c:700
+rng rn2(15)=8 @collect_coords teleport.c:700
+rng rn2(14)=4 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=7 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=5 @collect_coords teleport.c:700
+rng rn2(23)=10 @collect_coords teleport.c:700
+rng rn2(22)=2 @collect_coords teleport.c:700
+rng rn2(21)=10 @collect_coords teleport.c:700
+rng rn2(20)=7 @collect_coords teleport.c:700
+rng rn2(19)=18 @collect_coords teleport.c:700
+rng rn2(18)=14 @collect_coords teleport.c:700
+rng rn2(17)=10 @collect_coords teleport.c:700
+rng rn2(16)=11 @collect_coords teleport.c:700
+rng rn2(15)=7 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=12 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+mon 38 x=8 y=5
+ret tactics 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(2,12)=18 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=18 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=22 @choose_monster_spell mcastu.c:111
+rng rn2(20)=12 @choose_monster_spell mcastu.c:112
+rng rn2(20)=2 @choose_monster_spell mcastu.c:113
+rng rn2(310)=224 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=52 @castmu mcastu.c:243
+msg Your head suddenly aches very painfully!
+mon 38 mspec_used=2
+hero hp=1358
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=4 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(5)=3 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,12)=19 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=2 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=13 @choose_monster_spell mcastu.c:111
+rng rn2(100)=90 @spell_would_be_useless mcastu.c:953
+msg You hear a mumbled curse.
+hero hp=1339
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(73)=33 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(24)=7 @m_move monmove.c:1963
+rng rn2(28)=19 @m_move monmove.c:1963
+rng rn2(32)=14 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 46 x=12 mtrack=[[11,4],[12,3],[11,3],[10,3]]
+mon 44 movement=12
+mon 38 movement=24 mspec_used=1
+hero moves=29 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=1 @m_move monmove.c:1871
+rng rn2(28)=3 @m_move monmove.c:1963
+rng rn2(24)=0 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(4,4)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1326
+ret mattacku 0
+mon 38 movement=12
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=12 @collect_coords teleport.c:700
+rng rn2(15)=8 @collect_coords teleport.c:700
+rng rn2(14)=4 @collect_coords teleport.c:700
+rng rn2(13)=12 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=0 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=4 @collect_coords teleport.c:700
+rng rn2(23)=0 @collect_coords teleport.c:700
+rng rn2(22)=13 @collect_coords teleport.c:700
+rng rn2(21)=4 @collect_coords teleport.c:700
+rng rn2(20)=14 @collect_coords teleport.c:700
+rng rn2(19)=7 @collect_coords teleport.c:700
+rng rn2(18)=2 @collect_coords teleport.c:700
+rng rn2(17)=5 @collect_coords teleport.c:700
+rng rn2(16)=11 @collect_coords teleport.c:700
+rng rn2(15)=5 @collect_coords teleport.c:700
+rng rn2(14)=6 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+mon 38 y=7
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(2,12)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=1 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=16 @choose_monster_spell mcastu.c:111
+rng rn2(4)=2 @cursetxt mcastu.c:81
+hero hp=1313
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=2 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(5)=1 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(2,12)=16 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=10 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=16 @choose_monster_spell mcastu.c:111
+rng rn2(4)=1 @cursetxt mcastu.c:81
+hero hp=1297
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(73)=65 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(24)=5 @m_move monmove.c:1963
+rng rn2(32)=26 @m_move monmove.c:1963
+rng rn2(28)=18 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 46 x=11 y=5 mtrack=[[12,4],[11,4],[12,3],[11,3]]
+mon 44 movement=12
+mon 38 movement=12 mspec_used=0
+hero hp=1298 moves=30 track={"cnt":29,"pnt":29,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(4,4)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1285
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=4 @collect_coords teleport.c:700
+rng rn2(14)=1 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=4 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=3 @collect_coords teleport.c:700
+rng rn2(23)=19 @collect_coords teleport.c:700
+rng rn2(22)=17 @collect_coords teleport.c:700
+rng rn2(21)=14 @collect_coords teleport.c:700
+rng rn2(20)=18 @collect_coords teleport.c:700
+rng rn2(19)=18 @collect_coords teleport.c:700
+rng rn2(18)=2 @collect_coords teleport.c:700
+rng rn2(17)=13 @collect_coords teleport.c:700
+rng rn2(16)=13 @collect_coords teleport.c:700
+rng rn2(15)=8 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=1 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+mon 38 x=9
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(31)=2 @choose_monster_spell mcastu.c:111
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 38 x=10 mtrack=[[9,7],[0,0],[0,0],[0,0]]
+call mattacku 38
+ret mattacku 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:662
+rng rn2(73)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(28)=9 @m_move monmove.c:1963
+rng rn2(32)=17 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 46 x=12 mtrack=[[11,5],[12,4],[11,4],[12,3]]
+mon 44 movement=12
+mon 38 movement=12
+hero moves=31 track={"cnt":30,"pnt":30,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=1 @m_move monmove.c:1871
+rng rn2(32)=2 @m_move monmove.c:1963
+rng rn2(28)=1 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(4,4)=10 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1275
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=3 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(31)=24 @choose_monster_spell mcastu.c:111
+rng rn2(20)=18 @choose_monster_spell mcastu.c:112
+rng rn2(20)=12 @choose_monster_spell mcastu.c:113
+rng rn2(20)=5 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 38 x=11 mtrack=[[10,7],[9,7],[0,0],[0,0]]
+call mattacku 38
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=89 @regen_hp allmain.c:662
+rng rn2(73)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(24)=14 @m_move monmove.c:1963
+rng rn2(32)=1 @m_move monmove.c:1963
+rng rn2(28)=11 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 46 x=11 y=6 mtrack=[[12,5],[11,5],[12,4],[11,4]]
+mon 44 movement=12
+mon 38 movement=24
+hero moves=32 track={"cnt":31,"pnt":31,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+rng rn2(3)=0 @breamm mthrowu.c:1117
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+rng rn2(4)=2 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(4,4)=7 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1268
+ret mattacku 0
+mon 38 movement=12
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=5 @collect_coords teleport.c:700
+rng rn2(14)=5 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=11 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=0 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=20 @collect_coords teleport.c:700
+rng rn2(23)=9 @collect_coords teleport.c:700
+rng rn2(22)=13 @collect_coords teleport.c:700
+rng rn2(21)=19 @collect_coords teleport.c:700
+rng rn2(20)=8 @collect_coords teleport.c:700
+rng rn2(19)=2 @collect_coords teleport.c:700
+rng rn2(18)=3 @collect_coords teleport.c:700
+rng rn2(17)=10 @collect_coords teleport.c:700
+rng rn2(16)=4 @collect_coords teleport.c:700
+rng rn2(15)=9 @collect_coords teleport.c:700
+rng rn2(14)=6 @collect_coords teleport.c:700
+rng rn2(13)=11 @collect_coords teleport.c:700
+rng rn2(12)=9 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=5 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+mon 38 x=7 y=5 mtrack=[[0,0],[0,0],[0,0],[0,0]]
+ret tactics 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(2,12)=18 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=16 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=30 @choose_monster_spell mcastu.c:111
+rng rn2(20)=14 @choose_monster_spell mcastu.c:112
+rng rn2(20)=10 @choose_monster_spell mcastu.c:113
+rng rn2(310)=212 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=47 @castmu mcastu.c:243
+msg You feel as if you need some help.
+msg You feel a malignant aura surround you.
+rng rnd(6)=3 @rndcurse sit.c:593
+rng rnd(4)=2 @rndcurse sit.c:596
+rng rnd(4)=3 @rndcurse sit.c:596
+rng rnd(4)=1 @rndcurse sit.c:596
+mon 38 mspec_used=2
+hero hp=1250 pack=[{"o_id":32,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":33,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":36,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":40,"otyp":233,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"cursed":1,"known":1,"age":1,"invlet":101}]
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=1 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(2,12)=7 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=5 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=29 @choose_monster_spell mcastu.c:111
+rng rn2(20)=15 @choose_monster_spell mcastu.c:112
+rng rn2(20)=5 @choose_monster_spell mcastu.c:113
+msg You hear a mumbled curse.
+hero hp=1243
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=46 @regen_hp allmain.c:662
+rng rn2(73)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(28)=22 @m_move monmove.c:1963
+rng rn2(32)=19 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 46 x=12 y=7 mtrack=[[11,6],[12,5],[11,5],[12,4]]
+mon 44 movement=12
+mon 38 movement=12 mspec_used=1
+hero moves=33 track={"cnt":32,"pnt":32,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=1 @m_move monmove.c:1871
+rng rn2(28)=16 @m_move monmove.c:1963
+rng rn2(24)=3 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(4,4)=11 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1232
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=0 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=10 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=19 @collect_coords teleport.c:700
+rng rn2(23)=22 @collect_coords teleport.c:700
+rng rn2(22)=20 @collect_coords teleport.c:700
+rng rn2(21)=6 @collect_coords teleport.c:700
+rng rn2(20)=14 @collect_coords teleport.c:700
+rng rn2(19)=18 @collect_coords teleport.c:700
+rng rn2(18)=13 @collect_coords teleport.c:700
+rng rn2(17)=5 @collect_coords teleport.c:700
+rng rn2(16)=5 @collect_coords teleport.c:700
+rng rn2(15)=12 @collect_coords teleport.c:700
+rng rn2(14)=9 @collect_coords teleport.c:700
+rng rn2(13)=7 @collect_coords teleport.c:700
+rng rn2(12)=6 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=5 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+mon 38 x=8
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(2,12)=11 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=12 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=27 @choose_monster_spell mcastu.c:111
+rng rn2(20)=5 @choose_monster_spell mcastu.c:112
+rng rn2(20)=12 @choose_monster_spell mcastu.c:113
+rng rn2(4)=2 @cursetxt mcastu.c:81
+hero hp=1221
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(73)=3 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(20)=18 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 46 x=11 mtrack=[[12,7],[11,6],[12,5],[11,5]]
+mon 44 movement=12
+mon 38 movement=12 mspec_used=0
+hero moves=34 track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(4,4)=12 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1209
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=4 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(31)=23 @choose_monster_spell mcastu.c:111
+rng rn2(20)=13 @choose_monster_spell mcastu.c:112
+rng rn2(20)=0 @choose_monster_spell mcastu.c:113
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 38 x=9 y=4 mtrack=[[8,5],[0,0],[0,0],[0,0]]
+call mattacku 38
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=53 @regen_hp allmain.c:662
+rng rn2(73)=7 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(16)=2 @m_move monmove.c:1963
+rng rn2(20)=13 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 46 x=12 y=6 mtrack=[[11,7],[12,7],[11,6],[12,5]]
+mon 44 movement=12
+mon 38 movement=24
+hero moves=35 track={"cnt":34,"pnt":34,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+rng rn2(3)=0 @breamm mthrowu.c:1117
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(4,4)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1196
+ret mattacku 0
+mon 38 movement=12
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=2 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(31)=25 @choose_monster_spell mcastu.c:111
+rng rn2(20)=14 @choose_monster_spell mcastu.c:112
+rng rn2(20)=7 @choose_monster_spell mcastu.c:113
+rng rn2(32)=25 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 38 x=10 y=3 mtrack=[[9,4],[8,5],[0,0],[0,0]]
+call mattacku 38
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=4 @collect_coords teleport.c:700
+rng rn2(14)=12 @collect_coords teleport.c:700
+rng rn2(13)=9 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=22 @collect_coords teleport.c:700
+rng rn2(23)=17 @collect_coords teleport.c:700
+rng rn2(22)=8 @collect_coords teleport.c:700
+rng rn2(21)=11 @collect_coords teleport.c:700
+rng rn2(20)=6 @collect_coords teleport.c:700
+rng rn2(19)=3 @collect_coords teleport.c:700
+rng rn2(18)=8 @collect_coords teleport.c:700
+rng rn2(17)=2 @collect_coords teleport.c:700
+rng rn2(16)=5 @collect_coords teleport.c:700
+rng rn2(15)=3 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=10 @collect_coords teleport.c:700
+rng rn2(12)=4 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+mon 38 x=7 y=7 mtrack=[[0,0],[0,0],[0,0],[0,0]]
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(2,12)=14 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=3 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=7 @choose_monster_spell mcastu.c:111
+rng rn2(310)=29 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=55 @castmu mcastu.c:243
+msg You suddenly feel weaker!
+rng rnd(25)=13 @mcast_weaken_you mcastu.c:481
+rng rn2(4)=1 @losestr attrib.c:235
+rng rn2(4)=1 @losestr attrib.c:235
+rng rn2(4)=0 @losestr attrib.c:235
+rng rn2(4)=0 @losestr attrib.c:235
+rng rn2(4)=0 @losestr attrib.c:235
+rng rn2(4)=1 @losestr attrib.c:235
+rng rn2(4)=2 @losestr attrib.c:235
+rng rn2(4)=1 @losestr attrib.c:235
+rng rn2(4)=2 @losestr attrib.c:235
+rng rn2(4)=2 @losestr attrib.c:235
+rng rn2(4)=0 @losestr attrib.c:235
+rng rn2(4)=3 @losestr attrib.c:235
+rng rn2(4)=2 @losestr attrib.c:235
+mon 38 mspec_used=2
+hero hp=1128 hpmax=1924
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(73)=52 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(24)=13 @m_move monmove.c:1963
+rng rn2(32)=12 @m_move monmove.c:1963
+rng rn2(20)=4 @m_move monmove.c:1963
+rng rn2(28)=9 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 46 x=11 y=5 mtrack=[[12,6],[11,7],[12,7],[11,6]]
+mon 44 movement=12
+mon 38 movement=12 mspec_used=1
+hero moves=36 track={"cnt":35,"pnt":35,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=1 @m_move monmove.c:1871
+rng rn2(24)=4 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(4,4)=10 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1118
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=2 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(2,12)=12 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=12 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=2 @choose_monster_spell mcastu.c:111
+msg You hear a mumbled curse.
+hero hp=1106
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(73)=7 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(20)=18 @m_move monmove.c:1963
+rng rn2(32)=7 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 46 x=12 y=4 mtrack=[[11,5],[12,6],[11,7],[12,7]]
+mon 44 movement=12
+mon 38 movement=12 mspec_used=0
+hero hp=1107 moves=37 track={"cnt":36,"pnt":36,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=2 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(4,4)=9 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1098
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=1 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(2,12)=10 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=6 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=22 @choose_monster_spell mcastu.c:111
+rng rn2(20)=10 @choose_monster_spell mcastu.c:112
+rng rn2(20)=14 @choose_monster_spell mcastu.c:113
+rng rn2(100)=24 @spell_would_be_useless mcastu.c:953
+rng rn2(310)=228 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=62 @castmu mcastu.c:243
+msg You feel as if you need some help.
+msg You feel a malignant aura surround you.
+rng rnd(6)=3 @rndcurse sit.c:593
+rng rnd(4)=3 @rndcurse sit.c:596
+rng rnd(4)=1 @rndcurse sit.c:596
+rng rnd(4)=4 @rndcurse sit.c:596
+mon 38 mspec_used=2
+hero hp=1088
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(73)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+rng rn2(4)=2 @dochug monmove.c:886
+mon 38 movement=12 mspec_used=1
+hero moves=38 track={"cnt":37,"pnt":37,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 44
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(4,4)=12 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1076
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=3 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(5)=2 @distfleeck monmove.c:538
+call mattacku 38
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,12)=15 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=2 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=19 @choose_monster_spell mcastu.c:111
+rng rn2(4)=2 @cursetxt mcastu.c:81
+hero hp=1061
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(73)=24 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=16 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 46 x=11 mtrack=[[12,4],[11,5],[12,6],[11,7]]
+mon 44 movement=12
+mon 38 movement=24 mspec_used=0
+hero hp=1062 moves=39 track={"cnt":38,"pnt":38,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(3)=1 @m_move monmove.c:1871
+rng rn2(24)=18 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(4,4)=12 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1050
+ret mattacku 0
+mon 38 movement=12
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=3 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,12)=13 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=6 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=13 @choose_monster_spell mcastu.c:111
+rng rn2(100)=99 @spell_would_be_useless mcastu.c:953
+rng rn2(310)=171 @castmu mcastu.c:208
+msg Something casts a spell at you!
+rng d(16,6)=49 @castmu mcastu.c:243
+msg You feel as if you need some help.
+msg You feel a malignant aura surround you.
+rng rnd(6)=5 @rndcurse sit.c:593
+rng rnd(4)=4 @rndcurse sit.c:596
+rng rnd(4)=2 @rndcurse sit.c:596
+rng rnd(4)=2 @rndcurse sit.c:596
+rng rnd(4)=2 @rndcurse sit.c:596
+rng rnd(4)=2 @rndcurse sit.c:596
+mon 38 mspec_used=2
+hero hp=1037
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=1 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,12)=5 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=15 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=19 @choose_monster_spell mcastu.c:111
+rng rn2(4)=3 @cursetxt mcastu.c:81
+hero hp=1032
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(73)=45 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(28)=23 @m_move monmove.c:1963
+rng rn2(32)=11 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 46 x=12 y=3 mtrack=[[11,4],[12,4],[11,5],[12,6]]
+mon 44 movement=12
+mon 38 movement=24 mspec_used=1
+hero moves=40 track={"cnt":39,"pnt":39,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+rng rn2(4)=3 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(4,4)=10 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1022
+ret mattacku 0
+mon 38 movement=12
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=3 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(2,12)=7 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=8 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=16 @choose_monster_spell mcastu.c:111
+msg You hear a mumbled curse.
+hero hp=1015
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=4 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=2 @dochug monmove.c:883
+call mattacku 38
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(2,12)=17 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=11 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=22 @choose_monster_spell mcastu.c:111
+rng rn2(20)=16 @choose_monster_spell mcastu.c:112
+rng rn2(20)=10 @choose_monster_spell mcastu.c:113
+msg You hear a mumbled curse.
+hero hp=998
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(73)=47 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(20)=19 @m_move monmove.c:1963
+rng rn2(16)=5 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 46 x=11 mtrack=[[12,3],[11,4],[12,4],[11,5]]
+mon 44 movement=12
+mon 38 movement=12 mspec_used=0
+hero moves=41 track={"cnt":40,"pnt":40,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6],[8,6]]}
+call mattacku 46
+rng rn2(3)=1 @breamm mthrowu.c:1117
+msg The red dragon breathes fire!
+rng rn2(7)=3 @dobuzz zap.c:4824
+rng rn2(20)=12 @zap_hit zap.c:4710
+msg The blast of fire hits you!
+rng d(6,6)=16 @zhitu zap.c:4423
+rng rn2(5)=0 @burnarmor trap.c:113
+rng rn2(5)=4 @burnarmor trap.c:113
+rng rn2(5)=4 @burnarmor trap.c:113
+rng rn2(5)=3 @burnarmor trap.c:113
+rng rn2(5)=2 @burnarmor trap.c:113
+rng rn2(5)=4 @burnarmor trap.c:113
+rng rn2(5)=2 @burnarmor trap.c:113
+rng rn2(5)=2 @burnarmor trap.c:113
+rng rn2(5)=1 @burnarmor trap.c:113
+rng rn2(3)=1 @zhitu zap.c:4435
+rng rn2(3)=1 @zhitu zap.c:4437
+rng rn2(20)=7 @zap_hit zap.c:4710
+rng rnd(8)=3 @zap_hit zap.c:4718
+msg The blast of fire hits it.
+rng rn2(75)=50 @bounce_dir zap.c:4669
+rng rn2(3)=1 @breamm mthrowu.c:1131
+hero hp=982
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(3)=1 @dochug monmove.c:883
+rng rn2(4)=1 @dochug monmove.c:886
+mon 44 movement=0
+call mattacku 44
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(4,4)=7 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=975
+ret mattacku 0
+mon 38 movement=0
+call tactics 38
+call strategy 38
+ret strategy 0
+rng rn2(5)=4 @tactics wizard.c:414
+ret tactics 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=0 @dochug monmove.c:883
+rng rn2(31)=18 @choose_monster_spell mcastu.c:111
+rng rn2(310)=8 @castmu mcastu.c:208
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 38 mspec_used=2
+call mattacku 38
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(2,12)=3 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(20)=16 @mhitm_ad_samu uhitm.c:4583
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(31)=24 @choose_monster_spell mcastu.c:111
+rng rn2(20)=12 @choose_monster_spell mcastu.c:112
+rng rn2(20)=16 @choose_monster_spell mcastu.c:113
+rng rn2(4)=2 @cursetxt mcastu.c:81
+hero hp=972
+ret mattacku 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(73)=60 @moveloop_core allmain.c:360

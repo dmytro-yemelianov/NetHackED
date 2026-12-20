@@ -32,7 +32,7 @@ import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 MAIN = Path("/Users/dmytro/github/NetRust")
 MODELS = {"opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"}
 AGENTS = {"opus": "porter", "sonnet": "worker", "haiku": "chore"}
-SECTIONS = ["Global Constraints", "Batching", "Engine map before each batch", "Review Focus"]
+SECTIONS = ["Global Constraints", "Batching", "Lane ownership", "Engine map before each batch", "Review Focus"]
 WORKER_SECTIONS = ["If you are a worker", "Tests and status marks", "Code shape"]
 HANDOFF_CAP = 60
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
@@ -131,6 +131,24 @@ def find_cards(lines, hs, cards):
     return out
 
 
+def wave_preambles(lines, hs, cards):
+    """The text between a `## Wave` heading and its first `###` heading, once per wave the cards sit in.
+
+    A wave's preamble settles what its lanes share (files, state, moves at the gate), so every card of it needs it."""
+    out = {}
+    for pos, (_, level, text) in enumerate(hs):
+        if level != 3 or not text.startswith("Task ") or not any(c in task_ids(text) for c in cards):
+            continue
+        wave = next((p for p in range(pos - 1, -1, -1) if hs[p][1] <= 2), None)
+        if wave is None or not hs[wave][2].startswith("Wave"):
+            continue
+        start = hs[wave][0]
+        body = "\n".join(lines[start + 1:hs[wave + 1][0]]).strip()
+        if body:
+            out.setdefault(hs[wave][2], body)
+    return out
+
+
 def batch_name(lines, cards, lane):
     for line in lines:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -214,13 +232,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plan", required=True)
     ap.add_argument("--card", required=True)
-    ap.add_argument("--lane", required=True)
+    ap.add_argument("--lane", help="the lane (required unless --main)")
+    ap.add_argument("--main", action="store_true", help="a brief for the main checkout (F1, F2, Cw): no worktree")
     ap.add_argument("--model", required=True, choices=sorted(MODELS))
     ap.add_argument("--reports")
     ap.add_argument("--handoff", default="", help="cards whose handoff goes into the brief too, as X1,X2")
     ap.add_argument("--base")
     ap.add_argument("--out")
     a = ap.parse_args()
+    if a.main:
+        a.lane = a.lane or "main"
+    elif not a.lane:
+        ap.error("--lane is required unless --main")
 
     plan = Path(a.plan)
     if not plan.is_absolute():
@@ -248,7 +271,7 @@ def main():
     others = [] if a.reports else sorted(d / "reports" for d in cache.parent.glob(f"nethacked-m{number}[a-z]") if d != cache)
     joined = "".join(cards)
     name = batch_name(lines, cards, a.lane)
-    wt = MAIN / ".worktrees" / a.lane
+    wt = MAIN if a.main else MAIN / ".worktrees" / a.lane
     base = a.base
     if not base:
         r = run(["git", "rev-parse", "--short", "HEAD"], cwd=wt if wt.is_dir() else REPO)
@@ -270,6 +293,18 @@ def main():
         ported.append(c)
         r = run([sys.executable, str(HERE / "engine_map.py"), "--card", c, "--plan", str(plan)])
         parts.append(f"# Engine map: card {c}\n\n" + (r.stdout if r.returncode == 0 else f"(no engine map: {r.stderr.strip()})\n"))
+    # the calls the cards' ports leave out and the unported functions they reach (the C call tree); a card
+    # that clears other cards' items names them in its `call_tree.py --cards A,B` command (M5b Q2, Q3)
+    tree = list(ported)
+    for c in cards:
+        for m in re.finditer(r"call_tree\.py --cards ([A-Z][A-Za-z0-9]*(?:,[A-Z][A-Za-z0-9]*)*)", card_text[c]):
+            tree += [x for x in m.group(1).split(",") if x not in tree]
+    if tree:
+        r = run([sys.executable, str(HERE / "call_tree.py"), "--plan", str(plan), "--cards", ",".join(tree)])
+        if r.returncode == 0 and r.stdout.strip():
+            parts.append("# The C call tree of these cards\n\nEach item is one C call the port's Rust does not make, "
+                         "or one unported function the card owns. Clear every item: make the call, port or tag the "
+                         "function, or name it in a `not modelled` marker with its owner.\n\n" + r.stdout)
     variants = run([sys.executable, str(HERE / "api_map.py")]).stdout
     commands = re.findall(r"^## Command::(\w+)", variants, re.M)
     named = sorted({t for c in cards for tick in re.findall(r"`([^`]+)`", card_text[c])
@@ -288,7 +323,10 @@ def main():
     w(f"Agent type: `{AGENTS[a.model]}`. Agent description: `{desc}`\n")
     w(f"Run cards {', '.join(cards)} of `{plan_rel}` in this order, one after the other, and commit after each.\n")
     w("## Where\n")
-    w(f"- Worktree `{wt}`, branch `lane/{a.lane}`, base commit `{base}`.")
+    if a.main:
+        w(f"- Working folder `MAIN` = `{wt}` (the main checkout, no worktree), HEAD `{base}`.")
+    else:
+        w(f"- Worktree `{wt}`, branch `lane/{a.lane}`, base commit `{base}`.")
     w(f"- The C tree `{nhv.DEFAULT_TREE}` is read-only.")
     w("- Work only there.\n")
     w("## Engine map\n" if not named else "## Engine and API map\n")
@@ -314,6 +352,9 @@ def main():
     for src, src_hs, titles in ((flow, headings(flow), WORKER_SECTIONS), (lines, hs, SECTIONS)):
         for text in filter(None, (inlined(src, src_hs, s) for s in titles)):
             w(text + "\n")
+    for wave, text in wave_preambles(lines, hs, cards).items():
+        w(f"The preamble of {wave}, which binds every lane of it:\n")
+        w(text + "\n")
     w("The full text of your cards:\n")
     for c in dict.fromkeys(card_text[c] for c in cards):
         w(c + "\n")
@@ -342,9 +383,18 @@ def main():
     w("- No C fact from memory. Card and sheet each C function with `python3 scripts/extract/c_logic.py --card <function>` and `--sheet <function>`. "
       f"Take every text from `data/{nhv.data_name(root=REPO)}/logic-messages.tsv`; it squeezes double spaces, so check each text against C with `sed`.")
     w("- Prompts and texts come from the engine and i18n, never from a frontend.")
+    w("- A test reaches another card's stub only through a replay up to its first stub: it does not assert what the stub returns, "
+      "and a tape does not end where another card's stub draws nothing (the 10 tests of gate 2 that S7 rewrites). "
+      "The reason of a test exception names the card that owns the function it excuses (`python3 scripts/check-exception-owners.py --check`; it reads the replay filters of `tests/all` too: each reason a filter returns, and each arm of a `bool` filter, names an owner). "
+      "Three more checks of the lane check: a `not modelled` or `not ported` comment you add names an owner, an F, GR or T row, a card or M5c to M8 (`python3 scripts/check-markers-owned.py --check`); "
+      "a line C says through `You_hear` is said only in a function that calls `you_hear` or tests `deaf` and `unaware` (`python3 scripts/check-hear-lines.py --check`); "
+      "and every field `scripts/oracle/oraclestate.h` writes is compared or skipped with an owner (`python3 scripts/check-oracle-fields.py --check`).")
     w("- No save migration.")
     w("- If goldens move, run `python3 scripts/update-goldens.py` and prove the cause by reverting the change that moved them.")
     w("- Batch rhythm: after each card, run the touched crates' tests, `cargo fmt` and `cargo clippy -p <crate> --all-targets -- -D warnings`, then commit. "
+      "Before the report, run the three quick checks that need no build: `python3 scripts/find-data-copies.py --check`, "
+      "`python3 scripts/find-name-tests.py --check` (where C itself tests a text, a `// typed:` marker names the C line) and "
+      "`python3 scripts/tests/test_c_rust_map.py` (a moved function moves its map entry). "
       "The batch ends with the last commit and the report. Do not run `scripts/check-lane.sh`: the orchestrator runs it on your commit and sends you what fails, if anything; `check-all.sh` runs on the merged tree at the gate. "
       "After any merge, run `scripts/regen-generated.sh`. No command may run longer than five minutes in the foreground.")
     w("- Stop only what you started, by its task id (TaskStop) or its PID. Never `pkill`, `killall` or a kill by name or pattern: "
@@ -352,7 +402,12 @@ def main():
     w("- A waiting loop ends by a PID or by a file that your own command writes, never by `pgrep -f cargo`: the other lanes keep such a loop alive forever.")
     w(f"- `ls` is an alias of a program that can hang here: call `/bin/ls`. `{nhv.DEFAULT_TREE}` is a symlink to the one real C tree: never write through it, and copy it only with `cp -RL`.")
     w(f"- Scratch files go to a folder of your own, `<scratchpad>/{joined.lower()}/`: every agent of this session shares the scratchpad, and two lost a log to another's file of the same name.")
-    w("- Commit in the worktree; do not push. Do not touch `docs/status.md`, the parity tables, `docs/findings.md` or the hub.")
+    if a.main:
+        w("- Commit in the main checkout; do not push. Do not touch `docs/status.md` or the hub. The files your card names are yours: "
+          "Cw edits the parity tables only through `scripts/plan/apply_rows.py` and closes rows of `docs/findings.md` by hand; "
+          "F1 and F2 edit tests and sim code and leave the parity tables and `docs/findings.md` to Cw.")
+    else:
+        w("- Commit in the worktree; do not push. Do not touch `docs/status.md`, the parity tables, `docs/findings.md` or the hub.")
     w("- Commit subjects start with `feat:`, `fix:`, `split:`, `test:` or `docs:` and end with:")
     w("```")
     w(f"Co-Authored-By: Claude {model} 5.5 <noreply@anthropic.com>")

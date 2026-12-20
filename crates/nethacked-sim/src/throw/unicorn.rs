@@ -6,6 +6,7 @@ use nethacked_data::Material;
 use nethacked_i18n::{GemGift, Messages};
 use nethacked_types::ItemClass;
 
+use super::Shot;
 use crate::events::GameEvent;
 use crate::peace::alignment_type;
 use crate::weapon::WeaponObj;
@@ -29,15 +30,22 @@ impl SimulationWorld {
         self.obj_idx(obj).map(|idx| self.oc_material_at(idx))
     }
 
-    /// The unicorn `mon` catches `obj`. Returns whether the object is gone.
+    /// The unicorn `mon` catches the gem, unless it is helpless and the
+    /// gem misses it. Returns whether the object is gone.
     // C: part of `thitmonst` (dothrow.c)
     pub(super) fn unicorn_catches(
         &mut self,
-        mon: ActorId,
-        obj: ItemId,
+        (mon, defender): (ActorId, &ActorRecord),
+        wobj: &WeaponObj,
+        shot: &Shot,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        // not modelled: a helpless unicorn, whom the gem misses (M5b)
+        // C helpless(mon): asleep or unable to move
+        if defender.mon.msleeping || !defender.mon.mcanmove {
+            self.tmiss(wobj, defender, shot, false, events);
+            return false;
+        }
+        let obj = wobj.id;
         let tame = self.arena.actors[mon].is_tame;
         self.observe_for_name(obj);
         let what = self.the_xname(obj);

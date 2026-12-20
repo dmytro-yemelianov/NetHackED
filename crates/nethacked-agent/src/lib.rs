@@ -13,6 +13,7 @@ pub mod commands;
 pub mod conducts;
 mod count;
 mod dumplog;
+pub mod effects;
 mod ending;
 mod endpages;
 mod filters;
@@ -35,6 +36,7 @@ pub mod save;
 pub mod screen;
 pub mod session;
 pub mod stage;
+mod stage_hero;
 mod stage_monster;
 pub use pettype::{parse_new_game, parse_pettype};
 pub mod status;
@@ -70,7 +72,7 @@ pub use keymap::{
 };
 pub use mcp::{handle_mcp_request, run_mcp_server};
 pub use menus::window::{MenuStep, MenuWindow};
-pub use messages::{messages_for, pack_messages, MessageRing};
+pub use messages::{messages_for, pack_messages, step_messages, MessageRing};
 pub use naming::{DiscoveryRow, InventoryRow};
 pub use observation::{ActorObservation, GameObservation, TileInspection};
 #[doc(hidden)]

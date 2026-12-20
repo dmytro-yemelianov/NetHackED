@@ -8,7 +8,41 @@ use nethacked_data::{ItemKindId as K, ObjIdx, WornMask};
 use nethacked_types::{Buc, ItemClass};
 use serde_json::{Map, Value};
 
+use super::state::Fields;
+use super::{Trace, TraceEvent};
 use crate::world::SimulationWorld;
+
+/// Whether the trace comes from the kit of O7, which writes `timers` for every
+/// object that has one (oraclestate.h `orc_obj`, under `o->timed`): its hero
+/// line has `uhppeak`. There a missing `timers` means C has none. Older traces
+/// (the 196 recorded before O7) keep the lax rule: a missing key is not compared.
+pub fn timers_recorded(t: &Trace) -> bool {
+    t.events.iter().any(|e| {
+        matches!(e, TraceEvent::State { tag, text } if tag == "hero" && text.contains("uhppeak="))
+    })
+}
+
+/// Makes the rule of `timers` part of the wanted lines of a trace of O7's kind
+/// (GR9-19, F151): there a missing key means C has no timer, so each object of
+/// a pack, a pile or a `minvent` that lacks the key gets the empty list, which
+/// [`compare_object`] compares with the engine's timers. The rule belongs to the
+/// loaded trace and to nothing else.
+pub(super) fn mark_timers(fields: &mut Fields) {
+    for key in ["pack", "minvent", "pile"] {
+        mark_list(fields.get_mut(key));
+    }
+}
+
+fn mark_list(list: Option<&mut Value>) {
+    let Some(Value::Array(list)) = list else {
+        return;
+    };
+    for o in list.iter_mut().filter_map(Value::as_object_mut) {
+        o.entry("timers")
+            .or_insert_with(|| Value::Array(Vec::new()));
+        mark_list(o.get_mut("contents"));
+    }
+}
 
 /// The fields of an object the engine cannot hold: they are neither applied
 /// nor compared, and the report names them.
@@ -23,7 +57,7 @@ pub const SKIPPED_OBJ_FIELDS: [&str; 5] = [
     // C `usecount`: no place; apply.c (M7)
     "usecount",
     // C `timed`: `object_timers` holds the timers, but the trace has no expiry to
-    // start one with; mon.c meatcorpse (G3), revive timers (M5b)
+    // start one with; mon.c meatcorpse (G3), revive timers (start_corpse_timeout's Riders, M7)
     "timed",
 ];
 
@@ -182,6 +216,7 @@ fn spawn_object(
             || NUMS.iter().any(|n| known(n.0))
             || FLAGS.iter().any(|f| known(f.0))
             || key == "oartifact"
+            || key == "timers"
             || SKIPPED_OBJ_FIELDS.contains(&key.as_str());
         assert!(ok, "unknown object field {key}");
         if SKIPPED_OBJ_FIELDS.contains(&key.as_str()) {
@@ -213,6 +248,9 @@ fn spawn_object(
     rec.obj.oname = o.get("oname").and_then(Value::as_str).map(str::to_string);
     rec.artifact_id = artifact_id(num(o, "oartifact"));
     let id = w.arena.spawn_item(rec);
+    if let Some(list) = o.get("timers") {
+        super::attack_fields::start_timers(w, id, list, skipped);
+    }
     finish_object(w, id, o, kind, skipped);
     id
 }
@@ -317,6 +355,9 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
     if let Some(name) = item.obj.oname.as_ref().or(called) {
         o.insert("oname".into(), name.clone().into());
     }
+    if let Some(t) = super::attack_fields::timers_json(w, id) {
+        o.insert("timers".into(), t);
+    }
     let inside = w.arena.items_in_container(id);
     if !inside.is_empty() {
         let list = inside.into_iter().map(|c| object_fields(w, c));
@@ -376,10 +417,19 @@ fn compare_object(got: &Value, want: &Value, path: &str) -> Vec<String> {
     let kind = kind_of(num(w, "otyp"));
     let mut out = Vec::new();
     let mut keys: BTreeSet<&String> = g.keys().chain(w.keys()).collect();
+    // `timers` only where the trace has them: a trace of O7's kind has the key on
+    // every object ([`mark_timers`]), so a timer the engine alone has is reported.
+    // An older trace lacks the key always.
+    let timers = w.contains_key("timers");
     keys.retain(|k| !SKIPPED_OBJ_FIELDS.contains(&k.as_str()) && k.as_str() != "contents");
+    keys.retain(|k| timers || k.as_str() != "timers");
     for k in keys {
         let skip = k.as_str() == "corpsenm" && !has_species(kind);
-        if !skip && g.get(k).unwrap_or(&Value::from(0)) != w.get(k).unwrap_or(&Value::from(0)) {
+        let none = |o: &Map<String, Value>| match o.get(k) {
+            Some(Value::Array(a)) if a.is_empty() => Value::from(0),
+            other => other.cloned().unwrap_or(Value::from(0)),
+        };
+        if !skip && none(g) != none(w) {
             out.push(format!("{path}.{k}"));
         }
     }

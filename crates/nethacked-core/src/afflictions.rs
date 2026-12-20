@@ -3,8 +3,6 @@ use nethacked_types::Hero;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AfflictionTickResult {
     Survived,
-    StoneDeath,
-    SlimeDeath,
 }
 
 /// Own all hero affliction countdowns; call once per elapsed world turn.
@@ -15,26 +13,11 @@ pub fn tick_afflictions(hero: &mut Hero) -> AfflictionTickResult {
     tick_state(&mut hero.afflictions)
 }
 
-/// The same countdown law over bounded affliction facts.
+/// The same countdown law over bounded affliction facts. Petrification
+/// and sliming are not counted here: the simulation's `nh_timeout` runs
+/// them down with C's dialogues (timeout.c `stoned_dialogue`,
+/// `slime_dialogue`), and C's `done` ends the game there.
 pub fn tick_state(state: &mut nethacked_types::AfflictionState) -> AfflictionTickResult {
-    if let Some(ref mut petrification) = state.petrification {
-        if petrification.turns_remaining > 0 {
-            petrification.turns_remaining -= 1;
-        }
-        if petrification.turns_remaining == 0 {
-            return AfflictionTickResult::StoneDeath;
-        }
-    }
-
-    if let Some(ref mut sliming) = state.sliming {
-        if sliming.turns_remaining > 0 {
-            sliming.turns_remaining -= 1;
-        }
-        if sliming.turns_remaining == 0 {
-            return AfflictionTickResult::SlimeDeath;
-        }
-    }
-
     let trans = &mut state.transient;
     if trans.confused > 0 {
         trans.confused -= 1;

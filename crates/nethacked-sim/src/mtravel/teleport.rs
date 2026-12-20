@@ -109,9 +109,9 @@ impl SimulationWorld {
     /// (none in column 0) and put on `c`; its track is cleared, it aims again,
     /// one who holds the hero lets go or takes her along, and the hero is
     /// told what she sees of it. A trapped one is tried by its new trap.
-    // not modelled: a long worm's tail (M5b); a shopkeeper who leaves his
-    // shop, and the shop's goods it carries (M5c); a monster's light region
-    // (M6); `check_special_room` of a hero taken along (M5c)
+    // not modelled: a shopkeeper who leaves his shop, and the shop's goods
+    // it carries (M5c); a monster's light region (M6); `check_special_room`
+    // of a hero taken along (M5c)
     // C: teleport.c rloc_to_core
     fn rloc_to_core(&mut self, mon: ActorId, c: Coord, flags: u32, events: &mut Vec<GameEvent>) {
         let from = self.arena.actors[mon].coord;
@@ -121,7 +121,8 @@ impl SimulationWorld {
         if c == from && self.mon_at(c) == Some(mon) {
             return;
         }
-        let (hero, mut telemsg, mut appearmsg) = (self.hero_coord(), false, appearmsg);
+        let (mut telemsg, mut appearmsg) = (false, appearmsg);
+        let worm = self.arena.actors[mon].mon.wormno != 0;
         if from.x != 0 {
             if domsg && self.canspotmon(&self.arena.actors[mon]) {
                 if self.couldsee(c) || self.sensemon(&self.arena.actors[mon]) {
@@ -137,10 +138,16 @@ impl SimulationWorld {
                 from,
                 to: c,
             });
+            if worm {
+                self.remove_worm(mon);
+            }
         }
         self.mon_track_clear(mon);
         self.arena.actors[mon].coord = c; // place_monster
         self.arena.actors[mon].mon.mstate = MON_FLOOR;
+        if worm {
+            self.place_worm_tail_randomly(mon, c); // now put down tail
+        }
         self.rloc_takes_along(mon, c, events);
         self.maybe_unhide_at(c, events);
         self.set_apparxy(mon);
@@ -148,7 +155,7 @@ impl SimulationWorld {
         let told = self.canspotmon(&self.arena.actors[mon]) || appearmsg || stuck;
         if domsg && told {
             self.arena.actors[mon].mon.mstrategy &= !STRAT_APPEARMSG;
-            let together = stuck && self.hero_coord() != hero;
+            let together = stuck && self.hero_coord() != self.plight.u0();
             self.rloc_line(mon, (from, c), (telemsg, appearmsg, together), events);
             // not modelled: gc.current_wand, a wand of teleportation that is
             // then known: no zap of the engine teleports a monster (M6)
@@ -178,8 +185,6 @@ impl SimulationWorld {
     /// The line of `rloc_to_core` for a monster the hero sees come.
     /// `(from, to)`: its squares; `(telemsg, appearmsg, together)`: she saw it
     /// go, it is one whose arrival is told, and it took her along.
-    // not modelled: `u.ux0`, the hero's square before her move: an engulfer
-    // takes her along when she moved in this call
     // C: teleport.c rloc_to_core
     fn rloc_line(
         &mut self,

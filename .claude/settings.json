@@ -1,3 +1,15 @@
 {
-  "autoCompactWindow": 250000
+  "autoCompactWindow": 250000,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/claude/agent_model_guard.py\""}]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/claude/no_kill_by_name.py\""}]
+      }
+    ]
+  }
 }

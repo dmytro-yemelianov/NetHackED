@@ -3,7 +3,7 @@
 
 use nethacked_arena::{ActorId, ItemLocation, MApType};
 use nethacked_data::{mondata, ItemKindId as K, MonsterDef, MonsterSpeciesId as Pm, WornMask};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{monnam, Messages};
 use nethacked_types::{AttackType, DamageType, BOLT_LIM};
 
 use crate::events::GameEvent;
@@ -32,6 +32,9 @@ pub(crate) fn sticks(ptr: &MonsterDef) -> bool {
 struct Before {
     olddata: Mndx,
     oldname: Option<String>,
+    /// C `l_oldname`: the old form's name, which an engulfed hero breaks
+    /// out of.
+    l_oldname: String,
     seenorsensed: bool,
     polyspot: bool,
 }
@@ -63,6 +66,7 @@ impl SimulationWorld {
             olddata,
             oldname: (flags & NC_SHOW_MSG != 0)
                 .then(|| Messages::newcham_oldname(&self.monster_view(mon), self.locale)),
+            l_oldname: monnam::mon_nam(&self.monster_view(mon), self.locale),
             seenorsensed: self.canspotmon(&self.arena.actors[mon]),
             polyspot: flags & NC_VIA_WAND_OR_SPELL != 0,
         };
@@ -78,18 +82,22 @@ impl SimulationWorld {
             return false; // still the same monster
         }
         self.mgender_from_permonst(mon, mdat);
-        // not modelled: an endgame player monster's title; a long worm's tail (M5b)
+        // not modelled: an endgame player monster's title (M7)
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.wormgone(mon); // throw tail away; the head stays on its square
+        }
         let ap = self.arena.actors[mon].mon.m_ap_type;
         if ap != MApType::Nothing && self.ruleset.monsters[mdat].glyph != 'm' {
             self.seemimic(mon, events); // revert to normal monster
         }
         self.newcham_points(mon, mdat);
         self.set_mon_data(mon, mdat);
-        self.newcham_body(mon, olddata, mdat, events);
+        let told = self.newcham_body(mon, &before, mdat, events);
+        self.newcham_worm(mon, mdat);
         // never seen mon in present shape; newsym() may change it right back
         self.arena.actors[mon].mon.meverseen = false;
         self.shows_up(mon);
-        if let Some(oldname) = &before.oldname {
+        if let Some(oldname) = before.oldname.as_ref().filter(|_| !told) {
             self.newcham_line(mon, oldname, before.seenorsensed, events);
         }
         self.newcham_after(mon, mdat, &before, events);
@@ -97,6 +105,15 @@ impl SimulationWorld {
             self.newcham_takes_stock(mon, events);
         }
         true
+    }
+
+    /// `newcham`'s new long worm: a tail of its own, laid at random.
+    // C: part of newcham (mon.c)
+    fn newcham_worm(&mut self, mon: ActorId, mdat: Mndx) {
+        if self.ruleset.monsters[mdat].id == Some(Pm::LONG_WORM) && self.new_worm_tail(mon, true) {
+            let at = self.arena.actors[mon].coord;
+            self.place_worm_tail_randomly(mon, at);
+        }
     }
 
     /// C `newcham` in the monsters' turn: the old form might not have been
@@ -172,14 +189,16 @@ impl SimulationWorld {
     }
 
     /// C `newcham`: light, invisibility, hiding and the hero it holds.
+    /// True when an engulfed hero was told she broke out (C's `msg = FALSE`).
     // C: part of newcham (mon.c)
     fn newcham_body(
         &mut self,
         mon: ActorId,
-        olddata: Mndx,
+        before: &Before,
         mdat: Mndx,
         events: &mut Vec<GameEvent>,
-    ) {
+    ) -> bool {
+        let olddata = before.olddata;
         let rules = std::sync::Arc::clone(&self.ruleset);
         let (old, new) = (&rules.monsters[olddata], &rules.monsters[mdat]);
         // not modelled: the leash (M7)
@@ -196,7 +215,7 @@ impl SimulationWorld {
         }
         let holds = self.plight.ustuck == Some(mon);
         if holds && self.plight.uswallow {
-            // not modelled: the hero inside a form that no longer engulfs (M5b)
+            return self.newcham_expels(mon, (olddata, mdat), &before.l_oldname, events);
         } else if holds {
             let hero = self.hero.polymorph.as_ref().and_then(|f| {
                 let id = Pm(u16::try_from(f.monster_id).ok()?);
@@ -206,6 +225,7 @@ impl SimulationWorld {
                 self.unstuck(mon, events);
             }
         }
+        false
     }
 
     /// C `newcham`'s line: it disappears, appears or turns into another.
@@ -223,7 +243,7 @@ impl SimulationWorld {
             if seenorsensed {
                 say(events, &Messages::mon_disappears(oldname, self.locale));
             }
-            // not modelled: usmellmon, what the hero smells (M5b)
+            self.usmellmon(self.monsndx(mon), events);
         } else if !seenorsensed {
             say(events, &Messages::mon_appears(&view, self.locale));
         } else {
@@ -355,7 +375,8 @@ impl SimulationWorld {
         if let Some(mcham) = self.cham_of(mon) {
             let mcan = self.arena.actors[mon].is_cancelled;
             // rescham and restore_cham are the hero's (her protection, her
-            // arrival); not modelled: a monster's cancellation (M5b)
+            // arrival); not modelled: a monster's cancellation, cancel_monst()
+            // of the hero's wand (M7)
             self.newcham(mon, Some(mcham), NC_SHOW_MSG, false, events);
             self.arena.actors[mon].mon.cham = None;
             // newcham() may uncancel a polymorphing monster; override that
@@ -363,7 +384,12 @@ impl SimulationWorld {
                 self.arena.actors[mon].is_cancelled = true;
             }
         }
-        // not modelled: new_were, a were creature's human form (M5b)
+        if self
+            .mdat(mon)
+            .is_some_and(|d| mondata::is_were(d) && d.glyph != '@')
+        {
+            self.new_were(mon, events); // mon.c:4446
+        }
         let m = &self.arena.actors[mon];
         if m.mon.m_ap_type != MApType::Nothing {
             if m.mon.meating == 0 {

@@ -26,6 +26,10 @@ jobs:
       - run: python3 scripts/check-code-shape.py --base origin/main
       - run: python3 scripts/find-data-copies.py --check
       - run: python3 scripts/find-name-tests.py --check
+      - run: python3 scripts/check-exception-owners.py --check
+      - run: python3 scripts/check-markers-owned.py --check
+      - run: python3 scripts/check-hear-lines.py --check
+      - run: python3 scripts/check-oracle-fields.py --check
 
   test-weakening:
     name: test weakening
@@ -100,6 +104,7 @@ jobs:
             /src/
             /include/
             /sys/
+            /dat/
           sparse-checkout-cone-mode: false
       - run: python3 scripts/extract/c_tables.py --check
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_c_logic.py
@@ -119,8 +124,14 @@ jobs:
       - run: python3 scripts/tests/test_pipeline_metrics.py
       - run: python3 scripts/tests/test_behaviour_coverage.py
       - run: python3 scripts/plan/call_clusters.py --check
+      - run: python3 scripts/tests/test_call_tree.py
+      - run: python3 scripts/tests/test_exit_rows.py
+      - run: python3 scripts/plan/call_tree.py --check
+      - run: python3 scripts/plan/call_tree.py --owners
+      - run: python3 scripts/plan/call_tree.py --calls
       - run: python3 scripts/tests/test_code_shape.py
       - run: python3 scripts/tests/test_hooks.py
+      - run: python3 scripts/tests/test_gate_metrics.py
       - run: python3 scripts/tests/test_check_test_weakening.py
       - run: python3 scripts/tests/test_find_data_copies.py
       - run: python3 scripts/tests/test_find_name_tests.py

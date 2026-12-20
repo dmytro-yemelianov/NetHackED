@@ -1,16 +1,10 @@
 //! Melee combat resolution and damage application.
 
 use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_core::{
-    combat::{
-        is_melee_attack, mattacku_die, mhitm_to_hit, monster_attack_damage, monster_attack_hits,
-        monster_hit_damage, monster_to_hit_value, resisted,
-    },
-    peace::{adjalign, alignlim},
-};
+use nethacked_core::peace::{adjalign, alignlim};
 use nethacked_data::monsters::MonsterSound;
 use nethacked_i18n::monnam::{mon_nam, monnam_cap, MonsterView};
-use nethacked_types::{Attack, AttackType, DamageType, Locale};
+use nethacked_types::{DamageType, Locale};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -18,8 +12,9 @@ use crate::world::{say, SimulationWorld};
 /// Attack used for an actor whose name resolves to no bestiary archetype
 /// (custom or renamed actors): a single `d(1, 6)` hand-to-hand hit, the
 /// pre-D2 sim's one-d6 monster attack. Not a C rule; documented divergence.
-pub(crate) const FALLBACK_ATTACK: Attack = Attack {
-    at: AttackType::Claw,
+#[cfg(feature = "owner-runtime")]
+pub(crate) const FALLBACK_ATTACK: nethacked_types::Attack = nethacked_types::Attack {
+    at: nethacked_types::AttackType::Claw,
     ad: DamageType::Phys,
     n: 1,
     d: 6,
@@ -129,9 +124,13 @@ impl SimulationWorld {
             damage: final_damage,
             lethal,
         });
-        let (a, d) = self.names_in_a_blow(attacker, defender);
-        let text = nethacked_i18n::Messages::attack_hit(&a, &d, final_damage, self.locale);
-        events.push(GameEvent::LogMessage { text });
+        // a blow that destroys its target has no line of its own, only
+        // killed()'s; the hero's says hmon_hitmon_msg_hit (uhitm/blow_msg.rs)
+        if (!lethal || defender_id == self.player_id) && attacker_id != self.player_id {
+            let (a, d) = self.names_in_a_blow(attacker, defender);
+            let text = nethacked_i18n::Messages::attack_hit(&a, &d, final_damage, self.locale);
+            events.push(GameEvent::LogMessage { text });
+        }
         if lethal && defender_id == self.player_id {
             self.done_in_by(attacker, crate::end::EndHow::Died, events);
             // C done returns from life saving; mattacku's next attack rolls.
@@ -209,132 +208,6 @@ impl SimulationWorld {
         }
     }
 
-    /// A monster's full melee attack round against the hero (C `mattacku`,
-    /// `mhitu.c:491`) or another monster (C `mattackm`, `mhitm.c:293`).
-    ///
-    /// Loops the archetype's `mattk[]` in slot order (`mhitu.c:768`,
-    /// `mhitm.c:375`); only the adjacent hand-to-hand types
-    /// ([`is_melee_attack`]) act here. Breath and gaze are handled as ranged
-    /// abilities in `monsters.rs`; AT_MAGC spells by the spellcaster abilities;
-    /// AT_NONE is passive. An actor whose name has no archetype falls back to
-    /// [`FALLBACK_ATTACK`].
-    ///
-    /// RNG draws, in C order:
-    /// 1. Hero defender only, once per round: `rnd(-u.uac)` for `AC_VALUE` when
-    ///    `u.uac < 0` (`mhitu.c:709`).
-    /// 2. Per melee slot `i`: `rnd(20 + i)` (`mhitu.c:806` / `mhitm.c:441`).
-    /// 3. On a hit: `d(n, d)` against a monster (`mhitm.c:1025`); against
-    ///    the hero `n` draws `rnd(d)` (`mhitu.c:1187`), none when `d == 0`.
-    /// 4. Hero defender, damage > 0 and `u.uac < 0`: `rnd(-u.uac)` absorption
-    ///    (`mhitu.c:1208`).
-    ///
-    /// The round stops when the defender dies (C: hero death ends the game; `mhitm.c:380` skips attacks once `DEADMONSTER(mdef)`).
-    #[allow(clippy::obfuscated_if_else)] // keeps the function as short as it was
-    pub(crate) fn resolve_monster_attacks(
-        &mut self,
-        attacker_id: ActorId,
-        defender_id: ActorId,
-    ) -> (Vec<GameEvent>, bool) {
-        let mut events = Vec::new();
-        let Some(attacker) = self.arena.actors.get(attacker_id).cloned() else {
-            return (events, false);
-        };
-        let Some(defender) = self.arena.actors.get(defender_id).cloned() else {
-            return (events, false);
-        };
-        let rs = std::sync::Arc::clone(&self.ruleset);
-        let fallback_slice = [FALLBACK_ATTACK];
-        let attacks: &[Attack] = rs
-            .monster_for_actor(&attacker)
-            .map(|arch| arch.attacks.as_slice())
-            .unwrap_or(&fallback_slice);
-        let hero_defender = defender_id == self.player_id;
-        let def_ac = hero_defender
-            .then_some(defender.ac)
-            .unwrap_or_else(|| self.find_mac(defender_id));
-        let m_lev = attacker.level as i32;
-        // C mhitu.c:709: tmp = AC_VALUE(u.uac) + 10 + m_lev, computed once.
-        let hero_tmp = if hero_defender {
-            let ac_roll = (def_ac < 0)
-                .then(|| self.rnd(def_ac.unsigned_abs()))
-                .unwrap_or(1);
-            Some(monster_to_hit_value(m_lev, def_ac, ac_roll))
-        } else {
-            None
-        };
-
-        for (i, attack) in attacks.iter().enumerate() {
-            if !is_melee_attack(attack.at) {
-                continue;
-            }
-            if self.arena.actors.get(defender_id).is_none_or(|d| d.is_dead) {
-                break;
-            }
-            let i = i as u32;
-            let (tmp, die) = match hero_tmp {
-                Some(tmp) => (tmp, mattacku_die(i)),
-                None => mhitm_to_hit(m_lev, def_ac, i),
-            };
-            let roll = self.rnd(die) as _;
-            if !monster_attack_hits(tmp, die, roll) {
-                self.push_miss(attacker_id, &attacker, defender_id, &defender, &mut events);
-                continue;
-            }
-            // C mhitm.c:1025 mdamagem's d(damn, damd); the stub hitmu's dice (M5b)
-            let rolls: Vec<u32> = match (hero_defender, u32::from(attack.d)) {
-                (false, d) => vec![self.d(attack.n.into(), d)],
-                (true, 0) => Vec::new(),
-                (true, d) => (0..attack.n).map(|_| self.rnd(d)).collect(),
-            };
-            let is_resisted = if hero_defender {
-                self.hero_resists_ad(attack.ad)
-            } else {
-                let d = self.arena.actors.get(defender_id).unwrap_or(&defender);
-                resisted(attack.ad, &d.intrinsics)
-            };
-            let hero = if hero_defender {
-                let raw = if is_resisted {
-                    0
-                } else {
-                    monster_attack_damage(attack, &rolls)
-                };
-                let absorb = if raw > 0 && def_ac < 0 {
-                    self.rnd(def_ac.unsigned_abs())
-                } else {
-                    1
-                };
-                Some((def_ac, absorb))
-            } else {
-                None
-            };
-            let mut dmg = match hero {
-                None if !is_resisted => rolls[0], // the sum of the dice
-                _ => monster_hit_damage(attack, &rolls, is_resisted, hero),
-            };
-            let mut attacker_done = false;
-            if hero_defender {
-                let effect = self.hero_ad_effect(&attacker, attacker_id, attack, dmg, &mut events);
-                dmg = effect.damage;
-                attacker_done = effect.attacker_done;
-            }
-            if self.land_hit(
-                attacker_id,
-                &attacker,
-                defender_id,
-                &defender,
-                dmg,
-                false,
-                &mut events,
-            ) {
-                break;
-            }
-            if attacker_done {
-                return (events, true);
-            }
-        }
-        (events, false)
-    }
-
     pub(crate) fn push_miss(
         &mut self,
         attacker_id: ActorId,
@@ -347,15 +220,19 @@ impl SimulationWorld {
             attacker: attacker_id,
             target: defender_id,
         });
-        let (a, d) = self.names_in_a_blow(attacker, defender);
-        let text = nethacked_i18n::Messages::attack_miss(&a, &d, self.locale);
-        say(events, &text);
+        if attacker_id == self.player_id {
+            self.missum(defender_id, events);
+        } else {
+            let (a, d) = self.names_in_a_blow(attacker, defender);
+            let text = nethacked_i18n::Messages::attack_miss(&a, &d, self.locale);
+            say(events, &text);
+        }
         self.attacked_hero(defender_id, events);
     }
 
     /// Who strikes, at the start of the engine's own line of a blow, and who
-    /// is struck. The hero has her own name there; C's "You hit" comes with
-    /// its lines (M5b).
+    /// is struck: the lines of an attacker that is not the hero, whose lines
+    /// are C's (`missum`, `hmon_hitmon_msg_hit`).
     fn names_in_a_blow(&self, attacker: &ActorRecord, defender: &ActorRecord) -> (String, String) {
         let name = |mon: &ActorRecord, of: fn(&MonsterView, Locale) -> String| match mon.is_player {
             true => mon.name.clone(),

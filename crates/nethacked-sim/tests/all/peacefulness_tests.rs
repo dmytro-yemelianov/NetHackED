@@ -61,7 +61,7 @@ fn test_peaceful_monsters_spawn_peaceful_and_never_attack_over_50_turns() {
 
     // Over 50 turns of waiting, none of the peaceful monsters should ever attack the hero
     for _ in 0..50 {
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         for e in events {
             if let GameEvent::AttackLanded { target, .. } = e {
                 assert_ne!(target, sim.player_id, "Peaceful monster attacked the hero!");
@@ -112,7 +112,7 @@ fn test_hero_attack_makes_peaceful_monster_hostile_permanently() {
     );
 
     // On the hero's action or immediate next wait, the now-hostile priest attacks back
-    let wait_events = sim.step_player_action(ActionAst::Wait);
+    let wait_events = sim.step_menu_requested(ActionAst::Wait);
     let priest_attacked = attack_events.iter().chain(wait_events.iter()).any(|e| {
         matches!(
             e,
@@ -194,7 +194,7 @@ fn test_elbereth_exemptions_and_repulsion() {
         &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     ));
     sim.arena.actors[goblin_id].movement = 12;
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
     // C distfleeck: a scared monster flees and does not strike (T2)
     assert!(sim.arena.actors[goblin_id].is_fleeing, "{events:?}");
     assert!(
@@ -219,7 +219,7 @@ fn test_elbereth_exemptions_and_repulsion() {
     let shk_id = sim.arena.spawn_actor(shk_rec);
     sim.arena.actors[shk_id].movement = 12;
 
-    let shk_events = sim.step_player_action(ActionAst::Wait);
+    let shk_events = sim.step_menu_requested(ActionAst::Wait);
     assert!(
         !sim.arena.actors[shk_id].is_fleeing,
         "Shopkeeper must be exempt from Elbereth"
@@ -263,7 +263,7 @@ fn test_companion_pet_does_not_attack_peaceful_monsters() {
     let initial_watchman_hp = sim.arena.actors.get(watchman_id).unwrap().hp;
 
     for _ in 0..20 {
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         for e in events {
             if let GameEvent::AttackLanded {
                 attacker, target, ..
@@ -851,7 +851,7 @@ fn test_sanctum_priest_is_hostile_and_attacks() {
     }
     let mut attacked = false;
     for _ in 0..30 {
-        let ev = sim.step_player_action(ActionAst::Wait);
+        let ev = sim.step_menu_requested(ActionAst::Wait);
         attacked |= ev.iter().any(|e| matches!(
             e,
             GameEvent::AttackLanded { attacker, target, .. } | GameEvent::AttackMissed { attacker, target }

@@ -1,9 +1,8 @@
 //! Monster peacefulness in the sim: C `peace_minded` at creation
-//! (`makemon.c:1299`), `setmangry` when the hero attacks (`mon.c:4265-4318`)
-//! and the Elbereth `onscary` test (`monmove.c:240-302`).
+//! (`makemon.c:1299`) and `setmangry` when the hero attacks
+//! (`mon.c:4265-4318`).
 
 use nethacked_arena::ActorRecord;
-use nethacked_core::engraving::Engraving;
 use nethacked_core::{calculate_malign, peace_minded, PeaceMindedInput};
 use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_data::{race_hostile, race_peaceful, MonsterSound, MonsterSpeciesId, RaceId};
@@ -108,30 +107,6 @@ impl SimulationWorld {
             def.peaceful_by_default,
             def.always_hostile,
         );
-    }
-
-    /// C `onscary(x, y, mtmp)` (`monmove.c:240-302`) for the engraving under the
-    /// hero: does a written Elbereth scare `mon`?
-    ///
-    /// `@`-class monsters (`mlet == S_HUMAN`, monmove.c:260) are taken from the
-    /// archetype glyph. No BESTIARY entry is a minotaur, a Rider or a vault guard,
-    /// so those exemptions are always false here (the core predicate keeps them).
-    pub(crate) fn elbereth_scares(&self, mon: &ActorRecord, engraving: Option<&Engraving>) -> bool {
-        let arch = self.ruleset.monster_for_actor(mon);
-        let is_s_human = arch.is_some_and(|a| a.is_human);
-        let exempt = nethacked_core::engraving::onscary_exempt(
-            is_s_human,
-            false,
-            is_shopkeeper(&self.ruleset, mon),
-            false,
-        );
-        nethacked_core::engraving::is_elbereth_ward_active(
-            engraving,
-            mon.intrinsics.blind,
-            mon.is_unique,
-            mon.is_peaceful,
-            exempt,
-        )
     }
 }
 

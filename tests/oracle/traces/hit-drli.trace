@@ -1,0 +1,299 @@
+# scenario: hit-drli
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 14
+# Dx: 13
+# Co: 18
+# In: 10
+# Wi: 9
+# Ch: 11
+# hp: 2000
+# hpmax: 2000
+# pw: 19
+# pwmax: 19
+# xl: 8
+# exp: 1280
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: hit-drli.lua
+# debug_flags: mongen=on hunger=off
+# seed: 4169880807
+# now: 1797163200
+# end-St: 14
+# end-Dx: 13
+# end-Co: 18
+# end-In: 10
+# end-Wi: 9
+# end-Ch: 11
+# end-hp: 1932
+# end-hpmax: 1958
+# end-pw: 7
+# end-pwmax: 7
+# end-xl: 4
+# end-exp: 159
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 13
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 146:149 147:148 148:146 149:147 159:161 160:162 161:160 162:159 166:170 168:172 170:166 171:168 172:171 173:178 174:182 175:187 176:180 177:188 178:198 179:183 180:194 181:193 182:186 183:179 184:185 185:184 186:199 187:191 188:200 189:190 190:174 191:197 192:181 193:177 194:176 195:189 197:192 198:173 199:195 200:175 201:206 203:205 204:207 205:211 206:201 207:208 208:204 209:203 211:209 297:310 298:300 299:313 300:311 301:309 302:321 303:306 304:316 305:304 306:318 307:302 308:301 309:297 310:312 311:317 312:319 313:307 314:305 315:298 316:299 317:308 318:303 319:315 320:314 321:320 323:325 324:363 325:330 326:362 327:355 328:346 329:349 330:359 331:358 332:354 333:336 334:323 335:350 336:345 337:341 338:337 339:327 340:357 341:351 342:331 343:352 345:332 346:338 347:360 348:342 349:335 350:329 351:324 352:328 353:348 354:340 355:361 356:353 357:326 358:343 359:356 360:347 361:333 362:334 363:339 366:374 367:386 368:394 369:387 371:405 372:398 373:369 374:402 375:399 376:400 377:373 378:381 379:382 380:406 381:390 382:378 383:376 384:375 385:392 386:393 387:401 388:380 389:403 390:385 391:367 392:396 393:368 394:391 395:404 396:372 397:389 398:395 399:377 400:388 401:397 402:379 403:366 404:384 405:371 406:383 410:425 411:431 412:419 413:437 414:432 416:436 417:426 418:411 419:418 420:433 421:413 422:430 423:428 424:421 425:423 426:410 427:420 428:424 429:412 430:427 431:416 432:414 433:422 435:417 436:429 437:435 446:443 457:443
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{4}0100{14}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 10,5 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 59 mnum=230 species=230 cham=-1 x=9 y=5 mux=0 muy=0 mhp=19 mhpmax=19 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=6 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=8 str=14 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=61 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=55 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=1280 uen=19 uenmax=19 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=85 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536],[42,0,0,16777216],[64,0,0,16777216]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":51,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":53,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":55,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":57,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 230 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=2 @u_calc_moveamt allmain.c:131
+rng rn2(79)=73 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 59 mux=8 muy=5
+hero moves=2 umovement=0 mon_moving=1 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+call mattacku 59
+rng rnd(20)=13 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=2 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 8.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1985 hpmax=1987 ulevel=7 uexp=1279 uen=15 uenmax=15
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=1 @u_calc_moveamt allmain.c:131
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(79)=25 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=7 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=5 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1980
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=1 @u_calc_moveamt allmain.c:131
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(79)=12 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=13 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=1 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 7.
+msg You feel slow!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1969 hpmax=1977 ulevel=6 uexp=639 uen=11 uenmax=11 props=[[2,0,0,352321536],[42,0,0,16777216]]
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(79)=18 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+hero hp=1970 moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=8 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=2 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1968
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=49 @regen_hp allmain.c:662
+rng rn2(79)=59 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=18 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=3 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1965
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=35 @regen_hp allmain.c:662
+rng rn2(79)=36 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=4 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=2 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1963
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(79)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=1 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=3 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 6.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1951 hpmax=1968 ulevel=5 uexp=319 uen=9 uenmax=9
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:662
+rng rn2(79)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=2 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=2 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 5.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1939 hpmax=1958 ulevel=4 uexp=159 uen=7 uenmax=7
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=69 @regen_hp allmain.c:662
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(79)=66 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=3 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=3 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1936
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(79)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+hero moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=20 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=2 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1934
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=53 @regen_hp allmain.c:662
+rng rn2(79)=73 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+hero moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=5 @mattacku mhitu.c:810
+call hitmu 59 aatyp=5 adtyp=15 damn=1 damd=6
+rng d(1,6)=3 @hitmu mhitu.c:1191
+msg The wraith touches you!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1931
+ret hitmu 1
+ret mattacku 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(79)=54 @moveloop_core allmain.c:360

@@ -43,7 +43,7 @@ impl SimulationWorld {
     /// C `U_CAN_REGEN()` (allmain.c:621): Regeneration, or Sleepy while
     /// asleep.
     pub(crate) fn u_can_regen(&self) -> bool {
-        self.regeneration() || (self.sleepy() && self.moveloop.usleep)
+        self.regeneration() || (self.sleepy() && self.moveloop.usleep != 0)
     }
 
     /// C `unconscious()`: helpless and asleep or coming round from a faint.
@@ -53,7 +53,7 @@ impl SimulationWorld {
             return false;
         }
         // C "You awake" and "You are consci" are not engine lines.
-        self.moveloop.usleep || self.moveloop.nomovemsg == Some(NoMoveMsg::RegainConsciousness)
+        self.moveloop.usleep != 0 || self.moveloop.nomovemsg == Some(NoMoveMsg::RegainConsciousness)
     }
 
     /// C `gethungry`'s even `accessorytime` cases (eat.c:3223-3272): 0 a
@@ -178,15 +178,15 @@ impl SimulationWorld {
     /// unless blind or sensing herself.
     // C: display.h canspotself
     pub fn canspotself(&self) -> bool {
-        // not modelled: u.uswallow, u.uundetected (M5b, M7)
-        let canseeself = self.blind() || !self.invisible();
+        // not modelled: u.uundetected (M7)
+        let canseeself = self.blind() || self.plight.uswallow || !self.invisible();
         let senseself = self.unblind_telepat() || self.h_or_e(Prop::DetectMonsters);
         canseeself || senseself
     }
 
     /// C `display_warning` over the level: each monster of
-    /// [`Self::mon_warning`] which the hero neither sees nor senses shows as
-    /// the digit of its warning level ([`Self::warning_of`]).
+    /// `Self::mon_warning` which the hero neither sees nor senses shows as
+    /// the digit of its warning level (`Self::warning_of`).
     // C: display.c display_warning
     pub fn warnings(&self) -> Vec<(Coord, u32)> {
         if !self.warning() {

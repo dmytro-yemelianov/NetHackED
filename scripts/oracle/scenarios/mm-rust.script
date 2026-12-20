@@ -1,0 +1,15 @@
+; mm-rust: a tame jackal fights a gray ooze
+@want ^call mattackm
+@state
+@calls mattackm mdamagem mhitm_knockback
+@cap 300
+@timeout 60
+setup
+monset jackal tame 1
+monset jackal hp 60
+monset jackal hpmax 60
+probe
+log on
+repeat 15 keys ms
+log off
+probe

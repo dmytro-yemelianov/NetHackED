@@ -2,7 +2,7 @@
 //! `do_attack`'s safe monster, hack.c `domove_swap_with_pet`).
 
 use nethacked_arena::ActorId;
-use nethacked_data::mondata::{bigmonst, verysmall};
+use nethacked_data::mondata::{bigmonst, is_longworm, verysmall};
 use nethacked_data::{ItemKindId as K, MonsterSound, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
 use nethacked_i18n::monnam::swapped_nam;
@@ -26,7 +26,7 @@ impl SimulationWorld {
     /// one "doesn't seem to move!"; then `test_move`'s door (`door_blocked`,
     /// no time) and `domove_swap_with_pet`. The events, and whether the move
     /// took time.
-    // not modelled: Punished, a long worm's tail, the hero in a wall (M7);
+    // not modelled: Punished, the hero in a wall (M7);
     // dopay of a shopkeeper in the way (M5c)
     // C: uhitm.c do_attack
     pub(crate) fn bump_safemon(
@@ -37,7 +37,10 @@ impl SimulationWorld {
         door_blocked: bool,
     ) -> (Vec<GameEvent>, bool) {
         let mut events = Vec::new();
-        let stop = self.rn2(7) == 0; // C's foo
+        // C's foo: a pet with a tail does not change places
+        let tail =
+            self.mdat(mon).is_some_and(is_longworm) && self.arena.actors[mon].mon.wormno != 0;
+        let stop = self.rn2(7) == 0 || tail;
         if stop || self.in_tended_shop(to) {
             if tame(&self.arena.actors[mon]) {
                 let fleetime = self.rnd(6) as i32;
@@ -212,8 +215,7 @@ impl SimulationWorld {
     /// What the square does to the monster that was put there: water and
     /// lava, then the trap. A death is the hero's kill, with `rn2(4)` for the
     /// guilt (hack.c:2213).
-    // not modelled: abuse_dog of a pet caught or sent away (P1); u.ugangr
-    // (M7); livelog
+    // not modelled: u.ugangr (M7); livelog
     // C: hack.c domove_swap_with_pet
     fn swapped_into_danger(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let victim = self.arena.actors[mon].clone();
@@ -226,6 +228,8 @@ impl SimulationWorld {
         match result {
             MTrap::NotCaught => {}
             MTrap::Caught | MTrap::Moved => {
+                // there's already been a trap message, reinforce it
+                self.abuse_dog(mon, events);
                 self.alignment_record = nethacked_core::adjalign(self.alignment_record, -3, lim);
             }
             MTrap::Killed => {

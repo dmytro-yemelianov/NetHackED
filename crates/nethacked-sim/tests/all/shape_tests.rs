@@ -15,39 +15,21 @@ use gear::{give_worn, monster, said};
 use nethacked_arena::{ActorId, ActorSpecies};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm, WornMask};
 use nethacked_sim::mdeath::{NC_SHOW_MSG, XKILL_GIVEMSG};
-use nethacked_sim::oracle::{CallDiff, Diff, DiffKind, Trace, TraceEvent};
+use nethacked_sim::oracle::{CallDiff, Diff, DiffKind, Trace};
 use nethacked_sim::{Buc, SimulationWorld};
 use pack_hero::hero;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
 
-/// Whether the call of event `at` made a long worm, whose tail C places
-/// (`initworm`, mon.c:5452).
-fn long_worm(t: &Trace, at: usize) -> bool {
-    let call = t.events[at..]
-        .iter()
-        .take_while(|e| !matches!(e, TraceEvent::State { tag, .. } if tag == "ret"));
-    call.into_iter()
-        .any(|e| matches!(e, TraceEvent::Rng(d) if d.site.starts_with("newcham mon.c:5452")))
-}
-
 /// Why a recorded `newcham` may differ, but for the stubs of other lanes.
 fn newcham_excuse(_: &str, t: &Trace, d: &CallDiff) -> Option<&'static str> {
     let all = |f: &dyn Fn(&Diff) -> bool| d.diffs.iter().all(f);
-    let smell = |x: &Diff| {
-        x.kind == DiffKind::Message
-            && x.text.ends_with("Rust []")
-            && (x.text.contains("smell") || x.text.contains("stench"))
-    };
-    if all(&smell) {
-        return Some("usmellmon (not ported)");
-    }
-    if d.diffs.iter().any(|x| x.text == "hero uswallow") {
-        return Some("an engulfer that changes shape around the hero (M5b)");
-    }
-    if long_worm(t, d.event) {
-        return Some("a long worm's tail (M5b)");
+    // expels ends with spoteffects(TRUE) (mhitu.c:305), whose look_here
+    // tells what lies where she lands
+    let floor = |x: &Diff| x.kind == DiffKind::Message && x.text.contains("lying here on the");
+    if all(&floor) {
+        return Some("spoteffects of the hero an engulfer lets out (M6)");
     }
     if all(&|x| x.text.contains(" meverseen: C 0, Rust 1")) && replay::gas(t, d.event) {
         return Some("a gas cloud hides it (M6)");
@@ -221,6 +203,7 @@ fn a_vampire_a_pet_killed_rises_in_the_monsters_turn() {
     let m = &mut w.arena.actors[dog];
     (m.is_tame, m.tameness, m.is_peaceful) = (true, 10, true);
     w.arena.actors[bat].hp = 0;
+    w.attack.mon_moving = true; // the pet's move (allmain.c:210)
     let lines = said(&mut w, |w, ev| w.on_actor_killed(dog, bat, ev));
     assert_eq!(species(&w, bat), Pm::VAMPIRE, "{lines:?}");
     let m = &w.arena.actors[bat];
@@ -231,6 +214,27 @@ fn a_vampire_a_pet_killed_rises_in_the_monsters_turn() {
     // newcham's monflee speaks before vamprises' own line
     let rises = "The seemingly dead vampire bat suddenly transforms and rises as a vampire!";
     assert_eq!(lines[1..], ["The vampire turns to flee.", rises]);
+}
+
+// C: mon.c mondead -> vamprises -> newcham, which reads the global
+// svc.context.mon_moving (mon.c:5522-5533): a bat that dies in the monsters'
+// turn rises as a vampire that fears Elbereth; in the hero's it does not
+#[test]
+fn a_vampire_that_dies_in_the_monsters_turn_fears_elbereth() {
+    for mon_moving in [false, true] {
+        let mut w = hero();
+        let here = w.hero_coord();
+        let elbereth =
+            nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust(8));
+        w.level.set_engraving(here, elbereth);
+        let bat = shifter(&mut w, "vampire bat", Pm::VAMPIRE);
+        let m = &mut w.arena.actors[bat].mon;
+        (m.mux, m.muy) = (here.x as i16, here.y as i16);
+        w.attack.mon_moving = mon_moving;
+        let lines = said(&mut w, |w, ev| w.mondead(bat, ev));
+        assert_eq!(species(&w, bat), Pm::VAMPIRE, "{lines:?}");
+        assert_eq!(w.arena.actors[bat].is_fleeing, mon_moving, "{lines:?}");
+    }
 }
 
 // C: worn.c:1185-1227 (a big form bursts its armor), worn.c:1228-1266 (a

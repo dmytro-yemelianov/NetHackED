@@ -141,8 +141,11 @@ impl SimulationWorld {
     // C: teleport.c teleds
     fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
         // not modelled: the buried ball, the ball and chain (M7),
-        // reset_utrap (traps, M6), set_ustuck (M5b), hideunder and mimics (M7)
+        // reset_utrap (traps, M6)
+        self.set_ustuck(None); // clears uswallow
+                               // not modelled: hideunder and mimics (M7); docrt (display)
         let old = self.hero_coord();
+        self.plight.set_u0(old);
         self.u_on_newpos(c);
         self.place_steed_with_hero();
         // not modelled: fill_pit (M6); newsym, see_monsters and vision (the

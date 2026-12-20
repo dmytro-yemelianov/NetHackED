@@ -14,7 +14,7 @@ TAGS = ("level", "sq", "mon", "mongone", "hero", "vitals", "call", "poss",
 
 
 # the lines a table file adds to the state lines (sight, names)
-TABLE_TAGS = ("group", "row", "name")
+TABLE_TAGS = ("group", "row", "name", "case", "mhm", "cleanup", "end")
 
 
 def tokens(text):

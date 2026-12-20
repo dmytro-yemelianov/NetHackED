@@ -54,7 +54,7 @@ fn naked() -> SimulationWorld {
     let mut w = hero(RoleId::Valkyrie);
     w.setworn(None, ALL_WORN);
     w.find_ac();
-    assert_eq!((ac(&w), w.magic_negation()), (10, 0));
+    assert_eq!((ac(&w), w.magic_negation(w.player_id)), (10, 0));
     w
 }
 
@@ -97,10 +97,10 @@ fn ring_of_protection_ac() {
     w.find_ac();
     assert_eq!(ac(&w), 8);
     // EProtection from the ring: magic cancellation 1.
-    assert_eq!(w.magic_negation(), 1);
+    assert_eq!(w.magic_negation(w.player_id), 1);
     w.setworn(None, WornMask::W_RINGL);
     w.find_ac();
-    assert_eq!((ac(&w), w.magic_negation()), (10, 0));
+    assert_eq!((ac(&w), w.magic_negation(w.player_id)), (10, 0));
 }
 
 #[test]
@@ -111,11 +111,11 @@ fn guarding_ac_and_mc() {
     let amulet = carry(&mut w, K::AMULET_OF_GUARDING, 0);
     w.setworn(Some(amulet), WornMask::W_AMUL);
     w.find_ac();
-    assert_eq!((ac(&w), w.magic_negation()), (8, 2));
+    assert_eq!((ac(&w), w.magic_negation(w.player_id)), (8, 2));
     // With a cloak of magic resistance (a_can 1): 1 + 2.
     let cloak = carry(&mut w, K::CLOAK_OF_MAGIC_RESISTANCE, 0);
     w.setworn(Some(cloak), WornMask::W_ARMC);
-    assert_eq!(w.magic_negation(), 3);
+    assert_eq!(w.magic_negation(w.player_id), 3);
 }
 
 #[test]
@@ -125,10 +125,10 @@ fn divine_protection_gives_mc_one() {
     let mut w = naked();
     w.divine_protection = 2;
     w.find_ac();
-    assert_eq!((ac(&w), w.magic_negation()), (10, 0));
+    assert_eq!((ac(&w), w.magic_negation(w.player_id)), (10, 0));
     w.set_intrinsic(Prop::Protection, FROMOUTSIDE);
     w.find_ac();
-    assert_eq!((ac(&w), w.magic_negation()), (8, 1));
+    assert_eq!((ac(&w), w.magic_negation(w.player_id)), (8, 1));
 }
 
 /// "Your armor class is N." from each `^X` page of the trace.
@@ -202,5 +202,5 @@ fn ring_protection_ac_replays_the_trace() {
     assert_eq!(ac(&w), acs[1]);
     assert!(menu("You have a small defense bonus (+2)."));
     assert!(menu("You are warded."));
-    assert_eq!(w.magic_negation(), 1);
+    assert_eq!(w.magic_negation(w.player_id), 1);
 }

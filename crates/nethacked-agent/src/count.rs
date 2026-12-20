@@ -49,7 +49,7 @@ impl AgentSession {
             }
         }
         self.world_mut().moveloop.multi = 0;
-        self.last_events = events;
+        self.set_last_events(events);
         self.remember_lines(&messages);
         Reply::Done {
             events: self.last_events.clone(),

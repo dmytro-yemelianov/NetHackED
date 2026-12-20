@@ -12,7 +12,9 @@ use std::collections::{HashMap, HashSet};
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MApType};
 use nethacked_data::symbols::{cmap::*, MAP_SYMS};
-use nethacked_data::{map_glyph, monster_color, ItemKindId as K, ObjIdx, NO_COLOR};
+use nethacked_data::{
+    map_glyph, monster_color, ItemKindId as K, MonsterSpeciesId, ObjIdx, NO_COLOR,
+};
 use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapState, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
@@ -85,7 +87,7 @@ impl SimulationWorld {
     /// The symbol and colour of what a mimic poses as on the map: a map
     /// symbol, or an object (the strange object `]`, `objects[0]` of colour
     /// 0, for `otyp` 0). `None` for a monster that poses as none, or as a
-    /// monster.
+    /// monster (`disguise_monster_glyph` has that one).
     // not modelled: the generic look of a potion far away and the colour of
     // a corpse's species (display.c map_object, obj_to_glyph)
     // C: display.c display_monster
@@ -105,6 +107,22 @@ impl SimulationWorld {
             }
             MApType::Monster | MApType::Nothing => None,
         }
+    }
+
+    /// The symbol and colour of the monster a mimic poses as (`M_AP_MONSTER`:
+    /// `monnum_to_glyph(mappearance)`): `None` for a monster that poses as
+    /// no monster, or as a species the ruleset does not have. Not part of
+    /// `disguise_glyph`: C shows it with `show_glyph`, and what the hero
+    /// remembers of the square is not it.
+    // C: display.c display_monster
+    pub fn disguise_monster_glyph(&self, mon: ActorId) -> Option<(char, u8)> {
+        let m = &self.arena.actors[mon].mon;
+        if m.m_ap_type != MApType::Monster {
+            return None;
+        }
+        let species = u16::try_from(m.mappearance).ok()?;
+        let def = self.ruleset.monster_by_id(MonsterSpeciesId(species))?;
+        Some((def.glyph, def.id.map_or(NO_COLOR, monster_color)))
     }
 
     /// The class symbol and colour of the top object of every floor pile.

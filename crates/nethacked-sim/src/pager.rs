@@ -11,7 +11,7 @@
 // (makemon/appears.rs)
 
 use nethacked_arena::{ActorId, ItemId, MApType};
-use nethacked_data::{ItemKindId as K, ObjIdx};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId, ObjIdx};
 use nethacked_i18n::objnam::{self, ObjKind, ObjView, TypeView};
 use nethacked_i18n::StuckIn;
 use nethacked_types::{Coord, ItemClass, Locale, Tile};
@@ -65,8 +65,8 @@ impl SimulationWorld {
     pub(crate) fn remembered_object(&self, at: Coord) -> Option<ObjGlyph> {
         let shown = self.remembered_glyph(at)?;
         // not modelled: an object the map still shows and that is gone: the
-        // memory has its symbol, not its type (M6); buried objects (M7); a
-        // mimic (M5b)
+        // memory has its symbol, not its type (M6); buried objects (M7); the
+        // object a mimic plays, which the memory does not keep (display, M8)
         let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == shown;
         let id = self.arena.items_at_floor(at).into_iter().find(is_shown)?;
         if self.hallucination() {
@@ -179,8 +179,8 @@ impl SimulationWorld {
     /// The object a mimic poses as at `at`: a made-up one of its type, seen
     /// up close next to a hero who sees, or "strange object" for
     /// `STRANGE_OBJECT`. To a hallucinating hero, a random object.
-    // not modelled: the mimic's corpse or statue species (MCORPSENM, F132);
-    // that she saw it up close, for a later look (M_AP_F_DKNOWN, M5c)
+    // not modelled: that she saw it up close, for a later look
+    // (M_AP_F_DKNOWN, M5c)
     // C: pager.c look_at_object, object_from_map (`mimic_obj`); display.h
     // obj_to_glyph
     fn look_at_mimic_object(&mut self, at: Coord) -> Option<String> {
@@ -198,7 +198,12 @@ impl SimulationWorld {
         };
         // C: "if located at adjacent spot, mark it as having been seen up close"
         let near = at.is_adjacent(self.hero_coord()) && self.observes();
-        let obj = made_up(self.view_of_type(otyp, None, near));
+        // a mimic as a corpse or a statue (has_mcorpsenm); a slime mold's
+        // fruit is C's only one (M8)
+        let body = self.arena.actors[mon].mon.mcorpsenm;
+        let body = body.filter(|_| otyp.kind() != Some(K::SLIME_MOLD));
+        let body = body.and_then(|m| self.species_index(MonsterSpeciesId(m as u16)));
+        let obj = made_up(self.view_of_type(otyp, body, near));
         Some(self.name_on_map(obj, at))
     }
 

@@ -30,22 +30,32 @@ mod worn_menus;
 
 pub use counts::currency;
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
+pub(crate) use equipment::surface_uk;
 pub use equipment::Fixture;
 pub use gait::Gait;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::ZhituLine;
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
+pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd};
+pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
+pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
-pub use monster_lines::{Futile, MimicLook};
+pub use monster_lines::{Element, Erosion, Holder, OnFire};
+pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
+pub use monster_lines::{Escape, Healed, MuseSound};
+pub use monster_lines::{
+    Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
+};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;
 pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
-pub use weapons::{BreakLine, GoldThanks, TossUpHead};
+pub use weapons::{BlowVerb, BreakLine, GoldThanks, TossUpHead};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].
@@ -705,10 +715,12 @@ impl Messages {
     }
 
     /// C `mon.c:3710`: killing a tame pet.
-    pub fn distant_thunder(locale: Locale) -> &'static str {
+    /// `dreams` is C `Unaware`, the dream form of `You_hear`.
+    pub fn distant_thunder(dreams: bool, locale: Locale) -> String {
+        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
         match locale {
-            Locale::En => "You hear the rumble of distant thunder...",
-            Locale::Uk => "Ви чуєте гуркіт далекого грому...",
+            Locale::En => format!("{you} the rumble of distant thunder..."),
+            Locale::Uk => format!("{you} гуркіт далекого грому..."),
         }
     }
 
@@ -1612,7 +1624,7 @@ impl Messages {
     }
 
     /// C `invent.c getobj`: "What do you want to %s?" and " [%s or ?*]", or
-    /// " [*]" with no letters.
+    /// " \[*\]" with no letters.
     pub fn getobj_prompt(verb: &str, letters: &str, locale: Locale) -> String {
         let v = Self::getobj_verb(verb, locale);
         match (locale, letters.is_empty()) {
@@ -1950,22 +1962,6 @@ impl Messages {
     }
 }
 
-/// C `dungeon.c surface` names after "на" (locative).
-fn surface_uk(surface: &str) -> &'static str {
-    match surface {
-        "water" => "воді",
-        "ice" => "льоду",
-        "lava" => "лаві",
-        "bridge" => "мосту",
-        "altar" => "вівтарі",
-        "stairs" => "сходах",
-        "wall" => "стіні",
-        "doorway" => "порозі",
-        "floor" => "підлозі",
-        _ => "землі",
-    }
-}
-
 /// C `objnam.c an`: `s` after "a " or "an ", or bare where C uses none.
 pub fn an(s: &str) -> String {
     grammar::an(s)
@@ -2279,7 +2275,7 @@ mod tests {
             "Це була погана ідея..."
         );
         assert_eq!(
-            Messages::distant_thunder(Locale::Uk),
+            Messages::distant_thunder(false, Locale::Uk),
             "Ви чуєте гуркіт далекого грому..."
         );
     }

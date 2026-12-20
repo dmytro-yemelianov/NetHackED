@@ -7,8 +7,8 @@ use nethacked_data::mondata::{
 };
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{MonsterSpeciesId as M, Prop};
-use nethacked_i18n::{InLava, Messages};
-use nethacked_types::Tile;
+use nethacked_i18n::{InLava, Messages, OnFire};
+use nethacked_types::{AttackType, Tile};
 
 use crate::events::GameEvent;
 use crate::mdeath::{Dying, XKILL_NOMSG};
@@ -127,7 +127,7 @@ impl SimulationWorld {
         let seen = self.cansee(self.arena.actors[mon].coord);
         if !self.resists_elem(mon, Prop::FireRes) {
             if seen {
-                let how = on_fire(ptr);
+                let how = in_lava(ptr);
                 say(
                     events,
                     &Messages::mon_in_lava(&self.monster_view(mon), how, self.locale),
@@ -241,12 +241,16 @@ impl SimulationWorld {
     }
 }
 
-/// C `on_fire(mptr, mattk)` as `minliquid_core` reads it: what lava does.
-// C: mondata.c on_fire
-fn on_fire(ptr: &MonsterDef) -> InLava {
-    match ptr.id {
-        Some(M::WATER_ELEMENTAL | M::FOG_CLOUD | M::STEAM_VORTEX) => InLava::BoilsAway,
-        Some(M::ICE_VORTEX | M::GLASS_GOLEM) => InLava::MeltsAway,
+/// What lava does: `on_fire` of the monster's first attack, as
+/// `minliquid_core` reads it (mon.c:1025-1031).
+// C: mon.c minliquid_core
+fn in_lava(ptr: &MonsterDef) -> InLava {
+    // the first attack, or C's AT_NONE; only AT_HUGS tells, and "being
+    // roasted" burns to a crisp too
+    let aatyp = ptr.attacks.first().map_or(AttackType::Passive, |a| a.at);
+    match crate::elements::on_fire(Some(ptr), aatyp) {
+        OnFire::Boiling => InLava::BoilsAway,
+        OnFire::Melting => InLava::MeltsAway,
         _ => InLava::BurnsToACrisp,
     }
 }

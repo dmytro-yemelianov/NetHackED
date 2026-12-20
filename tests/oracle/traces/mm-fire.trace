@@ -1,0 +1,1911 @@
+# scenario: mm-fire
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 15
+# Dx: 16
+# Co: 17
+# In: 12
+# Wi: 7
+# Ch: 8
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: mm-fire.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2302109411
+# now: 1797163200
+# end-St: 15
+# end-Dx: 16
+# end-Co: 17
+# end-In: 12
+# end-Wi: 7
+# end-Ch: 8
+# end-hp: 1654
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 32
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:99 99:97 159:162 160:161 161:159 162:160 168:169 169:171 171:172 172:168 173:178 174:180 175:190 176:174 177:184 178:189 179:197 180:187 181:176 182:194 183:199 184:183 185:182 186:198 187:195 188:179 189:188 190:186 191:175 192:196 193:200 194:181 195:193 196:177 197:185 198:192 199:173 200:191 201:203 202:211 203:207 204:208 205:209 206:205 207:201 208:204 209:202 210:206 211:210 297:301 298:303 299:317 300:320 301:297 302:315 303:312 304:313 305:307 306:304 307:319 308:318 309:308 310:314 311:321 312:309 313:298 314:299 315:316 316:311 317:306 318:310 319:305 320:300 321:302 323:355 325:342 326:329 327:352 328:343 329:328 330:325 331:334 333:347 334:339 335:349 336:348 337:363 338:330 339:345 340:360 341:333 342:362 343:350 344:336 345:338 346:331 347:359 348:327 349:346 350:353 351:335 352:340 353:358 354:326 355:337 356:341 358:344 359:351 360:323 362:356 363:354 366:393 367:374 368:385 369:377 370:394 371:389 372:379 373:399 374:372 375:373 376:387 377:392 378:382 379:402 381:396 382:404 383:378 384:401 385:391 386:406 387:384 388:370 389:367 390:395 391:386 392:388 393:390 394:403 395:400 396:398 397:368 398:366 399:405 400:369 401:383 402:375 403:371 404:376 405:381 406:397 410:425 411:426 412:436 413:415 414:411 415:429 416:414 417:430 418:428 419:421 421:434 422:433 423:416 424:418 425:410 426:435 427:437 428:422 429:423 430:431 431:413 433:417 434:427 435:412 436:419 437:424 457:440
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{15}0100{3}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 21,5 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 88 mnum=3 species=3 cham=-1 x=10 y=5 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=2 movement=24 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 86 mnum=12 species=12 cham=-1 x=9 y=5 mux=0 muy=0 mhp=60 mhpmax=60 m_lev=0 movement=12 mtame=5 mpeaceful=1 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1002,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=15 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=2 ident=92 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=62 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536],[44,262144,0,0]] track={"cnt":1,"pnt":1,"sq":[[8,5]]} pack=[{"o_id":80,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":82,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":84,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":85,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":90,"otyp":186,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1,"owornmask":262144,"invlet":101}]
+vitals 3 born=1 died=0 flags=0
+vitals 12 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rn2(100)=90 @obj_resists zap.c:1470
+rng rn2(100)=4 @obj_resists zap.c:1470
+rng rn2(100)=10 @obj_resists zap.c:1470
+rng rn2(100)=94 @obj_resists zap.c:1470
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+mon 88 x=9 y=4 mux=8 muy=5 movement=12 mtrack=[[10,5],[0,0],[0,0],[0,0]]
+mon 86 mux=8 muy=5 movement=0 edog={"droptime":0,"dropdist":10000,"apport":8,"whistletime":0,"hungrytime":1002,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero umovement=0 mon_moving=1
+call mattackm 86 mdef=88
+rng rnd(20)=16 @mattackm mhitm.c:447
+msg The jackal misses the fire ant.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+mon 86 mlstmv=2
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(28)=5 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg The fire ant misses!
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(2,4)=2 @hitmu mhitu.c:1191
+msg The fire ant bites!
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=3 @mhitm_ad_fire uhitm.c:2579
+mon 88 movement=0
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=39 @regen_hp allmain.c:662
+rng rn2(88)=37 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+mon 86 movement=12
+hero hp=1998 moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call mattackm 88 mdef=86
+rng rnd(20)=13 @mattackm mhitm.c:447
+msg The fire ant misses the jackal.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+rng rnd(21)=6 @mattackm mhitm.c:447
+msg The fire ant bites the jackal.
+mon 88 mlstmv=3
+call mdamagem 88 mdef=86 aatyp=2 adtyp=2 damn=2 damd=4 mwep=0 dieroll=6
+rng d(2,4)=4 @mdamagem mhitm.c:1031
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The jackal is on fire!
+rng rn2(5)=2 @destroy_items zap.c:5999
+call mhitm_knockback - magr=88 mdef=86 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 86 mhp=56
+ret mdamagem 1
+rng rn2(3)=0 @passivemm mhitm.c:1369
+ret mattackm 1
+rng rn2(4)=0 @fightm mhitm.c:163
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(100)=12 @obj_resists zap.c:1470
+rng rn2(100)=10 @obj_resists zap.c:1470
+rng rn2(100)=22 @obj_resists zap.c:1470
+rng rn2(100)=12 @obj_resists zap.c:1470
+rng rn2(100)=70 @obj_resists zap.c:1470
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=1 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(7)=6 @dog_move dogmove.c:1255
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+mon 86 movement=0
+call mhitm_knockback - magr=86 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:662
+rng rn2(88)=37 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(28)=2 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 movement=12
+hero hp=1997 moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=1 @mhitm_ad_fire uhitm.c:2579
+rng rn2(5)=3 @destroy_items zap.c:5999
+hero hp=1994
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+mon 86 movement=0
+hero hp=1990
+call mattackm 86 mdef=88
+rng rnd(20)=6 @mattackm mhitm.c:447
+msg The jackal misses the fire ant.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+mon 86 mlstmv=4
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=39 @obj_resists zap.c:1470
+rng rn2(100)=10 @obj_resists zap.c:1470
+rng rn2(100)=47 @obj_resists zap.c:1470
+rng rn2(100)=83 @obj_resists zap.c:1470
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=3 @dog_move dogmove.c:1255
+rng rn2(7)=0 @dog_move dogmove.c:1255
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(32)=23 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 x=10 y=6 mtrack=[[9,5],[0,0],[0,0],[0,0]]
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=21 @mattacku mhitu.c:810
+msg The fire ant misses!
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(88)=23 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(32)=18 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 movement=12
+hero hp=1986 moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=10 @mhitm_ad_fire uhitm.c:2579
+hero hp=1979
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=23 @obj_resists zap.c:1470
+rng rn2(100)=66 @obj_resists zap.c:1470
+rng rn2(100)=79 @obj_resists zap.c:1470
+rng rn2(100)=33 @obj_resists zap.c:1470
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rn2(6)=4 @dog_move dogmove.c:1255
+rng rn2(7)=3 @dog_move dogmove.c:1255
+rng rn2(8)=2 @dog_move dogmove.c:1255
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(32)=31 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 x=9 movement=0 mtrack=[[10,6],[9,5],[0,0],[0,0]]
+hero hp=1975
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(2,4)=2 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=9 @mhitm_ad_fire uhitm.c:2579
+hero hp=1968
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(88)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(32)=17 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 86 movement=12
+hero hp=1966 moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=3 @mhitm_ad_fire uhitm.c:2579
+hero hp=1963
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=2 @obj_resists zap.c:1470
+rng rn2(100)=32 @obj_resists zap.c:1470
+rng rn2(100)=52 @obj_resists zap.c:1470
+rng rn2(100)=57 @obj_resists zap.c:1470
+rng rn2(100)=6 @obj_resists zap.c:1470
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(7)=1 @dog_move dogmove.c:1255
+rng rnd(5)=3 @score_targ dogmove.c:830
+mon 86 movement=0
+hero hp=1959
+call mattackm 86 mdef=88
+mon 86 mlstmv=6
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(88)=44 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(32)=2 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 y=7 movement=12 mtrack=[[9,6],[10,6],[9,5],[0,0]]
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=2 @mhitm_ad_fire uhitm.c:2579
+hero hp=1953
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=78 @obj_resists zap.c:1470
+rng rn2(100)=97 @obj_resists zap.c:1470
+rng rn2(100)=36 @obj_resists zap.c:1470
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rnd(5)=5 @score_targ dogmove.c:830
+mon 86 movement=0
+hero hp=1948
+call mattackm 86 mdef=88
+mon 86 mlstmv=7
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(32)=11 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 x=10 y=6 mtrack=[[9,7],[9,6],[10,6],[9,5]]
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=10 @mhitm_ad_fire uhitm.c:2579
+hero hp=1942
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=47 @regen_hp allmain.c:662
+rng rn2(88)=42 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(32)=30 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg The fire ant misses!
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
+msg The fire ant bites!
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=19 @mhitm_ad_fire uhitm.c:2579
+mon 86 movement=12
+hero hp=1935 moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=4 @obj_resists zap.c:1470
+rng rn2(100)=63 @obj_resists zap.c:1470
+rng rn2(100)=20 @obj_resists zap.c:1470
+rng rn2(100)=52 @obj_resists zap.c:1470
+rng rn2(100)=35 @obj_resists zap.c:1470
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=0 @dog_move dogmove.c:1255
+rng rn2(6)=4 @dog_move dogmove.c:1255
+rng rn2(7)=2 @dog_move dogmove.c:1255
+rng rn2(8)=7 @dog_move dogmove.c:1255
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(88)=81 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(32)=11 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 y=7 mtrack=[[10,6],[9,7],[9,6],[10,6]]
+hero hp=1929 moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=16 @mhitm_ad_fire uhitm.c:2579
+hero hp=1924
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(12)=3 @dog_move dogmove.c:1257
+rng rn2(12)=4 @dog_move dogmove.c:1257
+rng rn2(12)=7 @dog_move dogmove.c:1257
+rng rn2(12)=1 @dog_move dogmove.c:1257
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(32)=6 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 x=9 y=6 movement=0 mtrack=[[10,7],[10,6],[9,7],[9,6]]
+hero hp=1919
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=13 @mhitm_ad_fire uhitm.c:2579
+hero hp=1914
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(88)=13 @moveloop_core allmain.c:360
+rng rn2(31)=4 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(32)=16 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 86 movement=12
+hero hp=1910 moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=0 @mhitm_ad_fire uhitm.c:2579
+rng rn2(5)=4 @destroy_items zap.c:5999
+hero hp=1905
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=58 @obj_resists zap.c:1470
+rng rn2(100)=51 @obj_resists zap.c:1470
+rng rn2(100)=76 @obj_resists zap.c:1470
+rng rn2(100)=32 @obj_resists zap.c:1470
+rng rn2(100)=17 @obj_resists zap.c:1470
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=0 @dog_move dogmove.c:1255
+rng rn2(7)=1 @dog_move dogmove.c:1255
+rng rnd(5)=5 @score_targ dogmove.c:830
+mon 86 movement=0
+hero hp=1898
+call mattackm 86 mdef=88
+mon 86 mlstmv=10
+ret mattackm 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=66 @regen_hp allmain.c:662
+rng rn2(88)=25 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(32)=6 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 x=10 movement=12 mtrack=[[9,6],[10,7],[10,6],[9,7]]
+hero moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=11 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=11 @mhitm_ad_fire uhitm.c:2579
+hero hp=1895
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(12)=9 @dog_move dogmove.c:1257
+rng rn2(12)=2 @dog_move dogmove.c:1257
+rng rn2(12)=2 @dog_move dogmove.c:1257
+rng rn2(12)=1 @dog_move dogmove.c:1257
+rng rn2(12)=4 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rn2(12)=10 @dog_move dogmove.c:1257
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(32)=1 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 x=11 movement=0 mtrack=[[10,6],[9,6],[10,7],[10,6]]
+hero hp=1891
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=0 @mhitm_ad_fire uhitm.c:2579
+rng rn2(5)=1 @destroy_items zap.c:5999
+hero hp=1887
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(88)=18 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(32)=5 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(2,4)=2 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 movement=12
+hero hp=1883 moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=20 @mattacku mhitu.c:810
+msg The fire ant misses!
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(12)=5 @dog_move dogmove.c:1257
+rng rn2(12)=7 @dog_move dogmove.c:1257
+rng rn2(12)=11 @dog_move dogmove.c:1257
+rng rn2(12)=3 @dog_move dogmove.c:1257
+rng rn2(12)=10 @dog_move dogmove.c:1257
+rng rn2(12)=3 @dog_move dogmove.c:1257
+rng rn2(12)=9 @dog_move dogmove.c:1257
+rng rnd(5)=1 @score_targ dogmove.c:830
+mon 86 movement=0
+hero hp=1881
+call mattackm 86 mdef=88
+mon 86 mlstmv=12
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:810
+msg The fire ant just misses!
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
+msg The fire ant bites!
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=17 @mhitm_ad_fire uhitm.c:2579
+mon 88 movement=0
+mon 86 x=10 y=5 mtrack=[[11,6],[10,6],[9,6],[10,7]]
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=67 @regen_hp allmain.c:662
+rng rn2(88)=13 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,4)=2 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 86 movement=12
+hero hp=1878 moves=13 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=12 @mhitm_ad_fire uhitm.c:2579
+hero hp=1876
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(12)=3 @dog_move dogmove.c:1257
+rng rn2(12)=2 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rn2(12)=8 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rn2(12)=10 @dog_move dogmove.c:1257
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(88)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(32)=17 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:810
+msg The fire ant just misses!
+rng rnd(21)=19 @mattacku mhitu.c:810
+msg The fire ant misses!
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(12)=8 @dog_move dogmove.c:1257
+rng rn2(12)=10 @dog_move dogmove.c:1257
+rng rn2(12)=7 @dog_move dogmove.c:1257
+rng rn2(12)=9 @dog_move dogmove.c:1257
+rng rn2(12)=9 @dog_move dogmove.c:1257
+rng rn2(12)=2 @dog_move dogmove.c:1257
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(88)=40 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 mtrack=[[11,5],[10,5],[11,6],[10,6]]
+hero hp=1870 moves=15 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=18 @mhitm_ad_fire uhitm.c:2579
+hero hp=1865
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=47 @obj_resists zap.c:1470
+rng rn2(100)=16 @obj_resists zap.c:1470
+rng rn2(100)=57 @obj_resists zap.c:1470
+rng rn2(100)=96 @obj_resists zap.c:1470
+rng rn2(100)=63 @obj_resists zap.c:1470
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=1 @dog_move dogmove.c:1255
+rng rn2(6)=1 @dog_move dogmove.c:1255
+rng rn2(7)=4 @dog_move dogmove.c:1255
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(28)=11 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 y=4 movement=0 mtrack=[[10,5],[11,5],[10,5],[11,6]]
+hero hp=1860
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=4 @mhitm_ad_fire uhitm.c:2579
+hero hp=1855
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:662
+rng rn2(88)=48 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+mon 86 movement=12
+hero hp=1848 moves=16 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 88 mdef=86
+rng rnd(20)=20 @mattackm mhitm.c:447
+msg The fire ant misses the jackal.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+rng rnd(21)=2 @mattackm mhitm.c:447
+msg The fire ant bites the jackal.
+mon 88 mlstmv=16
+call mdamagem 88 mdef=86 aatyp=2 adtyp=2 damn=2 damd=4 mwep=0 dieroll=2
+rng d(2,4)=6 @mdamagem mhitm.c:1031
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The jackal is on fire!
+rng rn2(5)=0 @destroy_items zap.c:5999
+call mhitm_knockback - magr=88 mdef=86 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 86 mhp=50
+ret mdamagem 1
+rng rn2(3)=2 @passivemm mhitm.c:1369
+ret mattackm 1
+rng rn2(4)=3 @fightm mhitm.c:163
+rng rn2(12)=1 @fightm mhitm.c:163
+mon 86 movement=0
+call mattackm 86 mdef=88
+rng rnd(20)=4 @mattackm mhitm.c:447
+msg The jackal misses the fire ant.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+mon 86 mlstmv=16
+ret mattackm 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(88)=52 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(28)=16 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 86 movement=12
+hero hp=1849 moves=17 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(2,4)=8 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=8 @mhitm_ad_fire uhitm.c:2579
+hero hp=1842
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+mon 86 movement=0
+hero hp=1834
+call mattackm 86 mdef=88
+rng rnd(20)=6 @mattackm mhitm.c:447
+msg The jackal misses the fire ant.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+mon 86 mlstmv=17
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=65 @obj_resists zap.c:1470
+rng rn2(100)=63 @obj_resists zap.c:1470
+rng rn2(100)=19 @obj_resists zap.c:1470
+rng rn2(100)=85 @obj_resists zap.c:1470
+rng rn2(100)=38 @obj_resists zap.c:1470
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rnd(20)=7 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rn2(6)=4 @dog_move dogmove.c:1255
+rng rn2(7)=3 @dog_move dogmove.c:1255
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=17 @regen_hp allmain.c:662
+rng rn2(88)=12 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(28)=14 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg The fire ant misses!
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites!
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=14 @mhitm_ad_fire uhitm.c:2579
+mon 88 movement=12
+mon 86 x=9 y=5 movement=12 mtrack=[[10,4],[10,5],[11,5],[10,5]]
+hero hp=1835 moves=18 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+mon 86 movement=0
+hero hp=1829
+call mattackm 86 mdef=88
+rng rnd(20)=1 @mattackm mhitm.c:447
+msg The jackal bites the fire ant.
+mon 86 mlstmv=18
+call mdamagem 86 mdef=88 aatyp=2 adtyp=0 damn=1 damd=2 mwep=0 dieroll=1
+rng d(1,2)=1 @mdamagem mhitm.c:1031
+call mhitm_knockback - magr=86 mdef=88 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 88 mhp=6
+ret mdamagem 1
+rng rn2(3)=1 @passivemm mhitm.c:1369
+ret mattackm 1
+rng rn2(4)=2 @fightm mhitm.c:163
+rng rn2(12)=9 @fightm mhitm.c:163
+mon 88 movement=0
+call mattackm 88 mdef=86
+rng rnd(20)=13 @mattackm mhitm.c:447
+msg The fire ant misses the jackal.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+rng rnd(21)=18 @mattackm mhitm.c:447
+msg The fire ant misses the jackal.
+rng rn2(3)=1 @passivemm mhitm.c:1369
+mon 88 mlstmv=18
+ret mattackm 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(88)=11 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(28)=9 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 86 movement=12
+hero moves=19 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=11 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=13 @mhitm_ad_fire uhitm.c:2579
+hero hp=1823
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+mon 86 movement=0
+hero hp=1820
+call mattackm 86 mdef=88
+rng rnd(20)=15 @mattackm mhitm.c:447
+msg The jackal misses the fire ant.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+mon 86 mlstmv=19
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(100)=42 @obj_resists zap.c:1470
+rng rn2(100)=66 @obj_resists zap.c:1470
+rng rn2(100)=63 @obj_resists zap.c:1470
+rng rn2(100)=61 @obj_resists zap.c:1470
+rng rn2(100)=72 @obj_resists zap.c:1470
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=2 @dog_move dogmove.c:1255
+rng rn2(6)=1 @dog_move dogmove.c:1255
+rng rn2(7)=1 @dog_move dogmove.c:1255
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=14 @regen_hp allmain.c:662
+rng rn2(19)=9 @exercise attrib.c:509
+rng rn2(88)=79 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(28)=26 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 x=8 y=4 movement=12 mtrack=[[9,5],[10,4],[10,5],[11,5]]
+hero hp=1821 moves=20 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=15 @mhitm_ad_fire uhitm.c:2579
+hero hp=1816
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=7 @obj_resists zap.c:1470
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=41 @obj_resists zap.c:1470
+rng rn2(100)=97 @obj_resists zap.c:1470
+rng rn2(100)=59 @obj_resists zap.c:1470
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=4 @dog_move dogmove.c:1255
+rng rn2(6)=0 @dog_move dogmove.c:1255
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(28)=23 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 x=9 y=5 movement=0 mtrack=[[8,4],[9,5],[10,4],[10,5]]
+hero hp=1811
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=0 @mhitm_ad_fire uhitm.c:2579
+rng rn2(5)=4 @destroy_items zap.c:5999
+hero hp=1805
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(88)=75 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(28)=20 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 mhp=7
+mon 86 mhp=51 movement=12
+hero hp=1799 moves=21 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=9 @mhitm_ad_fire uhitm.c:2579
+hero hp=1795
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+mon 86 movement=0
+hero hp=1789
+call mattackm 86 mdef=88
+rng rnd(20)=4 @mattackm mhitm.c:447
+msg The jackal misses the fire ant.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+mon 86 mlstmv=21
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(100)=76 @obj_resists zap.c:1470
+rng rn2(100)=79 @obj_resists zap.c:1470
+rng rn2(100)=55 @obj_resists zap.c:1470
+rng rn2(100)=4 @obj_resists zap.c:1470
+rng rn2(100)=25 @obj_resists zap.c:1470
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=1 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(88)=65 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=10 @resist_conflict mondata.c:1612
+rng rn2(28)=2 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 x=8 y=4 movement=12 mtrack=[[9,5],[8,4],[9,5],[10,4]]
+hero moves=22 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=21 @mattacku mhitu.c:810
+msg The fire ant misses!
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(100)=7 @obj_resists zap.c:1470
+rng rn2(100)=10 @obj_resists zap.c:1470
+rng rn2(100)=70 @obj_resists zap.c:1470
+rng rn2(100)=54 @obj_resists zap.c:1470
+rng rn2(100)=78 @obj_resists zap.c:1470
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=3 @dog_move dogmove.c:1255
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(32)=24 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 x=7 y=3 movement=0 mtrack=[[8,4],[9,5],[8,4],[9,5]]
+hero hp=1783
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=8 @mhitm_ad_fire uhitm.c:2579
+hero hp=1778
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(88)=11 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rn2(32)=8 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 86 movement=12
+hero hp=1774 moves=23 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(2,4)=2 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=14 @mhitm_ad_fire uhitm.c:2579
+hero hp=1768
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=8 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=41 @obj_resists zap.c:1470
+rng rn2(100)=4 @obj_resists zap.c:1470
+rng rn2(100)=75 @obj_resists zap.c:1470
+rng rn2(100)=13 @obj_resists zap.c:1470
+rng rn2(100)=24 @obj_resists zap.c:1470
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=0 @dog_move dogmove.c:1255
+rng rn2(4)=0 @dog_move dogmove.c:1255
+rng rn2(5)=0 @dog_move dogmove.c:1255
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=66 @regen_hp allmain.c:662
+rng rn2(88)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+mon 88 movement=12
+mon 86 x=8 y=4 mtrack=[[7,3],[8,4],[9,5],[8,4]]
+hero hp=1766 moves=24 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 88 mdef=86
+rng rnd(20)=16 @mattackm mhitm.c:447
+msg The fire ant misses the jackal.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+rng rnd(21)=1 @mattackm mhitm.c:447
+msg The fire ant bites the jackal.
+mon 88 mlstmv=24
+call mdamagem 88 mdef=86 aatyp=2 adtyp=2 damn=2 damd=4 mwep=0 dieroll=1
+rng d(2,4)=3 @mdamagem mhitm.c:1031
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The jackal is on fire!
+rng rn2(5)=0 @destroy_items zap.c:5999
+call mhitm_knockback - magr=88 mdef=86 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+mon 86 mhp=48
+ret mdamagem 1
+rng rn2(3)=2 @passivemm mhitm.c:1369
+ret mattackm 1
+rng rn2(4)=1 @fightm mhitm.c:163
+rng rn2(12)=10 @fightm mhitm.c:163
+mon 86 movement=0
+call mattackm 86 mdef=88
+rng rnd(20)=3 @mattackm mhitm.c:447
+msg The jackal misses the fire ant.
+rng rn2(3)=0 @passivemm mhitm.c:1369
+mon 86 mlstmv=24
+ret mattackm 0
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(28)=23 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=17 @mhitm_ad_fire uhitm.c:2579
+hero hp=1762
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(88)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+mon 88 movement=12
+mon 86 movement=12
+hero hp=1755 moves=25 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattackm 88 mdef=86
+rng rnd(20)=13 @mattackm mhitm.c:447
+msg The fire ant misses the jackal.
+rng rn2(3)=2 @passivemm mhitm.c:1369
+rng rnd(21)=10 @mattackm mhitm.c:447
+msg The fire ant misses the jackal.
+rng rn2(3)=1 @passivemm mhitm.c:1369
+mon 88 mlstmv=25
+ret mattackm 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(28)=26 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=15 @mhitm_ad_fire uhitm.c:2579
+hero hp=1750
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=12 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(100)=85 @obj_resists zap.c:1470
+rng rn2(100)=30 @obj_resists zap.c:1470
+rng rn2(100)=65 @obj_resists zap.c:1470
+rng rn2(100)=15 @obj_resists zap.c:1470
+rng rn2(100)=87 @obj_resists zap.c:1470
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=0 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=2 @dog_move dogmove.c:1255
+rng rn2(5)=2 @dog_move dogmove.c:1255
+rng rn2(6)=1 @dog_move dogmove.c:1255
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(32)=18 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(2,4)=8 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 x=7 movement=0 mtrack=[[8,4],[7,3],[8,4],[9,5]]
+hero hp=1745
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=5 @mhitm_ad_fire uhitm.c:2579
+hero hp=1737
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(88)=39 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(32)=28 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 86 movement=12
+hero hp=1731 moves=26 track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=5 @mhitm_ad_fire uhitm.c:2579
+hero hp=1727
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(3)=1 @dog_move dogmove.c:1257
+rng rn2(12)=4 @dog_move dogmove.c:1257
+rng rn2(3)=0 @dog_move dogmove.c:1257
+rng rn2(12)=7 @dog_move dogmove.c:1257
+rng rn2(12)=0 @dog_move dogmove.c:1257
+rng rnd(5)=4 @score_targ dogmove.c:830
+mon 86 movement=0
+hero hp=1723
+call mattackm 86 mdef=88
+mon 86 mlstmv=26
+ret mattackm 0
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+call mhitm_knockback - magr=86 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(88)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(32)=18 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 movement=12
+hero hp=1722 moves=27 track={"cnt":26,"pnt":26,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=12 @mhitm_ad_fire uhitm.c:2579
+hero hp=1718
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=18 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(3)=2 @dog_move dogmove.c:1257
+rng rn2(12)=6 @dog_move dogmove.c:1257
+rng rn2(3)=0 @dog_move dogmove.c:1257
+rng rn2(12)=2 @dog_move dogmove.c:1257
+rng rn2(12)=3 @dog_move dogmove.c:1257
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rnd(5)=3 @score_targ dogmove.c:830
+mon 86 movement=0
+hero hp=1712
+call mattackm 86 mdef=88
+mon 86 mlstmv=27
+ret mattackm 0
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The jackal bites!
+call mhitm_knockback - magr=86 mdef=0 aatyp=2 adtyp=0 damn=1 damd=2 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rn2(32)=16 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+hero hp=1710
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(2,4)=2 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=12 @mhitm_ad_fire uhitm.c:2579
+hero hp=1706
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(88)=29 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @resist_conflict mondata.c:1612
+rng rn2(32)=6 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 movement=12
+hero hp=1705 moves=28 track={"cnt":27,"pnt":27,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=5 @mhitm_ad_fire uhitm.c:2579
+hero hp=1702
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=2 @obj_resists zap.c:1470
+rng rn2(100)=33 @obj_resists zap.c:1470
+rng rn2(100)=60 @obj_resists zap.c:1470
+rng rn2(100)=99 @obj_resists zap.c:1470
+rng rn2(100)=74 @obj_resists zap.c:1470
+rng rnd(20)=9 @resist_conflict mondata.c:1612
+rng rnd(20)=17 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=1 @dog_move dogmove.c:1255
+rng rn2(5)=0 @dog_move dogmove.c:1255
+rng rn2(6)=5 @dog_move dogmove.c:1255
+rng rn2(7)=4 @dog_move dogmove.c:1255
+rng rnd(5)=3 @score_targ dogmove.c:830
+mon 86 movement=0
+hero hp=1697
+call mattackm 86 mdef=88
+mon 86 mlstmv=28
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(32)=21 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 y=5 mtrack=[[7,4],[8,4],[7,3],[8,4]]
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=20 @mattacku mhitu.c:810
+msg The fire ant misses!
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=47 @regen_hp allmain.c:662
+rng rn2(88)=9 @moveloop_core allmain.c:360
+rng rn2(31)=26 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rn2(32)=25 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=12
+mon 86 movement=12
+hero hp=1692 moves=29 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=10 @mhitm_ad_fire uhitm.c:2579
+hero hp=1687
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=4 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(100)=85 @obj_resists zap.c:1470
+rng rn2(100)=35 @obj_resists zap.c:1470
+rng rn2(100)=61 @obj_resists zap.c:1470
+rng rn2(100)=46 @obj_resists zap.c:1470
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rnd(20)=2 @resist_conflict mondata.c:1612
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rn2(6)=1 @dog_move dogmove.c:1255
+rng rn2(7)=5 @dog_move dogmove.c:1255
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=19 @resist_conflict mondata.c:1612
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=5 @resist_conflict mondata.c:1612
+rng rn2(32)=23 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 88 movement=0
+mon 86 x=6 y=4 movement=0 mtrack=[[7,5],[7,4],[8,4],[7,3]]
+hero hp=1680
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=18 @mattacku mhitu.c:810
+msg The fire ant just misses!
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=27 @regen_hp allmain.c:662
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(88)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=15 @resist_conflict mondata.c:1612
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(32)=2 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 86 movement=12
+hero hp=1676 moves=30 track={"cnt":29,"pnt":29,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=19 @mhitm_ad_fire uhitm.c:2579
+hero hp=1671
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=6 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=57 @obj_resists zap.c:1470
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rn2(100)=47 @obj_resists zap.c:1470
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rnd(20)=1 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=2 @dog_move dogmove.c:1255
+rng rn2(4)=3 @dog_move dogmove.c:1255
+rng rn2(5)=3 @dog_move dogmove.c:1255
+rng rnd(5)=2 @score_targ dogmove.c:830
+mon 86 movement=0
+hero hp=1666
+call mattackm 86 mdef=88
+mon 86 mlstmv=30
+ret mattackm 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(88)=87 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rnd(20)=3 @resist_conflict mondata.c:1612
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=13 @resist_conflict mondata.c:1612
+rng rn2(32)=8 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites!
+mon 86 y=3 movement=12 mtrack=[[6,4],[7,5],[7,4],[8,4]]
+hero moves=31 track={"cnt":30,"pnt":30,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=0 damn=2 damd=4 hitflags=1 weapon_used=0
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=1
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The fire ant bites again!
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=15 @mhitm_ad_fire uhitm.c:2579
+hero hp=1660
+call mhitm_knockback - magr=88 mdef=0 aatyp=2 adtyp=2 damn=2 damd=4 hitflags=0 weapon_used=0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+ret mhitm_knockback 0 hitflags=0
+rng rnd(20)=16 @resist_conflict mondata.c:1612
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rn2(100)=15 @obj_resists zap.c:1470
+rng rn2(100)=19 @obj_resists zap.c:1470
+rng rn2(100)=39 @obj_resists zap.c:1470
+rng rn2(100)=4 @obj_resists zap.c:1470
+rng rn2(100)=9 @obj_resists zap.c:1470
+rng rnd(20)=11 @resist_conflict mondata.c:1612
+rng rnd(20)=14 @resist_conflict mondata.c:1612
+rng rn2(1)=0 @dog_move dogmove.c:1255
+rng rn2(2)=1 @dog_move dogmove.c:1255
+rng rn2(3)=1 @dog_move dogmove.c:1255
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=94 @regen_hp allmain.c:662
+rng rn2(88)=0 @moveloop_core allmain.c:360
+rng rnd(3)=1 @moveloop_core allmain.c:361

@@ -21,14 +21,39 @@ impl SimulationWorld {
     // (V1)
     // C: mon.c movemon
     pub(crate) fn movemon(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        let mut somebody_can_move = false;
-        for mon in self.fmon() {
+        let mons = self.fmon();
+        self.movemon_pass(mons, false, events)
+    }
+
+    /// The monsters of `movemon`'s pass after `asker`, which asked the hero
+    /// a question in its turn (C's list goes on from its `nmon`).
+    pub(crate) fn movemon_rest_of_pass(&self, asker: ActorId) -> Vec<ActorId> {
+        let mons = self.fmon();
+        let at = mons.iter().position(|m| *m == asker);
+        at.map_or_else(Vec::new, |i| mons[i + 1..].to_vec())
+    }
+
+    /// C `movemon`'s loop over `mons`, with `somebody_can_move` as the pass
+    /// left it. A monster that asks the hero a question stops it: C waits in
+    /// the question ([`Self::answer_monster`] goes on).
+    // C: mon.c movemon
+    pub(crate) fn movemon_pass(
+        &mut self,
+        mons: Vec<ActorId>,
+        mut somebody_can_move: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        for mon in mons {
             // end monster movement early if the hero is gone
             if !self.hero_in_play() {
                 somebody_can_move = false;
                 break;
             }
             self.movemon_singlemon(mon, &mut somebody_can_move, events);
+            if let Some(r) = self.monster_resume() {
+                r.somebody_can_move = somebody_can_move;
+                return somebody_can_move;
+            }
         }
         if self.any_light_source() {
             self.vision.full_recalc = true; // in case a mon moved w/ a light source
@@ -190,7 +215,7 @@ impl SimulationWorld {
     /// C `m_calcdistress(mon)`: one that never moves is checked for water
     /// and lava; then it regenerates, may change shape, and its blindness,
     /// paralysis and flight run down by one.
-    // not modelled: were_change, a lycanthrope's change (M5b); mlstmv
+    // not modelled: mlstmv
     // C: mon.c m_calcdistress
     fn m_calcdistress(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if self.mdat(mon).is_some_and(|d| d.speed == 0) {
@@ -207,6 +232,7 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.cham.is_some() {
             self.decide_to_shapeshift(mon, events);
         }
+        self.were_change(mon, events); // mon.c:1198
         let Some(m) = self.arena.actors.get_mut(mon) else {
             return;
         };

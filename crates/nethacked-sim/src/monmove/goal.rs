@@ -20,7 +20,7 @@ use crate::world::SimulationWorld;
 /// C `SQSRCHRADIUS` (monmove.c): how far a monster looks for objects.
 pub(crate) const SQSRCHRADIUS: usize = 5;
 /// C `MON_POLE_DIST` (monst.h): how far (squared) it strikes with a polearm.
-const MON_POLE_DIST: i64 = 5;
+pub(crate) const MON_POLE_DIST: i64 = 5;
 
 /// Where a monster is going (C's `ggx`, `ggy`, `appr` and the preferred range
 /// of `m_move`).

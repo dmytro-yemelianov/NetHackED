@@ -8,7 +8,7 @@ use nethacked_arena::{ActorId, ActorRecord, ItemLocation, ItemRecord};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, Prop};
 use nethacked_sim::{ActionAst, Alignment, Coord, GameEvent, Intrinsics, SimulationWorld, Tile};
-use nethacked_types::{Buc, Direction, ItemClass, MonsterAbility, MonsterSpell, SlimingState};
+use nethacked_types::{Buc, Direction, ItemClass, SlimingState};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -102,7 +102,7 @@ fn jackal_bite_is_1d2_one_attack_per_move() {
     let mut seen = [false; 3];
     for _ in 0..200 {
         reset(&mut sim, jackal, east(1));
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         for hit in attack_events(&events, jackal).into_iter().flatten() {
             // C jackal: ATTK(AT_BITE, AD_PHYS, 1, 2); hero AC 10, no absorption.
             assert!((1..=2).contains(&hit), "jackal bite dealt {hit}");
@@ -123,7 +123,13 @@ fn red_dragon_adjacent_bites_and_claws_in_order() {
         reset(&mut sim, dragon, east(1));
         sim.scheduler.hero_energy = 24;
         let base_before = hero_hp(&sim);
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
+        if sim.hero_coord() != HERO {
+            // the dragon knocked her back (uhitm.c mhitm_knockback): the
+            // attacks after it are skipped (mhitu.c:780-783), her flight
+            // may hurt her
+            continue;
+        }
         let atks = attack_events(&events, dragon);
         // C red dragon: Br 6d6 (ranged only, mhitu.c:873), B 3d8, C 1d4, C 1d4.
         // Adjacent: no breath, three melee attacks per move.
@@ -154,7 +160,7 @@ fn red_dragon_breathes_6d6_fire_only_at_range_and_resistance_zeroes_it() {
     for _ in 0..60 {
         reset(&mut sim, dragon, east(3));
         let before = hero_hp(&sim);
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         // At range the bite/claws (range2) never fire.
         assert!(attack_events(&events, dragon).is_empty());
         let dmg = before - hero_hp(&sim);
@@ -171,7 +177,7 @@ fn red_dragon_breathes_6d6_fire_only_at_range_and_resistance_zeroes_it() {
     let mut resisted = 0;
     for _ in 0..60 {
         reset(&mut sim, dragon, east(3));
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         assert_eq!(hero_hp(&sim), HERO_HP);
         if events.iter().any(|e| {
             matches!(e, GameEvent::LogMessage { text } if text.contains("Fire") || text.contains("fire"))
@@ -183,8 +189,9 @@ fn red_dragon_breathes_6d6_fire_only_at_range_and_resistance_zeroes_it() {
 }
 
 #[test]
-fn cold_touch_is_zeroed_by_cold_resistance() {
+fn cold_touch_turns_physical_on_cold_resistance() {
     // C master lich: ATTK(AT_TUCH, AD_COLD, 3, 6); mhitm_ad_cold (uhitm.c:2626).
+    // On a cold resistant hero getmattk makes it AD_PHYS 2d6 (mhitu.c:416-432).
     let mut sim = arena_world(3);
     let lich = spawn(&mut sim, MonsterSpeciesId::MASTER_LICH, east(1));
     sim.arena.actors.get_mut(lich).unwrap().abilities.clear();
@@ -193,7 +200,7 @@ fn cold_touch_is_zeroed_by_cold_resistance() {
         reset(&mut sim, lich, east(1));
         sim.scheduler.hero_energy = 24;
         let before = hero_hp(&sim);
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         let hits: Vec<u32> = attack_events(&events, lich).into_iter().flatten().collect();
         for h in &hits {
             assert!((3..=18).contains(h), "cold touch 3d6 dealt {h}");
@@ -208,12 +215,16 @@ fn cold_touch_is_zeroed_by_cold_resistance() {
     for _ in 0..40 {
         reset(&mut sim, lich, east(1));
         sim.scheduler.hero_energy = 24;
-        let events = sim.step_player_action(ActionAst::Wait);
-        for h in attack_events(&events, lich).into_iter().flatten() {
-            assert_eq!(h, 0, "resisted cold touch deals 0");
+        let events = sim.step_menu_requested(ActionAst::Wait);
+        let hits: Vec<u32> = attack_events(&events, lich).into_iter().flatten().collect();
+        for h in &hits {
+            assert!(
+                (2..=12).contains(h),
+                "a resisted cold touch is 2d6 physical, dealt {h}"
+            );
             resisted_hits += 1;
         }
-        assert_eq!(hero_hp(&sim), HERO_HP);
+        assert_eq!(HERO_HP - hero_hp(&sim), hits.iter().sum::<u32>() as i32);
     }
     assert!(resisted_hits > 0);
 }
@@ -254,7 +265,7 @@ fn pet_uses_mhitm_to_hit_without_plus_ten() {
     for _ in 0..40 {
         reset(&mut sim, goblin, foe_at);
         reset(&mut sim, dog, pet_at);
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         for a in attack_events(&events, dog) {
             assert_eq!(a, None, "tmp 1 never beats rnd(20)");
             misses += 1;
@@ -281,7 +292,7 @@ fn pet_uses_mhitm_to_hit_without_plus_ten() {
         }
         reset(&mut sim, goblin, foe_at);
         reset(&mut sim, dog, pet_at);
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         for a in attack_events(&events, dog) {
             let d = a.expect("tmp 22 always hits");
             assert!((1..=6).contains(&d));
@@ -327,7 +338,7 @@ fn max_hit(name: &str, seed: u64) -> u32 {
     let mut max = 0;
     for _ in 0..200 {
         reset(&mut sim, mon, east(1));
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         for d in attack_events(&events, mon).into_iter().flatten() {
             max = max.max(d);
         }
@@ -391,7 +402,7 @@ fn wait_for_melee_hit(sim: &mut SimulationWorld, mon: ActorId, at: Coord) -> i32
     for _ in 0..200 {
         sim.arena.actors.get_mut(mon).unwrap().coord = at;
         let before = hero_hp(sim);
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         let landed: u32 = attack_events(&events, mon).into_iter().flatten().sum();
         let healed = hero_hp(sim) - (before - landed as i32);
         assert!(
@@ -432,7 +443,7 @@ fn breath_damage_persists_through_a_later_melee_hit() {
     let mut breathed = false;
     for _ in 0..200 {
         sim.arena.actors.get_mut(dragon).unwrap().coord = east(3);
-        sim.step_player_action(ActionAst::Wait);
+        sim.step_menu_requested(ActionAst::Wait);
         if hero_hp(&sim) < HERO_HP {
             breathed = true;
             break;
@@ -461,7 +472,7 @@ fn breath_cooldown_keeps_breath_rate_far_below_two_thirds() {
     let mut breaths = 0;
     for _ in 0..turns {
         reset(&mut sim, dragon, east(3));
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         breaths += events.iter().filter(|e| is_breath_message(e)).count();
     }
     assert!(breaths > 0, "the dragon breathed");
@@ -481,10 +492,10 @@ fn fire_breath_burns_away_slime_even_when_resisted() {
             turns_remaining: 10,
         });
         reset(&mut sim, dragon, east(3));
-        let events = sim.step_player_action(ActionAst::Wait);
-        let resisted = events.iter().any(|e| {
-            matches!(e, GameEvent::LogMessage { text } if text.contains("engulfed in the blast"))
-        });
+        let events = sim.step_menu_requested(ActionAst::Wait);
+        let resisted = events
+            .iter()
+            .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You don't feel hot!"));
         if resisted {
             assert!(
                 sim.hero.afflictions.sliming.is_none(),
@@ -524,12 +535,15 @@ fn adjacent_medusa_gazes_then_resolves_her_melee_attacks() {
     // C dochug: m_respond -> m_respond_medusa gazes (monmove.c:753,
     // mon.c:4109-4118), then mattacku (monmove.c:971) resolves
     // W 2d4, C 1d8, B 1d6 and skips her AT_GAZE slot (mhitu.c:832-836).
+    // She is cancelled, or her gaze would stone the hero: "Medusa gazes
+    // ineffectually." (mhitu.c:1705-1719)
     let mut sim = arena_world(29);
     let medusa = spawn(&mut sim, MonsterSpeciesId::MEDUSA, east(1));
+    sim.arena.actors[medusa].is_cancelled = true;
     let mut turns_with_both = 0;
     for _ in 0..30 {
         reset(&mut sim, medusa, east(1));
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         let Some(gaze) = msg_index(&events, "gaze") else {
             continue;
         };
@@ -556,18 +570,15 @@ fn adjacent_master_lich_touches_on_a_spell_turn() {
     let mut sim = arena_world(31);
     sim.moveloop.debug_mongen = false; // the spell summons with makemon
     let lich = spawn(&mut sim, MonsterSpeciesId::MASTER_LICH, east(1));
-    // The slot order is under test, not the spell choice: pin a spell that
-    // always has an effect (a hero with no items cannot be cursed).
-    sim.arena.actors.get_mut(lich).unwrap().abilities = vec![MonsterAbility::Spellcaster {
-        spell: MonsterSpell::SummonMonsters,
-        cooldown_turns: 8,
-    }];
+    // The slot order is under test, not the spell choice: any cast says
+    // "casts a spell" (mcastu.c:217) once it is past the fumble roll.
     let mut spell_turns = 0;
     for _ in 0..80 {
         clear_others(&mut sim, lich);
         reset(&mut sim, lich, east(1));
-        let events = sim.step_player_action(ActionAst::Wait);
-        let Some(spell) = msg_index(&events, "incantation") else {
+        sim.arena.actors[lich].mspec_used = 0;
+        let events = sim.step_menu_requested(ActionAst::Wait);
+        let Some(spell) = msg_index(&events, "casts a spell") else {
             continue;
         };
         let first = first_attack_index(&events, lich).expect("touch resolved on a spell turn");
@@ -602,10 +613,10 @@ fn breath_on_a_polymorphed_hero_rehumanizes_instead_of_killing() {
             p.hp = 5;
             p.max_hp = 20;
         }
-        let events = sim.step_player_action(ActionAst::Wait);
+        let events = sim.step_menu_requested(ActionAst::Wait);
         if events
             .iter()
-            .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("fiery blast")))
+            .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "The blast of fire hits you!"))
         {
             let p = sim.arena.actors.get(pid).unwrap();
             assert!(
@@ -629,7 +640,7 @@ fn fight(sim: &mut SimulationWorld, mon: ActorId, turns: usize) -> Vec<GameEvent
     for _ in 0..turns {
         clear_others(sim, mon);
         reset(sim, mon, east(1));
-        all.extend(sim.step_player_action(ActionAst::Wait));
+        all.extend(sim.step_menu_requested(ActionAst::Wait));
     }
     all
 }
@@ -707,7 +718,7 @@ fn sleep_bite_makes_the_hero_helpless_then_wakes() {
     );
     let mut woke = false;
     for _ in 0..12 {
-        let ev = sim.step_player_action(ActionAst::Wait);
+        let ev = sim.step_menu_requested(ActionAst::Wait);
         woke |= msg_index(&ev, "You wake up.").is_some();
     }
     assert!(woke && sim.hero.afflictions.transient.helpless == 0);
@@ -725,7 +736,7 @@ fn blinding_claw_blinds_until_the_timeout_runs_out() {
     assert!(sim.blind());
     let mut cleared = false;
     for _ in 0..600 {
-        let ev = sim.step_player_action(ActionAst::Wait);
+        let ev = sim.step_menu_requested(ActionAst::Wait);
         if msg_index(&ev, "You can see again.").is_some() {
             cleared = true;
             break;

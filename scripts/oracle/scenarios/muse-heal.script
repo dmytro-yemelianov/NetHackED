@@ -1,0 +1,18 @@
+; muse-heal: three hurt gnomes drink potions of healing, extra healing and full healing
+@want ^call use_defensive
+@state
+@calls find_defensive use_defensive
+@cap 500
+@timeout 60
+setup
+monset gnome hp 2
+monset gnome hpmax 40
+monset gnome_lord hp 2
+monset gnome_lord hpmax 40
+monset gnomish_wizard hp 2
+monset gnomish_wizard hpmax 40
+probe
+log on
+repeat 10 keys ms
+log off
+probe

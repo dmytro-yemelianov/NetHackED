@@ -109,7 +109,7 @@ fn renamed_owned_attacks_continue_identically_after_full_save_reload() {
         );
         for _ in 0..5 {
             let before = world.arena.actors.get(world.player_id).unwrap().hp;
-            let events = world.step_player_action(ActionAst::Wait);
+            let events = world.step_menu_requested(ActionAst::Wait);
             let hp = world.arena.actors.get(world.player_id).unwrap().hp;
             assert!((before - 3..=before - 2).contains(&hp), "{before} -> {hp}");
             let damages: Vec<_> = events
@@ -122,7 +122,7 @@ fn renamed_owned_attacks_continue_identically_after_full_save_reload() {
                 })
                 .collect();
             assert_eq!(damages, [1, 2]);
-            assert_eq!(events, loaded.step_player_action(ActionAst::Wait));
+            assert_eq!(events, loaded.step_menu_requested(ActionAst::Wait));
             assert_eq!(
                 serde_json::to_value(&world).unwrap(),
                 serde_json::to_value(&loaded).unwrap()

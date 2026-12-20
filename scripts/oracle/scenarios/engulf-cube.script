@@ -1,0 +1,14 @@
+; engulf-cube: the hero hits a gelatinous cube (passive AD_PLYS)
+@want ^call passive
+@state
+@calls passive mattacku hitmu
+@cap 400
+@timeout 60
+setup
+monset gelatinous_cube hp 300
+monset gelatinous_cube hpmax 300
+probe
+log on
+repeat 20 keys Fl
+log off
+probe

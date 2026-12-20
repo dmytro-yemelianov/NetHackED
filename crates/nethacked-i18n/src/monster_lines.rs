@@ -1,22 +1,43 @@
-//! The lines of what monsters do (M5a), one file per lane: `create` for a
-//! monster that comes into being, `gear` for what they wear and wield, `meal`
-//! for what they pick up and eat, `turn` for their turn, `pets` for pets,
-//! `fight` for monsters against monsters and for what the hero finds when she
-//! attacks or searches.
+//! The lines of what monsters do (M5a and the attacks), one file per lane. The module list below is one line per
+//! module, each with what it holds, so that two lanes that add a module merge without a conflict
+//! (`.gitattributes`: `merge=union`); no prose here names the modules.
 
-mod create;
-mod death;
-mod fight;
-mod gear;
-mod meal;
-mod pets;
-mod travel;
-mod turn;
+mod cast; // a monster's spells
+mod create; // a monster that comes into being
+mod damage; // the elements, erosion and afflictions of attacks
+mod death; // a monster that dies
+mod engulf; // engulfing, gazes and passive answers
+mod fight; // monsters against monsters; what the hero finds when she attacks or searches
+mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
+mod gear; // what monsters wear and wield
+mod grab; // thieves
+mod hit; // the helpers of the monsters' attacks
+mod meal; // what monsters pick up and eat
+mod minion; // demons and minions
+mod misc; // a monster's other items and its cures
+mod muse; // the items monsters use
+mod pets; // pets
+mod ray; // the ray, the breath and explosions
+mod seduce; // a foocubus's seduction
+mod throw; // missiles, knockback and hurtling
+mod travel; // how monsters travel
+mod turn; // a monster's turn
+mod wizard; // the Wizard of Yendor and those who curse the hero
 
+pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use create::Near;
+pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
+pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
+pub(crate) use fix::named_killer_uk;
+pub use fix::{ArmorDust, Lapidify, RiderRise, SafeCmd};
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
+pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};
 pub use meal::{Fading, MealGift, MealSound};
+pub use minion::Environ;
+pub use muse::{Escape, Healed, MuseSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
+pub use ray::ZhituLine;
+pub use seduce::{Endearment, NightLine, TakeOffWhy};
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

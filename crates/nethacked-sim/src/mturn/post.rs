@@ -125,9 +125,16 @@ impl SimulationWorld {
         if can.tunnel && self.may_dig(at) && self.mdig_tunnel(mon, events) {
             return Some(MMove::Died);
         }
-        // not modelled: an engulfer that moved carries the hero along
-        // (u_on_newpos, swallowed; M5b)
-        self.shows_up(mon); // newsym
+        // set also in domove(), hack.c
+        let to = self.arena.actors[mon].coord;
+        if self.engulfing_u(mon) && to != from {
+            // If the monster moved, then update
+            self.plight.set_u0(self.hero_coord());
+            self.u_on_newpos(to);
+            self.vision.full_recalc = true; // C swallowed(0)
+        } else {
+            self.shows_up(mon); // newsym
+        }
         None
     }
 
@@ -228,7 +235,10 @@ impl SimulationWorld {
             *mmoved = MMove::Done;
         }
         if self.arena.actors.get(mon).is_some_and(|m| m.mon.minvis) {
-            self.shows_up(mon); // newsym; see_wsegs of a long worm (M5b)
+            self.shows_up(mon); // newsym
+            if self.arena.actors[mon].mon.wormno != 0 {
+                self.see_wsegs(mon);
+            }
         }
         false
     }

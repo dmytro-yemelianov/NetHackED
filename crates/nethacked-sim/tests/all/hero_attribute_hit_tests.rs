@@ -99,7 +99,9 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                     world.arena.actors.get_mut(world.player_id).unwrap().level = level;
                     world.rng = SeedableRng::seed_from_u64(37);
                     let mut expected_rng = world.rng.clone();
-                    // C do_attack: exercise(A_STR, TRUE) draws rn2(19) first.
+                    // C do_attack: overexertion's gethungry draws rn2(20)
+                    // (eat.c:3191), then exercise(A_STR, TRUE) rn2(19).
+                    let _ = expected_rng.random_range(0..20u32);
                     let str_roll = expected_rng.random_range(0..19u32) as i32;
                     let roll = expected_rng.random_range(1..=20u32);
                     // tmp == roll misses; tmp == roll+1 hits (strict >).
@@ -110,10 +112,16 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                     let expected_damage = if hit {
                         // Literal released-C dbon expectations, plus Basic
                         // bare hands' +1 (weapon.c:1698), at least 1.
-                        Some((expected_rng.random_range(1..=2u32) as i32 + 1 + dbon).max(1) as u32)
+                        let damage = expected_rng.random_range(1..=2u32) as i32 + 1 + dbon;
+                        // C known_hitum: the target that lives draws its flight (uhitm.c:625)
+                        let _ = expected_rng.random_range(0..25u32);
+                        Some(damage.max(1) as u32)
                     } else {
                         None
                     };
+                    // C hitum: the ant's passive answers, the rn2(3) of its
+                    // empty slot (uhitm.c:6019)
+                    let _ = expected_rng.random_range(0..3u32);
                     let saved = world.to_save_json().unwrap();
                     let mut loaded = SimulationWorld::from_save_json(
                         &saved,
@@ -174,15 +182,16 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
 #[test]
 fn an_attack_rubs_the_engraving_under_the_hero() {
     use nethacked_core::engraving::{Engraving, EngravingMedium as M};
-    // C do_attack: exercise(A_STR, TRUE), then u_wipe_engr(3); carved text
+    // C do_attack: gethungry's rn2(20) of overexertion (the first raw 0),
+    // exercise(A_STR, TRUE), then u_wipe_engr(3); carved text
     // wears one step when rn2(1 + 50 / (3 + 1)) is 0, burned text draws
     // nothing (engrave.c wipe_engr_at). Raw draws: rn2(x) = r % x and
     // rnd(20) = r % 20 + 1, so the last raw draw, 19, is a missing 20.
     for (medium, raw, after) in [
-        (M::Carved(3), vec![0, 0, 19], Some(M::Carved(2))),
-        (M::Carved(3), vec![0, 1, 19], Some(M::Carved(3))),
-        (M::Burned, vec![0, 19], Some(M::Burned)),
-        (M::Dust(1), vec![0, 19], None),
+        (M::Carved(3), vec![0, 0, 0, 19], Some(M::Carved(2))),
+        (M::Carved(3), vec![0, 0, 1, 19], Some(M::Carved(3))),
+        (M::Burned, vec![0, 0, 19], Some(M::Burned)),
+        (M::Dust(1), vec![0, 0, 19], None),
     ] {
         let (mut world, target) = world(false);
         let engraving = Engraving::new("ad aerarium", medium);

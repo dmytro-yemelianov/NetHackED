@@ -309,8 +309,8 @@ impl SimulationWorld {
         )]
     }
 
-    /// Apply only the selected corpse's successful direct-parent transition. Elapsed
-    /// age stays on the record; signed recipes use the actual gameplay clock.
+    /// C `removed_from_icebox`, and the freezing of an ice box's `in_container`:
+    /// only the direct-parent transition; age stays, recipes use the game clock.
     pub(crate) fn apply_corpse_freeze_transitions(&mut self, before: Vec<(ItemId, bool)>) {
         use nethacked_data::corpses::{
             CorpseDefinition as Definition, CorpseTimeoutRecipe as Recipe,

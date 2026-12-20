@@ -6,11 +6,13 @@
 //! remove_worn_item.
 
 use nethacked_arena::ItemId;
+use nethacked_core::ac::ArmorSlot::{Boots, Cloak, Gloves, Helmet, Shield, Shirt, Suit};
 use nethacked_core::ActionAst;
 use nethacked_data::WornMask;
 use nethacked_i18n::Messages;
 
 use crate::actions::equipment::Dressing;
+use crate::attack_state::PlnMsg;
 use crate::events::GameEvent;
 use crate::helpless::{MultiReason, NoMoveMsg};
 use crate::world::{say, SimulationWorld};
@@ -33,7 +35,7 @@ impl SimulationWorld {
             (NoMoveMsg::FinishTakingOff, MultiReason::Disrobing)
         };
         self.nomul_helpless(delay, msg, why);
-        self.moveloop.usleep = false;
+        self.moveloop.usleep = 0;
     }
 
     /// C reads no command while the armor's delay runs (`nomul(-delay)`,
@@ -48,7 +50,7 @@ impl SimulationWorld {
             return events;
         }
         let dressing = |w: &Self| {
-            let why = w.moveloop.multi_reason;
+            let why = &w.moveloop.multi_reason;
             w.worn.dressing.is_some()
                 && w.hero_helpless()
                 && matches!(why, Some(MultiReason::DressingUp | MultiReason::Disrobing))
@@ -148,11 +150,12 @@ impl SimulationWorld {
 
     /// C `worn_item_removal(mon, obj)`: "<Mon> removes your <obj>." ("disarms"
     /// for a weapon slot, "takes off" for armor), then `remove_worn_item`,
-    /// whose `_off` may say more (a landing, a freed throat).
+    /// whose `_off` may say more (a landing, a freed throat). The line is
+    /// `iflags.last_msg` (`PLNMSG_MON_TAKES_OFF_ITEM`) until another follows.
     // C: steal.c worn_item_removal
     pub(crate) fn worn_item_removal(
         &mut self,
-        mon: &nethacked_arena::ActorRecord,
+        mon: nethacked_arena::ActorId,
         obj: ItemId,
         events: &mut Vec<GameEvent>,
     ) {
@@ -163,15 +166,18 @@ impl SimulationWorld {
         let mask = self.worn.owornmask(obj);
         let weapon = mask.intersects(WornMask::W_WEAPONS);
         let accessory = mask.intersects(WornMask::W_ACCESSORY);
-        // not modelled: iflags.last_msg, read by steal's "She stole" line (M5b)
-        let monnam = nethacked_i18n::monnam::some_monnam_cap(&self.view_of_record(mon), loc);
+        let monnam = nethacked_i18n::monnam::some_monnam_cap(&self.monster_view(mon), loc);
         let line = Messages::mon_removes_worn(&monnam, weapon, accessory, &objbuf, loc);
-        say(events, &line);
+        self.say_flagged(events, &line, PlnMsg::MonTakesOffItem);
+        // removal might trigger more messages (due to loss of Lev|Fly)
         self.remove_worn_item(obj, events);
     }
 
-    /// C `remove_worn_item(obj, FALSE)`: the item leaves its slot through
-    /// its `_off` (no message).
+    /// C `remove_worn_item(obj, unchain_ball)`: the item leaves its slot
+    /// through its `_off` (which may tell of it), a weapon its hand.
+    // not modelled: obj->in_use, which keeps emergency_disrobe and lava from
+    // the item while it comes off, and Gloves_off reads (M6); W_BALL and
+    // W_CHAIN, whose unchain_ball unpunishes (M6)
     // C: steal.c remove_worn_item
     pub(crate) fn remove_worn_item(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         if self.worn.donning(obj) {
@@ -182,11 +188,17 @@ impl SimulationWorld {
         if mask.bits() == 0 {
             return;
         }
-        // not modelled: obj->in_use, which Gloves_off reads for on_purpose (M5b, theft)
         if mask.intersects(WornMask::W_ARMOR) {
-            // not modelled: uskin, a polymorphed dragon's scales (M7)
-            if let Some(slot) = self.armcat(obj) {
-                self.slot_off(slot, events);
+            // not modelled: uskin, a polymorphed dragon's scales, and
+            // skinback() (M7)
+            // C's `obj == uarm`, `uarmc`, `uarmf`, `uarmg`, `uarmh`, `uarms`, `uarmu`
+            let held = [Suit, Cloak, Boots, Gloves, Helmet, Shield, Shirt]
+                .into_iter()
+                .find(|s| self.worn.worn_in(*s) == Some(obj));
+            match held {
+                Some(slot) => self.slot_off(slot, events),
+                // catchall -- should never happen
+                None => self.setworn(None, WornMask(mask.0 & WornMask::W_ARMOR.0)),
             }
         } else if mask.intersects(WornMask::W_AMUL) {
             self.amulet_off(events);
@@ -195,14 +207,16 @@ impl SimulationWorld {
         } else if mask.intersects(WornMask::W_TOOL) {
             self.blindf_off(Some(obj), events);
         } else if mask.intersects(WornMask::W_WEAPONS) {
-            // C uwepgone, uswapwepgone, uqwepgone (wield.c): the slot empties
-            for wp in [WornMask::W_WEP, WornMask::W_SWAPWEP, WornMask::W_QUIVER] {
-                if mask.intersects(wp) {
-                    self.setworn(None, wp);
-                }
+            if self.uwep() == Some(obj) {
+                self.uwepgone();
+            }
+            if self.uswapwep() == Some(obj) {
+                self.uswapwepgone();
+            }
+            if self.uquiver() == Some(obj) {
+                self.uqwepgone();
             }
         }
-        // not modelled: W_BALL and W_CHAIN, unpunish (M6)
         if self.worn.owornmask(obj).bits() != 0 {
             self.setnotworn(obj);
         }

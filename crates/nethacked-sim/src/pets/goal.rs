@@ -200,10 +200,7 @@ impl SimulationWorld {
         if appr != 0 {
             return appr;
         }
-        if matches!(
-            self.level.get_tile(hero),
-            Tile::Stairs { .. } | Tile::BranchStairs { .. }
-        ) {
+        if self.on_stairs(hero) {
             return 1;
         }
         for obj in self.invent() {

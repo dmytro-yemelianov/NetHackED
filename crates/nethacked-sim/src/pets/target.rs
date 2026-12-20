@@ -1,9 +1,8 @@
 //! Whom a pet shoots at (P3; C dogmove.c `find_targ`, `find_friends`,
 //! `score_targ`, `best_target`, `pet_ranged_attk`).
 //!
-//! Not modelled: the attacks themselves (`mattacku`, `mattackm`: M5b), and
-//! C's `gb.bhitpos` and `gn.notonhead` that aim them (M5b); a quest leader's
-//! anger (M7); the Astral Plane's priests (M8).
+//! `mattackm` aims by C's `gb.bhitpos` and `gn.notonhead`. Not modelled: a
+//! quest leader's anger (M7); the Astral Plane's priests (M8).
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{haseyes, is_vampire, perceives};
@@ -38,7 +37,6 @@ impl SimulationWorld {
     /// squares away. The walk stops off the map, where it cannot see, and at
     /// the square where it takes the hero to be (the hero is the target). One
     /// that is invisible to it or hidden is taken not to be there.
-    // not modelled: a long worm's tail, which is never a target (M5b)
     // C: dogmove.c find_targ
     pub fn find_targ(&self, mon: ActorId, dx: i32, dy: i32, maxdist: i32) -> Option<ActorId> {
         let m = &self.arena.actors[mon];
@@ -58,7 +56,8 @@ impl SimulationWorld {
             }
             if let Some(targ) = self.m_at(c) {
                 let t = &self.arena.actors[targ];
-                if (!t.mon.minvis || sees_invisible) && !t.mon.mundetected {
+                // if a long worm, only accept the head as a target
+                if (!t.mon.minvis || sees_invisible) && !t.mon.mundetected && t.coord == c {
                     return Some(targ);
                 }
             }
@@ -297,6 +296,10 @@ impl SimulationWorld {
             // not tell "did not attack" from "attacked and lived"
             MAttk::HIT
         } else {
+            // C aims it at the pet's own square: a slot after the first
+            // finds no target there (dogmove.c:921)
+            self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+            self.attack.notonhead = false;
             let mstatus = self.mattackm(mon, mtarg, events);
             if mstatus.contains(MAttk::AGR_DIED) {
                 return MMove::Died; // shouldn't happen, really
@@ -330,6 +333,11 @@ impl SimulationWorld {
             return false;
         }
         let sees = self.arena.actors[mtarg].mon.mcansee && self.mdat(mtarg).is_some_and(haseyes);
-        sees && self.mattackm(mtarg, mon, events).contains(MAttk::DEF_DIED)
+        if !sees {
+            return false;
+        }
+        self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+        self.attack.notonhead = false;
+        self.mattackm(mtarg, mon, events).contains(MAttk::DEF_DIED)
     }
 }

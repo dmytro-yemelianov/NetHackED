@@ -9,12 +9,17 @@ use nethacked_arena::{ActorId, ActorSex, ItemLocation};
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::room::{Rect, Room, RoomType};
 use nethacked_types::{
-    Alignment, Attack, AttackType, BranchId, Buc, Coord, DamageType, GazeType, Locale,
-    MonsterSpell, Tile,
+    Alignment, Attack, AttackType, BranchId, Buc, Coord, DamageType, Locale, Tile,
 };
 
 use crate::actions::stairs::SANCTUM_DEPTH;
-use crate::ad_effects::HeroAttackEffect;
+use crate::mhitm_ad::MhitmData;
+
+/// The damage and the done flag a handler left, as `hero_ad_effect` gave them.
+struct HeroAttackEffect {
+    damage: u32,
+    attacker_done: bool,
+}
 use crate::attributes::Attr;
 use crate::end::EndHow;
 use crate::occupation::Occupation;
@@ -63,7 +68,6 @@ fn spawn(w: &mut SimulationWorld, id: MonsterSpeciesId, dx: usize) -> ActorId {
 }
 
 fn hit(w: &mut SimulationWorld, mon: ActorId, ad: DamageType) -> (Vec<String>, HeroAttackEffect) {
-    let attacker = w.arena.actors[mon].clone();
     let attack = Attack {
         at: AttackType::Touch,
         ad,
@@ -71,7 +75,16 @@ fn hit(w: &mut SimulationWorld, mon: ActorId, ad: DamageType) -> (Vec<String>, H
         d: 6,
     };
     let mut events = Vec::new();
-    let effect = w.hero_ad_effect(&attacker, mon, &attack, 4, &mut events);
+    let mut mhm = MhitmData {
+        damage: 4,
+        ..Default::default()
+    };
+    let hero = w.player_id;
+    w.mhitm_adtyping(mon, &attack, hero, &mut mhm, &mut events);
+    let effect = HeroAttackEffect {
+        damage: mhm.damage.max(0) as u32,
+        attacker_done: mhm.done,
+    };
     (lines(&events), effect)
 }
 
@@ -88,14 +101,20 @@ fn acid_burns_and_abuses_strength() {
     ));
     let (log, effect) = hit(&mut w, m, DamageType::Acid);
     assert_eq!(w.tape_left(), 0);
-    assert_eq!(log, ["You're covered in acid!  It burns!"]);
+    assert_eq!(
+        log,
+        [
+            "The jackal touches you!",
+            "You're covered in acid!  It burns!"
+        ]
+    );
     assert_eq!((effect.damage, exe(&w, Attr::Str)), (4, -1));
 
     // A cancelled monster's acid does nothing and draws nothing.
     w.arena.actors[m].is_cancelled = true;
     w.attach_tape(Vec::new());
     let (log, effect) = hit(&mut w, m, DamageType::Acid);
-    assert!(log.is_empty() && effect.damage == 0);
+    assert!(log == ["The jackal touches you!"] && effect.damage == 0);
 }
 
 #[test]
@@ -110,12 +129,18 @@ fn paralysis_freezes_abuses_dex_and_says_you_can_move_again() {
     ));
     let (log, _) = hit(&mut w, m, DamageType::Paralyze);
     assert_eq!(w.tape_left(), 0);
-    assert_eq!(log, ["You are frozen by the jackal!"]);
+    assert_eq!(
+        log,
+        ["The jackal touches you!", "You are frozen by the jackal!"]
+    );
     assert_eq!(w.hero.afflictions.transient.helpless, 2);
     assert_eq!(exe(&w, Attr::Dex), -1);
     // C `gm.multi >= 0`: a helpless hero is not frozen again, no draw.
     w.attach_tape(Vec::new());
-    assert!(hit(&mut w, m, DamageType::Paralyze).0.is_empty());
+    assert_eq!(
+        hit(&mut w, m, DamageType::Paralyze).0,
+        ["The jackal touches you!"]
+    );
     let mut events = Vec::new();
     w.advance_multi(&mut events);
     w.advance_multi(&mut events);
@@ -137,7 +162,7 @@ fn slowing_takes_intrinsic_speed_and_abuses_dex() {
     ));
     let (log, _) = hit(&mut w, m, DamageType::Slow);
     assert_eq!(w.tape_left(), 0);
-    assert_eq!(log, ["You slow down."]);
+    assert_eq!(log, ["The jackal touches you!", "You slow down."]);
     assert!(!w.fast());
     assert_eq!(exe(&w, Attr::Dex), -1);
 }
@@ -194,7 +219,7 @@ fn a_nurse_heals_a_bare_hero_and_exercises_str_and_con() {
 
 /// C uhitm.c mhitm_ad_heal: a wielded weapon-tool (obj.h `is_weptool`, a
 /// tool with an `oc_skill`) arms the hero, so the nurse hits as any
-/// monster; a tool without a skill does not.
+/// monster (`hitmsg`); a tool without a skill does not.
 #[test]
 fn a_nurse_hits_a_hero_wielding_a_weapon_tool() {
     for kind in [
@@ -210,7 +235,7 @@ fn a_nurse_hits_a_hero_wielding_a_weapon_tool() {
         w.set_uwep(Some(worn_id));
         w.attach_tape(Vec::new());
         let (log, effect) = hit(&mut w, nurse, DamageType::Heal);
-        assert!(log.is_empty(), "{kind:?}: {log:?}");
+        assert_eq!(log, ["The nurse touches you!"], "{kind:?}");
         assert_eq!(
             (effect.damage, effect.attacker_done),
             (4, false),
@@ -251,7 +276,8 @@ fn a_nurse_goes_away_on_rn2_13() {
     ));
     let (_, effect) = hit(&mut w, nurse, DamageType::Heal);
     assert_eq!(w.tape_left(), 0);
-    assert!(effect.attacker_done && !w.arena.actors.contains_key(nurse));
+    // C mongone: DEADMONSTER, hp 0
+    assert!(effect.attacker_done && w.arena.actors[nurse].hp == 0);
 }
 
 fn killer(w: &mut SimulationWorld, mon: ActorId) -> String {
@@ -307,10 +333,9 @@ fn searching(w: &mut SimulationWorld) {
 fn a_theft_stops_the_occupation_first() {
     let mut w = world();
     let thief = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    let rec = w.arena.actors[thief].clone();
     searching(&mut w);
     let mut events = Vec::new();
-    w.steal_hero_item(&rec, thief, &mut events);
+    w.steal(thief, None, &mut events);
     assert_eq!(
         lines(&events).first().map(String::as_str),
         Some("You stop searching.")
@@ -321,10 +346,24 @@ fn a_theft_stops_the_occupation_first() {
 #[test]
 fn a_confusing_gaze_stops_the_occupation() {
     let mut w = world();
-    let gazer = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    searching(&mut w);
+    let gazer = spawn(&mut w, MonsterSpeciesId::UMBER_HULK, 1);
+    let gaze = Attack {
+        at: AttackType::Gaze,
+        ad: DamageType::Confuse,
+        n: 0,
+        d: 0,
+    };
+    // C gazemu: one gaze in five does nothing (rn2(5))
     let mut events = Vec::new();
-    w.monster_gazes(gazer, GazeType::Confusion, &mut events);
+    for _ in 0..20 {
+        if w.hero.afflictions.transient.confused > 0 {
+            break;
+        }
+        searching(&mut w);
+        w.arena.actors[gazer].mspec_used = 0;
+        events.clear();
+        w.gazemu(gazer, &gaze, &mut events);
+    }
     assert!(
         lines(&events).iter().any(|l| l == "You stop searching."),
         "{events:?}"
@@ -361,13 +400,17 @@ fn a_freeze_ends_a_counted_search_once() {
     assert_eq!(stops, 1, "{log:?}");
 }
 
+// C: mcastu.c:208 castmu calls nomul(0) once the caster can cast, before
+// its fumble roll.
 #[test]
 fn a_spell_cast_at_her_ends_a_count() {
     let mut w = world();
-    let caster = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    let rec = w.arena.actors[caster].clone();
+    let caster = spawn(&mut w, MonsterSpeciesId::KOBOLD_SHAMAN, 1);
+    let magc = w.mdat(caster).expect("a kobold shaman").attacks[0];
+    assert_eq!(magc.at, AttackType::Magic);
+    w.arena.actors[caster].mspec_used = 0;
     w.moveloop.multi = 5;
-    w.cast_monster_spell(&rec, MonsterSpell::CauseWounds, &mut Vec::new());
+    w.castmu(caster, &magc, true, true, &mut Vec::new());
     assert_eq!(w.moveloop.multi, 0);
 }
 
@@ -377,12 +420,18 @@ fn a_breath_that_reaches_her_stops_the_occupation() {
         let mut w = world();
         w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(seed);
         let dragon = spawn(&mut w, MonsterSpeciesId::RED_DRAGON, 4);
-        let rec = w.arena.actors[dragon].clone();
-        let breath = rec_breath(&w, dragon);
         let pc = w.arena.actors[w.player_id].coord;
+        // C breamm aims at mux, muy, which set_apparxy left on her
+        (
+            w.arena.actors[dragon].mon.mux,
+            w.arena.actors[dragon].mon.muy,
+        ) = (pc.x as i16, pc.y as i16);
+        w.vision_recalc();
+        let breath = rec_breath(&w, dragon);
         searching(&mut w);
         let mut events = Vec::new();
-        if w.monster_ranged_breath(dragon, &rec, &breath, pc, &mut events) {
+        w.breamu(dragon, &breath, &mut events);
+        if !events.is_empty() {
             assert!(
                 lines(&events).iter().any(|l| l == "You stop searching."),
                 "{events:?}"

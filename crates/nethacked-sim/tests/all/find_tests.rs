@@ -42,26 +42,16 @@ fn hidden_snake(w: &mut SimulationWorld) -> ActorId {
 }
 
 /// Where the traces of V3 stop, by command, and whose the difference is.
-const STOPS: [(&str, usize, &str); 4] = [
-    (
-        "walk-mimic",
-        1,
-        "passive, the mimic's answer to the hero's blow (M5b)",
-    ),
+const STOPS: [(&str, usize, &str); 2] = [
     (
         "walk-hidden",
         6,
-        "look_here of a hero who steps on objects (gap of gate 2)",
+        "look_here of a hero who steps on objects (F108, M5c)",
     ),
     (
         "walk-unseen-bump",
-        1,
-        "hitmu of the jackal she felt (mattacku, M5b)",
-    ),
-    (
-        "pet-swap",
-        5,
-        "mattackm sets the mlstmv of a pet that fights, mhitm.c:366 (M5b)",
+        7,
+        "look_here of a hero who steps on objects (F108, M5c)",
     ),
 ];
 
@@ -185,4 +175,37 @@ fn the_mark_goes_when_nothing_is_there() {
         said(&events, "You harmlessly attack the stone."),
         "{events:?}"
     );
+}
+
+/// C domove_attackmon_at (hack.c:1968): a ceiling hider she does not know
+/// of is not attacked; she walks under it, and spoteffects (hack.c:3417)
+/// has it drop on her or surprise her, then moves it aside.
+#[test]
+fn the_hero_walks_under_a_ceiling_hider_she_does_not_know_of() {
+    for (name, peaceful, line) in [
+        (
+            "rock piercer",
+            false,
+            "A rock piercer suddenly drops from the ceiling!",
+        ),
+        (
+            "lurker above",
+            false,
+            "A lurker above attacks you by surprise!",
+        ),
+        ("lurker above", true, "You surprise a lurker above!"),
+    ] {
+        let mut w = room();
+        let hider = w.spawn_monster_by_name(name, east()).unwrap();
+        let m = &mut w.arena.actors[hider];
+        (m.mon.mundetected, m.is_peaceful, m.speed) = (true, peaceful, 0);
+        let hp = m.hp;
+        let events = w.step_player_action(ActionAst::Move(Direction::East));
+        assert!(said(&events, line), "{name}: {events:?}");
+        assert_eq!(w.hero_coord(), east(), "{name}");
+        let m = &w.arena.actors[hider];
+        assert_ne!(m.coord, east(), "{name}: it moves aside");
+        assert_eq!(m.hp, hp, "{name}: she does not strike it");
+        assert!(!m.mon.mundetected && !m.is_peaceful, "{name}");
+    }
 }

@@ -1,0 +1,697 @@
+# scenario: worm-cut
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 16
+# Dx: 12
+# Co: 18
+# In: 7
+# Wi: 9
+# Ch: 12
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: worm-cut.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3992606363
+# now: 1797163200
+# end-St: 16
+# end-Dx: 12
+# end-Co: 18
+# end-In: 7
+# end-Wi: 9
+# end-Ch: 12
+# end-hp: 1944
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 62
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:97 99:100 100:99 146:148 147:146 148:149 149:147 159:160 160:159 166:168 167:171 168:167 170:172 171:166 172:170 173:185 174:187 175:186 176:192 177:190 178:199 180:184 181:188 182:194 183:181 184:198 185:197 186:176 187:182 188:174 189:175 190:180 192:178 193:173 194:183 196:200 197:193 198:189 199:196 200:177 201:208 202:211 203:204 204:201 205:206 206:205 208:210 209:203 210:202 211:209 297:309 298:307 299:301 300:297 301:303 302:312 303:308 304:315 306:318 307:310 308:306 309:317 310:313 312:300 313:314 314:302 315:316 316:304 317:298 318:319 319:299 323:342 324:332 325:334 326:338 327:354 328:351 329:337 330:350 331:363 332:345 333:356 334:333 335:357 336:323 337:327 338:360 339:348 340:353 341:329 342:340 343:361 344:328 345:335 346:339 347:352 348:336 349:344 350:349 351:343 352:358 353:330 354:346 355:362 356:359 357:326 358:331 359:347 360:324 361:355 362:341 363:325 366:374 367:403 368:404 369:366 370:388 371:405 372:375 373:381 374:400 375:385 376:372 377:376 378:399 379:378 380:401 381:397 382:391 383:367 384:396 385:394 386:402 387:383 388:387 389:384 390:398 391:380 392:369 393:395 394:386 395:370 396:392 397:393 398:379 399:371 400:406 401:389 402:368 403:373 404:390 405:382 406:377 410:418 411:417 412:419 413:426 414:430 416:424 417:410 418:416 419:436 420:421 421:411 423:433 424:429 425:420 426:423 427:435 428:413 429:414 430:425 431:434 432:427 433:432 434:412 435:437 436:431 437:428 446:443 448:443 457:443 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}08010100{18}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 6,7 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 59 mnum=114 species=114 cham=-1 x=9 y=5 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=8 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] wormno=1 meverseen=1 wtail={"grow":0,"sq":[[9,4],[10,4],[9,3],[8,4],[9,5]]}
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=2 ident=62 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=42 uy0=13 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":1,"pnt":1,"sq":[[8,5]]} pack=[{"o_id":54,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":56,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":57,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":58,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":60,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":256,"invlet":101}]
+vitals 114 born=1 died=0 flags=0
+cmd key F
+cmd key k
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=56 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(12)=2 @dmgval weapon.c:227
+msg You hit the long worm.
+rng rn2(25)=4 @known_hitum uhitm.c:625
+mon 59 mhp=30
+hero moves=3 ux0=8 uy0=5 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call cutworm 59 x=9 y=4 cuttier=1
+rng rnd(20)=6 @cutworm worm.c:388
+ret cutworm -
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=55 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=17 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=54 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(20)=4 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=29 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=9 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=8 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=74 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(20)=14 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=5 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(76)=52 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(20)=16 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=73 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=7 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=41 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+msg You miss the long worm.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 59 mux=8 muy=5
+hero moves=13 umovement=0 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=17 @mattacku mhitu.c:807
+rng d(2,4)=3 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1997
+ret mattacku 0
+call mattacku 59
+rng rnd(20)=16 @mattacku mhitu.c:807
+rng d(2,4)=4 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1993
+ret mattacku 0
+call mattacku 59
+rng rnd(20)=3 @mattacku mhitu.c:807
+rng d(2,4)=3 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1990
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(76)=36 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(12)=8 @dmgval weapon.c:227
+msg You hit the long worm!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=10 @known_hitum uhitm.c:625
+mon 59 mhp=23
+hero moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call cutworm 59 x=8 y=4 cuttier=1
+rng rnd(20)=19 @cutworm worm.c:388
+rng rn2(3)=2 @cutworm worm.c:427
+msg You cut part of the tail off of the long worm.
+mon 59 mhp=11 wtail={"grow":0,"sq":[[9,5]]}
+ret cutworm -
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(76)=20 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+hero moves=15 umovement=0 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=6 @mattacku mhitu.c:807
+rng d(2,4)=5 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1985
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(76)=74 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:662
+rng rn2(76)=42 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=55 @regen_hp allmain.c:662
+rng rn2(76)=49 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=31 @regen_hp allmain.c:662
+rng rn2(76)=29 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(76)=6 @moveloop_core allmain.c:360
+rng rn2(31)=23 @moveloop_core allmain.c:415
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(76)=56 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(76)=5 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(76)=12 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 59 mhp=12
+hero moves=23 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=19 @mattacku mhitu.c:807
+rng d(2,4)=5 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1980
+ret mattacku 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(76)=16 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(76)=75 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+hero moves=25 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=9 @mattacku mhitu.c:807
+rng d(2,4)=3 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1977
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(76)=28 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=43 @regen_hp allmain.c:662
+rng rn2(76)=56 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(76)=59 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+hero moves=28 track={"cnt":27,"pnt":27,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=9 @mattacku mhitu.c:807
+rng d(2,4)=4 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1973
+ret mattacku 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=67 @regen_hp allmain.c:662
+rng rn2(76)=33 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=91 @regen_hp allmain.c:662
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(76)=51 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(76)=30 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=66 @regen_hp allmain.c:662
+rng rn2(76)=71 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(76)=61 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=39 @regen_hp allmain.c:662
+rng rn2(76)=46 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+hero moves=34 track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=16 @mattacku mhitu.c:807
+rng d(2,4)=5 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1968
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(76)=51 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=49 @regen_hp allmain.c:662
+rng rn2(76)=29 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+hero moves=36 track={"cnt":35,"pnt":35,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=16 @mattacku mhitu.c:807
+rng d(2,4)=6 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1962
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=83 @regen_hp allmain.c:662
+rng rn2(76)=58 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+hero moves=37 track={"cnt":36,"pnt":36,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=2 @mattacku mhitu.c:807
+rng d(2,4)=4 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1958
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(76)=29 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(76)=56 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+hero moves=39 track={"cnt":38,"pnt":38,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=1 @mattacku mhitu.c:807
+rng d(2,4)=2 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1956
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=31 @regen_hp allmain.c:662
+rng rn2(19)=4 @exercise attrib.c:509
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(76)=8 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=49 @regen_hp allmain.c:662
+rng rn2(76)=21 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(76)=31 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(76)=73 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(76)=23 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=53 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 59 mhp=13
+hero hp=1959 moves=47 track={"cnt":46,"pnt":46,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=15 @mattacku mhitu.c:807
+rng d(2,4)=5 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1954
+ret mattacku 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(76)=18 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(76)=70 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(76)=30 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(76)=57 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(76)=61 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=37 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=10 @regen_hp allmain.c:662
+rng rn2(76)=68 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+hero hp=1958 moves=54 track={"cnt":53,"pnt":53,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=16 @mattacku mhitu.c:807
+rng d(2,4)=4 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1954
+ret mattacku 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(76)=61 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+hero hp=1955 moves=55 track={"cnt":54,"pnt":54,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=18 @mattacku mhitu.c:807
+rng d(2,4)=5 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1950
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(76)=74 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:662
+rng rn2(76)=32 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(76)=40 @moveloop_core allmain.c:360
+rng rn2(31)=30 @moveloop_core allmain.c:415
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(76)=63 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+hero moves=59 track={"cnt":58,"pnt":58,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 59
+rng rnd(20)=5 @mattacku mhitu.c:807
+rng d(2,4)=6 @hitmu mhitu.c:1188
+msg The long worm bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1944
+ret mattacku 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(76)=60 @moveloop_core allmain.c:360
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(76)=8 @moveloop_core allmain.c:360
+cmd key F
+cmd key u
+msg You attack thin air.
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=29 @moveloop_core allmain.c:360

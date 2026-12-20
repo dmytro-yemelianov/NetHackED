@@ -1,0 +1,1066 @@
+# scenario: hit-were
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 14
+# Co: 18
+# In: 8
+# Wi: 8
+# Ch: 9
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: hit-were.lua
+# debug_flags: mongen=on hunger=off
+# seed: 4220836248
+# now: 1797163200
+# end-St: 18
+# end-Dx: 14
+# end-Co: 18
+# end-In: 8
+# end-Wi: 8
+# end-Ch: 9
+# end-hp: 1939
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 13
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 99:97 100:99 146:147 147:146 148:149 149:148 166:168 167:170 168:167 169:171 170:169 171:166 173:197 174:177 175:176 176:184 177:173 178:174 179:188 180:196 181:193 182:189 183:198 184:183 186:190 187:175 188:186 189:187 190:191 191:179 192:199 193:181 194:182 196:200 197:180 198:194 199:178 200:192 201:211 202:205 203:209 205:207 207:208 208:203 209:202 210:201 211:210 298:303 299:310 300:321 301:299 302:301 303:317 304:306 305:313 306:311 307:300 308:307 309:319 310:316 311:302 312:315 313:312 314:309 315:308 316:298 317:314 319:304 320:305 321:320 323:354 324:336 325:361 326:335 327:334 328:332 329:340 330:333 331:327 332:325 333:352 334:330 335:359 336:355 337:347 338:341 339:329 340:357 341:356 342:324 343:353 344:351 345:323 346:328 347:362 348:339 349:346 350:349 351:344 352:348 353:350 354:337 355:338 356:358 357:343 358:363 359:331 360:342 361:345 362:326 363:360 366:389 367:373 368:400 369:384 370:367 371:403 372:391 373:375 374:401 375:370 376:406 377:382 378:372 379:396 380:392 381:387 382:385 383:366 384:393 385:376 386:394 387:386 388:368 389:398 390:371 391:379 392:390 393:381 394:404 395:377 396:399 397:369 398:405 399:395 400:397 401:374 403:388 404:380 405:378 406:383 410:420 411:437 412:425 413:422 414:413 415:427 416:414 417:435 418:436 419:434 420:416 421:423 422:428 423:410 424:433 425:426 426:421 427:424 428:432 429:430 430:412 431:418 432:417 433:411 434:419 435:429 436:431 437:415 457:443 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}0801000100{17}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 7,4 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 46 mnum=15 species=15 cham=-1 x=9 y=5 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=48 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=70 uy0=12 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":40,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":41,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":43,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":45,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 15 born=1 died=0 flags=16
+cmd key m
+cmd key s
+rng rn2(30)=13 @were_change were.c:41
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=13 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 46 mux=8 muy=5
+hero moves=2 umovement=0 mon_moving=1 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+call mattacku 46
+rng rn2(30)=12 @summonmu mhitu.c:986
+rng rn2(10)=8 @summonmu mhitu.c:993
+rng rnd(20)=18 @mattacku mhitu.c:810
+msg The werejackal misses!
+ret mattacku 0
+rng rn2(30)=7 @were_change were.c:41
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=22 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call mattacku 46
+rng rn2(30)=29 @summonmu mhitu.c:986
+rng rn2(10)=3 @summonmu mhitu.c:993
+rng rnd(20)=14 @mattacku mhitu.c:810
+call hitmu 46 aatyp=2 adtyp=29 damn=1 damd=4
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The werejackal bites!
+rng rn2(4)=3 @mhitm_ad_were uhitm.c:4279
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1999
+ret hitmu 1
+ret mattacku 0
+rng rn2(30)=14 @were_change were.c:41
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(82)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call mattacku 46
+rng rn2(30)=20 @summonmu mhitu.c:986
+rng rn2(10)=0 @summonmu mhitu.c:993
+msg The werejackal summons help!
+rng rnd(5)=5 @were_summon were.c:155
+rng rn2(7)=1 @were_summon were.c:166
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=6 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=0 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=10 @collect_coords teleport.c:700
+rng rn2(23)=6 @collect_coords teleport.c:700
+rng rn2(22)=2 @collect_coords teleport.c:700
+rng rn2(21)=16 @collect_coords teleport.c:700
+rng rn2(20)=3 @collect_coords teleport.c:700
+rng rn2(19)=10 @collect_coords teleport.c:700
+rng rn2(18)=1 @collect_coords teleport.c:700
+rng rn2(17)=11 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=3 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=1 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(4)=2 @newmonhp makemon.c:1039
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=41 @m_initinv makemon.c:826
+rng rn2(100)=22 @m_initinv makemon.c:828
+rng rn2(100)=95 @makemon makemon.c:1447
+msg A jackal suddenly appears next to you!
+rng rn2(7)=3 @were_summon were.c:166
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=11 @collect_coords teleport.c:700
+rng rn2(14)=12 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=3 @collect_coords teleport.c:700
+rng rn2(23)=3 @collect_coords teleport.c:700
+rng rn2(22)=2 @collect_coords teleport.c:700
+rng rn2(21)=2 @collect_coords teleport.c:700
+rng rn2(20)=15 @collect_coords teleport.c:700
+rng rn2(19)=9 @collect_coords teleport.c:700
+rng rn2(18)=17 @collect_coords teleport.c:700
+rng rn2(17)=3 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=5 @collect_coords teleport.c:700
+rng rn2(13)=0 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=4 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(4)=3 @newmonhp makemon.c:1039
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=42 @m_initinv makemon.c:826
+rng rn2(100)=57 @m_initinv makemon.c:828
+rng rn2(100)=91 @makemon makemon.c:1447
+rng rn2(7)=2 @were_summon were.c:166
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=10 @collect_coords teleport.c:700
+rng rn2(13)=9 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=14 @collect_coords teleport.c:700
+rng rn2(23)=0 @collect_coords teleport.c:700
+rng rn2(22)=20 @collect_coords teleport.c:700
+rng rn2(21)=17 @collect_coords teleport.c:700
+rng rn2(20)=1 @collect_coords teleport.c:700
+rng rn2(19)=5 @collect_coords teleport.c:700
+rng rn2(18)=4 @collect_coords teleport.c:700
+rng rn2(17)=6 @collect_coords teleport.c:700
+rng rn2(16)=6 @collect_coords teleport.c:700
+rng rn2(15)=7 @collect_coords teleport.c:700
+rng rn2(14)=4 @collect_coords teleport.c:700
+rng rn2(13)=10 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(4)=3 @newmonhp makemon.c:1039
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=8 @m_initinv makemon.c:826
+rng rn2(100)=15 @m_initinv makemon.c:828
+rng rn2(100)=18 @makemon makemon.c:1447
+rng rn2(7)=2 @were_summon were.c:166
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=6 @collect_coords teleport.c:700
+rng rn2(14)=4 @collect_coords teleport.c:700
+rng rn2(13)=12 @collect_coords teleport.c:700
+rng rn2(12)=9 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=18 @collect_coords teleport.c:700
+rng rn2(23)=9 @collect_coords teleport.c:700
+rng rn2(22)=2 @collect_coords teleport.c:700
+rng rn2(21)=17 @collect_coords teleport.c:700
+rng rn2(20)=17 @collect_coords teleport.c:700
+rng rn2(19)=8 @collect_coords teleport.c:700
+rng rn2(18)=1 @collect_coords teleport.c:700
+rng rn2(17)=11 @collect_coords teleport.c:700
+rng rn2(16)=13 @collect_coords teleport.c:700
+rng rn2(15)=11 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=1 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(4)=4 @newmonhp makemon.c:1039
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=15 @m_initinv makemon.c:826
+rng rn2(100)=35 @m_initinv makemon.c:828
+rng rn2(100)=41 @makemon makemon.c:1447
+rng rn2(7)=0 @were_summon were.c:166
+rng rn2(3)=2 @were_summon were.c:166
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=10 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=0 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=5 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=5 @collect_coords teleport.c:700
+rng rn2(23)=8 @collect_coords teleport.c:700
+rng rn2(22)=4 @collect_coords teleport.c:700
+rng rn2(21)=13 @collect_coords teleport.c:700
+rng rn2(20)=16 @collect_coords teleport.c:700
+rng rn2(19)=12 @collect_coords teleport.c:700
+rng rn2(18)=6 @collect_coords teleport.c:700
+rng rn2(17)=15 @collect_coords teleport.c:700
+rng rn2(16)=7 @collect_coords teleport.c:700
+rng rn2(15)=6 @collect_coords teleport.c:700
+rng rn2(14)=1 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=7 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(1,8)=1 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=9 @m_initinv makemon.c:826
+rng rn2(100)=41 @m_initinv makemon.c:828
+rng rn2(100)=43 @makemon makemon.c:1447
+msg A coyote suddenly appears next to you!
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg The werejackal misses!
+mon 53 mnum=14 species=14 cham=-1 x=8 y=6 mux=8 muy=5 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 52 mnum=12 species=12 cham=-1 x=9 y=4 mux=8 muy=5 mhp=4 mhpmax=4 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 51 mnum=12 species=12 cham=-1 x=7 y=4 mux=8 muy=5 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 50 mnum=12 species=12 cham=-1 x=7 y=6 mux=8 muy=5 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 48 mnum=12 species=12 cham=-1 x=8 y=4 mux=8 muy=5 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero ident=55
+vitals 12 born=4 died=0 flags=0
+vitals 14 born=1 died=0 flags=0
+ret mattacku 0
+rng rn2(30)=29 @were_change were.c:41
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=44 @regen_hp allmain.c:662
+rng rn2(82)=42 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 52 movement=12
+mon 51 movement=12
+mon 50 movement=12
+mon 48 movement=12
+mon 46 movement=12
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 53
+rng rnd(20)=16 @mattacku mhitu.c:810
+call hitmu 53 aatyp=2 adtyp=0 damn=1 damd=4
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The coyote bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1998
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 52 movement=0
+call mattacku 52
+rng rnd(20)=6 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1997
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 51 movement=0
+call mattacku 51
+rng rnd(20)=9 @mattacku mhitu.c:810
+call hitmu 51 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1996
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 50 movement=0
+call mattacku 50
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 48 movement=0
+call mattacku 48
+rng rnd(20)=2 @mattacku mhitu.c:810
+call hitmu 48 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1995
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 46 movement=0
+call mattacku 46
+rng rn2(30)=28 @summonmu mhitu.c:986
+rng rn2(10)=4 @summonmu mhitu.c:993
+rng rnd(20)=4 @mattacku mhitu.c:810
+call hitmu 46 aatyp=2 adtyp=29 damn=1 damd=4
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The werejackal bites!
+rng rn2(4)=2 @mhitm_ad_were uhitm.c:4279
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1993
+ret hitmu 1
+ret mattacku 0
+rng rn2(30)=16 @were_change were.c:41
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(82)=68 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=12
+mon 51 movement=12
+mon 50 movement=12
+mon 48 movement=12
+mon 46 movement=12
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 53
+rng rnd(20)=9 @mattacku mhitu.c:810
+call hitmu 53 aatyp=2 adtyp=0 damn=1 damd=4
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The coyote bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1991
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 52 movement=0
+call mattacku 52
+rng rnd(20)=17 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 51 movement=0
+call mattacku 51
+rng rnd(20)=12 @mattacku mhitu.c:810
+call hitmu 51 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1989
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 50 movement=0
+call mattacku 50
+rng rnd(20)=13 @mattacku mhitu.c:810
+call hitmu 50 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1987
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 48 movement=0
+call mattacku 48
+rng rnd(20)=17 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 46 movement=0
+call mattacku 46
+rng rn2(30)=29 @summonmu mhitu.c:986
+rng rn2(10)=8 @summonmu mhitu.c:993
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg The werejackal misses!
+ret mattacku 0
+rng rn2(30)=25 @were_change were.c:41
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(82)=21 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 52 movement=12
+mon 51 movement=12
+mon 50 movement=12
+mon 48 movement=12
+mon 46 movement=12
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 53
+rng rnd(20)=7 @mattacku mhitu.c:810
+call hitmu 53 aatyp=2 adtyp=0 damn=1 damd=4
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The coyote bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1983
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 52 movement=0
+call mattacku 52
+rng rnd(20)=6 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1981
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 51 movement=0
+call mattacku 51
+rng rnd(20)=7 @mattacku mhitu.c:810
+call hitmu 51 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1980
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 50 movement=0
+call mattacku 50
+rng rnd(20)=17 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 48 movement=0
+call mattacku 48
+rng rnd(20)=3 @mattacku mhitu.c:810
+call hitmu 48 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1979
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 46 movement=0
+call mattacku 46
+rng rn2(30)=20 @summonmu mhitu.c:986
+rng rn2(10)=8 @summonmu mhitu.c:993
+rng rnd(20)=10 @mattacku mhitu.c:810
+call hitmu 46 aatyp=2 adtyp=29 damn=1 damd=4
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The werejackal bites!
+rng rn2(4)=2 @mhitm_ad_were uhitm.c:4279
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1978
+ret hitmu 1
+ret mattacku 0
+rng rn2(30)=3 @were_change were.c:41
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=39 @regen_hp allmain.c:662
+rng rn2(82)=20 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 52 movement=12
+mon 51 movement=12
+mon 50 movement=12
+mon 48 movement=12
+mon 46 movement=12
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 53
+rng rnd(20)=5 @mattacku mhitu.c:810
+call hitmu 53 aatyp=2 adtyp=0 damn=1 damd=4
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The coyote bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1975
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 52 movement=0
+call mattacku 52
+rng rnd(20)=9 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1974
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 51 movement=0
+call mattacku 51
+rng rnd(20)=12 @mattacku mhitu.c:810
+call hitmu 51 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1972
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 50 movement=0
+call mattacku 50
+rng rnd(20)=13 @mattacku mhitu.c:810
+call hitmu 50 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1970
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 48 movement=0
+call mattacku 48
+rng rnd(20)=8 @mattacku mhitu.c:810
+call hitmu 48 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1968
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 46 movement=0
+call mattacku 46
+rng rn2(30)=18 @summonmu mhitu.c:986
+rng rn2(10)=7 @summonmu mhitu.c:993
+rng rnd(20)=1 @mattacku mhitu.c:810
+call hitmu 46 aatyp=2 adtyp=29 damn=1 damd=4
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The werejackal bites!
+rng rn2(4)=0 @mhitm_ad_were uhitm.c:4279
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg You feel feverish.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1967 ulycn=15 props=[[2,0,0,352321536],[9,0,0,268435456]]
+ret hitmu 1
+ret mattacku 0
+rng rn2(30)=16 @were_change were.c:41
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(80)=8 @moveloop_core allmain.c:328
+rng rn2(82)=44 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 52 movement=12
+mon 51 movement=12
+mon 50 movement=12
+mon 48 movement=12
+mon 46 movement=12
+hero hp=1968 moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 53
+rng rnd(20)=6 @mattacku mhitu.c:810
+call hitmu 53 aatyp=2 adtyp=0 damn=1 damd=4
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The coyote bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1967
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 52 movement=0
+call mattacku 52
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 51 movement=0
+call mattacku 51
+rng rnd(20)=4 @mattacku mhitu.c:810
+call hitmu 51 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1966
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 50 movement=0
+call mattacku 50
+rng rnd(20)=18 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 48 movement=0
+call mattacku 48
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 46 movement=0
+call mattacku 46
+rng rn2(30)=7 @summonmu mhitu.c:986
+rng rn2(10)=1 @summonmu mhitu.c:993
+rng rnd(20)=15 @mattacku mhitu.c:810
+call hitmu 46 aatyp=2 adtyp=29 damn=1 damd=4
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The werejackal bites!
+rng rn2(4)=3 @mhitm_ad_were uhitm.c:4279
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1962
+ret hitmu 1
+ret mattacku 0
+rng rn2(30)=6 @were_change were.c:41
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=65 @regen_hp allmain.c:662
+rng rn2(80)=28 @moveloop_core allmain.c:328
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(82)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=12
+mon 51 movement=12
+mon 50 movement=12
+mon 48 movement=12
+mon 46 movement=12
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 53
+rng rnd(20)=6 @mattacku mhitu.c:810
+call hitmu 53 aatyp=2 adtyp=0 damn=1 damd=4
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The coyote bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1961
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=0
+call mattacku 52
+rng rnd(20)=1 @mattacku mhitu.c:810
+call hitmu 52 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1960
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 51 movement=0
+call mattacku 51
+rng rnd(20)=18 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 50 movement=0
+call mattacku 50
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 48 movement=0
+call mattacku 48
+rng rnd(20)=6 @mattacku mhitu.c:810
+call hitmu 48 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+hero hp=1958
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 46 movement=0
+call mattacku 46
+rng rn2(30)=0 @summonmu mhitu.c:986
+msg The werejackal changes into a human.
+rng rn2(10)=3 @summonmu mhitu.c:993
+rng rnd(20)=9 @mattacku mhitu.c:916
+mon 46 mnum=262 species=262 weapon_check=1
+call hitmu 46 aatyp=254 adtyp=0 damn=2 damd=4
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg The werejackal hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1954
+ret hitmu 1
+ret mattacku 0
+rng rn2(50)=46 @were_change were.c:17
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=39 @regen_hp allmain.c:662
+rng rn2(80)=59 @moveloop_core allmain.c:328
+rng rn2(82)=36 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 52 movement=12
+mon 51 movement=12
+mon 50 movement=12
+mon 48 movement=12
+mon 46 movement=12
+hero moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 53
+rng rnd(20)=13 @mattacku mhitu.c:810
+call hitmu 53 aatyp=2 adtyp=0 damn=1 damd=4
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The coyote bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1951
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 52 movement=0
+call mattacku 52
+rng rnd(20)=18 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 51 movement=0
+call mattacku 51
+rng rnd(20)=2 @mattacku mhitu.c:810
+call hitmu 51 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+hero hp=1950
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 50 movement=0
+call mattacku 50
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg The jackal misses!
+ret mattacku 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 48 movement=0
+call mattacku 48
+rng rnd(20)=2 @mattacku mhitu.c:810
+call hitmu 48 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1949
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 46 movement=0
+call mattacku 46
+rng rn2(5)=1 @summonmu mhitu.c:983
+rng rn2(10)=3 @summonmu mhitu.c:993
+rng rnd(20)=18 @mattacku mhitu.c:916
+msg The werejackal misses!
+ret mattacku 0
+rng rn2(50)=42 @were_change were.c:17
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(80)=30 @moveloop_core allmain.c:328
+rng rn2(82)=29 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 52 movement=12
+mon 51 movement=12
+mon 50 movement=12
+mon 48 movement=12
+mon 46 movement=12
+hero moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 53
+rng rnd(20)=1 @mattacku mhitu.c:810
+call hitmu 53 aatyp=2 adtyp=0 damn=1 damd=4
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The coyote bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+hero hp=1948
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=0
+call mattacku 52
+rng rnd(20)=16 @mattacku mhitu.c:810
+msg The jackal just misses!
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 51 movement=0
+call mattacku 51
+rng rnd(20)=6 @mattacku mhitu.c:810
+call hitmu 51 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1947
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 50 movement=0
+call mattacku 50
+rng rnd(20)=12 @mattacku mhitu.c:810
+call hitmu 50 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+hero hp=1946
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 48 movement=0
+call mattacku 48
+rng rnd(20)=4 @mattacku mhitu.c:810
+call hitmu 48 aatyp=2 adtyp=0 damn=1 damd=2
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+hero hp=1945
+ret hitmu 1
+ret mattacku 0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 46 movement=0
+call mattacku 46
+rng rn2(5)=4 @summonmu mhitu.c:983
+rng rn2(10)=7 @summonmu mhitu.c:993
+rng rnd(20)=8 @mattacku mhitu.c:916
+call hitmu 46 aatyp=254 adtyp=0 damn=2 damd=4
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg The werejackal hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+hero hp=1939
+ret hitmu 1
+ret mattacku 0
+rng rn2(50)=25 @were_change were.c:17
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=41 @regen_hp allmain.c:662
+rng rn2(80)=54 @moveloop_core allmain.c:328
+rng rn2(82)=75 @moveloop_core allmain.c:360

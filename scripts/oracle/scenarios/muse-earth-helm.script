@@ -1,0 +1,15 @@
+; muse-earth-helm: a gnome reads a scroll of earth next to the hero, who wears a hard helmet
+@want ^call use_offensive
+@state
+@calls find_offensive use_offensive
+@cap 500
+@timeout 60
+@retry 40
+setup
+key W
+yn $
+probe
+log on
+repeat 10 keys ms
+log off
+probe

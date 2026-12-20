@@ -48,18 +48,25 @@ pub(super) fn accessible(tile: &Tile) -> bool {
 }
 
 impl SimulationWorld {
-    /// C `nh_timeout` for the hero's properties, after the afflictions'
-    /// part ([`Self::tick_timeouts`]) and before `run_timers`: the
-    /// strangling, levitation and sleep dialogues, then each property's
-    /// timeout runs down in C's order and one that runs out takes its case.
-    /// `moved` is C `u.umoved`.
+    /// C `nh_timeout` for the hero's properties, before `run_timers`: the
+    /// stoning, sliming, strangling, sickness, levitation and sleep
+    /// dialogues, then each property's timeout runs down in C's order and
+    /// one that runs out takes its case. `moved` is C `u.umoved`.
     // C: timeout.c nh_timeout
     pub(crate) fn nh_timeout_props(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
-        // not modelled: the luck timeout (tick_luck_decay), u.uinvulnerable,
-        // and the stoning, sliming, vomiting and sickness dialogues (the
-        // afflictions keep them; M7).
+        // not modelled: the luck timeout (tick_luck_decay), u.uinvulnerable.
+        if self.stoned_left() != 0 {
+            self.stoned_dialogue(events);
+        }
+        if self.slimed_left() != 0 {
+            self.slime_dialogue(events);
+        }
+        // not modelled: vomiting_dialogue (M7)
         if self.strangled() {
             self.choke_dialogue(events);
+        }
+        if self.uprop(Prop::Sick).intrinsic != 0 {
+            self.sickness_dialogue(events);
         }
         if self.uprop(Prop::Levitation).intrinsic & TIMEOUT != 0 {
             self.levitation_dialogue(events);
@@ -72,12 +79,7 @@ impl SimulationWorld {
         // spell's AC; S2 keeps uspellprot at 0), u.ugallop (M7), and
         // was_flying for the FLYING case (timed Flying is #wizintrinsic only).
         for p in Prop::ALL {
-            let h = self.uprop(p).intrinsic;
-            if h & TIMEOUT == 0 {
-                continue;
-            }
-            self.hero_props.get_mut(p).intrinsic = h - 1;
-            if (h - 1) & TIMEOUT == 0 {
+            if self.tick_prop_timeout(p) == Some(true) {
                 self.prop_timed_out(p, moved, events);
                 if self.ending.game.is_some() {
                     return;
@@ -86,10 +88,52 @@ impl SimulationWorld {
         }
     }
 
+    /// `nh_timeout`'s `--upp->intrinsic` of `p`: `None` when it has no
+    /// timeout, else whether it ran out. This engine keeps stoning, sliming,
+    /// stun, confusion, blindness and hallucination in `hero.afflictions`.
+    // C: timeout.c nh_timeout
+    fn tick_prop_timeout(&mut self, p: Prop) -> Option<bool> {
+        if matches!(p, Prop::Stoned | Prop::Slimed) {
+            let t = match p {
+                Prop::Stoned => self.stoned_left(),
+                _ => self.slimed_left(),
+            };
+            if t == 0 {
+                return None;
+            }
+            self.set_body_timer(p, t - 1);
+            return Some(t == 1);
+        }
+        let t = &mut self.hero.afflictions.transient;
+        let timer = match p {
+            Prop::Stunned => Some(&mut t.stunned),
+            Prop::Confusion => Some(&mut t.confused),
+            Prop::Blinded => Some(&mut t.blinded),
+            Prop::Halluc => Some(&mut t.hallucinating),
+            _ => None,
+        };
+        if let Some(t) = timer {
+            if *t == 0 {
+                return None;
+            }
+            *t -= 1;
+            return Some(*t == 0);
+        }
+        let h = self.uprop(p).intrinsic;
+        if h & TIMEOUT == 0 {
+            return None;
+        }
+        self.hero_props.get_mut(p).intrinsic = h - 1;
+        Some((h - 1) & TIMEOUT == 0)
+    }
+
     /// The case of `nh_timeout`'s switch for `p`, whose timeout just ran out.
     // C: timeout.c nh_timeout
     fn prop_timed_out(&mut self, p: Prop, moved: bool, events: &mut Vec<GameEvent>) {
         match p {
+            Prop::Confusion | Prop::Stunned | Prop::Blinded | Prop::Halluc => {
+                self.sense_timed_out(p, events);
+            }
             Prop::Fast => {
                 if !self.very_fast() {
                     say(
@@ -112,12 +156,52 @@ impl SimulationWorld {
             }
             Prop::Strangled => self.strangled_timed_out(events),
             Prop::Fumbling => self.fumbling_timed_out(moved, events),
-            // not modelled: STONED, SLIMED, VOMITING, SICK, CONFUSION, STUNNED,
-            // BLINDED and HALLUC (the afflictions keep those timers; M7), DEAF,
-            // INVIS, WOUNDED_LEGS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
+            Prop::Stoned => self.stoned_timed_out(events),
+            Prop::Slimed => self.slimed_to_death(events),
+            Prop::Sick => self.sick_timed_out(events),
+            Prop::WoundedLegs => {
+                self.heal_legs(0, events);
+                self.stop_occupation(events);
+            }
+            // not modelled: VOMITING, DEAF,
+            // INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
             // WWALKING, DISPLACED, WARN_OF_MON, PASSES_WALLS, MAGICAL_BREATHING,
             // DETECT_MONSTERS, GLIB and PROT_FROM_SHAPE_CHANGERS (M4-M7).
             _ => {}
+        }
+    }
+
+    /// `nh_timeout`'s CONFUSION, STUNNED, BLINDED and HALLUC: the timer is
+    /// set back to 1 so that `make_*(0L, TRUE)` says its line, and the
+    /// occupation stops when the state is gone.
+    // C: timeout.c nh_timeout
+    fn sense_timed_out(&mut self, p: Prop, events: &mut Vec<GameEvent>) {
+        let stop = match p {
+            Prop::Confusion => {
+                // So make_confused works properly
+                self.hero.afflictions.transient.confused = 1;
+                self.make_confused(0, true, events);
+                self.hero.afflictions.transient.confused == 0
+            }
+            Prop::Stunned => {
+                self.hero.afflictions.transient.stunned = 1;
+                self.make_stunned(0, true, events);
+                self.hero.afflictions.transient.stunned == 0
+            }
+            Prop::Blinded => {
+                let was_blind = self.blind();
+                self.hero.afflictions.transient.blinded = 1;
+                self.make_blinded(0, true, events);
+                was_blind && !self.blind()
+            }
+            _ => {
+                self.hero.afflictions.transient.hallucinating = 1;
+                self.make_hallucinated(0, true, events);
+                !self.hallucination()
+            }
+        };
+        if stop {
+            self.stop_occupation(events);
         }
     }
 
@@ -226,7 +310,7 @@ impl SimulationWorld {
 
     /// C `inv_weight()`: the pack's weight less the carrying capacity.
     // C: hack.c inv_weight
-    fn inv_weight(&self) -> i64 {
+    pub(crate) fn inv_weight(&self) -> i64 {
         i64::from(self.hero_carried_weight()) - i64::from(self.hero_weight_capacity())
     }
 

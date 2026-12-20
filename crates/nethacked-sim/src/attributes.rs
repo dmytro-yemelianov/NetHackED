@@ -49,7 +49,7 @@ impl Attr {
 /// C `STR18(100)`: 18/**.
 const STR18_100: i32 = 118;
 /// C `STR19(25)`: the encoded strength cap.
-const STR19_25: i32 = 125;
+pub(crate) const STR19_25: i32 = 125;
 
 /// C `botl.c get_strength_str` for Str, the plain number for the others:
 /// "18/50", "18/**", "25".
@@ -286,19 +286,17 @@ impl SimulationWorld {
             form.hp = form.hp.min(form.max_hp);
             (p.max_hp, p.hp) = (form.max_hp as u32, form.hp.max(0) as u32);
         } else if !waspolyd {
-            let uhpmin = p.level.max(1);
-            if p.max_hp > uhpmin {
-                p.max_hp = p.max_hp.saturating_sub(dmg as u32).max(uhpmin);
-                p.hp = p.hp.min(p.max_hp);
-                let h = &mut self.hero;
-                (h.base_hp, h.base_max_hp) = (p.hp as i32, p.max_hp as i32);
+            let (uhpmin, uhpmax) = (p.level.max(1) as i32, p.max_hp as i32);
+            if uhpmax > uhpmin {
+                // C setuhpmax: it keeps u.uhppeak
+                self.setuhpmax((uhpmax - dmg).max(uhpmin), false);
             }
         }
     }
 
     /// C `restore_attrib`: count down each temporary change (`ATIME`) and
-    /// step `ATEMP` back toward its resting value (-1 for Str while Weak,
-    /// else 0; wounded legs are not modelled). Not called each turn (C does
+    /// step `ATEMP` back toward its resting value (-1 for Str while Weak
+    /// and for Dex on wounded legs, else 0). Not called each turn (C does
     /// not either).
     // C: attrib.c restore_attrib
     pub fn restore_attrib(&mut self) -> Vec<GameEvent> {
@@ -306,7 +304,8 @@ impl SimulationWorld {
         let mut changed = false;
         for i in 0..6 {
             let weak = i == Attr::Str.index() && self.hero_is_weak();
-            let equilibrium = if weak { -1 } else { 0 };
+            let lame = i == Attr::Dex.index() && self.wounded_legs();
+            let equilibrium = if weak || lame { -1 } else { 0 };
             let p = &mut self.progress;
             if p.atemp[i] != equilibrium && p.atime[i] != 0 {
                 p.atime[i] -= 1;

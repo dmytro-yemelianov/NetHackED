@@ -33,7 +33,8 @@ impl Stuck {
         self.0 += 1;
         if self.0 >= FREE_COMMANDS {
             self.0 = 0;
-            events.extend(step(world, ActionAst::Wait));
+            // `m .`: a rest next to a monster is forced (cmd_safety_prevention)
+            events.extend(world.step_menu_requested(ActionAst::Wait));
         } else if world.loaded_too_much() {
             events.extend(step(world, heaviest(world)));
         }

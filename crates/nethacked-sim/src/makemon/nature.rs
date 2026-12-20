@@ -19,7 +19,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// Whether it is peaceful, then the case of its class: a mimic's
     /// disguise, a hiding place, a sleeper, an old grudge (makemon.c:1299-1347).
-    // not modelled: `new_light_source` of a glowing one (sight asks `emits_light`, S1)
+    // not modelled: `new_light_source` of a glowing one (sight asks `emits_light`; light sources are M6's)
     // C: makemon.c makemon
     pub(super) fn settle_in(
         &mut self,
@@ -71,8 +71,6 @@ impl SimulationWorld {
 
     /// A shapeshifter takes a shape; a ghost gets a name; some have an object
     /// of their own (makemon.c:1348-1389). One that changed has no pack.
-    // not modelled: the number of Wizards (M7), and the book of the first one
-    // on the Plane of Earth (M6)
     // C: makemon.c makemon
     pub(super) fn shape_and_name(
         &mut self,
@@ -99,6 +97,12 @@ impl SimulationWorld {
             }
         } else if def.id == Some(M::WIZARD_OF_YENDOR) {
             self.arena.actors[mon].mon.iswiz = true;
+            self.attack.no_of_wizards += 1; // makemon.c:1371
+            let earth = self.current_branch == nethacked_types::BranchId::AstralPlane;
+            // C Is_earthlevel: the endgame's level 5 (dungeon.lua "earth")
+            if self.attack.no_of_wizards == 1 && earth && self.depth == 5 {
+                mitem = Some(K::SPE_DIG);
+            }
         } else if def.id == Some(M::GHOST) && !birth.mmflags.contains(MmFlags::NONAME) {
             let name = self.rndghostname();
             self.christen_monst(mon, &name);
@@ -144,7 +148,6 @@ impl SimulationWorld {
     /// The last changes of its attitude, and what killing it means for the
     /// hero (makemon.c:1403-1429): a prince to be bribed, a raven and its
     /// beak, a cleric or an Angel who is some god's minion.
-    // not modelled: a long worm's tail, whose length C draws here (M5b)
     // C: makemon.c makemon
     pub(super) fn change_of_heart(&mut self, birth: &Birth, def: &MonsterDef) {
         let mon = birth.mon;
@@ -162,36 +165,63 @@ impl SimulationWorld {
         if def.id == Some(M::RAVEN) && beak {
             self.arena.actors[mon].is_peaceful = true;
         }
-        if def.id == Some(M::LONG_WORM) && !birth.mmflags.contains(MmFlags::NOTAIL) {
-            self.rn2(5);
+        let allowtail = !birth.mmflags.contains(MmFlags::NOTAIL);
+        if def.id == Some(M::LONG_WORM) && self.new_worm_tail(mon, allowtail) {
+            let at = self.arena.actors[mon].coord;
+            (self.count_wsegs(mon) != 0).then(|| self.place_worm_tail_randomly(mon, at));
         }
         let minion = match def.id {
             Some(M::ALIGNED_CLERIC | M::HIGH_CLERIC) => !epri && !emin,
             Some(M::ANGEL) => !emin && self.rn2(3) == 0,
             _ => false,
         };
-        let min_align = minion.then(|| self.newemin(birth));
-        self.set_malign_as(mon, min_align);
+        if minion {
+            self.random_minion(birth);
+        }
+        self.set_malign(mon); // having finished peaceful changes
     }
 
-    /// The minion of a random god, true to it or a renegade: its god's
-    /// alignment. Peaceful to a hero of the same god unless a renegade.
-    // not modelled: C `emin`, which keeps the god and the renegade (M5b, M5c)
+    /// The minion of a random god, true to it or a renegade (makemon.c:
+    /// 1417-1427). Peaceful to a hero of the same god unless a renegade.
     // C: makemon.c makemon
-    fn newemin(&mut self, birth: &Birth) -> i8 {
-        let min_align = self.rn2(3) as i32 - 1; // no A_NONE
+    fn random_minion(&mut self, birth: &Birth) {
+        self.newemin(birth.mon);
+        let min_align = self.rn2(3) as i8 - 1; // no A_NONE
         let renegade = birth.mmflags.contains(MmFlags::ANGRY) || self.rn2(3) == 0;
-        let coaligned = min_align == alignment_type(self.hero_alignment());
+        let coaligned = i32::from(min_align) == alignment_type(self.hero_alignment());
         let m = &mut self.arena.actors[birth.mon];
-        m.mon.isminion = true;
+        m.mon.isminion = true; // make priest be a roamer
+        if let Some(e) = m.mon.emin.as_mut() {
+            (e.min_align, e.renegade) = (min_align, renegade);
+        }
         m.is_peaceful = coaligned != renegade;
-        min_align as i8
     }
 
-    /// C `set_malign(mon)`: what killing it is worth to the hero's alignment.
+    /// C `newemin(mtmp)`: a minion's record, of the god of alignment 0 and
+    /// no renegade until its maker says, which keeps the monster's own
+    /// number (`parentmid`).
+    // not modelled: mextra, whose emin is MonState.emin here
+    // C: minion.c newemin
+    pub(crate) fn newemin(&mut self, mon: ActorId) {
+        let m = &mut self.arena.actors[mon].mon;
+        if m.emin.is_none() {
+            let parentmid = m.m_id;
+            m.emin = Some(nethacked_arena::Emin {
+                parentmid,
+                ..Default::default()
+            });
+        }
+    }
+
+    /// C `set_malign(mon)`: what killing it is worth to the hero's alignment;
+    /// a minion's god's alignment counts, not its species'.
+    // not modelled: the shrine of a priest (EPRI shralign), which the
+    // callers pass to set_malign_as (M5c)
     // C: makemon.c set_malign
     pub(crate) fn set_malign(&mut self, mon: ActorId) {
-        self.set_malign_as(mon, None);
+        let m = &self.arena.actors[mon].mon;
+        let own = m.emin.as_ref().filter(|_| m.isminion).map(|e| e.min_align);
+        self.set_malign_as(mon, own);
     }
 
     /// [`Self::set_malign`] of a priest or a minion of the god `own`.
@@ -220,7 +250,7 @@ impl SimulationWorld {
 
     /// C `u_wield_art(art)`: the hero wields this artifact.
     // C: artifact.c is_art
-    fn u_wield_art(&self, art: &str) -> bool {
+    pub(crate) fn u_wield_art(&self, art: &str) -> bool {
         let uwep = self.uwep().and_then(|id| self.arena.items.get(id));
         uwep.is_some_and(|it| it.artifact_id.as_deref() == Some(art))
     }

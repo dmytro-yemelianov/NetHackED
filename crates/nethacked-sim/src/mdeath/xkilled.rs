@@ -16,8 +16,8 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Alignment, Coord, ItemClass};
 
 use crate::events::GameEvent;
-use crate::mdeath::Dying;
 use crate::mkobj::species::Mndx;
+use crate::monmove::aggress::zombie_form;
 use crate::world::{say, SimulationWorld};
 
 /// C `XKILL_GIVEMSG` (hack.h:1368): `xkilled` says "You kill it!".
@@ -74,12 +74,18 @@ impl SimulationWorld {
         if let (true, false, Some(edog)) = (m.is_tame, m.mon.isminion, m.mon.edog.as_mut()) {
             edog.killed_by_u = true;
         }
-        // not modelled: the missile kept by a killed engulfer (M5b); stoning
-        // (monstone, M5b)
+        self.engulfer_keeps_missile(mon, wasinside, events);
         // gd.disintegested: alternate vamp_rise mesg needed if true
-        let vamp_rise_msg = self.mondead_as(mon, Dying::nothing_left(nocorpse), events);
+        // dispose of monster and make cadaver
+        let vamp_rise_msg = if self.attack.stoned {
+            self.monstone(mon, events);
+            false // monstone's vamp_stone: only vamprises sets it (mon.c:2945)
+        } else {
+            self.mondead_as(mon, self.dying(nocorpse), events)
+        };
         if self.arena.actors[mon].hp > 0 {
             // monster lifesaved; the visible lifesaving's lines are its own
+            self.attack.stoned = false;
             if !self.cansee(at) && !vamp_rise_msg {
                 say(events, Messages::maybe_not(self.locale));
             }
@@ -89,22 +95,66 @@ impl SimulationWorld {
             say(events, Messages::sad_feeling(self.locale));
         }
         let mndx = self.monsndx(mon); // note: mondead can change mtmp->data
-                                      // not modelled: LEVEL_SPECIFIC_NOCORPSE (M6); the mail daemon's scroll
-        if !nocorpse && (self.accessible(at) || self.is_pool(at)) {
-            self.death_gift(mon, mndx, at, events);
-            // corpse--none if hero was inside the monster
-            if !wasinside && self.corpse_chance(mon, events) {
-                // not modelled: zombify (M7) and the buried corpse (M6)
-                self.make_corpse(mon);
-            }
+        if std::mem::take(&mut self.attack.stoned) {
+            // goto cleanup
+        } else if !nocorpse {
+            self.xkilled_leaves(mon, (mndx, at), wasinside, events);
         }
-        // not modelled: spoteffects of a hero inside it (M5b)
+        // not modelled: spoteffects of a hero inside it (M6)
         let rec = self.arena.actors[mon].clone();
         self.punish_the_kill(&rec, mndx, events);
         let nk = mndx.and_then(|m| self.ruleset.monsters[m].id);
         let nk = nk.map_or(0, |id| self.ending.died.get(&id).copied().unwrap_or(0));
         self.award_kill_experience(&rec, u32::from(nk), events);
         self.kill_alignment(&rec, events);
+    }
+
+    /// The missile that killed the engulfer the hero is inside goes with its
+    /// belongings, unless a potion breaks or it returns to her (C
+    /// `gt.thrownobj`; the throw sets it only when it does not return).
+    // C: mon.c xkilled
+    fn engulfer_keeps_missile(
+        &mut self,
+        mon: ActorId,
+        wasinside: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        // not modelled: the heavy iron ball (M7)
+        let Some(obj) = self.attack.thrownobj.filter(|_| wasinside) else {
+            return;
+        };
+        if self.arena.items[obj].class != ItemClass::Potion {
+            self.mpickobj(mon, obj, events);
+            self.attack.thrownobj = None; // let throwing code know
+        }
+    }
+
+    /// C `xkilled`'s drops where `mon` died: the treasure, and its corpse
+    /// unless the hero was inside it.
+    // not modelled: LEVEL_SPECIFIC_NOCORPSE (M6); the mail daemon's scroll
+    // C: part of mon.c xkilled
+    fn xkilled_leaves(
+        &mut self,
+        mon: ActorId,
+        (mndx, at): (Option<Mndx>, Coord),
+        wasinside: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.accessible(at) || self.is_pool(at) {
+            self.death_gift(mon, mndx, at, events);
+            // corpse--none if hero was inside the monster
+            if !wasinside && self.corpse_chance(mon, None, false, events) {
+                let zombie = mndx.and_then(|m| zombie_form(&self.ruleset.monsters[m]));
+                self.attack.zombify = self.attack.thrownobj.is_none()
+                    && !self.attack.stoned
+                    && self.uwep().is_none()
+                    && self.zombie_maker(self.player_id)
+                    && zombie.is_some();
+                // not modelled: the buried corpse (M6)
+                self.make_corpse(mon, events);
+                self.attack.zombify = false;
+            }
+        }
     }
 
     /// C `xkilled`'s "illogical but traditional treasure drop": one kill in
@@ -226,11 +276,14 @@ impl SimulationWorld {
             }
         } else if mon.is_tame {
             self.adjalign_by(-15, lim); // bad!!
+            let dreams = self.unaware();
             let line = match self.hallucination() {
-                false => Messages::distant_thunder(self.locale),
-                true => Messages::studio_audience(self.locale),
+                false => Messages::distant_thunder(dreams, self.locale),
+                true => Messages::studio_audience(dreams, self.locale),
             };
-            say(events, line);
+            if self.you_hear().is_some() {
+                say(events, &line);
+            }
             // not modelled: the livelog of a murdered pet
         } else if mon.is_peaceful {
             self.adjalign_by(-5, lim);

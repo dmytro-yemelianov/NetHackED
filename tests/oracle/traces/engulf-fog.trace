@@ -1,0 +1,1671 @@
+# scenario: engulf-fog
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 12
+# Co: 15
+# In: 9
+# Wi: 10
+# Ch: 9
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: engulf-fog.lua
+# debug_flags: mongen=on hunger=off
+# seed: 612003934
+# now: 1797163200
+# end-St: 18/02
+# end-Dx: 12
+# end-Co: 15
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 9
+# end-hp: 1973
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 201
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:100 100:98 146:148 147:149 148:147 149:146 159:161 161:159 166:170 167:169 168:171 169:166 170:168 171:167 173:189 174:179 175:178 176:182 177:184 178:181 179:177 180:175 181:186 182:185 183:200 184:192 185:196 186:188 187:173 188:174 189:191 190:187 191:195 192:194 193:183 194:199 195:197 196:176 197:193 198:180 199:190 200:198 201:207 202:204 203:205 204:210 205:211 206:209 207:203 209:206 210:201 211:202 297:315 298:312 299:314 300:321 301:304 302:319 303:307 304:313 305:303 306:318 307:311 308:301 309:298 310:306 311:308 312:320 313:297 314:300 315:309 316:299 317:316 318:310 319:317 320:305 321:302 323:353 324:351 325:350 326:348 327:329 328:354 329:357 330:342 331:334 332:343 333:328 334:338 335:345 336:361 337:332 338:335 339:337 340:352 341:339 342:333 343:331 344:362 345:336 346:324 347:346 348:341 349:325 350:327 351:340 352:363 353:330 354:355 355:347 356:359 357:360 358:344 359:349 360:356 361:326 362:358 363:323 366:391 367:385 368:401 369:387 370:403 371:392 372:369 374:405 375:406 376:375 377:383 378:404 379:397 380:377 381:384 382:366 383:371 384:395 385:390 386:402 387:388 388:386 389:379 390:367 391:376 392:398 393:399 394:382 395:400 396:374 397:381 398:368 399:389 400:396 401:370 402:372 403:393 404:394 405:380 406:378 410:420 411:417 412:433 413:425 414:431 415:410 416:418 417:436 418:423 419:432 420:426 421:419 422:414 423:412 424:428 425:411 426:429 427:424 428:422 429:427 430:437 431:416 432:415 433:435 435:413 436:430 437:421 446:443 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{3}0100{15}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 9,5 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 62 mnum=106 species=106 cham=-1 x=9 y=5 mux=0 muy=0 mhp=13 mhpmax=13 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=63 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=5 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":57,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":59,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":60,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":61,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 106 born=1 died=0 flags=16
+cmd key m
+cmd key .
+rng rn2(3)=1 @create_gas_cloud region.c:1303
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=45 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=6 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=15 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=22 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=40 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=42 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=0 @distfleeck monmove.c:538
+sq 9 5 region={"gas":0,"glyph":4024,"ttl":22}
+mon 62 mux=8 muy=5
+hero moves=9 umovement=0 mon_moving=1 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+rng rnd(20)=7 @mattacku mhitu.c:852
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=4 @gulpmu mhitu.c:1296
+msg The fog cloud engulfs you!
+rng rnd(7)=4 @gulpmu mhitu.c:1396
+msg You are laden with moisture and can barely breathe!
+mon 62 x=8
+hero hp=1996 uswallow=1 ustuck=62 uswldtim=3
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(76)=27 @moveloop_core allmain.c:360
+rng rn2(31)=16 @moveloop_core allmain.c:415
+cmd key m
+cmd key .
+rng rn2(3)=1 @create_gas_cloud region.c:1303
+msg You are enveloped in a cloud of steam!
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(76)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=10 @regen_hp allmain.c:662
+rng rn2(76)=1 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=17 @regen_hp allmain.c:662
+rng rn2(76)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=51 @regen_hp allmain.c:662
+rng rn2(76)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(76)=19 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(76)=37 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(76)=31 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(76)=0 @moveloop_core allmain.c:360
+rng rnd(3)=1 @moveloop_core allmain.c:361
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(76)=32 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(76)=48 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(76)=11 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=13 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=69 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=34 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=49 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=27 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=69 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=39 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(76)=34 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=32 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=1 @distfleeck monmove.c:538
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":24}
+sq 9 5 region={"gas":0,"glyph":4024,"ttl":20}
+hero hp=2000 moves=31 track={"cnt":30,"pnt":30,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=3 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1997 uswldtim=2
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(76)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(76)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=0 @distfleeck monmove.c:538
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":22}
+sq 9 5 region={"gas":0,"glyph":4024,"ttl":23}
+hero moves=33 track={"cnt":32,"pnt":32,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=3 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1994 uswldtim=1
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(76)=68 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(76)=39 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(76)=45 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(76)=61 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(76)=46 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(76)=30 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=15 @regen_hp allmain.c:662
+rng rn2(76)=17 @moveloop_core allmain.c:360
+rng rn2(31)=17 @moveloop_core allmain.c:415
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(76)=22 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(76)=73 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(76)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(76)=75 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(76)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(76)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":23}
+sq 9 5 region={"gas":0,"glyph":4024,"ttl":24}
+hero hp=1996 moves=47 track={"cnt":46,"pnt":46,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=2 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+msg You get expelled!
+hero hp=1994 uswldtim=0
+call expels 62 mdat=106 message=0
+rng rnd(2)=2 @unstuck mon.c:3465
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=3 @collect_coords teleport.c:700
+rng rn2(15)=7 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=9 @collect_coords teleport.c:700
+rng rn2(12)=6 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=17 @collect_coords teleport.c:700
+rng rn2(23)=21 @collect_coords teleport.c:700
+rng rn2(22)=3 @collect_coords teleport.c:700
+rng rn2(21)=5 @collect_coords teleport.c:700
+rng rn2(20)=4 @collect_coords teleport.c:700
+rng rn2(19)=12 @collect_coords teleport.c:700
+rng rn2(18)=3 @collect_coords teleport.c:700
+rng rn2(17)=13 @collect_coords teleport.c:700
+rng rn2(16)=4 @collect_coords teleport.c:700
+rng rn2(15)=3 @collect_coords teleport.c:700
+rng rn2(14)=5 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=11 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=5 @collect_coords teleport.c:700
+rng rn2(9)=2 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+mon 62 x=9 y=4 mspec_used=2
+hero uswallow=0 ustuck=0
+ret expels -
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(3)=0 @create_gas_cloud region.c:1303
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=67 @regen_hp allmain.c:662
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:662
+rng rn2(19)=12 @exercise attrib.c:509
+rng rn2(76)=75 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(76)=51 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(76)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(76)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=4 @distfleeck monmove.c:538
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":23}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":16}
+sq 9 5 region={"gas":0,"glyph":4024,"ttl":17}
+mon 62 mspec_used=0
+hero hp=1995 moves=54 track={"cnt":53,"pnt":53,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+rng rnd(20)=1 @mattacku mhitu.c:852
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=6 @gulpmu mhitu.c:1296
+msg The fog cloud engulfs you!
+rng rnd(7)=6 @gulpmu mhitu.c:1396
+msg You are laden with moisture and can barely breathe!
+mon 62 x=8 y=5
+hero hp=1989 uswallow=1 ustuck=62 uswldtim=5
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(76)=23 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(76)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(76)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(76)=30 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=0 @distfleeck monmove.c:538
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":11}
+sq 9 5 region={"gas":0,"glyph":4024,"ttl":12}
+hero hp=1991 moves=59 track={"cnt":58,"pnt":58,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=1 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1990 uswldtim=4
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=47 @regen_hp allmain.c:662
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(76)=73 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(76)=46 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":21}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":9}
+sq 9 5 region={"gas":0,"glyph":4024,"ttl":10}
+hero hp=1991 moves=61 track={"cnt":60,"pnt":60,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=6 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1985 uswldtim=3
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(76)=1 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(76)=46 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(76)=10 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(76)=56 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=55 @regen_hp allmain.c:662
+rng rn2(76)=21 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(76)=61 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(76)=21 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(76)=24 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=2 @distfleeck monmove.c:538
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":22}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":0}
+sq 9 5 region={"gas":0,"glyph":4024,"ttl":1}
+hero moves=70 track={"cnt":69,"pnt":69,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=4 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1981 uswldtim=2
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(76)=73 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(3)=0 @create_gas_cloud region.c:1303
+msg You are enveloped in a cloud of steam!
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=14 @regen_hp allmain.c:662
+rng rn2(76)=27 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(76)=3 @moveloop_core allmain.c:360
+rng rn2(31)=30 @moveloop_core allmain.c:415
+cmd key m
+cmd key .
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=57 @regen_hp allmain.c:662
+rng rn2(76)=29 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(76)=40 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(76)=60 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(76)=46 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=1 @distfleeck monmove.c:538
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":20}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":23}
+sq 9 5 region={}
+hero hp=1985 moves=77 track={"cnt":76,"pnt":76,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=6 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1979 uswldtim=1
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(76)=3 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=0 @distfleeck monmove.c:538
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":24}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":22}
+hero moves=78 track={"cnt":77,"pnt":77,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=1 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+msg You get expelled!
+hero hp=1978 uswldtim=0
+call expels 62 mdat=106 message=0
+rng rnd(2)=1 @unstuck mon.c:3465
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=9 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=12 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=7 @collect_coords teleport.c:700
+rng rn2(23)=3 @collect_coords teleport.c:700
+rng rn2(22)=3 @collect_coords teleport.c:700
+rng rn2(21)=0 @collect_coords teleport.c:700
+rng rn2(20)=10 @collect_coords teleport.c:700
+rng rn2(19)=18 @collect_coords teleport.c:700
+rng rn2(18)=13 @collect_coords teleport.c:700
+rng rn2(17)=6 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=13 @collect_coords teleport.c:700
+rng rn2(14)=11 @collect_coords teleport.c:700
+rng rn2(13)=10 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=5 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+mon 62 x=7 mspec_used=1
+hero uswallow=0 ustuck=0
+ret expels -
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(76)=75 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(3)=1 @create_gas_cloud region.c:1303
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=57 @regen_hp allmain.c:662
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(76)=6 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=31 @regen_hp allmain.c:662
+rng rn2(76)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=0 @distfleeck monmove.c:538
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":21}
+sq 7 5 region={"gas":0,"glyph":4024,"ttl":13}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":19}
+mon 62 mspec_used=0
+hero moves=81 track={"cnt":80,"pnt":80,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+rng rnd(20)=19 @mattacku mhitu.c:852
+msg The fog cloud misses!
+ret mattacku 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=51 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=23 @regen_hp allmain.c:662
+rng rn2(76)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":19}
+sq 7 5 region={"gas":0,"glyph":4024,"ttl":21}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":17}
+hero moves=83 track={"cnt":82,"pnt":82,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+rng rnd(20)=18 @mattacku mhitu.c:852
+msg The fog cloud just misses!
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(76)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(76)=18 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(76)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":16}
+sq 7 5 region={"gas":0,"glyph":4024,"ttl":23}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":14}
+hero moves=86 track={"cnt":85,"pnt":85,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+rng rnd(20)=6 @mattacku mhitu.c:852
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=5 @gulpmu mhitu.c:1296
+msg The fog cloud engulfs you!
+rng rnd(7)=6 @gulpmu mhitu.c:1396
+msg You are laden with moisture and can barely breathe!
+mon 62 x=8
+hero hp=1973 uswallow=1 ustuck=62 uswldtim=5
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=17 @regen_hp allmain.c:662
+rng rn2(76)=29 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(76)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=44 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:662
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(76)=48 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=47 @regen_hp allmain.c:662
+rng rn2(76)=30 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(76)=33 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(76)=49 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=4 @distfleeck monmove.c:538
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":9}
+sq 7 5 region={"gas":0,"glyph":4024,"ttl":21}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":7}
+hero hp=1974 moves=93 track={"cnt":92,"pnt":92,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=2 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1972 uswldtim=4
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=56 @regen_hp allmain.c:662
+rng rn2(76)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=39 @regen_hp allmain.c:662
+rng rn2(76)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(76)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(76)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(76)=6 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=55 @regen_hp allmain.c:662
+rng rn2(76)=0 @moveloop_core allmain.c:360
+rng rnd(3)=3 @moveloop_core allmain.c:361
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(76)=6 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=78 @regen_hp allmain.c:662
+rng rn2(76)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(3)=2 @create_gas_cloud region.c:1303
+msg You are enveloped in a cloud of steam!
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(76)=47 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(76)=74 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(76)=0 @moveloop_core allmain.c:360
+rng rnd(3)=2 @moveloop_core allmain.c:361
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(76)=65 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(76)=63 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(76)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(76)=74 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=43 @regen_hp allmain.c:662
+rng rn2(76)=54 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(76)=31 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=68 @regen_hp allmain.c:662
+rng rn2(76)=68 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(76)=37 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(76)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(76)=40 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(76)=64 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(76)=21 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(76)=62 @moveloop_core allmain.c:360
+rng rn2(31)=28 @moveloop_core allmain.c:415
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(76)=49 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:662
+rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(76)=26 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(76)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(76)=33 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=83 @regen_hp allmain.c:662
+rng rn2(76)=71 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=23 @regen_hp allmain.c:662
+rng rn2(76)=47 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(76)=4 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(76)=31 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=17 @regen_hp allmain.c:662
+rng rn2(76)=33 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(76)=24 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(76)=22 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(19)=0 @exercise attrib.c:509
+rng rn2(76)=44 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(76)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(76)=46 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:662
+rng rn2(76)=34 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(76)=25 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=89 @regen_hp allmain.c:662
+rng rn2(76)=27 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=27 @regen_hp allmain.c:662
+rng rn2(76)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=78 @regen_hp allmain.c:662
+rng rn2(76)=40 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=51 @regen_hp allmain.c:662
+rng rn2(76)=6 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=78 @regen_hp allmain.c:662
+rng rn2(76)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(76)=39 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=69 @regen_hp allmain.c:662
+rng rn2(76)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=66 @regen_hp allmain.c:662
+rng rn2(76)=19 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(76)=14 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(76)=34 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(76)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(76)=28 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(76)=4 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(19)=0 @exercise attrib.c:509
+rng rn2(76)=58 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(76)=18 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(76)=11 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=67 @regen_hp allmain.c:662
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(76)=56 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(76)=37 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(76)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=83 @regen_hp allmain.c:662
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(76)=19 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(76)=11 @moveloop_core allmain.c:360
+rng rn2(31)=8 @moveloop_core allmain.c:415
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(76)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(76)=57 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(76)=23 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(76)=27 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(76)=36 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(76)=12 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=1 @distfleeck monmove.c:538
+sq 9 4 region={}
+sq 7 5 region={"gas":0,"glyph":4024,"ttl":20}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":23}
+hero hp=1982 moves=169 track={"cnt":100,"pnt":68,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=4 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1978 uswldtim=3
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(76)=14 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=81 @regen_hp allmain.c:662
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(76)=20 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(76)=25 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(76)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 7 5 region={"gas":0,"glyph":4024,"ttl":24}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":22}
+hero hp=1979 moves=175 track={"cnt":100,"pnt":74,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=3 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1976 uswldtim=2
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(76)=32 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(76)=12 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(76)=39 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(76)=46 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=57 @regen_hp allmain.c:662
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(76)=26 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(76)=36 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(76)=30 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(76)=69 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(76)=75 @moveloop_core allmain.c:360
+rng rn2(31)=1 @moveloop_core allmain.c:415
+cmd key m
+cmd key .
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(76)=12 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=87 @regen_hp allmain.c:662
+rng rn2(76)=56 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(76)=34 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 7 5 region={"gas":0,"glyph":4024,"ttl":22}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":20}
+hero hp=1977 moves=187 track={"cnt":100,"pnt":86,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=6 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+hero hp=1971 uswldtim=1
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:662
+rng rn2(76)=44 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(76)=3 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(76)=1 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=39 @regen_hp allmain.c:662
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(76)=36 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=27 @regen_hp allmain.c:662
+rng rn2(76)=66 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(76)=60 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=9 @regen_hp allmain.c:662
+rng rn2(76)=73 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(76)=28 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 7 5 region={"gas":0,"glyph":4024,"ttl":23}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":21}
+hero hp=1975 moves=196 track={"cnt":100,"pnt":95,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+call gulpmu 62 aatyp=11 adtyp=0 damn=1 damd=6
+rng d(1,6)=3 @gulpmu mhitu.c:1296
+msg You are laden with moisture and can barely breathe!
+msg You get expelled!
+hero hp=1972 uswldtim=0
+call expels 62 mdat=106 message=0
+rng rnd(2)=2 @unstuck mon.c:3465
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=11 @collect_coords teleport.c:700
+rng rn2(15)=4 @collect_coords teleport.c:700
+rng rn2(14)=4 @collect_coords teleport.c:700
+rng rn2(13)=7 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=5 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=11 @collect_coords teleport.c:700
+rng rn2(23)=6 @collect_coords teleport.c:700
+rng rn2(22)=4 @collect_coords teleport.c:700
+rng rn2(21)=10 @collect_coords teleport.c:700
+rng rn2(20)=15 @collect_coords teleport.c:700
+rng rn2(19)=10 @collect_coords teleport.c:700
+rng rn2(18)=16 @collect_coords teleport.c:700
+rng rn2(17)=6 @collect_coords teleport.c:700
+rng rn2(16)=15 @collect_coords teleport.c:700
+rng rn2(15)=11 @collect_coords teleport.c:700
+rng rn2(14)=7 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+mon 62 y=4 mspec_used=2
+hero uswallow=0 ustuck=0
+ret expels -
+ret gulpmu 1
+ret mattacku 0
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(76)=3 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(3)=2 @create_gas_cloud region.c:1303
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=92 @regen_hp allmain.c:662
+rng rn2(76)=33 @moveloop_core allmain.c:360
+cmd key m
+cmd key .
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 8 4 region={"gas":0,"glyph":4024,"ttl":14}
+sq 7 5 region={"gas":0,"glyph":4024,"ttl":20}
+sq 8 5 region={"gas":0,"glyph":4024,"ttl":18}
+mon 62 mspec_used=0
+hero moves=199 track={"cnt":100,"pnt":98,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call mattacku 62
+rng rnd(20)=18 @mattacku mhitu.c:852
+msg The fog cloud just misses!
+ret mattacku 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(76)=71 @moveloop_core allmain.c:360
+rng rn2(31)=0 @moveloop_core allmain.c:415
+cmd key m
+cmd key .
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(76)=31 @moveloop_core allmain.c:360

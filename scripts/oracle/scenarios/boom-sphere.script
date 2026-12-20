@@ -1,0 +1,12 @@
+; boom-sphere: a flaming sphere explodes at the hero
+@want ^call mattacku
+@state
+@calls mattacku explode erode_obj destroy_items
+@cap 300
+@timeout 60
+setup
+probe
+log on
+repeat 6 keys ms
+log off
+probe

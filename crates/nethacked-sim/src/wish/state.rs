@@ -11,6 +11,7 @@ use nethacked_types::{Buc, ItemClass};
 use super::make::Making;
 use super::TinContents;
 use crate::mkobj::species::{Mndx, TinForce};
+use crate::were::counter_were;
 use crate::world::SimulationWorld;
 
 /// C `WT_IRON_BALL_INCR` (weight.h).
@@ -71,8 +72,8 @@ impl SimulationWorld {
             return;
         };
         // a werecreature leaves no corpse in beast form: the human one's
-        if w.typ != Some(K::FIGURINE) && self.no_corpse(mndx) {
-            let human = human_were(m).and_then(|human| self.species_index(human));
+        if w.typ != Some(K::FIGURINE) && self.mv_no_corpse(mndx) {
+            let human = counter_were(m).and_then(|human| self.species_index(human));
             mndx = human.unwrap_or(mndx);
         }
         let def = &self.ruleset.monsters[mndx];
@@ -82,7 +83,7 @@ impl SimulationWorld {
                 let food = def.corpse_nutrition != 0;
                 if self.dead_species(mndx, false) {
                     self.put_corpsenm(w.otmp, None); // it's empty
-                } else if common && !self.no_corpse(mndx) && food {
+                } else if common && !self.mv_no_corpse(mndx) && food {
                     self.put_corpsenm(w.otmp, Some(mndx));
                 }
             }
@@ -112,7 +113,7 @@ impl SimulationWorld {
     /// (`ZOMBIFY_MON`, M7).
     // C: objnam.c readobjnam
     fn wished_corpse(&mut self, w: &Making, mut mndx: Mndx, common: bool) {
-        if common && !self.no_corpse(mndx) {
+        if common && !self.mv_no_corpse(mndx) {
             let def = &self.ruleset.monsters[mndx];
             if def.msound == MonsterSound::Guardian {
                 let role = def.id.and_then(guarded_role);
@@ -263,16 +264,6 @@ impl SimulationWorld {
         };
         let name = name.to_owned();
         self.oname(w.otmp, &name);
-    }
-}
-
-/// The human form of a werecreature's beast form (C `counter_were`).
-fn human_were(beast: M) -> Option<M> {
-    match beast {
-        M::WEREWOLF => Some(M::HUMAN_WEREWOLF),
-        M::WEREJACKAL => Some(M::HUMAN_WEREJACKAL),
-        M::WERERAT => Some(M::HUMAN_WERERAT),
-        _ => None,
     }
 }
 

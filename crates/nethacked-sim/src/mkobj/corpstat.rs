@@ -5,11 +5,12 @@ use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation, SavedMonsterTr
 use nethacked_core::level_depth;
 use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
 use nethacked_data::monsters::CorpseTimeoutPolicy;
-use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as M};
+use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as M, ObjIdx};
 use nethacked_types::{Coord, ItemClass};
 
 use super::species::{Mndx, TAINT_AGE};
 use super::MAX_OIL_IN_FLASK;
+use crate::events::GameEvent;
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
 use crate::world::SimulationWorld;
 
@@ -21,6 +22,15 @@ pub struct CorpstatFlags {
     /// `CORPSTAT_SPE_VAL`: the gender (1 female, 2 male, 3 neuter) and, with
     /// 4 added, a historic statue.
     pub spe: i8,
+}
+
+impl CorpstatFlags {
+    /// C `CORPSTAT_FEMALE` (hack.h:1198), a value of `spe`.
+    pub const FEMALE: i8 = 1;
+    /// C `CORPSTAT_MALE` (hack.h:1199), a value of `spe`.
+    pub const MALE: i8 = 2;
+    /// C `CORPSTAT_HISTORIC` (hack.h:1191): a historic statue, added to `spe`.
+    pub const HISTORIC: i8 = 4;
 }
 
 impl SimulationWorld {
@@ -92,8 +102,7 @@ impl SimulationWorld {
     /// C `mkcorpstat(objtype, mtmp, ptr, x, y, corpstatflags)`: a corpse or a
     /// statue of species `ptr` (an index into the ruleset's monsters) or of
     /// the monster `mtmp`, whose traits it keeps. Not modelled: `rloco`, the
-    /// random spot of `at` `None`, which leaves it at `Limbo` (M6), and
-    /// `mkcorpstat_norevive` and `zombify`, which a death sets (M5b).
+    /// random spot of `at` `None`, which leaves it at `Limbo` (M6).
     // C: mkobj.c mkcorpstat
     pub fn mkcorpstat(
         &mut self,
@@ -109,6 +118,8 @@ impl SimulationWorld {
         }
         // the gender and the historic statue replace what mksobj drew
         self.arena.items[id].enchantment = flags.spe;
+        // via envrmt rather than flags
+        self.arena.items[id].corpse_no_revive = self.attack.mkcorpstat_norevive;
         let mut ptr = ptr;
         if let Some(mtmp) = mtmp {
             let rules = std::sync::Arc::clone(&self.ruleset);
@@ -133,29 +144,68 @@ impl SimulationWorld {
     }
 
     /// C `make_corpse(mtmp, CORPSTAT_NONE)`: what the dead monster `mon`
-    /// leaves where it stood: its corpse, a zombie's or mummy's old one of its
-    /// living kind, or a gold golem's gold. `None` for a species that leaves
-    /// nothing. Not modelled: the special drops of dragons, unicorns, the other
-    /// golems, the puddings and the long worm, `oname` of a given name,
-    /// `bypass_obj`, burying, and `stackobj` (M5b, M6).
+    /// leaves where it stood, in C's order: a dragon's scales, a unicorn's
+    /// horn or a long worm's tooth beside its corpse; a zombie's, mummy's or
+    /// vampire's old corpse of its living kind; a golem's remains; a
+    /// pudding's glob, which runs into the globs around it; else its corpse.
+    /// `None` for a species that leaves nothing.
+    // not modelled: burying (CORPSTAT_BURIED, bury_an_obj, M6); bypass_obj
+    // of context.bypasses (M7)
     // C: mon.c make_corpse
-    pub fn make_corpse(&mut self, mon: ActorId) -> Option<ItemId> {
+    pub fn make_corpse(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Option<ItemId> {
         let mtmp = self.arena.actors.get(mon)?.clone();
         let rules = std::sync::Arc::clone(&self.ruleset);
         let def = rules.monster_for_actor(&mtmp)?;
-        let id = if def.id == Some(M::GOLD_GOLEM) {
-            // good luck gives more coins
-            let amount = 200 - self.rnl(101);
-            self.mkgold(amount, mtmp.coord)
-        } else {
-            self.kill_corpse(&mtmp, def)?
+        let mndx = rules.monsters.iter().position(|d| std::ptr::eq(d, def))?;
+        let pm = def.id;
+        if pm.is_some_and(is_pudding_species) {
+            self.arena.actors[mon].mon.mgivenname = None; // free_mgivenname
+            return self.pudding_glob(pm?, mtmp.coord, events);
+        }
+        let (obj, christen) = match self.golem_remains(&mtmp, def, mndx) {
+            Some(remains) => {
+                // don't christen obj (free_mgivenname), but a statue
+                let christen = pm == Some(M::STONE_GOLEM);
+                if !christen {
+                    self.arena.actors[mon].mon.mgivenname = None;
+                }
+                (remains, christen)
+            }
+            None => {
+                self.corpse_extras(mon, &mtmp, pm, events);
+                (self.kill_corpse(&mtmp, def), true)
+            }
         };
+        // All special cases should precede the G_NOCORPSE check
+        let obj = obj?;
+        if let Some(name) = mtmp.mon.mgivenname.as_deref().filter(|_| christen) {
+            self.oname(obj, name);
+        }
         // an unseen monster's corpse stays unseen. What mksobj made is unseen
         // already; the gold may have joined a pile that the hero knows
         if self.blind() && !self.sensemon(&mtmp) {
-            self.clear_dknown(id);
+            self.clear_dknown(obj);
         }
-        Some(id)
+        self.stackobj(obj, events); // 'obj' remains valid if stacking happens
+        Some(obj)
+    }
+
+    /// A pudding's glob, which runs into the globs next to it: expired
+    /// puddings congeal into a large blob. Like dragons, relies on the
+    /// order remaining consistent.
+    // C: mon.c make_corpse
+    fn pudding_glob(&mut self, pm: M, at: Coord, events: &mut Vec<GameEvent>) -> Option<ItemId> {
+        let nth = M::BLACK_PUDDING.0 - pm.0;
+        let kind = ObjIdx(K::GLOB_OF_BLACK_PUDDING.obj_index().0 - nth).kind()?;
+        let mut obj = Some(self.mksobj_at(kind, at, true, false));
+        while let Some(glob) = obj {
+            let Some(otmp) = self.obj_nexto(glob) else {
+                break;
+            };
+            self.pudding_merge_message(glob, otmp, events);
+            obj = self.obj_meld(glob, otmp, events);
+        }
+        obj // newsym
     }
 
     /// The corpse of `make_corpse`'s default and undead cases, through
@@ -170,13 +220,7 @@ impl SimulationWorld {
         if !undead && self.mv_no_corpse(mndx) {
             return None;
         }
-        // C: `mtmp->female`, else male unless the species is neuter. A record
-        // of unknown sex (an old save) stays unknown.
-        let spe = match mtmp.sex {
-            Some(nethacked_arena::ActorSex::Female) => 1,
-            Some(nethacked_arena::ActorSex::Male) if !nethacked_data::mondata::is_neuter(def) => 2,
-            _ => 0,
-        };
+        let spe = corpse_gender(mtmp, def);
         let keep = undead || nethacked_data::corpses::keep_monster_traits(mtmp, def);
         let flags = CorpstatFlags { init: true, spe };
         let id = self.mkcorpstat(
@@ -230,13 +274,13 @@ impl SimulationWorld {
     }
 
     /// The species its caller wants instead of the drawn one; a corpse that
-    /// is or was special gets a new timer.
+    /// is or was special, or that is to rise as a zombie, gets a new timer.
     // C: mkobj.c mkcorpstat
     fn override_corpsenm(&mut self, id: ItemId, ptr: Option<Mndx>) {
         let old = self.corpsenm(id);
         self.put_corpsenm(id, ptr);
         self.set_own_weight(id);
-        let special = self.special_corpse(old) || self.special_corpse(ptr);
+        let special = self.attack.zombify || self.special_corpse(old) || self.special_corpse(ptr);
         if let (Some(K::CORPSE), Some(m), true) = (self.otyp(id), ptr, special) {
             self.cancel_object_timers(ObjectTimerTarget::Active(id));
             let place = self.birthplace();
@@ -299,4 +343,28 @@ impl SimulationWorld {
         }
         Ok(())
     }
+}
+
+/// C `make_corpse`'s `CORPSTAT_FEMALE` for `mtmp->female`, else
+/// `CORPSTAT_MALE` unless the species is neuter. A record of unknown sex (an
+/// old save) stays unknown.
+// C: mon.c make_corpse
+pub(super) fn corpse_gender(mtmp: &ActorRecord, def: &MonsterDef) -> i8 {
+    match mtmp.sex {
+        Some(nethacked_arena::ActorSex::Female) => CorpstatFlags::FEMALE,
+        Some(nethacked_arena::ActorSex::Male) if !nethacked_data::mondata::is_neuter(def) => {
+            CorpstatFlags::MALE
+        }
+        _ => 0,
+    }
+}
+
+/// C `PM_GRAY_OOZE`, `PM_BROWN_PUDDING`, `PM_GREEN_SLIME`, `PM_BLACK_PUDDING`:
+/// the cases of `make_corpse` that leave a glob.
+// C: mon.c make_corpse
+fn is_pudding_species(pm: M) -> bool {
+    matches!(
+        pm,
+        M::GRAY_OOZE | M::BROWN_PUDDING | M::GREEN_SLIME | M::BLACK_PUDDING
+    )
 }

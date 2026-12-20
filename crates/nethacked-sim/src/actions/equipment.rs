@@ -193,9 +193,10 @@ impl SimulationWorld {
 
     /// C dig.c:2164–2167 removes worn references before corpse disposal
     /// (C `setnotworn`). A vanished item must not remain a dressing target.
+    /// C's `obfree` and `setnotworn` leave the AC as it was: `find_ac` runs
+    /// once a hero turn (allmain.c:453, `end_hero_action`).
     pub(crate) fn remove_destroyed_item_equipment(&mut self, id: ItemId) {
         self.setnotworn(id);
         self.reconcile_worn();
-        self.find_ac();
     }
 }

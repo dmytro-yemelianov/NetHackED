@@ -1,0 +1,15 @@
+; hit-drli: a wraith touches (AD_DRLI, level drain)
+@want ^call hitmu
+@state
+@calls mattacku hitmu erode_obj destroy_items
+@cap 300
+@timeout 60
+key #
+ext levelchange
+line 8
+setup
+probe
+log on
+repeat 12 keys ms
+log off
+probe

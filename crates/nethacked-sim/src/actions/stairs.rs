@@ -127,10 +127,10 @@ impl SimulationWorld {
             unpaid_items: level_unpaid,
         };
 
-        if let Some(pos) = self.stored_levels.iter().position(|(k, _)| *k == from_key) {
-            self.stored_levels[pos] = (from_key, stored_current);
-        } else {
-            self.stored_levels.push((from_key, stored_current));
+        self.store_worms(from_key); // C savelev's save_worm
+        match self.stored_levels.iter().position(|(k, _)| *k == from_key) {
+            Some(pos) => self.stored_levels[pos] = (from_key, stored_current),
+            None => self.stored_levels.push((from_key, stored_current)),
         }
     }
 
@@ -219,7 +219,7 @@ impl SimulationWorld {
         self.oinit();
         let mut events = Vec::new();
         let target_key = (branch, depth);
-
+        self.restore_worms(target_key); // C getlev's rest_worm; a new level has none
         if let Some(pos) = self
             .stored_levels
             .iter()
@@ -249,7 +249,7 @@ impl SimulationWorld {
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return events;
         };
-        if self.dodown_levitation(&mut events) {
+        if self.dodown_checks(&mut events) {
             return events;
         }
 

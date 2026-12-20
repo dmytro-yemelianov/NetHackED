@@ -2,7 +2,7 @@
 // Do not edit: change the data or the generator.
 use nethacked_types::ItemClass;
 
-use crate::{ItemKindId, MonsterSpeciesId, ObjIdx};
+use crate::{ItemKindId, Material, MonsterSpeciesId, ObjIdx};
 
 /// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by `ObjIdx` (C's index minus 18).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -351,3 +351,36 @@ pub static ALT_NAMES: &[AltSpl] = &[
     AltSpl { name: "mumakil", species: MonsterSpeciesId::MUMAK, gender: GenderHint::Neutral },
     AltSpl { name: "erinyes", species: MonsterSpeciesId::ERINYS, gender: GenderHint::Neutral },
 ];
+
+/// C `materialnm[]` (src/decl.c:90), by `enum obj_material_types`.
+pub static MATERIALNM: &[&str] = &[
+    "mysterious",
+    "liquid",
+    "wax",
+    "organic",
+    "flesh",
+    "paper",
+    "cloth",
+    "leather",
+    "wooden",
+    "bone",
+    "dragonhide",
+    "iron",
+    "metal",
+    "copper",
+    "silver",
+    "gold",
+    "platinum",
+    "mithril",
+    "plastic",
+    "glass",
+    "gemstone",
+    "stone",
+];
+
+impl Material {
+    /// C `materialnm[material]` (decl.c:90): the material's word.
+    pub const fn name(self) -> &'static str {
+        MATERIALNM[self as usize]
+    }
+}

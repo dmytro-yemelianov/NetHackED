@@ -1,0 +1,14 @@
+[package]
+name = "rust-calls"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Every fn of the engine's crates with its line span and the calls in its body, from syn's parse (scripts/plan/call_tree.py reads it)"
+
+[dependencies]
+syn = { version = "2.0.119", default-features = false, features = ["full", "visit", "parsing", "printing"] }
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+quote = "1.0.46"
+
+# Not a member of the engine's workspace: a tool, built on its own.
+[workspace]

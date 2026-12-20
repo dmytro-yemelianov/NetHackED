@@ -432,7 +432,15 @@ fn a_rock_mole_dies_of_a_tin_of_cockatrice_meat() {
     let mole = monster(&mut w, "rock mole", 11);
     let tin = lay(&mut w, mole, K::TIN);
     of_species(&mut w, tin, "COCKATRICE");
-    tape(&mut w, &[FRAIL, FRAIL]); // and no draw for the rock
+    // no draw for the rock; mon.c monstone's statue then draws next_ident's
+    // rnd(2) and mksobj's rndmonnum (a statue made without init), the world's
+    let frail = nethacked_sim::oracle::Draw {
+        func: FRAIL.0.into(),
+        args: vec![FRAIL.1],
+        result: FRAIL.2,
+        site: String::new(),
+    };
+    w.attach_open_tape(vec![frail.clone(), frail]);
     let mut ate = Nothing;
     let lines = said(&mut w, |w, ev| ate = w.meatmetal(mole, ev));
     assert_eq!(ate, Died);

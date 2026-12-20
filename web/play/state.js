@@ -1,3 +1,5 @@
+import { withEffects } from './effects.js';
+
 // Mutable game state shared by the modules: read and write state.x.
 export const state = {
   session: null,
@@ -21,5 +23,5 @@ export const state = {
 
 // The engine's screen: what the hero sees and remembers.
 export function loadScreen() {
-  state.screen = JSON.parse(state.session.screen_json());
+  state.screen = withEffects(JSON.parse(state.session.screen_json()), state.session);
 }

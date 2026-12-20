@@ -8,7 +8,7 @@ use crate::monnam::{
     mon_nam, monnam_cap, noit_mon_nam, noname_monnam, x_monnam, y_monnam_cap, Article, MonsterView,
     Sex, AUGMENT_IT, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME, SUPPRESS_SADDLE,
 };
-use crate::{capitalize_first, Messages};
+use crate::{capitalize_first, Messages, Sense};
 
 /// What a pet golem's death did to it (C `monkilled`, mon.c:3410).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -110,10 +110,12 @@ impl Messages {
     }
 
     /// C `xkilled` (mon.c:3711): a pet killed by a hallucinating hero.
-    pub fn studio_audience(locale: Locale) -> &'static str {
+    /// `dreams` is C `Unaware`, the dream form of `You_hear`.
+    pub fn studio_audience(dreams: bool, locale: Locale) -> String {
+        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
         match locale {
-            Locale::En => "You hear the studio audience applaud!",
-            Locale::Uk => "Ви чуєте оплески глядачів у студії!",
+            Locale::En => format!("{you} the studio audience applaud!"),
+            Locale::Uk => format!("{you} оплески глядачів у студії!"),
         }
     }
 

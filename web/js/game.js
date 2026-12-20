@@ -3,7 +3,7 @@
 import { loadWasm, enableDev } from './wasm.js';
 import { pickRow, actionIndex } from './inv-select.js';
 import { createQuestionDialog } from './question-dialog.js';
-import { listPacks, openPack, ACTIVE_KEY } from './pack-store.js';
+import { listPacks, openPack, ACTIVE_KEY } from './pack-store.js'; import { withEffects } from '../play/effects.js';
 
 const wasmModule = await loadWasm();
 const { WasmGameSession, TournamentRun, run_tactical_trajectory } = wasmModule;
@@ -566,7 +566,7 @@ function updateUi(lastObs) {
   viewportEl.textContent = session.render_ascii();
   if (displayMode === 'canvas' && session.screen_json) {
     try {
-      renderCanvas(JSON.parse(session.screen_json()));
+      renderCanvas(withEffects(JSON.parse(session.screen_json()), session));
     } catch (err) {
       console.error("Canvas render error:", err);
     }

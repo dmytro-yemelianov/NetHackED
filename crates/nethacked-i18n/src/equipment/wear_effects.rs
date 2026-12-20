@@ -250,7 +250,7 @@ impl Messages {
     }
 
     /// C `select_off`: "You cannot %s to remove the ring." (`why`: "free a
-    /// weapon hand", "take off your [slippery ]gloves").
+    /// weapon hand", "take off your \[slippery \]gloves").
     pub fn cannot_to_remove_ring(why: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You cannot {why} to remove the ring."),

@@ -1,0 +1,421 @@
+# scenario: throw-dart
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/09
+# Dx: 12
+# Co: 15
+# In: 9
+# Wi: 8
+# Ch: 7
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: throw-dart.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1367445904
+# now: 1797163200
+# end-St: 18/09
+# end-Dx: 12
+# end-Co: 15
+# end-In: 9
+# end-Wi: 8
+# end-Ch: 7
+# end-hp: 1953
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 26
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:99 99:97 100:98 146:147 147:146 159:161 160:159 161:160 166:171 168:166 169:172 170:168 171:170 172:169 173:185 174:177 175:191 176:199 177:189 178:179 179:187 180:190 181:175 182:194 184:196 185:198 186:188 187:193 188:180 189:197 190:178 191:182 192:174 193:181 194:173 195:200 196:195 197:186 198:192 199:176 200:184 201:204 202:201 203:210 204:205 205:208 206:209 207:202 208:203 209:211 210:206 211:207 297:319 298:305 299:311 300:302 301:321 302:310 303:298 304:314 305:315 307:320 308:301 309:297 310:303 311:309 312:316 313:307 314:318 315:300 316:313 317:312 318:304 319:299 320:308 321:317 323:337 324:342 325:338 326:357 327:334 328:341 329:325 330:346 331:343 332:355 333:354 334:349 335:345 336:361 337:359 338:339 339:350 341:347 342:363 343:356 344:351 345:360 346:329 347:326 348:328 349:330 350:362 351:335 352:331 353:323 354:348 355:353 356:358 357:333 358:324 359:332 360:336 361:352 362:344 363:327 366:372 367:373 368:390 369:405 370:387 371:376 372:406 373:385 374:375 375:382 376:379 377:366 378:400 379:393 380:378 381:404 382:394 383:388 384:369 385:377 386:398 387:403 388:395 389:396 390:383 391:368 392:374 393:380 394:384 395:392 396:402 398:399 399:370 400:401 401:371 402:381 403:389 404:386 405:367 406:391 410:437 411:422 412:420 413:414 414:424 415:413 416:423 417:436 418:427 419:410 420:418 421:431 422:412 423:430 424:434 425:419 426:411 427:416 428:425 429:428 430:417 431:435 432:426 433:421 434:433 435:432 436:429 437:415 457:440
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{16}01000002080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 22,3 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 61 mnum=166 species=166 cham=-1 x=14 y=5 mux=0 muy=0 mhp=11 mhpmax=11 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":62,"otyp":24,"quan":9,"spe":0,"corpsenm":-1,"owt":9,"age":1}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=27 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=63 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=38 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":56,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":57,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":59,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":60,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 166 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=20 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(2)=2 @monmulti mthrowu.c:238
+msg The gnome lord throws 2 darts!
+mon 61 x=13 mux=8 muy=5 mtrack=[[14,5],[0,0],[0,0],[0,0]] weapon_check=1 minvent=[{"o_id":62,"otyp":24,"quan":9,"spe":0,"corpsenm":-1,"owt":9,"dknown":1,"age":1}]
+hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+call m_throw 61 x=13 y=5 dx=-1 dy=0 range=5 obj=62 otyp=24
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(88)=57 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(3)=1 @dmgval weapon.c:265
+mon 61 minvent=[{"o_id":62,"otyp":24,"quan":8,"spe":0,"corpsenm":-1,"owt":8,"dknown":1,"age":1}]
+hero ident=64
+call thitu - tlev=6 dam=1 obj=63 name="-"
+rng rnd(20)=10 @thitu mthrowu.c:106
+msg You are hit by the 1st dart.
+rng rn2(2)=0 @exercise attrib.c:509
+hero hp=1999
+ret thitu 1
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=87 @obj_resists zap.c:1470
+ret m_throw -
+call m_throw 61 x=13 y=5 dx=-1 dy=0 range=5 obj=62 otyp=24
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(88)=69 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(3)=2 @dmgval weapon.c:265
+mon 61 minvent=[{"o_id":62,"otyp":24,"quan":7,"spe":0,"corpsenm":-1,"owt":7,"dknown":1,"age":1}]
+hero ident=65
+call thitu - tlev=6 dam=2 obj=64 name="-"
+rng rnd(20)=9 @thitu mthrowu.c:106
+msg You are hit by the 2nd dart.
+rng rn2(2)=1 @exercise attrib.c:509
+hero hp=1997
+ret thitu 1
+rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=45 @obj_resists zap.c:1470
+ret m_throw -
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(32)=28 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(2)=1 @monmulti mthrowu.c:238
+msg The gnome lord throws a dart!
+mon 61 x=12 mtrack=[[13,5],[14,5],[0,0],[0,0]]
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call m_throw 61 x=12 y=5 dx=-1 dy=0 range=4 obj=62 otyp=24
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(88)=44 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(3)=3 @dmgval weapon.c:265
+mon 61 minvent=[{"o_id":62,"otyp":24,"quan":6,"spe":0,"corpsenm":-1,"owt":6,"dknown":1,"age":1}]
+hero ident=66
+call thitu - tlev=7 dam=3 obj=65 name="-"
+rng rnd(20)=7 @thitu mthrowu.c:106
+msg You are hit by a dart.
+rng rn2(2)=1 @exercise attrib.c:509
+hero hp=1994
+ret thitu 1
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=80 @obj_resists zap.c:1470
+ret m_throw -
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(76)=66 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(32)=12 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(2)=2 @monmulti mthrowu.c:238
+msg The gnome lord throws 2 darts!
+mon 61 x=11 mtrack=[[12,5],[13,5],[14,5],[0,0]]
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call m_throw 61 x=11 y=5 dx=-1 dy=0 range=3 obj=62 otyp=24
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(88)=70 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(3)=1 @dmgval weapon.c:265
+mon 61 minvent=[{"o_id":62,"otyp":24,"quan":5,"spe":0,"corpsenm":-1,"owt":5,"dknown":1,"age":1}]
+hero ident=68
+call thitu - tlev=8 dam=1 obj=66 name="-"
+rng rnd(20)=12 @thitu mthrowu.c:106
+msg You are hit by the 1st dart.
+rng rn2(2)=0 @exercise attrib.c:509
+hero hp=1993
+ret thitu 1
+rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=65 @obj_resists zap.c:1470
+ret m_throw -
+call m_throw 61 x=11 y=5 dx=-1 dy=0 range=3 obj=62 otyp=24
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(88)=72 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(3)=1 @dmgval weapon.c:265
+mon 61 minvent=[{"o_id":62,"otyp":24,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"dknown":1,"age":1}]
+hero ident=70
+call thitu - tlev=8 dam=1 obj=68 name="-"
+rng rnd(20)=20 @thitu mthrowu.c:106
+msg The 2nd dart misses you.
+ret thitu 0
+rng rn2(5)=1 @m_throw mthrowu.c:798
+sq 8 5 pile=[{"o_id":68,"otyp":24,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1}]
+ret m_throw -
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=10 @regen_hp allmain.c:662
+rng rn2(76)=1 @moveloop_core allmain.c:360
+rng rn2(31)=9 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=15 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(2)=1 @monmulti mthrowu.c:238
+msg The gnome lord throws a dart!
+mon 61 x=10 mtrack=[[11,5],[12,5],[13,5],[14,5]]
+hero hp=1994 moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call m_throw 61 x=10 y=5 dx=-1 dy=0 range=2 obj=62 otyp=24
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(88)=53 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(3)=2 @dmgval weapon.c:265
+mon 61 minvent=[{"o_id":62,"otyp":24,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1}]
+hero ident=71
+call thitu - tlev=9 dam=2 obj=70 name="-"
+rng rnd(20)=20 @thitu mthrowu.c:106
+msg A dart misses you.
+ret thitu 0
+rng rn2(5)=4 @m_throw mthrowu.c:798
+sq 8 5 pile=[{"o_id":70,"otyp":24,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"dknown":1,"age":1}]
+ret m_throw -
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(76)=29 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=19 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:913
+msg The gnome lord misses!
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(76)=56 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:913
+rng d(1,8)=5 @hitmu mhitu.c:1188
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(76)=25 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:913
+rng d(1,8)=8 @hitmu mhitu.c:1188
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(76)=70 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:913
+rng d(1,8)=2 @hitmu mhitu.c:1188
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=78 @regen_hp allmain.c:662
+rng rn2(76)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:913
+msg The gnome lord misses!
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(76)=61 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=92 @regen_hp allmain.c:662
+rng rn2(76)=27 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:913
+rng d(1,8)=6 @hitmu mhitu.c:1188
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(76)=28 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:913
+msg The gnome lord misses!
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=53 @regen_hp allmain.c:662
+rng rn2(76)=60 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:913
+rng d(1,8)=8 @hitmu mhitu.c:1188
+msg The gnome lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(76)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(76)=36 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:913
+rng d(1,8)=1 @hitmu mhitu.c:1188
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(76)=38 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(76)=40 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:913
+rng d(1,8)=6 @hitmu mhitu.c:1188
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=68 @regen_hp allmain.c:662
+rng rn2(76)=1 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:913
+rng d(1,8)=2 @hitmu mhitu.c:1188
+msg The gnome lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=78 @regen_hp allmain.c:662
+rng rn2(76)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=31 @regen_hp allmain.c:662
+rng rn2(76)=2 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:913
+msg The gnome lord just misses!
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(76)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:913
+rng d(1,8)=6 @hitmu mhitu.c:1188
+msg The gnome lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(76)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(76)=59 @moveloop_core allmain.c:360

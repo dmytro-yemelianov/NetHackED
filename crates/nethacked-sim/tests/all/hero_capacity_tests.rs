@@ -399,3 +399,70 @@ fn overloaded_impaired_move_matches_wait_without_direction_rng() {
         assert_eq!(world.rng.next_u64(), wait.rng.next_u64());
     }
 }
+
+fn said(events: &[GameEvent]) -> Vec<String> {
+    let lines = events.iter().filter_map(|e| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    });
+    lines.collect()
+}
+
+/// C do_attack (uhitm.c:531): an overtaxed hero who fights is refused, and
+/// the monster keeps its hit points; strained at one hit point, the fight's
+/// exertion makes her pass out (hack.c overexertion).
+#[test]
+fn a_hero_too_loaded_to_fight_does_not_strike() {
+    for (weight, refused) in [(2063, true), (1650, false)] {
+        let mut world = world();
+        let hero = world.player_id;
+        owned_item(&mut world, weight, ItemLocation::CarriedBy(hero));
+        let ant = world.spawn_monster_by_name("giant ant", EAST).unwrap();
+        world.arena.actors[ant].speed = 0;
+        let hp = world.arena.actors[ant].hp;
+        world.arena.actors[hero].hp = 1;
+        world.arena.actors[hero].max_hp = 1;
+        while world.scheduler.turn % 3 == 0 {
+            world.step_player_action(ActionAst::Wait);
+        }
+        let t0 = world.scheduler.turn;
+        let lines = said(&world.step_player_action(ActionAst::MeleeAttack(EAST)));
+        let loaded = "You cannot fight while so heavily loaded.";
+        assert_eq!(lines.iter().any(|l| l == loaded), refused, "{lines:?}");
+        let fainted = lines.iter().any(|l| l == "You pass out from exertion!");
+        assert_eq!(fainted, !refused, "{lines:?}");
+        if refused {
+            assert_eq!(world.arena.actors[ant].hp, hp);
+        }
+        assert!(world.scheduler.turn > t0);
+    }
+}
+
+/// C spelleffects_check (spell.c:1279): too loaded, her concentration
+/// falters; the turn is spent and no energy.
+#[test]
+fn a_hero_too_loaded_to_cast_falters() {
+    let mut world = world();
+    let hero = world.player_id;
+    owned_item(&mut world, 2063, ItemLocation::CarriedBy(hero));
+    world.known_spells = vec![(nethacked_core::SpellKind::ForceBolt, 20_000)];
+    (world.player_pw, world.player_max_pw) = (50, 50);
+    let t0 = world.scheduler.turn;
+    let cast = ActionAst::Cast {
+        spell_index: 0,
+        dir: Direction::East,
+    };
+    let lines = said(&world.step_player_action(cast));
+    let falters = "Your concentration falters while carrying so much stuff.";
+    assert_eq!(
+        lines.first().map(String::as_str),
+        Some(falters),
+        "{lines:?}"
+    );
+    assert!(
+        !lines.iter().any(|l| l.starts_with("You cast")),
+        "{lines:?}"
+    );
+    assert_eq!(world.player_pw, 50);
+    assert!(world.scheduler.turn > t0);
+}

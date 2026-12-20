@@ -26,7 +26,9 @@ impl SimulationWorld {
         self.arena.actors[mon].mon.mtrapped = false;
         self.unstuck(mon, events); // mon is not swallowing or holding you
         if onmap {
-            // C remove_monster; not modelled: a long worm's tail (M5b)
+            if self.arena.actors[mon].mon.wormno != 0 {
+                self.remove_worm(mon); // C: mon.c mon_leaving_level
+            }
             self.arena.actors[mon].mon.mundetected = false; // for migration
                                                             // unhide mimic in case its shape has been blocking line of sight
             let ap = self.arena.actors[mon].mon.m_ap_type;
@@ -57,7 +59,9 @@ impl SimulationWorld {
         self.mon_leaving_level(mon, events);
         self.arena.actors[mon].hp = 0; // simplify some tests: force mhp to 0
         self.arena.actors[mon].is_dead = true;
-        // not modelled: wizdeadorgone, the Wizard's death (M7)
+        if self.arena.actors[mon].mon.iswiz {
+            self.wizdeadorgone(); // mon.c:2762
+        }
         if due_to_death {
             if self.is_nemesis(mon) {
                 self.nemdead(mon, events);
@@ -65,8 +69,13 @@ impl SimulationWorld {
             // not modelled: leaddead, which the engine does in xkilled (M7)
             self.relobj(mon, 1, false, events);
         }
-        // not modelled: thiefdead, a theft in progress (no stealmid, M5b);
-        // shkgone (M5c); wormgone (M5b)
+        if self.arena.actors[mon].mon.m_id == self.attack.stealmid {
+            self.thiefdead(); // mon.c:2783
+        }
+        // not modelled: shkgone (M5c)
+        if self.arena.actors[mon].mon.wormno != 0 {
+            self.wormgone(mon); // C: mon.c m_detach
+        }
         if self.current_branch == BranchId::AstralPlane {
             self.arena.actors[mon].mon.mstate |= MON_ENDGAME_FREE;
         }

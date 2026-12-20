@@ -8,6 +8,7 @@ use nethacked_data::MonsterSpeciesId;
 use nethacked_types::Coord;
 use serde_json::{json, Value};
 
+use super::attack_fields::{apply_emin, apply_wtail, emin_json, wtail_json};
 use super::loader::{int, merge, mon_by_id, Loader};
 use super::mon_fields::{all_ints, known, SKIPPED_MON_FIELDS};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
@@ -247,6 +248,8 @@ impl Loader {
         if has("edog") {
             a.mon.edog = f.get("edog").and_then(edog);
         }
+        apply_emin(a, f, full);
+        apply_wtail(&mut self.world, aid, f);
         self.apply_pack(aid, f, full);
     }
 
@@ -370,6 +373,12 @@ fn write_rest(w: &SimulationWorld, id: ActorId, f: &mut Fields) {
             "mhpmax_penalty": e.mhpmax_penalty, "killed_by_u": e.killed_by_u as i64}),
         );
     }
+    if let Some(e) = emin_json(a) {
+        f.insert("emin".into(), e);
+    }
+    if let Some(t) = wtail_json(w, id) {
+        f.insert("wtail".into(), t);
+    }
     let pack = chain_fields(w, &ItemLocation::CarriedBy(id));
     if !pack.is_empty() {
         f.insert("minvent".into(), pack.into());
@@ -404,6 +413,14 @@ fn is_neuter_line(f: &Fields) -> bool {
     bits.is_some_and(|b| b.flags2 & nethacked_data::mflags::M2_NEUTER != 0)
 }
 
+/// Whether `k` is the `wtail` of a worm whose trace has none: C's `wtails`
+/// always hold the head's square, so a worm with a slot and no `wtail` comes
+/// from a trace recorded before the kit wrote the field (shape-chameleon).
+fn unrecorded_tail(k: &str, want: &Fields) -> bool {
+    let wormno = want.get("wormno").and_then(Value::as_i64).unwrap_or(0);
+    k == "wtail" && wormno != 0 && !want.contains_key("wtail")
+}
+
 /// The names of the fields on which two merged lines of a monster differ,
 /// the fields the engine cannot hold left out; `mon_diff` and the replay of
 /// calls use it.
@@ -418,7 +435,7 @@ pub(super) fn compare_mon(got: &Fields, want: &Fields) -> Vec<String> {
         if k == "female" && sexless {
             continue;
         }
-        if SKIPPED_MON_FIELDS.contains(&k.as_str()) || k == "minvent" {
+        if SKIPPED_MON_FIELDS.contains(&k.as_str()) || k == "minvent" || unrecorded_tail(k, want) {
             continue;
         }
         let (g, w) = (got.get(k).unwrap_or(&zero), want.get(k).unwrap_or(&zero));

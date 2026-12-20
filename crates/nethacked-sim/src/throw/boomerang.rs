@@ -7,9 +7,8 @@ use nethacked_i18n::Messages;
 
 use super::flight::{closed_door, isok, zap_pos};
 use super::Shot;
-use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::world::{say, SimulationWorld};
+use crate::world::{maybe_half_phys, say, SimulationWorld};
 use crate::Attr;
 
 impl SimulationWorld {
@@ -47,7 +46,7 @@ impl SimulationWorld {
             };
             shot.bhitpos = next;
             if let Some(m) = self.actor_at(next).filter(|m| *m != self.player_id) {
-                // not modelled: m_respond (a shrieker's shriek, M5b)
+                self.m_respond(m, events);
                 let was = nhits;
                 nhits -= 1;
                 if was < 0 {
@@ -90,49 +89,17 @@ impl SimulationWorld {
         let fumbling = self.uprop(Prop::Fumbling);
         let fumbles = fumbling.intrinsic != 0 || fumbling.extrinsic != 0;
         if fumbles || self.rn2(20) as i32 >= self.acurr(Attr::Dex) {
-            self.boomerang_hits_hero(obj, spe, shot, events);
+            // we hit ourselves
+            let me = self.hero_target();
+            let dam = self
+                .weapon_obj(obj)
+                .map_or(0, |wobj| self.dmgval(&wobj, &me));
+            let dam = maybe_half_phys(dam, self.half_physical_damage());
+            self.thitu(10 + spe, dam, &mut Some(obj), Some("boomerang"), events);
+            self.endmultishot(shot, true, events);
             return false;
         }
         say(events, Messages::boomerang_line(true, self.locale));
         true
-    }
-
-    /// C `thitu(10 + obj->spe, dmgval(obj, &youmonst), &obj, "boomerang")`
-    /// from `boomhit`, then `endmultishot(TRUE)`.
-    fn boomerang_hits_hero(
-        &mut self,
-        obj: ItemId,
-        spe: i32,
-        shot: &mut Shot,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let Some(wobj) = self.weapon_obj(obj) else {
-            return;
-        };
-        let me = self.hero_target();
-        let dam = self.dmgval(&wobj, &me);
-        let dam = if self.half_physical_damage() {
-            (dam + 1) / 2
-        } else {
-            dam
-        };
-        // C thitu (mthrowu.c:75): u.uac + tlev <= rnd(20) misses
-        let ac = self.arena.actors.get(self.player_id).map_or(10, |p| p.ac);
-        let tlev = 10 + spe;
-        let dieroll = self.rnd(20) as i32;
-        if ac + tlev <= dieroll {
-            let close = ac + tlev > dieroll - 2;
-            say(
-                events,
-                &Messages::thitu_miss("a boomerang", close, self.locale),
-            );
-        } else {
-            say(
-                events,
-                &Messages::thitu_hit("a boomerang", dam, self.locale),
-            );
-            self.losehp(dam, Killer::an("boomerang"), events);
-        }
-        self.endmultishot(shot, true, events);
     }
 }

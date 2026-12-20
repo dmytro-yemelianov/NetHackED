@@ -203,3 +203,16 @@ fn a_hallucinating_hero_names_a_random_object_for_a_mimic() {
     let dagger = said.iter().any(|t| t.ends_with("(a dagger)"));
     assert!(said.len() > 1 && !dagger, "{said:?}");
 }
+
+/// F139: a door, an object and a boulder are drawn as the engine's
+/// `disguise_glyph` says.
+#[test]
+fn the_screen_draws_a_disguise_as_the_engine_says() {
+    for disguise in ["closed door", "dagger", "boulder"] {
+        let (s, at) = mimic(json!({"disguise": disguise}));
+        let id = s.world().actor_at(at).unwrap();
+        let (ch, color) = s.world().disguise_glyph(id).unwrap();
+        let c = cell(&s, at);
+        assert_eq!((c.ch, c.color), (ch, color), "{disguise}");
+    }
+}

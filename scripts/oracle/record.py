@@ -54,7 +54,18 @@ DEFAULT_NOW = "2026-12-13T12:00"
 # the functions the kit wraps for `@calls` (oraclestate.h orc_call_on)
 CALLS = {"mfndpos", "set_apparxy", "m_move", "postmov", "dog_move", "m_dowear",
          "mon_wield_item", "mpickstuff", "onscary", "makemon", "newcham",
-         "mon_arrive", "u_collide_m", "mnexto"}
+         "mon_arrive", "u_collide_m", "mnexto",
+         # O7: the attack code (orcattack.h)
+         "mattacku", "hitmu", "mattackm", "mdamagem", "mhitm_knockback",
+         "dobuzz", "zhitm", "zhitu", "explode", "m_throw", "thitu", "ohitmon",
+         "steal", "doseduce", "castmu", "find_defensive", "use_defensive",
+         "find_offensive", "use_offensive", "find_misc", "use_misc", "tactics",
+         "cutworm", "worm_move", "erode_obj", "destroy_items", "resist",
+         # O8: wave 2 (E1, C1, C2, W1, Y1, L1)
+         "gulpmu", "gazemu", "gulpmm", "gazemm", "expels", "passive",
+         "passivemm", "passiveum", "buzzmu", "msummon", "demon_talk",
+         "summonmu", "were_change", "new_were", "were_summon", "strategy",
+         "intervene", "resurrect", "worm_nomove"}
 # the environment a driver run sees: nothing else gets in (the user's name, the
 # time zone, the locale, other tools' variables)
 # HOME is the kit's own empty folder: with NETHACKOPTIONS that is not a file name C
@@ -464,7 +475,7 @@ def record_grammar(name, meta, items):
 
 
 TABLES = {"sight": ("sight", ".sight"), "names": ("names", ".names"),
-          "mondata": ("mondata", ".tsv")}
+          "mondata": ("mondata", ".tsv"), "mhitm": ("mhitm", ".rows")}
 
 
 def record_table(name, meta, items):

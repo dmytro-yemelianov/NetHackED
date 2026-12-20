@@ -26,7 +26,7 @@ fn test_simulation_world_init() {
 #[test]
 fn test_simulation_step_wait() {
     let mut world = SimulationWorld::new_with_seed(100);
-    let events = world.step_player_action(ActionAst::Wait);
+    let events = world.step_menu_requested(ActionAst::Wait);
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::TurnAdvanced { .. })));
@@ -799,7 +799,7 @@ fn test_monster_dijkstra_hunting() {
         .coord
         .chebyshev_distance(p_coord);
     if init_dist > 1 {
-        sim.step_player_action(ActionAst::Wait);
+        sim.step_menu_requested(ActionAst::Wait);
 
         let new_dist = sim
             .arena
@@ -879,7 +879,7 @@ fn test_elbereth_repels_monsters() {
 
     let initial_player_hp = sim.arena.actors.get(sim.player_id).unwrap().hp;
     sim.arena.actors[goblin_id].movement = 12;
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
 
     assert_eq!(
         sim.arena.actors.get(sim.player_id).unwrap().hp,
@@ -1047,11 +1047,10 @@ fn test_multi_floor_persistence_with_items_and_amulet() {
     assert_eq!(sim.depth, 2);
     let l2_p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let floor_items = sim.arena.items_at_floor(l2_p_coord);
-    assert!(!floor_items.is_empty());
-    assert_eq!(
-        sim.arena.items.get(floor_items[0]).unwrap().name,
-        "short sword"
-    );
+    // the goblin's orcish dagger lies there too: thrown at her on arrival,
+    // it drops where it hit (mthrowu.c:789 drop_throw)
+    let name = |&id: &nethacked_arena::ItemId| sim.arena.items.get(id).unwrap().name.clone();
+    assert!(floor_items.iter().map(name).any(|n| n == "short sword"));
 
     for d in 3..=5 {
         let stairs_down = sim.level.stairs_down;
@@ -1076,7 +1075,7 @@ fn test_nutrition_decay_and_eating() {
     assert_eq!(sim.player_nutrition, 900);
 
     for _ in 0..10 {
-        sim.step_player_action(ActionAst::Wait);
+        sim.step_menu_requested(ActionAst::Wait);
     }
     assert!(sim.player_nutrition < 900);
 
@@ -1442,7 +1441,7 @@ fn test_companion_pet_attacks_hostile() {
 
     // Player waits, allowing monster turn to tick
     sim.arena.actors[_pet_id].movement = 12;
-    let _events = sim.step_player_action(ActionAst::Wait);
+    let _events = sim.step_menu_requested(ActionAst::Wait);
 
     // Goblin should have taken combat damage from little dog; movemon ends
     // with dmonsfree (mon.c:1340), so a killed goblin is gone
@@ -1511,7 +1510,7 @@ fn test_companion_pet_buc_reluctance() {
     // (the test puts the sword down unseen): "something".
     sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     sim.arena.actors[pet_id].movement = 12;
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
     let reluctant = |events: &[GameEvent]| {
         events.iter().any(|e| {
             matches!(e, GameEvent::LogMessage { text }
@@ -1532,7 +1531,7 @@ fn test_companion_pet_buc_reluctance() {
     sim.arena.actors[pet_id].coord = pet_coord;
 
     // Next turn: pet now willingly steps onto the uncursed item tile
-    let events2 = sim.step_player_action(ActionAst::Wait);
+    let events2 = sim.step_menu_requested(ActionAst::Wait);
     assert!(!reluctant(&events2), "{events2:?}");
     // M5a X2: the draws follow C's `fmon`, so this pet's speed credit buys it
     // two steps this turn: it crosses the tile instead of stopping on it.
@@ -2525,8 +2524,8 @@ fn test_monster_dragon_breath_and_reflection() {
     let mut reflected = false;
     for _ in 0..30 {
         sim.arena.actors.get_mut(dragon_id).unwrap().coord = dragon_coord;
-        let events = sim.step_player_action(ActionAst::Wait);
-        if events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("bounces the deadly breath") || text.contains("відбиття"))) {
+        let events = sim.step_menu_requested(ActionAst::Wait);
+        if events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "But it reflects from your medallion!")) {
             reflected = true;
             break;
         }
@@ -2543,7 +2542,6 @@ fn test_monster_dragon_breath_and_reflection() {
 }
 
 #[test]
-#[ignore = "waits for M5b: gazemu, Medusa's gaze of m_respond"]
 fn test_monster_medusa_petrification_gaze() {
     let mut sim = SimulationWorld::new_with_seed(42);
     let p_coord = Coord::new_unchecked(10, 10);
@@ -2565,14 +2563,18 @@ fn test_monster_medusa_petrification_gaze() {
     let medusa_id = sim.arena.spawn_actor(medusa);
 
     sim.arena.actors[medusa_id].movement = 12;
-    let events = sim.step_player_action(ActionAst::Wait);
+    let events = sim.step_menu_requested(ActionAst::Wait);
     assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("gaze is reflected") || text.contains("погляд"))));
 
-    // Medusa petrified herself and died!
-    let medusa_after = sim.arena.actors.get(medusa_id).unwrap();
-    assert!(medusa_after.is_dead);
+    // Medusa petrified herself and died: she is gone from the level
+    let medusa_after = sim.arena.actors.get(medusa_id);
+    assert!(medusa_after.is_none_or(|m| m.is_dead));
 }
 
+// C: monmove.c:894-905 dochug's castmu(mtmp, a, FALSE, FALSE) casts one
+// undirected spell (mcastu.c:157-164); the master lich's are its wizard list's
+// MCF_INDIRECT ones, and CURSE_ITEMS is not among them (mcastu.c:46). An
+// undirected cast that summons is nasty's (wizard.c, Y1's stub); none curses.
 #[test]
 fn test_monster_lich_summon_and_curse() {
     let mut sim = SimulationWorld::new_with_seed(42);
@@ -2616,25 +2618,32 @@ fn test_monster_lich_summon_and_curse() {
         obj: Default::default(),
     });
 
-    let mut lich = nethacked_data::create_monster_record(
+    let lich = nethacked_data::create_monster_record(
         nethacked_data::MonsterSpeciesId::MASTER_LICH,
         lich_coord,
         &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     );
-    lich.abilities = vec![nethacked_types::MonsterAbility::Spellcaster {
-        spell: nethacked_types::MonsterSpell::SummonMonsters,
-        cooldown_turns: 1,
-    }];
-    let _lich_id = sim.arena.spawn_actor(lich);
-
-    sim.arena.actors[_lich_id].movement = 12;
-    let events = sim.step_player_action(ActionAst::Wait);
-    // Lich cast either summon minions or curse
-    let cast_something = events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("incantation") || text.contains("cursed") || text.contains("повстають") || text.contains("проклятий")));
-    assert!(cast_something);
-
-    let item_after = sim.arena.items.get(potion).unwrap();
-    assert!(item_after.buc == Buc::Cursed || events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("incantation") || text.contains("заклинання"))));
+    let lich_id = sim.arena.spawn_actor(lich);
+    let magc = sim
+        .ruleset
+        .monster_for_actor(&sim.arena.actors[lich_id])
+        .unwrap()
+        .attacks[1];
+    assert_eq!(magc.at, nethacked_types::AttackType::Magic);
+    let mut cast = 0;
+    for _ in 0..40 {
+        sim.arena.actors[lich_id].mspec_used = 0;
+        let mut events = Vec::new();
+        cast += sim.castmu(lich_id, &magc, false, false, &mut events).0;
+        let said = |t: &str| {
+            events
+                .iter()
+                .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains(t)))
+        };
+        assert!(!said("You feel as if you need some help."));
+    }
+    assert!(cast > 0, "the lich casts an undirected spell");
+    assert_eq!(sim.arena.items.get(potion).unwrap().buc, Buc::Uncursed);
 }
 
 #[test]
@@ -3701,12 +3710,16 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
         is_cancelled: false,
         mon: Default::default(),
     };
+    // the orc alone: a blow of another after the reversion comes off her
+    // own hit points (mhitu.c mdamageu), as the seed's jackal's did
+    let pid = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == pid);
     sim.arena.spawn_actor(mon);
     sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
 
     let mut poly_dropped = false;
     for _ in 0..20 {
-        sim.step_player_action(ActionAst::Wait);
+        sim.step_menu_requested(ActionAst::Wait);
         if sim.hero.polymorph.is_none() {
             poly_dropped = true;
             break;
@@ -4023,11 +4036,12 @@ fn test_petrification_countdown_and_lizard_cure() {
 
     let mut sim = SimulationWorld::new_with_seed(2001);
 
-    // Infect hero
-    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 3 });
+    // Infect hero; C timeout.c stoned_dialogue makes the hero helpless at
+    // 3 ("Your limbs have turned to stone."), so the lizard comes at 3
+    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 5 });
 
     // Step wait -> ticks down
-    sim.step_player_action(ActionAst::Wait);
+    sim.step_menu_requested(ActionAst::Wait);
     assert_eq!(
         sim.hero
             .afflictions
@@ -4035,10 +4049,10 @@ fn test_petrification_countdown_and_lizard_cure() {
             .as_ref()
             .unwrap()
             .turns_remaining,
-        2
+        4
     );
 
-    sim.step_player_action(ActionAst::Wait);
+    sim.step_menu_requested(ActionAst::Wait);
     assert_eq!(
         sim.hero
             .afflictions
@@ -4046,7 +4060,7 @@ fn test_petrification_countdown_and_lizard_cure() {
             .as_ref()
             .unwrap()
             .turns_remaining,
-        1
+        3
     );
 
     // Spawn and eat lizard corpse
@@ -4135,7 +4149,7 @@ fn test_petrification_fatal_countdown() {
     sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 2 });
 
     // Step wait -> ticks down
-    sim.step_player_action(ActionAst::Wait);
+    sim.step_menu_requested(ActionAst::Wait);
     assert_eq!(
         sim.hero
             .afflictions
@@ -4147,7 +4161,7 @@ fn test_petrification_fatal_countdown() {
     );
 
     // Step wait -> fatal
-    sim.step_player_action(ActionAst::Wait);
+    sim.step_menu_requested(ActionAst::Wait);
 
     // Actor is dead
     assert!(sim.arena.actors.get(sim.player_id).unwrap().is_dead);
@@ -4433,7 +4447,7 @@ fn test_trap_trigger_and_search_reveal() {
 
     // Search -> Trap Revealed (C dosearch0 finds it on !rnl(8))
     for _ in 0..100 {
-        sim.step_player_action(ActionAst::Search);
+        sim.step_menu_requested(ActionAst::Search);
         if sim.level.traps[&trap_coord].state != nethacked_types::TrapState::Hidden {
             break;
         }
@@ -4672,7 +4686,7 @@ fn test_luck_decay_fires_every_300_with_amulet() {
         if sim.scheduler.turn >= 300 {
             break;
         }
-        sim.step_player_action(ActionAst::Wait);
+        sim.step_menu_requested(ActionAst::Wait);
     }
     assert!(sim.scheduler.turn >= 300);
     assert_eq!(

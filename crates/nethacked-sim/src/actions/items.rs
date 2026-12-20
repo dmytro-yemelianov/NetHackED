@@ -478,6 +478,9 @@ impl SimulationWorld {
         };
 
         if spell_index < self.known_spells.len() {
+            if self.concentration_falters(&mut events) {
+                return events;
+            }
             let (spell, _) = self.known_spells[spell_index];
             let cost = nethacked_core::magic::mana_cost(spell);
             if self.player_pw < cost {
@@ -531,9 +534,7 @@ impl SimulationWorld {
                                 }
                             }
                         }
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You cast {spell:?}!"),
-                        });
+                        say(&mut events, &format!("You cast {spell:?}!"));
                     }
                     SpellKind::CureLightWounds => {
                         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
@@ -556,9 +557,7 @@ impl SimulationWorld {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
         } else {
-            events.push(GameEvent::LogMessage {
-                text: "You do not know that spell.".into(),
-            });
+            say(&mut events, "You do not know that spell.");
         }
         events
     }

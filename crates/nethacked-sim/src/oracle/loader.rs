@@ -35,6 +35,10 @@ pub struct Loader {
     pub(super) rows: HashMap<usize, HashMap<String, Vec<u32>>>,
     /// The creatures that rise from their corpses during the trace.
     risings: Vec<Rising>,
+    /// `level floor`: the `o_id` of the floor's objects in `fobj`'s order.
+    pub(super) floor: Vec<i64>,
+    /// The trace is of O7's kind: a missing `timers` means C has none.
+    pub(super) timers: bool,
 }
 
 fn role(word: &str) -> RoleId {
@@ -93,6 +97,7 @@ impl Loader {
         let risings = risings(t);
         Self {
             risings,
+            timers: super::objects::timers_recorded(t),
             ..Self::over(bare_world(t))
         }
     }
@@ -109,6 +114,8 @@ impl Loader {
             off: HashMap::new(),
             rows: HashMap::new(),
             risings: Vec::new(),
+            floor: Vec::new(),
+            timers: false,
         }
     }
 
@@ -124,6 +131,8 @@ impl Loader {
     ///
     /// Panics on a field it does not know, so that nothing is dropped silently.
     pub fn apply(&mut self, line: &StateLine) {
+        let marked = self.marked(line);
+        let line = &marked;
         match line.tag.as_str() {
             "level" => self.level_line(line),
             "sq" => self.sq_line(line),
@@ -134,6 +143,16 @@ impl Loader {
             "call" | "poss" | "ret" => {}
             other => panic!("not a state tag: {other}"),
         }
+    }
+
+    /// `line` as this loader wants it compared: in a trace of O7's kind each
+    /// object has its `timers` (F151); the rule is the loaded trace's.
+    pub fn marked(&self, line: &StateLine) -> StateLine {
+        let mut marked = line.clone();
+        if self.timers {
+            super::objects::mark_timers(&mut marked.fields);
+        }
+        marked
     }
 
     /// Applies a `State` event of a trace.
@@ -153,6 +172,8 @@ impl Loader {
     pub fn end_group(&mut self) {
         if std::mem::take(&mut self.block) {
             super::objects::floor_in_age_order(&mut self.world);
+            let floor = std::mem::take(&mut self.floor);
+            super::attack_fields::floor_in_fobj_order(&mut self.world, &floor);
             start_revive_timers(&mut self.world, &self.risings);
         }
         for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {

@@ -1,0 +1,393 @@
+# scenario: muse-bugle
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 17
+# Dx: 12
+# Co: 16
+# In: 9
+# Wi: 10
+# Ch: 11
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: muse-bugle.lua
+# debug_flags: mongen=on hunger=off
+# seed: 7929
+# now: 1797163200
+# end-St: 17
+# end-Dx: 12
+# end-Co: 16
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 11
+# end-hp: 1958
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 11
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:99 99:98 100:97 146:148 147:146 148:147 159:160 160:161 161:162 162:159 166:170 167:166 168:171 170:168 171:167 173:179 174:199 175:183 176:187 177:175 178:188 179:191 180:186 181:189 182:178 183:193 184:190 185:176 186:197 187:182 188:185 189:200 190:181 191:173 192:196 193:177 194:184 195:192 196:174 197:180 198:194 199:195 200:198 201:206 202:207 203:208 205:203 206:202 207:205 208:211 209:201 210:209 211:210 297:305 298:304 300:321 301:312 302:314 303:317 304:315 305:309 306:303 307:301 308:310 309:320 310:297 311:307 312:311 313:306 314:318 315:300 317:298 318:319 319:313 320:308 321:302 323:340 324:358 325:350 326:354 327:329 328:337 329:361 330:349 331:341 332:333 333:339 334:328 335:342 336:330 337:332 338:348 339:335 340:360 341:327 342:351 343:359 344:347 345:334 346:331 347:338 348:357 349:345 350:356 351:343 352:363 354:324 355:323 356:326 357:355 358:336 359:344 360:325 361:346 362:352 363:362 366:383 367:400 368:385 369:378 370:399 371:369 372:370 373:390 374:395 375:373 376:406 377:402 378:382 379:398 380:381 381:368 382:397 383:392 384:366 385:375 386:374 387:372 388:393 389:391 390:376 391:401 392:367 393:377 395:387 396:404 397:371 398:379 399:403 400:389 401:405 402:396 403:388 404:384 405:386 406:380 410:432 411:415 412:420 413:421 414:429 415:422 416:434 418:411 419:412 420:425 421:418 422:424 423:437 424:413 425:426 426:410 427:435 428:414 429:423 430:416 431:433 432:430 433:428 434:431 435:436 436:427 437:419 457:445
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{7}0100{11}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 13,5 up=1 ladder=0 to=7,5 traversed=0
+level floor
+mon 97 mnum=277 species=277 cham=-1 x=13 y=6 mux=0 muy=0 mhp=2 mhpmax=40 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1 misc_worn_check=45 minvent=[{"o_id":106,"otyp":295,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"age":1},{"o_id":105,"otyp":163,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"dknown":1,"age":1,"owornmask":32},{"o_id":104,"otyp":150,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"age":1,"owornmask":8},{"o_id":103,"otyp":97,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4},{"o_id":102,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1,"owornmask":1},{"o_id":100,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"blessed":1,"age":1},{"o_id":99,"otyp":27,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":1}]
+mon 88 mnum=277 species=277 cham=-1 x=13 y=5 mux=0 muy=0 mhp=2 mhpmax=40 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1 misc_worn_check=45 minvent=[{"o_id":96,"otyp":165,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"blessed":1,"dknown":1,"age":1,"owornmask":32},{"o_id":95,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":93,"otyp":95,"quan":1,"spe":2,"corpsenm":-1,"owt":10,"blessed":1,"dknown":1,"age":1,"owornmask":4},{"o_id":91,"otyp":134,"quan":1,"spe":-1,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1,"owornmask":1},{"o_id":90,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"age":1},{"o_id":89,"otyp":61,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"age":1}]
+mon 76 mnum=277 species=277 cham=-1 x=13 y=4 mux=0 muy=0 mhp=2 mhpmax=40 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1 misc_worn_check=47 minvent=[{"o_id":86,"otyp":145,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":84,"otyp":163,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1,"owornmask":32},{"o_id":82,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":80,"otyp":97,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4},{"o_id":79,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1,"owornmask":1},{"o_id":77,"otyp":46,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":1}]
+mon 63 mnum=277 species=277 cham=-1 x=11 y=5 mux=0 muy=0 mhp=2 mhpmax=40 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":74,"otyp":256,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"age":1}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=107 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=41 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":55,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":57,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":59,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":61,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 277 born=4 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+msg The soldier wakes up!
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 88 mux=8 muy=5 msleeping=0
+mon 76 movement=12
+mon 63 movement=12
+hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+call find_defensive 88 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The soldier throws a knife!
+rng rnd(20)=20 @ohitmon mthrowu.c:350
+msg The knife misses the soldier.
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(88)=4 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(3)=1 @dmgval weapon.c:265
+rng rnd(20)=9 @thitu mthrowu.c:106
+msg You are hit by a knife.
+rng rn2(2)=1 @exercise attrib.c:509
+msg The soldier wakes up!
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 8 5 pile=[{"o_id":90,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"dknown":1,"age":1}]
+mon 88 x=12 mtrack=[[13,5],[0,0],[0,0],[0,0]] weapon_check=1 minvent=[{"o_id":96,"otyp":165,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"blessed":1,"dknown":1,"age":1,"owornmask":32},{"o_id":95,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":93,"otyp":95,"quan":1,"spe":2,"corpsenm":-1,"owt":10,"blessed":1,"dknown":1,"age":1,"owornmask":4},{"o_id":91,"otyp":134,"quan":1,"spe":-1,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1,"owornmask":1},{"o_id":89,"otyp":61,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"age":1}]
+mon 76 mux=8 muy=5 movement=0 msleeping=0
+hero hp=1999
+call find_defensive 76 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 76 x=12 mtrack=[[13,4],[0,0],[0,0],[0,0]] weapon_check=1
+mon 63 mux=8 muy=5 movement=0 misc_worn_check=0
+call find_defensive 63 tryescape=0
+ret find_defensive 1 defensive=74 has_defense=16
+call use_defensive 63
+msg The soldier plays a bugle!
+msg The soldier is now ready for battle!
+msg The soldier is now ready for battle!
+msg The soldier is now ready for battle!
+msg The soldier is now ready for battle!
+mon 97 msleeping=0
+mon 63 minvent=[{"o_id":74,"otyp":256,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1}]
+ret use_defensive 2 defensive=74
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(76)=34 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 97 mux=8 muy=5
+mon 76 movement=12
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+call find_defensive 97 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 97 x=12 mtrack=[[13,6],[0,0],[0,0],[0,0]] weapon_check=1
+mon 76 movement=0
+call find_defensive 76 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(24)=13 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(76)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 88 movement=12
+mon 76 x=11 movement=12 mtrack=[[12,4],[13,4],[0,0],[0,0]]
+mon 63 movement=12
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+call find_defensive 97 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(24)=1 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 97 x=11 mtrack=[[12,6],[13,6],[0,0],[0,0]]
+mon 88 movement=0
+call find_defensive 88 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(20)=9 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 88 y=4 mtrack=[[12,5],[13,5],[0,0],[0,0]]
+mon 76 movement=0
+call find_defensive 76 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 76 x=10 y=5 mtrack=[[11,4],[12,4],[13,4],[0,0]]
+mon 63 movement=0
+call find_defensive 63 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(76)=59 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 88 movement=12
+mon 76 movement=12
+mon 63 x=10 y=4 mtrack=[[11,5],[0,0],[0,0],[0,0]] weapon_check=1
+hero hp=2000 moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 97 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(28)=10 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 97 x=10 mtrack=[[11,6],[12,6],[13,6],[0,0]]
+mon 88 movement=0
+call find_defensive 88 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(32)=9 @m_move monmove.c:1963
+rng rn2(28)=12 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 88 x=11 y=5 mtrack=[[12,4],[12,5],[13,5],[0,0]]
+mon 76 movement=0
+call find_defensive 76 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+msg The soldier wields a short sword!
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 76 movement=12 mw=77 minvent=[{"o_id":86,"otyp":145,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":84,"otyp":163,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1,"owornmask":32},{"o_id":82,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":80,"otyp":97,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4},{"o_id":79,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1,"owornmask":1},{"o_id":77,"otyp":46,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 97 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+msg The soldier wields a spear!
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 97 mw=99 minvent=[{"o_id":106,"otyp":295,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"age":1},{"o_id":105,"otyp":163,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"dknown":1,"age":1,"owornmask":32},{"o_id":104,"otyp":150,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"age":1,"owornmask":8},{"o_id":103,"otyp":97,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4},{"o_id":102,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1,"owornmask":1},{"o_id":100,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"blessed":1,"age":1},{"o_id":99,"otyp":27,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
+mon 76 movement=0
+call find_defensive 76 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(20)=5 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=13 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 76 x=9 movement=12 mtrack=[[10,5],[11,4],[12,4],[13,4]]
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 88 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(24)=22 @m_move monmove.c:1963
+rng rn2(20)=5 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 88 x=10 mtrack=[[11,5],[12,4],[12,5],[13,5]]
+mon 76 movement=0
+call find_defensive 76 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+msg The soldier thrusts his short sword.
+rng rnd(20)=18 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
+rng rnd(6)=2 @dmgval weapon.c:265
+msg The soldier hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(76)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 76 movement=12
+hero hp=1998 moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 88 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(20)=14 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 88 x=9 y=4 mtrack=[[10,5],[11,5],[12,4],[12,5]]
+mon 76 movement=0
+call find_defensive 76 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+msg The soldier thrusts his short sword.
+rng rnd(20)=17 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
+rng rnd(6)=1 @dmgval weapon.c:265
+msg The soldier hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(76)=47 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 76 movement=12
+mon 63 movement=12
+hero hp=1990 moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 97 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(28)=26 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 97 x=9 mtrack=[[10,6],[11,6],[12,6],[13,6]]
+mon 76 movement=0
+call find_defensive 76 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+msg The soldier thrusts his short sword.
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
+rng rnd(6)=4 @dmgval weapon.c:265
+msg The soldier hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 63 movement=0
+hero hp=1978
+call find_defensive 63 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(24)=7 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(19)=2 @exercise attrib.c:509
+rng rn2(76)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 88 movement=12
+mon 76 movement=12
+mon 63 y=5 movement=12 mtrack=[[10,4],[11,5],[0,0],[0,0]]
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+call find_defensive 97 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+msg The soldier thrusts her spear.
+rng rnd(20)=13 @mattacku mhitu.c:916
+rng d(1,8)=5 @hitmu mhitu.c:1191
+rng rnd(6)=6 @dmgval weapon.c:265
+msg The soldier hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 88 movement=0
+hero hp=1967
+call find_defensive 88 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
+msg The soldier hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 76 movement=0
+hero hp=1966
+call find_defensive 76 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+msg The soldier thrusts his short sword.
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,8)=2 @hitmu mhitu.c:1191
+rng rnd(6)=6 @dmgval weapon.c:265
+msg The soldier hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 63 movement=0
+hero hp=1958
+call find_defensive 63 tryescape=0
+ret find_defensive 0 defensive=0 has_defense=0
+rng rn2(20)=19 @m_move monmove.c:1963
+rng rn2(16)=6 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(76)=6 @moveloop_core allmain.c:360

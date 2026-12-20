@@ -73,7 +73,7 @@ fn number_before(text: &str, word: &str) -> i64 {
 fn wait_until(w: &mut SimulationWorld, stop: &str) -> Vec<GameEvent> {
     let mut events = Vec::new();
     for _ in 0..300 {
-        events.extend(w.step_player_action(ActionAst::Wait));
+        events.extend(w.step_menu_requested(ActionAst::Wait));
         if w.game_end().is_some() || lines(&events).iter().any(|l| l == stop) {
             break;
         }
@@ -90,7 +90,7 @@ fn death_by_monster_records_killer() {
     w.arena.actors[jackal.expect("jackal")].is_peaceful = false;
     let (mut searches, mut events) = (0, Vec::new());
     while w.game_end().is_none() && searches < 100 {
-        events = w.step_player_action(ActionAst::Search);
+        events = w.step_menu_requested(ActionAst::Search);
         searches += 1;
     }
     let end = w.game_end().expect("the jackal kills her").clone();
@@ -160,7 +160,7 @@ fn starvation_reads_constitution() {
         let waits = if starves { 100 } else { 5 };
         let mut log = Vec::new();
         for _ in 0..waits {
-            log.extend(lines(&w.step_player_action(ActionAst::Wait)));
+            log.extend(lines(&w.step_menu_requested(ActionAst::Wait)));
             if w.game_end().is_some() {
                 break;
             }
@@ -240,7 +240,7 @@ fn a_monster_attacks_on_after_life_saving() {
     w.arena.actors[ape].is_peaceful = false;
     for _ in 0..50 {
         w.arena.actors[w.player_id].hp = 1;
-        let events = w.step_player_action(ActionAst::Search);
+        let events = w.step_menu_requested(ActionAst::Search);
         if !lines(&events).iter().any(|l| l == "But wait...") {
             continue;
         }

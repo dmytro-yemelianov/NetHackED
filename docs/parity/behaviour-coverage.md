@@ -8,9 +8,9 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Category | Total | Referenced | % |
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
-| Damage types (AD_*) | 47 | 45 | 95% |
-| Objects: wands | 25 | 12 | 48% |
-| Objects: potions | 26 | 6 | 23% |
+| Damage types (AD_*) | 47 | 36 | 76% |
+| Objects: wands | 25 | 13 | 52% |
+| Objects: potions | 26 | 9 | 34% |
 | Objects: scrolls | 23 | 2 | 8% |
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 28 | 100% |
@@ -49,46 +49,46 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_COLD` | `DamageType::Cold` | 16 | ✅ |
 | `AD_CONF` | `DamageType::Confuse` | 2 | ✅ |
 | `AD_CORR` | `DamageType::Corrode` | 1 | ✅ |
-| `AD_CURS` | `DamageType::Curse` | 1 | ✅ |
+| `AD_CURS` | `DamageType::Curse` | 1 | ❌ |
 | `AD_DCAY` | `DamageType::Decay` | 1 | ✅ |
-| `AD_DETH` | `DamageType::Death` | 1 | ✅ |
+| `AD_DETH` | `DamageType::Death` | 1 | ❌ |
 | `AD_DGST` | `DamageType::Digest` | 1 | ✅ |
 | `AD_DISE` | `DamageType::Disease` | 3 | ✅ |
 | `AD_DISN` | `DamageType::Disintegrate` | 1 | ✅ |
-| `AD_DRCO` | `DamageType::DrainCon` | 1 | ✅ |
-| `AD_DRDX` | `DamageType::DrainDex` | 1 | ✅ |
+| `AD_DRCO` | `DamageType::DrainCon` | 1 | ❌ |
+| `AD_DRDX` | `DamageType::DrainDex` | 1 | ❌ |
 | `AD_DREN` | `DamageType::DrainEnergy` | 1 | ✅ |
 | `AD_DRIN` | `DamageType::DrainInt` | 2 | ✅ |
 | `AD_DRLI` | `DamageType::DrainLife` | 7 | ✅ |
 | `AD_DRST` | `DamageType::DrainStr` | 23 | ✅ |
 | `AD_ELEC` | `DamageType::Elec` | 5 | ✅ |
 | `AD_ENCH` | `DamageType::Disenchant` | 1 | ✅ |
-| `AD_FAMN` | `DamageType::Famine` | 1 | ✅ |
+| `AD_FAMN` | `DamageType::Famine` | 1 | ❌ |
 | `AD_FIRE` | `DamageType::Fire` | 14 | ✅ |
 | `AD_HALU` | `DamageType::Hallucinate` | 1 | ✅ |
 | `AD_HEAL` | `DamageType::Heal` | 1 | ✅ |
 | `AD_LEGS` | `DamageType::Legs` | 1 | ❌ |
 | `AD_MAGM` | `DamageType::MagicMissile` | 4 | ✅ |
-| `AD_PEST` | `DamageType::Pestilence` | 1 | ✅ |
+| `AD_PEST` | `DamageType::Pestilence` | 1 | ❌ |
 | `AD_PHYS` | `DamageType::Phys` | 307 | ✅ |
 | `AD_PLYS` | `DamageType::Paralyze` | 6 | ✅ |
 | `AD_POLY` | `DamageType::Polymorph` | 1 | ✅ |
 | `AD_RBRE` | `DamageType::RandomBreath` | 1 | ✅ |
 | `AD_RUST` | `DamageType::Rust` | 2 | ✅ |
-| `AD_SAMU` | `DamageType::StealAmulet` | 14 | ✅ |
+| `AD_SAMU` | `DamageType::StealAmulet` | 14 | ❌ |
 | `AD_SEDU` | `DamageType::Seduce` | 3 | ✅ |
-| `AD_SGLD` | `DamageType::StealGold` | 1 | ✅ |
+| `AD_SGLD` | `DamageType::StealGold` | 1 | ❌ |
 | `AD_SITM` | `DamageType::StealItem` | 4 | ✅ |
 | `AD_SLEE` | `DamageType::Sleep` | 3 | ✅ |
 | `AD_SLIM` | `DamageType::Slime` | 1 | ✅ |
 | `AD_SLOW` | `DamageType::Slow` | 3 | ✅ |
-| `AD_SPEL` | `DamageType::Spell` | 29 | ❌ |
+| `AD_SPEL` | `DamageType::Spell` | 29 | ✅ |
 | `AD_SSEX` | `DamageType::SeduceSex` | 1 | ✅ |
 | `AD_STCK` | `DamageType::Sticky` | 5 | ✅ |
 | `AD_STON` | `DamageType::Stone` | 3 | ✅ |
 | `AD_STUN` | `DamageType::Stun` | 3 | ✅ |
-| `AD_TLPT` | `DamageType::Teleport` | 1 | ✅ |
-| `AD_WERE` | `DamageType::Lycanthropy` | 3 | ✅ |
+| `AD_TLPT` | `DamageType::Teleport` | 1 | ❌ |
+| `AD_WERE` | `DamageType::Lycanthropy` | 3 | ❌ |
 | `AD_WRAP` | `DamageType::Wrap` | 8 | ✅ |
 
 ## Objects: wands
@@ -105,7 +105,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `WAN_STRIKING` | wand of striking | ✅ |
 | `WAN_MAKE_INVISIBLE` | wand of make invisible | ❌ |
 | `WAN_SLOW_MONSTER` | wand of slow monster | ❌ |
-| `WAN_SPEED_MONSTER` | wand of speed monster | ❌ |
+| `WAN_SPEED_MONSTER` | wand of speed monster | ✅ |
 | `WAN_UNDEAD_TURNING` | wand of undead turning | ❌ |
 | `WAN_POLYMORPH` | wand of polymorph | ✅ |
 | `WAN_CANCELLATION` | wand of cancellation | ✅ |
@@ -130,10 +130,10 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `POT_CONFUSION` | potion of confusion | ❌ |
 | `POT_BLINDNESS` | potion of blindness | ❌ |
 | `POT_PARALYSIS` | potion of paralysis | ❌ |
-| `POT_SPEED` | potion of speed | ❌ |
+| `POT_SPEED` | potion of speed | ✅ |
 | `POT_LEVITATION` | potion of levitation | ❌ |
 | `POT_HALLUCINATION` | potion of hallucination | ❌ |
-| `POT_INVISIBILITY` | potion of invisibility | ❌ |
+| `POT_INVISIBILITY` | potion of invisibility | ✅ |
 | `POT_SEE_INVISIBLE` | potion of see invisible | ❌ |
 | `POT_HEALING` | potion of healing | ✅ |
 | `POT_EXTRA_HEALING` | potion of extra healing | ✅ |
@@ -144,7 +144,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `POT_GAIN_ENERGY` | potion of gain energy | ❌ |
 | `POT_SLEEPING` | potion of sleeping | ❌ |
 | `POT_FULL_HEALING` | potion of full healing | ❌ |
-| `POT_POLYMORPH` | potion of polymorph | ❌ |
+| `POT_POLYMORPH` | potion of polymorph | ✅ |
 | `POT_BOOZE` | potion of booze | ❌ |
 | `POT_SICKNESS` | potion of sickness | ❌ |
 | `POT_FRUIT_JUICE` | potion of fruit juice | ❌ |

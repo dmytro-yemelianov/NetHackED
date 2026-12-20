@@ -5,7 +5,6 @@ use std::collections::BTreeMap;
 
 use nethacked_data::props::intrinsic::{INTRINSIC, I_SPECIAL, TIMEOUT};
 use nethacked_data::{Prop, WornMask};
-use nethacked_types::{BreathType, DamageType};
 use serde::{Deserialize, Serialize};
 
 use crate::world::SimulationWorld;
@@ -94,6 +93,14 @@ impl SimulationWorld {
     /// C `u.uprops[p]`.
     pub fn uprop(&self, p: Prop) -> PropWords {
         self.hero_props.get(p)
+    }
+
+    /// C `Sick_resistance`: the intrinsic or worn resistance, or a suit of
+    /// dragon scales or a dragon's form that defends against disease.
+    // C: youprop.h Sick_resistance
+    pub(crate) fn sick_resistance(&self) -> bool {
+        self.h_or_e(Prop::SickRes)
+            || self.defended(self.player_id, nethacked_types::DamageType::Disease)
     }
 
     pub(crate) fn h_or_e(&self, p: Prop) -> bool {
@@ -346,28 +353,5 @@ impl SimulationWorld {
                     .into_iter()
                     .filter_map(|id| self.arena.items.get(id)),
             )
-    }
-
-    /// Whether the hero resists a monster's melee damage type `ad`: the
-    /// fire and cold checks of C `hitmu` (mhitu.c AD_FIRE, AD_COLD).
-    pub(crate) fn hero_resists_ad(&self, ad: DamageType) -> bool {
-        match ad {
-            DamageType::Fire => self.fire_resistance(),
-            DamageType::Cold => self.cold_resistance(),
-            _ => false,
-        }
-    }
-
-    /// Whether the hero resists a breath of `breath` (C `zhitu`'s checks).
-    // C: zap.c zhitu
-    pub(crate) fn hero_resists_breath(&self, breath: BreathType) -> bool {
-        match breath {
-            BreathType::Fire => self.fire_resistance(),
-            BreathType::Cold => self.cold_resistance(),
-            BreathType::Shock => self.shock_resistance(),
-            BreathType::Poison => self.poison_resistance(),
-            BreathType::Disintegration => self.disint_resistance(),
-            BreathType::Sleep => self.sleep_resistance(),
-        }
     }
 }

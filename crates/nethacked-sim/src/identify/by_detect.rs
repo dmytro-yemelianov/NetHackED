@@ -44,9 +44,13 @@ impl SimulationWorld {
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id); // not on C's map
         let mut monsters = self.arena.actors.iter();
         let someone = monsters.any(|(id, m)| !m.is_player && !m.is_dead && Some(id) != steed);
-        // not modelled: a hero swallowed (M5b) or underwater (M6), who goes on
-        // with monster_detect
-        if !someone {
+        // if swallowed or underwater, fall through to uncursed case
+        // not modelled: Underwater (M6)
+        if self.plight.uswallow {
+            // C monster_detect: the engulfer is there; its map is display
+            say(events, Messages::sense_presence_of_monsters(self.locale));
+            self.exercise(Attr::Wis, true, events);
+        } else if !someone {
             say(events, Messages::you_feel_lonely(self.locale));
         }
         match (already, someone) {

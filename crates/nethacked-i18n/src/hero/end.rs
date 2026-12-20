@@ -147,6 +147,16 @@ impl Messages {
             BreathType::Disintegration => "blast of disintegration",
         }
     }
+
+    /// C `savelife` (end.c:753): the monster that held the life-saved hero
+    /// lets her go.
+    pub fn savelife_releases_you(mon: &crate::monnam::MonsterView, locale: Locale) -> String {
+        let who = crate::monnam::monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} releases you."),
+            Locale::Uk => format!("{who} відпускає вас."),
+        }
+    }
 }
 
 /// C `deaths[]` (end.c) with their Ukrainian names.
@@ -177,11 +187,13 @@ const KILLERS: &[(&str, &str)] = &[
     ("killed by petrification", "загинув від скам'яніння"),
     ("turned into green slime", "обернувся на зелений слиз"),
     ("exhaustion", "виснаження"),
+    ("overexertion", "перенапруження"),
     (
         "quit while already on Charon's boat",
         "вийшов із гри вже в човні Харона",
     ),
     ("exploding wand", "вибух чарівної палички"),
+    ("wand", "чарівна паличка"),
     ("psychic blast", "психічний удар"),
     ("magical explosion", "магічний вибух"),
     ("life drainage", "висмоктування життя"),
@@ -196,6 +208,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("blast of poison gas", "подих отруйного газу"),
     ("blast of disintegration", "подих дезінтеграції"),
     ("intelligence drain", "висмоктування розуму"),
+    ("brainlessness", "безмозкість"),
     ("strangulation", "удушення"),
     ("elementary physics", "елементарна фізика"),
     ("boomerang", "бумеранг"),

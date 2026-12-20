@@ -101,23 +101,8 @@ fn every_dog_move_of_the_traces() {
     println!("dog_move: {calls} calls, {agreed} agreed, held back by {held:?}");
     assert!(calls > 0);
     assert!(bad.is_empty(), "{}", bad.join("\n"));
-    // the stubs of other cards: M5b, D1, D2, V2 (P3's best_target and
-    // pet_ranged_attk are real: a pet's ranged attack waits for mattackm and
-    // mattacku)
-    let others = [
-        "mattackm",
-        "mattacku",
-        "relobj",
-        "mondead",
-        "mondied",
-        "grow_up",
-        "pm_to_cham",
-        "maybe_unhide_at",
-    ];
-    assert!(
-        held.keys().all(|k| others.contains(&k.as_str())),
-        "{held:?}"
-    );
+    // no call enters the stub of another card
+    assert!(held.is_empty(), "{held:?}");
 }
 
 // ---- the turns of a pet, in the room of `walk` ----
@@ -358,9 +343,11 @@ fn attacks(w: &SimulationWorld, dog: ActorId, n: u64) -> usize {
         .filter(|seed| {
             let mut w = w.clone();
             w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(*seed);
-            w.take_entered_stubs();
+            // mattackm marks the pet as moved this turn (mhitm.c:366)
+            let now = w.scheduler.turn as i64;
+            w.arena.actors[dog].mon.mlstmv = now - 1;
             w.dog_move(dog, false, &mut Vec::new());
-            w.take_entered_stubs().contains(&"mattackm")
+            w.arena.actors[dog].mon.mlstmv == now
         })
         .count()
 }

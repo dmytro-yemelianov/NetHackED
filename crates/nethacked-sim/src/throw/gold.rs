@@ -2,7 +2,7 @@
 //! it reaches (`dokick.c` `ghitm`): the greedy catch it, a soldier may take it
 //! as a bribe.
 
-use nethacked_arena::{ActorId, ItemId};
+use nethacked_arena::{ActorId, ActorRecord, ItemId};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{MonsterDef, MonsterSpeciesId as Species};
 use nethacked_i18n::{GoldThanks, Messages};
@@ -65,7 +65,12 @@ impl SimulationWorld {
     // C: dothrow.c throw_gold
     fn throw_gold(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) {
         self.freeinv(obj);
-        // not modelled: u.uswallow, "The gold disappears into %s." (M5b)
+        if let Some(mon) = self.engulfer() {
+            let into = self.engulfer_entrails(mon);
+            say(events, &Messages::gold_disappears_into(&into, self.locale));
+            self.add_to_minv(mon, obj, events);
+            return;
+        }
         let mut shot = Shot::new(dir, self.hero_coord());
         if shot.dz < 0 {
             self.gold_falls_back(events);
@@ -135,15 +140,25 @@ impl SimulationWorld {
             );
             return false;
         }
-        // not modelled: a monster that cannot move, "The %s harmlessly %s %s.",
-        // and one that sleeps, "awakens and catches the gold." (M5b)
+        if !mon.mon.mcanmove {
+            self.gold_hits_harmlessly(&mon, gold, events);
+            return false;
+        }
+        let was_sleeping = mon.mon.msleeping;
+        self.arena.actors[mtmp].mon.msleeping = false; // indeterminate sleep
+        self.finish_meating(mtmp);
         let value = i64::from(self.arena.items[gold].quantity);
         if self.rn2(4) == 0 {
             self.setmangry(mtmp, true, events); // not always pleasing
         }
         if self.compute_perception().0.contains(&mon.coord) {
             let who = self.mon_nam(&mon);
-            say(events, &Messages::catches_the_gold(&who, self.locale));
+            let line = if was_sleeping {
+                Messages::awakens_and_catches_the_gold(&who, self.locale)
+            } else {
+                Messages::catches_the_gold(&who, self.locale)
+            };
+            say(events, &line);
         }
         self.mpickobj(mtmp, gold, events);
         let peaceful = self.arena.actors[mtmp].is_peaceful;
@@ -159,6 +174,22 @@ impl SimulationWorld {
         };
         say(events, Messages::gold_thanks(thanks, self.locale));
         true
+    }
+
+    /// `gold` hits `mon`, who cannot move, too light to do real damage.
+    // C: part of `ghitm` (dokick.c)
+    fn gold_hits_harmlessly(
+        &mut self,
+        mon: &ActorRecord,
+        gold: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.canseemon(mon) {
+            let name = self.obj_name_observe(gold);
+            let who = self.mon_nam(mon);
+            let line = Messages::gold_hits_harmlessly(name.obj(), &who, self.locale);
+            say(events, &line);
+        }
     }
 
     /// The soldier `mtmp` has caught gold of `value`: what it says, and

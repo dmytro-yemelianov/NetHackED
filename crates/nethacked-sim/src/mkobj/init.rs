@@ -135,7 +135,8 @@ impl SimulationWorld {
 
     /// A glob: one unit, known, of its pudding. Not modelled: its
     /// `SHRINK_GLOB` timer, whose delay is drawn all the same (M7, with the
-    /// globs' merging and melting).
+    /// globs' shrinking and their merging when picked up or dropped; a dead
+    /// pudding's glob merges, mkobj/glob.rs).
     // C: mkobj.c start_glob_timeout
     fn init_glob(&mut self, id: ItemId, otyp: Option<K>) {
         let pudding = otyp.and_then(|o| self.pudding_of(o));
@@ -163,7 +164,7 @@ impl SimulationWorld {
             let m = self.rndmonnum(place);
             let m = self.undead_to_corpse(m);
             self.put_corpsenm(id, Some(m));
-            if !self.no_corpse(m) {
+            if !self.mv_no_corpse(m) {
                 return;
             }
         }
@@ -198,7 +199,7 @@ impl SimulationWorld {
             for _ in 0..200 {
                 let m = self.rndmonnum(place);
                 let m = self.undead_to_corpse(m);
-                if self.ruleset.monsters[m].corpse_nutrition != 0 && !self.no_corpse(m) {
+                if self.ruleset.monsters[m].corpse_nutrition != 0 && !self.mv_no_corpse(m) {
                     self.put_corpsenm(id, Some(m));
                     self.set_tin_variety(id, TinForce::Random);
                     break;
@@ -304,9 +305,13 @@ impl SimulationWorld {
         self.blessorcurse(id, 4);
     }
 
-    /// Not modelled: C's `made_amulet`, which the engine does not read (M6).
+    /// An amulet: the Amulet of Yendor marks `made_amulet`, which the
+    /// covetous then go for (wizard.c strategy).
     // C: mkobj.c mksobj_init
     fn init_amulet(&mut self, id: ItemId, otyp: Option<K>) {
+        if otyp == Some(K::AMULET_OF_YENDOR) {
+            self.attack.made_amulet = true;
+        }
         let bad = matches!(
             otyp,
             Some(K::AMULET_OF_STRANGULATION | K::AMULET_OF_CHANGE | K::AMULET_OF_RESTFUL_SLEEP)

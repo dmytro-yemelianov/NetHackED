@@ -54,7 +54,8 @@ PRIMITIVES = c_logic.RNG | c_logic.MSG | set(c_logic.PROMPTS)
 DIMS = ("functions", "lines", "draws", "messages")
 CAPPED = ("functions", "lines")
 ENGINE_LANES = {"sim", "weapons", "ident", "names", "grammar", "mkobj", "stacks", "wish", "invent",
-                "sight", "walk", "create", "gear", "turn", "death", "pets", "travel"}
+                "sight", "walk", "create", "gear", "turn", "death", "pets", "travel", "hit", "damage", "grab",
+                "ray", "throw", "engulf", "muse", "misc", "cast", "wizard", "fix", "integ", "repair", "calls"}
 # Lanes whose tasks are no engine slices (frontends, tools, the agent API, the oracle). A lane in neither
 # set that names C functions makes `check_lanes` stop: add the lane to one of the two sets.
 OTHER_LANES = {"oracle", "agent", "terminal", "browser", "tools"}
@@ -64,7 +65,7 @@ OTHER_LANES = {"oracle", "agent", "terminal", "browser", "tools"}
 # but `check_lanes` stops at a plan that is not listed and has an X-task naming functions: list the plan
 # (an empty set says "no seams here").
 NOT_A_SLICE = {"2026-12-11-m3": {"X0"}, "2026-12-11-m4": {"X0", "X1", "X2", "X3"},
-               "2026-12-13-m5a": {"X0", "X1", "X2"}}
+               "2026-12-13-m5a": {"X0", "X1", "X2"}, "2026-12-19-m5b": {"X0", "X1", "X2"}}
 
 
 def source_line(marker):

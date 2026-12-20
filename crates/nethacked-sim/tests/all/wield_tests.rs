@@ -417,8 +417,8 @@ fn wield_cursed_trace_replays() {
 
 /// The trace's draws at the sites the engine models in `x`, `X` and one
 /// `F` attack: the golem's movement (`mcalcmove`), but not its turn (it is
-/// held still here: its attacks are M5b's), no `passive` (M5b) and no
-/// `known_hitum` flight roll (M5b).
+/// held still here: its attacks are M5b's), `known_hitum`'s flight roll and
+/// the golem's `passive`.
 fn engine_draws(t: &Trace) -> Vec<oracle::Draw> {
     let kept = [
         "mcalcmove",
@@ -426,6 +426,8 @@ fn engine_draws(t: &Trace) -> Vec<oracle::Draw> {
         "exercise",
         "hitum",
         "dmgval",
+        "known_hitum",
+        "passive",
         "maybe_generate_rnd_mon",
         "moveloop_core",
     ];
@@ -455,6 +457,9 @@ fn swap_and_twoweapon_trace_replays() {
             .ac;
         let held = &mut w.arena.actors[golem].mon;
         (held.mcanmove, held.mfrozen) = (false, 100);
+        // C's golem was not held (it hits her in the trace): the +4 of
+        // find_roll_to_hit against a helpless target is taken back
+        w.progress.uhitinc -= 4;
         let msgs = oracle::messages(&t);
         w.attach_tape(engine_draws(&t));
         let (said, took) = act(&mut w, ActionAst::Swap);

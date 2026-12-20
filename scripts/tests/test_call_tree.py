@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""scripts/plan/call_tree.py on a small C graph and a small crate (no clang, no cargo)."""
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "plan"))
+import call_tree as ct  # noqa: E402
+
+C_SRC = textwrap.dedent("""\
+    int
+    attack(int x)
+    {
+        hit(x);
+        if (u.uundetected) {
+            hide(x);
+        }
+        if (x)
+            sting(x);
+        return grab(x);
+    }
+    void hit(int x) { pline("hit"); }
+    void hide(int x) { }
+    void sting(int x) { pline("ow"); }
+    int grab(int x) { return deep(x); }
+    int deep(int x) { return rn2(x); }
+    """)
+
+
+def fn(name, line, end, calls, rng=0, msg=0, sites=None, file="a.c", static=False):
+    return {"name": name, "file": file, "line": line, "end": end, "static": static, "ret": "int",
+            "rng": rng, "msg": msg, "prompts": [], "calls": calls, "refs": [], "indirect": [],
+            "sites": sites or {}}
+
+
+GRAPH = {"functions": [
+    fn("attack", 2, 11, ["grab", "hide", "hit", "sting"],
+       sites={"hit": [4], "hide": [6], "sting": [9], "grab": [10]}),
+    fn("hit", 12, 12, [], msg=1),
+    fn("hide", 13, 13, []),
+    fn("sting", 14, 14, [], msg=1),
+    fn("grab", 15, 15, ["deep"], sites={"deep": [15]}),
+    fn("deep", 16, 16, [], rng=1, file="b.c"),
+], "tables": []}
+
+RUST = textwrap.dedent("""\
+    /// C `attack(x)` (a.c): the attack.
+    // not modelled: u.uundetected, hiding (M7)
+    pub fn attack() {
+        helper();
+    }
+
+    fn helper() {
+        hit();
+    }
+
+    // C: a.c hit
+    pub fn hit() {}
+
+    pub fn sting() {}
+
+    #[cfg(test)]
+    mod tests {
+        // C: a.c grab
+        fn grab_test() {}
+    }
+    """)
+
+
+def rust_fns():
+    """What tools/rust-calls prints for RUST."""
+    return [
+        {"file": "x/src/lib.rs", "name": "attack", "owner": None, "start": 3, "sig": 3, "end": 5, "test": False,
+         "calls": ["helper"]},
+        {"file": "x/src/lib.rs", "name": "helper", "owner": None, "start": 7, "sig": 7, "end": 9, "test": False,
+         "calls": ["hit"]},
+        {"file": "x/src/lib.rs", "name": "hit", "owner": None, "start": 12, "sig": 12, "end": 12, "test": False,
+         "calls": []},
+        {"file": "x/src/lib.rs", "name": "sting", "owner": None, "start": 14, "sig": 14, "end": 14, "test": False,
+         "calls": []},
+        {"file": "x/src/lib.rs", "name": "grab_test", "owner": None, "start": 19, "sig": 19, "end": 19,
+         "test": True, "calls": []},
+    ]
+
+
+class CallTreeTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        d = Path(self.tmp.name)
+        (d / "src").mkdir()
+        (d / "src" / "a.c").write_text(C_SRC)
+        (d / "crates" / "x" / "src").mkdir(parents=True)
+        (d / "crates" / "x" / "src" / "lib.rs").write_text(RUST)
+        self.c = ct.C(GRAPH, d)
+        self.r = ct.Rust(rust_fns(), d / "crates", self.c)
+        plan = d / "plan.md"
+        plan.write_text("### Task A1: the attack (Opus)\n\n**Ports:** a.c `attack`\n\nIt calls `grab`.\n")
+        ms = {"files": {"a.c": "done", "b.c": "M7"}, "functions": {}}
+        self.t = ct.Tree(self.c, self.r, ms, plan)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_tags(self):
+        self.assertTrue(self.r.ports[("a.c", "attack")])   # C `attack(x)` (a.c)
+        self.assertTrue(self.r.ports[("a.c", "hit")])      # // C: a.c hit
+        self.assertTrue(self.r.ports[("a.c", "sting")])    # the same name
+        self.assertFalse(self.r.ports.get(("a.c", "grab")))  # only a test cites it
+        self.assertTrue(self.r.tests[("a.c", "grab")])
+
+    def test_missing_calls(self):
+        miss = {g[1]: (excused, obs) for g, _, excused, obs in self.t.missing_calls(("a.c", "attack"))}
+        self.assertNotIn("hit", miss)        # made through the untagged helper
+        self.assertEqual(miss["sting"], (False, True))  # ported, never called, prints
+        self.assertNotIn("hide", miss)       # unported: the closure lists it, not the missing calls
+
+    def test_guard_excuses(self):
+        self.assertIn("u.uundetected", self.c.guards(("a.c", "attack"), 6))
+        self.assertEqual(self.c.guards(("a.c", "attack"), 4), set())
+
+    def test_closure_and_owners(self):
+        roots = {("a.c", "attack")}
+        clo = self.t.closure(roots)
+        self.assertIn(("a.c", "grab"), clo)
+        self.assertIn(("a.c", "hide"), clo)
+        self.assertEqual(self.t.owner(("a.c", "grab")), "M5b card A1")  # the plan names it
+        self.assertEqual(self.t.owner(("a.c", "hide")), "M7")           # its marker
+        self.assertEqual(self.t.owner(("b.c", "deep")), "M7")           # its file
+        self.assertEqual(clo[("b.c", "deep")][0], 2)
+
+    def test_closure_stops_at_later_milestones(self):
+        self.t.fn_owners = {"a.c grab": "M8"}
+        clo = self.t.closure({("a.c", "attack")})
+        self.assertIn(("a.c", "grab"), clo)
+        self.assertNotIn(("b.c", "deep"), clo)
+
+    def test_tag_beside_marker(self):
+        lines = ["// not modelled: the trap (M6)", "// C: a.c hit", "// more of the marker"]
+        blocks = ct.comment_blocks(lines, 1, 3)
+        self.assertEqual([t for _, t in blocks], ["not modelled: the trap (M6)", "C: a.c hit", "more of the marker"])
+
+    def test_live_owners(self):
+        ct._STATUS.clear()
+        ct._STATUS.update({"F9": "open; M6 (the regions)", "F8": "fixed (Q2, 9834da71)", "F7": "open; M5b card A1"})
+        try:
+            self.assertTrue(self.t.live("M7"))
+            self.assertTrue(self.t.live("interface"))
+            self.assertTrue(self.t.live("F9"))
+            self.assertFalse(self.t.live("F8"))           # fixed: owns nothing
+            self.assertFalse(self.t.live("F7"))           # still on a card of the plan
+            self.assertFalse(self.t.live("V1"))           # a closed card
+            self.assertFalse(self.t.live("M5b card A1"))  # the plan's own card
+            self.assertFalse(self.t.live(None))
+        finally:
+            ct._STATUS.clear()
+
+    def test_closed_owner_does_not_excuse(self):
+        d = Path(self.tmp.name)
+        for owner, excused in (("V1", False), ("M7", True)):
+            (d / "crates" / "x" / "src" / "lib.rs").write_text(
+                RUST.replace("// not modelled: u.uundetected, hiding (M7)",
+                             f"// not modelled: sting, the sting ({owner})"))
+            r = ct.Rust(rust_fns(), d / "crates", self.c)
+            t = ct.Tree(self.c, r, {"files": {"a.c": "done", "b.c": "M7"}, "functions": {}}, d / "plan.md")
+            miss = {g[1]: e for g, _, e, _ in t.missing_calls(("a.c", "attack"))}
+            self.assertEqual(miss["sting"], excused, owner)
+
+    def test_error_paths_and_drawing_text(self):
+        g = {"functions": [
+            fn("an", 1, 1, ["panic"]),
+            fn("panic", 2, 2, [], rng=1),
+            fn("currency", 3, 3, [], rng=1),
+            fn("talk", 4, 4, ["an", "currency"]),
+        ], "tables": []}
+        for f in g["functions"]:
+            if f["name"] in ("an", "currency"):
+                f["ret"] = "const char *"
+        c = ct.C(g, Path(self.tmp.name))
+        self.assertFalse(c.observable(("a.c", "an")))  # only through panic
+        self.assertFalse(c.draws(("a.c", "an")))
+        callees = {k[1] for k, _ in c.edges(c.by_key[("a.c", "talk")])}
+        self.assertEqual(callees, {"currency"})       # a text builder that draws stays; one that does not goes
+
+    def test_open_calls(self):
+        self.t.card_ports = {"A1": {"attack"}}
+        got = [(card, k[1], g[1]) for card, k, g, how in self.t.open_calls()]
+        self.assertEqual(got, [("A1", "attack", "sting")])  # observable, ported, never called, no owner
+        self.r.marked_by[next(iter(self.r.ports[("a.c", "attack")]))]["sting"].add("M7")
+        self.assertEqual(self.t.open_calls(), [])           # a live owner excuses it
+
+    def test_part_of_makes_the_call(self):
+        names = lambda: {g[1] for g, *_ in self.t.missing_calls(("a.c", "attack"))}
+        self.assertIn("sting", names())  # ported, never reached
+        self.r.parts[("a.c", "sting")] = {next(i for i, f in enumerate(self.r.fns) if f["name"] == "helper")}
+        self.assertNotIn("sting", {g[1] for g, *_ in self.t.missing_calls(("a.c", "attack"))})
+
+    def test_unowned(self):
+        self.t.ms["b.c"] = "done"
+        self.assertIsNone(self.t.owner(("b.c", "deep")))
+
+
+SIG_C = textwrap.dedent("""\
+    void
+    walk(int some_flag, int other_flag)
+    {
+        first(some_flag);
+        if (rare_cond(other_flag))
+            second(other_flag);
+        third();
+    }
+    """)
+
+
+class K4Test(unittest.TestCase):
+    """GR12-8, -19, -9, -10 and the tags that name several functions."""
+
+    def c(self, src, funcs, tmp):
+        (Path(tmp) / "src").mkdir()
+        (Path(tmp) / "src" / "a.c").write_text(src)
+        return ct.C({"functions": funcs, "tables": []}, tmp)
+
+    def test_signature_is_no_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = self.c(SIG_C, [fn("walk", 2, 8, [])], tmp)
+            self.assertEqual(c.guards(("a.c", "walk"), 4), set())  # `some_flag`, `other_flag` guard nothing
+
+    def test_braceless_if_guards_the_line_below(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = self.c(SIG_C, [fn("walk", 2, 8, [])], tmp)
+            self.assertIn("rare_cond", c.guards(("a.c", "walk"), 6))
+            self.assertEqual(c.guards(("a.c", "walk"), 7), set())  # the line after the guarded statement
+
+    def test_doc_comment_and_marker_are_two_blocks(self):
+        lines = ["/// Does the thing.", "// not modelled: x (M7)", "fn f() {}"]
+        self.assertEqual(ct.comment_blocks(lines, 1, 3),
+                         [(1, "Does the thing."), (2, "not modelled: x (M7)")])
+
+    def rust(self, text, fns, graph):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        (root / "src").mkdir()
+        (root / "src" / "a.c").write_text("\n" * 40)
+        (root / "crates" / "x" / "src").mkdir(parents=True)
+        (root / "crates" / "x" / "src" / "lib.rs").write_text(text)
+        c = ct.C({"functions": graph, "tables": []}, root)
+        return ct.Rust(fns, root / "crates", c)
+
+    def test_tag_naming_two_functions(self):
+        text = "// C: a.c hit, sting\nfn side() {}\n"
+        f = [{"file": "x/src/lib.rs", "name": "side", "owner": None, "start": 2, "sig": 2, "end": 2,
+              "test": False, "calls": []}]
+        r = self.rust(text, f, [fn("hit", 1, 1, []), fn("sting", 2, 2, [])])
+        self.assertTrue(r.ports[("a.c", "hit")])
+        self.assertTrue(r.ports[("a.c", "sting")])
+
+    def test_test_status_is_the_items_own(self):
+        text = ("#[cfg(test)]\nuse std::fmt;\n\n// C: a.c hit\nfn real_port() { helper_t(); }\n\n"
+                "fn helper_t() {}\n")
+        def item(name, start, test):
+            return {"file": "x/src/lib.rs", "name": name, "owner": None, "start": start, "sig": start,
+                    "end": start, "test": test, "calls": []}
+        f = [item("real_port", 5, False), item("helper_t", 7, True), item("render", 9, False)]
+        r = self.rust(text, f, [fn("hit", 1, 1, [])])
+        self.assertTrue(r.ports[("a.c", "hit")])        # a `#[cfg(test)] use` marks nothing after it
+        self.assertNotIn("helper_t", r.by_name)         # a test fn is no hop of reaches()
+        self.assertIn("render", r.by_name)
+
+    def test_part_of_tag_reaches_but_ports_nothing(self):
+        text = "// C: part of `hit` (a.c)\nfn view() {}\n\nfn root() { view(); }\n"
+        def item(name, start, calls):
+            return {"file": "x/src/lib.rs", "name": name, "owner": None, "start": start, "sig": start,
+                    "end": start, "test": False, "calls": calls}
+        r = self.rust(text, [item("view", 2, []), item("root", 4, ["view"])], [fn("hit", 1, 1, [])])
+        self.assertFalse(r.ports.get(("a.c", "hit")))              # no port
+        self.assertEqual(len(r.parts[("a.c", "hit")]), 1)          # a share of one
+        root = {i for i, f in enumerate(r.fns) if f["name"] == "root"}
+        self.assertTrue(r.reaches(root, r.parts[("a.c", "hit")]))
+
+    def test_src_file_name_decides_nothing(self):
+        text = "// C: a.c hit\nfn real_port() {}\n"
+        f = [{"file": "x/src/mon_tests.rs", "name": "real_port", "owner": None, "start": 2, "sig": 2, "end": 2,
+              "test": False, "calls": []}]
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        (root / "src").mkdir()
+        (root / "src" / "a.c").write_text("\n" * 5)
+        (root / "crates" / "x" / "src").mkdir(parents=True)
+        (root / "crates" / "x" / "src" / "mon_tests.rs").write_text(text)
+        c = ct.C({"functions": [fn("hit", 1, 1, [])], "tables": []}, root)
+        r = ct.Rust(f, root / "crates", c)
+        self.assertTrue(r.ports[("a.c", "hit")])
+
+    def test_message_crate_ports_text_and_shares_logic(self):
+        """A fn of nethacked-i18n ports a C text builder; its tag of any other function is a share."""
+        text = "// C: a.c name_of\nfn y_name() {}\n\n// C: a.c dismount\nfn dismount_line() {}\n"
+        def item(name, start):
+            return {"file": "nethacked-i18n/src/lib.rs", "name": name, "owner": None, "start": start,
+                    "sig": start, "end": start, "test": False, "calls": []}
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        (root / "src").mkdir()
+        (root / "src" / "a.c").write_text("\n" * 5)
+        (root / "crates" / "nethacked-i18n" / "src").mkdir(parents=True)
+        (root / "crates" / "nethacked-i18n" / "src" / "lib.rs").write_text(text)
+        name_of = dict(fn("name_of", 1, 1, []), ret="char *")
+        c = ct.C({"functions": [name_of, fn("dismount", 2, 2, [])], "tables": []}, root)
+        r = ct.Rust([item("y_name", 2), item("dismount_line", 5)], root / "crates", c)
+        self.assertTrue(r.ports[("a.c", "name_of")])             # a text builder: its port
+        self.assertFalse(r.ports.get(("a.c", "dismount")))       # the steed's logic is not ported by its line
+        self.assertEqual(len(r.parts[("a.c", "dismount")]), 1)   # a share of it
+        self.assertIn("y_name", r.by_name)                       # the message crate's fns are hops
+
+
+if __name__ == "__main__":
+    unittest.main()

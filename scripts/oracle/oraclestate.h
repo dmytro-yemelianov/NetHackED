@@ -83,6 +83,10 @@ static char orc_calls[256];
 static OSB orc_line;                       /* scratch for one line */
 static char *orc_sq[COLNO][ROWNO];         /* last `sq` line text per square */
 static char *orc_planes[ROWNO];            /* last row planes (not diffed) */
+/* worm.c (the patch): a long worm's tail squares, tail end first */
+extern int oracle_wtail(int, coord *, int, long *);
+#define MAXWORMLEN_ORC 600
+
 static xint16 orc_dnum = -1, orc_dlevel = -1;
 static char *orc_hero;
 struct orc_mon { unsigned id; char *text; int seen; };
@@ -147,6 +151,18 @@ orc_obj(OSB *b, struct obj *o)
     OF(no_charge); OF(recharged); OF(oeaten); OF(age); OF(usecount);
     OF(owornmask); OF(invlet); OF(timed); OF(nomerge); OF(opoisoned);
 #undef OF
+    if (o->timed) { /* O7: each timer of the object, as [function, turn it runs out] (F135) */
+        int k, nt = 0;
+
+        for (k = 0; k < NUM_TIME_FUNCS; k++) {
+            long when = peek_timer((short) k, obj_to_any(o));
+
+            if (when)
+                osb_f(b, "%s[%d,%ld]", nt++ ? "," : ",\"timers\":[", k, when);
+        }
+        if (nt)
+            osb_put(b, "]");
+    }
     if (has_oname(o)) {
         osb_put(b, ",\"oname\":");
         osb_str(b, ONAME(o));
@@ -478,6 +494,17 @@ orc_level_block(void)
               (int) st->u_traversed);
         orc_emit(b->p);
     }
+    /* O7 (F135): the floor in C's order, fobj from its head (the newest
+       first): a replay puts the objects down in this order, not by o_id */
+    {
+        struct obj *fo;
+
+        osb_clear(b);
+        osb_put(b, "level floor");
+        for (fo = fobj; fo; fo = fo->nobj)
+            osb_f(b, " %u", fo->o_id);
+        orc_emit(b->p);
+    }
     orc_dnum = u.uz.dnum;
     orc_dlevel = u.uz.dlevel;
 }
@@ -518,6 +545,16 @@ orc_mon_text(OSB *b, struct monst *m, int offlevel)
         osb_f(b, " mgoal=[%d,%d]", (int) m->mgoal.x, (int) m->mgoal.y);
     if (m->mw)
         osb_f(b, " mw=%u", m->mw->o_id);
+    if (m->wormno) { /* O7: the tail's squares, the tail end first, and the growth time */
+        coord seg[MAXWORMLEN_ORC];
+        long grow;
+        int k, nseg = oracle_wtail(m->wormno, seg, MAXWORMLEN_ORC, &grow);
+
+        osb_f(b, " wtail={\"grow\":%ld,\"sq\":[", grow);
+        for (k = 0; k < nseg; k++)
+            osb_f(b, "%s[%d,%d]", k ? "," : "", (int) seg[k].x, (int) seg[k].y);
+        osb_put(b, "]}");
+    }
     if (offlevel)
         osb_put(b, " offlevel=1");
     if (m->mextra) {
@@ -526,6 +563,9 @@ orc_mon_text(OSB *b, struct monst *m, int offlevel)
             osb_str(b, MGIVENNAME(m));
         }
         osb_f(b, " mcorpsenm=%d", MCORPSENM(m));
+        if (has_emin(m))
+            osb_f(b, " emin={\"min_align\":%d,\"renegade\":%d}",
+                  (int) EMIN(m)->min_align, (int) EMIN(m)->renegade);
         if (has_edog(m)) {
             struct edog *e = EDOG(m);
 
@@ -552,9 +592,6 @@ orc_mon_text(OSB *b, struct monst *m, int offlevel)
                   (int) ESHK(m)->shk.y, (int) ESHK(m)->shd.x,
                   (int) ESHK(m)->shd.y, ESHK(m)->shoptype,
                   (int) ESHK(m)->shoproom, ESHK(m)->billct);
-        if (has_emin(m))
-            osb_f(b, " emin={\"min_align\":%d,\"renegade\":%d}",
-                  (int) EMIN(m)->min_align, (int) EMIN(m)->renegade);
     }
     if (m->minvent) {
         osb_put(b, " minvent=");
@@ -605,7 +642,9 @@ orc_hero_text(OSB *b)
              "role=%d race=%d gold=%ld ux0=%d uy0=%d uz0=%d,%d uinwater=%d "
              "ulycn=%d mfemale=%d uexp=%ld uen=%d uenmax=%d usleep=%d "
              "qexpelled=%d udemigod=%d invoked=%d verbose=%d in_mklev=%d "
-             "no_of_wizards=%d debug_mongen=%d",
+             "no_of_wizards=%d debug_mongen=%d uswldtim=%u usick_type=%d "
+             "uhppeak=%d ublessed=%d multi=%d mon_moving=%d "
+             "int=%d wis=%d dex=%d con=%d cha=%d",
           (int) u.ux, (int) u.uy, (int) u.uz.dnum, (int) u.uz.dlevel,
           u.uhp, u.uhpmax, u.ulevel,
           (int) acurr(A_STR), (int) Luck, (int) u.uluck, (int) u.moreluck,
@@ -622,7 +661,16 @@ orc_hero_text(OSB *b)
           (int) u.mfemale, (long) u.uexp, u.uen, u.uenmax, (int) u.usleep,
           (int) u.uevent.qexpelled, (int) u.uevent.udemigod,
           (int) u.uevent.invoked, (int) flags.verbose, (int) gi.in_mklev,
-          (int) svc.context.no_of_wizards, (int) iflags.debug_mongen);
+          (int) svc.context.no_of_wizards, (int) iflags.debug_mongen,
+          u.uswldtim, (int) u.usick_type, u.uhppeak, (int) u.ublessed,
+          gm.multi, (int) svc.context.mon_moving,
+          /* T25: the other five of the six attributes (str is above), the
+             base values, as end.c done's adjattrib(A_CON, -1) leaves them */
+          (int) ABASE(A_INT), (int) ABASE(A_WIS), (int) ABASE(A_DEX),
+          (int) ABASE(A_CON), (int) ABASE(A_CHA));
+    /* F2 (F171, F178): why the hero is helpless, as a text */
+    osb_put(b, " multi_reason=");
+    osb_str(b, gm.multi_reason ? gm.multi_reason : "");
     /* [property, extrinsic, blocked, intrinsic] for each that is set */
     osb_put(b, " props=[");
     for (i = 1; i <= LAST_PROP; i++) {
@@ -1519,6 +1567,8 @@ oracle_monset(const char *args)
     return n;
 }
 
+#include "orcattack.h"
+
 /* the driver's `table <name> <args>` item */
 void
 oracle_table(const char *what)
@@ -1529,4 +1579,6 @@ oracle_table(const char *what)
         orc_table_names(what + 5);
     else if (!strncmp(what, "mondata", 7))
         orc_table_mondata(what + 7);
+    else if (!strncmp(what, "mhitm", 5))
+        orc_table_mhitm(what + 5);
 }

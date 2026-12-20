@@ -5,9 +5,10 @@
 //! tty top line (`win/tty/topl.c`). Which page a frontend shows, and when it
 //! waits for a key at `--More--`, is frontend state and stays out of here.
 
+use nethacked_arena::ActorId;
 use nethacked_i18n::{
     objnam::{ObjView, Whose},
-    t, Messages,
+    t, BlowVerb, Messages,
 };
 use nethacked_sim::GameEvent;
 use nethacked_types::{DoorState, Locale};
@@ -26,12 +27,16 @@ const RING_COLUMNS: usize = 80;
 ///
 /// `LogMessage` is shown as is. `AttackLanded` / `AttackMissed` are skipped
 /// when the engine said C's line for that exchange; otherwise they get the
-/// generic hit / miss text. C's lines are melee's (the next line is
-/// [`Messages::attack_hit`] with the same damage, or [`Messages::attack_miss`])
+/// generic hit / miss text. C's lines are melee's (the next line is the
+/// hero's [`Messages::you_strike`], [`Messages::you_miss`] or
+/// [`Messages::you_pretend_friendly`], or the engine's [`Messages::attack_hit`]
+/// with the same damage or [`Messages::attack_miss`])
 /// and a missile's (C `dothrow.c tmiss` before a miss: the line before is
 /// [`Messages::missile_misses`] or, with the target unseen,
 /// [`Messages::missile_misses_unseen`]; `thitmonst` after a hit: the next line is
-/// [`Messages::missile_hits`], or [`Messages::you_kill`] after a lethal one).
+/// [`Messages::missile_hits`], or [`Messages::you_kill`] after a lethal one),
+/// and a blow that said its own line before (C `hittxt`: the line before is
+/// [`Messages::boomerang_splinters`]).
 /// `DoorToggled` Open / Closed prints "The door opens." / "The door closes."
 /// (C: `lock.c:906`, `:1040`); a broken door prints nothing here (the kick
 /// says its own line). Level changes and every other event print nothing.
@@ -53,6 +58,18 @@ pub fn messages_for(events: &[GameEvent], locale: Locale) -> Vec<String> {
         .collect()
 }
 
+/// [`messages_for`] of a step of the game whose hero is `hero`. The generic
+/// hit and miss lines are the hero's ("You hit the monster"); a monster's
+/// blow says C's lines (mhitu.c `hitmsg`, `missmu`), so its event gets none.
+pub fn step_messages(events: &[GameEvent], hero: ActorId, locale: Locale) -> Vec<String> {
+    let theirs = |e: &&GameEvent| {
+        matches!(e, GameEvent::AttackLanded { attacker, .. }
+            | GameEvent::AttackMissed { attacker, .. } if *attacker != hero)
+    };
+    let kept: Vec<GameEvent> = events.iter().filter(|e| !theirs(e)).cloned().collect();
+    messages_for(&kept, locale)
+}
+
 /// The engine lines just before and after an event.
 #[derive(Clone, Copy)]
 struct Around<'e> {
@@ -69,17 +86,32 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
         GameEvent::AttackLanded { damage, lethal, .. } => {
             let next = around.next;
             let paired = is(next, Messages::attack_hit(SENT_A, SENT_B, *damage, loc))
+                || BlowVerb::ALL.iter().any(|v| {
+                    [".", "!"]
+                        .iter()
+                        .any(|e| is(next, Messages::you_strike(*v, SENT_B, e, loc)))
+                })
                 || [".", "!"]
                     .iter()
                     .any(|f| is(next, Messages::missile_hits(missile, None, SENT_B, f, loc)))
                 || (*lethal
                     && [false, true]
                         .iter()
-                        .any(|d| is(next, Messages::you_kill(*d, SENT_B, loc))));
+                        .any(|d| is(next, Messages::you_kill(*d, SENT_B, loc))))
+                // a line that set C's hittxt, which hmon_hitmon_msg_hit then
+                // leaves alone (uhitm.c:913, :1642)
+                || [false, true].iter().any(|m| {
+                    is(
+                        around.prev,
+                        Messages::boomerang_splinters(SENT_B, *m, missile, loc),
+                    )
+                });
             (!paired).then(|| Messages::tui_hit(*damage, *lethal, loc))
         }
         GameEvent::AttackMissed { .. } => {
             let paired = is(around.next, Messages::attack_miss(SENT_A, SENT_B, loc))
+                || is(around.next, Messages::you_miss(SENT_B, loc))
+                || is(around.next, Messages::you_pretend_friendly(SENT_B, loc))
                 || is(
                     around.prev,
                     Messages::missile_misses(missile, None, SENT_B, loc),
@@ -286,6 +318,17 @@ mod tests {
                     (hit(false), Messages::attack_hit("Ann", &whom, 3, loc)),
                     (miss.clone(), Messages::attack_miss(&who, "Ann", loc)),
                     (miss.clone(), Messages::attack_miss("Ann", &whom, loc)),
+                    // the hero's, C's missum and hmon_hitmon_msg_hit
+                    (
+                        hit(false),
+                        Messages::you_strike(BlowVerb::Hit, &whom, "!", loc),
+                    ),
+                    (
+                        hit(false),
+                        Messages::you_strike(BlowVerb::Lash, &whom, ".", loc),
+                    ),
+                    (miss.clone(), Messages::you_miss(&whom, loc)),
+                    (miss.clone(), Messages::you_pretend_friendly(&whom, loc)),
                     (
                         hit(true),
                         Messages::you_kill(false, &victim_nam(view, loc), loc),
@@ -294,6 +337,14 @@ mod tests {
                 for (event, text) in lines {
                     let said = GameEvent::LogMessage { text: text.clone() };
                     assert_eq!(messages_for(&[event, said], loc), [text]);
+                }
+                // C uhitm.c:913: the splinters set hittxt, and the blow is
+                // that one line
+                for more in [false, true] {
+                    let boomerang = ObjView::plain("boomerang", 1);
+                    let text = Messages::boomerang_splinters(&whom, more, &boomerang, loc);
+                    let said = GameEvent::LogMessage { text: text.clone() };
+                    assert_eq!(messages_for(&[said, hit(false)], loc), [text]);
                 }
             }
         }

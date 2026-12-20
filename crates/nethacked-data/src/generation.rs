@@ -181,17 +181,30 @@ pub fn reservoir<E>(
 }
 
 /// The species of `class` from the weakest to the strongest (C
-/// `mongen_order[]`), then a pack's own. Those of equal difficulty keep C's
-/// index order: C's `qsort` leaves them as the C library pleases.
+/// `mongen_order[]`): C's species before `SPECIAL_PM`, all classes at once,
+/// by `difficulty | mlet << 8`, those equal where the oracle's `qsort` puts
+/// them. A pack's own come after C's of no greater difficulty.
 // C: makemon.c init_mongen_order, cmp_init_mongen_order
 pub fn mongen_order(ruleset: &Ruleset, class: char) -> Vec<usize> {
-    let mut order: Vec<usize> = (0..ruleset.monsters.len()).collect();
-    order.retain(|&m| {
-        let def = &ruleset.monsters[m];
-        def.glyph == class && def.id.is_none_or(|id| id < SPECIAL_PM)
-    });
-    order.sort_by_key(|&m| ruleset.monsters[m].difficulty);
+    let defs = &ruleset.monsters;
+    let key = |m: &usize| defs[*m].difficulty | mlet(defs[*m].glyph) << 8;
+    let mut order: Vec<usize> = (0..defs.len())
+        .filter(|&m| defs[m].id.is_some_and(|id| id < SPECIAL_PM))
+        .collect();
+    crate::qsort::qsort(&mut order, &mut |a, b| key(a).cmp(&key(b)));
+    order.retain(|&m| defs[m].glyph == class);
+    for m in (0..defs.len()).filter(|&m| defs[m].id.is_none() && defs[m].glyph == class) {
+        let at = order.partition_point(|&o| defs[o].difficulty <= defs[m].difficulty);
+        order.insert(at, m);
+    }
     order
+}
+
+/// C `mons[].mlet`: the class's number, its place in `def_monsyms[]`.
+fn mlet(glyph: char) -> u32 {
+    let mut syms = crate::symbols::MONSTER_CLASS_SYMS.iter();
+    syms.position(|c| c.symbol == glyph)
+        .map_or(0, |i| i as u32 + 1)
 }
 
 /// C `mclass_maxf[class]`: the greatest frequency in the class; 0 when none
