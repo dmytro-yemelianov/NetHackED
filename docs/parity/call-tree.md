@@ -28,7 +28,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | M3 | 2 | 36 |
 | M5b card D2 | 1 | 65 |
 | M5b card E1 | 3 | 60 |
-| M5b card Q2 | 20 | 597 |
+| M5b card Q2 | 6 | 273 |
+| M5b card Q3 | 14 | 324 |
 | M5b card U1 | 1 | 4 |
 | M5b card U2 | 1 | 31 |
 | M5b card U3 | 1 | 7 |
@@ -73,8 +74,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---|---:|---|
 | calendar.c `getyear` | 1 | `doseduce` | 4 | M8 |
 | calendar.c `yyyymmdd` | 1 | `doseduce` | 22 | M8 |
-| hack.c `money_cnt` | 1 | `doseduce` | 9 | M5b card Q2 |
-| invent.c `u_carried_gloves` | 1 | `doseduce` | 15 | M5b card Q2 |
+| hack.c `money_cnt` | 1 | `doseduce` | 9 | M5b card Q3 |
+| invent.c `u_carried_gloves` | 1 | `doseduce` | 15 | M5b card Q3 |
 | light.c `show_transient_light` | 1 | `msummon` | 68 | M8 |
 | light.c `transient_light_cleanup` | 1 | `msummon` | 28 | M8 |
 
@@ -91,7 +92,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| invent.c `carrying` | 1 | `burnarmor` | 10 | M5b card Q2 |
+| invent.c `carrying` | 1 | `burnarmor` | 10 | M5b card Q3 |
 | invent.c `update_inventory` | 1 | `erode_obj` | 29 | M3 |
 | mkobj.c `costly_alteration` | 1 | `erode_obj` | 75 | M5c |
 | potion.c `potionbreathe` | 1 | `maybe_destroy_item` | 187 | M7 |
@@ -118,10 +119,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | do.c `flooreffects` | 1 | `monstone` | 198 | M6 |
 | eat.c `Popeye` | 1 | `slime_dialogue` | 37 | M7 |
 | end.c `dealloc_killer` | 1 | `make_sick` | 20 | M8 |
-| end.c `delayed_killer` | 1 | `make_sick` | 17 | M5b card Q2 |
-| end.c `find_delayed_killer` | 1 | `make_sick` | 10 | M5b card Q2 |
+| end.c `delayed_killer` | 1 | `make_sick` | 17 | M5b card Q3 |
+| end.c `find_delayed_killer` | 1 | `make_sick` | 10 | M5b card Q3 |
 | mon.c `vamp_stone` | 1 | `monstone` | 65 | M5b card D2 |
-| mondata.c `dmgtype_fromattack` | 1 | `monstone` | 9 | M5b card Q2 |
+| mondata.c `dmgtype_fromattack` | 1 | `monstone` | 9 | M5b card Q3 |
 | potion.c `make_vomiting` | 1 | `stoned_dialogue` | 13 | M7 |
 | trap.c `minstapetrify` | 1 | `mhitm_ad_ston` | 23 | M7 |
 
@@ -150,9 +151,9 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | dbridge.c `is_waterwall` | 1 | `mhitm_ad_wrap` | 6 | M6 |
 | dungeon.c `on_level` | 1 | `mhitm_ad_wrap` | 5 | M6 |
 | hack.c `spoteffects` | 1 | `expels` | 151 | M6 |
-| invent.c `carrying` | 1 | `burnarmor` | 10 | M5b card Q2 |
+| invent.c `carrying` | 1 | `burnarmor` | 10 | M5b card Q3 |
 | invent.c `update_inventory` | 1 | `passive_obj` | 29 | M3 |
-| mondata.c `dmgtype_fromattack` | 1 | `gulpmm` | 9 | M5b card Q2 |
+| mondata.c `dmgtype_fromattack` | 1 | `gulpmm` | 9 | M5b card Q3 |
 | polyself.c `ugolemeffects` | 1 | `gazemu` | 29 | M7 |
 | steed.c `dismount_steed` | 1 | `gulpmu` | 247 | M7 |
 | steed.c `place_monster` | 1 | `gulpmm` | 35 | M5b card E1 |
@@ -186,7 +187,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---|---:|---|
 | apply.c `o_unleash` | 1 | `steal` | 12 | M7 |
 | artifact.c `touch_artifact` | 1 | `maybe_absorb_item` | 67 | M7 |
-| hack.c `money_cnt` | 1 | `stealgold` | 9 | M5b card Q2 |
+| hack.c `money_cnt` | 1 | `stealgold` | 9 | M5b card Q3 |
 | mkobj.c `obj_extract_self` | 1 | `stealgold` | 36 | interface |
 | polyself.c `skinback` | 1 | `remove_worn_item` | 16 | M5b card Q2 |
 | read.c `unpunish` | 1 | `remove_worn_item` | 12 | M7 |
@@ -197,7 +198,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | trap.c `openholdingtrap` | 1 | `steal` | 105 | M5b card Q2 |
 | uhitm.c `steal_it` | 1 | `mhitm_ad_sedu` | 105 | M7 |
 | light.c `arti_light_radius` | 2 | `skinback` | 31 | M7 |
-| mkobj.c `maybe_adjust_light` | 2 | `skinback` | 33 | M5b card Q2 |
+| mkobj.c `maybe_adjust_light` | 2 | `skinback` | 33 | M5b card Q3 |
 | trap.c `reset_utrap` | 2 | `openholdingtrap` | 13 | M6 |
 | trap.c `reward_untrap` | 2 | `openholdingtrap` | 19 | M6 |
 | light.c `obj_adjust_light_radius` | 3 | `maybe_adjust_light` | 13 | M7 |
@@ -254,7 +255,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | calendar.c `midnight` | 1 | `hitmu` | 4 | M8 |
 | dbridge.c `is_waterwall` | 1 | `explmu` | 6 | M6 |
 | dungeon.c `on_level` | 1 | `mattacku` | 5 | M6 |
-| mondata.c `dmgtype_fromattack` | 1 | `mattacku` | 9 | M5b card Q2 |
+| mondata.c `dmgtype_fromattack` | 1 | `mattacku` | 9 | M5b card Q3 |
 | mondata.c `mon_hates_blessings` | 1 | `hitmu` | 4 | M7 |
 | polyself.c `ugolemeffects` | 1 | `explmu` | 29 | M7 |
 | steed.c `place_monster` | 1 | `mattacku` | 35 | M5b card E1 |
@@ -334,11 +335,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | end.c `panic` | 1 | `thitu` | 78 | interface |
 | hack.c `check_special_room` | 1 | `hurtle_step` | 155 | M5c |
 | hack.c `switch_terrain` | 1 | `hurtle_step` | 40 | M6 |
-| invent.c `carrying` | 1 | `m_is_steadfast` | 10 | M5b card Q2 |
+| invent.c `carrying` | 1 | `m_is_steadfast` | 10 | M5b card Q3 |
 | light.c `obj_sheds_light` | 1 | `return_from_mtoss` | 5 | M7 |
 | mkobj.c `obj_extract_self` | 1 | `m_throw` | 36 | interface |
-| monmove.c `dissolve_bars` | 1 | `hit_bars` | 9 | M5b card Q2 |
-| objnam.c `obj_is_pname` | 1 | `monshoot` | 10 | M5b card Q2 |
+| monmove.c `dissolve_bars` | 1 | `hit_bars` | 9 | M5b card Q3 |
+| objnam.c `obj_is_pname` | 1 | `monshoot` | 10 | M5b card Q3 |
 | potion.c `potionhit` | 1 | `m_throw` | 304 | M7 |
 | region.c `in_out_region` | 1 | `hurtle_step` | 48 | M6 |
 | region.c `m_in_out_region` | 1 | `mhurtle_step` | 44 | M6 |
@@ -383,14 +384,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | dungeon.c `In_mines` | 1 | `dobuzz` | 4 | M6 |
 | dungeon.c `on_level` | 1 | `dobuzz` | 5 | M6 |
 | fountain.c `dryup` | 1 | `zap_over_floor` | 39 | M6 |
-| hack.c `set_uinwater` | 1 | `zap_over_floor` | 7 | M5b card Q2 |
+| hack.c `set_uinwater` | 1 | `zap_over_floor` | 7 | M5b card Q3 |
 | lock.c `picking_at` | 1 | `zap_over_floor` | 5 | M6 |
 | lock.c `reset_pick` | 1 | `zap_over_floor` | 7 | M6 |
 | mkmaze.c `fix_wall_spines` | 1 | `zap_over_floor` | 59 | M6 |
-| mkobj.c `obj_ice_effects` | 1 | `zap_over_floor` | 17 | M5b card Q2 |
+| mkobj.c `obj_ice_effects` | 1 | `zap_over_floor` | 17 | M5b card Q3 |
 | mon.c `shieldeff_mon` | 1 | `resist` | 7 | M8 |
 | mondata.c `resists_blnd_by_arti` | 1 | `flashburn` | 21 | M7 |
-| monmove.c `dissolve_bars` | 1 | `zap_over_floor` | 9 | M5b card Q2 |
+| monmove.c `dissolve_bars` | 1 | `zap_over_floor` | 9 | M5b card Q3 |
 | polyself.c `ugolemeffects` | 1 | `zhitu` | 29 | M7 |
 | region.c `create_gas_cloud` | 1 | `zap_over_floor` | 97 | M6 |
 | shk.c `add_damage` | 1 | `zap_over_floor` | 39 | M6 |
@@ -407,7 +408,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | zap.c `start_melt_ice_timeout` | 1 | `zap_over_floor` | 24 | M5b card Q2 |
 | dig.c `bury_an_obj` | 2 | `bury_objs` | 64 | M6 |
 | dig.c `unearth_objs` | 2 | `melt_ice` | 27 | M6 |
-| do.c `boulder_hits_pool` | 2 | `melt_ice` | 106 | M5b card Q2 |
+| do.c `boulder_hits_pool` | 2 | `melt_ice` | 106 | M5b card Q3 |
 | do_wear.c `maybe_destroy_armor` | 2 | `disintegrate_arm` | 9 | M7 |
 | do_wear.c `wornarm_destroyed` | 2 | `disintegrate_arm` | 39 | M7 |
 | dungeon.c `Is_special` | 2 | `dissolve_bars` | 10 | M6 |
@@ -416,7 +417,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | hack.c `spoteffects` | 2 | `melt_ice` | 151 | M6 |
 | hack.c `switch_terrain` | 2 | `dissolve_bars` | 40 | M6 |
 | mkobj.c `obj_extract_self` | 2 | `melt_ice` | 36 | interface |
-| mkobj.c `obj_timer_checks` | 2 | `obj_ice_effects` | 64 | M5b card Q2 |
+| mkobj.c `obj_timer_checks` | 2 | `obj_ice_effects` | 64 | M5b card Q3 |
 | shk.c `costly_spot` | 2 | `bury_objs` | 14 | M5c |
 | shk.c `shop_keeper` | 2 | `bury_objs` | 29 | M5c |
 | shk.c `stolen_value` | 2 | `bury_objs` | 119 | M5c |
@@ -439,7 +440,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---|---:|---|
 | dungeon.c `In_mines` | 1 | `explode` | 4 | M6 |
 | dungeon.c `on_level` | 1 | `explode` | 5 | M6 |
-| mondata.c `dmgtype_fromattack` | 1 | `engulfer_explosion_msg` | 9 | M5b card Q2 |
+| mondata.c `dmgtype_fromattack` | 1 | `engulfer_explosion_msg` | 9 | M5b card Q3 |
 | polyself.c `ugolemeffects` | 1 | `explode` | 29 | M7 |
 | shk.c `pay_for_damage` | 1 | `explode` | 173 | M5c |
 | trap.c `ignite_items` | 1 | `explode` | 12 | M7 |
@@ -505,7 +506,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | cmd.c `dirtocoord` | 1 | `hero_behind_chokepoint` | 7 | interface |
 | cmd.c `xytodir` | 1 | `hero_behind_chokepoint` | 9 | interface |
 | dungeon.c `on_level` | 1 | `find_offensive` | 5 | M6 |
-| invent.c `carrying` | 1 | `m_use_undead_turning` | 10 | M5b card Q2 |
+| invent.c `carrying` | 1 | `m_use_undead_turning` | 10 | M5b card Q3 |
 | priest.c `in_your_sanctuary` | 1 | `find_offensive` | 22 | M7 |
 | zap.c `lightdamage` | 1 | `use_offensive` | 31 | M5b card U2 |
 
@@ -581,7 +582,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | questpgr.c `qtext_pronoun` | 1 | `convert_line` | 35 | M6 |
 | questpgr.c `skip_pager` | 1 | `com_pager_core` | 7 | M8 |
 | shk.c `inhishop` | 1 | `strategy` | 10 | M5c |
-| stairs.c `stairway_find_type_dir` | 1 | `choose_stairs` | 8 | M5b card Q2 |
+| stairs.c `stairway_find_type_dir` | 1 | `choose_stairs` | 8 | M5b card Q3 |
 | dungeon.c `On_W_tower_level` | 2 | `In_W_tower` | 6 | M6 |
 
 ### Z1

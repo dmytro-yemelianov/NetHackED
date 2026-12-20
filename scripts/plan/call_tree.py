@@ -593,13 +593,11 @@ def card_block(t, cards):
     """The calls each card's ports leave out and the unported functions they reach: markdown for a brief."""
     pt = t.plan_tree()
     roots = set().union(*pt.values()) if pt else set()
-    t.closure(roots)  # fills the owners that branch markers give
+    allclo = t.closure(roots)  # also fills the owners that branch markers give
     out = []
     for card in cards:
         keys = pt.get(card, set())
-        if not keys:
-            continue
-        sub = t.closure(keys)
+        sub = allclo  # a card owns functions anywhere in the plan's tree
         miss = {k: [g for g in t.missing_calls(k) if not g[2]] for k in sorted(keys) if t.status(k) == "ported"}
         mine = sorted(g for g in sub if (t.owner(g) or "").endswith(f"card {card}"))
         if not any(miss.values()) and not mine:
