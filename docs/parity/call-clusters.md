@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 769 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 885 unported functions remain, with 896 calls among them.
+- **Graph.** 1664 mechanics functions. 768 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 886 unported functions remain, with 898 calls among them.
 - **Clusters.** Strongly connected parts first: 2 with more than one function (3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B and M5C plans (below): at most 13 functions and 772 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -128,7 +128,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 16 | 69 | 4461 | 99 | 182 | 2 | 10 | 4 |
-| M6 Dungeon breadth | 20 | 143 | 7731 | 359 | 182 | 10 | 0 | 10 |
+| M6 Dungeon breadth | 20 | 144 | 7852 | 360 | 182 | 10 | 0 | 10 |
 | M7 Content breadth | 46 | 293 | 21848 | 553 | 1352 | 33 | 11 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3289 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 14 | 112 | 6407 | 120 | 344 | 0 | 0 | 0 |
@@ -136,7 +136,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 8 | 57 | 3138 | 35 | 152 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 32 | 139 | 8058 | 83 | 272 | 0 | 0 | 0 |
-| all | 148 | 885 | 55633 | 1289 | 2577 | | | |
+| all | 148 | 886 | 55754 | 1290 | 2577 | | | |
 
 ## Calls against the milestone order
 
@@ -150,7 +150,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M5 | unassigned | 14 | 7 | 6 |
 | M6 | M7 | 3 | 1 | 3 |
 | M6 | M8 | 1 | 1 | 1 |
-| M6 | unassigned | 25 | 10 | 9 |
+| M6 | unassigned | 26 | 11 | 9 |
 | M7 | M8 | 9 | 8 | 3 |
 | M7 | unassigned | 94 | 31 | 20 |
 | M8 | unassigned | 3 | 2 | 2 |
@@ -180,13 +180,13 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M6 — Dungeon breadth
 
-20 clusters, 143 functions, 7731 C lines, 359 draws, 182 messages.
+20 clusters, 144 functions, 7852 C lines, 360 draws, 182 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M6-01 | dungeon.c: parent_dlevel, init_level, place_level, init_dungeon_levels, init_dungeon_branches, init_dungeon_dungeons, init_castle_tune, init_dungeons, earth_sense, assign_rnd_level, induced_align, print_dungeon, print_level_annotation | 645 | 11 | 10 | area | - | - |
 | M6-02 | bones.c: give_to_nearby_mon, can_make_bones, fix_ghostly_obj | 77 | 2 | 1 | area | - | - |
-| M6-03 | mkroom.c: pick_room, mkundead, morguemon, mkswamp, shrine_pos, somex, somey, courtmon | 151 | 17 | 0 | rows | objects-dungeon: Zoos, throne rooms, beehives, barracks, graveyards, morgues, leprechaun halls, cockatrice nests, anthills, swamps | - |
+| M6-03 | mkroom.c: mkshop, pick_room, mkundead, morguemon, mkswamp, shrine_pos, somex, somey, courtmon | 272 | 18 | 0 | rows | objects-dungeon: Shops (by type); objects-dungeon: Zoos, throne rooms, beehives, barracks, graveyards, morgues, leprechaun halls, cockatrice nests, anthills, swamps | U-03 |
 | M6-04 | extralev.c: roguejoin, roguecorr, miniwalk, makeroguerooms, corr, makerogueghost | 316 | 41 | 0 | area | - | U-03 |
 | M6-05 | mkmaze.c: set_levltyp_lit, maze0xy, maze_remove_deadends, create_maze, walkfrom, mkportal, fumaroles, maybe_adjust_hero_bubble | 242 | 13 | 2 | rows | objects-dungeon: Gehennom mazes | U-03, U-15 |
 | M6-06 | mklev.c: maybe_sdoor; mkmap.c: join_map; selvar.c: selection_rndcoord; sp_lev.c: lvlfill_swamp, rnddoor, rndtrap, get_location, dig_corridor, maze1xy, fill_empty_maze, splev_initlev, lspo_replace_terrain, generate_way_out_method | 621 | 28 | 1 | area | - | U-03 |
