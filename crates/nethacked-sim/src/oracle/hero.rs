@@ -185,7 +185,8 @@ pub const SKIPPED_HERO_FIELDS: [&str; 12] = [
     "dnum",
     "dlevel",
     // u.uluck vs u.moreluck: the engine keeps only Luck (`luck`, held);
-    // clone_mon makemon.c:912 reads u.uluck (C1/C2 `clone_mon`)
+    // clone_mon makemon.c:912 reads u.uluck; luck changes over time in nh_timeout
+    // (timeout.c), compared once that is ported (M7)
     "uluck",
     "moreluck",
     // u.ualign.abuse: no place (F24); peace_minded makemon.c:2281, adj_erinys mon.c:5964
@@ -198,7 +199,7 @@ pub const SKIPPED_HERO_FIELDS: [&str; 12] = [
     // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
     // (P), goto_level (M6, branches)
     "uz0",
-    // u.uinwater: no state; create_critters makemon.c:1578 (C1)
+    // u.uinwater: no state, the hero under water is M6's; create_critters makemon.c:1578
     "uinwater",
     // u.ulycn: `Hero.lycanthropy.species` is the engine's own id, with no map to
     // C's PM_ numbers; resists_drli mondata.c:207 (M7)

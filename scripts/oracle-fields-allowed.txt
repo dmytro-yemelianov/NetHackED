@@ -2,6 +2,3 @@
 #   <hero|mon> | <key> | <reason>  # <owner>
 # The comment is required. An entry that no longer matches fails the check, so a field that is compared
 # or skipped with an owner is deleted from here.
-hero | uluck | skipped, its comment names a bare card (C1, C2), no `card X` and no fixed owner  # found by K4 (GR12-12): the orchestrator names the owner
-hero | moreluck | skipped, its comment names a bare card (C1, C2), no `card X` and no fixed owner  # found by K4 (GR12-12): the orchestrator names the owner
-hero | uinwater | skipped, its comment names a bare card (C1, C2), no `card X` and no fixed owner  # found by K4 (GR12-12): the orchestrator names the owner
