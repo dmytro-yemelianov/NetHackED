@@ -643,7 +643,8 @@ orc_hero_text(OSB *b)
              "ulycn=%d mfemale=%d uexp=%ld uen=%d uenmax=%d usleep=%d "
              "qexpelled=%d udemigod=%d invoked=%d verbose=%d in_mklev=%d "
              "no_of_wizards=%d debug_mongen=%d uswldtim=%u usick_type=%d "
-             "uhppeak=%d ublessed=%d multi=%d mon_moving=%d",
+             "uhppeak=%d ublessed=%d multi=%d mon_moving=%d "
+             "int=%d wis=%d dex=%d con=%d cha=%d",
           (int) u.ux, (int) u.uy, (int) u.uz.dnum, (int) u.uz.dlevel,
           u.uhp, u.uhpmax, u.ulevel,
           (int) acurr(A_STR), (int) Luck, (int) u.uluck, (int) u.moreluck,
@@ -662,7 +663,11 @@ orc_hero_text(OSB *b)
           (int) u.uevent.invoked, (int) flags.verbose, (int) gi.in_mklev,
           (int) svc.context.no_of_wizards, (int) iflags.debug_mongen,
           u.uswldtim, (int) u.usick_type, u.uhppeak, (int) u.ublessed,
-          gm.multi, (int) svc.context.mon_moving);
+          gm.multi, (int) svc.context.mon_moving,
+          /* T25: the other five of the six attributes (str is above), the
+             base values, as end.c done's adjattrib(A_CON, -1) leaves them */
+          (int) ABASE(A_INT), (int) ABASE(A_WIS), (int) ABASE(A_DEX),
+          (int) ABASE(A_CON), (int) ABASE(A_CHA));
     /* F2 (F171, F178): why the hero is helpless, as a text */
     osb_put(b, " multi_reason=");
     osb_str(b, gm.multi_reason ? gm.multi_reason : "");
