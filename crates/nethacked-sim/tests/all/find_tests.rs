@@ -46,12 +46,12 @@ const STOPS: [(&str, usize, &str); 2] = [
     (
         "walk-hidden",
         6,
-        "look_here of a hero who steps on objects (gap of gate 2)",
+        "look_here of a hero who steps on objects (F108, M5c)",
     ),
     (
         "walk-unseen-bump",
         7,
-        "look_here of a hero who steps on objects (gap of gate 2)",
+        "look_here of a hero who steps on objects (F108, M5c)",
     ),
 ];
 

@@ -35,14 +35,33 @@ SOME = re.compile(r"\bSome\(\s*" + STRING + r"\s*\)", re.S)
 ARM_START = re.compile(r"=>(?!\s*false\b)|^\s*(?:\|\||if\b|else if\b|return\b)")
 
 
+EXC_TABLE = re.compile(r"\b(?:const|static)\s+\w*(?:STOPS|GAPS)\w*\s*:[^=]*=\s*&?\[")
+
+
+def exception_spans(text):
+    """[(start, end)] of the exception tables (`const STOPS: .. = [..];`) of one file: a reason there excuses a
+    difference, so it needs an owner. A reason in a filter fn is judged by `filters`."""
+    plain = re.sub(r'"(?:[^"\\]|\\.)*"', lambda m: "_" * len(m.group(0)), text)
+    spans = []
+    for m in EXC_TABLE.finditer(plain):
+        depth, i = 1, m.end()
+        while i < len(plain) and depth:
+            depth += (plain[i] == "[") - (plain[i] == "]")
+            i += 1
+        spans.append((m.end(), i))
+    return spans
+
+
 def reasons(path):
-    """[(line, reason)] of the exception reasons in one Rust file."""
+    """[(line, reason, in an exception table)] of the exception reasons in one Rust file."""
     text = path.read_text()
+    spans = exception_spans(text)
     out = []
     for rx in (LAST_FIELD, ARM):
         for m in rx.finditer(text):
             reason = re.sub(r"\\\n\s*", "", m.group(1)).replace("\\\"", '"')
-            out.append((text.count("\n", 0, m.start(1)) + 1, " ".join(reason.split())))
+            out.append((text.count("\n", 0, m.start(1)) + 1, " ".join(reason.split()),
+                        any(a <= m.start(1) < b for a, b in spans)))
     return sorted(set(out))
 
 
@@ -113,7 +132,7 @@ def filters(path, cards):
             if arms_unowned(body, doc, owned):
                 out.append((line, f"filter fn {name}: an arm has no owner comment"))
         else:
-            for sm in SOME.finditer(body):
+            for sm in list(SOME.finditer(body)) + list(ARM.finditer(body)):  # `Some("..")` and `Some(match f { _ => ".." })`
                 reason = " ".join(re.sub(r"\\\n\s*", "", sm.group(1)).replace('\\"', '"').split())
                 if not owned(reason):
                     out.append((text.count("\n", 0, m.end() + sm.start()) + 1, reason))
@@ -126,11 +145,13 @@ def cards_of(plan_text):
     return {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}
 
 
-def problems(reason, cards, functions, milestone):
+def problems(reason, cards, functions, milestone, table=False):
     named = [a or b for a, b in CARD_REF.findall(reason)]
     named = list(dict.fromkeys(named))
-    if not named:
-        return [f"names the milestone {milestone} and no card"] if re.search(rf"\b{milestone}\b", reason) else []
+    if not named:  # no card: a fixed owner (a finding, a later milestone), or nothing owns the exception
+        if re.search(rf"\b{milestone}\b", reason):
+            return [f"names the milestone {milestone} and no card"]
+        return [] if not table or OWNER.search(reason) else ["an exception table's reason names no owner"]
     out = [f"names {c}, which is no card of the plan" for c in named if c not in cards]
     known = [c for c in named if c in cards]
     if known and len(known) == len(named):
@@ -150,8 +171,8 @@ def find(root, plan=None):
     functions = {f["name"] for f in index["functions"]}
     found = []
     for p in sorted((root / "crates/nethacked-sim/tests/all").glob("*.rs")):
-        for line, reason in reasons(p):
-            for why in problems(reason, cards, functions, milestone):
+        for line, reason, table in reasons(p):
+            for why in problems(reason, cards, functions, milestone, table):
                 found.append((str(p.relative_to(root)), line, reason, why))
         for line, reason in filters(p, cards):
             found.append((str(p.relative_to(root)), line, reason, "a filter returns no owner (an F, GR or T row, a card, M5c to M8)"))

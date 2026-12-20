@@ -71,6 +71,12 @@ class Hear(Tree):
         self.assertEqual(load("check-hear-lines").find(self.root), [("crates/nethacked-sim/src/b.rs", 1, "bad", "faint")])
 
 
+    def test_failing_one_hear_arm_among_others(self):  # GR12-13
+        self.put("crates/nethacked-i18n/src/a.rs", 'pub fn mixed(w: u8) -> &\'static str { match w { 0 => "You chuckle.", _ => "You hear laughter." } }\n')
+        self.put("crates/nethacked-sim/src/b.rs", "fn bad(&self) { Messages::mixed(1); }\n")
+        self.assertEqual(load("check-hear-lines").find(self.root), [("crates/nethacked-sim/src/b.rs", 1, "bad", "mixed")])
+
+
 class Fields(Tree):
     H = '#define X\nstatic void\norc_hero_text(OSB *b)\n{\n    osb_f(b, "hero x=%d multi=%d "\n "ulevel=%d", 1, 2, 3);\n    osb_put(b, " multi_reason=");\n}\n'
     M = '\nstatic void\norc_mon_text(OSB *b)\n{\n    osb_f(b, "mon %u mnum=%d", 1, 2);\n    MF(mburied);\n}\n'
@@ -94,6 +100,13 @@ class Fields(Tree):
         loop = "fn f() { if [\"multi\"].contains(field) {\n continue;\n } }\n"
         found = self.build(self.NUMS + loop + self.SK, 'const SKIPPED_MON_FIELDS: [&str; 1] = [\n    // nobody reads it\n    "mburied",\n];\n')
         self.assertEqual(found, [("hero", "multi"), ("mon", "mburied")])
+
+    def test_bare_card_id_is_no_owner(self):  # GR12-12
+        sk = 'const SKIPPED_HERO_FIELDS: [&str; 1] = [\n    // clone_mon reads it (S9 `clone_mon`)\n    "multi",\n];\nconst SKIPPED_HERO_FLAGS: [&str; 0] = [\n];\n'
+        nums = 'const NUMS: [(&str, Get, Set); 1] = [\n    ("x", a, b),\n];\nconst NUMS2: [(&str, Get, Set); 1] = [\n    ("ulevel", a, b),\n];\n'
+        mon = 'const SKIPPED_MON_FIELDS: [&str; 1] = [\n    // buried monsters, M6\n    "mburied",\n];\n'
+        self.assertEqual(self.build(nums + sk, mon), [("hero", "multi")])
+        self.assertEqual(self.build(nums + sk.replace("(S9 ", "(card S9 "), mon), [])
 
 
 if __name__ == "__main__":
