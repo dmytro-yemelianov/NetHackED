@@ -1,0 +1,24 @@
+; shop-useup-zap: the hero walks into the quality apparel and accessories (the staging of shop-wand), picks up
+; the object on the square at (22,4) and zaps it (a direction is asked if the wand needs one). The bill gets C's usage
+; fee or the price; then `p` pays what is left. Same seed as shop-wand, so the
+; shopkeeper steps aside as there.
+@turns
+@lua shop-wand
+@seed 2427694575
+@want ^msg .*[Ww]elcome to .*Usage fee
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+key k
+key u
+key ,
+key z
+yn a
+yn >
+key p
+pick a
+log off
+probe

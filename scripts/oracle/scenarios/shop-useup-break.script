@@ -1,0 +1,22 @@
+; shop-useup-break: the hero picks up the potion of the liquor emporium at (22,4)
+; (the staging of shop-potion) and throws it west: it breaks on landing and she
+; owes for it (C: breakobj, costly_alteration "break"); then `p`. Same seed as shop-potion.
+@turns
+@lua shop-potion
+@seed 396901876
+@want ^msg .*shatters
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+key k
+key u
+key ,
+key t
+yn a
+yn h
+key p
+log off
+probe

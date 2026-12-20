@@ -46,15 +46,9 @@ fn mark_list(list: Option<&mut Value>) {
 
 /// The fields of an object the engine cannot hold: they are neither applied
 /// nor compared, and the report names them.
-pub const SKIPPED_OBJ_FIELDS: [&str; 5] = [
+pub const SKIPPED_OBJ_FIELDS: [&str; 3] = [
     // C `globby` (a glob of pudding): no place; mon.c meatobj (G3), M7
-    "globby",
-    // C `unpaid`: the bill is `unpaid_items` but a trace has no shop; mpickstuff
-    // mon.c:1857 (G3), steal.c: M5c shops
-    "unpaid",
-    // C `no_charge`: not modelled (invent/hold.rs, mgear/pack.rs); G3 `mpickobj`, M5c
-    "no_charge",
-    // C `usecount`: no place; apply.c (M7)
+    "globby", // C `usecount`: no place; apply.c (M7)
     "usecount",
     // C `timed`: `object_timers` holds the timers, but the trace has no expiry to
     // start one with; mon.c meatcorpse (G3), revive timers (start_corpse_timeout's Riders, M7)
@@ -85,7 +79,10 @@ type Flag = (
     fn(&mut ItemRecord, bool),
 );
 
-const FLAGS: [Flag; 17] = [
+const FLAGS: [Flag; 19] = [
+    // C: obj.h unpaid, no_charge (X1 holds them in `ObjState`)
+    ("unpaid", |i| i.obj.unpaid, |i, v| i.obj.unpaid = v),
+    ("no_charge", |i| i.obj.no_charge, |i, v| i.obj.no_charge = v),
     ("oerodeproof", |i| i.proofed, |i, v| i.proofed = v),
     ("greased", |i| i.obj.greased, |i, v| i.obj.greased = v),
     ("lamplit", |i| i.obj.lamplit, |i, v| i.obj.lamplit = v),

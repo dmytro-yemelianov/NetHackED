@@ -1,0 +1,16 @@
+; vault-stay: as vault-croesus (the same lua and seed), but the hero
+; gives a false name (Fred) and stays where she is: the guard warns her, then is angry (C: gd_move warncnt)
+@turns
+@lua vault-croesus
+@seed 376550820
+@want Fred
+@cap 800
+@timeout 60
+setup
+probe
+log on
+repeat 30 key s
+line Fred
+repeat 20 key s
+log off
+probe

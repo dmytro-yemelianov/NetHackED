@@ -39,6 +39,8 @@ pub struct Loader {
     pub(super) floor: Vec<i64>,
     /// The trace is of O7's kind: a missing `timers` means C has none.
     pub(super) timers: bool,
+    /// `level room`: the `m_id` of each room's resident, 0 for none.
+    pub(super) residents: Vec<u32>,
 }
 
 fn role(word: &str) -> RoleId {
@@ -116,6 +118,7 @@ impl Loader {
             risings: Vec::new(),
             floor: Vec::new(),
             timers: false,
+            residents: Vec::new(),
         }
     }
 
@@ -179,6 +182,7 @@ impl Loader {
         for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {
             self.spawn_mon(id, &fields);
         }
+        self.set_residents();
     }
 
     /// Notes a field this loader leaves out.

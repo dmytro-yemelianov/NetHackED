@@ -1,0 +1,23 @@
+; shop-useup-eat: the hero walks into the delicatessen (the staging of shop-food), picks up
+; the object on the square at (22,4) and eats it: C charges a usage fee for a part-eaten unpaid food or the price. The bill gets C's usage
+; fee or the price; then `p` pays what is left. Same seed as shop-food, so the
+; shopkeeper steps aside as there.
+@turns
+@lua shop-food
+@seed 2974040157
+@want ^msg .*[Ww]elcome to .*^msg .*unpaid
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+key k
+key u
+key ,
+key e
+yn a
+key p
+pick a
+log off
+probe

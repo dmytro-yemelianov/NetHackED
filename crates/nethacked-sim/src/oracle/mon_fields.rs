@@ -245,7 +245,7 @@ const INTS2: [(&str, Get, Set); 5] = [
 
 /// Fields the engine has no place for: neither applied nor compared, and
 /// every report names them. Each has a note: who needs it and what is lacking.
-pub const SKIPPED_MON_FIELDS: [&str; 5] = [
+pub const SKIPPED_MON_FIELDS: [&str; 3] = [
     // C `mburied`: nobody reads it in the files of M5a; engine: mon_state.rs
     // leaves it out for M6 (buried monsters)
     "mburied",
@@ -254,16 +254,13 @@ pub const SKIPPED_MON_FIELDS: [&str; 5] = [
     "mleashed",
     // C `mtemplit`: nothing in the C files of M5a reads it; light sources of monsters, M6
     "mtemplit",
-    // C `mextra->epri`: set_malign makemon.c:2328 (C1), score_targ dogmove.c:756 (P2);
-    // engine: `ispriest` only, no temple data: M5c (priests)
-    "epri",
-    // C `mextra->eshk`: losedogs dog.c:330, logdeadmon mon.c:3026; engine: `isshk`
-    // only, shop data is in `billing`: M5c (shops)
-    "eshk",
 ];
 
 /// The fields that are not one number: handled by name.
-pub(super) const SPECIAL: [&str; 14] = [
+pub(super) const SPECIAL: [&str; 17] = [
+    "eshk",
+    "epri",
+    "egd",
     "offlevel",
     "mnum",
     "species",

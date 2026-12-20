@@ -1,0 +1,24 @@
+; shop-teleport: the hero picks up the object at (22,4) of the general store and
+; reads a scroll of teleportation (debug mode asks where: five squares south): she leaves the shop with the unpaid object.
+; The shopkeeper takes it as a robbery (C: u_left_shop, rob_shop, hot_pursuit,
+; call_kops) and the Keystone Kops come; 12 turns follow
+@turns
+@lua shop-teleport
+@seed 3673196322
+@want Kops
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+key k
+key u
+key ,
+key r
+yn a
+keys jjjjj
+key .
+repeat 12 keys ms
+log off
+probe

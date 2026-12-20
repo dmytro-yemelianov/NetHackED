@@ -1,0 +1,19 @@
+; level-door: the same three levels as level-plain, but with the kit's variant
+; `@plainlevel topologize`: each room gets its roomno as it is made, so that
+; makecorridors finds door squares (README). Doors, corridors, niches, the vault
+; and, when the level has one, a shop or temple, as in a game without themed rooms.
+@want ^level begin dnum=0 dlevel=4 
+@runs 3
+@log start
+@lua -
+@turns
+@plainlevel topologize
+@cap 800
+@timeout 60
+probe
+key ^V
+line 3
+key ^V
+line 4
+log off
+probe

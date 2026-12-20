@@ -1,0 +1,212 @@
+# scenario: shop-weapon
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 12
+# Co: 18
+# In: 9
+# Wi: 10
+# Ch: 7
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: shop-weapon.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2053359341
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 12
+# end-Co: 18
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 7
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 10
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=1 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":1,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:100 99:98 100:97 146:148 148:149 149:146 159:162 162:159 167:170 168:167 169:171 170:169 171:168 173:176 174:175 175:173 176:186 177:174 178:192 179:193 181:179 182:199 183:197 184:188 185:191 186:198 187:200 188:196 189:185 190:194 191:195 192:187 193:182 194:184 195:183 196:177 197:181 198:178 199:189 200:190 201:209 202:211 203:201 204:207 205:208 206:202 207:205 208:204 209:203 210:206 211:210 297:314 298:313 299:312 300:316 301:300 302:304 303:311 304:309 305:298 306:303 307:317 308:299 309:307 310:297 311:308 312:321 313:302 314:315 315:318 316:301 317:320 318:310 320:306 321:305 323:335 324:356 325:334 326:348 327:323 328:359 329:333 330:352 331:336 332:355 333:341 334:354 335:342 336:350 337:361 338:360 339:343 341:345 342:362 343:329 344:325 345:332 346:330 347:351 348:344 349:331 350:349 351:358 352:346 353:347 354:337 355:338 356:327 357:363 358:353 359:357 360:326 361:328 362:339 363:324 366:393 368:392 369:396 370:398 371:395 372:374 373:378 374:397 375:386 376:388 377:403 378:404 379:383 380:400 381:382 382:368 383:381 384:379 385:371 386:385 387:389 388:391 389:369 390:394 391:405 392:390 393:375 394:366 395:384 396:380 397:370 398:377 399:372 400:399 401:406 402:401 403:376 404:402 405:387 406:373 410:413 411:433 412:421 413:414 414:420 415:422 416:411 418:430 419:436 420:410 421:431 422:415 424:418 427:416 428:412 429:428 430:434 431:435 432:429 433:427 434:424 435:432 436:437 437:419 446:443 448:443 457:440
+level row 0 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{17}08{9}0O{54} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 2 typ=20{18}2322{5}2420{55} flags=0O{17}0801{7}080O{54} bits=000002{16}0B0B0F{3}0B0B02{54}00 seenv=00{20}0G0W1000{57} roomno=00{18}03{7}00{55}
+level row 3 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0A02020602020A02{54}00 seenv=00{21}0W00{58} roomno=00{18}03{7}00{55}
+level row 4 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0A02020602020A02{54}00 seenv=00{21}0W00{58} roomno=00{18}03{7}00{55}
+level row 5 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0A02020602020A02{54}00 seenv=00{21}0W00{58} roomno=00{18}03{7}00{55}
+level row 6 typ=20{18}2522222N22222620{55} flags=0O{17}0800{3}0200{3}080O{54} bits=000002{15}060B{3}0F0B{3}0602{53}00 seenv=00{17}0G00{3}0W00{3}1000{54} roomno=00{18}03{7}00{55}
+level row 7 typ=20{18}2P{7}20{55} flags=0O{17}0800{7}080O{54} bits=000002{15}0600{7}0602{53}00 seenv=00{17}0G00{7}1000{54} roomno=00{80}
+level row 8 typ=20{18}2P{7}20{55} flags=0O{17}0800{7}080O{54} bits=000002{15}0600{7}0602{53}00 seenv=00{17}0G00000G0W1000001000{54} roomno=00{80}
+level row 9 typ=20{18}2P{6}2Q20{55} flags=0O{17}0800{6}01080O{54} bits=000002{15}0600{7}0602{53}00 seenv=00{17}080000083/2000002000{54} roomno=00{80}
+level row 10 typ=20{80} flags=0O{17}08{9}0O{54} bits=000002{15}06{9}02{53}00 seenv=00{17}04{4}0201{4}00{54} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level room 0 rtype=18 lx=19 hx=23 ly=3 hy=5 rlit=1 irregular=0 doorct=1 nsubrooms=0 fdoor=0 orig_rtype=18 resident=54
+level doors n=1 21,6
+level stair 24,9 up=1 ladder=0 to=7,5 traversed=0
+level floor 77 76 75 74 72 71 70 68 67 66
+sq 19 3 typ=25 flags=0 lit=1 pile=[{"o_id":66,"otyp":26,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"age":1}]
+sq 20 3 typ=25 flags=0 lit=1 pile=[{"o_id":68,"otyp":83,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":1}]
+sq 21 3 typ=25 flags=0 lit=1 pile=[{"o_id":71,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"age":1}]
+sq 22 3 typ=25 flags=0 lit=1 pile=[{"o_id":74,"otyp":24,"quan":10,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
+sq 23 3 typ=25 flags=0 lit=1 pile=[{"o_id":76,"otyp":29,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":1}]
+sq 19 4 typ=25 flags=0 lit=1 pile=[{"o_id":67,"otyp":44,"quan":1,"spe":0,"corpsenm":-1,"owt":60,"age":1}]
+sq 20 4 typ=25 flags=0 lit=1 pile=[{"o_id":70,"otyp":55,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"age":1}]
+sq 21 4 typ=25 flags=0 lit=1 pile=[{"o_id":72,"otyp":65,"quan":1,"spe":0,"corpsenm":-1,"owt":125,"age":1}]
+sq 22 4 typ=25 flags=0 lit=1 pile=[{"o_id":75,"otyp":23,"quan":9,"spe":1,"corpsenm":-1,"owt":9,"age":1}]
+sq 23 4 typ=25 flags=0 lit=1 pile=[{"o_id":77,"otyp":62,"quan":1,"spe":0,"corpsenm":-1,"owt":75,"age":1}]
+mon 54 mnum=271 species=271 cham=-1 x=21 y=5 mux=0 muy=0 mhp=49 mhpmax=49 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] isshk=1 meverseen=1 mtrapseen=-1 mcorpsenm=-1 eshk={"following":0,"shk":[21,5],"shd":[21,6],"shoptype":18,"shoproom":3,"billct":0,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":0,"shdlevel":1,"break_seq":0,"seq_peaceful":0,"visitct":0,"customer":"","shknam":"Voulgezac","bill":[]} minvent=[{"o_id":64,"otyp":438,"quan":2950,"spe":0,"corpsenm":-1,"owt":30,"known":1,"age":1},{"o_id":62,"otyp":417,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":61,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"cursed":1,"known":1,"age":1},{"o_id":59,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":57,"otyp":429,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":55,"otyp":221,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+hero x=21 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=80 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=6000 ux0=48 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=10 dex=12 con=18 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":78,"otyp":438,"quan":6000,"spe":0,"corpsenm":-1,"owt":60,"known":1,"age":1,"invlet":36}]
+vitals 271 born=1 died=0 flags=0
+cmd key k
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=109 @dosounds sounds.c:313
+rng rn2(76)=57 @moveloop_core allmain.c:360
+mon 54 movement=24
+hero y=8 moves=2 ux0=21 uy0=9 track={"cnt":1,"pnt":1,"sq":[[21,8]]}
+cmd key k
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(1)=0 @move_special priest.c:85
+rng rn2(2)=0 @move_special priest.c:85
+rng rn2(3)=2 @move_special priest.c:85
+rng rn2(4)=0 @move_special priest.c:85
+rng rn2(5)=3 @move_special priest.c:85
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=136 @dosounds sounds.c:313
+rng rn2(76)=57 @moveloop_core allmain.c:360
+mon 54 x=22 y=4 mux=21 muy=7
+hero y=7 moves=3 uy0=8 track={"cnt":2,"pnt":2,"sq":[[21,8],[21,7]]}
+cmd key k
+msg "Velkommen, wizard!  Welcome to Voulgezac's antique weapons outlet!"
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=28 @dosounds sounds.c:313
+rng rn2(76)=73 @moveloop_core allmain.c:360
+sq 20 4 pile=[{"o_id":70,"otyp":55,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1}]
+sq 21 4 pile=[{"o_id":72,"otyp":65,"quan":1,"spe":0,"corpsenm":-1,"owt":125,"dknown":1,"age":1}]
+sq 22 4 pile=[{"o_id":75,"otyp":23,"quan":9,"spe":1,"corpsenm":-1,"owt":9,"dknown":1,"age":1}]
+mon 54 muy=6 movement=12 eshk={"following":0,"shk":[21,5],"shd":[21,6],"shoptype":18,"shoproom":3,"billct":0,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":0,"shdlevel":1,"break_seq":0,"seq_peaceful":0,"visitct":1,"customer":"wizard","shknam":"Voulgezac","bill":[]}
+hero y=6 moves=4 uy0=7 ushops=[3] track={"cnt":3,"pnt":3,"sq":[[21,8],[21,7],[21,6]]}
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=113 @dosounds sounds.c:313
+rng rn2(76)=4 @moveloop_core allmain.c:360
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[21,8],[21,7],[21,6],[21,6]]}
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=125 @dosounds sounds.c:313
+rng rn2(76)=36 @moveloop_core allmain.c:360
+mon 54 movement=24
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6]]}
+cmd key k
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=189 @dosounds sounds.c:313
+rng rn2(76)=19 @moveloop_core allmain.c:360
+sq 20 3 pile=[{"o_id":68,"otyp":83,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1}]
+sq 21 3 pile=[{"o_id":71,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1}]
+sq 22 3 pile=[{"o_id":74,"otyp":24,"quan":10,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
+sq 19 4 pile=[{"o_id":67,"otyp":44,"quan":1,"spe":0,"corpsenm":-1,"owt":60,"dknown":1,"age":1}]
+sq 23 4 pile=[{"o_id":77,"otyp":62,"quan":1,"spe":0,"corpsenm":-1,"owt":75,"dknown":1,"age":1}]
+mon 54 x=21 muy=5
+hero y=5 moves=7 uy0=6 ushops0=[3] track={"cnt":6,"pnt":6,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5]]}
+cmd key u
+msg You see here 9 crossbow bolts (for sale, 162 zorkmids).
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(1)=0 @move_special priest.c:85
+rng rn2(2)=0 @move_special priest.c:85
+rng rn2(3)=0 @move_special priest.c:85
+rng rn2(4)=2 @move_special priest.c:85
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=30 @dosounds sounds.c:313
+rng rn2(76)=46 @moveloop_core allmain.c:360
+sq 23 3 pile=[{"o_id":76,"otyp":29,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1}]
+mon 54 mux=22 muy=4 movement=12
+hero x=22 y=4 moves=8 uy0=5 track={"cnt":7,"pnt":7,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[22,4]]}
+cmd key :
+msg You see here 9 crossbow bolts (for sale, 162 zorkmids).
+cmd key ,
+rng rn2(4)=1 @append_honorific shk.c:3611
+msg "For you, honored lady; only 18 zorkmids per crossbow bolt."
+msg a - 9 crossbow bolts (unpaid, 162 zorkmids).
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=136 @dosounds sounds.c:313
+rng rn2(76)=67 @moveloop_core allmain.c:360
+sq 22 4 pile=[]
+mon 54 y=5 eshk={"following":0,"shk":[21,5],"shd":[21,6],"shoptype":18,"shoproom":3,"billct":1,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":0,"shdlevel":1,"break_seq":0,"seq_peaceful":0,"visitct":1,"customer":"wizard","shknam":"Voulgezac","bill":[[75,0,18,9]]}
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[22,4],[22,4]]} pack=[{"o_id":78,"otyp":438,"quan":6000,"spe":0,"corpsenm":-1,"owt":60,"known":1,"age":1,"invlet":36},{"o_id":75,"otyp":23,"quan":9,"spe":1,"corpsenm":-1,"owt":9,"dknown":1,"unpaid":1,"age":1,"invlet":97}]
+cmd key p
+menu 162 Zm, 9 crossbow bolts
+ask Pay for which items?
+cmd pick a
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg You bought 9 crossbow bolts for 162 gold pieces.
+msg "Thank you for shopping in Voulgezac's antique weapons outlet!"
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(1)=0 @move_special priest.c:85
+rng rn2(2)=0 @move_special priest.c:85
+rng rn2(3)=1 @move_special priest.c:85
+rng rn2(4)=0 @move_special priest.c:85
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=50 @dosounds sounds.c:313
+rng rn2(19)=12 @exercise attrib.c:509
+rng rn2(76)=49 @moveloop_core allmain.c:360
+mon 54 x=22 movement=24 eshk={"following":0,"shk":[21,5],"shd":[21,6],"shoptype":18,"shoproom":3,"billct":0,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":0,"shdlevel":1,"break_seq":0,"seq_peaceful":0,"visitct":1,"customer":"wizard","shknam":"Voulgezac","bill":[]} minvent=[{"o_id":64,"otyp":438,"quan":3112,"spe":0,"corpsenm":-1,"owt":31,"known":1,"age":1},{"o_id":62,"otyp":417,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":61,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"cursed":1,"known":1,"age":1},{"o_id":59,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":57,"otyp":429,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":55,"otyp":221,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+hero moves=10 ident=83 gold=5838 track={"cnt":9,"pnt":9,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[22,4],[22,4],[22,4]]} pack=[{"o_id":78,"otyp":438,"quan":5838,"spe":0,"corpsenm":-1,"owt":58,"known":1,"age":1,"invlet":36},{"o_id":75,"otyp":23,"quan":9,"spe":1,"corpsenm":-1,"owt":9,"dknown":1,"age":1,"invlet":97}]
+cmd key i
+menu Coins
+menu 5838 gold pieces
+menu Weapons
+menu 9 crossbow bolts
+hero pack=[{"o_id":78,"otyp":438,"quan":5838,"spe":0,"corpsenm":-1,"owt":58,"known":1,"dknown":1,"age":1,"invlet":36},{"o_id":75,"otyp":23,"quan":9,"spe":1,"corpsenm":-1,"owt":9,"dknown":1,"age":1,"invlet":97}]
