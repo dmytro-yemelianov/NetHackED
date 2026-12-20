@@ -154,7 +154,6 @@ fn is_generic_item(class: ItemClass, kind: Option<K>) -> bool {
 
 fn is_statue(item: &ItemRecord) -> bool {
     matches!(&item.definition, Some(ItemDefinition::Vanilla(sym)) if sym == "STATUE")
-        || item.name.eq_ignore_ascii_case("statue")
 }
 
 fn disguise_object_key(world: &SimulationWorld, raw_otyp: u32) -> String {
