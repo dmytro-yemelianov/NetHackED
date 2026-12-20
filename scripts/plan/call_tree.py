@@ -461,6 +461,7 @@ def later_owners(label):
     ahead = MILESTONES_AHEAD[MILESTONES_AHEAD.index(label) + 1:] if label in MILESTONES_AHEAD else MILESTONES_AHEAD
     return ahead + ("interface",)
 FINDINGS = ROOT / "docs" / "findings.md"
+BOARD = ROOT / "docs" / "status.md"
 _STATUS = {}
 
 
@@ -472,6 +473,24 @@ def finding_status():
             if m:
                 _STATUS[m.group(1)] = line.rstrip().rstrip("|").rsplit("|", 1)[-1].strip()
     return _STATUS
+
+
+def board_done(plan_label, path=None):
+    """The cards the board (`docs/status.md`) marks done: the card ids of each row whose State cell begins
+    with `done`. None when the board is not of the plan (its first bold line does not begin with the plan's
+    label): then every card counts. A card not done yet misses the calls it is there to make, so `--calls`
+    reads only the done ones (2026-12-20: M5c's plan, with no card run, failed with 245 calls)."""
+    path = path or BOARD
+    lines = path.read_text().splitlines() if path.exists() else []
+    head = next((ln for ln in lines if ln.startswith("**")), "")
+    if not re.match(rf"\*\*{re.escape(plan_label)}\b", head):
+        return None
+    done = set()
+    for ln in lines:
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if ln.startswith("|") and len(cells) >= 4 and cells[3].lower().startswith("done"):
+            done |= set(re.findall(r"\b[A-Z]+\d+\b", cells[0]))
+    return done
 
 
 class Tree:
@@ -603,11 +622,15 @@ class Tree:
             out.append((g, how, excused, self.c.observable(g)))
         return out
 
-    def open_calls(self):
-        """The observable calls the ported roots of the plan's cards miss and no live owner excuses:
-        -> [(card, root key, callee key, how)]."""
+    def open_calls(self, done=None):
+        """The observable calls the ported roots of the plan's done cards miss and no live owner excuses:
+        -> [(card, root key, callee key, how)]. `done`: the cards to read (default: `board_done`; None
+        reads every card)."""
+        done = board_done(self.plan_label) if done is None else done
         out = []
         for card, keys in sorted(self.plan_tree().items()):
+            if done is not None and card not in done:
+                continue  # its calls are its own work: `--cards <card> --calls` lists them
             for k in sorted(keys):
                 if self.status(k) != "ported":
                     continue
@@ -1000,6 +1023,10 @@ def main(argv=None):
         for card, k, g, how in bad:
             at = ", ".join(f"{k[0]}:{n}" for n in t.c.by_key[k].get("sites", {}).get(g[1], [])) or k[0]
             print(f"card {card}: `{k[1]}` calls `{g[1]}` ({how}, {at}): its Rust does not, and no live owner excuses it")
+        done = board_done(t.plan_label)
+        if done is not None:
+            left = sorted(set(t.plan_tree()) - done)
+            print(f"{len(left)} cards not done on the board (docs/status.md), not read: {', '.join(left) or 'none'}")
         print(f"{plan.name}: {len(bad)} observable missing calls without a live owner")
         return 1 if bad else 0
     if a.owners:

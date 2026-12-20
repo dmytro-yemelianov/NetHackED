@@ -51,7 +51,10 @@ archive. The reasons are in
   plan; `--seams-check` fails while a card's line or the table disagrees with
   the graph, and must pass before the review. A function whose body starts
   with `entered_stub(` is a stub, not a port. A card's Ports line owns a
-  function before any older marker does.
+  function before any older marker does. `call_tree.py --calls` (in CI)
+  reads only the cards the board in `docs/status.md` marks `done`, since a
+  card not run yet misses the calls it is there to make; mark a card done on
+  the board when its batch merges, and `--calls` holds it to them.
 - `docs/parity/call-tree.md` (generated, `scripts/regen-generated.sh`) lists,
   for every ported C function, the C calls its Rust does not make: neither
   directly nor through untagged helpers up to four calls deep (the engine's
