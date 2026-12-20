@@ -4,6 +4,7 @@
 use nethacked_arena::{HowLost, ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Species, Prop};
+use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
 use super::letters::INVLET_BASIC;
@@ -233,10 +234,37 @@ impl SimulationWorld {
     }
 
     /// Whether feeling around for `obj` touches a cockatrice corpse: the hero is
-    /// blind, with bare hands and no resistance.
+    /// blind (or `force_touch`), with bare hands and no resistance.
     // C: invent.c will_feel_cockatrice
-    pub fn will_feel_cockatrice(&self, obj: ItemId) -> bool {
-        self.blind() && !self.u_safe_from_fatal_corpse(obj)
+    pub fn will_feel_cockatrice(&self, obj: ItemId, force_touch: bool) -> bool {
+        (self.blind() || force_touch) && !self.u_safe_from_fatal_corpse(obj)
+    }
+
+    /// The hero touches a cockatrice corpse she feels for, and turns to stone.
+    /// Not modelled: `body_part(HAND)` of a form that has no hands (M7).
+    // C: invent.c feel_cockatrice
+    pub fn feel_cockatrice(&mut self, obj: ItemId, force_touch: bool, events: &mut Vec<GameEvent>) {
+        if !self.will_feel_cockatrice(obj, force_touch) {
+            return;
+        }
+        let pfx_the = nethacked_i18n::objnam::Cxn {
+            pfx_the: true,
+            ..Default::default()
+        };
+        let kbuf = self.corpse_xname(obj, "", pfx_the);
+        let golem = self.u_poly_when_stoned();
+        say(
+            events,
+            &Messages::touched_cockatrice(&kbuf, golem, self.locale),
+        );
+        let killer = format!("touching {} bare-handed", self.killer_xname_observe(obj));
+        self.instapetrify(&killer, events);
+    }
+
+    /// C `poly_when_stoned(gy.youmonst.data)`: the hero's form turns into a
+    /// stone golem rather than to stone.
+    pub fn u_poly_when_stoned(&self) -> bool {
+        self.poly_when_stoned_ptr(self.youmonst_data())
     }
 
     /// C `u_safe_from_fatal_corpse(obj, st_all)`: gloves, no corpse, one that

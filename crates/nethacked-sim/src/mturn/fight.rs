@@ -7,7 +7,7 @@
 use nethacked_arena::{ActorId, MApType};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::{is_golem, is_rider, touch_petrifies};
-use nethacked_data::{MonsterSpeciesId as M, Prop, WornMask};
+use nethacked_data::{MonsterDef, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
@@ -215,9 +215,13 @@ impl SimulationWorld {
     /// golem turns into one, while stone golems are not genocided.
     // C: mondata.c poly_when_stoned
     pub(crate) fn poly_when_stoned(&self, mon: ActorId) -> bool {
+        self.poly_when_stoned_ptr(self.mdat(mon))
+    }
+
+    /// C `poly_when_stoned(ptr)` of a form, the hero's `gy.youmonst.data` too.
+    pub(crate) fn poly_when_stoned_ptr(&self, data: Option<&MonsterDef>) -> bool {
         let stone_golem = self.ruleset.monster_by_id(M::STONE_GOLEM);
         let genod = stone_golem.is_some_and(|d| self.actor_is_genocided(&d.name));
-        let data = self.mdat(mon);
         data.is_some_and(|d| is_golem(d) && d.id != Some(M::STONE_GOLEM)) && !genod
     }
 }

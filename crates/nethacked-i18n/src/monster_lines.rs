@@ -30,7 +30,7 @@ pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
-pub use fix::RiderRise;
+pub use fix::{Lapidify, RiderRise};
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};
 pub use meal::{Fading, MealGift, MealSound};

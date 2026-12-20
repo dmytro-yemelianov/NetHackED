@@ -240,7 +240,8 @@ fn a_blind_hero_who_would_feel_a_cockatrice_gets_no_menu() {
     w.hero.afflictions.transient.blinded = 50;
     let mut s = session(w.clone());
     let turn = w.scheduler.turn;
-    let here = s.look_here();
+    // the look turns her to stone (feel_cockatrice): it runs on a copy
+    let here = session(w.clone()).look_here();
     assert_eq!(said(s.command(Command::Pickup, &[])), here);
     assert_eq!(s.world().scheduler.turn, turn);
     // with gloves she may feel around

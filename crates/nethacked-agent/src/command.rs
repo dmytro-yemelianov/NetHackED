@@ -249,6 +249,9 @@ pub(crate) enum Plan {
     Show(Vec<String>),
     /// Pass no time; show these lines and keep them in the ring.
     Tell(Vec<String>),
+    /// [`Plan::Tell`] with the events of a cockatrice corpse the look felt
+    /// (C `look_here`'s `feel_cockatrice`), whose lines are in the look's.
+    Felt(Vec<String>, Vec<GameEvent>),
     /// Save the game and end the session.
     Save,
     /// End the game where it stands (C `done(QUIT)`).
@@ -292,6 +295,15 @@ impl AgentSession {
             Ok(Plan::Tell(messages)) => {
                 self.remember_lines(&messages);
                 self.show(messages)
+            }
+            Ok(Plan::Felt(messages, events)) => {
+                self.remember_lines(&messages);
+                self.last_events = events;
+                Reply::Done {
+                    events: self.last_events.clone(),
+                    messages,
+                    observation: self.get_observation(),
+                }
             }
             Ok(Plan::Show(messages)) => self.show(messages),
             Ok(Plan::Save) => Reply::Saved {
@@ -378,7 +390,7 @@ impl AgentSession {
             Command::Call | Command::Name => self.call_or_name(answers),
             Command::InventType => self.type_inventory(answers),
             Command::PrevMsg => Ok(Plan::Show(self.messages())),
-            Command::Look => Ok(Plan::Tell(self.look_here())),
+            Command::Look => Ok(self.look()),
             Command::Glance => self.glance(answers),
             Command::WhatIs => self.what_is(answers),
             Command::Save => self.ask_save(answers),

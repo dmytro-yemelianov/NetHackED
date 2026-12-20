@@ -1,5 +1,5 @@
 //! Turning to stone: C uhitm.c `do_stone_u`, `do_stone_mon`; mon.c
-//! `monstone`, `mon_to_stone`.
+//! `monstone`, `mon_to_stone`; trap.c `minstapetrify`.
 
 use nethacked_arena::{ActorId, ActorSex, ItemId};
 use nethacked_data::mondata::{is_golem, is_neuter, unique_corpstat, verysmall};
@@ -9,7 +9,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Attack, DamageType as D};
 
 use crate::events::GameEvent;
-use crate::mdeath::NO_NC_FLAGS;
+use crate::mdeath::{NO_NC_FLAGS, XKILL_NOMSG};
 use crate::mhitm_ad::MhitmData;
 use crate::mkobj::CorpstatFlags;
 use crate::mon_types::MAttk;
@@ -57,6 +57,38 @@ impl SimulationWorld {
         mhm.hitflags = MAttk::DEF_DIED | if grew { MAttk::MISS } else { MAttk::AGR_DIED };
     }
 
+    /// C `minstapetrify(mon, byplayer)`: unless it resists, a monster turns
+    /// to stone at once; the hero's doing (`byplayer`) is her kill.
+    // C: trap.c minstapetrify
+    pub fn minstapetrify(&mut self, mon: ActorId, byplayer: bool, events: &mut Vec<GameEvent>) {
+        if self.resists_elem(mon, Prop::StoneRes) {
+            return;
+        }
+        if self.poly_when_stoned(mon) {
+            self.mon_to_stone(mon, events);
+            return;
+        }
+        if !self.vamp_stone(mon, events) {
+            return;
+        }
+        // give a "<mon> is slowing down" message and also remove intrinsic
+        // speed (comparable to similar effect on the hero)
+        self.mon_adjust_speed(mon, -3, None, events);
+        if self.cansee(self.arena.actors[mon].coord) {
+            let view = self.monster_view(mon);
+            say(
+                events,
+                &Messages::mon_turns_to_stone_quietly(&view, self.locale),
+            );
+        }
+        if byplayer {
+            self.attack.stoned = true;
+            self.xkilled(mon, XKILL_NOMSG, events);
+        } else {
+            self.monstone(mon, events);
+        }
+    }
+
     /// C `mon_to_stone(mtmp)`: a golem other than a stone golem becomes
     /// one. True when `newcham` changed it.
     // C: mon.c mon_to_stone
@@ -89,8 +121,11 @@ impl SimulationWorld {
     /// or, a tiny one, half the time as a rock.
     // C: mon.c monstone
     pub(crate) fn monstone_port(&mut self, mdef: ActorId, events: &mut Vec<GameEvent>) {
-        // not modelled: vamp_stone (mon.c:3766), a shapeshifted vampire that
-        // reverts instead; not on card D2 (M7)
+        // vampshifter reverts to vampire; also used to unshift shape-changed
+        // sandestin
+        if !self.vamp_stone(mdef, events) {
+            return;
+        }
         let at = self.arena.actors[mdef].coord;
         self.arena.actors[mdef].hp = 0; // in case caller hasn't done this
         self.lifesaved_monster(mdef, events);

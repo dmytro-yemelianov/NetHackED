@@ -275,8 +275,8 @@ impl SimulationWorld {
         self.mpickobj(t.mtmp, otmp, events);
         let gloved = self.arena.actors[t.mtmp].mon.misc_worn_check & WornMask::W_ARMG.0 != 0;
         if could_petrify && !gloved {
-            // not modelled: minstapetrify, and C's -1 for the thief that
-            // turns to stone (D2)
+            self.minstapetrify(t.mtmp, true, events);
+            return -1;
         }
         if self.hero_helpless() {
             0

@@ -114,7 +114,7 @@ impl SimulationWorld {
     ) {
         if magr == self.player_id {
             if !self.munstone(mdef, true, events) {
-                // not modelled: minstapetrify(mdef, TRUE), not on card D2 (reported)
+                self.minstapetrify(mdef, true, events);
             }
             mhm.damage = 0;
         } else if mdef == self.player_id {

@@ -1,13 +1,15 @@
 //! Vampires that shift shape and rise (D2; C mon.c `vamprises`,
-//! `pickvampshape`, `validvamp`, `valid_vampshiftform`).
+//! `pickvampshape`, `validvamp`, `valid_vampshiftform`), or revert rather
+//! than turn to stone (`vamp_stone`).
 
 use nethacked_arena::ActorId;
 use nethacked_data::{mondata, MonsterSpeciesId as Pm};
-use nethacked_i18n::{DoorSmash, Messages};
+use nethacked_i18n::{DoorSmash, Lapidify, Messages};
+use nethacked_types::MResist;
 use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::events::GameEvent;
-use crate::mdeath::Dying;
+use crate::mdeath::{Dying, NC_SHOW_MSG, NO_NC_FLAGS};
 use crate::mkobj::species::Mndx;
 use crate::world::{say, SimulationWorld};
 
@@ -77,6 +79,89 @@ impl SimulationWorld {
             self.vampire_smashes_door(mon, at, events);
         }
         (true, told)
+    }
+
+    /// C `vamp_stone(mtmp)`: a shapeshifted vampire about to turn to stone
+    /// takes its own shape instead, and a shapeshifter that resists stoning
+    /// (a sandestin) its innate one. True when it petrifies.
+    // C: mon.c vamp_stone
+    pub fn vamp_stone(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let cham = self.cham_index(mon);
+        if self.is_vampshifter(mon) {
+            // this only happens if shapeshifted
+            return match cham.filter(|&m| Some(m) != self.monsndx(mon) && !self.is_genod(m)) {
+                Some(mndx) => self.vamp_unstone(mon, mndx, events),
+                None => true,
+            };
+        }
+        let Some(mndx) =
+            cham.filter(|&m| self.ruleset.monsters[m].resists.intersects(MResist::STONE))
+        else {
+            return true;
+        };
+        // sandestins are stoning-immune so if hit by stoning damage they
+        // revert to innate shape rather than become a statue
+        let m = &mut self.arena.actors[mon];
+        (m.mon.mcanmove, m.mon.mfrozen) = (true, 0);
+        super::save::set_mon_min_mhpmax(m, 10);
+        m.hp = m.max_hp;
+        self.newcham(mon, Some(mndx), NC_SHOW_MSG, self.attack.mon_moving, events);
+        false
+    }
+
+    /// The index of a shapeshifter's own species (C `mtmp->cham`).
+    fn cham_index(&self, mon: ActorId) -> Option<Mndx> {
+        let cham = self.arena.actors[mon].mon.cham.as_ref()?;
+        let own = self.ruleset.monster_for_species(cham)?;
+        self.ruleset
+            .monsters
+            .iter()
+            .position(|e| std::ptr::eq(own, e))
+    }
+
+    /// C `vamp_stone` of a shifted vampire: it writhes and rises as itself.
+    // C: mon.c vamp_stone
+    fn vamp_unstone(&mut self, mon: ActorId, mndx: Mndx, events: &mut Vec<GameEvent>) -> bool {
+        let at = self.arena.actors[mon].coord;
+        let data = self.mon_data(mon).expect("a species");
+        let how = match (mondata::amorphous(data), mondata::is_flyer(data)) {
+            (true, _) => Lapidify::Coalesces,
+            (false, true) => Lapidify::Drops,
+            (false, false) => Lapidify::Writhes,
+        };
+        let amorphous = how == Lapidify::Coalesces;
+        // construct a format string before transformation
+        let line =
+            Messages::lapidifying(&self.monster_view(mon), how, self.surface(at), self.locale);
+        let m = &mut self.arena.actors[mon];
+        (m.mon.mcanmove, m.mon.mfrozen) = (true, 0);
+        super::save::set_mon_min_mhpmax(m, 10);
+        m.hp = m.max_hp;
+        // this can happen if previously a fog cloud
+        if self.engulfing_u(mon) {
+            self.expels(mon, self.monsndx(mon), false, events);
+        }
+        if amorphous && crate::throw::closed_door(self.level.get_tile(at)) {
+            let own = self.ruleset.monsters[mndx].clone();
+            if let Some(to) = self.enexto(at, &own) {
+                self.rloc_to(mon, to, events);
+            }
+        }
+        if self.canspotmon(&self.arena.actors[mon]) {
+            say(events, &line);
+        }
+        self.newcham(mon, Some(mndx), NO_NC_FLAGS, self.attack.mon_moving, events);
+        let now = self.monsndx(mon);
+        if now == Some(mndx) {
+            self.arena.actors[mon].mon.cham = None;
+        }
+        if self.canspotmon(&self.arena.actors[mon]) {
+            let at = self.arena.actors[mon].coord;
+            let view = self.monster_view(mon);
+            let text = Messages::rises_with_renewed_agility(&view, self.surface(at), self.locale);
+            say(events, &text);
+        }
+        false // didn't petrify
     }
 
     /// C `vamprises`: the door under a risen vampire is smashed, and if it

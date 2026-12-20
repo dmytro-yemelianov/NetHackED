@@ -35,7 +35,6 @@ pub use equipment::Fixture;
 pub use gait::Gait;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
-pub use monster_lines::RiderRise;
 pub use monster_lines::ZhituLine;
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
@@ -50,6 +49,7 @@ pub use monster_lines::{Escape, Healed, MuseSound};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
+pub use monster_lines::{Lapidify, RiderRise};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

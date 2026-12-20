@@ -102,8 +102,7 @@ impl SimulationWorld {
         let you_petrify = self.youmonst_data().is_some_and(touch_petrifies);
         if you_petrify && !self.resists_elem(mon, Prop::StoneRes) {
             self.arena.actors[mon].coord = omc;
-            // not modelled: minstapetrify(mtmp, TRUE), the engulfer turned
-            // to stone by swallowing a cockatrice hero (M7)
+            self.minstapetrify(mon, true, events);
             self.set_ustuck(None);
             let dead = self.deadmonster(mon);
             return Some(if dead { MAttk::AGR_DIED } else { MAttk::MISS });

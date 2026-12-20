@@ -119,8 +119,7 @@ impl SimulationWorld {
         self.ohitmon_silver_acid(mtmp, otmp, material, (vis, unseen), events);
         if otyp == Some(K::EGG) && self.egg_petrifies(otmp) {
             if !self.munstone(mtmp, false, events) {
-                // not modelled: minstapetrify, the monster turns to stone
-                // (trap.c, M6)
+                self.minstapetrify(mtmp, false, events);
             }
             if self.mon_resists_elem(mtmp, Prop::StoneRes) {
                 damage = 0;

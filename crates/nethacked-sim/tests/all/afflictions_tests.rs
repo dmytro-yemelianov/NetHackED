@@ -28,9 +28,9 @@ fn d2_type(handler: &str) -> Option<DamageType> {
     })
 }
 
-/// The rows that cannot agree yet, by case, and why:
-/// - 348, 350: the hero's touch calls trap.c `minstapetrify`, not on D2.
-const UNMATCHED: [usize; 2] = [348, 350];
+/// The rows that cannot agree yet, by case: none since Q2 ported trap.c
+/// `minstapetrify` (348, 350, the hero's touch).
+const UNMATCHED: [usize; 0] = [];
 
 #[test]
 fn the_mhitm_rows_of_the_eleven_handlers_agree_with_c() {
