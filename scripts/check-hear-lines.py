@@ -41,15 +41,13 @@ def functions(text):
     return out
 
 
-SENTENCE = re.compile(r'"([A-Z][a-z]+ [a-z][^"]*)"')
-
-
 def is_hear(body):
-    """Every English sentence of the body opens as You_hear does (a function that also says other lines is no hear line)."""
-    opens = SENTENCE.findall(body)
+    """Whether the body has an English literal or match arm that opens as You_hear does: a call may pick it, so
+    a function that also says other lines is a hear line too (GR12-13). A function that takes the sense as an
+    argument (`Sense::See`, `Feel`, `Smell` arms) is judged by its caller."""
     if "Sense::See" in body or "Sense::Feel" in body or "Sense::Smell" in body:
         return False
-    return bool(HEAR.search(body) or "Sense::Hear" in body) and all(re.match(r"You (?:hear|barely hear|dream that you hear)\b", o) for o in opens)
+    return bool(HEAR.search(body) or "Sense::Hear" in body)
 
 
 def hear_functions(root):
