@@ -138,7 +138,7 @@ def main():
             if o["class"] != cls or "name" not in o:
                 continue
             name = gen_rust.object_name(o)
-            ok = (re.search(rf"\bItemKindId::{o['id']}\b", code) is not None
+            ok = (re.search(rf"\b(?:ItemKindId|K)::{o['id']}\b", code) is not None
                   or f'"{name.lower()}"' in lower)
             handled += ok
             rows.append(f"| `{o['id']}` | {name} | {'✅' if ok else '❌'} |")
