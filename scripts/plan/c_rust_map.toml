@@ -515,7 +515,7 @@ grddead = { rust = "self.grddead({0})", seen = "crates/nethacked-sim/src/vault/g
 invault = { rust = "self.invault(events)", seen = "crates/nethacked-sim/src/vault/guard.rs invault" }
 paygd = { rust = "self.paygd({0} != 0, events)", seen = "crates/nethacked-sim/src/vault/guard.rs paygd" }
 uleftvault = { rust = "self.uleftvault({0}, events)", seen = "crates/nethacked-sim/src/vault/guard.rs uleftvault" }
-somexy = { rust = "self.somexy({0})", seen = "crates/nethacked-sim/src/mklev/make.rs somexy" }
+somexy = { rust = "self.somexy({0})", seen = "crates/nethacked-sim/src/mklev/somexy.rs somexy" }
 check_special_room = { rust = "self.check_special_room({0} != 0, self.hero_coord(), self.hero_coord())", seen = "crates/nethacked-sim/src/shk/special.rs check_special_room" }
 append_price_quote = { rust = "self.append_price_quote({0}, {1})", seen = "crates/nethacked-sim/src/shk/cost.rs append_price_quote" }
 shk_names_obj = { rust = "self.shk_names_obj({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/shk/sell.rs shk_names_obj" }
