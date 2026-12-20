@@ -61,6 +61,7 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | K3 | main | orchestrator | done | cbdb1c1c | the C call tree: `c_calls.py` (clang), `tools/rust-calls` (syn), `call_tree.py` (`--owners` in CI, `--cards` in briefs); 157 functions M5b's ports reach, each with an owner; 141 calls their Rust does not make (74 observable) to Q2 |
 | S10 | repair | Opus | merged 9a9c4c9b | | the 13 findings still on M5b's cards, the four calls the live-owner rule showed (91f19114), gate 3's review findings; then exit_rows to 0: the message crate counts as ports of C's text builders, the ring question through safe_qbuf, owners for moveloop_core's callees |
 | K4 | tools | Sonnet | merged 20a8855b | | gate 3's review of the tools: guards, test status, owners of the checks, `--calls` (GR12) |
+| R1rows | rows | Sonnet | merged a19b6820 | | the exit rows whose open notes named M5b's own cards (H1, F1, X5's stubs, "another card's"): 31 rows rewritten, 42, 89 and 90 ✅; a cobra's spit through mattacku tested; exit_rows now fails on a row whose open part names a card of the plan; F195 (the pager's Ukrainian texts, M6). For M5c's plan: sounds.c is M7 in c_file_milestones.toml and M5c in this spec; objects-dungeon "Object stacking" still says (M5) |
 | gate 3 | main | | next | | Q1, Z1, Q3, Q2 merged (15198e02): no observable call left in M5b's ports, no M5b marker left in the code; then check-all, CI, tag m5b-gate-3, one review |
 
 ## Carried into M5b

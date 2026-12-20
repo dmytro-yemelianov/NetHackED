@@ -174,16 +174,37 @@ def plan_findings(findings, label):
     return out
 
 
-def plan_rows(parity, label):
-    """Parity rows whose text still names the closing milestone as an owner (`(M5b)`, `M5b card X`)."""
+OPEN_RE = re.compile(r"\b(open|not yet|until|waits?)\b", re.I)  # where a row's note starts its open items
+CARD_WORDS = re.compile(r"\b(another card|other cards?)\b", re.I)
+
+
+def plan_cards(plan):
+    """The card ids of a plan (`### Task H1: ...`)."""
+    return set(re.findall(r"^### Task ([A-Z]+\d+):", Path(plan).read_text(), re.M))
+
+
+def plan_rows(parity, label, cards=()):
+    """Parity rows whose text still names the closing milestone as an owner (`(M5b)`, `M5b card X`), or whose
+    note's open part names one of its cards (`until H2's mattackm sets it`, `another card's`): when the
+    milestone closes every card is merged, so such an item is done or belongs to a later owner (2026-12-20:
+    thirty rows of M5b said "H1", "F1" or "X5's stubs" and the label alone missed them)."""
+    card_re = re.compile(r"\b(" + "|".join(map(re.escape, sorted(cards))) + r")\b(?!-)") if cards else None
     out = []
     for page in sorted(Path(parity).glob("*.md")):
         if page.name in ("README.md", "call-tree.md", "logic-coverage.md"):
             continue
         for line in page.read_text().splitlines():
-            if line.startswith("|") and re.search(rf"\b{re.escape(label)}\b", line):
-                cells = [c.strip() for c in line.strip("|").split("|")]
-                out.append((page.name, cells[1] if cells[0].isdigit() else cells[0]))
+            if not line.startswith("|"):
+                continue
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            key = cells[1] if cells[0].isdigit() else cells[0]
+            if re.search(rf"\b{re.escape(label)}\b", line):
+                out.append((page.name, key))
+                continue
+            m = OPEN_RE.search(cells[-1])
+            rest = cells[-1][m.start():] if m else ""
+            if rest and ((card_re and card_re.search(rest)) or CARD_WORDS.search(rest)):
+                out.append((page.name, key))
     return out
 
 
@@ -248,12 +269,12 @@ def main(argv=None):
         for k, st in left:
             print(f"- {k}: {st}")
     print(f"\n{len(left)} finding(s) still on the plan's cards")
-    named = plan_rows(ct.ROOT / "docs" / "parity", t.plan_label)
+    named = plan_rows(ct.ROOT / "docs" / "parity", t.plan_label, plan_cards(plan))
     if named:
-        print(f"\n## Parity rows that still name {t.plan_label}\n")
+        print(f"\n## Parity rows that still name {t.plan_label} or its cards\n")
         for page, row in named:
             print(f"- {page} \"{row}\"")
-    print(f"\n{len(named)} parity row(s) that still name {t.plan_label}")
+    print(f"\n{len(named)} parity row(s) that still name {t.plan_label} or its cards")
     return 1 if gaps or left or named else 0
 
 

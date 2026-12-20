@@ -39,6 +39,17 @@ class PlanRowsTest(unittest.TestCase):
             (Path(d) / "flow.md").write_text("| Mechanic | Status |\n| Main loop | 🟡 (M5b card Z1) |\n")
             self.assertEqual(er.plan_rows(d, "M5b"), [("flow.md", "Main loop"), ("monsters.md", "Stoning")])
 
+    def test_plan_rows_name_cards_in_the_open_part(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "monsters.md").write_text(
+                "| # | Mechanic | C | Status |\n|---|---|---|---|\n"
+                "| 37 | Fire | mhitu.c | 🟡 PARTIAL | as C. open: play reaches it only when H1 routes mattacku |\n"
+                "| 38 | Poison | mhitu.c | 🟡 PARTIAL | fatal 10 (Q1, 244ce18a). open: the steed (M7) |\n"
+                "| 75 | Throw | mthrowu.c | 🟡 PARTIAL | Not yet in play: mattacku is another card's |\n"
+                "| 76 | Spit | mthrowu.c | 🟡 PARTIAL | open: GR12-1's line (M7) |\n")
+            self.assertEqual(er.plan_rows(d, "M5b", {"H1", "Q1", "GR12"}),
+                             [("monsters.md", "Fire"), ("monsters.md", "Throw")])
+
 
 if __name__ == "__main__":
     unittest.main()
