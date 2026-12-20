@@ -35,7 +35,8 @@ export async function steps({ key, type, screen, js, sleep }) {
   await key('#'); await type('name'); await key('Enter'); await must('#name', /What do you want to name\?/);
   await key('o'); await must('#name type asks', /What do you want to call\?/); await key('Escape'); await key('Escape');
   await attackScenes({ key, js, must, t, screen });
-  await key('<'); await must('< on level 1', /climb|stairs|can't go up/i); await key('Escape');
+  // the fog cloud of the last scene may still hold her: C's "You are engulfed, and cannot go up." (do.c doup)
+  await key('<'); await must('< on level 1', /climb|stairs|can't go up|cannot go up/i); await key('Escape');
   await key('#'); await type('quit'); await key('Enter'); await must('#quit', /Really quit/); await key('y'); await must('end', /possessions identified/);
 }
 
@@ -51,23 +52,39 @@ async function attackScenes({ key, js, must, t, screen }) {
     }
     return false;
   };
+  // A spot from `spots` ([dx, dy] from the hero) where the stage takes the monsters.
+  const stageAt = async (monsters, spots, extra = {}) => {
+    for (const [dx, dy] of spots) {
+      const r = await stage({ monsters: monsters.map((m) => ({ ...m, dx, dy })), ...extra });
+      if (!/error/.test(r)) return true;
+    }
+    return false;
+  };
+  // A turn passes: a counted search, which C's safety lets through next to a hostile
+  // (cmd_safety_prevention refuses a bare `s` or `.` there, do.c:2325).
+  const pass = async () => { await key('2'); await key('s'); };
   const check = (what, ok) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) process.exitCode = 1; };
-  const effects = () => js(`(async () => { const { state } = await import('./state.js'); return state.session.effects_json(); })()`);
-  // 1. a red dragon breathes: wait until the engine has a ray, then the page shows its squares
-  check('staged a red dragon', await stageNear([{ name: 'red dragon', dx: 4 }], { hp: 500 }));
-  let ray = '[]';
-  for (let i = 0; i < 30 && ray === '[]'; i++) { await key('s'); ray = await effects(); }
-  check('the engine gave a ray', ray !== '[]');
-  const zaps = await js(`(async () => { const { state } = await import('./state.js'); const t = document.getElementById('term').textContent.split('\\n');
+  // The ray's squares on the page's screen: the page takes the engine's effects once, when it draws
+  // after the key (effects_json is given once, F185), so the screen is where the ray is looked for.
+  const zapCells = () => js(`(async () => { const { state } = await import('./state.js'); const t = document.getElementById('term').textContent.split('\\n');
     return state.screen.flatMap((row, y) => row.flatMap((c, x) => (c[1] === 'Zap' ? [[x, y, c[0], t[y + 1]?.[x]]] : []))); })()`);
+  // 1. a red dragon breathes: turns pass until the page draws the ray's squares
+  // in a straight line from the hero and not behind the mimic's door of the first scene (it blocks the line)
+  const lines = [4, 3, 5, 2].flatMap((d) => [[-d, 0], [0, d], [0, -d], [d, d], [-d, d], [d, -d], [-d, -d], [d, 0]]);
+  check('staged a red dragon', await stageAt([{ name: 'red dragon' }], lines, { hp: 500 }));
+  let zaps = [];
+  for (let i = 0; i < 30 && !zaps.length; i++) { await pass(); zaps = await zapCells(); }
+  check('the dragon breathed', zaps.length > 0);
   check(`the page drew the ray's squares (${zaps.length})`, zaps.length > 0 && zaps.every(([, , ch, drawn]) => ch === drawn));
   // 2. a nymph with a mirror: she steals and the page says so
   check('staged a water nymph', await stageNear([{ name: 'water nymph', dx: 2, carries: [{ name: 'mirror' }] }], { hp: 500 }));
-  for (let i = 0; i < 12 && !/nymph/.test(await t()); i++) await key('s');
+  for (let i = 0; i < 12 && !/nymph/.test(await t()); i++) await pass();
   await must('the nymph is on the page', /nymph|stole|charms/);
   // 3. a fog cloud holds the hero: the map cell of the inside is drawn like any other
   check('staged an engulfing fog cloud', await stageNear([{ name: 'fog cloud', dx: 2 }], { hero: { engulfed_by: 0 } }));
   await key('s');
   const inside = await js(`(async () => { const { state } = await import('./state.js'); return state.screen.flat().filter((c) => c[1] === 'Swallow').length; })()`);
   check(`the page draws the stomach (${inside} cells)`, inside > 0);
+  // the scenes' last lines wait on --More--: read them all, as a player does before the next command
+  for (let i = 0; i < 20 && /--More--/.test(await t()); i++) await key('Escape');
 }
