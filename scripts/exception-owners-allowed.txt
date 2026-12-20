@@ -4,4 +4,3 @@
 # scripts/check-all.sh and check-lane.sh. The orchestrator accepts an entry; an entry that no longer
 # matches fails the check, so a fixed exception is deleted from here.
 crates/nethacked-sim/tests/all/dochug_tests.rs | look_here of a hero who steps on objects (gap of gate 2)  # Q2 (look_here; found by K2)
-crates/nethacked-sim/tests/all/engulf_tests.rs | the Con the life saving took, which the kit does not write (oraclestate.h orc_hero_text writes no Con)  # oracle lane: needs a T row, the kit's hero line writes Str and no other attribute

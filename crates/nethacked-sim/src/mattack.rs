@@ -123,8 +123,6 @@ impl SimulationWorld {
     /// C `gazemu`'s `AD_STON`, Medusa's gaze: it turns the hero who meets
     /// it to stone, or Medusa when the hero reflects it. `Some` of what
     /// `gazemu` answers when it is done.
-    // not modelled: poly_when_stoned and polymon, a golem form that turns to
-    // stone golem instead (M7)
     // C: part of mhitu.c gazemu
     fn gaze_stones(
         &mut self,
@@ -166,6 +164,8 @@ impl SimulationWorld {
         if seen && self.couldsee(coord) && !self.stone_resistance() && !self.unaware() {
             say(events, &Messages::meet_gaze(&view, self.locale));
             self.stop_occupation(events);
+            // not modelled: `poly_when_stoned` and `polymon`, a golem form that
+            // turns to stone golem instead (M7)
             say(events, Messages::petrification_death(self.locale)); // urgent_pline
             let ptr = self.mdat(mon);
             let name = crate::monnam::mon_pmname(ptr, &self.arena.actors[mon]);

@@ -228,8 +228,6 @@ impl SimulationWorld {
 
     /// C `passive`'s `AD_STON` of a blow that hit: an unprotected touch
     /// turns the hero to stone. True when it did.
-    // not modelled: poly_when_stoned and polymon, a golem form that turns to
-    // stone golem instead (M7)
     // C: part of uhitm.c passive
     fn passive_stones(&mut self, mon: ActorId, b: Blow, events: &mut Vec<GameEvent>) -> bool {
         let mut protector = attk_protection(b.aatyp);
@@ -253,6 +251,8 @@ impl SimulationWorld {
             || (protector == WornMask::W_ARMF.bits() && !boots)
             || (protector == WornMask::W_ARMH.bits() && !helm)
             || (protector == (WornMask::W_ARMC | WornMask::W_ARMG).bits() && (!cloak || !gloves));
+        // not modelled: `poly_when_stoned` and `polymon`, a golem form that turns
+        // to stone golem instead (M7)
         if bare && !self.stone_resistance() {
             let rec = self.arena.actors[mon].clone();
             self.done_in_by(&rec, EndHow::Stoning, events); // "You turn to stone..."

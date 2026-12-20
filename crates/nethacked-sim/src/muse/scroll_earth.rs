@@ -121,7 +121,7 @@ impl SimulationWorld {
     /// C `drop_boulder_on_monster(x, y, confused, byu)` (read.c:2341). Stub
     /// (M7; the engine has no falling boulders): false.
     // C: read.c drop_boulder_on_monster
-    fn drop_boulder_on_monster(
+    pub fn drop_boulder_on_monster(
         &mut self,
         _c: Coord,
         _confused: bool,
@@ -136,7 +136,7 @@ impl SimulationWorld {
     /// skip_uswallow)` (read.c:2294). Stub (M7; the engine has no falling
     /// boulders): nothing.
     // C: read.c drop_boulder_on_player
-    fn drop_boulder_on_player(
+    pub fn drop_boulder_on_player(
         &mut self,
         _confused: bool,
         _helmet_protects: bool,
@@ -149,8 +149,6 @@ impl SimulationWorld {
 
     /// `use_offensive`'s expensive camera (muse.c:1935-1953): the flash
     /// blinds a hero who sees it; 1, it cannot attack again.
-    // not modelled: lightdamage, the light that hurts a hero in gremlin form
-    // (M7); SetVoice (M8)
     // C: muse.c use_offensive
     pub(super) fn use_camera(
         &mut self,
@@ -159,6 +157,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         if self.hallucination() {
+            // not modelled: SetVoice (M8)
             say(events, Messages::say_cheese(self.locale));
         } else if !self.blind() {
             let view = self.monster_view(mon);
@@ -174,6 +173,8 @@ impl SimulationWorld {
             let xtime = self.hero.afflictions.transient.blinded + self.rnd(1 + 50);
             self.make_blinded(xtime, false, events);
         }
+        // not modelled: `lightdamage`, the light that hurts a hero in gremlin
+        // form (M7)
         self.attack.m_using = false;
         self.arena.items[otmp].enchantment -= 1;
         1

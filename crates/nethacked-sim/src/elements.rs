@@ -69,8 +69,8 @@ impl SimulationWorld {
     /// slot drawn (`rn2(5)`) until one burns: a helmet, shield, gloves or
     /// boots that does not burn sends it round again; the body burns the
     /// cloak, else the suit, else the shirt, and only it returns true.
-    // not modelled: dry_a_towel of a wet towel the victim carries, its
-    // rn2(spe + 1) (M7)
+    // not modelled: dry_a_towel of a wet towel the victim carries
+    // (`carrying`, `m_carrying`), its rn2(spe + 1) (M7)
     // C: trap.c burnarmor
     pub fn burnarmor(&mut self, victim: ActorId, events: &mut Vec<GameEvent>) -> bool {
         let slot = |w: &Self, mask| w.which_armor(victim, mask);

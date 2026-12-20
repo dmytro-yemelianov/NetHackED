@@ -19,9 +19,6 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 impl SimulationWorld {
     /// After the armor: the night, or her regret when the suit or the cloak
     /// is still on; 1.
-    // not modelled: u.utotype, a trap that sent the hero away (M6); ld(),
-    // the date of February 29, whose glove joke a female seducer makes (the
-    // engine has no date: always "I wish")
     // C: mhitu.c doseduce
     pub(super) fn seduce_night(
         &mut self,
@@ -29,6 +26,7 @@ impl SimulationWorld {
         s: &Seduction,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
+        // not modelled: u.utotype, a trap that sent the hero away (M6)
         if !self.m_next2u(mon) {
             return 1;
         }
@@ -36,6 +34,9 @@ impl SimulationWorld {
             .iter()
             .any(|u| self.undress_piece(*u).is_some());
         if dressed {
+            // not modelled: ld(), February 29, whose glove joke a female
+            // seducer makes with `u_carried_gloves` and `observe_object`
+            // (the wall clock, M7): always "I wish"
             if !self.deaf() {
                 say(
                     events,
@@ -188,7 +189,7 @@ impl SimulationWorld {
         {
             say(events, &Messages::fails_to_take_gold(&who, self.locale));
         } else {
-            let umoney = i64::from(self.player_gold);
+            let umoney = self.money_cnt();
             let largest = i64::from(i32::MAX); // LARGEST_INT
             let mut cost = match umoney > largest - 10 {
                 true => i64::from(self.rnd(largest as u32)) + 500,

@@ -20,6 +20,12 @@ impl SimulationWorld {
         self.player_gold == 0 && self.invent().is_empty()
     }
 
+    /// C `money_cnt(gi.invent)`: the gold the hero carries, the purse.
+    // C: hack.c money_cnt
+    pub(crate) fn money_cnt(&self) -> i64 {
+        i64::from(self.player_gold)
+    }
+
     /// The inventory line of the gold, if there is any (C `doname` of the `$`
     /// stack).
     pub fn purse_name(&self) -> Option<String> {
@@ -82,10 +88,17 @@ impl SimulationWorld {
         if quantity == 0 {
             return None;
         }
+        Some(self.purse_coins(quantity))
+    }
+
+    /// `quantity` coins of the purse as an object that no one holds: C's
+    /// `splitobj` of the gold, or `freeinv` of all of it.
+    // C: mkobj.c splitobj, invent.c freeinv
+    pub(crate) fn purse_coins(&mut self, quantity: u32) -> ItemId {
         let mut coins = self.plain_record(K::GOLD_PIECE);
         coins.quantity = quantity;
         (coins.obj.known, coins.obj.dknown) = (true, true);
-        Some(self.out_of_purse(coins))
+        self.out_of_purse(coins)
     }
 
     /// `Q$`, and `f$` with nothing quivered: a part of the gold cannot be

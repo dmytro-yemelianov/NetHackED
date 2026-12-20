@@ -30,6 +30,16 @@ pub(crate) struct Collect {
     pub skip_inaccs: bool,
 }
 
+impl SimulationWorld {
+    /// C `place_monster(mon, x, y)`: `mon` stands at `at`. The level keeps
+    /// each monster's place, no grid of them and no `mstate`; C's
+    /// `impossible` of a bad place is a bug report only.
+    // C: steed.c place_monster
+    pub(crate) fn place_monster(&mut self, mon: ActorId, at: Coord) {
+        self.arena.actors[mon].coord = at;
+    }
+}
+
 /// C `m_in_air` for a monster that is not on the map yet: a clinger has to
 /// hide on the ceiling first.
 // C: mon.c m_in_air

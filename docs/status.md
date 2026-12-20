@@ -59,7 +59,7 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | K2 | tools | Sonnet | done | 863a4297, 17f98d18, merge ed3f1dc5 | `check-markers-owned.py` (197 without an owner, the count may not grow), replay filters in `check-exception-owners.py`, `check-hear-lines.py`, `check-oracle-fields.py`; in CI, check-lane and check-all; what they found today goes to S9 and Q2 |
 | S9 | repair | Opus | done | a125b40d to 958076e3, merge a8a8a0a1 | GR11-1 to -6 and -8 to -12 fixed, GR11-7 narrowed (F190 to M7); savelife expels and releases; baseline of unowned markers 187 |
 | K3 | main | orchestrator | done | cbdb1c1c | the C call tree: `c_calls.py` (clang), `tools/rust-calls` (syn), `call_tree.py` (`--owners` in CI, `--cards` in briefs); 157 functions M5b's ports reach, each with an owner; 141 calls their Rust does not make (74 observable) to Q2 |
-| Q2, Q3, Z1 | fix, calls, sim | Opus, Opus, Sonnet | waiting | | after Q1 merges, side by side; Q2 and Q3 clear the call tree's observable items of M5b's ports (55 and 47 on 2026-12-20) |
+| Q2 | fix | Opus | running | | Q1 (f1bf77ba), Z1 (9771dadf) and Q3 (0c595605) merged; Q2 merges feat/m5b for Q3's place_monster and clears the call tree's observable items of cards H0 to M1 |
 
 ## Carried into M5b
 

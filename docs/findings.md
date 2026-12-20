@@ -23,7 +23,9 @@ Six, all reproduced in C 5.0 and unchanged on NetHack's default branch
 `NetHack-5.0` (the first five at 90e95d98d0fe, 2026-12-12; F92 at 2b331affeb06,
 2026-12-13). No player setting or debug mode is needed. All six were sent on
 2026-12-13 with the owner's consent. The DevTeam fixed 1777, 1778, 1779 and 1781
-the same day (commits 5195a7895e, b08935e852, b79505b3f2, d0e22290b8). Every other
+the same day (commits 5195a7895e, b08935e852, b79505b3f2, d0e22290b8), 1787 (F92)
+on 2026-12-14 (64793a634c) and 1780 (F71) on 2026-12-18 (a3705256cc): all six are
+fixed upstream. Every other
 C-side oddity found so far is marked by the DevTeam in the source or is a
 limitation of our oracle.
 
@@ -134,13 +136,13 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | T16 | crates/nethacked-sim `owner-runtime` feature (`owner_persistence/admission.rs` `w.equipment`; `partitions.rs`) | The feature fails to build with `--all-features` (before X1); X1's `objects`/`ident` are not carried by the parked partitions (destructured as `_`, rebuilt as defaults); CI never builds the feature | tool | open (no roadmap milestone names owner runtime) |
 | T17 | crates/nethacked-sim/src/oracle/rooms.rs (lane walk) | The loader puts C's floor `lx..hx` into a `Rect` whose edges are walls, so a loaded room lacks its outer columns. No replay of wave 1 needs them (lane create) | tool | open |
 | T18 | scripts/oracle/scenarios/sight-room.lua:21 | `des.door` calls no `unblock_point` (sp_lev.c:4647 `sel_set_door`), so C's view table is from before the door; the test walls the door up. The scenario should place its doors before the view is set up (lane sight) | tool | open |
-| T19 | crates/nethacked-core/src/lighting.rs:81 `can_see_tile`; `level.is_dark_at` | No product caller after S1 (`is_dark_at` is read by nethacked-agent/src/arena.rs only) | tool | slice Z1 |
+| T19 | crates/nethacked-core/src/lighting.rs:81 `can_see_tile`; `level.is_dark_at` | No product caller after S1 (`is_dark_at` is read by nethacked-agent/src/arena.rs only) | tool | fixed (Z1: can_see_tile already gone; is_dark_at stays, the agent's arena.rs calls it) |
 | T20 | tests/oracle sight, names and grammar tables | The stored tables differ from what the current kit records (found by the repair of F94, not looked into) | tool | open |
 | T21 | crates/nethacked-sim/src/oracle/hero_state.rs:169 `props_of` | Reads neither timed blindness, sliming nor confusion (`hero.afflictions`), so mhitm rows 136, 232, 233 and 269 cannot agree. Report D2 | M5b | fixed (F1, cf0dbcb4) |
 | T22 | crates/nethacked-sim/src/oracle/mhitm_rows.rs | The loader reads a draw's index into the function name (`10 rn2`); `elements_tests` trims it. Report D1 | M5b | fixed (F1, cf0dbcb4) |
-| T23 | scripts/oracle (the mhitm table, the S2 traces) | C's vision is not recomputed after a row stages a blind hero (rows 138, 160-163, curs 148-151, stck 184 print "It"), and burnarmor's `erode_obj` calls carry no `ostr`. Reports D1, D2 | M5b | the vision half fixed (F2, cf1d1e36: the kit computes the hero's sight after each mhitm row); open: `burnarmor`'s `erode_obj` rows carry no `ostr`; M5b card Z1 |
-| T24 | crates/nethacked-sim/src/end.rs:343 `end_by_affliction`; passive_afflictions.rs:41 `fatal_message`; turns.rs:67; crates/nethacked-core/src/combat.rs:344 `monster_hit_damage` | Dead since D2 (the core returns no StoneDeath or SlimeDeath), and the core's monster damage lives on only for `owner-runtime` (T16). Reports D2, H2 | M5b | open; M5b card Z1 |
-| T25 | scripts/oracle/oraclestate.h `orc_hero_text` | The kit's hero line writes no attributes, so the Con that life saving takes (end.c:1093 `done`, `adjattrib(A_CON, -1, TRUE)`) cannot be compared; `known_gap` of `engulf_tests.rs` excuses it. Report S9 | M5b | open; M5b card Z1 |
+| T23 | scripts/oracle (the mhitm table, the S2 traces) | C's vision is not recomputed after a row stages a blind hero (rows 138, 160-163, curs 148-151, stck 184 print "It"), and burnarmor's `erode_obj` calls carry no `ostr`. Reports D1, D2 | M5b | fixed (vision half F2, cf1d1e36; ostr half Z1, a5eddf11) |
+| T24 | crates/nethacked-sim/src/end.rs:343 `end_by_affliction`; passive_afflictions.rs:41 `fatal_message`; turns.rs:67; crates/nethacked-core/src/combat.rs:344 `monster_hit_damage` | Dead since D2 (the core returns no StoneDeath or SlimeDeath), and the core's monster damage lives on only for `owner-runtime` (T16). Reports D2, H2 | M5b | fixed (Z1, 937391bf) |
+| T25 | scripts/oracle/oraclestate.h `orc_hero_text` | The kit's hero line writes no attributes, so the Con that life saving takes (end.c:1093 `done`, `adjattrib(A_CON, -1, TRUE)`) cannot be compared; `known_gap` of `engulf_tests.rs` excuses it. Report S9 | M5b | fixed (Z1, a5eddf11) |
 
 ## API gaps
 
@@ -261,7 +263,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F145 | monmove.c:803-818 (a demon's whisper when it takes the hero to be elsewhere) | crates/nethacked-sim/src/mturn/dochug_tests.rs:113 | `demon_talk` is called only when `mux, muy` is the hero's square; C's other branch is not modelled. Report X1 | M5b | open; M5b card C2 |
 | F146 | wizard.c `nasties[]` | crates/nethacked-sim/src/wizard.rs:30 (the stub `nasty`) | The list of nasties is not extracted from C yet; X0 did not need it. Report X0 | M5b | open; M5b card Y1 |
 | F147 | zap.c `zaptype`, the `ZT_*` bases and `is_hero_spell` | crates/nethacked-data/src/attack_tables.rs | Hand-written logic over the generated `ZT_*` table; R1 checks it against C when it ports `buzz`. Report X0 | M5b | open; M5b card R1 |
-| F148 | display.c:564-575 (`M_AP_MONSTER`, a mimic posing as a monster) | crates/nethacked-agent/src/screen.rs `shown_glyph`; crates/nethacked-sim/src/memory.rs:106 `disguise_glyph` | What Z0 left of F139: `disguise_glyph` gives `None` for a monster disguise, so the screen still draws that one itself. Report Z0 | M5b | open; M5b card Z1 |
+| F148 | display.c:564-575 (`M_AP_MONSTER`, a mimic posing as a monster) | crates/nethacked-agent/src/screen.rs `shown_glyph`; crates/nethacked-sim/src/memory.rs:106 `disguise_glyph` | What Z0 left of F139: `disguise_glyph` gives `None` for a monster disguise, so the screen still draws that one itself. Report Z0 | M5b | fixed (Z1, 937391bf) |
 | F149 | monst.h:94 (`monstunseesu_prop` when a worn item goes) | crates/nethacked-sim/src/item_lifetime.rs:110 `WornRefs::setnotworn` | The old disposal path drops the properties `WornParts::setnotworn` now returns, so monsters do not forget a resistance the hero lost when an item is destroyed that way. Report H0 | M5b | fixed (Q1, 29429203) |
 | F150 | the kit's `case` and `cleanup` lines of `table mhitm` | crates/nethacked-sim/src/oracle/mhitm_rows.rs `parse_rows` | What S2 left of GR9-14: in a row with a cloak (`mc=1`) the cleanup's pack line is not in `row.changed`, so the next row's world keeps a stale pack. Report S2 | tool | fixed (S5, ee0e8558) |
 | F151 | — | crates/nethacked-sim/src/oracle/objects.rs:13 `TIMERS_RECORDED` | Whether a trace's missing `timers` key means "none" is thread-local state set when a loader is built; a test that loads a second trace before comparing the first compares under the second's rule. The rule belongs to the loaded trace. Report S2 | tool | fixed (S5, ee0e8558) |

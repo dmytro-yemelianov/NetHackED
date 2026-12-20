@@ -137,6 +137,11 @@ class CallTreeTest(unittest.TestCase):
         self.assertIn(("a.c", "grab"), clo)
         self.assertNotIn(("b.c", "deep"), clo)
 
+    def test_tag_beside_marker(self):
+        lines = ["// not modelled: the trap (M6)", "// C: a.c hit", "// more of the marker"]
+        blocks = ct.comment_blocks(lines, 1, 3)
+        self.assertEqual([t for _, t in blocks], ["not modelled: the trap (M6)", "C: a.c hit", "more of the marker"])
+
     def test_unowned(self):
         self.t.ms["b.c"] = "done"
         self.assertIsNone(self.t.owner(("b.c", "deep")))

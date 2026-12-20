@@ -293,9 +293,14 @@ def main():
         ported.append(c)
         r = run([sys.executable, str(HERE / "engine_map.py"), "--card", c, "--plan", str(plan)])
         parts.append(f"# Engine map: card {c}\n\n" + (r.stdout if r.returncode == 0 else f"(no engine map: {r.stderr.strip()})\n"))
-    # the calls the cards' ports leave out and the unported functions they reach (the C call tree)
-    if ported:
-        r = run([sys.executable, str(HERE / "call_tree.py"), "--plan", str(plan), "--cards", ",".join(ported)])
+    # the calls the cards' ports leave out and the unported functions they reach (the C call tree); a card
+    # that clears other cards' items names them in its `call_tree.py --cards A,B` command (M5b Q2, Q3)
+    tree = list(ported)
+    for c in cards:
+        for m in re.finditer(r"call_tree\.py --cards ([A-Z][A-Za-z0-9]*(?:,[A-Z][A-Za-z0-9]*)*)", card_text[c]):
+            tree += [x for x in m.group(1).split(",") if x not in tree]
+    if tree:
+        r = run([sys.executable, str(HERE / "call_tree.py"), "--plan", str(plan), "--cards", ",".join(tree)])
         if r.returncode == 0 and r.stdout.strip():
             parts.append("# The C call tree of these cards\n\nEach item is one C call the port's Rust does not make, "
                          "or one unported function the card owns. Clear every item: make the call, port or tag the "

@@ -3,7 +3,6 @@
 //! the pack: `erode_obj`, `erode_armor`, `destroy_items` (trap.c, zap.c).
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{CharacterConfig, ItemKindId as K, RaceId, RoleId};
 use nethacked_sim::elements::ErodeType;
 use nethacked_sim::mhitm_ad::MhitmData;
@@ -326,11 +325,13 @@ fn the_calls_of_erode_obj_in_the_attack_scenes_agree_with_c() {
             2 => ErodeType::Rot,
             _ => ErodeType::Corrode,
         };
-        // C's `ostr` is not in the call. erode_armor and acid_damage give
-        // `xname`, which `None` gives too; burnarmor (trap.c) calls a
-        // shield "wooden shield", the only slot it burns in these scenes.
-        let shield = w.worn_in(ArmorSlot::Shield) == Some(item);
-        let ostr = (kind == ErodeType::Burn && shield).then_some("wooden shield");
+        // C's `ostr`: `-` is NULL (erode_armor and acid_damage give xname),
+        // burnarmor's is "wooden shield" and the like.
+        let ostr = a
+            .fields
+            .get("ostr")
+            .and_then(|v| v.as_str())
+            .filter(|t| *t != "-");
         let r = w.erode_obj(item, ostr, kind, a.int("ef_flags") as u32, &mut events);
         CallOutcome::new(CallRet::Int(r as i64), events)
     });

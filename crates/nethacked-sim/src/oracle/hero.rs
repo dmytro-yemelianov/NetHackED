@@ -10,7 +10,7 @@ use super::hero_state::{apply_held, compare_held, held_fields, rebuild_worn};
 use super::loader::{int, merge, Loader};
 use super::objects::{chain_fields, compare_chain, spawn_chain, sync_corpse_ages};
 use super::state::{Fields, StateLine};
-use crate::progress::A_STR;
+use crate::progress::{A_CHA, A_CON, A_DEX, A_INT, A_STR, A_WIS};
 use crate::world::SimulationWorld;
 
 type Get = fn(&SimulationWorld) -> i64;
@@ -96,7 +96,33 @@ const NUMS: [(&str, Get, Set); 16] = [
     ),
 ];
 
-const NUMS2: [(&str, Get, Set); 8] = [
+const NUMS2: [(&str, Get, Set); 13] = [
+    // T25: the five attributes after `str`, base values (C's ABASE)
+    (
+        "int",
+        |w| w.progress.attr_base[A_INT] as i64,
+        |w, v| w.progress.attr_base[A_INT] = v as i32,
+    ),
+    (
+        "wis",
+        |w| w.progress.attr_base[A_WIS] as i64,
+        |w, v| w.progress.attr_base[A_WIS] = v as i32,
+    ),
+    (
+        "dex",
+        |w| w.progress.attr_base[A_DEX] as i64,
+        |w, v| w.progress.attr_base[A_DEX] = v as i32,
+    ),
+    (
+        "con",
+        |w| w.progress.attr_base[A_CON] as i64,
+        |w, v| w.progress.attr_base[A_CON] = v as i32,
+    ),
+    (
+        "cha",
+        |w| w.progress.attr_base[A_CHA] as i64,
+        |w, v| w.progress.attr_base[A_CHA] = v as i32,
+    ),
     // X2: u.uswldtim, u.usick_type, u.uhppeak (you.h), the attack lanes' state
     (
         "uswldtim",
@@ -347,7 +373,19 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
     for (field, _, _) in all_nums() {
         let key = (*field).to_string();
         // the fields of X2 and F2 are compared where the trace has them (older traces lack them)
-        let new = ["uswldtim", "usick_type", "uhppeak", "multi", "mon_moving"].contains(field);
+        let new = [
+            "uswldtim",
+            "usick_type",
+            "uhppeak",
+            "multi",
+            "mon_moving",
+            "int",
+            "wis",
+            "dex",
+            "con",
+            "cha",
+        ]
+        .contains(field);
         if new && !want.contains_key(*field) {
             continue;
         }

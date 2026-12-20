@@ -3,12 +3,13 @@
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::ItemKindId as K;
-use nethacked_i18n::monnam::{pronoun_gender, MonsterView};
+use nethacked_i18n::monnam::MonsterView;
 use nethacked_i18n::{objnam, Messages};
 use nethacked_types::Buc;
 
 use crate::events::GameEvent;
 use crate::props::effects::dist2;
+use crate::seduce::sex_of;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -29,11 +30,11 @@ impl SimulationWorld {
         }
         let takeout_count = self.takeout_count();
         let howfar = dist2(self.arena.actors[mon].coord, self.hero_coord());
-        // once, so that a hallucinating hero's pronoun stays the same
         let view = self.monster_view(mon);
-        let pronoun = pronoun_gender(&view, false).he(self.locale);
-        let mut contnr_nam: Option<String> = None;
-        let mut res = 0;
+        // mhe once, so that a hallucinating hero's pronoun stays the same
+        let he = vismon.then(|| sex_of(self.mon_gender(mon)).he(self.locale));
+        let pronoun = he.unwrap_or_default();
+        let (mut contnr_nam, mut res) = (None::<String>, 0);
         for takeout_indx in 0..takeout_count {
             // it might have taken everything
             let contents = self.arena.items_in_container(container);
@@ -66,7 +67,7 @@ impl SimulationWorld {
                     self.mloot_line(said, howfar, takeout_indx, xobj, events);
                 }
                 if otyp == Some(K::ICE_BOX) {
-                    self.apply_corpse_freeze_transitions(frozen); // removed_from_icebox
+                    self.apply_corpse_freeze_transitions(frozen);
                 }
                 self.mpickobj(mon, xobj, events);
                 res = 2;

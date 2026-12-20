@@ -6,7 +6,6 @@
 use std::collections::BTreeMap;
 
 use nethacked_arena::ActorRecord;
-use nethacked_core::afflictions::AfflictionTickResult;
 use nethacked_core::{level_depth, shown_level};
 use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::Messages;
@@ -22,10 +21,6 @@ mod savelife;
 
 /// C `pickup.c` killer of a bag of holding's explosion.
 pub const MAGICAL_EXPLOSION: &str = "magical explosion";
-/// C `timeout.c nh_timeout` killer of stoning without a delayed killer.
-const PETRIFICATION: &str = "killed by petrification";
-/// C `timeout.c slimed_to_death` killer without a delayed killer.
-const GREEN_SLIME: &str = "turned into green slime";
 /// C `really_done` killer of a quit at 0 HP.
 const CHARONS_BOAT: &str = "quit while already on Charon's boat";
 
@@ -336,27 +331,6 @@ impl SimulationWorld {
         let killer = self.poison_killer(pkiller);
         events.extend(self.end_game(how, killer));
         self.ending.game.is_some()
-    }
-
-    /// C `nh_timeout`'s fatal timers (timeout.c): stoning, "killed by
-    /// petrification", and sliming, "turned into green slime" (the sim keeps
-    /// no delayed killer). A life-saved hero no longer has the timer, as in
-    /// C, where it ran out; a dead one keeps it at 0.
-    pub(crate) fn end_by_affliction(&mut self, result: &AfflictionTickResult) -> Vec<GameEvent> {
-        let (how, name) = match result {
-            AfflictionTickResult::StoneDeath => (EndHow::Stoning, PETRIFICATION),
-            AfflictionTickResult::SlimeDeath => (EndHow::TurnedSlime, GREEN_SLIME),
-            AfflictionTickResult::Survived => return Vec::new(),
-        };
-        let events = self.end_game(how, Killer::bare(name));
-        if self.ending.game.is_none() {
-            let afflictions = &mut self.hero.afflictions;
-            match how {
-                EndHow::Stoning => afflictions.petrification = None,
-                _ => afflictions.sliming = None,
-            }
-        }
-        events
     }
 
     /// `GameEvent::Victory`, then `done(ASCENDED)`.

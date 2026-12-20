@@ -7,7 +7,7 @@ mod offense;
 
 use super::turn::Sense;
 use crate::grammar::{an, s_suffix};
-use crate::monnam::{a_monnam, mon_nam, monnam_cap, monverbself, pronoun_gender, MonsterView};
+use crate::monnam::{a_monnam, mon_nam, monnam_cap, monverbself, pronoun_gender, MonsterView, Sex};
 use crate::Messages;
 
 /// What the hero hears of a monster she does not see use an item.
@@ -357,9 +357,9 @@ impl Messages {
 
     /// C `use_defensive` (muse.c:1076): the Amulet's force on Gehennom's
     /// stairs.
-    pub fn mysterious_force_on_stairs(mon: &MonsterView, locale: Locale) -> String {
+    pub fn mysterious_force_on_stairs(mon: &MonsterView, him: Sex, locale: Locale) -> String {
         let who = mon_nam(mon, locale);
-        let him = pronoun_gender(mon, false).him(locale);
+        let him = him.him(locale);
         match locale {
             Locale::En => {
                 format!(

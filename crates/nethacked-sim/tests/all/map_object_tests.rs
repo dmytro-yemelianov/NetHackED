@@ -253,3 +253,24 @@ fn a_mimic_posing_as_a_corpse_or_a_statue_shows_its_species() {
         assert_eq!(w.look_at_object(next).as_deref(), Some(said));
     }
 }
+
+// F148, C: display.c display_monster: a mimic posing as a monster
+// (`M_AP_MONSTER`) shows `monnum_to_glyph(mappearance)`, but what she
+// remembers of the square is not that glyph (`disguise_glyph` has no monster).
+#[test]
+fn a_mimic_posing_as_a_monster_shows_that_species_and_is_not_remembered() {
+    use nethacked_data::MonsterSpeciesId as M;
+    let mut w = hero();
+    let next = at(w.hero_coord().x + 1, w.hero_coord().y);
+    w.level.set_tile(next, Tile::Room);
+    let rec = nethacked_data::create_monster_record(M::GIANT_MIMIC, next, &mut w.rng.clone());
+    let mimic = w.arena.spawn_actor(rec);
+    assert_eq!(w.disguise_monster_glyph(mimic), None);
+    let mon = &mut w.arena.actors[mimic].mon;
+    mon.m_ap_type = nethacked_arena::MApType::Monster;
+    mon.mappearance = u32::from(M::NEWT.0);
+    let def = w.ruleset.monster_by_id(M::NEWT).unwrap();
+    let want = (def.glyph, nethacked_data::monster_color(M::NEWT));
+    assert_eq!(w.disguise_monster_glyph(mimic), Some(want));
+    assert_eq!(w.disguise_glyph(mimic), None);
+}

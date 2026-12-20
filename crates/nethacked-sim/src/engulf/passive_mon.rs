@@ -147,8 +147,7 @@ impl SimulationWorld {
 
     /// C `passiveum`'s second switch, two times in three for a hero still
     /// polymorphed: `Ok` of the damage left for `assess_dmg`, `Err` of what
-    /// `passiveum` answers without it.
-    // not modelled: shieldeff (display); split_mon of the hero (M7)
+    /// `passiveum` answers without it. Its `shieldeff` is the frontends'.
     // C: part of mhitu.c passiveum
     fn passiveum_alive(
         &mut self,
@@ -166,7 +165,7 @@ impl SimulationWorld {
                     events,
                     Messages::engulf_line(nethacked_i18n::EngulfLine::YouExplode, self.locale),
                 );
-                // not modelled: rehumanize, the hero's form that explodes
+                // not modelled: `rehumanize`, the hero's form that explodes
                 // ends (M7)
                 return Ok(tmp);
             }

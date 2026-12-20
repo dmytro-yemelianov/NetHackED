@@ -627,12 +627,20 @@ int
 erode_obj(struct obj *otmp, const char *ostr, int type, int ef_flags)
 {
     ORC_ON("erode_obj");
-    char a[128];
+    char a[192];
     int n;
 
     if (on) {
-        snprintf(a, sizeof a, "obj=%u otyp=%d type=%d ef_flags=%d", ORC_OID(otmp),
-                 otmp ? (int) otmp->otyp : -1, type, ef_flags);
+        /* ostr is what burnarmor names the object ("wooden shield", ...);
+           a NULL one (erode_armor, acid_damage: xname) is `-` */
+        char o[96];
+
+        if (ostr)
+            snprintf(o, sizeof o, "\"%.80s\"", ostr);
+        else
+            snprintf(o, sizeof o, "-");
+        snprintf(a, sizeof a, "obj=%u otyp=%d type=%d ef_flags=%d ostr=%s",
+                 ORC_OID(otmp), otmp ? (int) otmp->otyp : -1, type, ef_flags, o);
         orc_call_begin("erode_obj", (struct monst *) 0, a);
     }
     n = erode_obj_real(otmp, ostr, type, ef_flags);
