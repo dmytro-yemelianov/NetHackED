@@ -639,8 +639,6 @@ impl SimulationWorld {
         Self::new_with_character(seed, CharacterConfig::default())
     }
 
-    /// Retrieve the price owed for an unpaid shop item, if any: the ledger holds the base
-
     /// C zap.c:2677-2679 whole-wand retirement for an explicitly surviving
     /// negative-charge wand, callable by later IN1/D1 integration.
     /// `survivor` is the effect-owned retain/clear result: `None`, an
@@ -655,6 +653,9 @@ impl SimulationWorld {
         survivor: Option<ItemId>,
         events: &mut Vec<GameEvent>,
     ) -> Result<Option<WholeDisposal>, BillError> {
+        if let Some(wand) = survivor {
+            self.check_unpaid(wand, events); // zap.c:2642
+        }
         let Some(id) = survivor else {
             return Ok(None);
         };

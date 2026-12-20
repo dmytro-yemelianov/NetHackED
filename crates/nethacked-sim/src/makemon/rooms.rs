@@ -84,6 +84,7 @@ impl SimulationWorld {
         mmflags: MmFlags,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
+        let _ = self.mk_roamer(0, 0, at, false, events); // sp_lev.c:1984
         let rules = Arc::clone(&self.ruleset);
         let stairs = [self.level.stairs_up, self.level.stairs_down];
         let free = self.level.is_passable(at) && !stairs.contains(&at);

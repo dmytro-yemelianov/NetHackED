@@ -418,6 +418,9 @@ impl SimulationWorld {
         shot: &Shot,
         events: &mut Vec<GameEvent>,
     ) {
+        if self.arena.actors[mon].mon.epri.is_some() {
+            self.ghod_hitsu(mon, events); // uhitm.c:830
+        }
         // hittxt: thitmonst says the missile's line
         let (damage, _) = self.hmon_hitmon(Some(wobj), target, Hmon::Thrown, 0, events);
         let lethal = match self.arena.actors.get_mut(mon) {

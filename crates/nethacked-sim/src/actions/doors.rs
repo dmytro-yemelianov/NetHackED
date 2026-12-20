@@ -302,3 +302,12 @@ fn is_furniture(tile: &Tile) -> bool {
             | Tile::HighAltar { .. }
     )
 }
+
+impl SimulationWorld {
+    /// A wand of locking or opening at a door of a shop: the damage the shopkeeper wants paid.
+    // not modelled: the door's state, the spell and the wand's other effects (M6)
+    // C: lock.c doorlock
+    pub fn doorlock(&mut self, at: Coord, _events: &mut Vec<GameEvent>) {
+        self.add_damage(at, 0); // lock.c:1264
+    }
+}

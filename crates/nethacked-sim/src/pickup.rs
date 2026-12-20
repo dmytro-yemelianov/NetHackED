@@ -55,6 +55,9 @@ impl SimulationWorld {
     /// index out of range refuses the list. What the engulfer wears stays.
     // C: hack.c dopickup; pickup.c query_objlist
     pub(crate) fn dopickup_some(&mut self, picks: &[(usize, u32)], events: &mut Vec<GameEvent>) {
+        for obj in self.pickup_pile() {
+            let _ = self.doname_with_price(obj); // pickup.c:1137
+        }
         let pile = self.pickup_pile();
         let mut list: Vec<(ItemId, u32)> = Vec::new();
         for (index, count) in picks {

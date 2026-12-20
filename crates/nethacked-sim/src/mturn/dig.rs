@@ -176,6 +176,7 @@ impl SimulationWorld {
         else {
             return;
         };
+        self.bill_dummy_object(otmp, events); // monmove.c:168
         let rider = self
             .mdat(mon)
             .is_some_and(nethacked_data::mondata::is_rider);

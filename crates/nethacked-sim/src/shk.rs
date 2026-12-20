@@ -23,20 +23,14 @@ pub(crate) const SHOP_DOOR_COST: i64 = 400;
 pub(crate) const SHOP_BARS_COST: i64 = 300;
 pub(crate) const SHOP_HOLE_COST: i64 = 200;
 pub(crate) const SHOP_WALL_COST: i64 = 200;
-pub(crate) const SHOP_PIT_COST: i64 = 100;
-pub(crate) const SHOP_WEB_COST: i64 = 30;
 
 // C hack.h:284-303 `cost_alteration_types`, hack.h:308 `unpaid_cost_flags`.
-pub(crate) const COST_CANCEL: i32 = 0;
 pub(crate) const COST_DRAIN: i32 = 1;
 pub(crate) const COST_UNCHRG: i32 = 2;
 pub(crate) const COST_UNCURS: i32 = 4;
 pub(crate) const COST_DECHNT: i32 = 5;
 pub(crate) const COST_DEGRD: i32 = 6;
-pub(crate) const COST_DSTROY: i32 = 11;
-pub(crate) const COST_SPLAT: i32 = 12;
 pub(crate) const COST_BITE: i32 = 13;
-pub(crate) const COST_NOCONTENTS: u8 = 0;
 pub(crate) const COST_CONTENTS: u8 = 1;
 
 impl SimulationWorld {
@@ -54,5 +48,18 @@ impl SimulationWorld {
         self.fmon()
             .into_iter()
             .find(|m| self.arena.actors[*m].mon.isshk)
+    }
+}
+
+impl SimulationWorld {
+    /// An object tipped out of a container onto a shop's floor is billed to the hero.
+    // not modelled: the `#tip` command itself (B1's bill; no F row yet)
+    // C: pickup.c tipcontainer
+    pub fn tipcontainer_bill(
+        &mut self,
+        obj: nethacked_arena::ItemId,
+        events: &mut Vec<crate::events::GameEvent>,
+    ) {
+        self.addtobill(obj, true, false, false, events); // pickup.c:3771
     }
 }

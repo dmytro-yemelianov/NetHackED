@@ -170,6 +170,9 @@ impl SimulationWorld {
     /// "a potion", "an ebony wand", "a dagger embedded in a wall". `None` if it
     /// shows none. A look at what is not itself on the map draws.
     pub fn look_at_object(&mut self, at: Coord) -> Option<String> {
+        if let Some(top) = self.arena.items_at_floor(at).first().copied() {
+            let _ = self.doname_with_price(top); // pager.c:389
+        }
         let Some(glyph) = self.object_glyph_at(at) else {
             return self.look_at_mimic_object(at);
         };

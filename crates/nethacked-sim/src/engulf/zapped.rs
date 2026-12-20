@@ -79,6 +79,7 @@ impl SimulationWorld {
     // map_invisible of a revealed engulfer (display, M8); hot_pursuit (M5c)
     // C: part of zap.c bhitm
     fn bhitm_engulfer(&mut self, mon: ActorId, obj: ItemId, otyp: K, events: &mut Vec<GameEvent>) {
+        self.hot_pursuit(mon, events); // zap.c:557
         let wand = c_oclass(ItemClass::Wand);
         let (mut wake, mut learn_it) = (true, false);
         self.attack.notonhead = self.attack.bhitpos != Some(self.arena.actors[mon].coord);
