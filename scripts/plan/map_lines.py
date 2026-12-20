@@ -9,14 +9,26 @@ A report's `map:` section is `map: none`, or `map:` followed by one line per nam
   - <C name> -> <Rust expression> (<file> <symbol>)
 
 An entry that is not in the map yet is added at the end of its table: `[call]` when the
-expression has a `{0}`-style argument slot, `[global]` otherwise, written as
+expression has a `{0}`-style argument slot or is a call (`self.f()`), `[global]` otherwise, written as
 `name = { rust = "<expr>", seen = "<file> <symbol>" }` after a comment naming the report.
 A name the map has already (in any table) is left alone. A line it cannot read is printed as
 `<report>:<line>: <reason>` and nothing is written. With --check nothing is written and the
-exit code is 1 when an entry is missing. Standard library only.
+exit code is 1 when an entry is missing.
+
+What would be written is checked first, with --check too (the checks of
+scripts/tests/test_c_rust_map.py), and a failure exits 1 with nothing written:
+  - `seen` is `<file> <symbol>`; the file exists and holds the symbol (a `Type::` prefix is
+    dropped: `SimulationWorld::f` is `f`);
+  - every identifier of the template is in crates/ (a local such as `sroom_idx` is not);
+  - the receiver is `self.`, not a one-letter local (`w.`, `e.`);
+  - a call with arguments writes each of C's arguments as `{0}`, `{1}`, ... (a local passed
+    by name would never match a call's arguments); `events` and `locale` stay as they are.
+--root DIR is the tree `seen` files and crates/ are looked up in (default: the repo).
+Standard library only.
 """
 import argparse
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -63,7 +75,56 @@ def render(name, rust, seen):
 
 
 def section_of(rust):
-    return "call" if re.search(r"\{\d+\}", rust) else "global"
+    return "call" if re.search(r"\{\d+\}|\w\(", rust) else "global"
+
+
+STD = set("""self Self Some None Ok Err true false if else let match as in
+  min max abs signum len is_some is_none and_then map unwrap_or unwrap clone iter
+  def id first""".split())
+IDENT = re.compile(r"[A-Za-z_]\w*")
+PASSED = {"events", "locale", "self", "true", "false", "None", "crate"}
+_found = {}
+
+
+def in_code(root, word):
+    if (root, word) not in _found:
+        r = subprocess.run(["grep", "-rqw", "--include=*.rs", "-e", word, str(root / "crates")])
+        _found[(root, word)] = r.returncode == 0
+    return _found[(root, word)]
+
+
+def template_words(t):
+    t = re.sub(r"\{\d+\}", " ", t)
+    t = re.sub(r"\|\w+\|", " ", t)
+    t = re.sub(r"\b\d\w*", " ", t)
+    return [w for w in IDENT.findall(t) if w not in STD]
+
+
+def normal_seen(seen):
+    f, _, sym = seen.partition(" ")
+    return f"{f} {sym.rsplit('::', 1)[-1]}"
+
+
+def problems(name, rust, seen, root):
+    """Why this entry cannot go into the map (the checks of test_c_rust_map.py)."""
+    out = []
+    if not re.fullmatch(r"[A-Za-z_][\w.\[\]]*", name):
+        out.append(f"`{name}` is not a C name (a call is its function's name)")
+    if re.match(r"[a-z]\.", rust):
+        out.append(f"`{rust}`: the receiver is `self.`, not a local")
+    calls = re.findall(r"\w\(([^()]*)\)", rust)
+    if any(a.strip() for a in calls) and not re.search(r"\{\d+\}", rust):
+        left = [w for a in calls for w in IDENT.findall(a) if w not in PASSED]
+        if left:
+            out.append(f"`{rust}`: a call with arguments writes each of C's arguments as {{0}}, {{1}}, ... (`{left[0]}` is a local)")
+    f, _, sym = normal_seen(seen).partition(" ")
+    path = root / f
+    if not path.is_file():
+        out.append(f"seen: no file {f}")
+    elif sym and not re.search(r"\b" + re.escape(sym) + r"\b", path.read_text(errors="replace")):
+        out.append(f"seen: `{sym}` is not in {f}")
+    out += [f"`{w}` is nowhere in crates/" for w in template_words(rust) if not in_code(root, w)]
+    return out
 
 
 def insert(text, section, lines):
@@ -82,8 +143,10 @@ def main(argv=None):
     ap.add_argument("reports", nargs="+")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--map", default=str(MAP))
+    ap.add_argument("--root", default=str(HERE.parents[1]))
     a = ap.parse_args(argv)
     mpath = Path(a.map)
+    root = Path(a.root)
     text = mpath.read_text(encoding="utf-8")
     known = set()
     for sec in ("global", "call"):
@@ -100,6 +163,8 @@ def main(argv=None):
             if name in known:
                 continue
             known.add(name)
+            seen = normal_seen(seen)
+            errors += [f"{rpath.name}:{n}: {name}: {why}" for why in problems(name, rust, seen, root)]
             sec = section_of(rust)
             head = f"# From the `map:` lines of report {rpath.stem}"
             if head not in added[sec]:
