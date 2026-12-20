@@ -134,7 +134,6 @@ pub const M5C_STUBS: &[&str] = &[
     "mklev",
     "mkstairs",
     "money2u",
-    "occupied",
     "pay_for_damage",
     "paybill",
     "paygd",
