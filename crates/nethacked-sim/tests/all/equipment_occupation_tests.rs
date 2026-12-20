@@ -813,6 +813,8 @@ fn high_mc_does_not_block_theft_and_source_draws_exclude_covered_cloak() {
     }));
     assert!(sim.arena.actors.get(id).unwrap().is_fleeing);
     assert_eq!(sim.worn_in(ArmorSlot::Cloak), Some(cloak));
+    // C do_wear.c stop_donning: the suit she was putting on is not worn
+    assert_eq!(sim.worn_in(ArmorSlot::Suit), None);
 }
 
 #[test]

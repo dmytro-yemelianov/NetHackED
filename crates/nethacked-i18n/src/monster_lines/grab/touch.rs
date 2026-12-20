@@ -82,19 +82,27 @@ impl Messages {
         }
     }
 
-    /// C `mhitm_ad_curs`: "You chuckle." (uhitm.c:3033), "You hear
-    /// laughter." (3046, 3090) or "You have a strangely sad feeling for a
-    /// moment, then it passes." (3080, `brief_feeling`); `what` 0, 1, 2.
+    /// C `mhitm_ad_curs`: "You chuckle." (uhitm.c:3033) or "You have a
+    /// strangely sad feeling for a moment, then it passes." (3080,
+    /// `brief_feeling`); `what` 0, 1.
     pub fn curse_line(what: usize, locale: Locale) -> &'static str {
         let lines = [
             ("You chuckle.", "Ви хихочете."),
-            ("You hear laughter.", "Ви чуєте сміх."),
             (
                 "You have a strangely sad feeling for a moment, then it passes.",
                 "На мить вам стає незвично сумно, та це минає.",
             ),
         ];
         pick(locale, lines[what])
+    }
+
+    /// C `mhitm_ad_curs`'s `You_hear("laughter.")` (uhitm.c:3046, 3090)
+    /// after the opening of `You_hear` (pline.c:441).
+    pub fn hear_laughter(opening: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{opening} laughter."),
+            Locale::Uk => format!("{opening} сміх."),
+        }
     }
 
     /// C `mhitm_ad_drin` (uhitm.c:3198): the hero's tentacles meet a green

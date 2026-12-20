@@ -86,7 +86,9 @@ impl SimulationWorld {
         if !self.deaf() {
             // not modelled: Soundeffect(se_laughter, 40), a sound (M8)
             if self.blind() {
-                say(events, Messages::curse_line(1, loc));
+                if let Some(you) = self.you_hear() {
+                    say(events, &Messages::hear_laughter(you, loc));
+                }
             } else {
                 // not modelled: pline_mon's highlight of magr (M8)
                 let who = monnam_cap(&self.monster_view(magr), loc);
@@ -133,7 +135,9 @@ impl SimulationWorld {
         let loc = self.locale;
         if !self.deaf() {
             if !self.attack.vis {
-                say(events, Messages::curse_line(1, loc));
+                if let Some(you) = self.you_hear() {
+                    say(events, &Messages::hear_laughter(you, loc));
+                }
             } else if self.canseemon(&self.arena.actors[magr]) {
                 // not modelled: pline_mon's highlight of magr (M8)
                 let who = monnam_cap(&self.monster_view(magr), loc);
@@ -163,7 +167,7 @@ impl SimulationWorld {
             (mhm.hitflags, mhm.done) = (MAttk::MISS, true);
             return;
         } else if self.arena.actors[mdef].tameness > 0 && !self.attack.vis {
-            say(events, Messages::curse_line(2, loc));
+            say(events, Messages::curse_line(1, loc));
         }
         let grew = self.grow_up(magr, Some(mdef), events).is_some();
         let agr = if grew { MAttk::MISS } else { MAttk::AGR_DIED };

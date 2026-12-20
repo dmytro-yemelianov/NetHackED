@@ -82,8 +82,8 @@ impl SimulationWorld {
     // C: part of `u_on_newpos` (dungeon.c)
     pub(crate) fn u_on_newpos(&mut self, c: Coord) {
         // not modelled: uundetected (M7), earth_sense (M7); the steed, which
-        // only `teleds` and the teleports move with her (M7); jump (M7) and
-        // hurtle (M6), which will come through here
+        // only `teleds` and the teleports move with her (M7); jump (M7),
+        // which will come through here
         let looks =
             self.observes() && !self.plight.uswallow && !self.unseen_objects_near(c).is_empty();
         // C has not looked round yet (`vision_recalc` comes after): `cansee`
