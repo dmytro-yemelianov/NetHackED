@@ -89,11 +89,6 @@ pub(crate) fn known_gap(d: &CallDiff) -> Option<&'static str> {
         // the traces are played in wizard mode, whose done() asks "Die?"
         return Some("the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)");
     }
-    if texts == ["hero uswldtim"] {
-        // end.c:1093 adjattrib(A_CON, -1), and gulpmu's uswldtim reads
-        // ACURR(A_CON) (mhitu.c:1385): the replay keeps the Con it began with
-        return Some("the Con the life saving took, which the kit does not write (oraclestate.h orc_hero_text writes no Con)");
-    }
     if any("catches light!") || texts.iter().all(|t| t.starts_with("hero pack[")) {
         return Some("ignite_items, the lamp a fiery gaze lights (M7), and its timer");
     }

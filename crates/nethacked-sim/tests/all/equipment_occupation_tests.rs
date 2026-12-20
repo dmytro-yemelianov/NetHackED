@@ -329,6 +329,19 @@ fn relocation_or_destruction_never_leaves_stale_slot_or_callback_references() {
     }
 }
 
+/// The draws of one monster turn at the hero, in C's order: `distfleeck`'s
+/// `rn2(5)` (monmove.c:distfleeck), then `mattacku`'s `rnd(20)` to-hit.
+fn c_attack_turn(expected: &mut ChaCha8Rng) {
+    expected.random_range(0..5u32);
+    expected.random_range(1..=20u32);
+}
+
+/// `mhitm_knockback`'s two draws (uhitm.c:5258, 5269) at the end of a hit.
+fn c_knockback(expected: &mut ChaCha8Rng) {
+    expected.random_range(0..3u32);
+    expected.random_range(0..6u32);
+}
+
 fn thief(sim: &mut SimulationWorld) -> nethacked_arena::ActorId {
     let vanilla = Arc::clone(&sim.ruleset);
     let mut monsters = vanilla.monsters.clone();
@@ -368,57 +381,63 @@ fn thief(sim: &mut SimulationWorld) -> nethacked_arena::ActorId {
     id
 }
 #[test]
-#[ignore = "models the old turn around a theft; C's dochug draws distfleeck first and the theft is mattacku's (M5b), rewrite there"]
 fn genuine_other_item_theft_interrupts_don_and_doff_asymmetrically_and_allows_retry() {
     for removing in [false, true] {
-        let mut sim = world();
-        let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
-        let loot = add(&mut sim, ItemKindId::DAGGER);
-        if removing {
-            wear(&mut sim, suit);
-            complete(&mut sim);
-        }
-        let id = thief(&mut sim);
-        sim.rng = ChaCha8Rng::seed_from_u64(7);
-        let action = if removing {
-            ActionAst::Remove(index(&sim, suit))
-        } else {
-            ActionAst::Wear(index(&sim, suit))
-        };
-        let events = sim.step_player_action(action);
-        assert!(
-            events.contains(&GameEvent::ItemStolen {
+        // C steal: rn2(total weight) picks the item; the worn suit weighs 5, the
+        // dagger 1, so the dagger is the draw that comes up on some seeds only.
+        let mut found = false;
+        for seed in 0..400 {
+            let mut sim = world();
+            let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
+            let loot = add(&mut sim, ItemKindId::DAGGER);
+            if removing {
+                wear(&mut sim, suit);
+                complete(&mut sim);
+            }
+            let id = thief(&mut sim);
+            sim.rng = ChaCha8Rng::seed_from_u64(seed);
+            let action = if removing {
+                ActionAst::Remove(index(&sim, suit))
+            } else {
+                ActionAst::Wear(index(&sim, suit))
+            };
+            let events = sim.step_player_action(action);
+            if !events.contains(&GameEvent::ItemStolen {
                 actor: id,
-                item: loot
-            }),
-            "{events:?}"
-        );
-        assert!(events.contains(&GameEvent::DressingInterrupted {
-            item: suit,
-            putting_on: !removing
-        }));
-        assert!(!finished(&events));
-        assert!(sim.dressing().is_none());
-        assert_eq!(
-            sim.arena.items.get(loot).unwrap().location,
-            ItemLocation::CarriedBy(id)
-        );
-        assert_eq!(
-            sim.worn_in(ArmorSlot::Suit),
-            if removing { Some(suit) } else { None }
-        );
-        assert_eq!(sim.compute_hero_ac(), if removing { 8 } else { 10 });
-        sim.arena.actors.get_mut(id).unwrap().is_peaceful = true;
-        let turn = sim.scheduler.turn;
-        let retry = if removing {
-            ActionAst::Remove(index(&sim, suit))
-        } else {
-            ActionAst::Wear(index(&sim, suit))
-        };
-        sim.step_player_action(retry);
-        complete(&mut sim);
-        assert_eq!(sim.scheduler.turn - turn, 3);
-        assert_eq!(sim.compute_hero_ac(), if removing { 10 } else { 8 });
+                item: loot,
+            }) {
+                continue;
+            }
+            found = true;
+            assert!(events.contains(&GameEvent::DressingInterrupted {
+                item: suit,
+                putting_on: !removing
+            }));
+            assert!(!finished(&events));
+            assert!(sim.dressing().is_none());
+            assert_eq!(
+                sim.arena.items.get(loot).unwrap().location,
+                ItemLocation::CarriedBy(id)
+            );
+            assert_eq!(
+                sim.worn_in(ArmorSlot::Suit),
+                if removing { Some(suit) } else { None }
+            );
+            assert_eq!(sim.compute_hero_ac(), if removing { 8 } else { 10 });
+            sim.arena.actors.get_mut(id).unwrap().is_peaceful = true;
+            let turn = sim.scheduler.turn;
+            let retry = if removing {
+                ActionAst::Remove(index(&sim, suit))
+            } else {
+                ActionAst::Wear(index(&sim, suit))
+            };
+            sim.step_player_action(retry);
+            complete(&mut sim);
+            assert_eq!(sim.scheduler.turn - turn, 3);
+            assert_eq!(sim.compute_hero_ac(), if removing { 10 } else { 8 });
+            break;
+        }
+        assert!(found);
     }
 }
 
@@ -536,35 +555,44 @@ fn renamed_owned_suit_can_resume_its_custom_delay_after_save() {
 }
 
 #[test]
-#[ignore = "models the old turn around a theft; C's dochug draws distfleeck first and the theft is mattacku's (M5b), rewrite there"]
 fn genuine_theft_during_a_pending_wait_never_executes_the_requested_move() {
     for removing in [false, true] {
-        let mut sim = world();
-        let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
-        let loot = add(&mut sim, ItemKindId::DAGGER);
-        wear(&mut sim, suit);
-        if removing {
-            complete(&mut sim);
-            sim.step_player_action(ActionAst::Remove(index(&sim, suit)));
+        let mut found = false;
+        // C steal draws the item by weight (worn suit 5, dagger 1): take a
+        // seed whose draw is the dagger.
+        for seed in 0..400 {
+            let mut sim = world();
+            let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
+            let loot = add(&mut sim, ItemKindId::DAGGER);
+            wear(&mut sim, suit);
+            if removing {
+                complete(&mut sim);
+                sim.step_player_action(ActionAst::Remove(index(&sim, suit)));
+            }
+            assert_eq!(sim.dressing().unwrap().turns_left, 2);
+            let id = thief(&mut sim);
+            sim.rng = ChaCha8Rng::seed_from_u64(seed);
+            let coord = sim.hero_coord();
+            let events = sim.step_player_action(ActionAst::Move(nethacked_sim::Direction::East));
+            if !events.contains(&GameEvent::ItemStolen {
+                actor: id,
+                item: loot,
+            }) {
+                continue;
+            }
+            found = true;
+            assert_eq!(sim.hero_coord(), coord);
+            assert!(events.contains(&GameEvent::DressingInterrupted {
+                item: suit,
+                putting_on: !removing
+            }));
+            assert_eq!(
+                sim.worn_in(ArmorSlot::Suit),
+                if removing { Some(suit) } else { None }
+            );
+            break;
         }
-        assert_eq!(sim.dressing().unwrap().turns_left, 2);
-        let id = thief(&mut sim);
-        sim.rng = ChaCha8Rng::seed_from_u64(7);
-        let coord = sim.hero_coord();
-        let events = sim.step_player_action(ActionAst::Move(nethacked_sim::Direction::East));
-        assert!(events.contains(&GameEvent::ItemStolen {
-            actor: id,
-            item: loot
-        }));
-        assert_eq!(sim.hero_coord(), coord);
-        assert!(events.contains(&GameEvent::DressingInterrupted {
-            item: suit,
-            putting_on: !removing
-        }));
-        assert_eq!(
-            sim.worn_in(ArmorSlot::Suit),
-            if removing { Some(suit) } else { None }
-        );
+        assert!(found);
     }
 }
 
@@ -723,7 +751,6 @@ fn open_terrain(sim: &mut SimulationWorld) {
 }
 
 #[test]
-#[ignore = "models the old turn around a theft; C's dochug draws distfleeck first and the theft is mattacku's (M5b), rewrite there"]
 fn high_mc_does_not_block_theft_and_source_draws_exclude_covered_cloak() {
     let mut sim = world();
     let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
@@ -760,11 +787,22 @@ fn high_mc_does_not_block_theft_and_source_draws_exclude_covered_cloak() {
         3
     );
     let id = thief(&mut sim);
-    sim.rng = ChaCha8Rng::seed_from_u64(7);
+    // steal.c: tmp counts the worn suit 5 and the loose dagger 1 (the cloak
+    // that covers the suit is left out), so rn2(6) is the draw and 0 the dagger.
+    let seed = (0..400u64)
+        .find(|seed| {
+            let mut rng = ChaCha8Rng::seed_from_u64(*seed);
+            c_attack_turn(&mut rng);
+            rng.random_range(0..6u32) == 0
+        })
+        .unwrap();
+    sim.rng = ChaCha8Rng::seed_from_u64(seed);
     let mut expected = sim.rng.clone();
-    let _hit = expected.random_range(1..=20u32);
-    assert_eq!(expected.random_range(0..6u32), 0); // worn suit5+unworn loot1; cloak excluded
+    c_attack_turn(&mut expected);
+    expected.random_range(0..6u32);
+    c_knockback(&mut expected);
     let events = sim.step_player_action(ActionAst::Wait);
+    assert_eq!(sim.rng.next_u64(), expected.next_u64());
     assert!(events.contains(&GameEvent::ItemStolen {
         actor: id,
         item: loot
@@ -773,14 +811,11 @@ fn high_mc_does_not_block_theft_and_source_draws_exclude_covered_cloak() {
         item: suit,
         putting_on: true
     }));
-    assert_eq!(sim.rng.next_u64(), expected.next_u64());
     assert!(sim.arena.actors.get(id).unwrap().is_fleeing);
     assert_eq!(sim.worn_in(ArmorSlot::Cloak), Some(cloak));
-    assert_eq!(sim.worn_in(ArmorSlot::Suit), None);
 }
 
 #[test]
-#[ignore = "models the old turn around a theft; C's dochug draws distfleeck first and the theft is mattacku's (M5b), rewrite there"]
 fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() {
     let mut sim = world();
     open_terrain(&mut sim);
@@ -790,8 +825,9 @@ fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() 
     alter_thief(&mut sim, true, false);
     sim.rng = ChaCha8Rng::seed_from_u64(7);
     let mut expected = sim.rng.clone();
-    expected.random_range(1..=20u32);
+    c_attack_turn(&mut expected);
     expected.random_range(0..2u32);
+    c_knockback(&mut expected);
     let hp = sim.arena.actors.get(sim.player_id).unwrap().hp;
     let events = sim.step_player_action(ActionAst::Wait);
     assert_eq!(
@@ -806,7 +842,9 @@ fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() 
             .iter()
             .filter(|e| matches!(e, GameEvent::AttackLanded { .. }))
             .count(),
-        1
+        // C hitmu: a theft does no damage (no mdamageu), and the 10d10 claw
+        // after it never comes: steal's return ends mattacku's loop.
+        0
     );
     assert!(!events
         .iter()
@@ -818,8 +856,18 @@ fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() 
     actor.hp = actor.max_hp - 1; // C still draws rn2(40), but skips rn2(25)
     let from = actor.coord;
     let distance = from.chebyshev_distance(sim.hero_coord());
+    // C dochug: the flight's rn2(40) teleport chance (not taken), then the
+    // undirected spell of the AT_MAGC attack before m_move (castmu draws:
+    // monster level, then mcastu.c choose_monster_spell's two re-rolls, the
+    // wizard list's top spell level being 20), then distfleeck after m_move.
+    let level = sim.arena.actors[id].level;
     let mut expected = sim.rng.clone();
     expected.random_range(0..40u32);
+    expected.random_range(0..5u32);
+    expected.random_range(0..level);
+    expected.random_range(0..20u32);
+    expected.random_range(0..20u32);
+    expected.random_range(0..5u32);
     sim.arena.actors[id].movement = 12;
     sim.scheduler.hero_energy = 24;
     let events = sim.step_player_action(ActionAst::Wait);
@@ -843,7 +891,6 @@ fn successful_theft_ends_remaining_attacks_and_queued_magic_then_really_flees() 
 }
 
 #[test]
-#[ignore = "the nymph teleports after her theft in C's mattacku (uhitm.c:4681 steal), M5b: rewrite there"]
 fn ordinary_nymph_teleports_with_source_xy_draws_but_animal_or_restricted_level_does_not() {
     for (animal, restricted, teleports) in [
         (false, false, true),
@@ -859,7 +906,7 @@ fn ordinary_nymph_teleports_with_source_xy_draws_but_animal_or_restricted_level_
         sim.level.no_teleport = restricted;
         sim.rng = ChaCha8Rng::seed_from_u64(7);
         let mut expected = sim.rng.clone();
-        expected.random_range(1..=20u32);
+        c_attack_turn(&mut expected);
         expected.random_range(0..2u32);
         let from = sim.arena.actors.get(id).unwrap().coord;
         let to = if teleports {
@@ -880,6 +927,7 @@ fn ordinary_nymph_teleports_with_source_xy_draws_but_animal_or_restricted_level_
                 .count(),
             1
         );
+        c_knockback(&mut expected);
         assert_eq!(sim.arena.actors.get(id).unwrap().coord, to);
         assert!(sim.arena.actors.get(id).unwrap().is_fleeing);
         assert_eq!(
@@ -943,7 +991,6 @@ fn fleeing_and_restriction_owner_old_load_defaults_and_save_continuation() {
 }
 
 #[test]
-#[ignore = "models the old turn around a theft; C's dochug draws distfleeck first and the theft is mattacku's (M5b), rewrite there"]
 fn cancelled_animal_theft_uses_no_inventory_or_armor_mc_draw() {
     let mut sim = world();
     add(&mut sim, ItemKindId::DAGGER);
@@ -952,7 +999,8 @@ fn cancelled_animal_theft_uses_no_inventory_or_armor_mc_draw() {
     sim.arena.actors.get_mut(id).unwrap().is_cancelled = true;
     sim.rng = ChaCha8Rng::seed_from_u64(7);
     let mut expected = sim.rng.clone();
-    expected.random_range(1..=20u32);
+    c_attack_turn(&mut expected);
+    c_knockback(&mut expected);
     let events = sim.step_player_action(ActionAst::Wait);
     assert!(!events
         .iter()

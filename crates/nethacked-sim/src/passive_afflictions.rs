@@ -1,7 +1,7 @@
 //! Current Rust raw affliction phase; scheduling is owned by its caller.
 use crate::GameEvent;
 use nethacked_core::afflictions::{tick_state, AfflictionTickResult};
-use nethacked_types::{AfflictionState, Locale};
+use nethacked_types::AfflictionState;
 #[cfg(feature = "owner-runtime")]
 pub(crate) fn recovery(
     state: &mut AfflictionState,
@@ -37,13 +37,4 @@ pub(crate) fn recovery_with(
         }
     }
     (result, cleared, events)
-}
-pub(crate) fn fatal_message(result: &AfflictionTickResult, locale: Locale) -> Option<GameEvent> {
-    let text = match result {
-        // C nh_timeout: stoned_dialogue's last line, then done_timeout.
-        AfflictionTickResult::StoneDeath => nethacked_i18n::Messages::you_are_a_statue(locale),
-        AfflictionTickResult::SlimeDeath => nethacked_i18n::Messages::sliming_death(locale),
-        AfflictionTickResult::Survived => return None,
-    };
-    Some(GameEvent::LogMessage { text: text.into() })
 }

@@ -319,12 +319,11 @@ type Shown = (Glyph, bool, CellKind);
 // C: display.c display_monster (m_ap_type, sensed), mapglyph MG_PET
 fn shown_glyph(world: &SimulationWorld, id: ActorId, m: &ActorRecord) -> Shown {
     let rules = &world.ruleset;
-    let disguised = world.disguise_shown(id).and_then(|(ap, look)| match ap {
+    let disguised = world.disguise_shown(id).and_then(|(ap, _)| match ap {
         MApType::Furniture => world.disguise_glyph(id).map(|g| (g, CellKind::Terrain)),
-        MApType::Monster => u16::try_from(look)
-            .ok()
-            .and_then(|i| rules.monster_by_id(MonsterSpeciesId(i)))
-            .map(|d| (def_glyph(Some(d)), CellKind::Monster)),
+        MApType::Monster => world
+            .disguise_monster_glyph(id)
+            .map(|g| (g, CellKind::Monster)),
         MApType::Object => world.disguise_glyph(id).map(|g| (g, CellKind::Object)),
         MApType::Nothing => None,
     });

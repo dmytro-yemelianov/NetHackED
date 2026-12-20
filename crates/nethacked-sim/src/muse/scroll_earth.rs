@@ -121,7 +121,7 @@ impl SimulationWorld {
     /// C `drop_boulder_on_monster(x, y, confused, byu)` (read.c:2341). Stub
     /// (M7; the engine has no falling boulders): false.
     // C: read.c drop_boulder_on_monster
-    fn drop_boulder_on_monster(
+    pub fn drop_boulder_on_monster(
         &mut self,
         _c: Coord,
         _confused: bool,
@@ -136,7 +136,7 @@ impl SimulationWorld {
     /// skip_uswallow)` (read.c:2294). Stub (M7; the engine has no falling
     /// boulders): nothing.
     // C: read.c drop_boulder_on_player
-    fn drop_boulder_on_player(
+    pub fn drop_boulder_on_player(
         &mut self,
         _confused: bool,
         _helmet_protects: bool,
