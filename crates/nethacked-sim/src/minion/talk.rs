@@ -125,7 +125,7 @@ impl SimulationWorld {
     /// cannot move, and it turns hostile.
     // C: minion.c demon_talk
     fn demand(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) -> Option<i64> {
-        let cash = i64::from(self.player_gold);
+        let cash = self.money_cnt();
         let athome = self.inhell() && self.arena.actors[mtmp].mon.cham.is_none();
         let ours = alignment_type(self.hero_alignment()).signum() as i8;
         let theirs = self.mdat(mtmp).map_or(0, |d| sgn(d.maligntyp));
@@ -202,7 +202,7 @@ impl SimulationWorld {
     /// C `bribe(mtmp, prompt)` after its `getlin`: what the hero gives.
     // C: minion.c bribe
     fn bribe(&mut self, mtmp: ActorId, mut offer: i64, events: &mut Vec<GameEvent>) -> i64 {
-        let umoney = i64::from(self.player_gold);
+        let umoney = self.money_cnt();
         let who = mon_nam(&self.monster_view(mtmp), self.locale);
         if offer < 0 {
             say(events, &Messages::shortchange(&who, self.locale));

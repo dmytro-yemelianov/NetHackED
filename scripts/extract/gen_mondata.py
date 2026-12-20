@@ -174,6 +174,7 @@ class Gen:
         self.macros = {m["name"]: m for m in macros}
         self.species, self.classes, self.gens, self.flags = species, classes, gens, flags
         self.done, self.busy = {}, set()
+        self.calls = []  # per macro being translated: the mondata.c functions its body calls
 
     # ---- names of C constants
     def const(self, name):
@@ -365,6 +366,8 @@ class Gen:
 
     def attack_call(self, name, args, param):
         want = {"attacktype": 2, "dmgtype": 2, "dmgtype_fromattack": 3}[name]
+        if self.calls and name not in self.calls[-1]:
+            self.calls[-1].append(name)
         if len(args) != want or self.tr(args[0], param)[1] != "ptr":
             raise Unsupported(f"{name} with other arguments")
         consts = [self.const(a[1]) if a[0] == "id" and a[1] != "AT_ANY" else ("ANY", "any") for a in args[1:]]
@@ -396,19 +399,23 @@ class Gen:
         if name in self.busy:
             raise Unsupported("a macro that calls itself")
         self.busy.add(name)
+        self.calls.append([])
         try:
             code, ty = self.tr(Parser(m["body"]).parse(), m["params"][0])
         except Unsupported as e:
             raise Unsupported(f"{name}: {e}") from None
         finally:
             self.busy.discard(name)
+            calls = self.calls.pop()
         ret = {"bool": "bool", "int": "i32"}.get(ty)
         if ty == "word":  # C returns the masked word; nonzero is true
             code, ret = f"{code} != 0", "bool"
         if ret is None:
             raise Unsupported(f"{name}: the result is a {ty}")
         note = "" if ty != "word" else "\n///\n/// C returns the masked word; this is `word != 0`."
-        src = (f"/// C `{name}({m['params'][0]})` ({m['src']}).{note}\n// C: mondata.h {name}\n"
+        # the mondata.c function the macro calls is made here too (scripts/plan/call_tree.py reads the tag)
+        via = "".join(f", mondata.c {c}" for c in calls)
+        src = (f"/// C `{name}({m['params'][0]})` ({m['src']}).{note}\n// C: mondata.h {name}{via}\n"
                f"pub fn {name}(m: &MonsterDef) -> {ret} {{\n{wrap(strip_outer(code))}\n}}\n")
         self.done[name] = (src, ret if ret == "bool" else "int")
         return self.done[name]

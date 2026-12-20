@@ -292,11 +292,7 @@ impl SimulationWorld {
         if !(self.otyp(obj) == Some(K::WAN_UNDEAD_TURNING) && item.enchantment > 0) {
             return;
         }
-        // C carrying(CORPSE): the hero's pack, not containers in it
-        let carrying = self
-            .invent()
-            .into_iter()
-            .any(|o| self.otyp(o) == Some(K::CORPSE));
+        let carrying = self.carrying(K::CORPSE).is_some();
         if carrying || self.linedup_callback(a, b, Self::linedup_chk_corpse) {
             self.set_offense(obj, MUSE_WAN_UNDEAD_TURNING);
         }

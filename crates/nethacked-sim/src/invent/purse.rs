@@ -20,6 +20,12 @@ impl SimulationWorld {
         self.player_gold == 0 && self.invent().is_empty()
     }
 
+    /// C `money_cnt(gi.invent)`: the gold the hero carries, the purse.
+    // C: hack.c money_cnt
+    pub(crate) fn money_cnt(&self) -> i64 {
+        i64::from(self.player_gold)
+    }
+
     /// The inventory line of the gold, if there is any (C `doname` of the `$`
     /// stack).
     pub fn purse_name(&self) -> Option<String> {

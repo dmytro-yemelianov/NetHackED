@@ -188,7 +188,7 @@ impl SimulationWorld {
         {
             say(events, &Messages::fails_to_take_gold(&who, self.locale));
         } else {
-            let umoney = i64::from(self.player_gold);
+            let umoney = self.money_cnt();
             let largest = i64::from(i32::MAX); // LARGEST_INT
             let mut cost = match umoney > largest - 10 {
                 true => i64::from(self.rnd(largest as u32)) + 500,

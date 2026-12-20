@@ -5,7 +5,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::*;
 use nethacked_data::{MonsterSpeciesId as M, Prop};
-use nethacked_types::{BranchId, Coord, DamageType, Tile, TrapType};
+use nethacked_types::{BranchId, Coord, DamageType, Tile, TrapState, TrapType};
 
 use crate::props::effects::dist2;
 use crate::world::SimulationWorld;
@@ -60,6 +60,17 @@ impl SimulationWorld {
             Some(trap) => Some(trap.trap_type),
             None => {
                 (*self.level.get_tile(c) == Tile::Pit { filled: false }).then_some(TrapType::Pit)
+            }
+        }
+    }
+
+    /// C `seetrap(trap)`: the trap at `at` is seen from now on (the map is
+    /// drawn from the level: no `newsym`).
+    // C: trap.c seetrap
+    pub(crate) fn seetrap(&mut self, at: Coord) {
+        if let Some(t) = self.level.traps.get_mut(&at) {
+            if t.state == TrapState::Hidden {
+                t.state = TrapState::Revealed;
             }
         }
     }

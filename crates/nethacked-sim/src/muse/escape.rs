@@ -6,7 +6,7 @@ use nethacked_core::branch::exit_branch;
 use nethacked_data::mondata::{is_floater, passes_walls, throws_rocks, verysmall};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_i18n::{Escape, Messages};
-use nethacked_types::{BranchCoord, BranchId, Coord, Locale, Tile, TrapState, TrapType};
+use nethacked_types::{BranchCoord, BranchId, Coord, Locale, Tile, TrapType};
 
 use super::defensive::*;
 use crate::events::GameEvent;
@@ -112,9 +112,7 @@ impl SimulationWorld {
     // C: muse.c reveal_trap
     fn reveal_trap(&mut self, at: Coord, seeit: bool) {
         if seeit {
-            if let Some(t) = self.level.traps.get_mut(&at) {
-                t.state = TrapState::Revealed; // C seetrap
-            }
+            self.seetrap(at);
         }
     }
 
