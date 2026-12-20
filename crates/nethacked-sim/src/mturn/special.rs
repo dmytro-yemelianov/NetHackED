@@ -295,7 +295,9 @@ impl SimulationWorld {
 
     /// Whether `c` is in a shop.
     fn in_shop_square(&self, c: Coord) -> bool {
-        self.in_rooms(c, |r| r == nethacked_dungeon::RoomType::Shop)
+        !self
+            .in_rooms(c, nethacked_dungeon::room::rtype::SHOPBASE)
+            .is_empty()
     }
 
     /// C `mon_yells(mon, shout)`: a deaf hero sees an angry gesture, one who

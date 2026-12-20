@@ -17,6 +17,7 @@ mod minion; // demons and minions
 mod misc; // a monster's other items and its cures
 mod muse; // the items monsters use
 mod pets; // pets
+mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
 mod throw; // missiles, knockback and hurtling

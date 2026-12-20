@@ -7,7 +7,7 @@
 //! not modelled: the guardian angel of the Astral Plane, lose_guardian_angel
 //! and gain_guardian_angel (minion.c:468, 498; M5c)
 
-use nethacked_arena::ActorId;
+use nethacked_arena::ActorRecord;
 use nethacked_core::peace::A_NONE;
 
 use crate::world::SimulationWorld;
@@ -29,21 +29,21 @@ pub(crate) fn sgn(a: i8) -> i8 {
 }
 
 impl SimulationWorld {
-    /// C `mon_aligntyp(mon)`: a minion's god's alignment, else its species';
-    /// `A_NONE` stays, the rest are their sign.
-    // not modelled: a priest's shrine (EPRI shralign, M5c)
+    /// C `mon_aligntyp(mon)`: a temple priest's shrine's alignment, a
+    /// minion's god's, else its species'; `A_NONE` stays, the rest are their
+    /// sign.
     // C: priest.c mon_aligntyp
-    pub(crate) fn mon_aligntyp(&self, mon: ActorId) -> i8 {
-        let m = &self.arena.actors[mon];
-        let own = m
-            .mon
-            .emin
-            .as_ref()
-            .filter(|_| m.mon.isminion)
-            .map(|e| e.min_align);
-        let algn = own
-            .or_else(|| self.mdat(mon).map(|d| d.maligntyp))
-            .unwrap_or(0);
+    pub(crate) fn mon_aligntyp(&self, mon: &ActorRecord) -> i8 {
+        let m = &mon.mon;
+        let algn = if m.ispriest {
+            m.epri.as_ref().map(|e| e.shralign)
+        } else if m.isminion {
+            m.emin.as_ref().map(|e| e.min_align)
+        } else {
+            None
+        };
+        let species = || self.ruleset.monster_for_actor(mon).map(|d| d.maligntyp);
+        let algn = algn.or_else(species).unwrap_or(0);
         if algn == A_NONE {
             return A_NONE; // negative but differs from chaotic
         }

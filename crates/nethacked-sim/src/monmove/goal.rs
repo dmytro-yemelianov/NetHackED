@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::*;
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId as M};
-use nethacked_dungeon::RoomType;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_types::{Buc, Coord, ItemClass};
 
 use super::traps::ttyp;
@@ -165,7 +165,7 @@ impl SimulationWorld {
             minr = 1;
         }
         // in a shop it mostly does not look
-        let shop = self.in_rooms(om, |t| t == RoomType::Shop);
+        let shop = !self.in_rooms(om, SHOPBASE).is_empty();
         if !(shop && (self.rn2(25) != 0 || isshk)) {
             for c in self.squares_with_objects(om, minr) {
                 let near = om.chebyshev_distance(c);

@@ -165,7 +165,7 @@ impl SimulationWorld {
     /// "You can't pick <it> up.": what the engulfer the hero is inside
     /// wears stays on it (pickup.c:1184-1188, 1822-1825).
     // C: pickup.c pickup_object
-    pub(crate) fn worn_by_engulfer(&self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn worn_by_engulfer(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let item = &self.arena.items[obj];
         let ItemLocation::CarriedBy(mon) = item.location else {
             return false;

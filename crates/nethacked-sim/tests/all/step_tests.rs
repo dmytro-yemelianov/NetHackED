@@ -965,7 +965,9 @@ fn in_a_shop_it_seldom_looks() {
     let mut w = room();
     let orc = spawn(&mut w, M::HILL_ORC, at(10, 10));
     drop_at(&mut w, at(12, 10), K::DAGGER);
-    w.level.rooms = vec![Room::new(Rect::new(8, 8, 6, 5), RoomType::Shop)];
+    w.level.sq.clear();
+    w.level
+        .set_rooms(vec![Room::new(Rect::new(8, 8, 6, 5), RoomType::Shop)]); // C topologize
     let goes = |w: &mut SimulationWorld| {
         let tries = (0..1000).filter(|_| goal_of(w, orc, 1).0 == at(12, 10));
         tries.count()

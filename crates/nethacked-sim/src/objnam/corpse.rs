@@ -100,7 +100,7 @@ impl SimulationWorld {
     /// C `get_obj_location(obj, &x, &y, 0)`: on the floor or carried, not in
     /// a container.
     // C: zap.c get_obj_location
-    fn get_obj_location(&self, id: ItemId) -> Option<Coord> {
+    pub(crate) fn get_obj_location(&self, id: ItemId) -> Option<Coord> {
         match self.arena.items.get(id)?.location {
             ItemLocation::Floor(at) => Some(at),
             ItemLocation::CarriedBy(who) => Some(self.arena.actors.get(who)?.coord),

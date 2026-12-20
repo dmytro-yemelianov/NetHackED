@@ -128,6 +128,5 @@ fn the_new_commands_reach_their_stubs() {
     w.step_player_action(ActionAst::Chat(Direction::East));
     assert!(w.take_entered_stubs().contains(&"shk_chat"));
     w.step_player_action(ActionAst::InventoryBill);
-    let entered = w.take_entered_stubs();
-    assert!(entered.contains(&"count_unpaid") && entered.contains(&"doinvbill"));
+    assert!(w.take_entered_stubs().contains(&"doinvbill"));
 }

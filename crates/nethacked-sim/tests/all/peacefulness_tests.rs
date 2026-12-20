@@ -531,14 +531,13 @@ fn test_attacking_priest_alignment_effects() {
     let mut sim = sim_with(RaceId::Human, Alignment::Neutral, RoleId::Valkyrie, 13);
     sim.alignment_record = 8;
     let c = hero_coord(&sim).step(Direction::East).unwrap();
-    place_east(
-        &mut sim,
-        create_monster_record(
-            MonsterSpeciesId::ALIGNED_CLERIC,
-            c,
-            &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
-        ),
+    let mut priest = create_monster_record(
+        MonsterSpeciesId::ALIGNED_CLERIC,
+        c,
+        &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     );
+    priest.mon.ispriest = true; // C priestini
+    place_east(&mut sim, priest);
     sim.step_player_action(ActionAst::MeleeAttack(c));
     assert_eq!(sim.alignment_record, 3, "co-aligned priest: adjalign(-5)");
 
@@ -550,6 +549,7 @@ fn test_attacking_priest_alignment_effects() {
         &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     );
     priest.alignment = Alignment::Lawful;
+    priest.mon.ispriest = true; // C priestini
     let c = hero_coord(&sim).step(Direction::East).unwrap();
     priest.coord = c;
     place_east(&mut sim, priest);

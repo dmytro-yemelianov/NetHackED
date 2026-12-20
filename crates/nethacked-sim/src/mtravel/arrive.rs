@@ -165,7 +165,7 @@ impl SimulationWorld {
     }
 
     /// C `mtmp->nmon = fmon; fmon = mtmp`: `mon` walks first.
-    fn arrives_newest(&mut self, mon: ActorId) {
+    pub(crate) fn arrives_newest(&mut self, mon: ActorId) {
         let others = self.arena.actors.iter().filter(|(id, _)| *id != mon);
         let newest = others.map(|(_, a)| a.mon.birth).max().unwrap_or(0);
         self.arena.actors[mon].mon.birth = newest + 1;

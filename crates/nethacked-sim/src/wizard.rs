@@ -8,6 +8,8 @@ mod cuss;
 mod nasty;
 mod resurrect;
 mod strategy;
+
+pub(crate) use cuss::highc;
 mod tactics;
 
 pub(crate) use amulet::which_arti;

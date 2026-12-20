@@ -213,6 +213,9 @@ pub struct ObjView {
     /// C `Role_if(PM_SAMURAI)`; false for every role of the engine.
     // not modelled: role not in the engine (M7)
     pub samurai: bool,
+    /// C `shk_owns` or `mon_owns` for `shk_your`: "Izchak's" (or "the") for
+    /// a shop's object, "the goblin's" for a monster's; `None` for neither.
+    pub owner: Option<String>,
 }
 
 impl Default for TypeView {
@@ -281,6 +284,7 @@ impl Default for ObjView {
             override_id: false,
             cleric: false,
             samurai: false,
+            owner: None,
         }
     }
 }

@@ -11,7 +11,6 @@ use nethacked_types::Direction;
 use super::flight::{closed_door, isok, zap_pos};
 use super::Shot;
 use crate::events::GameEvent;
-use crate::peace::{is_shopkeeper, is_temple_priest};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
@@ -127,10 +126,7 @@ impl SimulationWorld {
         };
         let data = self.ruleset.monster_for_actor(&mon).cloned();
         let flag = |flag| data.as_ref().is_some_and(|d| d.has_flag(flag));
-        let (shk, priest) = (
-            is_shopkeeper(&self.ruleset, &mon),
-            is_temple_priest(&self.ruleset, &mon),
-        );
+        let (shk, priest) = (mon.mon.isshk, mon.mon.ispriest);
         // not modelled: a vault's guard (M5c)
         if !flag("greedy") && !shk && !priest && !flag("merc") {
             self.wakeup(mtmp, true, events);

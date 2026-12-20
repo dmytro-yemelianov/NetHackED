@@ -73,7 +73,8 @@ impl Obj {
     /// How many unpaid objects it is and holds. Gold is never unpaid.
     // C: invent.c count_unpaid
     pub(super) fn count_unpaid(self, w: &SimulationWorld) -> usize {
-        self.item().map_or(0, |id| count_unpaid(w, id))
+        let count = |id| usize::try_from(w.count_unpaid(&[id])).unwrap_or(0);
+        self.item().map_or(0, count)
     }
 
     /// The letter of what the hero knows of its curse: `X` for nothing. Coins
@@ -89,10 +90,4 @@ impl Obj {
             _ => 'U',
         }
     }
-}
-
-fn count_unpaid(w: &SimulationWorld, id: ItemId) -> usize {
-    let inside = w.arena.items_in_container(id).into_iter();
-    let inside: usize = inside.map(|id| count_unpaid(w, id)).sum();
-    usize::from(w.is_unpaid(id)) + inside
 }

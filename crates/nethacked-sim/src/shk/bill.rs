@@ -105,11 +105,20 @@ impl SimulationWorld {
         self.entered_stub("costly_alteration");
     }
 
-    /// C `invent.c` `count_unpaid` (card B1): a stub until its card replaces it.
+    /// C `count_unpaid(list)`: how many objects of `list`, and of what they
+    /// hold, are unpaid.
     // C: invent.c count_unpaid
-    pub fn count_unpaid(&self, _list: &[ItemId]) -> i32 {
-        self.entered_stub("count_unpaid");
-        0
+    pub fn count_unpaid(&self, list: &[ItemId]) -> i32 {
+        let mut count = 0;
+        for &obj in list {
+            if self.is_unpaid(obj) {
+                count += 1;
+            }
+            if self.has_contents(obj) {
+                count += self.count_unpaid(&self.arena.items_in_container(obj));
+            }
+        }
+        count
     }
 
     /// C `shk.c` `globby_bill_fixup` (card B1): a stub until its card replaces it.

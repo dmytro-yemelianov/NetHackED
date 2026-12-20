@@ -7,7 +7,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Skill, WornMask};
-use nethacked_dungeon::RoomType;
+use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE};
 use nethacked_types::{BranchId, Buc, Coord, DoorState, Tile, COLNO, ROWNO};
 
 use super::flags::*;
@@ -242,7 +242,8 @@ impl SimulationWorld {
                 return false;
             }
             // intelligent peacefuls avoid digging shop and temple walls
-            let special = |c| self.in_rooms(c, |t| t != RoomType::Normal);
+            let special =
+                |c| !self.in_rooms(c, TEMPLE).is_empty() || !self.in_rooms(c, SHOPBASE).is_empty();
             let m = &self.arena.actors[walk.mon];
             let polite = !mindless(mdat) && (m.is_peaceful || m.tameness > 0);
             if walk.rockok && polite && special(at) && !special(walk.from) {

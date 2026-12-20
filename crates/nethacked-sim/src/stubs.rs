@@ -82,7 +82,6 @@ pub const M5C_STUBS: &[&str] = &[
     "contained_cost",
     "costly_alteration",
     "could_move_onto_boulder",
-    "count_unpaid",
     "crawl_destination",
     "discard_damage_owned_by",
     "do_mkroom",

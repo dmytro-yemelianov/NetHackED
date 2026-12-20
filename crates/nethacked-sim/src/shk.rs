@@ -8,8 +8,11 @@ mod damage;
 mod keeper;
 mod kops;
 mod pay;
+mod query;
 mod sell;
 mod special;
+
+pub(crate) use query::{cstr, on_level};
 
 use nethacked_arena::{ActorId, DLevel};
 
