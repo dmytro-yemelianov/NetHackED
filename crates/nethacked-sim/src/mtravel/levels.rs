@@ -141,6 +141,10 @@ impl SimulationWorld {
     // (M5c)
     // C: dog.c mon_leave
     fn mon_leave(&mut self, mon: ActorId) -> u8 {
+        for obj in self.arena.items_carried_by(mon) {
+            self.picked_container(obj); // dog.c:737
+        }
+        self.set_residency(mon, true); // dog.c:744
         if self.arena.actors[mon].mon.wormno == 0 {
             return 0;
         }

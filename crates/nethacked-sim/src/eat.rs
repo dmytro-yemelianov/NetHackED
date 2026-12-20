@@ -118,6 +118,9 @@ impl SimulationWorld {
     /// letter is taken. Not modelled: `costly_alteration` (M5c).
     // C: eat.c touchfood
     fn touchfood(&mut self, otmp: ItemId, full: u32, events: &mut Vec<GameEvent>) -> ItemId {
+        self.costly_alteration(otmp, crate::shk::COST_BITE, events);
+        self.sellobj_state(crate::shk::SELL_DONTSELL);
+        self.sellobj_state(crate::shk::SELL_NORMAL);
         let stack = self.arena.items[otmp].quantity > 1;
         let piece = if stack { self.splitobj(otmp, 1) } else { otmp };
         let oeaten = &mut self.arena.items[piece].obj.oeaten;

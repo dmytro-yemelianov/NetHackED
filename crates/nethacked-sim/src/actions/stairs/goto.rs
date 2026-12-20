@@ -19,6 +19,13 @@ impl SimulationWorld {
         up_stairs: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        self.stairway_free_all();
+        self.u_on_upstairs();
+        self.u_on_dnstairs();
+        self.u_on_sstairs(0);
+        self.impact_drop(None, self.hero_coord(), 0, events);
+        let _ = self.check_special_room(true, self.hero_coord(), self.hero_coord());
+        self.fix_shop_damage(events);
         let from_depth = self.depth;
         let mydogs = self.keepdogs(false, events);
         self.update_mlstmv();

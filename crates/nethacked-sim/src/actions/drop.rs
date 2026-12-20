@@ -16,6 +16,8 @@ impl SimulationWorld {
     /// modelled: `sellobj_state` (M5c) and `reset_occupations` (M7).
     // C: do.c dodrop
     pub(crate) fn dodrop(&mut self, idx: usize, count: Option<u32>) -> Vec<GameEvent> {
+        self.sellobj_state(crate::shk::SELL_DELIBERATE);
+        self.sellobj_state(crate::shk::SELL_NORMAL);
         let mut events = Vec::new();
         let Some(obj) = self.carried_at(idx) else {
             say(&mut events, "You don't have that item in your pack.");

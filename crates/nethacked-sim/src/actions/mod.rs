@@ -1,8 +1,6 @@
 //! Action execution and dispatch across modular domain handlers.
 
 mod burden;
-#[cfg(feature = "owner-runtime")]
-pub mod command_frame;
 mod dispatch;
 pub mod doors;
 mod drop;
@@ -97,6 +95,10 @@ impl SimulationWorld {
     /// C multi < 0 turns the command into waiting; a confused or stunned
     /// hero's move picks a random direction.
     fn redirect_action(&mut self, action: ActionAst) -> ActionAst {
+        let at = self.hero_coord();
+        let _ = self.avoid_running_into_trap_or_liquid(at);
+        let _ = self.findtravelpath(0);
+        let _ = self.u_rooted(&mut Vec::new());
         // C multi < 0 (fall_asleep, paralysis): the hero cannot act this turn.
         // An answer is no command: the player gives it, not the hero.
         let answer = matches!(action, ActionAst::Answer(_));

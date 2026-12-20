@@ -114,6 +114,11 @@ impl SimulationWorld {
     // of a hero taken along (M5c)
     // C: teleport.c rloc_to_core
     fn rloc_to_core(&mut self, mon: ActorId, c: Coord, flags: u32, events: &mut Vec<GameEvent>) {
+        let _ = self.check_special_room(false, self.hero_coord(), self.hero_coord());
+        self.make_angry_shk(mon, c, events);
+        for obj in self.arena.items_carried_by(mon) {
+            let _ = self.stolen_value(obj, c, false, false, events);
+        }
         let from = self.arena.actors[mon].coord;
         let appearmsg = self.arena.actors[mon].mon.mstrategy & STRAT_APPEARMSG != 0;
         let vanishmsg = flags & RLOC_MSG != 0;

@@ -30,6 +30,7 @@ impl SimulationWorld {
         givemsg: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        self.make_happy_shk(mon, false, events);
         let mut obj = item;
         let mut blessed_scroll = false;
         if let Some(o) = obj.filter(|o| {

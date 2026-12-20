@@ -225,11 +225,10 @@ fn only_a_nymph_takes_every_corpse() {
 /// The floor around the hero is a shop.
 fn shop(w: &mut SimulationWorld) {
     let rect = nethacked_dungeon::Rect::new(8, 3, 5, 5);
-    w.level.rooms = vec![nethacked_dungeon::Room {
+    w.level.rooms = vec![nethacked_dungeon::Room::new(
         rect,
-        room_type: nethacked_dungeon::RoomType::Shop,
-        is_dark: false,
-    }];
+        nethacked_dungeon::RoomType::Shop,
+    )];
 }
 
 // C: mon.c:1852-1858

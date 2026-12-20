@@ -10,17 +10,10 @@ use nethacked_core::inventory::EncumbranceTier::{self, *};
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_sim::progress::{A_CON, A_DEX, A_STR, A_WIS};
 use nethacked_sim::world::StrExerciseOutcome;
-#[cfg(feature = "owner-runtime")]
-use nethacked_sim::{
-    owner_persistence::{OwnerBridge, OwnerBridgeConfig, PreparedNativeImport},
-    progress::HeroProgress,
-};
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
 use nethacked_types::{Locale, PolymorphForm};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
-#[cfg(feature = "owner-runtime")]
-use serde_json::Value;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -282,7 +275,7 @@ fn f_he02_07_message_iff_tier_changed_both_directions() {
 fn f_he02_09_save_load_persists_aexe_and_last_reported_tier() {
     let (mut world, load) = world();
     // Pre-existing: `SkillTree.skills` is a HashMap whose save order varies
-    // per process; cleared (as in owner_persistence_tests) so the byte-equal
+    // per process; cleared so the byte-equal
     // round trip below is deterministic.
     world.hero.skills.skills.clear();
     set_load(&mut world, load, Stressed);
@@ -299,23 +292,6 @@ fn f_he02_09_save_load_persists_aexe_and_last_reported_tier() {
     assert_eq!(loaded.to_save_json().unwrap(), json);
 
     // The owner partition transfer carries both fields with HeroProgress.
-    #[cfg(feature = "owner-runtime")]
-    {
-        let parts = PreparedNativeImport::bounded(
-            &json,
-            json.len(),
-            world.ruleset.clone(),
-            &world.ruleset_ref,
-        )
-        .unwrap()
-        .partition()
-        .unwrap();
-        let native = parts
-            .into_native(world.ruleset.clone(), &world.ruleset_ref)
-            .unwrap();
-        assert_eq!(native.progress.attr_exercise, [-37, 0, 4, -2, 0, 0]);
-        assert_eq!(native.progress.last_reported_encumbrance, Stressed);
-    }
 
     // A reloaded unchanged tier reports nothing.
     let mut reloaded = loaded;
@@ -340,113 +316,6 @@ fn f_he02_09_save_load_persists_aexe_and_last_reported_tier() {
         exercise(&mut old).1,
         vec![log("You rebalance your load.  Movement is difficult.")]
     );
-}
-
-#[cfg(feature = "owner-runtime")]
-/// Hero owner rows (objects with `player_id` and `progress`) in an
-/// owner-bridge capture. Walks the capture generically: the JSON wire after
-/// the binary header, hex-string section payloads, and byte-array owner rows,
-/// each parsed as JSON where possible. No fixed paths or header length.
-fn hero_rows(capture: &[u8]) -> Vec<Value> {
-    fn walk(value: &Value, rows: &mut Vec<Value>) {
-        match value {
-            Value::Object(map) => {
-                if map.contains_key("player_id") && map.contains_key("progress") {
-                    rows.push(value.clone());
-                }
-                map.values().for_each(|v| walk(v, rows));
-            }
-            Value::Array(items) => {
-                let bytes: Option<Vec<u8>> = items
-                    .iter()
-                    .map(|v| v.as_u64().and_then(|n| u8::try_from(n).ok()))
-                    .collect();
-                match bytes.and_then(|b| serde_json::from_slice::<Value>(&b).ok()) {
-                    Some(inner) => walk(&inner, rows),
-                    None => items.iter().for_each(|v| walk(v, rows)),
-                }
-            }
-            Value::String(s) if s.len() % 2 == 0 && s.bytes().all(|b| b.is_ascii_hexdigit()) => {
-                let bytes: Option<Vec<u8>> = (0..s.len())
-                    .step_by(2)
-                    .map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok())
-                    .collect();
-                if let Some(inner) = bytes.and_then(|b| serde_json::from_slice::<Value>(&b).ok()) {
-                    walk(&inner, rows);
-                }
-            }
-            _ => {}
-        }
-    }
-    let wire = (0..capture.len())
-        .find_map(|i| serde_json::from_slice::<Value>(&capture[i..]).ok())
-        .unwrap();
-    let mut rows = Vec::new();
-    walk(&wire, &mut rows);
-    rows
-}
-
-#[cfg(feature = "owner-runtime")]
-/// Public owner-bridge round trip: import, capture, then `reconstruct`
-/// (restore) and `export_native`, both of which decode the Hero row through
-/// the exact re-encode codec (owner_persistence/runtime.rs `decode`).
-fn owner_round_trip(world: &SimulationWorld) -> (Value, SimulationWorld) {
-    let config =
-        || OwnerBridgeConfig::new(world.ruleset.clone(), world.ruleset_ref.clone()).unwrap();
-    let json = world.to_save_json().unwrap();
-    let bridge = OwnerBridge::import_native(&json, json.len(), config()).unwrap();
-    let bytes = bridge.capture().unwrap();
-    let rows = hero_rows(&bytes);
-    assert_eq!(rows.len(), 1, "one Hero owner row");
-    let restored = OwnerBridge::reconstruct(&bytes, config()).unwrap();
-    (
-        rows[0]["progress"].clone(),
-        restored.export_native().unwrap(),
-    )
-}
-
-#[cfg(feature = "owner-runtime")]
-/// runtime.rs `encode`'s canonical form: `to_vec(to_value(state))`.
-fn canonical<T: serde::Serialize>(state: &T) -> Vec<u8> {
-    serde_json::to_vec(&serde_json::to_value(state).unwrap()).unwrap()
-}
-
-#[cfg(feature = "owner-runtime")]
-#[test]
-fn f_he02_09_owner_hero_row_keeps_pre_change_shape() {
-    let (mut world, load) = world();
-    // NATIVE-SAVE-SKILL-ORDER workaround, as in the owner-bridge tests.
-    world.hero.skills.skills.clear();
-
-    // Default state: the stored Hero row has the pre-change shape (neither
-    // new key), and restore/export decode it under the exact codec.
-    let (progress, restored) = owner_round_trip(&world);
-    let keys = progress.as_object().unwrap();
-    assert!(keys.contains_key("attr_base"));
-    assert!(!keys.contains_key("attr_exercise"));
-    assert!(!keys.contains_key("last_reported_encumbrance"));
-    assert_eq!(restored.progress, world.progress);
-    // The pre-change bytes re-encode byte-identically after a default decode.
-    let stored = serde_json::to_vec(&progress).unwrap();
-    let decoded: HeroProgress = serde_json::from_slice(&stored).unwrap();
-    assert_eq!(canonical(&decoded), stored);
-
-    // Non-default state is still persisted and round-trips.
-    set_load(&mut world, load, Strained);
-    let _ = exercise(&mut world);
-    world.progress.attr_exercise = [-50, 0, 7, 0, -1, 0];
-    let (progress, restored) = owner_round_trip(&world);
-    assert_eq!(
-        progress["attr_exercise"],
-        serde_json::json!([-50, 0, 7, 0, -1, 0])
-    );
-    assert_eq!(progress["last_reported_encumbrance"], "Strained");
-    assert_eq!(restored.progress.attr_exercise, [-50, 0, 7, 0, -1, 0]);
-    assert_eq!(restored.progress.last_reported_encumbrance, Strained);
-    assert_eq!(restored.progress, world.progress);
-    let stored = serde_json::to_vec(&progress).unwrap();
-    let decoded: HeroProgress = serde_json::from_slice(&stored).unwrap();
-    assert_eq!(canonical(&decoded), stored);
 }
 
 #[test]

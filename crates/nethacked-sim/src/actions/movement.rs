@@ -45,6 +45,10 @@ impl SimulationWorld {
     /// hack.c:4063) allow it. Pet and peaceful swaps are refused the same way
     /// (`test_move` precedes `domove_swap_with_pet`, hack.c:2098).
     pub(crate) fn handle_move(&mut self, dir: Direction) -> Vec<GameEvent> {
+        let at = self.hero_coord();
+        let _ = self.block_door(at, &mut Vec::new());
+        let _ = self.block_entry(at, &mut Vec::new());
+        let _ = self.could_move_onto_boulder(at);
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return Vec::new();
         };

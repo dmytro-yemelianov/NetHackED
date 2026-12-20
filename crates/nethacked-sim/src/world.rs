@@ -4,7 +4,7 @@ use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
-use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
+use nethacked_dungeon::DungeonLevel;
 #[cfg(test)]
 use nethacked_types::Buc;
 use nethacked_types::{Coord, ItemClass};
@@ -18,11 +18,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
 
+mod bill;
+mod hero_ctx;
 mod starting;
 
 pub(crate) use crate::billing::{bill_ledger, validate_bill_object};
 
 pub(crate) use crate::billing::validate_bill_terms;
+pub use hero_ctx::{HeroRooms, MklevGlobals, MoveContext, NhRect};
 
 /// Stored state of a dungeon level when player travels to other floors.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -41,7 +44,7 @@ pub use crate::billing::{
 pub use crate::exercise::StrExerciseOutcome;
 pub(crate) use crate::exercise::{exercise_str_abuse_parts, hero_encumbrance_parts};
 
-use crate::item_lifetime::{prepare_disposal, PreparedWholeDisposal};
+use crate::item_lifetime::prepare_disposal;
 
 fn default_ruleset() -> Arc<Ruleset> {
     Ruleset::vanilla()
@@ -94,117 +97,6 @@ impl std::fmt::Display for LoadError {
 }
 
 impl std::error::Error for LoadError {}
-
-/// Borrowed level membership shared by native loading and owner admission.
-pub(crate) struct BillingLevel<'a> {
-    pub items: &'a [(ItemId, nethacked_arena::ItemRecord)],
-    pub unpaid_items: &'a [(ItemId, u32)],
-}
-
-pub(crate) fn validate_billing_parts(
-    ruleset: &Ruleset,
-    items: &nethacked_arena::ItemStorage,
-    unpaid_items: &[(ItemId, u32)],
-    billing: &BillingState,
-    stored_levels: &[BillingLevel<'_>],
-) -> Result<(), BillError> {
-    let rs = ruleset;
-    let validate_object = |object: &nethacked_arena::ItemRecord| {
-        let def = match &object.definition {
-            Some(identity) => rs.item_for_definition(identity),
-            None => rs.item(&object.name),
-        }
-        .ok_or(BillError::InvalidDefinition)?;
-        if def.class != object.class {
-            return Err(BillError::InvalidDefinition);
-        }
-        if object.class != ItemClass::Wand || object.is_container {
-            return Err(BillError::UnsupportedBillingScope);
-        }
-        if object.quantity == 0 {
-            return Err(BillError::ZeroQuantity);
-        }
-        Ok(())
-    };
-    let mut seen = std::collections::BTreeSet::new();
-    for (id, terms) in &billing.live_terms {
-        if !seen.insert(*id) {
-            return Err(BillError::DuplicateLedger);
-        }
-        let mut owners = items.get(*id).into_iter().chain(
-            stored_levels
-                .iter()
-                .flat_map(|level| level.items)
-                .filter(|(i, _)| i == id)
-                .map(|(_, object)| object),
-        );
-        let object = owners.next().ok_or(BillError::StaleItem)?;
-        if owners.next().is_some() {
-            return Err(BillError::DuplicateLedger);
-        }
-        let mut tuples = unpaid_items
-            .iter()
-            .chain(stored_levels.iter().flat_map(|level| level.unpaid_items))
-            .filter(|(i, _)| i == id);
-        let (_, base) = tuples.next().ok_or(BillError::InvalidReceipt)?;
-        if tuples.next().is_some() {
-            return Err(BillError::DuplicateLedger);
-        }
-        // The tuple and its object must belong to the same level owner.
-        if items.contains_key(*id) {
-            if !unpaid_items.iter().any(|(i, _)| i == id) {
-                return Err(BillError::InvalidReceipt);
-            }
-        } else if !stored_levels.iter().any(|level| {
-            level.items.iter().any(|(i, _)| i == id)
-                && level.unpaid_items.iter().any(|(i, _)| i == id)
-        }) {
-            return Err(BillError::InvalidReceipt);
-        }
-        validate_object(object)?;
-        if items
-            .iter()
-            .map(|(_, object)| object)
-            .chain(
-                stored_levels
-                    .iter()
-                    .flat_map(|level| level.items.iter().map(|(_, object)| object)),
-            )
-            .any(|object| object.location == ItemLocation::InContainer(*id))
-        {
-            return Err(BillError::UnsupportedBillingScope);
-        }
-        validate_bill_terms(terms, object.quantity, *base)?;
-    }
-    for bill in &billing.consumed {
-        if !seen.insert(bill.origin)
-            || items.contains_key(bill.origin)
-            || stored_levels.iter().any(|level| {
-                level.items.iter().any(|(id, _)| *id == bill.origin)
-                    || level.unpaid_items.iter().any(|(id, _)| *id == bill.origin)
-            })
-            || unpaid_items.iter().any(|(id, _)| *id == bill.origin)
-        {
-            return Err(BillError::DuplicateLedger);
-        }
-        validate_object(&bill.object)?;
-        if bill.object.location != ItemLocation::Limbo {
-            return Err(BillError::InvalidReceipt);
-        }
-        if bill.terms.billed_quantity.is_none() && bill.terms.unit_price.is_none() {
-            if bill.terms.creditor.is_some() {
-                return Err(BillError::InvalidReceipt);
-            }
-        } else {
-            validate_bill_terms(
-                &bill.terms,
-                bill.object.quantity,
-                bill.terms.legacy_base_cost,
-            )?;
-        }
-    }
-    Ok(())
-}
 
 /// The complete, deterministic game simulation world.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -336,6 +228,15 @@ pub struct SimulationWorld {
     /// C `gi.in_mklev`: a level is being made. `birthplace()` reads it.
     #[serde(skip)]
     pub in_mklev: bool,
+    /// C `u.urooms`, `u.ushops`, `u.uinvault` and the travel goal (X1).
+    #[serde(default, skip_serializing_if = "HeroRooms::is_default")]
+    pub hero_rooms: HeroRooms,
+    /// C `context.run` and the rest of the moving context (X1).
+    #[serde(default, skip_serializing_if = "MoveContext::is_default")]
+    pub move_ctx: MoveContext,
+    /// C's globals of level making and rect.c (X1).
+    #[serde(default, skip_serializing_if = "MklevGlobals::is_default")]
+    pub mklev_globals: MklevGlobals,
     /// What the hero sees for the moment; not saved, stale by default.
     #[serde(skip)]
     pub vision: crate::sight::Vision,
@@ -439,10 +340,9 @@ impl SimulationWorld {
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Self {
-        let mut rng = ChaCha8Rng::seed_from_u64(seed);
-        let level = generate_dungeon_level(&mut rng);
+        let rng = ChaCha8Rng::seed_from_u64(seed);
+        let level = DungeonLevel::default(); // `mklev` below makes the first one
         let mut arena = EntityArena::new();
-        // The hero; her starting inventory comes from u_init_inventory below.
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
         let init_align = ruleset
@@ -450,13 +350,11 @@ impl SimulationWorld {
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
 
-        starting::spawn_starting_floor_items(&ruleset, &level, &mut arena);
-
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
             ruleset,
             ruleset_ref,
-            levels: vec![level.clone()],
+            levels: Vec::new(),
             current_branch: nethacked_types::BranchId::DungeonsOfDoom,
             stored_levels: Vec::new(),
             depth: 1,
@@ -511,6 +409,9 @@ impl SimulationWorld {
             kickedloc: None,
             startingpet_mid: 0,
             in_mklev: false,
+            hero_rooms: HeroRooms::default(),
+            move_ctx: MoveContext::default(),
+            mklev_globals: MklevGlobals::default(),
             vision: Default::default(),
             plight: Default::default(),
             attack: Default::default(),
@@ -519,7 +420,7 @@ impl SimulationWorld {
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
-        sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
+        sim.newgame_level(player_id);
         sim.fill_first_level();
         sim.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
         sim.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
@@ -529,6 +430,20 @@ impl SimulationWorld {
         sim.u_init();
         sim.recompute_hero_ac();
         sim
+    }
+
+    /// The first level (C allmain.c:807 `newgame`: `mklev`, then `u_on_upstairs`).
+    // C: allmain.c newgame
+    fn newgame_level(&mut self, player_id: ActorId) {
+        self.mklev(&mut Vec::new());
+        self.levels = vec![self.level.clone()];
+        let stairs_up = self.level.stairs_up;
+        self.arena.actors[player_id].coord = stairs_up;
+        let ruleset = self.ruleset.clone();
+        starting::spawn_starting_floor_items(&ruleset, &self.level, &mut self.arena);
+        self.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
+        self.u_on_upstairs();
+        let _ = self.check_special_room(true, self.hero_coord(), self.hero_coord());
     }
 
     /// Initialize a new deterministic simulation world with a custom character configuration.
@@ -678,17 +593,6 @@ impl SimulationWorld {
         self
     }
 
-    /// Consume hidden detached state, catch up once, then validate the result.
-    #[cfg(feature = "owner-runtime")]
-    pub(crate) fn complete_native_import(self) -> Result<Self, LoadError> {
-        let world = self.catch_up_native_import();
-        world
-            .validate_billing_snapshot()
-            .map_err(|error| LoadError::Json(format!("billing: {error:?}")))?;
-        world.validate_object_timers().map_err(LoadError::Json)?;
-        Ok(world)
-    }
-
     /// Register imported, cached and explicitly mutated records without RNG.
     pub fn register_existing_artifacts(&mut self) {
         let rules = &self.ruleset;
@@ -735,144 +639,6 @@ impl SimulationWorld {
         Self::new_with_character(seed, CharacterConfig::default())
     }
 
-    /// Retrieve the price owed for an unpaid shop item, if any: the ledger holds the base
-    /// cost (`oc_cost`), priced through C `get_cost` (`shk.c:2877`) for the current hero.
-    pub fn get_unpaid_cost(&self, id: ItemId) -> Option<u32> {
-        self.unpaid_items
-            .iter()
-            .find(|(i, _)| *i == id)
-            .map(|(_, base)| self.shop_buy_price(id, *base))
-    }
-
-    /// Check if an item is unpaid store merchandise.
-    pub fn is_unpaid(&self, id: ItemId) -> bool {
-        self.unpaid_items.iter().any(|(i, _)| *i == id)
-    }
-
-    /// Clear unpaid status after purchase.
-    pub fn remove_unpaid(&mut self, id: ItemId) {
-        let _ = self.try_remove_unpaid(id);
-    }
-
-    /// Clearing a frozen or consumed obligation requires the future settlement route.
-    pub fn try_remove_unpaid(&mut self, id: ItemId) -> Result<(), BillError> {
-        if self.billing.live_terms.iter().any(|(i, _)| *i == id)
-            || self.billing.consumed.iter().any(|bill| bill.origin == id)
-        {
-            return Err(BillError::SettlementDeferred);
-        }
-        self.unpaid_items.retain(|(i, _)| *i != id);
-        Ok(())
-    }
-
-    pub(crate) fn billing_settlement_deferred(&self) -> bool {
-        !self.billing.live_terms.is_empty() || !self.billing.consumed.is_empty()
-    }
-
-    fn unknown_bill_terms(base: u32) -> BillTerms {
-        crate::billing::unknown_bill_terms(base)
-    }
-
-    /// Read-only save preflight. Historical origins/creditors are not live lookups.
-    pub(crate) fn validate_billing_snapshot(&self) -> Result<(), BillError> {
-        let levels: Vec<_> = self
-            .stored_levels
-            .iter()
-            .map(|(_, level)| BillingLevel {
-                items: &level.items,
-                unpaid_items: &level.unpaid_items,
-            })
-            .collect();
-        validate_billing_parts(
-            &self.ruleset,
-            &self.arena.items,
-            &self.unpaid_items,
-            &self.billing,
-            &levels,
-        )
-    }
-
-    fn validate_bill_object(&self, id: ItemId) -> Result<&nethacked_arena::ItemRecord, BillError> {
-        validate_bill_object(
-            id,
-            &self.arena.items,
-            self.player_id,
-            &self.billing,
-            &self.ruleset,
-        )
-    }
-
-    fn bill_ledger(&self, id: ItemId) -> Result<(Option<u32>, Option<&BillTerms>), BillError> {
-        bill_ledger(
-            id,
-            &self.unpaid_items,
-            &self.billing,
-            self.stored_levels
-                .iter()
-                .flat_map(|(_, level)| level.unpaid_items.iter()),
-            self.stored_levels
-                .iter()
-                .any(|(_, level)| level.items.iter().any(|(i, _)| *i == id)),
-        )
-    }
-
-    fn validate_bill_terms(terms: &BillTerms, quantity: u32, base: u32) -> Result<(), BillError> {
-        validate_bill_terms(terms, quantity, base)
-    }
-
-    /// Admit prescribed source terms once. This does not calculate historical prices.
-    pub fn record_bill_terms(&mut self, id: ItemId, terms: BillTerms) -> Result<(), BillError> {
-        let object = self.validate_bill_object(id)?;
-        let (base, existing) = self.bill_ledger(id)?;
-        let base = base.ok_or(BillError::InvalidReceipt)?;
-        if existing.is_some() {
-            return Err(BillError::ReceiptAlreadyRecorded);
-        }
-        Self::validate_bill_terms(&terms, object.quantity, base)?;
-        self.billing.live_terms.push((id, terms));
-        Ok(())
-    }
-
-    fn prepare_whole_disposal(&self, id: ItemId) -> Result<PreparedWholeDisposal, BillError> {
-        let object = self.validate_bill_object(id)?;
-        let (base, receipt) = self.bill_ledger(id)?;
-        let prepared = prepare_disposal(id, object, base, receipt)?;
-        if self.owornmask(id) != WornMask::default()
-            || self.dressing().is_some_and(|d| d.item == id)
-            || self
-                .object_timers
-                .entries()
-                .iter()
-                .any(|timer| match timer.target {
-                    crate::object_timers::ObjectTimerTarget::Active(i) => i == id,
-                    crate::object_timers::ObjectTimerTarget::Cached { item, .. } => item == id,
-                })
-        {
-            return Err(BillError::LifecycleReferencesPresent);
-        }
-        Ok(prepared)
-    }
-
-    fn commit_whole_disposal(&mut self, prepared: PreparedWholeDisposal) -> WholeDisposal {
-        let origin = prepared.origin;
-        let result = if let Some(record) = prepared.into_consumed() {
-            self.billing.consumed.push(record);
-            WholeDisposal::RetainedBilled { origin }
-        } else {
-            WholeDisposal::Unbilled { origin }
-        };
-        self.arena.items.remove(origin);
-        self.unpaid_items.retain(|(i, _)| *i != origin);
-        self.billing.live_terms.retain(|(i, _)| *i != origin);
-        result
-    }
-
-    /// Native whole-carried wand fixture route; no lifecycle cleanup or activation.
-    pub fn dispose_whole_carried_item(&mut self, id: ItemId) -> Result<WholeDisposal, BillError> {
-        let prepared = self.prepare_whole_disposal(id)?;
-        Ok(self.commit_whole_disposal(prepared))
-    }
-
     /// C zap.c:2677-2679 whole-wand retirement for an explicitly surviving
     /// negative-charge wand, callable by later IN1/D1 integration.
     /// `survivor` is the effect-owned retain/clear result: `None`, an
@@ -887,6 +653,9 @@ impl SimulationWorld {
         survivor: Option<ItemId>,
         events: &mut Vec<GameEvent>,
     ) -> Result<Option<WholeDisposal>, BillError> {
+        if let Some(wand) = survivor {
+            self.check_unpaid(wand, events); // zap.c:2642
+        }
         let Some(id) = survivor else {
             return Ok(None);
         };

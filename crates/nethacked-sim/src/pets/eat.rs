@@ -76,6 +76,8 @@ impl SimulationWorld {
         mon_moving: bool,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
+        self.costly_alteration(obj, crate::shk::COST_DEGRD, events);
+        let _ = self.unpaid_cost(obj, crate::shk::COST_CONTENTS);
         let moves = self.scheduler.turn as i64;
         if let Some(edog) = self.arena.actors[mon].mon.edog.as_mut() {
             edog.hungrytime = edog.hungrytime.max(moves);

@@ -133,6 +133,9 @@ impl SimulationWorld {
     /// away (`rloc`).
     // C: mkmaze.c put_lregion_here
     fn put_lregion_here(&mut self, c: Coord, oneshot: bool) -> bool {
+        let _ = self.Is_branchlev(self.u_uz());
+        self.mkstairs(c, false, 0, false);
+        self.place_branch(None, c);
         if self.bad_location(c) {
             if !oneshot {
                 return false;
@@ -160,6 +163,7 @@ impl SimulationWorld {
     /// air do not occur in the engine).
     // C: mkmaze.c bad_location, mklev.c occupied
     fn bad_location(&self, c: Coord) -> bool {
+        let _ = self.occupied(c);
         self.level.traps.contains_key(&c) || !matches!(self.level.get_tile(c), Tile::Room)
     }
 }

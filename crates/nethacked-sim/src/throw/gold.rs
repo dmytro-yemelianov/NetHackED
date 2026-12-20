@@ -64,6 +64,7 @@ impl SimulationWorld {
     /// least value, unlike a missile's: too much gold falls at her feet.
     // C: dothrow.c throw_gold
     fn throw_gold(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) {
+        self.sellobj(obj, self.hero_coord(), events);
         self.freeinv(obj);
         if let Some(mon) = self.engulfer() {
             let into = self.engulfer_entrails(mon);
@@ -120,6 +121,7 @@ impl SimulationWorld {
     /// care for gold is angry about it.
     // C: dokick.c ghitm
     fn ghitm(&mut self, mtmp: ActorId, gold: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        self.make_happy_shk(mtmp, false, events);
         let Some(mon) = self.arena.actors.get(mtmp).cloned() else {
             return false;
         };

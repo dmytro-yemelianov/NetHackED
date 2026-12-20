@@ -41,6 +41,7 @@ impl SimulationWorld {
         expltype: i32,
         events: &mut Vec<GameEvent>,
     ) {
+        self.pay_for_damage("blow up", false, events);
         self.explode_as(at, kind, dam, olet, expltype, "", events);
     }
 

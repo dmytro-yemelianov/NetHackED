@@ -137,7 +137,7 @@ class Apply(unittest.TestCase):
 
     def test_rows_none_ends_its_section_without_a_blank_line(self):
         p = self.dir / "k0.md"
-        p.write_text("rows: none\nfindings: F1\ngaps: none\nhandoff:\n- the guards live in scripts/hooks\n")
+        p.write_text("rows: none\nfindings: none\ngaps: none\nhandoff:\n- the guards live in scripts/hooks\n")
         r = self.run_tool(str(p), "--check")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn("cannot parse", r.stdout + r.stderr)
@@ -148,6 +148,32 @@ class Apply(unittest.TestCase):
         r = self.run_tool(str(p), "--check")
         self.assertEqual(r.returncode, 1)
         self.assertIn("k1.md:2:", r.stdout + r.stderr)
+
+    def test_findings_line_sets_status(self):
+        f = self.dir / "findings.md"
+        f.write_text("| ID | Where | Problem | Kind | Status |\n|---|---|---|---|---|\n"
+                     "| F1 | a | p | port | open M5c |\n| F2 | b | q | port | open |\n| F3 | c | r | port | open |\n")
+        rep = self.dir / "K9.md"
+        rep.write_text("commits:\n- abc1234 feat: x\n- def5678 feat: y\n\nrows: none\n\nfindings: F1, F3\n")
+        r = self.run_tool(str(rep), "--findings", str(f))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        t = f.read_text()
+        self.assertIn("| F1 | a | p | port | fixed (K9, abc1234) |", t)
+        self.assertIn("| F2 | b | q | port | open |", t)
+        self.assertIn("| F3 | c | r | port | fixed (K9, abc1234) |", t)
+        self.assertEqual(self.run_tool(str(rep), "--findings", str(f), "--check").returncode, 0)
+
+    def test_findings_none_and_unknown(self):
+        f = self.dir / "findings.md"
+        f.write_text("| ID | Status |\n|---|---|\n| F1 | open |\n")
+        rep = self.dir / "K8.md"
+        rep.write_text("commits: abc1234 x\nrows: none\nfindings: none\n")
+        self.assertEqual(self.run_tool(str(rep), "--findings", str(f), "--check").returncode, 0)
+        rep.write_text("commits: abc1234 x\nrows: none\nfindings: F9\n")
+        r = self.run_tool(str(rep), "--findings", str(f))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("F9", r.stderr)
+        self.assertIn("open", f.read_text())
 
 
 if __name__ == "__main__":

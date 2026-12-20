@@ -191,6 +191,17 @@ class CallTreeTest(unittest.TestCase):
         self.r.marked_by[next(iter(self.r.ports[("a.c", "attack")]))]["sting"].add("M7")
         self.assertEqual(self.t.open_calls(), [])           # a live owner excuses it
 
+    def test_open_calls_read_the_cards_the_board_marks_done(self):
+        self.t.card_ports = {"A1": {"attack"}}
+        self.assertEqual(self.t.open_calls(done=set()), [])  # A1 not done: its calls are its work
+        self.assertEqual(len(self.t.open_calls(done={"A1"})), 1)
+        board = Path(self.tmp.name) / "status.md"
+        board.write_text("# Status\n\n**M5b — x** (v0): y\n\n| Task | Lane | Model | State | Commit | Note |\n"
+                         "|---|---|---|---|---|---|\n| X0 → X1 | sim | Sonnet | done | a | b |\n"
+                         "| A1 | sim | Opus | in flight | | done soon |\n| Q1 | fix | Opus | Done | c | |\n")
+        self.assertEqual(ct.board_done("M5b", board), {"X0", "X1", "Q1"})
+        self.assertIsNone(ct.board_done("M5c", board))      # a board of another plan: every card counts
+
     def test_part_of_makes_the_call(self):
         names = lambda: {g[1] for g, *_ in self.t.missing_calls(("a.c", "attack"))}
         self.assertIn("sting", names())  # ported, never reached
@@ -337,7 +348,7 @@ class PlanMilestone(unittest.TestCase):
         self.assertEqual(t.norm_owner("A1"), "A1")                    # a bare id: an older plan's card
         self.assertFalse(t.live("M5b card H0"))
         self.assertTrue(t.live("M6"))
-        self.assertEqual(ct.OWNER_RE.search("not modelled: x (M5b card H0)").group(1), "M5b card H0")
+        self.assertEqual(ct.marker_owner("not modelled: x (M5b card H0)"), "M5b card H0")
 
 
 

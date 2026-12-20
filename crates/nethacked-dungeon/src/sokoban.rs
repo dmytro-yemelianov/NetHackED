@@ -54,11 +54,11 @@ pub fn generate_sokoban_level(_floor: usize) -> (DungeonLevel, Vec<Coord>) {
         Coord::new_unchecked(44, 10),
     ];
 
-    level.rooms = vec![
+    level.set_rooms(vec![
         Room::new(entry_rect, RoomType::Normal),
         Room::new(puzzle_rect, RoomType::Normal),
         Room::new(prize_rect, RoomType::Normal),
-    ];
+    ]);
 
     (level, boulder_coords)
 }

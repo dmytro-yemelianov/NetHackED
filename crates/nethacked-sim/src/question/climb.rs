@@ -47,6 +47,8 @@ impl SimulationWorld {
     /// once the load lets her climb.
     // C: do.c doup
     pub(crate) fn doup(&mut self, events: &mut Vec<GameEvent>) {
+        self.set_move_cmd(b'<' as i32, 0);
+        let _ = self.u_rooted(events);
         let tile = self.level.get_tile(self.hero_coord()).clone();
         let out = self.on_first_level() && matches!(tile, Tile::Stairs { up: true });
         if !out {

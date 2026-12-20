@@ -111,6 +111,7 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        self.check_shop_obj(wobj.id, self.hero_coord(), false, events);
         let treat = self.befriend_with_obj(mon, wobj.id)
             || (defender.tameness > 0 && self.dogfood(mon, wobj.id) <= DogFood::Accfood);
         if !treat && guaranteed_hit {
@@ -129,8 +130,7 @@ impl SimulationWorld {
         false
     }
 
-    /// The missile thrown inside an engulfer vanishes into it (dothrow.c:
-    /// 2276-2299).
+    /// The missile thrown inside an engulfer vanishes into it (dothrow.c: 2276-2299).
     // C: dothrow.c thitmonst
     fn vanishes_inside(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         // this assumes that guaranteed_hit is due to swallowing
@@ -418,6 +418,9 @@ impl SimulationWorld {
         shot: &Shot,
         events: &mut Vec<GameEvent>,
     ) {
+        if self.arena.actors[mon].mon.epri.is_some() {
+            self.ghod_hitsu(mon, events); // uhitm.c:830
+        }
         // hittxt: thitmonst says the missile's line
         let (damage, _) = self.hmon_hitmon(Some(wobj), target, Hmon::Thrown, 0, events);
         let lethal = match self.arena.actors.get_mut(mon) {

@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use nethacked_arena::ActorId;
 use nethacked_data::MonsterSpeciesId as M;
-use nethacked_dungeon::{Room, RoomType};
+use nethacked_dungeon::Room;
 use nethacked_types::{Coord, Tile};
 
 use crate::events::GameEvent;
@@ -40,14 +40,8 @@ impl SimulationWorld {
     // not modelled: the web of a giant spider (mklev.c:976-978, M6)
     // C: mklev.c fill_ordinary_room
     pub(crate) fn fill_rooms_with_monsters(&mut self, events: &mut Vec<GameEvent>) {
-        let rooms = self.level.rooms.clone();
-        for room in rooms.iter().filter(|r| r.room_type == RoomType::Normal) {
-            if !self.hero_has_amulet() && self.rn2(3) != 0 {
-                continue;
-            }
-            if let Some(at) = self.somexyspace(room) {
-                self.makemon(None, Some(at), MmFlags::NOGRP, events);
-            }
+        for croom in 0..self.level.rooms.len() {
+            self.fill_ordinary_room(croom, true, events);
         }
     }
 
@@ -55,7 +49,7 @@ impl SimulationWorld {
     /// trap, stairs or other furniture; `None` after 101 bad ones.
     // not modelled: rooms that are not rectangles, and rooms in rooms (M6)
     // C: mkroom.c somexyspace, somexy
-    fn somexyspace(&mut self, room: &Room) -> Option<Coord> {
+    pub(crate) fn somexyspace(&mut self, room: &Room) -> Option<Coord> {
         let (lx, hx) = (room.x1 + 1, room.x2 - 1);
         let (ly, hy) = (room.y1 + 1, room.y2 - 1);
         for _ in 0..=100 {
@@ -84,6 +78,7 @@ impl SimulationWorld {
         mmflags: MmFlags,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
+        let _ = self.mk_roamer(0, 0, at, false, events); // sp_lev.c:1984
         let rules = Arc::clone(&self.ruleset);
         let stairs = [self.level.stairs_up, self.level.stairs_down];
         let free = self.level.is_passable(at) && !stairs.contains(&at);
@@ -117,6 +112,7 @@ impl SimulationWorld {
         let shk = self.create_monster(species, at, MmFlags::ESHK, events)?;
         let m = &mut self.arena.actors[shk];
         (m.mon.isshk, m.is_peaceful, m.mon.msleeping) = (true, true, false);
+        m.mon.eshk = Some(nethacked_arena::Eshk::neweshk(m.mon.m_id)); // C: shknam.c neweshk
         self.set_malign(shk);
         Some(shk)
     }
@@ -133,6 +129,7 @@ impl SimulationWorld {
         let priest = self.create_monster(species, at, MmFlags::EPRI, events)?;
         let m = &mut self.arena.actors[priest];
         (m.mon.ispriest, m.is_peaceful, m.mon.msleeping) = (true, true, false);
+        m.mon.epri = Some(nethacked_arena::Epri::newepri(m.mon.m_id)); // C: priest.c newepri
         self.set_malign(priest);
         Some(priest)
     }

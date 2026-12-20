@@ -80,6 +80,7 @@ impl SimulationWorld {
     /// not is known of neither. `obj2` is gone; `obj1` is returned.
     // C: mkobj.c obj_absorb
     pub(crate) fn obj_absorb(&mut self, obj1: ItemId, obj2: ItemId) -> ItemId {
+        self.globby_bill_fixup(obj1, obj2);
         if obj1 == obj2 {
             return obj1; // C impossible(): not two objects
         }

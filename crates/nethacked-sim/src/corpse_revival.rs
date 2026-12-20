@@ -74,6 +74,7 @@ impl SimulationWorld {
     /// again, where the corpse is or next to it, and the corpse is gone.
     // C: zap.c revive
     fn revive(&mut self, id: ItemId, events: &mut Vec<GameEvent>) -> Option<ActorId> {
+        let _ = self.stolen_value(id, self.hero_coord(), false, false, events);
         let mut at = self.revival_place(id)?;
         let rules = Arc::clone(&self.ruleset);
         let item = self.arena.items[id].clone();

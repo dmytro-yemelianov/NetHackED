@@ -37,7 +37,7 @@ The kernel implements `capture_pipeline` / `invoke_pipeline` /
 identities, bounded `retain_owner` / `release_owner`, and
 `managed_attach` / `managed_detach` / `managed_unload`. The concrete semantics,
 error boundaries, limits and compatibility distinction are documented in the
-[kernel README](../../crates/nethacked-kernel/README.md#m4a-retained-execution-and-lifecycle).
+kernel README (`nethacked-kernel`, removed by M5c D0, F192; in git before 35e793e3).
 Capture conservatively retains every declared dependency of every module in
 all resolved chains, including permission-only readonly resource participants.
 Cycles refuse; a slot with no active grant at capture retains code but cannot

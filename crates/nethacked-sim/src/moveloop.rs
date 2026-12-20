@@ -77,6 +77,7 @@ impl SimulationWorld {
     /// turn `rnd(30)`.
     // C: allmain.c moveloop_preamble
     pub(crate) fn moveloop_preamble(&mut self) {
+        self.fix_shop_damage(&mut Vec::new());
         self.reset_justpicked();
         self.moveloop.seer_turn = u64::from(self.rnd(30));
     }
@@ -104,13 +105,14 @@ impl SimulationWorld {
         if self.warning() {
             self.warnreveal(events);
         }
-        // not modelled: set_uasmon for were_changes (M7), mkot_trap_warn,
-        // dosounds and do_storms (M5c, M6)
+        // not modelled: set_uasmon for were_changes (M7), mkot_trap_warn and do_storms (M6)
+        self.dosounds(events); // allmain.c:352
         self.gethungry(events);
         if self.ending.game.is_some() {
             return;
         }
         events.extend(self.exerchk());
+        self.invault(events); // allmain.c:357
         if self.hero_has_amulet() {
             self.amulet(events); // allmain.c:358
         }

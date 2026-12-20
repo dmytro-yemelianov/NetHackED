@@ -9,13 +9,13 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
 | Damage types (AD_*) | 47 | 36 | 76% |
-| Objects: wands | 25 | 13 | 52% |
+| Objects: wands | 25 | 12 | 48% |
 | Objects: potions | 26 | 9 | 34% |
-| Objects: scrolls | 23 | 2 | 8% |
+| Objects: scrolls | 23 | 1 | 4% |
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
-| Objects: tools | 50 | 11 | 22% |
+| Objects: tools | 50 | 7 | 14% |
 
 ## Attack types (AT_*)
 
@@ -108,7 +108,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `WAN_SPEED_MONSTER` | wand of speed monster | ✅ |
 | `WAN_UNDEAD_TURNING` | wand of undead turning | ❌ |
 | `WAN_POLYMORPH` | wand of polymorph | ✅ |
-| `WAN_CANCELLATION` | wand of cancellation | ✅ |
+| `WAN_CANCELLATION` | wand of cancellation | ❌ |
 | `WAN_TELEPORTATION` | wand of teleportation | ✅ |
 | `WAN_OPENING` | wand of opening | ❌ |
 | `WAN_LOCKING` | wand of locking | ❌ |
@@ -160,7 +160,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SCR_DESTROY_ARMOR` | scroll of destroy armor | ❌ |
 | `SCR_CONFUSE_MONSTER` | scroll of confuse monster | ❌ |
 | `SCR_SCARE_MONSTER` | scroll of scare monster | ❌ |
-| `SCR_REMOVE_CURSE` | scroll of remove curse | ✅ |
+| `SCR_REMOVE_CURSE` | scroll of remove curse | ❌ |
 | `SCR_ENCHANT_WEAPON` | scroll of enchant weapon | ❌ |
 | `SCR_CREATE_MONSTER` | scroll of create monster | ❌ |
 | `SCR_TAMING` | scroll of taming | ❌ |
@@ -290,15 +290,15 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SACK` | sack | ❌ |
 | `OILSKIN_SACK` | oilskin sack | ❌ |
 | `BAG_OF_HOLDING` | bag of holding | ✅ |
-| `BAG_OF_TRICKS` | bag of tricks | ✅ |
+| `BAG_OF_TRICKS` | bag of tricks | ❌ |
 | `SKELETON_KEY` | skeleton key | ❌ |
 | `LOCK_PICK` | lock pick | ❌ |
 | `CREDIT_CARD` | credit card | ❌ |
 | `TALLOW_CANDLE` | tallow candle | ❌ |
 | `WAX_CANDLE` | wax candle | ✅ |
 | `BRASS_LANTERN` | brass lantern | ❌ |
-| `OIL_LAMP` | oil lamp | ✅ |
-| `MAGIC_LAMP` | magic lamp | ✅ |
+| `OIL_LAMP` | oil lamp | ❌ |
+| `MAGIC_LAMP` | magic lamp | ❌ |
 | `EXPENSIVE_CAMERA` | expensive camera | ❌ |
 | `MIRROR` | mirror | ❌ |
 | `CRYSTAL_BALL` | crystal ball | ❌ |
@@ -331,6 +331,6 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `DRUM_OF_EARTHQUAKE` | drum of earthquake | ❌ |
 | `PICK_AXE` | pick-axe | ❌ |
 | `GRAPPLING_HOOK` | grappling hook | ❌ |
-| `UNICORN_HORN` | unicorn horn | ✅ |
+| `UNICORN_HORN` | unicorn horn | ❌ |
 | `CANDELABRUM_OF_INVOCATION` | Candelabrum of Invocation | ✅ |
 | `BELL_OF_OPENING` | Bell of Opening | ✅ |

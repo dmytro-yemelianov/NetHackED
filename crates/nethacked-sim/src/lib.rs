@@ -41,6 +41,7 @@ pub mod mhitm_ad;
 mod mhitu;
 mod minion;
 mod missile;
+mod mklev;
 mod mkobj;
 pub mod mon_types;
 pub mod monmove;
@@ -61,29 +62,34 @@ mod objnam;
 pub mod occupation;
 #[cfg(feature = "oracle")]
 pub mod oracle;
-#[cfg(feature = "owner-runtime")]
-pub mod owner_persistence;
 mod pager;
 pub mod peace;
 mod pets;
 mod pickup;
 mod placement;
 mod pline;
+mod priest;
 pub mod progress;
 pub mod props;
 pub mod question;
 mod ray;
 mod rng;
+mod run;
 mod seduce;
+mod shk;
+mod shknam;
 pub mod sight;
 mod skills;
+mod sounds;
 mod steal;
 mod stubs;
 mod throw;
 mod touch;
+mod travel;
 pub mod turns;
 mod u_init;
 mod uhitm;
+mod vault;
 mod weapon;
 mod wear;
 mod were;
@@ -116,7 +122,7 @@ pub use worn::{Worn, ALL_WORN};
 
 // Re-exports from related crates for convenient downstream consumption
 pub use nethacked_core::nutrition::hunger_of_nutrition;
-pub use nethacked_core::{ActionAst, GoldUse, HungerState, SpellKind};
+pub use nethacked_core::{ActionAst, GoldUse, HungerState, RunMode, SpellKind};
 pub use nethacked_data::ruleset::{Ruleset, RulesetRef};
 pub use nethacked_data::{
     CharacterConfig, Gender, ItemKindId, MonsterSpeciesId, RaceId, RoleId, WornMask,
@@ -125,11 +131,4 @@ pub use nethacked_types::{
     Alignment, Buc, Coord, Direction, DoorState, Intrinsics, ItemClass, Tile, COLNO, ROWNO,
 };
 
-mod passive_afflictions;
-
-#[cfg(feature = "owner-runtime")]
-mod passive_metabolism;
 mod passive_regeneration;
-
-#[cfg(feature = "owner-runtime")]
-pub(crate) mod passive_dressing;

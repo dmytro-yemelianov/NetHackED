@@ -211,7 +211,7 @@ impl SimulationWorld {
                 false => String::new(),
             };
             let room = BUFSZ - 1 - mark.len() - code.len();
-            let name = disco_append_typename(&self.disco_typename(idx), room);
+            let name = self.disco_priced_typename(idx, room);
             rows.push(SortedLine {
                 key: (code + &name).to_lowercase(),
                 line: DiscoLine::Row {
@@ -274,6 +274,16 @@ fn disco_output(mut rows: Vec<SortedLine>, order: char) -> Vec<DiscoLine> {
 
 /// `typename` cut to `room` characters: the hero's name for the type goes
 /// short, not the look in parentheses behind it.
+// C: o_init.c disco_append_typename
+impl SimulationWorld {
+    /// The line's name of the type `idx`, cut to `room` and with its price quote (o_init.c:720).
+    pub(crate) fn disco_priced_typename(&self, idx: ObjIdx, room: usize) -> String {
+        let mut name = disco_append_typename(&self.disco_typename(idx), room);
+        self.append_price_quote(&mut name, 0);
+        name
+    }
+}
+
 // C: o_init.c disco_append_typename
 pub(crate) fn disco_append_typename(typename: &str, room: usize) -> String {
     // not modelled: append_price_quote, the prices shopkeepers named (M5c)

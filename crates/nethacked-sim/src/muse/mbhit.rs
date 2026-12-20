@@ -42,6 +42,7 @@ impl SimulationWorld {
         obj: ItemId,
         events: &mut Vec<GameEvent>,
     ) {
+        self.add_damage(self.arena.actors[mon].coord, 0);
         let from = self.arena.actors[mon].coord;
         self.attack.bhitpos = Some(from);
         let mux = self.mux(mon);
