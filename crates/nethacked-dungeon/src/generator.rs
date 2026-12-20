@@ -115,7 +115,7 @@ pub fn generate_dungeon_level<R: Rng>(rng: &mut R) -> DungeonLevel {
         };
         classified_rooms.push(Room::new(rect, room_type));
     }
-    level.rooms = classified_rooms;
+    level.set_rooms(classified_rooms);
 
     level
 }

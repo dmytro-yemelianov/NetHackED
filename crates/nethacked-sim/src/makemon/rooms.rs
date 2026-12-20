@@ -55,7 +55,7 @@ impl SimulationWorld {
     /// trap, stairs or other furniture; `None` after 101 bad ones.
     // not modelled: rooms that are not rectangles, and rooms in rooms (M6)
     // C: mkroom.c somexyspace, somexy
-    fn somexyspace(&mut self, room: &Room) -> Option<Coord> {
+    pub(crate) fn somexyspace(&mut self, room: &Room) -> Option<Coord> {
         let (lx, hx) = (room.x1 + 1, room.x2 - 1);
         let (ly, hy) = (room.y1 + 1, room.y2 - 1);
         for _ in 0..=100 {
@@ -117,6 +117,7 @@ impl SimulationWorld {
         let shk = self.create_monster(species, at, MmFlags::ESHK, events)?;
         let m = &mut self.arena.actors[shk];
         (m.mon.isshk, m.is_peaceful, m.mon.msleeping) = (true, true, false);
+        m.mon.eshk = Some(nethacked_arena::Eshk::neweshk(m.mon.m_id)); // C: shknam.c neweshk
         self.set_malign(shk);
         Some(shk)
     }
@@ -133,6 +134,7 @@ impl SimulationWorld {
         let priest = self.create_monster(species, at, MmFlags::EPRI, events)?;
         let m = &mut self.arena.actors[priest];
         (m.mon.ispriest, m.is_peaceful, m.mon.msleeping) = (true, true, false);
+        m.mon.epri = Some(nethacked_arena::Epri::newepri(m.mon.m_id)); // C: priest.c newepri
         self.set_malign(priest);
         Some(priest)
     }

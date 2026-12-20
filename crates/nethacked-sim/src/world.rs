@@ -4,7 +4,7 @@ use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
-use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
+use nethacked_dungeon::DungeonLevel;
 #[cfg(test)]
 use nethacked_types::Buc;
 use nethacked_types::{Coord, ItemClass};
@@ -19,11 +19,13 @@ use serde::{Deserialize, Serialize};
 use crate::events::GameEvent;
 
 mod bill;
+mod hero_ctx;
 mod starting;
 
 pub(crate) use crate::billing::{bill_ledger, validate_bill_object};
 
 pub(crate) use crate::billing::validate_bill_terms;
+pub use hero_ctx::{HeroRooms, MklevGlobals, MoveContext, NhRect};
 
 /// Stored state of a dungeon level when player travels to other floors.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -226,6 +228,15 @@ pub struct SimulationWorld {
     /// C `gi.in_mklev`: a level is being made. `birthplace()` reads it.
     #[serde(skip)]
     pub in_mklev: bool,
+    /// C `u.urooms`, `u.ushops`, `u.uinvault` and the travel goal (X1).
+    #[serde(default, skip_serializing_if = "HeroRooms::is_default")]
+    pub hero_rooms: HeroRooms,
+    /// C `context.run` and the rest of the moving context (X1).
+    #[serde(default, skip_serializing_if = "MoveContext::is_default")]
+    pub move_ctx: MoveContext,
+    /// C's globals of level making and rect.c (X1).
+    #[serde(default, skip_serializing_if = "MklevGlobals::is_default")]
+    pub mklev_globals: MklevGlobals,
     /// What the hero sees for the moment; not saved, stale by default.
     #[serde(skip)]
     pub vision: crate::sight::Vision,
@@ -329,10 +340,9 @@ impl SimulationWorld {
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Self {
-        let mut rng = ChaCha8Rng::seed_from_u64(seed);
-        let level = generate_dungeon_level(&mut rng);
+        let rng = ChaCha8Rng::seed_from_u64(seed);
+        let level = DungeonLevel::default(); // `mklev` below makes the first one
         let mut arena = EntityArena::new();
-        // The hero; her starting inventory comes from u_init_inventory below.
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
         let init_align = ruleset
@@ -340,13 +350,11 @@ impl SimulationWorld {
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
 
-        starting::spawn_starting_floor_items(&ruleset, &level, &mut arena);
-
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
             ruleset,
             ruleset_ref,
-            levels: vec![level.clone()],
+            levels: Vec::new(),
             current_branch: nethacked_types::BranchId::DungeonsOfDoom,
             stored_levels: Vec::new(),
             depth: 1,
@@ -401,6 +409,9 @@ impl SimulationWorld {
             kickedloc: None,
             startingpet_mid: 0,
             in_mklev: false,
+            hero_rooms: HeroRooms::default(),
+            move_ctx: MoveContext::default(),
+            mklev_globals: MklevGlobals::default(),
             vision: Default::default(),
             plight: Default::default(),
             attack: Default::default(),
@@ -409,7 +420,7 @@ impl SimulationWorld {
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
-        sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
+        sim.newgame_level(player_id);
         sim.fill_first_level();
         sim.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
         sim.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
@@ -419,6 +430,18 @@ impl SimulationWorld {
         sim.u_init();
         sim.recompute_hero_ac();
         sim
+    }
+
+    /// The first level (C allmain.c:807 `newgame`: `mklev`, then `u_on_upstairs`).
+    // C: allmain.c newgame
+    fn newgame_level(&mut self, player_id: ActorId) {
+        self.mklev(&mut Vec::new());
+        self.levels = vec![self.level.clone()];
+        let stairs_up = self.level.stairs_up;
+        self.arena.actors[player_id].coord = stairs_up;
+        let ruleset = self.ruleset.clone();
+        starting::spawn_starting_floor_items(&ruleset, &self.level, &mut self.arena);
+        self.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
     }
 
     /// Initialize a new deterministic simulation world with a custom character configuration.

@@ -82,6 +82,16 @@ pub struct ObjState {
     /// loses it when it leaves the monster's pack.
     #[serde(skip_serializing_if = "is_zero")]
     pub owornmask: u32,
+    /// C `unpaid` (obj.h:93): the hero holds it and it is on a shopkeeper's bill.
+    pub unpaid: bool,
+    /// C `no_charge` (obj.h:98): the shopkeeper does not charge for it.
+    pub no_charge: bool,
+    /// C `OMID` (oextra `omid`): the `m_id` of the monster a corpse or statue was.
+    pub omid: Option<u32>,
+    /// C `OMONST` (oextra `omonst`): the monster a corpse, statue or figurine saved.
+    pub omonst: Option<Box<crate::ActorRecord>>,
+    /// C `OMAILCMD` (oextra `omailcmd`): the command a scroll of mail runs.
+    pub omailcmd: Option<String>,
 }
 
 fn is_zero(value: &u32) -> bool {
@@ -89,6 +99,62 @@ fn is_zero(value: &u32) -> bool {
 }
 
 impl ObjState {
+    // C: mkobj.c newoextra (an object with no extension: every part `None`)
+    pub fn newoextra() -> Self {
+        Self::default()
+    }
+
+    // C: mkobj.c init_oextra
+    pub fn init_oextra(&mut self) {
+        self.oname = None;
+        self.omonst = None;
+        self.omid = None;
+        self.omailcmd = None;
+    }
+
+    // C: mkobj.c copy_oextra (the name, the monster, the id and the mail command)
+    pub fn copy_oextra(&mut self, src: &ObjState) {
+        self.oname = src.oname.clone();
+        self.omonst = src.omonst.clone();
+        self.omid = src.omid;
+        self.omailcmd = src.omailcmd.clone();
+    }
+
+    // C: do_name.c new_oname
+    pub fn new_oname(&mut self, name: &str) {
+        self.oname = Some(name.to_string());
+    }
+
+    // C: do_name.c free_oname
+    pub fn free_oname(&mut self) {
+        self.oname = None;
+    }
+
+    // C: mkobj.c newomid
+    pub fn newomid(&mut self, m_id: u32) {
+        self.omid = Some(m_id);
+    }
+
+    // C: mkobj.c free_omid
+    pub fn free_omid(&mut self) {
+        self.omid = None;
+    }
+
+    // C: mkobj.c newomonst
+    pub fn newomonst(&mut self, mon: crate::ActorRecord) {
+        self.omonst = Some(Box::new(mon));
+    }
+
+    // C: mkobj.c new_omailcmd
+    pub fn new_omailcmd(&mut self, cmd: &str) {
+        self.omailcmd = Some(cmd.to_string());
+    }
+
+    // C: mkobj.c free_omailcmd
+    pub fn free_omailcmd(&mut self) {
+        self.omailcmd = None;
+    }
+
     /// Whether this is the staged state (the wire omits it).
     pub fn is_default(&self) -> bool {
         *self == Self::default()
@@ -120,6 +186,11 @@ impl Default for ObjState {
             oname: None,
             corpsenm: None,
             owornmask: 0,
+            unpaid: false,
+            no_charge: false,
+            omid: None,
+            omonst: None,
+            omailcmd: None,
         }
     }
 }

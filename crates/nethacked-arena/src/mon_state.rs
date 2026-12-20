@@ -9,6 +9,10 @@
 //! monster is one more than the highest of the level ([`spawn_newest`]), so
 //! no counter is saved.
 
+#[path = "mon_ext.rs"]
+mod mon_ext;
+pub use mon_ext::*; // the shopkeeper's, priest's and guard's extensions
+
 use nethacked_types::{ActorId, ItemId, MResist};
 use serde::{Deserialize, Serialize};
 
@@ -200,6 +204,12 @@ pub struct MonState {
     pub wormno: u8,
     /// C `EMIN`: a minion's extension.
     pub emin: Option<Emin>,
+    /// C `ESHK`: a shopkeeper's extension (`MmFlags::ESHK` and `neweshk` set it).
+    pub eshk: Option<Box<Eshk>>,
+    /// C `EPRI`: a temple priest's extension.
+    pub epri: Option<Epri>,
+    /// C `EGD`: a vault guard's extension.
+    pub egd: Option<Box<Egd>>,
 }
 
 impl Default for MonState {
@@ -258,11 +268,64 @@ impl Default for MonState {
             edog: None,
             wormno: 0,
             emin: None,
+            eshk: None,
+            epri: None,
+            egd: None,
         }
     }
 }
 
 impl MonState {
+    // C: makemon.c newmextra (no extension is held: every `Option` is `None`)
+    pub fn newmextra() -> Self {
+        Self::default()
+    }
+
+    // C: makemon.c init_mextra
+    pub fn init_mextra(&mut self) {
+        self.mgivenname = None;
+        self.egd = None;
+        self.epri = None;
+        self.eshk = None;
+        self.emin = None;
+        self.edog = None;
+        self.mcorpsenm = None; // NON_PM
+    }
+
+    // C: mon.c copy_mextra (the name, then egd, epri, eshk, emin, edog and mcorpsenm)
+    pub fn copy_mextra(&mut self, src: &MonState) {
+        self.mgivenname = src.mgivenname.clone();
+        self.egd = src.egd.clone();
+        self.epri = src.epri.clone();
+        self.eshk = src.eshk.clone();
+        self.emin = src.emin.clone();
+        self.edog = src.edog.clone();
+        self.mcorpsenm = src.mcorpsenm;
+    }
+
+    // C: makemon.c newmcorpsenm
+    pub fn newmcorpsenm(&mut self) {
+        self.mcorpsenm = None; // NON_PM
+    }
+
+    // C: shknam.c free_eshk
+    pub fn free_eshk(&mut self) {
+        self.eshk = None;
+    }
+
+    // C: priest.c free_epri
+    pub fn free_epri(&mut self) {
+        self.epri = None;
+    }
+
+    // C: vault.c free_egd
+    pub fn free_egd(&mut self) {
+        self.egd = None;
+    }
+
+    // C: mon.c dealloc_monst (the extension goes with the value)
+    pub fn dealloc_monst(self) {}
+
     /// Whether this is the default state (the wire omits it).
     pub fn is_default(&self) -> bool {
         *self == Self::default()

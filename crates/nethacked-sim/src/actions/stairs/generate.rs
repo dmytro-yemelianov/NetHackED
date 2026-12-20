@@ -4,8 +4,8 @@
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_dungeon::DungeonLevel;
 use nethacked_dungeon::{
-    generate_dungeon_level, generate_gehennom_maze_level, generate_moloch_sanctum_level,
-    generate_sokoban_level, generate_valley_of_the_dead,
+    generate_gehennom_maze_level, generate_moloch_sanctum_level, generate_sokoban_level,
+    generate_valley_of_the_dead,
 };
 use nethacked_types::{BranchId, Coord, Tile};
 
@@ -309,9 +309,8 @@ impl SimulationWorld {
         place: Birthplace,
         events: &mut Vec<GameEvent>,
     ) {
-        let mut new_level = generate_dungeon_level(&mut self.rng);
-        place_branch_stairs(&mut new_level, branch, depth);
-        self.level = new_level;
+        self.mklev(events); // C: do.c goto_level (mklev.c mklev)
+        place_branch_stairs(&mut self.level, branch, depth);
 
         self.fill_rooms_with_monsters(events);
 

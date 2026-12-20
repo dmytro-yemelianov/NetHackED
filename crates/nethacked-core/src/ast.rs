@@ -51,6 +51,29 @@ pub enum GoldUse {
     Flip,
 }
 
+/// How the hero runs: C's `context.run` (context.h:146) set by `rhack` (cmd.c:1397, `do_rush`
+/// :1599, `do_run` :1615). Travel (`context.run == 8`) is [`ActionAst::Travel`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum RunMode {
+    /// `H` and the other shifted movement keys (`context.run == 1`).
+    Shift,
+    /// `#rush` (`context.run == 2`).
+    Rush,
+    /// `#run` (`context.run == 3`).
+    Run,
+}
+
+impl RunMode {
+    /// C's `context.run` value.
+    pub fn context_run(self) -> u8 {
+        match self {
+            Self::Shift => 1,
+            Self::Rush => 2,
+            Self::Run => 3,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ActionAst {
     Move(Direction),
@@ -99,6 +122,16 @@ pub enum ActionAst {
     Wait,
     Pray,
     Pay,
+    /// `#chat` in a direction (C `dochat`, talk.c).
+    Chat(Direction),
+    /// Run in a direction (C `rhack` with `context.run`).
+    Run(Direction, RunMode),
+    /// `_`: travel to a square (C `dotravel`, cmd.c:5366).
+    Travel(Coord),
+    /// `^_`: travel to the square last chosen (C `dotravel` with `iflags.travelcc`).
+    Retravel,
+    /// `I` then `u`: list the items that are on a shopkeeper's bill (C `dotypeinv`).
+    InventoryBill,
     Sacrifice(usize),
     Ascend,
     Descend,

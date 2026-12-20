@@ -59,7 +59,7 @@ pub fn generate_valley_of_the_dead<R: Rng>(rng: &mut R) -> DungeonLevel {
         }
     }
 
-    level.rooms = rooms;
+    level.set_rooms(rooms);
     level.is_dark = true;
     level
 }
@@ -138,7 +138,7 @@ pub fn generate_gehennom_maze_level<R: Rng>(
         }
     }
 
-    level.rooms = rooms;
+    level.set_rooms(rooms);
     level.is_dark = true;
     (level, vibrating_square)
 }
@@ -216,12 +216,12 @@ pub fn generate_moloch_sanctum_level<R: Rng>(_rng: &mut R) -> (DungeonLevel, Coo
     level.stairs_down = altar_coord;
 
     let sanctum_rect = Rect::new(s_x, s_y, s_w, s_h);
-    level.rooms = vec![Room::new(
+    level.set_rooms(vec![Room::new(
         sanctum_rect,
         RoomType::Temple {
             alignment: Alignment::Chaotic,
         },
-    )];
+    )]);
     level.is_dark = true;
 
     (level, entrance_spawn)

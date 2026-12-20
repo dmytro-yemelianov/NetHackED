@@ -166,6 +166,12 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         A::Gold(GoldUse::Ready { count: None }),
         A::Gold(GoldUse::Read),
         A::Gold(GoldUse::Flip),
+        // card X1
+        A::Chat(D::North),
+        A::Run(D::East, nethacked_core::RunMode::Run),
+        A::Travel(at),
+        A::Retravel,
+        A::InventoryBill,
     ]
 }
 
@@ -232,6 +238,11 @@ fn variant(action: &A) -> usize {
         A::Adjust { .. } => 56,
         A::Answer(_) => 57,
         A::Gold(_) => 58,
+        A::Chat(_) => 59,
+        A::Run(..) => 60,
+        A::Travel(_) => 61,
+        A::Retravel => 62,
+        A::InventoryBill => 63,
     }
 }
 
