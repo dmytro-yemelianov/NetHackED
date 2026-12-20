@@ -227,7 +227,7 @@ class M4Tests(Base):
         text = cc.render(m)
         self.assertIn("the M4 plans", text)
         self.assertIn("M4 X0, X1, X2 and X3", text)
-        self.assertIn("`grammar`, `hit`, `ident`", text)
+        self.assertIn("`grammar`, `hero`, `hit`, `ident`", text)
         self.assertNotIn("M2 and M3", text)
 
 

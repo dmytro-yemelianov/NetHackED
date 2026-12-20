@@ -90,7 +90,7 @@ fn every_use_misc_of_the_trace_agrees() {
 /// `ActorRecord.movement` is unsigned: a monster that has moved this turn and
 /// loses its next one (`movement -= NORMAL_SPEED`, muse.c muse_unslime) is
 /// below 0 in C and at 0 in the engine.
-// gap of S7: C's movement is an int
+// F179 (M5c card Q3): C's movement is an int
 pub(crate) fn unsigned_movement(d: &oracle::Diff) -> bool {
     let below = d.text.split_once(" movement: C -");
     d.kind == DiffKind::Mon && below.is_some_and(|(_, rest)| rest.ends_with(", Rust 0"))

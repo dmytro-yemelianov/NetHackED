@@ -391,7 +391,7 @@ fn a_timer_only_the_engine_has_is_reported_in_a_trace_of_o7s_kind() {
     let older = oracle::Loader::new(&oracle::load("altar-drop"));
     assert!(
         timers(&o7),
-        "hit-phys is of O7's kind: the engine's timer is not C's"
+        "hit-phys records the timers: the engine's timer is not C's"
     );
     assert!(!timers(&older), "an older trace is not compared");
     assert!(timers(&o7), "and the first is compared as before");

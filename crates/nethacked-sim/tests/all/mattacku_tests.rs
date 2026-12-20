@@ -58,7 +58,7 @@ pub(crate) fn hitmu_alone_gap(name: &str, d: &CallDiff) -> Option<&'static str> 
     if name == "hit-sgld" && all(&|t| t.starts_with("mon ") || t.starts_with("hero ")) {
         // steal.c stealgold: the hero's coins stay 100 (C 5), the thief's
         // keep o_id 50 (C 56), the next ident is 55 (C 57)
-        return Some("stealgold's coins and their o_id (G1)");
+        return Some("stealgold's coins and their o_id (F197, M5c card Q3)");
     }
     None
 }

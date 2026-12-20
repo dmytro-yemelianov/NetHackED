@@ -446,3 +446,19 @@ From `scripts/plan/pipeline_metrics.py` over this session's agents, at list pric
 - **A gate review row cost 2.98 dollars**, against 3.79 at gate 1: one finder per card or pair, not per two or three cards. Each of the six finders still peaked at 215 to 217 thousand tokens, the ceiling.
 - **8 of the 12 rows are of four kinds a script finds:** a `not modelled` marker that names no owner or a stale one (GR11-2, -3), a replay filter that excuses differences and names no owner (GR11-5 to -7), a line C says through `You_hear` said without it (GR11-8, -9), a field the kit writes that no replay compares (GR11-4). 240 of the repo's `not modelled` and `not ported` markers name no owner (197 in plain comments, K2's count; a first grep that counted any text line gave 405). Card K2 makes the four kinds checks of the lane check, so a porter meets them in its lane, for cents, and the review's finders spend their window on the other kind: GR11-1, -10, -11, -12, read against C.
 - **The merges after K1.** K1's merge: 2 files both sides changed. A1's merge (2a01f652): no conflict. No file recurs in more than half of the 10 merges since gate 1, where 9 of wave 1's and wave 2's 10 port merges shared the goldens and two module lists.
+
+## The M5c spec and plan (2026-12-20)
+
+From `scripts/plan/pipeline_metrics.py --since 2026-12-20T08:48` over this session, at list prices: the spec, the plan, its review and the fixes, 08:48 to 10:45 UTC. `--since` now cuts a transcript at that time; before, it dropped the orchestrator's row, whose session began a day earlier.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| The orchestrator | 1 | 26.11 | 309 | 118 minutes, 71 active; 6 compactions, 7 full rewrites (4.38); cache writes 10.29 of the 26.11 |
+| Review of the plan, Opus: four finders, four refuters (`wf_6329c2fc-f11`) | 8 | 26.20 | 538 | 47 findings, 34 confirmed, 13 partly, none refuted: 0.56 dollars a finding; the finders 17.62, the refuters 8.58 |
+| The plan and spec fixes, Sonnet (`worker`) | 1 | 2.36 | 92 | 19 decisions applied in 28 minutes |
+| Together | 10 | 54.68 | 939 | M5b's spec, plan and review took 83 minutes |
+
+- **16 of the 47 findings were of two kinds the call graph answers:** a call into another lane that no card's line named or no stub stood for (10), and a call into a function of a later milestone that draws, where the card's trace parts from C (6). `call_tree.py --seams` now writes the lines, the stub table and the done ports' calls, `--seams-check` fails while the plan disagrees with them, and `docs/workflow.md` runs it before the review. The next plan review's finders need not look for them.
+- **Writing the seams from the graph found what the hand had not:** markers naming M6 at `block_door`, `crawl_destination`, `sellobj` and `subfrombill` outranked the cards whose Ports lines name them, so the tool took the four for M6's. A card's Ports line now owns a function before any older marker. X1's hand-written table of the done ports' calls had 8 rows; the graph has 81 callees.
+- **The orchestrator's cost is its context, not its output:** a mean of 158 thousand tokens a request and six compactions in two hours; writes were 39% of its dollars, output 24%. Plan prose went to a Sonnet worker at 2.36 dollars; wave 0 starts from a fresh session.
+- **Making M5c's plan the latest exposed stale owners in tests:** four markers named M5b's cards (`G1`, `O7`, `S7`) or M5c with no card, and `check-exception-owners` failed. They were given live owners (F108, F179, the new F197 on Q3); a check that runs against the newest plan should run when a plan is added, not first at its gate.

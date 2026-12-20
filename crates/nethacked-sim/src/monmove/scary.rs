@@ -71,8 +71,8 @@ impl SimulationWorld {
     // C: monmove.c onscary
     fn elbereth_guards(&self, c: Coord, m: &ActorRecord) -> bool {
         // sengr_at is strict here: the whole text, in any letter case
-        // not modelled: a headstone (M5c), and an engraving not finished yet
-        // (engr_time)
+        // not modelled: a headstone (make_grave, M7; mkgrave, M6), and an
+        // engraving not finished yet (engr_time, M7)
         let written =
             (self.level.get_engraving(c)).is_some_and(|e| e.text.eq_ignore_ascii_case("Elbereth"));
         // not modelled: ep->guardobjects, the Elbereth that guards what lies
