@@ -180,6 +180,37 @@ fn a_floating_eye_freezes_the_hero_who_sees_it() {
         said(&events, "You are frozen by the floating eye's gaze!"),
         "{events:?}"
     );
+    // uhitm.c:6045 dynamic_multi_reason(mon, "frozen", TRUE)
+    let why = Some("frozen by a floating eye's gaze");
+    assert_eq!(w.multi_reason(), why);
+}
+
+/// C uhitm.c:6050-6063: a gelatinous cube's passive freezes the hero and
+/// names itself the reason.
+#[test]
+fn a_gelatinous_cube_freezes_the_hero_and_is_her_reason() {
+    let mut w = lit_room();
+    let cube = spawn(&mut w, M::GELATINOUS_CUBE, east());
+    let mut events = Vec::new();
+    for _ in 0..40 {
+        w.passive(
+            cube,
+            None,
+            true,
+            true,
+            AttackType::Weapon,
+            false,
+            &mut events,
+        );
+        if w.hero.afflictions.transient.helpless > 0 {
+            break;
+        }
+    }
+    assert!(
+        said(&events, "You are frozen by the gelatinous cube!"),
+        "{events:?}"
+    );
+    assert_eq!(w.multi_reason(), Some("frozen by a gelatinous cube"));
 }
 
 /// C uhitm.c:5891-5911: a cockatrice hit barehanded turns the hero to

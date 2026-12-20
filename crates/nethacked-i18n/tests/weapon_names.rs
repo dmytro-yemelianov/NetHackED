@@ -76,9 +76,10 @@ fn your_or_the_by_who_has_it() {
     assert_eq!(drops(daggers, false), want);
     // zap.c bhit: the rock in flight is nobody's
     let rock = &ObjView::plain("rock", 1);
-    let skips = |blind| Messages::rock_skips(rock, FLYING, false, blind, En);
-    assert_eq!(skips(false), "The rock skips.");
-    assert_eq!(skips(true), "You hear the rock skip.");
+    let skips = |blind, dreams| Messages::rock_skips(rock, FLYING, false, blind, dreams, En);
+    assert_eq!(skips(false, false), "The rock skips.");
+    assert_eq!(skips(true, false), "You hear the rock skip.");
+    assert_eq!(skips(true, true), "You dream that you hear the rock skip.");
     let over = Messages::rock_passes_over(rock, FLYING, "the eel", En);
     assert_eq!(over, "The rock passes over the eel.");
 }
@@ -95,7 +96,7 @@ fn a_ukrainian_name_takes_no_article_and_no_english_verb() {
         Messages::not_suitable_weapon(dagger, CARRIED, true, Uk),
         Messages::resists_held_second(dagger, CARRIED, Uk),
         Messages::uswapwep_drops(dagger, CARRIED, true, false, Uk),
-        Messages::rock_skips(dagger, FLYING, true, false, Uk),
+        Messages::rock_skips(dagger, FLYING, true, false, false, Uk),
     ];
     for line in lines {
         let english = line.contains(|c: char| c.is_ascii_alphabetic());

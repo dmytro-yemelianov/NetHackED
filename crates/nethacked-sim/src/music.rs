@@ -80,7 +80,8 @@ impl SimulationWorld {
             let view = self.monster_view(mon);
             say(events, &Messages::ready_for_battle(&view, self.locale));
         } else if !self.deaf() {
-            let line = Messages::you_hear_battle_gear(self.unconscious(), self.locale);
+            // a Norep of a literal "You hear" (music.c:183): no dream form
+            let line = Messages::you_hear_battle_gear(false, self.locale);
             self.norep(events, &line);
         }
     }

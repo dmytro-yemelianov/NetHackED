@@ -10,6 +10,7 @@ use nethacked_types::DamageType;
 
 use super::is_undirected_spell;
 use crate::events::GameEvent;
+use crate::helpless::MultiReason;
 use crate::monmove::lined::{M_SEEN_ELEC, M_SEEN_FIRE, M_SEEN_MAGR, M_SEEN_REFL};
 use crate::world::{say, SimulationWorld};
 
@@ -423,9 +424,9 @@ impl SimulationWorld {
             self.monstunseesu(M_SEEN_MAGR);
             dmg
         };
-        // C nomovemsg 0, You_can_move_again; not modelled: multi_reason
-        // "paralyzed by a monster", no MultiReason for it
+        // C nomovemsg 0, You_can_move_again
         self.nomul_wake(dmg as u32, true);
+        self.moveloop.multi_reason = Some(MultiReason::ParalyzedByAMonster);
         dmg
     }
 

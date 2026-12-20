@@ -163,9 +163,12 @@ const DIRS: [Direction; 8] = [
 // three back restores the old value.
 // M5b L1: all four move with known_hitum's `rn2(25)` flight of a target
 // that lives (uhitm.c:625); taking the draw out restores the old values.
+// M5b S9: seed 2 moves with the passive freeze's multi_reason (uhitm.c:104
+// dynamic_multi_reason): a frozen hero is unresponsive to a thief (steal.c:133,
+// :517); `unresponsive` blind to "frozen" restores the old value.
 const EXPECTED_RUNS: [u64; 4] = [
     2_277_982_168_748_533_919,
-    9_146_967_956_035_643_476,
+    12_220_190_169_191_552_284,
     15_232_215_801_991_083_432,
     2_594_575_054_083_547_304,
 ];

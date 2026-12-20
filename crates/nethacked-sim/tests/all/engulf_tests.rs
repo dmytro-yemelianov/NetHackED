@@ -20,7 +20,7 @@ use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld};
 use nethacked_types::{Attack, AttackType, Coord, DamageType};
 
 use c_attack::{c_at, call_attack};
-use walk::{at, grant, room, spawn, HERO};
+use walk::{at, give, grant, room, spawn, HERO};
 
 fn lines(events: &[GameEvent]) -> Vec<String> {
     events
@@ -87,16 +87,12 @@ pub(crate) fn known_gap(d: &CallDiff) -> Option<&'static str> {
     let any = |s: &str| texts.iter().any(|t| t.contains(s));
     if any("OK, so you don't die.") {
         // the traces are played in wizard mode, whose done() asks "Die?"
-        return Some("wizard mode's `Die?` answered no (end.c done)");
-    }
-    if any("exercise attrib.c") || any("C made 1 draws Rust did not") {
-        // C end.c:1083 makeknown -> discover_object's exercise(A_WIS), and
-        // end.c:746-748 savelife's expels: end.rs use_up_lifesaver, savelife
-        return Some("the amulet of life saving's makeknown and savelife's expels");
+        return Some("the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)");
     }
     if texts == ["hero uswldtim"] {
-        // end.c:1092 adjattrib(A_CON, -1): the trace records no Con
-        return Some("the Con the life saving took, which the trace does not record");
+        // end.c:1093 adjattrib(A_CON, -1), and gulpmu's uswldtim reads
+        // ACURR(A_CON) (mhitu.c:1385): the replay keeps the Con it began with
+        return Some("the Con the life saving took, which the kit does not write (oraclestate.h orc_hero_text writes no Con)");
     }
     if any("catches light!") || texts.iter().all(|t| t.starts_with("hero pack[")) {
         return Some("ignite_items, the lamp a fiery gaze lights (M7), and its timer");
@@ -311,6 +307,90 @@ fn a_purple_worm_digests_the_hero_when_the_time_runs_out() {
         "{events:?}"
     );
     assert!(w.ending.game.is_some(), "she is digested");
+}
+
+/// The hero wears an amulet of life saving.
+fn wear_lifesaver(w: &mut SimulationWorld) {
+    let amulet = give(w, w.player_id, K::AMULET_OF_LIFE_SAVING);
+    w.setworn(Some(amulet), nethacked_sim::WornMask::W_AMUL);
+    assert!(w.lifesaved());
+}
+
+/// C end.c:746-748 savelife: a swallowed hero whose amulet saves her is
+/// expelled at once, whatever time the engulfer had left (u.uswldtim), so
+/// gulpmu's end finds her out (mhitu.c:1564, "life-saving has already
+/// expelled swallowed hero").
+#[test]
+fn a_life_saved_hero_is_expelled_from_her_engulfer() {
+    let mut w = lit_room();
+    let worm = spawn(&mut w, M::PURPLE_WORM, east());
+    let mattk = attack(AttackType::Engulf, DamageType::Digest, 1, 10);
+    swallowed_by(&mut w, worm, &mattk);
+    wear_lifesaver(&mut w);
+    w.plight.uswldtim = 5;
+    let events = w.end_game(
+        nethacked_sim::EndHow::Died,
+        nethacked_sim::Killer::an("purple worm"),
+    );
+    let l = lines(&events);
+    assert_eq!(
+        l[l.len() - 2..],
+        ["The medallion crumbles to dust!", "You get regurgitated!"],
+        "{l:?}"
+    );
+    assert!(w.ending.game.is_none());
+    assert!(!w.plight.uswallow && w.plight.ustuck.is_none());
+    assert_ne!(w.arena.actors[worm].coord, w.hero_coord());
+    assert_eq!(w.multi_reason(), Some("attempting to cheat Death"));
+}
+
+/// C end.c:749-754 savelife: a held hero whose amulet saves her is let go,
+/// "%s releases you.", and the holder waits before it grabs again (mon.c
+/// unstuck).
+#[test]
+fn a_life_saved_hero_is_released_by_her_holder() {
+    let mut w = lit_room();
+    let owlbear = spawn(&mut w, M::OWLBEAR, east());
+    w.set_ustuck(Some(owlbear));
+    wear_lifesaver(&mut w);
+    let events = w.end_game(
+        nethacked_sim::EndHow::Died,
+        nethacked_sim::Killer::an("owlbear"),
+    );
+    let l = lines(&events);
+    assert_eq!(
+        l.last().map(String::as_str),
+        Some("The owlbear releases you."),
+        "{l:?}"
+    );
+    assert!(w.ending.game.is_none());
+    assert!(w.plight.ustuck.is_none());
+    assert!((1..=2).contains(&w.arena.actors[owlbear].mspec_used));
+}
+
+/// C end.c:724-742 savelife: a sickness with one turn left is cured (one
+/// with more is not), a lava trap is let go and HUnchanging is cleared.
+#[test]
+fn life_saving_cures_a_last_turn_sickness_and_lets_go_of_lava() {
+    for (left, cured) in [(1, true), (2, false)] {
+        let mut w = lit_room();
+        let mut events = Vec::new();
+        w.make_sick(left, None, false, 2, &mut events); // C SICK_NONVOMITABLE
+        w.plight.utrap = 3;
+        w.plight.utraptype = nethacked_sim::sight::UTrapType::Lava;
+        w.hero_props.get_mut(Prop::Unchanging).intrinsic = 7;
+        wear_lifesaver(&mut w);
+        w.end_game(
+            nethacked_sim::EndHow::Died,
+            nethacked_sim::Killer::an("illness"),
+        );
+        assert!(w.ending.game.is_none());
+        let sick = w.hero_props.get(Prop::Sick).intrinsic;
+        assert_eq!(sick == 0 && w.plight.usick_type == 0, cured, "{left}");
+        assert_eq!(w.plight.utrap, 0);
+        assert_eq!(w.plight.utraptype, nethacked_sim::sight::UTrapType::None);
+        assert_eq!(w.hero_props.get(Prop::Unchanging).intrinsic, 0);
+    }
 }
 
 /// C monmove.c:1649-1654: an engulfer that moves carries the hero inside.

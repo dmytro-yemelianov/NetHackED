@@ -9,18 +9,18 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 734 | 460 |
+| all | 5081 | 1664 | 734 | 462 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 142 | 91 |
+| combat | 251 | 169 | 142 | 92 |
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 53 | 28 |
 | items | 1303 | 541 | 259 | 144 |
 | levelgen | 572 | 125 | 9 | 5 |
-| monsters | 462 | 184 | 155 | 126 |
+| monsters | 462 | 184 | 155 | 127 |
 | world | 648 | 322 | 86 | 46 |
 
 ## By file
@@ -92,7 +92,7 @@ Referenced is not the same as ported exactly.
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
 | mthrowu.c | combat | 28 | 16 | 15 | 8 |
-| muse.c | monsters | 44 | 25 | 25 | 20 |
+| muse.c | monsters | 44 | 25 | 25 | 21 |
 | music.c | items | 14 | 9 | 1 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 33 | 0 | 0 | 0 |
@@ -142,7 +142,7 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 14 | 5 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
-| uhitm.c | combat | 102 | 80 | 58 | 36 |
+| uhitm.c | combat | 102 | 80 | 58 | 37 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 0 | 0 |
 | version.c | interface | 18 | 2 | 0 | 0 |

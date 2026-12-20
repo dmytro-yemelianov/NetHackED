@@ -21,10 +21,14 @@ use nethacked_types::{Alignment, Locale, PolymorphForm};
 
 use crate::elements_tests::{carry, draw, lines};
 
-/// The engine's gold is a purse, not an object in the pack (invent/purse.rs):
-/// the coins `money2mon` hands over are a new object with the next ident,
-/// where C's `splitobj` splits the hero's stack (`nextoid` skips an ident of
-/// another price) and leaves it lighter. The trace's pack holds that stack.
+/// The engine's gold is a purse, not an object in the pack (invent/purse.rs;
+/// the purse as an object is M7's): it has no `o_id` and no `dknown`, so the
+/// coins `money2mon` hands over take the next ident where C's `splitobj`
+/// takes `nextoid` (mkobj.c:536-551), whose `oid_price_adjustment` (shk.c:2864)
+/// skips ident 64 for gold not yet seen (demon-bribe.trace:70, the gold is
+/// `o_id` 63 with no `dknown`). The trace's stack in the loaded pack, the
+/// trace's `pack[0]`, is not the purse the engine pays from, so C's is lighter.
+/// Only these differences pass, and they are not counted as agreed.
 fn purse(d: &CallDiff) -> bool {
     let coins = |text: &str| -> Vec<(i64, i64)> {
         let list: Vec<serde_json::Value> = serde_json::from_str(text).unwrap_or_default();
@@ -38,29 +42,33 @@ fn purse(d: &CallDiff) -> bool {
         let (c, rust) = packs.split_once(", Rust ")?;
         Some(coins(c) == coins(rust))
     };
+    let split = ["hero ident", "hero pack[0].owt", "hero pack[0].quan"];
     d.diffs.iter().all(|x| match x.kind {
-        DiffKind::Hero => x.text.contains("hero ident") || x.text.contains("hero pack[0]"),
+        // the purse's o_id and dknown (M7)
+        DiffKind::Hero => split.contains(&x.text.as_str()),
+        // the coins' o_id (M7)
         DiffKind::Mon => same_coins(&x.text) == Some(true),
         _ => false,
     })
 }
 
-/// `replay_calls` of `func` in each trace: every call agrees with C, whole
-/// (but for the purse).
+/// `replay_calls` of `func` in each trace: the calls that agree with C, and
+/// those that differ only by the purse.
 fn replays(
     traces: &[&str],
     func: &str,
     run: impl Fn(&mut SimulationWorld, &oracle::CallArgs, &Trace) -> CallOutcome,
-) -> usize {
-    let mut agreed = 0;
+) -> (usize, usize) {
+    let (mut agreed, mut by_purse) = (0, 0);
     for name in traces {
         let t = oracle::load(name);
         let r = replay_calls(&t, func, |w, a| run(w, a, &t));
         assert!(r.differed.iter().all(purse), "{name}: {}", r.summary());
         assert!(r.entered.is_empty(), "{name}: {:?}", r.entered.keys());
-        agreed += r.agreed + r.differed.len();
+        agreed += r.agreed;
+        by_purse += r.differed.len();
     }
-    agreed
+    (agreed, by_purse)
 }
 
 #[test]
@@ -71,7 +79,7 @@ fn every_doseduce_of_steal_seduce_agrees_with_c() {
         assert!(!w.monster_asks(), "C asked no question in this trace");
         CallOutcome::new(CallRet::Int(i64::from(ret)), events)
     });
-    assert_eq!(agreed, 3);
+    assert_eq!(agreed, (3, 0));
 }
 
 #[test]
@@ -81,7 +89,7 @@ fn every_msummon_of_demon_summon_and_demon_bribe_agrees_with_c() {
         let ret = w.msummon(a.mon, &mut events);
         CallOutcome::new(CallRet::Int(i64::from(ret)), events)
     });
-    assert_eq!(agreed, 21);
+    assert_eq!(agreed, (21, 0));
 }
 
 /// The line C was given at the first `getlin` of the trace.
@@ -106,7 +114,8 @@ fn every_demon_talk_of_demon_bribe_agrees_with_c() {
         }
         CallOutcome::new(CallRet::Int(ret), events)
     });
-    assert_eq!(agreed, 1);
+    // the one bribe's gold (M7)
+    assert_eq!(agreed, (0, 1));
 }
 
 #[test]
@@ -124,7 +133,7 @@ fn every_summonmu_of_demon_summon_and_demon_succubus_agrees_with_c() {
             CallOutcome::new(CallRet::Void, events)
         },
     );
-    assert_eq!(agreed, 252 + 59);
+    assert_eq!(agreed, (252 + 59, 0));
 }
 
 /// C's draws, in order.

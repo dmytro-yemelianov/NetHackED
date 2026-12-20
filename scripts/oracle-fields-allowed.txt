@@ -2,7 +2,3 @@
 #   <hero|mon> | <key> | <reason>  # <owner>
 # The comment is required. An entry that no longer matches fails the check, so a field that is compared
 # or skipped with an owner is deleted from here.
-hero | multi | compare_hero's loop skips it on a stale reason: with it compared no replay differs  # S9 (GR11-4)
-hero | multi_reason | no compare reads it; the kit writes it on every hero line since F2  # S9 (GR11-4)
-hero | mon_moving | compare_hero's loop skips it with no note  # S9 (found by K2, skipped with multi)
-hero | alignabuse | skipped with the readers named (peace_minded, adj_erinys) and no owner  # S9 (found by K2)

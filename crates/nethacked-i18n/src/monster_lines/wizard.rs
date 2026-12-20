@@ -9,7 +9,7 @@ use nethacked_types::Locale;
 
 use crate::grammar::s_suffix;
 use crate::monnam::{mon_nam, monnam_cap, y_monnam_cap, MonsterView};
-use crate::{capitalize_first, Messages};
+use crate::{capitalize_first, Messages, Sense};
 
 impl Messages {
     /// C `amulet` (wizard.c:98): a sleeping Wizard woke, not next to her.
@@ -212,10 +212,12 @@ impl Messages {
     }
 
     /// C `pudding_merge_message` (mkobj.c:3847): out of her sight.
-    pub fn faint_sloshing(locale: Locale) -> &'static str {
+    /// `dreams` is C `Unaware`, the dream form of `You_hear`.
+    pub fn faint_sloshing(dreams: bool, locale: Locale) -> String {
+        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
         match locale {
-            Locale::En => "You hear a faint sloshing sound.",
-            Locale::Uk => "Ви чуєте тихе хлюпання.",
+            Locale::En => format!("{you} a faint sloshing sound."),
+            Locale::Uk => format!("{you} тихе хлюпання."),
         }
     }
 }

@@ -1889,7 +1889,7 @@ fn on_actor_killed(
                 // C mon.c:3706
                 h.alignment_record = nethacked_core::adjalign(h.alignment_record, -15, lim);
                 events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::distant_thunder(sess.locale).into(),
+                    text: nethacked_i18n::Messages::distant_thunder(false, sess.locale),
                 });
             } else if defender.is_peaceful {
                 // C mon.c:3722

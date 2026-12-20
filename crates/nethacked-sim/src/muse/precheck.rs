@@ -144,15 +144,11 @@ impl SimulationWorld {
                 events,
                 &Messages::zaps_and_explodes(&view, &wand, self.locale),
             );
-        } else {
+        } else if self.you_hear().is_some() {
             // not modelled: Soundeffect (M8)
             let near = self.heard_nearby(mon);
-            let line = Messages::you_hear_muse(
-                MuseSound::ZapExplosion,
-                near,
-                self.unconscious(),
-                self.locale,
-            );
+            let line =
+                Messages::you_hear_muse(MuseSound::ZapExplosion, near, self.unaware(), self.locale);
             say(events, &line);
         }
         self.m_useup(mon, obj, events);
@@ -198,10 +194,12 @@ impl SimulationWorld {
         }
         if !self.canseemon(&self.arena.actors[mon]) {
             // not modelled: Soundeffect (M8)
-            let near = self.heard_nearby(mon);
-            let line =
-                Messages::you_hear_muse(MuseSound::Zap, near, self.unconscious(), self.locale);
-            say(events, &line);
+            if self.you_hear().is_some() {
+                let near = self.heard_nearby(mon);
+                let line =
+                    Messages::you_hear_muse(MuseSound::Zap, near, self.unaware(), self.locale);
+                say(events, &line);
+            }
             self.unknow_object(obj); // hero loses info when unseen obj is used
         } else if self_zap {
             let view = self.monster_view(mon);
@@ -231,10 +229,12 @@ impl SimulationWorld {
     ) {
         if !self.canseemon(&self.arena.actors[mon]) {
             // not modelled: Soundeffect (M8)
-            let near = self.heard_nearby(mon);
-            let line =
-                Messages::you_hear_muse(MuseSound::Horn, near, self.unconscious(), self.locale);
-            say(events, &line);
+            if self.you_hear().is_some() {
+                let near = self.heard_nearby(mon);
+                let line =
+                    Messages::you_hear_muse(MuseSound::Horn, near, self.unaware(), self.locale);
+                say(events, &line);
+            }
             self.unknow_object(obj); // hero loses info when unseen obj is used
         } else {
             self.observe_object(obj);
@@ -279,7 +279,7 @@ impl SimulationWorld {
         } else {
             let who = self.reader_heard(mon);
             let confused = self.arena.actors[mon].mon.mconf;
-            let dreams = self.unconscious();
+            let dreams = self.unaware(); // You_hear's dream form
             let line = Messages::you_hear_reading(&who, &onambuf, confused, dreams, self.locale);
             say(events, &line);
         }
@@ -329,7 +329,7 @@ impl SimulationWorld {
             let potion = self.singular_observe(obj, &objnam::doname);
             say(events, &Messages::mon_drinks(&view, &potion, self.locale));
         } else if !self.deaf() {
-            let line = Messages::you_hear_chugging(self.unconscious(), self.locale);
+            let line = Messages::you_hear_chugging(self.unaware(), self.locale);
             say(events, &line);
         }
     }

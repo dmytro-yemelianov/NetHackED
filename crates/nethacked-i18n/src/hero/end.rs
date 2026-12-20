@@ -147,6 +147,16 @@ impl Messages {
             BreathType::Disintegration => "blast of disintegration",
         }
     }
+
+    /// C `savelife` (end.c:753): the monster that held the life-saved hero
+    /// lets her go.
+    pub fn savelife_releases_you(mon: &crate::monnam::MonsterView, locale: Locale) -> String {
+        let who = crate::monnam::monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} releases you."),
+            Locale::Uk => format!("{who} відпускає вас."),
+        }
+    }
 }
 
 /// C `deaths[]` (end.c) with their Ukrainian names.

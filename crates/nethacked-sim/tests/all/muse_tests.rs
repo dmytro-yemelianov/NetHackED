@@ -1466,3 +1466,43 @@ fn a_cursed_scroll_of_earth_spares_the_hero_and_the_zapper() {
     // two squares away: not on the hero, nor on the walls of x 13
     assert_eq!(earth_drops(12, Buc::Uncursed), (6, 0));
 }
+
+// C: muse.c:990, :1019 enexto, teleport.c:196-203: the created monster is
+// placed by a pass that avoids a scroll of scare monster, then a plain one.
+// A random one is placed as the hero's own species, whom no scroll scares
+// (teleport.c:298): the wand's crocodile of a pool and the confused
+// scroll's acid blobs are the cases that tell.
+#[test]
+fn a_created_monster_is_not_placed_on_scare_monster() {
+    for (kind, how) in [
+        (K::WAN_CREATE_MONSTER, WAN_CREATE_MONSTER),
+        (K::SCR_CREATE_MONSTER, SCR_CREATE_MONSTER),
+    ] {
+        let mut w = hero();
+        let orc = orc(&mut w);
+        let obj = give(&mut w, orc, kind, Buc::Uncursed, 4);
+        let at = w.arena.actors[orc].coord;
+        match kind == K::WAN_CREATE_MONSTER {
+            true => w.level.set_tile(at, Tile::Pool { frozen: false }),
+            false => w.arena.actors[orc].mon.mconf = true,
+        }
+        // every room square next to the orc (the room is x 8-12, y 3-7)
+        let scary = [(11, 4), (11, 5), (11, 6), (12, 4), (12, 6)];
+        for (x, y) in scary {
+            let c = ItemLocation::Floor(Coord::new_unchecked(x, y));
+            new_object(&mut w, K::SCR_SCARE_MONSTER, c, Buc::Uncursed, 0);
+        }
+        let before: Vec<ActorId> = w.arena.actors.iter().map(|(id, _)| id).collect();
+        let (ret, _) = use_it(&mut w, orc, how, Some(obj));
+        assert_eq!(ret, 2);
+        let made: Vec<(usize, usize)> = (w.arena.actors.iter())
+            .filter(|(id, a)| !before.contains(id) && !a.is_dead)
+            .map(|(_, a)| (a.coord.x, a.coord.y))
+            .collect();
+        assert!(!made.is_empty());
+        assert!(
+            made.iter().all(|c| !scary.contains(c)),
+            "{kind:?}: {made:?}"
+        );
+    }
+}

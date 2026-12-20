@@ -10,11 +10,12 @@ use serde_json::{json, Value};
 
 use super::loader::mon_by_id;
 use super::state::Fields;
+use crate::helpless::{DynamicReason, MultiReason};
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
 
 /// The keys of a `hero` line held here (applied, written, compared).
-pub(super) const HELD: [&str; 20] = [
+pub(super) const HELD: [&str; 21] = [
     "props",
     "align",
     "role",
@@ -35,6 +36,7 @@ pub(super) const HELD: [&str; 20] = [
     "debug_mongen",
     "in_mklev",
     "verbose",
+    "multi_reason",
 ];
 
 /// C's roles: (`urole.mnum`, name, the engine's id when it has one).
@@ -230,7 +232,44 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
     );
     f.insert("in_mklev".into(), i64::from(w.in_mklev).into());
     f.insert("verbose".into(), 1.into());
+    // C keeps gm.multi_reason until nomul(0) or unmul clears it, past the
+    // end of the helplessness when nomul(0) set none (steal.c:550)
+    let why = w
+        .moveloop
+        .multi_reason
+        .as_ref()
+        .map_or("", MultiReason::text);
+    f.insert("multi_reason".into(), why.into());
     f
+}
+
+/// C `gm.multi_reason` from its text: one the engine names, or a
+/// `dynamic_multi_reason` (the line has no `m_id`: the engine's own stays
+/// while its text is the same).
+fn apply_multi_reason(w: &mut SimulationWorld, text: &str) {
+    use MultiReason as R;
+    let ours = w.moveloop.multi_reason.as_ref().map(MultiReason::text);
+    if text.is_empty() || ours == Some(text) {
+        w.moveloop.multi_reason = w.moveloop.multi_reason.take().filter(|_| !text.is_empty());
+        return;
+    }
+    let named = [
+        R::CheatDeath,
+        R::ToyedWithByFate,
+        R::FaintedFromHunger,
+        R::Sleeping,
+        R::Fumbling,
+        R::DressingUp,
+        R::Disrobing,
+        R::ReadingABook,
+        R::TakingOffClothes,
+        R::ParalyzedByAMonster,
+        R::FrozenByAPotion,
+        R::FrozenByATrap,
+    ];
+    let text = text.to_string();
+    let why = named.into_iter().find(|r| r.text() == text);
+    w.moveloop.multi_reason = Some(why.unwrap_or(R::Dynamic(DynamicReason { m_id: 0, text })));
 }
 
 /// Sets the properties from `props=[[prop, extrinsic, blocked, intrinsic]...]`:
@@ -326,6 +365,9 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     if let Some(v) = int("usleep") {
         w.moveloop.usleep = v != 0;
     }
+    if let Some(text) = f.get("multi_reason").and_then(Value::as_str) {
+        apply_multi_reason(w, text);
+    }
     if let Some(v) = int("debug_mongen") {
         w.moveloop.debug_mongen = v != 0;
     }
@@ -351,7 +393,16 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
 /// The names of the held fields that differ; `want` is the merged line.
 pub(super) fn compare_held(got: &Fields, want: &Fields) -> Vec<String> {
     let mut out = Vec::new();
-    for key in HELD.iter().filter(|k| **k != "props" && **k != "verbose") {
+    let text = |f: &Fields| {
+        f.get("multi_reason")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+    };
+    if want.contains_key("multi_reason") && text(got) != text(want) {
+        out.push("multi_reason".to_string());
+    }
+    let plain = |k: &&&str| !["props", "verbose", "multi_reason"].contains(*k);
+    for key in HELD.iter().filter(plain) {
         let Some(w) = want.get(*key).and_then(Value::as_i64) else {
             continue;
         };
