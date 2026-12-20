@@ -1,6 +1,6 @@
 # Status
 
-**M5c — Shops, temples and vaults** (v0.10.0): spec and plan reviewed, the owner's calls agreed (2026-12-20); wave 0 runs: K0 and D0 merged, O1, X1, X2 and H0 checked, Q1 → Q3 in flight. Beside it, the first-person view on `feat/view` (W1 → W3 in flight). Updated: 2026-12-20.
+**M5c — Shops, temples and vaults** (v0.10.0): spec and plan reviewed, the owner's calls agreed (2026-12-20); wave 0 runs: K0 and D0 merged, O1, X1, X2 and H0 checked, Q1 → Q3 in flight. Beside it, the first-person view, now its own repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (G1 glyphs and M1 maps in flight). Updated: 2026-12-20.
 Latest release: [v0.9.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.9.0) (M5b, [PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35), merge `e89fa97a`).
 The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cache/nethacked-m5b/reports/`.
 
@@ -18,7 +18,7 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | H0 | sim | Opus | checked | 218cfa35, f9ec600b | the 58 predicates; 7 tests rebuilt with `Test-change:` trailers; `check-lane.sh` 51 PASS, 4 FAIL (the whistle's marker had no owner, now M8; three generated files), fixed in f9ec600b. Gaps: L3's makers do not fill eshk/epri; the hallucinated `shkname` wants an extraction; `has_shrine` wants `altarmask`; the shopkeeper's death line |
 | Q1 → Q2 → Q3 | fix | Opus | in flight | | `lane/fix` from f9ec600b with `lane/oracle` merged (81ec6a02) |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
-| View | view | Opus, then Sonnet | in flight | 10b18ed5, 2aa4f5e3 | the owner's request 2026-12-20, beside M5c on `feat/view` (from `main`): the contract `nethacked-scene` (version 1, 19 tests) and the [design](https://github.com/dmytro-yemelianov/NetHackED/blob/feat/view/docs/superpowers/specs/2026-12-20-first-person-view-design.md); W1 → W3 (the engine, `View`, the page) in flight; the translator T1 after v0.10.0 |
+| View | view | Opus, then Sonnet | moved out | 10b18ed5 → 779b4245 | the owner's request 2026-12-20: the contract `nethacked-scene` (version 1), the engine and the page, built (W1 → W3) and reviewed (Workflow `wf_c00c60ee-5e9`: 31 findings confirmed, all fixed); then moved with its history into its own public repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (the owner, 2026-12-20). `feat/view` stays unmerged, as an archive. The translator T1 stays here, after v0.10.0, and pins the contract by a tag |
 
 ## Carried into M5c
 
