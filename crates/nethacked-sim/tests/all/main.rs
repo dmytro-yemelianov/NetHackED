@@ -74,13 +74,6 @@ mod m4_gate1;
 mod m4_seams;
 mod m4_seams_wave2;
 mod m5_gate1;
-mod m5_i1_wand_ports_tests;
-mod m5_i2_owner_commands_tests;
-mod m5_i2_wand_fallibility_tests;
-mod m5_i2_wand_owner_tests;
-mod m5_i2_wand_shared_tests;
-mod m5_i3_lifetime_tests;
-mod m5_i4_extension_tests;
 mod m5_seams;
 mod m5b_gate1;
 mod m5b_gate2;
@@ -122,7 +115,6 @@ mod oracle_door;
 mod oracle_experience;
 mod oracle_loader;
 mod oracle_turns;
-mod owner_persistence_tests;
 mod pager_tests;
 mod passive_gaze_tests;
 mod peacefulness_tests;
@@ -286,7 +278,7 @@ fn every_test_file_is_named_by_a_mod_line() {
 
 #[test]
 fn the_f131_check_sees_a_mod_line_that_builds_nothing() {
-    let feat = vec!["owner-runtime".to_string()];
+    let feat = vec!["oracle".to_string()];
     let f = |t: &str| vec![("a".to_string(), t.to_string())];
     assert!(unbuilt_stems("mod a;\n", &f(""), &feat).is_empty());
     assert!(unbuilt_stems("#[cfg(test)]\nmod a;\n", &f(""), &feat).is_empty());
@@ -312,8 +304,8 @@ fn the_f131_check_sees_a_mod_line_that_builds_nothing() {
     );
     assert!(unbuilt_stems("mod a;\n", &f("// #![cfg(any())]\n"), &feat).is_empty());
     assert!(unbuilt_stems(
-        "#[cfg(feature = \"owner-runtime\")]\nmod a;\n",
-        &f("#![cfg(feature = \"owner-runtime\")]\n"),
+        "#[cfg(feature = \"oracle\")]\nmod a;\n",
+        &f("#![cfg(feature = \"oracle\")]\n"),
         &feat
     )
     .is_empty());

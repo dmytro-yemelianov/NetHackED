@@ -80,7 +80,7 @@ impl LifetimePort for BorrowedLifetime<'_> {
 /// ticket, then the dust line before publication. Every refusal precedes any event or mutation;
 /// no RNG or time. The caller owns the AC recomputation (the World recomputes it when equipment
 /// changed).
-#[cfg(any(test, feature = "owner-runtime"))]
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn finalize_working<'a>(
     player: ActorId,

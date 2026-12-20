@@ -61,8 +61,6 @@ mod objnam;
 pub mod occupation;
 #[cfg(feature = "oracle")]
 pub mod oracle;
-#[cfg(feature = "owner-runtime")]
-pub mod owner_persistence;
 mod pager;
 pub mod peace;
 mod pets;
@@ -125,11 +123,4 @@ pub use nethacked_types::{
     Alignment, Buc, Coord, Direction, DoorState, Intrinsics, ItemClass, Tile, COLNO, ROWNO,
 };
 
-mod passive_afflictions;
-
-#[cfg(feature = "owner-runtime")]
-mod passive_metabolism;
 mod passive_regeneration;
-
-#[cfg(feature = "owner-runtime")]
-pub(crate) mod passive_dressing;

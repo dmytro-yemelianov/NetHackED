@@ -45,46 +45,6 @@ impl PreparedWholeDisposal {
     }
 }
 
-/// A retained survivor is a generation-aware identity, never an inventory index.
-/// Native callers use ObjectRef here so residency participates in comparison.
-#[cfg(feature = "owner-runtime")]
-pub(crate) fn negative_survivor<T: Copy + Eq>(
-    retained: Option<T>,
-    observed: Option<(T, &ItemRecord)>,
-) -> Option<T> {
-    let retained = retained?;
-    let (current, object) = observed?;
-    (retained == current
-        && object.class == nethacked_types::ItemClass::Wand
-        && object.enchantment < 0)
-        .then_some(retained)
-}
-
-#[cfg(feature = "owner-runtime")]
-pub(crate) fn clear_reference(reference: &mut Option<ItemId>, target: ItemId) {
-    if *reference == Some(target) {
-        *reference = None;
-    }
-}
-
-/// The parked owner runtime's pre-`Worn` reference cleanup.
-#[cfg(feature = "owner-runtime")]
-pub(crate) fn clear_equipment(
-    equipment: &mut crate::actions::equipment::EquipmentState,
-    wielded: &mut Option<ItemId>,
-    target: ItemId,
-) {
-    clear_reference(wielded, target);
-    equipment.armor.retain(|(_, id)| *id != target);
-    if equipment
-        .dressing
-        .as_ref()
-        .is_some_and(|d| d.item == target)
-    {
-        equipment.dressing = None;
-    }
-}
-
 /// C `setnotworn` over whichever worn state a disposal's caller holds.
 pub(crate) trait Unwear {
     fn setnotworn(&mut self, items: &ItemStorage, rules: &Ruleset, target: ItemId);
@@ -133,23 +93,6 @@ impl Unwear for WornRefs<'_> {
     }
 }
 
-/// The parked owner runtime's pre-`Worn` equipment, wielded and quivered
-/// references.
-#[cfg(feature = "owner-runtime")]
-pub(crate) struct LegacyWorn<'a> {
-    pub(crate) equipment: &'a mut crate::actions::equipment::EquipmentState,
-    pub(crate) wielded: &'a mut Option<ItemId>,
-    pub(crate) quivered: &'a mut Option<ItemId>,
-}
-
-#[cfg(feature = "owner-runtime")]
-impl Unwear for LegacyWorn<'_> {
-    fn setnotworn(&mut self, _: &ItemStorage, _: &Ruleset, target: ItemId) {
-        clear_equipment(self.equipment, self.wielded, target);
-        clear_reference(self.quivered, target);
-    }
-}
-
 /// Finite lifetime capability: one object, its accounting, one publication.
 /// Native publication uses a sealed owner batch; compatibility publication uses
 /// an exclusive borrow. Neither backend changes the shared decision ordering.
@@ -168,23 +111,4 @@ pub(crate) trait LifetimePort {
         target: Self::Target,
         prepared: PreparedWholeDisposal,
     ) -> Result<crate::billing::WholeDisposal, Self::Error>;
-}
-
-#[cfg(feature = "owner-runtime")]
-pub(crate) fn finalize_survivor<P: LifetimePort>(
-    port: &mut P,
-    retained: Option<P::Target>,
-) -> Result<Option<crate::billing::WholeDisposal>, P::Error> {
-    let Some(target) = retained else {
-        return Ok(None);
-    };
-    let Some(object) = port.object(target)? else {
-        return Ok(None);
-    };
-    let Some(target) = negative_survivor(retained, Some((target, &object))) else {
-        return Ok(None);
-    };
-    let (base, terms) = port.accounting(target, &object)?;
-    let prepared = prepare_disposal(port.origin(target), &object, base, terms.as_ref())?;
-    port.publish(target, prepared).map(Some)
 }

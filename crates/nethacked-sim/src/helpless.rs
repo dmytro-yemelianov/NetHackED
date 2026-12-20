@@ -248,55 +248,6 @@ impl SimulationWorld {
         self.unconscious() || fainted
     }
 
-    /// The legacy owner runtime's countdown of the hero's transient
-    /// afflictions; the game's is `nh_timeout_props` (props/timeout.rs),
-    /// in C's order of the properties (F162). The helplessness is not one
-    /// of them: it runs down last in the turn ([`Self::advance_multi`]).
-    #[cfg(all(test, feature = "owner-runtime"))]
-    pub(crate) fn tick_timeouts(
-        &mut self,
-        events: &mut Vec<GameEvent>,
-    ) -> nethacked_core::afflictions::AfflictionTickResult {
-        let (sight, was_blind) = (self.blinded_timeout_line(), self.blind());
-        let helpless = std::mem::take(&mut self.hero.afflictions.transient.helpless);
-        let (result, cleared, recovery) =
-            crate::passive_afflictions::recovery_with(&mut self.hero.afflictions, "", sight);
-        self.hero.afflictions.transient.helpless = helpless;
-        events.extend(recovery);
-        // C timeout.c BLINDED: make_blinded ends in toggle_blindness; sight
-        // regained stops the occupation
-        if cleared && was_blind && !self.blind() {
-            self.toggle_blindness();
-            self.stop_occupation(events);
-        }
-        result
-    }
-
-    /// C `make_blinded(0L, TRUE)`'s line as the BLINDED timeout runs out,
-    /// asked before it does: "You can see again." when sight comes back,
-    /// else under a blindfold "Your eyes momentarily itch."; none while
-    /// `Unaware`.
-    #[cfg(all(test, feature = "owner-runtime"))]
-    fn blinded_timeout_line(&self) -> Option<&'static str> {
-        if self.unaware() {
-            return None;
-        }
-        let w = self.uprop(nethacked_data::Prop::Blinded);
-        let can_see_now = !((w.intrinsic != 0 || w.extrinsic != 0) && w.blocked == 0);
-        if !can_see_now && !self.blindfolded() {
-            // not modelled: PermaBlind's strange_feeling (the blind option)
-            // and the Eyes of the Overworld's "vision seems to brighten" (M7)
-            return None;
-        }
-        // not modelled: u_could_see under the Eyes of the Overworld (M7)
-        let hallu = self.hallucination();
-        Some(nethacked_i18n::Messages::blinded_timeout(
-            can_see_now,
-            hallu,
-            self.locale,
-        ))
-    }
-
     /// C `moveloop_core`'s "when immobile, count is in turns": last in the
     /// turn the helplessness runs down; when it ends, C `unmul` with its
     /// `nomovemsg` (an empty one prints nothing).
@@ -320,17 +271,6 @@ impl SimulationWorld {
             }
             self.after_unmul(events);
         }
-    }
-
-    /// The legacy owner runtime's whole affliction step.
-    #[cfg(all(test, feature = "owner-runtime"))]
-    pub(crate) fn tick_hero_afflictions(
-        &mut self,
-        events: &mut Vec<GameEvent>,
-    ) -> nethacked_core::afflictions::AfflictionTickResult {
-        let result = self.tick_timeouts(events);
-        self.advance_multi(events);
-        result
     }
 
     /// C `unmul` after its message, once the helplessness ran out: after
