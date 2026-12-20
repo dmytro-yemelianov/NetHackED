@@ -169,6 +169,9 @@ pub struct AttackGlobals {
     pub m_shot: MultiShot,
     /// C `mon_currwep`, a file-static of mhitu.c (mhitu.c:9): `mattacku` clears it before each attack slot (mhitu.c:785) and sets it to the wielded weapon for `AT_WEAP` (mhitu.c:901); `passiveum` drains it (mhitu.c:2509-2512).
     pub mon_currwep: Option<ItemId>,
+    /// C `do_not_annoy`, a static of `return_from_mtoss` (mthrowu.c:883): the
+    /// turn of the last "returns to its hand" line, said once in 500 moves.
+    pub do_not_annoy: i64,
     /// C's monster left in the chain but off the map, which `m_at` skips: the defender `gulpmm` took in, whose square its engulfer holds (mhitm.c:898-905); a dying one put back on its square becomes the engulfer (mhitm.c:1075-1079).
     pub off_map: Option<ActorId>,
 }

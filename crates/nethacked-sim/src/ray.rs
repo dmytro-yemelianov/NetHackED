@@ -211,10 +211,12 @@ impl SimulationWorld {
     /// C `flash_str(typ, nohallu)` (zap.c:6429): the name of a ray; a
     /// hallucinating hero sees a "blast of" something.
     // C: zap.c flash_str
-    pub(crate) fn flash_str(&mut self, typ: i32, _nohallu: bool) -> String {
+    pub(crate) fn flash_str(&mut self, typ: i32, nohallu: bool) -> String {
         let typ = zaptype(typ);
-        // not modelled: Hallucination's "blast of <rnd_hallublast()>"; M1's
-        // stub rnd_hallublast is not on R1's call line (reported)
+        if self.hallucination() && !nohallu {
+            // always return "blast of foo" for simplicity
+            return Messages::hallu_flash(self.rnd_hallublast());
+        }
         FLASH_TYPES[typ as usize].to_string()
     }
 

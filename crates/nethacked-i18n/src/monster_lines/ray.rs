@@ -117,6 +117,13 @@ impl Messages {
         }
     }
 
+    /// C `flash_str` (zap.c:6440) of a hallucinating hero: "blast of
+    /// <thing>", C's English, which the lines that take a ray put in
+    /// Ukrainian.
+    pub fn hallu_flash(thing: &str) -> String {
+        format!("blast of {thing}")
+    }
+
     /// C `dobuzz` (zap.c:4964): "The blast of fire hits you!"
     pub fn ray_hits_you(zap: &str, locale: Locale) -> String {
         match locale {

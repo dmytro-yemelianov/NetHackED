@@ -79,14 +79,17 @@ impl SimulationWorld {
         tethered: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: the `do_not_annoy` static that keeps the line to
-        // once in 500 moves (no field may be added); it is always said
-        let returns = self.tobjnam_observe(otmp, Some("return"));
-        let (view, hand) = (self.monster_view(magr), self.mon_hand(magr));
-        say(
-            events,
-            &Messages::returns_to_hand(&returns, &view, hand, self.locale),
-        );
+        let moves = self.scheduler.turn as i64;
+        let last = self.attack.do_not_annoy;
+        if last == 0 || moves - last > 500 {
+            let returns = self.tobjnam_observe(otmp, Some("return"));
+            let (view, hand) = (self.monster_view(magr), self.mon_hand(magr));
+            say(
+                events,
+                &Messages::returns_to_hand(&returns, &view, hand, self.locale),
+            );
+            self.attack.do_not_annoy = moves;
+        }
         self.add_to_minv(magr, otmp, events);
         if tethered {
             self.arena.actors[magr].mon.mw = Some(otmp);
