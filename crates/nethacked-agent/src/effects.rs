@@ -70,21 +70,21 @@ fn zap_cell(glyph: u8) -> Cell {
 /// (display.h:337): dark, noxious, muddy, wet, magical, fiery, frosty.
 fn explode_color(expltype: u8) -> u8 {
     // C display.h:337 `enum explode_colors`, from color.h
-    const CLR_BLACK: u8 = 0;
-    const CLR_GREEN: u8 = 2;
-    const CLR_BROWN: u8 = 3;
-    const CLR_BLUE: u8 = 4;
-    const CLR_MAGENTA: u8 = 5;
-    const CLR_ORANGE: u8 = 9;
-    const CLR_WHITE: u8 = 15;
+    const EXPLODE_COLOR_DARK: u8 = 0; // CLR_BLACK
+    const EXPLODE_COLOR_NOXIOUS: u8 = 2; // CLR_GREEN
+    const EXPLODE_COLOR_MUDDY: u8 = 3; // CLR_BROWN
+    const EXPLODE_COLOR_WET: u8 = 4; // CLR_BLUE
+    const EXPLODE_COLOR_MAGICAL: u8 = 5; // CLR_MAGENTA
+    const EXPLODE_COLOR_FIERY: u8 = 9; // CLR_ORANGE
+    const EXPLODE_COLOR_FROSTY: u8 = 15; // CLR_WHITE
     match expltype {
-        0 => CLR_BLACK,
-        1 => CLR_GREEN,
-        2 => CLR_BROWN,
-        3 => CLR_BLUE,
-        4 => CLR_MAGENTA,
-        5 => CLR_ORANGE,
-        _ => CLR_WHITE,
+        0 => EXPLODE_COLOR_DARK,
+        1 => EXPLODE_COLOR_NOXIOUS,
+        2 => EXPLODE_COLOR_MUDDY,
+        3 => EXPLODE_COLOR_WET,
+        4 => EXPLODE_COLOR_MAGICAL,
+        5 => EXPLODE_COLOR_FIERY,
+        _ => EXPLODE_COLOR_FROSTY,
     }
 }
 
