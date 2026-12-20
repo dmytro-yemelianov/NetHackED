@@ -17,6 +17,7 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | O1 → X2 | oracle | Sonnet | checked | 57cd32d9, 200a34d0 | 42 traces; the kit's `NH_ORACLE_PLAINLEVEL` (`@plainlevel`, and `@plainlevel topologize`, F198); `check-lane.sh` 54 PASS, 1 FAIL: the trunk `--calls`. Found F198 and F199 (C 5.0). X2 (7ef5accb) from lane oracle with lane sim 27f6e04b merged (1db35ce9): the loader reads and compares O1's rooms, doors, extensions, bill and the hero's shops, 11 tests; `check-lane.sh` 53 PASS, 2 FAIL (two generated files), fixed in 200a34d0. The door's state is compared as its `Tile`; X1's `SqRoom::doormask` repeats it and nothing sets it: one of the two goes at gate 0. A dead resident is not cleared from its room (`set_residency`, S1 and T1) |
 | H0 | sim | Opus | in flight | | from 27f6e04b |
 | Q1 → Q2 → Q3 | fix | Opus | waits | | after H0; Q3 also after X2 |
+| A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
 
 ## Carried into M5c
 
