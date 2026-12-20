@@ -6,7 +6,7 @@
 //! returns; [`SimulationWorld::pending`] stays set until an
 //! [`nethacked_core::ActionAst::Answer`] settles it. While it is set no other
 //! action takes time and the monsters do not move
-//! ([`SimulationWorld::refuse_while_pending`]).
+//! (`SimulationWorld::refuse_while_pending`).
 //!
 //! The questions: `Lift` (K2, pickup.c `lift_object`), `Identify` (D3,
 //! invent.c `identify_pack`), `Wish` (Q2, zap.c `makewish`), `Call` (D2,
@@ -16,7 +16,7 @@
 //!
 //! A question may come after the command spent its energy. C asks before the
 //! monsters move, so the energy waits in the question (`spent`) and the
-//! answer spends it ([`SimulationWorld::hold_time_while_asked`]).
+//! answer spends it (`SimulationWorld::hold_time_while_asked`).
 
 use nethacked_arena::ItemId;
 use nethacked_core::{ActionAst, Reply};

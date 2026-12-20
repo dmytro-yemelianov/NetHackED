@@ -1107,7 +1107,7 @@ pub enum LoseHpOutcome {
     Rehumanized,
     /// Unpolymorphed death (`hack.c:4282-4288`): "You die..." was emitted.
     /// Terminal for the backfire; the caller ends the game with the killer
-    /// ([`SimulationWorld::end_after_backfire`]).
+    /// (`SimulationWorld::end_after_backfire`).
     Died {
         killer: String,
         format: KillerFormat,

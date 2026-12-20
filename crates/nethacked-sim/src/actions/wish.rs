@@ -22,7 +22,7 @@ const MAXWISHTRY: u8 = 5;
 
 impl SimulationWorld {
     /// C `makewish`: the hero may wish for an object. The question is asked
-    /// and the hero's time is not spent yet: [`Self::answer_wish`] spends it
+    /// and the hero's time is not spent yet: `Self::answer_wish` spends it
     /// once the wish is made, and does what `giver` still does then.
     // C: zap.c makewish
     pub fn makewish(&mut self, giver: WishGiver, events: &mut Vec<GameEvent>) {

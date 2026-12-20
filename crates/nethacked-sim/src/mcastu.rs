@@ -306,8 +306,8 @@ impl SimulationWorld {
     }
 
     /// C `death_inflicted_by(outbuf, deathreason, mtmp)` (mcastu.c:358):
-    /// the cause of a death, then " inflicted by <monster>" when a monster
-    /// caused it, and " imitating <form>" for a shape changer.
+    /// the cause of a death, then " inflicted by `<monster>`" when a monster
+    /// caused it, and " imitating `<form>`" for a shape changer.
     // C: mcastu.c death_inflicted_by
     pub fn death_inflicted_by(&mut self, deathreason: &str, mon: Option<ActorId>) -> String {
         let mut outbuf = deathreason.to_string();

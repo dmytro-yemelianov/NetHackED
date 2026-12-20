@@ -1,7 +1,7 @@
 //! C end.c `done_in_by`'s killer: how a monster that killed the hero is
 //! named. The forms the engine can mark are the unique monster, the
 //! temple priest (C `ispriest`: the aligned cleric), the ghost of a
-//! bones file (its name "ghost of <hero>"), an invisible, a
+//! bones file (its name "ghost of `<hero>`"), an invisible, a
 //! hallucinogen-distorted and a named monster. Not modelled: the
 //! shopkeeper (no shopkeeper names, M5c), the imitators ("imitating",
 //! "disguised as", "in bat form", text, M8) and the bones file's "of"

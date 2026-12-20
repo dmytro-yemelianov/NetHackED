@@ -1,7 +1,7 @@
 //! What the hero sees and senses: the squares in view (C `viz_array`), the
 //! monsters she sees, spots and senses (display.h), and the perception the
-//! map is drawn from. How the view is computed is in [`recalc`], what blocks
-//! it in [`block`], which monsters she makes out in [`spot`].
+//! map is drawn from. How the view is computed is in `recalc`, what blocks
+//! it in `block`, which monsters she makes out in `spot`.
 
 use std::borrow::Cow;
 use std::collections::HashSet;

@@ -122,7 +122,7 @@ impl Messages {
     }
 
     /// C `xprname(obj, NULL, let, dot, 0, 0)` of a carried object: "x -
-    /// <doname>", with C's period when `dot`.
+    /// `<doname>`", with C's period when `dot`.
     pub fn in_use_line(letter: char, o: &ObjView, dot: bool, locale: Locale) -> String {
         let line = Messages::prinv(None, letter, o, None, locale);
         match line.strip_suffix('.') {

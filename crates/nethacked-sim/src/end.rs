@@ -1,7 +1,7 @@
 //! The end of the game: C end.c `done` (with `savelife`), `done_in_by` and
 //! `really_done`'s score, hack.c `losehp`'s death, and mon.c `mondead`'s
 //! `mvitals[].died`. The score's running part, C `u.urexp`, is
-//! [`HeroProgress::urexp`], kept by [`more_experienced`].
+//! `HeroProgress::urexp`, kept by `more_experienced`.
 
 use std::collections::BTreeMap;
 

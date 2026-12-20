@@ -1,6 +1,6 @@
 //! Fire, cold, shock, acid and rust on armor and pack (C trap.c, zap.c, uhitm.c), card D1:
-//! `erode_obj` and `erode_armor` in [`erode`], `destroy_items` in [`destroy`], what the
-//! handlers of the elements share in [`effects`].
+//! `erode_obj` and `erode_armor` in `erode`, `destroy_items` in `destroy`, what the
+//! handlers of the elements share in `effects`.
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;

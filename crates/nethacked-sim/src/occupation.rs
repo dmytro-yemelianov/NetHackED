@@ -17,7 +17,7 @@ use crate::world::{say, SimulationWorld};
 /// C `go.occupation` with its `occtxt`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Occupation {
-    /// C `eatfood`, "eating <the food>": the food's name.
+    /// C `eatfood`, "eating `<the food>`": the food's name.
     Eating(String),
     /// C `timed_occupation` over `dosearch`, "searching".
     Searching,

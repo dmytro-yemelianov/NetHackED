@@ -1624,7 +1624,7 @@ impl Messages {
     }
 
     /// C `invent.c getobj`: "What do you want to %s?" and " [%s or ?*]", or
-    /// " [*]" with no letters.
+    /// " \[*\]" with no letters.
     pub fn getobj_prompt(verb: &str, letters: &str, locale: Locale) -> String {
         let v = Self::getobj_verb(verb, locale);
         match (locale, letters.is_empty()) {

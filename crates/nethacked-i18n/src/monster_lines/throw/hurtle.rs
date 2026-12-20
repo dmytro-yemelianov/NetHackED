@@ -92,7 +92,7 @@ impl Messages {
         )
     }
 
-    /// C `hurtle_step` (dothrow.c:964): "You pass right over a <trap>."
+    /// C `hurtle_step` (dothrow.c:964): "You pass right over a `<trap>`."
     /// with `trapname(ttyp, FALSE)`.
     pub fn pass_right_over(trap: &str, locale: Locale) -> String {
         match locale {
@@ -138,7 +138,7 @@ impl Messages {
         }
     }
 
-    /// C `mhitm_knockback` (uhitm.c:5348): `steed` is "and <steed> ".
+    /// C `mhitm_knockback` (uhitm.c:5348): `steed` is "and `<steed>` ".
     pub fn you_dont_budge(steed: Option<&str>, locale: Locale) -> String {
         let steed = steed.unwrap_or("");
         match locale {

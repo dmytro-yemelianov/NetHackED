@@ -210,7 +210,7 @@ pub(crate) fn rank(old: &[TopTenEntry], t0: &TopTenEntry) -> Ranking {
 }
 
 /// Insert `e` into `list` by C `topten`'s rule (descending points, at most
-/// [`PERSMAX`] entries per uid and role, at most [`ENTRYMAX`] in all).
+/// `PERSMAX` entries per uid and role, at most `ENTRYMAX` in all).
 /// Returns the new entry's place, or `None` when it did not make the list.
 pub fn insert_entry(list: &mut Vec<TopTenEntry>, e: TopTenEntry) -> Option<usize> {
     let r = rank(list, &e);

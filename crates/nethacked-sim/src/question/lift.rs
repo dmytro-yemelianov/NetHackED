@@ -10,7 +10,7 @@ use crate::events::GameEvent;
 use crate::pickup::{Lift, Pickup};
 use crate::world::{say, SimulationWorld};
 
-/// pickup.c `lift_object`: "You have ... lifting <it>.  Continue?" for
+/// pickup.c `lift_object`: "You have ... lifting `<it>`.  Continue?" for
 /// `count` of the floor object `item`; `rest` is what `pickup`'s loop
 /// picks up after it, each with its count (0: all of it).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

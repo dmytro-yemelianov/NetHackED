@@ -76,7 +76,7 @@ fn boom_adtyp(kind: i32, olet: i32) -> Option<(DamageType, &'static str)> {
 
 impl SimulationWorld {
     /// [`Self::explode`] with C's `svk.killer.name`, `killer`, that a
-    /// [`MON_EXPLODE`] names the blast and the hero's death with.
+    /// `MON_EXPLODE` names the blast and the hero's death with.
     // C: explode.c explode
     #[allow(clippy::too_many_arguments)]
     pub fn explode_as(

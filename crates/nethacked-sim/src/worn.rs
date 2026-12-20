@@ -440,7 +440,7 @@ impl SimulationWorld {
     }
 
     /// C `welded(obj)`'s answer alone, for queries: the wielded `obj` is
-    /// cursed and welds (C `will_weld`). [`Self::welded_learn`] also sets
+    /// cursed and welds (C `will_weld`). `Self::welded_learn` also sets
     /// `bknown`.
     // C: wield.c welded
     pub fn welded(&self, obj: Option<ItemId>) -> bool {

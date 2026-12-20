@@ -27,9 +27,9 @@ impl SimulationWorld {
     /// C `explode(x, y, type, dam, olet, expltype)` (explode.c:199): a blast
     /// of `kind` (a zap type; `-otyp` of a wand that breaks) at `at` and
     /// the eight squares around it, of `dam`; `olet` the object class, or
-    /// [`BURNING_OIL`], [`MON_EXPLODE`], [`TRAP_EXPLODE`]; `expltype` its
+    /// `BURNING_OIL`, `MON_EXPLODE`, `TRAP_EXPLODE`; `expltype` its
     /// colour, negative when the monster at `at` is the hero's victim.
-    /// C's `svk.killer.name` that a [`MON_EXPLODE`] names the blast with is
+    /// C's `svk.killer.name` that a `MON_EXPLODE` names the blast with is
     /// empty here: only [`Self::mon_explodes`] sets it.
     // C: explode.c explode
     pub fn explode(

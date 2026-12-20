@@ -3,7 +3,7 @@
 //! (`cut.rs`) and what is seen of a worm (`look.rs`).
 //!
 //! The engine has no `level.monsters[][]`: a worm is found on a square of its
-//! tail through its table ([`SimulationWorld::worm_tail_at`]), so C's
+//! tail through its table (`SimulationWorld::worm_tail_at`), so C's
 //! `place_worm_seg` and the `remove_monster` of a segment are the table.
 //!
 //! Not modelled: the hero who hides under a worm's tail moves the worm

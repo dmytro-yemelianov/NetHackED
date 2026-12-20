@@ -185,8 +185,8 @@ impl SimulationWorld {
     }
 
     /// C `display_warning` over the level: each monster of
-    /// [`Self::mon_warning`] which the hero neither sees nor senses shows as
-    /// the digit of its warning level ([`Self::warning_of`]).
+    /// `Self::mon_warning` which the hero neither sees nor senses shows as
+    /// the digit of its warning level (`Self::warning_of`).
     // C: display.c display_warning
     pub fn warnings(&self) -> Vec<(Coord, u32)> {
         if !self.warning() {
