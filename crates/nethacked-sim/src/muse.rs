@@ -1,4 +1,4 @@
-//! A monster uses an item (C muse.c). X1 wrote the seams; M5b fills them.
+//! A monster uses an item (C muse.c). X1 wrote the seams; cards U1 to U3 fill them.
 
 use std::sync::Arc;
 

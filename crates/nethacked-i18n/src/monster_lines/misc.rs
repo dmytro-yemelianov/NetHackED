@@ -1,4 +1,4 @@
-//! The lines of a monster's other items (M5b U3): C muse.c `use_misc`,
+//! The lines of a monster's other items (card U3): C muse.c `use_misc`,
 //! `mloot_container`, `you_aggravate`; its cures of stoning and sliming
 //! (`mon_consume_unstone`, `muse_unslime`) are in `misc/cures.rs`, the lines
 //! of lycanthropes (W1) in `misc/were.rs`.

@@ -375,7 +375,8 @@ impl SimulationWorld {
         if let Some(mcham) = self.cham_of(mon) {
             let mcan = self.arena.actors[mon].is_cancelled;
             // rescham and restore_cham are the hero's (her protection, her
-            // arrival); not modelled: a monster's cancellation (M5b)
+            // arrival); not modelled: a monster's cancellation, cancel_monst()
+            // of the hero's wand (M7)
             self.newcham(mon, Some(mcham), NC_SHOW_MSG, false, events);
             self.arena.actors[mon].mon.cham = None;
             // newcham() may uncancel a polymorphing monster; override that

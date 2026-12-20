@@ -1,4 +1,4 @@
-//! The lines of the items monsters use (M5b U1, U2): C muse.c and the bugle
+//! The lines of the items monsters use (cards U1, U2): C muse.c and the bugle
 //! of music.c `awaken_soldiers`.
 
 use nethacked_types::Locale;

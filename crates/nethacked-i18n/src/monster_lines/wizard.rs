@@ -1,8 +1,8 @@
-//! The lines of the Wizard of Yendor and of those who curse the hero (M5b
+//! The lines of the Wizard of Yendor and of those who curse the hero (card
 //! Y1): C wizard.c `amulet`, `resurrect`, `intervene`, `cuss`. C's
 //! `verbalize` puts a line in double quotes; the insults and maledictions are
 //! C's tables, which pass through in English. Then the long worms and the
-//! puddings' globs (M5b L1): worm.c `cutworm`, hack.c `test_move`, mon.c
+//! puddings' globs (card L1): worm.c `cutworm`, hack.c `test_move`, mon.c
 //! `make_corpse`, mkobj.c `pudding_merge_message`.
 
 use nethacked_types::Locale;

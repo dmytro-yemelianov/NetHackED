@@ -1,13 +1,18 @@
-//! The lines of the findings that M5b carried to its last wave (card Q1): a
+//! The lines of the findings carried to the attacks' last wave (card Q1): a
 //! corpse that revives (C do.c `revive_corpse`, `revive_mon`); the markers
-//! card Q2 ported are in `fix/markers.rs`, its refused search and rest in
-//! `fix/safety.rs`, the armor a disintegration breath destroys in `fix/dust.rs`.
+//! card Q2 ported are in `fix/markers.rs`, `fix/thrown.rs` and `fix/killer.rs`, its refused
+//! search and rest in `fix/safety.rs`, the armor a disintegration breath
+//! destroys in `fix/dust.rs`.
 
 mod dust;
+mod killer;
 mod markers;
+mod poison;
 mod safety;
+mod thrown;
 
 pub use dust::ArmorDust;
+pub(crate) use killer::named_killer_uk;
 pub use markers::Lapidify;
 pub use safety::SafeCmd;
 

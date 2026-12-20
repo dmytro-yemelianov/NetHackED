@@ -1,4 +1,4 @@
-//! The lines of engulfing (M5b E1): C mhitu.c `expels`, `gulpmu`, mhitm.c
+//! The lines of engulfing (card E1): C mhitu.c `expels`, `gulpmu`, mhitm.c
 //! `gulpmm`, mon.c `newcham`'s hero who breaks out; `gaze` for the gazes,
 //! `passive` for the passive answers, `hold` for uhitm.c `mhitm_ad_stck`,
 //! `_wrap` and `_dgst`.

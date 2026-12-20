@@ -1,4 +1,4 @@
-//! The lines of the elements and of erosion (M5b D1): C uhitm.c
+//! The lines of the elements and of erosion (card D1): C uhitm.c
 //! `mhitm_ad_fire` to `mhitm_ad_ench`, trap.c `erode_obj`, `grease_protect`,
 //! `acid_damage`, zap.c `maybe_destroy_item` and mon.c `golemeffects`.
 

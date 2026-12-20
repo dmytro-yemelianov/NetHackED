@@ -58,7 +58,12 @@ impl SimulationWorld {
             ZT_LIGHTNING => self.zhitu_lightning(nd, events),
             ZT_POISON_GAS => {
                 let a_dex = crate::progress::A_DEX; // zap.c:4526
-                self.poisoned(("blast", a_dex, "poisoned blast"), (15, false), events);
+                self.poisoned(
+                    ("blast", ""),
+                    (a_dex, "poisoned blast"),
+                    (15, false),
+                    events,
+                );
                 0
             }
             ZT_ACID => self.zhitu_acid(nd, events),

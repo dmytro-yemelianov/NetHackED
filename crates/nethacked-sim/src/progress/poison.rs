@@ -1,25 +1,32 @@
 //! The hero is poisoned (C attrib.c `poisoned`, `poiseff[]`).
 
-use super::{A_CHA, A_CON};
-use crate::attributes::Attr;
+use nethacked_i18n::Messages;
+
+use super::{A_CHA, A_CON, A_STR};
+use crate::attributes::{Attr, STR19_25};
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `poisoned(reason, typ, pkiller, fatal, thrown_weapon)` (attrib.c:317):
-    /// `fatal` 0 limits it to the attribute. True if the poison killed her.
-    // not modelled: Half_gas_damage of a worn towel (M7)
+    /// `reason` is C's, in English, and `told` its line in the hero's
+    /// language; `fatal` 0 limits it to the attribute. True if the poison
+    /// killed her.
+    // not modelled: Half_gas_damage of a worn towel (M7); the shieldeff of a
+    // resisted blast (display, M8)
     pub(crate) fn poisoned(
         &mut self,
-        (reason, typ, pkiller): (&str, usize, &str),
+        (reason, told): (&str, &str),
+        (typ, pkiller): (usize, &str),
         (fatal, thrown_weapon): (u32, bool),
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if reason != "blast" && !reason.contains("poison") {
-            say(events, &format!("{reason} was poisoned!"));
+        // "blast" told of the gas; a "poison dart" and the like tell themselves
+        if reason != "blast" && !reason.to_ascii_lowercase().contains("poison") {
+            say(events, told);
         }
         if self.poison_resistance() {
-            say(events, "The poison doesn't seem to affect you.");
+            say(events, Messages::poison_doesnt_affect_you(self.locale));
             return false;
         }
         let i = match fatal {
@@ -30,7 +37,7 @@ impl SimulationWorld {
             let loss: u32 = 6 + self.d(4, 6); // attrib.c:365
             let hp = self.arena.actors.get(self.player_id).map_or(0, |p| p.hp);
             if hp <= loss {
-                say(events, "The poison was deadly...");
+                say(events, Messages::poison_was_deadly(false, self.locale));
                 return self.poisoned_to_death(pkiller, events);
             }
             let level = self.hero_level();
@@ -40,10 +47,10 @@ impl SimulationWorld {
             }
             let loss = if typ != A_CON { -1 } else { -3 };
             if self.adjattrib_into(Attr::Con, loss, 1, events) {
-                say(events, poison_tell(A_CON));
+                say(events, &self.poisontell(A_CON, true));
             }
             if typ != A_CON && self.adjattrib_into(Attr::ALL[typ], -3, 1, events) {
-                say(events, poison_tell(typ));
+                say(events, &self.poisontell(typ, true));
             }
         } else if i > 5 {
             // HP damage; more likely--but less severe--with missiles
@@ -62,21 +69,21 @@ impl SimulationWorld {
                 self.d(2, 2) as i32 // attrib.c:395
             };
             if self.adjattrib_into(Attr::ALL[typ], -loss, 1, events) {
-                say(events, poison_tell(typ));
+                say(events, &self.poisontell(typ, true));
             }
         }
         false
     }
-}
 
-/// C `poiseff[]` (attrib.c:283).
-fn poison_tell(typ: usize) -> &'static str {
-    match typ {
-        0 => "You feel weaker!",
-        1 => "Your brain is on fire!",
-        2 => "Your judgement is impaired!",
-        3 => "Your muscles won't obey you!",
-        4 => "You feel very sick!",
-        _ => "You break out in hives!",
+    /// The line of an attribute lost to poison: gear that holds strength or
+    /// constitution at its maximum makes it "innately weaker", "sick inside".
+    // C: attrib.c poisontell
+    fn poisontell(&self, typ: usize, exclaim: bool) -> String {
+        let fixed = match typ {
+            A_STR => self.acurr(Attr::Str) == STR19_25,
+            A_CON => self.acurr(Attr::Con) == 25,
+            _ => false,
+        };
+        Messages::poisontell(typ, fixed, exclaim, self.locale)
     }
 }

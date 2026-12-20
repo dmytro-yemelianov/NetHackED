@@ -1,4 +1,4 @@
-//! The lines of the body and its afflictions (M5b D2): C uhitm.c
+//! The lines of the body and its afflictions (card D2): C uhitm.c
 //! `mhitm_ad_drst` to `mhitm_ad_deth` and `mhitm_really_poison`, potion.c
 //! `make_sick`, timeout.c's stoning, sliming and sickness dialogues and
 //! timers, mon.c `mon_to_stone` and `monstone`.

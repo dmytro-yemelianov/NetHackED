@@ -164,6 +164,6 @@ impl SimulationWorld {
         if let Some(m) = self.arena.actors.get_mut(mon) {
             m.mon.mgivenname = (!name.is_empty()).then_some(name);
         }
-        // not modelled: update_inventory for a leash (M5b)
+        // not modelled: update_inventory for a leash (the leash's, M7)
     }
 }

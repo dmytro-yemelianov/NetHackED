@@ -1,4 +1,4 @@
-//! The lines of a monster's spells (M5b C1): C mcastu.c `cursetxt`,
+//! The lines of a monster's spells (card C1): C mcastu.c `cursetxt`,
 //! `castmu`, the `mcast_*` spells and `buzzmu`; sit.c `rndcurse`; potion.c
 //! `make_confused` and `make_blinded`.
 

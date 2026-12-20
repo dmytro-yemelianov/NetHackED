@@ -235,7 +235,8 @@ impl SimulationWorld {
         if self.hero_breaks(obj, here, events) {
             return;
         }
-        // C dropz(obj, TRUE); not modelled: the impact (M5b)
+        // C dropz(obj, TRUE); not modelled: the impact, container_impact_dmg (M7)
+        // and impact_disturbs_zombies (M5c), as in dropy
         self.dropy(obj, events);
     }
 }

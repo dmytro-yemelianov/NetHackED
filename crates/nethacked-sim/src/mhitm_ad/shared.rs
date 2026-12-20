@@ -1,4 +1,4 @@
-//! The helpers that the handlers of several lanes call (M5b H0): C mhitu.c
+//! The helpers that the handlers of several lanes call (card H0): C mhitu.c
 //! `hitmsg`, `mswings_verb`, `u_slip_free`, `mdamageu`; uhitm.c
 //! `mhitm_mgc_atk_negated`; mhitm.c `slept_monst`, `xdrainenergym`; and the
 //! seen resistances of mondata.c (`cvt_prop_to_mseenres`, `monstseesu`,

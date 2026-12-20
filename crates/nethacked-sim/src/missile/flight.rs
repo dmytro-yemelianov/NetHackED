@@ -282,13 +282,11 @@ impl SimulationWorld {
         let item = &self.arena.items[single];
         let skill = self.weapon_obj(single).and_then(|w| w.skill);
         if item.poisoned && self.is_poisonable(item, skill) {
-            // `poisoned` speaks English only (M5b)
             let view = self.observed_view(single);
             let name = objnam::xname(&view, Locale::En);
             let knm = objnam::killer_xname(&view);
-            // typed: C's own test of the text, attrib.c:335 isupper(*reason)
-            let upper = name.starts_with(|c: char| c.is_ascii_uppercase());
-            let reason = if upper { name } else { format!("The {name}") };
+            let shown = objnam::xname(&view, self.locale);
+            let told = Messages::missile_was_poisoned(&shown, self.locale);
             // if damage triggered life-saving, poison is limited to attrib
             // loss (mthrowu.c:750-753)
             let fatal = if self.ending.umortality > oldumort {
@@ -297,7 +295,8 @@ impl SimulationWorld {
                 10
             };
             self.poisoned(
-                (&reason, crate::progress::A_STR, &knm),
+                (&name, &told),
+                (crate::progress::A_STR, &knm),
                 (fatal, true),
                 events,
             );

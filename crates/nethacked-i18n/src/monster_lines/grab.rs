@@ -1,4 +1,4 @@
-//! The lines of a thief (M5b G1): C steal.c `steal`, `stealgold`,
+//! The lines of a thief (card G1): C steal.c `steal`, `stealgold`,
 //! `stealarm`, `stealamulet`, `maybe_absorb_item`, and uhitm.c
 //! `mhitm_ad_sgld` and `mhitm_ad_sedu`.
 

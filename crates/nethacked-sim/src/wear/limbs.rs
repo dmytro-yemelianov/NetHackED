@@ -156,8 +156,8 @@ impl SimulationWorld {
             return;
         };
         let oldprop = self.oldprop(gloves, WornMask::W_ARMG);
-        // not modelled: svc.context.mon_moving and in_use, a thief's removal (M5b)
-        let on_purpose = true;
+        // not modelled: uarmg->in_use, the engine has no such bit (M6)
+        let on_purpose = !self.attack.mon_moving;
         self.worn.takeoff.mask &= !WornMask::W_ARMG.bits();
         match self.otyp(gloves) {
             Some(K::GAUNTLETS_OF_FUMBLING) => {

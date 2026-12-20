@@ -107,6 +107,9 @@ impl Messages {
         if locale == Locale::En {
             return name.to_string();
         }
+        if let Some(uk) = crate::monster_lines::named_killer_uk(name) {
+            return uk;
+        }
         // C done_in_by's ghost and priest forms ("the ghost of X", "priest of Mitra").
         if let Some(who) = name.strip_prefix("the ghost of ") {
             return format!("привид {who}");

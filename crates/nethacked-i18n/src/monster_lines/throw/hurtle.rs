@@ -1,4 +1,4 @@
-//! The lines of hurtling, of knockback and of a stun (M5b M1): C dothrow.c
+//! The lines of hurtling, of knockback and of a stun (card M1): C dothrow.c
 //! `hurtle`, `hurtle_step`, `mhurtle_step`, uhitm.c `mhitm_knockback`,
 //! potion.c `make_stunned`.
 

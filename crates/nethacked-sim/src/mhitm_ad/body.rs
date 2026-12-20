@@ -65,12 +65,14 @@ impl SimulationWorld {
             };
             self.hitmsg(magr, mattk, None, events);
             if !negated && self.rn2(8) == 0 {
-                // `poisoned` speaks English only (M5b)
                 let view = self.monster_view(magr);
                 let monnam = monnam_cap(&view, Locale::En);
                 let subj = self.mon_poisons_subj(magr, mattk);
                 let buf = format!("{} {subj}", s_suffix(&monnam));
-                self.poisoned((&buf, ptmp, &view.name), (30, false), events); // uhitm.c:3157
+                // attrib.c:334's line of `buf`, in the hero's language
+                let told = Messages::mon_attack_poisoned(&view, subj, self.locale);
+                let why = (buf.as_str(), told.as_str());
+                self.poisoned(why, (ptmp, &view.name), (30, false), events); // uhitm.c:3157
             }
         } else if !negated && self.rn2(8) == 0 {
             self.mhitm_really_poison(magr, mattk, mdef, mhm, events);

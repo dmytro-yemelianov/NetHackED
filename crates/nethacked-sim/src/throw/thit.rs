@@ -1,7 +1,7 @@
 //! A missile reaches a monster: C `thitmonst`, `omon_adj`, `tmiss`,
 //! `should_mulch_missile` and the thrown hit (`hmon`).
 
-use nethacked_arena::{ActorId, ActorRecord, ItemId};
+use nethacked_arena::{ActorId, ActorRecord, ItemId, MApType};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{mondata, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId, RaceId};
 use nethacked_i18n::{Inside, Messages};
@@ -34,7 +34,7 @@ impl SimulationWorld {
     /// the hero is inside is hit for sure. Returns whether the object is
     /// gone. Not modelled: the quest leader catching the quest artifact
     /// (M7); the heavy iron ball and a boulder (M6, M7); eggs, cream pies
-    /// and venom (`hmon_hitmon_misc_obj` on a non-weapon, M5b); a potion's
+    /// and venom (`hmon_hitmon_misc_obj` on a non-weapon: objects, M7); a potion's
     /// `potionhit` (M7); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
@@ -55,7 +55,7 @@ impl SimulationWorld {
         let guaranteed_hit = self.engulfing_u(mon);
         let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
         if self.is_gift_to_unicorn(&defender, &wobj) {
-            return self.unicorn_catches(mon, obj, events);
+            return self.unicorn_catches((mon, &defender), &wobj, shot, events);
         }
         let dex = self.acurr(Attr::Dex);
         let dieroll = self.rnd(20) as i32;
@@ -319,7 +319,7 @@ impl SimulationWorld {
 
     /// The thrown object misses `mon`.
     // C: dothrow.c tmiss
-    fn tmiss(
+    pub(super) fn tmiss(
         &mut self,
         obj: &WeaponObj,
         mon: &nethacked_arena::ActorRecord,
@@ -329,8 +329,10 @@ impl SimulationWorld {
     ) {
         let name = self.obj_name_observe(obj.id);
         let ordinal = shot.ordinal(obj.otyp);
-        // not modelled: a mimic that looks like an object or furniture (M5b)
-        let line = if self.canseemon(mon) {
+        // not "misses the mimic": one that looks like an object or furniture
+        let ap = mon.mon.m_ap_type;
+        let seen = matches!(ap, MApType::Nothing | MApType::Monster);
+        let line = if self.canseemon(mon) && seen {
             let target = self.mon_nam(mon);
             Messages::missile_misses(name.obj(), ordinal, &target, self.locale)
         } else {

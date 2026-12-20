@@ -1,4 +1,4 @@
-//! Rays and breath (M5b R1): C zap.c `buzz`, `dobuzz`, `zhitm`, `zhitu`,
+//! Rays and breath (card R1): C zap.c `buzz`, `dobuzz`, `zhitm`, `zhitu`,
 //! `zap_hit`, `zap_over_floor`, `burn_floor_objects`, `resist`,
 //! `disintegrate_mon`, `flashburn`; mthrowu.c `breamu`, `breamm`,
 //! `breathwep_name`; muse.c `ureflects`.

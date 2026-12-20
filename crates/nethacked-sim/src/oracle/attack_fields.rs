@@ -1,4 +1,4 @@
-//! The fields of the attack lanes in the state lines (M5b, X2): a minion's
+//! The fields of the attack lanes in the state lines (card X2): a minion's
 //! `emin`, a long worm's `wtail`, the timers of an object, and the floor's
 //! order (`level floor`).
 

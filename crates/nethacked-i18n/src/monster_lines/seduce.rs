@@ -1,4 +1,4 @@
-//! The lines of a foocubus's seduction (M5b C2): C mhitu.c `doseduce` and
+//! The lines of a foocubus's seduction (card C2): C mhitu.c `doseduce` and
 //! `mayberem`.
 
 use nethacked_types::Locale;

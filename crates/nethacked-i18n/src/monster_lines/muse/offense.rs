@@ -1,4 +1,4 @@
-//! The lines of the items monsters attack the hero with (M5b U2): C muse.c
+//! The lines of the items monsters attack the hero with (card U2): C muse.c
 //! `use_offensive`.
 
 use nethacked_types::Locale;

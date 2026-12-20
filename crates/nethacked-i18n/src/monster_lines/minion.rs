@@ -1,4 +1,4 @@
-//! The lines of demons and minions (M5b C2): C minion.c `msummon`,
+//! The lines of demons and minions (card C2): C minion.c `msummon`,
 //! `summon_minion`, `demon_talk` and `bribe`; monmove.c `dochug`'s
 //! blackmail; mhitu.c `summonmu`; eat.c `reset_faint`.
 

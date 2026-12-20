@@ -1,4 +1,4 @@
-//! The lines of the hero inside an engulfer or held (M5b E2): her own
+//! The lines of the hero inside an engulfer or held (card E2): her own
 //! commands there (C detect.c `dosearch0`, hack.c `pickup_checks`, do.c
 //! `drop`, `u_stuck_cannot_go`, `engulfer_digests_food`, dothrow.c
 //! `throw_gold`, `thitmonst`, pray.c `at_your_feet`, zap.c `makewish`, trap.c

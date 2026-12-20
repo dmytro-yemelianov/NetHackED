@@ -1,4 +1,4 @@
-//! The lines of the passive answers (M5b E1): C uhitm.c `passive`, mhitu.c
+//! The lines of the passive answers (card E1): C uhitm.c `passive`, mhitu.c
 //! `passiveum`, mhitm.c `passivemm`.
 
 use nethacked_types::Locale;
