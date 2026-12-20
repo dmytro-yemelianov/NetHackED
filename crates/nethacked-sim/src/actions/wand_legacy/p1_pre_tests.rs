@@ -9,7 +9,7 @@ use nethacked_data::ItemKindId;
 use nethacked_data::{CharacterConfig, MonsterSpeciesId};
 use nethacked_dungeon::room::{Rect, Room};
 use nethacked_dungeon::RoomType;
-use nethacked_types::Buc;
+use nethacked_types::{Buc, Tile};
 use rand::{Rng, SeedableRng};
 
 /// Hero at (20,10) inside a shop (15,5)-(27,15) whose live shopkeeper
