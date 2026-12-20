@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 779 | 477 |
+| all | 5081 | 1664 | 782 | 479 |
 
 ## By area
 
@@ -18,9 +18,9 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 143 | 93 |
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 56 | 28 |
-| items | 1303 | 541 | 283 | 150 |
+| items | 1303 | 541 | 284 | 151 |
 | levelgen | 572 | 125 | 9 | 5 |
-| monsters | 462 | 184 | 157 | 128 |
+| monsters | 462 | 184 | 159 | 129 |
 | world | 648 | 322 | 101 | 53 |
 
 ## By file
@@ -86,7 +86,7 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 2 | 0 |
 | mkobj.c | items | 99 | 23 | 17 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 1 | 1 |
-| mon.c | monsters | 129 | 47 | 41 | 37 |
+| mon.c | monsters | 129 | 47 | 42 | 38 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 14 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
@@ -108,7 +108,7 @@ Referenced is not the same as ported exactly.
 | polyself.c | hero | 34 | 20 | 3 | 2 |
 | potion.c | items | 66 | 50 | 24 | 15 |
 | pray.c | hero | 45 | 28 | 5 | 1 |
-| priest.c | monsters | 23 | 6 | 4 | 2 |
+| priest.c | monsters | 23 | 6 | 5 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
 | questpgr.c | hero | 21 | 3 | 2 | 1 |
 | read.c | items | 62 | 39 | 15 | 9 |
@@ -125,7 +125,7 @@ Referenced is not the same as ported exactly.
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
 | shk.c | items | 137 | 47 | 20 | 1 |
-| shknam.c | items | 17 | 7 | 2 | 0 |
+| shknam.c | items | 17 | 7 | 3 | 1 |
 | sit.c | items | 7 | 7 | 3 | 2 |
 | sounds.c | interface | 28 | 15 | 7 | 2 |
 | sp_lev.c | levelgen | 142 | 28 | 1 | 1 |
