@@ -128,6 +128,7 @@ jobs:
       - run: python3 scripts/tests/test_exit_rows.py
       - run: python3 scripts/plan/call_tree.py --check
       - run: python3 scripts/plan/call_tree.py --owners
+      - run: python3 scripts/plan/call_tree.py --calls
       - run: python3 scripts/tests/test_code_shape.py
       - run: python3 scripts/tests/test_hooks.py
       - run: python3 scripts/tests/test_gate_metrics.py

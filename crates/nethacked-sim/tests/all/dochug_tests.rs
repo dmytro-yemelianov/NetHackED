@@ -400,7 +400,7 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns
-                "water_damage" => "water_damage_chain of a drowned monster's pack (gap of gate 2)",
+                "water_damage" => "water_damage_chain of a drowned monster's pack (F194, M6)",
                 // C's makemon returns at once on a level without rndmongen
                 // (makemon.c:1168), before the regen_hp of the turn's end
                 "moveloop_core" | "regen_hp" if text.contains("makemon") => {
@@ -411,7 +411,7 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
         }
         // gap of gate 2: nothing says what lies under the hero who steps on objects
         DiffKind::Message if text.contains("You see here") => {
-            Some("look_here of a hero who steps on objects (gap of gate 2)")
+            Some("look_here of a hero who steps on objects (F108, M5c)")
         }
         _ => None,
     }

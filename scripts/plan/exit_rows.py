@@ -174,6 +174,19 @@ def plan_findings(findings, label):
     return out
 
 
+def plan_rows(parity, label):
+    """Parity rows whose text still names the closing milestone as an owner (`(M5b)`, `M5b card X`)."""
+    out = []
+    for page in sorted(Path(parity).glob("*.md")):
+        if page.name in ("README.md", "call-tree.md", "logic-coverage.md"):
+            continue
+        for line in page.read_text().splitlines():
+            if line.startswith("|") and re.search(rf"\b{re.escape(label)}\b", line):
+                cells = [c.strip() for c in line.strip("|").split("|")]
+                out.append((page.name, cells[1] if cells[0].isdigit() else cells[0]))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--spec", required=True, help="a design with an `## Exit` table")
@@ -235,7 +248,13 @@ def main(argv=None):
         for k, st in left:
             print(f"- {k}: {st}")
     print(f"\n{len(left)} finding(s) still on the plan's cards")
-    return 1 if gaps or left else 0
+    named = plan_rows(ct.ROOT / "docs" / "parity", t.plan_label)
+    if named:
+        print(f"\n## Parity rows that still name {t.plan_label}\n")
+        for page, row in named:
+            print(f"- {page} \"{row}\"")
+    print(f"\n{len(named)} parity row(s) that still name {t.plan_label}")
+    return 1 if gaps or left or named else 0
 
 
 if __name__ == "__main__":

@@ -104,7 +104,9 @@ def find(root, plan=None):
     root = Path(root)
     plan = Path(plan) if plan else sorted((root / "docs/superpowers/plans").glob("*.md"))[-1]
     cards = set(TASK.findall(plan.read_text()))
-    owned = lambda t: bool(OWNER.search(t)) or any(c in cards for c in re.findall(r"\b[A-Z]\d+\b", t))
+    # an owner is `card X` of the plan or a fixed owner, as in check-markers-owned: a bare token that matches a
+    # card id of the plan (M5a's `D1`, `H2`) owns nothing
+    owned = lambda t: bool(OWNER.search(t)) or any(c in cards for c in re.findall(r"\bcard ([A-Z]+\d+)\b", t))
     keys = kit_keys(root)
     found = []
     compared, skip_loop = compared_hero(root)

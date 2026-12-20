@@ -92,6 +92,24 @@ fn excuse(d: &CallDiff) -> bool {
         got = sorted(r for f, _, r, _ in ceo.find(self.root) if f.endswith("y_tests.rs"))
         self.assertEqual(got, ["a gap with no owner", "filter fn purse: an arm has no owner comment"])
 
+    def test_arms_inside_some_match_and_table_reasons(self):  # GR12-6, GR12-7
+        (self.root / "crates/nethacked-sim/tests/all/z_tests.rs").write_text('''\
+const STOPS: [(&str, usize, &str); 2] = [
+    ("a", 1, "look_here of a hero (a gap)"),
+    ("b", 2, "look_here of a hero (F108, M5c)"),
+];
+fn owner(d: &TurnDiff) -> Option<&'static str> {
+    Some(match d.f {
+        "x" => "a drowned monster's pack (a gap)",
+        "y" => "a drowned monster's pack (F194, M6)",
+        _ => return None,
+    })
+}
+fn unrelated() { assert_eq!(1, 1, "a message that is no reason"); }
+''')
+        got = sorted(r for f, _, r, _ in ceo.find(self.root) if f.endswith("z_tests.rs"))
+        self.assertEqual(got, ["a drowned monster's pack (a gap)", "look_here of a hero (a gap)"])
+
     def test_the_allowlist_and_the_exit_status(self):
         run = lambda *a: subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root), "--check", *a],
                                         capture_output=True, text=True)
