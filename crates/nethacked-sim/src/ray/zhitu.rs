@@ -10,6 +10,7 @@ use nethacked_types::{Coord, DamageType, ItemClass};
 
 use super::zt_breath;
 use crate::attributes::Attr;
+use crate::elements::ErodeType;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::monmove::lined::{
@@ -126,9 +127,7 @@ impl SimulationWorld {
 
     /// `zhitu`'s death ray and disintegration (zap.c:4463-4508): whether
     /// it killed the hero (`done(DIED)`, from which life saving returns).
-    // not modelled: disintegrate_arm, do_wear.c, which no lane ports: the
-    // shield, suit, cloak or shirt that the breath destroys stays (reported);
-    // u.ugrave_arise (bones)
+    // not modelled: u.ugrave_arise, no corpse in the bones (M8)
     fn zhitu_death(&mut self, abstyp: i32, fltxt: &str, events: &mut Vec<GameEvent>) -> bool {
         use nethacked_core::ac::ArmorSlot;
         if abstyp == zt_breath(ZT_DEATH) {
@@ -141,10 +140,24 @@ impl SimulationWorld {
                 return false;
             }
             self.monstunseesu(M_SEEN_DISINT);
-            if self.worn_in(ArmorSlot::Shield).is_some() || self.worn_in(ArmorSlot::Suit).is_some()
-            {
-                // destroy shield or suit; other possessions are safe
+            if let Some(uarms) = self.worn_in(ArmorSlot::Shield) {
+                // destroy shield; other possessions are safe
+                self.disintegrate_arm(Some(uarms), events);
                 return false;
+            } else if let Some(uarm) = self.worn_in(ArmorSlot::Suit) {
+                // destroy suit; if present, cloak goes too
+                if let Some(uarmc) = self.worn_in(ArmorSlot::Cloak) {
+                    self.disintegrate_arm(Some(uarmc), events);
+                }
+                self.disintegrate_arm(Some(uarm), events);
+                return false;
+            }
+            // no shield or suit, you're dead; wipe out cloak and/or shirt in
+            // case of life-saving or bones
+            for slot in [ArmorSlot::Cloak, ArmorSlot::Shirt] {
+                if let Some(arm) = self.worn_in(slot) {
+                    self.disintegrate_arm(Some(arm), events);
+                }
             }
         } else if self
             .youmonst_data()
@@ -205,8 +218,7 @@ impl SimulationWorld {
             self.acid_damage(uswapwep, events);
         }
         if self.rn2(6) == 0 {
-            // not modelled: erode_armor(&youmonst, ERODE_CORRODE), D1's
-            // stub, is not on R1's call line (reported)
+            self.erode_armor(self.player_id, ErodeType::Corrode, events);
         }
         dam
     }

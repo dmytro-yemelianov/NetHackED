@@ -13,6 +13,7 @@ mod accessory;
 mod amulet;
 mod body;
 mod delay;
+mod dust;
 mod limbs;
 mod names;
 mod off;

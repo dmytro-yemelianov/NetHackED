@@ -40,6 +40,7 @@ pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
+pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd};
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
@@ -49,7 +50,6 @@ pub use monster_lines::{Escape, Healed, MuseSound};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
-pub use monster_lines::{Lapidify, RiderRise, SafeCmd};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

@@ -133,6 +133,7 @@ mod postmov_tests;
 mod prop_effects_tests;
 mod props_tests;
 mod purse_tests;
+mod q2_dust_tests;
 mod q2_markers_tests;
 mod q3_calls_tests;
 mod ray_tests;
