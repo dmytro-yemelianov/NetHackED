@@ -3,23 +3,12 @@
 use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::mondata::*;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_dungeon::RoomType;
+use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE};
 use nethacked_types::{BranchId, Coord, Tile};
 
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `*in_rooms(x, y, typewanted)`: whether `c` is in a room of a wanted
-    /// type, its walls included. Two rooms may share a wall.
-    // not modelled: levl[][].roomno of an irregular room, whose squares are
-    // not its rectangle (M6)
-    // C: hack.c in_rooms
-    pub(crate) fn in_rooms(&self, c: Coord, wanted: impl Fn(RoomType) -> bool) -> bool {
-        self.level.rooms.iter().any(|r| {
-            (r.x1..=r.x2).contains(&c.x) && (r.y1..=r.y2).contains(&c.y) && wanted(r.room_type)
-        })
-    }
-
     /// C `onscary(x, y, mon)`: the square scares `mon`: a vampire an altar,
     /// most the scroll of scare monster, fewer an engraved Elbereth under the
     /// hero or her image. The square (0, 0) is a frightening sound.
@@ -53,17 +42,15 @@ impl SimulationWorld {
             || (self.elbereth_guards(c, m) && mdat.id != Some(M::MINOTAUR))
     }
 
-    /// A shopkeeper in his shop, a priest in his temple (C `inhishop`,
-    /// `inhistemple`).
+    /// A shopkeeper in a shop, a priest in a temple (C `inhishop`,
+    /// `inhistemple`), by the rooms of his square.
     // not modelled: which shop or temple is his, and the altar that must
-    // still be there (ESHK, EPRI, has_shrine; M5c)
+    // still be there: the makers do not fill ESHK's shoproom and shoplevel
+    // nor EPRI's shroom, shrlevel and shrpos yet (L3)
     // C: monmove.c onscary
     fn keeps_its_room(&self, m: &ActorRecord) -> bool {
-        self.in_rooms(m.coord, |t| match t {
-            RoomType::Shop => m.mon.isshk,
-            RoomType::Temple { .. } => m.mon.ispriest,
-            RoomType::Normal => false,
-        })
+        (m.mon.isshk && !self.in_rooms(m.coord, SHOPBASE).is_empty())
+            || (m.mon.ispriest && !self.in_rooms(m.coord, TEMPLE).is_empty())
     }
 
     /// The Elbereth part of `onscary`: it is engraved at `c`, the hero or her

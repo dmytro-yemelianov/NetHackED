@@ -140,6 +140,7 @@ impl SimulationWorld {
     /// location!".
     // C: teleport.c teleds
     fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
+        self.uleftvault(None, events);
         // not modelled: the buried ball, the ball and chain (M7),
         // reset_utrap (traps, M6)
         self.set_ustuck(None); // clears uswallow

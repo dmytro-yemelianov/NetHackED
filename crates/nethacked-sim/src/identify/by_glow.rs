@@ -49,6 +49,9 @@ impl SimulationWorld {
         sobj: &ItemRecord,
         events: &mut Vec<GameEvent>,
     ) {
+        if let Some(uwep) = self.invent().first().copied() {
+            self.costly_alteration(uwep, crate::shk::COST_DEGRD, events);
+        }
         // not modelled: a confused reading, which proofs the weapon (M7)
         let spe = |w: &Self, id| w.arena.items.get(id).map_or(0, |i| i.enchantment);
         let uwep = self.uwep().map(|id| (id, spe(self, id)));
@@ -111,6 +114,8 @@ impl SimulationWorld {
         outcome: EnchantOutcome,
         events: &mut Vec<GameEvent>,
     ) {
+        self.alter_cost(uwep, 0);
+        self.costly_alteration(uwep, crate::shk::COST_DEGRD, events);
         // not modelled: a worm tooth or a crysknife, an artifact that resists
         // the change of its name (M7)
         let (blind, loc) = (self.blind(), self.locale);
@@ -151,6 +156,8 @@ impl SimulationWorld {
         outcome: EnchantOutcome,
         events: &mut Vec<GameEvent>,
     ) {
+        self.alter_cost(otmp, 0);
+        self.costly_alteration(otmp, crate::shk::COST_DECHNT, events);
         // not modelled: a confused reading, which proofs the armor, dragon
         // scales that merge and harden, and the warning vibration (M7)
         let glow = self.armor_glow(otmp, sobj.buc == Buc::Cursed);
@@ -214,6 +221,8 @@ impl SimulationWorld {
         lim: u32,
         events: &mut Vec<GameEvent>,
     ) {
+        self.alter_cost(obj, 0);
+        self.costly_alteration(obj, crate::shk::COST_UNCHRG, &mut Vec::new());
         let loc = self.locale;
         let who = self.yobjnam2_observe(obj, None);
         let plural = self.is_plural(obj);

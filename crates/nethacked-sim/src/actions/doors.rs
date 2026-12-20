@@ -20,6 +20,7 @@ impl SimulationWorld {
     /// the hero is confused or stunned.
     // C: lock.c doopen_indir
     pub(crate) fn handle_open_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
+        self.add_damage(target_coord, crate::shk::SHOP_DOOR_COST);
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id) else {
             return events;
@@ -300,4 +301,13 @@ fn is_furniture(tile: &Tile) -> bool {
             | Tile::Altar { .. }
             | Tile::HighAltar { .. }
     )
+}
+
+impl SimulationWorld {
+    /// A wand of locking or opening at a door of a shop: the damage the shopkeeper wants paid.
+    // not modelled: the door's state, the spell and the wand's other effects (M6)
+    // C: lock.c doorlock
+    pub fn doorlock(&mut self, at: Coord) {
+        self.add_damage(at, 0); // lock.c:1264
+    }
 }

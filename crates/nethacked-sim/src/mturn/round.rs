@@ -75,6 +75,9 @@ impl SimulationWorld {
         somebody_can_move: &mut bool,
         events: &mut Vec<GameEvent>,
     ) {
+        if self.arena.actors[mon].mon.isshk {
+            let _ = self.gd_move(mon, events);
+        }
         let Some(m) = self.arena.actors.get(mon) else {
             return;
         };

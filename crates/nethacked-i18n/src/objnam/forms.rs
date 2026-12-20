@@ -48,16 +48,18 @@ fn with_verb(
     }
 }
 
-/// C `shk_your(buf, obj)`: "your " or "the ", or nothing before a corpse that
-/// has its owner's name.
+/// C `shk_your(buf, obj)`: "your " or "the ", "Izchak's " or "the goblin's "
+/// (the view's owner), or nothing before a corpse that has its owner's name.
 // C: shk.c shk_your
-fn shk_your(o: &ObjView, whose: Whose) -> &'static str {
+pub fn shk_your(o: &ObjView, whose: Whose) -> String {
     match o.monster.as_ref().filter(|_| o.typ.kind == ObjKind::Corpse) {
-        Some(m) if m.pname => "", // "Medusa's corpse"
-        Some(m) if m.unique => "the ",
-        // not modelled: shk_owns, mon_owns: "Foobar's " (M5c)
-        _ if whose.carried => "your ",
-        _ => "the ",
+        Some(m) if m.pname => String::new(), // "Medusa's corpse"
+        Some(m) if m.unique => "the ".into(),
+        _ => match &o.owner {
+            Some(owner) => format!("{owner} "),
+            None if whose.carried => "your ".into(),
+            None => "the ".into(),
+        },
     }
 }
 

@@ -40,6 +40,9 @@ impl SimulationWorld {
     /// hero: where it would, it stays (`MMOVE_NOTHING`) and knows where she is.
     // C: monmove.c m_move
     pub fn m_move(&mut self, mon: ActorId, after: bool, events: &mut Vec<GameEvent>) -> MMove {
+        let _ = self.shk_move(mon, events);
+        let _ = self.gd_move(mon, events);
+        let _ = self.pri_move(mon, events);
         if let Some(stays) = self.does_not_move(mon, events) {
             return stays;
         }

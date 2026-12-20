@@ -22,6 +22,10 @@ impl SimulationWorld {
     // pursue the hero (M5c)
     // C: mon.c wakeup
     pub fn wakeup(&mut self, mon: ActorId, via_attack: bool, events: &mut Vec<GameEvent>) {
+        if let Some(p) = Some(mon).filter(|m| self.arena.actors[*m].mon.epri.is_some()) {
+            self.ghod_hitsu(p, events);
+        }
+        self.hot_pursuit(mon, events);
         let was_sleeping = self.arena.actors[mon].mon.msleeping;
         self.wake_msg(mon, via_attack, events);
         self.arena.actors[mon].mon.msleeping = false;

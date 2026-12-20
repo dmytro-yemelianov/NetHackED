@@ -194,6 +194,12 @@ impl SimulationWorld {
     // C: allmain.c moveloop_core
     fn occupation_turn(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
+        if self.moveloop.multi > 0 {
+            self.lookaround(&mut events); // allmain.c:516
+            if self.move_ctx.mv && self.moveloop.multi == 1 {
+                self.end_running(true); // allmain.c:525
+            }
+        }
         let start = self.begin_hero_action();
         let going = match self.moveloop.occupation {
             Some(Occupation::Eating(_)) => self.eatfood(&mut events),

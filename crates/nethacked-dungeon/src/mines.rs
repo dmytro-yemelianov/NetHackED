@@ -75,7 +75,7 @@ pub fn generate_mines_cavern_level<R: Rng>(rng: &mut R, sub_depth: usize) -> Dun
     level.set_tile(down_c, Tile::Stairs { up: false });
     level.stairs_down = down_c;
 
-    level.rooms = rooms;
+    level.set_rooms(rooms);
     level
 }
 
@@ -140,7 +140,7 @@ pub fn generate_minetown_level<R: Rng>(_rng: &mut R) -> MinetownLayout {
         Coord::new_unchecked(54, 9),
     ];
 
-    level.rooms = vec![
+    level.set_rooms(vec![
         Room::new(plaza_rect, RoomType::Normal),
         Room::new(
             temple_rect,
@@ -150,7 +150,7 @@ pub fn generate_minetown_level<R: Rng>(_rng: &mut R) -> MinetownLayout {
         ),
         Room::new(shop1_rect, RoomType::Shop),
         Room::new(shop2_rect, RoomType::Shop),
-    ];
+    ]);
 
     MinetownLayout {
         level,
@@ -195,7 +195,7 @@ pub fn generate_mines_end_level<R: Rng>(rng: &mut R) -> (DungeonLevel, Coord) {
     // Sanctuary chamber at the far end (Luckstone spawn location)
     let sanctuary_coord = rooms.last().unwrap().center();
 
-    level.rooms = rooms;
+    level.set_rooms(rooms);
     (level, sanctuary_coord)
 }
 

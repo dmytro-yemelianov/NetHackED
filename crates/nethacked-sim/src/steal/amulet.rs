@@ -28,6 +28,9 @@ impl SimulationWorld {
     /// the Wizard; outer gear comes off first; the thief may teleport.
     // C: steal.c stealamulet
     pub fn stealamulet(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
+        if let Some(obj) = self.invent().first().copied() {
+            self.subfrombill(obj, mtmp, events);
+        }
         let pack = self.invent();
         let quest = pack
             .iter()
@@ -124,6 +127,7 @@ impl SimulationWorld {
         (ochance, achance): (u32, u32),
         events: &mut Vec<GameEvent>,
     ) {
+        self.subfrombill(obj, mon, events);
         if self.arena.items[obj].class == ItemClass::Rock
             || self.obj_resists(obj, 100 - ochance, 100 - achance)
         {

@@ -5,14 +5,11 @@
 //! dobuzz), gaze (mhitu.c gazemu), theft (steal.c steal) and spells
 //! (mcastu.c castmu). The draws are C's, from a tape.
 
-use nethacked_arena::{ActorId, ActorSex, ItemLocation};
+use nethacked_arena::{ActorId, ActorSex, Epri, ItemLocation};
+use nethacked_core::peace::A_NONE;
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, RoleId};
-use nethacked_dungeon::room::{Rect, Room, RoomType};
-use nethacked_types::{
-    Alignment, Attack, AttackType, BranchId, Buc, Coord, DamageType, Locale, Tile,
-};
+use nethacked_types::{Attack, AttackType, Buc, Coord, DamageType, Locale, Tile};
 
-use crate::actions::stairs::SANCTUM_DEPTH;
 use crate::mhitm_ad::MhitmData;
 
 /// The damage and the done flag a handler left, as `hero_ad_effect` gave them.
@@ -293,24 +290,21 @@ fn done_in_by_names_ghosts_priests_and_uniques_as_c() {
     w.arena.actors[ghost].name = "ghost of Ann".into();
     assert_eq!(killer(&mut w, ghost), "killed by the ghost of Ann");
 
-    let temple = Room::new(
-        Rect::new(1, 1, 30, 15),
-        RoomType::Temple {
-            alignment: Alignment::Lawful,
-        },
-    );
-    for (sex, sanctum, text) in [
-        (ActorSex::Male, false, "killed by a priest of Tyr"),
-        (ActorSex::Female, false, "killed by a priestess of Tyr"),
-        (ActorSex::Male, true, "killed by a priest of Moloch"),
+    // C priestname reads the priest's flag and his shrine's alignment
+    for (sex, shralign, text) in [
+        (ActorSex::Male, 1, "killed by a priest of Tyr"),
+        (ActorSex::Female, 1, "killed by a priestess of Tyr"),
+        (ActorSex::Male, A_NONE, "killed by a priest of Moloch"),
     ] {
         let mut w = world();
-        w.level.rooms = vec![temple];
-        if sanctum {
-            (w.current_branch, w.depth) = (BranchId::Gehennom, SANCTUM_DEPTH);
-        }
         let priest = spawn(&mut w, MonsterSpeciesId::ALIGNED_CLERIC, 1);
-        w.arena.actors[priest].sex = Some(sex);
+        let m = &mut w.arena.actors[priest];
+        m.sex = Some(sex);
+        m.mon.ispriest = true;
+        m.mon.epri = Some(Epri {
+            shralign,
+            ..Epri::newepri(m.mon.m_id)
+        });
         assert_eq!(killer(&mut w, priest), text);
     }
 

@@ -216,6 +216,40 @@ Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-s
 "gt.thrownobj" = { rust = "self.attack.thrownobj", place = true, seen = "crates/nethacked-sim/src/attack_state.rs thrownobj" }
 "gk.kickedobj" = { rust = "self.attack.kickedobj", place = true, seen = "crates/nethacked-sim/src/attack_state.rs kickedobj" }
 
+# M5c state (X1)
+"u.urooms[]" = { rust = "self.hero_rooms.urooms[{0} as usize]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/world/hero_ctx.rs urooms" }
+"u.urooms0[]" = { rust = "self.hero_rooms.urooms0[{0} as usize]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/world/hero_ctx.rs urooms0" }
+"u.uentered[]" = { rust = "self.hero_rooms.uentered[{0} as usize]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/world/hero_ctx.rs uentered" }
+"u.ushops[]" = { rust = "self.hero_rooms.ushops[{0} as usize]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/world/hero_ctx.rs ushops" }
+"u.ushops0[]" = { rust = "self.hero_rooms.ushops0[{0} as usize]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/world/hero_ctx.rs ushops0" }
+"u.ushops_entered[]" = { rust = "self.hero_rooms.ushops_entered[{0} as usize]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/world/hero_ctx.rs ushops_entered" }
+"u.ushops_left[]" = { rust = "self.hero_rooms.ushops_left[{0} as usize]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/world/hero_ctx.rs ushops_left" }
+"u.uinvault" = { rust = "self.hero_rooms.uinvault", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs uinvault" }
+"u.tx" = { rust = "self.hero_rooms.tx", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs tx" }
+"u.ty" = { rust = "self.hero_rooms.ty", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs ty" }
+"svc.context.run" = { rust = "self.move_ctx.run", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs run" }
+"svc.context.travel" = { rust = "self.move_ctx.travel", place = true, type = "bool", seen = "crates/nethacked-sim/src/world/hero_ctx.rs travel" }
+"svc.context.travel1" = { rust = "self.move_ctx.travel1", place = true, type = "bool", seen = "crates/nethacked-sim/src/world/hero_ctx.rs travel1" }
+"svc.context.nopick" = { rust = "self.move_ctx.nopick", place = true, type = "bool", seen = "crates/nethacked-sim/src/world/hero_ctx.rs nopick" }
+"svc.context.mv" = { rust = "self.move_ctx.mv", place = true, type = "bool", seen = "crates/nethacked-sim/src/world/hero_ctx.rs mv" }
+"gd.domove_attempting" = { rust = "self.move_ctx.domove_attempting", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs domove_attempting" }
+"gf.followmsg" = { rust = "self.move_ctx.followmsg", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs followmsg" }
+"gv.vault_x" = { rust = "self.move_ctx.vault_x", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs vault_x" }
+"gv.vault_y" = { rust = "self.move_ctx.vault_y", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs vault_y" }
+"gs.sell_response" = { rust = "self.move_ctx.sell_response", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs sell_response" }
+"gs.sell_how" = { rust = "self.move_ctx.sell_how", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs sell_how" }
+"iflags.suppress_price" = { rust = "self.move_ctx.suppress_price", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs suppress_price" }
+"gs.smeq" = { rust = "self.mklev_globals.smeq", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs smeq" }
+"gm.made_branch" = { rust = "self.mklev_globals.made_branch", place = true, type = "bool", seen = "crates/nethacked-sim/src/world/hero_ctx.rs made_branch" }
+"gn.nsubroom" = { rust = "self.mklev_globals.nsubroom", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs nsubroom" }
+"gs.subrooms" = { rust = "self.mklev_globals.subrooms", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs subrooms" }
+"svn.nroom" = { rust = "self.level.nroom", place = true, seen = "crates/nethacked-dungeon/src/level.rs nroom" }
+"gd.doorindex" = { rust = "self.level.doors.len()", seen = "crates/nethacked-dungeon/src/level.rs doors" }
+"gb.billobjs" = { rust = "self.level.billobjs", place = true, seen = "crates/nethacked-dungeon/src/level.rs billobjs" }
+"gs.stairs" = { rust = "self.level.stairs", place = true, seen = "crates/nethacked-dungeon/src/level.rs stairs" }
+"rooms[]" = { rust = "self.level.rooms[{0} as usize]", type = "struct mkroom", place = true, args = ["int"], seen = "crates/nethacked-dungeon/src/level.rs rooms" }
+"levl[][].roomno" = { rust = "self.level.roomno(Coord::new_unchecked({0} as usize, {1} as usize))", args = ["int", "int"], seen = "crates/nethacked-dungeon/src/level.rs roomno" }
+
 [call]
 # M4 object state (X1)
 greatest_erosion = { rust = "self.greatest_erosion({0})", args = ["struct obj *"], seen = "crates/nethacked-sim/src/obj_classes.rs greatest_erosion" }
@@ -384,6 +418,114 @@ worm_nomove = { rust = "self.worm_nomove({0})", seen = "crates/nethacked-sim/src
 wormgone = { rust = "self.wormgone({0})", seen = "crates/nethacked-sim/src/worm/segs.rs wormgone" }
 wormhitu = { rust = "self.wormhitu({0}, events)", seen = "crates/nethacked-sim/src/worm/move.rs wormhitu" }
 
+# M5c stubs (X1): one atom for each
+stock_room = { rust = "self.stock_room({0}, {1}, events)", seen = "crates/nethacked-sim/src/shknam.rs stock_room" }
+findtravelpath = { rust = "self.findtravelpath({0})", seen = "crates/nethacked-sim/src/travel.rs findtravelpath" }
+Is_branchlev = { rust = "self.Is_branchlev({0})", seen = "crates/nethacked-sim/src/mklev/stairs.rs Is_branchlev" }
+mkstairs = { rust = "self.mkstairs(Coord::new_unchecked({0} as usize, {1} as usize), {2} != 0, {3}, {4} != 0)", seen = "crates/nethacked-sim/src/mklev/stairs.rs mkstairs" }
+place_branch = { rust = "self.place_branch({0}, Coord::new_unchecked({1} as usize, {2} as usize))", seen = "crates/nethacked-sim/src/mklev/stairs.rs place_branch" }
+stairway_add = { rust = "self.stairway_add(Coord::new_unchecked({0} as usize, {1} as usize), {2} != 0, {3} != 0, {4})", seen = "crates/nethacked-sim/src/mklev/stairs.rs stairway_add" }
+stairway_find = { rust = "self.stairway_find({0})", seen = "crates/nethacked-sim/src/mklev/stairs.rs stairway_find" }
+stairway_find_dir = { rust = "self.stairway_find_dir({0} != 0)", seen = "crates/nethacked-sim/src/mklev/stairs.rs stairway_find_dir" }
+stairway_find_special_dir = { rust = "self.stairway_find_special_dir({0} != 0)", seen = "crates/nethacked-sim/src/mklev/stairs.rs stairway_find_special_dir" }
+stairway_free_all = { rust = "self.stairway_free_all()", seen = "crates/nethacked-sim/src/mklev/stairs.rs stairway_free_all" }
+u_on_dnstairs = { rust = "self.u_on_dnstairs()", seen = "crates/nethacked-sim/src/mklev/stairs.rs u_on_dnstairs" }
+u_on_sstairs = { rust = "self.u_on_sstairs({0})", seen = "crates/nethacked-sim/src/mklev/stairs.rs u_on_sstairs" }
+u_on_upstairs = { rust = "self.u_on_upstairs()", seen = "crates/nethacked-sim/src/mklev/stairs.rs u_on_upstairs" }
+do_mkroom = { rust = "self.do_mkroom({0}, events)", seen = "crates/nethacked-sim/src/mklev/special.rs do_mkroom" }
+fill_ordinary_room = { rust = "self.fill_ordinary_room({0}, {1} != 0, events)", seen = "crates/nethacked-sim/src/mklev/special.rs fill_ordinary_room" }
+clear_level_structures = { rust = "self.clear_level_structures()", seen = "crates/nethacked-sim/src/mklev/make.rs clear_level_structures" }
+make_engr_at = { rust = "self.make_engr_at(Coord::new_unchecked({0} as usize, {1} as usize), {2}, {3}, {4}, {5})", seen = "crates/nethacked-sim/src/mklev/make.rs make_engr_at" }
+mklev = { rust = "self.mklev(events)", seen = "crates/nethacked-sim/src/mklev/make.rs mklev" }
+occupied = { rust = "self.occupied(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/mklev/topology.rs occupied" }
+after_shk_move = { rust = "self.after_shk_move({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs after_shk_move" }
+block_door = { rust = "self.block_door(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper.rs block_door" }
+block_entry = { rust = "self.block_entry(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper.rs block_entry" }
+cad = { rust = "self.cad({0} != 0)", seen = "crates/nethacked-sim/src/shk/keeper.rs cad" }
+make_angry_shk = { rust = "self.make_angry_shk({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper.rs make_angry_shk" }
+make_happy_shk = { rust = "self.make_happy_shk({0}, {1} != 0, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs make_happy_shk" }
+make_happy_shoppers = { rust = "self.make_happy_shoppers({0} != 0, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs make_happy_shoppers" }
+pick_pick = { rust = "self.pick_pick({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs pick_pick" }
+price_quote = { rust = "self.price_quote({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs price_quote" }
+remote_burglary = { rust = "self.remote_burglary(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper.rs remote_burglary" }
+restshk = { rust = "self.restshk({0}, {1} != 0)", seen = "crates/nethacked-sim/src/shk/keeper.rs restshk" }
+set_residency = { rust = "self.set_residency({0}, {1} != 0)", seen = "crates/nethacked-sim/src/shk/keeper.rs set_residency" }
+shk_chat = { rust = "self.shk_chat({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs shk_chat" }
+shk_move = { rust = "self.shk_move({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs shk_move" }
+shkgone = { rust = "self.shkgone({0})", seen = "crates/nethacked-sim/src/shk/keeper.rs shkgone" }
+shop_object = { rust = "self.shop_object(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/shk/keeper.rs shop_object" }
+addtobill = { rust = "self.addtobill({0}, {1} != 0, {2} != 0, {3} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill.rs addtobill" }
+addupbill = { rust = "self.addupbill({0})", seen = "crates/nethacked-sim/src/shk/bill.rs addupbill" }
+bill_dummy_object = { rust = "self.bill_dummy_object({0}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs bill_dummy_object" }
+billable = { rust = "self.billable({0}, {1}, {2}, {3} != 0)", seen = "crates/nethacked-sim/src/shk/bill.rs billable" }
+check_shop_obj = { rust = "self.check_shop_obj({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill.rs check_shop_obj" }
+check_unpaid = { rust = "self.check_unpaid({0}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs check_unpaid" }
+clear_no_charge = { rust = "self.clear_no_charge({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill.rs clear_no_charge" }
+clear_no_charge_pets = { rust = "self.clear_no_charge_pets({0})", seen = "crates/nethacked-sim/src/shk/bill.rs clear_no_charge_pets" }
+contained_cost = { rust = "self.contained_cost({0}, {1}, {2}, {3} != 0, {4} != 0)", seen = "crates/nethacked-sim/src/shk/bill.rs contained_cost" }
+costly_alteration = { rust = "self.costly_alteration({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs costly_alteration" }
+count_unpaid = { rust = "self.count_unpaid({0})", seen = "crates/nethacked-sim/src/shk/bill.rs count_unpaid" }
+globby_bill_fixup = { rust = "self.globby_bill_fixup({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill.rs globby_bill_fixup" }
+picked_container = { rust = "self.picked_container({0})", seen = "crates/nethacked-sim/src/shk/bill.rs picked_container" }
+setpaid = { rust = "self.setpaid({0}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs setpaid" }
+stolen_value = { rust = "self.stolen_value({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} != 0, {4} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill.rs stolen_value" }
+subfrombill = { rust = "self.subfrombill({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs subfrombill" }
+unpaid_cost = { rust = "self.unpaid_cost({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill.rs unpaid_cost" }
+hot_pursuit = { rust = "self.hot_pursuit({0}, events)", seen = "crates/nethacked-sim/src/shk/kops.rs hot_pursuit" }
+alter_cost = { rust = "self.alter_cost({0}, {1})", seen = "crates/nethacked-sim/src/shk/cost.rs alter_cost" }
+doname_with_price = { rust = "self.doname_with_price({0})", seen = "crates/nethacked-sim/src/shk/cost.rs doname_with_price" }
+gem_learned = { rust = "self.gem_learned({0}, events)", seen = "crates/nethacked-sim/src/shk/cost.rs gem_learned" }
+get_cost = { rust = "self.get_cost({0}, {1})", seen = "crates/nethacked-sim/src/shk/cost.rs get_cost" }
+get_cost_of_shop_item = { rust = "self.get_cost_of_shop_item({0}, {1})", seen = "crates/nethacked-sim/src/shk/cost.rs get_cost_of_shop_item" }
+get_pricing_units = { rust = "self.get_pricing_units({0})", seen = "crates/nethacked-sim/src/shk/cost.rs get_pricing_units" }
+record_price_quote = { rust = "self.record_price_quote({0}, {1}, {2} != 0)", seen = "crates/nethacked-sim/src/shk/cost.rs record_price_quote" }
+donate_gold = { rust = "self.donate_gold({0}, {1}, {2} != 0, events)", seen = "crates/nethacked-sim/src/shk/sell.rs donate_gold" }
+finish_paybill = { rust = "self.finish_paybill(events)", seen = "crates/nethacked-sim/src/shk/sell.rs finish_paybill" }
+paybill = { rust = "self.paybill({0}, {1} != 0, events)", seen = "crates/nethacked-sim/src/shk/sell.rs paybill" }
+sellobj = { rust = "self.sellobj({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/shk/sell.rs sellobj" }
+sellobj_state = { rust = "self.sellobj_state({0})", seen = "crates/nethacked-sim/src/shk/sell.rs sellobj_state" }
+shkcatch = { rust = "self.shkcatch({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/shk/sell.rs shkcatch" }
+money2u = { rust = "self.money2u({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/pay.rs money2u" }
+dopay = { rust = "self.dopay()", seen = "crates/nethacked-sim/src/shk/pay.rs dopay" }
+add_damage = { rust = "self.add_damage(Coord::new_unchecked({0} as usize, {1} as usize), {2})", seen = "crates/nethacked-sim/src/shk/damage.rs add_damage" }
+discard_damage_owned_by = { rust = "self.discard_damage_owned_by({0})", seen = "crates/nethacked-sim/src/shk/damage.rs discard_damage_owned_by" }
+fix_shop_damage = { rust = "self.fix_shop_damage(events)", seen = "crates/nethacked-sim/src/shk/damage.rs fix_shop_damage" }
+pay_for_damage = { rust = "self.pay_for_damage({0}, {1} != 0, events)", seen = "crates/nethacked-sim/src/shk/damage.rs pay_for_damage" }
+shk_fixes_damage = { rust = "self.shk_fixes_damage({0}, events)", seen = "crates/nethacked-sim/src/shk/damage.rs shk_fixes_damage" }
+watch_dig = { rust = "self.watch_dig({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} != 0, events)", seen = "crates/nethacked-sim/src/shk/damage.rs watch_dig" }
+dosounds = { rust = "self.dosounds(events)", seen = "crates/nethacked-sim/src/sounds/level.rs dosounds" }
+get_iter_mons = { rust = "self.get_iter_mons({0})", seen = "crates/nethacked-sim/src/sounds/level.rs get_iter_mons" }
+clearpriests = { rust = "self.clearpriests()", seen = "crates/nethacked-sim/src/priest/temple.rs clearpriests" }
+forget_temple_entry = { rust = "self.forget_temple_entry({0})", seen = "crates/nethacked-sim/src/priest/temple.rs forget_temple_entry" }
+ghod_hitsu = { rust = "self.ghod_hitsu({0}, events)", seen = "crates/nethacked-sim/src/priest/temple.rs ghod_hitsu" }
+intemple = { rust = "self.intemple({0}, events)", seen = "crates/nethacked-sim/src/priest/temple.rs intemple" }
+mk_roamer = { rust = "self.mk_roamer({0}, {1}, Coord::new_unchecked({2} as usize, {3} as usize), {4} != 0, events)", seen = "crates/nethacked-sim/src/priest/temple.rs mk_roamer" }
+pri_move = { rust = "self.pri_move({0}, events)", seen = "crates/nethacked-sim/src/priest/temple.rs pri_move" }
+priest_talk = { rust = "self.priest_talk({0}, events)", seen = "crates/nethacked-sim/src/priest/temple.rs priest_talk" }
+restpriest = { rust = "self.restpriest({0}, {1} != 0)", seen = "crates/nethacked-sim/src/priest/temple.rs restpriest" }
+avoid_running_into_trap_or_liquid = { rust = "self.avoid_running_into_trap_or_liquid(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/run/look.rs avoid_running_into_trap_or_liquid" }
+could_move_onto_boulder = { rust = "self.could_move_onto_boulder(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/run/look.rs could_move_onto_boulder" }
+crawl_destination = { rust = "self.crawl_destination(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/run/look.rs crawl_destination" }
+end_running = { rust = "self.end_running({0} != 0)", seen = "crates/nethacked-sim/src/run/look.rs end_running" }
+lookaround = { rust = "self.lookaround(events)", seen = "crates/nethacked-sim/src/run/look.rs lookaround" }
+set_move_cmd = { rust = "self.set_move_cmd({0}, {1})", seen = "crates/nethacked-sim/src/run/look.rs set_move_cmd" }
+u_rooted = { rust = "self.u_rooted(events)", seen = "crates/nethacked-sim/src/run/look.rs u_rooted" }
+gd_move = { rust = "self.gd_move({0}, events)", seen = "crates/nethacked-sim/src/vault/guard.rs gd_move" }
+grddead = { rust = "self.grddead({0})", seen = "crates/nethacked-sim/src/vault/guard.rs grddead" }
+invault = { rust = "self.invault(events)", seen = "crates/nethacked-sim/src/vault/guard.rs invault" }
+paygd = { rust = "self.paygd({0} != 0, events)", seen = "crates/nethacked-sim/src/vault/guard.rs paygd" }
+uleftvault = { rust = "self.uleftvault({0}, events)", seen = "crates/nethacked-sim/src/vault/guard.rs uleftvault" }
+somexy = { rust = "self.somexy({0})", seen = "crates/nethacked-sim/src/mklev/make.rs somexy" }
+check_special_room = { rust = "self.check_special_room({0} != 0, self.hero_coord(), self.hero_coord())", seen = "crates/nethacked-sim/src/shk/special.rs check_special_room" }
+append_price_quote = { rust = "self.append_price_quote({0}, {1})", seen = "crates/nethacked-sim/src/shk/cost.rs append_price_quote" }
+shk_names_obj = { rust = "self.shk_names_obj({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/shk/sell.rs shk_names_obj" }
+impact_drop = { rust = "self.impact_drop({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} as i16, events)", seen = "crates/nethacked-sim/src/shk/damage.rs impact_drop" }
+domove = { rust = "self.domove(Direction::None)", seen = "crates/nethacked-sim/src/run/domove.rs domove" }
+ESHK = { rust = "self.arena.actors[{0}].mon.eshk.as_mut().unwrap()", type = "struct eshk *", args = ["struct monst *"], seen = "crates/nethacked-arena/src/mon_state.rs eshk" }
+EPRI = { rust = "self.arena.actors[{0}].mon.epri.as_mut().unwrap()", type = "struct epri *", args = ["struct monst *"], seen = "crates/nethacked-arena/src/mon_state.rs epri" }
+EGD = { rust = "self.arena.actors[{0}].mon.egd.as_mut().unwrap()", type = "struct egd *", args = ["struct monst *"], seen = "crates/nethacked-arena/src/mon_state.rs egd" }
+OMID = { rust = "self.arena.items[{0}].obj.omid", type = "option", args = ["struct obj *"], seen = "crates/nethacked-arena/src/obj_state.rs omid" }
+
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
 mx = { rust = "self.arena.actors[{0}].coord.x", place = true, seen = "crates/nethacked-arena/src/lib.rs coord" }
@@ -455,7 +597,8 @@ olocked = { rust = "self.arena.items[{0}].locked", type = "bool", place = true, 
 otrapped = { rust = "self.arena.items[{0}].trapped", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs trapped" }
 tknown = { rust = "self.arena.items[{0}].trap_known", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs trap_known" }
 oerodeproof = { rust = "self.arena.items[{0}].proofed", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs proofed" }
-unpaid = { rust = "self.is_unpaid({0})", type = "bool", seen = "crates/nethacked-sim/src/world.rs is_unpaid" }
+unpaid = { rust = "self.is_unpaid({0})", type = "bool", seen = "crates/nethacked-sim/src/world/bill.rs is_unpaid" }
+no_charge = { rust = "self.arena.items[{0}].obj.no_charge", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs no_charge" }
 otyp = { rust = "resolve_item_def(&self.arena.items[{0}], &self.ruleset).and_then(|def| def.id)", type = "otyp?", seen = "crates/nethacked-sim/src/actions/equipment.rs resolve_item_def" }
 
 # M4 object state (X1): C's `struct obj` fields beyond the record's own
@@ -501,6 +644,64 @@ oc_nowish = { rust = "objclass({0}).nowish", type = "bool", seen = "crates/netha
 # `oc_dir` is not mapped: the wand of nothing's direction is per game (`wand_oc_dir`, o_init.c:234), the rest
 # is `objclass(i).dir`; a skeleton leaves a `todo!`.
 oc_level = { rust = "objclass({0}).level", seen = "crates/nethacked-data/src/items.rs level" }
+
+[field."struct eshk *"]
+robbed = { rust = "{0}.robbed", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs robbed" }
+credit = { rust = "{0}.credit", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs credit" }
+debit = { rust = "{0}.debit", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs debit" }
+loan = { rust = "{0}.loan", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs loan" }
+shoptype = { rust = "{0}.shoptype", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs shoptype" }
+shoproom = { rust = "{0}.shoproom", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs shoproom" }
+break_seq = { rust = "{0}.break_seq", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs break_seq" }
+visitct = { rust = "{0}.visitct", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs visitct" }
+customer = { rust = "{0}.customer", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs customer" }
+following = { rust = "{0}.following", place = true, type = "bool", seen = "crates/nethacked-arena/src/mon_ext.rs following" }
+surcharge = { rust = "{0}.surcharge", place = true, type = "bool", seen = "crates/nethacked-arena/src/mon_ext.rs surcharge" }
+dismiss_kops = { rust = "{0}.dismiss_kops", place = true, type = "bool", seen = "crates/nethacked-arena/src/mon_ext.rs dismiss_kops" }
+seq_peaceful = { rust = "{0}.seq_peaceful", place = true, type = "bool", seen = "crates/nethacked-arena/src/mon_ext.rs seq_peaceful" }
+shk = { rust = "{0}.shk", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs shk" }
+shd = { rust = "{0}.shd", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs shd" }
+shoplevel = { rust = "{0}.shoplevel", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs shoplevel" }
+
+[field."struct epri *"]
+parentmid = { rust = "{0}.parentmid", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs parentmid" }
+shralign = { rust = "{0}.shralign", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs shralign" }
+shroom = { rust = "{0}.shroom", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs shroom" }
+shrpos = { rust = "{0}.shrpos", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs shrpos" }
+shrlevel = { rust = "{0}.shrlevel", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs shrlevel" }
+cheapskate_count = { rust = "{0}.cheapskate_count", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs cheapskate_count" }
+intone_time = { rust = "{0}.intone_time", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs intone_time" }
+enter_time = { rust = "{0}.enter_time", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs enter_time" }
+hostile_time = { rust = "{0}.hostile_time", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs hostile_time" }
+peaceful_time = { rust = "{0}.peaceful_time", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs peaceful_time" }
+
+[field."struct egd *"]
+fcbeg = { rust = "{0}.fcbeg", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs fcbeg" }
+fcend = { rust = "{0}.fcend", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs fcend" }
+vroom = { rust = "{0}.vroom", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs vroom" }
+gdx = { rust = "{0}.gdx", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs gdx" }
+gdy = { rust = "{0}.gdy", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs gdy" }
+ogx = { rust = "{0}.ogx", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs ogx" }
+ogy = { rust = "{0}.ogy", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs ogy" }
+gdlevel = { rust = "{0}.gdlevel", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs gdlevel" }
+warncnt = { rust = "{0}.warncnt", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs warncnt" }
+dropgoldcnt = { rust = "{0}.dropgoldcnt", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs dropgoldcnt" }
+witness = { rust = "{0}.witness", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs witness" }
+fakecorr = { rust = "{0}.fakecorr", place = true, seen = "crates/nethacked-arena/src/mon_ext.rs fakecorr" }
+gddone = { rust = "{0}.gddone", place = true, type = "bool", seen = "crates/nethacked-arena/src/mon_ext.rs gddone" }
+
+[field."struct mkroom"]
+rtype = { rust = "{0}.rtype", place = true, seen = "crates/nethacked-dungeon/src/room.rs rtype" }
+orig_rtype = { rust = "{0}.orig_rtype", place = true, seen = "crates/nethacked-dungeon/src/room.rs orig_rtype" }
+rlit = { rust = "{0}.rlit", place = true, seen = "crates/nethacked-dungeon/src/room.rs rlit" }
+needfill = { rust = "{0}.needfill", place = true, seen = "crates/nethacked-dungeon/src/room.rs needfill" }
+needjoining = { rust = "{0}.needjoining", place = true, seen = "crates/nethacked-dungeon/src/room.rs needjoining" }
+doorct = { rust = "{0}.doorct", place = true, seen = "crates/nethacked-dungeon/src/room.rs doorct" }
+fdoor = { rust = "{0}.fdoor", place = true, seen = "crates/nethacked-dungeon/src/room.rs fdoor" }
+nsubrooms = { rust = "{0}.nsubrooms", place = true, seen = "crates/nethacked-dungeon/src/room.rs nsubrooms" }
+irregular = { rust = "{0}.irregular", place = true, seen = "crates/nethacked-dungeon/src/room.rs irregular" }
+roomnoidx = { rust = "{0}.roomnoidx", place = true, seen = "crates/nethacked-dungeon/src/room.rs roomnoidx" }
+resident = { rust = "{0}.resident", place = true, seen = "crates/nethacked-dungeon/src/room.rs resident" }
 
 [field.coord]
 # nethacked_types::Coord

@@ -804,7 +804,8 @@ fn a_shopkeeper_at_home_fears_nothing() {
     use nethacked_dungeon::{Rect, Room, RoomType};
     let mut w = room();
     let shop = Room::new(Rect::new(8, 8, 6, 5), RoomType::Shop);
-    w.level.rooms = vec![shop];
+    w.level.sq.clear();
+    w.level.set_rooms(vec![shop]); // C topologize
     drop_at(&mut w, at(10, 10), K::SCR_SCARE_MONSTER);
     let keeper = spawn(&mut w, M::JACKAL, at(11, 10));
     assert!(w.onscary(at(10, 10), keeper));
@@ -1020,7 +1021,11 @@ fn a_peaceful_digger_spares_the_walls_of_a_temple() {
     let alignment = nethacked_types::Alignment::Neutral;
     let temple = Room::new(Rect::new(10, 0, 4, 4), RoomType::Temple { alignment });
     // an ordinary room has the wall at x = 10 too
-    w.level.rooms = vec![Room::new(Rect::new(6, 0, 4, 4), RoomType::Normal), temple];
+    w.level.sq.clear();
+    w.level.set_rooms(vec![
+        Room::new(Rect::new(6, 0, 4, 4), RoomType::Normal),
+        temple,
+    ]);
     let dwarf = spawn(&mut w, M::DWARF, at(9, 5));
     let pick = give(&mut w, dwarf, K::PICK_AXE);
     w.arena.actors[dwarf].mon.mw = Some(pick);

@@ -23,6 +23,7 @@ impl SimulationWorld {
     // not modelled: shopkeepers who dismiss their Kops (M5c)
     // C: dog.c losedogs
     pub fn losedogs(&mut self, mydogs: Vec<ActorId>, events: &mut Vec<GameEvent>) {
+        self.make_happy_shoppers(false, events);
         let mut failed = Vec::new();
         self.arrive_migrants(true, &mut failed, events);
         for mon in mydogs {
@@ -98,6 +99,9 @@ impl SimulationWorld {
     /// the Wizard: see [`Self::mon_arrive_from`].
     // C: dog.c mon_arrive
     pub fn mon_arrive(&mut self, mon: ActorId, when: Arrival, events: &mut Vec<GameEvent>) -> bool {
+        self.set_residency(mon, false);
+        let _ = self.stairway_find(self.u_uz());
+        let _ = self.stairway_find_dir(true);
         self.mon_arrive_from(mon, when, None, events)
     }
 
@@ -161,7 +165,7 @@ impl SimulationWorld {
     }
 
     /// C `mtmp->nmon = fmon; fmon = mtmp`: `mon` walks first.
-    fn arrives_newest(&mut self, mon: ActorId) {
+    pub(crate) fn arrives_newest(&mut self, mon: ActorId) {
         let others = self.arena.actors.iter().filter(|(id, _)| *id != mon);
         let newest = others.map(|(_, a)| a.mon.birth).max().unwrap_or(0);
         self.arena.actors[mon].mon.birth = newest + 1;
@@ -249,11 +253,9 @@ impl SimulationWorld {
     // C: dog.c mon_arrive
     fn wander_from(&mut self, (x, y): (i32, i32), wander: i32) -> (i32, i32) {
         let c = Coord::new_unchecked(x as usize, y as usize);
-        if let Some(room) = self.level.room_at(c).cloned() {
-            // C's lx..hx is the floor; the engine's room has its walls
-            let rx = self.rn1((room.x2 - room.x1 - 1) as u32, room.x1 as i32 + 1);
-            let ry = self.rn1((room.y2 - room.y1 - 1) as u32, room.y1 as i32 + 1);
-            return (rx, ry);
+        let croom = self.level.rooms.iter().position(|r| r.contains_inner(c));
+        if let Some(at) = croom.and_then(|room| self.somexy(room)) {
+            return (at.x as i32, at.y as i32); // dog.c:591
         }
         let (i, j) = (1.max(x - wander), (COLNO as i32 - 1).min(x + wander));
         let nx = self.rn1((j - i) as u32, i);

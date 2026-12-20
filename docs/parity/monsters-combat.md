@@ -141,7 +141,7 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | 99 | Price formula (`get_cost`; CHA, dunce, tourist) | shk.c:2899 | 🟡 PARTIAL | sim/actions/economy.rs:96-111; fixed CHA, no o_id surcharge | Prices are close to C |
 | 100 | Sell: drop an item, get an offer (`sellobj`, `set_cost`) | shk.c:3935, 3170 | ❌ MISSING | sim/actions/inventory.rs:72-104 `handle_drop` has no shop logic | You cannot sell loot |
 | 101 | Price identification | shk.c `get_cost` o_id variance | 🟡 PARTIAL | `sim/actions/economy.rs` `handle_price_check` (non-C "appraise" command), `shop_buy_price` and `shop_sell_price` pass no o_id surcharge (`core` `buy_price` has it) | Unidentified objects exist since M4, but no shop prices them by o_id yet (M5) |
-| 102 | Shoplifting (`u_left_shop`, `rob_shop`, `call_kops`) | shk.c:579, 687, 510 | 🟡 PARTIAL | `sim/actions/hero_step.rs` `leave_shop_unpaid`: shopkeeper turns hostile; no Kops, no stolen_value | Theft is easier than in C |
+| 102 | Shoplifting (`u_left_shop`, `rob_shop`, `call_kops`) | shk.c:579, 687, 510 | 🟡 PARTIAL | `sim/shk/special.rs` `check_special_room` (X1's stub, which keeps the engine's code): shopkeeper turns hostile; no Kops, no stolen_value | Theft is easier than in C |
 | 103 | Shopkeeper blocks the door or follows (`shk_move`) | shk.c `shk_move` | ❌ MISSING | shopkeeper is stationary (sim/monsters.rs:221-227) | You can walk out freely while carrying a pick |
 | 104 | Shop damage (dig, break door, `pay_for_damage`) | shk.c `costly_damage` / `pay_for_damage` | ❌ MISSING | no match for grep `costly\|pay_for` | No repair bills |
 | 105 | Used-up merchandise fees (`stolen_value`, usage fee) | shk.c:3776 | ❌ MISSING | no match | Eating or using unpaid items is free |

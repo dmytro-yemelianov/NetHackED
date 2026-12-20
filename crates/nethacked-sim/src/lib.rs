@@ -41,6 +41,7 @@ pub mod mhitm_ad;
 mod mhitu;
 mod minion;
 mod missile;
+mod mklev;
 mod mkobj;
 pub mod mon_types;
 pub mod monmove;
@@ -67,21 +68,28 @@ mod pets;
 mod pickup;
 mod placement;
 mod pline;
+mod priest;
 pub mod progress;
 pub mod props;
 pub mod question;
 mod ray;
 mod rng;
+mod run;
 mod seduce;
+mod shk;
+mod shknam;
 pub mod sight;
 mod skills;
+mod sounds;
 mod steal;
 mod stubs;
 mod throw;
 mod touch;
+mod travel;
 pub mod turns;
 mod u_init;
 mod uhitm;
+mod vault;
 mod weapon;
 mod wear;
 mod were;
@@ -114,7 +122,7 @@ pub use worn::{Worn, ALL_WORN};
 
 // Re-exports from related crates for convenient downstream consumption
 pub use nethacked_core::nutrition::hunger_of_nutrition;
-pub use nethacked_core::{ActionAst, GoldUse, HungerState, SpellKind};
+pub use nethacked_core::{ActionAst, GoldUse, HungerState, RunMode, SpellKind};
 pub use nethacked_data::ruleset::{Ruleset, RulesetRef};
 pub use nethacked_data::{
     CharacterConfig, Gender, ItemKindId, MonsterSpeciesId, RaceId, RoleId, WornMask,

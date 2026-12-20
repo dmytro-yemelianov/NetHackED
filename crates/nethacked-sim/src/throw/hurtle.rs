@@ -127,6 +127,7 @@ impl SimulationWorld {
         y: isize,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        let _ = self.check_special_room(false, self.hero_coord(), self.hero_coord());
         let Some(at) = isok(x, y) else {
             say(events, Messages::spirits_hold_back(self.locale));
             return false;

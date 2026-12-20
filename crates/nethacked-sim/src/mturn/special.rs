@@ -295,7 +295,9 @@ impl SimulationWorld {
 
     /// Whether `c` is in a shop.
     fn in_shop_square(&self, c: Coord) -> bool {
-        self.in_rooms(c, |r| r == nethacked_dungeon::RoomType::Shop)
+        !self
+            .in_rooms(c, nethacked_dungeon::room::rtype::SHOPBASE)
+            .is_empty()
     }
 
     /// C `mon_yells(mon, shout)`: a deaf hero sees an angry gesture, one who
@@ -331,7 +333,9 @@ impl SimulationWorld {
     // not modelled: the watch, towns and their doors (in_town, picking_lock,
     // watch_dig; M5c)
     // C: monmove.c watch_on_duty
-    pub(crate) fn watch_on_duty(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {}
+    pub(crate) fn watch_on_duty(&mut self, _mon: ActorId, events: &mut Vec<GameEvent>) {
+        self.watch_dig(None, self.hero_coord(), false, events);
+    }
 
     /// C `msg_mon_movement(mon, from)` (monmove.c): the line for a monster
     /// seen to move.

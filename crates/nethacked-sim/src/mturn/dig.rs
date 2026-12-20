@@ -23,6 +23,7 @@ impl SimulationWorld {
     // corridor (no Tile; M6); add_damage of a shop's wall or door (M5c)
     // C: dig.c mdig_tunnel
     pub(crate) fn mdig_tunnel(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        self.add_damage(self.arena.actors[mon].coord, 0);
         let pile = self.rnd(12);
         let at = self.arena.actors[mon].coord;
         if let Tile::SecretDoor { locked } = *self.level.get_tile(at) {
@@ -175,6 +176,7 @@ impl SimulationWorld {
         else {
             return;
         };
+        self.bill_dummy_object(otmp, events); // monmove.c:168
         let rider = self
             .mdat(mon)
             .is_some_and(nethacked_data::mondata::is_rider);
@@ -202,6 +204,7 @@ impl SimulationWorld {
     // a monster never causes (M5c, M6)
     // C: zap.c fracture_rock
     pub(crate) fn fracture_rock(&mut self, obj: ItemId) {
+        let _ = self.billable(&mut None, obj, 0, true);
         self.set_otyp(obj, K::ROCK);
         let quan = self.rn1(60, 7).max(1) as u32;
         let item = &mut self.arena.items[obj];

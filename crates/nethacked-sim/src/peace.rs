@@ -4,7 +4,7 @@
 
 use nethacked_arena::ActorRecord;
 use nethacked_core::{calculate_malign, peace_minded, PeaceMindedInput};
-use nethacked_data::ruleset::{MonsterDef, Ruleset};
+use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{race_hostile, race_peaceful, MonsterSound, MonsterSpeciesId, RaceId};
 use nethacked_types::Alignment;
 
@@ -44,21 +44,6 @@ pub(crate) fn peace_input(
         hero_has_amulet,
         is_minion: nethacked_data::mondata::is_minion(arch),
     }
-}
-
-/// Whether the monster is a temple priest (C `ispriest`): the sim creates the
-/// aligned cleric only as a temple priest (Minetown, Moloch's Sanctum).
-pub(crate) fn is_temple_priest(ruleset: &Ruleset, mon: &ActorRecord) -> bool {
-    ruleset
-        .monster_for_actor(mon)
-        .is_some_and(|a| a.id == Some(MonsterSpeciesId::ALIGNED_CLERIC))
-}
-
-/// C `isshk`: the sim's shopkeepers are the `shopkeeper` species.
-pub(crate) fn is_shopkeeper(ruleset: &Ruleset, mon: &ActorRecord) -> bool {
-    ruleset
-        .monster_for_actor(mon)
-        .is_some_and(|a| a.id == Some(MonsterSpeciesId::SHOPKEEPER))
 }
 
 impl SimulationWorld {

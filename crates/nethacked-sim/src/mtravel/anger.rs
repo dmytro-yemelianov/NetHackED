@@ -11,7 +11,6 @@ use nethacked_i18n::Messages;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
 use crate::mkobj::species::little_to_big;
-use crate::peace::is_temple_priest;
 use crate::world::{say, SimulationWorld};
 
 /// C `big_little_match(montyp1, montyp2)` (mondata.c:1331): the same species,
@@ -60,8 +59,9 @@ impl SimulationWorld {
         m.is_peaceful = false;
         let target = m.clone();
         let lim = alignlim(self.scheduler.turn);
-        let delta = if target.mon.ispriest || is_temple_priest(&self.ruleset, &target) {
-            // priest.c p_coaligned
+        let delta = if target.mon.ispriest {
+            // C p_coaligned, by the priest's own alignment
+            // not modelled: EPRI's shralign, which the makers do not fill yet (L3)
             if target.alignment == self.hero_alignment() {
                 -5
             } else {

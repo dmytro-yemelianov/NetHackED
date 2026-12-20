@@ -47,6 +47,7 @@ impl SimulationWorld {
     /// M7).
     // C: invent.c addinv_core0
     fn addinv_core0(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
+        self.picked_container(obj);
         let item = &mut self.arena.items[obj];
         item.location = ItemLocation::Limbo;
         if item.class == ItemClass::Coin {

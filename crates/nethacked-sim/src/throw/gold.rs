@@ -11,7 +11,6 @@ use nethacked_types::Direction;
 use super::flight::{closed_door, isok, zap_pos};
 use super::Shot;
 use crate::events::GameEvent;
-use crate::peace::{is_shopkeeper, is_temple_priest};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
@@ -64,6 +63,7 @@ impl SimulationWorld {
     /// least value, unlike a missile's: too much gold falls at her feet.
     // C: dothrow.c throw_gold
     fn throw_gold(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) {
+        self.sellobj(obj, self.hero_coord(), events);
         self.freeinv(obj);
         if let Some(mon) = self.engulfer() {
             let into = self.engulfer_entrails(mon);
@@ -120,15 +120,13 @@ impl SimulationWorld {
     /// care for gold is angry about it.
     // C: dokick.c ghitm
     fn ghitm(&mut self, mtmp: ActorId, gold: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        self.make_happy_shk(mtmp, false, events);
         let Some(mon) = self.arena.actors.get(mtmp).cloned() else {
             return false;
         };
         let data = self.ruleset.monster_for_actor(&mon).cloned();
         let flag = |flag| data.as_ref().is_some_and(|d| d.has_flag(flag));
-        let (shk, priest) = (
-            is_shopkeeper(&self.ruleset, &mon),
-            is_temple_priest(&self.ruleset, &mon),
-        );
+        let (shk, priest) = (mon.mon.isshk, mon.mon.ispriest);
         // not modelled: a vault's guard (M5c)
         if !flag("greedy") && !shk && !priest && !flag("merc") {
             self.wakeup(mtmp, true, events);

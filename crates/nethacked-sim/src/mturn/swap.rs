@@ -26,8 +26,7 @@ impl SimulationWorld {
     /// one "doesn't seem to move!"; then `test_move`'s door (`door_blocked`,
     /// no time) and `domove_swap_with_pet`. The events, and whether the move
     /// took time.
-    // not modelled: Punished, the hero in a wall (M7);
-    // dopay of a shopkeeper in the way (M5c)
+    // not modelled: Punished, the hero in a wall (M7)
     // C: uhitm.c do_attack
     pub(crate) fn bump_safemon(
         &mut self,
@@ -42,6 +41,14 @@ impl SimulationWorld {
             self.mdat(mon).is_some_and(is_longworm) && self.arena.actors[mon].mon.wormno != 0;
         let stop = self.rn2(7) == 0 || tail;
         if stop || self.in_tended_shop(to) {
+            if !self.move_ctx.travel
+                && self.move_ctx.run == 0
+                && self.canspotmon(&self.arena.actors[mon])
+                && self.arena.actors[mon].mon.isshk
+            {
+                let _ = self.dopay();
+            }
+            self.end_running(true); // uhitm.c:501
             if tame(&self.arena.actors[mon]) {
                 let fleetime = self.rnd(6) as i32;
                 self.monflee(mon, fleetime, false, false, &mut events);

@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::is_undead;
 use nethacked_data::{ItemClass, ItemKindId as K};
-use nethacked_dungeon::RoomType;
+use nethacked_dungeon::room::rtype::TEMPLE;
 use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 
@@ -42,6 +42,7 @@ impl SimulationWorld {
         obj: ItemId,
         events: &mut Vec<GameEvent>,
     ) {
+        self.add_damage(self.arena.actors[mon].coord, 0);
         let from = self.arena.actors[mon].coord;
         self.attack.bhitpos = Some(from);
         let mux = self.mux(mon);
@@ -213,8 +214,8 @@ impl SimulationWorld {
         };
         // for consistency with zap.c, don't identify
         let at = self.arena.actors[m].coord;
-        let temple = |r: RoomType| matches!(r, RoomType::Temple { .. });
-        if self.arena.actors[m].mon.ispriest && self.in_rooms(at, temple) {
+        let temple = !self.in_rooms(at, TEMPLE).is_empty();
+        if self.arena.actors[m].mon.ispriest && temple {
             if self.cansee(at) {
                 let view = self.monster_view(m);
                 say(events, &Messages::resists_the_magic(&view, self.locale));

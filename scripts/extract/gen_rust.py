@@ -262,7 +262,7 @@ def render_items(objs, arts, colors, skill_vars):
             "/// and whether C negates it (ammunition and missiles); `None` is `P_NONE`.\n"
             "pub static ITEM_SKILLS: &[Option<(&str, bool)>] = &[\n"
             + "".join(item_skill(r[2]) for r in rows) + "];\n"
-            + "\n/// C `objects[].oc_skill` by id as a [`Skill`](nethacked_types::Skill) and whether C\n"
+            + "\n/// C `objects[].oc_skill` by id as a [`Skill`] and whether C\n"
             "/// negates it (ammunition and missiles); `None` is `P_NONE`.\n"
             "pub static ITEM_SKILL_IDS: &[Option<(nethacked_types::Skill, bool)>] = &[\n"
             + "".join(item_skill_id(r[2], skill_vars) for r in rows) + "];\n"
@@ -897,6 +897,14 @@ def render_quest_texts(t):
     return out.rstrip("\n") + "\n"
 
 
+def render_shop_tables(t):
+    """The shopkeepers' names and the level's sound texts, each array as C has it (prefix characters kept)."""
+    out = HEADER + "\n"
+    for name in t:
+        out += slice_of(name.upper(), f"C `{name}[]` ({t[name][0]['src']}), in C order.", "&str", [rs(r["value"]) for r in t[name]])
+    return out.rstrip("\n") + "\n"
+
+
 GRAMMAR_TABLES = ["special_subjs", "one_off", "as_is", "already_plural", "ch_k", "no_men", "no_man", "compounds",
                   "sir_terry_novels", "candy_wrappers", "tintxts", "names", "disco_orders_descr", "capital_mons",
                   "shirt_msgs", "hawaiian_motifs", "apron_msgs"]
@@ -929,6 +937,7 @@ def main():
         "monster_tables.rs": render_monster_tables({k: load("monster_tables.toml", k) for k in MONSTER_TABLES}, objs, None),
         "attack_tables.rs": render_attack_tables({k: load("attack_tables.toml", k) for k in ATTACK_TABLES}),
         "wizard_tables.rs": render_wizard_tables({"wizapp": load("wizard_tables.toml", "wizapp")}),
+        "shop_tables.rs": render_shop_tables(tomllib.loads((DATA / "shop_tables.toml").read_text())),
         "quest_texts.rs": render_quest_texts({k: load("quest_texts.toml", k) for k in ("angel_cuss", "demon_cuss")}),
         TYPES_OUT / "circles.rs": render_circles({k: load("circles.toml", k) for k in ("circle_data", "circle_start")}),
         "object_tables.rs": render_object_tables(tables, objs),

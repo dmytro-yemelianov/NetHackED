@@ -4,7 +4,6 @@
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::sokoban::PushOutcome;
-use nethacked_dungeon::RoomType;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, Tile, TrapType};
 
@@ -121,7 +120,7 @@ impl SimulationWorld {
             });
         }
         events.extend(self.spring_trap_on_hero(to));
-        events.extend(self.leave_shop_unpaid(from, to));
+        events.extend(self.check_special_room(false, from, to));
         self.monster_at_hero_spot(&mut events);
         self.scheduler.hero_act(move_cost);
         events
@@ -196,31 +195,5 @@ impl SimulationWorld {
                 locale,
             ))],
         }
-    }
-
-    /// Leaving a shop with unpaid merchandise angers the shopkeeper.
-    fn leave_shop_unpaid(&mut self, from: Coord, to: Coord) -> Vec<GameEvent> {
-        let is_shop = |w: &Self, c| {
-            w.level
-                .room_at(c)
-                .map(|r| r.room_type == RoomType::Shop)
-                .unwrap_or(false)
-        };
-        if !is_shop(self, from) || is_shop(self, to) {
-            return vec![];
-        }
-        let has_unpaid = self.invent().iter().any(|id| self.is_unpaid(*id));
-        if !has_unpaid {
-            return vec![];
-        }
-        // Turn shopkeeper hostile
-        for (_, actor) in self.arena.actors.iter_mut() {
-            if actor.name == "shopkeeper" && !actor.is_dead {
-                actor.is_peaceful = false;
-            }
-        }
-        vec![GameEvent::LogMessage {
-            text: Messages::shopkeeper_shout(self.locale).into(),
-        }]
     }
 }

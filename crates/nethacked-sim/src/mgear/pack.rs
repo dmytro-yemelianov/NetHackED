@@ -18,6 +18,8 @@ impl SimulationWorld {
     /// merged into a stack the monster carries (and is gone).
     // C: steal.c mpickobj
     pub fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        let _ = self.count_unpaid(&self.arena.items_carried_by(self.player_id));
+        self.subfrombill(obj, mon, events);
         // gt.thrownobj and gk.kickedobj: the throw reads what this returns.
         // An unpaid item can be on the floor; if a monster picks it up, take
         // it off the shop bill.
@@ -180,6 +182,7 @@ impl SimulationWorld {
     /// worm tooth; a fixed one does so one time in ten.
     // C: do.c obj_no_longer_held
     pub fn obj_no_longer_held(&mut self, obj: ItemId) {
+        self.costly_alteration(obj, crate::shk::COST_DEGRD, &mut Vec::new());
         for inner in self.arena.items_in_container(obj) {
             self.obj_no_longer_held(inner);
         }

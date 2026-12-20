@@ -103,7 +103,7 @@ impl SimulationWorld {
     /// statue of species `ptr` (an index into the ruleset's monsters) or of
     /// the monster `mtmp`, whose traits it keeps. Not modelled: `rloco`, the
     /// random spot of `at` `None`, which leaves it at `Limbo` (M6).
-    // C: mkobj.c mkcorpstat
+    // C: mkobj.c mkcorpstat, save_mtraits
     pub fn mkcorpstat(
         &mut self,
         objtype: K,
@@ -124,6 +124,9 @@ impl SimulationWorld {
         if let Some(mtmp) = mtmp {
             let rules = std::sync::Arc::clone(&self.ruleset);
             if let Some(def) = rules.monster_for_actor(mtmp) {
+                if let Some(priest) = self.mon_at(mtmp.coord) {
+                    self.forget_temple_entry(priest); // mkobj.c:2160
+                }
                 let traits = SavedMonsterTraits::from_actor(mtmp, def.level);
                 self.arena.items[id].saved_monster_traits = Some(Box::new(traits));
                 let same = |d: &nethacked_data::MonsterDef| std::ptr::eq(d, def);

@@ -55,7 +55,7 @@ impl SimulationWorld {
             if let Some(item) = made {
                 let cost = self.ruleset.item_by_id(kind).map_or(30, |def| def.cost);
                 let id = self.arena.spawn_item(item);
-                self.unpaid_items.push((id, cost));
+                self.shop_goods(id, cost);
             }
         }
     }

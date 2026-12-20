@@ -166,6 +166,12 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         A::Gold(GoldUse::Ready { count: None }),
         A::Gold(GoldUse::Read),
         A::Gold(GoldUse::Flip),
+        // card X1
+        A::Chat(D::North),
+        A::Run(D::East, nethacked_core::RunMode::Run),
+        A::Travel(at),
+        A::Retravel,
+        A::InventoryBill,
     ]
 }
 
@@ -232,6 +238,11 @@ fn variant(action: &A) -> usize {
         A::Adjust { .. } => 56,
         A::Answer(_) => 57,
         A::Gold(_) => 58,
+        A::Chat(_) => 59,
+        A::Run(..) => 60,
+        A::Travel(_) => 61,
+        A::Retravel => 62,
+        A::InventoryBill => 63,
     }
 }
 
@@ -268,8 +279,8 @@ fn the_json_of_every_action_is_what_it_was() {
     let item = serde_json::from_str(r#"{"idx":10,"version":1}"#).unwrap();
     let actions = every_action(&world, item);
     let seen: std::collections::BTreeSet<_> = actions.iter().map(variant).collect();
-    assert_eq!(seen.len(), 59, "an action is missing from the list");
-    assert_eq!(seen.last(), Some(&58));
+    assert_eq!(seen.len(), 64, "an action is missing from the list");
+    assert_eq!(seen.last(), Some(&63));
     let want: Vec<&str> = ACTIONS.lines().collect();
     assert_eq!(actions.len(), want.len());
     for (action, line) in actions.iter().zip(&want) {

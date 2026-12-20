@@ -108,6 +108,10 @@ impl SimulationWorld {
     /// cursed, and now known not to be, gives the scroll away.
     // C: read.c seffect_remove_curse
     pub(crate) fn seffect_remove_curse(&mut self, sobj: &ItemRecord, events: &mut Vec<GameEvent>) {
+        for obj in self.invent() {
+            self.alter_cost(obj, 0);
+            self.costly_alteration(obj, crate::shk::COST_UNCURS, events);
+        }
         let confused = self.confusion();
         let halluc = self.hallucination();
         let line = Messages::remove_curse_feels(halluc, confused, self.locale);
@@ -174,6 +178,7 @@ impl SimulationWorld {
     /// `study_book`, with `learn` at once: the engine has no study time.
     // C: part of `study_book` (spell.c)
     pub(crate) fn study_book(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
+        self.check_unpaid(book, events);
         // not modelled: a dull book (M7)
         let otyp = self.otyp(book);
         match otyp {
@@ -215,6 +220,7 @@ impl SimulationWorld {
     /// the book's type.
     // C: part of `learn` (spell.c)
     fn learn(&mut self, book: ItemId, spell: SpellKind, events: &mut Vec<GameEvent>) {
+        self.check_unpaid(book, events);
         self.exercise(Attr::Wis, true, events); // you're studying
         let name = self.spell_of_book(book);
         let known = self.otyp(book).is_none_or(|otyp| self.oc_name_known(otyp));

@@ -45,6 +45,9 @@ impl SimulationWorld {
         mut objnambuf: Option<&mut String>,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
+        if let Some(obj) = self.invent().first().copied() {
+            self.subfrombill(obj, mtmp, events);
+        }
         if let Some(buf) = objnambuf.as_deref_mut() {
             buf.clear();
         }
