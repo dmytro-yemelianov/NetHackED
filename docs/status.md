@@ -57,7 +57,8 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | T3 | terminal | Sonnet | done | 1b6cbb5a, 8c900931, merge 32b39922 | the terminal draws `session.effects()` by squares (`ScreenEffect::squares`); the Ukrainian `FoodPois`, `TermIll`, `Grab` as adjectives |
 | B1 | browser | Sonnet | done | 86edebd4, merge 06d635c2 | the page lays `effects_json` squares over the screen; F185 (redraw) to Q2, F186 (ray colour) to M8 |
 | K2 | tools | Sonnet | done | 863a4297, 17f98d18, merge ed3f1dc5 | `check-markers-owned.py` (197 without an owner, the count may not grow), replay filters in `check-exception-owners.py`, `check-hear-lines.py`, `check-oracle-fields.py`; in CI, check-lane and check-all; what they found today goes to S9 and Q2 |
-| S9 | repair | Opus | running |  | GR11-1 to -12 and what K2's checks found |
+| S9 | repair | Opus | done | a125b40d to 958076e3, merge a8a8a0a1 | GR11-1 to -6 and -8 to -12 fixed, GR11-7 narrowed (F190 to M7); savelife expels and releases; baseline of unowned markers 187 |
+| K3 | main | orchestrator | done | cbdb1c1c | the C call tree: `c_calls.py` (clang), `tools/rust-calls` (syn), `call_tree.py` (`--owners` in CI, `--cards` in briefs); 157 functions M5b's ports reach, each with an owner; 141 calls their Rust does not make (74 observable) to Q2 |
 | Z1, Q2 | | | waiting | | Z1 after Q1 merges; Q2 after Q1's commit |
 
 ## Carried into M5b
