@@ -378,7 +378,7 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-lamp", 0, DiffKind::Hero, "age", "`a` of a lamp: begin_burn's age of the lamp differs (M7, apply.c use_lamp: M7-22)"),
-    ("walk-angry", 13, DiffKind::Draw, "m_move", "the digging dwarf by the rock: C's mfndpos leaves out the three squares of row 9 that are W_NONDIGGABLE (the trace's flags 8; may_dig, dig.c), so m_move has 5 squares to try against its track (rn2(4 * (cnt - j)), monmove.c:1963), the engine's may_dig is always true and has 8 (monmove/reach.rs); W_NONDIGGABLE is a field of state, M6 (F181)"),
+    ("walk-angry", 13, DiffKind::Draw, "m_move", "the digging dwarf by the rock: C's mfndpos leaves out the three squares of row 9 that are W_NONDIGGABLE (the trace's flags 8; may_dig, dig.c), so m_move has 5 squares to try against its track (rn2(4 * (cnt - j)), monmove.c:1963), the engine's may_dig is always true and has 8 (monmove/reach.rs); W_NONDIGGABLE is a field of state (F181, M6)"),
 ];
 
 /// Who owns the first difference of a trace's turns: the card that ports
