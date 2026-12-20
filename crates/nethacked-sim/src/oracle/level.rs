@@ -132,6 +132,8 @@ impl Loader {
                 let ids = line.words.iter().skip(1);
                 self.floor = ids.filter_map(|w| w.parse().ok()).collect();
             }
+            // O1: the doors table (svd.doors); X2 compares it
+            Some("doors") => {}
             other => panic!("unknown level line {other:?}"),
         }
     }

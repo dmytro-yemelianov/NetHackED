@@ -45,7 +45,7 @@ META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
         "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
-        "pet": "none", "seed": "", "now": ""}
+        "pet": "none", "seed": "", "now": "", "plainlevel": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
 # Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
 # Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
@@ -123,7 +123,7 @@ def expand(name, path):
             continue
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
-            meta[key] = value.strip() or ("1" if key in ("state", "turns") else "")
+            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -292,6 +292,8 @@ def run_driver(name, trace, meta, items, seed=None):
         env["NH_ORACLE_STATE"] = "1"
     if meta["turns"]:
         env["NH_ORACLE_TURNS"] = "1"
+    if meta["plainlevel"]:  # O1: C's rooms without themed rooms (README)
+        env["NH_ORACLE_PLAINLEVEL"] = "topologize" if meta["plainlevel"] == "topologize" else "1"
     if meta["calls"]:
         env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     done = subprocess.run([str(DRIVER), str(script), "-u", "Oracle", "-D"],

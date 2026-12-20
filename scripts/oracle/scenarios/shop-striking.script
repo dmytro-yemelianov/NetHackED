@@ -1,0 +1,23 @@
+; shop-striking: the hero goes into a general store, shuts its door behind her
+; (`c`) and zaps a wand of striking at it from inside: it crashes open (C: bhitpos,
+; doorlock WAN_STRIKING, add_damage); the shopkeeper wants payment for the
+; damage (pay_for_damage); 8 turns follow, she answers `y` to every question
+@turns
+@want crashes open
+@cap 400
+@timeout 60
+yn-default y
+setup
+probe
+log on
+keys kkk
+keys ss
+key k
+key c
+yn j
+key z
+yn a
+yn j
+repeat 8 keys ms
+log off
+probe

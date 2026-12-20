@@ -1,0 +1,27 @@
+; run-bigG: G-run (context.run 3): `G` then a direction, along the corridor and past the fork; and into room B
+@turns
+@want ^msg You see here 20 gold
+@lua run-rooms
+@cap 400
+@timeout 60
+setup
+probe
+log on
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+log off
+probe

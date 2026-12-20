@@ -1,0 +1,13 @@
+; shop-giant: a hostile hill giant stands before the locked door of a general store
+; with the hero in its corner: it breaks the door open (C: m_move, doorbuster,
+; add_damage) and the shopkeeper's repair follows; 25 turns
+@turns
+@want crash
+@cap 400
+@timeout 60
+setup
+probe
+log on
+repeat 25 keys ms
+log off
+probe

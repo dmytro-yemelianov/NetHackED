@@ -221,6 +221,10 @@ const SKIPPED_HERO_FLAGS: [&str; 3] = [
     "invoked",
 ];
 
+/// O1's new keys of the `hero` line, read by the loader and not yet compared: X2 compares them
+/// (scripts/oracle-fields-allowed.txt names each with its owner).
+const O1_HERO_KEYS: [&str; 7] = ["uinvault", "tx", "ty", "run", "travel", "ushops", "ushops0"];
+
 fn set_xy(w: &mut SimulationWorld, x: Option<i64>, y: Option<i64>) {
     let p = &mut w.arena.actors[w.player_id].coord;
     *p = Coord::new_unchecked(x.map_or(p.x, |v| v as usize), y.map_or(p.y, |v| v as usize));
@@ -234,6 +238,7 @@ fn is_known(key: &str) -> bool {
     all_nums().any(|n| n.0 == key)
         || SKIPPED_HERO_FIELDS.contains(&key)
         || SKIPPED_HERO_FLAGS.contains(&key)
+        || O1_HERO_KEYS.contains(&key)
         || super::hero_state::HELD.contains(&key)
         || ["track", "pack"].contains(&key)
 }

@@ -1,0 +1,24 @@
+; temple-cross: the hero walks into a temple of another alignment (lawful altar, she
+; is neutral): the priest's greeting and the forbidding feeling; she gives
+; the priest 500 (a cross-aligned priest takes it all the same), then attacks him
+; (`F`; she confirms): he turns hostile and her god strikes
+@turns
+@want ^msg .*forbidding
+@cap 400
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+repeat 2 key k
+key #
+ext chat
+yn k
+line 500
+key F
+key u
+yn y
+repeat 3 keys ms
+log off
+probe

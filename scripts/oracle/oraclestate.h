@@ -205,6 +205,15 @@ orc_sq_text(OSB *b, int x, int y)
     osb_clear(b);
     osb_f(b, "sq %d %d typ=%d flags=%d lit=%d", x, y, (int) lev->typ,
           (int) lev->flags, (int) lev->lit);
+    /* O1 (M5c): a door's mask (the same bits as flags, named for what a
+       reader looks for), and the room-edge and orientation bits, as the
+       level rows hold them; each is left out when 0 */
+    if (IS_DOOR(lev->typ) || lev->typ == SDOOR)
+        osb_f(b, " doormask=%d", (int) lev->doormask);
+    if (lev->edge)
+        osb_f(b, " edge=%d", (int) lev->edge);
+    if (lev->horizontal)
+        osb_f(b, " horizontal=%d", (int) lev->horizontal);
     if ((t = t_at(x, y)) != 0) {
         osb_f(b, " trap={\"ttyp\":%d,\"seen\":%d,\"once\":%d,\"madeby_u\":%d,"
                  "\"dnum\":%d,\"dlevel\":%d,\"launch\":[%d,%d]}",
@@ -428,6 +437,26 @@ orc_reset_level(void)
     orc_nmons = 0;
 }
 
+/* O1 (M5c): svd.doors, the door squares in C's order (add_door); written in
+   the level block and again, alone, when the list changes */
+static char *orc_doors_last;
+
+static void
+orc_doors_line(OSB *b, int force)
+{
+    int i;
+
+    osb_clear(b);
+    osb_f(b, "level doors n=%d", gd.doorindex);
+    for (i = 0; i < gd.doorindex && svd.doors; i++)
+        osb_f(b, " %d,%d", (int) svd.doors[i].x, (int) svd.doors[i].y);
+    if (force || !orc_doors_last || strcmp(orc_doors_last, b->p)) {
+        free(orc_doors_last);
+        orc_doors_last = strdup(b->p);
+        orc_emit(b->p);
+    }
+}
+
 static void
 orc_level_block(void)
 {
@@ -480,12 +509,15 @@ orc_level_block(void)
 
         osb_clear(b);
         osb_f(b, "level room %d rtype=%d lx=%d hx=%d ly=%d hy=%d rlit=%d "
-                 "irregular=%d doorct=%d nsubrooms=%d",
+                 "irregular=%d doorct=%d nsubrooms=%d fdoor=%d orig_rtype=%d "
+                 "resident=%u",
               i, (int) r->rtype, (int) r->lx, (int) r->hx, (int) r->ly,
               (int) r->hy, (int) r->rlit, (int) r->irregular,
-              (int) r->doorct, (int) r->nsubrooms);
+              (int) r->doorct, (int) r->nsubrooms, r->fdoor,
+              (int) r->orig_rtype, r->resident ? r->resident->m_id : 0);
         orc_emit(b->p);
     }
+    orc_doors_line(b, 1);
     for (st = gs.stairs; st; st = st->next) {
         osb_clear(b);
         osb_f(b, "level stair %d,%d up=%d ladder=%d to=%d,%d traversed=%d",
@@ -510,6 +542,69 @@ orc_level_block(void)
 }
 
 /* ---- monsters ---------------------------------------------------------- */
+/* O1 (M5c): the whole of the extensions of a shopkeeper, a priest and a
+   vault guard (mextra.h): eshk with its bill, epri, egd with its corridor */
+static void
+orc_epri(OSB *b, struct epri *e)
+{
+    osb_f(b, " epri={\"shralign\":%d,\"shroom\":%d,\"shrpos\":[%d,%d],"
+             "\"shrdnum\":%d,\"shrdlevel\":%d,\"cheapskate_count\":%u,"
+             "\"intone_time\":%ld,\"enter_time\":%ld,"
+             "\"hostile_time\":%ld,\"peaceful_time\":%ld}",
+          (int) e->shralign, (int) e->shroom, (int) e->shrpos.x,
+          (int) e->shrpos.y, (int) e->shrlevel.dnum, (int) e->shrlevel.dlevel,
+          e->cheapskate_count, e->intone_time, e->enter_time, e->hostile_time,
+          e->peaceful_time);
+}
+
+static void
+orc_eshk(OSB *b, struct eshk *e)
+{
+    int i;
+
+    osb_f(b, " eshk={\"following\":%d,\"shk\":[%d,%d],\"shd\":[%d,%d],"
+             "\"shoptype\":%d,\"shoproom\":%d,\"billct\":%d,"
+             "\"robbed\":%ld,\"credit\":%ld,\"debit\":%ld,\"loan\":%ld,"
+             "\"surcharge\":%d,\"dismiss_kops\":%d,"
+             "\"shdnum\":%d,\"shdlevel\":%d,\"break_seq\":%ld,"
+             "\"seq_peaceful\":%d,\"visitct\":%d,\"customer\":",
+          (int) e->following, (int) e->shk.x, (int) e->shk.y,
+          (int) e->shd.x, (int) e->shd.y, e->shoptype, (int) e->shoproom,
+          e->billct, e->robbed, e->credit, e->debit, e->loan,
+          (int) e->surcharge, (int) e->dismiss_kops, (int) e->shoplevel.dnum,
+          (int) e->shoplevel.dlevel, e->break_seq, (int) e->seq_peaceful,
+          e->visitct);
+    osb_str(b, e->customer);
+    osb_put(b, ",\"shknam\":");
+    osb_str(b, e->shknam);
+    osb_put(b, ",\"bill\":[");
+    for (i = 0; i < e->billct && i < BILLSZ; i++)
+        osb_f(b, "%s[%u,%d,%ld,%ld]", i ? "," : "", e->bill[i].bo_id,
+              (int) e->bill[i].useup, e->bill[i].price, e->bill[i].bquan);
+    osb_put(b, "]}");
+}
+
+static void
+orc_egd(OSB *b, struct egd *e)
+{
+    int i;
+
+    osb_f(b, " egd={\"fcbeg\":%d,\"fcend\":%d,\"vroom\":%d,"
+             "\"gdx\":%d,\"gdy\":%d,\"ogx\":%d,\"ogy\":%d,"
+             "\"gddnum\":%d,\"gddlevel\":%d,\"warncnt\":%d,"
+             "\"dropgoldcnt\":%d,\"gddone\":%d,\"witness\":%d,"
+             "\"fakecorr\":[",
+          e->fcbeg, e->fcend, e->vroom, (int) e->gdx, (int) e->gdy,
+          (int) e->ogx, (int) e->ogy, (int) e->gdlevel.dnum,
+          (int) e->gdlevel.dlevel, (int) e->warncnt, (int) e->dropgoldcnt,
+          (int) e->gddone, (int) e->witness);
+    for (i = 0; i < e->fcend && i < FCSIZ; i++)
+        osb_f(b, "%s[%d,%d,%d,%d]", i ? "," : "", (int) e->fakecorr[i].fx,
+              (int) e->fakecorr[i].fy, (int) e->fakecorr[i].ftyp,
+              (int) e->fakecorr[i].flags);
+    osb_put(b, "]}");
+}
+
 static void
 orc_mon_text(OSB *b, struct monst *m, int offlevel)
 {
@@ -579,19 +674,11 @@ orc_mon_text(OSB *b, struct monst *m, int offlevel)
                   (int) e->killed_by_u);
         }
         if (has_epri(m))
-            osb_f(b, " epri={\"shralign\":%d,\"shroom\":%d,\"shrpos\":[%d,%d],"
-                     "\"shrdnum\":%d,\"shrdlevel\":%d}",
-                  (int) EPRI(m)->shralign, (int) EPRI(m)->shroom,
-                  (int) EPRI(m)->shrpos.x, (int) EPRI(m)->shrpos.y,
-                  (int) EPRI(m)->shrlevel.dnum,
-                  (int) EPRI(m)->shrlevel.dlevel);
+            orc_epri(b, EPRI(m));
         if (has_eshk(m))
-            osb_f(b, " eshk={\"following\":%d,\"shk\":[%d,%d],\"shd\":[%d,%d],"
-                     "\"shoptype\":%d,\"shoproom\":%d,\"billct\":%d}",
-                  (int) ESHK(m)->following, (int) ESHK(m)->shk.x,
-                  (int) ESHK(m)->shk.y, (int) ESHK(m)->shd.x,
-                  (int) ESHK(m)->shd.y, ESHK(m)->shoptype,
-                  (int) ESHK(m)->shoproom, ESHK(m)->billct);
+            orc_eshk(b, ESHK(m));
+        if (has_egd(m))
+            orc_egd(b, EGD(m));
     }
     if (m->minvent) {
         osb_put(b, " minvent=");
@@ -668,6 +755,17 @@ orc_hero_text(OSB *b)
              base values, as end.c done's adjattrib(A_CON, -1) leaves them */
           (int) ABASE(A_INT), (int) ABASE(A_WIS), (int) ABASE(A_DEX),
           (int) ABASE(A_CON), (int) ABASE(A_CHA));
+    /* O1 (M5c): the shops and the vault the hero is in (ushops: room number
+       + 3, as C keeps them), the travel goal and how she moves */
+    osb_f(b, " uinvault=%d tx=%d ty=%d run=%u travel=%d", u.uinvault,
+          (int) u.tx, (int) u.ty, svc.context.run, (int) svc.context.travel);
+    osb_put(b, " ushops=[");
+    for (i = 0; u.ushops[i]; i++)
+        osb_f(b, "%s%d", i ? "," : "", (int) u.ushops[i]);
+    osb_put(b, "] ushops0=[");
+    for (i = 0; u.ushops0[i]; i++)
+        osb_f(b, "%s%d", i ? "," : "", (int) u.ushops0[i]);
+    osb_put(b, "]");
     /* F2 (F171, F178): why the hero is helpless, as a text */
     osb_put(b, " multi_reason=");
     osb_str(b, gm.multi_reason ? gm.multi_reason : "");
@@ -762,6 +860,8 @@ orc_diff(int all)
                 }
             }
         }
+    if (!all)
+        orc_doors_line(b, 0);
     for (i = 0; i < orc_nmons; i++)
         orc_mons[i].seen = 0;
     for (m = fmon; m; m = m->nmon) {
@@ -806,6 +906,58 @@ orc_diff(int all)
     }
     orc_vitals(all);
     fflush(rnglog_out());
+}
+
+/* ---- the plain level (O1, M5c) ------------------------------------------
+   NH_ORACLE_PLAINLEVEL: the Dungeons of Doom name a file of themed rooms
+   (dat/dungeon.lua:13), so makerooms (mklev.c:415) asks Lua for every room.
+   For a `level-*` scenario the kit takes the path of create_room (mklev.c:423):
+   the file name of the dungeon is emptied, and a theme state that an earlier
+   level loaded is closed and forgotten (nhl_done, gl.luathemes), so that
+   makerooms and themerooms_post_level_generate find no themes. The kit runs C
+   with -D and pick_room has `|| wizard` (mkroom.c:237): flags.debug is 0
+   while makelevel runs. */
+static int orc_saved_debug = -1;
+
+void
+oracle_mklev_begin(void)
+{
+    lua_State *themes;
+
+    if (!getenv("NH_ORACLE_PLAINLEVEL"))
+        return;
+    themes = (lua_State *) gl.luathemes[u.uz.dnum];
+    if (themes) {
+        nhl_done(themes);
+        gl.luathemes[u.uz.dnum] = (genericptr_t) 0;
+    }
+    svd.dungeons[u.uz.dnum].themerms[0] = '\0';
+    orc_saved_debug = flags.debug;
+    flags.debug = FALSE;
+}
+
+void
+oracle_mklev_end(void)
+{
+    if (orc_saved_debug >= 0)
+        flags.debug = orc_saved_debug;
+    orc_saved_debug = -1;
+}
+
+/* NH_ORACLE_PLAINLEVEL=topologize: C's path without themed rooms sets
+   roomno only in level_finalize_topology (mklev.c:1561), after makecorridors,
+   so finddpos (good_rm_wall_doorpos, mklev.c:100) finds no door and the level
+   has no corridor. This variant sets roomno of each room as it is made, as
+   the Lua path does (sp_lev.c build_room), so that the rest of makelevel runs
+   as in a game: doors, corridors, niches, shops, temples. A deviation from C,
+   named so by the switch. */
+void
+oracle_room_made(void)
+{
+    const char *v = getenv("NH_ORACLE_PLAINLEVEL");
+
+    if (v && !strcmp(v, "topologize") && svn.nroom > 0)
+        topologize(&svr.rooms[svn.nroom - 1]);
 }
 
 /* ---- entry points ------------------------------------------------------ */

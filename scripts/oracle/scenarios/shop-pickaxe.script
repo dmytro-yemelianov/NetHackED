@@ -1,0 +1,14 @@
+; shop-pickaxe: the hero with a pick-axe goes to the open door of the general
+; store and steps on it, then tries to go in: the shopkeeper blocks the way
+; (C: u_entered_shop, inside_shop, shk_move with a pick-axe in the pack)
+@turns
+@want pick-axe
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+repeat 3 key k
+log off
+probe
