@@ -5,13 +5,15 @@
 #   scripts/web-smoke.sh [DIR] [SCREENSHOT.png]
 #
 # DIR defaults to deploy/cloudflare/dist (scripts/build-cf.sh builds it; nothing is deployed).
-# CHROME=<binary> picks the browser. GL=1 turns on software WebGL. No npm packages; Node 22+.
+# SEED=<n> picks the game's seed (default below). CHROME=<binary> picks the browser. GL=1 turns on software WebGL. No npm packages; Node 22+.
 # Never a visible window (--headless=new, own --user-data-dir). Exit 0 = every step ok and no
 # page error; 1 = a step or the page failed; 3 = no Chrome (or no built site, or no node).
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 dir=${1:-deploy/cloudflare/dist}
 shot=${2:-}
+# The game's seed: fixed, so a run plays the same level each time (the page picks a random one without it).
+seed=${SEED:-1}
 
 [ -f "$dir/index.html" ] || { echo "web-smoke: $dir/index.html not found; build the site first (PATH=\"\$HOME/.cache/nethacked-tools/bin:\$PATH\" bash scripts/build-cf.sh)" >&2; exit 3; }
 command -v node >/dev/null || { echo "web-smoke: node not found" >&2; exit 3; }
@@ -41,4 +43,4 @@ for _ in $(seq 1 50); do
   sleep 0.1
 done
 echo "web-smoke: $dir on 127.0.0.1:$port, $chrome"
-CHROME="$chrome" node scripts/web-smoke/smoke.mjs "http://127.0.0.1:$port/index.html?dev=1" ${shot:+"$shot"}
+CHROME="$chrome" node scripts/web-smoke/smoke.mjs "http://127.0.0.1:$port/index.html?dev=1&seed=$seed" ${shot:+"$shot"}

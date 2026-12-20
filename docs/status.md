@@ -1,7 +1,7 @@
 # Status
 
-**M5b — Living monsters, part 2** (v0.9.0): gate 0 passed (`m5b-gate-0`); wave 1 running; the gate 0 review done (27 findings), repairs S1–S3. Updated: 2026-12-19.
-Latest release: [v0.8.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.8.0) (M5a, [PR #34](https://github.com/dmytro-yemelianov/NetHackED/pull/34), merge `c507629d`). Branch `feat/m5b` from `main`.
+**M5b — Living monsters, part 2** (v0.9.0): released 2026-12-20. Next: the plan of M5c, cut by the call tree (`call_tree.py`), skeletons mandatory. Updated: 2026-12-20.
+Latest release: [v0.9.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.9.0) (M5b, [PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35), merge `e89fa97a`).
 The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cache/nethacked-m5a/reports/`.
 
 | Task | Lane | Model | State | Commit | Note |
@@ -62,9 +62,9 @@ The board of M5a is in the git history (`37c12c5a`); its reports are in `~/.cach
 | S10 | repair | Opus | merged 9a9c4c9b | | the 13 findings still on M5b's cards, the four calls the live-owner rule showed (91f19114), gate 3's review findings; then exit_rows to 0: the message crate counts as ports of C's text builders, the ring question through safe_qbuf, owners for moveloop_core's callees |
 | K4 | tools | Sonnet | merged 20a8855b | | gate 3's review of the tools: guards, test status, owners of the checks, `--calls` (GR12) |
 | R1rows | rows | Sonnet | merged a19b6820 | | the exit rows whose open notes named M5b's own cards (H1, F1, X5's stubs, "another card's"): 31 rows rewritten, 42, 89 and 90 ✅; a cobra's spit through mattacku tested; exit_rows now fails on a row whose open part names a card of the plan; F195 (the pager's Ukrainian texts, M6). For M5c's plan: sounds.c is M7 in c_file_milestones.toml and M5c in this spec; objects-dungeon "Object stacking" still says (M5) |
-| gate 3 | main | | in work | b575c542 | check-all 55/55 at b575c542, pushed, CI running; rustdoc warnings 38 → 1 (0d76924c); a close review of S10's repairs (6a3f383e..b575c542, `wf_99e776e8-7f1`) running |
+| gate 3 | main | | done | b575c542 | check-all 55/55 at b575c542, CI 50593990310 green, tag `m5b-gate-3`; rustdoc warnings 38 → 1 (0d76924c); a close review of S10's repairs (6a3f383e..b575c542, `wf_99e776e8-7f1`): 1 confirmed (GR13-1, fixed), 2 refuted |
 | Exit | orchestrator | | done | | 13 exit rows ✅, 47 moved on (owner, 2026-12-20): each with the milestones of its open items in the design's Exit table; `exit_rows.py` 0 |
-| Release v0.9.0 | orchestrator | Opus | in work | | gate 3 tagged (b575c542, CI 50593990310); GR13-1 fixed (17f17bc4); versions 0.9.0; [PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35); then tag `v0.9.0`, notes, Cloudflare |
+| Release v0.9.0 | orchestrator | Opus | done | e89fa97a | 13 exit rows ✅, 47 moved on (owner, 2026-12-20); `check-all.sh` 55 steps, 3,620 tests at 3e3f020c; CI green on [PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35); tag `v0.9.0`; the site serves build `e89fa97a`. The web smoke test was stale after Q2 (effects given once, F185; the safety refusal of `s`, F189): fixed with a fixed seed and counted searches, seeds 1–8 30/30; F196 |
 
 ## Carried into M5b
 
