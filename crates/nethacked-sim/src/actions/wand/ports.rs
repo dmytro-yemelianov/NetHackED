@@ -102,29 +102,6 @@ pub trait Actors {
     fn genocided(&self, name: &str, glyph: char) -> bool;
 }
 
-/// An effect C may call `learnwand` for, with what its test needs to know.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Disclosure {
-    /// A ray left the wand (zap.c `weffects`).
-    Ray,
-    /// The hero felt for secret doors, with or without success (`zapnodir`).
-    SecretDoors,
-    /// A wand of wishing was zapped (`zapnodir`): the caller asks for the
-    /// wish and spends the hero's time.
-    Wishing,
-    /// A wand of create monster was zapped (`zapnodir`): the caller makes
-    /// the monsters and spends the hero's time.
-    CreateMonster,
-    /// A wand of striking hit the monster here (`bhitm`).
-    Struck(Coord),
-    /// The monster here took another form (`bhitm`).
-    Polymorphed(Coord),
-    /// A wand of striking broke the closed door here (`bhit`).
-    DoorBroken(Coord),
-    /// A wand of striking destroyed a drawbridge (`zap_map`).
-    DrawbridgeDestroyed,
-}
-
 pub trait WorldClock {
     fn turn(&self) -> u64;
 }
