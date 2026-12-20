@@ -214,11 +214,12 @@ class GateMetrics(unittest.TestCase):
             (Path(d) / "docs").mkdir()
             (Path(d) / "docs" / "findings.md").write_text(
                 "| F1 | x | y | z | port | fixed (S3 abc123) |\n| F2 | x | y | z | port | fixed (S3, K1) |\n"
-                "| F3 | x | y | z | port | open |\n")
+                "| F3 | x | y | z | port | open |\n"
+                "| GR10-1 | x | y | z | port | fixed (S3 abc123) |\n| T7 | x | y | z | tool | fixed (S3) |\n")
             gm.card_lines = lambda root, plan, card: 500
             gm.stubs_left = lambda root, plan: {}
             out = gm.outcome_section(d, str(plan), str(sub))
-        self.assertIn("| M5B repair tools S3 | S3 | 2 | 0.1 | 0.05 |", out)
+        self.assertIn("| M5B repair tools S3 | S3 | 4 | 0.1 | 0.03 |", out)
 
 
 if __name__ == "__main__":

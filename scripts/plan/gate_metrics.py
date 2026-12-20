@@ -287,7 +287,8 @@ REPAIR_CARD = re.compile(r"^[SI]\d")
 
 
 def closed_findings(root):
-    """{card: [finding ids]} from the `fixed (<card>, ...)` statuses of docs/findings.md."""
+    """{card: [finding ids]} from the `fixed (<card>, ...)` statuses of docs/findings.md:
+    the F rows, and the GR and T rows a repair closes too."""
     path = os.path.join(root, "docs", "findings.md")
     out = collections.defaultdict(list)
     try:
@@ -296,7 +297,7 @@ def closed_findings(root):
     except OSError:
         return out
     for line in text.splitlines():
-        m = re.match(r"\|\s*(F\d+)\s*\|", line)
+        m = re.match(r"\|\s*(F\d+|GR\d+(?:-\d+)?|T\d+)\s*\|", line)
         if not m:
             continue
         for grp in re.findall(r"fixed \(([^)]*)\)", line):
