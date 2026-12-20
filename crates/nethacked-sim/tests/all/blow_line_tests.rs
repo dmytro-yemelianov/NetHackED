@@ -98,3 +98,58 @@ fn a_missed_sleeper_sleeps_on() {
     assert_eq!(lines[0], "You miss the newt.");
     assert!(w.arena.actors[newt].mon.msleeping, "{lines:?}");
 }
+
+// C: uhitm.c hmon_hitmon_splitmon
+#[test]
+fn an_iron_blow_divides_a_pudding_and_a_wooden_one_does_not() {
+    for (weapon, divides) in [(K::LONG_SWORD, true), (K::CLUB, false)] {
+        let mut w = room();
+        let pudding = spawn(&mut w, M::BROWN_PUDDING, at(HERO.0 + 1, HERO.1));
+        let m = &mut w.arena.actors[pudding];
+        (m.hp, m.max_hp, m.speed) = (100, 100, 0);
+        let hero = w.player_id;
+        let held = walk::give(&mut w, hero, weapon);
+        w.setworn(Some(held), WornMask::W_WEP);
+        let (lines, _) = blow(&mut w, pudding, true);
+        let split = lines.contains(&"The brown pudding divides as you hit it!".to_string());
+        assert_eq!(split, divides, "{weapon:?}: {lines:?}");
+        let kind = w.arena.actors[pudding].species.clone();
+        let puddings = w.arena.actors.iter().filter(|(_, a)| a.species == kind);
+        assert_eq!(puddings.count(), 1 + usize::from(divides), "{weapon:?}");
+        // the line of the divide is the line of the blow
+        assert_eq!(
+            lines.iter().any(|l| l.starts_with("You hit")),
+            !divides,
+            "{lines:?}"
+        );
+    }
+}
+
+/// The least `u.uhitinc` at which the hero's blow, every die at its
+/// highest, lands on a newt that `how` leaves in some state.
+fn least_sure_hit(how: fn(&mut nethacked_arena::ActorRecord)) -> i32 {
+    (-10..60)
+        .find(|bonus| {
+            let mut w = room();
+            let mon = newt(&mut w);
+            how(&mut w.arena.actors[mon]);
+            w.progress.uhitinc = *bonus;
+            w.attach_raw(vec![19; 64]);
+            let c = w.arena.actors[mon].coord;
+            let events = w.step_player_action(ActionAst::MeleeAttack(c));
+            events
+                .iter()
+                .any(|e| matches!(e, GameEvent::AttackLanded { .. }))
+        })
+        .expect("some bonus hits")
+}
+
+// C: uhitm.c find_roll_to_hit
+#[test]
+fn a_sleeping_or_helpless_target_is_easier_to_hit() {
+    let awake = least_sure_hit(|_| {});
+    assert_eq!(least_sure_hit(|m| m.mon.msleeping = true), awake - 2);
+    assert_eq!(least_sure_hit(|m| m.mon.mcanmove = false), awake - 4);
+    assert_eq!(least_sure_hit(|m| m.is_fleeing = true), awake - 2);
+    assert_eq!(least_sure_hit(|m| m.mon.mstun = true), awake - 2);
+}

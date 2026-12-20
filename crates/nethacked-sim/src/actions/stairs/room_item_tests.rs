@@ -175,33 +175,34 @@ fn an_ice_boxs_corpse_is_of_the_level_and_keeps_no_timer() {
             }
         }
         w.ruleset = std::sync::Arc::new(rules);
-        let mut species = ("rn2", 3, 0);
+        let (mut species, mut made) = (vec![("rn2", 3, 0)], "JACKAL");
         if genocided {
             let name = w.ruleset.monster_by_id(jackal).unwrap().name.clone();
             w.genocide_registry.genocided_species.insert(name);
+            // genocide sets G_NOCORPSE: 50 tries, then a human's corpse
+            // (mkobj.c:900-911)
             let all = MonsterSpeciesId::LONG_WORM_TAIL.index() as i64;
-            species = ("rn2", all, jackal.index() as i64);
+            (species, made) = (vec![("rn2", all, jackal.index() as i64); 50], "HUMAN");
         }
         let ice_box = roll_of(&w, ItemKindId::ICE_BOX);
-        w.attach_tape(tape(&[
+        let mut draws = vec![
             ("rn2", 3, 0),
             ("rnd", 100, 42),
             ("rnd", 1000, ice_box),
             ("rnd", 2, 1),
             ("rn2", 21, 1),
             ("rnd", 2, 1),
-            species,
-            ("rn2", 2, 0),
-            ("rnz", 25, 30),
-            ("rn2", 5, 1),
-        ]));
+        ];
+        draws.extend(species);
+        draws.extend([("rn2", 2, 0), ("rnz", 25, 30), ("rn2", 5, 1)]);
+        w.attach_tape(tape(&draws));
         w.fill_rooms_with_objects(first(BranchId::GnomishMines));
         assert_eq!(w.tape_left(), 0);
         let mut corpses = w.arena.items.values().filter(|i| i.is_corpse());
         let corpse = corpses.next().expect("a corpse in the ice box");
         assert_eq!(
             corpse.corpse_species,
-            Some(nethacked_arena::CorpseSpecies::Vanilla("JACKAL".into()))
+            Some(nethacked_arena::CorpseSpecies::Vanilla(made.into()))
         );
         assert_eq!(corpse.obj.age, 0);
         assert!(w.object_timers.entries().is_empty());

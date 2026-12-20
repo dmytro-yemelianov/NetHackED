@@ -112,6 +112,9 @@ pub struct AttackGlobals {
     pub made_amulet: bool,
     /// C `iflags.last_msg` (flag.h:282), kept across commands.
     pub last_msg: PlnMsg,
+    /// The line that set `last_msg`: any other line said after it clears the
+    /// flag, as C's `pline` does (pline.c:281). `None` with no flag.
+    pub last_msg_line: Option<String>,
     /// C `gh.hitmsg_mid` (decl.h:457): the `m_id` of the monster whose hit `hitmsg` last told.
     pub hitmsg_mid: u32,
     /// C `gh.hitmsg_prev` (decl.h:458), a pointer into the monster's attacks: its form and slot, and its `aatyp`.

@@ -8,9 +8,12 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// The hero arrives at `at`, with her steed (C `u_on_newpos` of
-    /// `goto_level`, do.c:1750).
+    /// `goto_level`, do.c:1750). On a new level her old square is that one
+    /// too (dungeon.c:1589).
+    // C: dungeon.c u_on_newpos
     pub(crate) fn u_on_arrival(&mut self, at: Coord) {
         self.arena.actors[self.player_id].coord = at;
+        self.plight.set_u0(at);
         self.place_steed_with_hero();
     }
 

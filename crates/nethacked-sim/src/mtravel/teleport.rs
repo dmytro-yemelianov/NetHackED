@@ -121,7 +121,7 @@ impl SimulationWorld {
         if c == from && self.mon_at(c) == Some(mon) {
             return;
         }
-        let (hero, mut telemsg, mut appearmsg) = (self.hero_coord(), false, appearmsg);
+        let (mut telemsg, mut appearmsg) = (false, appearmsg);
         let worm = self.arena.actors[mon].mon.wormno != 0;
         if from.x != 0 {
             if domsg && self.canspotmon(&self.arena.actors[mon]) {
@@ -155,7 +155,7 @@ impl SimulationWorld {
         let told = self.canspotmon(&self.arena.actors[mon]) || appearmsg || stuck;
         if domsg && told {
             self.arena.actors[mon].mon.mstrategy &= !STRAT_APPEARMSG;
-            let together = stuck && self.hero_coord() != hero;
+            let together = stuck && self.hero_coord() != self.plight.u0();
             self.rloc_line(mon, (from, c), (telemsg, appearmsg, together), events);
             // not modelled: gc.current_wand, a wand of teleportation that is
             // then known: no zap of the engine teleports a monster (M6)
@@ -185,8 +185,6 @@ impl SimulationWorld {
     /// The line of `rloc_to_core` for a monster the hero sees come.
     /// `(from, to)`: its squares; `(telemsg, appearmsg, together)`: she saw it
     /// go, it is one whose arrival is told, and it took her along.
-    // not modelled: `u.ux0`, the hero's square before her move: an engulfer
-    // takes her along when she moved in this call
     // C: teleport.c rloc_to_core
     fn rloc_line(
         &mut self,

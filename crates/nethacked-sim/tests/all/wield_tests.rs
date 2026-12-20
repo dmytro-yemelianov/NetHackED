@@ -457,6 +457,9 @@ fn swap_and_twoweapon_trace_replays() {
             .ac;
         let held = &mut w.arena.actors[golem].mon;
         (held.mcanmove, held.mfrozen) = (false, 100);
+        // C's golem was not held (it hits her in the trace): the +4 of
+        // find_roll_to_hit against a helpless target is taken back
+        w.progress.uhitinc -= 4;
         let msgs = oracle::messages(&t);
         w.attach_tape(engine_draws(&t));
         let (said, took) = act(&mut w, ActionAst::Swap);

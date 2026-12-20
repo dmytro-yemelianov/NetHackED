@@ -145,6 +145,7 @@ impl SimulationWorld {
         self.set_ustuck(None); // clears uswallow
                                // not modelled: hideunder and mimics (M7); docrt (display)
         let old = self.hero_coord();
+        self.plight.set_u0(old);
         self.u_on_newpos(c);
         self.place_steed_with_hero();
         // not modelled: fill_pit (M6); newsym, see_monsters and vision (the

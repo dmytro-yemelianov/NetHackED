@@ -359,29 +359,25 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("shape-armor", 11, DiffKind::Draw, "no draw left", "`s` next to the fire elemental: C's dosearch refuses it, \"You already found a monster.\" (cmd_safety_prevention, do.c:2325, detect.c:2097); the engine has no safe_wait (F189, card Q2)"),
     ("shape-burst", 47, DiffKind::Hero, "props[15]", "the raven blinds the hero: the engine keeps timed blindness in hero.afflictions, which props_of (oracle/hero_state.rs) does not read (M7)"),
     ("walk-mindflayer", 19, DiffKind::Draw, "mhitm_ad_drin", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (F188, later M8)"),
-    ("items-meat-corpse", 1, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (F137, card Q1, corpse_revival.rs)"),
-    ("items-meat-cube", 12, DiffKind::Message, "rises from the dead", "the troll's revive timer runs out (the loader starts it from the turn it rose in, oracle/risings.rs); revive_corpse says the line of a corpse on the floor, do.c:2161-2173; the engine's revive is silent (F137, card Q1, corpse_revival.rs)"),
     ("walk-squeeze", 26, DiffKind::Message, "wields", "select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)"),
     ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
     ("walk-traps-known", 3, DiffKind::Message, "spider web", "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
-    ("pet-crowd", 4, DiffKind::Draw, "no draw left", "the fights of the pets with the grid bug (dog_move, mattackm; card Q1): C killed it (mhitm.c), the engine still moves it"),
+    ("pet-crowd", 4, DiffKind::Draw, "no draw left", "`s` beside the hostile jackal: C's cmd_safety_prevention (do.c:2325) says \"You already found a monster.\" and takes no time, the engine searches; the replay cannot tell the forced `m s` from `s`: the engine has no `m` prefix (iflags.menu_requested, an ActionAst variant) nor flags.safe_wait (M8, options and command prefixes)"),
     ("pet-left", 2, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
     ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
     ("pet-stairs", 2, DiffKind::Draw, "makelevel", "makelevel of the new level (M6)"),
-    ("death-lifesaving", 0, DiffKind::Draw, "passive", "hmon's FALSE for a monster killed then life-saved (uhitm.c:1903, 1934): the engine's known_hitum says it lives, so passive draws its rn2(3), uhitm.c:6019 (card Q1)"),
-    ("walk-dig-claws", 20, DiffKind::Hero, "props[14]", "the umber hulk's gaze (gazemu, mhitu.c:1767) does not make_confused the hero (card Q1)"),
     ("walk-aggress", 28, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, regurgitated by the purple worm (mon.c:3465 unstuck), the engine's game ends (F188, later M8)"),
+    ("walk-pudding", 10, DiffKind::Draw, "C made", "the slimed hero turns into a green slime: slimed_to_death's polymon(PM_GREEN_SLIME) (timeout.c:493, M7), then the wizard mode's `Die?` answered no (F188, later M8)"),
+    ("items-meat-cube", 47, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
+    ("pet-abuse", 2, DiffKind::Message, "begin bashing", "do_attack's \"You begin bashing monsters with your bare hands.\" (uhitm.c:539-548) reads gu.unweapon, a hero flag the engine does not keep (F53: a field of state, lane sim)"),
     ("pet-dog", 144, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
-    ("death-undead", 8, DiffKind::Draw, "exercise", "the hero's blow, uhitm (card Q1)"),
     ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
-    ("pet-abuse", 2, DiffKind::Draw, "abuse_dog", "the hero's blow on her pet: hmon_hitmon_pet calls abuse_dog, uhitm.c:1595, before the pet dies; the engine's blow does not (F137, card Q1)"),
     ("sleep-noise", 0, DiffKind::Draw, "C made", "`a` of a tooled horn or whistle: C's apply draws are not drawn (M7, music.c: M7-43)"),
     ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-lamp", 0, DiffKind::Hero, "age", "`a` of a lamp: begin_burn's age of the lamp differs (M7, apply.c use_lamp: M7-22)"),
-    ("walk-pudding", 1, DiffKind::Draw, "collect_coords", "the hero's iron blow divides the brown pudding: hmon_hitmon_splitmon's clone_mon (uhitm.c:1604-1635), on no card; the engine's blow does not (gap, reported by S7)"),
-    ("walk-angry", 13, DiffKind::Draw, "m_move", "the fleeing dwarf by the rock: C's m_move has 5 squares to try against its track (rn2(4 * (cnt - j)), monmove.c:1963), the engine's 8 (monmove/step.rs); the turn replay compares no monster, so where they part is not known (gap, reported by S7)"),
+    ("walk-angry", 13, DiffKind::Draw, "m_move", "the digging dwarf by the rock: C's mfndpos leaves out the three squares of row 9 that are W_NONDIGGABLE (the trace's flags 8; may_dig, dig.c), so m_move has 5 squares to try against its track (rn2(4 * (cnt - j)), monmove.c:1963), the engine's may_dig is always true and has 8 (monmove/reach.rs); W_NONDIGGABLE is a field of state (F181, M6)"),
 ];
 
 /// Who owns the first difference of a trace's turns: the card that ports
@@ -402,11 +398,6 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                // the engine keeps no u.ux0, u.uy0 (oracle/hero.rs, M7): thrwmu never
-                // sees the hero retreat (missile/shoot.rs, thrwmu)
-                "thrwmu" if text.contains("mthrowu.c:1258") => {
-                    "URETREATING of thrwmu: the engine keeps no u.ux0, u.uy0 (gap, M7)"
-                }
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns

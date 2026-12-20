@@ -125,8 +125,10 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                         };
                         world.rng = SeedableRng::seed_from_u64(37);
                         let mut expected_rng = world.rng.clone();
-                        // C do_attack exercise(A_STR) and, on a hit, hitum
+                        // C do_attack: overexertion's gethungry draws rn2(20)
+                        // (eat.c:3191); exercise(A_STR) and, on a hit, hitum
                         // exercise(A_DEX) each draw rn2(19).
+                        let _ = expected_rng.random_range(0..20u32);
                         let _ = expected_rng.random_range(0..19u32);
                         let roll = expected_rng.random_range(1..=20u32);
                         // C `find_mac` reads the armor class of the species (F1):
@@ -229,6 +231,8 @@ fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     world.progress.uhitinc = 30 - species.map_or(0, |d| d.ac);
     world.rng = SeedableRng::seed_from_u64(37);
     let mut expected_rng = world.rng.clone();
+    // C do_attack: overexertion's gethungry draws rn2(20) (eat.c:3191)
+    let _ = expected_rng.random_range(0..20u32);
     let _ = expected_rng.random_range(1..=20u32);
     let damage = expected_rng.random_range(1..=2u32);
     // C known_hitum: the target that lives draws its flight (uhitm.c:625)

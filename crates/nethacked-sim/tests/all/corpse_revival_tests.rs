@@ -185,9 +185,12 @@ fn literal_adjusted_levels_and_allocation_hp_sex_order() {
         assert!(!out.arena.items.contains_key(id));
         same_rng(&out, &r);
         assert_eq!(out.scheduler.turn, 73);
+        // revive_corpse says the line of a corpse on the floor
+        let n = out.event_log.len();
         assert!(matches!(
-            out.event_log.last(),
-            Some(GameEvent::ObjectTimerExpired { .. })
+            &out.event_log[n - 2..],
+            [GameEvent::ObjectTimerExpired { .. }, GameEvent::LogMessage { text }]
+                if text == "The troll rises from the dead!"
         ));
         if flags == 1 {
             assert_eq!(a.sex, Some(ActorSex::Female));
@@ -797,5 +800,109 @@ fn actual_death_generated_and_wish_revival() {
         assert_eq!(save(&w), save(&copy));
         turn::wipe(&mut r, &w, t.due);
         same_rng(&w, &r);
+    }
+}
+
+/// What the hero is told when the troll corpse `id` revives on the next turn.
+fn revival_lines(w: &mut SimulationWorld, id: ItemId) -> Vec<String> {
+    w.start_object_timer(Target::Active(id), Kind::ReviveMonster, 1)
+        .unwrap();
+    let events = w.step_player_action(ActionAst::Search);
+    let line = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    };
+    events.iter().filter_map(line).collect()
+}
+
+/// The line of a troll corpse put by `place` that revives.
+fn revived_says(place: impl Fn(&mut SimulationWorld) -> ItemId) -> Vec<String> {
+    let mut w = world(61);
+    let id = place(&mut w);
+    revival_lines(&mut w, id)
+}
+
+// C: do.c revive_corpse: the line of where the corpse lay
+#[test]
+fn a_reviving_corpse_says_where_it_lay() {
+    let pack = |w: &mut SimulationWorld| corpse(w, ItemLocation::CarriedBy(w.player_id));
+    let squirm = "You feel squirming in your backpack!".to_string();
+    assert!(revived_says(pack).contains(&squirm));
+    let wielded = |w: &mut SimulationWorld| {
+        let id = pack(w);
+        w.set_uwep(Some(id));
+        id
+    };
+    let grasp = "The troll corpse writhes out of your grasp!".to_string();
+    assert!(revived_says(wielded).contains(&grasp));
+    let floor =
+        |w: &mut SimulationWorld| corpse(w, ItemLocation::Floor(Coord::new_unchecked(7, 5)));
+    let rises = "The troll rises from the dead!".to_string();
+    assert!(revived_says(floor).contains(&rises));
+    let chewed = |w: &mut SimulationWorld| {
+        let id = floor(w);
+        w.arena.items[id].obj.oeaten = 10;
+        id
+    };
+    let bitten = "The bite-covered troll rises from the dead!".to_string();
+    assert!(revived_says(chewed).contains(&bitten));
+    let boxed = |w: &mut SimulationWorld| {
+        let at = ItemLocation::Floor(Coord::new_unchecked(7, 5));
+        let sack = container(w, K::LARGE_BOX, at);
+        corpse(w, ItemLocation::InContainer(sack))
+    };
+    let escapes = "A troll escapes from a large box!".to_string();
+    assert!(revived_says(boxed).contains(&escapes));
+    let sacked = |w: &mut SimulationWorld| {
+        let sack = container(w, K::SACK, ItemLocation::CarriedBy(w.player_id));
+        corpse(w, ItemLocation::InContainer(sack))
+    };
+    let writhes = "A troll writhes out of a bag in your pack!".to_string();
+    let said = revived_says(sacked);
+    assert!(said.contains(&writhes), "{said:?}");
+}
+
+// C: do.c revive_mon: a corpse that does not revive rots away, and the hero
+// feels less hassled unless it was rotting already
+#[test]
+fn a_troll_that_cannot_rise_leaves_the_hero_less_hassled() {
+    for rotting in [false, true] {
+        let mut w = world(61);
+        let id = corpse(&mut w, ItemLocation::Floor(Coord::new_unchecked(7, 5)));
+        w.arena.items[id].corpse_no_revive = true;
+        if rotting {
+            w.start_object_timer(Target::Active(id), Kind::RotCorpse, 500)
+                .unwrap();
+        }
+        let said = revival_lines(&mut w, id);
+        let hassled = said.contains(&"You feel less hassled.".to_string());
+        assert_eq!(hassled, !rotting, "{said:?}");
+    }
+}
+
+// C: uhitm.c hmon_hitmon (troll_baned sets gm.mkcorpstat_norevive around
+// killed()); mkobj.c mkcorpstat: the troll Trollsbane kills stays dead
+#[test]
+fn a_troll_killed_with_trollsbane_does_not_revive() {
+    for bane in [false, true] {
+        let corpse = (0..20).find_map(|seed| {
+            let mut w = world(seed);
+            let next = Coord::new_unchecked(6, 5);
+            let def = w.ruleset.monster_by_id(M::TROLL).unwrap();
+            let troll = w
+                .arena
+                .spawn_actor(def.create_record_with_hp(next, 1, 1, 7));
+            w.arena.actors[troll].is_peaceful = false;
+            let pid = w.player_id;
+            let star = container(&mut w, K::MORNING_STAR, ItemLocation::CarriedBy(pid));
+            if bane {
+                w.arena.items[star].artifact_id = Some("ART_TROLLSBANE".into());
+            }
+            w.set_uwep(Some(star));
+            w.step_player_action(ActionAst::MeleeAttack(next));
+            let mut corpses = w.arena.items.iter().filter(|(_, i)| i.is_corpse());
+            corpses.next().map(|(_, i)| i.corpse_no_revive)
+        });
+        assert_eq!(corpse, Some(bane));
     }
 }

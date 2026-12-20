@@ -270,6 +270,29 @@ fn a_monsters_poisoned_weapon_is_called_weapon() {
     }
 }
 
+/// uhitm.c mhitm_ad_phys (F153): a monster's poisoned weapon poisons the
+/// hero on a to-hit roll of 5 or less, and not above.
+#[test]
+fn a_poisoned_blade_poisons_on_a_low_roll() {
+    for (dieroll, poisons) in [(5, true), (6, false)] {
+        let mut w = naked();
+        let pid = w.player_id;
+        let orc = monster(&mut w, "hill orc");
+        let dagger = carry(&mut w, K::ORCISH_DAGGER, 1);
+        w.arena.items[dagger].location = ItemLocation::CarriedBy(orc);
+        w.arena.items[dagger].poisoned = true;
+        w.arena.actors[orc].mon.mw = Some(dagger);
+        w.attach_raw(vec![7; 64]);
+        w.attack.mhitu_dieroll = dieroll;
+        let (mut mhm, mut events) = (MhitmData::default(), Vec::new());
+        let hit = attack(AttackType::Weapon, DamageType::Phys);
+        w.mhitm_adtyping(orc, &hit, pid, &mut mhm, &mut events);
+        let said = lines(&events);
+        let want = "The hill orc's weapon was poisoned!".to_string();
+        assert_eq!(said.contains(&want), poisons, "{said:?}");
+    }
+}
+
 #[test]
 fn stoning_survives_save_and_load() {
     let mut w = naked();

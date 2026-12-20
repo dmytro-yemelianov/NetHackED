@@ -152,7 +152,7 @@ impl SimulationWorld {
                 makeplural(&montype)
             };
             Messages::you_dream_of(&montype, self.locale)
-        } else if self.attack.last_msg == PlnMsg::HideUnder && m_id == self.attack.last_hider {
+        } else if self.last_msg(events) == PlnMsg::HideUnder && m_id == self.attack.last_hider {
             Messages::emerges_from_hiding(&view, self.locale)
         } else if m_id == self.attack.last_hider {
             Messages::you_notice(&mon_nam(&view, self.locale), false, self.locale)

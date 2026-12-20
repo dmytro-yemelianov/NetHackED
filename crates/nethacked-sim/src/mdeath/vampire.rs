@@ -16,7 +16,7 @@ impl SimulationWorld {
     /// its own shape with at least ten points. True when it did.
     // C: mon.c vamprises
     pub fn vamprises(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        self.vamp_rises(mon, Dying::default(), events).0
+        self.vamp_rises(mon, self.dying(false), events).0
     }
 
     /// [`Self::vamprises`] with C's `gd.disintegested` and

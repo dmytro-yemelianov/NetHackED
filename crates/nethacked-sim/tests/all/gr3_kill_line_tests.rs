@@ -98,7 +98,8 @@ fn cast(w: &mut SimulationWorld, _: ActorId) -> Vec<String> {
 
 fn melee(w: &mut SimulationWorld, mon: ActorId) -> Vec<String> {
     let at = w.arena.actors[mon].coord;
-    w.attach_raw(vec![0]);
+    // overexertion's gethungry rn2(20) (eat.c:3191), then a sure to-hit
+    w.attach_raw(vec![0, 0]);
     act(w, ActionAst::MeleeAttack(at))
 }
 
@@ -152,6 +153,9 @@ fn a_blind_hero_kills_it_hand_to_hand() {
         let said = melee(&mut w, mon);
         assert!(said.iter().any(|l| l == want), "{want} {said:?}");
         assert!(!said.iter().any(|l| l.contains("is killed")), "{said:?}");
+        // F78: the blow that kills says only the kill (uhitm.c
+        // hmon_hitmon_msg_hit, `!hmd->destroyed`)
+        assert!(!said.iter().any(|l| l.starts_with("You hit")), "{said:?}");
     }
 }
 

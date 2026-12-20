@@ -472,6 +472,20 @@ fn a_species_is_given_where_it_can_be() {
     assert_eq!(mail, ["white dragon scale mail".into()].into());
 }
 
+// C: objnam.c readobjnam, `svm.mvitals[].mvflags & G_NOCORPSE`, which a
+// genocide sets (read.c do_genocide)
+#[test]
+fn a_genocided_species_leaves_no_wished_corpse() {
+    let mut w = HERO.clone();
+    w.genocide_registry.genocided_species.insert("newt".into());
+    for _ in 0..30 {
+        let Wished::Object(id) = w.readobjnam(Some("newt corpse"), false) else {
+            panic!("a corpse")
+        };
+        assert_ne!(species(&w.arena.items[id]), Some("NEWT".into()));
+    }
+}
+
 // C: objnam.c readobjnam, oname; do_name.c lookup_novel
 #[test]
 fn a_wished_name_goes_onto_the_object() {

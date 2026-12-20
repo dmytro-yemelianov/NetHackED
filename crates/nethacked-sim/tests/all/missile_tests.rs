@@ -21,7 +21,7 @@ use nethacked_sim::mgear::NO_WEAPON_WANTED;
 use nethacked_sim::mon_types::MAttk;
 use nethacked_sim::oracle::{self, replay_calls, CallArgs, CallOutcome, CallRet, TraceEvent};
 use nethacked_sim::{Buc, SimulationWorld};
-use nethacked_types::{Attack, AttackType, Coord, DoorState, Tile};
+use nethacked_types::{Attack, AttackType, Coord, Direction, DoorState, Tile};
 use rand::SeedableRng;
 use walk::at;
 
@@ -307,6 +307,31 @@ fn a_soldiers_arrows_land_and_can_be_picked_up() {
     let _ = w.step_player_action(ActionAst::PickUp);
     assert_eq!(carried(&w, w.player_id, K::ARROW), 1);
     assert_eq!(carried(&w, soldier, K::ARROW), 4);
+}
+
+// C: mthrowu.c thrwmu (URETREATING); hack.c domove_core (u.ux0)
+#[test]
+fn a_soldier_may_hold_fire_at_a_hero_who_steps_back() {
+    for (dir, shoots) in [(Direction::West, false), (Direction::East, true)] {
+        let mut w = walk::room();
+        target(&mut w, false);
+        let soldier = archer(&mut w, "soldier", at(24, 10));
+        w.arena.actors[soldier].mon.msleeping = true;
+        let _ = w.step_player_action(ActionAst::Move(dir));
+        // where she came from is saved with the game
+        let json = w.to_save_json().unwrap();
+        let mut w =
+            SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap();
+        let here = w.hero_coord();
+        let m = &mut w.arena.actors[soldier];
+        assert_eq!(m.coord, at(24, 10), "the soldier slept while she stepped");
+        m.mon.msleeping = false;
+        (m.mon.mux, m.mon.muy) = (here.x as i16, here.y as i16);
+        w.attach_raw(vec![1; 64]);
+        let lines = gear::said(&mut w, |w, e| w.thrwmu(soldier, e));
+        let shot = lines.iter().any(|l| l.contains("shoots"));
+        assert_eq!(shot, shoots, "{dir:?}: {lines:?}");
+    }
 }
 
 // C: mthrowu.c m_throw (the loop goes on after thitu misses)

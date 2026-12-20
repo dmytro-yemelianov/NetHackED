@@ -12,14 +12,15 @@ use rand::RngCore;
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::mon_types::MAttk;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
 use crate::world::SimulationWorld;
 use crate::worm::slice_or_chop;
 
 mod blow_msg;
 mod checks;
+mod hitmon;
 mod mimic;
+mod roll;
 mod survived;
 mod weapon_hit;
 
@@ -160,7 +161,7 @@ impl SimulationWorld {
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
         let target = self.weapon_target(&defender);
         let target_ac = self.find_mac(mon);
-        let tmp = self.find_roll_to_hit(attacker.level, target_ac, roll.as_ref(), &target);
+        let tmp = self.find_roll_to_hit((mon, attacker.level), target_ac, roll.as_ref(), &target);
         let dieroll = self.rnd(20);
         let mut mhit = attack_hits(dieroll, tmp) || self.plight.uswallow;
         if attack_hits(dieroll, tmp) && twohits < 2 {
@@ -203,7 +204,10 @@ impl SimulationWorld {
         let verb = (!hittxt).then(|| self.blow_verb(weapon));
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
         let hit = (attacker_id, attacker, defender_id, defender);
-        if self.hero_lands_melee(hit, (damage, verb), artifact, events) {
+        self.attack.mkcorpstat_norevive = self.troll_baned(defender_id, weapon.map(|w| w.id));
+        let destroyed = self.hero_lands_melee(hit, (damage, verb), (artifact, weapon), events);
+        self.attack.mkcorpstat_norevive = false;
+        if destroyed {
             return false;
         }
         self.blow_survived(defender_id, (at, oldhp), chop, mhit, events);
@@ -233,14 +237,15 @@ impl SimulationWorld {
     // C: uhitm.c find_roll_to_hit
     fn find_roll_to_hit(
         &self,
-        level: u32,
+        (mdef, level): (ActorId, u32),
         target_ac: i32,
         weapon: Option<&WeaponObj>,
         mon: &Target,
     ) -> i32 {
         let mut tmp = to_hit_value(level as i32, self.player_luck, 0, 0, target_ac)
             .saturating_add(self.hero_attribute_hit_bonus(level))
-            .saturating_add(self.progress.uhitinc);
+            .saturating_add(self.progress.uhitinc)
+            .saturating_add(self.roll_to_hit_state(mdef));
         if let Some(w) = weapon {
             tmp += self.hitval(w, mon);
         }
@@ -404,7 +409,7 @@ impl SimulationWorld {
             &ActorRecord,
         ),
         (damage, verb): (u32, Option<BlowVerb>),
-        artifact: Option<ArtifactKind>,
+        (artifact, weapon): (Option<ArtifactKind>, Option<&WeaponObj>),
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let is_demon_or_undead = self
@@ -428,6 +433,8 @@ impl SimulationWorld {
                 text: nethacked_i18n::Messages::vorpal_decapitate(&who, self.locale),
             });
         }
+        let destroyed = decap || final_damage >= defender.hp;
+        self.hmon_hitmon_pet(defender_id, final_damage, destroyed, events);
         let lethal = self.land_hit(
             attacker_id,
             attacker,
@@ -442,31 +449,12 @@ impl SimulationWorld {
         if lethal || final_damage >= defender.hp {
             return true;
         }
+        let split = self.hmon_hitmon_splitmon(defender_id, weapon, events);
+        let verb = verb.filter(|_| !split);
         self.hmon_hitmon_msg_hit(defender_id, verb, final_damage, events);
         // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
         self.wakeup(defender_id, true, events);
         self.hero_knockback(defender_id, final_damage, events)
-    }
-
-    /// The end of C `hmon_hitmon`: a weapon blow of the hero's own form may
-    /// knock its target back (`maybe_knockback`). Returns whether the target
-    /// died of it.
-    // not modelled: jousting, which comes first (M7)
-    // C: uhitm.c hmon_hitmon
-    fn hero_knockback(&mut self, mon: ActorId, dmg: u32, events: &mut Vec<GameEvent>) -> bool {
-        let twoweap = self.worn().twoweap();
-        if dmg <= 1 || self.hero.polymorph.is_some() || twoweap || self.uwep().is_none() {
-            return false;
-        }
-        let Some(mattk) = self
-            .youmonst_data()
-            .and_then(|d| d.attacks.first().copied())
-        else {
-            return false;
-        };
-        let mut hitflags = MAttk::HIT;
-        self.mhitm_knockback(self.player_id, mon, &mattk, &mut hitflags, true, events)
-            && hitflags.contains(MAttk::DEF_DIED)
     }
 }
 

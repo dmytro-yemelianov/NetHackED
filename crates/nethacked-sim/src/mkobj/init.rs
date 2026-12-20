@@ -164,7 +164,7 @@ impl SimulationWorld {
             let m = self.rndmonnum(place);
             let m = self.undead_to_corpse(m);
             self.put_corpsenm(id, Some(m));
-            if !self.no_corpse(m) {
+            if !self.mv_no_corpse(m) {
                 return;
             }
         }
@@ -199,7 +199,7 @@ impl SimulationWorld {
             for _ in 0..200 {
                 let m = self.rndmonnum(place);
                 let m = self.undead_to_corpse(m);
-                if self.ruleset.monsters[m].corpse_nutrition != 0 && !self.no_corpse(m) {
+                if self.ruleset.monsters[m].corpse_nutrition != 0 && !self.mv_no_corpse(m) {
                     self.put_corpsenm(id, Some(m));
                     self.set_tin_variety(id, TinForce::Random);
                     break;

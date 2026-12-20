@@ -96,11 +96,32 @@ pub(crate) struct WornRefs<'a> {
     pub(crate) props: &'a mut crate::props::HeroProps,
     /// C `Role_if(PM_WIZARD)`.
     pub(crate) wizard: bool,
+    /// The properties the unworn items gave, for the caller's
+    /// `monstunseesu_prop` once the world is whole again (F149).
+    pub(crate) lost: Vec<nethacked_data::Prop>,
+}
+
+impl<'a> WornRefs<'a> {
+    /// The worn slots and properties, with nothing lost yet.
+    pub(crate) fn new(
+        worn: &'a mut crate::worn::Worn,
+        props: &'a mut crate::props::HeroProps,
+        wizard: bool,
+    ) -> Self {
+        let lost = Vec::new();
+        Self {
+            worn,
+            props,
+            wizard,
+            lost,
+        }
+    }
 }
 
 impl Unwear for WornRefs<'_> {
+    // C: worn.c setnotworn
     fn setnotworn(&mut self, items: &ItemStorage, rules: &Ruleset, target: ItemId) {
-        crate::worn::WornParts {
+        let lost = crate::worn::WornParts {
             worn: &mut *self.worn,
             props: &mut *self.props,
             items,
@@ -108,6 +129,7 @@ impl Unwear for WornRefs<'_> {
             wizard: self.wizard,
         }
         .setnotworn(target);
+        self.lost.extend(lost);
     }
 }
 

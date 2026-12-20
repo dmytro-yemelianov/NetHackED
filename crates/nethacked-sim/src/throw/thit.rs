@@ -269,8 +269,7 @@ impl SimulationWorld {
 
     /// How easy `mon` is to hit with `obj`: its size, a sleeping or
     /// immobile target, the missile. A target that notices (`mon_notices`,
-    /// the hero's throw) may come out of paralysis. Not modelled: the heavy
-    /// iron ball and a boulder (M6, M7).
+    /// the hero's throw) may come out of paralysis.
     // C: dothrow.c omon_adj
     pub(crate) fn omon_adj(
         &mut self,
@@ -294,10 +293,15 @@ impl SimulationWorld {
                 m.mfrozen = 0;
             }
         }
+        // some objects are more likely to hit than others
         let weaponlike = matches!(obj.class, ItemClass::Weapon | ItemClass::Gem)
             || is_weptool(obj.class, obj.skill);
-        if weaponlike {
-            tmp += self.hitval(obj, target);
+        match obj.otyp {
+            // not modelled: the hero's own ball, `uball` (M7)
+            Some(K::HEAVY_IRON_BALL) => tmp += 2,
+            Some(K::BOULDER) => tmp += 6,
+            _ if weaponlike => tmp += self.hitval(obj, target),
+            _ => {}
         }
         tmp
     }
@@ -417,6 +421,7 @@ impl SimulationWorld {
             damage,
             lethal,
         });
+        self.hmon_hitmon_pet(mon, damage, lethal, events);
         let ordinal = shot.ordinal(wobj.otyp);
         if !lethal || ordinal.is_some() {
             let name = self.obj_name_observe(wobj.id);
@@ -426,7 +431,7 @@ impl SimulationWorld {
             say(events, &line);
         }
         if lethal {
-            self.on_actor_killed(self.player_id, mon, events);
+            self.hero_blow_kills(mon, Some(wobj.id), events);
         } else {
             self.wakeup(mon, true, events);
         }

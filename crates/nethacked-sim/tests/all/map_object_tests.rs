@@ -224,3 +224,32 @@ fn a_hallucinated_statue_is_no_object() {
     // nor is an empty square an object
     assert_eq!(call_floor(&mut w, at(14, 5)), none);
 }
+
+// F132: pager.c object_from_map (pager.c:343-345): a mimic posing as a corpse
+// or a statue (has_mcorpsenm) is looked at as one of its species
+#[test]
+fn a_mimic_posing_as_a_corpse_or_a_statue_shows_its_species() {
+    use nethacked_data::MonsterSpeciesId as M;
+    for (kind, said) in [
+        (K::CORPSE, "a newt corpse"),
+        (K::STATUE, "a statue of a newt"),
+    ] {
+        let mut w = hero();
+        let next = at(w.hero_coord().x + 1, w.hero_coord().y);
+        w.level.set_tile(next, Tile::Room);
+        let rec = nethacked_data::create_monster_record(M::GIANT_MIMIC, next, &mut w.rng.clone());
+        let mimic = w.arena.spawn_actor(rec);
+        let mon = &mut w.arena.actors[mimic].mon;
+        mon.m_ap_type = nethacked_arena::MApType::Object;
+        mon.mappearance = u32::from(kind.obj_index().c_otyp());
+        mon.mcorpsenm = Some(i32::from(M::NEWT.0));
+        w.update_memory();
+        assert_eq!(w.look_at_object(next).as_deref(), Some(said));
+        // a real one of the type under it is not what she looks at
+        let real = new_object(&mut w, kind, ItemLocation::Floor(next), Buc::Uncursed, 0);
+        w.arena.items[real].corpse_species =
+            Some(nethacked_arena::CorpseSpecies::Vanilla("JACKAL".into()));
+        w.update_memory();
+        assert_eq!(w.look_at_object(next).as_deref(), Some(said));
+    }
+}

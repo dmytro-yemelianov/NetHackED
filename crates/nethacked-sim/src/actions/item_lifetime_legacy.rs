@@ -219,11 +219,7 @@ mod tests {
             world.player_id,
             &world.ruleset,
             &mut world.arena.items,
-            &mut crate::item_lifetime::WornRefs {
-                worn: &mut world.worn,
-                props: &mut world.hero_props,
-                wizard: false,
-            },
+            &mut crate::item_lifetime::WornRefs::new(&mut world.worn, &mut world.hero_props, false),
             &mut world.object_timers,
             &mut world.billing,
             &mut world.unpaid_items,

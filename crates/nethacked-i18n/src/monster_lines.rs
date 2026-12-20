@@ -8,6 +8,7 @@ mod damage; // the elements, erosion and afflictions of attacks (M5b)
 mod death; // a monster that dies
 mod engulf; // engulfing, gazes and passive answers (M5b)
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
+mod fix; // the findings M5b carried to its last wave (Q1)
 mod gear; // what monsters wear and wield
 mod grab; // thieves (M5b)
 mod hit; // the helpers of the monsters' attacks (M5b)
@@ -29,6 +30,7 @@ pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
+pub use fix::RiderRise;
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};
 pub use meal::{Fading, MealGift, MealSound};

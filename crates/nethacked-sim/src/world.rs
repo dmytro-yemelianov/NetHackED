@@ -1007,6 +1007,7 @@ impl SimulationWorld {
 
     /// Append game events to the event log, maintaining a sliding window limit if configured.
     pub fn record_events(&mut self, events: &[GameEvent]) {
+        self.lines_told(events);
         self.event_log.extend(events.iter().cloned());
         let cap = self
             .max_event_log_len

@@ -120,7 +120,7 @@ impl SimulationWorld {
             self.norep(events, &line);
             return;
         }
-        let name = self.doname(xobj);
+        let name = self.doname_observe(xobj); // C doname: xname sets dknown
         let line = if takeout_indx == 0 {
             Messages::removes_from(view, &name, cname, self.locale)
         } else {
