@@ -91,14 +91,8 @@ impl SimulationWorld {
             turn: self.scheduler.turn,
         });
 
-        let affliction_result = self.tick_timeouts(events);
+        self.tick_timeouts(events);
 
-        if let Some(message) =
-            crate::passive_afflictions::fatal_message(&affliction_result, self.locale)
-        {
-            events.push(message);
-            events.extend(self.end_by_affliction(&affliction_result));
-        }
         if self.hero_gone() {
             return;
         }
