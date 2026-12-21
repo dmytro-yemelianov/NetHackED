@@ -62,8 +62,10 @@ impl SimulationWorld {
         }
         let ask = self.priest_asks(priest, events);
         // not modelled: the hero's answer to bribe's getlin, which no question
-        // of the engine holds: C's answer to Escape (the interface, M8)
-        self.priest_offer(priest, &ask, "\u{1b}", events);
+        // of the engine holds: a trace's answer, else C's answer to Escape
+        // (the interface, M8)
+        let buf = self.getlin_answer();
+        self.priest_offer(priest, &ask, &buf, events);
     }
 
     /// `priest_talk` of a priest who will not talk: one out of his temple,

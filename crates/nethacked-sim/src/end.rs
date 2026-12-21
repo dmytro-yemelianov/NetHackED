@@ -151,8 +151,8 @@ pub struct EndState {
     #[serde(default)]
     pub delayed_killers: Vec<DelayedKiller>,
     /// C's `o_id` of the hero's coins (`splitobj` numbers the thief's part
-    /// from it, steal.c:105); `None` while the hero has none. Nothing reads
-    /// it yet (M5c Q4).
+    /// from it, steal.c:105); `None` while the hero has none, or the coins of
+    /// her start, which the engine does not number.
     #[serde(default)]
     pub gold_oid: Option<u32>,
     /// Set when the game has ended.

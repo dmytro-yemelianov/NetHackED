@@ -573,6 +573,7 @@ impl Fixture {
             level_difficulty: 4,
             hero_blind: false,
             unspotted: &[],
+            holy: &[],
         };
         wand::try_zap(
             selection,

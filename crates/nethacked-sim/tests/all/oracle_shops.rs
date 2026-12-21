@@ -137,71 +137,89 @@ fn every_new_trace_replays_without_a_panic() {
     }
 }
 
-/// The card that owns where a replay of `replay_turns` stops, with what it stops at: a key the
-/// table has no action for, or a difference (after a stub the stub's own, else the C function
-/// that drew; the stub the command entered is `TurnDiff::stub`). `None`: it stops at nothing the
-/// cards own.
-fn stop_owner(r: &oracle::TurnReport) -> Option<(&'static str, String)> {
-    if let Some(why) = &r.stopped {
-        let owner = match () {
-            _ if why.contains("\"^V\"") => "L1",
-            _ => return None,
-        };
-        return Some((owner, why.clone()));
-    }
-    let d = r.difference.as_ref()?;
-    if d.kind == DiffKind::Draw && d.text.contains(" dosounds ") {
-        return Some(("C1", d.text.clone()));
-    }
-    // C's level of `nomongen` makes no random monster (makemon.c:1168); the engine's level has
-    // no such flag (sp_lev.c `nomongen`, M6)
-    if d.kind == DiffKind::Draw
-        && d.text.contains("src/makemon/")
-        && d.text.contains("moveloop_core")
-    {
-        return Some(("M6", d.text.clone()));
-    }
-    d.stub
-        .map(|stub| ("the card of the stub", format!("stub {stub}: {}", d.text)))
-}
+/// The traces that agree with C to their end, and how many commands that is.
+#[rustfmt::skip]
+const WHOLE: [(&str, usize); 9] = [
+    ("run-fork", 19),
+    ("run-smallg", 8),
+    ("run-travel", 22),
+    ("temple-coaligned", 9),
+    ("temple-generous", 8),
+    ("temple-none", 8),
+    ("temple-pious", 8),
+    ("vault-croesus", 40),
+    ("vault-stay", 50),
+];
 
-/// The traces R1 replays to their end: every command agrees with C.
-const WHOLE: [&str; 3] = ["run-fork", "run-smallg", "run-travel"];
+/// Of each other trace: the commands that agree with C, what is at the first that does not (the
+/// stub it entered, or a part of the difference's text), and who owns it.
+#[rustfmt::skip]
+const STOPS: [(&str, usize, &str, &str); 35] = [
+    ("level-door-01", 0, "\"^V\"", "card L1: the levels of the key ^V"),
+    ("level-door-02", 0, "\"^V\"", "card L1: the levels of the key ^V"),
+    ("level-door-03", 0, "\"^V\"", "card L1: the levels of the key ^V"),
+    ("level-plain-01", 0, "\"^V\"", "card L1: the levels of the key ^V"),
+    ("level-plain-02", 0, "\"^V\"", "card L1: the levels of the key ^V"),
+    ("level-plain-03", 0, "\"^V\"", "card L1: the levels of the key ^V"),
+    ("run-bigG", 0, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
+    ("run-shift", 0, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
+    ("shop-armor", 9, "dopay", "card P1: dopay"),
+    ("shop-book", 9, "dopay", "card P1: dopay"),
+    ("shop-candle", 9, "dopay", "card P1: dopay"),
+    ("shop-dwarf", 10, "shk_fixes_damage", "card S2: shk_fixes_damage"),
+    ("shop-food", 0, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
+    ("shop-general", 8, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
+    ("shop-giant", 19, "wipeout_text", "M7: the rubouts of an engraving"),
+    ("shop-health", 9, "dopay", "card P1: dopay"),
+    ("shop-leave", 7, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
+    ("shop-pay-leave", 8, "exercise", "M7: the scroll of teleportation"),
+    ("shop-pickaxe", 5, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
+    ("shop-potion", 9, "dopay", "card P1: dopay"),
+    ("shop-ring", 9, "dopay", "card P1: dopay"),
+    ("shop-scroll", 9, "dopay", "card P1: dopay"),
+    ("shop-sell", 8, "sellobj_state", "card P2: sellobj_state"),
+    ("shop-striking", 7, "weffects", "M7: the wand of striking at a door"),
+    ("shop-teleport", 8, "exercise", "M7: the scroll of teleportation"),
+    ("shop-tool", 9, "dopay", "card P1: dopay"),
+    ("shop-useup-break", 9, "dopay", "card P1: dopay"),
+    ("shop-useup-eat", 0, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
+    ("shop-useup-quaff", 8, "peffect_healing", "M7: the potion of healing"),
+    ("shop-useup-read", 9, "dopay", "card P1: dopay"),
+    ("shop-useup-zap", 8, "up or down", "M7: a zap downwards"),
+    ("shop-wand", 9, "dopay", "card P1: dopay"),
+    ("shop-weapon", 9, "dopay", "card P1: dopay"),
+    ("temple-cross", 8, "13 draws", "M8: the bones of the hero"),
+    ("vault-fred", 39, "newsym", "M8: the impossible() of C for a square off the map"),
+];
 
-/// Where each of the 43 traces stops, and which card owns the stop (the replay stops at the
-/// first difference of any kind and does not excuse one, so a stop no card owns fails here).
-/// Wave 1 and 2 cards move the stops on as they land.
+/// Each of the 44 traces stops where the tables say, not before and not beyond: a card that moves
+/// a stop writes the new one here.
 #[test]
 fn every_new_trace_replay_stops_where_a_card_owns_the_stop() {
-    for name in names() {
-        let r = replay_turns(&oracle::load(&name));
-        if WHOLE.contains(&name.as_str()) {
-            assert!(
-                r.difference.is_none() && r.stopped.is_none(),
-                "{name}: {}",
-                r.summary()
-            );
-            assert_eq!(r.agreed, r.played, "{name}");
-            continue;
-        }
-        let (owner, why) = stop_owner(&r).unwrap_or_else(|| {
-            panic!(
-                "{name}: the replay stops at nothing a card owns: {}",
-                r.summary()
-            )
-        });
-        let want = match name.split('-').next().unwrap() {
-            "level" => "L1",
-            // run-bigG and run-shift meet C's level without random monsters
-            "run" => "M6",
-            _ => "C1",
+    let mut listed: Vec<&str> = WHOLE.iter().map(|w| w.0).collect();
+    listed.extend(STOPS.iter().map(|s| s.0));
+    listed.sort();
+    assert_eq!(names(), listed);
+    let whole = WHOLE.iter().map(|&(name, agreed)| (name, agreed, None));
+    let stops = STOPS
+        .iter()
+        .map(|&(name, agreed, at, _)| (name, agreed, Some(at)));
+    let mut wrong = Vec::new();
+    for (name, agreed, at) in whole.chain(stops) {
+        let r = replay_turns(&oracle::load(name));
+        let stop = (r.difference.as_ref())
+            .map(|d| format!("{}: {}", d.stub.unwrap_or("no stub"), d.text))
+            .or(r.stopped.clone());
+        let holds = match (&stop, at) {
+            (None, None) => r.agreed == r.played,
+            (Some(stop), Some(at)) => stop.contains(at),
+            _ => false,
         };
-        assert_eq!(owner, want, "{name}: {why}");
-        assert_eq!(
-            r.agreed, 0,
-            "{name}: it agreed with C beyond its first command; record the new stop"
-        );
+        if !holds || r.agreed != agreed {
+            wrong.push(format!("{name}, {agreed} agreed: {}", r.summary()));
+        }
     }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 #[test]

@@ -241,6 +241,11 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
         w.arena.items.iter().map(|(_, i)| i.clone()).collect()
     };
     let (g, e) = (items(got), items(exp));
+    // C keeps what is used up on `billobjs`, a chain that no line shows
+    let on_billobjs = |item: &ItemRecord| {
+        let list = &got.level.billobjs;
+        list.iter().any(|id| got.arena.items.get(*id) == Some(item))
+    };
     let same = |a: &ItemRecord, b: &ItemRecord| {
         if a.obj.o_id != 0 {
             a.obj.o_id == b.obj.o_id
@@ -255,7 +260,7 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
             if let Some(t) = twin {
                 note(ch, owner(exp, t));
             }
-            if twin.is_none() && owner(got, item).is_none() {
+            if twin.is_none() && owner(got, item).is_none() && !on_billobjs(item) {
                 ch.orphans.push(format!(
                     "item o_id {} ({:?}) is in no place",
                     item.obj.o_id, item.location

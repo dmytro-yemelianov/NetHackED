@@ -112,7 +112,12 @@ fn test_door_open_close_kick_lifecycle() {
     );
 
     // 3. Close door action
-    let events_close = sim.step_player_action(ActionAst::CloseDoor(door_coord));
+    // C lock.c doclose: it resists when rn2(25) is not under the hero's strength
+    let closed = |e: &[GameEvent]| e.iter().any(|e| matches!(e, GameEvent::DoorToggled { .. }));
+    let events_close = (0..20)
+        .map(|_| sim.step_player_action(ActionAst::CloseDoor(door_coord)))
+        .find(|e| closed(e))
+        .expect("the door closes in the end");
     assert!(events_close.iter().any(|e| matches!(e, GameEvent::DoorToggled { coord, new_state: DoorState::Closed } if *coord == door_coord)));
     assert_eq!(
         sim.level.get_tile(door_coord),

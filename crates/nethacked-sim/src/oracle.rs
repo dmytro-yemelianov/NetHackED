@@ -393,6 +393,8 @@ pub(crate) struct Replay {
     pub(crate) raw: RawDraws,
     /// The stubs entered since the last take (M5a X1).
     pub(crate) entered: crate::stubs::StubLog,
+    /// The lines C's `getlin` was given in the command (`line ...`).
+    pub(crate) answers: VecDeque<String>,
 }
 
 /// Raw 64-bit draws that stand in for the world's primitive draw.

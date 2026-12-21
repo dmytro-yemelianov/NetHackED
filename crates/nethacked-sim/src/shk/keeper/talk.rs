@@ -271,6 +271,8 @@ impl SimulationWorld {
 
     /// C `cad(altusage)`: what a keeper calls the hero by her form's gender; `altusage`
     /// gives the cry `"Cad!  `.
+    // not modelled: mon_nam(&youmonst), called only to snag a string buffer, whose
+    // name C overwrites (M8)
     // C: shk.c cad
     pub fn cad(&self, altusage: bool) -> &'static str {
         let gender = if self.youmonst_data().is_some_and(is_demon) {

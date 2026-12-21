@@ -129,7 +129,6 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        self.check_shop_obj(wobj.id, self.hero_coord(), false, events);
         let treat = self.befriend_with_obj(mon, wobj.id)
             || (defender.tameness > 0 && self.dogfood(mon, wobj.id) <= DogFood::Accfood);
         if !treat && guaranteed_hit {

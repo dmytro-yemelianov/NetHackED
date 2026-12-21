@@ -931,7 +931,7 @@ fn cuss_of_minions_and_demons() {
         min_align: 1,
         renegade: true,
     });
-    let aspersions = "The Angel casts aspersions on your ancestry.";
+    let aspersions = "The renegade Angel of Tyr casts aspersions on your ancestry.";
     assert_eq!(cuss_with(&mut w, angel, &[("rn2", 100, 0)]), [aspersions]);
     let imp = spawn(&mut w, M::IMP, at(16, 10));
     assert_eq!(

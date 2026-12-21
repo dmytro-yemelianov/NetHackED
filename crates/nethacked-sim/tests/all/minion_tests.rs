@@ -12,63 +12,29 @@ use nethacked_arena::{ActorId, Emin};
 use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm, Prop, WornMask};
 use nethacked_sim::attributes::Attr;
-use nethacked_sim::oracle::{
-    self, replay_calls, CallDiff, CallOutcome, CallRet, DiffKind, Draw, Trace, TraceEvent,
-};
+use nethacked_sim::oracle::{self, replay_calls, CallOutcome, CallRet, Draw, Trace, TraceEvent};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, Locale, PolymorphForm};
 
 use crate::elements_tests::{carry, draw, lines};
 
-/// The engine's gold is a purse, not an object in the pack (invent/purse.rs;
-/// the purse as an object is M7's): it has no `o_id` and no `dknown`, so the
-/// coins `money2mon` hands over take the next ident where C's `splitobj`
-/// takes `nextoid` (mkobj.c:536-551), whose `oid_price_adjustment` (shk.c:2864)
-/// skips ident 64 for gold not yet seen (demon-bribe.trace:70, the gold is
-/// `o_id` 63 with no `dknown`). The trace's stack in the loaded pack, the
-/// trace's `pack[0]`, is not the purse the engine pays from, so C's is lighter.
-/// Only these differences pass, and they are not counted as agreed.
-fn purse(d: &CallDiff) -> bool {
-    let coins = |text: &str| -> Vec<(i64, i64)> {
-        let list: Vec<serde_json::Value> = serde_json::from_str(text).unwrap_or_default();
-        let otyp = |o: &serde_json::Value, k: &str| o[k].as_i64().unwrap_or(0);
-        list.iter()
-            .map(|o| (otyp(o, "otyp"), otyp(o, "quan")))
-            .collect()
-    };
-    let same_coins = |text: &str| {
-        let (_, packs) = text.split_once("minvent: C ")?;
-        let (c, rust) = packs.split_once(", Rust ")?;
-        Some(coins(c) == coins(rust))
-    };
-    let split = ["hero ident", "hero pack[0].owt", "hero pack[0].quan"];
-    d.diffs.iter().all(|x| match x.kind {
-        // the purse's o_id and dknown (M7)
-        DiffKind::Hero => split.contains(&x.text.as_str()),
-        // the coins' o_id (M7)
-        DiffKind::Mon => same_coins(&x.text) == Some(true),
-        _ => false,
-    })
-}
-
-/// `replay_calls` of `func` in each trace: the calls that agree with C, and
-/// those that differ only by the purse.
+/// `replay_calls` of `func` in each trace: the calls that agree with C, which
+/// are all of them.
 fn replays(
     traces: &[&str],
     func: &str,
     run: impl Fn(&mut SimulationWorld, &oracle::CallArgs, &Trace) -> CallOutcome,
-) -> (usize, usize) {
-    let (mut agreed, mut by_purse) = (0, 0);
+) -> usize {
+    let mut agreed = 0;
     for name in traces {
         let t = oracle::load(name);
         let r = replay_calls(&t, func, |w, a| run(w, a, &t));
-        assert!(r.differed.iter().all(purse), "{name}: {}", r.summary());
+        assert!(r.differed.is_empty(), "{name}: {}", r.summary());
         assert!(r.entered.is_empty(), "{name}: {:?}", r.entered.keys());
         agreed += r.agreed;
-        by_purse += r.differed.len();
     }
-    (agreed, by_purse)
+    agreed
 }
 
 #[test]
@@ -79,7 +45,7 @@ fn every_doseduce_of_steal_seduce_agrees_with_c() {
         assert!(!w.monster_asks(), "C asked no question in this trace");
         CallOutcome::new(CallRet::Int(i64::from(ret)), events)
     });
-    assert_eq!(agreed, (3, 0));
+    assert_eq!(agreed, 3);
 }
 
 #[test]
@@ -89,7 +55,7 @@ fn every_msummon_of_demon_summon_and_demon_bribe_agrees_with_c() {
         let ret = w.msummon(a.mon, &mut events);
         CallOutcome::new(CallRet::Int(i64::from(ret)), events)
     });
-    assert_eq!(agreed, (21, 0));
+    assert_eq!(agreed, 21);
 }
 
 /// The line C was given at the first `getlin` of the trace.
@@ -114,8 +80,7 @@ fn every_demon_talk_of_demon_bribe_agrees_with_c() {
         }
         CallOutcome::new(CallRet::Int(ret), events)
     });
-    // the one bribe's gold (M7)
-    assert_eq!(agreed, (0, 1));
+    assert_eq!(agreed, 1);
 }
 
 #[test]
@@ -133,7 +98,7 @@ fn every_summonmu_of_demon_summon_and_demon_succubus_agrees_with_c() {
             CallOutcome::new(CallRet::Void, events)
         },
     );
-    assert_eq!(agreed, (252 + 59, 0));
+    assert_eq!(agreed, 252 + 59);
 }
 
 /// C's draws, in order.

@@ -6,5 +6,3 @@ mod query;
 mod talk;
 mod temple;
 mod wrath;
-
-pub use query::bogon_is_pname;
