@@ -86,7 +86,7 @@ with an owner (364 once the cards' Ports lines own what they name, 2026-12-20).
   a temple. `DungeonLevel` has `rooms` (a rectangle, `RoomType::{Normal, Shop,
   Temple}` and the light) and no doors, room numbers or level flags. No level
   has a vault.
-- **Shops.** `fill_first_level` (`crates/nethacked-sim/src/makemon/first_level.rs`)
+- **Shops.** `fill_first_level` (in `makemon`; L2 deleted it)
   puts a shopkeeper in the middle of the first level's shop and five fixed
   items around him (`stock_shop`). The bill is `SimulationWorld::unpaid_items`,
   a list of item and price used in 389 places, and `crates/nethacked-sim/src/billing.rs`.
