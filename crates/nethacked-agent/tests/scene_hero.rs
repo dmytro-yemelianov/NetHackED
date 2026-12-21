@@ -4,7 +4,7 @@ use nethacked_agent::scene::SceneTracker;
 use nethacked_agent::AgentSession;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
-use nethacked_scene::{Condition, Hunger, Scene};
+use nethacked_scene::{Condition, Hunger, Scene, RACES, ROLES};
 use nethacked_types::{Alignment, PolymorphForm};
 
 fn hero(role: RoleId, race: RaceId, gender: Gender, alignment: Alignment) -> AgentSession {
@@ -57,6 +57,41 @@ fn the_face_is_the_role_race_and_gender() {
     );
     let face = scene(&digger).hero.face.expect("a face");
     assert_eq!(face.key, "hero:archeologist:dwarf");
+}
+
+/// Every role and race of the engine has a face the contract knows.
+#[test]
+fn every_role_and_race_has_a_face() {
+    use RoleId::*;
+    let roles = [
+        Valkyrie,
+        Wizard,
+        Barbarian,
+        Rogue,
+        Knight,
+        Monk,
+        Healer,
+        Tourist,
+        Archaeologist,
+    ];
+    let races = [
+        RaceId::Human,
+        RaceId::Elf,
+        RaceId::Dwarf,
+        RaceId::Gnome,
+        RaceId::Orc,
+    ];
+    let all = roles.map(|r| (r, RaceId::Human));
+    for (role, race) in all.into_iter().chain(races.map(|r| (Wizard, r))) {
+        let s = hero(role, race, Gender::Female, Alignment::Neutral);
+        let key = scene(&s).hero.face.expect("a face").key;
+        let words: Vec<&str> = key.split(':').collect();
+        assert_eq!((words.len(), words[0]), (3, "hero"), "{key}");
+        assert!(
+            ROLES.contains(&words[1]) && RACES.contains(&words[2]),
+            "{key}"
+        );
+    }
 }
 
 #[test]

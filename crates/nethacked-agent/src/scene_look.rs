@@ -8,12 +8,11 @@ use nethacked_data::{
 };
 use nethacked_scene::{Cell, Creature, Look, Objects, Sense};
 use nethacked_sim::sight::{MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_XRAYVIS};
-use nethacked_sim::{SimulationWorld, COLNO};
+use nethacked_sim::{SimulationWorld, CLR_GRAY, COLNO};
 use nethacked_types::ItemClass;
 
 use crate::scene::pos;
 
-const CLR_GRAY: u8 = 7;
 const SEEN_BITS: u32 = MONSEEN_NORMAL | MONSEEN_SEEINVIS | MONSEEN_INFRAVIS | MONSEEN_XRAYVIS;
 
 pub(crate) fn creature_from_actor(

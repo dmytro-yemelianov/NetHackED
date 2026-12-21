@@ -29,7 +29,7 @@ pub(crate) fn build_hero(world: &SimulationWorld, hero_coord: Coord) -> Hero {
     Hero {
         at: pos(hero_coord),
         engulfed: engulfed.flatten(),
-        // not modelled: `Underwater`, the core does not track it
+        // not modelled: Underwater, the core does not track it (M6)
         underwater: false,
         blind: world.blind(),
         hallucinating: world.hallucination(),
@@ -224,34 +224,6 @@ fn inventory(world: &SimulationWorld) -> Vec<InvItem> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use nethacked_scene::{RACES, ROLES};
-
-    #[test]
-    fn every_role_and_race_of_the_engine_has_a_face() {
-        use RoleId::*;
-        for role in [
-            Valkyrie,
-            Wizard,
-            Barbarian,
-            Rogue,
-            Knight,
-            Monk,
-            Healer,
-            Tourist,
-            Archaeologist,
-        ] {
-            assert!(ROLES.contains(&role_key(role)), "{role:?}");
-        }
-        for race in [
-            RaceId::Human,
-            RaceId::Elf,
-            RaceId::Dwarf,
-            RaceId::Gnome,
-            RaceId::Orc,
-        ] {
-            assert!(RACES.contains(&race_key(race)), "{race:?}");
-        }
-    }
 
     /// The words `status::conditions` writes: a word the contract does not
     /// know would vanish from the scene without a trace.
