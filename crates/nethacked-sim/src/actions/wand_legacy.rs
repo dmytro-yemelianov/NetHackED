@@ -776,7 +776,7 @@ pub(super) fn zap(
             world.zap_create_monster(wand, &mut events);
             return events;
         }
-        world.zap_discloses(wand, &shown);
+        world.zap_discloses(wand, &shown, &mut events);
         turn_to_dust(world, wand, &mut events);
     }
     events

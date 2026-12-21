@@ -341,7 +341,7 @@ pub fn try_zap_with_survivor<E>(
                     )));
                     break;
                 } else if let Tile::Door { state, .. } = tile {
-                    // lock.c doorlock: only a closed door breaks; not modelled: a shop door's add_damage, pay_for_damage (zap.c bhit) (S2)
+                    // lock.c doorlock: only a closed door breaks; the shop door's add_damage and pay_for_damage are `zap_discloses`'s
                     if matches!(state, DoorState::Closed | DoorState::Locked) {
                         geography.disclose(Disclosure::DoorBroken(coord))?;
                     }
