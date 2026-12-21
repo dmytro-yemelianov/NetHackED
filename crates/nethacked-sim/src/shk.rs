@@ -14,8 +14,11 @@ mod special;
 
 pub(crate) use query::{cstr, on_level};
 
-use nethacked_arena::{ActorId, DLevel};
+use nethacked_arena::{ActorId, DLevel, ItemId};
+use nethacked_data::ItemKindId as K;
+use nethacked_types::Coord;
 
+use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 // C hack.h:72-82: what a sale and a repair cost, and how a sale is told.
@@ -45,24 +48,33 @@ impl SimulationWorld {
         }
     }
 
-    /// The shopkeeper of the level, C `shop_keeper(roomno)` until S1 numbers the shops.
-    // not modelled: the shop of the square (S1: `shop_keeper`, `inside_shop`)
-    pub(crate) fn any_shopkeeper(&self) -> Option<ActorId> {
-        self.fmon()
-            .into_iter()
-            .find(|m| self.arena.actors[*m].mon.isshk)
+    /// `bhit`'s shopkeeper at `at` inside his shop, who catches the pick `obj` in flight: the
+    /// catcher ends the flight.
+    // C: zap.c bhit
+    pub(crate) fn shkcatch_pick(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ActorId> {
+        let pick = matches!(self.otyp(obj), Some(K::PICK_AXE | K::DWARVISH_MATTOCK));
+        if !pick || self.inside_shop(at) == 0 {
+            return None;
+        }
+        self.shkcatch(obj, at, events)
     }
 }
 
 impl SimulationWorld {
     /// An object tipped out of a container onto a shop's floor is billed to the hero.
-    // not modelled: the `#tip` command itself (B1's bill; no F row yet)
+    // not modelled: the `#tip` command itself, which has no `ActionAst`:
+    // `tipcontainer_checks`, `tipcontainer_gettarget`, the spill (`dropy`,
+    // `hitfloor`, `doaltarobj`, `add_to_container`, `removed_from_icebox`),
+    // its lines (`Doname2`, `doname`, `xname`, `currency`, `encumber_msg`),
+    // a bag of holding's `do_boh_explosion` and `losehp`, and the shop's
+    // `useup`, `useupf` and `obfree` (M8)
     // C: pickup.c tipcontainer
-    pub fn tipcontainer_bill(
-        &mut self,
-        obj: nethacked_arena::ItemId,
-        events: &mut Vec<crate::events::GameEvent>,
-    ) {
+    pub fn tipcontainer_bill(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.addtobill(obj, true, false, false, events); // pickup.c:3771
     }
 }

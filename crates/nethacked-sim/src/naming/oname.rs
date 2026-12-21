@@ -54,13 +54,30 @@ impl SimulationWorld {
         }
     }
 
+    /// Copies `src`'s extra fields to `dst`: the name through `oname`, the
+    /// saved monster, its id and the mail command.
+    // C: mkobj.c copy_oextra
+    pub fn copy_oextra(&mut self, dst: ItemId, src: ItemId) {
+        let Some(from) = self.arena.items.get(src).map(|o| o.obj.clone()) else {
+            return;
+        };
+        if let Some(name) = from.oname.as_deref() {
+            self.oname(dst, name); // ONAME_SKIP_INVUPD: the engine has no inventory window to update
+        }
+        if let Some(obj) = self.arena.items.get_mut(dst) {
+            obj.obj.omonst = from.omonst.clone();
+            obj.obj.omid = from.omid;
+            obj.obj.omailcmd = from.omailcmd.clone();
+        }
+    }
+
     /// Gives `id` a name of at most `PL_PSIZ - 1` characters; an empty one
     /// takes the name away. An artifact keeps its own.
     // C: do_name.c oname
     pub fn oname(&mut self, id: ItemId, name: &str) {
-        self.alter_cost(id, 0);
-        // not modelled: exist_artifact, artifact_exists and what a new
-        // artifact changes (M7)
+        // not modelled: `exist_artifact`, `artifact_exists` and what a new
+        // artifact changes: `untwoweapon`, `set_artifact_intrinsic`, and the
+        // `alter_cost` of an unpaid one (M7)
         if let Some(obj) = self.arena.items.get_mut(id) {
             if obj.artifact_id.is_none() {
                 let name: String = name.chars().take(PL_PSIZ - 1).collect();

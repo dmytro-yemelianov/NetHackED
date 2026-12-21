@@ -77,7 +77,7 @@ const NUMS: [(&str, Get, Set); 16] = [
     (
         "umovement",
         |w| w.arena.actors[w.player_id].movement as i64,
-        |w, v| w.arena.actors[w.player_id].movement = v.max(0) as u32,
+        |w, v| w.arena.actors[w.player_id].movement = v as i32,
     ),
     (
         "uhunger",

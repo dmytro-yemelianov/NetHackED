@@ -9,13 +9,13 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
 | Damage types (AD_*) | 47 | 36 | 76% |
-| Objects: wands | 25 | 12 | 48% |
-| Objects: potions | 26 | 9 | 34% |
-| Objects: scrolls | 23 | 1 | 4% |
-| Objects: spellbooks | 44 | 1 | 2% |
+| Objects: wands | 25 | 22 | 88% |
+| Objects: potions | 26 | 25 | 96% |
+| Objects: scrolls | 23 | 14 | 60% |
+| Objects: spellbooks | 44 | 10 | 22% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
-| Objects: tools | 50 | 7 | 14% |
+| Objects: tools | 50 | 50 | 100% |
 
 ## Attack types (AT_*)
 
@@ -95,31 +95,31 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 
 | C id | Name | Engine references it |
 |---|---|---|
-| `WAN_LIGHT` | wand of light | ❌ |
+| `WAN_LIGHT` | wand of light | ✅ |
 | `WAN_SECRET_DOOR_DETECTION` | wand of secret door detection | ✅ |
 | `WAN_ENLIGHTENMENT` | wand of enlightenment | ❌ |
 | `WAN_CREATE_MONSTER` | wand of create monster | ✅ |
 | `WAN_WISHING` | wand of wishing | ✅ |
-| `WAN_STASIS` | wand of stasis | ❌ |
+| `WAN_STASIS` | wand of stasis | ✅ |
 | `WAN_NOTHING` | wand of nothing | ✅ |
 | `WAN_STRIKING` | wand of striking | ✅ |
-| `WAN_MAKE_INVISIBLE` | wand of make invisible | ❌ |
-| `WAN_SLOW_MONSTER` | wand of slow monster | ❌ |
+| `WAN_MAKE_INVISIBLE` | wand of make invisible | ✅ |
+| `WAN_SLOW_MONSTER` | wand of slow monster | ✅ |
 | `WAN_SPEED_MONSTER` | wand of speed monster | ✅ |
-| `WAN_UNDEAD_TURNING` | wand of undead turning | ❌ |
+| `WAN_UNDEAD_TURNING` | wand of undead turning | ✅ |
 | `WAN_POLYMORPH` | wand of polymorph | ✅ |
-| `WAN_CANCELLATION` | wand of cancellation | ❌ |
+| `WAN_CANCELLATION` | wand of cancellation | ✅ |
 | `WAN_TELEPORTATION` | wand of teleportation | ✅ |
-| `WAN_OPENING` | wand of opening | ❌ |
+| `WAN_OPENING` | wand of opening | ✅ |
 | `WAN_LOCKING` | wand of locking | ❌ |
 | `WAN_PROBING` | wand of probing | ❌ |
 | `WAN_DIGGING` | wand of digging | ✅ |
-| `WAN_MAGIC_MISSILE` | wand of magic missile | ❌ |
+| `WAN_MAGIC_MISSILE` | wand of magic missile | ✅ |
 | `WAN_FIRE` | wand of fire | ✅ |
 | `WAN_COLD` | wand of cold | ✅ |
-| `WAN_SLEEP` | wand of sleep | ❌ |
+| `WAN_SLEEP` | wand of sleep | ✅ |
 | `WAN_DEATH` | wand of death | ✅ |
-| `WAN_LIGHTNING` | wand of lightning | ❌ |
+| `WAN_LIGHTNING` | wand of lightning | ✅ |
 
 ## Objects: potions
 
@@ -127,74 +127,74 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 |---|---|---|
 | `POT_GAIN_ABILITY` | potion of gain ability | ✅ |
 | `POT_RESTORE_ABILITY` | potion of restore ability | ✅ |
-| `POT_CONFUSION` | potion of confusion | ❌ |
-| `POT_BLINDNESS` | potion of blindness | ❌ |
-| `POT_PARALYSIS` | potion of paralysis | ❌ |
+| `POT_CONFUSION` | potion of confusion | ✅ |
+| `POT_BLINDNESS` | potion of blindness | ✅ |
+| `POT_PARALYSIS` | potion of paralysis | ✅ |
 | `POT_SPEED` | potion of speed | ✅ |
-| `POT_LEVITATION` | potion of levitation | ❌ |
-| `POT_HALLUCINATION` | potion of hallucination | ❌ |
+| `POT_LEVITATION` | potion of levitation | ✅ |
+| `POT_HALLUCINATION` | potion of hallucination | ✅ |
 | `POT_INVISIBILITY` | potion of invisibility | ✅ |
-| `POT_SEE_INVISIBLE` | potion of see invisible | ❌ |
+| `POT_SEE_INVISIBLE` | potion of see invisible | ✅ |
 | `POT_HEALING` | potion of healing | ✅ |
 | `POT_EXTRA_HEALING` | potion of extra healing | ✅ |
 | `POT_GAIN_LEVEL` | potion of gain level | ✅ |
-| `POT_ENLIGHTENMENT` | potion of enlightenment | ❌ |
-| `POT_MONSTER_DETECTION` | potion of monster detection | ❌ |
-| `POT_OBJECT_DETECTION` | potion of object detection | ❌ |
+| `POT_ENLIGHTENMENT` | potion of enlightenment | ✅ |
+| `POT_MONSTER_DETECTION` | potion of monster detection | ✅ |
+| `POT_OBJECT_DETECTION` | potion of object detection | ✅ |
 | `POT_GAIN_ENERGY` | potion of gain energy | ❌ |
-| `POT_SLEEPING` | potion of sleeping | ❌ |
-| `POT_FULL_HEALING` | potion of full healing | ❌ |
+| `POT_SLEEPING` | potion of sleeping | ✅ |
+| `POT_FULL_HEALING` | potion of full healing | ✅ |
 | `POT_POLYMORPH` | potion of polymorph | ✅ |
-| `POT_BOOZE` | potion of booze | ❌ |
-| `POT_SICKNESS` | potion of sickness | ❌ |
-| `POT_FRUIT_JUICE` | potion of fruit juice | ❌ |
-| `POT_ACID` | potion of acid | ❌ |
-| `POT_OIL` | potion of oil | ❌ |
+| `POT_BOOZE` | potion of booze | ✅ |
+| `POT_SICKNESS` | potion of sickness | ✅ |
+| `POT_FRUIT_JUICE` | potion of fruit juice | ✅ |
+| `POT_ACID` | potion of acid | ✅ |
+| `POT_OIL` | potion of oil | ✅ |
 | `POT_WATER` | potion of water | ✅ |
 
 ## Objects: scrolls
 
 | C id | Name | Engine references it |
 |---|---|---|
-| `SCR_ENCHANT_ARMOR` | scroll of enchant armor | ❌ |
+| `SCR_ENCHANT_ARMOR` | scroll of enchant armor | ✅ |
 | `SCR_DESTROY_ARMOR` | scroll of destroy armor | ❌ |
 | `SCR_CONFUSE_MONSTER` | scroll of confuse monster | ❌ |
-| `SCR_SCARE_MONSTER` | scroll of scare monster | ❌ |
-| `SCR_REMOVE_CURSE` | scroll of remove curse | ❌ |
-| `SCR_ENCHANT_WEAPON` | scroll of enchant weapon | ❌ |
-| `SCR_CREATE_MONSTER` | scroll of create monster | ❌ |
+| `SCR_SCARE_MONSTER` | scroll of scare monster | ✅ |
+| `SCR_REMOVE_CURSE` | scroll of remove curse | ✅ |
+| `SCR_ENCHANT_WEAPON` | scroll of enchant weapon | ✅ |
+| `SCR_CREATE_MONSTER` | scroll of create monster | ✅ |
 | `SCR_TAMING` | scroll of taming | ❌ |
-| `SCR_GENOCIDE` | scroll of genocide | ❌ |
+| `SCR_GENOCIDE` | scroll of genocide | ✅ |
 | `SCR_LIGHT` | scroll of light | ❌ |
-| `SCR_TELEPORTATION` | scroll of teleportation | ❌ |
+| `SCR_TELEPORTATION` | scroll of teleportation | ✅ |
 | `SCR_GOLD_DETECTION` | scroll of gold detection | ❌ |
 | `SCR_FOOD_DETECTION` | scroll of food detection | ❌ |
 | `SCR_IDENTIFY` | scroll of identify | ✅ |
 | `SCR_MAGIC_MAPPING` | scroll of magic mapping | ❌ |
-| `SCR_AMNESIA` | scroll of amnesia | ❌ |
-| `SCR_FIRE` | scroll of fire | ❌ |
-| `SCR_EARTH` | scroll of earth | ❌ |
+| `SCR_AMNESIA` | scroll of amnesia | ✅ |
+| `SCR_FIRE` | scroll of fire | ✅ |
+| `SCR_EARTH` | scroll of earth | ✅ |
 | `SCR_PUNISHMENT` | scroll of punishment | ❌ |
-| `SCR_CHARGING` | scroll of charging | ❌ |
+| `SCR_CHARGING` | scroll of charging | ✅ |
 | `SCR_STINKING_CLOUD` | scroll of stinking cloud | ❌ |
-| `SCR_MAIL` | scroll of mail | ❌ |
-| `SCR_BLANK_PAPER` | scroll of blank paper | ❌ |
+| `SCR_MAIL` | scroll of mail | ✅ |
+| `SCR_BLANK_PAPER` | scroll of blank paper | ✅ |
 
 ## Objects: spellbooks
 
 | C id | Name | Engine references it |
 |---|---|---|
-| `SPE_DIG` | spellbook of dig | ❌ |
-| `SPE_MAGIC_MISSILE` | spellbook of magic missile | ❌ |
-| `SPE_FIREBALL` | spellbook of fireball | ❌ |
+| `SPE_DIG` | spellbook of dig | ✅ |
+| `SPE_MAGIC_MISSILE` | spellbook of magic missile | ✅ |
+| `SPE_FIREBALL` | spellbook of fireball | ✅ |
 | `SPE_CONE_OF_COLD` | spellbook of cone of cold | ❌ |
 | `SPE_SLEEP` | spellbook of sleep | ❌ |
 | `SPE_FINGER_OF_DEATH` | spellbook of finger of death | ❌ |
 | `SPE_LIGHT` | spellbook of light | ❌ |
 | `SPE_DETECT_MONSTERS` | spellbook of detect monsters | ❌ |
-| `SPE_HEALING` | spellbook of healing | ❌ |
+| `SPE_HEALING` | spellbook of healing | ✅ |
 | `SPE_KNOCK` | spellbook of knock | ❌ |
-| `SPE_FORCE_BOLT` | spellbook of force bolt | ❌ |
+| `SPE_FORCE_BOLT` | spellbook of force bolt | ✅ |
 | `SPE_CONFUSE_MONSTER` | spellbook of confuse monster | ❌ |
 | `SPE_CURE_BLINDNESS` | spellbook of cure blindness | ❌ |
 | `SPE_DRAIN_LIFE` | spellbook of drain life | ❌ |
@@ -209,7 +209,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_HASTE_SELF` | spellbook of haste self | ❌ |
 | `SPE_DETECT_UNSEEN` | spellbook of detect unseen | ❌ |
 | `SPE_LEVITATION` | spellbook of levitation | ❌ |
-| `SPE_EXTRA_HEALING` | spellbook of extra healing | ❌ |
+| `SPE_EXTRA_HEALING` | spellbook of extra healing | ✅ |
 | `SPE_RESTORE_ABILITY` | spellbook of restore ability | ❌ |
 | `SPE_INVISIBILITY` | spellbook of invisibility | ❌ |
 | `SPE_DETECT_TREASURE` | spellbook of detect treasure | ❌ |
@@ -217,7 +217,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_MAGIC_MAPPING` | spellbook of magic mapping | ❌ |
 | `SPE_IDENTIFY` | spellbook of identify | ❌ |
 | `SPE_TURN_UNDEAD` | spellbook of turn undead | ❌ |
-| `SPE_POLYMORPH` | spellbook of polymorph | ❌ |
+| `SPE_POLYMORPH` | spellbook of polymorph | ✅ |
 | `SPE_TELEPORT_AWAY` | spellbook of teleport away | ❌ |
 | `SPE_CREATE_FAMILIAR` | spellbook of create familiar | ❌ |
 | `SPE_CANCELLATION` | spellbook of cancellation | ❌ |
@@ -225,8 +225,8 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_JUMPING` | spellbook of jumping | ❌ |
 | `SPE_STONE_TO_FLESH` | spellbook of stone to flesh | ❌ |
 | `SPE_CHAIN_LIGHTNING` | spellbook of chain lightning | ❌ |
-| `SPE_BLANK_PAPER` | spellbook of blank paper | ❌ |
-| `SPE_NOVEL` | novel | ❌ |
+| `SPE_BLANK_PAPER` | spellbook of blank paper | ✅ |
+| `SPE_NOVEL` | novel | ✅ |
 | `SPE_BOOK_OF_THE_DEAD` | Book of the Dead | ✅ |
 
 ## Objects: rings
@@ -284,53 +284,53 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 
 | C id | Name | Engine references it |
 |---|---|---|
-| `LARGE_BOX` | large box | ❌ |
-| `CHEST` | chest | ❌ |
+| `LARGE_BOX` | large box | ✅ |
+| `CHEST` | chest | ✅ |
 | `ICE_BOX` | ice box | ✅ |
-| `SACK` | sack | ❌ |
-| `OILSKIN_SACK` | oilskin sack | ❌ |
+| `SACK` | sack | ✅ |
+| `OILSKIN_SACK` | oilskin sack | ✅ |
 | `BAG_OF_HOLDING` | bag of holding | ✅ |
-| `BAG_OF_TRICKS` | bag of tricks | ❌ |
-| `SKELETON_KEY` | skeleton key | ❌ |
-| `LOCK_PICK` | lock pick | ❌ |
-| `CREDIT_CARD` | credit card | ❌ |
-| `TALLOW_CANDLE` | tallow candle | ❌ |
+| `BAG_OF_TRICKS` | bag of tricks | ✅ |
+| `SKELETON_KEY` | skeleton key | ✅ |
+| `LOCK_PICK` | lock pick | ✅ |
+| `CREDIT_CARD` | credit card | ✅ |
+| `TALLOW_CANDLE` | tallow candle | ✅ |
 | `WAX_CANDLE` | wax candle | ✅ |
-| `BRASS_LANTERN` | brass lantern | ❌ |
-| `OIL_LAMP` | oil lamp | ❌ |
-| `MAGIC_LAMP` | magic lamp | ❌ |
-| `EXPENSIVE_CAMERA` | expensive camera | ❌ |
-| `MIRROR` | mirror | ❌ |
-| `CRYSTAL_BALL` | crystal ball | ❌ |
+| `BRASS_LANTERN` | brass lantern | ✅ |
+| `OIL_LAMP` | oil lamp | ✅ |
+| `MAGIC_LAMP` | magic lamp | ✅ |
+| `EXPENSIVE_CAMERA` | expensive camera | ✅ |
+| `MIRROR` | mirror | ✅ |
+| `CRYSTAL_BALL` | crystal ball | ✅ |
 | `LENSES` | lenses | ✅ |
-| `BLINDFOLD` | blindfold | ❌ |
-| `TOWEL` | towel | ❌ |
-| `SADDLE` | saddle | ❌ |
-| `LEASH` | leash | ❌ |
-| `STETHOSCOPE` | stethoscope | ❌ |
-| `TINNING_KIT` | tinning kit | ❌ |
-| `TIN_OPENER` | tin opener | ❌ |
-| `CAN_OF_GREASE` | can of grease | ❌ |
-| `FIGURINE` | figurine | ❌ |
-| `MAGIC_MARKER` | magic marker | ❌ |
-| `LAND_MINE` | land mine | ❌ |
-| `BEARTRAP` | beartrap | ❌ |
-| `TIN_WHISTLE` | tin whistle | ❌ |
-| `MAGIC_WHISTLE` | magic whistle | ❌ |
-| `WOODEN_FLUTE` | wooden flute | ❌ |
-| `MAGIC_FLUTE` | magic flute | ❌ |
+| `BLINDFOLD` | blindfold | ✅ |
+| `TOWEL` | towel | ✅ |
+| `SADDLE` | saddle | ✅ |
+| `LEASH` | leash | ✅ |
+| `STETHOSCOPE` | stethoscope | ✅ |
+| `TINNING_KIT` | tinning kit | ✅ |
+| `TIN_OPENER` | tin opener | ✅ |
+| `CAN_OF_GREASE` | can of grease | ✅ |
+| `FIGURINE` | figurine | ✅ |
+| `MAGIC_MARKER` | magic marker | ✅ |
+| `LAND_MINE` | land mine | ✅ |
+| `BEARTRAP` | beartrap | ✅ |
+| `TIN_WHISTLE` | tin whistle | ✅ |
+| `MAGIC_WHISTLE` | magic whistle | ✅ |
+| `WOODEN_FLUTE` | wooden flute | ✅ |
+| `MAGIC_FLUTE` | magic flute | ✅ |
 | `TOOLED_HORN` | tooled horn | ✅ |
-| `FROST_HORN` | frost horn | ❌ |
-| `FIRE_HORN` | fire horn | ❌ |
-| `HORN_OF_PLENTY` | horn of plenty | ❌ |
-| `WOODEN_HARP` | wooden harp | ❌ |
-| `MAGIC_HARP` | magic harp | ❌ |
-| `BELL` | bell | ❌ |
-| `BUGLE` | bugle | ❌ |
-| `LEATHER_DRUM` | leather drum | ❌ |
-| `DRUM_OF_EARTHQUAKE` | drum of earthquake | ❌ |
-| `PICK_AXE` | pick-axe | ❌ |
-| `GRAPPLING_HOOK` | grappling hook | ❌ |
-| `UNICORN_HORN` | unicorn horn | ❌ |
+| `FROST_HORN` | frost horn | ✅ |
+| `FIRE_HORN` | fire horn | ✅ |
+| `HORN_OF_PLENTY` | horn of plenty | ✅ |
+| `WOODEN_HARP` | wooden harp | ✅ |
+| `MAGIC_HARP` | magic harp | ✅ |
+| `BELL` | bell | ✅ |
+| `BUGLE` | bugle | ✅ |
+| `LEATHER_DRUM` | leather drum | ✅ |
+| `DRUM_OF_EARTHQUAKE` | drum of earthquake | ✅ |
+| `PICK_AXE` | pick-axe | ✅ |
+| `GRAPPLING_HOOK` | grappling hook | ✅ |
+| `UNICORN_HORN` | unicorn horn | ✅ |
 | `CANDELABRUM_OF_INVOCATION` | Candelabrum of Invocation | ✅ |
 | `BELL_OF_OPENING` | Bell of Opening | ✅ |

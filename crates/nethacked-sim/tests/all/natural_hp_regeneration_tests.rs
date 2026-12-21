@@ -121,8 +121,15 @@ fn public_burden_gates_actual_walking_but_not_wait_or_refused_movement() {
         assert_eq!(hp(&w), 10 + u32::from(roll < 23));
         assert_eq!(w.rng.next_u64(), control.next_u64());
     }
+    // C test_move (hack.c:1086-1111): autoopen leaves the hero where she was,
+    // so `context.move` is 0 and no time passes; a fumbling hero bumps into
+    // the door and takes the move, with exercise's draw (attrib.c exercise).
     for blocked in [false, true] {
         let mut w = world();
+        if blocked {
+            let fumbling = w.hero_props.get_mut(nethacked_data::Prop::Fumbling);
+            fumbling.extrinsic = nethacked_data::WornMask::W_ARMF.bits();
+        }
         w.scheduler.hero_speed = 24;
         carry(&mut w, 1500);
         if blocked {
@@ -135,6 +142,9 @@ fn public_burden_gates_actual_walking_but_not_wait_or_refused_movement() {
             );
         }
         let mut control = w.rng.clone();
+        if blocked {
+            let _ = control.random_range(0..2u32); // exercise(A_DEX, FALSE)
+        }
         let roll = turn_roll(&mut control, &w, w.scheduler.turn + 1, true);
         w.step_player_action(if blocked {
             ActionAst::Move(Direction::East)

@@ -47,4 +47,33 @@ impl SimulationWorld {
             self.cutworm(mon, at, slice_or_chop, events);
         }
     }
+
+    /// C `hmon`'s `anger_guards`: the target is a peaceful priest,
+    /// shopkeeper or watchman.
+    // C: uhitm.c hmon
+    pub(crate) fn anger_guards(&self, mon: ActorId) -> bool {
+        let m = &self.arena.actors[mon];
+        let watch = self
+            .mdat(mon)
+            .is_some_and(nethacked_data::mondata::is_watch);
+        m.is_peaceful && (m.mon.ispriest || m.mon.isshk || watch)
+    }
+
+    /// The end of C `hmon`: a priest's god strikes back one time in two,
+    /// and a peaceful one hit angers the guards.
+    // C: uhitm.c hmon
+    pub(crate) fn hmon_after(
+        &mut self,
+        mon: ActorId,
+        anger_guards: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.arena.actors[mon].mon.ispriest && self.rn2(2) == 0 {
+            self.ghod_hitsu(mon, events);
+        }
+        if anger_guards {
+            let deaf = self.h_or_e(nethacked_data::Prop::Deaf);
+            let _ = self.angry_guards(deaf, events);
+        }
+    }
 }

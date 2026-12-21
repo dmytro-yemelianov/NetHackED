@@ -84,7 +84,8 @@ impl SimulationWorld {
         };
         // no shirt or apron text in a name on the map (objnam.c:375)
         view.o_id = 0;
-        func(&view, self.locale)
+        let locale = self.locale;
+        self.priced(view, |v| func(v, locale))
     }
 
     /// `distant_name`'s test (objnam.c:387): `cansee` of the object's place,

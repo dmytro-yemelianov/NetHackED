@@ -4,12 +4,14 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{Futile, Messages};
 use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
+use crate::mon_types::MMove;
 use crate::props::accessible_at;
 use crate::uhitm::Shown;
 use crate::world::{say, SimulationWorld};
@@ -20,7 +22,6 @@ impl SimulationWorld {
     /// the hero is confused or stunned.
     // C: lock.c doopen_indir
     pub(crate) fn handle_open_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
-        self.add_damage(target_coord, crate::shk::SHOP_DOOR_COST);
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id) else {
             return events;
@@ -61,6 +62,12 @@ impl SimulationWorld {
                 coord: at,
                 new_state: state,
             });
+            if trapped {
+                // not modelled: b_trapped's explosion, the door gone (D_NODOOR) (M6)
+                if !self.in_rooms(at, SHOPBASE).is_empty() {
+                    self.add_damage(at, crate::shk::SHOP_DOOR_COST);
+                }
+            }
         } else {
             self.exercise(Attr::Str, true, events);
             let text = Messages::door_resists(self.locale).into();
@@ -154,22 +161,22 @@ impl SimulationWorld {
     /// she finds first ([`Self::attack_checks`]), then the blow. `forcefight`
     /// is the `F` command. The caller spends the time, which C's `do_attack`
     /// takes in each case modelled here; a question waits with it.
-    // not modelled: the leprechaun's dodge (`rn2(7)`), a polymorphed hero
-    // without attacks (M7), the line of bare-handed bashing (F53)
+    /// False when the target dodged: the hero stumbles on (C's `FALSE`).
+    // not modelled: a polymorphed hero without attacks (M7), the line of
+    // bare-handed bashing (F53)
     // C: uhitm.c do_attack
     pub(crate) fn do_attack(
         &mut self,
         (target, at): (ActorId, Coord),
         forcefight: bool,
         events: &mut Vec<GameEvent>,
-    ) {
+    ) -> bool {
         // the square she attacks, <u.ux + u.dx, u.uy + u.dy>: a long worm's
         // tail there is not its head
         self.attack.bhitpos = Some(at);
         self.attack.notonhead = self.arena.actors[target].coord != at;
-        if !self.attack_checks(target, forcefight, events) {
-            self.attack_blow(target, forcefight, events);
-        }
+        self.attack_checks(target, forcefight, events)
+            || self.attack_blow(target, forcefight, events)
     }
 
     /// The rest of `do_attack`: too loaded, or fainting from the exertion,
@@ -181,20 +188,44 @@ impl SimulationWorld {
         target: ActorId,
         forcefight: bool,
         ev: &mut Vec<GameEvent>,
-    ) {
+    ) -> bool {
         let loaded = Messages::cannot_fight_loaded(self.locale);
         // consume extra nutrition during combat; maybe pass out
         if self.check_capacity_saying(loaded, ev) || self.overexertion(ev) {
-            return self.atk_done(target, forcefight);
+            self.atk_done(target, forcefight);
+            return true;
         }
         self.exercise(Attr::Str, true, ev);
         ev.extend(self.u_wipe_engr(3));
+        if self.leprechaun_dodges(target, ev) {
+            say(ev, Messages::miss_wildly_and_stumble(self.locale));
+            return false;
+        }
         ev.extend(self.resolve_combat(self.player_id, target));
-        let Some(m) = self.arena.actors.get_mut(target) else {
-            return;
-        };
-        m.mon.mstrategy &= !STRAT_WAITMASK;
-        self.atk_done(target, forcefight);
+        if let Some(m) = self.arena.actors.get_mut(target) {
+            m.mon.mstrategy &= !STRAT_WAITMASK;
+            self.atk_done(target, forcefight);
+        }
+        true
+    }
+
+    /// C `do_attack`: a leprechaun able to dodge, one time in seven, steps
+    /// (`m_move`) and is gone from the square, or died.
+    // C: uhitm.c do_attack
+    fn leprechaun_dodges(&mut self, target: ActorId, ev: &mut Vec<GameEvent>) -> bool {
+        let at = self.arena.actors[target].coord;
+        let m = &self.arena.actors[target].mon;
+        let able = !self.mon_helpless(target) && m.mfrozen == 0 && !m.mconf && m.mcansee;
+        let lep = self.mdat(target).is_some_and(|d| d.glyph == 'l');
+        if !(lep && able) || self.rn2(7) != 0 {
+            return false;
+        }
+        let died = self.m_move(target, false, ev) == MMove::Died;
+        died || self
+            .arena
+            .actors
+            .get(target)
+            .is_none_or(|a| a.is_dead || a.coord != at)
     }
 
     /// C `atk_done` of `do_attack`: after `F` at a monster she does not spot
@@ -224,7 +255,7 @@ impl SimulationWorld {
         }
         self.plight.set_u0(self.hero_coord()); // C hack.c:2780, domove_core
         match self.m_at(target_coord) {
-            Some(target) => self.do_attack((target, target_coord), true, &mut events),
+            Some(target) => _ = self.do_attack((target, target_coord), true, &mut events),
             None => _ = self.domove_fight_empty(target_coord, true, &mut events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);
@@ -235,7 +266,8 @@ impl SimulationWorld {
     /// monster is, the hero attacks the square: thin air, a boulder or a
     /// statue, or solid terrain. The 'I' goes. Whether she did (and spends
     /// the time).
-    // not modelled: a polymorphed hero who explodes (M7), digging with a
+    // not modelled: a polymorphed hero who explodes, with `wake_nearto`,
+    // `explum` and `rehumanize` (M7), digging with a
     // wielded pick (M6), Underwater (M6), the `m` prefix (no card)
     // C: hack.c domove_fight_empty
     pub(crate) fn domove_fight_empty(

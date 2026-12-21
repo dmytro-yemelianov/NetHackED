@@ -318,7 +318,8 @@ impl SimulationWorld {
         if victim.mon.mrevived || victim.mon.mcloned {
             tmp = repeated_kill(tmp, nk);
         }
-        self.gain_experience(tmp, events);
+        crate::end::more_experienced(&mut self.progress, tmp, 0);
+        self.newexplevel(events); // will decide if you go up
     }
 
     /// C `Amphibious` (youprop.h): magical breathing from a worn amulet, or
@@ -424,7 +425,8 @@ mod tests {
         let pid = sim.player_id;
         let (hp0, lvl0) = (sim.arena.actors[pid].max_hp, sim.arena.actors[pid].level);
         let mut ev = Vec::new();
-        sim.gain_experience(newuexp(lvl0), &mut ev);
+        crate::end::more_experienced(&mut sim.progress, newuexp(lvl0), 0);
+        sim.newexplevel(&mut ev);
         assert_eq!(sim.arena.actors[pid].level, lvl0 + 1);
         assert!(ev.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == &format!("Welcome to experience level {}.", lvl0 + 1))));
         let gained = sim.arena.actors[pid].max_hp - hp0;

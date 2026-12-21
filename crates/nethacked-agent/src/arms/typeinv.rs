@@ -116,7 +116,8 @@ fn dounpaid(w: &mut SimulationWorld, pack: &[ItemId], answers: &mut Answers) -> 
         return Ok(Plan::Tell(lines.split_off(lines.len() - 1)));
     }
     lines.push(String::new());
-    lines.push(Messages::total_cost(total, w.locale));
+    let unit = w.currency(total.into());
+    lines.push(Messages::total_cost(total, &unit, w.locale));
     Err(menus::window("typeinv", lines))
 }
 
@@ -138,7 +139,8 @@ fn unpaid_line(w: &mut SimulationWorld, id: ItemId, letter: char, total: &mut u3
     let cost = w.get_unpaid_cost(id).unwrap_or(0);
     *total += cost;
     let name = w.distant_name(id, objnam::doname);
-    Messages::cost_line(letter, &name, cost, w.locale)
+    let unit = w.currency(cost.into());
+    Messages::cost_line(letter, &name, cost, &unit)
 }
 
 /// The lines of what is unpaid inside `holder`: each object, or only their
@@ -155,7 +157,8 @@ fn unpaid_contents(w: &mut SimulationWorld, holder: ItemId, total: &mut u32) -> 
     }
     let contents = Messages::contents_of(&w.xname_observe(holder), w.locale);
     let sum = *total - before;
-    vec![Messages::cost_line(CONTAINED_SYM, &contents, sum, w.locale)]
+    let unit = w.currency(sum.into());
+    vec![Messages::cost_line(CONTAINED_SYM, &contents, sum, &unit)]
 }
 
 /// The unpaid objects inside `holder`, in their order, at any depth.

@@ -10,6 +10,7 @@ use nethacked_i18n::{InUse, Messages};
 use nethacked_types::ItemClass;
 
 use super::letters::{GOLD_SYM, NOINVSYM};
+use super::sortloot::SortLoot;
 use crate::world::SimulationWorld;
 
 /// C `HANDS_SYM`.
@@ -84,6 +85,8 @@ impl SimulationWorld {
     /// the options `force_invmenu` (its "(list everything)" row), `sortloot`,
     /// `sortpack`, `fixinv` and `menu_head_objsym`, the in-use list (the
     /// agent's `see_worn`), and a hallucinated glyph (the display RNG).
+    // not modelled: the wizard's `^I` list, its `identify` and
+    // `identify_pack` (M8)
     // C: invent.c display_pickinv
     pub fn display_pickinv(&self, lets: Option<&str>, xtra_choice: Option<&str>) -> InvView {
         let lets = lets.filter(|lets| !lets.is_empty());
@@ -142,8 +145,8 @@ impl SimulationWorld {
         lets: Option<&str>,
         xtra_choice: Option<&str>,
     ) -> InvView {
-        let view = self.display_pickinv(lets, xtra_choice);
-        match &view {
+        let mut view = self.display_pickinv(lets, xtra_choice);
+        match &mut view {
             InvView::Empty(_) => {}
             InvView::Line(_) => {
                 if let Some(otmp) = self.lettered(lets) {
@@ -151,15 +154,32 @@ impl SimulationWorld {
                 }
             }
             InvView::Menu(rows) => {
-                if self.listed() > 1 && !self.blind() {
-                    self.invent()
-                        .into_iter()
-                        .for_each(|otmp| self.observe_object(otmp));
+                if self.listed() > 1 {
+                    let pack = self.invent();
+                    let _ = self.sortloot(&pack, SortLoot::Invlet);
                 }
                 self.observe_rows(rows);
+                self.price_rows(rows);
             }
         }
         view
+    }
+
+    /// The rows' `doname` again for each object whose price it prints, with
+    /// C's `currency()` (objnam.c:1658): a hallucinating hero's draw.
+    // C: objnam.c doname
+    fn price_rows(&mut self, rows: &mut [InvRow]) {
+        if !self.hallucination() {
+            return;
+        }
+        for row in rows {
+            if let InvRow::Item {
+                id: Some(id), text, ..
+            } = row
+            {
+                *text = self.doname_drawn(*id);
+            }
+        }
     }
 
     /// `i`: the objects with the letters `lets`, or the whole pack. Not

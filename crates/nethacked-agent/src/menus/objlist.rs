@@ -113,7 +113,8 @@ fn objlist_rows(w: &mut SimulationWorld, allowed: &[Obj], flags: ObjlistFlags) -
         for obj in of_class {
             let mut text = obj.doname(w);
             if let Some(cost) = obj.item().and_then(|id| w.get_unpaid_cost(id)) {
-                text.push_str(&Messages::unpaid_cost(cost, w.locale));
+                let zm = w.currency(cost.into());
+                text.push_str(&Messages::unpaid_cost(cost, &zm, w.locale));
             }
             let item = match flags.use_invlet {
                 true => line(text, keys(obj.letter(w), c)),

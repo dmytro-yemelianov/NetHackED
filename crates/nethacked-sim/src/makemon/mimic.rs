@@ -158,7 +158,8 @@ impl SimulationWorld {
             MimicSym::Class(class) => {
                 let otmp = self.mkobj(Some(class), false);
                 let shape = self.shape_of(otmp);
-                self.dealloc_obj(otmp);
+                // make sure container contents are free'ed
+                self.obfree(otmp);
                 shape
             }
         }

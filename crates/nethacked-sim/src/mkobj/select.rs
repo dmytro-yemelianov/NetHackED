@@ -1,6 +1,6 @@
 //! The random choice of a type (C `mkobj`, `rnd_class`).
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::items::{HELLPROBS, MKOBJPROBS, ROGUEPROBS};
 use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_types::{BranchId, Coord, ItemClass};
@@ -156,5 +156,22 @@ impl SimulationWorld {
         let id = self.mksobj(otyp, init, artif);
         self.place_object(id, at);
         id
+    }
+
+    /// C `place_object(obj, x, y)`: `obj` goes on top of the pile at `at`.
+    // C: mkobj.c place_object
+    pub(crate) fn place_object(&mut self, obj: ItemId, at: Coord) {
+        self.obj_no_longer_held(obj);
+        // not modelled: a boulder's `block_point`, which the engine's vision
+        // reads off the map, and the pile's order under a boulder (M6)
+        self.arena.set_location(obj, ItemLocation::Floor(at));
+        // if placed outside of shop, no_charge is no longer applicable
+        if self.arena.items[obj].obj.no_charge && !self.costly_spot(at) {
+            let owner = self.find_objowner(obj, at);
+            if !self.costly_adjacent(owner, at) {
+                self.arena.items[obj].obj.no_charge = false;
+            }
+        }
+        // not modelled: obj_timer_checks (M7)
     }
 }

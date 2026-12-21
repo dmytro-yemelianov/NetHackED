@@ -407,7 +407,7 @@ impl SimulationWorld {
         // not modelled: set_bc(0) of a Punished hero who goes blind (M7)
         self.hero.afflictions.transient.blinded = xtime;
         if u_could_see != can_see_now {
-            self.toggle_blindness();
+            self.toggle_blindness(events);
         }
     }
 

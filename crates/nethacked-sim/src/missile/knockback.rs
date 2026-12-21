@@ -261,7 +261,9 @@ impl SimulationWorld {
             return false;
         }
         let soft = amorphous(you) || is_whirly(you) || noncorporeal(you) || slithy(you);
-        (bigmonst(you) && !soft) || self.hero_carried_weight() > 600 || self.sokoban_rules()
+        // lugging too much junk? (WT_TOOMUCH_DIAGONAL)
+        let amt = self.inv_weight() + i64::from(self.hero_weight_capacity());
+        (bigmonst(you) && !soft) || amt > 600 || self.sokoban_rules()
     }
 
     /// The tests of C `mhitm_knockback` between the step and the steadfast
@@ -353,7 +355,7 @@ impl SimulationWorld {
             say(events, &line);
         } else if u_agr {
             // hero knocks unseen foe back; noticed by touch
-            let view = self.monster_view(mdef);
+            let view = self.augmented_view(mdef); // some_mon_nam
             say(events, &Messages::feel_knocked(&view, how, self.locale));
         }
     }

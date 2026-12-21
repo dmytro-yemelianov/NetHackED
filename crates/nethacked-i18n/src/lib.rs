@@ -28,11 +28,12 @@ mod weapons;
 mod wish;
 mod worn_menus;
 
-pub use counts::currency;
+pub use counts::{currency, hallucinated_currency, CURRENCIES};
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
 pub(crate) use equipment::surface_uk;
 pub use equipment::Fixture;
 pub use gait::Gait;
+pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::ZhituLine;
@@ -1207,8 +1208,8 @@ impl Messages {
         }
     }
 
-    pub fn not_enough_gold(due: u32, gold: u32, locale: Locale) -> String {
-        let zm = currency(due, locale);
+    /// `zm`, the caller's C `currency(due)`.
+    pub fn not_enough_gold(due: u32, gold: u32, zm: &str, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 format!("You don't have enough gold! You owe {due} {zm} but only have {gold}.")
@@ -1219,8 +1220,8 @@ impl Messages {
         }
     }
 
-    pub fn pay_shopkeeper(paid: u32, locale: Locale) -> String {
-        let zm = currency(paid, locale);
+    /// `zm`, the caller's C `currency(paid)`.
+    pub fn pay_shopkeeper(paid: u32, zm: &str, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 format!("You pay the shopkeeper {paid} {zm}. 'Thank you for your business!'")
@@ -1738,9 +1739,9 @@ impl Messages {
         }
     }
 
-    /// C `objnam.c doname` suffix of unpaid shop goods.
-    pub fn unpaid_cost(cost: u32, locale: Locale) -> String {
-        let zm = currency(cost, locale);
+    /// C `objnam.c doname` suffix of unpaid shop goods, `zm` the caller's
+    /// C `currency(cost)`.
+    pub fn unpaid_cost(cost: u32, zm: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!(" (unpaid, {cost} {zm})"),
             Locale::Uk => format!(" (не оплачено, {cost} {zm})"),

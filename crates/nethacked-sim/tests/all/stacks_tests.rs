@@ -20,12 +20,7 @@ mod one_hero;
 
 const LEARN: &str = "You learn more about your items by comparing them.";
 
-/// Lines of `stack-merge` that the engine does not say: stepping on an object
-/// looks at it (hack.c spoteffects, pickup, look_here), which the agent's `:`
-/// does (nethacked-agent/src/here.rs).
-const NOT_SAID: [&str; 1] = ["You see here a dagger."];
-
-// C: invent.c addinv_core0, merged, prinv; dothrow.c hitfloor
+// C: invent.c addinv_core0, merged, prinv, look_here; dothrow.c hitfloor
 #[test]
 fn stack_merge_replays_up_to_its_adjust() {
     let t = oracle::load("stack-merge");
@@ -62,7 +57,7 @@ fn stack_merge_replays_up_to_its_adjust() {
             _ => None,
         };
         let said = step.iter().filter_map(|e| match e {
-            TraceEvent::Msg(m) if !NOT_SAID.contains(&m.as_str()) => Some(m.clone()),
+            TraceEvent::Msg(m) => Some(m.clone()),
             _ => None,
         });
         w.attach_tape(step.iter().filter_map(draw).collect::<Vec<Draw>>());

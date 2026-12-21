@@ -150,6 +150,18 @@ impl Messages {
         }
     }
 
+    /// C `relobj` (steal.c:886): "%s gold %s.", the vault guard's, which
+    /// "vanishes" or, unseen but sensed, "seems to vanish".
+    pub fn guard_gold_vanishes(monnam: &str, seen: bool, locale: Locale) -> String {
+        let whose = crate::grammar::s_suffix(&capitalize_first(monnam));
+        match (locale, seen) {
+            (Locale::En, true) => format!("{whose} gold vanishes."),
+            (Locale::En, false) => format!("{whose} gold seems to vanish."),
+            (Locale::Uk, true) => format!("Золото {monnam} зникає."),
+            (Locale::Uk, false) => format!("Золото {monnam}, здається, зникає."),
+        }
+    }
+
     /// C `stealgold` (steal.c:92): "%s quickly snatches some gold from %s %s
     /// %s!"; `beneath` for `Levitation || Flying`, `coils` for a slithy
     /// hero, whose feet they are.

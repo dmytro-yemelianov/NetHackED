@@ -38,11 +38,6 @@ impl SimulationWorld {
     /// the hero and still steals, takes it, flees and teleports.
     // C: steal.c stealarm
     pub(crate) fn stealarm(&mut self, events: &mut Vec<GameEvent>) {
-        if let Some(obj) = self.invent().first().copied() {
-            if let Some(shkp) = self.any_shopkeeper() {
-                self.subfrombill(obj, shkp, events);
-            }
-        }
         let (oid, mid) = (self.attack.stealoid, self.attack.stealmid);
         if oid != 0 && mid != 0 {
             if let Some(otmp) = self.stolen_armor() {
@@ -75,7 +70,7 @@ impl SimulationWorld {
             return;
         }
         if self.is_unpaid(otmp) {
-            self.off_the_bill(otmp); // subfrombill(otmp, shop_keeper(*u.ushops))
+            self.subfrombill_ushops(otmp, events);
         }
         self.freeinv(otmp);
         let who = monnam_cap(&self.monster_view(mtmp), self.locale);

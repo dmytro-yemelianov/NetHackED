@@ -109,17 +109,11 @@ impl SimulationWorld {
     /// (none in column 0) and put on `c`; its track is cleared, it aims again,
     /// one who holds the hero lets go or takes her along, and the hero is
     /// told what she sees of it. A trapped one is tried by its new trap.
-    // not modelled: a shopkeeper who leaves his shop, and the shop's goods
-    // it carries (M5c); a monster's light region (M6); `check_special_room`
-    // of a hero taken along (M5c)
+    // not modelled: a monster's light region (M6)
     // C: teleport.c rloc_to_core
     fn rloc_to_core(&mut self, mon: ActorId, c: Coord, flags: u32, events: &mut Vec<GameEvent>) {
-        let _ = self.check_special_room(false, self.hero_coord(), self.hero_coord());
-        self.make_angry_shk(mon, c, events);
-        for obj in self.arena.items_carried_by(mon) {
-            let _ = self.stolen_value(obj, c, false, false, events);
-        }
         let from = self.arena.actors[mon].coord;
+        let resident_shk = self.arena.actors[mon].mon.isshk && self.inhishop(mon);
         let appearmsg = self.arena.actors[mon].mon.mstrategy & STRAT_APPEARMSG != 0;
         let vanishmsg = flags & RLOC_MSG != 0;
         let domsg = !self.in_mklev && (vanishmsg || appearmsg) && flags & RLOC_NOMSG == 0;
@@ -165,6 +159,7 @@ impl SimulationWorld {
             // not modelled: gc.current_wand, a wand of teleportation that is
             // then known: no zap of the engine teleports a monster (M6)
         }
+        self.rloc_shop_goods(mon, resident_shk, (from, c), events);
         if self.moveloop.occupation.is_some() {
             self.dochugw(mon, false, events);
         }
@@ -181,9 +176,41 @@ impl SimulationWorld {
             return;
         }
         if self.plight.uswallow {
+            let at = self.hero_coord();
             self.u_on_newpos(c);
+            events.extend(self.check_special_room(false, at, c));
         } else if dist2(c, self.hero_coord()) >= 3 {
             self.unstuck(mon, events);
+        }
+    }
+
+    /// The shop of `rloc_to_core`: a shopkeeper teleported out of his shop
+    /// is angry, and the goods a monster carries out of a shop are the hero's
+    /// theft (`no_charge` ones are only ordinary now). `(from, to)`: its
+    /// squares.
+    // C: teleport.c rloc_to_core
+    fn rloc_shop_goods(
+        &mut self,
+        mon: ActorId,
+        resident_shk: bool,
+        (from, to): (Coord, Coord),
+        events: &mut Vec<GameEvent>,
+    ) {
+        if resident_shk && !self.inhishop(mon) {
+            self.make_angry_shk(mon, from, events);
+        }
+        let minvent = self.arena.items_carried_by(mon);
+        if minvent.is_empty() || self.costly_spot(to) {
+            return;
+        }
+        let shkp = self.find_objowner(minvent[0], from);
+        let peaceful = shkp.is_none_or(|k| self.arena.actors[k].is_peaceful);
+        for otmp in minvent {
+            if self.arena.items[otmp].obj.no_charge {
+                self.arena.items[otmp].obj.no_charge = false;
+            } else if shkp.is_some() && self.onshopbill(otmp, shkp, true) {
+                let _ = self.stolen_value(otmp, from, peaceful, false, events);
+            }
         }
     }
 

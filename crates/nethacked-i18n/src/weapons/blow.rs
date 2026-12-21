@@ -17,6 +17,16 @@ pub enum BlowVerb {
     Hit,
 }
 
+impl Messages {
+    /// C `hmon_hitmon_weapon_melee` (uhitm.c:963): the Rogue's backstab.
+    pub fn strike_from_behind(mon: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You strike {mon} from behind!"),
+            Locale::Uk => format!("Ви б'єте {mon} у спину!"),
+        }
+    }
+}
+
 impl BlowVerb {
     /// All of them, for a line matched against each.
     pub const ALL: [BlowVerb; 4] = [Self::Bash, Self::Lash, Self::Smite, Self::Hit];

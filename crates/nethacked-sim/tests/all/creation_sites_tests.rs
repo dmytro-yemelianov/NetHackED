@@ -165,7 +165,7 @@ fn good_luck_gives_more_of_a_gold_golems_gold() {
 
 #[test]
 fn a_wands_kill_leaves_the_same_corpse() {
-    let mut w = world(15);
+    let mut w = world(0);
     w.ident = 700;
     let at = ItemLocation::CarriedBy(w.player_id);
     let mut wand = w

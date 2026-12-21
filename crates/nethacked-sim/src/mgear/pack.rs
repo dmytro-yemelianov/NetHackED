@@ -18,11 +18,10 @@ impl SimulationWorld {
     /// merged into a stack the monster carries (and is gone).
     // C: steal.c mpickobj
     pub fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
-        let _ = self.count_unpaid(&self.arena.items_carried_by(self.player_id));
-        self.subfrombill(obj, mon, events);
         // gt.thrownobj and gk.kickedobj: the throw reads what this returns.
         // An unpaid item can be on the floor; if a monster picks it up, take
         // it off the shop bill.
+        self.mpickobj_off_bill(mon, obj, events);
         self.off_the_bill(obj);
         // don't want hidden light source inside the monster; assumes that
         // engulfers won't have external inventories; whirly monsters cause the
@@ -67,6 +66,33 @@ impl SimulationWorld {
         freed_otmp
     }
 
+    /// `mpickobj`'s bill (steal.c:641): an unpaid object, or one with unpaid
+    /// contents, leaves the bill of the shopkeeper who owns it where it was
+    /// (C `otmp->ox`, `oy`: its floor square, else the monster's).
+    // C: steal.c mpickobj
+    fn mpickobj_off_bill(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let contents = self.arena.items_in_container(obj);
+        if self.is_unpaid(obj) || (!contents.is_empty() && self.count_unpaid(&contents) != 0) {
+            let at = match self.arena.items[obj].location {
+                ItemLocation::Floor(c) => c,
+                _ => self.arena.actors[mon].coord,
+            };
+            if let Some(shkp) = self.find_objowner(obj, at) {
+                self.subfrombill(obj, shkp, events);
+            }
+        }
+    }
+
+    /// C `subfrombill(otmp, shop_keeper(*u.ushops))`: the unpaid `otmp` the
+    /// hero loses leaves the bill of the shop she is in.
+    // C: steal.c steal
+    pub(crate) fn subfrombill_ushops(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+        if let Some(shkp) = self.shop_keeper(self.hero_rooms.ushops[0]) {
+            self.subfrombill(otmp, shkp, events);
+        }
+        self.off_the_bill(otmp);
+    }
+
     /// C `subfrombill` for what a monster takes: the object and what is in it
     /// are no longer on the bill. Not modelled: sub_one_frombill's part of a
     /// stack left on the bill as used up (shk.c, M6).
@@ -92,9 +118,28 @@ impl SimulationWorld {
             .corpsenm(obj)
             .is_some_and(|m| !self.dead_species(m, true))
         {
-            // C: timeout.c attach_fig_transform_timeout, rnd(9000) + 200 turns
-            // not modelled: the timer FIG_TRANSFORM itself (M6)
-            self.rnd(9000);
+            self.attach_fig_transform_timeout(obj);
+        }
+    }
+
+    /// C `attach_fig_transform_timeout(figurine)`: the figurine will
+    /// transform `rnd(9000) + 200` turns from now.
+    // C: timeout.c attach_fig_transform_timeout
+    pub(crate) fn attach_fig_transform_timeout(&mut self, _figurine: ItemId) {
+        // not modelled: the timer FIG_TRANSFORM itself (M7)
+        let _ = self.rnd(9000) + 200;
+    }
+
+    /// C's test of `curse` and `set_corpsenm` before the figurine's timer: a
+    /// species still alive, and the hero or a monster carries it.
+    pub(crate) fn held_figurine_transforms(&mut self, obj: ItemId) {
+        let held = matches!(self.arena.items[obj].location, ItemLocation::CarriedBy(_));
+        if held
+            && self
+                .corpsenm(obj)
+                .is_some_and(|m| !self.dead_species(m, true))
+        {
+            self.attach_fig_transform_timeout(obj);
         }
     }
 
@@ -182,7 +227,6 @@ impl SimulationWorld {
     /// worm tooth; a fixed one does so one time in ten.
     // C: do.c obj_no_longer_held
     pub fn obj_no_longer_held(&mut self, obj: ItemId) {
-        self.costly_alteration(obj, crate::shk::COST_DEGRD, &mut Vec::new());
         for inner in self.arena.items_in_container(obj) {
             self.obj_no_longer_held(inner);
         }
@@ -190,7 +234,10 @@ impl SimulationWorld {
             return;
         }
         if !self.arena.items[obj].proofed || self.rn2(10) == 0 {
-            // not modelled: costly_alteration of the shop's goods (M5c)
+            // if monsters aren't moving, assume player is responsible
+            if !self.attack.mon_moving && self.ending.game.is_none() {
+                self.costly_alteration(obj, crate::shk::COST_DEGRD, &mut Vec::new());
+            }
             self.set_otyp(obj, K::WORM_TOOTH);
             self.arena.items[obj].proofed = false;
         }

@@ -3,7 +3,6 @@
 
 use nethacked_types::Locale;
 
-use crate::currency;
 use crate::grammar::s_suffix;
 use crate::Messages;
 
@@ -67,20 +66,19 @@ impl Messages {
     }
 
     /// A line of a list with prices: the letter, the name in 45 columns, the
-    /// price.
+    /// price in `currency`, the caller's C `currency(cost)`.
     // C: part of `xprname` (invent.c)
-    pub fn cost_line(letter: char, name: &str, cost: u32, locale: Locale) -> String {
-        let currency = currency(cost, locale);
+    pub fn cost_line(letter: char, name: &str, cost: u32, currency: &str) -> String {
         format!("{letter} - {name:<45} {cost:6} {currency}")
     }
 
-    /// The sum under the unpaid objects (invent.c:3753).
-    pub fn total_cost(cost: u32, locale: Locale) -> String {
+    /// The sum under the unpaid objects (invent.c:3753), in `currency`.
+    pub fn total_cost(cost: u32, currency: &str, locale: Locale) -> String {
         let total = match locale {
             Locale::En => "Total:",
             Locale::Uk => "Разом:",
         };
-        Self::cost_line('*', total, cost, locale)
+        Self::cost_line('*', total, cost, currency)
     }
 
     /// The unpaid things in a container the hero has not looked into

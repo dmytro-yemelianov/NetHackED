@@ -87,27 +87,14 @@ fn every_use_misc_of_the_trace_agrees() {
     replay::replay_with("use_misc", &["muse-misc"], uses).agrees_but_for(&[]);
 }
 
-/// `ActorRecord.movement` is unsigned: a monster that has moved this turn and
-/// loses its next one (`movement -= NORMAL_SPEED`, muse.c muse_unslime) is
-/// below 0 in C and at 0 in the engine.
-// F179 (M5c card Q3): C's movement is an int
-pub(crate) fn unsigned_movement(d: &oracle::Diff) -> bool {
-    let below = d.text.split_once(" movement: C -");
-    d.kind == DiffKind::Mon && below.is_some_and(|(_, rest)| rest.ends_with(", Rust 0"))
-}
-
 // C: mhitm.c mattackm, mdamagem; muse.c munstone, munslime
 #[test]
 fn the_fights_against_stoning_and_slime_agree() {
     for name in ["muse-stone", "muse-slime"] {
         for r in [replay_mattackm(name), replay_mdamagem(name)] {
             println!("{name}: {}", r.summary());
-            let differed = r
-                .differed
-                .iter()
-                .filter(|c| !c.diffs.iter().all(unsigned_movement));
             assert!(
-                r.calls > 0 && differed.count() == 0,
+                r.calls > 0 && r.differed.is_empty(),
                 "{name}: {}",
                 r.summary()
             );
@@ -641,15 +628,16 @@ fn a_confused_monster_wastes_a_scroll_of_fire() {
     let lord = neighbour(&mut w, "gnome lord", 12);
     give(&mut w, lord, K::SCR_FIRE, Buc::Uncursed, 0);
     w.arena.actors[lord].mon.mconf = true;
+    let label = w.oc_descr(K::SCR_FIRE).expect("a scroll's label");
+    let reads = format!("The gnome lord reads a scroll labeled {label}!");
     let mut cured = true;
     let lines = said(&mut w, |w, ev| cured = w.munslime(lord, false, ev));
     assert!(!cured);
-    let label = w.oc_descr(K::SCR_FIRE).unwrap();
     assert_eq!(
         lines,
         [
             "The gnome lord starts turning green.",
-            &format!("The gnome lord reads a scroll labeled {label}!"),
+            reads.as_str(),
             "Being confused, the gnome lord mispronounces the magic words...",
             "Oh, what a pretty fire!"
         ]

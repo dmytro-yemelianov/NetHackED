@@ -1,17 +1,17 @@
 //! C `currency` (invent.c:1546): "zorkmid" for exactly one, in every line
 //! that names a sum. Ukrainian has three forms (1, 2 to 4, 5 and more).
 
-use nethacked_i18n::{Locale, Messages};
+use nethacked_i18n::{currency, Locale, Messages};
 
 /// Every line with a sum of `n` zorkmids.
 fn lines(n: u32, locale: Locale) -> Vec<String> {
     let [_, wallet] = Messages::enl_ac_gold(10, n, locale);
     let mut lines = vec![
-        Messages::unpaid_cost(n, locale),
-        Messages::cost_line('a', "a fedora", n, locale),
-        Messages::total_cost(n, locale),
-        Messages::not_enough_gold(n, 0, locale),
-        Messages::pay_shopkeeper(n, locale),
+        Messages::unpaid_cost(n, currency(n, locale), locale),
+        Messages::cost_line('a', "a fedora", n, currency(n, locale)),
+        Messages::total_cost(n, currency(n, locale), locale),
+        Messages::not_enough_gold(n, 0, currency(n, locale), locale),
+        Messages::pay_shopkeeper(n, currency(n, locale), locale),
         wallet,
     ];
     if locale == Locale::Uk {

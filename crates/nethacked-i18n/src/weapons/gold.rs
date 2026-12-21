@@ -83,6 +83,28 @@ impl Messages {
         }
     }
 
+    /// C `ghitm` (dokick.c:333): "The amount partially covers his recent
+    /// losses."; `his` is `mhis`.
+    pub fn amount_covers_losses(partially: bool, his: &str, locale: Locale) -> String {
+        match (locale, partially) {
+            (Locale::En, p) => {
+                let part = if p { "partially " } else { "" };
+                format!("The amount {part}covers {his} recent losses.")
+            }
+            (Locale::Uk, true) => format!("Сума частково покриває {his} недавні втрати."),
+            (Locale::Uk, false) => format!("Сума покриває {his} недавні втрати."),
+        }
+    }
+
+    /// C `ghitm` (dokick.c:341-342): "You have 30 zorkmids in credit.",
+    /// `unit` the caller's `currency(credit)`.
+    pub fn gold_in_credit(credit: i64, unit: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You have {credit} {unit} in credit."),
+            Locale::Uk => format!("У вас {credit} {unit} кредиту."),
+        }
+    }
+
     /// C `ghitm` (dokick.c:344-397), with the quotes of `verbalize`.
     pub fn gold_thanks(said: GoldThanks, locale: Locale) -> &'static str {
         use GoldThanks as G;

@@ -5,7 +5,7 @@
 use nethacked_types::Locale;
 
 use crate::grammar::s_suffix;
-use crate::{capitalize_first, currency, Messages};
+use crate::{capitalize_first, Messages};
 
 /// The English or the Ukrainian line.
 fn tr(locale: Locale, en: String, uk: String) -> String {
@@ -146,8 +146,8 @@ impl Messages {
     }
 
     /// C `demon_talk` (minion.c:330): "%s demands %ld %s for safe passage."
-    pub fn demands_for_passage(who: &str, demand: i64, locale: Locale) -> String {
-        let (who, cur) = (capitalize_first(who), currency(demand, locale));
+    pub fn demands_for_passage(who: &str, demand: i64, cur: &str, locale: Locale) -> String {
+        let who = capitalize_first(who);
         tr(
             locale,
             format!("{who} demands {demand} {cur} for safe passage."),
@@ -224,22 +224,19 @@ impl Messages {
     }
 
     /// C `bribe` (minion.c:380, :383): "You give %s all your gold.", or
-    /// "You give %s %ld %s."
-    pub fn give_gold(who: &str, offer: Option<i64>, locale: Locale) -> String {
+    /// "You give %s %ld %s.", the amount with its `currency()`.
+    pub fn give_gold(who: &str, offer: Option<(i64, &str)>, locale: Locale) -> String {
         match offer {
             None => tr(
                 locale,
                 format!("You give {who} all your gold."),
                 format!("Ви віддаєте {who} усе своє золото."),
             ),
-            Some(n) => {
-                let cur = currency(n, locale);
-                tr(
-                    locale,
-                    format!("You give {who} {n} {cur}."),
-                    format!("Ви даєте {who} {n} {cur}."),
-                )
-            }
+            Some((n, cur)) => tr(
+                locale,
+                format!("You give {who} {n} {cur}."),
+                format!("Ви даєте {who} {n} {cur}."),
+            ),
         }
     }
 

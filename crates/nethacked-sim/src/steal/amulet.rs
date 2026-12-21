@@ -28,9 +28,6 @@ impl SimulationWorld {
     /// the Wizard; outer gear comes off first; the thief may teleport.
     // C: steal.c stealamulet
     pub fn stealamulet(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
-        if let Some(obj) = self.invent().first().copied() {
-            self.subfrombill(obj, mtmp, events);
-        }
         let pack = self.invent();
         let quest = pack
             .iter()
@@ -97,7 +94,7 @@ impl SimulationWorld {
             self.worn_item_removal(mtmp, otmp, events);
         }
         if self.is_unpaid(otmp) {
-            self.off_the_bill(otmp); // subfrombill(otmp, shop_keeper(*u.ushops))
+            self.subfrombill_ushops(otmp, events);
         }
         self.freeinv(otmp);
         let buf = self.doname_observe(otmp);
@@ -106,7 +103,7 @@ impl SimulationWorld {
             item: otmp,
         });
         self.mpickobj(mtmp, otmp, events);
-        let who = some_monnam_cap(&self.monster_view(mtmp), self.locale);
+        let who = some_monnam_cap(&self.augmented_view(mtmp), self.locale);
         say(events, &Messages::steals_obj(&who, &buf, self.locale));
         let teleports = self.mdat(mtmp).is_some_and(mondata::can_teleport);
         if teleports && !self.tele_restrict(mtmp, events) {
@@ -127,7 +124,6 @@ impl SimulationWorld {
         (ochance, achance): (u32, u32),
         events: &mut Vec<GameEvent>,
     ) {
-        self.subfrombill(obj, mon, events);
         if self.arena.items[obj].class == ItemClass::Rock
             || self.obj_resists(obj, 100 - ochance, 100 - achance)
         {
@@ -139,11 +135,11 @@ impl SimulationWorld {
                 self.remove_worn_item(obj, events);
             }
             if self.is_unpaid(obj) {
-                self.off_the_bill(obj); // subfrombill(obj, shop_keeper(*u.ushops))
+                self.subfrombill_ushops(obj, events);
             }
             let yname = self.yname_observe(obj);
             let line = if self.cansee(self.arena.actors[mon].coord) {
-                let who = some_monnam_cap(&self.monster_view(mon), loc);
+                let who = some_monnam_cap(&self.augmented_view(mon), loc);
                 let plural = self.arena.items[obj].quantity > 1;
                 Messages::absorbs_from_you(&who, &yname, plural, loc)
             } else {

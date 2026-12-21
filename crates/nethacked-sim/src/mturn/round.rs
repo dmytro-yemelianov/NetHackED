@@ -10,6 +10,7 @@ use nethacked_types::BOLT_LIM;
 
 use super::post::MON_FLOOR;
 use crate::events::GameEvent;
+use crate::mtravel::MON_MIGRATING;
 use crate::props::effects::dist2;
 use crate::world::SimulationWorld;
 
@@ -67,7 +68,6 @@ impl SimulationWorld {
     /// C `movemon_singlemon(mon)`: the dead and those off the map, the effect
     /// of every turn, its movement, the liquid, armor to put on, hiders and
     /// eels, a fight under conflict, then its turn.
-    // not modelled: a vault guard parked at <0,0> (gd_move, M5c)
     // C: mon.c movemon_singlemon
     fn movemon_singlemon(
         &mut self,
@@ -75,22 +75,32 @@ impl SimulationWorld {
         somebody_can_move: &mut bool,
         events: &mut Vec<GameEvent>,
     ) {
-        if self.arena.actors[mon].mon.isshk {
-            let _ = self.gd_move(mon, events);
-        }
         let Some(m) = self.arena.actors.get(mon) else {
             return;
         };
+        // a vault guard parked at <0,0>, live or dead, whose corridor may
+        // still be on the map: gd_move once a turn, and no other move
+        if m.mon.isgd && m.coord.x == 0 && m.mon.mstate & MON_MIGRATING == 0 {
+            let moves = self.scheduler.turn as i64;
+            if moves > m.mon.mlstmv {
+                let _ = self.gd_move(mon, events);
+                if let Some(m) = self.arena.actors.get_mut(mon) {
+                    m.mon.mlstmv = moves;
+                }
+            }
+            return;
+        }
         if m.hp == 0 || m.is_dead || m.mon.mstate != MON_FLOOR {
             return;
         }
         self.m_everyturn_effect(mon);
         let m = &mut self.arena.actors[mon];
-        if m.movement < NORMAL_SPEED {
+        let speed = NORMAL_SPEED as i32;
+        if m.movement < speed {
             return;
         }
-        m.movement -= NORMAL_SPEED;
-        if m.movement >= NORMAL_SPEED {
+        m.movement -= speed;
+        if m.movement >= speed {
             *somebody_can_move = true;
         }
         if self.vision.full_recalc {

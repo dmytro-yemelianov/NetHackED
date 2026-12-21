@@ -147,6 +147,9 @@ fn a_blind_hero_kills_it_hand_to_hand() {
         (blind, "You kill it!"),
     ] {
         let (mut w, mon) = prey("gray unicorn", 1);
+        // a stream where the blow hits: C's
+        // rndencode draw (allmain.c:72) moved the old one
+        w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(1);
         // C's `find_mac` reads the species' armor class (2), not the record's
         // 10 (F1): luck makes the blow a sure hit
         w.player_luck = 13;

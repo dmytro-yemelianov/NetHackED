@@ -429,22 +429,40 @@ class StubsAndSeams(unittest.TestCase):
         self.assertIn("card A1: calls `grab` of another lane, and its Calls line does not name it", bad)  # (engine)
         self.assertFalse(any("`hit`" in b for b in bad))  # H0's landed: named only as a card
 
-    def done_caller(self, body):
+    def done_caller(self, body, marker="", caller=False, check=False):
         d = Path(self.tmp.name)
-        (d / "crates" / "x" / "src" / "done.rs").write_text(f"// C: a.c attack\npub fn attack() {{\n{body}\n}}\n")
+        extra = "// C: a.c hide\npub fn upper() {\n    attack();\n    grab();\n}\n" if caller else ""
+        (d / "crates" / "x" / "src" / "done.rs").write_text(
+            f"{marker}// C: a.c attack\npub fn attack() {{\n{body}\n}}\n{extra}")
         fns = [{"file": "x/src/lib.rs", "name": "grab", "owner": None, "start": 2, "sig": 2, "end": 4, "test": False,
                 "calls": ["entered_stub"]},
                {"file": "x/src/done.rs", "name": "attack", "owner": None, "start": 2, "sig": 2, "end": 4,
                 "test": False, "calls": ["grab"] if body else []}]
+        if caller:
+            fns.append({"file": "x/src/done.rs", "name": "upper", "owner": None, "start": 6, "sig": 6, "end": 9,
+                        "test": False, "calls": ["attack", "grab"]})
         r = ct.Rust(fns, d / "crates", self.c)
         plan = d / "done.md"
         plan.write_text("## Wave 1\n\n### Task G1: the grab (Opus, lane `grab`)\n\n**Ports** `grab`\n")
         t = ct.Tree(self.c, r, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, plan, "M5c")
+        if check:
+            return [b for b in ct.check_seams(t, ct.card_meta(plan), plan) if b.startswith("done port")]
         return ct.seams(t, ct.card_meta(plan))[2]
 
     def test_a_done_call_counts_once_it_reaches_the_stub(self):
         self.assertIn(("a.c", "grab"), self.done_caller(""))
         self.assertNotIn(("a.c", "grab"), self.done_caller("    grab();"))
+
+    def test_a_later_owners_marker_or_a_caller_that_makes_the_call_drops_the_row(self):
+        self.assertNotIn(("a.c", "grab"), self.done_caller("", marker="// not modelled: grab (M7)\n"))
+        self.assertIn(("a.c", "grab"), self.done_caller("", marker="// not modelled: grab (M5c)\n"))
+        self.assertNotIn(("a.c", "grab"), self.done_caller("", caller=True))
+
+    def test_the_seams_check_fails_on_a_row_left(self):
+        left = self.done_caller("", check=True)
+        self.assertEqual(len(left), 1)
+        self.assertIn("`grab`", left[0])
+        self.assertEqual(self.done_caller("    grab();", check=True), [])
 
 
 if __name__ == "__main__":

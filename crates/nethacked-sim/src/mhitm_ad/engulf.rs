@@ -185,7 +185,8 @@ impl SimulationWorld {
             }
             let seen = |w: &Self, m: ActorId| w.canseemon(&w.arena.actors[m]);
             if mhm.damage == 0 && (seen(self, magr) || seen(self, mdef)) {
-                let (a, d) = (self.monster_view(magr), self.monster_view(mdef));
+                // Some_Monnam(magr), some_mon_nam(mdef)
+                let (a, d) = (self.augmented_view(magr), self.augmented_view(mdef));
                 say(events, &Messages::brushes_against(&a, &d, self.locale));
             }
         }
@@ -262,18 +263,21 @@ impl SimulationWorld {
             mhm.damage = 0;
             return;
         }
-        let view = self.monster_view(magr);
         if ustuck.is_none() && self.rn2(10) == 0 {
             if self.u_slip_free(magr, mattk, events) {
                 mhm.damage = 0;
             } else {
                 self.set_ustuck(Some(magr)); // before message, for botl update
+                let some = self.augmented_view(magr); // Some_Monnam
                 say(
                     events,
-                    &Messages::wraps_itself_around_you(&view, coil, self.locale),
+                    &Messages::wraps_itself_around_you(&some, coil, self.locale),
                 );
             }
-        } else if held {
+            return;
+        }
+        let view = self.monster_view(magr);
+        if held {
             let c = self.arena.actors[magr].coord;
             if self.is_pool(c) && !self.hero_amphibious() && !self.breathless() {
                 let moat = !matches!(self.level.get_tile(c), Tile::Pool { .. });

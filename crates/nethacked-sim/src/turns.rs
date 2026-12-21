@@ -122,7 +122,7 @@ impl SimulationWorld {
         for id in self.fmon() {
             let gain = self.mcalcmove(id, true);
             let actor = &mut self.arena.actors[id];
-            actor.movement = actor.movement.saturating_add(gain);
+            actor.movement += gain as i32;
         }
         self.maybe_generate_rnd_mon(events);
         let (fast, very_fast) = (self.fast(), self.very_fast());

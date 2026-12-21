@@ -200,6 +200,7 @@ impl SimulationWorld {
         // different location
         let at = self.attack.bhitpos.unwrap_or(defender.coord);
         self.attack.notonhead = self.arena.actors[defender_id].coord != at;
+        let anger_guards = self.anger_guards(defender_id);
         let (damage, hittxt) = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
         let verb = (!hittxt).then(|| self.blow_verb(weapon));
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
@@ -207,6 +208,7 @@ impl SimulationWorld {
         self.attack.mkcorpstat_norevive = self.troll_baned(defender_id, weapon.map(|w| w.id));
         let destroyed = self.hero_lands_melee(hit, (damage, verb), (artifact, weapon), events);
         self.attack.mkcorpstat_norevive = false;
+        self.hmon_after(defender_id, anger_guards, events);
         if destroyed {
             return false;
         }
@@ -253,8 +255,13 @@ impl SimulationWorld {
     }
 
     /// The damage of a landed hit, with the skill's bonus and practice, and
-    /// whether the blow said its own line (C `hmd.hittxt`). Not modelled: poisoned weapons (`hmon_hitmon_poison`, U-61);
-    /// `shade_miss`'s message (M7); jousting and the stagger (M7).
+    /// whether the blow said its own line (C `hmd.hittxt`).
+    // not modelled: poisoned weapons, `hmon_hitmon_poison` and the deadly
+    // poison's `xkilled` (M7); `shade_miss`'s message (M7); jousting and
+    // the bare-handed stagger, `hmon_hitmon_stagger` and `mhurtle_to_doom`
+    // (M7); the hands that glow (`u.umconf`), `nohandglow` and `resist`
+    // (M7); the silver's line, `hmon_hitmon_msg_silver` (M7);
+    // `first_weapon_hit`, a livelog line (M8)
     // C: uhitm.c hmon_hitmon (the damage)
     pub(crate) fn hmon_hitmon(
         &mut self,
@@ -275,6 +282,10 @@ impl SimulationWorld {
         (hmd.dmg as u32, hmd.hittxt)
     }
 
+    // not modelled: a stone missile through a xorn or an earth elemental,
+    // its `hit` with `mshot_xname` and its `wakeup` (M7); the name kept
+    // for the silver and poison lines, `cxname` (M7); a shade's
+    // `shade_aware` (M7)
     // C: uhitm.c hmon_hitmon_do_hit
     fn hmon_hitmon_do_hit(
         &mut self,

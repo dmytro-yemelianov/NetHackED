@@ -240,6 +240,9 @@ fn the_bell_shows_itself_only_where_it_works() {
 fn a_curse_on_the_pack_names_no_object() {
     // C mcastu.c MCAST_CURSE_ITEMS, sit.c rndcurse
     let mut w = hero();
+    // a stream where the titan curses the pack: C's
+    // rndencode draw (allmain.c:72) moved the old one
+    w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(15);
     let ring = carry(&mut w, K::RIN_CONFLICT, Buc::Uncursed);
     let at = Coord::new_unchecked(12, 5);
     let titan = w.spawn_monster_by_name("titan", at).unwrap();

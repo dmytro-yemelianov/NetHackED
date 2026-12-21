@@ -427,7 +427,7 @@ impl SimulationWorld {
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();
-        sim.recompute_hero_ac();
+        sim.newgame_end();
         sim
     }
 
@@ -442,7 +442,7 @@ impl SimulationWorld {
         starting::spawn_starting_floor_items(&ruleset, &self.level, &mut self.arena);
         self.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
         self.u_on_upstairs();
-        let _ = self.check_special_room(true, self.hero_coord(), self.hero_coord());
+        let _ = self.check_special_room(false, self.hero_coord(), self.hero_coord());
         if let Some(mon) = self.mon_at(self.hero_coord()) {
             self.mnexto(mon, crate::mtravel::RLOC_NOMSG, &mut Vec::new());
         }

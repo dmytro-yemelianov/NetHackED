@@ -8,7 +8,10 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, Tile, TrapType};
 
 use crate::events::GameEvent;
+use crate::mtravel::is_pit;
 use crate::world::SimulationWorld;
+use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
+use nethacked_data::Prop;
 
 impl SimulationWorld {
     /// The energy one hero step costs: a steed's speed sets it, as
@@ -101,6 +104,10 @@ impl SimulationWorld {
     /// The hero steps from `from` onto the free square `to` (C `domove`
     /// after `test_move`): engravings, traps and the shop door; it takes a
     /// move.
+    // not modelled: a displacer beast that swaps places with the hero, with
+    // `minliquid` and `mintrap` (M7); `hideunder` of a hero polymorphed
+    // into a hider (M7)
+    // C: hack.c domove_core
     pub(crate) fn step_hero_onto(
         &mut self,
         from: Coord,
@@ -108,22 +115,55 @@ impl SimulationWorld {
         move_cost: u32,
     ) -> Vec<GameEvent> {
         self.u_on_newpos(to);
+        self.m_postmove_effect(self.player_id);
         let mut events = vec![GameEvent::ActorMoved {
             actor: self.player_id,
             from,
             to,
         }];
         events.extend(self.smudge_left_engraving(from));
-        if let Some(e) = self.level.get_engraving(to) {
-            events.push(GameEvent::LogMessage {
-                text: Messages::floor_engraving_text(&e.text, self.locale),
-            });
-        }
-        events.extend(self.spring_trap_on_hero(to));
-        events.extend(self.check_special_room(false, from, to));
-        self.monster_at_hero_spot(&mut events);
+        self.spoteffects(from, to, &mut events);
         self.scheduler.hero_act(move_cost);
         events
+    }
+
+    /// C `spoteffects(TRUE)` after a step from `from` to `to`: the room is
+    /// entered, then what lies here is picked up before a trap springs, or
+    /// after it for a pit; then a monster here is met.
+    // not modelled: switch_terrain and pooleffects (M6), `dosinkfall` (M6),
+    // the Warning of thin ice (M6)
+    // C: hack.c spoteffects
+    pub(crate) fn spoteffects(&mut self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) {
+        events.extend(self.check_special_room(false, from, to));
+        let mut trap = self.level.traps.get(&to).map(|t| t.trap_type);
+        let mut pick = true;
+        // a levitation that runs out on this move: no trap twice
+        if trap.is_some() && self.levitation_ends_now() {
+            if self.rn2(2) != 0 {
+                self.incr_itimeout(Prop::Levitation, 1); // defer timeout
+            } else if self.float_down(I_SPECIAL | TIMEOUT, 0, events) {
+                (trap, pick) = (None, false);
+            }
+        }
+        // if not a pit, pickup before triggering trap; if pit, after
+        let pit = trap.is_some_and(is_pit);
+        if pick && !pit {
+            let _ = self.autopickup(events);
+        }
+        if trap.is_some() {
+            events.extend(self.spring_trap_on_hero(to));
+        }
+        if pick && pit {
+            let _ = self.autopickup(events);
+        }
+        self.monster_at_hero_spot(events);
+    }
+
+    /// C `(HLevitation & TIMEOUT) == 1L && !(ELevitation || (HLevitation &
+    /// ~(I_SPECIAL | TIMEOUT)))`.
+    fn levitation_ends_now(&self) -> bool {
+        let w = self.uprop(Prop::Levitation);
+        w.intrinsic & TIMEOUT == 1 && w.extrinsic == 0 && w.intrinsic & !(I_SPECIAL | TIMEOUT) == 0
     }
 
     /// Stepping off a dust engraving smudges it (C `wipe_engr_at`).

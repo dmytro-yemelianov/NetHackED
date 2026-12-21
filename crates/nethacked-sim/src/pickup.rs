@@ -1,7 +1,9 @@
 //! Picking up (C `pickup.c`): `,`, what comes out of a container, and the
 //! answer to the question that a heavy load asks.
 
+mod here;
 mod lift;
+mod stash;
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
@@ -11,6 +13,7 @@ use nethacked_i18n::{Fixture, Messages, WornPhrase};
 use nethacked_types::{Buc, DoorState, ItemClass, Tile};
 
 use crate::events::GameEvent;
+use crate::invent::SortLoot;
 use crate::question::{CallQuestion, LiftQuestion, PendingQuestion};
 use crate::world::{say, SimulationWorld};
 pub(crate) use lift::Lift;
@@ -49,16 +52,36 @@ impl SimulationWorld {
         }
     }
 
+    /// `query_objlist`'s menu of `pile`: `sortloot` sorts it, which
+    /// observes each object, and a blind hero without gloves feels a
+    /// cockatrice corpse in it before she picks (`FEEL_COCKATRICE`): the
+    /// look ends the pick up. Whether it did.
+    // C: pickup.c query_objlist
+    fn felt_in_menu(&mut self, pile: &[ItemId], events: &mut Vec<GameEvent>) -> bool {
+        let sorted = self.sortloot(pile, SortLoot::Loot);
+        let corpse = |w: &Self, o: ItemId| w.otyp(o) == Some(K::CORPSE);
+        let felt = sorted
+            .into_iter()
+            .find(|&o| corpse(self, o) && self.will_feel_cockatrice(o, false));
+        if felt.is_some() {
+            let _ = self.look_here(0, false, events);
+        }
+        felt.is_some()
+    }
+
     /// `,` with the picks of a menu: each is an index into the pile (the order
     /// of [`Self::pickup_pile`]: the top object is 0) and a count, 0 for all of
     /// it. A menu gives each object once, and nothing that is not there: an
     /// index out of range refuses the list. What the engulfer wears stays.
     // C: hack.c dopickup; pickup.c query_objlist
     pub(crate) fn dopickup_some(&mut self, picks: &[(usize, u32)], events: &mut Vec<GameEvent>) {
-        for obj in self.pickup_pile() {
+        let pile = self.pickup_pile();
+        if pile.len() > 1 && self.felt_in_menu(&pile, events) {
+            return;
+        }
+        for &obj in &pile {
             let _ = self.doname_with_price(obj); // pickup.c:1137
         }
-        let pile = self.pickup_pile();
         let mut list: Vec<(ItemId, u32)> = Vec::new();
         for (index, count) in picks {
             let Some(&obj) = pile.get(*index) else {
@@ -215,8 +238,7 @@ impl SimulationWorld {
                 let quan = scroll.quantity;
                 say(events, Messages::scroll_turns_to_dust(quan, self.locale));
                 self.trycall(obj);
-                // not modelled: useupf's bill in a shop (M5c)
-                self.useupall(obj);
+                self.useupf(obj, quan, events);
                 true
             }
         }
@@ -225,7 +247,11 @@ impl SimulationWorld {
     /// Whether the hero touched a cockatrice corpse with bare hands, which
     /// ends the pick up, if not the game.
     // C: pickup.c fatal_corpse_mistake
-    fn fatal_corpse_mistake(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn fatal_corpse_mistake(
+        &mut self,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         if self.u_safe_from_fatal_corpse(obj) {
             return false;
         }
@@ -251,7 +277,7 @@ impl SimulationWorld {
                 Pickup::Stop
             }
             Lift::Take(count) => {
-                self.pick_obj(obj, count, events);
+                self.take_lifted(obj, count, events);
                 Pickup::Taken
             }
             Lift::Ask { count, prompt } => {
@@ -291,9 +317,10 @@ impl SimulationWorld {
 
     /// Takes `count` of `obj`, which the hero can and will lift, from the floor
     /// or out of its container into the pack, and says so. Gold is in her purse
-    /// then (`addinv`), where its line counts it.
-    // C: pickup.c pick_obj, out_container
-    fn pick_obj(&mut self, obj: ItemId, count: u32, events: &mut Vec<GameEvent>) {
+    /// then (`addinv`), where its line counts it: the end of `pickup_object`
+    /// and of `out_container` after `lift_object`.
+    // C: pickup.c pickup_object, out_container
+    fn take_lifted(&mut self, obj: ItemId, count: u32, events: &mut Vec<GameEvent>) {
         self.addtobill(obj, true, false, false, events);
         self.remote_burglary(self.hero_coord(), events);
         let obj = self.part_of(obj, count);
@@ -312,7 +339,7 @@ impl SimulationWorld {
         });
         self.pickup_prinv(obj, count, removing, events);
         if let Some(cost) = self.get_unpaid_cost(obj) {
-            let zm = nethacked_i18n::currency(cost, nethacked_types::Locale::En);
+            let zm = self.currency(cost.into());
             events.push(GameEvent::LogMessage {
                 text: format!("The shopkeeper says: 'That will be {cost} {zm}.'"),
             });
@@ -323,7 +350,7 @@ impl SimulationWorld {
     /// ended up in. Gold goes into the hero's purse (`addinv`).
     // C: pickup.c pick_obj, out_container
     pub(crate) fn take_in(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
-        // not modelled: addtobill, remote_burglary (M5c), pick_pick (M5c)
+        // not modelled: pick_pick (M5c)
         let frozen = self.corpse_freeze_snapshot(obj);
         self.arena.items[obj].location = ItemLocation::Limbo;
         self.apply_corpse_freeze_transitions(frozen);

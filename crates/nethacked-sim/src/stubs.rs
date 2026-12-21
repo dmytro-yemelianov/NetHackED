@@ -38,9 +38,12 @@ impl SimulationWorld {
         log.into_iter().map(|(name, _)| name).collect()
     }
 
-    /// Whether the C functions of [`M5C_STUBS`] can show on this level: one of its rooms is a shop, a
-    /// temple or a vault (gate 0 of M5c). Elsewhere they return before they draw, say or change
-    /// anything that shows, so a replay goes on through their stubs (feature `oracle`).
+    /// Whether one of this level's rooms is a shop, a temple or a vault, where a replay names the stubs
+    /// of [`M5C_STUBS`] it entered (gate 0 of M5c). Elsewhere they are not named, so the suites from
+    /// before M5c keep their attribution. Not all of them are idle there: `dosounds` draws on a level
+    /// with a fountain, and `domove`, `mklev`, `somexy`, `lookaround`, the stairway functions and
+    /// `u_on_*` act on every level; a difference after one of them there is the replaying card's
+    /// (feature `oracle`).
     #[cfg(feature = "oracle")]
     pub fn m5c_level(&self) -> bool {
         use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT};
@@ -51,8 +54,8 @@ impl SimulationWorld {
     }
 
     /// [`Self::take_entered_stubs_at`], without the stubs of [`M5C_STUBS`] unless `m5c_level`
-    /// ([`Self::m5c_level`] of the world before the call): a difference after one of them is its
-    /// card's only on a level where C's function does something (feature `oracle`).
+    /// ([`Self::m5c_level`] of the world before the call): a difference after one of them is excused
+    /// as its card's only on a level with a shop, a temple or a vault (feature `oracle`).
     #[cfg(feature = "oracle")]
     pub fn take_entered_stubs_but_m5c(&mut self, m5c_level: bool) -> Vec<(&'static str, usize)> {
         let mut log = self.take_entered_stubs_at();

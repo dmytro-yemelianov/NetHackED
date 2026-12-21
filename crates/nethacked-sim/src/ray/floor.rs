@@ -1,7 +1,7 @@
 //! C zap.c `zap_over_floor` and `burn_floor_objects`: what a ray does to
 //! the square it passes.
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::attack_tables::{zaptype, ZT_FIRE};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
@@ -189,18 +189,29 @@ impl SimulationWorld {
 
     /// C `useupf(obj, numused)`: `numused` of a floor stack are used up; a
     /// stack with more is split first, so the rest keeps its object.
-    // not modelled: the shop's bill for its goods (addtobill, stolen_value,
-    // M5c); a polymorphed hero hidden under the stack hides again (M7)
     // C: invent.c useupf
     pub(crate) fn useupf(&mut self, obj: ItemId, numused: u32, events: &mut Vec<GameEvent>) {
-        self.addtobill(obj, false, false, false, events);
-        let _ = self.stolen_value(obj, self.hero_coord(), false, false, events);
         let otmp = if self.arena.items[obj].quantity > numused {
             self.splitobj(obj, numused)
         } else {
             obj
         };
+        let at = match self.arena.items[otmp].location {
+            ItemLocation::Floor(c) => Some(c),
+            _ => None,
+        };
+        if let Some(at) = at.filter(|&c| !self.attack.mon_moving && self.costly_spot(c)) {
+            // C `strchr(u.urooms, *in_rooms(x, y, 0))`, true for no room
+            let room = self.in_rooms(at, 0).first().copied().unwrap_or(0);
+            if room == 0 || crate::shk::cstr(&self.hero_rooms.urooms).contains(&room) {
+                self.addtobill(otmp, false, false, false, events);
+            } else {
+                let _ = self.stolen_value(otmp, at, false, false, events);
+            }
+        }
         self.delobj(otmp, events);
+        // not modelled: a hero hidden under the stack, in the form of a hider,
+        // hides again (`hideunder`, M7)
     }
 
     /// `burn_floor_objects`'s names of one and of two of `obj` (zap.c:4625-4632).

@@ -11,6 +11,7 @@ mod objnam;
 mod skip;
 mod throw;
 mod unseen;
+mod up;
 mod wield;
 
 pub use blow::BlowVerb;

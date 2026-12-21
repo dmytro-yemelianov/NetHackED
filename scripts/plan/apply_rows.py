@@ -20,7 +20,8 @@ unless --later-wins: then the later report wins. A row at `✅ PRESENT` is never
 a `🟡` line for it is printed as `kept` and changes nothing. Reports are read in the
 order given and the state is kept in memory.
 
-A report's `findings:` line (`F108, F160`, bare ids, or `none`) sets the Status cell (last column) of
+A report's `findings:` line, and its `gr14:` line (`F108, F160, GR14-3`, bare ids of
+findings or of a gate review, or `none`) sets the Status cell (last column) of
 each such row of docs/findings.md (--findings FILE) to `fixed (<slice>, <sha>)`: the slice is the report's
 file name without its extension, the sha the first one of its `commits:` section. A row already at
 that text is left; an id with no row is refused.
@@ -80,7 +81,7 @@ def sections(path):
     return rows, bad
 
 
-FIND_RE = re.compile(r"^(?:#+\s*|\*\*)?findings:(?:\*\*)?\s*(?P<rest>.*)$")
+FIND_RE = re.compile(r"^(?:#+\s*|\*\*)?(?:findings|gr14):(?:\*\*)?\s*(?P<rest>.*)$")
 COMMIT_RE = re.compile(r"^(?:#+\s*|\*\*)?commits:(?:\*\*)?(?P<rest>.*)$")
 SHA_RE = re.compile(r"\b[0-9a-f]{7,40}\b")
 
@@ -96,10 +97,10 @@ def finding_ids(path):
         if rest == "none":
             continue
         for tok in [t for t in re.split(r"[,\s]+", rest) if t]:
-            if re.fullmatch(r"F\d+", tok):
+            if re.fullmatch(r"F\d+|GR\d+-\d+", tok):
                 ids.append((n, tok))
             else:
-                bad.append((n, f"`{tok}` is not a finding id: write `F33, F56` or `none`"))
+                bad.append((n, f"`{tok}` is not a finding id: write `F33, GR14-3` or `none`"))
     return ids, bad
 
 

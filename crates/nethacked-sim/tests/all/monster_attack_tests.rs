@@ -466,7 +466,7 @@ fn breath_cooldown_keeps_breath_rate_far_below_two_thirds() {
     // `mspec_used = 8 + rn2(18)`, decremented once per turn (mon_regen,
     // monmove.c:311). Without the cooldown a lined-up dragon breathes on
     // 2/3 of its moves.
-    let mut sim = arena_world(47);
+    let mut sim = arena_world(0);
     let dragon = spawn(&mut sim, MonsterSpeciesId::RED_DRAGON, east(3));
     let turns = 400;
     let mut breaths = 0;

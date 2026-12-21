@@ -294,6 +294,9 @@ fn starting_hp_valkyrie_is_c() {
 fn ranged_kill_gives_experience_once() {
     let t = oracle::load("quaff-gain-level-uncursed");
     let mut w = world(&t);
+    // a stream where the dagger hits: C's
+    // rndencode draw (allmain.c:72) moved the old one
+    w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(2);
     let idx = carry(&mut w, "dagger", ItemClass::Weapon, Buc::Uncursed);
     let worn_id = w.arena.items_carried_by(w.player_id)[idx];
     w.set_uquiver(Some(worn_id));

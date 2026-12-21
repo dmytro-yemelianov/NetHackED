@@ -329,8 +329,8 @@ impl SimulationWorld {
             let lim = alignlim(self.scheduler.turn);
             self.alignment_record = adjalign(self.alignment_record, -7, lim);
             say(events, Messages::helm_mind(true, halluc, self.locale));
-            // C make_confused(rn1(2, 3), FALSE)
-            self.hero.afflictions.transient.confused = self.rn1(2, 3) as u32;
+            let xtime = self.rn1(2, 3) as u32;
+            self.make_confused(xtime, false, events);
             // C summon_furies when rn2(50) < u.ualign.abuse; abuse is not tracked and reads 0 (M8)
             let _ = self.rn2(50);
         } else {

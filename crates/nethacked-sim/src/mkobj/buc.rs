@@ -8,6 +8,7 @@
 //! `weight` reads the blessing.
 
 use nethacked_arena::ItemId;
+use nethacked_data::ItemKindId as K;
 use nethacked_types::{Buc, ItemClass};
 
 use crate::world::SimulationWorld;
@@ -23,11 +24,7 @@ impl SimulationWorld {
         }
     }
 
-    /// C `curse(otmp)`. Coins are never cursed. Not modelled: the alternate
-    /// weapon slipping from the hand in two-weapon combat (`drop_uswapwep`,
-    /// M7, with the first curse of a wielded object), a carried figurine's
-    /// transformation (M7) and the interruption of a book being read
-    /// (`book_cursed`, M7).
+    /// C `curse(otmp)`. Coins are never cursed.
     // C: mkobj.c curse
     pub fn curse(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
@@ -38,6 +35,14 @@ impl SimulationWorld {
         // a welded two-handed weapon interferes with some armor removal
         if self.uwep() == Some(id) && self.bimanual(Some(id)) {
             self.worn.reset_remarm();
+        }
+        // not modelled: drop_uswapwep in two-weapon combat, set_moreluck of a
+        // carried luck item and book_cursed of a book being read (M7)
+        // some cursed items need immediate updating
+        match self.otyp(id) {
+            Some(K::BAG_OF_HOLDING) => self.set_own_weight(id),
+            Some(K::FIGURINE) => self.held_figurine_transforms(id),
+            _ => {}
         }
     }
 

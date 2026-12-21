@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 782 | 479 |
+| all | 5081 | 1664 | 785 | 488 |
 
 ## By area
 
@@ -17,11 +17,11 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 143 | 93 |
 | hero | 229 | 90 | 30 | 20 |
-| interface | 1616 | 233 | 56 | 28 |
-| items | 1303 | 541 | 284 | 151 |
+| interface | 1616 | 233 | 57 | 29 |
+| items | 1303 | 541 | 284 | 153 |
 | levelgen | 572 | 125 | 9 | 5 |
-| monsters | 462 | 184 | 159 | 129 |
-| world | 648 | 322 | 101 | 53 |
+| monsters | 462 | 184 | 159 | 130 |
+| world | 648 | 322 | 103 | 58 |
 
 ## By file
 
@@ -37,7 +37,7 @@ Referenced is not the same as ported exactly.
 | botl.c | interface | 76 | 9 | 0 | 0 |
 | calendar.c | interface | 11 | 0 | 0 | 0 |
 | cfgfiles.c | interface | 92 | 5 | 0 | 0 |
-| cmd.c | interface | 148 | 36 | 7 | 3 |
+| cmd.c | interface | 148 | 36 | 8 | 4 |
 | coloratt.c | interface | 24 | 2 | 0 | 0 |
 | date.c | interface | 2 | 0 | 0 | 0 |
 | dbridge.c | world | 28 | 8 | 0 | 0 |
@@ -46,7 +46,7 @@ Referenced is not the same as ported exactly.
 | dig.c | world | 34 | 19 | 7 | 3 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
-| do.c | world | 44 | 33 | 15 | 11 |
+| do.c | world | 44 | 33 | 15 | 12 |
 | do_name.c | interface | 55 | 12 | 10 | 3 |
 | do_wear.c | items | 79 | 42 | 38 | 18 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
@@ -66,11 +66,11 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 0 | 0 |
 | getpos.c | interface | 22 | 3 | 1 | 0 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 19 | 11 |
+| hack.c | world | 95 | 45 | 21 | 15 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 4 | 0 |
-| invent.c | items | 119 | 37 | 26 | 14 |
+| invent.c | items | 119 | 37 | 26 | 15 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 3 | 2 |
@@ -88,7 +88,7 @@ Referenced is not the same as ported exactly.
 | mkroom.c | levelgen | 30 | 12 | 1 | 1 |
 | mon.c | monsters | 129 | 47 | 42 | 38 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
-| monmove.c | monsters | 52 | 21 | 21 | 14 |
+| monmove.c | monsters | 52 | 21 | 21 | 15 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
 | mthrowu.c | combat | 28 | 16 | 15 | 9 |
@@ -149,7 +149,7 @@ Referenced is not the same as ported exactly.
 | vision.c | interface | 19 | 0 | 0 | 0 |
 | weapon.c | items | 40 | 13 | 9 | 5 |
 | were.c | combat | 8 | 5 | 3 | 3 |
-| wield.c | items | 26 | 14 | 14 | 7 |
+| wield.c | items | 26 | 14 | 14 | 8 |
 | windows.c | interface | 73 | 5 | 0 | 0 |
 | wizard.c | monsters | 21 | 10 | 10 | 9 |
 | wizcmds.c | interface | 48 | 22 | 1 | 1 |

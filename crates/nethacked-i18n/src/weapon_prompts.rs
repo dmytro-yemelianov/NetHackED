@@ -249,4 +249,13 @@ impl Messages {
             Locale::Uk => "Навички:",
         }
     }
+
+    /// C `setuwep`, `uwepgone` (wield.c:118, :879): `tobj` is
+    /// `Tobjnam(obj, "stop")`.
+    pub fn stops_shining(tobj: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{tobj} shining."),
+            Locale::Uk => format!("{tobj} світитися."),
+        }
+    }
 }

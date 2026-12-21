@@ -112,7 +112,7 @@ impl SimulationWorld {
     /// map. Another catches up with the time it was away and comes by its
     /// code (`from`: the level it left, C `mtrack[2]`). False when it found
     /// no room; the Wizard then waits in limbo.
-    // not modelled: a shopkeeper's residency (M5c)
+    // not modelled: a shopkeeper's residency (M5c card S1)
     // C: dog.c mon_arrive
     pub fn mon_arrive_from(
         &mut self,
@@ -152,6 +152,8 @@ impl SimulationWorld {
             code.x
         };
         let placed = self.arrive_by_code(mon, (xyloc, code.y), locale, from, events);
+        // not modelled: the `relmon` of one with no room onto C's
+        // `failed_arrivals`: the caller's list (`losedogs`, M6)
         if !placed && when == Arrival::WizArrive {
             // not being called by losedogs(), which deals with the others
             self.m_into_limbo(mon, events);
@@ -249,7 +251,8 @@ impl SimulationWorld {
 
     /// dog.c:571: a migrant away longer than a turn wanders `wander` squares
     /// from its mark: inside a room to any square of it, else by two draws.
-    // not modelled: rooms that are not rectangles, and rooms in rooms (M6)
+    // not modelled: rooms that are not rectangles, and rooms in rooms (M6),
+    // C's `somexy` of them, whose stand-in is the engine's until card L2
     // C: dog.c mon_arrive
     fn wander_from(&mut self, (x, y): (i32, i32), wander: i32) -> (i32, i32) {
         let c = Coord::new_unchecked(x as usize, y as usize);

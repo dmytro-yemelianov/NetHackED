@@ -49,10 +49,9 @@ impl SimulationWorld {
         sobj: &ItemRecord,
         events: &mut Vec<GameEvent>,
     ) {
-        if let Some(uwep) = self.invent().first().copied() {
-            self.costly_alteration(uwep, crate::shk::COST_DEGRD, events);
-        }
-        // not modelled: a confused reading, which proofs the weapon (M7)
+        // not modelled: a confused reading, which proofs the weapon, with its
+        // costly_alteration(uwep, COST_DEGRD) when a cursed one unproofs it
+        // (read.c:1659-1662) (M7)
         let spe = |w: &Self, id| w.arena.items.get(id).map_or(0, |i| i.enchantment);
         let uwep = self.uwep().map(|id| (id, spe(self, id)));
         let gain_roll = match uwep {
@@ -116,8 +115,8 @@ impl SimulationWorld {
     ) {
         self.alter_cost(uwep, 0);
         self.costly_alteration(uwep, crate::shk::COST_DEGRD, events);
-        // not modelled: a worm tooth or a crysknife, an artifact that resists
-        // the change of its name (M7)
+        // not modelled: a worm tooth or a crysknife, a stack fused with its
+        // `encumber_msg`; an artifact that resists the change of its name (M7)
         let (blind, loc) = (self.blind(), self.locale);
         let raised = otmp.buc != Buc::Cursed; // C amount >= 0
         let who = self.yobjnam2_observe(uwep, None);
@@ -125,8 +124,7 @@ impl SimulationWorld {
         let EnchantOutcome::Changed(spe) = outcome else {
             let line = Messages::weapon_evaporates(&who, plural, raised, blind, loc);
             say(events, &line);
-            self.setnotworn(uwep); // useupall
-            self.arena.destroy_item(uwep);
+            self.useupall(uwep); // let all of them disappear
             return;
         };
         let item = &mut self.arena.items[uwep];

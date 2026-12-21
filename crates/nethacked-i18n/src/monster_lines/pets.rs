@@ -355,6 +355,15 @@ impl Messages {
         format!("{who} {verb} {obj}.")
     }
 
+    /// C `dog_eat` (dogmove.c:336): "That %s will cost you %ld %s.", the
+    /// price with its `currency()`.
+    pub fn pet_food_costs(obj: &str, price: i64, cur: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("That {obj} will cost you {price} {cur}."),
+            Locale::Uk => format!("Це {obj} коштуватиме вам {price} {cur}."),
+        }
+    }
+
     /// C `dog_starve` (dogmove.c:353).
     pub fn mon_starves(mon: &MonsterView, locale: Locale) -> String {
         let who = monnam_cap(mon, locale);

@@ -48,6 +48,10 @@ impl SimulationWorld {
     // not modelled: mon_offmap after dog_invent (V1)
     // C: dogmove.c dog_move
     pub fn dog_move(&mut self, mon: ActorId, after: bool, events: &mut Vec<GameEvent>) -> MMove {
+        // not modelled: the leash (M7): the `whimper` of a leashed pet at a
+        // trap (dogmove.c:1199-1201), the "breaks loose of %s leash" line
+        // with its `pronoun_gender` (dogmove.c:1282), and the `goodpos` and
+        // `set_apparxy` of the pet the leash drags back (dogmove.c:1322-1354)
         let (has_edog, udist, whappr) = match self.dog_move_head(mon, events) {
             Ok(head) => head,
             Err(done) => return done,

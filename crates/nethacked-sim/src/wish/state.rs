@@ -41,8 +41,8 @@ impl SimulationWorld {
         }
         self.wished_name(w);
         // not modelled: permapoisoned, and a quest artifact or, by a draw on
-        // how many exist, any other that slips away: "For a moment, you feel
-        // something in your hands, but it disappears!" (M7)
+        // how many exist, any other that slips away (`obfree`): "For a
+        // moment, you feel something in your hands, but it disappears!" (M7)
         if w.d.halfeaten && class == ItemClass::Food {
             let nut = self.obj_nutrition(w.otmp);
             if nut > 1 {

@@ -858,6 +858,11 @@ def seams(t, meta):
                 continue  # the call is written: to the port, or to X1's stub
             if t.r.ports.get(g) and callable_(g):
                 continue  # an engine port of C's name that the caller does not reach: `--calls` reports it
+            if any(t.live(o) for i in t.r.ports[k] for o in t.r.marked_by[i].get(g[1], ())):
+                continue  # a later owner's marker names the callee: the call waits there, not at a stub
+            names = {t.r.fns[i]["name"] for i in t.r.ports[k]}
+            if there and any(n in t.r.fns[j]["calls"] and t.r.reaches({j}, there) for j in range(len(t.r.fns)) for n in names):
+                continue  # a caller of the port makes the call (the pickup path: `take_lifted` before `take_in`)
             done[g].append((k, f.get("sites", {}).get(g[1], [])))
             stubs.setdefault(g, (y, set()))[1].add("X1")
     return calls, stubs, done
@@ -913,6 +918,11 @@ def check_seams(t, meta, plan):
     for g, (y, who) in sorted(stubs.items(), key=lambda x: x[0][1]):
         if g[1] not in table:
             bad.append(f"stub `{g[1]}` ({y}, called by {', '.join(sorted(who))}) is not in the table | Stub | Card |")
+    _, _, done = seams(t, meta)
+    for g, cs in sorted(done.items(), key=lambda x: x[0][1]):
+        who = ", ".join(f"`{k[1]}`" for k, _ in sorted(cs))
+        bad.append(f"done port {who} calls `{g[1]}` of a card and writes neither a stub call nor a later owner's marker "
+                   "(table `Calls of done ports into the cards` must read none)")
     return bad
 
 
