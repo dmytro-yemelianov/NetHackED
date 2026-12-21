@@ -2,7 +2,7 @@
 //! the names table does not reach, and Ukrainian.
 
 use nethacked_i18n::monnam::{
-    self, mon_nam, mon_nam_too, monverbself, x_monnam, Article, Keeper, MonsterView, Sex,
+    self, mon_nam, mon_nam_too, monverbself, x_monnam, Article, Holy, Keeper, MonsterView, Sex,
     AUGMENT_IT, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_MAPPEARANCE, SUPPRESS_NAME,
 };
 use nethacked_i18n::Messages;
@@ -63,16 +63,42 @@ fn a_shopkeeper_goes_by_his_name() {
     assert_eq!(true_look, "Asidonhopo the blue dragon");
 }
 
-/// do_name.c:889-911: no given name, no saddle. The god is M5c's.
+/// do_name.c:889-911 and priest.c `priestname`: the god, no given name, no
+/// saddle; "high", and a guardian Angel, in both languages.
 #[test]
-fn a_priest_keeps_the_name_of_his_kind() {
+fn a_priest_is_named_with_his_god() {
     let mut view = seen("priest");
-    view.priest = true;
+    view.holy = Some(Holy {
+        ispriest: true,
+        aligned_priest: true,
+        god: "Tyr".into(),
+        ..Holy::default()
+    });
     view.given_name = Some("Bob".into());
     view.saddled = true;
-    assert_eq!(mon_nam(&view, En), "the priest");
+    assert_eq!(mon_nam(&view, En), "the priest of Tyr");
+    view.sex = Sex::Female;
+    assert_eq!(mon_nam(&view, En), "the priestess of Tyr");
+    assert_eq!(monnam::l_monnam(&view, Uk), "жриця Tyr");
     view.invisible = true;
-    assert_eq!(monnam::l_monnam(&view, En), "invisible priest");
+    assert_eq!(monnam::l_monnam(&view, En), "invisible priestess of Tyr");
+}
+
+/// priest.c `priestname`: `EMIN(mon)->renegade` and a tame Angel.
+#[test]
+fn a_minion_is_named_with_its_god() {
+    let mut view = seen("Angel");
+    view.holy = Some(Holy {
+        god: "Crom".into(),
+        ..Holy::default()
+    });
+    assert_eq!(mon_nam(&view, En), "the Angel of Crom");
+    assert_eq!(monnam::a_monnam(&view, En), "an Angel of Crom");
+    view.tame = true;
+    assert_eq!(mon_nam(&view, En), "the guardian Angel of Crom");
+    view.tame = false;
+    view.holy.as_mut().unwrap().renegade = true;
+    assert_eq!(monnam::a_monnam(&view, En), "a renegade Angel of Crom");
 }
 
 /// do_name.c:1195-1215 and :1234-1246.

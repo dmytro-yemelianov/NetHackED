@@ -156,8 +156,8 @@ impl SimulationWorld {
                 // not left or right side, must be top or bottom
                 let typ = self.vault_wall_typ(vlt, c).unwrap_or(typ::HWALL);
                 self.level.set_tile(c, tile_of(typ, 0));
-                // not modelled: wall_info and xy_set_wall_state, the wall's
-                // mode (display, M8)
+                // not modelled: wall_info, which xy_set_wall_state sets: the
+                // map's wall holds no mode (display, M8)
                 self.level.remove_engraving(c);
                 // not modelled: newsym of the square as if in sight (display, M8)
                 self.block_point(c);

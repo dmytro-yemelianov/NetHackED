@@ -478,7 +478,7 @@ clear_no_charge_pets = { rust = "self.clear_no_charge_pets({0})", seen = "crates
 contained_cost = { rust = "self.contained_cost({0}, {1}, {2}, {3} != 0, {4} != 0)", seen = "crates/nethacked-sim/src/shk/bill/sub.rs contained_cost" }
 costly_alteration = { rust = "self.costly_alteration({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/bill/useup.rs costly_alteration" }
 count_unpaid = { rust = "self.count_unpaid({0})", seen = "crates/nethacked-sim/src/shk/bill.rs count_unpaid" }
-globby_bill_fixup = { rust = "self.globby_bill_fixup({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill/useup.rs globby_bill_fixup" }
+globby_bill_fixup = { rust = "self.globby_bill_fixup({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/bill/useup.rs globby_bill_fixup" }
 picked_container = { rust = "self.picked_container({0})", seen = "crates/nethacked-sim/src/shk/bill/add.rs picked_container" }
 setpaid = { rust = "self.setpaid({0}, events)", seen = "crates/nethacked-sim/src/shk/bill/paid.rs setpaid" }
 stolen_value = { rust = "self.stolen_value({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} != 0, {4} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill/stolen.rs stolen_value" }
@@ -585,7 +585,6 @@ findpriest = { rust = "self.findpriest({0} as u8)", seen = "crates/nethacked-sim
 p_coaligned = { rust = "self.p_coaligned(&self.arena.actors[{0}])", seen = "crates/nethacked-sim/src/priest/query.rs p_coaligned" }
 in_your_sanctuary = { rust = "self.in_your_sanctuary(Some({0}), Coord::new_unchecked({1} as usize, {2} as usize))", seen = "crates/nethacked-sim/src/priest/query.rs in_your_sanctuary" }
 move_special = { rust = "self.move_special({0}, {1}, {2} as i32, {3}, {4}, Coord::new_unchecked({5} as usize, {6} as usize), Coord::new_unchecked({7} as usize, {8} as usize), events)", seen = "crates/nethacked-sim/src/priest/query.rs move_special" }
-bogon_is_pname = { rust = "bogon_is_pname({0})", seen = "crates/nethacked-sim/src/priest/query.rs bogon_is_pname" }
 vault_occupied = { rust = "self.vault_occupied(&{0})", seen = "crates/nethacked-sim/src/vault/query.rs vault_occupied" }
 findgd = { rust = "self.findgd()", seen = "crates/nethacked-sim/src/vault/query.rs findgd" }
 in_fcorridor = { rust = "self.in_fcorridor({0}, Coord::new_unchecked({1} as usize, {2} as usize))", seen = "crates/nethacked-sim/src/vault/query.rs in_fcorridor" }

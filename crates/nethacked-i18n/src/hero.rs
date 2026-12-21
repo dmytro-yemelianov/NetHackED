@@ -61,6 +61,14 @@ impl Messages {
         }
     }
 
+    /// C `lock.c doclose`: a door that needs no push.
+    pub fn door_already_closed(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "This door is already closed.",
+            Locale::Uk => "Ці двері вже зачинені.",
+        }
+    }
+
     /// C `lock.c doopen_indir`: `You("%s no door there.", "see")`.
     pub fn no_door_there(locale: Locale) -> &'static str {
         match locale {

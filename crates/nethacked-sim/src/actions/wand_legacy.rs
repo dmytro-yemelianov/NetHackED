@@ -11,7 +11,7 @@ use nethacked_core::{
 };
 use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_data::WandDir;
-use nethacked_types::{BranchId, ConductTracker, Coord, Direction, GenocideRegistry, Locale};
+use nethacked_types::{BranchId, ConductTracker, Coord, Direction, GenocideRegistry};
 use rand_chacha::ChaCha8Rng;
 use std::collections::BTreeSet;
 
@@ -351,24 +351,6 @@ pub(crate) fn zap_preflight(
     }
 }
 
-/// The [`Session`] of a zap: its level, and what the hero sees as it starts.
-fn zap_session<'a>(
-    ruleset: &'a Ruleset,
-    locale: Locale,
-    (branch, depth, level_difficulty): (BranchId, usize, i32),
-    (hero_blind, unspotted): (bool, &'a [ActorId]),
-) -> Session<'a> {
-    Session {
-        ruleset,
-        locale,
-        branch,
-        depth,
-        level_difficulty,
-        hero_blind,
-        unspotted,
-    }
-}
-
 /// Partitioned entrypoint: authorities supply bounded facts and operations
 /// separately, so owner execution never reconstructs a World.
 #[allow(clippy::too_many_arguments)]
@@ -491,8 +473,12 @@ fn zap_world(
     let difficulty = world.level_difficulty(world.current_branch, world.depth);
     let mut kill_drops = Vec::new();
     let level = (world.current_branch, world.depth, difficulty);
-    let sight = (preflight.blind, &world.unspotted_monsters()[..]);
-    let session = zap_session(&world.ruleset, world.locale, level, sight);
+    let sight = (
+        preflight.blind,
+        &world.unspotted_monsters()[..],
+        &world.holy_monsters()[..],
+    );
+    let session = wand::ports::zap_session(&world.ruleset, world.locale, level, sight);
     let mut outcome = zap_working(
         world.player_id,
         selection,

@@ -22,7 +22,8 @@ impl SimulationWorld {
         let mut otmp = self.arena.items[obj].clone();
         let quan = otmp.quantity;
         assert!(num > 0 && quan > num, "splitobj [num={num} quan={quan}]");
-        otmp.obj.o_id = self.nextoid(obj, &otmp);
+        let dear = self.oid_price_adjustment(&otmp, otmp.obj.o_id);
+        otmp.obj.o_id = self.nextoid(dear, &otmp);
         otmp.quantity = num;
         otmp.obj.pickup_prev = false;
         // C owornmask = 0 (mkobj.c:472): the engine's slots name `obj`, not the copy

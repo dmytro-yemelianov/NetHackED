@@ -104,13 +104,15 @@ impl SimulationWorld {
         }
         let mut dummy = self.arena.items[otmp].clone();
         dummy.location = ItemLocation::Limbo;
-        dummy.obj.o_id = self.nextoid(otmp, &dummy);
-        dummy.obj.omid = None; // only one association with m_id
+        let dear = self.oid_price_adjustment(&dummy, dummy.obj.o_id);
+        dummy.obj.o_id = self.nextoid(dear, &dummy);
         if matches!(self.otyp(otmp), Some(K::TALLOW_CANDLE | K::WAX_CANDLE)) {
             dummy.obj.lamplit = false;
         }
         dummy.obj.owornmask = 0; // dummy object is not worn
         let dummy = self.arena.spawn_item(dummy);
+        self.copy_oextra(dummy, otmp);
+        self.arena.items[dummy].obj.omid = None; // only one association with m_id
         self.addtobill(dummy, false, true, true, events);
         if cost != 0 && self.arena.items.get(dummy).is_some() {
             self.alter_cost(dummy, -cost);
@@ -283,10 +285,13 @@ impl SimulationWorld {
 
     /// C `globby_bill_fixup(obj_absorber, obj_absorbed)`: the bill after
     /// one glob absorbed another.
-    // not modelled: the lines of the donated glob and of "You owe me ...",
-    // which obj_absorb's call, without events, cannot say (M6)
     // C: shk.c globby_bill_fixup
-    pub fn globby_bill_fixup(&mut self, obj_absorber: ItemId, obj_absorbed: ItemId) {
+    pub fn globby_bill_fixup(
+        &mut self,
+        obj_absorber: ItemId,
+        obj_absorbed: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) {
         let Some(shkp) = self.shk_of_glob(obj_absorber, obj_absorbed) else {
             return;
         };
@@ -314,7 +319,7 @@ impl SimulationWorld {
         if bp_absorber.is_none() && bp.is_none() && !no_charge {
             let amount = self.get_pricing_units(obj_absorbed) * per_unit_cost;
             if self.saleable(shkp, obj_absorbed) {
-                self.glob_donated(shkp, amount);
+                self.glob_donated(shkp, obj_absorbed, amount, events);
             }
             return;
         } else if let Some(bpa) = bp_absorber {
@@ -328,8 +333,15 @@ impl SimulationWorld {
             _ => None,
         };
         let outside = floor.is_some_and(|at| !self.costly_spot(at));
-        if bp.is_some() && (no_charge || outside) {
-            self.bill_dummy_object(obj_absorbed, &mut Vec::new());
+        if let Some(bp) = bp.filter(|_| no_charge || outside) {
+            let amount = self.bill_mut(shkp, bp).price;
+            self.bill_dummy_object(obj_absorbed, events);
+            // not modelled: SetVoice (M8)
+            let unit = self.currency(amount);
+            let glob = self.glob_typename(obj_absorbed);
+            let angry = self.shk_angry(shkp);
+            let line = Messages::owe_for_glob(amount, &unit, &glob, angry, self.locale);
+            say(events, &line);
         }
         // Scenario 4. player_owned glob merging into player_owned glob
     }
@@ -337,7 +349,14 @@ impl SimulationWorld {
     /// `globby_bill_fixup`'s donated glob: its worth pays the debt (and
     /// the loan), the rest is credit.
     // C: shk.c globby_bill_fixup
-    fn glob_donated(&mut self, shkp: ActorId, amount: i64) {
+    fn glob_donated(
+        &mut self,
+        shkp: ActorId,
+        obj_absorbed: ItemId,
+        amount: i64,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let (glob, loc) = (self.glob_typename(obj_absorbed), self.locale);
         let eshk = self.eshk_mut(shkp).expect("a shopkeeper");
         if eshk.debit >= amount {
             if eshk.loan != 0 {
@@ -349,12 +368,30 @@ impl SimulationWorld {
                 };
             }
             eshk.debit -= amount;
+            let partly = eshk.debit != 0;
+            say(events, &Messages::glob_pays_debt(&glob, partly, loc));
         } else {
             let delta = amount - eshk.debit;
             eshk.credit += delta;
             if eshk.debit != 0 {
                 (eshk.debit, eshk.loan) = (0, 0);
+                say(events, Messages::glob_debt_paid(loc));
             }
+            let credit = eshk.credit;
+            let unit = self.currency(delta);
+            let line = if credit == delta {
+                Messages::glob_credit(&glob, delta, &unit, None, loc)
+            } else {
+                let total = self.currency(credit);
+                Messages::glob_credit(&glob, delta, &unit, Some((credit, &total)), loc)
+            };
+            say(events, &line);
         }
+    }
+
+    /// C `obj_typename(obj->otyp)`.
+    fn glob_typename(&self, obj: ItemId) -> String {
+        let idx = self.obj_idx(obj);
+        idx.map_or_else(String::new, |i| self.obj_typename(i))
     }
 }

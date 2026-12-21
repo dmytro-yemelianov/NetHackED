@@ -21,13 +21,6 @@ use crate::world::SimulationWorld;
 /// C `ALGN_SINNED` (priest.c:9): worse than strayed.
 pub(super) const ALGN_SINNED: i32 = -4;
 
-/// C `bogon_is_pname(code)`: a bogus monster's code ('-', '+' or '=') marks
-/// a personal name.
-// C: do_name.c bogon_is_pname
-pub fn bogon_is_pname(code: char) -> bool {
-    code != '\0' && "-+=".contains(code)
-}
-
 /// C `Amask2align(mask)` of an altar: its god's alignment, `A_NONE` for
 /// Moloch's.
 pub(super) fn amask2align(align: Alignment) -> i32 {

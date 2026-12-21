@@ -30,7 +30,7 @@ impl SimulationWorld {
     }
 
     /// C `ANGRY(shkp)` (shk.c:55): not peaceful.
-    fn shk_angry(&self, shkp: ActorId) -> bool {
+    pub(super) fn shk_angry(&self, shkp: ActorId) -> bool {
         !self.arena.actors[shkp].is_peaceful
     }
 

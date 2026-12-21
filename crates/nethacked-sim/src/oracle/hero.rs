@@ -2,13 +2,13 @@
 //! counts of births and deaths of each species.
 
 use nethacked_arena::ItemLocation;
-use nethacked_data::MonsterSpeciesId;
+use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_types::Coord;
 use serde_json::{json, Value};
 
 use super::hero_state::{apply_held, compare_held, held_fields, rebuild_worn};
 use super::loader::{int, merge, Loader};
-use super::objects::{chain_fields, compare_chain, spawn_chain, sync_corpse_ages};
+use super::objects::{compare_chain, kind_of, object_fields, spawn_chain, sync_corpse_ages};
 use super::state::{Fields, StateLine};
 use crate::progress::{A_CHA, A_CON, A_DEX, A_INT, A_STR, A_WIS};
 use crate::world::SimulationWorld;
@@ -278,7 +278,11 @@ impl Loader {
                 self.destroy_with_contents(old);
             }
             let place = ItemLocation::CarriedBy(pid);
-            spawn_chain(&mut self.world, list, &place, &mut self.skipped);
+            // the hero's coins are her purse (`gold`), which keeps their o_id
+            let (coins, list) = coins_and_rest(list);
+            let oid = coins.first().and_then(|c| c["o_id"].as_u64());
+            self.world.ending.gold_oid = oid.map(|o| o as u32);
+            spawn_chain(&mut self.world, &list, &place, &mut self.skipped);
             rebuild_worn(&mut self.world);
         }
         if let Some(t) = line.fields.get("track") {
@@ -362,7 +366,10 @@ pub fn hero_fields(w: &SimulationWorld) -> Fields {
     }
     super::shop_state::room_list_fields(w, &mut f);
     f.extend(held_fields(w));
-    let pack = chain_fields(w, &ItemLocation::CarriedBy(w.player_id));
+    // C keeps its chain in the order of the letters (invent.c `reorder_invent`)
+    let pack: Vec<Value> = (w.invent().into_iter())
+        .map(|id| object_fields(w, id))
+        .collect();
     f.insert("pack".into(), pack.into());
     let u = &w.level.utrack;
     let sq: Vec<Value> = (0..u.ring.len())
@@ -376,6 +383,12 @@ pub fn hero_fields(w: &SimulationWorld) -> Fields {
         json!({"cnt": u.ring.len(), "pnt": u.pnt, "sq": sq}),
     );
     f
+}
+
+/// The coins of C's pack, which the engine holds as a purse, and the rest.
+fn coins_and_rest(pack: &[Value]) -> (Vec<Value>, Vec<Value>) {
+    let otyp = |o: &Value| o["otyp"].as_i64().unwrap_or(0);
+    (pack.iter().cloned()).partition(|o| kind_of(otyp(o)) == ItemKindId::GOLD_PIECE)
 }
 
 /// The names of the fields of the hero's line that differ (the pack as
@@ -427,7 +440,9 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             .unwrap_or_default()
     };
     if want.contains_key("pack") {
-        out.extend(compare_chain(&list(got), &list(want), "pack"));
+        // C's coins are compared as `gold`, their sum
+        let (_, want_pack) = coins_and_rest(&list(want));
+        out.extend(compare_chain(&list(got), &want_pack, "pack"));
     }
     out
 }

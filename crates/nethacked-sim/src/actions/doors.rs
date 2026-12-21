@@ -81,39 +81,61 @@ impl SimulationWorld {
         (self.acurrstr() + self.acurr(Attr::Dex) + self.acurr(Attr::Con)) / 3
     }
 
+    /// C `doclose` at an adjacent spot: an open door is pushed shut or
+    /// resists; any other door or spot is named, without a turn unless the
+    /// hero is confused or stunned.
+    // not modelled: stumble_on_door_mimic, obstructed (M6); a drawbridge (M6);
+    // a form without hands or too small, a steed, feel_location (M7)
+    // C: lock.c doclose
     pub(crate) fn handle_close_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
+        let Some(player) = self.arena.actors.get(self.player_id) else {
             return events;
         };
-
-        if player.coord.is_adjacent(target_coord) {
-            let tile = self.level.get_tile(target_coord).clone();
-            if let Tile::Door {
+        if !player.coord.is_adjacent(target_coord) {
+            return events;
+        }
+        let text = match self.level.get_tile(target_coord).clone() {
+            Tile::Door {
                 state: DoorState::Open,
                 trapped,
-            } = tile
-            {
-                self.level.set_tile(
-                    target_coord,
-                    Tile::Door {
-                        state: DoorState::Closed,
-                        trapped,
-                    },
-                );
-                self.block_point(target_coord);
-                events.push(GameEvent::DoorToggled {
-                    coord: target_coord,
-                    new_state: DoorState::Closed,
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
-            } else {
-                events.push(GameEvent::LogMessage {
-                    text: "There is no open door there to close.".into(),
-                });
+            } => {
+                self.push_door(target_coord, trapped, &mut events);
+                return events;
             }
+            Tile::Door {
+                state: DoorState::Closed | DoorState::Locked,
+                ..
+            } => Messages::door_already_closed(self.locale),
+            Tile::Door { state, .. } => Messages::this_door(state, self.locale),
+            _ => Messages::no_door_there(self.locale),
+        };
+        say(&mut events, text);
+        let t = &self.hero.afflictions.transient;
+        if t.confused > 0 || t.stunned > 0 {
+            self.scheduler.hero_act(NORMAL_SPEED);
         }
         events
+    }
+
+    /// The open-door arm of `doclose`: `rn2(25)` against the mean of
+    /// `ACURRSTR`, Dex and Con. The agent prints "The door closes." for the
+    /// `DoorToggled` event.
+    // C: lock.c doclose
+    fn push_door(&mut self, at: Coord, trapped: bool, events: &mut Vec<GameEvent>) {
+        if (self.rn2(25) as i32) < self.door_pull_strength() {
+            let state = DoorState::Closed;
+            self.level.set_tile(at, Tile::Door { state, trapped });
+            self.block_point(at);
+            events.push(GameEvent::DoorToggled {
+                coord: at,
+                new_state: state,
+            });
+        } else {
+            self.exercise(Attr::Str, true, events);
+            say(events, Messages::door_resists(self.locale));
+        }
+        self.scheduler.hero_act(NORMAL_SPEED);
     }
 
     // not modelled: kick_monster and kickdmg (cluster U-27), so no kick

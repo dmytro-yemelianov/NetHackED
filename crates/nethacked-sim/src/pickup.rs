@@ -8,6 +8,7 @@ mod stash;
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::ItemKindId as K;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::objnam::Cxn;
 use nethacked_i18n::{Fixture, Messages, WornPhrase};
 use nethacked_types::{Buc, DoorState, ItemClass, Tile};
@@ -15,6 +16,7 @@ use nethacked_types::{Buc, DoorState, ItemClass, Tile};
 use crate::events::GameEvent;
 use crate::invent::SortLoot;
 use crate::question::{CallQuestion, LiftQuestion, PendingQuestion};
+use crate::shk::cstr;
 use crate::world::{say, SimulationWorld};
 pub(crate) use lift::Lift;
 
@@ -306,8 +308,6 @@ impl SimulationWorld {
     /// comes whole.
     // C: pickup.c pickup_object, out_container
     fn part_of(&mut self, obj: ItemId, count: u32) -> ItemId {
-        self.addtobill(obj, true, false, false, &mut Vec::new());
-        self.pick_pick(obj, &mut Vec::new());
         let whole = self.arena.items[obj].quantity == count;
         if whole || self.otyp(obj) == Some(K::LOADSTONE) {
             return obj;
@@ -321,34 +321,93 @@ impl SimulationWorld {
     /// and of `out_container` after `lift_object`.
     // C: pickup.c pickup_object, out_container
     fn take_lifted(&mut self, obj: ItemId, count: u32, events: &mut Vec<GameEvent>) {
-        self.addtobill(obj, true, false, false, events);
-        self.remote_burglary(self.hero_coord(), events);
         let obj = self.part_of(obj, count);
-        let removing = matches!(self.arena.items[obj].location, ItemLocation::InContainer(_));
-        if self.arena.items[obj].class == ItemClass::Coin {
+        let gold = self.arena.items[obj].class == ItemClass::Coin;
+        if gold {
             self.observe_for_name(obj);
-            self.take_in(obj, events);
-            let prefix = self.load_prefix(removing);
+        }
+        let container = match self.arena.items[obj].location {
+            ItemLocation::InContainer(container) => Some(container),
+            _ => None,
+        };
+        let obj = match container {
+            Some(container) => self.out_container_take(obj, container, events),
+            None => self.pick_obj(obj, events),
+        };
+        if gold {
+            let prefix = self.load_prefix(container.is_some());
             let line = self.prinv_gold(prefix.as_deref(), count);
             return say(events, &line);
         }
-        let obj = self.take_in(obj, events);
         events.push(GameEvent::ItemPickedUp {
             actor: self.player_id,
             item: obj,
         });
-        self.pickup_prinv(obj, count, removing, events);
+        self.pickup_prinv(obj, count, container.is_some(), events);
     }
 
-    /// `obj` leaves the floor or its container for the pack, and the object it
-    /// ended up in. Gold goes into the hero's purse (`addinv`).
-    // C: pickup.c pick_obj, out_container
-    pub(crate) fn take_in(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
-        // not modelled: pick_pick (M5c)
+    /// C `pick_obj(otmp)`: `otmp` leaves the floor or the engulfer for the
+    /// pack, by way of the bill if it lies in a shop; one taken from outside
+    /// its shop is a burglary. The object it ended up in.
+    // not modelled: uball, the ball (M6); newsym of its square, which the
+    // clients draw from the world (M8)
+    // C: pickup.c pick_obj
+    pub(crate) fn pick_obj(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
+        let at = self.get_obj_location(otmp);
+        let shop = at.filter(|&c| !self.plight.uswallow && self.costly_spot(c));
+        self.extract_self(otmp);
+        // addinv() needs to be after addtobill() (so that object merger can
+        // take otmp->unpaid into account) but before remote_burglary()
+        // (which calls rob_shop() which calls setpaid())
+        let mut robbed = None;
+        if let Some(at) = shop {
+            // addtobill cares about your location rather than the object's
+            let fakeshop = self.in_rooms(at, SHOPBASE).first().copied().unwrap_or(0);
+            let saveushops = self.hero_rooms.ushops;
+            self.hero_rooms.ushops = Default::default();
+            self.hero_rooms.ushops[0] = fakeshop;
+            self.addtobill(otmp, true, false, false, events);
+            self.hero_rooms.ushops = saveushops;
+            let unpaid = self.arena.items.get(otmp).is_some_and(|o| o.obj.unpaid);
+            robbed = (unpaid && !cstr(&saveushops).contains(&fakeshop)).then_some(at);
+        }
+        let result = self.addinv(otmp, events);
+        // if you're taking a shop item from outside the shop, make shk notice
+        if let Some(at) = robbed {
+            self.remote_burglary(at, events);
+        }
+        result
+    }
+
+    /// `out_container` after `lift_object` and the split: `obj` leaves
+    /// `container` for the pack, billed when the container stands in a shop;
+    /// the shopkeeper sees a digging tool. The object it ended up in.
+    // C: pickup.c out_container
+    fn out_container_take(
+        &mut self,
+        obj: ItemId,
+        container: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> ItemId {
+        // Remove the object from the list.
+        self.extract_self(obj); // and removed_from_icebox
+        let carried =
+            self.arena.items[container].location == ItemLocation::CarriedBy(self.player_id);
+        let at = self.get_obj_location(container).filter(|_| !carried);
+        if !self.arena.items[obj].obj.unpaid && at.is_some_and(|c| self.costly_spot(c)) {
+            self.addtobill(obj, false, false, false, events);
+        }
+        self.pick_pick(obj, events); // shopkeeper feedback
+        self.addinv(obj, events)
+    }
+
+    /// C `obj_extract_self(obj)`: `obj` is nowhere (`OBJ_FREE`); a corpse out
+    /// of an ice box ages again.
+    // C: mkobj.c obj_extract_self; pickup.c removed_from_icebox
+    fn extract_self(&mut self, obj: ItemId) {
         let frozen = self.corpse_freeze_snapshot(obj);
         self.arena.items[obj].location = ItemLocation::Limbo;
         self.apply_corpse_freeze_transitions(frozen);
-        self.addinv(obj, events)
     }
 
     /// The line of what was added to the pack.
@@ -383,7 +442,7 @@ impl SimulationWorld {
     /// `container`. A question that waits for its answer ends the command in no
     /// time; the answer goes on with it.
     // C: pickup.c out_container
-    pub(crate) fn lift_out(&mut self, obj: ItemId, container: ItemId, events: &mut Vec<GameEvent>) {
+    pub fn lift_out(&mut self, obj: ItemId, container: ItemId, events: &mut Vec<GameEvent>) {
         // not modelled: touch_artifact (M7)
         self.pickup_encumbrance = 0; // C: use_container
         if !self.fatal_corpse_mistake(obj, events) {

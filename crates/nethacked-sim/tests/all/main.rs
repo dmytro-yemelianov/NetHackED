@@ -193,6 +193,7 @@ mod wizard_tests;
 mod worm_tests;
 mod worn_property_tests;
 mod worn_tests;
+mod y3_shop_pickup_tests;
 mod y4_room_calls_tests;
 mod y4_shop_calls_tests;
 

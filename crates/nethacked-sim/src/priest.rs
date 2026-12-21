@@ -7,5 +7,3 @@ mod talk;
 mod temple;
 pub(crate) use temple::forget_temple_times;
 mod wrath;
-
-pub use query::bogon_is_pname;

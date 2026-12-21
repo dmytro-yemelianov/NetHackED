@@ -371,6 +371,82 @@ impl Messages {
         }
     }
 
+    /// C `globby_bill_fixup` (shk.c:6048): the donated `glob` pays the debt,
+    /// or a part of it.
+    pub fn glob_pays_debt(glob: &str, partly: bool, locale: Locale) -> String {
+        match (locale, partly) {
+            (Locale::En, true) => format!("The donated {glob} partially pays off your debt."),
+            (Locale::En, false) => format!("The donated {glob} pays off your debt."),
+            (Locale::Uk, true) => {
+                format!("Пожертва ({glob}) частково покриває ваш борг.")
+            }
+            (Locale::Uk, false) => format!("Пожертва ({glob}) покриває ваш борг."),
+        }
+    }
+
+    /// C `globby_bill_fixup` (shk.c:6058).
+    pub fn glob_debt_paid(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Your debt is paid off.",
+            Locale::Uk => "Ваш борг сплачено.",
+        }
+    }
+
+    /// C `globby_bill_fixup` (shk.c:6061, 6065): the worth of the donated
+    /// `glob` is credit; `total` with its unit when there was some before.
+    pub fn glob_credit(
+        glob: &str,
+        delta: i64,
+        unit: &str,
+        total: Option<(i64, &str)>,
+        locale: Locale,
+    ) -> String {
+        match (locale, total) {
+            (Locale::En, None) => format!("The {glob} established {delta} {unit} credit."),
+            (Locale::En, Some((sum, of))) => {
+                let to = "to your credit; total is now";
+                format!("The {glob} added {delta} {unit} {to} {sum} {of}.")
+            }
+            (Locale::Uk, None) => format!("Вам відкрито кредит ({glob}): {delta} {unit}."),
+            (Locale::Uk, Some((sum, of))) => {
+                format!(
+                    "До вашого кредиту додано ({glob}): {delta} {unit}; тепер усього {sum} {of}."
+                )
+            }
+        }
+    }
+
+    /// C `globby_bill_fixup` (shk.c:6086), verbalized: the hero's glob took
+    /// in the shop's.
+    pub fn owe_for_glob(
+        amount: i64,
+        unit: &str,
+        glob: &str,
+        angry: bool,
+        locale: Locale,
+    ) -> String {
+        match locale {
+            Locale::En => {
+                let (did, with) = if angry {
+                    ("had the audacity to mix", " stinking batch!")
+                } else {
+                    ("just mixed", "s.")
+                };
+                format!(
+                    "\"You owe me {amount} {unit} for my {glob} that you {did} with your{with}\""
+                )
+            }
+            Locale::Uk => {
+                let did = if angry {
+                    "ви мали нахабство змішати зі своїм смердючим варивом!"
+                } else {
+                    "ви щойно змішали зі своїм."
+                };
+                format!("\"Ви винні мені {amount} {unit} за моє ({glob}), що {did}\"")
+            }
+        }
+    }
+
     /// C `use_unpaid_trapobj` (shk.c:6109), verbalized.
     pub fn set_it_buy_it(locale: Locale) -> &'static str {
         match locale {

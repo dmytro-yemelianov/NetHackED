@@ -18,6 +18,16 @@ impl Clone for StubLog {
 }
 
 impl SimulationWorld {
+    /// What the hero typed at a `getlin` the engine cannot ask: the next answer of
+    /// the trace a replay plays, else C's Escape.
+    pub(crate) fn getlin_answer(&mut self) -> String {
+        #[cfg(feature = "oracle")]
+        if let Some(line) = self.replay.answers.pop_front() {
+            return line;
+        }
+        "\u{1b}".into()
+    }
+
     /// The first line of every stub's body. `name` is the C function.
     #[cfg(feature = "oracle")]
     #[inline]
@@ -78,47 +88,23 @@ impl SimulationWorld {
 #[cfg(feature = "oracle")]
 pub const M5C_STUBS: &[&str] = &[
     "add_damage",
-    "addtobill",
-    "addupbill",
-    "alter_cost",
-    "append_price_quote",
-    "bill_dummy_object",
-    "billable",
-    "check_shop_obj",
-    "check_unpaid",
-    "clear_no_charge",
-    "clear_no_charge_pets",
-    "contained_cost",
-    "costly_alteration",
     "discard_damage_owned_by",
     "do_mkroom",
     "doinvbill",
-    "doname_with_price",
     "donate_gold",
     "dopay",
     "fill_ordinary_room",
     "finish_paybill",
     "fix_shop_damage",
-    "gem_learned",
-    "get_cost",
-    "get_cost_of_shop_item",
-    "get_pricing_units",
-    "globby_bill_fixup",
     "impact_drop",
     "money2u",
     "pay_for_damage",
     "paybill",
-    "picked_container",
-    "record_price_quote",
     "sellobj",
     "sellobj_state",
-    "setpaid",
     "shk_fixes_damage",
     "shk_names_obj",
     "shkcatch",
     "stock_room",
-    "stolen_value",
-    "subfrombill",
-    "unpaid_cost",
     "watch_dig",
 ];
