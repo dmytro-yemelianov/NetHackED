@@ -8,15 +8,15 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_scene::{
-    AltarAlign, Axis, Cell, Creature, Feature, Hero, Hud, Level, Objects, Pos, Scene, Sense,
-    Terrain, Theme, Trap, Vitals, CONTRACT,
+    AltarAlign, Axis, Cell, Creature, Feature, Level, Objects, Pos, Scene, Sense, Terrain, Theme,
+    Trap, CONTRACT,
 };
 use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
 use nethacked_types::{Alignment, BranchId, DoorState, Tile, TrapState, TrapType};
 
-use crate::scene_look::{creature_from_actor, item_look, monster_look};
+use crate::scene_hero::{build_hero, build_hud};
+use crate::scene_look::{creature_from_actor, item_look};
 use crate::session::AgentSession;
-use crate::status::status_of;
 
 /// Stateful scene translator that assigns monotonic `seq` numbers and privacy-safe
 /// creature `track` IDs across consecutive frames of one game.
@@ -160,43 +160,6 @@ fn push_warnings_and_unseen(
                 track: None,
             });
         }
-    }
-}
-
-fn build_hero(world: &SimulationWorld, hero_coord: Coord) -> Hero {
-    let engulfed = world.plight.uswallow.then(|| {
-        world
-            .plight
-            .ustuck
-            .and_then(|id| world.arena.actors.get(id))
-            .map(|m| monster_look(world, m))
-    });
-    Hero {
-        at: pos(hero_coord),
-        engulfed: engulfed.flatten(),
-        underwater: false,
-        blind: world.blind(),
-        hallucinating: world.hallucination(),
-        levitating: world.levitation(),
-        riding: false,
-    }
-}
-
-fn build_hud(world: &SimulationWorld, messages: &[String], status: &[String]) -> Hud {
-    let st = status_of(world);
-    Hud {
-        messages: messages.to_vec(),
-        status: status.to_vec(),
-        vitals: Some(Vitals {
-            hp: st.hp,
-            hp_max: st.hpmax,
-            pw: st.pw,
-            pw_max: st.pwmax,
-            ac: st.ac,
-            xl: st.xl as i32,
-            depth: world.depth as i32,
-            gold: st.gold,
-        }),
     }
 }
 

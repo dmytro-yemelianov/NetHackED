@@ -80,7 +80,7 @@ fn monster_look_by_species(world: &SimulationWorld, raw_species: u32) -> Look {
     def_look(def, "monster")
 }
 
-fn def_look(def: Option<&MonsterDef>, fallback_name: &str) -> Look {
+pub(crate) fn def_look(def: Option<&MonsterDef>, fallback_name: &str) -> Look {
     let name = def.map_or(fallback_name, |d| d.name.as_str()).trim();
     let name = if name.is_empty() { "monster" } else { name };
     let ch = def.map_or('I', |d| d.glyph);
