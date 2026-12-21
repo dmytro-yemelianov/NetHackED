@@ -181,6 +181,7 @@ mod touch_tests;
 mod travel_tests;
 mod vault_tests;
 mod wake_tests;
+mod wand_backfire_tests;
 mod wand_of_nothing_recharge;
 mod weapons_repair_tests;
 mod wear_tests;

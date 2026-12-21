@@ -123,6 +123,7 @@ fn out_of_the_door_with_a_debt_the_hero_robs_the_shop() {
     let rec = &w.arena.actors[shk];
     let e = rec.mon.eshk.as_deref().unwrap();
     assert!(!rec.is_peaceful && e.following && e.robbed == 24);
+    assert!(e.bill.is_empty() && e.debit == 0, "setpaid");
     assert!(kops_near(&w, w.hero_coord()) >= 2, "rnd(5) + depth Kops");
 }
 

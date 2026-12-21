@@ -7,6 +7,8 @@ use nethacked_data::{ItemKindId as K, MResist, WornMask};
 use nethacked_sim::oracle::Draw;
 use nethacked_sim::{Buc, SimulationWorld};
 
+#[path = "support/bill.rs"]
+mod bill;
 #[path = "support/gear.rs"]
 mod gear;
 #[path = "support/pack_hero.rs"]
@@ -599,10 +601,13 @@ fn what_a_monster_takes_is_off_the_bill() {
     let sack = free(&mut w, K::SACK, Buc::Uncursed);
     let inside = ItemLocation::InContainer(sack);
     let apple = pack_hero::new_object(&mut w, K::APPLE, inside, Buc::Uncursed, 0);
-    w.arena.items[sack].obj.unpaid = true;
-    w.arena.items[apple].obj.unpaid = true;
+    let shk = bill::shopkeeper(&mut w, nethacked_sim::Coord::new_unchecked(9, 4));
+    bill::in_shop(&mut w, shk);
+    bill::on_bill(&mut w, shk, sack, 3);
+    bill::on_bill(&mut w, shk, apple, 9);
     take(&mut w, orc, sack);
     assert!(!w.is_unpaid(sack) && !w.is_unpaid(apple));
+    assert!(bill::bill(&w, shk).is_empty() && w.level.billobjs.is_empty());
 }
 
 // C: steal.c:648-653, 682-683

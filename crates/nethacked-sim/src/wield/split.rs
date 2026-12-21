@@ -18,7 +18,7 @@ impl SimulationWorld {
     /// As C's `panic("splitobj")`: `obj` is missing, or `num` is 0 or not
     /// less than its count.
     // C: mkobj.c splitobj
-    pub(crate) fn splitobj(&mut self, obj: ItemId, num: u32) -> ItemId {
+    pub fn splitobj(&mut self, obj: ItemId, num: u32) -> ItemId {
         let mut otmp = self.arena.items[obj].clone();
         let quan = otmp.quantity;
         assert!(num > 0 && quan > num, "splitobj [num={num} quan={quan}]");
