@@ -134,7 +134,8 @@ fn a_priest_greets_a_pilgrim_who_enters_his_temple() {
         let (mut l, cmd) = before(name, "intones:", 1);
         hero_to(&mut l, &cmd);
         let mut w = l.world;
-        w.move_update(false);
+        // `hero_to` put her in the temple's room; she comes from outside it
+        w.hero_rooms.urooms0 = Default::default();
         let p = priest(&w);
         let room = w.arena.actors[p].mon.epri.as_ref().unwrap().shroom;
         let was = mon_fields(&w, p)["epri"].clone();

@@ -77,28 +77,43 @@ fn beside(w: &mut SimulationWorld, species: M) -> ActorId {
     w.arena.spawn_actor(rec)
 }
 
-/// sounds.c:730: a shopkeeper's chat is `shk_chat` (S1).
+/// sounds.c:730: a shopkeeper's chat is `shk_chat`.
 // C: sounds.c domonnoise
 #[test]
 fn chat_to_a_shopkeeper_is_shk_chat() {
     let mut w = one_hero::new(11);
     let shk = beside(&mut w, M::SHOPKEEPER);
     w.arena.actors[shk].mon.isshk = true;
-    w.take_entered_stubs();
-    w.step_player_action(ActionAst::Chat(Direction::East));
-    assert!(w.take_entered_stubs().contains(&"shk_chat"));
+    w.arena.actors[shk].mon.eshk = Some(Default::default());
+    let ev = w.step_player_action(ActionAst::Chat(Direction::East));
+    // C shk.c shk_chat: a keeper with little gold
+    let said = lines(&ev);
+    assert!(
+        said.iter()
+            .any(|l| l.ends_with(" complains that business is bad.")),
+        "{said:?}"
+    );
 }
 
-/// sounds.c:722: a priest's chat is `priest_talk` (T1).
+/// sounds.c:722: a priest's chat is `priest_talk`.
 // C: sounds.c domonnoise
 #[test]
 fn chat_to_a_priest_is_priest_talk() {
     let mut w = one_hero::new(11);
     let priest = beside(&mut w, M::ALIGNED_CLERIC);
     w.arena.actors[priest].mon.ispriest = true;
-    w.take_entered_stubs();
-    w.step_player_action(ActionAst::Chat(Direction::East));
-    assert!(w.take_entered_stubs().contains(&"priest_talk"));
+    let ev = w.step_player_action(ActionAst::Chat(Direction::East));
+    // C priest.c priest_talk: a priest out of his temple is cranky, in one of three lines
+    const CRANKY: [&str; 3] = [
+        "\"Thou wouldst have words, eh?  I'll give thee a word or two!\"",
+        "\"Talk?  Here is what I have to say!\"",
+        "\"Pilgrim, I would speak no longer with thee.\"",
+    ];
+    let said = lines(&ev);
+    assert!(
+        said.iter().any(|l| CRANKY.contains(&l.as_str())),
+        "{said:?}"
+    );
 }
 
 /// sounds.c:1170-1175: a vault guard asks the hero to follow him, and to drop her gold first.

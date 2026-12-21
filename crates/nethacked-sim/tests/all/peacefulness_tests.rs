@@ -175,7 +175,7 @@ fn test_quest_leader_and_guardians_are_peaceful_not_tame() {
 
 #[test]
 fn test_elbereth_exemptions_and_repulsion() {
-    let mut sim = SimulationWorld::new_with_seed(55);
+    let mut sim = one_hero::new(55);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     // Engrave Elbereth on hero tile

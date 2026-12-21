@@ -89,8 +89,8 @@ with an owner (364 once the cards' Ports lines own what they name, 2026-12-20).
 - **Shops.** `fill_first_level` (in `makemon`; L2 deleted it)
   puts a shopkeeper in the middle of the first level's shop and five fixed
   items around him (`stock_shop`). The bill is `SimulationWorld::unpaid_items`,
-  a list of item and price used in 389 places, and `crates/nethacked-sim/src/billing.rs`.
-  `crates/nethacked-sim/src/actions/economy.rs` has `get_cost` from C and two
+  a list of item and price used in 389 places, and `billing.rs` (gone since B1).
+  `economy.rs` (in `actions`, gone since B1) has `get_cost` from C and two
   commands that are not C's: `ActionAst::PriceCheck` and the price of a sale.
   `leave_shop_unpaid` (`crates/nethacked-sim/src/actions/hero_step.rs`) angers the
   shopkeeper of a hero who walks out with unpaid items.

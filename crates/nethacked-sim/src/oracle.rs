@@ -275,6 +275,9 @@ pub fn hero_from_header(world: &mut SimulationWorld, t: &Trace) {
             .map(String::as_str)
             .unwrap_or_else(|| panic!("no {k}"))
     };
+    // the caller's generated level stands in for C's, whose flags the header does not tell
+    // (a vault of its own would draw in dosounds)
+    world.level.flags = Default::default();
     let (hp, hpmax): (u32, u32) = (num(h("hp")), num(h("hpmax")));
     let level: u32 = num(h("xl"));
     let player = world.arena.actors.get_mut(world.player_id).expect("player");

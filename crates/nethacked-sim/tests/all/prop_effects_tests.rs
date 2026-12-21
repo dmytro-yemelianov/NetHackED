@@ -52,6 +52,8 @@ fn world() -> SimulationWorld {
     }
     w.level.traps.clear();
     w.level.engravings.clear();
+    // the generated level's vault, temple or shop would draw in dosounds
+    w.level.flags = Default::default();
     w.arena.actors.get_mut(pid).unwrap().coord = HERE;
     w.progress.attr_base[3] = 16; // C A_DEX
     w.progress.attr_max = w.progress.attr_base;
