@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1117 | 581 | 20,818 | 15 | 436 |
-| M5c | 202 | 155 | 47 | 2,798 | 8 | 20 |
-| M6 | 738 | 149 | 589 | 23,987 | 72 | 97 |
-| M7 | 990 | 341 | 649 | 29,058 | 250 | 186 |
+| done | 1698 | 1116 | 582 | 20,824 | 11 | 432 |
+| M5c | 202 | 155 | 47 | 2,798 | 5 | 20 |
+| M6 | 738 | 150 | 588 | 23,892 | 71 | 98 |
+| M7 | 990 | 341 | 649 | 29,058 | 248 | 186 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
-| ui | 1185 | 51 | 1134 | 32,953 | 7 | 41 |
-| **all** | 5075 | 1838 | 3237 | 119,888 | 370 | 806 |
+| ui | 1185 | 54 | 1131 | 32,861 | 7 | 41 |
+| **all** | 5075 | 1841 | 3234 | 119,707 | 360 | 803 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 404 ported; 213 calls their Rust does not make and no marker excuses (16 observable, the rest silent; silent ones in italics); 331 unported functions they reach (13,711 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 403 ported; 208 calls their Rust does not make and no marker excuses (11 observable, the rest silent; silent ones in italics); 331 unported functions they reach (13,711 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -36,15 +36,15 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### B1
 
-52 ports, 52 ported, 7 missing calls, 14 unported functions reached.
+52 ports, 52 ported, 5 missing calls, 14 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| mkobj.c `bill_dummy_object` | `copy_oextra`, *`free_omid`* |
+| mkobj.c `bill_dummy_object` | *`free_omid`* |
 | shk.c `add_one_tobill` | *`newomid`* |
 | shk.c `alter_cost` | *`next_shkp`* |
 | shk.c `clear_no_charge_obj` | *`isok`* |
-| shk.c `globby_bill_fixup` | `currency`, *`next_shkp`* |
+| shk.c `globby_bill_fixup` | *`next_shkp`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -84,9 +84,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
+### F1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
 ### H0
 
-58 ports, 58 ported, 4 missing calls, 0 unported functions reached.
+58 ports, 57 ported, 4 missing calls, 0 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -694,12 +698,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-37 ports, 21 ported, 4 missing calls, 4 unported functions reached.
+37 ports, 21 ported, 3 missing calls, 4 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | hack.c `is_valid_travelpt` | *`isok`* |
-| hack.c `lookaround` | `a_monnam`, *`is_pool_or_lava`* |
+| hack.c `lookaround` | *`is_pool_or_lava`* |
 | hack.c `u_rooted` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -711,14 +715,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S1
 
-31 ports, 31 ported, 7 missing calls, 23 unported functions reached.
+31 ports, 31 ported, 5 missing calls, 23 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | hack.c `check_special_room` | *`isok`*, *`furniture_present`*, *`in_town`* |
-| shk.c `cad` | `mon_nam` |
 | shk.c `call_kops` | *`isok`* |
-| shk.c `rob_shop` | `shkname` |
 | shk.c `shk_chat` | *`money_cnt`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -934,7 +936,6 @@ Silent calls are in italics.
 | do_name.c `new_mgivenname` | *`newmextra`* |
 | do_name.c `new_oname` | *`free_oname`*, *`newoextra`* |
 | do_name.c `oname` | *`new_oname`* |
-| do_name.c `x_monnam` | *`bogon_is_pname`* |
 | do_wear.c `Amulet_off` | *`is_pool_or_lava`*, *`on_level`*, `spoteffects` |
 | do_wear.c `Amulet_on` | *`poly_gender`*, `make_slimed`, `useup` |
 | do_wear.c `Armor_off` | *`artifact_light`*, `Tobjnam`, `end_burn` |
@@ -1019,7 +1020,7 @@ Silent calls are in italics.
 | hack.c `doorless_door` | *`on_level`* |
 | hack.c `escape_from_sticky_mon` | *`sticks`* |
 | hack.c `is_valid_travelpt` | *`isok`* |
-| hack.c `lookaround` | *`is_pool_or_lava`*, `a_monnam` |
+| hack.c `lookaround` | *`is_pool_or_lava`* |
 | hack.c `monster_nearby` | *`isok`* |
 | hack.c `move_out_of_bounds` | *`isok`*, `domove_fight_empty` |
 | hack.c `pickup_checks` | *`dmgtype_fromattack`*, *`is_lava`*, *`is_pool`*, *`on_level`*, *`t_at`* |
@@ -1038,8 +1039,9 @@ Silent calls are in italics.
 | invent.c `look_here` | *`can_reach_floor`*, *`is_lava`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
 | light.c `do_light_sources` | *`get_obj_location`* |
+| lock.c `doclose` | *`isok`* |
 | lock.c `doopen_indir` | *`closed_door`*, *`recalc_block_point`* |
-| lock.c `doorlock` | *`block_point`*, *`is_fainted`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, *`unconscious`*, `mb_trapped`, `stop_occupation`, `vision_recalc`, `wake_nearto` |
+| lock.c `doorlock` | *`block_point`*, *`is_fainted`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, *`unconscious`*, `mb_trapped`, `stop_occupation`, `wake_nearto` |
 | makemon.c `clone_mon` | *`christen_monst`*, *`isok`*, *`place_monster`*, `shkname` |
 | makemon.c `grow_up` | *`Mgender`*, *`little_to_big`* |
 | makemon.c `is_home_elemental` | *`on_level`* |
@@ -1069,7 +1071,7 @@ Silent calls are in italics.
 | mklev.c `fill_ordinary_room` | *`Is_branchlev`*, *`depth`*, *`level_difficulty`*, *`occupied`*, *`on_level`*, `add_to_container`, `make_engr_at`, `makemon`, `maketrap`, `mkcorpstat`, `mksobj_at` |
 | mklev.c `mk_knox_portal` | *`depth`*, *`on_level`* |
 | mkmaze.c `put_lregion_here` | *`Is_branchlev`*, *`t_at`*, `m_into_limbo`, `mkstairs`, `place_branch`, `u_on_newpos` |
-| mkobj.c `bill_dummy_object` | *`free_omid`*, `copy_oextra` |
+| mkobj.c `bill_dummy_object` | *`free_omid`* |
 | mkobj.c `bless` | *`arti_light_radius`*, *`weight`* |
 | mkobj.c `copy_oextra` | *`copy_mextra`*, *`new_omailcmd`*, *`newoextra`*, *`newomid`*, *`newomonst`* |
 | mkobj.c `curse` | *`arti_light_radius`* |
@@ -1180,8 +1182,6 @@ Silent calls are in italics.
 | pager.c `trap_description` | `trapname` |
 | pickup.c `carry_count` | *`money_cnt`* |
 | pickup.c `lift_object` | *`carrying`* |
-| pickup.c `out_container` | *`costly_spot`* |
-| pickup.c `pick_obj` | *`costly_spot`*, *`get_obj_location`*, `addtobill`, `remote_burglary` |
 | pickup.c `pickup` | *`is_lava`*, *`is_pool`*, *`nomul`*, *`t_at`* |
 | pickup.c `query_objlist` | *`dmgtype_fromattack`* |
 | pickup.c `tipcontainer` | *`costly_spot`*, *`get_obj_location`* |
@@ -1189,7 +1189,6 @@ Silent calls are in italics.
 | polyself.c `polymon` | *`Mgender`*, *`attacktype`*, *`defended`*, *`find_ac`*, *`golemhp`*, *`is_home_elemental`*, *`is_pool_or_lava`*, *`poly_when_stoned`*, *`set_itimeout`*, *`sticks`*, `Monnam`, `Some_Monnam`, `encumber_msg`, `exercise`, `expels`, `hideunder`, `instapetrify`, `make_blinded`, `make_sick`, `make_slimed`, `make_stoned`, `mon_nam`, `set_ustuck`, `spoteffects`, `unmul` |
 | polyself.c `polyself` | *`acurr`*, *`arti_light_radius`*, *`artifact_light`*, *`counter_were`*, *`is_fainted`*, *`name_to_mon`*, *`the_unique_pm`*, *`unconscious`*, *`were_beastie`*, `exercise`, `observe_object`, `polymon` |
 | polyself.c `rehumanize` | *`nomul`*, `discover_object`, `done`, `encumber_msg`, `mon_nam`, `observe_object` |
-| potion.c `djinni_from_bottle` | `Monnam` |
 | potion.c `dodrink` | *`can_reach_floor`*, *`objdescr_is`*, `djinni_from_bottle`, `remove_worn_item`, `splitobj` |
 | potion.c `dopotion` | `trycall`, `useup` |
 | potion.c `itimeout_incr` | *`itimeout`* |
@@ -1230,13 +1229,11 @@ Silent calls are in italics.
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | shk.c `add_one_tobill` | *`newomid`* |
 | shk.c `alter_cost` | *`next_shkp`* |
-| shk.c `cad` | `mon_nam` |
 | shk.c `call_kops` | *`isok`* |
 | shk.c `clear_no_charge_obj` | *`isok`* |
 | shk.c `costly_adjacent` | *`isok`* |
-| shk.c `globby_bill_fixup` | *`next_shkp`*, `currency` |
+| shk.c `globby_bill_fixup` | *`next_shkp`* |
 | shk.c `money2mon` | *`findgold`* |
-| shk.c `rob_shop` | `shkname` |
 | shk.c `shk_chat` | *`money_cnt`* |
 | shknam.c `neweshk` | *`newmextra`* |
 | sit.c `take_gold` | `delobj`, `remove_worn_item` |
@@ -1272,7 +1269,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`artifact_light`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`is_fainted`*, *`name_to_mon`*, *`on_level`*, `restartcham`, `spoteffects`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`is_fainted`*, *`name_to_mon`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |

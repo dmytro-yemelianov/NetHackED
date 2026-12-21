@@ -26,7 +26,7 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | T1 → V1 | temple | Opus | done | 3262b308 … 5f808239 | the temple's priest (pri_move, intemple, priest_talk, ghod_hitsu, angry_priest, mk_roamer) and the vault's guard (invault, gd_move, paygd, the fake corridor, grddead) |
 | R1 → C1 | hero | Opus | done | d97aa326 … 44a0208d | running, rushing, travel and domove (R1); #chat and the level's sounds (C1) |
 | X3 | sim | Sonnet | done | 88ca2363 … 9e20cf94 | the chain of delayed killers (F160) and the o_id of the hero's coins (F197) as fields; the level flags the oracle writes are loaded and compared |
-| Y3 | fix | Opus | runs | | what the merged shop, temple and vault traces show: a pickup in a shop called the Kops, a priest without his god, prices of glass, the replay's keys; before gate 1's tag |
+| Y3 | fix | Opus | done | | what the merged shop, temple and vault traces show: a pickup in a shop called the Kops, a priest without his god, prices of glass, the replay's keys; before gate 1's tag |
 | Y4 | shk | Opus | runs | | the engine rows of GR15: the shop calls X1 put at the head of done ports, at C's places; before gate 1's tag |
 | Y5 | shk | Opus | open | | the tests wave 1 lost (GR15): backfire, usage fee, setpaid; after Y4 |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |

@@ -101,7 +101,7 @@ impl SimulationWorld {
     fn dowield(&mut self, wep: Option<ItemId>, events: &mut Vec<GameEvent>) -> bool {
         // not modelled: gm.multi = 0, the count prefix's repeat (none: no repeat)
         // not modelled: getobj's counted split, its `unsplitobj`, and the
-        // quivered stack's prompts with their `Shk_Your` line (M8); the
+        // quivered stack's prompts by `simpleonames`, with their `Shk_Your` line (M8); the
         // option `pushweapon`, off, and its `setuswapwep` (M8)
         if self.cantwield() {
             say(events, Messages::dont_be_ridiculous(self.locale));
