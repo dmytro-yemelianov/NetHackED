@@ -37,7 +37,6 @@ fn world_with(kinds: &[I]) -> SimulationWorld {
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.set_uquiver(None);
-    w.unpaid_items.clear();
     w.level.traps.clear();
     for x in 30..=50 {
         for y in 5..=15 {

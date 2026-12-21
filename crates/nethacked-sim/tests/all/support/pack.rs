@@ -22,7 +22,6 @@ pub fn hero() -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, ALL_WORN);
     w.arena.items.clear();
-    w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.arena.actors[pid].coord = HERE;
     w.lastinvnr = 51; // C u.clear_inventory

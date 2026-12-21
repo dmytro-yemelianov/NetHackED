@@ -37,7 +37,6 @@ fn world(seed: u64) -> SimulationWorld {
     w.set_dressing(None);
     w.recompute_hero_ac();
     w.set_uwep(None);
-    w.unpaid_items.clear();
     w.scheduler.turn = 73;
     w.depth = 10;
     w.arena.actors[w.player_id].level = 18;
@@ -147,7 +146,6 @@ fn cached(
             level: w.level.clone(),
             monsters: vec![],
             items,
-            unpaid_items: vec![],
         },
     ));
 }
@@ -263,7 +261,7 @@ fn rot_clears_all_owned_references_cancels_future_callbacks_and_rejects_stale_ge
     let id = corpse(&mut w, M::JACKAL, ItemLocation::CarriedBy(player), 7);
     w.set_uwep(Some(id));
     w.set_uquiver(Some(id));
-    w.unpaid_items.push((id, 12));
+    w.arena.items[id].obj.unpaid = true;
     // A handbuilt payload carrying valid owned armor metadata makes each
     // reference owner observable before immediate load catch-up.
     w.arena.items[id].name = "leather armor".into();

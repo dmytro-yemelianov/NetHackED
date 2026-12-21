@@ -28,8 +28,6 @@
 {"Cast":{"spell_index":1,"dir":"South"}}
 {"Wish":"2 blessed +3 daggers"}
 {"Rub":10}
-{"PriceCheck":11}
-{"Donate":400}
 {"Apply":12}
 {"Quiver":{"idx":10,"version":1}}
 {"Fire":"SouthWest"}

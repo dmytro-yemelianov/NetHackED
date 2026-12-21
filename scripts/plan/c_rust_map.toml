@@ -460,23 +460,23 @@ shk_chat = { rust = "self.shk_chat({0}, events)", seen = "crates/nethacked-sim/s
 shk_move = { rust = "self.shk_move({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs shk_move" }
 shkgone = { rust = "self.shkgone({0})", seen = "crates/nethacked-sim/src/shk/keeper.rs shkgone" }
 shop_object = { rust = "self.shop_object(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/shk/keeper.rs shop_object" }
-addtobill = { rust = "self.addtobill({0}, {1} != 0, {2} != 0, {3} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill.rs addtobill" }
+addtobill = { rust = "self.addtobill({0}, {1} != 0, {2} != 0, {3} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill/add.rs addtobill" }
 addupbill = { rust = "self.addupbill({0})", seen = "crates/nethacked-sim/src/shk/bill.rs addupbill" }
-bill_dummy_object = { rust = "self.bill_dummy_object({0}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs bill_dummy_object" }
-billable = { rust = "self.billable({0}, {1}, {2}, {3} != 0)", seen = "crates/nethacked-sim/src/shk/bill.rs billable" }
-check_shop_obj = { rust = "self.check_shop_obj({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill.rs check_shop_obj" }
-check_unpaid = { rust = "self.check_unpaid({0}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs check_unpaid" }
-clear_no_charge = { rust = "self.clear_no_charge({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill.rs clear_no_charge" }
-clear_no_charge_pets = { rust = "self.clear_no_charge_pets({0})", seen = "crates/nethacked-sim/src/shk/bill.rs clear_no_charge_pets" }
-contained_cost = { rust = "self.contained_cost({0}, {1}, {2}, {3} != 0, {4} != 0)", seen = "crates/nethacked-sim/src/shk/bill.rs contained_cost" }
-costly_alteration = { rust = "self.costly_alteration({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs costly_alteration" }
+bill_dummy_object = { rust = "self.bill_dummy_object({0}, events)", seen = "crates/nethacked-sim/src/shk/bill/useup.rs bill_dummy_object" }
+billable = { rust = "self.billable({0}, {1}, {2}, {3} != 0)", seen = "crates/nethacked-sim/src/shk/bill/add.rs billable" }
+check_shop_obj = { rust = "self.check_shop_obj({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill/useup.rs check_shop_obj" }
+check_unpaid = { rust = "self.check_unpaid({0}, events)", seen = "crates/nethacked-sim/src/shk/bill/useup.rs check_unpaid" }
+clear_no_charge = { rust = "self.clear_no_charge({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill/paid.rs clear_no_charge" }
+clear_no_charge_pets = { rust = "self.clear_no_charge_pets({0})", seen = "crates/nethacked-sim/src/shk/bill/paid.rs clear_no_charge_pets" }
+contained_cost = { rust = "self.contained_cost({0}, {1}, {2}, {3} != 0, {4} != 0)", seen = "crates/nethacked-sim/src/shk/bill/sub.rs contained_cost" }
+costly_alteration = { rust = "self.costly_alteration({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/bill/useup.rs costly_alteration" }
 count_unpaid = { rust = "self.count_unpaid({0})", seen = "crates/nethacked-sim/src/shk/bill.rs count_unpaid" }
-globby_bill_fixup = { rust = "self.globby_bill_fixup({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill.rs globby_bill_fixup" }
-picked_container = { rust = "self.picked_container({0})", seen = "crates/nethacked-sim/src/shk/bill.rs picked_container" }
-setpaid = { rust = "self.setpaid({0}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs setpaid" }
-stolen_value = { rust = "self.stolen_value({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} != 0, {4} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill.rs stolen_value" }
-subfrombill = { rust = "self.subfrombill({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/bill.rs subfrombill" }
-unpaid_cost = { rust = "self.unpaid_cost({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill.rs unpaid_cost" }
+globby_bill_fixup = { rust = "self.globby_bill_fixup({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill/useup.rs globby_bill_fixup" }
+picked_container = { rust = "self.picked_container({0})", seen = "crates/nethacked-sim/src/shk/bill/add.rs picked_container" }
+setpaid = { rust = "self.setpaid({0}, events)", seen = "crates/nethacked-sim/src/shk/bill/paid.rs setpaid" }
+stolen_value = { rust = "self.stolen_value({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} != 0, {4} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill/stolen.rs stolen_value" }
+subfrombill = { rust = "self.subfrombill({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/bill/sub.rs subfrombill" }
+unpaid_cost = { rust = "self.unpaid_cost({0}, {1})", seen = "crates/nethacked-sim/src/shk/bill/sub.rs unpaid_cost" }
 hot_pursuit = { rust = "self.hot_pursuit({0}, events)", seen = "crates/nethacked-sim/src/shk/kops.rs hot_pursuit" }
 alter_cost = { rust = "self.alter_cost({0}, {1})", seen = "crates/nethacked-sim/src/shk/cost.rs alter_cost" }
 doname_with_price = { rust = "self.doname_with_price({0})", seen = "crates/nethacked-sim/src/shk/cost.rs doname_with_price" }
@@ -668,7 +668,7 @@ olocked = { rust = "self.arena.items[{0}].locked", type = "bool", place = true, 
 otrapped = { rust = "self.arena.items[{0}].trapped", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs trapped" }
 tknown = { rust = "self.arena.items[{0}].trap_known", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs trap_known" }
 oerodeproof = { rust = "self.arena.items[{0}].proofed", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs proofed" }
-unpaid = { rust = "self.is_unpaid({0})", type = "bool", seen = "crates/nethacked-sim/src/world/bill.rs is_unpaid" }
+unpaid = { rust = "self.arena.items[{0}].obj.unpaid", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs unpaid" }
 no_charge = { rust = "self.arena.items[{0}].obj.no_charge", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs no_charge" }
 otyp = { rust = "resolve_item_def(&self.arena.items[{0}], &self.ruleset).and_then(|def| def.id)", type = "otyp?", seen = "crates/nethacked-sim/src/actions/equipment.rs resolve_item_def" }
 

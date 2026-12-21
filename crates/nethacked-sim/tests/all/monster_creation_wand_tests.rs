@@ -75,7 +75,6 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     w.set_dressing(None);
     w.recompute_hero_ac();
     w.set_uwep(None);
-    w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     let hero = &mut w.arena.actors[w.player_id];
     hero.coord = HERO;

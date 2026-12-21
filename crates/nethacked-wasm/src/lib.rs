@@ -460,15 +460,12 @@ mod tests {
         assert!(inv_json.contains("name"));
         assert!(inv_json.contains("buc"));
 
-        // Test dip, engrave, price_check actions
+        // Test dip and engrave actions
         let res_dip = wasm_sess.step("dip", Some("0:holy".into()), None, None);
         assert!(res_dip.contains("turn"));
 
         let res_engrave = wasm_sess.step("engrave", Some("Elbereth".into()), None, None);
         assert!(res_engrave.contains("turn"));
-
-        let res_price = wasm_sess.step("price_check", Some("0".into()), None, None);
-        assert!(res_price.contains("turn"));
     }
 
     #[test]

@@ -51,7 +51,6 @@ fn world_with(kinds: &[I]) -> SimulationWorld {
     w.set_uquiver(None);
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
-    w.unpaid_items.clear();
     carry(&mut w, kinds);
     w
 }

@@ -133,18 +133,6 @@ fn main() {
     }
     print_status_bar(&sim);
 
-    println!(
-        "Entering Minetown Temple. Donating 400 gold to the High Priest for divine protection:"
-    );
-    sim.player_gold = 500;
-    let ev_donate = sim.step_player_action(ActionAst::Donate(400));
-    print_events(&ev_donate);
-    println!(
-        "Divine Protection Level: +{} AC (Total AC: {})",
-        sim.divine_protection,
-        sim.arena.actors.get(sim.player_id).unwrap().ac
-    );
-
     println!("\nPriest performing uncursing ritual on a cursed potion:");
     let cursed_pot = sim.arena.spawn_item(create_item_record(
         ItemKindId::POT_EXTRA_HEALING,

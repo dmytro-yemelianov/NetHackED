@@ -12,6 +12,10 @@ use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{Buc, Coord, SimulationWorld, Tile, WornMask};
 use nethacked_types::Locale;
 
+#[allow(dead_code)]
+#[path = "../../nethacked-sim/tests/all/support/bill.rs"]
+mod bill;
+
 #[path = "support/object_menus.rs"]
 #[allow(dead_code)]
 mod object_menus;
@@ -552,8 +556,11 @@ fn one_zorkmid_is_singular_in_both_lists() {
     let dagger = carry(&mut w, K::DAGGER);
     w.setworn(Some(fedora), WornMask::W_ARMH);
     w.set_uwep(Some(dagger));
-    w.unpaid_items.extend([(fedora, 1), (dagger, 4)]);
-    assert_eq!(w.get_unpaid_cost(fedora), Some(1));
+    let shk = bill::shopkeeper(&mut w, Coord::new_unchecked(2, 2));
+    bill::in_shop(&mut w, shk);
+    bill::on_bill(&mut w, shk, fedora, 1);
+    bill::on_bill(&mut w, shk, dagger, 4);
+    assert_eq!(w.unpaid_cost(fedora, nethacked_sim::COST_CONTENTS), 1);
     let mut s = session(w);
     let kinds = ask(s.command(Command::TakeOffAll, &[]));
     let p = ask(s.command(Command::TakeOffAll, &[pick(&kinds, "a")]));
@@ -578,8 +585,13 @@ fn unpaid_objects_are_listed_with_their_prices() {
     let mut w = hero();
     let sack = carry(&mut w, K::SACK);
     let dagger = carry(&mut w, K::DAGGER);
-    w.unpaid_items.push((dagger, 4));
-    let price = |w: &SimulationWorld, id| w.get_unpaid_cost(id).unwrap();
+    let shk = bill::shopkeeper(&mut w, Coord::new_unchecked(2, 2));
+    bill::in_shop(&mut w, shk);
+    bill::on_bill(&mut w, shk, dagger, 4);
+    let price = |w: &SimulationWorld, id| {
+        let cost = w.unpaid_cost(id, nethacked_sim::COST_NOCONTENTS);
+        u32::try_from(cost).unwrap()
+    };
     let unpaid = |w: &SimulationWorld| {
         let mut s = session(w.clone());
         let p = ask(s.command(Command::InventType, &[]));
@@ -606,7 +618,7 @@ fn unpaid_objects_are_listed_with_their_prices() {
         0,
     );
     show(&mut w, K::RIN_HUNGER, "ruby");
-    w.unpaid_items.push((ring, 100));
+    bill::on_bill(&mut w, shk, ring, 100);
     let inside = price(&w, ring);
     let bag = w.xname_observe(sack);
     let heading = "Unpaid Weapons".to_string();
@@ -621,7 +633,7 @@ fn unpaid_objects_are_listed_with_their_prices() {
     let want = [&heading, &one, &in_bags, &known, "", &total].map(String::from);
     assert_eq!(page(unpaid(&w)), want);
     // one in a bag: told only when she has looked into it
-    w.unpaid_items.retain(|(id, _)| *id == ring);
+    w.subfrombill(dagger, shk, &mut Vec::new());
     assert_eq!(said(unpaid(&w)), [known]);
     w.arena.items[sack].obj.cknown = false;
     let total = line('*', "Total:", inside);

@@ -106,18 +106,7 @@ fn role_mnum(w: &SimulationWorld) -> i64 {
 /// C's `u.uhs`: SATIATED 0, NOT_HUNGRY 1, HUNGRY 2, WEAK 3, FAINTING 4,
 /// FAINTED 5, STARVED 6.
 fn uhs(w: &SimulationWorld) -> i64 {
-    use nethacked_core::HungerState as H;
-    if w.moveloop.fainted {
-        return 5;
-    }
-    match w.hunger_state() {
-        H::Satiated => 0,
-        H::Normal => 1,
-        H::Hungry => 2,
-        H::Weak => 3,
-        H::Fainting => 4,
-        H::Starved => 6,
-    }
+    w.u_uhs()
 }
 
 /// The monster the hero rides, as its `m_id` (0 for none).

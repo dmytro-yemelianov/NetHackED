@@ -28,11 +28,15 @@ fn assert_no_dangling_refs(sim: &SimulationWorld) {
             _ => {}
         }
     }
-    for (iid, _) in &sim.unpaid_items {
-        assert!(
-            sim.arena.items.contains_key(*iid),
-            "unpaid ledger references missing item"
-        );
+    for shk in sim
+        .arena
+        .actors
+        .values()
+        .filter_map(|m| m.mon.eshk.as_ref())
+    {
+        for bp in &shk.bill {
+            assert!(sim.bp_to_obj(bp).is_some(), "a bill names a missing object");
+        }
     }
 }
 
@@ -138,6 +142,45 @@ fn monster_inventory_survives_round_trip() {
         panic!("loot not carried")
     };
     assert_eq!(sim.arena.actors.get(owner).unwrap().name, "hoarder goblin");
+}
+
+#[allow(dead_code)]
+#[path = "support/bill.rs"]
+mod bill;
+
+// C: shk.c bp_to_obj, find_oid: the bill names its objects by `o_id`, which
+// they keep when their level is saved and restored (savelev, getlev).
+#[test]
+fn the_bill_follows_its_objects_between_levels() {
+    let mut sim = SimulationWorld::new_with_seed(324);
+    let shk_at = sim.level.stairs_up;
+    let shk = bill::shopkeeper(&mut sim, shk_at);
+    let hero = ItemLocation::CarriedBy(sim.player_id);
+    let carried = create_item_record(ItemKindId::LONG_SWORD, hero, Buc::Uncursed);
+    let carried = sim.arena.spawn_item(carried);
+    let floor = ItemLocation::Floor(shk_at);
+    let left = sim
+        .arena
+        .spawn_item(create_item_record(ItemKindId::DAGGER, floor, Buc::Uncursed));
+    bill::on_bill(&mut sim, shk, carried, 20);
+    bill::on_bill(&mut sim, shk, left, 4);
+
+    go_down_and_up(&mut sim);
+
+    assert!(sim.is_unpaid(carried), "the carried object left its bill");
+    let shk = sim
+        .arena
+        .actors
+        .values()
+        .find_map(|m| m.mon.eshk.as_ref())
+        .unwrap();
+    let names: Vec<_> = shk.bill.iter().map(|bp| sim.bp_to_obj(bp)).collect();
+    assert_eq!(names.len(), 2);
+    assert_eq!(names[0], Some(carried));
+    let left = names[1].expect("the object left on the floor");
+    assert!(sim.is_unpaid(left));
+    assert_eq!(sim.arena.items[left].location, ItemLocation::Floor(shk_at));
+    assert_no_dangling_refs(&sim);
 }
 
 #[test]

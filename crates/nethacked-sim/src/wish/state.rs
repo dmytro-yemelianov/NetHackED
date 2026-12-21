@@ -101,7 +101,7 @@ impl SimulationWorld {
             Some(K::STATUE) => {
                 self.put_corpsenm(w.otmp, Some(mndx));
                 if self.verysmall(mndx) {
-                    self.delete_contents(w); // no spellbook
+                    self.delete_contents(w.otmp); // no spellbook
                 }
             }
             Some(K::SCALE_MAIL) => self.wished_dragon_mail(w, m),
@@ -218,14 +218,7 @@ impl SimulationWorld {
             let item = &mut self.arena.items[w.otmp];
             item.enchantment = item.enchantment.min(0);
         } else {
-            self.delete_contents(w);
-        }
-    }
-
-    /// C `delete_contents(otmp)`.
-    fn delete_contents(&mut self, w: &Making) {
-        for child in self.arena.items_in_container(w.otmp) {
-            self.dealloc_obj(child);
+            self.delete_contents(w.otmp);
         }
     }
 

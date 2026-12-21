@@ -4,13 +4,11 @@ mod burden;
 mod dispatch;
 pub mod doors;
 mod drop;
-pub mod economy;
 pub mod engrave;
 pub mod equipment;
 mod hero_step;
 mod impaired;
 pub mod inventory;
-pub(crate) mod item_lifetime_legacy;
 pub mod items;
 pub mod movement;
 pub mod ranged;
@@ -66,9 +64,6 @@ impl SimulationWorld {
 
     /// One command of the hero and the turns it takes.
     pub(crate) fn act(&mut self, action: ActionAst) -> Vec<GameEvent> {
-        if matches!(action, ActionAst::Pay) && self.billing_settlement_deferred() {
-            return Vec::new();
-        }
         let mut events = Vec::new();
 
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {

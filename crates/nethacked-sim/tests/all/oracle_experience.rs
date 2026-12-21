@@ -169,7 +169,6 @@ fn store_level_above(w: &mut SimulationWorld) {
         level,
         monsters: Vec::new(),
         items: Vec::new(),
-        unpaid_items: Vec::new(),
     };
     w.stored_levels
         .push(((BranchId::DungeonsOfDoom, 1), stored));

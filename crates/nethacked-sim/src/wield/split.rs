@@ -32,23 +32,11 @@ impl SimulationWorld {
         self.arena.items[obj].quantity -= num;
         self.set_own_weight(obj);
         self.set_own_weight(otmp);
-        self.splitbill(obj, otmp);
+        if self.arena.items[obj].obj.unpaid {
+            self.splitbill(obj, otmp);
+        }
         self.obj_split_timers(obj, otmp);
         otmp
-    }
-
-    /// C `splitbill(obj, otmp)`: the part takes its share of the stack's
-    /// price, since the ledger holds the price of a whole object.
-    // C: shk.c splitbill
-    fn splitbill(&mut self, obj: ItemId, otmp: ItemId) {
-        let part = u64::from(self.arena.items[otmp].quantity);
-        let quan = part + u64::from(self.arena.items[obj].quantity);
-        let Some(bill) = self.unpaid_items.iter_mut().find(|(i, _)| *i == obj) else {
-            return;
-        };
-        let share = (u64::from(bill.1) * part / quan) as u32;
-        bill.1 -= share;
-        self.unpaid_items.push((otmp, share));
     }
 
     /// C `obj_split_timers(src, dest)`: the part has the stack's timers.

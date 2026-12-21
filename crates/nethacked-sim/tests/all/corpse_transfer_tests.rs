@@ -276,7 +276,6 @@ fn enclosing_container_moves_preserve_descendant_timers_flags_rng_and_direct_age
             level: w.level.clone(),
             monsters: vec![],
             items: vec![],
-            unpaid_items: vec![],
         },
     ));
     w.level
@@ -653,7 +652,6 @@ fn actual_initialized_cancelled_troll_freeze_midcache_save_and_public_thaw() {
                 level: w.level.clone(),
                 monsters: vec![],
                 items: vec![],
-                unpaid_items: vec![],
             },
         ));
         w.level

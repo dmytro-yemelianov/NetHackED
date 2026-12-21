@@ -127,8 +127,6 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "sacrifice" => Ok(ActionAst::Sacrifice(idx)),
         "rub" => Ok(ActionAst::Rub(idx)),
         "apply" | "light" => Ok(ActionAst::Apply(idx)),
-        "price_check" | "appraise" => Ok(ActionAst::PriceCheck(idx)),
-        "donate" => Ok(ActionAst::Donate(idx as u32)),
         "cast" => Ok(ActionAst::Cast {
             spell_index: idx,
             dir: compass_or(args, Direction::East)?,
@@ -620,10 +618,7 @@ mod tests {
             ("sacrifice", ActionAst::Sacrifice(2)),
             ("apply", ActionAst::Apply(2)),
             ("light", ActionAst::Apply(2)),
-            ("price_check", ActionAst::PriceCheck(2)),
-            ("appraise", ActionAst::PriceCheck(2)),
             ("rub", ActionAst::Rub(2)),
-            ("donate", ActionAst::Donate(2)),
         ] {
             assert_eq!(parse_action(n, &with_idx(2)).unwrap(), v, "{n}");
         }
@@ -834,12 +829,9 @@ mod tests {
             "quaff",
             "read",
             "rub",
-            "price_check",
-            "appraise",
             "engrave",
             "apply",
             "light",
-            "donate",
         ];
         for n in legacy {
             assert!(parse_action(n, &p).is_ok(), "legacy name {n} rejected");

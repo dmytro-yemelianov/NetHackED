@@ -23,7 +23,6 @@ fn world(seed: u64) -> SimulationWorld {
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.set_uwep(None);
-    w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.level.stairs_up = Coord::new_unchecked(5, 5);
     w.level.stairs_down = Coord::new_unchecked(6, 5);
@@ -536,7 +535,7 @@ fn stack_copies_timer_serials_and_preserves_references() {
         w.arena.items[id].quantity = quantity;
         w.set_uwep(Some(id));
         w.set_uquiver(Some(id));
-        w.unpaid_items.push((id, 12));
+        w.arena.items[id].obj.unpaid = true;
         w.start_object_timer(Target::Active(id), Kind::RotCorpse, 500)
             .unwrap();
         let mut r = w.rng.clone();
@@ -614,7 +613,6 @@ fn full_save_and_cache_arrival_remap_one_clock() {
             level: w.level.clone(),
             monsters: vec![],
             items: vec![],
-            unpaid_items: vec![],
         },
     ));
     w.level

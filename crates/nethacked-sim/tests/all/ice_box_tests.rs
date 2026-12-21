@@ -123,7 +123,6 @@ fn cached_level_original_handle_ancestry_ages_once_and_survives_reload() {
             level: world.level.clone(),
             monsters: vec![],
             items,
-            unpaid_items: vec![],
         },
     ));
     let save = world.to_save_json().unwrap();

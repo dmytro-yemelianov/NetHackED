@@ -265,9 +265,15 @@ impl SimulationWorld {
     /// `doname_base`'s quote of an unpaid object, in inventory or in a
     /// container in inventory (objnam.c:1654): C `is_unpaid(obj)`, the
     /// object's own `unpaid` or that of something inside it, and
-    /// `unpaid_cost(obj, COST_CONTENTS)`.
+    /// `unpaid_cost(obj, COST_CONTENTS)`; none while `iflags.suppress_price`
+    /// is set (objnam.c:1652).
     // C: objnam.c doname_base
     pub(crate) fn unpaid_quote(&self, id: ItemId) -> Option<(bool, i64, String)> {
+        // C also tests program_state.restoring: no object is named here
+        // while a save is read
+        if self.move_ctx.suppress_price != 0 {
+            return None;
+        }
         fn count_unpaid(w: &SimulationWorld, id: ItemId) -> bool {
             let inside = w.arena.items_in_container(id);
             inside

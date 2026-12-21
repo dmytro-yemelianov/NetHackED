@@ -29,7 +29,7 @@ impl SimulationWorld {
             | A::InventoryBill => self.dispatch_shops(action, events),
             A::PickUp | A::PickUpSome { .. } | A::Drop(_) | A::DropCount { .. }
             | A::Gold(_) | A::PutInContainer { .. } | A::TakeFromContainer { .. } | A::Eat(_) | A::Pay
-            | A::PriceCheck(_) | A::Donate(_) => self.dispatch_pack(action, events),
+            => self.dispatch_pack(action, events),
             A::CallType { .. } | A::NameItem { .. } | A::CallFloor { .. }
             | A::RenameDiscovery { .. } | A::Adjust { .. } | A::Engrave { .. }
             | A::Answer(_) => self.dispatch_names(action, events),

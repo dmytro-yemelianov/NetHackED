@@ -25,9 +25,7 @@ impl SimulationWorld {
             // C eat.c doeat
             ActionAst::Eat(_) if self.check_capacity(events) => {}
             ActionAst::Eat(idx) => events.extend(self.doeat(idx)),
-            ActionAst::Pay => events.extend(self.handle_pay()),
-            ActionAst::PriceCheck(idx) => events.extend(self.handle_price_check(idx)),
-            ActionAst::Donate(amt) => events.extend(self.handle_donate(amt)),
+            ActionAst::Pay => events.extend(self.dopay()),
             other => debug_assert!(false, "{other:?} is not a pack command"),
         }
     }

@@ -17,7 +17,7 @@ pub(crate) use rooms::{cstr, on_level};
 use crate::world::SimulationWorld;
 
 /// Where the walk of `next_shkp` goes on after `shkp`: C's `shkp->nmon`.
-fn after(chain: &[ActorId], shkp: ActorId) -> &[ActorId] {
+pub(super) fn after(chain: &[ActorId], shkp: ActorId) -> &[ActorId] {
     let at = chain.iter().position(|&m| m == shkp);
     at.map_or(&[], |at| &chain[at + 1..])
 }
@@ -297,7 +297,7 @@ impl SimulationWorld {
                 count += self.count_contents(otmp, nested, quantity, everything, newdrop);
             }
             let o = &self.arena.items[otmp];
-            if everything || self.is_unpaid(otmp) || (shoppy && !o.obj.no_charge) {
+            if everything || o.obj.unpaid || (shoppy && !o.obj.no_charge) {
                 count += if quantity { i64::from(o.quantity) } else { 1 };
             }
         }

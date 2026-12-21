@@ -37,6 +37,23 @@ impl SimulationWorld {
         newhs(self.player_nutrition)
     }
 
+    /// C `u.uhs` as its number: SATIATED 0, NOT_HUNGRY 1, HUNGRY 2, WEAK 3,
+    /// FAINTING 4, FAINTED 5, STARVED 6 (hack.h).
+    // C: hack.h u.uhs
+    pub(crate) fn u_uhs(&self) -> i64 {
+        if self.moveloop.fainted {
+            return 5;
+        }
+        match self.hunger_state() {
+            HungerState::Satiated => 0,
+            HungerState::Normal => 1,
+            HungerState::Hungry => 2,
+            HungerState::Weak => 3,
+            HungerState::Fainting => 4,
+            HungerState::Starved => 6,
+        }
+    }
+
     /// C `morehungry(num)`: nutrition down by `num`, then `newuhs(TRUE)`.
     // C: eat.c morehungry
     pub(crate) fn more_hungry(&mut self, num: i32, events: &mut Vec<GameEvent>) {

@@ -76,7 +76,6 @@ fn world(rules: Ruleset) -> SimulationWorld {
     w.set_dressing(None);
     w.recompute_hero_ac();
     w.set_uwep(None);
-    w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.arena.actors[w.player_id].coord = Coord::new_unchecked(5, 5);
     w.arena.actors[w.player_id].level = 2;

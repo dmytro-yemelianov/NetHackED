@@ -10,7 +10,6 @@ use nethacked_types::DamageType;
 use super::props::res_to_mr;
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
-use crate::object_timers::ObjectTimerTarget;
 use crate::world::{say, SimulationWorld};
 
 use crate::mdeath::{NC_SHOW_MSG, NO_NC_FLAGS};
@@ -69,16 +68,6 @@ impl SimulationWorld {
             self.maybe_unhide_at(at, events);
         }
         self.obfree(obj);
-    }
-
-    // C: shk.c obfree (its part for a thing that merged with nothing)
-    pub(crate) fn obfree(&mut self, obj: ItemId) {
-        for inner in self.arena.items_in_container(obj) {
-            self.obfree(inner);
-        }
-        self.cancel_object_timers(ObjectTimerTarget::Active(obj));
-        self.arena.destroy_item(obj);
-        self.forget_rot_corpse_references(obj);
     }
 
     /// C `m_consume_obj(mon, otmp)`: `mon` consumes an object; it may heal,
@@ -311,7 +300,7 @@ impl SimulationWorld {
 
 /// C `intrinsic_possible(type, ptr)`: the corpse of `ptr` can give `prop`.
 // C: eat.c intrinsic_possible
-fn intrinsic_possible(prop: Prop, ptr: &MonsterDef) -> bool {
+pub(crate) fn intrinsic_possible(prop: Prop, ptr: &MonsterDef) -> bool {
     match prop {
         Prop::Teleport => can_teleport(ptr),
         Prop::TeleportControl => control_teleport(ptr),

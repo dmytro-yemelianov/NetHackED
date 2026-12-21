@@ -2,6 +2,7 @@
 //! module, each with what it holds, so that two lanes that add a module merge without a conflict
 //! (`.gitattributes`: `merge=union`); no prose here names the modules.
 
+mod bill; // the shop bill and its prices (B1)
 mod cast; // a monster's spells
 mod create; // a monster that comes into being
 mod damage; // the elements, erosion and afflictions of attacks
@@ -25,6 +26,7 @@ mod travel; // how monsters travel
 mod turn; // a monster's turn
 mod wizard; // the Wizard of Yendor and those who curse the hero
 
+pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
 pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};

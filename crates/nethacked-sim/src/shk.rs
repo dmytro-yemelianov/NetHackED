@@ -33,11 +33,15 @@ pub(crate) const SHOP_WALL_COST: i64 = 200;
 // C hack.h:284-303 `cost_alteration_types`, hack.h:308 `unpaid_cost_flags`.
 pub(crate) const COST_DRAIN: i32 = 1;
 pub(crate) const COST_UNCHRG: i32 = 2;
+pub(crate) const COST_UNBLSS: i32 = 3;
 pub(crate) const COST_UNCURS: i32 = 4;
 pub(crate) const COST_DECHNT: i32 = 5;
 pub(crate) const COST_DEGRD: i32 = 6;
 pub(crate) const COST_BITE: i32 = 13;
-pub(crate) const COST_CONTENTS: u8 = 1;
+/// C `unpaid_cost`'s `cost_type` (hack.h:308-310).
+pub const COST_NOCONTENTS: u8 = 0;
+pub const COST_CONTENTS: u8 = 1;
+pub const COST_SINGLEOBJ: u8 = 2;
 
 impl SimulationWorld {
     /// C `u.uz`: the hero's level.
