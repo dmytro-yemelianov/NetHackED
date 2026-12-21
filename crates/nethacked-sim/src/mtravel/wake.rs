@@ -4,6 +4,7 @@
 
 use nethacked_arena::{ActorId, MApType};
 use nethacked_data::MonsterSpeciesId as M;
+use nethacked_dungeon::room::rtype::TEMPLE;
 use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 
@@ -18,13 +19,9 @@ impl SimulationWorld {
     /// a disguise that is not a monster's drops, its meal ends; after an
     /// attack one that slept growls, and it is angry.
     // not modelled: `context.forcefight` that finds a hider (the engine keeps
-    // no forcefight flag); a priest in his temple and a shopkeeper who
-    // pursue the hero (M5c)
+    // no forcefight flag); a shopkeeper who pursues the hero (M5c)
     // C: mon.c wakeup
     pub fn wakeup(&mut self, mon: ActorId, via_attack: bool, events: &mut Vec<GameEvent>) {
-        if let Some(p) = Some(mon).filter(|m| self.arena.actors[*m].mon.epri.is_some()) {
-            self.ghod_hitsu(p, events);
-        }
         self.hot_pursuit(mon, events);
         let was_sleeping = self.arena.actors[mon].mon.msleeping;
         self.wake_msg(mon, via_attack, events);
@@ -35,10 +32,15 @@ impl SimulationWorld {
         }
         self.finish_meating(mon);
         if via_attack {
+            let was_peaceful = self.arena.actors[mon].is_peaceful;
             if was_sleeping {
                 self.growl(mon, events);
             }
             self.setmangry(mon, true, events);
+            let m = &self.arena.actors[mon];
+            if was_peaceful && m.mon.ispriest && !self.in_rooms(m.coord, TEMPLE).is_empty() {
+                self.ghod_hitsu(mon, events);
+            }
         }
     }
 

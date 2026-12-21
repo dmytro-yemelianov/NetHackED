@@ -25,7 +25,7 @@ use crate::world::{say, SimulationWorld};
 pub(crate) use choose::is_undirected_spell;
 
 /// C `BZ_M_SPELL(bztyp)` (hack.h:1486).
-const fn bz_m_spell(bztyp: i32) -> i32 {
+pub(crate) const fn bz_m_spell(bztyp: i32) -> i32 {
     -10 - bztyp
 }
 

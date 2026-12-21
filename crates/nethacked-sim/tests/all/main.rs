@@ -169,6 +169,7 @@ mod swap_tests;
 mod t19_json_tests;
 mod tame_tests;
 mod target_tests;
+mod temple_tests;
 mod theft_tests;
 mod throw_slip_tests;
 mod throw_tests;
