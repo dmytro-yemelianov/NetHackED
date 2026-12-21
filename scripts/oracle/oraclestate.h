@@ -581,7 +581,11 @@ orc_eshk(OSB *b, struct eshk *e)
     for (i = 0; i < e->billct && i < BILLSZ; i++)
         osb_f(b, "%s[%u,%d,%ld,%ld]", i ? "," : "", e->bill[i].bo_id,
               (int) e->bill[i].useup, e->bill[i].price, e->bill[i].bquan);
-    osb_put(b, "]}");
+    osb_put(b, "]");
+    /* X3: bill_p == -1000, the bill left behind (shk.c:295, :776, :5001) */
+    if (e->bill_p == (struct bill_x *) -1000)
+        osb_put(b, ",\"bill_left\":1");
+    osb_put(b, "}");
 }
 
 static void
@@ -766,6 +770,21 @@ orc_hero_text(OSB *b)
     for (i = 0; u.ushops0[i]; i++)
         osb_f(b, "%s%d", i ? "," : "", (int) u.ushops0[i]);
     osb_put(b, "]");
+    /* X3 (F197): the o_id of the hero's coins, 0 for none; (F160) the chain
+       of delayed killers after svk.killer: [id,format,name] for each */
+    {
+        struct obj *gold = gi.invent ? findgold(gi.invent) : (struct obj *) 0;
+        struct kinfo *kp;
+
+        osb_f(b, " goldoid=%u", gold ? gold->o_id : 0U);
+        osb_put(b, " dkillers=[");
+        for (kp = svk.killer.next, i = 0; kp; kp = kp->next, i++) {
+            osb_f(b, "%s[%d,%d,", i ? "," : "", kp->id, kp->format);
+            osb_str(b, kp->name);
+            osb_put(b, "]");
+        }
+        osb_put(b, "]");
+    }
     /* F2 (F171, F178): why the hero is helpless, as a text */
     osb_put(b, " multi_reason=");
     osb_str(b, gm.multi_reason ? gm.multi_reason : "");

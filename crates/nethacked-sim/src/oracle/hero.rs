@@ -17,7 +17,7 @@ type Get = fn(&SimulationWorld) -> i64;
 type Set = fn(&mut SimulationWorld, i64);
 
 /// The numbers of the `hero` line that the engine holds: (name, get, set).
-const NUMS: [(&str, Get, Set); 16] = [
+const NUMS: [(&str, Get, Set); 17] = [
     (
         "x",
         |w| w.hero_coord().x as i64,
@@ -88,6 +88,12 @@ const NUMS: [(&str, Get, Set); 16] = [
         "gold",
         |w| w.player_gold as i64,
         |w, v| w.player_gold = v as u32,
+    ),
+    // F197: the o_id of the hero's coins, 0 for none (C: the gold object in the pack)
+    (
+        "goldoid",
+        |w| w.ending.gold_oid.map_or(0, i64::from),
+        |w, v| w.ending.gold_oid = (v != 0).then_some(v as u32),
     ),
     (
         "uexp",
@@ -395,6 +401,7 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             "ty",
             "run",
             "travel",
+            "goldoid",
         ]
         .contains(field);
         if new && !want.contains_key(*field) {
