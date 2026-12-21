@@ -1,0 +1,26 @@
+; shop-pay-leave: in the general store of shop-teleport (its staging and seed) the
+; hero picks up the object at (22,4), unpaid, and reads her scroll of teleportation
+; (debug mode asks where: the cursor goes to the shop's door at (21,6)). On the door
+; with the bill unpaid, the shopkeeper reminds her (C: u_left_shop, shk.c:610):
+; "wizard!  Please pay before leaving."; 4 turns follow
+@turns
+@lua shop-teleport
+@seed 3673196322
+@want Please pay before leaving
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+key k
+key u
+key ,
+key r
+yn a
+key b
+key j
+key .
+repeat 4 keys s
+log off
+probe

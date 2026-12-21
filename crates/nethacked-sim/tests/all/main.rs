@@ -158,6 +158,7 @@ mod see_nearby_tests;
 mod selected_wand_tests;
 mod shape_tests;
 mod shared_helpers_tests;
+mod shk_keeper_tests;
 mod sight_tests;
 mod simulation_tests;
 mod skills_tests;

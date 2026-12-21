@@ -56,6 +56,15 @@ impl SimulationWorld {
         }
     }
 
+    /// [`Self::svr_room`] to write (C `svr.rooms[idx].resident = ...`).
+    pub(crate) fn svr_room_mut(&mut self, idx: usize) -> Option<&mut Room> {
+        if idx <= MAXNROFROOMS {
+            self.level.rooms.get_mut(idx)
+        } else {
+            self.mklev_globals.subrooms.get_mut(idx - MAXNROFROOMS - 1)
+        }
+    }
+
     /// C `IS_SHOP(x)` (hack.c:55): room `idx` is a shop.
     pub(crate) fn is_shop_room(&self, idx: usize) -> bool {
         self.svr_room(idx).is_some_and(|r| r.rtype >= SHOPBASE)

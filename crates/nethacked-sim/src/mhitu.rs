@@ -92,7 +92,7 @@ impl SimulationWorld {
 
     /// C `poly_gender()`: the hero's gender in her form, 2 for none.
     // C: polyself.c poly_gender
-    fn poly_gender(&self) -> i32 {
+    pub(crate) fn poly_gender(&self) -> i32 {
         if self
             .youmonst_data()
             .is_some_and(|d| is_neuter(d) || !humanoid(d))

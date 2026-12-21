@@ -4,7 +4,7 @@
 use nethacked_arena::{Egd, Epri, Eshk};
 use nethacked_data::{create_monster_record, MonsterSpeciesId};
 use nethacked_dungeon::room::{NO_ROOM, ROOMOFFSET};
-use nethacked_sim::{ActionAst, RunMode, SimulationWorld};
+use nethacked_sim::{ActionAst, GameEvent, RunMode, SimulationWorld};
 use nethacked_types::{Coord, Direction};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -108,20 +108,17 @@ fn every_square_of_a_room_knows_its_room() {
 }
 
 /// C allmain.c:808-810: `newgame` puts the hero on the up stairs, then calls
-/// `check_special_room(FALSE)`; the stairs are in no shop.
+/// `check_special_room(FALSE)`, whose `move_update` (hack.c:3631) makes the
+/// stairs' room the hero's, entered; the stairs are in no shop.
 // C: allmain.c newgame
 #[test]
 fn a_new_hero_is_in_no_shop() {
-    let mut w = world();
-    assert!(w.take_entered_stubs().contains(&"check_special_room"));
+    let w = world();
     assert_eq!(w.hero_rooms.ushops, [0; 5]);
-    assert_ne!(
-        w.level.roomno(w.hero_coord()),
-        NO_ROOM,
-        "the up stairs are in a room"
-    );
-    // not modelled: check_special_room's move_update (hack.c:3631), which
-    // makes `urooms` the room of the stairs (S1)
+    let stairs_room = w.level.roomno(w.hero_coord());
+    assert_ne!(stairs_room, NO_ROOM, "the up stairs are in a room");
+    assert_eq!(w.hero_rooms.urooms, [stairs_room, 0, 0, 0, 0]);
+    assert_eq!(w.hero_rooms.uentered, [stairs_room, 0, 0, 0, 0]);
     assert_eq!(w.hero_rooms.uinvault, 0);
     assert_eq!(w.move_ctx.run, 0);
 }
@@ -134,9 +131,21 @@ fn the_new_commands_reach_their_stubs() {
     assert!(w.take_entered_stubs().contains(&"domove"));
     let at = beside_hero(&w);
     let shk = spawn(&mut w, at);
-    w.arena.actors[shk].mon.isshk = true;
-    w.step_player_action(ActionAst::Chat(Direction::East));
-    assert!(w.take_entered_stubs().contains(&"shk_chat"));
+    let m = &mut w.arena.actors[shk];
+    (m.mon.isshk, m.is_peaceful) = (true, true);
+    let mut eshk = Eshk::neweshk(m.mon.m_id);
+    eshk.shknam = "Asidonhopo".into();
+    m.mon.eshk = Some(eshk);
+    let events = w.step_player_action(ActionAst::Chat(Direction::East));
+    // C shk.c:5586: a keeper with less than 50 zorkmids; a jackal's bark is no
+    // speech (muteshk)
+    let said = "Asidonhopo indicates that business is bad.";
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e, GameEvent::LogMessage { text } if text == said)),
+        "{events:?}"
+    );
     w.step_player_action(ActionAst::InventoryBill);
     assert!(w.take_entered_stubs().contains(&"doinvbill"));
 }

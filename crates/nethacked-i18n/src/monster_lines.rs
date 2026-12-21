@@ -20,6 +20,7 @@ mod pets; // pets
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
+mod shk; // the shopkeeper (S1)
 mod throw; // missiles, knockback and hurtling
 mod travel; // how monsters travel
 mod turn; // a monster's turn

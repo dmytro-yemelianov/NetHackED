@@ -101,7 +101,7 @@ impl SimulationWorld {
     /// builds, else a branch's, else those the other way.
     // not modelled: ladders, which the engine's levels have none of (M6)
     // C: wizard.c choose_stairs
-    pub(super) fn choose_stairs(&self, dir: bool) -> Option<Coord> {
+    pub(crate) fn choose_stairs(&self, dir: bool) -> Option<Coord> {
         let stdir = if builds_up(self.current_branch) {
             dir
         } else {

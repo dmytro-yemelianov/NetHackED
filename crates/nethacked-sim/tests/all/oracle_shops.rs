@@ -101,7 +101,7 @@ fn lines_of(block: &[String], prefix: &str) -> Vec<StateLine> {
 #[test]
 fn every_new_trace_loads() {
     let all = names();
-    assert_eq!(all.len(), 42, "{all:?}");
+    assert_eq!(all.len(), 43, "{all:?}");
     for name in &all {
         let t = oracle::load(name);
         let mut l = Loader::new(&t);
@@ -158,7 +158,7 @@ fn stop_owner(r: &oracle::TurnReport) -> Option<(&'static str, String)> {
         .map(|stub| ("the card of the stub", format!("stub {stub}: {}", d.text)))
 }
 
-/// Where each of the 42 traces stops, and which card owns the stop (the replay stops at the
+/// Where each of the 43 traces stops, and which card owns the stop (the replay stops at the
 /// first difference of any kind and does not excuse one, so a stop no card owns fails here).
 /// Wave 1 and 2 cards move the stops on as they land.
 #[test]
