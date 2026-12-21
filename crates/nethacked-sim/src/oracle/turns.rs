@@ -2,6 +2,11 @@
 //! its first block, with C's draws of each command on a tape, and compares
 //! the world, when `step_player_action` returns, with the lines C wrote
 //! before the next `cmd` (README, *Monster state lines*).
+//!
+//! The replay stops at the first difference of any kind: it does not excuse one that follows a
+//! function of another card (an X1 stub). It records the first stub the failing command entered
+//! (`TurnDiff::stub`), so the difference names the card that owns it; `replay_calls` is the
+//! replay that excuses a difference by the stub entered before it.
 
 use std::collections::BTreeSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -27,6 +32,10 @@ pub struct TurnDiff {
     pub monster: Option<u32>,
     pub kind: DiffKind,
     pub text: String,
+    /// The first stub of another card the command entered before the difference (as
+    /// `replay_calls` reads it with `take_entered_stubs_but_m5c`): the card that owns it owns
+    /// the stop. `None`: no stub was entered, so the difference is the engine's own.
+    pub stub: Option<&'static str>,
 }
 
 /// The result of [`replay_turns`].
@@ -269,13 +278,14 @@ impl Turns {
         self.touched = Touched::default();
         match found {
             None => self.report.agreed += 1,
-            Some((monster, kind, text)) => {
+            Some((monster, kind, text, stub)) => {
                 self.report.difference = Some(TurnDiff {
                     command,
                     turn,
                     monster,
                     kind,
                     text,
+                    stub,
                 });
                 return false;
             }
@@ -284,7 +294,7 @@ impl Turns {
     }
 }
 
-type Found = Option<(Option<u32>, DiffKind, String)>;
+type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
 
 /// The hero's command, after C's `m` prefix when `forced`. C reads no
 /// command while the hero is helpless (allmain.c:379-387, 532-536): the turns
@@ -314,20 +324,24 @@ fn play(
 ) -> Found {
     actual.attach_soft_tape(draws);
     actual.take_entered_stubs();
+    let m5c = actual.m5c_level();
     actual.moveloop.multi = count;
     let run = catch_unwind(AssertUnwindSafe(|| step(actual, action, forced)));
+    let stub = |w: &mut SimulationWorld| w.take_entered_stubs_but_m5c(m5c).first().map(|s| s.0);
     let events = match run {
         Ok(e) => e,
         Err(p) => {
             let d = super::compare::unwound(p);
-            return Some((None, d.kind, d.text));
+            return Some((None, d.kind, d.text, stub(actual)));
         }
     };
+    let stub = stub(actual);
     if actual.tape_left() > 0 {
         return Some((
             None,
             DiffKind::Draw,
             format!("C made {} draws Rust did not", actual.tape_left()),
+            stub,
         ));
     }
     let rust: Vec<&str> = (events.iter())
@@ -341,6 +355,7 @@ fn play(
             None,
             DiffKind::Message,
             format!("C {msgs:?}, Rust {rust:?}"),
+            stub,
         ));
     }
     let diffs = compare_state(actual, exp, touched);
@@ -349,7 +364,7 @@ fn play(
             .text
             .strip_prefix("mon ")
             .and_then(|t| t.split(' ').next());
-        (id.and_then(|i| i.parse().ok()), d.kind, d.text)
+        (id.and_then(|i| i.parse().ok()), d.kind, d.text, stub)
     })
 }
 

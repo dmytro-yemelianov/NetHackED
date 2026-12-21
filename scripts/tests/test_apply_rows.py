@@ -163,6 +163,21 @@ class Apply(unittest.TestCase):
         self.assertIn("| F3 | c | r | port | fixed (K9, abc1234) |", t)
         self.assertEqual(self.run_tool(str(rep), "--findings", str(f), "--check").returncode, 0)
 
+    def test_gate_review_ids_on_findings_and_gr14_lines(self):
+        f = self.dir / "findings.md"
+        f.write_text("| ID | Where | Problem | Kind | Status |\n|---|---|---|---|---|\n"
+                     "| F1 | a | p | port | open |\n| GR14-3 | b | q | medium | open; M5c Y1 |\n"
+                     "| GR14-4 | c | r | low | open |\n")
+        rep = self.dir / "Y9.md"
+        rep.write_text("commits:\n- abc1234 fix: x\n\nrows: none\n\nfindings: F1, GR14-3\ngr14: GR14-4\n")
+        r = self.run_tool(str(rep), "--findings", str(f))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        t = f.read_text()
+        for row in ("| F1 | a | p | port |", "| GR14-3 | b | q | medium |", "| GR14-4 | c | r | low |"):
+            self.assertIn(row + " fixed (Y9, abc1234) |", t)
+        rep.write_text("commits:\n- abc1234 fix: x\n\nrows: none\nfindings: GR14-x\n")
+        self.assertEqual(self.run_tool(str(rep), "--findings", str(f)).returncode, 1)
+
     def test_findings_none_and_unknown(self):
         f = self.dir / "findings.md"
         f.write_text("| ID | Status |\n|---|---|\n| F1 | open |\n")

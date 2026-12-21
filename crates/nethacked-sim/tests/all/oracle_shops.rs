@@ -2,13 +2,16 @@
 //!
 //! How a card replays a scene: `oracle::load(name)` reads the trace, `world_from_trace` is the
 //! world of its first block, `replay_turns` plays the hero's commands from it and compares the
-//! state lines after each (a function of another card is its X1 stub, so the replay is compared
-//! up to the stub), and `replay_calls(&t, "function", adapter)` replays the calls of one C function.
-//! See `a_shop_scene_replays_from_its_first_block`.
+//! state lines after each. `replay_turns` stops at the first difference of any kind: it does not
+//! excuse one that follows an X1 stub, it records the first stub the failing command entered
+//! (`TurnDiff::stub`). `replay_calls(&t, "function", adapter)` replays the calls of one C
+//! function and is the replay that excuses a difference by the stub entered before it.
+//! See `a_shop_scene_replays_from_its_first_block`, and
+//! `every_new_trace_replay_stops_where_a_card_owns_the_stop` for where each trace stops.
 
 use nethacked_sim::oracle::{
     self, block_of, hero_diff, hero_fields, level_diff, mon_diff, mon_fields, replay_turns,
-    sq_diff, sq_fields, Fields, Loader, MonLine, StateLine, Trace, TraceEvent,
+    sq_diff, sq_fields, DiffKind, Fields, Loader, MonLine, StateLine, Trace, TraceEvent,
 };
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Coord, DoorState, Tile};
@@ -129,6 +132,55 @@ fn every_new_trace_replays_without_a_panic() {
     for name in names() {
         let r = replay_turns(&oracle::load(&name));
         assert!(r.agreed <= r.played, "{name}");
+        let panic = r.difference.as_ref().filter(|d| d.kind == DiffKind::Panic);
+        assert!(panic.is_none(), "{name}: the engine panicked: {panic:?}");
+    }
+}
+
+/// The card that owns where a replay of `replay_turns` stops, with what it stops at: a key the
+/// table has no action for, or a difference (after a stub the stub's own, else the C function
+/// that drew; the stub the command entered is `TurnDiff::stub`). `None`: it stops at nothing the
+/// cards own.
+fn stop_owner(r: &oracle::TurnReport) -> Option<(&'static str, String)> {
+    if let Some(why) = &r.stopped {
+        let owner = match () {
+            _ if why.contains("\"^V\"") => "L1",
+            _ if ["\"G\"", "\"g\"", "\"L\""].iter().any(|k| why.contains(k)) => "R1",
+            _ => return None,
+        };
+        return Some((owner, why.clone()));
+    }
+    let d = r.difference.as_ref()?;
+    if d.kind == DiffKind::Draw && d.text.contains(" dosounds ") {
+        return Some(("C1", d.text.clone()));
+    }
+    d.stub
+        .map(|stub| ("the card of the stub", format!("stub {stub}: {}", d.text)))
+}
+
+/// Where each of the 42 traces stops, and which card owns the stop (the replay stops at the
+/// first difference of any kind and does not excuse one, so a stop no card owns fails here).
+/// Wave 1 and 2 cards move the stops on as they land.
+#[test]
+fn every_new_trace_replay_stops_where_a_card_owns_the_stop() {
+    for name in names() {
+        let r = replay_turns(&oracle::load(&name));
+        let (owner, why) = stop_owner(&r).unwrap_or_else(|| {
+            panic!(
+                "{name}: the replay stops at nothing a card owns: {}",
+                r.summary()
+            )
+        });
+        let want = match name.split('-').next().unwrap() {
+            "level" => "L1",
+            "run" => "R1",
+            _ => "C1",
+        };
+        assert_eq!(owner, want, "{name}: {why}");
+        assert_eq!(
+            r.agreed, 0,
+            "{name}: it agreed with C beyond its first command; record the new stop"
+        );
     }
 }
 
@@ -187,41 +239,66 @@ fn every_shop_type_is_a_room_of_its_own_rtype() {
     }
 }
 
+/// The world once `pred` holds after a state line of the trace, with the last `key` extension
+/// (`eshk`, `epri`, `egd`) the trace's own `mon` lines gave a monster up to there, as C wrote it.
+fn world_and_c_ext(
+    name: &str,
+    key: &str,
+    pred: impl Fn(&SimulationWorld) -> bool,
+) -> (SimulationWorld, u32, Value) {
+    let t = oracle::load(name);
+    let mut l = Loader::new(&t);
+    let mut c_ext = None;
+    for e in &t.events {
+        l.apply_event(e);
+        let TraceEvent::State { tag, text } = e else {
+            continue;
+        };
+        if tag == "mon" {
+            let line = StateLine::parse(tag, text).unwrap();
+            if let Some(v) = line.fields.get(key) {
+                c_ext = Some((line.words[0].parse().unwrap(), v.clone()));
+            }
+        }
+        if c_ext.is_some() && pred(&l.world) {
+            l.end_group();
+            let (m_id, v) = c_ext.unwrap();
+            return (l.world, m_id, v);
+        }
+    }
+    panic!("{name}: no {key} line of C, or the condition never holds");
+}
+
 #[test]
 fn a_shopkeeper_a_priestess_and_a_guard_are_written_back_as_read() {
+    let has_guard = |w: &SimulationWorld| {
+        w.fmon().iter().any(|id| {
+            let egd = &w.arena.actors[*id].mon.egd;
+            egd.as_ref().is_some_and(|e| e.fcend > 0)
+        })
+    };
     for (name, key) in [
         ("shop-sell", "eshk"),
         ("temple-cross", "epri"),
         ("vault-fred", "egd"),
     ] {
-        let w = if key == "egd" {
-            guard_world()
-        } else {
-            end_world(name)
-        };
-        let line = w.fmon().into_iter().find_map(|id| {
-            let f = mon_fields(&w, id);
-            f.contains_key(key)
-                .then_some((w.arena.actors[id].mon.m_id, f))
-        });
-        let (m_id, f) = line.unwrap_or_else(|| panic!("{name}: no {key}"));
+        // the line C wrote, not one made from the world's own fields
+        let (w, m_id, c_ext) = world_and_c_ext(name, key, |w| key != "egd" || has_guard(w));
+        let at = w
+            .fmon()
+            .into_iter()
+            .find(|id| w.arena.actors[*id].mon.m_id == m_id)
+            .unwrap_or_else(|| panic!("{name}: no monster {m_id}"));
         assert_eq!(
-            mon_diff(&w, &MonLine::from_fields(m_id, f)),
-            Vec::<String>::new()
+            mon_fields(&w, at)[key],
+            c_ext,
+            "{name}: {key} of m_id {m_id}"
         );
+        let line = MonLine::from_fields(m_id, Fields::from([(key.to_string(), c_ext)]));
+        // a line with the one key differs in all the others it lacks, not in this one
+        let diff = mon_diff(&w, &line);
+        assert!(!diff.contains(&key.to_string()), "{name}: {diff:?}");
     }
-}
-
-fn guard_world() -> SimulationWorld {
-    world_where("vault-fred", |w| {
-        w.fmon().iter().any(|id| {
-            w.arena.actors[*id]
-                .mon
-                .egd
-                .as_ref()
-                .is_some_and(|e| e.fcend > 0)
-        })
-    })
 }
 
 fn bump(v: &Value) -> Value {
