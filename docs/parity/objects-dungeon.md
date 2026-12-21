@@ -112,13 +112,13 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | Teleport control | teleport.c tele (Teleport_control) | 🟡 PARTIAL | `crates/nethacked-sim/src/props/effects/tele.rs` (question asked; the hero stays) | Choosing the position (getpos) is M6. |
 | Level teleport | teleport.c level_tele | ❌ MISSING | the trap prints a message only (movement.rs:361-367) | |
 | Teleporting monsters / no-teleport levels | teleport.c u_teleport_mon, noteleport_level | ❌ MISSING | items.rs:1089-1091 comment "not modelled" | |
-| Room-and-corridor generation | mklev.c makerooms/makecorridors/join; rect.c | 🟡 PARTIAL | generator.rs:54-121: 4-6 rooms, rooms joined in sequence by L-shaped corridors cut straight through walls, no doors, no nroom/rect algorithm | Levels look nothing like NetHack (no doors, no dead ends). |
+| Room-and-corridor generation | mklev.c makerooms/makecorridors/join; rect.c | 🟡 PARTIAL | `sim/mklev/rect.rs`; `sim/mklev/create.rs` `create_room`, `check_room`; `sim/mklev/rooms.rs` `makerooms`, `sort_rooms`; `sim/mklev/corridor.rs` `makecorridors`, `join`; `sim/mklev/make.rs` `mklev`, `makelevel`; `mklev_tests` | An ordinary level's rooms, corridors, niches and stairs are C's makelevel from its seed. open: the themed rooms of themerms.lua, the special levels and mazes (M6) |
 | Doors, secret doors, secret corridors | mklev.c dodoor/dosdoor, SCORR | ❌ MISSING | no Tile::Door/SecretDoor placement in generator.rs; no SCORR tile | Doors and secret doors are missing from the main dungeon. |
 | Vaults and vault guards, niches, closets | mklev.c makevtele/makeniche | ❌ MISSING | no code | |
 | Lit/dark rooms | mklev.c litstate_rnd | 🟡 PARTIAL | Room::is_dark (room.rs:48-72), but generator.rs never sets it | All generated rooms are lit. |
 | Fountains, sinks, thrones, graves, trees, iron bars, ladders, altars in rooms | rm.h / mklev.c mkfount/mksink/mkaltar/mkgrave | 🟡 PARTIAL | Tile enum (types lib.rs:364-405) has altar/pool/moat/lava/drawbridge only | No quaffing from fountains, no sink-kicking, no thrones. |
 | Shops (by type) | mkroom.c mkshop, shknam.c shtypes | 🟡 PARTIAL | one RoomType::Shop (room.rs:40-44); only the starting level spawns a shopkeeper and a fixed 5-item stock (world.rs:213-262); deeper "shop" rooms are empty because `sim/actions/stairs/generate.rs` `gen_dungeon` spawns no shopkeeper; no shop types | Shopping is a single fixed general store on DL1 (plus Minetown). |
-| Temples / priests | mkroom.c mktemple; priest.c | 🟡 PARTIAL | generator.rs:107-115 places an altar; priests are spawned only in Minetown and the Sanctum (stairs.rs:318, :492) | Random temples are unattended. |
+| Temples / priests | mkroom.c mktemple; priest.c | 🟡 PARTIAL | `sim/mklev/special.rs` `do_mkroom` (L3's stub); `sim/actions/stairs/generate.rs` | Ordinary levels have no altar until do_mkroom makes a temple (L3). open: random temples and their priests (L3); priests stand only in Minetown and the Sanctum |
 | Zoos, throne rooms, beehives, barracks, graveyards, morgues, leprechaun halls, cockatrice nests, anthills, swamps | mkroom.c mkzoo/mkswamp etc. | ❌ MISSING | RoomType has Normal/Shop/Temple only (room.rs:40-44) | No special-room surprises. |
 | Themed rooms | dat/themerms.lua | ❌ MISSING | no match for "themerm" | |
 | Dungeon structure (dungeon.lua, branch placement) | dungeon.c, dat/dungeon.lua | 🟡 PARTIAL | core branch.rs:6-36: Dungeons of Doom is 5 levels; Mines at DL3, Sokoban and Quest at DL4, Gehennom at DL5 (Gehennom 6 levels, stairs.rs:16) | Very short game; no randomized branch depths. |
@@ -128,17 +128,17 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | Sokoban (4 levels x 2 variants, C puzzles) | dat/soko1-1..soko4-2.lua | 🟡 PARTIAL | dungeon sokoban.rs:10: one synthetic level (4 boulders, 1 pit row) that ignores the `_floor` arg; core sokoban.rs push_boulder | No real puzzles, no Sokoban luck penalties, no bag/amulet prize choice. |
 | Oracle | dat/oracle.lua; rumors.c | ❌ MISSING | no match for "oracle" in dungeon/sim level code | No consultations or centaur fountains. |
 | Big Room (13 variants) | dat/bigrm-*.lua | ❌ MISSING | no match | |
-| Rogue level | extralev.c | 🟡 PARTIAL | generator.rs:150 generate_rogue_level just calls the normal generator and is never wired into the sim | No Rogue tribute level. |
+| Rogue level | extralev.c | ❌ MISSING | no code: `sim/mklev/make.rs` `makelevel` marks makeroguerooms and makerogueghost (M6) | No Rogue tribute level. |
 | Quest per role (home/locate/goal + fillers, 13 roles) | dat/<Role>-*.lua; quest.c | 🟡 PARTIAL | dungeon quest.rs:29-220: 3 generic levels; the role only switches lava/moat for the goal (quest.rs:190); per-role leader/nemesis/artifact config exists | Quest maps are the same for every role and have no filler levels. |
-| Fort Ludios | dat/knox.lua | ❌ MISSING | generator.rs:143 stub (empty stone with stairs) never wired | |
+| Fort Ludios | dat/knox.lua | ❌ MISSING | generator.rs:73 stub (empty stone with stairs) never wired | |
 | Medusa's level (4 variants) | dat/medusa-1..4.lua | ❌ MISSING | no level; Medusa gaze exists as a monster (sim monsters.rs:451) | No Medusa island. |
 | Castle (drawbridge, wand of wishing) | dat/castle.lua | 🟡 PARTIAL | dungeon endgame.rs:13 generator exists, used only by demo, not reachable in the sim (`grep -i castle crates/nethacked-sim/src` no match) | No Castle in play. |
 | Drawbridge (open/close by tune, destroy) | dbridge.c | 🟡 PARTIAL | core endgame.rs:11-40 model; the sim only destroys it with striking (items.rs:1054-1061); no passtune or playing | |
 | Valley of the Dead | dat/valley.lua | 🟡 PARTIAL | dungeon gehennom.rs:14 (3 chambers); the Bell of Opening is placed here (stairs.rs:400-407), unlike C where it comes from the quest nemesis | |
 | Gehennom mazes | mkmaze.c makemaze/walkfrom; hellfill.lua | 🟡 PARTIAL | dungeon gehennom.rs:71 builds 4-6 chambers with lava, not a true maze | No mazes. |
 | Demon lairs (Juiblex, Orcus, Asmodeus, Baalzebub), fake wizard towers | dat/juiblex/orcus/asmodeus/baalz/fakewiz*.lua | ❌ MISSING | no generators | |
-| Vlad's Tower | dat/tower1-3.lua | ❌ MISSING | generator.rs:136 stub, not wired; the Candelabrum spawns on the vibrating-square level (stairs.rs:440-473) | |
-| Wizard's Tower | dat/wizard1-3.lua | ❌ MISSING | generator.rs:129 stub, not wired; the Book of the Dead spawns on the VS level | |
+| Vlad's Tower | dat/tower1-3.lua | ❌ MISSING | generator.rs:66 stub, not wired; the Candelabrum spawns on the vibrating-square level (stairs.rs:440-473) | |
+| Wizard's Tower | dat/wizard1-3.lua | ❌ MISSING | generator.rs:59 stub, not wired; the Book of the Dead spawns on the VS level | |
 | Vibrating square / invocation | mkmaze.c, do.c invocation | ✅ PRESENT | Gehennom depth 5 (stairs.rs:414-480); core gehennom.rs | Ritual is playable in a compressed form. |
 | Moloch's Sanctum | dat/sanctum.lua | 🟡 PARTIAL | dungeon gehennom.rs:150; stairs.rs:261-277 (`handle_descend`, the portal) | Simplified layout. |
 | Elemental Planes (Earth, Air, Fire, Water) | dat/earth/air/fire/water.lua; mkmaze.c movebubbles | ❌ MISSING | only the `EndgamePlane` enum (types lib.rs:229-235); no generators | |
