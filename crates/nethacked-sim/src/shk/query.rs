@@ -4,6 +4,8 @@
 //! and his ESHK. An object is unpaid as the engine's ledger says (B1's bill).
 
 mod names;
+
+pub(crate) use names::without_prefix;
 mod rooms;
 mod watch;
 

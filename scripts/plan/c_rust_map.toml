@@ -444,23 +444,25 @@ clear_level_structures = { rust = "self.clear_level_structures()", seen = "crate
 make_engr_at = { rust = "self.make_engr_at(Coord::new_unchecked({0} as usize, {1} as usize), {2}, {3}, {4}, {5})", seen = "crates/nethacked-sim/src/mklev/make.rs make_engr_at" }
 mklev = { rust = "self.mklev(events)", seen = "crates/nethacked-sim/src/mklev/make.rs mklev" }
 occupied = { rust = "self.occupied(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/mklev/topology.rs occupied" }
-after_shk_move = { rust = "self.after_shk_move({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs after_shk_move" }
-block_door = { rust = "self.block_door(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper.rs block_door" }
-block_entry = { rust = "self.block_entry(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper.rs block_entry" }
-cad = { rust = "self.cad({0} != 0)", seen = "crates/nethacked-sim/src/shk/keeper.rs cad" }
+after_shk_move = { rust = "self.after_shk_move({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper/moves.rs after_shk_move" }
+block_door = { rust = "self.block_door(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper/moves.rs block_door" }
+block_entry = { rust = "self.block_entry(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper/moves.rs block_entry" }
+cad = { rust = "self.cad({0} != 0)", seen = "crates/nethacked-sim/src/shk/keeper/talk.rs cad" }
 make_angry_shk = { rust = "self.make_angry_shk({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper.rs make_angry_shk" }
 make_happy_shk = { rust = "self.make_happy_shk({0}, {1} != 0, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs make_happy_shk" }
 make_happy_shoppers = { rust = "self.make_happy_shoppers({0} != 0, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs make_happy_shoppers" }
-pick_pick = { rust = "self.pick_pick({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs pick_pick" }
-price_quote = { rust = "self.price_quote({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs price_quote" }
-remote_burglary = { rust = "self.remote_burglary(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper.rs remote_burglary" }
+pick_pick = { rust = "self.pick_pick({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper/enter.rs pick_pick" }
+price_quote = { rust = "self.price_quote({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper/talk.rs price_quote" }
+remote_burglary = { rust = "self.remote_burglary(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/shk/keeper/enter.rs remote_burglary" }
 restshk = { rust = "self.restshk({0}, {1} != 0)", seen = "crates/nethacked-sim/src/shk/keeper.rs restshk" }
 set_residency = { rust = "self.set_residency({0}, {1} != 0)", seen = "crates/nethacked-sim/src/shk/keeper.rs set_residency" }
-shk_chat = { rust = "self.shk_chat({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs shk_chat" }
-shk_move = { rust = "self.shk_move({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper.rs shk_move" }
+shk_chat = { rust = "self.shk_chat({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper/talk.rs shk_chat" }
+shk_move = { rust = "self.shk_move({0}, events)", seen = "crates/nethacked-sim/src/shk/keeper/moves.rs shk_move" }
 shkgone = { rust = "self.shkgone({0})", seen = "crates/nethacked-sim/src/shk/keeper.rs shkgone" }
 shop_object = { rust = "self.shop_object(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/shk/keeper.rs shop_object" }
 addtobill = { rust = "self.addtobill({0}, {1} != 0, {2} != 0, {3} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill/add.rs addtobill" }
+shop_object = { rust = "self.shop_object(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/shk/keeper/talk.rs shop_object" }
+addtobill = { rust = "self.addtobill({0}, {1} != 0, {2} != 0, {3} != 0, events)", seen = "crates/nethacked-sim/src/shk/bill.rs addtobill" }
 addupbill = { rust = "self.addupbill({0})", seen = "crates/nethacked-sim/src/shk/bill.rs addupbill" }
 bill_dummy_object = { rust = "self.bill_dummy_object({0}, events)", seen = "crates/nethacked-sim/src/shk/bill/useup.rs bill_dummy_object" }
 billable = { rust = "self.billable({0}, {1}, {2}, {3} != 0)", seen = "crates/nethacked-sim/src/shk/bill/add.rs billable" }

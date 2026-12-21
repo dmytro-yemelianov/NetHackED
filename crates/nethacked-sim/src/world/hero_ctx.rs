@@ -24,6 +24,10 @@ pub struct HeroRooms {
     pub ushops_entered: [u8; 5],
     /// `u.ushops_left`: the shops left this turn.
     pub ushops_left: [u8; 5],
+    /// `empty_shops`, `u_entered_shop`'s static (shk.c:753): the shops she was in when she
+    /// last found one deserted, which she is not told of again. A static: not saved.
+    #[serde(skip)]
+    pub empty_shops: [u8; 5],
     /// `u.uinvault`: the moves spent in a vault.
     pub uinvault: i32,
     /// `u.tx`, `u.ty`: the destination of travel.

@@ -101,7 +101,7 @@ fn lines_of(block: &[String], prefix: &str) -> Vec<StateLine> {
 #[test]
 fn every_new_trace_loads() {
     let all = names();
-    assert_eq!(all.len(), 43, "{all:?}"); // and R1's run-fork
+    assert_eq!(all.len(), 44, "{all:?}"); // and R1's run-fork, S1's shop-pay-leave
     for name in &all {
         let t = oracle::load(name);
         let mut l = Loader::new(&t);

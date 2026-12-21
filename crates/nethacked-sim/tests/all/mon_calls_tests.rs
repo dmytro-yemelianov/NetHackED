@@ -3,8 +3,11 @@
 //! currency, a hallucinated "someone", a minion's faith and the level a
 //! kill gives.
 
-use nethacked_arena::{ActorId, ActorSex, DLevel, Egd, Emin, Epri, ItemLocation};
+use nethacked_arena::{ActorId, ActorSex, DLevel, Egd, Emin, Epri, Eshk, ItemLocation, MCoord};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
+use nethacked_dungeon::room::rtype::SHOPBASE;
+use nethacked_dungeon::room::ROOMOFFSET;
+use nethacked_dungeon::{Rect, Room, RoomType};
 use nethacked_sim::attributes::Attr;
 use nethacked_sim::mdeath::XKILL_GIVEMSG;
 use nethacked_sim::{ActionAst, EndHow, Killer, SimulationWorld};
@@ -184,19 +187,35 @@ fn a_kill_that_reaches_the_next_level_raises_it() {
     assert_eq!(w.arena.actors[pid].level, 2);
 }
 
+/// A keeper of the level of `w` whose post is at `post` (C `shkinit`).
+fn keeper_of(w: &mut SimulationWorld, mon: ActorId, post: (i16, i16)) {
+    let uz = DLevel {
+        dnum: w.current_branch as i16,
+        dlevel: w.depth as i16,
+    };
+    let m = &mut w.arena.actors[mon];
+    (m.mon.isshk, m.is_peaceful) = (true, true);
+    let mut eshk = Eshk::neweshk(m.mon.m_id);
+    (eshk.shoplevel, eshk.shoproom) = (uz, ROOMOFFSET as i8);
+    eshk.shk = MCoord {
+        x: post.0,
+        y: post.1,
+    };
+    m.mon.eshk = Some(eshk);
+}
+
 /// C monmove.c:1806-1812: `m_move` gives a shopkeeper, a guard and a priest
-/// their own movers, after the covetous block, and no other monster. A
-/// priest out of his temple (`pri_move` -1) steps as the others do; the
-/// priest in his temple mills around his altar (temple_tests).
+/// their own movers, after the covetous block, and no other monster. The
+/// shopkeeper's is S1's `shk_move`: away from his shop he heads for his post
+/// (shk.c:1859, `gx = eshkp->shk.x`), east, where the jackal heads for the
+/// hero, west. A priest out of his temple (`pri_move` -1) steps as the others
+/// do; the priest in his temple mills around his altar (temple_tests).
 // C: monmove.c m_move
 #[test]
 fn only_a_shopkeeper_guard_or_priest_takes_its_own_step() {
     let (mut w, jackal) = one_monster(M::JACKAL, 26, 10);
-    w.take_entered_stubs();
     let _ = w.m_move(jackal, false, &mut Vec::new());
-    let entered = w.take_entered_stubs();
-    assert!(!entered.contains(&"shk_move"), "{entered:?}");
-    assert_ne!(w.arena.actors[jackal].coord.x, 0);
+    assert_eq!(w.arena.actors[jackal].coord, walk::at(25, 10));
     for n in 0..3 {
         let (mut w, mon) = one_monster(M::JACKAL, 26, 10);
         let gdlevel = DLevel {
@@ -205,7 +224,11 @@ fn only_a_shopkeeper_guard_or_priest_takes_its_own_step() {
         };
         let m = &mut w.arena.actors[mon].mon;
         (m.isshk, m.isgd, m.ispriest) = (n == 0, n == 1, n == 2);
+        if n == 0 {
+            keeper_of(&mut w, mon, (30, 10));
+        }
         // a guard whose work is done (vault.c gd_move)
+        let m = &mut w.arena.actors[mon].mon;
         let egd = *Egd::newegd(m.m_id);
         m.egd = (n == 1).then(|| {
             Box::new(Egd {
@@ -214,26 +237,34 @@ fn only_a_shopkeeper_guard_or_priest_takes_its_own_step() {
                 ..egd
             })
         });
-        w.take_entered_stubs();
         let _ = w.m_move(mon, false, &mut Vec::new());
-        let entered = w.take_entered_stubs();
-        assert_eq!(entered.contains(&"shk_move"), n == 0, "{entered:?}");
+        if n == 0 {
+            assert_eq!(w.arena.actors[mon].coord, walk::at(27, 10));
+        }
         // gd_move parks him at <0,0> and lets him go
         let parked = w.arena.actors[mon].coord.x == 0;
         assert_eq!(parked && !w.arena.actors[mon].mon.isgd, n == 1, "{n}");
     }
 }
 
-/// C mon.c:2784: `m_detach` calls `shkgone` for a shopkeeper only.
+/// C mon.c:2784: `m_detach` calls `shkgone` for a shopkeeper only, which
+/// takes him from his shop's room (shk.c:405, `resident = 0`).
 // C: mon.c m_detach
 #[test]
 fn only_a_dead_shopkeeper_is_gone_from_its_shop() {
     for isshk in [false, true] {
         let (mut w, mon) = one_monster(M::JACKAL, 21, 10);
+        let shop = Room {
+            rtype: SHOPBASE,
+            ..Room::new(Rect::new(18, 8, 6, 5), RoomType::Normal)
+        };
+        w.level.set_rooms(vec![shop]);
+        keeper_of(&mut w, mon, (21, 10));
         w.arena.actors[mon].mon.isshk = isshk;
-        w.take_entered_stubs();
+        w.level.rooms[0].resident = Some(mon);
         w.xkilled(mon, XKILL_GIVEMSG, &mut Vec::new());
-        assert_eq!(w.take_entered_stubs().contains(&"shkgone"), isshk);
+        let resident = w.level.rooms[0].resident;
+        assert_eq!(resident, (!isshk).then_some(mon));
     }
 }
 

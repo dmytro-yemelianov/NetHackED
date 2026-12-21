@@ -22,6 +22,7 @@ mod pets; // pets
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
+mod shk; // the shopkeeper (S1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
 mod travel; // how monsters travel

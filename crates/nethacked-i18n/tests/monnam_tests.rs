@@ -3,7 +3,7 @@
 
 use nethacked_i18n::monnam::{
     self, mon_nam, mon_nam_too, monverbself, x_monnam, Article, Keeper, MonsterView, Sex,
-    AUGMENT_IT, SUPPRESS_INVISIBLE, SUPPRESS_MAPPEARANCE, SUPPRESS_NAME,
+    AUGMENT_IT, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_MAPPEARANCE, SUPPRESS_NAME,
 };
 use nethacked_i18n::Messages;
 use nethacked_types::Locale::{self, En, Uk};
@@ -46,6 +46,16 @@ fn a_shopkeeper_goes_by_his_name() {
     view.name = "blue dragon".into();
     view.keeper = keeper(false);
     assert_eq!(mon_nam(&view, En), "Asidonhopo the blue dragon");
+    // a hallucinating hero does not see a shopkeeper (do_name.c:861, 919), unless she
+    // asks for his true name or the game is over (do_name.c:846-847)
+    view.hallucinating = true;
+    assert!(!mon_nam(&view, En).contains("Asidonhopo"));
+    let true_name = ask(&view, None, SUPPRESS_HALLUCINATION, En);
+    assert_eq!(true_name, "Asidonhopo the blue dragon");
+    view.game_over = true;
+    assert_eq!(mon_nam(&view, En), "Asidonhopo the blue dragon");
+    view.hallucinating = false;
+    view.game_over = false;
     // one who poses as a monster is that monster
     view.disguise = Some("jackal".into());
     assert_eq!(mon_nam(&view, En), "the jackal");

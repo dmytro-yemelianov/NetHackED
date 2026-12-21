@@ -12,13 +12,6 @@ use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `muteshk(shkp)` (shk.c:58): helpless, or a shopkeeper who makes
-    /// an animal's noise.
-    // C: shk.c muteshk
-    pub(crate) fn muteshk(&self, shkp: ActorId) -> bool {
-        self.mon_helpless(shkp) || self.mdat(shkp).is_some_and(|d| d.msound.is_animal_noise())
-    }
-
     /// The shopkeeper of the hero's shop who charges for a use of the
     /// unpaid `otmp` (C `check_unpaid_usage`'s first tests).
     // C: shk.c check_unpaid_usage

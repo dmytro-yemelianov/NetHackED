@@ -21,7 +21,7 @@ impl SimulationWorld {
     /// is tame now, or caught and ate its food; a monster that is not tamed
     /// is still made peaceful and stops fleeing.
     // not modelled: the full moon at night, when a dog refuses food (the
-    // engine has no clock); make_happy_shk (M5c); the quest leader (M7)
+    // engine has no clock); the quest leader (M7)
     // C: dog.c tamedog
     pub fn tamedog(
         &mut self,
@@ -30,7 +30,6 @@ impl SimulationWorld {
         givemsg: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        self.make_happy_shk(mon, false, events);
         let mut obj = item;
         let mut blessed_scroll = false;
         if let Some(o) = obj.filter(|o| {
@@ -64,7 +63,7 @@ impl SimulationWorld {
             self.set_mtame(mon, tame);
             return false; // didn't just get tamed
         }
-        if self.refuses_to_be_tamed(mon, obj) {
+        if self.refuses_to_be_tamed(mon, obj, events) {
             return false;
         }
         self.becomes_pet(mon, obj, givemsg, events)
@@ -157,11 +156,18 @@ impl SimulationWorld {
     /// helpless, the guards, priests and minions, those that covet, humans,
     /// demons for a hero who is none, and one that does not eat what it got.
     // C: dog.c tamedog
-    fn refuses_to_be_tamed(&mut self, mon: ActorId, obj: Option<ItemId>) -> bool {
-        let m = &self.arena.actors[mon];
-        if m.mon.isshk {
-            return true; // not modelled: make_happy_shk (M5c)
+    fn refuses_to_be_tamed(
+        &mut self,
+        mon: ActorId,
+        obj: Option<ItemId>,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        // pacify angry shopkeeper but don't tame him/her/it/them
+        if self.arena.actors[mon].mon.isshk {
+            self.make_happy_shk(mon, false, events);
+            return true;
         }
+        let m = &self.arena.actors[mon];
         let Some(ptr) = self.mdat(mon) else {
             return true;
         };

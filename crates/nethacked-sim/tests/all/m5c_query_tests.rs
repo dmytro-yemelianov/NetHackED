@@ -61,6 +61,8 @@ fn scene() -> SimulationWorld {
         },
     );
     w.level.flags.has_shop = true;
+    // the hero's rooms of the level made before (C goto_level's check_special_room(TRUE))
+    w.move_update(true);
     w
 }
 
