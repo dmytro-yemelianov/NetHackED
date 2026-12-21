@@ -249,6 +249,10 @@ Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-s
 "gs.stairs" = { rust = "self.level.stairs", place = true, seen = "crates/nethacked-dungeon/src/level.rs stairs" }
 "rooms[]" = { rust = "self.level.rooms[{0} as usize]", type = "struct mkroom", place = true, args = ["int"], seen = "crates/nethacked-dungeon/src/level.rs rooms" }
 "levl[][].roomno" = { rust = "self.level.roomno(Coord::new_unchecked({0} as usize, {1} as usize))", args = ["int", "int"], seen = "crates/nethacked-dungeon/src/level.rs roomno" }
+# From the `map:` lines of report Y1
+"u.uswallow" = { rust = "self.plight.uswallow", seen = "crates/nethacked-sim/src/sight/plight.rs uswallow" }
+TRAVP_TRAVEL = { rust = "TRAVP_TRAVEL", seen = "crates/nethacked-sim/src/actions/movement.rs TRAVP_TRAVEL" }
+TRAVP_GUESS = { rust = "TRAVP_GUESS", seen = "crates/nethacked-sim/src/actions/movement.rs TRAVP_GUESS" }
 
 [call]
 # M4 object state (X1)
