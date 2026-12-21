@@ -166,11 +166,14 @@ const DIRS: [Direction; 8] = [
 // M5b S9: seed 2 moves with the passive freeze's multi_reason (uhitm.c:104
 // dynamic_multi_reason): a frozen hero is unresponsive to a thief (steal.c:133,
 // :517); `unresponsive` blind to "frozen" restores the old value.
+// M5c C1: all four move with dosounds (sounds.c:202): a level with a vault or another
+// special room, as L2 makes them, draws `rn2(200)` each turn. M5c R1: seeds 1 and 3 move with the `rnd(5)` of
+// maybe_smudge_engr (hack.c) too. Without the two, the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    11_013_434_937_691_229_851,
-    18_111_837_406_428_271_632,
-    7_118_348_585_236_817_521,
-    16_962_000_661_332_602_407,
+    4_089_048_922_040_442_159,
+    14_812_710_273_214_129_983,
+    16_439_076_495_311_955_918,
+    1_987_722_198_907_609_225,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -181,16 +184,19 @@ const EXPECTED_RUNS: [u64; 4] = [
 // the old handle_fire alone restores all nine.
 // M5b L1: logs 6 and 7 move with known_hitum's `rn2(25)` flight (uhitm.c:625);
 // taking the draw out restores the old values.
+// M5c C1: all nine move with dosounds (sounds.c:202): a level with a vault or another
+// special room, as L2 makes them, draws `rn2(200)` each turn. M5c R1: and all nine with test_move's silent refusal
+// at a wall (hack.c, no `mention_walls`). Without the two, the old values pass.
 const EXPECTED_LOGS: [u64; 9] = [
-    15_842_926_820_643_961_269,
-    10_437_081_676_141_100_083,
-    9_651_511_203_766_987_229,
-    7_590_716_053_919_642_567,
-    12_949_981_118_305_471_350,
-    1_411_961_956_063_889_446,
-    17_875_560_004_571_897_798,
-    15_366_419_889_112_007_203,
-    12_571_211_069_758_594_177,
+    6_949_733_912_882_546_361,
+    12_681_911_091_685_058_499,
+    15_027_049_148_754_948_940,
+    194_548_395_889_475_252,
+    10_936_754_969_295_784_520,
+    7_073_351_527_316_790_387,
+    182_344_045_381_555_393,
+    4_141_126_934_872_398_677,
+    12_623_966_742_141_825_162,
 ];
 
 #[test]
@@ -307,10 +313,12 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // scales, unicorn horn, worm tooth, a golem's remains, a pudding's glob)
 // and its oname and stackobj; taking out the draw and the drops restores
 // the old values.
+// M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
+// special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    6_665_668_195_647_795_027,
-    6_469_472_129_008_413_843,
-    7_097_890_762_129_654_172,
+    9_857_303_414_448_806_137,
+    15_475_871_288_399_579_317,
+    8_247_767_272_373_260_653,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
