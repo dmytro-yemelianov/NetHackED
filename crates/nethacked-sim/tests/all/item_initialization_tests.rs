@@ -7,7 +7,8 @@ fn ordinary_rooms_initialize_objects_and_save_replays_same_rng() {
     let mut sampled_buc = 0;
     let mut sampled_stacks = 0;
     let mut sampled_spe = 0;
-    for seed in 0..48 {
+    // enough of C's levels to hold an enchanted weapon, armor or ring
+    for seed in 0..72 {
         let mut world = SimulationWorld::new_with_seed(seed);
         let save = world.to_save_json().unwrap();
         let mut loaded =

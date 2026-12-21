@@ -79,7 +79,7 @@ fn test_movement_into_wall_logs_bump() {
 fn test_door_open_close_kick_lifecycle() {
     // no pet: it would stand in the doorway of this seed
     let mut sim = SimulationWorld::new_with_character(
-        1,
+        2,
         nethacked_data::CharacterConfig {
             pettype: nethacked_data::PetType::None,
             ..Default::default()
@@ -133,7 +133,7 @@ fn test_door_open_close_kick_lifecycle() {
 
 #[test]
 fn test_melee_attack_action() {
-    let mut sim = SimulationWorld::new_with_seed(0);
+    let mut sim = SimulationWorld::new_with_seed(1);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let mon_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
 
