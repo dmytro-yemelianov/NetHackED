@@ -39,7 +39,8 @@ impl SimulationWorld {
     /// missile through a xorn hero (M7); the rubber hose, bag of tricks and
     /// sacks of `harmless_missile` (M6).
     // not modelled: `poly_when_stoned`, whose `polymon` saves a hero from
-    // the egg and the corpse (M7)
+    // the egg and the corpse (M7); the stone missile that does not hurt
+    // a hero in xorn form, named by `thesimpleoname` (M7)
     // C: dothrow.c toss_up
     pub(crate) fn toss_up(
         &mut self,

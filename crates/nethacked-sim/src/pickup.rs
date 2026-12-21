@@ -401,9 +401,9 @@ impl SimulationWorld {
         self.addinv(obj, events)
     }
 
-    /// C `obj_extract_self(obj)`: `obj` is nowhere (`OBJ_FREE`); a corpse out
+    /// `obj` leaves its list and is nowhere (`OBJ_FREE`); a corpse out
     /// of an ice box ages again.
-    // C: mkobj.c obj_extract_self; pickup.c removed_from_icebox
+    // C: pickup.c removed_from_icebox
     fn extract_self(&mut self, obj: ItemId) {
         let frozen = self.corpse_freeze_snapshot(obj);
         self.arena.items[obj].location = ItemLocation::Limbo;

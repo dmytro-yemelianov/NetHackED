@@ -262,6 +262,8 @@ ubirthday = { rust = "self.seed", seen = "crates/nethacked-sim/src/world.rs seed
 # From the `map:` lines of report T1V1
 moves = { rust = "self.scheduler.turn", seen = "crates/nethacked-sim/src/priest/enter.rs intemple" }
 "u.uundetected" = { rust = "self.plight.uundetected", seen = "crates/nethacked-sim/src/vault/arrive.rs guard_stays" }
+# From the `map:` lines of report Y3
+priestname = { rust = "priestname", seen = "crates/nethacked-i18n/src/monnam/priest.rs priestname" }
 
 [call]
 # M4 object state (X1)
@@ -607,6 +609,10 @@ domonnoise = { rust = "self.domonnoise({0}, events)", seen = "crates/nethacked-s
 responsive_mon_at = { rust = "self.responsive_mon_at({0}, {1})", seen = "crates/nethacked-sim/src/sounds/chat.rs responsive_mon_at" }
 u_have_novel = { rust = "self.u_have_novel()", seen = "crates/nethacked-sim/src/sounds/chat.rs u_have_novel" }
 mon_in_room = { rust = "self.mon_in_room({0}, {1})", seen = "crates/nethacked-sim/src/sounds/rooms.rs mon_in_room" }
+# From the `map:` lines of report Y3
+doclose = { rust = "self.handle_close_door({0})", seen = "crates/nethacked-sim/src/actions/doors.rs handle_close_door" }
+xy_set_wall_state = { rust = "self.xy_set_wall_state({0}, {1})", seen = "crates/nethacked-sim/src/vault/wall.rs xy_set_wall_state" }
+pick_obj = { rust = "self.pick_obj({0}, events)", seen = "crates/nethacked-sim/src/pickup.rs pick_obj" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
