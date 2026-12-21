@@ -4,9 +4,20 @@
 //! the port with the draws C made in it, and compares its lines and the
 //! guard's record (`egd`) with C's.
 
+#[path = "support/gear.rs"]
+mod gear;
+#[allow(dead_code)] // gear's pack_hero reaches them
+#[path = "support/one_hero.rs"]
+mod one_hero;
+#[allow(dead_code)]
+#[path = "support/pack_hero.rs"]
+mod pack_hero;
+
 use nethacked_arena::ActorId;
+use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_sim::oracle::{mon_fields, Draw, Loader, StateLine, TraceEvent};
-use nethacked_sim::{SimulationWorld, Tile};
+use nethacked_sim::{Buc, SimulationWorld, Tile};
 use nethacked_types::Coord;
 use serde_json::Value;
 
@@ -277,4 +288,120 @@ fn a_hero_who_dies_in_the_vault_leaves_her_gold_to_it() {
     );
     assert_eq!(floor(&w), was + 5);
     assert_eq!(w.arena.actors[ask.guard].hp, 0, "the guard goes");
+}
+
+/// C vault.c:175-189 `grddead` through mon.c:3273 `mongone`: a guard who
+/// goes while his corridor stands takes it with him, and the hero who
+/// sees a square of it go is told, as C's `clear_fcorr` says: the turn of
+/// vault-fred where she leaves his corridor, with the draws of its
+/// `mongone`.
+// C: vault.c grddead
+#[test]
+fn a_guard_who_goes_takes_his_corridor_and_says_so() {
+    let (mut l, events) = before("vault-fred", "You see here 118", 11);
+    let grd = guard(&l.world);
+    let groups = groups(&events);
+    for (i, g) in groups.iter().take(10).enumerate() {
+        walk(&mut l, grd, g, i);
+    }
+    let g = &groups[10];
+    hero_to(&mut l, g);
+    let w = &mut l.world;
+    w.move_update(false);
+    assert!(
+        w.arena.actors[grd].mon.isgd,
+        "parked, his corridor standing"
+    );
+    w.attach_tape(draws_at(g, &["obj_resists"]));
+    let mut ev = Vec::new();
+    w.mongone(grd, &mut ev);
+    assert_eq!(said(&ev), ["The corridor disappears."]);
+    assert_eq!(w.tape_left(), 0);
+    assert!(!w.arena.actors[grd].mon.isgd, "for dmonsfree");
+    assert_eq!(
+        *w.level.get_tile(Coord::new(21, 3).unwrap()),
+        Tile::Wall { horizontal: false }
+    );
+    for x in 22..=29 {
+        assert_eq!(
+            *w.level.get_tile(Coord::new(x, 3).unwrap()),
+            Tile::Stone,
+            "{x}"
+        );
+    }
+}
+
+/// C mon.c:3106-3110 `mondead`: a dead guard's corridor is taken away
+/// after life-saving and before `m_detach`. An amulet that saves him
+/// leaves him a guard with his corridor; without one, `grddead` parks
+/// him at <0,0> to clear the square he stood on, and the corridor goes.
+// C: mon.c mondead
+#[test]
+fn a_dead_guard_takes_his_corridor_after_life_saving() {
+    for saved in [true, false] {
+        let (mut l, events) = before("vault-fred", "You see here 118", 1);
+        let grd = guard(&l.world);
+        walk(&mut l, grd, &groups(&events)[0], 0);
+        let w = &mut l.world;
+        let (door, corr) = (Coord::new(21, 3).unwrap(), Coord::new(22, 3).unwrap());
+        assert_eq!(w.arena.actors[grd].coord, corr, "the guard on his corridor");
+        if saved {
+            let amulet = K::AMULET_OF_LIFE_SAVING;
+            gear::give_worn(w, grd, amulet, Buc::Uncursed, 0, WornMask::W_AMUL);
+        }
+        let egd = w.arena.actors[grd].mon.egd.clone();
+        let tiles = (
+            w.level.get_tile(door).clone(),
+            w.level.get_tile(corr).clone(),
+        );
+        w.mondead(grd, &mut Vec::new());
+        let rec = &w.arena.actors[grd];
+        if saved {
+            assert!(rec.hp > 0 && rec.mon.isgd, "still a guard");
+            assert_eq!(rec.coord, corr);
+            assert_eq!(rec.mon.egd, egd, "his record");
+            assert_eq!(
+                (w.level.get_tile(door), w.level.get_tile(corr)),
+                (&tiles.0, &tiles.1)
+            );
+        } else {
+            assert!(rec.hp == 0 && !rec.mon.isgd, "disposed of");
+            assert_eq!(rec.coord.x, 0, "parked by grddead");
+            assert_eq!(*w.level.get_tile(door), Tile::Wall { horizontal: false });
+            assert_eq!(*w.level.get_tile(corr), Tile::Stone);
+        }
+    }
+}
+
+/// C teleport.c:454, :553-565 `teleds`: the guard of the vault she is in
+/// is found before she moves; if she lands out of the vault, with gold
+/// and not next to him, `uleftvault` sets him loose (vault.c:263-271);
+/// `u.urooms` is the vault's again for `spoteffects`. Landing in the
+/// vault leaves him peaceful (vault-stay, after her answer).
+// C: teleport.c teleds
+#[test]
+fn a_hero_who_teleports_out_of_the_vault_sets_its_guard_loose() {
+    for out in [true, false] {
+        let (l, _) = before_cmd("vault-stay", 31, 1);
+        let mut w = l.world;
+        w.move_update(false);
+        let grd = guard(&w);
+        let gat = w.arena.actors[grd].coord;
+        let urooms = w.hero_rooms.urooms;
+        assert!(w.vault_occupied(&urooms[..1]) != 0 && w.player_gold > 0);
+        let far = |c: Coord| c.x.abs_diff(gat.x) > 1 || c.y.abs_diff(gat.y) > 1;
+        let outside = |w: &SimulationWorld, c: Coord| {
+            *w.level.get_tile(c) == Tile::Room && w.in_rooms(c, VAULT).is_empty() && far(c)
+        };
+        let to = if out {
+            let all = (1..80).flat_map(|x| (1..20).map(move |y| Coord::new(x, y).unwrap()));
+            all.into_iter().find(|&c| outside(&w, c)).expect("a room")
+        } else {
+            Coord::new(20, 4).unwrap()
+        };
+        w.teleds(to, &mut Vec::new());
+        assert_eq!(w.hero_coord(), to);
+        assert_eq!(w.arena.actors[grd].is_peaceful, !out, "out: {out}");
+        assert_eq!(w.hero_rooms.urooms, urooms, "put back for spoteffects");
+    }
 }

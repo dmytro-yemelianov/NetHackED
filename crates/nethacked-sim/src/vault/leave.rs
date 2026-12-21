@@ -19,7 +19,7 @@ impl SimulationWorld {
     /// C `gd_mv_monaway(grd, nx, ny)`: a monster on the guard's next square
     /// is sent away.
     // not modelled: RLOC_ERR, an impossible() when it finds no place (the
-    // interface)
+    // interface, M8)
     // C: vault.c gd_mv_monaway
     pub(super) fn gd_mv_monaway(&mut self, grd: ActorId, n: Coord, events: &mut Vec<GameEvent>) {
         let Some(mtmp) = self.m_at(n).filter(|&m| m != grd) else {
@@ -34,7 +34,7 @@ impl SimulationWorld {
 
     /// C `gd_pick_corridor_gold(grd, goldx, goldy)`: the guard picks up the
     /// gold in his corridor, stepping to it (and back) if the hero sees it.
-    // not modelled: newsym of the squares (display)
+    // not modelled: newsym of the squares (display, M8)
     // C: vault.c gd_pick_corridor_gold
     pub(super) fn gd_pick_corridor_gold(
         &mut self,

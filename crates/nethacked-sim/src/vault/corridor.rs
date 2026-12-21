@@ -101,7 +101,7 @@ impl SimulationWorld {
             }
         }
         self.level.remove_engraving(fc);
-        // not modelled: map_location, bypassing vision (display)
+        // not modelled: map_location, bypassing vision (display, M8)
         self.recalc_block_point(fc);
         self.vision.full_recalc = true;
         saw
@@ -110,7 +110,7 @@ impl SimulationWorld {
     /// C `blackout(x, y)`: the stone around a square of a removed corridor
     /// is dark again.
     // not modelled: waslit and unset_seenv, the squares seen from it
-    // (display)
+    // (display, M8)
     // C: vault.c blackout
     pub(super) fn blackout(&mut self, c: Coord) {
         let around = (c.x as i32 - 1..=c.x as i32 + 1)
@@ -157,9 +157,9 @@ impl SimulationWorld {
                 let typ = self.vault_wall_typ(vlt, c).unwrap_or(typ::HWALL);
                 self.level.set_tile(c, tile_of(typ, 0));
                 // not modelled: wall_info and xy_set_wall_state, the wall's
-                // mode (display)
+                // mode (display, M8)
                 self.level.remove_engraving(c);
-                // not modelled: newsym of the square as if in sight (display)
+                // not modelled: newsym of the square as if in sight (display, M8)
                 self.block_point(c);
                 fixed = true;
             }
@@ -277,7 +277,7 @@ impl SimulationWorld {
     /// vault's squares.
     // C: vault.c move_gold
     pub(super) fn move_gold(&mut self, gold: ItemId, vroom: usize, events: &mut Vec<GameEvent>) {
-        // not modelled: newsym of the squares (display)
+        // not modelled: newsym of the squares (display, M8)
         let Some(r) = self.room_box(vroom) else {
             return;
         };

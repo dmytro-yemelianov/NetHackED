@@ -120,7 +120,7 @@ impl SimulationWorld {
     }
 
     /// `gd_move`: the guard's door at `at` is the vault's wall again.
-    // not modelled: newsym of the square (display)
+    // not modelled: newsym of the square (display, M8)
     // C: vault.c gd_move
     fn gd_door_back(&mut self, grd: ActorId, at: Coord) {
         let Some(f) = self.egd(grd).and_then(|e| e.fakecorr.first().copied()) else {
@@ -398,7 +398,7 @@ impl SimulationWorld {
 
     /// `gd_move`'s `newpos`: the guard steps to `n`, picks up the gold of a
     /// square he opened, and his corridor behind the hero goes.
-    // not modelled: newsym of his square (display)
+    // not modelled: newsym of his square (display, M8)
     // C: vault.c gd_move
     fn gd_newpos(
         &mut self,

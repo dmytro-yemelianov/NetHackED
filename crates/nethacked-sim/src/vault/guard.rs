@@ -88,23 +88,17 @@ impl SimulationWorld {
     }
 
     /// C `grddead(grd)`: the guard dies or goes; his corridor goes with
-    /// him, at once if it can. True when the guard can be disposed of.
-    // not modelled: the lines of clear_fcorr ("The corridor disappears."),
-    // which X1's signature, with no events, gives no caller (F1)
+    /// him, at once if it can. True when the guard can be disposed of; else
+    /// he is kept, dead, at <0,0> until his corridor has gone.
     // C: vault.c grddead
-    pub fn grddead(&mut self, grd: ActorId) -> bool {
-        // C mondead and mongone (mon.c:3109, :3273) ask it of a guard only
-        if !self.arena.actors[grd].mon.isgd {
-            return true;
-        }
-        let mut lines = Vec::new();
-        let mut dispose = self.clear_fcorr(grd, true, &mut lines);
+    pub fn grddead(&mut self, grd: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let mut dispose = self.clear_fcorr(grd, true, events);
         if !dispose {
             // destroy guard's gold; drop any other inventory
-            self.relobj(grd, 0, false, &mut lines);
+            self.relobj(grd, 0, false, events);
             self.arena.actors[grd].hp = 0;
             self.parkguard(grd);
-            dispose = self.clear_fcorr(grd, true, &mut lines);
+            dispose = self.clear_fcorr(grd, true, events);
         }
         if dispose {
             self.arena.actors[grd].mon.isgd = false; // for dmonsfree()
@@ -125,6 +119,9 @@ impl SimulationWorld {
 
     /// C `vault_summon_gd()`: a whistle in a vault with no guard calls one
     /// next turn.
+    // not modelled: its caller, use_whistle of a cursed tin whistle
+    // (apply.c:490), which the engine does not apply: the whistles of the
+    // objects-dungeon row "Horns, whistles, flutes, harps, drums" (M7)
     // C: vault.c vault_summon_gd
     pub fn vault_summon_gd(&mut self) {
         if self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0 && self.findgd().is_none() {

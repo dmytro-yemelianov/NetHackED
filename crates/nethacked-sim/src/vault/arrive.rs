@@ -227,7 +227,7 @@ impl SimulationWorld {
             let name = pmname(Pm::GUARD, mgender(&self.arena.actors[guard]));
             let guards = makeplural(name);
             say(events, &Messages::vault_guard_enters(&guards, self.locale));
-            // not modelled: newsym of his square (display)
+            // not modelled: newsym of his square (display, M8)
         } else {
             say(
                 events,
@@ -327,7 +327,7 @@ impl SimulationWorld {
     /// with `buf`: a liar's alignment, Croesus, and the guard's demands;
     /// then his door and the first square of his corridor.
     // not modelled: the four more questions of an empty answer (the
-    // interface)
+    // interface, M8)
     // C: vault.c invault
     pub fn guard_answer(&mut self, ask: &GuardAsk, buf: &str, events: &mut Vec<GameEvent>) {
         let guard = ask.guard;
