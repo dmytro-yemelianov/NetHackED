@@ -320,7 +320,7 @@ impl SimulationWorld {
 
     /// C `rob_shop(shkp)`: the hero leaves with the bill unpaid: her credit covers it,
     /// or she stole it and the keeper pursues. True for a robbery.
-    // not modelled: the livelog line of the theft (M8)
+    // not modelled: the livelog line of the theft, with the keeper's shkname (M8)
     // C: shk.c rob_shop
     fn rob_shop(&mut self, shkp: ActorId, events: &mut Vec<GameEvent>) -> bool {
         self.rouse_shk(shkp, true, events);

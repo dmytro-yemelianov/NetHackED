@@ -8,17 +8,14 @@
 //! "disguised as", "in bat form", text, M8) and the bones file's "of"
 //! (`has_ebones`, M8).
 
-use nethacked_arena::{ActorRecord, ActorSex};
+use nethacked_arena::ActorRecord;
 use nethacked_core::peace::A_NONE;
 use nethacked_data::mondata::type_is_pname;
 use nethacked_data::{get_pantheon_for_role, MonsterDef, MonsterSpeciesId as M};
-use nethacked_i18n::grammar::just_an;
-use nethacked_i18n::monnam::Article;
-use nethacked_types::{Alignment, BranchId};
+use nethacked_i18n::monnam::{m_monnam, Holy};
+use nethacked_types::{Alignment, BranchId, Locale};
 
 use crate::end::Killer;
-use crate::monnam::mon_pmname;
-use crate::priest::bogon_is_pname;
 use crate::props::effects::dist2;
 use crate::world::SimulationWorld;
 
@@ -58,10 +55,7 @@ impl SimulationWorld {
         } else if priest {
             // m_monnam suppresses "the" plus "invisible", and it overrides
             // the effect of Hallucination on priestname
-            let mut seen = mon.clone();
-            seen.mon.minvis = false;
-            let name = self.priestname(&seen, Article::None, true, false);
-            buf.push_str(name.strip_prefix("the ").unwrap_or(&name));
+            buf.push_str(&m_monnam(&self.view_of_record(mon), Locale::En));
         } else {
             buf.push_str(&def.map_or_else(|| mon.name.clone(), |d| d.name.clone()));
             given.inspect(|n| buf.push_str(&format!(" called {n}")));
@@ -73,61 +67,28 @@ impl SimulationWorld {
         }
     }
 
-    /// C `priestname(mon, article, reveal_high_priest, pname)`: "the priest
-    /// of Tyr", "a high priestess of Moloch", "an invisible renegade Angel
-    /// of Crom". `do_hallu` is C's `Hallucination`, which `x_monnam` blocks
-    /// for the true name; `mon.mon.minvis`, which it may clear, its `minvis`.
+    /// What `priestname` reads of `mon`, a priest or a minion; `None` for any
+    /// other monster.
     // C: priest.c priestname
-    pub(crate) fn priestname(
-        &self,
-        mon: &ActorRecord,
-        article: Article,
-        reveal_high_priest: bool,
-        do_hallu: bool,
-    ) -> String {
-        let def = self.ruleset.monster_for_actor(mon);
-        let id = def.and_then(|d| d.id);
-        let (aligned_priest, high_priest) =
-            (id == Some(M::ALIGNED_CLERIC), id == Some(M::HIGH_CLERIC));
-        // not modelled: rndmonnam, the random name of a hallucination and its
-        // code (M8)
-        let (mut what, whatcode) = (mon_pmname(def, mon), '\0');
+    pub(crate) fn holy_of(&self, mon: &ActorRecord) -> Option<Holy> {
         if !mon.mon.ispriest && !mon.mon.isminion {
-            return what; // should never happen... caller must be confused
+            return None;
         }
-        if mon.mon.ispriest || aligned_priest || high_priest {
-            let female = mon.sex == Some(ActorSex::Female);
-            what = (if do_hallu {
-                "poohbah"
-            } else if female {
-                "priestess"
-            } else {
-                "priest"
-            })
-            .into();
-        }
-        let mut pname = String::new();
-        if article != Article::None && (!do_hallu || !bogon_is_pname(whatcode)) {
-            pname = priest_article(article, high_priest, &what).into();
-        }
-        // pname[] contains "" or {"a ","an ","the "}
-        invisible_renegade(&mut pname, mon);
-        if mon.mon.ispriest || aligned_priest {
-            if high_priest {
-                pname.push_str(if do_hallu { "grand " } else { "high " });
-            }
-        } else if mon.tameness > 0 && what.eq_ignore_ascii_case("Angel") {
-            pname.push_str("guardian ");
-        }
-        pname.push_str(&what);
+        let id = self.ruleset.monster_for_actor(mon).and_then(|d| d.id);
+        let high_priest = id == Some(M::HIGH_CLERIC);
         // same as distant_monnam(), more or less...
         let astral = self.current_branch == BranchId::AstralPlane;
         let next2u = dist2(mon.coord, self.hero_coord()) <= 2; // C m_next2u
         let gameover = self.game_end().is_some();
-        if do_hallu || !high_priest || reveal_high_priest || !astral || next2u || gameover {
-            pname.push_str(&format!(" of {}", self.priest_gname(mon)));
-        }
-        pname
+        let emin = mon.mon.emin.as_ref().filter(|_| mon.mon.isminion);
+        Some(Holy {
+            ispriest: mon.mon.ispriest,
+            aligned_priest: id == Some(M::ALIGNED_CLERIC),
+            high_priest,
+            renegade: emin.is_some_and(|e| e.renegade),
+            god: self.priest_gname(mon),
+            concealed: high_priest && astral && !next2u && !gameover,
+        })
     }
 
     /// C `halu_gname(mon_aligntyp(mon))` of `priestname`: the god of the
@@ -158,39 +119,5 @@ impl SimulationWorld {
             Alignment::Chaotic => p.chaotic.name,
             Alignment::Unaligned => "Moloch".into(),
         }
-    }
-}
-
-/// C `priestname`'s "invisible " and "renegade " after the article in
-/// `pname`, which they may change.
-// C: priest.c priestname
-fn invisible_renegade(pname: &mut String, mon: &ActorRecord) {
-    if mon.mon.minvis {
-        if pname == "a " {
-            *pname = "an ".into(); // avoid "a invisible priest"
-        }
-        pname.push_str("invisible ");
-    }
-    if mon.mon.isminion && mon.mon.emin.as_ref().is_some_and(|e| e.renegade) {
-        if pname == "an " && !mon.mon.minvis {
-            *pname = "a ".into(); // avoid "an renegade Angel"
-        }
-        pname.push_str("renegade ");
-    }
-}
-
-/// The article of C `priestname`: "the " for `ARTICLE_THE` and `ARTICLE_YOUR`
-/// and a high priest's `ARTICLE_A`, "an " before "Angel", else `just_an`.
-// C: priest.c priestname
-fn priest_article(article: Article, high_priest: bool, what: &str) -> &'static str {
-    if article == Article::The || article == Article::Your || (article == Article::A && high_priest)
-    {
-        "the "
-    } else if what == "Angel" {
-        // bypass just_an(); it would yield "" due to treating capital A as
-        // indicating a personal name
-        "an "
-    } else {
-        just_an(what)
     }
 }

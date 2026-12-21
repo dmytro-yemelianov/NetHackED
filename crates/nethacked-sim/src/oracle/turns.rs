@@ -11,8 +11,9 @@
 use std::collections::BTreeSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use nethacked_core::{ActionAst, RunMode};
-use nethacked_types::{Coord, Direction};
+use nethacked_core::ActionAst;
+use nethacked_i18n::{Locale, Messages};
+use nethacked_types::DoorState;
 
 use super::calls::{DiffKind, Touched};
 use super::compare::compare_state;
@@ -20,6 +21,9 @@ use super::loader::Loader;
 use super::{Draw, Trace, TraceEvent};
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
+
+mod keys;
+use keys::{group_action, is_answer, is_prefix, is_setup, travel_action, travel_picking, Command};
 
 /// The first difference of a replay.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -75,171 +79,6 @@ impl TurnReport {
     }
 }
 
-/// The step of the hero's key in C's direction letters.
-fn direction(key: &str) -> Option<(Direction, (i64, i64))> {
-    Some(match key {
-        "h" => (Direction::West, (-1, 0)),
-        "j" => (Direction::South, (0, 1)),
-        "k" => (Direction::North, (0, -1)),
-        "l" => (Direction::East, (1, 0)),
-        "y" => (Direction::NorthWest, (-1, -1)),
-        "u" => (Direction::NorthEast, (1, -1)),
-        "b" => (Direction::SouthWest, (-1, 1)),
-        "n" => (Direction::SouthEast, (1, 1)),
-        _ => return None,
-    })
-}
-
-/// The prefix keys: `m` (move without fighting), `F` (fight), `G` and `g` (run and rush) and
-/// the digits of a count.
-fn is_prefix(key: &str) -> bool {
-    ["m", "F", "G", "g"].contains(&key) || key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
-}
-
-/// The commands of the driver, not of the hero: the world takes the lines.
-fn is_setup(cmd: &str) -> bool {
-    ["mkmon ", "monset ", "hungry "]
-        .iter()
-        .any(|p| cmd.starts_with(p))
-}
-
-fn is_answer(cmd: &str) -> bool {
-    ["yn ", "pick ", "line ", "ext "]
-        .iter()
-        .any(|p| cmd.starts_with(p))
-}
-
-/// The recorded keys of one command as the engine's action; the count (digits) is returned too.
-fn action_of(
-    keys: &[&str],
-    answers: &[&str],
-    world: &SimulationWorld,
-) -> Result<(ActionAst, u32), String> {
-    let hero = world.hero_coord();
-    let count: String = keys
-        .iter()
-        .take_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
-        .copied()
-        .collect();
-    let rest: Vec<&str> = keys
-        .iter()
-        .copied()
-        .skip_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
-        .collect();
-    let count = count.parse().unwrap_or(0);
-    let (prefix, rest) = match rest.split_first() {
-        Some((&p, r)) if ["F", "m", "G", "g"].contains(&p) => (p, r),
-        _ => ("", &rest[..]),
-    };
-    let Some(&key) = rest.last() else {
-        return Err("no key".into());
-    };
-    if let Some((dir, (dx, dy))) = direction(key) {
-        let at = Coord::new_unchecked((hero.x as i64 + dx) as usize, (hero.y as i64 + dy) as usize);
-        let action = match prefix {
-            "F" => ActionAst::MeleeAttack(at),
-            "G" => ActionAst::Run(dir, RunMode::Run),
-            "g" => ActionAst::Run(dir, RunMode::Rush),
-            _ => ActionAst::Move(dir),
-        };
-        return Ok((action, count));
-    }
-    // C `do_run_<dir>`: the shifted way
-    if let Some((dir, _)) = direction(&key.to_lowercase()).filter(|_| key != key.to_lowercase()) {
-        return Ok((ActionAst::Run(dir, RunMode::Shift), count));
-    }
-    let action = match key {
-        "s" => ActionAst::Search,
-        "." => ActionAst::Wait,
-        ">" => ActionAst::Descend,
-        "<" => ActionAst::Ascend,
-        "," => ActionAst::PickUp,
-        "E" | "w" | "t" | "a" | "q" => item_action(key, answers, world)?,
-        other => return Err(format!("key {other:?} has no action in replay_turns")),
-    };
-    Ok((action, count))
-}
-
-/// The keys that pick the cursor's square (C `getpos`: `.`, `,`, `;`, `:`).
-const PICK_KEYS: [&str; 4] = ["key .", "key ,", "key ;", "key :"];
-
-/// A group of `_` (travel) whose cursor has not picked its square yet: the keys that move the
-/// cursor are the command's.
-fn travel_picking(group: &[String]) -> bool {
-    group.first().is_some_and(|g| g == "key _")
-        && !group[1..].iter().any(|g| PICK_KEYS.contains(&g.as_str()))
-}
-
-/// The action of a group of `_`: travel to the square C's cursor picked, the hero's `u.tx`,
-/// `u.ty` after it (the cursor's keys are the frontend's).
-fn travel_action(group: &[String], exp: &SimulationWorld) -> Option<ActionAst> {
-    if group.first().is_none_or(|g| g != "key _") {
-        return None;
-    }
-    let (tx, ty) = (exp.hero_rooms.tx, exp.hero_rooms.ty);
-    Some(ActionAst::Travel(Coord::new_unchecked(
-        tx.max(0) as usize,
-        ty.max(0) as usize,
-    )))
-}
-
-/// The action of a group of recorded lines: its keys and the answers C was given.
-fn group_action(group: &[String], world: &SimulationWorld) -> Result<(ActionAst, u32), String> {
-    let keys: Vec<&str> = (group.iter())
-        .filter_map(|g| g.strip_prefix("key "))
-        .collect();
-    let answers: Vec<&str> = (group.iter())
-        .filter(|g| is_answer(g))
-        .map(String::as_str)
-        .collect();
-    action_of(&keys, &answers, world)
-}
-
-/// The item commands (`E`, `w`, `t`, `a`, `q`) with the answers C was given.
-// C: engrave.c doengrave; wield.c dowield; dothrow.c dothrow; apply.c doapply; potion.c dodrink
-fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
-    let letter = |a: Option<&&str>| {
-        a.and_then(|a| a.strip_prefix("yn "))
-            .and_then(|l| l.chars().next())
-    };
-    let item = |l: Option<char>| {
-        let l = l.ok_or("the item has no letter")?;
-        (world.invent().iter())
-            .position(|id| world.inv_letter(*id) == l)
-            .ok_or(format!("no item {l:?}"))
-    };
-    Ok(match key {
-        "w" if letter(answers.first()) == Some('-') => ActionAst::WieldHands,
-        "w" => ActionAst::Wield(item(letter(answers.first()))?),
-        "a" => ActionAst::Apply(item(letter(answers.first()))?),
-        "q" => ActionAst::Quaff(item(letter(answers.first()))?),
-        "t" => ActionAst::Throw {
-            item: item(letter(answers.first()))?,
-            count: None,
-            shotlimit: None,
-            dir: answers
-                .get(1)
-                .and_then(|a| a.strip_prefix("yn "))
-                .and_then(direction)
-                .map(|d| d.0),
-        },
-        "E" if letter(answers.first()) == Some('-') => {
-            let text = (answers.iter())
-                .find_map(|a| a.strip_prefix("line "))
-                .ok_or("no text")?;
-            ActionAst::Engrave {
-                text: text.to_string(),
-                medium: nethacked_core::EngravingMedium::Dust(1),
-            }
-        }
-        other => {
-            return Err(format!(
-                "key {other:?} with these answers has no action in replay_turns"
-            ))
-        }
-    })
-}
-
 struct Turns {
     exp: Loader,
     actual: Option<SimulationWorld>,
@@ -278,7 +117,7 @@ impl Turns {
             self.touched = Touched::default();
             return true;
         }
-        let travel = travel_action(&group, &self.exp.world).map(|a| (a, 0));
+        let travel = travel_action(&group, &self.exp.world).map(|a| (Command::Act(a), 0));
         let travels = travel.is_some();
         let (action, count) = match travel.map_or_else(|| group_action(&group, actual), Ok) {
             Ok(a) => a,
@@ -294,6 +133,7 @@ impl Turns {
             std::mem::take(&mut self.draws),
             std::mem::take(&mut self.msgs),
         );
+        actual.replay.answers = typed_lines(&group).into();
         let found = play(
             actual,
             action,
@@ -322,28 +162,48 @@ impl Turns {
     }
 }
 
+/// The lines typed at C's `getlin` in the group.
+fn typed_lines(group: &[String]) -> Vec<String> {
+    let lines = group.iter().filter_map(|g| g.strip_prefix("line "));
+    lines.map(str::to_string).collect()
+}
+
 type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
 
 /// The hero's command, after C's `m` prefix when `forced`. C reads no
 /// command while the hero is helpless (allmain.c:379-387, 532-536): the turns
 /// she cannot act are the command's she lost them in.
-fn step(actual: &mut SimulationWorld, action: ActionAst, forced: bool) -> Vec<GameEvent> {
-    let mut events = if forced {
+fn step(actual: &mut SimulationWorld, command: Command, forced: bool) -> Vec<GameEvent> {
+    let mut events = Vec::new();
+    let Command::Act(action) = command else {
+        actual.look_here(0, false, &mut events); // C: invent.c dolook
+        return events;
+    };
+    events.extend(if forced {
         actual.step_menu_requested(action)
     } else {
         actual.step_player_action(action)
-    };
+    });
     while actual.hero_helpless() && actual.hero_in_play() {
         events.extend(actual.step_player_action(ActionAst::Wait));
     }
     events
 }
 
+/// C's line without what its debug mode adds to it (the kit runs in debug mode, the
+/// engine has none): priest.c:649's " (base %ld)" in the priest's request.
+fn without_debug(msg: &str) -> String {
+    match msg.split_once(" (base ") {
+        Some((line, _)) if msg.ends_with(").") => format!("{line}."),
+        _ => msg.to_string(),
+    }
+}
+
 /// Plays one action on `actual` (after C's `m` prefix when `forced`) and
 /// compares it with the expected world.
 fn play(
     actual: &mut SimulationWorld,
-    action: ActionAst,
+    action: Command,
     (count, forced): (u32, bool),
     draws: Vec<Draw>,
     msgs: &[String],
@@ -372,13 +232,9 @@ fn play(
             stub,
         ));
     }
-    let rust: Vec<&str> = (events.iter())
-        .filter_map(|e| match e {
-            GameEvent::LogMessage { text } => Some(text.as_str()),
-            _ => None,
-        })
-        .collect();
-    if rust != msgs.iter().map(String::as_str).collect::<Vec<_>>() {
+    let loc = actual.locale;
+    let rust: Vec<&str> = events.iter().filter_map(|e| line_of(e, loc)).collect();
+    if rust != msgs.iter().map(|m| without_debug(m)).collect::<Vec<_>>() {
         return Some((
             None,
             DiffKind::Message,
@@ -402,8 +258,9 @@ fn play(
 ///
 /// The world follows C's lines for the driver's own commands (`mkmon`,
 /// `monset`, `hungry`). The table of keys has the moves, `F`, `m`, `G` and `g` with a
-/// direction, the shifted directions, `_` with its cursor's keys, `s`, `.`, `<`, `>` and `,`;
-/// another key stops the replay (`stopped`).
+/// direction, the shifted directions, `_` with its cursor's keys, `s`, `.`, `<`, `>`, `,`,
+/// `:`, `#` with `chat`, `c`, `p`, `D` with the coins alone and the item commands of
+/// `item_action`; another key stops the replay (`stopped`).
 ///
 /// # Panics
 ///
@@ -457,4 +314,17 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
     }
     s.report.skipped = s.exp.skipped.clone();
     s.report
+}
+
+/// The line of the screen an event is: the frontends word a door's own event.
+fn line_of(event: &GameEvent, locale: Locale) -> Option<&str> {
+    match event {
+        GameEvent::LogMessage { text } => Some(text),
+        GameEvent::DoorToggled { new_state, .. } => match new_state {
+            DoorState::Open => Some(Messages::door_opens(locale)),
+            DoorState::Closed => Some(Messages::door_closes(locale)),
+            _ => None,
+        },
+        _ => None,
+    }
 }

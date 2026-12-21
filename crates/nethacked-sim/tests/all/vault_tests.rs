@@ -64,25 +64,14 @@ fn c_guard(events: &[TraceEvent]) -> Option<StateLine> {
         .find(|l| l.words.first().map(String::as_str) == Some("65"))
 }
 
-/// `egd` with the `flags` of a wall's square of the fake corridor cleared:
-/// C keeps its `wall_info` mode bits there (display), the engine none.
-fn masked(egd: &Value) -> Value {
-    let mut egd = egd.clone();
-    let walls = egd["fakecorr"].as_array_mut().into_iter().flatten();
-    for f in walls.filter(|f| (1..=12).contains(&f[2].as_i64().unwrap_or(0))) {
-        f[3] = Value::from(0);
-    }
-    egd
-}
-
 /// C's `egd` after `events` (the engine's `before` when C wrote none), and
 /// the engine's now.
 fn egds(w: &SimulationWorld, events: &[TraceEvent], before: &Value) -> (Value, Value) {
     let c = c_guard(events).and_then(|l| l.fields.get("egd").cloned());
     let grd = guard(w);
     (
-        masked(&c.unwrap_or_else(|| before.clone())),
-        masked(&mon_fields(w, grd)["egd"]),
+        c.unwrap_or_else(|| before.clone()),
+        mon_fields(w, grd)["egd"].clone(),
     )
 }
 

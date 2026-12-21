@@ -38,7 +38,7 @@ impl SimulationWorld {
     /// Before each move of a run (C's loop with `multi > 0`): a monster, a door, a trap or
     /// the end of a corridor in sight stops her; in a corridor she turns with it (the run
     /// modes 1, 3 and 8). `u` is C's `u.dx`, `u.dy` and `u.last_str_turn`.
-    // not modelled: the lines of the option `mention_walls`, off ("%s blocks your path.",
+    // not modelled: the lines of the option `mention_walls`, off (a_monnam's "%s blocks your path.",
     // "You stop in front of the door.", "The corridor widens here.") (M8)
     // C: hack.c lookaround
     pub fn lookaround(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {

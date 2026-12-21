@@ -42,7 +42,8 @@ fn keeper_of(mon: &ActorRecord, usual: bool) -> Option<Keeper> {
 
 /// What C's naming functions read of `mon` itself, without the world around
 /// it; `spotted` is C's `canspotmon`, `sees` C's `!Blind && !Hallucination`,
-/// without which no saddle is told (do_name.c:943).
+/// without which no saddle is told (do_name.c:943). A priest or a minion is
+/// one by `SimulationWorld::holy_of`, which knows the gods.
 // C: part of `x_monnam` (do_name.c)
 pub(crate) fn view_of(
     ruleset: &Ruleset,
@@ -80,7 +81,7 @@ pub(crate) fn view_of(
         steed: false,
         engulfer: false,
         game_over: false,
-        priest: mon.mon.ispriest || mon.mon.isminion,
+        holy: None,
         player_monster,
         proper_name: is(mondata::type_is_pname),
         unique,
@@ -132,6 +133,7 @@ impl SimulationWorld {
         view.engulfer = self.plight.uswallow && self.is_stuck_to(mon);
         view.game_over = self.game_end().is_some();
         view.hallucinating = self.hallucination();
+        view.holy = self.holy_of(mon);
         let astral = self.current_branch == nethacked_types::BranchId::AstralPlane;
         if astral {
             // In_endgame: a player monster goes by its role
@@ -148,7 +150,7 @@ impl SimulationWorld {
     /// and `x_monnam`'s branch of priests and minions, "the priest of Odin".
     // C: do_name.c mon_nam
     pub(crate) fn mon_nam(&self, mon: &ActorRecord) -> String {
-        self.priest_monnam(mon, false)
+        nethacked_i18n::monnam::mon_nam(&self.view_of_record(mon), self.locale)
     }
 
     /// C `minimal_monnam(mon, ckloc)`: "tame kitten <5,7>", for a debugging

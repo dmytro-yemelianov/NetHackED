@@ -9,9 +9,13 @@ use crate::{capitalize_first, tn, Messages};
 
 pub mod look;
 mod naming;
+mod priest;
 mod pronoun;
+mod states;
 
+pub use priest::{priestname, Holy};
 pub use pronoun::{gender, mon_nam_too, monverbself, pronoun_gender, Sex};
+use states::with_state_uk;
 
 /// C `ARTICLE_*` (hack.h:1010).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,8 +76,8 @@ pub struct MonsterView {
     pub engulfer: bool,
     /// The game is over: every monster has its name.
     pub game_over: bool,
-    /// C `ispriest` or `isminion`.
-    pub priest: bool,
+    /// What its name is made of if C's `ispriest` or `isminion`.
+    pub holy: Option<Holy>,
     /// C `is_mplayer`.
     pub player_monster: bool,
     /// C `type_is_pname`: the species' name is a proper one (Medusa).
@@ -154,16 +158,19 @@ pub fn x_monnam(
     // sees no given name either (M8)
     let disguise = view.disguise.as_deref();
     let disguise = disguise.filter(|_| !without(SUPPRESS_MAPPEARANCE));
-    // not modelled: priestname, "the priest of Crom", "the guardian Angel of
-    // Crom" (M5c): the type's name, which no given one replaces
-    let priest = view.priest && disguise.is_none();
-    let nameless = priest || (without(SUPPRESS_NAME) && !view.proper_name);
+    let invisible = view.invisible && !without(SUPPRESS_INVISIBLE);
+    if let Some(holy) = view.holy.as_ref().filter(|_| disguise.is_none()) {
+        // EXACT_NAME will force "of <deity>" on the Astral Plane
+        let exact = suppress & EXACT_NAME == EXACT_NAME;
+        return priestname(view, holy, article, exact, (hallu, invisible), locale);
+    }
+    let nameless = without(SUPPRESS_NAME) && !view.proper_name;
     let parts = Parts {
         view,
         article,
         adjective,
-        invisible: view.invisible && !without(SUPPRESS_INVISIBLE),
-        saddled: view.saddled && !without(SUPPRESS_SADDLE) && !priest,
+        invisible,
+        saddled: view.saddled && !without(SUPPRESS_SADDLE),
         pm_name: disguise.unwrap_or(&view.name),
         given: view.given_name.as_deref().filter(|_| !nameless),
         called,
@@ -312,30 +319,6 @@ fn split_title(name: &str) -> Option<(&str, &str)> {
     let the = " the ";
     let at = name.to_ascii_lowercase().find(the)?;
     Some(name.split_at(at + the.len()))
-}
-
-/// An adjective C gives `x_monnam`, with a Ukrainian `name`: "бідолаха" before
-/// it, the rest behind it in brackets.
-fn with_state_uk(name: &str, adjective: &str) -> String {
-    let state = match adjective {
-        "poor" => return format!("бідолаха {name}"),
-        "angry" => "сердите",
-        "beautiful" => "прекрасне",
-        "big" => "велике",
-        "bite-covered" => "покусане",
-        "blind" | "blinded" => "засліплене",
-        "falling" => "що падає",
-        "hurtling" => "що летить",
-        "immobile" => "нерухоме",
-        "invisible" => "невидиме",
-        "peaceful" => "мирне",
-        "plain" => "непоказне",
-        "saddled" => "осідлане",
-        "seemingly dead" => "на вигляд мертве",
-        "sleeping" => "спить",
-        other => other,
-    };
-    format!("{name} ({state})")
 }
 
 /// The saddle is left out beside a given name.

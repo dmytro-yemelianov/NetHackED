@@ -486,7 +486,7 @@ fn some_monsters_keep_their_names() {
     assert_eq!(refusal(Pm::JUIBLEX, "jubilex"), jubilex);
     let ghost = "The ghost will not accept the name Boo.";
     assert_eq!(refusal(Pm::GHOST, "Boo"), ghost);
-    let priest = "The priestess will not accept the name Eve.";
+    let priest = "The priestess of Odin will not accept the name Eve.";
     assert_eq!(refusal(Pm::ALIGNED_CLERIC, "Eve"), priest);
 }
 

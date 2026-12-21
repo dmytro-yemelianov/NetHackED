@@ -549,7 +549,10 @@ fn a_rider_breaks_a_boulder_for_free() {
         .collect();
     assert_eq!(
         lines,
-        ["The priest mutters a prayer.", "The boulder falls apart."]
+        [
+            "The priest of Odin mutters a prayer.",
+            "The boulder falls apart."
+        ]
     );
 }
 

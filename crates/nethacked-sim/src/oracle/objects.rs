@@ -162,7 +162,7 @@ const NUMS: [Num; 8] = [
 ];
 
 /// The kind of C's `otyp`.
-fn kind_of(otyp: i64) -> K {
+pub(super) fn kind_of(otyp: i64) -> K {
     let idx = u16::try_from(otyp).ok().and_then(ObjIdx::from_c_otyp);
     let kind = idx.and_then(ObjIdx::kind);
     kind.unwrap_or_else(|| panic!("otyp {otyp} is not an item kind of the engine"))

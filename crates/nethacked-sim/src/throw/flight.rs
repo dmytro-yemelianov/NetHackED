@@ -64,10 +64,8 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
-    /// the hero is inside. Not modelled: a steed's potion (M7), levitation's
-    /// `hurtle` (M6), iron bars and webs on the path (M6), shade_miss (M7),
-    /// `flooreffects` (M6), a shopkeeper's catch and shop costs (M5c),
-    /// `container_impact_dmg` and light sources (M7).
+    /// the hero is inside. Not modelled: a steed's potion, shade_miss, light sources
+    /// (M7), levitation's `hurtle`, iron bars, webs, `flooreffects` (M6).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -77,7 +75,6 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        self.check_shop_obj(obj, self.hero_coord(), false, events);
         let Some(wobj) = self.weapon_obj(obj) else {
             return;
         };
@@ -346,7 +343,7 @@ impl SimulationWorld {
         None
     }
 
-    /// The end of `throwit`: a returning missile's catch, breaking, then the floor.
+    /// The end of `throwit`: a returning missile's catch, breaking, the floor.
     fn missile_lands(
         &mut self,
         obj: ItemId,
@@ -371,10 +368,8 @@ impl SimulationWorld {
                 return;
             }
             let name = self.obj_name_observe(obj);
-            say(
-                events,
-                &Messages::missile_returns(name.obj(), name.whose(), false, self.locale),
-            );
+            let line = Messages::missile_returns(name.obj(), name.whose(), false, self.locale);
+            say(events, &line);
             if self.plight.uswallow {
                 self.swallowit(obj, shot, events);
                 return;
@@ -398,6 +393,10 @@ impl SimulationWorld {
         }
         shot.thrown = None;
         self.place_object(obj, at);
+        // not modelled: container_impact_dmg, impact_disturbs_zombies (M7)
+        if self.hero_rooms.ushops[0] != 0 || self.is_unpaid(obj) {
+            self.check_shop_obj(obj, at, false, events);
+        }
         self.stackobj(obj, events);
     }
 

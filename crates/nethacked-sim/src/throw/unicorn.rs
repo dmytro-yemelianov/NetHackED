@@ -60,7 +60,6 @@ impl SimulationWorld {
     /// unicorn leaves. Returns whether it took `obj`.
     // C: dothrow.c gem_accept
     fn gem_accept(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
-        self.check_shop_obj(obj, self.hero_coord(), false, events);
         self.arena.actors[mon].is_peaceful = true;
         // not modelled: mon->mavenge (M7)
         let who = self.mon_nam(&self.arena.actors[mon]);
@@ -97,7 +96,10 @@ impl SimulationWorld {
         };
         let taken = gift != GemGift::Junk;
         if taken {
-            // not modelled: check_shop_obj, a gift of a shop's goods (M5c)
+            if self.hero_rooms.ushops[0] != 0 || self.is_unpaid(obj) {
+                let at = self.arena.actors[mon].coord;
+                self.check_shop_obj(obj, at, true, events);
+            }
             self.mpickobj(mon, obj, events);
         }
         if !self.blind() {

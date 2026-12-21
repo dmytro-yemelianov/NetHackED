@@ -192,6 +192,7 @@ mod wizard_tests;
 mod worm_tests;
 mod worn_property_tests;
 mod worn_tests;
+mod y3_shop_pickup_tests;
 
 /// A file of this folder that no `mod` line names is not built: its tests never run.
 /// A `mod` line in a comment, or with a `cfg` that is false, or a file whose top carries

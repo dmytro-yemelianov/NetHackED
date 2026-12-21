@@ -2,6 +2,7 @@
 mod geography;
 mod legacy;
 mod refs;
+mod session;
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
 pub use geography::*;
 use legacy::LegacyObjects;
@@ -11,17 +12,9 @@ use nethacked_data::{
     ruleset::{MonsterDef, Ruleset},
     ItemKindId, WandDir,
 };
-use nethacked_types::{BranchId, Coord, Direction, Locale, Tile};
-
-pub struct Session<'a> {
-    pub ruleset: &'a Ruleset,
-    pub locale: Locale,
-    pub branch: BranchId,
-    pub depth: usize,
-    pub level_difficulty: i32,    // C `level_difficulty()` of the level
-    pub hero_blind: bool,         // C `Blind` as the command starts
-    pub unspotted: &'a [ActorId], // C `!canspotmon(mtmp)` as it starts
-}
+use nethacked_types::{Coord, Direction, Tile};
+pub(crate) use session::zap_session;
+pub use session::Session;
 
 pub struct SelectedObject {
     pub class: nethacked_types::ItemClass,

@@ -424,8 +424,8 @@ impl SimulationWorld {
     /// `invault`: the guard's door, an empty doorway in the wall at `door`,
     /// is the first square of his corridor; a doorway the hero dug is a
     /// wall again first.
-    // not modelled: wall_info and xy_set_wall_state, a wall's mode (display);
-    // spot_stop_timers(MELT_ICE_AWAY), a wall or doorway holding no ice (M7)
+    // not modelled: spot_stop_timers(MELT_ICE_AWAY), a wall or doorway
+    // holding no ice (M7)
     // C: vault.c invault
     fn guard_fake_door(&mut self, guard: ActorId, door: Coord, goal: Coord) {
         let mut typ = typ::typ_of(self.level.get_tile(door)).0;
@@ -439,7 +439,12 @@ impl SimulationWorld {
             }
             self.level.set_tile(door, tile_of(typ, 0)); // wall; will be changed to door below
         }
-        let flags = typ::typ_of(self.level.get_tile(door)).1;
+        // C's levl[x][y].flags: a wall's mode, which the engine's map lacks
+        let flags = if is_wall(typ) {
+            self.xy_set_wall_state(door, typ)
+        } else {
+            typ::typ_of(self.level.get_tile(door)).1
+        };
         // guard's entry point where confrontation with hero takes place
         self.level.set_tile(
             door,

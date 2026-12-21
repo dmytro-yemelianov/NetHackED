@@ -87,6 +87,11 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     w.extinct.clear();
     w.arena.artifact_history.clear();
     w.level = nethacked_dungeon::level::DungeonLevel::new_solid(nethacked_types::Tile::Stone);
+    w.lastinvnr = 51; // u_init.c:1375; the new game's pack took letters
+    if let Some(now) = t.header.get("now").and_then(|n| n.parse().ok()) {
+        // the kit's clock: C's ubirthday, which the engine takes from its seed
+        w.seed = now;
+    }
     if t.header.contains_key("hp") {
         super::hero_from_header(&mut w, t);
     }

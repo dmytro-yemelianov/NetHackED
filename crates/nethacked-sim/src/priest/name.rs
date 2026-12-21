@@ -3,7 +3,7 @@
 //! `set_malign` of a priest) and the floor of a room (C `struct mkroom`).
 
 use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_i18n::monnam::{self, Article};
+use nethacked_i18n::monnam;
 
 use crate::world::SimulationWorld;
 
@@ -17,37 +17,14 @@ pub(crate) struct RoomBox {
     pub hy: i32,
 }
 
-/// C `upstart(s)`: the first letter in capitals.
-pub(crate) fn upstart(s: String) -> String {
-    let mut chars = s.chars();
-    match chars.next() {
-        Some(c) => c.to_uppercase().chain(chars).collect(),
-        None => s,
-    }
-}
-
 impl SimulationWorld {
-    /// C `mon_nam(mon)`, or `Monnam(mon)` with `cap`, of a priest or a
-    /// minion: `x_monnam`'s own branch for them (do_name.c:886-903), "the
-    /// priest of Odin". Any other monster, one in a disguise, and one the
-    /// hero does not spot ("it") by the common name.
-    // C: do_name.c x_monnam
+    /// C `mon_nam(mon)`, or `Monnam(mon)` with `cap`: "the priest of Odin".
+    // C: do_name.c mon_nam, Monnam
     pub(crate) fn priest_monnam(&self, mon: &ActorRecord, cap: bool) -> String {
         let view = self.view_of_record(mon);
-        let known = view.spotted || view.steed || view.engulfer || view.game_over;
-        let holy = mon.mon.ispriest || mon.mon.isminion;
-        if !(known && holy && view.disguise.is_none()) {
-            return match cap {
-                true => monnam::monnam_cap(&view, self.locale),
-                false => monnam::mon_nam(&view, self.locale),
-            };
-        }
-        // do_hallu and do_invis: mon_nam suppresses neither
-        let name = self.priestname(mon, Article::The, false, self.hallucination());
-        if cap {
-            upstart(name)
-        } else {
-            name
+        match cap {
+            true => monnam::monnam_cap(&view, self.locale),
+            false => monnam::mon_nam(&view, self.locale),
         }
     }
 

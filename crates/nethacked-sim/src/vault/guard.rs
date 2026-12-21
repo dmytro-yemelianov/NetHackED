@@ -6,7 +6,7 @@ use nethacked_arena::ActorId;
 use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::{GuardSays, Messages};
-use nethacked_types::{Coord, ItemClass};
+use nethacked_types::Coord;
 
 use super::VAULT_GUARD_TIME;
 use crate::events::GameEvent;
@@ -109,11 +109,13 @@ impl SimulationWorld {
     /// C `invault()`: a turn of the hero in a vault; after
     /// `VAULT_GUARD_TIME` of them its guard comes and asks who she is.
     // not modelled: the hero's answer to the guard's getlin, which no
-    // question of the engine holds: C's answer to Escape (the interface, M8)
+    // question of the engine holds: a trace's answer, else C's answer to
+    // Escape (the interface, M8)
     // C: vault.c invault
     pub fn invault(&mut self, events: &mut Vec<GameEvent>) {
         if let Some(ask) = self.invault_asks(events) {
-            self.guard_answer(&ask, "\u{1b}", events);
+            let buf = self.getlin_answer();
+            self.guard_answer(&ask, &buf, events);
         }
     }
 
@@ -157,13 +159,10 @@ impl SimulationWorld {
                 None => return self.mongone(grd, events),
             }
         };
-        for coins in self.invent() {
-            if self.oclass(coins) == Some(ItemClass::Coin) {
-                self.freeinv(coins);
-                self.place_object(coins, at);
-                self.stackobj(coins, events);
-            }
-        }
+        // C's coins of the pack are the purse
+        let coins = self.purse_coins(self.player_gold);
+        self.place_object(coins, at);
+        self.stackobj(coins, events);
         self.mongone(grd, events);
     }
 

@@ -9,6 +9,7 @@ mod leave;
 mod query;
 mod typ;
 mod walk;
+mod wall;
 
 use nethacked_arena::{ActorId, Egd};
 use nethacked_i18n::monnam::noit_monnam_cap;
