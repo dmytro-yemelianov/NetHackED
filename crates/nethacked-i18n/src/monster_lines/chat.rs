@@ -6,6 +6,13 @@ use nethacked_types::Locale;
 
 use crate::Messages;
 
+mod level; // the level's sounds
+mod speech; // what a monster does or says
+mod talk; // the lines of #chat
+
+pub use level::{LevelSound, VaultSound};
+pub use speech::{MonDoes, MonSays};
+
 impl Messages {
     /// hack.c:3908: a grid bug that runs diagonally stops.
     // C: hack.c lookaround

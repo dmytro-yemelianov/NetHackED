@@ -12,7 +12,7 @@ mod query;
 mod sell;
 mod special;
 
-pub(crate) use query::{cstr, on_level};
+pub(crate) use query::{cstr, on_level, ANY_SHOP};
 
 use nethacked_arena::{ActorId, DLevel, ItemId};
 use nethacked_data::ItemKindId as K;

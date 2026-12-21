@@ -27,6 +27,7 @@ mod turn; // a monster's turn
 mod wizard; // the Wizard of Yendor and those who curse the hero
 
 pub use cast::{CastLine, InsectsSeen, SpellAim};
+pub use chat::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};

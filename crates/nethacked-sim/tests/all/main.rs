@@ -17,6 +17,7 @@ mod blessing_tests;
 mod blow_line_tests;
 mod by_use_tests;
 mod by_zap_tests;
+mod c1_chat_tests;
 mod cast_branch_tests;
 mod cast_spell_tests;
 mod cast_tests;

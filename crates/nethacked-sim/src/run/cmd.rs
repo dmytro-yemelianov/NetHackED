@@ -127,7 +127,7 @@ impl SimulationWorld {
     }
 
     /// C `reset_cmd_vars(TRUE)`: the command's state cleared.
-    // not modelled: the command queue (interface)
+    // not modelled: the command queue (the interface, N1)
     // C: cmd.c reset_cmd_vars
     fn reset_cmd_vars(&mut self) {
         let ctx = &mut self.move_ctx;
@@ -140,7 +140,7 @@ impl SimulationWorld {
     /// C `dotravel`: "Where do you want to travel to?", and the goal the cursor gave
     /// (`at`) is C's `iflags.travelcc` and `u.tx`, `u.ty`.
     // not modelled: the cursor, `getpos` or `getpos_menu` after the `m` prefix, and its
-    // escape (interface)
+    // escape (the interface, N1)
     // C: cmd.c dotravel
     fn dotravel(&mut self, at: Coord, u: &mut UDir, events: &mut Vec<GameEvent>) {
         if !u.menu_requested {

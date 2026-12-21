@@ -1,3 +1,7 @@
-//! Level sounds (sounds.c): card C1. X1 holds the stubs of `level`.
+//! Level sounds and `#chat` (sounds.c): card C1.
 
-mod level;
+mod chat; // #chat
+mod level; // the level's sounds
+mod noise; // domonnoise
+mod rooms; // the sounds of special rooms
+mod speech; // what a monster says

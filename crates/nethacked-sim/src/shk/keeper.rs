@@ -112,7 +112,7 @@ impl SimulationWorld {
 
     /// C `shk.c` `shop_object` (card S1): a stub until its card replaces it.
     // C: shk.c shop_object
-    pub fn shop_object(&self, _at: Coord) -> Option<ItemId> {
+    pub fn shop_object(&mut self, _at: Coord) -> Option<ItemId> {
         self.entered_stub("shop_object");
         None
     }
