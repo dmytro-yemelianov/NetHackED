@@ -6,6 +6,9 @@ use nethacked_types::Locale;
 use crate::grammar::s_suffix;
 use crate::Messages;
 
+mod vault;
+pub use vault::{GuardSays, VaultLine};
+
 /// The god's three lines of `ghod_hitsu` (priest.c:850-861), by `rn2(3)`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GodRoar {

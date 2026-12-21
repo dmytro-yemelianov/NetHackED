@@ -175,6 +175,7 @@ mod throw_slip_tests;
 mod throw_tests;
 mod touch_tests;
 mod travel_tests;
+mod vault_tests;
 mod wake_tests;
 mod wand_billing_tests;
 mod wand_lifetime_tests;

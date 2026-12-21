@@ -251,7 +251,7 @@ fn a_priest_rewards_an_offer_as_c_does() {
         let ask = w.priest_asks(p, &mut events);
         let c = msgs(&cmd);
         let line = said(&events)[0].trim_end_matches('.').to_string();
-        // not modelled: flags.debug, whose line tells the base (the interface)
+        // not modelled: flags.debug, whose line tells the base (the interface, M8)
         assert_eq!(c[0], format!("{line} (base {}).", ask.suggested), "{name}");
         assert_eq!(asks(&cmd)[0], ask.prompt, "{name}");
         let mut events = Vec::new();

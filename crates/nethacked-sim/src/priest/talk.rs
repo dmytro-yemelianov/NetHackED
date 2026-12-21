@@ -62,7 +62,7 @@ impl SimulationWorld {
         }
         let ask = self.priest_asks(priest, events);
         // not modelled: the hero's answer to bribe's getlin, which no question
-        // of the engine holds: C's answer to Escape (the interface)
+        // of the engine holds: C's answer to Escape (the interface, M8)
         self.priest_offer(priest, &ask, "\u{1b}", events);
     }
 
@@ -132,7 +132,7 @@ impl SimulationWorld {
         let (low, high) = (suggested * quan, suggested * quan * 2);
         let prompt = Messages::offer_prompt(low, high, self.locale);
         let who = self.priest_monnam(&self.arena.actors[priest], true);
-        // not modelled: flags.debug, whose line tells the base (the interface)
+        // not modelled: flags.debug, whose line tells the base (the interface, M8)
         say(
             events,
             &Messages::asks_contribution(&who, None, self.locale),
@@ -193,7 +193,7 @@ impl SimulationWorld {
     /// C `adjalign(n)` with the turn's limit.
     // not modelled: u.ualign.abuse and adj_abuse of a loss (M6)
     // C: attrib.c adjalign
-    fn adjalign_now(&mut self, n: i32) {
+    pub(crate) fn adjalign_now(&mut self, n: i32) {
         let lim = alignlim(self.scheduler.turn);
         self.alignment_record = adjalign(self.alignment_record, n, lim);
     }

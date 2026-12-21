@@ -42,5 +42,5 @@ pub use muse::{Escape, Healed, MuseSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
-pub use temple::{GodRoar, PriestThanks};
+pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};
