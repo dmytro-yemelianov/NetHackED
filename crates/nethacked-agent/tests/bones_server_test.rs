@@ -106,6 +106,10 @@ async fn test_networked_bones_flow_and_ghost_reincarnation() {
     // 6. Session 2: Adventurer "Valkyrie" enters Depth 3 and loads remote bones
     let mut sim2 = SimulationWorld::new_with_seed(202);
     sim2.depth = 3;
+    // a floor where Conan fell, for his things to scatter on
+    for c in death_coord.neighbors().into_iter().chain([death_coord]) {
+        sim2.level.set_tile(c, nethacked_types::Tile::Room);
+    }
 
     let events_opt = load_remote_bones_for_current_depth(&mut sim2, &client)
         .expect("Remote bones fetch should succeed");

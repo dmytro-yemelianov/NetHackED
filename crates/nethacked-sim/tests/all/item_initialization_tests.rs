@@ -7,7 +7,8 @@ fn ordinary_rooms_initialize_objects_and_save_replays_same_rng() {
     let mut sampled_buc = 0;
     let mut sampled_stacks = 0;
     let mut sampled_spe = 0;
-    for seed in 0..48 {
+    // enough of C's levels to hold an enchanted weapon, armor or ring
+    for seed in 0..72 {
         let mut world = SimulationWorld::new_with_seed(seed);
         let save = world.to_save_json().unwrap();
         let mut loaded =
@@ -253,7 +254,7 @@ fn public_room_generation_artifact_hook_and_save_continuation() {
     );
     assert!(world.arena.artifact_history.is_empty());
     let initial_ids: Vec<_> = world.arena.items.iter().map(|(id, _)| id).collect();
-    world.rng = rand_chacha::ChaCha8Rng::seed_from_u64(11898);
+    world.rng = rand_chacha::ChaCha8Rng::seed_from_u64(153);
     world.unpack_or_generate_level(BranchId::DungeonsOfDoom, 4);
     let artifacts: Vec<_> = world
         .arena

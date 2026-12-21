@@ -18,9 +18,7 @@ pub use endgame::{generate_astral_plane, generate_castle_level};
 pub use gehennom::{
     generate_gehennom_maze_level, generate_moloch_sanctum_level, generate_valley_of_the_dead,
 };
-pub use generator::{
-    carve_h_corr, carve_room, carve_v_corr, generate_dungeon_level, validate_stair_connectivity,
-};
+pub use generator::{carve_h_corr, carve_room, carve_v_corr, validate_stair_connectivity};
 pub use level::{Damage, DungeonLevel, LevelFlags, SqRoom, Stairway, Utrack, UTSZ};
 pub use mines::{
     generate_mines_cavern_level, generate_mines_end_level, generate_minetown_level, MinetownLayout,
@@ -39,32 +37,6 @@ pub use vision::{circle_squares, clear_path, view_from, ClearGrid, Squares};
 mod tests {
     use super::*;
     use nethacked_types::{Coord, Direction, Tile, ROWNO};
-    use rand::SeedableRng;
-    use rand_chacha::ChaCha8Rng;
-
-    #[test]
-    fn test_procedural_generation_connectivity() {
-        let mut rng = ChaCha8Rng::seed_from_u64(42);
-        let level = generate_dungeon_level(&mut rng);
-
-        assert!(!level.rooms.is_empty());
-        assert!(validate_stair_connectivity(&level));
-    }
-
-    #[test]
-    fn test_procedural_generation_shops_and_altars() {
-        let mut rng = ChaCha8Rng::seed_from_u64(42);
-        let level = generate_dungeon_level(&mut rng);
-
-        assert!(level.rooms.len() >= 3);
-        assert_eq!(level.rooms[0].room_type, RoomType::Normal);
-        assert_eq!(level.rooms[1].room_type, RoomType::Shop);
-        if level.rooms.len() >= 4 {
-            assert!(matches!(level.rooms[2].room_type, RoomType::Temple { .. }));
-            let temple_center = level.rooms[2].center();
-            assert!(matches!(level.get_tile(temple_center), Tile::Altar { .. }));
-        }
-    }
 
     #[test]
     fn test_beam_wall_reflection() {

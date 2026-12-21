@@ -10,24 +10,24 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1087 | 611 | 21,876 | 13 | 438 |
+| done | 1698 | 1095 | 603 | 21,790 | 13 | 438 |
 | M5c | 202 | 66 | 136 | 6,332 | 15 | 35 |
-| M6 | 738 | 91 | 647 | 25,679 | 70 | 106 |
-| M7 | 990 | 328 | 662 | 29,455 | 258 | 194 |
+| M6 | 738 | 145 | 593 | 24,054 | 73 | 98 |
+| M7 | 990 | 329 | 661 | 29,405 | 260 | 194 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
-| ui | 1185 | 50 | 1135 | 32,971 | 6 | 39 |
-| **all** | 5075 | 1647 | 3428 | 126,587 | 380 | 838 |
+| ui | 1185 | 51 | 1134 | 32,953 | 6 | 41 |
+| **all** | 5075 | 1711 | 3364 | 124,808 | 385 | 832 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 221 ported; 261 calls their Rust does not make and no marker excuses (32 observable, the rest silent; silent ones in italics); 338 unported functions they reach (13,851 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 281 ported; 252 calls their Rust does not make and no marker excuses (33 observable, the rest silent; silent ones in italics); 336 unported functions they reach (13,789 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
 | M5c | 1 | 6 |
-| M6 | 122 | 4,247 |
+| M6 | 119 | 4,148 |
 | M7 | 110 | 5,648 |
-| M8 | 42 | 1,825 |
+| M8 | 43 | 1,862 |
 | interface | 63 | 2,125 |
 
 ### A0
@@ -141,11 +141,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L1
 
-35 ports, 3 ported, 3 missing calls, 4 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| mklev.c `occupied` | *`is_lava`*, *`is_pool`*, *`t_at`* |
+35 ports, 34 ported, 0 missing calls, 4 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -156,15 +152,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L2
 
-34 ports, 5 ported, 9 missing calls, 78 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| mklev.c `clear_level_structures` | *`In_hell`* |
-| mklev.c `makelevel` | *`In_hell`*, *`depth`*, *`on_level`*, *`clear_level_structures`* |
-| mklev.c `mklev` | `makelevel` |
-| mkroom.c `somexy` | *`inside_room`* |
-| mkroom.c `somexyspace` | *`isok`*, *`occupied`* |
+34 ports, 34 ported, 0 missing calls, 46 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -178,105 +166,67 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | dungeon.c `find_level` | 1 | `makelevel` | 8 | M6 |
 | dungeon.c `free_exclusions` | 1 | `clear_level_structures` | 12 | M6 |
 | dungeon.c `init_dungeons` | 1 | `makelevel` | 115 | M6 |
-| dungeon.c `init_mapseen` | 1 | `mklev` | 37 | M6 |
+| dungeon.c `init_mapseen` | 1 | `mklev` | 37 | M8 |
 | engrave.c `del_engr` | 1 | `make_engr_at` | 19 | M7 |
 | engrave.c `engr_at` | 1 | `make_engr_at` | 11 | M7 |
 | extralev.c `makerogueghost` | 1 | `makelevel` | 66 | M6 |
 | extralev.c `makeroguerooms` | 1 | `makelevel` | 83 | M6 |
-| mklev.c `add_room` | 1 | `makelevel` | 16 | M5c card L1 |
-| mklev.c `chk_okdoor` | 1 | `mklev_sanity_check` | 22 | M5c card L1 |
-| mklev.c `dosdoor` | 1 | `makeniche` | 62 | M5c card L1 |
-| mklev.c `finddpos` | 1 | `place_niche` | 59 | M5c card L1 |
-| mklev.c `makecorridors` | 1 | `makelevel` | 31 | M5c card L1 |
 | mklev.c `mineralize` | 1 | `level_finalize_topology` | 93 | M6 |
-| mklev.c `mk_knox_portal` | 1 | `makelevel` | 36 | M6 |
-| mklev.c `sort_rooms` | 1 | `makelevel` | 19 | M5c card L1 |
 | mklev.c `themerooms_post_level_generate` | 1 | `makelevel` | 21 | M6 |
 | mkmaze.c `bound_digging` | 1 | `level_finalize_topology` | 21 | M6 |
 | mkmaze.c `makemaz` | 1 | `makelevel` | 97 | M6 |
 | mkmaze.c `mazexy` | 1 | `find_branch_room` | 35 | M6 |
 | mkmaze.c `mkportal` | 1 | `place_branch` | 16 | M6 |
 | mkmaze.c `set_levltyp` | 1 | `makeniche` | 45 | M6 |
-| mkroom.c `antholemon` | 1 | `makelevel` | 26 | M6 |
 | mkroom.c `do_mkroom` | 1 | `makelevel` | 41 | M5c card L3 |
 | mkroom.c `fill_zoo` | 1 | `fill_special_room` | 177 | M6 |
-| rect.c `init_rect` | 1 | `clear_level_structures` | 14 | M5c card L1 |
-| rect.c `rnd_rect` | 1 | `makelevel` | 4 | M5c card L1 |
 | region.c `clear_regions` | 1 | `clear_level_structures` | 12 | M6 |
 | rnd.c `reseed_random` | 1 | `mklev` | 7 | interface |
 | rnd.c `rn2_on_display_rng` | 1 | `mklev` (callback) | 4 | M7 |
 | shknam.c `stock_room` | 1 | `fill_special_room` | 84 | M5c card L3 |
-| sp_lev.c `check_room` | 1 | `makelevel` | 73 | M5c card L1 |
-| sp_lev.c `create_room` | 1 | `makelevel` | 176 | M5c card L1 |
 | sp_lev.c `reset_xystart_size` | 1 | `clear_level_structures` | 7 | M6 |
-| mklev.c `add_door` | 2 | `dosdoor` | 39 | M5c card L1 |
-| mklev.c `do_room_or_subroom` | 2 | `add_room` | 71 | M5c card L1 |
-| mklev.c `finddpos_shift` | 2 | `finddpos` | 36 | M5c card L1 |
-| mklev.c `join` | 2 | `makecorridors` | 80 | M5c card L1 |
-| mklev.c `mkroom_cmp` | 2 | `sort_rooms` (callback) | 10 | M5c card L1 |
-| mkmap.c `litstate_rnd` | 2 | `create_room` | 6 | M5c card L1 |
 | mkroom.c `mkshop` | 2 | `do_mkroom` | 122 | M5c card L3 |
 | mkroom.c `mkswamp` | 2 | `do_mkroom` | 45 | M6 |
 | mkroom.c `mktemple` | 2 | `do_mkroom` | 23 | M5c card L3 |
 | mkroom.c `mkzoo` | 2 | `do_mkroom` | 11 | M6 |
-| rect.c `get_rect` | 2 | `create_room` | 16 | M5c card L1 |
-| rect.c `split_rects` | 2 | `create_room` | 36 | M5c card L1 |
 | shknam.c `mkshobj_at` | 2 | `stock_room` | 30 | M5c card L3 |
 | shknam.c `shkinit` | 2 | `stock_room` | 65 | M5c card L3 |
 | shknam.c `stock_room_goodpos` | 2 | `stock_room` | 20 | M5c card L3 |
 | dungeon.c `induced_align` | 3 | `mktemple` | 16 | M6 |
-| mklev.c `alloc_doors` | 3 | `add_door` | 16 | M5c card L1 |
-| mklev.c `dodoor` | 3 | `join` | 4 | M5c card L1 |
-| mklev.c `good_rm_wall_doorpos` | 3 | `finddpos_shift` | 30 | M5c card L1 |
-| mklev.c `okdoor` | 3 | `join` | 11 | M5c card L1 |
-| mkmaze.c `wallification` | 3 | `do_room_or_subroom` | 5 | M6 |
 | mkroom.c `invalid_shop_shape` | 3 | `mkshop` | 47 | M5c card L3 |
 | mkroom.c `isbig` | 3 | `mkshop` | 7 | M5c card L3 |
 | mkroom.c `pick_room` | 3 | `mktemple` | 22 | M5c card L3 |
 | mkroom.c `shrine_pos` | 3 | `mktemple` | 19 | M5c card L3 |
-| rect.c `add_rect` | 3 | `split_rects` | 12 | M5c card L1 |
-| rect.c `intersect` | 3 | `split_rects` | 15 | M5c card L1 |
-| rect.c `remove_rect` | 3 | `split_rects` | 8 | M5c card L1 |
 | shknam.c `good_shopdoor` | 3 | `shkinit` | 43 | M5c card L3 |
 | shknam.c `mkveggy_at` | 3 | `mkshobj_at` | 8 | M5c card L3 |
 | shknam.c `nameshk` | 3 | `shkinit` | 68 | M5c card L3 |
-| sp_lev.c `dig_corridor` | 3 | `join` | 115 | M5c card L1 |
 | dungeon.c `In_mines` | 4 | `nameshk` | 4 | M6 |
-| mklev.c `bydoor` | 4 | `okdoor` | 26 | M5c card L1 |
-| mklev.c `maybe_sdoor` | 4 | `dig_corridor` | 4 | M5c card L1 |
-| rect.c `get_rect_ind` | 4 | `remove_rect` | 16 | M5c card L1 |
 | shknam.c `shkveg` | 4 | `mkveggy_at` | 32 | M5c card L3 |
 
 ### L3
 
-17 ports, 2 ported, 17 missing calls, 19 unported functions reached.
+17 ports, 2 ported, 20 missing calls, 13 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| mklev.c `fill_ordinary_room` | `add_to_container`, `mkcorpstat`, `mksobj_at`, `maketrap`, *`depth`*, *`level_difficulty`*, *`on_level`*, *`occupied`* |
+| mklev.c `fill_ordinary_room` | `make_engr_at`, `makemon`, `add_to_container`, `mkcorpstat`, `mksobj_at`, `maketrap`, *`Is_branchlev`*, *`depth`*, *`level_difficulty`*, *`on_level`*, *`occupied`* |
 | priest.c `priestini` | `makemon`, `curse`, `mkobj`, `uncurse`, `rloc`, *`on_level`*, *`mon_learns_traps`*, *`p_coaligned`*, *`which_armor`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | dungeon.c `In_mines` | 1 | `nameshk` | 4 | M6 |
-| dungeon.c `Is_branchlev` | 1 | `fill_ordinary_room` | 10 | M5c card L2 |
 | dungeon.c `Is_special` | 1 | `nameshk` | 10 | M6 |
 | dungeon.c `assign_level` | 1 | `priestini` | 5 | M6 |
 | dungeon.c `induced_align` | 1 | `mktemple` | 16 | M6 |
-| engrave.c `make_engr_at` | 1 | `fill_ordinary_room` | 50 | M5c card L2 |
 | engrave.c `random_engraving` | 1 | `fill_ordinary_room` | 13 | M7 |
 | mklev.c `mkaltar` | 1 | `fill_ordinary_room` | 19 | M6 |
 | mklev.c `mkfount` | 1 | `fill_ordinary_room` | 16 | M6 |
 | mklev.c `mkgrave` | 1 | `fill_ordinary_room` | 45 | M6 |
 | mklev.c `mksink` | 1 | `fill_ordinary_room` | 13 | M6 |
 | mklev.c `mktrap` | 1 | `fill_ordinary_room` | 119 | M6 |
-| mkroom.c `has_dnstairs` | 1 | `mkshop` | 11 | M5c card L2 |
-| mkroom.c `has_upstairs` | 1 | `mkshop` | 11 | M5c card L2 |
 | mkroom.c `mkswamp` | 1 | `do_mkroom` | 45 | M6 |
 | mkroom.c `mkzoo` | 1 | `do_mkroom` | 11 | M6 |
 | sp_lev.c `pm_good_location` | 1 | `priestini` | 4 | M6 |
-| engrave.c `del_engr` | 2 | `make_engr_at` | 19 | M7 |
-| engrave.c `engr_at` | 2 | `make_engr_at` | 11 | M7 |
 
 ### O1
 
@@ -379,7 +329,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q1
 
-40 ports, 40 ported, 39 missing calls, 193 unported functions reached.
+40 ports, 40 ported, 39 missing calls, 187 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -526,10 +476,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `unpaid_cost` | 1 | `doname_base` | 46 | M5c card B1 |
 | spell.c `book_cursed` | 1 | `curse` | 9 | M7 |
 | stairs.c `stairway_find_from` | 1 | `goto_level` | 13 | M8 |
-| stairs.c `stairway_free_all` | 1 | `goto_level` | 11 | M5c card L2 |
-| stairs.c `u_on_dnstairs` | 1 | `goto_level` | 9 | M5c card L2 |
-| stairs.c `u_on_sstairs` | 1 | `goto_level` | 9 | M5c card L2 |
-| stairs.c `u_on_upstairs` | 1 | `goto_level` | 9 | M5c card L2 |
 | steed.c `dismount_steed` | 1 | `goto_level` | 247 | M7 |
 | steed.c `stucksteed` | 1 | `dodown` | 18 | M7 |
 | teleport.c `rloco` | 1 | `mkcorpstat` | 86 | M6 |
@@ -573,8 +519,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `u_entered_shop` | 2 | `check_special_room` | 167 | M5c card S1 |
 | shk.c `u_left_shop` | 2 | `check_special_room` | 47 | M5c card S1 |
 | sounds.c `set_voice` | 2 | `addtobill` | 22 | M7 |
-| stairs.c `stairway_find_dir` | 2 | `u_on_dnstairs` | 8 | M5c card L2 |
-| stairs.c `stairway_find_special_dir` | 2 | `u_on_sstairs` | 11 | M5c card L2 |
 | engrave.c `del_engr_at` | 3 | `repair_damage` | 7 | M7 |
 | lock.c `picking_at` | 3 | `repair_damage` | 5 | M6 |
 | objnam.c `paydoname` | 3 | `shk_names_obj` | 43 | M5c card P1 |
@@ -824,7 +768,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q3
 
-34 ports, 34 ported, 46 missing calls, 185 unported functions reached.
+34 ports, 34 ported, 46 missing calls, 180 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -946,10 +890,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `unpaid_cost` | 1 | `dog_eat` | 46 | M5c card B1 |
 | sounds.c `dosounds` | 1 | `moveloop_core` | 138 | M5c card C1 |
 | spell.c `age_spells` | 1 | `moveloop_core` | 14 | M7 |
-| stairs.c `stairway_find` | 1 | `mon_arrive` | 12 | M5c card L2 |
-| stairs.c `stairway_find_dir` | 1 | `mon_arrive` | 8 | M5c card L2 |
 | stairs.c `stairway_find_from` | 1 | `mon_arrive` | 13 | M8 |
-| stairs.c `u_on_upstairs` | 1 | `newgame` | 9 | M5c card L2 |
 | steed.c `dismount_steed` | 1 | `dog_move` | 247 | M7 |
 | teleport.c `rloco` | 1 | `mdrop_special_objs` | 86 | M6 |
 | timeout.c `do_storms` | 1 | `moveloop_core` | 46 | M7 |
@@ -988,7 +929,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | sounds.c `temple_priest_sound` | 2 | `dosounds` (callback) | 48 | M5c card C1 |
 | sounds.c `throne_mon_sound` | 2 | `dosounds` (callback) | 29 | M5c card C1 |
 | sounds.c `zoo_mon_sound` | 2 | `dosounds` (callback) | 14 | M5c card C1 |
-| stairs.c `u_on_sstairs` | 2 | `u_on_upstairs` | 9 | M5c card L2 |
 | timeout.c `spot_stop_timers` | 2 | `invault` | 23 | M7 |
 | vault.c `find_guard_dest` | 2 | `invault` | 34 | M5c card V1 |
 | engrave.c `del_engr_at` | 3 | `repair_damage` | 7 | M7 |
@@ -1014,7 +954,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `stolen_container` | 3 | `stolen_value` | 39 | M5c card B1 |
 | shk.c `sub_one_frombill` | 3 | `stolen_value` | 30 | M5c card B1 |
 | sounds.c `set_voice` | 3 | `u_entered_shop` | 22 | M7 |
-| stairs.c `stairway_find_special_dir` | 3 | `u_on_sstairs` | 11 | M5c card L2 |
 | trap.c `deltrap` | 3 | `repair_damage` | 19 | M6 |
 | ball.c `placebc` | 4 | `litter_scatter` | 17 | M7 |
 | ball.c `unplacebc` | 4 | `litter_scatter` | 8 | M7 |
@@ -1432,12 +1371,9 @@ Silent calls are in italics.
 | mhitu.c `hitmu` | *`is_quest_artifact`*, *`minuhpmax`* |
 | mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`is_art`*, *`on_level`*, *`sticks`* |
 | minion.c `newemin` | *`newmextra`* |
-| mklev.c `clear_level_structures` | *`In_hell`* |
-| mklev.c `fill_ordinary_room` | *`depth`*, *`level_difficulty`*, *`occupied`*, *`on_level`*, `add_to_container`, `maketrap`, `mkcorpstat`, `mksobj_at` |
-| mklev.c `makelevel` | *`In_hell`*, *`clear_level_structures`*, *`depth`*, *`on_level`* |
-| mklev.c `mklev` | `makelevel` |
-| mklev.c `occupied` | *`is_lava`*, *`is_pool`*, *`t_at`* |
-| mkmaze.c `put_lregion_here` | *`t_at`*, `m_into_limbo`, `u_on_newpos` |
+| mklev.c `fill_ordinary_room` | *`Is_branchlev`*, *`depth`*, *`level_difficulty`*, *`occupied`*, *`on_level`*, `add_to_container`, `make_engr_at`, `makemon`, `maketrap`, `mkcorpstat`, `mksobj_at` |
+| mklev.c `mk_knox_portal` | *`depth`*, *`on_level`* |
+| mkmaze.c `put_lregion_here` | *`Is_branchlev`*, *`t_at`*, `m_into_limbo`, `mkstairs`, `place_branch`, `u_on_newpos` |
 | mkobj.c `bless` | *`arti_light_radius`*, *`weight`* |
 | mkobj.c `copy_oextra` | *`copy_mextra`*, *`new_omailcmd`*, *`newoextra`*, *`newomid`*, *`newomonst`* |
 | mkobj.c `curse` | *`arti_light_radius`* |
@@ -1455,8 +1391,6 @@ Silent calls are in italics.
 | mkobj.c `splitobj` | *`free_omid`*, `copy_oextra` |
 | mkobj.c `unbless` | *`arti_light_radius`*, *`weight`* |
 | mkobj.c `uncurse` | *`arti_light_radius`*, *`weight`* |
-| mkroom.c `somexy` | *`inside_room`* |
-| mkroom.c `somexyspace` | *`isok`*, *`occupied`* |
 | mon.c `can_be_hatched` | *`little_to_big`* |
 | mon.c `copy_mextra` | *`new_mgivenname`*, *`newedog`*, *`newegd`*, *`newemin`*, *`newepri`*, *`neweshk`*, *`newmextra`* |
 | mon.c `corpse_chance` | *`Mgender`*, *`on_level`* |
@@ -1597,7 +1531,7 @@ Silent calls are in italics.
 | read.c `seffects` | `seffect_blank_paper`, `seffect_enchant_armor`, `seffect_enchant_weapon`, `seffect_genocide`, `seffect_remove_curse` |
 | read.c `wand_explode` | `exercise`, `losehp`, `useup` |
 | restore.c `dorecover` | *`init_oclass_probs`*, *`ledger_no`*, *`on_level`*, `setworn` |
-| restore.c `getlev` | *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, `peace_minded`, `set_ustuck` |
+| restore.c `getlev` | *`Is_branchlev`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `peace_minded`, `set_ustuck` |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | shk.c `check_unpaid_usage` | *`inhishop`*, *`shop_keeper`* |
 | shk.c `cost_per_charge` | *`inhishop`* |
@@ -1619,7 +1553,6 @@ Silent calls are in italics.
 | sounds.c `yelp` | *`nomul`* |
 | sp_lev.c `create_monster` | *`block_point`*, *`christen_monst`*, *`does_block`*, *`inside_room`*, *`name_to_mon`*, *`place_monster`*, *`set_mon_data`*, *`validvamp`*, `discard_minvent`, `mdrop_special_objs`, `mgender_from_permonst`, `mkclass`, `newcham`, `select_newcham_form`, `set_mimic_sym` |
 | sp_lev.c `create_object` | *`Resists_Elem`*, *`can_saddle`*, *`on_level`*, *`poly_when_stoned`*, `add_to_container`, `begin_burn`, `bless`, `blessorcurse`, `curse`, `delete_contents`, `makemon`, `mkgold`, `mkobj_at`, `mksobj_at`, `mongone`, `mpickobj`, `obfree`, `oname`, `propagate`, `put_saddle_on_mon`, `rndmonnum`, `set_corpsenm`, `stackobj`, `unbless` |
-| sp_lev.c `lspo_reset_level` | *`clear_level_structures`* |
 | spell.c `cursed_book` | `make_confused`, `rndcurse` |
 | spell.c `learn` | *`nomul`*, `cursed_book`, `useup` |
 | spell.c `spelleffects_check` | *`acurr`*, `morehungry` |
@@ -1644,7 +1577,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`artifact_light`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`is_fainted`*, *`name_to_mon`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`is_fainted`*, *`name_to_mon`*, *`on_level`*, `restartcham`, `spoteffects`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |
@@ -1709,5 +1642,5 @@ Silent calls are in italics.
 | zap.c `montraits` | *`dealloc_monst`*, *`dmgtype`*, *`get_mtraits`*, *`neweshk`*, `restore_cham` |
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
 | zap.c `revive` | *`costly_spot`*, *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, *`shop_keeper`*, `Monnam`, `add_to_minv`, `delobj_core`, `m_useup`, `mon_adjust_speed`, `mongone`, `newcham`, `obfree`, `seemimic`, `shk_your`, `tamedog`, `useup`, `wary_dog` |
-| zap.c `zap_map` | *`cvt_sdoor_to_door`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `destroy_drawbridge`, `draft_message`, `force_decor`, `trapname`, `wipe_engr_at` |
+| zap.c `zap_map` | *`cvt_sdoor_to_door`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `destroy_drawbridge`, `draft_message`, `force_decor`, `make_engr_at`, `trapname`, `wipe_engr_at` |
 | zap.c `zap_over_floor` | *`is_ice`*, *`is_lava`*, *`is_pool`*, *`isok`*, *`on_level`*, *`recalc_block_point`*, *`t_at`* |

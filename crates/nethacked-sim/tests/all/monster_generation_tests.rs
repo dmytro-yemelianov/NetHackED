@@ -3,9 +3,8 @@
 use nethacked_arena::{ActorId, ActorSex, ActorSpecies, ItemLocation};
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::{CharacterConfig, MonsterSpeciesId as M, Ruleset};
-use nethacked_dungeon::{DungeonLevel, Room, RoomType};
 use nethacked_sim::mon_types::MmFlags;
-use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_sim::SimulationWorld;
 use nethacked_types::{BranchId, Buc, Coord, Tile};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -117,29 +116,6 @@ fn belongings(rng: &mut ChaCha8Rng) {
     let _ = rng.random_range(0..50u32);
     let _ = rng.random_range(0..100u32);
     let _ = rng.random_range(0..100u32);
-}
-
-/// The monster of every ordinary room (C mklev.c fill_ordinary_room) for a
-/// hero with the Amulet, who draws no `rn2(3)`: a free spot by chance, the
-/// one owned candidate, its number, its hit points, its belongings.
-fn room_monsters(rng: &mut ChaCha8Rng, level: &DungeonLevel) -> Vec<(Coord, u32, u32)> {
-    let mut made = vec![];
-    let ordinary = |r: &&Room| r.room_type == RoomType::Normal;
-    for room in level.rooms.iter().filter(ordinary) {
-        let at = loop {
-            let x = rng.random_range(0..(room.x2 - room.x1 - 1) as u32) as usize + room.x1 + 1;
-            let y = rng.random_range(0..(room.y2 - room.y1 - 1) as u32) as usize + room.y1 + 1;
-            let c = Coord::new_unchecked(x, y);
-            if *level.get_tile(c) == Tile::Room && !level.traps.contains_key(&c) {
-                break c;
-            }
-        };
-        let _ = rng.random_range(0..1u32);
-        let _ = rng.random_range(1..=2u32);
-        made.push((at, native_hp(rng, 3), 3));
-        belongings(rng);
-    }
-    made
 }
 
 #[test]
@@ -452,96 +428,6 @@ fn literal_adjusted_hp_families_original_encoded_level_and_fixed_policy() {
             assert_eq!((a.level, a.hp), (3, 9));
         }
     }
-}
-
-#[test]
-fn actual_public_descend_room_route_exact_owned_hp_and_nogrp() {
-    let mut w = world(rules(true, true));
-    w.depth = 6;
-    w.level.stairs_down = w.arena.actors[w.player_id].coord;
-    w.level
-        .set_tile(w.level.stairs_down, Tile::Stairs { up: false });
-    let amulet = w
-        .ruleset
-        .create_item_record_by_id(
-            nethacked_data::ItemKindId::AMULET_OF_YENDOR,
-            ItemLocation::CarriedBy(w.player_id),
-            Buc::Uncursed,
-        )
-        .unwrap();
-    w.arena.spawn_item(amulet); // C u.uhave.amulet: a monster in every room
-    let mut expected_rng = w.rng.clone();
-    let level = nethacked_dungeon::generate_dungeon_level(&mut expected_rng);
-    let mut expected = room_monsters(&mut expected_rng, &level);
-    assert!(!expected.is_empty());
-    w.step_player_action(ActionAst::Descend);
-    assert_eq!(w.depth, 7);
-    let mut got: Vec<_> = w
-        .arena
-        .actors
-        .iter()
-        .filter(|(_, a)| a.species == Some(ActorSpecies::Custom("owned candidate".into())))
-        .map(|(_, a)| {
-            assert_eq!(a.name, "Owned candidate");
-            assert_eq!(a.movement, 0);
-            (a.coord, a.hp, a.level)
-        })
-        .collect();
-    // Arena reuses vacated slots; compare exact spatial/HP tuples, not slot order.
-    got.sort_by_key(|a| (a.0.x, a.0.y));
-    expected.sort_by_key(|a| (a.0.x, a.0.y));
-    assert_eq!(got, expected); // exact room-count and HP; no SGROUP expansion
-    let mut restored = load(&w);
-    let next = w.level.stairs_down;
-    w.arena.actors[w.player_id].coord = next;
-    restored.arena.actors[restored.player_id].coord = next;
-    assert_eq!(
-        w.step_player_action(ActionAst::Descend),
-        restored.step_player_action(ActionAst::Descend)
-    );
-    assert_eq!(canonical_save(&w), canonical_save(&restored));
-    assert_eq!(w.rng.next_u64(), restored.rng.next_u64());
-}
-
-#[test]
-fn public_requested_room_geography_overrides_stale_current_depth_and_branch() {
-    let mut rs = rules(true, true);
-    rs.monsters
-        .iter_mut()
-        .find(|d| d.name == "Owned candidate")
-        .unwrap()
-        .difficulty = 3;
-    let mut w = world(rs);
-    w.depth = 1; // current max=(1+2)/2=1 rejects candidate difficulty3
-    w.current_branch = BranchId::GnomishMines; // requested Doom has no align shift
-    let amulet = w
-        .ruleset
-        .create_item_record_by_id(
-            nethacked_data::ItemKindId::AMULET_OF_YENDOR,
-            ItemLocation::CarriedBy(w.player_id),
-            Buc::Uncursed,
-        )
-        .unwrap();
-    w.arena.spawn_item(amulet);
-    let mut expected_rng = w.rng.clone();
-    let level = nethacked_dungeon::generate_dungeon_level(&mut expected_rng);
-    let mut expected = room_monsters(&mut expected_rng, &level);
-    assert!(!expected.is_empty());
-    w.unpack_or_generate_level(BranchId::DungeonsOfDoom, 7);
-    assert_eq!((w.current_branch, w.depth), (BranchId::GnomishMines, 1));
-    let mut got: Vec<_> = w
-        .arena
-        .actors
-        .iter()
-        .filter(|(_, a)| a.species == Some(ActorSpecies::Custom("owned candidate".into())))
-        .map(|(_, a)| {
-            assert_eq!(a.movement, 0);
-            (a.coord, a.hp, a.level)
-        })
-        .collect();
-    got.sort_by_key(|a| (a.0.x, a.0.y));
-    expected.sort_by_key(|a| (a.0.x, a.0.y));
-    assert_eq!(got, expected); // depth7 gives adjusted3; requested context selects difficulty3
 }
 
 #[test]

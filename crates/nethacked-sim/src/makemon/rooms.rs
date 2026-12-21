@@ -1,12 +1,10 @@
-//! The monsters a new level is made with (C mklev.c `fill_ordinary_room`,
-//! mkroom.c `somexyspace`, sp_lev.c `create_monster`).
+//! The monsters a new level is made with (C sp_lev.c `create_monster`).
 
 use std::sync::Arc;
 
 use nethacked_arena::ActorId;
 use nethacked_data::MonsterSpeciesId as M;
-use nethacked_dungeon::Room;
-use nethacked_types::{Coord, Tile};
+use nethacked_types::Coord;
 
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
@@ -32,37 +30,6 @@ impl SimulationWorld {
         for (i, &center) in centers.iter().enumerate().skip(1) {
             self.create_species(by_turns[i % 2], center, events);
         }
-    }
-
-    /// The monster of every ordinary room of the level, the first part of C
-    /// `fill_ordinary_room` (mklev.c:973-979): in one room of three, in all
-    /// with the Amulet. Shops and temples have their own.
-    // not modelled: the web of a giant spider (mklev.c:976-978, M6)
-    // C: mklev.c fill_ordinary_room
-    pub(crate) fn fill_rooms_with_monsters(&mut self, events: &mut Vec<GameEvent>) {
-        for croom in 0..self.level.rooms.len() {
-            self.fill_ordinary_room(croom, true, events);
-        }
-    }
-
-    /// C `somexyspace(croom, c)`: a free spot of the room by chance, with no
-    /// trap, stairs or other furniture; `None` after 101 bad ones.
-    // not modelled: rooms that are not rectangles, and rooms in rooms (M6)
-    // C: mkroom.c somexyspace, somexy
-    pub(crate) fn somexyspace(&mut self, room: &Room) -> Option<Coord> {
-        let (lx, hx) = (room.x1 + 1, room.x2 - 1);
-        let (ly, hy) = (room.y1 + 1, room.y2 - 1);
-        for _ in 0..=100 {
-            let x = self.rn1((hx - lx + 1) as u32, lx as i32) as usize;
-            let y = self.rn1((hy - ly + 1) as u32, ly as i32) as usize;
-            let c = Coord::new_unchecked(x, y);
-            let occupied = self.level.traps.contains_key(&c);
-            let tile = self.level.get_tile(c);
-            if !occupied && (matches!(tile, Tile::Room | Tile::Corr) || tile.is_ice()) {
-                return Some(c);
-            }
-        }
-        None
     }
 
     /// C `create_monster(m, croom)` (sp_lev.c): a `species` that a level's

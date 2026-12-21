@@ -16,6 +16,14 @@ fn cursed_in_pack(w: &SimulationWorld) -> usize {
 fn peaceful_caster(name: &str) -> SimulationWorld {
     let mut w = one_hero::new(11);
     let hero = w.hero_coord();
+    // a lit floor from her to it, whatever the room she stands in
+    for x in hero.x + 1..=hero.x + 3 {
+        let c = Coord::new_unchecked(x, hero.y);
+        w.level.set_tile(c, nethacked_types::Tile::Room);
+        if let Some(lit) = w.level.lit.as_mut() {
+            lit[x][hero.y] = true;
+        }
+    }
     let at = Coord::new_unchecked(hero.x + 3, hero.y);
     let mon = w.spawn_monster_by_name(name, at).expect(name);
     let m = &mut w.arena.actors[mon];

@@ -365,6 +365,11 @@ fn public_descend_generates_sampled_timers_with_actual_clock_and_hero_level() {
             .items
             .iter()
             .filter_map(|(id, item)| item.is_corpse().then_some(id))
+            // C makemon.c m_initinv: the cat in Schroedinger's box (spe 1) does not rot
+            .filter(|id| match world.arena.items[*id].location {
+                ItemLocation::InContainer(bx) => world.arena.items[bx].enchantment != 1,
+                _ => true,
+            })
             .collect();
         assert_eq!(world.object_timers.entries().len(), corpses.len());
         for id in corpses {
@@ -554,7 +559,8 @@ fn troll_revive_recipe_survives_public_cache_return_and_mid_cache_save() {
 fn public_descend_generates_troll_trial_successes_and_failures() {
     let mut revived = 0;
     let mut rotted = 0;
-    for seed in 0..32 {
+    // enough levels for a troll corpse that rots (C's TROLL_REVIVE_CHANCE)
+    for seed in 0..48 {
         let mut world = world_with_seed(seed);
         let mut rules = (*world.ruleset).clone();
         for item in &mut rules.items {
@@ -587,6 +593,12 @@ fn public_descend_generates_troll_trial_successes_and_failures() {
             .collect();
         assert_eq!(world.object_timers.entries().len(), corpses.len());
         for id in corpses {
+            // C mklev.c makeniche (:786): a closed niche may hold a corpse of
+            // mkclass(S_HUMAN), not one of the trial's trolls
+            let at = world.arena.items[id].location.clone();
+            if matches!(at, ItemLocation::Floor(c) if *world.level.get_tile(c) == Tile::Corr) {
+                continue;
+            }
             assert_eq!(
                 world.arena.items[id].corpse_species,
                 Some(nethacked_arena::CorpseSpecies::Vanilla("TROLL".into()))

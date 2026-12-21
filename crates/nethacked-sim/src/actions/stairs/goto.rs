@@ -50,7 +50,6 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let newdungeon = branch != self.current_branch;
-        self.stairway_free_all();
         if falling {
             // assuming this is only trap door or hole
             self.impact_drop(None, self.hero_coord(), depth as i16, events);
@@ -62,6 +61,7 @@ impl SimulationWorld {
         let mydogs = self.keepdogs(false, events);
         self.update_mlstmv();
         self.pack_current_level();
+        self.stairway_free_all(); // C do.c:1687, after savelev
         let new = !self
             .stored_levels
             .iter()

@@ -175,7 +175,9 @@ fn a_hallucinating_hero_is_told_what_she_sees() {
     assert!(symbols.len() > 6, "{symbols:?}");
     for line in &names {
         let is_ring = line.starts_with(ItemClass::Ring.symbol());
-        assert_eq!(is_ring, line.ends_with(" ring)"), "{line}");
+        // C objects.h:1062: the "meat ring" is a food
+        let named_ring = line.ends_with(" ring)") && !line.ends_with(" meat ring)");
+        assert_eq!(is_ring, named_ring, "{line}");
     }
 }
 

@@ -32,6 +32,7 @@ fn seen(_: &mut SimulationWorld) {}
 
 fn dark(w: &mut SimulationWorld) {
     w.level.is_dark = true;
+    w.level.lit = None; // no grid of light: the whole level is dark
 }
 
 fn blind(w: &mut SimulationWorld) {

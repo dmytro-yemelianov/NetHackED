@@ -421,7 +421,6 @@ impl SimulationWorld {
             replay: Default::default(),
         };
         sim.newgame_level(player_id);
-        sim.fill_first_level();
         sim.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
         sim.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
         sim.scheduler.turn = 1;
@@ -432,18 +431,21 @@ impl SimulationWorld {
         sim
     }
 
-    /// The first level (C allmain.c:807 `newgame`: `mklev`, then `u_on_upstairs`).
+    /// The first level (C allmain.c:807 `newgame`: `mklev` with the hero nowhere, then
+    /// `u_on_upstairs`; a monster made on the stairs goes next to her).
     // C: allmain.c newgame
     fn newgame_level(&mut self, player_id: ActorId) {
+        self.arena.actors[player_id].coord = Coord::new_unchecked(0, 0);
         self.mklev(&mut Vec::new());
         self.levels = vec![self.level.clone()];
-        let stairs_up = self.level.stairs_up;
-        self.arena.actors[player_id].coord = stairs_up;
         let ruleset = self.ruleset.clone();
         starting::spawn_starting_floor_items(&ruleset, &self.level, &mut self.arena);
         self.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
         self.u_on_upstairs();
         let _ = self.check_special_room(false, self.hero_coord(), self.hero_coord());
+        if let Some(mon) = self.mon_at(self.hero_coord()) {
+            self.mnexto(mon, crate::mtravel::RLOC_NOMSG, &mut Vec::new());
+        }
     }
 
     /// Initialize a new deterministic simulation world with a custom character configuration.

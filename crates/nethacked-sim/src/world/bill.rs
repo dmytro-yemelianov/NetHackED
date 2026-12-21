@@ -124,12 +124,6 @@ pub(super) fn validate_billing_parts(
 }
 
 impl SimulationWorld {
-    /// A piece of stock on a shop floor with its price (the engine's bill of goods until
-    /// `mkshobj_at` and `stock_room` port it, L2 and L3: they delete this and `stock_shop`).
-    pub(crate) fn shop_goods(&mut self, id: ItemId, cost: u32) {
-        self.unpaid_items.push((id, cost));
-    }
-
     /// cost (`oc_cost`), priced through C `get_cost` (`shk.c:2877`) for the current hero.
     pub fn get_unpaid_cost(&self, id: ItemId) -> Option<u32> {
         self.unpaid_items

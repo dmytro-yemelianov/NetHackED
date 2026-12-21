@@ -198,7 +198,7 @@ fn a_save_without_the_helplessness_fields_loads() {
 /// fixup_death's word, "fainted".
 #[test]
 fn starving_while_fainted_ends_starved_not_fainted() {
-    let mut w = alone(5, RoleId::Valkyrie);
+    let mut w = alone(6, RoleId::Valkyrie);
     w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     w.moveloop.debug_hunger = false;
     w.player_nutrition = -400;

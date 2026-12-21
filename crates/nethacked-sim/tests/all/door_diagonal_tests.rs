@@ -261,7 +261,7 @@ fn hero_can_attack_monster_standing_in_doorway_diagonally() {
 fn pet_swap_diagonal_through_doorway_is_refused_and_takes_no_time() {
     let d = at(Direction::NorthEast);
     // Pet in the doorway, hero diagonal to it: refused (into).
-    let mut w = arena(7);
+    let mut w = arena(8);
     w.level.set_tile(d, door(DoorState::Open));
     let pet = w.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::KITTEN,
@@ -277,7 +277,7 @@ fn pet_swap_diagonal_through_doorway_is_refused_and_takes_no_time() {
     assert_eq!(clock(&w), before);
 
     // Hero in the doorway, pet diagonal to it: refused (out of).
-    let mut w = arena(7);
+    let mut w = arena(8);
     w.level.set_tile(c(HERO.0, HERO.1), door(DoorState::Open));
     let pet = w.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::KITTEN,
@@ -292,7 +292,7 @@ fn pet_swap_diagonal_through_doorway_is_refused_and_takes_no_time() {
     assert_eq!(clock(&w), before);
 
     // Controls: a broken door and an orthogonal swap still swap and take time.
-    let mut w = arena(7);
+    let mut w = arena(8);
     w.level.set_tile(d, door(DoorState::Broken));
     let pet = w.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::KITTEN,
@@ -305,7 +305,7 @@ fn pet_swap_diagonal_through_doorway_is_refused_and_takes_no_time() {
     assert_eq!(w.arena.actors.get(pet).unwrap().coord, c(HERO.0, HERO.1));
     assert_ne!(clock(&w), before);
 
-    let mut w = arena(7);
+    let mut w = arena(8);
     w.level.set_tile(c(41, 10), door(DoorState::Open));
     let pet = w.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::KITTEN,

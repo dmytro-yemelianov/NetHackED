@@ -125,6 +125,7 @@ fn a_known_weapon_she_passes_loses_its_star() {
 fn in_the_dark_she_sees_an_object_one_step_later() {
     let mut w = walker();
     w.level.is_dark = true;
+    w.level.lit = None; // no grid of light: the whole level is dark
     let sword = lay(&mut w, K::KATANA, at(12, 6));
     let potion = lay(&mut w, K::POT_BOOZE, at(12, 4));
     east(&mut w, 1);

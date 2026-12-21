@@ -247,13 +247,15 @@ fn a_curse_on_the_pack_names_no_object() {
     let at = Coord::new_unchecked(12, 5);
     let titan = w.spawn_monster_by_name("titan", at).unwrap();
     w.arena.actors[titan].is_peaceful = false;
+    // a stream where the titan curses before its summons kill her
+    w.rng = ChaCha8Rng::seed_from_u64(2);
     let mut got = Vec::new();
     while w.arena.items[ring].buc != Buc::Cursed {
         let pid = w.player_id;
         w.arena.actors[pid].hp = 1000;
-        got.extend(act(&mut w, ActionAst::Wait));
-        assert!(got.len() < 1000, "{got:?}");
-        assert!(w.scheduler.turn < 5000, "no curse in 5000 turns");
+        // the `m` prefix: a rest by a hostile monster is not refused (do.c donull)
+        got.extend(lines(&w.step_menu_requested(ActionAst::Wait)));
+        assert!(w.scheduler.turn < 1000 && w.game_end().is_none(), "{got:?}");
     }
     let at = got
         .iter()

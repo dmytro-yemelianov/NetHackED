@@ -91,6 +91,7 @@ mod mattacku_tests;
 mod mgear_tests;
 mod minion_tests;
 mod missile_tests;
+mod mklev_tests;
 mod mkobj_tests;
 mod mksobj_tests;
 mod mon_calls_tests;

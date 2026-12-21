@@ -141,6 +141,9 @@ fn a_door_closed_with_set_tile_is_seen_by_compute_perception() {
     for dx in 0..=3 {
         sim.level
             .set_tile(Coord::new_unchecked(x + dx, y), Tile::Room);
+        if let Some(lit) = sim.level.lit.as_mut() {
+            lit[x + dx][y] = true; // a lit floor, whatever room she is in
+        }
     }
     let far = Coord::new_unchecked(x + 3, y);
     let m = spawn(&mut sim, MonsterSpeciesId::JACKAL, far);

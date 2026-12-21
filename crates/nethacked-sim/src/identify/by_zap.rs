@@ -19,7 +19,6 @@ impl SimulationWorld {
         shown: &[Disclosure],
         events: &mut Vec<crate::GameEvent>,
     ) {
-        self.make_engr_at(self.hero_coord(), "", "", 0, 0);
         if shown.is_empty() {
             return;
         }

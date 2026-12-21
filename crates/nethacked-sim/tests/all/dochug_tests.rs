@@ -350,6 +350,10 @@ const OURS: [&str; 22] = [
     "mb_trapped",
 ];
 
+/// The new level's rooms: C's game picks each through themerms.lua (nhl_rn2), the
+/// engine's makerooms makes C's rooms without themes (mklev/rooms.rs, M6).
+const THEMED: &str = "makerooms of the new level: the themed rooms of themerms.lua (M6)";
+
 /// Where the traces of gate 2 (items-, shape-, death-, pet-) and the seven
 /// item commands stop, by trace, command, kind of difference and a word of its
 /// text: a stub of a later card, or a gap with its owner (each is in the
@@ -362,10 +366,10 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
     ("walk-traps-known", 3, DiffKind::Message, "spider web", "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
-    ("pet-crowd", 5, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
-    ("pet-left", 2, DiffKind::Draw, "makelevel", "makelevel of the new level, mklev.c:1287 (M6)"),
+    ("pet-crowd", 5, DiffKind::Draw, "nhl_rn2", THEMED),
+    ("pet-left", 2, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
-    ("pet-stairs", 2, DiffKind::Draw, "makelevel", "makelevel of the new level (M6)"),
+    ("pet-stairs", 2, DiffKind::Draw, "nhl_rn2", THEMED),
     ("walk-aggress", 28, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, regurgitated by the purple worm (mon.c:3465 unstuck), the engine's game ends (F188, later M8)"),
     ("walk-pudding", 10, DiffKind::Draw, "C made", "the slimed hero turns into a green slime: slimed_to_death's polymon(PM_GREEN_SLIME) (timeout.c:493, M7), then the wizard mode's `Die?` answered no (F188, later M8)"),
     ("items-meat-cube", 47, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),

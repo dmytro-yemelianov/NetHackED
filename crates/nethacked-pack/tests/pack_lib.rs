@@ -880,10 +880,11 @@ generation_weight = {weight}
             .generation_weight_missing
     );
     assert_eq!(ruleset_hash(&rules), pack.hash);
-    // A seed whose depth 4 holds the custom item (33 since M5c Q3's rnd(9000) at the start, allmain.c:72),
-    // with no pet, whose draws at the start would move it.
+    // A seed whose depth 4 holds the custom item and no other floor object (156 since M5c L2's
+    // mklev: C's levels have vault gold and niche scrolls), with no pet, whose draws at the start
+    // would move it.
     let mut world = SimulationWorld::new_with_character_and_ruleset(
-        33,
+        156,
         CharacterConfig {
             pettype: nethacked_data::PetType::None,
             ..CharacterConfig::default()

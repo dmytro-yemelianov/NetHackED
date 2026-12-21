@@ -30,8 +30,6 @@ impl SimulationWorld {
     // not modelled: the bones of another game (`ghostly`, M6)
     // C: restore.c getlev
     pub(crate) fn catch_up_restored(&mut self, restored: impl Iterator<Item = ActorId>) {
-        let _ = self.Is_branchlev(self.u_uz());
-        self.stairway_add(self.level.stairs_up, true, false, self.u_uz());
         let restored: HashSet<ActorId> = restored.collect();
         let now = self.scheduler.turn as i64;
         let mut events = Vec::new();
