@@ -115,16 +115,10 @@ impl SimulationWorld {
             }
         }
 
-        let (level_unpaid, hero_unpaid): (Vec<_>, Vec<_>) = std::mem::take(&mut self.unpaid_items)
-            .into_iter()
-            .partition(|(iid, _)| item_set.contains(iid));
-        self.unpaid_items = hero_unpaid;
-
         let stored_current = StoredLevel {
             level: self.level.clone(),
             monsters,
             items,
-            unpaid_items: level_unpaid,
         };
 
         self.store_worms(from_key); // C savelev's save_worm
@@ -150,7 +144,8 @@ impl SimulationWorld {
     }
 
     /// Puts a cached level back: its monsters and objects get new handles, and
-    /// every reference, bill and object timer follows them.
+    /// every reference and object timer follows them. A bill names its
+    /// objects by C's `o_id`, which they keep.
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
 
@@ -182,18 +177,6 @@ impl SimulationWorld {
             }
         }
         self.restore_wielded_by_monsters(actor_map.values().copied());
-        for (old, cost) in stored.unpaid_items {
-            if let Some(new) = item_map.get(&old) {
-                self.unpaid_items.push((*new, cost));
-            }
-        }
-        // Only restored live handles move. Detached origins and creditor
-        // identities remain immutable historical traces, in Vec order.
-        for (id, _) in &mut self.billing.live_terms {
-            if let Some(new) = item_map.get(id) {
-                *id = *new;
-            }
-        }
         self.restore_object_timers(branch, depth, |old| item_map.get(&old).copied());
         self.catch_up_restored(actor_map.into_values());
     }

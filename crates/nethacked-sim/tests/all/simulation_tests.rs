@@ -8,12 +8,11 @@ use nethacked_data::{
     create_item_record, create_monster_record, CharacterConfig, Gender, ItemKindId,
     MonsterSpeciesId, Prop, RaceId, RoleId, WornMask,
 };
-use nethacked_dungeon::RoomType;
 use nethacked_sim::{
     ActionAst, Alignment, Buc, Coord, Direction, DoorState, GameEvent, Intrinsics, ItemClass,
     SimulationWorld, SpellKind, Tile,
 };
-use rand::{Rng, SeedableRng};
+use rand::SeedableRng;
 
 #[test]
 fn test_simulation_world_init() {
@@ -889,82 +888,6 @@ fn test_elbereth_repels_monsters() {
     assert!(sim.arena.actors[goblin_id].is_fleeing, "{events:?}");
     let goblin_coord_after = sim.arena.actors.get(goblin_id).unwrap().coord;
     assert!(goblin_coord_after.chebyshev_distance(p_coord) >= 1);
-}
-
-#[test]
-fn test_shop_and_shopkeeper_mechanics() {
-    let mut sim = SimulationWorld::new_with_seed(42);
-    assert!(
-        !sim.unpaid_items.is_empty(),
-        "World should have shop with unpaid items"
-    );
-
-    let sk_opt = sim
-        .arena
-        .actors
-        .iter()
-        .find(|(_, a)| a.name == "shopkeeper");
-    assert!(sk_opt.is_some());
-    let (sk_id, sk) = sk_opt.unwrap();
-    assert_eq!(sk.alignment, Alignment::Neutral);
-
-    let (unpaid_id, _base) = sim.unpaid_items[0];
-    let item_coord = match sim.arena.items.get(unpaid_id).unwrap().location {
-        ItemLocation::Floor(c) => c,
-        _ => panic!("Item should be on floor"),
-    };
-
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.coord = item_coord;
-    }
-    let pickup_events = sim.step_player_action(ActionAst::PickUp);
-    assert!(pickup_events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("That will be"))));
-    assert!(sim.is_unpaid(unpaid_id));
-
-    sim.player_gold = 500;
-    let initial_gold = sim.player_gold;
-    let cost = sim.get_unpaid_cost(unpaid_id).unwrap();
-    let pay_events = sim.step_player_action(ActionAst::Pay);
-    assert!(pay_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("You pay the shopkeeper"))
-    ));
-    assert!(!sim.is_unpaid(unpaid_id));
-    assert_eq!(sim.player_gold, initial_gold - cost);
-
-    if !sim.unpaid_items.is_empty() {
-        let (item2_id, _) = sim.unpaid_items[0];
-        let item2_coord = match sim.arena.items.get(item2_id).unwrap().location {
-            ItemLocation::Floor(c) => c,
-            _ => panic!("Second item should be on floor"),
-        };
-        if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-            p.coord = item2_coord;
-        }
-        sim.step_player_action(ActionAst::PickUp);
-        assert!(sim.is_unpaid(item2_id));
-
-        let shop_room = *sim
-            .level
-            .rooms
-            .iter()
-            .find(|r| r.room_type == RoomType::Shop)
-            .unwrap();
-        let shop_edge = Coord::new(shop_room.x1 + 1, shop_room.y1 + 1).unwrap();
-        let outside_step = Coord::new(shop_room.x1, shop_room.y1 + 1).unwrap();
-        sim.level.set_tile(outside_step, Tile::Corr);
-        if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-            p.coord = shop_edge;
-        }
-        let move_events = sim.step_player_action(ActionAst::Move(Direction::West));
-        assert!(move_events
-            .iter()
-            .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Stop, thief!"))));
-        let sk_after = sim.arena.actors.get(sk_id).unwrap();
-        assert!(!sk_after.is_peaceful);
-        assert_eq!(sk_after.alignment, Alignment::Neutral);
-    }
 }
 
 #[test]
@@ -2871,76 +2794,6 @@ fn test_magic_lamp_rub_djinni_and_wishing() {
 }
 
 #[test]
-fn test_shopkeeper_price_identification() {
-    let mut sim = SimulationWorld::new_with_seed(42);
-    // Ensure shopkeeper exists
-    let sk = nethacked_data::create_monster_record(
-        nethacked_data::MonsterSpeciesId::GOBLIN,
-        Coord::new_unchecked(5, 5),
-        &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
-    );
-    let mut sk = sk;
-    sk.name = "shopkeeper".into();
-    sim.arena.spawn_actor(sk);
-
-    let sword = sim.arena.spawn_item(create_item_record(
-        ItemKindId::LONG_SWORD,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Uncursed,
-    ));
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let idx = carried.iter().position(|&id| id == sword).unwrap();
-
-    let events = sim.step_player_action(ActionAst::PriceCheck(idx));
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("shopkeeper appraises your long sword"))));
-}
-
-#[test]
-fn test_shop_buy_price_c_get_cost() {
-    // Default CHA 10 (x4/3, shk.c:2963); a level-1 Tourist adds the x4/3 tourist surcharge
-    // (shk.c:2949); a dunce cap adds it only when worn (shk.c:2947 `uarmh`), not when carried.
-    let mut sim = SimulationWorld::new_with_seed(42);
-    let item = sim.arena.spawn_item(create_item_record(
-        ItemKindId::LONG_SWORD,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Cursed,
-    ));
-    sim.unpaid_items.push((item, 300));
-    assert_eq!(sim.get_unpaid_cost(item), Some(400)); // BUC does not matter
-    let cap = sim.arena.spawn_item(create_item_record(
-        ItemKindId::DUNCE_CAP,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Uncursed,
-    ));
-    assert_eq!(sim.get_unpaid_cost(item), Some(400)); // carried, not worn
-    sim.setworn(
-        Some(cap),
-        nethacked_sim::worn::armor_mask(nethacked_core::ac::ArmorSlot::Helmet),
-    );
-    assert_eq!(sim.get_unpaid_cost(item), Some(533)); // 300*16/9 = 533.3
-
-    let config = CharacterConfig {
-        role: RoleId::Tourist,
-        ..CharacterConfig::default()
-    };
-    let mut tourist = SimulationWorld::new_with_character(42, config);
-    let item = tourist.arena.spawn_item(create_item_record(
-        ItemKindId::LONG_SWORD,
-        ItemLocation::CarriedBy(tourist.player_id),
-        Buc::Uncursed,
-    ));
-    tourist.unpaid_items.push((item, 300));
-    assert_eq!(tourist.get_unpaid_cost(item), Some(533));
-    tourist
-        .arena
-        .actors
-        .get_mut(tourist.player_id)
-        .unwrap()
-        .level = 15;
-    assert_eq!(tourist.get_unpaid_cost(item), Some(400));
-}
-
-#[test]
 fn test_gnomish_mines_branch_transition() {
     use nethacked_types::BranchId;
     let mut sim = SimulationWorld::new_with_seed(101);
@@ -3001,103 +2854,6 @@ fn test_gnomish_mines_branch_transition() {
     assert!(ascend_events.contains(&climbed));
     assert_eq!(sim.current_branch, BranchId::DungeonsOfDoom);
     assert_eq!(sim.depth, 3);
-}
-
-#[test]
-fn test_minetown_temple_priest_donation_and_uncursing() {
-    let mut sim = SimulationWorld::new_with_seed(42);
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-
-    // Place a priest adjacent to the player
-    let priest_coord = Coord::new_unchecked(p_coord.x + 1, p_coord.y);
-    let priest = nethacked_data::create_monster_record(
-        MonsterSpeciesId::ALIGNED_CLERIC,
-        priest_coord,
-        &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
-    );
-    sim.arena.spawn_actor(priest);
-
-    // Give player a cursed weapon
-    let cursed_sword = sim.arena.spawn_item(create_item_record(
-        ItemKindId::LONG_SWORD,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Cursed,
-    ));
-
-    // Try donation without gold -> should fail
-    sim.player_gold = 0;
-    let fail_events = sim.step_player_action(ActionAst::Donate(400));
-    assert!(fail_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("not have enough gold"))
-    ));
-
-    // Give player ample gold (2000 zm)
-    sim.player_gold = 2000;
-    let initial_ac = sim.arena.actors.get(sim.player_id).unwrap().ac;
-    assert_eq!(sim.divine_protection, 0);
-
-    // Replay C priest.c:637-698 on a clone of the world RNG to know the exact outcome.
-    let mut rng = sim.rng.clone();
-    let level = sim.arena.actors.get(sim.player_id).unwrap().level;
-    let suggested = level.max(1) * (150 + rng.random_range(0..101u32));
-    let quan = (2000 / (suggested * 3)).max(1);
-    let offer = suggested * quan * 2;
-    let mut expected_prot = 0u32;
-    for _ in 0..offer / (2 * suggested) {
-        expected_prot = if expected_prot == 0 {
-            2 + rng.random_range(0..3u32)
-        } else if expected_prot < 9 {
-            expected_prot + 1
-        } else {
-            unreachable!("at most 4 purchases from 0")
-        };
-    }
-
-    // Donate the suggested protection amount -> protection and uncursing
-    let donate_events = sim.step_player_action(ActionAst::Donate(0));
-    assert!(donate_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("divine AC protection"))
-    ));
-    assert!(donate_events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("uncursed"))));
-
-    assert_eq!(sim.divine_protection, expected_prot);
-    assert!((2..=7).contains(&expected_prot));
-    assert_eq!(
-        sim.arena.actors.get(sim.player_id).unwrap().ac,
-        initial_ac - expected_prot as i32
-    );
-    assert_eq!(
-        sim.arena.items.get(cursed_sword).unwrap().buc,
-        Buc::Uncursed
-    );
-    assert_eq!(sim.player_gold, 2000 - offer);
-}
-
-#[test]
-fn test_priest_donation_below_protection_band() {
-    let mut sim = SimulationWorld::new_with_seed(42);
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    let priest_coord = Coord::new_unchecked(p_coord.x + 1, p_coord.y);
-    let priest = nethacked_data::create_monster_record(
-        MonsterSpeciesId::ALIGNED_CLERIC,
-        priest_coord,
-        &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
-    );
-    sim.arena.spawn_actor(priest);
-
-    // 100 zm is below every suggested amount (>= 150): cheapskate, no protection.
-    sim.player_gold = 2000;
-    let favor_before = sim.divine_state.favor;
-    let events = sim.step_player_action(ActionAst::Donate(100));
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Cheapskate"))));
-    assert_eq!(sim.divine_protection, 0);
-    assert_eq!(sim.priest_cheapskate, 1);
-    assert_eq!(sim.player_gold, 1900);
-    assert_eq!(sim.divine_state.favor, favor_before); // no favor for a cheapskate offer
 }
 
 #[test]
@@ -5593,4 +5349,54 @@ fn x1c_lantern_and_magic_lamp_toggle_lamplit() {
 #[test]
 fn x1c_candle_is_born_dark_and_apply_toggles_lamplit() {
     light_toggles_lamplit(ItemKindId::WAX_CANDLE, "candle", true);
+}
+
+#[allow(dead_code)]
+#[path = "support/bill.rs"]
+mod bill;
+
+// C: shk.c get_cost: getprice, then the dunce, tourist and Charisma
+// factors in one `(tmp * multiplier * 10 / divisor + 5) / 10`.
+#[test]
+fn test_shop_buy_price_c_get_cost() {
+    let price = |w: &mut SimulationWorld| {
+        let shk = bill::shopkeeper(w, Coord::new_unchecked(2, 2));
+        w.progress.attr_base[nethacked_sim::progress::A_CHA] = 10;
+        let mut sword = create_item_record(
+            ItemKindId::LONG_SWORD,
+            ItemLocation::CarriedBy(w.player_id),
+            Buc::Cursed, // BUC does not matter
+        );
+        // known by sight, and an o_id that is not a multiple of 4:
+        // no oid_price_adjustment
+        (sword.obj.dknown, sword.obj.o_id) = (true, 1);
+        let sword = w.arena.spawn_item(sword);
+        move |w: &SimulationWorld| w.get_cost(sword, shk)
+    };
+    let scaled = |m: i64, d: i64| (15 * m * 10 / d + 5) / 10; // oc_cost 15
+    let mut sim = SimulationWorld::new_with_seed(42);
+    sim.setworn(None, nethacked_sim::ALL_WORN);
+    let cost = price(&mut sim);
+    assert_eq!(cost(&sim), scaled(4, 3)); // Cha 10
+    let cap = sim.arena.spawn_item(create_item_record(
+        ItemKindId::DUNCE_CAP,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    ));
+    assert_eq!(cost(&sim), scaled(4, 3)); // carried, not worn
+    let helmet = nethacked_core::ac::ArmorSlot::Helmet;
+    sim.setworn(Some(cap), nethacked_sim::worn::armor_mask(helmet));
+    assert_eq!(cost(&sim), scaled(16, 9));
+
+    let config = CharacterConfig {
+        role: RoleId::Tourist,
+        ..CharacterConfig::default()
+    };
+    let mut tourist = SimulationWorld::new_with_character(42, config);
+    tourist.setworn(None, nethacked_sim::ALL_WORN); // no shirt to see
+    let cost = price(&mut tourist);
+    assert_eq!(cost(&tourist), scaled(16, 9)); // ulevel < MAXULEV / 2
+    let player = tourist.player_id;
+    tourist.arena.actors.get_mut(player).unwrap().level = 15;
+    assert_eq!(cost(&tourist), scaled(4, 3));
 }

@@ -176,7 +176,6 @@ impl SimulationWorld {
         else {
             return;
         };
-        self.bill_dummy_object(otmp, events); // monmove.c:168
         let rider = self
             .mdat(mon)
             .is_some_and(nethacked_data::mondata::is_rider);
@@ -194,7 +193,13 @@ impl SimulationWorld {
         if self.cansee(at) {
             say(events, Messages::boulder_falls_apart(self.locale));
         }
-        // not modelled: bill_dummy_object of an unpaid boulder (M5c)
+        // boulders pushed onto shop's boundary or free spot are cases where an
+        // item not in hero's inventory can have its unpaid flag set; if the
+        // boulder isn't already on the bill, don't charge for it
+        if self.arena.items[otmp].obj.unpaid {
+            // remove original from bill + add cloned copy to used-up bill
+            self.bill_dummy_object(otmp, events);
+        }
         self.fracture_rock(otmp);
     }
 

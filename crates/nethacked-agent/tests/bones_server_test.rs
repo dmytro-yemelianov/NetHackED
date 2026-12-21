@@ -241,7 +241,6 @@ async fn networked_definition_identity_legacy_omission_and_native_restoration() 
         );
         w.arena.actors.retain(|id, _| id == w.player_id);
         w.arena.items.clear();
-        w.unpaid_items.clear();
         w.setworn(None, nethacked_sim::ALL_WORN);
         w.set_dressing(None);
         w.recompute_hero_ac();

@@ -48,6 +48,7 @@ pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
 pub use monster_lines::{Escape, Healed, MuseSound};
+pub use monster_lines::{ForYou, Honorific, PriceFor, UsageFee};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };

@@ -599,7 +599,8 @@ fn what_a_monster_takes_is_off_the_bill() {
     let sack = free(&mut w, K::SACK, Buc::Uncursed);
     let inside = ItemLocation::InContainer(sack);
     let apple = pack_hero::new_object(&mut w, K::APPLE, inside, Buc::Uncursed, 0);
-    w.unpaid_items.extend([(sack, 2), (apple, 7)]);
+    w.arena.items[sack].obj.unpaid = true;
+    w.arena.items[apple].obj.unpaid = true;
     take(&mut w, orc, sack);
     assert!(!w.is_unpaid(sack) && !w.is_unpaid(apple));
 }

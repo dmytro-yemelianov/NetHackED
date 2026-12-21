@@ -44,9 +44,7 @@ impl SimulationWorld {
     // C: allmain.c moveloop_core
     pub(crate) fn finish_armor_delay(&mut self, action: &ActionAst) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        // a Pay refused outright (a deferred settlement, see `act`) is no command
-        let refused = matches!(action, ActionAst::Pay) && self.billing_settlement_deferred();
-        if matches!(action, ActionAst::Wait) || refused {
+        if matches!(action, ActionAst::Wait) {
             return events;
         }
         let dressing = |w: &Self| {

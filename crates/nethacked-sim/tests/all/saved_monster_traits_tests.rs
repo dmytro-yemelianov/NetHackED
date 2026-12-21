@@ -164,7 +164,6 @@ fn full_active_cached_save_preserves_snapshot_after_source_and_inventory_removal
             level: world.level.clone(),
             monsters: vec![],
             items: vec![(cached_id, cached)],
-            unpaid_items: vec![],
         },
     ));
     world.arena.items.remove(weapon);
@@ -231,7 +230,6 @@ fn legacy_full_save_keeps_active_cached_corpse_payloads_absent_without_rng() {
             level: world.level.clone(),
             monsters: vec![],
             items: vec![(cached_id, cached)],
-            unpaid_items: vec![],
         },
     ));
     let mut expected_rng = world.rng.clone();

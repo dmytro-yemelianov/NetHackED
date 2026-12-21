@@ -111,11 +111,7 @@ fn objlist_rows(w: &mut SimulationWorld, allowed: &[Obj], flags: ObjlistFlags) -
             heading(Messages::let_to_name(Some(c), false, w.locale)),
         ));
         for obj in of_class {
-            let mut text = obj.doname(w);
-            if let Some(cost) = obj.item().and_then(|id| w.get_unpaid_cost(id)) {
-                let zm = w.currency(cost.into());
-                text.push_str(&Messages::unpaid_cost(cost, &zm, w.locale));
-            }
+            let text = obj.doname(w); // with doname's " (unpaid, ..)"
             let item = match flags.use_invlet {
                 true => line(text, keys(obj.letter(w), c)),
                 false if first && c == ItemClass::Coin => line(text, keys('$', c)),

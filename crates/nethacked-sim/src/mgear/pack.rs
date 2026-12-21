@@ -21,8 +21,7 @@ impl SimulationWorld {
         // gt.thrownobj and gk.kickedobj: the throw reads what this returns.
         // An unpaid item can be on the floor; if a monster picks it up, take
         // it off the shop bill.
-        self.mpickobj_off_bill(mon, obj, events);
-        self.off_the_bill(obj);
+        self.mpickobj_off_bill(mon, obj);
         // don't want hidden light source inside the monster; assumes that
         // engulfers won't have external inventories; whirly monsters cause the
         // light to be extinguished rather than letting it shine through
@@ -70,40 +69,25 @@ impl SimulationWorld {
     /// contents, leaves the bill of the shopkeeper who owns it where it was
     /// (C `otmp->ox`, `oy`: its floor square, else the monster's).
     // C: steal.c mpickobj
-    fn mpickobj_off_bill(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+    fn mpickobj_off_bill(&mut self, mon: ActorId, obj: ItemId) {
         let contents = self.arena.items_in_container(obj);
         if self.is_unpaid(obj) || (!contents.is_empty() && self.count_unpaid(&contents) != 0) {
             let at = match self.arena.items[obj].location {
                 ItemLocation::Floor(c) => c,
                 _ => self.arena.actors[mon].coord,
             };
-            if let Some(shkp) = self.find_objowner(obj, at) {
-                self.subfrombill(obj, shkp, events);
-            }
+            let shkp = self.find_objowner(obj, at);
+            self.subfrombill_of(obj, shkp);
         }
     }
 
     /// C `subfrombill(otmp, shop_keeper(*u.ushops))`: the unpaid `otmp` the
     /// hero loses leaves the bill of the shop she is in.
     // C: steal.c steal
-    pub(crate) fn subfrombill_ushops(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
-        if let Some(shkp) = self.shop_keeper(self.hero_rooms.ushops[0]) {
-            self.subfrombill(otmp, shkp, events);
-        }
-        self.off_the_bill(otmp);
-    }
-
-    /// C `subfrombill` for what a monster takes: the object and what is in it
-    /// are no longer on the bill. Not modelled: sub_one_frombill's part of a
-    /// stack left on the bill as used up (shk.c, M6).
-    // C: part of mpickobj (steal.c:641)
-    pub(crate) fn off_the_bill(&mut self, obj: ItemId) {
-        if self.is_unpaid(obj) {
-            self.remove_unpaid(obj);
-        }
-        for inner in self.arena.items_in_container(obj) {
-            self.off_the_bill(inner);
-        }
+    #[allow(clippy::ptr_arg)] // C's `events` vector, kept where nothing is said yet
+    pub(crate) fn subfrombill_ushops(&mut self, otmp: ItemId, _events: &mut Vec<GameEvent>) {
+        let shkp = self.shop_keeper(self.hero_rooms.ushops[0]);
+        self.subfrombill_of(otmp, shkp);
     }
 
     /// C `carry_obj_effects(obj)`: cursed figurines can spontaneously

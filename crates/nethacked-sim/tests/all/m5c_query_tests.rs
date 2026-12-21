@@ -197,9 +197,9 @@ fn unpaid_goods_are_counted_in_their_sack() {
     let sack = item(&mut w, K::SACK, hero);
     let a = item(&mut w, K::DAGGER, ItemLocation::InContainer(sack));
     let b = item(&mut w, K::ARROW, ItemLocation::InContainer(sack));
-    w.unpaid_items.push((a, 4));
+    w.arena.items[a].obj.unpaid = true;
     assert_eq!(w.count_unpaid(&[sack]), 1);
-    w.unpaid_items.push((sack, 2));
+    w.arena.items[sack].obj.unpaid = true;
     assert_eq!(w.count_unpaid(&[sack]), 2);
     let o_id = w.arena.items[b].obj.o_id;
     assert_eq!(w.o_on(o_id, &[sack]), Some(b));

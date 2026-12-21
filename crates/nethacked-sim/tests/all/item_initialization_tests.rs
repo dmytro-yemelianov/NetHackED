@@ -118,7 +118,6 @@ fn artifact_history_survives_destruction_cache_legacy_and_renamed_saves() {
             level: world.level.clone(),
             monsters: vec![],
             items: vec![(id, cached)],
-            unpaid_items: vec![],
         },
     ));
     assert!(!world.arena.items.contains_key(id));

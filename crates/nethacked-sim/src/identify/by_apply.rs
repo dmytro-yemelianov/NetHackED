@@ -101,16 +101,29 @@ impl SimulationWorld {
         self.useup(obj);
     }
 
+    /// C `use_lamp`'s candle that is billed whole when lit: unpaid, lit on a
+    /// costly spot, and never burnt (`age == 20 * oc_cost`).
+    // C: part of `use_lamp` (apply.c:1687-1688)
+    fn unburnt_unpaid_candle(&mut self, obj: ItemId) -> bool {
+        let item = &self.arena.items[obj];
+        let (unpaid, age) = (item.obj.unpaid, item.obj.age);
+        unpaid && self.costly_spot(self.hero_coord()) && age == 20 * self.oc_cost(self.otyp(obj))
+    }
+
     /// `use_lamp`: a lamp, a lantern or a candle goes on or off.
     // C: part of `use_lamp` (apply.c)
     pub(crate) fn use_lamp(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        self.bill_dummy_object(obj, events);
-        self.check_unpaid(obj, events);
         // not modelled: fuel, a magic lamp without its djinni, water, and a
         // cursed lamp that flickers (M6)
         let (candle, loc) = (self.is_candle(obj), self.locale);
         let lantern = self.otyp(obj) == Some(K::BRASS_LANTERN);
         let on = !self.arena.items[obj].obj.lamplit;
+        if on && !candle {
+            self.check_unpaid(obj, events);
+        } else if on && self.unburnt_unpaid_candle(obj) {
+            // not modelled: "You burn %s, you bought %s!" (apply.c:1694) (M6)
+            self.bill_dummy_object(obj, events);
+        }
         let line = match (candle, on) {
             (false, on) => Messages::your_lamp_is_now(lantern, on, loc).into(),
             (true, false) => Messages::you_snuff_out(&self.yname_observe(obj), loc),

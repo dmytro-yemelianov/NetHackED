@@ -25,7 +25,6 @@ fn world_with(kinds: &[I]) -> SimulationWorld {
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.set_uquiver(None);
-    w.unpaid_items.clear();
     for &kind in kinds {
         let loc = ItemLocation::CarriedBy(w.player_id);
         let item = w

@@ -23,7 +23,6 @@ fn world() -> SimulationWorld {
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.set_uwep(None);
-    w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.arena.actors[w.player_id].coord = Coord::new_unchecked(5, 10);
     w.progress.attr_base = [16, 12, 12, 12, 15, 12];
@@ -355,7 +354,7 @@ fn no_time_refusal_dead_actor_and_hero_death_stop_actions() {
     w.arena.actors[id].movement = 24;
     let rng = w.rng.clone().next_u64();
     let turn = w.scheduler.turn;
-    w.step_player_action(ActionAst::PriceCheck(999));
+    w.step_player_action(ActionAst::Pay); // nothing owed
     assert_eq!(w.arena.actors[id].movement, 24);
     assert_eq!(w.scheduler.turn, turn);
     assert_eq!(w.rng.clone().next_u64(), rng);
@@ -543,7 +542,6 @@ fn public_cache_departure_save_and_arrival_preserve_remaining_credit() {
             level: w.level.clone(),
             monsters: vec![],
             items: vec![],
-            unpaid_items: vec![],
         },
     ));
     w.step_player_action(ActionAst::Descend);

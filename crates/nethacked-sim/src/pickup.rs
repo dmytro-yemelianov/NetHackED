@@ -338,12 +338,6 @@ impl SimulationWorld {
             item: obj,
         });
         self.pickup_prinv(obj, count, removing, events);
-        if let Some(cost) = self.get_unpaid_cost(obj) {
-            let zm = self.currency(cost.into());
-            events.push(GameEvent::LogMessage {
-                text: format!("The shopkeeper says: 'That will be {cost} {zm}.'"),
-            });
-        }
     }
 
     /// `obj` leaves the floor or its container for the pack, and the object it

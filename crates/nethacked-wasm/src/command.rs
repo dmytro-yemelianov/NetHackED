@@ -22,12 +22,9 @@ pub(crate) const INDEX_ACTIONS: &[&str] = &[
     "quaff",
     "read",
     "rub",
-    "price_check",
-    "appraise",
     "apply",
     "light",
     "sacrifice",
-    "donate",
 ];
 /// Actions whose argument is a direction.
 const DIRECTION_ACTIONS: &[&str] = &[

@@ -20,9 +20,44 @@ impl SimulationWorld {
 
 impl SimulationWorld {
     /// `p`: pay the bill. The engine pays through `ActionAst::Pay`; P1 routes both here.
+    /// Until P1 ports it, the hero pays at once for what she carries on the
+    /// bill, at its billed price, and it comes off its shopkeeper's bill.
     // C: shk.c dopay
     pub fn dopay(&mut self) -> Vec<GameEvent> {
         self.entered_stub("dopay");
-        Vec::new()
+        let mut events = Vec::new();
+        let to_pay: Vec<ItemId> = self
+            .invent()
+            .into_iter()
+            .filter(|&o| self.is_unpaid(o))
+            .collect();
+        let due: i64 = to_pay
+            .iter()
+            .map(|&o| self.unpaid_cost(o, crate::shk::COST_CONTENTS))
+            .sum();
+        let due_u32 = u32::try_from(due).unwrap_or(u32::MAX);
+        let locale = self.locale;
+        if to_pay.is_empty() {
+            let text = nethacked_i18n::Messages::no_unpaid_items(locale).into();
+            events.push(GameEvent::LogMessage { text });
+        } else if self.player_gold < due_u32 {
+            let zm = self.currency(due);
+            let text =
+                nethacked_i18n::Messages::not_enough_gold(due_u32, self.player_gold, &zm, locale);
+            events.push(GameEvent::LogMessage { text });
+        } else {
+            // until P1 ports dopay the gold leaves the purse, not money2mon
+            self.player_gold -= due_u32;
+            for obj in to_pay {
+                let shkp = self.bill_shk_of(obj);
+                self.subfrombill_of(obj, shkp);
+            }
+            let zm = self.currency(due);
+            let text = nethacked_i18n::Messages::pay_shopkeeper(due_u32, &zm, locale);
+            events.push(GameEvent::LogMessage { text });
+            self.scheduler
+                .hero_act(nethacked_core::energy::NORMAL_SPEED);
+        }
+        events
     }
 }

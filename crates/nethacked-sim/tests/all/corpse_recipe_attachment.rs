@@ -293,7 +293,6 @@ fn installed_recipe_survives_public_cache_return_and_mid_cache_save_without_resa
             level: world.level.clone(),
             monsters: vec![],
             items: vec![],
-            unpaid_items: vec![],
         },
     ));
     world
@@ -513,7 +512,6 @@ fn troll_revive_recipe_survives_public_cache_return_and_mid_cache_save() {
             level: world.level.clone(),
             monsters: vec![],
             items: vec![],
-            unpaid_items: vec![],
         },
     ));
     world

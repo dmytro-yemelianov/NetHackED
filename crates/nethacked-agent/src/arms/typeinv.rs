@@ -76,15 +76,15 @@ fn this_title(w: &SimulationWorld, kind: Pick) -> Option<&'static str> {
 }
 
 /// What the hero carries and has not paid for, with the prices: a line for
-/// one object, else a window with their sum. Prices are the engine's
-/// (`get_unpaid_cost`). Not modelled: what lies on or under the floor (M5c).
+/// one object, else a window with their sum, at their prices on the bill
+/// (`unpaid_cost`). Not modelled: what lies on or under the floor (M5c).
 // C: invent.c dounpaid
 fn dounpaid(w: &mut SimulationWorld, pack: &[ItemId], answers: &mut Answers) -> Arm {
     if answers.take().is_some() {
         return nothing(); // the window is closed
     }
     let mut carried = pack.to_vec();
-    carried.retain(|id| w.is_unpaid(*id));
+    carried.retain(|id| w.arena.items[*id].obj.unpaid); // C otmp->unpaid
     let mut contained = Vec::new();
     pack.iter()
         .for_each(|id| find_unpaid(w, *id, &mut contained));
@@ -136,9 +136,12 @@ fn in_unknown_container(w: &SimulationWorld, mut id: ItemId) -> bool {
 
 /// The line of an unpaid object, whose price is added to `total`.
 fn unpaid_line(w: &mut SimulationWorld, id: ItemId, letter: char, total: &mut u32) -> String {
-    let cost = w.get_unpaid_cost(id).unwrap_or(0);
+    let cost = w.unpaid_cost(id, nethacked_sim::COST_NOCONTENTS);
+    let cost = u32::try_from(cost).unwrap_or(0);
     *total += cost;
+    w.move_ctx.suppress_price += 1; // suppress "(unpaid)" suffix
     let name = w.distant_name(id, objnam::doname);
+    w.move_ctx.suppress_price -= 1;
     let unit = w.currency(cost.into());
     Messages::cost_line(letter, &name, cost, &unit)
 }
@@ -165,7 +168,7 @@ fn unpaid_contents(w: &mut SimulationWorld, holder: ItemId, total: &mut u32) -> 
 // C: invent.c find_unpaid
 fn find_unpaid(w: &SimulationWorld, holder: ItemId, found: &mut Vec<ItemId>) {
     for id in w.arena.items_in_container(holder) {
-        found.extend(w.is_unpaid(id).then_some(id));
+        found.extend(w.arena.items[id].obj.unpaid.then_some(id));
         find_unpaid(w, id, found);
     }
 }

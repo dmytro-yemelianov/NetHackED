@@ -2,7 +2,6 @@
 mod geography;
 mod legacy;
 mod refs;
-use crate::billing::{BillCreditor, BillError};
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
 pub use geography::*;
 use legacy::LegacyObjects;
@@ -32,13 +31,14 @@ pub struct SelectedObject {
     pub enchantment: i8,
 }
 
-/// An unpaid wand's usage-fee facts (shk.c:5695-5700): the live shopkeeper
-/// of the shop the hero stands in, and the per-unit price C `get_cost`
-/// (shk.c:2877) charges for it.
+/// An unpaid wand's usage-fee facts (shk.c `check_unpaid_usage`): the
+/// shopkeeper of the hero's shop, the fee `cost_per_charge` and whether he
+/// says it (`!Deaf && !muteshk`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UnpaidUsage {
     pub shopkeeper: ActorId,
-    pub cost: u32,
+    pub fee: i64,
+    pub speaks: bool,
 }
 
 /// What a monster's death in the zap leaves, for a world that makes it with
@@ -72,18 +72,13 @@ pub trait Objects: ObjectFacts {
     fn backfire_policy(&self) -> bool {
         false
     }
-    /// Read-only whole-retirement preflight for a backfire-eligible wand.
-    /// Rust-only: C has no such refusal.
-    fn backfire_preflight(&self, _id: ItemId) -> Result<(), BillError> {
-        Ok(())
-    }
     /// The usage-fee facts of an unpaid wand in the hero's shop
     /// (shk.c:5695-5700). Default: no shop billing on this route.
     fn unpaid_usage(&self, _id: ItemId) -> Option<UnpaidUsage> {
         None
     }
     /// C `ESHK(shkp)->debit += tmp` (shk.c:5732). Default: no-op.
-    fn record_usage_debit(&mut self, _creditor: BillCreditor, _amount: u32) {}
+    fn record_usage_debit(&mut self, _shopkeeper: ActorId, _amount: i64) {}
     /// Whether this route applies the source signed charge law (zap.c:2514-2522)
     /// to every valid wand. Default: the unsigned positive-only law.
     fn source_charge_policy(&self) -> bool {
@@ -218,17 +213,12 @@ pub trait TryObjects<E>: TryObjectFacts<E> {
     fn backfire_policy(&self) -> bool {
         false
     }
-    /// See [`Objects::backfire_preflight`]. The outer error is the authority
-    /// failure; the inner one is the typed accounting refusal.
-    fn backfire_preflight(&self, _id: ItemId) -> Result<Result<(), BillError>, E> {
-        Ok(Ok(()))
-    }
     /// See [`Objects::unpaid_usage`]. Default: no shop billing on this route.
     fn unpaid_usage(&self, _id: ItemId) -> Result<Option<UnpaidUsage>, E> {
         Ok(None)
     }
     /// See [`Objects::record_usage_debit`]. Default: no-op.
-    fn record_usage_debit(&mut self, _creditor: BillCreditor, _amount: u32) -> Result<(), E> {
+    fn record_usage_debit(&mut self, _shopkeeper: ActorId, _amount: i64) -> Result<(), E> {
         Ok(())
     }
 }
@@ -242,21 +232,15 @@ impl<T: Objects> TryObjects<std::convert::Infallible> for InfalliblePort<'_, T> 
     fn backfire_policy(&self) -> bool {
         self.0.backfire_policy()
     }
-    fn backfire_preflight(
-        &self,
-        id: ItemId,
-    ) -> Result<Result<(), BillError>, std::convert::Infallible> {
-        Ok(self.0.backfire_preflight(id))
-    }
     fn unpaid_usage(&self, id: ItemId) -> Result<Option<UnpaidUsage>, std::convert::Infallible> {
         Ok(self.0.unpaid_usage(id))
     }
     fn record_usage_debit(
         &mut self,
-        creditor: BillCreditor,
-        amount: u32,
+        shopkeeper: ActorId,
+        amount: i64,
     ) -> Result<(), std::convert::Infallible> {
-        self.0.record_usage_debit(creditor, amount);
+        self.0.record_usage_debit(shopkeeper, amount);
         Ok(())
     }
     fn spend_positive_charge(

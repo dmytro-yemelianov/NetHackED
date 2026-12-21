@@ -53,9 +53,7 @@ impl SimulationWorld {
                 .ruleset
                 .create_item_record_by_id(kind, floor, Buc::Uncursed);
             if let Some(item) = made {
-                let cost = self.ruleset.item_by_id(kind).map_or(30, |def| def.cost);
-                let id = self.arena.spawn_item(item);
-                self.shop_goods(id, cost);
+                self.arena.spawn_item(item);
             }
         }
     }

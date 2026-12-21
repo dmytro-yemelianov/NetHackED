@@ -3,7 +3,7 @@ use std::sync::Arc;
 use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
-use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
+use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::DungeonLevel;
 #[cfg(test)]
 use nethacked_types::Buc;
@@ -18,13 +18,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
 
-mod bill;
 mod hero_ctx;
 mod starting;
 
-pub(crate) use crate::billing::{bill_ledger, validate_bill_object};
-
-pub(crate) use crate::billing::validate_bill_terms;
 pub use hero_ctx::{HeroRooms, MklevGlobals, MoveContext, NhRect};
 
 /// Stored state of a dungeon level when player travels to other floors.
@@ -33,18 +29,10 @@ pub struct StoredLevel {
     pub level: DungeonLevel,
     pub monsters: Vec<(nethacked_arena::ActorId, nethacked_arena::ActorRecord)>,
     pub items: Vec<(ItemId, nethacked_arena::ItemRecord)>,
-    pub unpaid_items: Vec<(ItemId, u32)>,
 }
 
-// Preserve the historical public paths while accounting belongs to its module.
-pub use crate::billing::{
-    BillCreditor, BillError, BillTerms, BillValuation, BillView, BillingState, ConsumedBillRecord,
-    WholeDisposal,
-};
 pub use crate::exercise::StrExerciseOutcome;
 pub(crate) use crate::exercise::{exercise_str_abuse_parts, hero_encumbrance_parts};
-
-use crate::item_lifetime::prepare_disposal;
 
 fn default_ruleset() -> Arc<Ruleset> {
     Ruleset::vanilla()
@@ -120,10 +108,6 @@ pub struct SimulationWorld {
     /// queues. Absent legacy scheduling migration remains a separate step.
     #[serde(default)]
     pub object_timers: crate::object_timers::ObjectTimerQueue,
-    /// Unpaid shop merchandise as `(item, base cost)`; see [`Self::get_unpaid_cost`].
-    pub unpaid_items: Vec<(ItemId, u32)>,
-    #[serde(default)]
-    pub billing: BillingState,
     pub player_gold: u32,
     pub player_nutrition: i32,
     pub player_pw: u32,
@@ -363,8 +347,6 @@ impl SimulationWorld {
             worn: Default::default(),
             scheduler: SchedulerState::new(12, 0),
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
-            unpaid_items: Vec::new(),
-            billing: BillingState::default(),
             player_gold: 0,
             player_nutrition: 900,
             player_pw: 0,
@@ -487,7 +469,6 @@ impl SimulationWorld {
             serde_json::from_str(json).map_err(|e| LoadError::Json(e.to_string()))?;
         let legacy_equipment = value.get("worn").is_none();
         let legacy_object_timers = value.get("object_timers").is_none();
-        let legacy_billing = value.get("billing").is_none();
         let mut world: SimulationWorld =
             serde_json::from_str(json).map_err(|e| LoadError::Json(e.to_string()))?;
         if &world.ruleset_ref != rref {
@@ -497,14 +478,6 @@ impl SimulationWorld {
             });
         }
         world.ruleset = rs;
-        // Absence supplies only the empty owner, never historical receipt facts.
-        // Explicit owners (including empty ones) are retained and validated.
-        if legacy_billing {
-            world.billing = BillingState::default();
-        }
-        world
-            .validate_billing_snapshot()
-            .map_err(|error| LoadError::Json(format!("billing: {error:?}")))?;
         if !legacy_object_timers {
             world.validate_object_timers().map_err(LoadError::Json)?;
         }
@@ -639,139 +612,28 @@ impl SimulationWorld {
         Self::new_with_character(seed, CharacterConfig::default())
     }
 
-    /// C zap.c:2677-2679 whole-wand retirement for an explicitly surviving
-    /// negative-charge wand, callable by later IN1/D1 integration.
-    /// `survivor` is the effect-owned retain/clear result: `None`, an
-    /// absent/reused generation or an already-retired identity is a complete
-    /// no-op, and a surviving nonnegative-charge wand is unchanged. Only a
-    /// same-generation, negative-charge, hero-carried, non-container wand is
-    /// eligible; ineligible live objects or invalid ownership/billing fail
-    /// atomically before any event or mutation. No callbacks, RNG or turn
-    /// spending; the dust event precedes terminal removal.
+    /// C dozap's end (zap.c:2677-2679): a wand zapped below zero charges
+    /// turns to dust and is used up (on the bill, if it is unpaid).
+    // C: zap.c dozap
     pub fn finalize_wand_lifetime(
         &mut self,
         survivor: Option<ItemId>,
         events: &mut Vec<GameEvent>,
-    ) -> Result<Option<WholeDisposal>, BillError> {
-        if let Some(wand) = survivor {
-            self.check_unpaid(wand, events); // zap.c:2642
-        }
-        let Some(id) = survivor else {
-            return Ok(None);
+    ) {
+        let Some(id) = survivor.filter(|&id| self.arena.items.contains_key(id)) else {
+            return;
         };
-        // Absent, reused-generation and already-retired identities are no-ops.
-        if !self.arena.items.contains_key(id) {
-            return Ok(None);
+        if self.arena.items[id].enchantment < 0 {
+            self.turns_to_dust(id, events);
+            self.useupall(id);
         }
-        // Immutable generation/object/definition/quantity preflight; ineligible
-        // live objects fail atomically through the reviewed validation contract.
-        let object = self.validate_bill_object(id)?;
-        // A surviving nonnegative-charge wand is unchanged.
-        if object.enchantment >= 0 {
-            return Ok(None);
-        }
-        // Immutable ledger/terms preflight.
-        let (base, receipt) = self.bill_ledger(id)?;
-        // Immutable reference validation: reject cached ambiguity before the
-        // ticket, events or any mutation.
-        if self.object_timers.entries().iter().any(
-            |timer| matches!(timer.target, crate::object_timers::ObjectTimerTarget::Cached { item, .. } if item == id),
-        ) {
-            return Err(BillError::LifecycleReferencesPresent);
-        }
-        // Stage the private ticket; the dust is appended before cleanup.
-        let prepared = prepare_disposal(id, object, base, receipt)?;
-        self.turns_to_dust(id, events);
-        // C setnotworn, then the affected AC recomputation.
-        let worn = self.owornmask(id).intersects(WornMask::W_ARMOR)
-            || self.dressing().is_some_and(|d| d.item == id);
-        self.setnotworn(id);
-        if worn {
-            self.find_ac();
-        }
-        self.object_timers
-            .cancel(crate::object_timers::ObjectTimerTarget::Active(id));
-        // Immediately commit the private ticket.
-        Ok(Some(self.commit_whole_disposal(prepared)))
-    }
-
-    pub fn outstanding_bills(&self) -> Vec<BillView> {
-        let view = |origin,
-                    object: Option<nethacked_arena::ItemRecord>,
-                    terms: BillTerms,
-                    useup| {
-            let valuation = match (terms.billed_quantity, terms.unit_price) {
-                (Some(q), Some(price))
-                    if q > 0 && price > 0 && u64::from(q) * u64::from(price) <= i64::MAX as u64 =>
-                {
-                    BillValuation::Known {
-                        total: u64::from(q) * u64::from(price),
-                    }
-                }
-                _ => BillValuation::UnresolvedTerms {
-                    base: terms.legacy_base_cost,
-                    current_consumed_quantity: object.as_ref().map(|o| o.quantity),
-                },
-            };
-            BillView {
-                origin,
-                object,
-                terms,
-                outstanding: true,
-                useup,
-                valuation,
-            }
-        };
-        let mut views = Vec::new();
-        for &(id, base) in self.unpaid_items.iter().chain(
-            self.stored_levels
-                .iter()
-                .flat_map(|(_, level)| level.unpaid_items.iter()),
-        ) {
-            let mut objects = self.arena.items.get(id).into_iter().chain(
-                self.stored_levels
-                    .iter()
-                    .flat_map(|(_, level)| level.items.iter())
-                    .filter(|(i, _)| *i == id)
-                    .map(|(_, object)| object),
-            );
-            let first = objects.next();
-            let object = if objects.next().is_none() {
-                first.cloned()
-            } else {
-                None
-            };
-            let terms = self
-                .billing
-                .live_terms
-                .iter()
-                .find(|(i, _)| *i == id)
-                .map(|(_, terms)| terms.clone())
-                .unwrap_or_else(|| Self::unknown_bill_terms(base));
-            views.push(view(id, object, terms, false));
-        }
-        for bill in &self.billing.consumed {
-            views.push(view(
-                bill.origin,
-                Some(bill.object.clone()),
-                bill.terms.clone(),
-                true,
-            ));
-        }
-        views
     }
 
     /// Clear represented references after the rot callback removes an item.
     /// Full shop bills/mextra and unowned C object references remain separate.
     pub(crate) fn forget_rot_corpse_references(&mut self, id: ItemId) {
         self.setnotworn(id);
-        self.remove_unpaid(id);
         self.remove_destroyed_item_equipment(id);
-    }
-
-    /// Retrieve an EconomyLedger snapshot of current unpaid store items.
-    pub fn economy_ledger(&self) -> crate::actions::economy::EconomyLedger {
-        crate::actions::economy::EconomyLedger::with_items(self.unpaid_items.clone())
     }
 
     /// Append game events to the event log, maintaining a sliding window limit if configured.

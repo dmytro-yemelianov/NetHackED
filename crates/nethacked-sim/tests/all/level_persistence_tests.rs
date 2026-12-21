@@ -28,11 +28,15 @@ fn assert_no_dangling_refs(sim: &SimulationWorld) {
             _ => {}
         }
     }
-    for (iid, _) in &sim.unpaid_items {
-        assert!(
-            sim.arena.items.contains_key(*iid),
-            "unpaid ledger references missing item"
-        );
+    for shk in sim
+        .arena
+        .actors
+        .values()
+        .filter_map(|m| m.mon.eshk.as_ref())
+    {
+        for bp in &shk.bill {
+            assert!(sim.bp_to_obj(bp).is_some(), "a bill names a missing object");
+        }
     }
 }
 
@@ -140,45 +144,43 @@ fn monster_inventory_survives_round_trip() {
     assert_eq!(sim.arena.actors.get(owner).unwrap().name, "hoarder goblin");
 }
 
+#[allow(dead_code)]
+#[path = "support/bill.rs"]
+mod bill;
+
+// C: shk.c bp_to_obj, find_oid: the bill names its objects by `o_id`, which
+// they keep when their level is saved and restored (savelev, getlev).
 #[test]
-fn unpaid_ledger_follows_items() {
+fn the_bill_follows_its_objects_between_levels() {
     let mut sim = SimulationWorld::new_with_seed(324);
-    if sim.unpaid_items.len() < 2 {
-        return; // seed without a shop; covered by other seeds in CI sweep below
-    }
-    let (carried_id, _) = sim.unpaid_items[0];
-    sim.arena.items.get_mut(carried_id).unwrap().location = ItemLocation::CarriedBy(sim.player_id);
-    let floor_count = sim.unpaid_items.len() - 1;
+    let shk_at = sim.level.stairs_up;
+    let shk = bill::shopkeeper(&mut sim, shk_at);
+    let hero = ItemLocation::CarriedBy(sim.player_id);
+    let carried = create_item_record(ItemKindId::LONG_SWORD, hero, Buc::Uncursed);
+    let carried = sim.arena.spawn_item(carried);
+    let floor = ItemLocation::Floor(shk_at);
+    let left = sim
+        .arena
+        .spawn_item(create_item_record(ItemKindId::DAGGER, floor, Buc::Uncursed));
+    bill::on_bill(&mut sim, shk, carried, 20);
+    bill::on_bill(&mut sim, shk, left, 4);
 
-    let down = sim.level.stairs_down;
-    sim.arena.actors.get_mut(sim.player_id).unwrap().coord = down;
-    sim.step_player_action(ActionAst::Descend);
-    assert!(
-        sim.is_unpaid(carried_id),
-        "carried unpaid item lost its debt"
-    );
-    sim.step_player_action(ActionAst::Ascend);
+    go_down_and_up(&mut sim);
 
-    assert!(sim.is_unpaid(carried_id));
-    assert_eq!(sim.unpaid_items.len(), floor_count + 1);
+    assert!(sim.is_unpaid(carried), "the carried object left its bill");
+    let shk = sim
+        .arena
+        .actors
+        .values()
+        .find_map(|m| m.mon.eshk.as_ref())
+        .unwrap();
+    let names: Vec<_> = shk.bill.iter().map(|bp| sim.bp_to_obj(bp)).collect();
+    assert_eq!(names.len(), 2);
+    assert_eq!(names[0], Some(carried));
+    let left = names[1].expect("the object left on the floor");
+    assert!(sim.is_unpaid(left));
+    assert_eq!(sim.arena.items[left].location, ItemLocation::Floor(shk_at));
     assert_no_dangling_refs(&sim);
-}
-
-#[test]
-fn unpaid_ledger_follows_items_over_seeds() {
-    let mut checked = 0;
-    for seed in 0..30u64 {
-        let mut sim = SimulationWorld::new_with_seed(seed);
-        let before = sim.unpaid_items.len();
-        if before == 0 {
-            continue;
-        }
-        go_down_and_up(&mut sim);
-        assert_eq!(sim.unpaid_items.len(), before, "seed {seed}");
-        assert_no_dangling_refs(&sim);
-        checked += 1;
-    }
-    assert!(checked > 0, "no seed produced a shop");
 }
 
 #[test]

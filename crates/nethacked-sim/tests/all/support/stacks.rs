@@ -21,7 +21,6 @@ pub fn hero_with_kit() -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == pid);
     let hers = ItemLocation::CarriedBy(pid);
     w.arena.items.retain(|_, item| item.location == hers);
-    w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.arena.actors[pid].coord = HERE;
     w
