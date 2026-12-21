@@ -211,47 +211,10 @@ impl SimulationWorld {
         Some(Messages::gasp(i, self.locale).to_string())
     }
 
-    /// C `domonnoise(mtmp)`: the sound `mon` makes. True when it took time
-    /// (C `ECMD_TIME`).
-    // not modelled: speech (the leader, a guardian of another role, a
-    // shopkeeper, an orc that speaks to its kin, a hallucinated gecko that
-    // sells, and every sound beyond MS_ANIMAL; M5c)
-    // C: sounds.c domonnoise
-    pub fn domonnoise(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        let Some(ptr) = self.mdat(mon) else {
-            return false;
-        };
-        let (mut msound, silent) = (ptr.msound, is_silent(ptr));
-        // presumably nearness and sleep checks have already been made
-        if self.deaf() || (silent && !self.arena.actors[mon].mon.isshk) {
-            return false;
-        }
-        if msound == Ms::Moo && self.arena.actors[mon].tameness == 0 {
-            msound = Ms::Bellow;
-        }
-        // before it talks: it may teleport away
-        if !self.canspotmon(&self.arena.actors[mon]) {
-            self.map_invisible(self.arena.actors[mon].coord);
-        }
-        if !msound.is_animal_noise() {
-            return true;
-        }
-        let Some(noise) = self.animal_noise(mon, msound) else {
-            return msound != Ms::Hiss; // a peaceful hiss is no sound
-        };
-        let view = self.monster_view(mon);
-        say(events, &Messages::animal_noise(&view, noise, self.locale));
-        if noise == AnimalNoise::Trumpets {
-            let at = self.arena.actors[mon].coord;
-            self.wake_nearto(at, 11 * 11, events);
-        }
-        true
-    }
-
     /// The animal sounds of `domonnoise` (sounds.c:837-955).
-    // not modelled: the full moon at night, when a dog howls (no clock)
+    // not modelled: the full moon at night, when a dog howls (`flags.moonphase`, M7)
     // C: sounds.c domonnoise
-    fn animal_noise(&mut self, mon: ActorId, msound: Ms) -> Option<AnimalNoise> {
+    pub(crate) fn animal_noise(&mut self, mon: ActorId, msound: Ms) -> Option<AnimalNoise> {
         use AnimalNoise as N;
         let m = &self.arena.actors[mon];
         let (tame, peaceful) = (m.tameness, m.is_peaceful);

@@ -10,11 +10,6 @@ use crate::world::{say, SimulationWorld};
 use crate::Attr;
 use nethacked_data::Prop;
 
-/// C `TRAVP_TRAVEL` (hack.c:68): `findtravelpath`'s mode for the path itself.
-pub(crate) const TRAVP_TRAVEL: i32 = 0;
-/// C `TRAVP_GUESS` (hack.c:69): the mode that guesses a step when no path is found.
-pub(crate) const TRAVP_GUESS: i32 = 1;
-
 impl SimulationWorld {
     /// The door rule of C `test_move` for the single step `from` -> `to`:
     /// no diagonal move into an intact doorway (hack.c:1141, checked first) or
@@ -54,7 +49,6 @@ impl SimulationWorld {
     // not modelled: the `m` prefix's bump into a monster, `domove_bump_mon`
     // (M8)
     pub(crate) fn handle_move(&mut self, dir: Direction) -> Vec<GameEvent> {
-        self.travel_step_path();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return Vec::new();
         };
@@ -79,6 +73,9 @@ impl SimulationWorld {
             self.scheduler.hero_act(move_cost);
             return events;
         }
+        if self.run_stops_at_monster(target_coord) {
+            return events;
+        }
         self.plight.set_u0(player.coord); // C hack.c:2780
         if let Some(target_id) = self.actor_at(target_coord) {
             let to = (player.coord, target_coord);
@@ -96,7 +93,8 @@ impl SimulationWorld {
             return events;
         }
         if self.worm_in_your_way(player.coord, target_coord, &mut events) {
-            return events; // C test_move fails: no time passes
+            self.nomul(); // C test_move fails: no time passes
+            return events;
         }
         let stepped = if let Some(boulder_id) = self.floor_boulder_at(target_coord) {
             if !self.may_push_boulder(target_coord) {
@@ -128,10 +126,10 @@ impl SimulationWorld {
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let safe = self.is_safemon(target_id);
+        if !safe {
+            self.nomul(); // C domove_core, before domove_bump_mon
+        }
         if self.walks_under(target_id, safe) {
-            if !safe {
-                self.nomul();
-            }
             self.unmap_invisible(to);
             return self.rooted_or_onto_tile(from, to, move_cost);
         }
@@ -161,18 +159,6 @@ impl SimulationWorld {
             return events;
         }
         self.move_onto_tile(from, to, move_cost)
-    }
-
-    /// C `domove_core`'s path of a traveller (hack.c:2724): the travel path,
-    /// or a guess at one, and `travel1` cleared.
-    // C: hack.c domove_core
-    fn travel_step_path(&mut self) {
-        if self.move_ctx.travel {
-            if !self.findtravelpath(TRAVP_TRAVEL) {
-                let _ = self.findtravelpath(TRAVP_GUESS);
-            }
-            self.move_ctx.travel1 = false;
-        }
     }
 
     /// `test_move`'s boulder for a runner (hack.c:1217): with `context.run`
@@ -251,12 +237,17 @@ impl SimulationWorld {
             }
             // hack.c:1141 (into) / :1209 (out of): refused, no time
             // (:2843), silently without `mention_walls` (:1146).
-            _ if tile.is_passable() && self.hero_door_blocked(from, to, &mut events) => events,
+            _ if tile.is_passable() && self.hero_door_blocked(from, to, &mut events) => {
+                self.nomul();
+                events
+            }
             _ if tile.is_passable() => self.step_hero_onto(from, to, move_cost),
-            // Impassable obstacle; do not consume energy
-            _ => vec![GameEvent::LogMessage {
-                text: Messages::bump_wall(self.locale).into(),
-            }],
+            // C test_move fails at rock or a wall: no time, and silent
+            // not modelled: the lines of the option `mention_walls` (M8)
+            _ => {
+                self.nomul();
+                events
+            }
         }
     }
 

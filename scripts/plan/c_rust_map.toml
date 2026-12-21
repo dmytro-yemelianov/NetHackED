@@ -253,8 +253,8 @@ Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-s
 "levl[][].roomno" = { rust = "self.level.roomno(Coord::new_unchecked({0} as usize, {1} as usize))", args = ["int", "int"], seen = "crates/nethacked-dungeon/src/level.rs roomno" }
 # From the `map:` lines of report Y1
 "u.uswallow" = { rust = "self.plight.uswallow", seen = "crates/nethacked-sim/src/sight/plight.rs uswallow" }
-TRAVP_TRAVEL = { rust = "TRAVP_TRAVEL", seen = "crates/nethacked-sim/src/actions/movement.rs TRAVP_TRAVEL" }
-TRAVP_GUESS = { rust = "TRAVP_GUESS", seen = "crates/nethacked-sim/src/actions/movement.rs TRAVP_GUESS" }
+TRAVP_TRAVEL = { rust = "TRAVP_TRAVEL", seen = "crates/nethacked-sim/src/travel.rs TRAVP_TRAVEL" }
+TRAVP_GUESS = { rust = "TRAVP_GUESS", seen = "crates/nethacked-sim/src/travel.rs TRAVP_GUESS" }
 
 [call]
 # M4 object state (X1)
@@ -510,11 +510,11 @@ pri_move = { rust = "self.pri_move({0}, events)", seen = "crates/nethacked-sim/s
 priest_talk = { rust = "self.priest_talk({0}, events)", seen = "crates/nethacked-sim/src/priest/temple.rs priest_talk" }
 restpriest = { rust = "self.restpriest({0}, {1} != 0)", seen = "crates/nethacked-sim/src/priest/temple.rs restpriest" }
 avoid_running_into_trap_or_liquid = { rust = "self.avoid_running_into_trap_or_liquid(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/run/look.rs avoid_running_into_trap_or_liquid" }
-could_move_onto_boulder = { rust = "self.could_move_onto_boulder(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/run/look.rs could_move_onto_boulder" }
-crawl_destination = { rust = "self.crawl_destination(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/run/look.rs crawl_destination" }
+could_move_onto_boulder = { rust = "self.could_move_onto_boulder(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/run/squares.rs could_move_onto_boulder" }
+crawl_destination = { rust = "self.crawl_destination(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/run/squares.rs crawl_destination" }
 end_running = { rust = "self.end_running({0} != 0)", seen = "crates/nethacked-sim/src/run/look.rs end_running" }
 lookaround = { rust = "self.lookaround(events)", seen = "crates/nethacked-sim/src/run/look.rs lookaround" }
-set_move_cmd = { rust = "self.set_move_cmd({0}, {1})", seen = "crates/nethacked-sim/src/run/look.rs set_move_cmd" }
+set_move_cmd = { rust = "self.set_move_cmd({0}, {1})", seen = "crates/nethacked-sim/src/run/cmd.rs set_move_cmd" }
 u_rooted = { rust = "self.u_rooted(events)", seen = "crates/nethacked-sim/src/run/look.rs u_rooted" }
 gd_move = { rust = "self.gd_move({0}, events)", seen = "crates/nethacked-sim/src/vault/guard.rs gd_move" }
 grddead = { rust = "self.grddead({0})", seen = "crates/nethacked-sim/src/vault/guard.rs grddead" }
@@ -596,6 +596,11 @@ more_experienced = { rust = "crate::end::more_experienced(&mut self.progress, {0
 see_nearby_monsters = { rust = "self.see_nearby_monsters()", seen = "crates/nethacked-sim/src/mtravel/notice.rs see_nearby_monsters" }
 mhis = { rust = "crate::seduce::sex_of(self.mon_gender({0})).his(locale)", seen = "crates/nethacked-sim/src/mgear/wield.rs mon_gender" }
 Some_Monnam = { rust = "some_monnam_cap(&self.augmented_view({0}), locale)", seen = "crates/nethacked-sim/src/monnam.rs augmented_view" }
+# From the `map:` lines of report R1C1
+domonnoise = { rust = "self.domonnoise({0}, events)", seen = "crates/nethacked-sim/src/sounds/noise.rs domonnoise" }
+responsive_mon_at = { rust = "self.responsive_mon_at({0}, {1})", seen = "crates/nethacked-sim/src/sounds/chat.rs responsive_mon_at" }
+u_have_novel = { rust = "self.u_have_novel()", seen = "crates/nethacked-sim/src/sounds/chat.rs u_have_novel" }
+mon_in_room = { rust = "self.mon_in_room({0}, {1})", seen = "crates/nethacked-sim/src/sounds/rooms.rs mon_in_room" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

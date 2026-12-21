@@ -11,7 +11,7 @@
 use std::collections::BTreeSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use nethacked_core::ActionAst;
+use nethacked_core::{ActionAst, RunMode};
 use nethacked_types::{Coord, Direction};
 
 use super::calls::{DiffKind, Touched};
@@ -90,9 +90,10 @@ fn direction(key: &str) -> Option<(Direction, (i64, i64))> {
     })
 }
 
-/// The prefix keys: `m` (move without fighting), `F` (fight) and the digits of a count.
+/// The prefix keys: `m` (move without fighting), `F` (fight), `G` and `g` (run and rush) and
+/// the digits of a count.
 fn is_prefix(key: &str) -> bool {
-    key == "m" || key == "F" || key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
+    ["m", "F", "G", "g"].contains(&key) || key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
 }
 
 /// The commands of the driver, not of the hero: the world takes the lines.
@@ -117,7 +118,7 @@ fn action_of(
     let hero = world.hero_coord();
     let count: String = keys
         .iter()
-        .take_while(|k| is_prefix(k) && **k != "m" && **k != "F")
+        .take_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
         .copied()
         .collect();
     let rest: Vec<&str> = keys
@@ -126,24 +127,26 @@ fn action_of(
         .skip_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
         .collect();
     let count = count.parse().unwrap_or(0);
-    let (fight, rest) = match rest.split_first() {
-        Some((&"F", r)) => (true, r),
-        Some((&"m", r)) => (false, r),
-        _ => (false, &rest[..]),
+    let (prefix, rest) = match rest.split_first() {
+        Some((&p, r)) if ["F", "m", "G", "g"].contains(&p) => (p, r),
+        _ => ("", &rest[..]),
     };
     let Some(&key) = rest.last() else {
         return Err("no key".into());
     };
     if let Some((dir, (dx, dy))) = direction(key) {
         let at = Coord::new_unchecked((hero.x as i64 + dx) as usize, (hero.y as i64 + dy) as usize);
-        return Ok((
-            if fight {
-                ActionAst::MeleeAttack(at)
-            } else {
-                ActionAst::Move(dir)
-            },
-            count,
-        ));
+        let action = match prefix {
+            "F" => ActionAst::MeleeAttack(at),
+            "G" => ActionAst::Run(dir, RunMode::Run),
+            "g" => ActionAst::Run(dir, RunMode::Rush),
+            _ => ActionAst::Move(dir),
+        };
+        return Ok((action, count));
+    }
+    // C `do_run_<dir>`: the shifted way
+    if let Some((dir, _)) = direction(&key.to_lowercase()).filter(|_| key != key.to_lowercase()) {
+        return Ok((ActionAst::Run(dir, RunMode::Shift), count));
     }
     let action = match key {
         "s" => ActionAst::Search,
@@ -155,6 +158,29 @@ fn action_of(
         other => return Err(format!("key {other:?} has no action in replay_turns")),
     };
     Ok((action, count))
+}
+
+/// The keys that pick the cursor's square (C `getpos`: `.`, `,`, `;`, `:`).
+const PICK_KEYS: [&str; 4] = ["key .", "key ,", "key ;", "key :"];
+
+/// A group of `_` (travel) whose cursor has not picked its square yet: the keys that move the
+/// cursor are the command's.
+fn travel_picking(group: &[String]) -> bool {
+    group.first().is_some_and(|g| g == "key _")
+        && !group[1..].iter().any(|g| PICK_KEYS.contains(&g.as_str()))
+}
+
+/// The action of a group of `_`: travel to the square C's cursor picked, the hero's `u.tx`,
+/// `u.ty` after it (the cursor's keys are the frontend's).
+fn travel_action(group: &[String], exp: &SimulationWorld) -> Option<ActionAst> {
+    if group.first().is_none_or(|g| g != "key _") {
+        return None;
+    }
+    let (tx, ty) = (exp.hero_rooms.tx, exp.hero_rooms.ty);
+    Some(ActionAst::Travel(Coord::new_unchecked(
+        tx.max(0) as usize,
+        ty.max(0) as usize,
+    )))
 }
 
 /// The action of a group of recorded lines: its keys and the answers C was given.
@@ -252,7 +278,9 @@ impl Turns {
             self.touched = Touched::default();
             return true;
         }
-        let (action, count) = match group_action(&group, actual) {
+        let travel = travel_action(&group, &self.exp.world).map(|a| (a, 0));
+        let travels = travel.is_some();
+        let (action, count) = match travel.map_or_else(|| group_action(&group, actual), Ok) {
             Ok(a) => a,
             Err(e) => {
                 self.report.stopped = Some(format!("command {command}: {e}"));
@@ -261,7 +289,7 @@ impl Turns {
         };
         self.report.played += 1;
         // C's `m` prefix forces a search or a rest (iflags.menu_requested)
-        let forced = group.iter().any(|g| g == "key m");
+        let forced = !travels && group.iter().any(|g| g == "key m");
         let (draws, msgs) = (
             std::mem::take(&mut self.draws),
             std::mem::take(&mut self.msgs),
@@ -373,8 +401,9 @@ fn play(
 /// difference, which it reports with its command, turn and monster.
 ///
 /// The world follows C's lines for the driver's own commands (`mkmon`,
-/// `monset`, `hungry`). The table of keys has the moves, `F` and `m` with a
-/// direction, `s`, `.`, `<`, `>` and `,`; another key stops the replay (`stopped`).
+/// `monset`, `hungry`). The table of keys has the moves, `F`, `m`, `G` and `g` with a
+/// direction, the shifted directions, `_` with its cursor's keys, `s`, `.`, `<`, `>` and `,`;
+/// another key stops the replay (`stopped`).
 ///
 /// # Panics
 ///
@@ -397,7 +426,8 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
                 .group
                 .last()
                 .is_some_and(|g| g.strip_prefix("key ").is_some_and(is_prefix));
-            if !is_answer(c) && !last_is_prefix && !s.close() {
+            let picking = travel_picking(&s.group);
+            if !is_answer(c) && !last_is_prefix && !picking && !s.close() {
                 break;
             }
             if s.group.is_empty() {
@@ -415,6 +445,8 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
             Some(line) => s.touched.note(&line),
             None => match e {
                 TraceEvent::Rng(d) if !s.group.is_empty() => s.draws.push(d.clone()),
+                // the cursor's own lines after travel's prompt are the frontend's
+                TraceEvent::Msg(_) if travel_picking(&s.group) && !s.msgs.is_empty() => {}
                 TraceEvent::Msg(m) if !s.group.is_empty() => s.msgs.push(m.clone()),
                 _ => {}
             },

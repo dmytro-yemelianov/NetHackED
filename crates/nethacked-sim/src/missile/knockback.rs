@@ -187,7 +187,7 @@ impl SimulationWorld {
 
     /// C `doorless_door(x, y)`: a broken door or an empty doorway.
     // C: hack.c doorless_door
-    fn doorless_door(&self, at: Coord) -> bool {
+    pub(crate) fn doorless_door(&self, at: Coord) -> bool {
         use nethacked_types::DoorState;
         matches!(
             self.level.get_tile(at),
@@ -255,7 +255,7 @@ impl SimulationWorld {
     /// C `cant_squeeze_thru(&youmonst)`, nonzero.
     // not modelled: can_fog, the hero as fog (M7)
     // C: hack.c cant_squeeze_thru
-    fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> bool {
+    pub(crate) fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> bool {
         use nethacked_data::mondata::{amorphous, bigmonst, is_whirly, noncorporeal, slithy};
         if passes {
             return false;

@@ -94,6 +94,8 @@ pub enum MultiReason {
     GettingStoned,
     /// end.c fixup_death's word for a death by starving while fainted.
     Fainted,
+    /// sounds.c:973, `MS_BONES`: "scared by rattling".
+    ScaredByRattling,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -117,6 +119,7 @@ impl MultiReason {
             MultiReason::MovingThroughTheAir => "moving through the air",
             MultiReason::GettingStoned => "getting stoned",
             MultiReason::Fainted => "fainted",
+            MultiReason::ScaredByRattling => "scared by rattling",
             MultiReason::Dynamic(why) => &why.text,
         }
     }

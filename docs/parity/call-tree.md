@@ -10,25 +10,25 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1097 | 601 | 21,666 | 14 | 435 |
+| done | 1698 | 1116 | 582 | 20,973 | 14 | 433 |
 | M5c | 202 | 125 | 77 | 3,851 | 6 | 18 |
-| M6 | 738 | 145 | 593 | 24,054 | 72 | 97 |
-| M7 | 990 | 330 | 660 | 29,396 | 260 | 193 |
+| M6 | 738 | 149 | 589 | 23,987 | 72 | 97 |
+| M7 | 990 | 341 | 649 | 29,058 | 249 | 186 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 51 | 1134 | 32,953 | 6 | 41 |
-| **all** | 5075 | 1773 | 3302 | 122,194 | 376 | 810 |
+| **all** | 5075 | 1807 | 3268 | 121,096 | 365 | 801 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 343 ported; 227 calls their Rust does not make and no marker excuses (25 observable, the rest silent; silent ones in italics); 335 unported functions they reach (13,780 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 373 ported; 206 calls their Rust does not make and no marker excuses (14 observable, the rest silent; silent ones in italics); 331 unported functions they reach (13,711 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
 | M5c | 1 | 6 |
-| M6 | 117 | 4,119 |
-| M7 | 111 | 5,665 |
-| M8 | 43 | 1,865 |
-| interface | 63 | 2,125 |
+| M6 | 115 | 4,074 |
+| M7 | 112 | 5,669 |
+| M8 | 42 | 1,861 |
+| interface | 61 | 2,101 |
 
 ### A0
 
@@ -68,16 +68,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### C1
 
-15 ports, 2 ported, 21 missing calls, 9 unported functions reached.
+15 ports, 15 ported, 3 missing calls, 9 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| sounds.c `dochat` | `Monnam`, `mon_nam`, `domonnoise`, *`isok`* |
-| sounds.c `domonnoise` | `noveltitle`, `currency`, `doseduce`, `demon_talk`, `pronoun_gender`, `priest_talk`, `aggravate`, `cuss`, *`night`*, *`money_cnt`*, *`nomul`*, *`could_seduce`*, *`genus`*, *`same_race`*, *`poly_gender`*, *`mon_aligntyp`*, *`t_at`* |
+| sounds.c `domonnoise` | *`genus`*, *`t_at`* |
+| sounds.c `dosounds` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| calendar.c `midnight` | 1 | `domonnoise` | 4 | M8 |
+| calendar.c `midnight` | 1 | `domonnoise` | 4 | M7 |
 | mplayer.c `mplayer_talk` | 1 | `domonnoise` | 22 | M7 |
 | quest.c `quest_chat` | 1 | `domonnoise` | 20 | M8 |
 | rumors.c `doconsult` | 1 | `domonnoise` | 72 | M8 |
@@ -105,7 +105,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | hack.c `check_special_room` | 1 | `move_special` | 155 | M5c card S1 |
-| calendar.c `midnight` | 2 | `check_special_room` | 4 | M8 |
+| calendar.c `midnight` | 2 | `check_special_room` | 4 | M7 |
 | dungeon.c `In_mines` | 2 | `check_special_room` | 4 | M6 |
 | dungeon.c `room_discovered` | 2 | `check_special_room` | 9 | M6 |
 | insight.c `record_achievement` | 2 | `check_special_room` | 66 | M8 |
@@ -238,7 +238,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `after_shk_move` | 3 | `home_shk` | 12 | M5c card S1 |
 | shk.c `kops_gone` | 3 | `home_shk` | 19 | M5c card S1 |
 | hack.c `check_special_room` | 4 | `after_shk_move` | 155 | M5c card S1 |
-| calendar.c `midnight` | 5 | `check_special_room` | 4 | M8 |
+| calendar.c `midnight` | 5 | `check_special_room` | 4 | M7 |
 | dungeon.c `In_mines` | 5 | `check_special_room` | 4 | M6 |
 | dungeon.c `room_discovered` | 5 | `check_special_room` | 9 | M6 |
 | insight.c `record_achievement` | 5 | `check_special_room` | 66 | M8 |
@@ -268,7 +268,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `money2u` | 2 | `pay` | 27 | M5c card P1 |
 | hack.c `check_special_room` | 3 | `after_shk_move` | 155 | M5c card S1 |
 | mkobj.c `obj_extract_self` | 3 | `money2u` | 36 | interface |
-| calendar.c `midnight` | 4 | `check_special_room` | 4 | M8 |
+| calendar.c `midnight` | 4 | `check_special_room` | 4 | M7 |
 | dungeon.c `In_mines` | 4 | `check_special_room` | 4 | M6 |
 | dungeon.c `room_discovered` | 4 | `check_special_room` | 9 | M6 |
 | insight.c `record_achievement` | 4 | `check_special_room` | 66 | M8 |
@@ -283,7 +283,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q1
 
-40 ports, 40 ported, 39 missing calls, 160 unported functions reached.
+40 ports, 40 ported, 39 missing calls, 158 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -333,7 +333,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | cmd.c `cmdq_pop` | 1 | `getobj` | 11 | interface |
 | cmd.c `get_count` | 1 | `adjust_split` | 81 | interface |
 | cmd.c `readchar` | 1 | `getobj` | 9 | interface |
-| cmd.c `set_move_cmd` | 1 | `dodown` | 14 | M5c card R1 |
 | dig.c `buried_ball_to_punishment` | 1 | `goto_level` | 21 | M6 |
 | dig.c `use_pick_axe2` | 1 | `dodown` | 198 | M6 |
 | do.c `better_not_try_to_drop_that` | 1 | `drop` | 16 | M7 |
@@ -368,7 +367,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | hack.c `obj_to_any` | 1 | `freeinv_core` | 6 | interface |
 | hack.c `pooleffects` | 1 | `dodown` | 77 | M6 |
 | hack.c `set_uinwater` | 1 | `goto_level` | 7 | M6 |
-| hack.c `u_rooted` | 1 | `dodown` | 12 | M5c card R1 |
 | insight.c `record_achievement` | 1 | `goto_level` | 66 | M8 |
 | invent.c `adjust_ok` | 1 | `adjust_split` (callback) | 7 | interface |
 | invent.c `is_inuse` | 1 | `display_pickinv` (callback) | 4 | interface |
@@ -439,7 +437,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | trap.c `selftouch` | 1 | `goto_level` | 28 | M8 |
 | trap.c `uescaped_shaft` | 1 | `dodown` | 5 | M6 |
 | trap.c `uteetering_at_seen_pit` | 1 | `dodown` | 6 | M6 |
-| calendar.c `midnight` | 2 | `check_special_room` | 4 | M8 |
+| calendar.c `midnight` | 2 | `check_special_room` | 4 | M7 |
 | dokick.c `down_gate` | 2 | `impact_drop` | 27 | M6 |
 | dokick.c `drop_to` | 2 | `impact_drop` | 35 | M5c card S2 |
 | dungeon.c `room_discovered` | 2 | `check_special_room` | 9 | M6 |
@@ -472,7 +470,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q2
 
-35 ports, 35 ported, 60 missing calls, 154 unported functions reached.
+35 ports, 35 ported, 55 missing calls, 139 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -492,7 +490,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | hack.c `domove_fight_empty` | *`isok`*, *`is_pool`*, *`attacktype`*, *`attacktype_fordmg`* |
 | hack.c `domove_swap_with_pet` | *`experience`*, *`more_experienced`*, *`place_monster`* |
 | hack.c `spoteffects` | *`is_ice`*, *`t_at`* |
-| hack.c `test_move` | *`is_lava`*, *`is_pool`*, *`is_pool_or_lava`*, *`carrying`*, *`sobj_at`*, *`dmgtype`*, *`passes_bars`*, *`t_at`* |
+| hack.c `test_move` | *`is_pool_or_lava`*, *`dmgtype`*, *`passes_bars`* |
 | hack.c `weight_cap` | *`on_level`*, *`float_vs_flight`* |
 | uhitm.c `do_attack` | *`is_art`*, *`noattacks`*, *`tended_shop`* |
 | uhitm.c `hmon_hitmon` | *`is_art`* |
@@ -532,10 +530,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | cmd.c `do_reqmenu` | 1 | `rhack` (callback) | 12 | interface |
 | cmd.c `doextcmd` | 1 | `rhack` (callback) | 28 | interface |
 | cmd.c `dummyfunction` | 1 | `rhack` (callback) | 4 | interface |
-| cmd.c `dxdy_moveok` | 1 | `rhack` | 6 | interface |
 | cmd.c `end_of_input` | 1 | `rhack` | 27 | interface |
 | cmd.c `ext_func_tab_from_func` | 1 | `test_move` | 10 | interface |
-| cmd.c `reset_cmd_vars` | 1 | `rhack` | 18 | interface |
 | cmd.c `reset_occupations` | 1 | `domove_core` | 6 | M5c |
 | cmd.c `xytodir` | 1 | `test_move` | 9 | interface |
 | dbridge.c `is_db_wall` | 1 | `test_move` | 4 | M6 |
@@ -551,17 +547,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | dungeon.c `has_ceiling` | 1 | `toss_up` | 9 | M6 |
 | explode.c `explode_oil` | 1 | `breakobj` | 10 | M7 |
 | hack.c `air_turbulence` | 1 | `domove_core` | 20 | M6 |
-| hack.c `avoid_running_into_trap_or_liquid` | 1 | `domove_core` | 15 | M5c card R1 |
 | hack.c `avoid_trap_andor_region` | 1 | `domove_core` | 68 | M6 |
 | hack.c `check_special_room` | 1 | `spoteffects` | 155 | M5c card S1 |
-| hack.c `could_move_onto_boulder` | 1 | `test_move` | 19 | M5c card R1 |
 | hack.c `disturb_buried_zombies` | 1 | `domove_core` | 16 | M6 |
 | hack.c `domove_bump_mon` | 1 | `domove_core` | 24 | M8 |
 | hack.c `domove_fight_ironbars` | 1 | `domove_core` | 22 | M6 |
 | hack.c `domove_fight_web` | 1 | `domove_core` | 74 | M6 |
 | hack.c `dosinkfall` | 1 | `spoteffects` | 84 | M7 |
-| hack.c `end_running` | 1 | `do_attack` | 29 | M5c |
-| hack.c `findtravelpath` | 1 | `domove_core` | 258 | M5c card R1 |
 | hack.c `impact_disturbs_zombies` | 1 | `throwit` | 8 | M6 |
 | hack.c `invocation_message` | 1 | `domove_core` | 22 | M6 |
 | hack.c `pooleffects` | 1 | `spoteffects` | 77 | M6 |
@@ -571,7 +563,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | hack.c `swim_move_danger` | 1 | `domove_core` | 37 | M6 |
 | hack.c `switch_terrain` | 1 | `spoteffects` | 40 | M6 |
 | hack.c `trapmove` | 1 | `domove_core` | 142 | M6 |
-| hack.c `u_rooted` | 1 | `domove_core` | 12 | M5c card R1 |
 | hack.c `water_turbulence` | 1 | `domove_core` | 29 | M6 |
 | insight.c `achieve_rank` | 1 | `pluslvl` | 8 | M8 |
 | insight.c `count_achievements` | 1 | `pluslvl` | 8 | M8 |
@@ -618,18 +609,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | weapon.c `dry_a_towel` | 1 | `throw_obj` | 22 | M7 |
 | wield.c `wield_ok` | 1 | `dowield` (callback) | 13 | interface |
 | apply.c `reset_trapset` | 2 | `reset_occupations` | 5 | M7 |
-| calendar.c `midnight` | 2 | `check_special_room` | 4 | M8 |
+| calendar.c `midnight` | 2 | `check_special_room` | 4 | M7 |
 | dungeon.c `In_mines` | 2 | `check_special_room` | 4 | M6 |
 | dungeon.c `room_discovered` | 2 | `check_special_room` | 9 | M6 |
-| hack.c `avoid_moving_on_liquid` | 2 | `avoid_running_into_trap_or_liquid` | 28 | M6 |
-| hack.c `avoid_moving_on_trap` | 2 | `avoid_running_into_trap_or_liquid` | 17 | M6 |
-| hack.c `classify_terrain` | 2 | `end_running` | 83 | M6 |
-| hack.c `crawl_destination` | 2 | `findtravelpath` | 23 | M5c card R1 |
 | lock.c `reset_pick` | 2 | `reset_occupations` | 7 | M6 |
-| selvar.c `selection_free` | 2 | `end_running` | 12 | M5c card R1 |
-| selvar.c `selection_getpoint` | 2 | `findtravelpath` | 11 | M5c card R1 |
-| selvar.c `selection_new` | 2 | `findtravelpath` | 16 | M5c card R1 |
-| selvar.c `selection_setpoint` | 2 | `findtravelpath` | 28 | M5c card R1 |
 | shk.c `donate_gold` | 2 | `sellobj` | 34 | M5c card P2 |
 | shk.c `home_shk` | 2 | `make_happy_shk` | 12 | M5c card S1 |
 | shk.c `hot_pursuit` | 2 | `make_angry_shk` | 15 | M5c card S1 |
@@ -663,7 +646,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q3
 
-34 ports, 34 ported, 45 missing calls, 146 unported functions reached.
+34 ports, 34 ported, 45 missing calls, 131 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -699,7 +682,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | bones.c `can_make_bones` | 1 | `really_done` | 30 | M8 |
 | calendar.c `friday_13th` | 1 | `moveloop_preamble` | 7 | M8 |
 | calendar.c `getnow` | 1 | `newgame` | 7 | M8 |
-| calendar.c `midnight` | 1 | `really_done` | 4 | M8 |
+| calendar.c `midnight` | 1 | `really_done` | 4 | M7 |
 | calendar.c `phase_of_the_moon` | 1 | `moveloop_preamble` | 13 | M8 |
 | cmd.c `cmdq_clear` | 1 | `moveloop_core` | 12 | M7 |
 | cmd.c `dirtocoord` | 1 | `dog_move` | 7 | interface |
@@ -736,8 +719,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | end.c `sort_valuables` | 1 | `really_done` | 21 | M8 |
 | engrave.c `make_grave` | 1 | `really_done` | 17 | M7 |
 | hack.c `check_special_room` | 1 | `newgame` | 155 | M5c card S1 |
-| hack.c `end_running` | 1 | `moveloop_core` | 29 | M5c |
-| hack.c `lookaround` | 1 | `moveloop_core` | 162 | M5c |
 | hack.c `monst_to_any` | 1 | `discard_migrations` | 6 | interface |
 | hack.c `pooleffects` | 1 | `moveloop_core` | 77 | M6 |
 | hack.c `runmode_delay_output` | 1 | `moveloop_core` | 22 | interface |
@@ -778,7 +759,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `fix_shop_damage` | 1 | `moveloop_preamble` | 25 | M5c card S2 |
 | shk.c `paybill` | 1 | `really_done` | 86 | M5c card P2 |
 | shk.c `set_residency` | 1 | `mon_arrive` | 6 | M5c card S1 |
-| sounds.c `dosounds` | 1 | `moveloop_core` | 138 | M5c card C1 |
 | spell.c `age_spells` | 1 | `moveloop_core` | 14 | M7 |
 | stairs.c `stairway_find_from` | 1 | `mon_arrive` | 13 | M8 |
 | steed.c `dismount_steed` | 1 | `dog_move` | 247 | M7 |
@@ -795,23 +775,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | apply.c `unleash_all` | 2 | `finish_paybill` | 11 | M7 |
 | dig.c `watchman_canseeu` | 2 | `watch_dig` (callback) | 7 | M6 |
 | dungeon.c `room_discovered` | 2 | `check_special_room` | 9 | M6 |
-| hack.c `avoid_moving_on_liquid` | 2 | `lookaround` | 28 | M6 |
-| hack.c `avoid_moving_on_trap` | 2 | `lookaround` | 17 | M6 |
-| hack.c `classify_terrain` | 2 | `end_running` | 83 | M6 |
-| mon.c `get_iter_mons` | 2 | `dosounds` | 13 | M5c card C1 |
-| selvar.c `selection_free` | 2 | `end_running` | 12 | M5c card R1 |
 | shk.c `discard_damage_struct` | 2 | `fix_shop_damage` | 18 | M5c card S2 |
 | shk.c `inherits` | 2 | `paybill` | 103 | M5c card P2 |
 | shk.c `repair_damage` | 2 | `fix_shop_damage` | 114 | M5c card S2 |
 | shk.c `u_entered_shop` | 2 | `check_special_room` | 167 | M5c card S1 |
 | shk.c `u_left_shop` | 2 | `check_special_room` | 47 | M5c card S1 |
-| sounds.c `beehive_mon_sound` | 2 | `dosounds` (callback) | 25 | M5c card C1 |
-| sounds.c `mon_in_room` | 2 | `dosounds` | 7 | M5c card C1 |
-| sounds.c `morgue_mon_sound` | 2 | `dosounds` (callback) | 24 | M5c card C1 |
-| sounds.c `oracle_sound` | 2 | `dosounds` (callback) | 19 | M5c card C1 |
-| sounds.c `temple_priest_sound` | 2 | `dosounds` (callback) | 48 | M5c card C1 |
-| sounds.c `throne_mon_sound` | 2 | `dosounds` (callback) | 29 | M5c card C1 |
-| sounds.c `zoo_mon_sound` | 2 | `dosounds` (callback) | 14 | M5c card C1 |
 | engrave.c `del_engr_at` | 3 | `repair_damage` | 7 | M7 |
 | lock.c `picking_at` | 3 | `repair_damage` | 5 | M6 |
 | shk.c `call_kops` | 3 | `u_left_shop` | 55 | M5c card S1 |
@@ -840,18 +808,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-37 ports, 4 ported, 2 missing calls, 7 unported functions reached.
+37 ports, 21 ported, 4 missing calls, 5 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| cmd.c `dotravel_target` | `domove`, *`isok`* |
+| hack.c `is_valid_travelpt` | *`isok`* |
+| hack.c `lookaround` | `a_monnam`, *`is_pool_or_lava`* |
+| hack.c `u_rooted` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | cmd.c `cmdq_clear` | 1 | `nomul` | 12 | M7 |
 | engrave.c `engr_at` | 1 | `maybe_smudge_engr` | 11 | M7 |
-| hack.c `avoid_moving_on_liquid` | 1 | `avoid_running_into_trap_or_liquid` | 28 | M6 |
-| hack.c `avoid_moving_on_trap` | 1 | `avoid_running_into_trap_or_liquid` | 17 | M6 |
 | hack.c `classify_terrain` | 1 | `end_running` | 83 | M6 |
 | mkmaze.c `maybe_adjust_hero_bubble` | 1 | `domove` | 13 | M6 |
 | shk.c `block_door` | 1 | `crawl_destination` | 31 | M5c card S1 |
@@ -862,7 +830,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| calendar.c `midnight` | 1 | `check_special_room` | 4 | M8 |
+| calendar.c `midnight` | 1 | `check_special_room` | 4 | M7 |
 | dig.c `holetime` | 1 | `shk_move` | 6 | M6 |
 | dungeon.c `In_mines` | 1 | `check_special_room` | 4 | M6 |
 | dungeon.c `assign_level` | 1 | `restshk` | 5 | M6 |
@@ -888,7 +856,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S2
 
-16 ports, 0 ported, 0 missing calls, 32 unported functions reached.
+16 ports, 0 ported, 0 missing calls, 31 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -902,7 +870,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkobj.c `add_to_migration` | 1 | `impact_drop` | 20 | M6 |
 | mkobj.c `obj_extract_self` | 1 | `impact_drop` | 36 | interface |
 | mkobj.c `remove_object` | 1 | `litter_scatter` | 14 | interface |
-| mon.c `get_iter_mons` | 1 | `watch_dig` | 13 | M5c card C1 |
 | shk.c `cad` | 1 | `pay_for_damage` | 34 | M5c card S1 |
 | shk.c `getcad` | 1 | `pay_for_damage` | 34 | M5c card S1 |
 | shk.c `home_shk` | 1 | `pay_for_damage` | 12 | M5c card S1 |
@@ -912,7 +879,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `after_shk_move` | 2 | `home_shk` | 12 | M5c card S1 |
 | shk.c `kops_gone` | 2 | `home_shk` | 19 | M5c card S1 |
 | hack.c `check_special_room` | 3 | `after_shk_move` | 155 | M5c card S1 |
-| calendar.c `midnight` | 4 | `check_special_room` | 4 | M8 |
+| calendar.c `midnight` | 4 | `check_special_room` | 4 | M7 |
 | dungeon.c `In_mines` | 4 | `check_special_room` | 4 | M6 |
 | dungeon.c `room_discovered` | 4 | `check_special_room` | 9 | M6 |
 | insight.c `record_achievement` | 4 | `check_special_room` | 66 | M8 |
@@ -1036,7 +1003,6 @@ Silent calls are in italics.
 | botl.c `do_statusline1` | *`acurr`* |
 | botl.c `get_strength_str` | *`acurr`* |
 | cmd.c `confdir` | `u_maybe_impaired` |
-| cmd.c `dotravel_target` | *`isok`*, `domove` |
 | cmd.c `rhack` | *`set_occupation`* |
 | cmd.c `set_occupation` | *`timed_occupation` (callback)* |
 | dbridge.c `destroy_drawbridge` | *`does_block`*, *`is_pool`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`unblock_point`*, `minliquid`, `mksobj_at`, `spoteffects`, `vision_recalc`, `wake_nearto` |
@@ -1158,6 +1124,7 @@ Silent calls are in italics.
 | exper.c `losexp` | *`minuhpmax`*, *`resists_drli`* |
 | explode.c `explode` | *`In_hell`*, *`on_level`* |
 | explode.c `mon_explodes` | *`Mgender`* |
+| hack.c `avoid_moving_on_liquid` | *`is_pool_or_lava`* |
 | hack.c `carrying_too_much` | *`on_level`* |
 | hack.c `domove_attackmon_at` | *`bad_rock`* |
 | hack.c `domove_core` | *`place_monster`* |
@@ -1165,11 +1132,14 @@ Silent calls are in italics.
 | hack.c `domove_swap_with_pet` | *`experience`*, *`more_experienced`*, *`place_monster`* |
 | hack.c `doorless_door` | *`on_level`* |
 | hack.c `escape_from_sticky_mon` | *`sticks`* |
+| hack.c `is_valid_travelpt` | *`isok`* |
+| hack.c `lookaround` | *`is_pool_or_lava`*, `a_monnam` |
 | hack.c `monster_nearby` | *`isok`* |
 | hack.c `move_out_of_bounds` | *`isok`*, `domove_fight_empty` |
 | hack.c `pickup_checks` | *`dmgtype_fromattack`*, *`is_lava`*, *`is_pool`*, *`on_level`*, *`t_at`* |
 | hack.c `spoteffects` | *`is_ice`*, *`t_at`* |
-| hack.c `test_move` | *`carrying`*, *`dmgtype`*, *`is_lava`*, *`is_pool_or_lava`*, *`is_pool`*, *`passes_bars`*, *`sobj_at`*, *`t_at`* |
+| hack.c `test_move` | *`dmgtype`*, *`is_pool_or_lava`*, *`passes_bars`* |
+| hack.c `u_rooted` | *`on_level`* |
 | hack.c `weight_cap` | *`float_vs_flight`*, *`on_level`* |
 | invent.c `addinv_core1` | *`is_quest_artifact`* |
 | invent.c `count_contents` | *`get_obj_location`* |
@@ -1380,8 +1350,8 @@ Silent calls are in italics.
 | shk.c `money2mon` | *`findgold`* |
 | shknam.c `neweshk` | *`newmextra`* |
 | sit.c `take_gold` | `delobj`, `remove_worn_item` |
-| sounds.c `dochat` | *`isok`*, `Monnam`, `domonnoise`, `mon_nam` |
-| sounds.c `domonnoise` | *`could_seduce`*, *`genus`*, *`mon_aligntyp`*, *`money_cnt`*, *`night`*, *`nomul`*, *`poly_gender`*, *`same_race`*, *`t_at`*, `aggravate`, `currency`, `cuss`, `demon_talk`, `doseduce`, `noveltitle`, `priest_talk`, `pronoun_gender` |
+| sounds.c `domonnoise` | *`genus`*, *`t_at`* |
+| sounds.c `dosounds` | *`on_level`* |
 | sounds.c `growl` | *`nomul`* |
 | sounds.c `maybe_gasp` | *`p_coaligned`* |
 | sounds.c `whimper` | *`nomul`* |

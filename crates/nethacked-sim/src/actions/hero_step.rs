@@ -121,7 +121,7 @@ impl SimulationWorld {
             from,
             to,
         }];
-        events.extend(self.smudge_left_engraving(from));
+        self.run_stops_on(to);
         self.spoteffects(from, to, &mut events);
         self.scheduler.hero_act(move_cost);
         events
@@ -164,26 +164,6 @@ impl SimulationWorld {
     fn levitation_ends_now(&self) -> bool {
         let w = self.uprop(Prop::Levitation);
         w.intrinsic & TIMEOUT == 1 && w.extrinsic == 0 && w.intrinsic & !(I_SPECIAL | TIMEOUT) == 0
-    }
-
-    /// Stepping off a dust engraving smudges it (C `wipe_engr_at`).
-    fn smudge_left_engraving(&mut self, from: Coord) -> Vec<GameEvent> {
-        match self.level.smudge_engraving(from) {
-            None => vec![],
-            Some(Some(remaining_e)) => vec![GameEvent::EngravingDegraded {
-                coord: from,
-                remaining: Some(remaining_e.text),
-            }],
-            Some(None) => vec![
-                GameEvent::EngravingDegraded {
-                    coord: from,
-                    remaining: None,
-                },
-                GameEvent::LogMessage {
-                    text: Messages::engraving_wiped_by_footsteps(self.locale).into(),
-                },
-            ],
-        }
     }
 
     /// A trap at `at` springs on the hero (C `dotrap`).

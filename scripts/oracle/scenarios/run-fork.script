@@ -1,0 +1,47 @@
+; run-fork: G-runs (context.run 3) and a g-rush (context.run 2) along the corridor of
+; run-rooms with no monster in the way: from room A through its door, along the corridor
+; past the gold and the fork to room B; back west, a g-rush stops before the fork, a step
+; onto it, then down its branch to the dagger and back; shift-runs (context.run 1) up the
+; branch and east (GR14-30: run-bigG stops behind a newt at x=27)
+@turns
+@want ^hero x=(3[6-9]|4[0-2])\b
+@cap 600
+@timeout 90
+setup
+probe
+log on
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+key g
+key l
+key G
+key j
+key G
+key k
+key G
+key l
+key G
+key h
+key G
+key h
+key g
+key h
+key h
+key G
+key j
+key G
+key j
+key G
+key k
+key K
+key L
+key L
+key L
+log off
+probe

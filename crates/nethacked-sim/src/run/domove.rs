@@ -1,19 +1,154 @@
-//! The stubs of card R1 that other lanes call (X1): each enters `entered_stub` and does what
-//! the engine does today at its C call site, until R1 replaces it.
+//! The hero's step (card R1): C hack.c `domove` and the parts of `domove_core` a run
+//! adds, and allmain.c `moveloop_core`'s steps that repeat a run.
 
-#![allow(unused_imports, clippy::too_many_arguments, clippy::ptr_arg)]
+use nethacked_arena::MApType;
+use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_types::{Coord, Direction, COLNO};
 
-use nethacked_arena::{ActorId, DLevel, ItemId};
-use nethacked_types::{BranchId, Coord, Direction};
-
+use super::{UDir, DOMOVE_RUSH, DOMOVE_WALK};
+use crate::actions::doors::is_furniture;
 use crate::events::GameEvent;
+use crate::throw::zap_pos;
+use crate::travel::{TRAVP_GUESS, TRAVP_TRAVEL};
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// The hero's step in `dir` (C reads `u.dx`, `u.dy`): the engine's `handle_move`, until R1.
+    /// The hero's step in `dir`, alone (C `u.dx`, `u.dy` from `dir`).
     // C: hack.c domove
     pub fn domove(&mut self, dir: Direction) -> Vec<GameEvent> {
-        self.entered_stub("domove");
-        self.handle_move(dir)
+        let mut events = Vec::new();
+        self.domove_u(&mut UDir::of(dir), &mut events);
+        events
+    }
+
+    /// C `domove`: the step the way of `u` (C `domove_core`); a step the command began
+    /// that moved her wears the engravings she left and came to (`maybe_smudge_engr`);
+    /// then the command's move is done (`domove_attempting`, `kickedloc`).
+    // not modelled: the hero's air bubble on the Plane of Water,
+    // `maybe_adjust_hero_bubble` (M6)
+    // C: hack.c domove
+    pub(crate) fn domove_u(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {
+        let ux1 = self.hero_coord();
+        let mut step = Vec::new();
+        self.domove_core(u, &mut step);
+        let me = self.player_id;
+        // C `domove_succeeded`: the step itself moved her (hack.c:2966)
+        let moved = step.iter().any(|e| {
+            matches!(e, GameEvent::ActorMoved { actor, from, to } if *actor == me && *from == ux1 && to != from)
+        });
+        events.append(&mut step);
+        if moved && self.move_ctx.domove_attempting & (DOMOVE_RUSH | DOMOVE_WALK) != 0 {
+            events.extend(self.maybe_smudge_engr((ux1, self.hero_coord())));
+        }
+        self.move_ctx.domove_attempting = 0;
+        self.kickedloc = None;
+    }
+
+    /// C `domove_core`'s start: travel's next step (C `findtravelpath`, or its guess),
+    /// then a confused or stunned hero's way (`impaired_movement`), then the step.
+    // not modelled: air turbulence and slippery ice (M6)
+    // C: hack.c domove_core
+    fn domove_core(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {
+        if self.move_ctx.travel {
+            if !self.findtravelpath(TRAVP_TRAVEL, u, events) {
+                let _ = self.findtravelpath(TRAVP_GUESS, u, events);
+            }
+            self.move_ctx.travel1 = false;
+        }
+        let dir = u.dir();
+        if self.too_much_to_move().is_some() || self.plight.uswallow {
+            // C carrying_too_much, first; an engulfed hero's step is at the engulfer
+            events.extend(self.handle_move(dir));
+            return;
+        }
+        match self.impaired_movement(dir) {
+            // C: travel that found no way steps onto her own square, which takes the move
+            Some(Direction::None) => self.scheduler.hero_act(self.hero_move_cost()),
+            Some(d) => {
+                let last_str_turn = u.last_str_turn;
+                *u = UDir {
+                    last_str_turn,
+                    ..UDir::of(d)
+                };
+                events.extend(self.handle_move(d));
+            }
+            // C nomul(0) after 51 draws, and the turn passes
+            None => self.scheduler.hero_act(NORMAL_SPEED),
+        }
+    }
+
+    /// `domove_core`'s monster in the way of a runner: one she sees (not as furniture
+    /// or an object, unless she is protected from shape changers) or senses, and does
+    /// not count safe, stops her; the move takes no time.
+    // C: hack.c domove_core
+    pub(crate) fn run_stops_at_monster(&mut self, at: Coord) -> bool {
+        let Some(mon) = self.m_at(at) else {
+            return false;
+        };
+        if self.move_ctx.run == 0 || self.is_safemon(mon) {
+            return false;
+        }
+        let Some(rec) = self.arena.actors.get(mon) else {
+            return false;
+        };
+        let posing = matches!(rec.mon.m_ap_type, MApType::Furniture | MApType::Object);
+        let seen = !self.blind()
+            && self.mon_visible(rec)
+            && (!posing || self.protection_from_shape_changers());
+        if seen || self.sensemon(rec) {
+            self.nomul();
+            return true;
+        }
+        false
+    }
+
+    /// `domove_core` after the step onto `to`: a runner (not a traveller) stops on a
+    /// doorway, in rock or on furniture.
+    // C: hack.c domove_core
+    pub(crate) fn run_stops_on(&mut self, to: Coord) {
+        let run = self.move_ctx.run;
+        let tile = self.level.get_tile(to);
+        // IS_DOOR || IS_OBSTRUCTED || IS_FURNITURE
+        let stops = matches!(tile, nethacked_types::Tile::Door { .. })
+            || !zap_pos(tile)
+            || is_furniture(tile);
+        if run != 0 && run < 8 && stops {
+            self.nomul();
+        }
+    }
+
+    /// C `moveloop_core` after a command that set `context.mv`: while the count or the
+    /// run lasts, `lookaround` may stop her (no time then), a count goes down
+    /// (`end_running` at its end; a run's `multi` of `COLNO` does not), and she steps.
+    // C: allmain.c moveloop_core
+    pub(crate) fn domove_turns(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {
+        while self.moveloop.multi > 0 && self.move_ctx.mv {
+            if !self.hero_in_play() || self.monster_asks() || self.hero_helpless() {
+                // C: a helpless hero's `nomul(-n)` ends the run; the engine's run does not
+                // go on after a death or a monster's question either
+                self.end_running(true);
+                break;
+            }
+            let start = self.begin_hero_action();
+            let mut turn = Vec::new();
+            self.lookaround(u, &mut turn);
+            if self.moveloop.multi > 0 {
+                if self.moveloop.multi < COLNO as u32 {
+                    self.moveloop.multi -= 1;
+                    if self.moveloop.multi == 0 {
+                        self.end_running(true);
+                    }
+                }
+                let at = self.hero_coord();
+                self.domove_u(u, &mut turn);
+                if self.hero_coord() == at && self.scheduler.hero_energy == start.0 {
+                    // the engine's guard: a step that neither moves her nor takes time
+                    // ends the run, as each of C's such steps does with `nomul(0)`
+                    self.nomul();
+                }
+            }
+            self.end_hero_action(start, true, &mut turn);
+            events.append(&mut turn);
+        }
     }
 }

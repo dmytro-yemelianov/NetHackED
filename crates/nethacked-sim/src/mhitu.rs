@@ -79,7 +79,7 @@ impl SimulationWorld {
 
     /// C `gender(mtmp)` as a number: 2 for a neuter form, else 1 for a
     /// female; the gender is the one of the monster's name (i18n `gender`).
-    fn gender(&self, mon: ActorId) -> i32 {
+    pub(crate) fn gender(&self, mon: ActorId) -> i32 {
         let view = crate::monnam::view_of(&self.ruleset, &self.arena.actors[mon], true, true);
         match nethacked_i18n::monnam::gender(&view) {
             // the index of genders[] (role.c:688)
@@ -92,7 +92,7 @@ impl SimulationWorld {
 
     /// C `poly_gender()`: the hero's gender in her form, 2 for none.
     // C: polyself.c poly_gender
-    fn poly_gender(&self) -> i32 {
+    pub(crate) fn poly_gender(&self) -> i32 {
         if self
             .youmonst_data()
             .is_some_and(|d| is_neuter(d) || !humanoid(d))

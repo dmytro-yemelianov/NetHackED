@@ -12,7 +12,7 @@ use nethacked_dungeon::room::{rtype::SHOPBASE, NO_ROOM, ROOMOFFSET};
 use nethacked_types::{Coord, ItemClass, COLNO, ROWNO};
 
 use rooms::has_room;
-pub(crate) use rooms::{cstr, on_level};
+pub(crate) use rooms::{cstr, on_level, ANY_SHOP};
 
 use crate::world::SimulationWorld;
 

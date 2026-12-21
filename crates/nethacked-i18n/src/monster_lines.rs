@@ -4,6 +4,7 @@
 
 mod bill; // the shop bill and its prices (B1)
 mod cast; // a monster's spells
+mod chat; // the hero's running and travel, #chat and the level's sounds (R1, C1)
 mod create; // a monster that comes into being
 mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
@@ -29,6 +30,7 @@ mod wizard; // the Wizard of Yendor and those who curse the hero
 
 pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
 pub use cast::{CastLine, InsectsSeen, SpellAim};
+pub use chat::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};

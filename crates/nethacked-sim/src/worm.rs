@@ -21,7 +21,7 @@
 mod cut;
 mod look;
 mod r#move;
-mod segs;
+pub(crate) mod segs;
 
 use nethacked_data::attack_tables::MAX_NUM_WORMS;
 use nethacked_types::Coord;

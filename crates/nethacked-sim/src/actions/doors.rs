@@ -325,7 +325,7 @@ impl SimulationWorld {
 /// C `IS_FURNITURE(typ)` (rm.h): stairs, ladders, fountains, thrones, sinks,
 /// graves and altars, of those the engine has.
 // C: rm.h IS_FURNITURE
-fn is_furniture(tile: &Tile) -> bool {
+pub(crate) fn is_furniture(tile: &Tile) -> bool {
     matches!(
         tile,
         Tile::Stairs { .. }

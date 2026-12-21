@@ -7,9 +7,7 @@
 use nethacked_arena::{ActorId, Epri};
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::Messages;
-use nethacked_types::BranchId;
 
-use crate::actions::stairs::SANCTUM_DEPTH;
 use crate::events::GameEvent;
 use crate::helpless::{DynamicReason, MultiReason, NoMoveMsg};
 use crate::mon_types::MmFlags;
@@ -32,11 +30,6 @@ impl SimulationWorld {
             Some(priest) => self.intemple_tended(priest, events),
             None => self.intemple_untended(events),
         }
-    }
-
-    /// C `Is_sanctum(&u.uz)`.
-    fn is_sanctum(&self) -> bool {
-        self.current_branch == BranchId::Gehennom && self.depth == SANCTUM_DEPTH
     }
 
     /// `intemple` of a temple with its priest: he intones, greets her, and

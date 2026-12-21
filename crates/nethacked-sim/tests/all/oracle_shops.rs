@@ -101,7 +101,7 @@ fn lines_of(block: &[String], prefix: &str) -> Vec<StateLine> {
 #[test]
 fn every_new_trace_loads() {
     let all = names();
-    assert_eq!(all.len(), 42, "{all:?}");
+    assert_eq!(all.len(), 43, "{all:?}"); // and R1's run-fork
     for name in &all {
         let t = oracle::load(name);
         let mut l = Loader::new(&t);
@@ -145,7 +145,6 @@ fn stop_owner(r: &oracle::TurnReport) -> Option<(&'static str, String)> {
     if let Some(why) = &r.stopped {
         let owner = match () {
             _ if why.contains("\"^V\"") => "L1",
-            _ if ["\"G\"", "\"g\"", "\"L\""].iter().any(|k| why.contains(k)) => "R1",
             _ => return None,
         };
         return Some((owner, why.clone()));
@@ -154,17 +153,37 @@ fn stop_owner(r: &oracle::TurnReport) -> Option<(&'static str, String)> {
     if d.kind == DiffKind::Draw && d.text.contains(" dosounds ") {
         return Some(("C1", d.text.clone()));
     }
+    // C's level of `nomongen` makes no random monster (makemon.c:1168); the engine's level has
+    // no such flag (sp_lev.c `nomongen`, M6)
+    if d.kind == DiffKind::Draw
+        && d.text.contains("src/makemon/")
+        && d.text.contains("moveloop_core")
+    {
+        return Some(("M6", d.text.clone()));
+    }
     d.stub
         .map(|stub| ("the card of the stub", format!("stub {stub}: {}", d.text)))
 }
 
-/// Where each of the 42 traces stops, and which card owns the stop (the replay stops at the
+/// The traces R1 replays to their end: every command agrees with C.
+const WHOLE: [&str; 3] = ["run-fork", "run-smallg", "run-travel"];
+
+/// Where each of the 43 traces stops, and which card owns the stop (the replay stops at the
 /// first difference of any kind and does not excuse one, so a stop no card owns fails here).
 /// Wave 1 and 2 cards move the stops on as they land.
 #[test]
 fn every_new_trace_replay_stops_where_a_card_owns_the_stop() {
     for name in names() {
         let r = replay_turns(&oracle::load(&name));
+        if WHOLE.contains(&name.as_str()) {
+            assert!(
+                r.difference.is_none() && r.stopped.is_none(),
+                "{name}: {}",
+                r.summary()
+            );
+            assert_eq!(r.agreed, r.played, "{name}");
+            continue;
+        }
         let (owner, why) = stop_owner(&r).unwrap_or_else(|| {
             panic!(
                 "{name}: the replay stops at nothing a card owns: {}",
@@ -173,7 +192,8 @@ fn every_new_trace_replay_stops_where_a_card_owns_the_stop() {
         });
         let want = match name.split('-').next().unwrap() {
             "level" => "L1",
-            "run" => "R1",
+            // run-bigG and run-shift meet C's level without random monsters
+            "run" => "M6",
             _ => "C1",
         };
         assert_eq!(owner, want, "{name}: {why}");
