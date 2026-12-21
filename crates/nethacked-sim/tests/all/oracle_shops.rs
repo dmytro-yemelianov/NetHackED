@@ -561,3 +561,54 @@ fn the_delayed_killers_and_the_gold_oid_are_saved_applied_written_back_and_compa
     l.apply(&StateLine::parse("hero", "goldoid=0").unwrap());
     assert_eq!(l.world.ending.gold_oid, None);
 }
+
+/// M5c X3: the level flags the engine has a field for are loaded and compared, and a
+/// shopkeeper's bill left behind (C `bill_p == -1000`) is saved, written back and compared.
+#[test]
+fn the_level_flags_load_and_the_bill_left_behind_is_saved_and_compared() {
+    let mut w = world_where("shop-general", |w| {
+        w.level.flags.has_shop
+            && w.fmon()
+                .iter()
+                .any(|id| w.arena.actors[*id].mon.eshk.is_some())
+    });
+    assert!(w.level.flags.has_shop);
+    let begin = block_of(&w)
+        .into_iter()
+        .find(|l| l.starts_with("level begin"))
+        .unwrap();
+    assert!(begin.contains("\"has_shop\":1"), "{begin}");
+    let mut other = w.clone();
+    other.level.flags.has_vault = true;
+    assert_eq!(level_diff(&w, &other), vec!["flags"]);
+    // a save keeps the flags
+    let back: SimulationWorld = serde_json::from_str(&serde_json::to_string(&w).unwrap()).unwrap();
+    assert!(back.level.flags.has_shop);
+    // the bill left behind
+    let shk = w
+        .arena
+        .actors
+        .iter()
+        .find_map(|(id, a)| a.mon.eshk.is_some().then_some(id))
+        .unwrap();
+    assert!(!w.arena.actors[shk].mon.eshk.as_ref().unwrap().bill_left);
+    w.arena.actors[shk].mon.eshk.as_mut().unwrap().bill_left = true;
+    let back: SimulationWorld = serde_json::from_str(&serde_json::to_string(&w).unwrap()).unwrap();
+    assert!(back.arena.actors[shk].mon.eshk.as_ref().unwrap().bill_left);
+    let f = mon_fields(&back, shk);
+    assert_eq!(f["eshk"]["bill_left"], json!(1));
+    assert!(mon_diff(
+        &back,
+        &MonLine::from_fields(back.arena.actors[shk].mon.m_id, f.clone())
+    )
+    .is_empty());
+    let mut g = f.clone();
+    g.get_mut("eshk").unwrap()["bill_left"] = json!(0);
+    assert_eq!(
+        mon_diff(
+            &back,
+            &MonLine::from_fields(back.arena.actors[shk].mon.m_id, g)
+        ),
+        vec!["eshk".to_string()]
+    );
+}

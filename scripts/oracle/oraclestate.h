@@ -581,7 +581,11 @@ orc_eshk(OSB *b, struct eshk *e)
     for (i = 0; i < e->billct && i < BILLSZ; i++)
         osb_f(b, "%s[%u,%d,%ld,%ld]", i ? "," : "", e->bill[i].bo_id,
               (int) e->bill[i].useup, e->bill[i].price, e->bill[i].bquan);
-    osb_put(b, "]}");
+    osb_put(b, "]");
+    /* X3: bill_p == -1000, the bill left behind (shk.c:295, :776, :5001) */
+    if (e->bill_p == (struct bill_x *) -1000)
+        osb_put(b, ",\"bill_left\":1");
+    osb_put(b, "}");
 }
 
 static void

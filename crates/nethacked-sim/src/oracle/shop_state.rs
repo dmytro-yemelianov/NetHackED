@@ -161,6 +161,7 @@ fn eshk_of(m_id: u32, v: &Value) -> Box<Eshk> {
         visitct: n(v, "visitct") as i32,
         customer: text("customer"),
         shknam: text("shknam"),
+        bill_left: n(v, "bill_left") != 0,
     })
 }
 
@@ -235,14 +236,19 @@ fn eshk_json(e: &Eshk) -> Value {
         .iter()
         .map(|b| json!([b.bo_id, i64::from(b.useup), b.price, b.bquan]))
         .collect();
-    json!({"following": i64::from(e.following), "shk": [e.shk.x, e.shk.y],
+    let mut v = json!({"following": i64::from(e.following), "shk": [e.shk.x, e.shk.y],
         "shd": [e.shd.x, e.shd.y], "shoptype": e.shoptype, "shoproom": e.shoproom,
         "billct": e.billct(), "robbed": e.robbed, "credit": e.credit, "debit": e.debit,
         "loan": e.loan, "surcharge": i64::from(e.surcharge),
         "dismiss_kops": i64::from(e.dismiss_kops), "shdnum": e.shoplevel.dnum,
         "shdlevel": e.shoplevel.dlevel, "break_seq": e.break_seq,
         "seq_peaceful": i64::from(e.seq_peaceful), "visitct": e.visitct,
-        "customer": e.customer, "shknam": e.shknam, "bill": bill})
+        "customer": e.customer, "shknam": e.shknam, "bill": bill});
+    // written only when set, as the kit does: traces before X3 lack the key
+    if e.bill_left {
+        v["bill_left"] = json!(1);
+    }
+    v
 }
 
 fn epri_json(e: &Epri) -> Value {

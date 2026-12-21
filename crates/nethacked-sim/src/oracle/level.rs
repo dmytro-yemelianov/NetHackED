@@ -166,6 +166,17 @@ impl Loader {
         };
         level.no_teleport = flag("noteleport");
         level.shortsighted = flag("shortsighted");
+        // X3: every flag of C's levelflags that LevelFlags has a field for
+        level.flags.has_temple = flag("has_temple");
+        level.flags.has_shop = flag("has_shop");
+        level.flags.has_vault = flag("has_vault");
+        level.flags.has_zoo = flag("has_zoo");
+        level.flags.has_court = flag("has_court");
+        level.flags.has_morgue = flag("has_morgue");
+        level.flags.has_beehive = flag("has_beehive");
+        level.flags.has_barracks = flag("has_barracks");
+        level.flags.has_swamp = flag("has_swamp");
+        level.flags.has_town = flag("has_town");
         self.world.level = level;
         self.world.depth = int(&line.fields, "depth") as usize;
         (self.sq, self.mons, self.rows) = Default::default();
@@ -184,7 +195,7 @@ impl Loader {
         // the rooms; dnum, dlevel: as the hero's (M6).
         for k in [
             "ledger",
-            "flags (but noteleport, shortsighted)",
+            "flags (but noteleport, shortsighted and the has_ flags)",
             "special",
             "dnum",
             "dlevel",

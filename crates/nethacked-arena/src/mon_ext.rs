@@ -66,6 +66,10 @@ pub struct Eshk {
     pub visitct: i32,
     pub customer: String,
     pub shknam: String,
+    /// C `bill_p == (struct bill_x *) -1000` (shk.c:295, :776, read at :5001):
+    /// the shopkeeper is out of his shop and his bill is left behind.
+    /// State only; M5c S1 sets and reads it.
+    pub bill_left: bool,
 }
 
 impl Eshk {
