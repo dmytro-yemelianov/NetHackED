@@ -12,6 +12,7 @@ use super::species::{Mndx, TAINT_AGE};
 use super::MAX_OIL_IN_FLASK;
 use crate::events::GameEvent;
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
+use crate::priest::forget_temple_times;
 use crate::world::SimulationWorld;
 
 /// C `mkcorpstat`'s `corpstatflags`.
@@ -124,10 +125,8 @@ impl SimulationWorld {
         if let Some(mtmp) = mtmp {
             let rules = std::sync::Arc::clone(&self.ruleset);
             if let Some(def) = rules.monster_for_actor(mtmp) {
-                if let Some(priest) = self.mon_at(mtmp.coord) {
-                    self.forget_temple_entry(priest); // mkobj.c:2160
-                }
-                let traits = SavedMonsterTraits::from_actor(mtmp, def.level);
+                let mut traits = SavedMonsterTraits::from_actor(mtmp, def.level);
+                forget_temple_times(&mut traits.actor); // mkobj.c:2160
                 self.arena.items[id].saved_monster_traits = Some(Box::new(traits));
                 let same = |d: &nethacked_data::MonsterDef| std::ptr::eq(d, def);
                 ptr = ptr.or_else(|| rules.monsters.iter().position(same));

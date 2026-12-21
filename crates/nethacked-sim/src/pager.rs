@@ -171,9 +171,6 @@ impl SimulationWorld {
     /// "a potion", "an ebony wand", "a dagger embedded in a wall". `None` if it
     /// shows none. A look at what is not itself on the map draws.
     pub fn look_at_object(&mut self, at: Coord) -> Option<String> {
-        if let Some(top) = self.arena.items_at_floor(at).first().copied() {
-            let _ = self.doname_with_price(top); // pager.c:389
-        }
         let Some(glyph) = self.object_glyph_at(at) else {
             return self.look_at_mimic_object(at);
         };
@@ -221,12 +218,16 @@ impl SimulationWorld {
     /// The name of `obj`, which the map shows at `at`.
     // C: part of `look_at_object` (pager.c)
     fn name_on_map(&mut self, obj: MapObject, at: Coord) -> String {
-        // not modelled: doname_with_price, what a shop asks (M5c)
         let func: fn(&ObjView, Locale) -> String = match obj.view.dknown {
             true => objnam::doname,
             false => objnam::doname_vague_quan,
         };
         let name = match obj.real {
+            Some(id) if obj.view.dknown => {
+                // doname_with_price
+                let name = self.distant_name(id, func);
+                name + &self.asked_price(id)
+            }
             Some(id) => self.distant_name(id, func),
             None => func(&obj.view, self.locale),
         };

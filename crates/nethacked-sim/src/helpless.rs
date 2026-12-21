@@ -36,6 +36,8 @@ pub enum NoMoveMsg {
     /// muse.c you_aggravate: "Aggravated, you are jolted into full
     /// consciousness."
     Aggravated,
+    /// priest.c intemple: "You regain your composure."
+    RegainComposure,
 }
 
 impl NoMoveMsg {
@@ -47,6 +49,7 @@ impl NoMoveMsg {
             NoMoveMsg::FinishDressing => Messages::finish_dressing(locale),
             NoMoveMsg::CombatAwakens => Messages::combat_awakens(locale),
             NoMoveMsg::Aggravated => Messages::aggravated_jolted(locale),
+            NoMoveMsg::RegainComposure => Messages::regain_composure(locale),
         }
     }
 }

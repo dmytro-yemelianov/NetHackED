@@ -19,10 +19,9 @@ impl SimulationWorld {
     /// a disguise that is not a monster's drops, its meal ends; after an
     /// attack one that slept growls, and it is angry.
     // not modelled: `context.forcefight` that finds a hider (the engine keeps
-    // no forcefight flag); a shopkeeper who pursues the hero (M5c)
+    // no forcefight flag)
     // C: mon.c wakeup
     pub fn wakeup(&mut self, mon: ActorId, via_attack: bool, events: &mut Vec<GameEvent>) {
-        self.hot_pursuit(mon, events);
         let was_sleeping = self.arena.actors[mon].mon.msleeping;
         self.wake_msg(mon, via_attack, events);
         self.arena.actors[mon].mon.msleeping = false;
@@ -37,9 +36,14 @@ impl SimulationWorld {
                 self.growl(mon, events);
             }
             self.setmangry(mon, true, events);
-            let m = &self.arena.actors[mon];
-            if was_peaceful && m.mon.ispriest && !self.in_rooms(m.coord, TEMPLE).is_empty() {
-                self.ghod_hitsu(mon, events);
+            if was_peaceful {
+                let m = &self.arena.actors[mon];
+                if m.mon.ispriest && !self.in_rooms(m.coord, TEMPLE).is_empty() {
+                    self.ghod_hitsu(mon, events);
+                }
+                if self.hero_rooms.ushops[0] == 0 {
+                    self.hot_pursuit(mon, events); // only a shopkeeper pursues
+                }
             }
         }
     }

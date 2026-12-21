@@ -128,7 +128,8 @@ impl SimulationWorld {
             let dam = self.d(12, 6) as i32;
             self.explode(at, r.kind, dam, 0, EXPL_FIERY, events);
         }
-        // not modelled: pay_for_damage of a shop's door or wall (M5c)
+        // not modelled: pay_for_damage of a shop's door or bars that the
+        // ray broke (M6)
         self.attack.bhitpos = save_bhitpos;
     }
 

@@ -74,9 +74,11 @@ impl SimulationWorld {
 
     /// C `revive(corpse, FALSE)`: the creature of the corpse `id` lives
     /// again, where the corpse is or next to it, and the corpse is gone.
+    // not modelled: a corpse that the hero revives, `by_hero` (undead turning,
+    // a prayer): its glow, "A corpse is resuscitated.", the shopkeeper's
+    // `stolen_value` for it (M7)
     // C: zap.c revive
     fn revive(&mut self, id: ItemId, events: &mut Vec<GameEvent>) -> Option<ActorId> {
-        let _ = self.stolen_value(id, self.hero_coord(), false, false, events);
         let mut at = self.revival_place(id)?;
         let rules = Arc::clone(&self.ruleset);
         let item = self.arena.items[id].clone();
@@ -103,7 +105,7 @@ impl SimulationWorld {
             };
             self.makemon(Some(species), Some(at), REVIVED | sex, events)?
         };
-        self.leave_the_corpse(id, mon);
+        self.leave_the_corpse(id, mon, events);
         Some(mon)
     }
 
@@ -193,7 +195,7 @@ impl SimulationWorld {
     /// The end of C `revive`: the creature shows itself, with the wounds of a
     /// corpse that was eaten from and its name, and the corpse is gone.
     // C: zap.c revive
-    fn leave_the_corpse(&mut self, id: ItemId, mon: ActorId) {
+    fn leave_the_corpse(&mut self, id: ItemId, mon: ActorId, events: &mut Vec<GameEvent>) {
         let one = if self.arena.items[id].quantity > 1 {
             self.splitobj(id, 1)
         } else {
@@ -212,8 +214,17 @@ impl SimulationWorld {
         m.mundetected = false;
         m.m_ap_type = Default::default();
         m.mrevived = true;
-        self.dealloc_obj(one);
         self.forget_rot_corpse_references(one);
+        match self.arena.items[one].location {
+            ItemLocation::CarriedBy(who) if who == self.player_id => self.useup(one),
+            ItemLocation::CarriedBy(who) => self.m_useup(who, one, events),
+            // not useupf(), which charges; a Rider's corpse goes too
+            ItemLocation::Floor(_) => self.delobj_core(one, true, events),
+            _ => {
+                self.arena.set_location(one, ItemLocation::Limbo);
+                self.obfree(one);
+            }
+        }
     }
 }
 

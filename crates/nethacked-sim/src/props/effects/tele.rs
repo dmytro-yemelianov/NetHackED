@@ -3,7 +3,10 @@
 //! where and stays put (owner decision 3: the position question is M6's).
 
 use nethacked_arena::ActorId;
-use nethacked_data::ItemKindId as K;
+use nethacked_data::mondata::{
+    amorphous, amphibious, breathless, is_swimmer, likes_lava, passes_walls, throws_rocks,
+};
+use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile, TrapType, COLNO, ROWNO};
@@ -12,6 +15,7 @@ use crate::events::GameEvent;
 use crate::placement::Collect;
 use crate::props::accessible_at;
 use crate::shk::cstr;
+use crate::throw::closed_door;
 use crate::world::{say, SimulationWorld};
 
 /// C `isok(x, y)`: column 0 is never on the map.
@@ -97,7 +101,7 @@ impl SimulationWorld {
     /// C `teleok(x, y, trapok)`: no trap there unless `trapok` (a pit
     /// while levitating or flying is fine), and `goodpos` for the hero.
     // C: teleport.c teleok
-    fn teleok(&self, c: Coord, trapok: bool) -> bool {
+    fn teleok(&mut self, c: Coord, trapok: bool) -> bool {
         if !trapok {
             if let Some(trap) = self.level.traps.get(&c) {
                 // not modelled: holes and the vibrating square (M6)
@@ -114,28 +118,38 @@ impl SimulationWorld {
 
     /// C `goodpos(x, y, &gy.youmonst, 0)`: on the map, no monster there,
     /// water only for a hero who levitates, flies or walks on water, lava
-    /// only for one who levitates or flies, accessible, no boulder.
+    /// only for one who levitates or flies, accessible, no boulder; and what
+    /// the form she took bears, passes or throws.
     // C: teleport.c goodpos
-    fn goodpos_hero(&self, c: Coord) -> bool {
+    pub(crate) fn goodpos_hero(&mut self, c: Coord) -> bool {
+        if isok(c.x as i64, c.y as i64).is_none() {
+            return false;
+        }
         if self.actor_at(c).is_some_and(|id| id != self.player_id) {
             return false;
         }
-        let tile = self.level.get_tile(c);
-        // not modelled: Swimming and Amphibious (forms, M7), the Plane of
-        // Water (M6); an eel form's rn2(13), passes_walls and amorphous
-        // forms (M7)
+        let tile = self.level.get_tile(c).clone();
+        let form = self.youmonst_data().cloned();
+        let is = |test: fn(&MonsterDef) -> bool| form.as_ref().is_some_and(test);
+        // not modelled: the Plane of Water (M6)
         if matches!(tile, Tile::Moat | Tile::Pool { frozen: false }) {
-            return self.levitation() || self.flying() || self.wwalking();
+            let swims = is(is_swimmer) || is(amphibious) || is(breathless);
+            return swims || self.levitation() || self.flying() || self.wwalking();
+        }
+        if is(|d| d.glyph == ';') && self.rn2(13) != 0 {
+            return false; // S_EEL
         }
         if matches!(tile, Tile::Lava) {
             // not modelled: fire resistance with fireproof water walking boots (M6)
-            return self.levitation() || self.flying();
+            return self.levitation() || self.flying() || is(likes_lava);
         }
-        // not modelled: a form that throws rocks past the boulder (M7)
-        if !accessible_at(tile) {
+        if (is(passes_walls) && self.may_passwall(c)) || (is(amorphous) && closed_door(&tile)) {
+            return true;
+        }
+        if !accessible_at(&tile) {
             return false;
         }
-        !self.sobj_at(K::BOULDER, c)
+        is(throws_rocks) || !self.sobj_at(K::BOULDER, c)
     }
 
     /// C `teleds(nux, nuy, TELEDS_TELEPORT)`: the hero lands at `c` and,

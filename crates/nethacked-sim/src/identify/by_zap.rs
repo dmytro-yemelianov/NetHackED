@@ -3,6 +3,7 @@
 //! them.
 
 use nethacked_arena::ItemId;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 
 use crate::actions::wand::ports::Disclosure;
 use crate::end::more_experienced;
@@ -55,7 +56,7 @@ impl SimulationWorld {
         let mut shopdoor = false;
         for effect in shown {
             if let Disclosure::DoorBroken(at) = effect {
-                if self.inside_shop(*at) != 0 {
+                if !self.in_rooms(*at, SHOPBASE).is_empty() {
                     shopdoor = true;
                     self.add_damage(*at, crate::shk::SHOP_DOOR_COST);
                 }

@@ -593,8 +593,8 @@ impl SimulationWorld {
                 // C dealloc_obj cancels all remaining object timers; the due
                 // entry and expiry envelope already precede this real effect.
                 self.cancel_object_timers(timer.target);
-                self.arena.destroy_item(id);
                 self.forget_rot_corpse_references(id);
+                self.obfree(id); // a billed corpse stays on the bill
             }
         }
         events

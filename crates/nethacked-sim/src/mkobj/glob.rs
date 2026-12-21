@@ -84,10 +84,10 @@ impl SimulationWorld {
         obj2: ItemId,
         events: &mut Vec<GameEvent>,
     ) -> ItemId {
-        self.globby_bill_fixup(obj1, obj2, events);
         if obj1 == obj2 {
             return obj1; // C impossible(): not two objects
         }
+        self.globby_bill_fixup(obj1, obj2, events);
         let moves = self.scheduler.turn as i64;
         let b = self.arena.items[obj2].obj.clone();
         let b_wt = self.arena.items[obj2].weight;

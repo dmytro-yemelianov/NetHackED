@@ -294,7 +294,6 @@ fn rot_clears_all_owned_references_cancels_future_callbacks_and_rejects_stale_ge
     assert!(!restored.arena.items.contains_key(id));
     assert_eq!(restored.uwep(), None);
     assert_eq!(restored.uquiver(), None);
-    assert!(!restored.is_unpaid(id));
     assert!(restored.worn().armor().next().is_none());
     assert_eq!(restored.dressing(), None);
     assert_eq!(restored.arena.actors[player].ac, 10);

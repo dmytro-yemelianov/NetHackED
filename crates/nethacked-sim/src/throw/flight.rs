@@ -147,9 +147,6 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        if let Some(mon) = mon {
-            self.hot_pursuit(mon, events);
-        }
         let Some(m) = mon else {
             return;
         };
@@ -158,6 +155,7 @@ impl SimulationWorld {
         if self.thitmonst(m, obj, shot, events) {
             shot.thrown = None;
         }
+        self.shk_struck_outside(shot.bhitpos, events);
         if inside && self.attack.thrownobj.take().is_none() {
             shot.thrown = None; // xkilled gave it to the engulfer
         }
@@ -386,15 +384,15 @@ impl SimulationWorld {
             let heavy = self.arena.items.get(obj).is_some_and(|i| i.weight > 9);
             say(events, Messages::splash_or_plop(heavy, self.locale));
         }
-        self.obj_no_longer_held(obj);
+        self.obj_no_longer_held(obj, events);
         if mon.is_some_and(|m| self.shk_snatches_pick(m, obj, at, events)) {
             shot.thrown = None;
             return;
         }
         shot.thrown = None;
-        self.place_object(obj, at);
+        self.place_object_with(obj, at, events);
         // not modelled: container_impact_dmg, impact_disturbs_zombies (M7)
-        if self.hero_rooms.ushops[0] != 0 || self.is_unpaid(obj) {
+        if self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid {
             self.check_shop_obj(obj, at, false, events);
         }
         self.stackobj(obj, events);

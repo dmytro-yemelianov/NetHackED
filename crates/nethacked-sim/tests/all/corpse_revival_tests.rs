@@ -562,7 +562,6 @@ fn stack_copies_timer_serials_and_preserves_references() {
             assert!(out.object_timers.entries().is_empty());
             assert_eq!(out.uwep(), None);
             assert_eq!(out.uquiver(), None);
-            assert!(!out.is_unpaid(id));
         }
     }
 }

@@ -1,7 +1,7 @@
 //! A monster leaves the level (V1; C dog.c `keepdogs`, `migrate_to_level`,
 //! `update_mlstmv`, mon.c `migrate_mon`, `m_into_limbo`).
 
-use nethacked_arena::{ActorId, ActorRecord, MCoord};
+use nethacked_arena::{ActorId, ActorRecord, DLevel, MCoord};
 use nethacked_core::branch::level_depth;
 use nethacked_data::attack_tables::MAX_NUM_WORMS;
 use nethacked_data::mflags::M2_STALK;
@@ -15,6 +15,7 @@ use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mon_types::MonList;
 use crate::mtrap::mintrapflags;
+use crate::shk::on_level;
 use crate::world::{say, SimulationWorld};
 
 /// Column 0: C's `mx == 0`, a monster that is not on the map.
@@ -108,7 +109,6 @@ impl SimulationWorld {
     /// C `levl_follower(mtmp)` (mondata.c:1211): whether `mon` would follow
     /// the hero to another level: her steed, a pet, the Wizard without the
     /// Amulet, and a stalker that does not flee unless she has the Amulet.
-    // not modelled: a shopkeeper who follows the hero (`is_fshk`, M5c)
     // C: mondata.c levl_follower
     pub fn levl_follower(&self, mon: ActorId) -> bool {
         if self.is_usteed(mon) {
@@ -118,31 +118,34 @@ impl SimulationWorld {
         if m.mon.iswiz && self.mon_has_amulet(mon) {
             return false;
         }
-        if m.tameness > 0 || m.mon.iswiz {
+        if m.tameness > 0 || m.mon.iswiz || self.is_fshk(mon) {
             return true;
         }
         let stalks = self.mdat(mon).is_some_and(|d| d.flags2 & M2_STALK != 0);
         stalks && (!m.is_fleeing || self.hero_has_amulet())
     }
 
-    /// C `keep_mon_accessible(mon)` (dog.c:768): the Wizard stays on
-    /// `migrating_mons` when the hero leaves his level.
-    // not modelled: a shopkeeper, priest or guard away from the level of his
-    // shop, temple or vault: the engine keeps no such level (M5c)
+    /// C `keep_mon_accessible(mon)` (dog.c:768): the Wizard, and a
+    /// shopkeeper, priest or guard away from the level of his shop, temple or
+    /// vault, stay on `migrating_mons` when the hero leaves the level.
     // C: dog.c keep_mon_accessible
     fn keep_mon_accessible(&self, mon: ActorId) -> bool {
-        self.arena.actors[mon].mon.iswiz
+        let (m, here) = (&self.arena.actors[mon].mon, self.u_uz());
+        let away = |home: Option<&DLevel>| home.is_some_and(|l| !on_level(&here, l));
+        m.iswiz
+            || (m.isshk && away(m.eshk.as_ref().map(|e| &e.shoplevel)))
+            || (m.ispriest && away(m.epri.as_ref().map(|e| &e.shrlevel)))
+            || (m.isgd && away(m.egd.as_ref().map(|e| &e.gdlevel)))
     }
 
     /// C `mon_leave(mtmp)` (dog.c:729): what is settled before `mon` leaves
     /// the level; the number of its tail's segments, which `wormno` holds
     /// while it is away (so at most `MAX_NUM_WORMS - 1`).
-    // not modelled: `no_charge` of its pack and a shopkeeper's residency
-    // (M5c)
     // C: dog.c mon_leave
     fn mon_leave(&mut self, mon: ActorId) -> u8 {
         for obj in self.arena.items_carried_by(mon) {
             self.picked_container(obj); // dog.c:737
+            self.arena.items[obj].obj.no_charge = false;
         }
         self.set_residency(mon, true); // dog.c:744
         if self.arena.actors[mon].mon.wormno == 0 {

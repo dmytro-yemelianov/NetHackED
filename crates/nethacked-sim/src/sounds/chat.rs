@@ -5,7 +5,7 @@ use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata;
 use nethacked_data::monsters::pmname;
-use nethacked_data::{ItemKindId as K, MonGender, MonsterSpeciesId as M};
+use nethacked_data::{ItemKindId as K, MonGender};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, Tile};
 
@@ -55,10 +55,6 @@ impl SimulationWorld {
                 let up = dir == Direction::Up;
                 say(events, Messages::wont_hear_up_down(up, self.locale));
                 return Ecmd::Ok;
-            }
-            Direction::None if self.hero_form() == Some(M::ETTIN) => {
-                say(events, Messages::other_head_boring(self.locale));
-                return Ecmd::Time;
             }
             Direction::None => {
                 say(events, Messages::talking_to_yourself(self.locale));

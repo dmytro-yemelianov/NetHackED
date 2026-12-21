@@ -108,10 +108,6 @@ impl SimulationWorld {
     /// cursed, and now known not to be, gives the scroll away.
     // C: read.c seffect_remove_curse
     pub(crate) fn seffect_remove_curse(&mut self, sobj: &ItemRecord, events: &mut Vec<GameEvent>) {
-        for obj in self.invent() {
-            self.alter_cost(obj, 0);
-            self.costly_alteration(obj, crate::shk::COST_UNCURS, events);
-        }
         let confused = self.confusion();
         let halluc = self.hallucination();
         let line = Messages::remove_curse_feels(halluc, confused, self.locale);
@@ -125,11 +121,22 @@ impl SimulationWorld {
             if coin || !(sobj.buc == Buc::Blessed || self.remove_curse_finds(obj)) {
                 continue;
             }
+            // water price varies by curse/bless status
+            let water = self.otyp(obj) == Some(K::POT_WATER);
+            let shop_h2o = water && self.arena.items[obj].obj.unpaid;
             if confused {
                 self.blessorcurse(obj, 2);
                 // lose knowledge of this object's curse/bless state
                 self.set_bknown(obj, false);
+                // blessorcurse() only affects uncursed items so no need to
+                // worry about price of water going down
+                if shop_h2o && self.arena.items[obj].buc != Buc::Uncursed {
+                    self.alter_cost(obj, 0); // price goes up
+                }
             } else if self.arena.items[obj].buc == Buc::Cursed {
+                if shop_h2o {
+                    self.costly_alteration(obj, crate::shk::COST_UNCURS, events);
+                }
                 self.uncurse(obj);
                 if self.bknown(obj) {
                     self.learnscrolltyp(K::SCR_REMOVE_CURSE);
@@ -137,7 +144,7 @@ impl SimulationWorld {
             }
         }
         // not modelled: the steed's saddle (M7), unpunish (M7), a buried
-        // ball (M6), the price of unpaid water (M5c)
+        // ball (M6)
     }
 
     /// Whether `seffect_remove_curse` counts `obj` as in use: worn or
@@ -178,7 +185,6 @@ impl SimulationWorld {
     /// `study_book`, with `learn` at once: the engine has no study time.
     // C: part of `study_book` (spell.c)
     pub(crate) fn study_book(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
-        self.check_unpaid(book, events);
         // not modelled: a dull book (M7)
         let otyp = self.otyp(book);
         match otyp {
@@ -187,7 +193,8 @@ impl SimulationWorld {
                 self.makeknown(K::SPE_BLANK_PAPER);
                 return;
             }
-            // not modelled: read_tribute, whose passage teaches a novel (M7)
+            // not modelled: read_tribute, whose passage teaches a novel,
+            // and its check_unpaid (M7)
             Some(K::SPE_NOVEL) => return,
             _ => {}
         }
@@ -220,7 +227,6 @@ impl SimulationWorld {
     /// the book's type.
     // C: part of `learn` (spell.c)
     fn learn(&mut self, book: ItemId, spell: SpellKind, events: &mut Vec<GameEvent>) {
-        self.check_unpaid(book, events);
         self.exercise(Attr::Wis, true, events); // you're studying
         let name = self.spell_of_book(book);
         let known = self.otyp(book).is_none_or(|otyp| self.oc_name_known(otyp));
@@ -243,6 +249,7 @@ impl SimulationWorld {
             }
         }
         self.makeknown_obj(book);
+        self.check_unpaid(book, events); // C costly
     }
 
     /// The Book of the Dead is opened: `study_book`'s and `learn`'s lines for

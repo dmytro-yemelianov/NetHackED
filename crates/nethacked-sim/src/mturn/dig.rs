@@ -20,10 +20,9 @@ impl SimulationWorld {
     /// stepped on. It draws `rnd(12)` first, also when there is nothing to
     /// dig. True when it died (of a trapped door).
     // not modelled: a tree, which gives fruit (no Tile; M6); a secret
-    // corridor (no Tile; M6); add_damage of a shop's wall or door (M5c)
+    // corridor (no Tile; M6)
     // C: dig.c mdig_tunnel
     pub(crate) fn mdig_tunnel(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        self.add_damage(self.arena.actors[mon].coord, 0);
         let pile = self.rnd(12);
         let at = self.arena.actors[mon].coord;
         if let Tile::SecretDoor { locked } = *self.level.get_tile(at) {
@@ -65,6 +64,7 @@ impl SimulationWorld {
         trapped: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        self.add_shop_damage(at, 0);
         // sawit: closed door location is more visible than an open one
         let sawit = self.canseemon(&self.arena.actors[mon]);
         let state = if trapped {
@@ -101,6 +101,7 @@ impl SimulationWorld {
                 say(events, &Messages::crashing_rock(you, self.locale));
             }
         }
+        self.add_shop_damage(at, 0);
         let tile = if self.is_maze_lev() {
             Tile::Room
         } else {
@@ -206,10 +207,9 @@ impl SimulationWorld {
     /// C `fracture_rock(obj)` (zap.c) as a monster does it: the boulder
     /// becomes `rn1(60, 7)` rocks on top of its pile.
     // not modelled: the hero's fracture in a shop and Sokoban's guilt, which
-    // a monster never causes (M5c, M6)
+    // a monster never causes (M6)
     // C: zap.c fracture_rock
     pub(crate) fn fracture_rock(&mut self, obj: ItemId) {
-        let _ = self.billable(&mut None, obj, 0, true);
         self.set_otyp(obj, K::ROCK);
         let quan = self.rn1(60, 7).max(1) as u32;
         let item = &mut self.arena.items[obj];

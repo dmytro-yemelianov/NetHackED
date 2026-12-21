@@ -40,10 +40,8 @@ impl SimulationWorld {
         // shopkeeper networking:  clear obj->no_charge for all obj on the floor of this
         // level (including inside containers on floor), even those that are in other
         // shopkeepers' shops
-        // not modelled: C's NULL keeper of clear_no_charge, which card B1's signature
-        // takes as an ActorId: this one stands for it (B1)
         let floor: Vec<_> = self.fobj().into_iter().map(|(o, _)| o).collect();
-        self.clear_no_charge(shkp, &floor);
+        self.clear_no_charge_of(None, &floor);
         self.clear_no_charge_pets(shkp);
     }
 

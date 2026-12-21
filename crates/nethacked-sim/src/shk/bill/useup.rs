@@ -207,6 +207,21 @@ impl SimulationWorld {
         }
     }
 
+    /// `throwit_mon_hit`'s shopkeeper at `at`, whom a hero outside of every
+    /// shop, or of the one he stands in, struck: he comes after her.
+    // C: dothrow.c throwit_mon_hit
+    pub(crate) fn shk_struck_outside(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        let Some(mon) = self.m_at(at).filter(|&m| self.arena.actors[m].mon.isshk) else {
+            return;
+        };
+        let (coord, shop) = (self.arena.actors[mon].coord, self.hero_rooms.ushops[0]);
+        if self.inside_shop(self.hero_coord()) == 0
+            || !crate::shk::has_room(&self.in_rooms(coord, SHOPBASE), shop)
+        {
+            self.hot_pursuit(mon, events);
+        }
+    }
+
     /// C `check_shop_obj(obj, x, y, broken)`: the hero's missile `obj`
     /// landed at `at`: out of the shop it is stolen; back in, it is off the
     /// bill or for sale.

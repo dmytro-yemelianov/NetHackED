@@ -278,7 +278,7 @@ impl SimulationWorld {
             return;
         }
         // C dropz(obj, TRUE); not modelled: the impact, container_impact_dmg (M7)
-        // and impact_disturbs_zombies (M5c), as in dropy
+        // and impact_disturbs_zombies (M6), as in dropy
         self.dropy(obj, events);
     }
 }

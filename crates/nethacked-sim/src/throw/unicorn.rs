@@ -96,9 +96,8 @@ impl SimulationWorld {
         };
         let taken = gift != GemGift::Junk;
         if taken {
-            if self.hero_rooms.ushops[0] != 0 || self.is_unpaid(obj) {
-                let at = self.arena.actors[mon].coord;
-                self.check_shop_obj(obj, at, true, events);
+            if self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid {
+                self.check_shop_obj(obj, self.arena.actors[mon].coord, true, events);
             }
             self.mpickobj(mon, obj, events);
         }

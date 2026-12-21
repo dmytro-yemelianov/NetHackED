@@ -128,7 +128,7 @@ impl SimulationWorld {
             self.arena.set_location(mw_tmp, ItemLocation::Limbo);
             // not modelled: flooreffects, water or lava under it (M6);
             // bypass_obj of a polymorph that should leave it (M7)
-            self.place_object(mw_tmp, at);
+            self.place_object_with(mw_tmp, at, events);
             self.stackobj(mw_tmp, events);
             return;
         }

@@ -54,8 +54,6 @@ impl SimulationWorld {
         can: DoorTools,
         events: &mut Vec<GameEvent>,
     ) -> MMove {
-        self.add_damage(self.arena.actors[mon].coord, 0);
-        self.after_shk_move(mon, events);
         let at = self.arena.actors[mon].coord;
         let canseeit = self.cansee(at);
         self.notice_mon(mon, events);
@@ -84,7 +82,9 @@ impl SimulationWorld {
             if kind.hider {
                 self.hides_after_moving(mon, events);
             }
-            // not modelled: after_shk_move, a shopkeeper's bill (M5c)
+            if self.arena.actors[mon].mon.isshk {
+                self.after_shk_move(mon, events);
+            }
         }
         mmoved
     }

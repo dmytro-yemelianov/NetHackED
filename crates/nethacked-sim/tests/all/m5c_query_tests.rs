@@ -22,7 +22,7 @@ const TEMPLE_NO: u8 = ROOMOFFSET + 1;
 /// The vault's.
 const VAULT_NO: u8 = ROOMOFFSET + 2;
 
-fn at(x: usize, y: usize) -> Coord {
+pub(crate) fn at(x: usize, y: usize) -> Coord {
     Coord::new_unchecked(x, y)
 }
 
@@ -37,7 +37,7 @@ fn uz(w: &SimulationWorld) -> DLevel {
 /// A shop (walls x 10..16, y 2..7, door at (10, 4)), a temple (walls x
 /// 30..36, y 2..7, altar at (33, 4)) and a vault (walls x 50..53, y 2..5),
 /// topologized in C's order.
-fn scene() -> SimulationWorld {
+pub(crate) fn scene() -> SimulationWorld {
     let mut w = one_hero::new(11);
     let room = |x, y, wd, h, rtype| Room {
         rtype,
@@ -66,13 +66,13 @@ fn scene() -> SimulationWorld {
     w
 }
 
-fn spawn(w: &mut SimulationWorld, species: M, c: Coord) -> ActorId {
+pub(crate) fn spawn(w: &mut SimulationWorld, species: M, c: Coord) -> ActorId {
     let rec = create_monster_record(species, c, &mut w.rng.clone());
     w.arena.spawn_actor(rec)
 }
 
 /// C `shkinit`: the keeper stands inside the door of his shop.
-fn keeper(w: &mut SimulationWorld, name: &str) -> ActorId {
+pub(crate) fn keeper(w: &mut SimulationWorld, name: &str) -> ActorId {
     let shk = spawn(w, M::SHOPKEEPER, at(11, 4));
     let uz = uz(w);
     let m = &mut w.arena.actors[shk];
@@ -91,7 +91,7 @@ fn keeper(w: &mut SimulationWorld, name: &str) -> ActorId {
 }
 
 /// C `priestini`: a lawful priest beside the altar of the temple.
-fn priest(w: &mut SimulationWorld) -> ActorId {
+pub(crate) fn priest(w: &mut SimulationWorld) -> ActorId {
     let p = spawn(w, M::ALIGNED_CLERIC, at(32, 4));
     let uz = uz(w);
     let m = &mut w.arena.actors[p];
@@ -108,7 +108,7 @@ fn priest(w: &mut SimulationWorld) -> ActorId {
     p
 }
 
-fn item(w: &mut SimulationWorld, kind: K, location: ItemLocation) -> ItemId {
+pub(crate) fn item(w: &mut SimulationWorld, kind: K, location: ItemLocation) -> ItemId {
     let mut rec = w
         .ruleset
         .create_item_record_by_id(kind, location, Buc::Uncursed);
@@ -117,7 +117,7 @@ fn item(w: &mut SimulationWorld, kind: K, location: ItemLocation) -> ItemId {
     w.arena.spawn_item(rec.clone())
 }
 
-fn lines(events: &[GameEvent]) -> Vec<String> {
+pub(crate) fn lines(events: &[GameEvent]) -> Vec<String> {
     let text = |e: &GameEvent| match e {
         GameEvent::LogMessage { text } => Some(text.clone()),
         _ => None,

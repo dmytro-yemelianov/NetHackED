@@ -5,7 +5,7 @@ use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::{Erosion, Holder, Messages};
 use nethacked_types::{Buc, DamageType, ItemClass};
 
-use super::{ErodeResult, ErodeType, EF_DESTROY, EF_GREASE, EF_VERBOSE, MAX_ERODE};
+use super::{ErodeResult, ErodeType, EF_DESTROY, EF_GREASE, EF_PAY, EF_VERBOSE, MAX_ERODE};
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -33,6 +33,8 @@ struct Kind {
     /// Grease can help.
     greasable: bool,
     words: Erosion,
+    /// C `cost_type`, for the shop's bill.
+    cost: i32,
 }
 
 impl SimulationWorld {
@@ -105,6 +107,7 @@ impl SimulationWorld {
             is_primary,
             greasable,
             words: kind.words(),
+            cost: kind.cost_type(),
         })
     }
 
@@ -120,13 +123,11 @@ impl SimulationWorld {
         ef_flags: u32,
         events: &mut Vec<GameEvent>,
     ) -> ErodeResult {
-        self.costly_alteration(otmp, crate::shk::COST_DEGRD, events);
         let print = ef_flags & EF_VERBOSE != 0;
         let seen = self.erode_seen(otmp);
         let Some(k) = self.erosion_kind(otmp, kind, seen.uvictim) else {
             return ErodeResult::Nothing;
         };
-        // not modelled: COST_* of a shop's object, costly_alteration (M5c)
         let mut name = ostr.map_or_else(|| self.cxname_observe(otmp), str::to_string);
         // typed: C's own test of the text, trap.c:243 erode_obj `!strncmpi(ostr, "the ", 4)`
         if seen.visobj && !(seen.uvictim || seen.vismon) && name.to_lowercase().starts_with("the ")
@@ -174,6 +175,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> ErodeResult {
         let (words, locale) = (k.words, self.locale);
+        let pay = (ef_flags & EF_PAY != 0).then_some(k.cost);
         let item = &self.arena.items[otmp];
         let erosion = if k.is_primary {
             item.erosion
@@ -190,6 +192,9 @@ impl SimulationWorld {
                 let line = |h: Holder| Messages::erodes(h, name, words, adverb, locale);
                 self.say_holder(seen, line, events);
             }
+            if let Some(cost_type) = pay {
+                self.costly_alteration(otmp, cost_type, events);
+            }
             let item = &mut self.arena.items[otmp];
             match k.is_primary {
                 true => item.erosion += 1,
@@ -197,7 +202,7 @@ impl SimulationWorld {
             }
             return ErodeResult::Damaged;
         } else if ef_flags & EF_DESTROY != 0 {
-            self.erode_away(otmp, name, words, seen, events);
+            self.erode_away(otmp, name, words, pay, seen, events);
             return ErodeResult::Destroyed;
         }
         if ef_flags & EF_VERBOSE != 0 && seen.any() {
@@ -215,6 +220,7 @@ impl SimulationWorld {
         otmp: ItemId,
         name: &str,
         words: Erosion,
+        pay: Option<i32>,
         seen: Seen,
         events: &mut Vec<GameEvent>,
     ) {
@@ -222,6 +228,9 @@ impl SimulationWorld {
         if seen.any() {
             let line = |h: Holder| Messages::erodes_away(h, name, words, self.locale);
             self.say_holder(seen, line, events);
+        }
+        if let Some(cost_type) = pay {
+            self.costly_alteration(otmp, cost_type, events);
         }
         // the hero's worn masks are in `self.worn`, a monster's on the object
         let worn = self.arena.items[otmp].obj.owornmask | self.worn.owornmask(otmp).bits();

@@ -11,12 +11,22 @@ use nethacked_data::{create_item_record, create_monster_record, ItemKindId as K}
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_dungeon::{Rect, Room, RoomType};
-use nethacked_sim::{GameEvent, SimulationWorld};
+use nethacked_sim::{Attr, GameEvent, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, DoorState, Tile};
+use rand::{Rng, SeedableRng};
+use rand_chacha::ChaCha8Rng;
+use std::sync::Arc;
 
+#[allow(dead_code)]
+#[path = "support/bill.rs"]
+mod bill;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+use bill::on_bill;
+
+/// `SIZE(currencies)` (invent.c).
+const CURRENCIES: u32 = 21;
 
 fn at(x: usize, y: usize) -> Coord {
     Coord::new_unchecked(x, y)
@@ -207,4 +217,200 @@ fn a_bill_and_billobjs_survive_save() {
     assert_eq!(ids, [Some(1), Some(5)]);
     assert_eq!(back.level.billobjs.len(), 1);
     assert!(back.is_unpaid(back.bp_to_obj(&bill[1]).unwrap()));
+}
+
+/// The shop with a new unpaid wand of light of `spe` charges, whose price in
+/// the catalogue is `cost`.
+fn wand_shop(cost: u32, spe: i8) -> (SimulationWorld, ActorId, ItemId) {
+    let (mut w, shk) = shop();
+    let mut rules = (*w.ruleset).clone();
+    let light = rules.items.iter_mut().find(|d| d.id == Some(K::WAN_LIGHT));
+    light.unwrap().cost = cost;
+    w.ruleset = Arc::new(rules);
+    let wand = unpaid_wand(&mut w, shk, spe);
+    (w, shk, wand)
+}
+
+/// The world of a zap whose usage fee drew `draws`: the wand paid for, its
+/// RNG advanced by them, and wisdom exercised by the last, `rn2(19)`.
+fn paid_twin(w: &SimulationWorld, wand: ItemId, draws: &[u32]) -> SimulationWorld {
+    let mut twin = w.clone();
+    twin.arena.items[wand].obj.unpaid = false;
+    let mut last = 0;
+    for &n in draws {
+        last = twin.rng.random_range(0..n);
+    }
+    if !draws.is_empty() && i64::from(last) > i64::from(w.acurr(Attr::Wis)) {
+        twin.progress.attr_exercise[Attr::Wis.index()] += 1;
+    }
+    twin
+}
+
+/// The first seed from which `rn2(n)` for each `n` of `draws` gives `want`
+/// (`None`: any).
+fn seed(draws: &[u32], want: &[Option<u32>]) -> ChaCha8Rng {
+    let fits = |rng: &ChaCha8Rng| {
+        let mut rng = rng.clone();
+        let mut rolls = draws.iter().map(|&n| rng.random_range(0..n));
+        want.iter()
+            .all(|w| rolls.next().is_some_and(|r| w.is_none_or(|w| w == r)))
+    };
+    let mut all = (0..1_000_000).map(ChaCha8Rng::seed_from_u64);
+    all.find(fits).expect("bounded seed search")
+}
+
+// C: shk.c check_unpaid_usage: rn2(3), rn2(3), then exercise's rn2(19)
+#[test]
+fn a_usage_fee_says_hey_and_ahem_and_teaches() {
+    for (hey, ahem) in [(0, 0), (0, 1), (1, 0), (2, 2)] {
+        for wise in [0, 18] {
+            let (mut w, shk, wand) = wand_shop(150, 4);
+            w.rng = seed(&[3, 3, 19], &[Some(hey), Some(ahem), Some(wise)]);
+            let mut twin = paid_twin(&w, wand, &[3, 3, 19]);
+            let said = zap(&mut w);
+            zap(&mut twin);
+            let h = if hey == 0 { "Hey!  " } else { "" };
+            let a = if ahem == 0 { "Ahem.  " } else { "" };
+            assert_eq!(said[0], format!("\"{h}{a}Usage fee, 50 zorkmids.\""));
+            assert_eq!(eshk(&w, shk).debit, 50);
+            assert_eq!(w.rng, twin.rng, "{hey} {ahem} {wise}");
+            assert_eq!(w.progress.attr_exercise, twin.progress.attr_exercise);
+        }
+    }
+}
+
+// C: invent.c currency: `Hallucination ? ROLL_FROM(currencies)`, between them
+#[test]
+fn a_hallucinating_hero_owes_another_currency() {
+    let (mut w, shk, wand) = wand_shop(150, 4);
+    w.hero.afflictions.transient.hallucinating = 100;
+    // currencies[13] is the quatloo
+    w.rng = seed(&[3, 3, CURRENCIES, 19], &[Some(1), Some(1), Some(13)]);
+    let mut twin = paid_twin(&w, wand, &[3, 3, CURRENCIES, 19]);
+    let said = zap(&mut w);
+    zap(&mut twin);
+    assert_eq!(said[0], "\"Usage fee, 50 quatloos.\"");
+    assert_eq!(eshk(&w, shk).debit, 50);
+    assert_eq!(w.rng, twin.rng);
+}
+
+// C: shk.c check_unpaid_usage (`cost_per_charge == 0`: no draw, no word), and
+// currency(1)
+#[test]
+fn a_fee_of_nothing_is_silent_and_one_of_one_is_a_zorkmid() {
+    // cost 2 at Cha 10 is 3, a quarter of it 0; cost 3 is 4
+    for (cost, fee) in [(2, 0i64), (3, 1)] {
+        let (mut w, shk, wand) = wand_shop(cost, 4);
+        w.rng = seed(&[3, 3], &[Some(1), Some(1)]);
+        let draws: &[u32] = if fee == 0 { &[] } else { &[3, 3, 19] };
+        let mut twin = paid_twin(&w, wand, draws);
+        let said = zap(&mut w);
+        zap(&mut twin);
+        let line = "\"Usage fee, 1 zorkmid.\"".to_string();
+        assert_eq!(said.contains(&line), fee == 1, "{said:?}");
+        assert_eq!(said.iter().any(|l| l.contains("fee")), fee == 1);
+        assert_eq!(eshk(&w, shk).debit, fee);
+        assert_eq!(w.rng, twin.rng);
+    }
+}
+
+// C: shk.c check_unpaid_usage, `ESHK(shkp)->debit += tmp`; save.c, the eshk
+#[test]
+fn the_fees_add_up_and_survive_a_save() {
+    let (mut w, shk, _) = wand_shop(150, 3);
+    zap(&mut w);
+    zap(&mut w); // two charges left: a quarter still
+    assert_eq!(eshk(&w, shk).debit, 100);
+    zap(&mut w); // the last one costs the whole price
+    assert_eq!(eshk(&w, shk).debit, 300);
+    let json = w.to_save_json().unwrap();
+    let back = SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap();
+    let back_shk = back.level.rooms[0].resident.unwrap();
+    assert_eq!(eshk(&back, back_shk).debit, 300);
+}
+
+// C: shk.c check_unpaid_usage, `!inhishop(shkp)`
+#[test]
+fn a_keeper_out_of_his_shop_asks_no_fee() {
+    let (mut w, shk, wand) = wand_shop(150, 4);
+    w.arena.actors[shk].coord = at(20, 4);
+    let mut twin = paid_twin(&w, wand, &[]);
+    let said = zap(&mut w);
+    zap(&mut twin);
+    assert!(!said.iter().any(|l| l.contains("fee")), "{said:?}");
+    assert_eq!(eshk(&w, shk).debit, 0);
+    assert_eq!(w.rng, twin.rng);
+}
+
+// C: zap.c dozap: check_unpaid(obj) comes before the backfire's rn2(100)
+#[test]
+fn a_cursed_wand_is_charged_for_before_it_explodes() {
+    let (mut w, shk, wand) = wand_shop(150, 4);
+    w.arena.items[wand].buc = Buc::Cursed;
+    w.rng = seed(&[3, 3, 19, 100], &[Some(1), Some(1), None, Some(0)]);
+    let owed = w.addupbill(shk);
+    let said = zap(&mut w);
+    assert_eq!(said[0], "\"Usage fee, 50 zorkmids.\"");
+    assert!(said[1].ends_with("suddenly explodes!"), "{said:?}");
+    let e = eshk(&w, shk);
+    assert!(e.debit == 50 && e.bill.len() == 1 && e.bill[0].useup);
+    assert_eq!(w.level.billobjs, [wand]);
+    assert_eq!(w.addupbill(shk), owed);
+}
+
+/// Three daggers in the pack on `shk`'s bill at 5 zorkmids each.
+fn unpaid_daggers(w: &mut SimulationWorld, shk: ActorId) -> ItemId {
+    let hero = ItemLocation::CarriedBy(w.player_id);
+    let mut stack = create_item_record(K::DAGGER, hero, Buc::Uncursed);
+    (stack.obj.dknown, stack.obj.o_id, stack.quantity) = (true, w.next_ident(), 3);
+    let stack = w.arena.spawn_item(stack);
+    on_bill(w, shk, stack, 5);
+    stack
+}
+
+// C: shk.c bill_dummy_object, after mkobj.c splitobj's splitbill
+#[test]
+fn one_used_up_of_an_unpaid_stack_is_a_dummy_on_the_bill() {
+    let (mut w, shk) = shop();
+    let stack = unpaid_daggers(&mut w, shk);
+    let one = w.splitobj(stack, 1);
+    w.bill_dummy_object(one, &mut Vec::new());
+    let mut entries: Vec<_> = eshk(&w, shk).bill.clone();
+    entries.sort_by_key(|b| b.bquan);
+    let shown: Vec<_> = entries
+        .iter()
+        .map(|b| (b.bquan, b.price, b.useup))
+        .collect();
+    assert_eq!(shown, [(1, 5, true), (2, 5, false)]);
+    // the dagger in hand is the hero's now, its dummy is on billobjs
+    assert!(!w.is_unpaid(one) && w.is_unpaid(stack));
+    let dummy = w.bp_to_obj(&entries[0]).unwrap();
+    assert_ne!(dummy, one);
+    assert_eq!(w.level.billobjs, [dummy]);
+    assert_eq!(w.addupbill(shk), 15);
+}
+
+// C: shk.c stolen_value: `peaceful` is a debt, otherwise the shop is robbed
+#[test]
+fn stolen_goods_are_a_debt_to_a_calm_keeper_and_robbery_to_the_other() {
+    for peaceful in [true, false] {
+        let (mut w, shk) = shop();
+        let stack = unpaid_daggers(&mut w, shk);
+        let mut ev = Vec::new();
+        let here = w.hero_coord();
+        assert_eq!(w.stolen_value(stack, here, peaceful, false, &mut ev), 15);
+        let e = eshk(&w, shk);
+        let (debit, robbed) = if peaceful { (15, 0) } else { (0, 15) };
+        assert_eq!((e.debit, e.robbed), (debit, robbed));
+        assert_eq!(e.following, !peaceful, "hot_pursuit");
+        assert!(e.bill.is_empty() && !w.is_unpaid(stack));
+        assert_eq!(w.arena.actors[shk].is_peaceful, peaceful);
+        let name = &w.arena.actors[w.player_id].name;
+        let line = match peaceful {
+            true => "You owe Izchak 15 zorkmids for them!".to_string(),
+            false => format!("Izchak booms: \"{name}, you are a thief!\""),
+        };
+        let line = GameEvent::LogMessage { text: line };
+        assert!(ev.contains(&line), "{ev:?}");
+    }
 }

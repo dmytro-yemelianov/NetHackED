@@ -196,8 +196,7 @@ impl SimulationWorld {
     /// (`None` is C's null `mtmp`: a place for any): nobody is there, water
     /// and lava only for one that can bear them, and elsewhere a place it can
     /// stand on, without a boulder. An eel is put on land one time in 13.
-    // not modelled: the hero or a monster that moves (V1: `m_at` is the mover
-    // itself, a long worm's tail, `onscary` with the monster's own state)
+    // the hero has goodpos_hero, a monster that moves goodpos_mon
     // C: teleport.c goodpos
     pub(crate) fn goodpos(
         &mut self,

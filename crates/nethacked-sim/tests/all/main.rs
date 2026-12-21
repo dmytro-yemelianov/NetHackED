@@ -181,6 +181,7 @@ mod touch_tests;
 mod travel_tests;
 mod vault_tests;
 mod wake_tests;
+mod wand_backfire_tests;
 mod wand_of_nothing_recharge;
 mod weapons_repair_tests;
 mod wear_tests;
@@ -193,6 +194,8 @@ mod worm_tests;
 mod worn_property_tests;
 mod worn_tests;
 mod y3_shop_pickup_tests;
+mod y4_room_calls_tests;
+mod y4_shop_calls_tests;
 
 /// A file of this folder that no `mod` line names is not built: its tests never run.
 /// A `mod` line in a comment, or with a `cfg` that is false, or a file whose top carries

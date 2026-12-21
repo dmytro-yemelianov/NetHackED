@@ -146,6 +146,14 @@ impl Messages {
         }
     }
 
+    /// C `intemple` (priest.c:535): the fright is over.
+    pub fn regain_composure(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You regain your composure.",
+            Locale::Uk => "Ви знову опановуєте себе.",
+        }
+    }
+
     /// C `pri_move` (priest.c:201): "Your displaced image doesn't fool %s!"
     pub fn displaced_image_no_fool(who: &str, locale: Locale) -> String {
         match locale {

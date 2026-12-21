@@ -13,8 +13,7 @@ use nethacked_arena::{ActorId, Eshk, ItemId, ItemLocation};
 use nethacked_dungeon::room::{rtype::SHOPBASE, NO_ROOM, ROOMOFFSET};
 use nethacked_types::{Coord, ItemClass, COLNO, ROWNO};
 
-use rooms::has_room;
-pub(crate) use rooms::{cstr, on_level, ANY_SHOP};
+pub(crate) use rooms::{cstr, has_room, on_level, ANY_SHOP};
 
 use crate::world::SimulationWorld;
 

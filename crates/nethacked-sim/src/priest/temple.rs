@@ -6,7 +6,7 @@
 
 #![allow(clippy::ptr_arg)] // the seams keep C's `events` vector for their callers
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile};
@@ -45,16 +45,18 @@ impl SimulationWorld {
     /// start afresh, for a hero who left the level and comes back.
     // C: priest.c forget_temple_entry
     pub fn forget_temple_entry(&mut self, priest: ActorId) {
-        let m = &mut self.arena.actors[priest].mon;
-        let Some(epri) = m.epri.as_mut().filter(|_| m.ispriest) else {
-            // C: impossible("attempting to manipulate shrine data for
-            // non-priest?")
-            return;
-        };
-        epri.intone_time = 0;
-        epri.enter_time = 0;
-        epri.peaceful_time = 0;
-        epri.hostile_time = 0;
+        forget_temple_times(&mut self.arena.actors[priest]);
+    }
+
+    /// The world as a save holds it: savemonchn forgets when the hero was
+    /// last greeted in a temple.
+    // C: save.c savemonchn
+    pub(crate) fn clone_to_save(&self) -> Self {
+        let mut saved = self.clone();
+        for (_, m) in saved.arena.actors.iter_mut() {
+            forget_temple_times(m);
+        }
+        saved
     }
 
     /// C `mk_roamer(ptr, alignment, x, y, peaceful)`: a minion of the god of
@@ -202,4 +204,17 @@ impl SimulationWorld {
         let gg = Coord::new_unchecked(gx as usize, gy as usize);
         self.move_special(priest, false, 1, false, avoid, om, gg, events)
     }
+}
+
+/// What `forget_temple_entry` forgets, on a priest's own record.
+// C: priest.c forget_temple_entry
+pub(crate) fn forget_temple_times(m: &mut ActorRecord) {
+    let Some(epri) = m.mon.epri.as_mut().filter(|_| m.mon.ispriest) else {
+        // C: impossible("attempting to manipulate shrine data for non-priest?")
+        return;
+    };
+    epri.intone_time = 0;
+    epri.enter_time = 0;
+    epri.peaceful_time = 0;
+    epri.hostile_time = 0;
 }

@@ -4,13 +4,17 @@
 //! `replshk` (shk.c:282-285), `restshk` (shk.c:295) and `shkgone` (shk.c:262) carry or
 //! clear it. The scene is shop-pay-leave's general store (see `shk_keeper_tests`).
 
-use nethacked_arena::ActorId;
-use nethacked_arena::DLevel;
-use nethacked_data::{create_monster_record, MonsterSpeciesId};
+use nethacked_arena::{ActorId, DLevel, ItemLocation};
+use nethacked_data::{create_monster_record, ItemKindId as K, MonsterSpeciesId};
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Coord, Direction};
 
+use crate::m5c_query_tests::item;
 use crate::shk_keeper_tests::{eshk, keeper, keeper_at_post, said, world_where, DOOR, POST};
+#[allow(dead_code)]
+#[path = "support/bill.rs"]
+mod bill;
+use bill::on_bill;
 
 /// The hero a step outside the door, before she first enters; the keeper out of his
 /// shop, two squares further down the corridor she came by.
@@ -142,8 +146,21 @@ fn a_bones_keeper_forgives_another_customer_and_keeps_his_bill_left() {
 #[test]
 fn a_dead_keeper_leaves_no_bill_behind() {
     let (mut w, shk) = keeper_at_post();
-    eshk(&mut w, shk).bill_left = true;
+    let pack = ItemLocation::CarriedBy(w.player_id);
+    let wand = item(&mut w, K::WAN_LIGHT, pack);
+    on_bill(&mut w, shk, wand, 10);
+    let used = item(&mut w, K::APPLE, ItemLocation::Limbo);
+    w.level.billobjs.push(used);
+    let e = eshk(&mut w, shk);
+    e.bill_left = true;
+    (e.debit, e.credit, e.loan) = (3, 4, 5);
+    assert_eq!(e.billct(), 2, "the one she took at his post, and the wand");
+    assert_ne!(w.hero_rooms.ushops[0], 0);
     w.shkgone(shk);
-    assert!(!eshk(&mut w, shk).bill_left);
+    let e = eshk(&mut w, shk);
+    assert!(!e.bill_left && e.bill.is_empty());
+    assert_eq!((e.debit, e.credit, e.loan), (0, 0, 0));
+    assert!(!w.is_unpaid(wand) && w.level.billobjs.is_empty());
+    assert_eq!(w.hero_rooms.ushops, [0; 5]);
     assert_eq!(w.level.rooms[0].resident, None);
 }

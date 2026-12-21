@@ -442,7 +442,7 @@ impl SimulationWorld {
 
     /// Serialize the simulation state to JSON string.
     pub fn to_save_json(&self) -> Result<String, serde_json::Error> {
-        let mut snapshot = self.clone();
+        let mut snapshot = self.clone_to_save();
         snapshot.register_existing_artifacts();
         snapshot.reconcile_object_timers();
         serde_json::to_string(&snapshot)

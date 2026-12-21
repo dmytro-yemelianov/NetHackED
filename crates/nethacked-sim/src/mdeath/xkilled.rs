@@ -204,7 +204,7 @@ impl SimulationWorld {
             self.delobj(otmp, events);
         } else {
             // not modelled: flooreffects, water, lava and pits (M6)
-            self.place_object(otmp, at);
+            self.place_object_with(otmp, at, events);
             self.stackobj(otmp, events);
         }
     }
