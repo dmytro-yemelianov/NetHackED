@@ -521,3 +521,43 @@ fn the_unpaid_and_no_charge_flags_of_an_object_are_held_and_compared() {
         }
     }
 }
+
+/// M5c X3: the chain of delayed killers (F160) and the `o_id` of the hero's coins (F197) are
+/// saved, applied from a `hero` line, written back and compared.
+#[test]
+fn the_delayed_killers_and_the_gold_oid_are_saved_applied_written_back_and_compared() {
+    let mut l = Loader::new(&oracle::load("run-travel"));
+    l.apply(
+        &StateLine::parse(
+            "hero",
+            r#"goldoid=56 dkillers=[[24,0,"cockatrice"],[28,2,"slimed"]]"#,
+        )
+        .unwrap(),
+    );
+    let w = l.world;
+    assert_eq!(w.ending.gold_oid, Some(56));
+    assert_eq!(w.ending.delayed_killers.len(), 2);
+    assert_eq!(w.ending.delayed_killers[1].killer.name, "slimed");
+    // a save keeps both
+    let back: SimulationWorld = serde_json::from_str(&serde_json::to_string(&w).unwrap()).unwrap();
+    assert_eq!(back.ending.gold_oid, Some(56));
+    assert_eq!(back.ending.delayed_killers, w.ending.delayed_killers);
+    // written back as the line wrote it, and compared
+    let f = hero_fields(&back);
+    assert_eq!(f["goldoid"], json!(56));
+    assert_eq!(
+        f["dkillers"],
+        json!([[24, 0, "cockatrice"], [28, 2, "slimed"]])
+    );
+    assert!(hero_diff(&back, &f).is_empty());
+    let mut g = f.clone();
+    g.insert("goldoid".into(), json!(57));
+    assert_eq!(hero_diff(&back, &g), vec!["goldoid".to_string()]);
+    let mut g = f;
+    g.insert("dkillers".into(), json!([]));
+    assert_eq!(hero_diff(&back, &g), vec!["dkillers".to_string()]);
+    // 0 is no coins
+    let mut l = Loader::new(&oracle::load("run-travel"));
+    l.apply(&StateLine::parse("hero", "goldoid=0").unwrap());
+    assert_eq!(l.world.ending.gold_oid, None);
+}
