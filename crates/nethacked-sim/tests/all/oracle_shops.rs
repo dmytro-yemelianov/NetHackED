@@ -521,3 +521,94 @@ fn the_unpaid_and_no_charge_flags_of_an_object_are_held_and_compared() {
         }
     }
 }
+
+/// M5c X3: the chain of delayed killers (F160) and the `o_id` of the hero's coins (F197) are
+/// saved, applied from a `hero` line, written back and compared.
+#[test]
+fn the_delayed_killers_and_the_gold_oid_are_saved_applied_written_back_and_compared() {
+    let mut l = Loader::new(&oracle::load("run-travel"));
+    l.apply(
+        &StateLine::parse(
+            "hero",
+            r#"goldoid=56 dkillers=[[24,0,"cockatrice"],[28,2,"slimed"]]"#,
+        )
+        .unwrap(),
+    );
+    let w = l.world;
+    assert_eq!(w.ending.gold_oid, Some(56));
+    assert_eq!(w.ending.delayed_killers.len(), 2);
+    assert_eq!(w.ending.delayed_killers[1].killer.name, "slimed");
+    // a save keeps both
+    let back: SimulationWorld = serde_json::from_str(&serde_json::to_string(&w).unwrap()).unwrap();
+    assert_eq!(back.ending.gold_oid, Some(56));
+    assert_eq!(back.ending.delayed_killers, w.ending.delayed_killers);
+    // written back as the line wrote it, and compared
+    let f = hero_fields(&back);
+    assert_eq!(f["goldoid"], json!(56));
+    assert_eq!(
+        f["dkillers"],
+        json!([[24, 0, "cockatrice"], [28, 2, "slimed"]])
+    );
+    assert!(hero_diff(&back, &f).is_empty());
+    let mut g = f.clone();
+    g.insert("goldoid".into(), json!(57));
+    assert_eq!(hero_diff(&back, &g), vec!["goldoid".to_string()]);
+    let mut g = f;
+    g.insert("dkillers".into(), json!([]));
+    assert_eq!(hero_diff(&back, &g), vec!["dkillers".to_string()]);
+    // 0 is no coins
+    let mut l = Loader::new(&oracle::load("run-travel"));
+    l.apply(&StateLine::parse("hero", "goldoid=0").unwrap());
+    assert_eq!(l.world.ending.gold_oid, None);
+}
+
+/// M5c X3: the level flags the engine has a field for are loaded and compared, and a
+/// shopkeeper's bill left behind (C `bill_p == -1000`) is saved, written back and compared.
+#[test]
+fn the_level_flags_load_and_the_bill_left_behind_is_saved_and_compared() {
+    let mut w = world_where("shop-general", |w| {
+        w.level.flags.has_shop
+            && w.fmon()
+                .iter()
+                .any(|id| w.arena.actors[*id].mon.eshk.is_some())
+    });
+    assert!(w.level.flags.has_shop);
+    let begin = block_of(&w)
+        .into_iter()
+        .find(|l| l.starts_with("level begin"))
+        .unwrap();
+    assert!(begin.contains("\"has_shop\":1"), "{begin}");
+    let mut other = w.clone();
+    other.level.flags.has_vault = true;
+    assert_eq!(level_diff(&w, &other), vec!["flags"]);
+    // a save keeps the flags
+    let back: SimulationWorld = serde_json::from_str(&serde_json::to_string(&w).unwrap()).unwrap();
+    assert!(back.level.flags.has_shop);
+    // the bill left behind
+    let shk = w
+        .arena
+        .actors
+        .iter()
+        .find_map(|(id, a)| a.mon.eshk.is_some().then_some(id))
+        .unwrap();
+    assert!(!w.arena.actors[shk].mon.eshk.as_ref().unwrap().bill_left);
+    w.arena.actors[shk].mon.eshk.as_mut().unwrap().bill_left = true;
+    let back: SimulationWorld = serde_json::from_str(&serde_json::to_string(&w).unwrap()).unwrap();
+    assert!(back.arena.actors[shk].mon.eshk.as_ref().unwrap().bill_left);
+    let f = mon_fields(&back, shk);
+    assert_eq!(f["eshk"]["bill_left"], json!(1));
+    assert!(mon_diff(
+        &back,
+        &MonLine::from_fields(back.arena.actors[shk].mon.m_id, f.clone())
+    )
+    .is_empty());
+    let mut g = f.clone();
+    g.get_mut("eshk").unwrap()["bill_left"] = json!(0);
+    assert_eq!(
+        mon_diff(
+            &back,
+            &MonLine::from_fields(back.arena.actors[shk].mon.m_id, g)
+        ),
+        vec!["eshk".to_string()]
+    );
+}

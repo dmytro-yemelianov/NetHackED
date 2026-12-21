@@ -39,6 +39,8 @@
 "u.ublessed" = { rust = "self.divine_protection", place = true, seen = "crates/nethacked-sim/src/world.rs divine_protection" }
 "u.uhave.amulet" = { rust = "self.hero_has_amulet()", type = "bool", seen = "crates/nethacked-sim/src/peace.rs hero_has_amulet" }
 "u.umoney0" = { rust = "self.ending.umoney0", place = true, seen = "crates/nethacked-sim/src/end.rs umoney0" }
+"svk.killer.next" = { rust = "self.ending.delayed_killers", place = true, seen = "crates/nethacked-sim/src/end.rs delayed_killers" }
+"gold->o_id" = { rust = "self.ending.gold_oid", type = "option", place = true, seen = "crates/nethacked-sim/src/end.rs gold_oid" }
 "u.uprops[]" = { rust = "self.uprop({0})", type = "PropWords", args = ["prop"], seen = "crates/nethacked-sim/src/props.rs uprop" }
 Upolyd = { rust = "self.hero.polymorph.is_some()", type = "bool", seen = "crates/nethacked-sim/src/experience.rs polymorph" }
 "flags.female" = { rust = "self.hero_female()", type = "bool", seen = "crates/nethacked-sim/src/experience.rs hero_female" }

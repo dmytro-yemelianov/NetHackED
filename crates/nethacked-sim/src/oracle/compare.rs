@@ -383,6 +383,7 @@ pub fn level_diff(got: &SimulationWorld, exp: &SimulationWorld) -> Vec<&'static 
         ("stairs_up", g.stairs_up == e.stairs_up),
         ("stairs_down", g.stairs_down == e.stairs_down),
         ("noteleport", g.no_teleport == e.no_teleport),
+        ("flags", g.flags == e.flags),
     ]
     .into_iter()
     .filter(|(_, same)| !same)

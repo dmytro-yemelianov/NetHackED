@@ -8,7 +8,8 @@ use nethacked_types::Coord;
 use serde_json::{json, Value};
 
 use super::state::Fields;
-use crate::world::SimulationWorld;
+use crate::end::{DelayedKiller, Killer};
+use crate::world::{KillerFormat, SimulationWorld};
 
 type Get = fn(&SimulationWorld) -> i64;
 type Set = fn(&mut SimulationWorld, i64);
@@ -45,7 +46,7 @@ pub(super) const NUMS3: [(&str, Get, Set); 5] = [
 ];
 
 /// The keys of the `hero` line that are lists of room numbers.
-pub(super) const ROOM_LISTS: [&str; 2] = ["ushops", "ushops0"];
+pub(super) const ROOM_LISTS: [&str; 3] = ["ushops", "ushops0", "dkillers"];
 
 fn room_list(a: &[u8; 5]) -> Value {
     a.iter()
@@ -58,11 +59,39 @@ fn room_list(a: &[u8; 5]) -> Value {
 pub(super) fn room_list_fields(w: &SimulationWorld, f: &mut Fields) {
     f.insert("ushops".into(), room_list(&w.hero_rooms.ushops));
     f.insert("ushops0".into(), room_list(&w.hero_rooms.ushops0));
+    // F160: C's chain of delayed killers, [id, format, name] for each
+    let chain: Vec<Value> = w
+        .ending
+        .delayed_killers
+        .iter()
+        .map(|d| json!([d.id, d.killer.format as i64, d.killer.name]))
+        .collect();
+    f.insert("dkillers".into(), chain.into());
 }
 
 /// Applies the room lists of a `hero` line.
 pub(super) fn apply_room_lists(w: &mut SimulationWorld, f: &Fields) {
+    if let Some(list) = f.get("dkillers").and_then(Value::as_array) {
+        w.ending.delayed_killers = list
+            .iter()
+            .map(|e| {
+                let format = match e.get(1).and_then(Value::as_i64).unwrap_or(0) {
+                    0 => KillerFormat::KilledByAn,
+                    1 => KillerFormat::KilledBy,
+                    _ => KillerFormat::NoKillerPrefix,
+                };
+                let name = e.get(2).and_then(Value::as_str).unwrap_or("").to_string();
+                DelayedKiller {
+                    id: e.get(0).and_then(Value::as_i64).unwrap_or(0) as i32,
+                    killer: Killer { format, name },
+                }
+            })
+            .collect();
+    }
     for key in ROOM_LISTS {
+        if key == "dkillers" {
+            continue;
+        }
         let Some(list) = f.get(key).and_then(Value::as_array) else {
             continue;
         };
@@ -132,6 +161,7 @@ fn eshk_of(m_id: u32, v: &Value) -> Box<Eshk> {
         visitct: n(v, "visitct") as i32,
         customer: text("customer"),
         shknam: text("shknam"),
+        bill_left: n(v, "bill_left") != 0,
     })
 }
 
@@ -206,14 +236,19 @@ fn eshk_json(e: &Eshk) -> Value {
         .iter()
         .map(|b| json!([b.bo_id, i64::from(b.useup), b.price, b.bquan]))
         .collect();
-    json!({"following": i64::from(e.following), "shk": [e.shk.x, e.shk.y],
+    let mut v = json!({"following": i64::from(e.following), "shk": [e.shk.x, e.shk.y],
         "shd": [e.shd.x, e.shd.y], "shoptype": e.shoptype, "shoproom": e.shoproom,
         "billct": e.billct(), "robbed": e.robbed, "credit": e.credit, "debit": e.debit,
         "loan": e.loan, "surcharge": i64::from(e.surcharge),
         "dismiss_kops": i64::from(e.dismiss_kops), "shdnum": e.shoplevel.dnum,
         "shdlevel": e.shoplevel.dlevel, "break_seq": e.break_seq,
         "seq_peaceful": i64::from(e.seq_peaceful), "visitct": e.visitct,
-        "customer": e.customer, "shknam": e.shknam, "bill": bill})
+        "customer": e.customer, "shknam": e.shknam, "bill": bill});
+    // written only when set, as the kit does: traces before X3 lack the key
+    if e.bill_left {
+        v["bill_left"] = json!(1);
+    }
+    v
 }
 
 fn epri_json(e: &Epri) -> Value {

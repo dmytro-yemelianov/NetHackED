@@ -104,6 +104,17 @@ impl Killer {
     }
 }
 
+/// One link of C's chain of delayed killers (`struct kinfo`, hack.h:598,
+/// the links after `svk.killer`): the cause of a death that comes later
+/// (stoning, sliming, sickness), kept by the property that will kill.
+/// Saved with the game as C's `save_killers` (end.c:1760) saves the chain.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DelayedKiller {
+    /// C `kinfo.id`: the `uprops` key (`STONED`, `SLIMED`, `SICK`, ...).
+    pub id: i32,
+    pub killer: Killer,
+}
+
 /// How and when the game ended (C `really_done`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GameEnd {
@@ -135,6 +146,15 @@ pub struct EndState {
     /// C `svm.mvitals[].died` by species (C's `uchar`, so at most 255).
     #[serde(default)]
     pub died: BTreeMap<MonsterSpeciesId, u8>,
+    /// C `svk.killer.next`: the chain of delayed killers, in C's order.
+    /// Nothing reads it yet (M5c Q4).
+    #[serde(default)]
+    pub delayed_killers: Vec<DelayedKiller>,
+    /// C's `o_id` of the hero's coins (`splitobj` numbers the thief's part
+    /// from it, steal.c:105); `None` while the hero has none. Nothing reads
+    /// it yet (M5c Q4).
+    #[serde(default)]
+    pub gold_oid: Option<u32>,
     /// Set when the game has ended.
     #[serde(default)]
     pub game: Option<GameEnd>,
