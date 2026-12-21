@@ -101,6 +101,7 @@ impl SimulationWorld {
 
     /// `zap_over_floor`'s closed door (zap.c:5409-5476): fire, frost,
     /// lightning and disintegration break it (M6); it absorbs the rest.
+    // not modelled: add_damage of a shop's bars and door that the ray breaks (M6)
     // C: zap.c zap_over_floor
     fn ray_meets_door(
         &mut self,

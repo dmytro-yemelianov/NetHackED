@@ -47,7 +47,8 @@ impl SimulationWorld {
     /// C `zap_dig` (dig.c:1568-1582) of a swallowed hero: the engulfer's
     /// wall pierced, all but its last hit point (half of a unique one's)
     /// lost, and the hero out.
-    // not modelled: zap_dig outside an engulfer (M7)
+    // not modelled: zap_dig outside an engulfer, with the shop's add_damage and
+    // pay_for_damage and the watch's watch_dig (M7)
     // C: part of dig.c zap_dig
     fn zap_dig_engulfed(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
         let Some(ptr) = self.mdat(mtmp) else {
