@@ -26,6 +26,7 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | T1 → V1 | temple | Opus | done | 3262b308 … 5f808239 | the temple's priest (pri_move, intemple, priest_talk, ghod_hitsu, angry_priest, mk_roamer) and the vault's guard (invault, gd_move, paygd, the fake corridor, grddead) |
 | R1 → C1 | hero | Opus | done | d97aa326 … 44a0208d | running, rushing, travel and domove (R1); #chat and the level's sounds (C1) |
 | X3 | sim | Sonnet | done | 88ca2363 … 9e20cf94 | the chain of delayed killers (F160) and the o_id of the hero's coins (F197) as fields; the level flags the oracle writes are loaded and compared |
+| Y3 | fix | Opus | runs | | what the merged shop, temple and vault traces show: a pickup in a shop called the Kops, a priest without his god, prices of glass, the replay's keys; before gate 1's tag |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
 | View | view | Opus, then Sonnet | moved out | 10b18ed5 → 779b4245 | the owner's request 2026-12-20: the contract `nethacked-scene` (version 1), the engine and the page, built (W1 → W3) and reviewed (Workflow `wf_c00c60ee-5e9`: 31 findings confirmed, all fixed); then moved with its history into its own public repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (the owner, 2026-12-20). `feat/view` stays unmerged, as an archive. The translator T1 stays here, after v0.10.0, and pins the contract by a tag |
 
