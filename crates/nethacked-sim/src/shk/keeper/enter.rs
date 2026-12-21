@@ -16,8 +16,6 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `u_entered_shop(enterstring)`: the hero comes into the shop `enterstring[0]`;
     /// its keeper greets her, or she finds it deserted.
-    // not modelled: C's static `empty_shops`, the shops found empty that keep the line
-    // from coming back each step (M5c: a field of state, a task of lane sim)
     // C: shk.c u_entered_shop
     pub(crate) fn u_entered_shop(&mut self, enterstring: [u8; 5], events: &mut Vec<GameEvent>) {
         let rmno = enterstring[0];
@@ -28,9 +26,11 @@ impl SimulationWorld {
             // C compares the two pointers into in_rooms' one buffer: they differ when the
             // two squares are in a different number of shops
             let here = self.in_rooms(self.hero_coord(), SHOPBASE).len();
-            if here != self.in_rooms(self.plight.u0(), SHOPBASE).len() {
+            if !self.found_empty(rmno) && here != self.in_rooms(self.plight.u0(), SHOPBASE).len() {
                 self.deserted_shop(rmno, events);
             }
+            // C Strcpy(empty_shops, u.ushops)
+            self.hero_rooms.empty_shops = self.hero_rooms.ushops;
             self.hero_rooms.ushops[0] = 0;
             return;
         };
@@ -39,7 +39,10 @@ impl SimulationWorld {
             if let Some(e) = self.arena.actors[shkp].mon.eshk.as_deref_mut() {
                 e.bill_left = true;
             }
-            self.deserted_shop(rmno, events);
+            if !self.found_empty(rmno) {
+                self.deserted_shop(rmno, events);
+            }
+            self.hero_rooms.empty_shops = self.hero_rooms.ushops;
             self.hero_rooms.ushops[0] = 0;
             return;
         }
@@ -64,6 +67,14 @@ impl SimulationWorld {
         if self.inside_shop(self.hero_coord()) == 0 {
             self.shk_bars_tools(shkp, events);
         }
+    }
+
+    /// C `strchr(empty_shops, *enterstring)`: the shop `rmno` is one of those she was
+    /// in when she last found a shop deserted.
+    // C: part of shk.c u_entered_shop
+    fn found_empty(&self, rmno: u8) -> bool {
+        let shops = &self.hero_rooms.empty_shops;
+        shops.iter().take_while(|&&c| c != 0).any(|&c| c == rmno)
     }
 
     /// C `u_entered_shop`: a keeper whose customer was another (or who never had one)

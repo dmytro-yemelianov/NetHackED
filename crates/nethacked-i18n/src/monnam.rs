@@ -52,8 +52,10 @@ pub struct MonsterView {
     pub disguise: Option<String>,
     /// The name the hero gave it (C `MGIVENNAME`).
     pub given_name: Option<String>,
-    /// A shopkeeper's own name.
+    /// A shopkeeper's own name (C `shkname`).
     pub keeper: Option<Keeper>,
+    /// C `Hallucination`: the hero hallucinates (do_name.c:861).
+    pub hallucinating: bool,
     /// The rank of a player monster (C `rank_of`); none in the endgame, where
     /// its role is named.
     pub rank: Option<String>,
@@ -146,8 +148,10 @@ pub fn x_monnam(
         )
         .into();
     }
+    // C do_hallu, under which no shopkeeper is seen; an ended game names truly (do_name.c:846-847)
+    let hallu = view.hallucinating && !view.game_over && !without(SUPPRESS_HALLUCINATION);
     // not modelled: a hallucinating hero's names (rndmonnam, bogusmon), who
-    // sees no disguise, shopkeeper or given name either (M8)
+    // sees no given name either (M8)
     let disguise = view.disguise.as_deref();
     let disguise = disguise.filter(|_| !without(SUPPRESS_MAPPEARANCE));
     // not modelled: priestname, "the priest of Crom", "the guardian Angel of
@@ -165,7 +169,7 @@ pub fn x_monnam(
         called,
     };
     match (&view.keeper, locale) {
-        (Some(keeper), _) if disguise.is_none() => parts.shopkeeper(keeper, locale),
+        (Some(keeper), _) if !hallu && disguise.is_none() => parts.shopkeeper(keeper, locale),
         (_, Locale::En) => parts.english(),
         (_, Locale::Uk) => parts.ukrainian(),
     }
@@ -214,14 +218,10 @@ impl Parts<'_> {
                 let invisible = if self.invisible { "invisible " } else { "" };
                 format!("{name} the {invisible}{}", self.pm_name)
             }
-            Locale::Uk => {
-                let invisible = if self.invisible {
-                    ", невидиме"
-                } else {
-                    ""
-                };
-                format!("{name} ({}{invisible})", tn(self.pm_name, locale))
+            Locale::Uk if self.invisible => {
+                format!("{name} ({}, невидиме)", tn(self.pm_name, locale))
             }
+            Locale::Uk => format!("{name} ({})", tn(self.pm_name, locale)),
         }
     }
 

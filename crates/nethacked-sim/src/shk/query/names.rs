@@ -23,7 +23,7 @@ fn letter(c: char) -> bool {
 
 /// A shopkeeper's name without its first character when that is not a
 /// letter (the '+', '-' or '=' that marks some names).
-fn without_prefix(shknm: &str) -> &str {
+pub(crate) fn without_prefix(shknm: &str) -> &str {
     match shknm.chars().next() {
         Some(c) if !letter(c) => &shknm[c.len_utf8()..],
         _ => shknm,

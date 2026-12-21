@@ -5,7 +5,7 @@
 use nethacked_arena::{ActorId, ActorRecord, ActorSex, MApType};
 use nethacked_data::role_tables::{rank_of, role_stats};
 use nethacked_data::{mondata, pmname, MonGender, MonsterDef, MonsterSpeciesId, Ruleset, WornMask};
-use nethacked_i18n::monnam::{self, MonsterView, Sex};
+use nethacked_i18n::monnam::{self, Keeper, MonsterView, Sex};
 
 use crate::world::SimulationWorld;
 
@@ -29,6 +29,15 @@ pub(crate) fn mon_pmname(def: Option<&MonsterDef>, mon: &ActorRecord) -> String 
         Some(def) => def.name.clone(),
         None => mon.name.clone(),
     }
+}
+
+/// x_monnam's shopkeeper (do_name.c:919-936): his name, shkname's without its mark
+/// (shknam.c), and whether he has a shopkeeper's shape (`usual`).
+// C: part of `x_monnam` (do_name.c)
+fn keeper_of(mon: &ActorRecord, usual: bool) -> Option<Keeper> {
+    let eshk = mon.mon.eshk.as_deref().filter(|_| mon.mon.isshk)?;
+    let name = crate::shk::without_prefix(&eshk.shknam).to_string();
+    Some(Keeper { name, usual })
 }
 
 /// What C's naming functions read of `mon` itself, without the world around
@@ -61,8 +70,8 @@ pub(crate) fn view_of(
             pmname(look, mgender(mon)).into()
         }),
         given_name: mon.mon.mgivenname.clone(),
-        // not modelled: shkname, a shopkeeper's own name (shknam.c, M5c)
-        keeper: None,
+        keeper: keeper_of(mon, pm(MonsterSpeciesId::SHOPKEEPER)),
+        hallucinating: false,
         rank,
         spotted,
         tame: mon.is_tame,
@@ -122,6 +131,7 @@ impl SimulationWorld {
         view.steed = steed.is_some_and(|steed| steed.mon.birth == mon.mon.birth);
         view.engulfer = self.plight.uswallow && self.is_stuck_to(mon);
         view.game_over = self.game_end().is_some();
+        view.hallucinating = self.hallucination();
         let astral = self.current_branch == nethacked_types::BranchId::AstralPlane;
         if astral {
             // In_endgame: a player monster goes by its role

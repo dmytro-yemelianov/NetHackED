@@ -401,3 +401,37 @@ fn the_keeper_blocks_a_diagonal_entry_from_his_broken_door_with_a_pick() {
     assert_eq!(on_door(true, false), (false, vec![]));
     assert_eq!(on_door(false, true), (false, vec![]));
 }
+
+/// C do_name.c:919-936: x_monnam names a shopkeeper by shkname, "Holmavik" (whom the
+/// traces' first lines name: "Holmavik drinks a purple-red potion!"); "the angry
+/// Holmavik" with an adjective and "the"; an invisible one "Holmavik the invisible
+/// shopkeeper". A hallucinating hero does not see him so (do_name.c:861), unless his true
+/// name is asked for (SUPPRESS_HALLUCINATION).
+// C: do_name.c x_monnam
+#[test]
+fn the_keeper_goes_by_his_own_name() {
+    use nethacked_i18n::monnam::{self, x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_IT};
+    use nethacked_types::Locale::En;
+    let (mut w, shk) = keeper_at_post();
+    let view = w.monster_view(shk);
+    assert_eq!(monnam::monnam_cap(&view, En), "Holmavik");
+    let angry = x_monnam(&view, Article::The, Some("angry"), 0, false, En);
+    assert_eq!(angry, "the angry Holmavik");
+    w.arena.actors[shk].mon.minvis = true;
+    let unseen = x_monnam(
+        &w.monster_view(shk),
+        Article::The,
+        None,
+        SUPPRESS_IT,
+        false,
+        En,
+    );
+    assert_eq!(unseen, "Holmavik the invisible shopkeeper");
+    w.arena.actors[shk].mon.minvis = false;
+    w.hero.afflictions.transient.hallucinating = 10;
+    let view = w.monster_view(shk);
+    let name = monnam::mon_nam(&view, En);
+    assert!(!name.contains("Holmavik"), "{name}");
+    let true_name = x_monnam(&view, Article::The, None, SUPPRESS_HALLUCINATION, false, En);
+    assert_eq!(true_name, "Holmavik");
+}

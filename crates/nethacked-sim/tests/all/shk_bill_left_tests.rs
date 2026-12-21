@@ -55,6 +55,37 @@ fn a_keeper_back_in_his_shop_takes_up_the_bill_left_behind() {
     assert_eq!(eshk(&mut w, shk).visitct, 1);
 }
 
+/// C shk.c:753, 777-779: `empty_shops` keeps the shops the hero was in when she found
+/// one deserted, so she is told once (shk.c:745-746) though each step in it enters it
+/// again (`u.ushops[0] = '\0'`), and not again when she leaves it and comes back. The
+/// keeper is held where he is, away from his shop.
+// C: shk.c u_entered_shop
+#[test]
+fn the_hero_is_told_once_that_a_shop_is_deserted() {
+    let (mut w, shk) = keeper_away();
+    w.arena.actors[shk].mon.mcanmove = false;
+    w.arena.actors[shk].mon.mfrozen = 100;
+    let deserted = |events: &[nethacked_sim::GameEvent]| {
+        let lines = said(events);
+        lines
+            .iter()
+            .filter(|l| *l == "This shop is deserted.")
+            .count()
+    };
+    use Direction::{North, South};
+    let mut told = Vec::new();
+    for (step, to) in [(North, 6), (North, 5), (South, 6), (South, 7), (North, 6)] {
+        let events = w.step_player_action(ActionAst::Move(step));
+        assert_eq!(w.hero_coord(), Coord::new_unchecked(21, to), "{events:?}");
+        told.push(deserted(&events));
+        if to < 7 {
+            assert_eq!(w.hero_rooms.empty_shops, [3, 0, 0, 0, 0]);
+        }
+    }
+    assert_eq!(told, [1, 0, 0, 0, 0]);
+    assert!(eshk(&mut w, shk).bill_left);
+}
+
 /// C shk.c:280-285: a monster that replaces the keeper (`replmon`) is his shop's
 /// resident; while the old keeper is in his shop and the hero in it, the new one has the
 /// bill (`bill_p = &bill[0]`), none left behind; with the hero out of it, his stays.
