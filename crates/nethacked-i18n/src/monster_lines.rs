@@ -3,6 +3,7 @@
 //! (`.gitattributes`: `merge=union`); no prose here names the modules.
 
 mod cast; // a monster's spells
+mod chat; // the hero's running and travel, #chat and the level's sounds (R1, C1)
 mod create; // a monster that comes into being
 mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies

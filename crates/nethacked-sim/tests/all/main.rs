@@ -146,6 +146,7 @@ mod review_wear_tests;
 mod ring_bonus_tests;
 mod round_tests;
 mod ruleset_world_tests;
+mod run_travel_tests;
 mod s10_calls_tests;
 mod s10_findings_tests;
 mod s10_review_tests;

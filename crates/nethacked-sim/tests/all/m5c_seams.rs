@@ -130,8 +130,9 @@ fn a_new_hero_is_in_no_shop() {
 fn the_new_commands_reach_their_stubs() {
     let mut w = world();
     w.take_entered_stubs();
+    // R1: the rush runs to its end in the command (C `context.mv`, `multi`)
     w.step_player_action(ActionAst::Run(Direction::West, RunMode::Rush));
-    assert!(w.take_entered_stubs().contains(&"domove"));
+    assert!((w.move_ctx.run, w.move_ctx.mv, w.moveloop.multi) == (0, false, 0));
     let at = beside_hero(&w);
     let shk = spawn(&mut w, at);
     w.arena.actors[shk].mon.isshk = true;

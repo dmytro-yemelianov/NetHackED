@@ -230,7 +230,7 @@ impl SimulationWorld {
 
     /// A seen trap at `n` (C `t_at(nx, ny)->tseen`); an open pit of the map
     /// is in sight.
-    fn trap_seen_at(&self, n: Coord) -> bool {
+    pub(crate) fn trap_seen_at(&self, n: Coord) -> bool {
         match self.level.traps.get(&n) {
             Some(t) => t.state == nethacked_types::TrapState::Revealed,
             None => self.trap_at(n).is_some(),

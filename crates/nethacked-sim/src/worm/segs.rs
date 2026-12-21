@@ -13,7 +13,7 @@ use crate::world::SimulationWorld;
 pub(super) const OFF_MAP: Coord = Coord::new_unchecked(0, 0);
 
 /// C `xdir[]`, `ydir[]` (decl.c:77-78): the eight directions in C's order.
-const C_DIRS: [Direction; 8] = [
+pub(crate) const C_DIRS: [Direction; 8] = [
     Direction::West,
     Direction::NorthWest,
     Direction::North,
@@ -190,7 +190,6 @@ impl SimulationWorld {
     // not modelled: the hero's crawl_destination (trap.c:5154, M6)
     // C: trap.c rnd_nextto_goodpos
     pub(crate) fn rnd_nextto_goodpos(&mut self, at: Coord, mon: ActorId) -> Option<Coord> {
-        let _ = self.crawl_destination(at);
         let mut dirs: [usize; 8] = std::array::from_fn(|i| i);
         for i in (1..=dirs.len()).rev() {
             let j = self.rn2(i as u32) as usize;

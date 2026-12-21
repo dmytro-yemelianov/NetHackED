@@ -838,6 +838,7 @@ unsigned `STRAT_` word. The hero has 2000 hit points; `mongen` is off.
 | `temple-cross` | a cross-aligned priestess: the forbidding feeling, a donation, the attack and the god's lightning |
 | `vault-croesus`, `vault-fred`, `vault-stay` | the guard after 30 turns: "Croesus"; a false name and following (fake corridor); a false name and staying |
 | `run-shift`, `run-bigG`, `run-smallg`, `run-travel` | `L`, `G`, `g` and `_` through two rooms and a corridor with a fork (`run-rooms.lua`) |
+| `run-fork` | (R1, GR14-30) `G` and `g` with no monster: past the fork into room B, back, a rush that stops before the fork, down its branch to the dagger (`run-fork.lua`, debug mongen off) |
 
 Not recorded: a shop made by `mklev` (none in the plain path), and a vault
 guard of a vault `mklev` made (the vault is staged by Lua). The travel hotkey

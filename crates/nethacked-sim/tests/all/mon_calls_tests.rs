@@ -246,14 +246,14 @@ fn the_end_settles_the_bills_unless_it_panicked() {
     }
 }
 
-/// C hack.c:2724-2728: only a travelling hero's step looks for a path.
+/// C hack.c:2724-2728: only a travelling hero's step looks for a path (`findtravelpath` makes
+/// the travel map); a hero who is not rooted (`u_rooted`) steps.
 // C: hack.c domove_core
 #[test]
 fn a_step_that_is_no_travel_seeks_no_path() {
     let (mut w, _) = one_monster(M::JACKAL, 26, 14);
-    w.take_entered_stubs();
+    let from = w.hero_coord();
     w.step_player_action(ActionAst::Move(Direction::West));
-    let entered = w.take_entered_stubs();
-    assert!(!entered.contains(&"findtravelpath"), "{entered:?}");
-    assert!(entered.contains(&"u_rooted"), "{entered:?}");
+    assert!(w.move_ctx.travelmap.is_none() && !w.move_ctx.travel);
+    assert_eq!(w.hero_coord(), from.step(Direction::West).unwrap());
 }

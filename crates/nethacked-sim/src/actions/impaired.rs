@@ -10,7 +10,7 @@ use crate::mdeath::sticks;
 use crate::world::{say, SimulationWorld};
 
 /// C `dirs_ord[]` (decl.c:81): the four orthogonal ways first.
-const DIRS_ORD: [Direction; 8] = [
+pub(crate) const DIRS_ORD: [Direction; 8] = [
     Direction::West,
     Direction::North,
     Direction::East,
@@ -27,7 +27,7 @@ impl SimulationWorld {
     /// or into rock. `None` after the 51st draw: she stays (C `nomul(0)`,
     /// and the turn passes).
     // C: hack.c impaired_movement
-    pub(super) fn impaired_movement(&mut self, dir: Direction) -> Option<Direction> {
+    pub(crate) fn impaired_movement(&mut self, dir: Direction) -> Option<Direction> {
         if !self.hero_moves_at_random() {
             return Some(dir);
         }

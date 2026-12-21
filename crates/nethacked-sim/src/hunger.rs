@@ -52,7 +52,6 @@ impl SimulationWorld {
     /// state it began in is kept.
     // C: eat.c newuhs
     pub(crate) fn newuhs(&mut self, old: i32, incr: bool, events: &mut Vec<GameEvent>) {
-        self.end_running(true);
         if matches!(self.moveloop.occupation, Some(Occupation::Eating(_))) {
             self.save_hs(old);
             return;
@@ -152,9 +151,7 @@ impl SimulationWorld {
         if incr && self.moveloop.occupation.is_some() {
             self.stop_occupation(events);
         }
-        if self.moveloop.multi > 0 {
-            self.nomul();
-        }
+        self.end_running(true);
     }
 
     /// C `newuhs`: Wizards, Valkyries (`urole.name.m`) and Elves "need
