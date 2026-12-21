@@ -45,7 +45,8 @@ impl SimulationWorld {
         mmflags: MmFlags,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
-        let _ = self.mk_roamer(0, 0, at, false, events); // sp_lev.c:1984
+        // not modelled: mk_roamer of a monster whose script gives it an
+        // alignment (sp_lev.c:1983-1985), which the engine's layouts do not (M6)
         let rules = Arc::clone(&self.ruleset);
         let stairs = [self.level.stairs_up, self.level.stairs_down];
         let free = self.level.is_passable(at) && !stairs.contains(&at);

@@ -52,6 +52,7 @@ pub use monster_lines::{ForYou, Honorific, PriceFor, UsageFee};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
+pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

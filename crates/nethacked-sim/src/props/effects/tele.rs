@@ -2,13 +2,16 @@
 //! hero lands on a random good spot, or, with teleport control, is asked
 //! where and stays put (owner decision 3: the position question is M6's).
 
+use nethacked_arena::ActorId;
 use nethacked_data::ItemKindId as K;
+use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile, TrapType, COLNO, ROWNO};
 
 use crate::events::GameEvent;
 use crate::placement::Collect;
 use crate::props::accessible_at;
+use crate::shk::cstr;
 use crate::world::{say, SimulationWorld};
 
 /// C `isok(x, y)`: column 0 is never on the map.
@@ -139,8 +142,9 @@ impl SimulationWorld {
     /// C's `flags.verbose` being on, "You materialize in a different
     /// location!".
     // C: teleport.c teleds
-    fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
-        self.uleftvault(None, events);
+    pub fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
+        let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
+        let vault_guard = if in_vault { self.findgd() } else { None };
         // not modelled: the buried ball, the ball and chain (M7),
         // reset_utrap (traps, M6)
         self.set_ustuck(None); // clears uswallow
@@ -154,8 +158,31 @@ impl SimulationWorld {
         self.nomul();
         let same = c == old;
         say(events, Messages::materialize(same, self.locale));
-        // not modelled: switch_terrain (M6), the vault guard (M5c),
-        // spoteffects (traps, pools and pickup where she lands, M6) and
-        // invocation_message (M7)
+        // not modelled: switch_terrain (M6)
+        if let Some(grd) = vault_guard {
+            self.teleds_left_vault(grd, events);
+        }
+        // not modelled: spoteffects (traps, pools and pickup where she
+        // lands, M6) and invocation_message (M7)
+    }
+
+    /// teleport.c:553-565: the guard's alarm, if any, comes before the
+    /// room's entry message, so the vault exit is checked before
+    /// `spoteffects`, with `u.urooms` faked as the vault rooms of the new
+    /// spot and put back after.
+    // C: teleport.c teleds
+    fn teleds_left_vault(&mut self, grd: ActorId, events: &mut Vec<GameEvent>) {
+        let save_urooms = self.hero_rooms.urooms;
+        let vaults = self.in_rooms(self.hero_coord(), VAULT);
+        let mut urooms = [0; 5]; // Strcpy(u.urooms, in_rooms(..., VAULT))
+        for (to, r) in urooms.iter_mut().zip(vaults.into_iter().take(4)) {
+            *to = r;
+        }
+        self.hero_rooms.urooms = urooms;
+        // if hero has left vault, make guard notice
+        if self.vault_occupied(cstr(&self.hero_rooms.urooms)) == 0 {
+            self.uleftvault(Some(grd), events);
+        }
+        self.hero_rooms.urooms = save_urooms; // reset prior to spoteffects()
     }
 }

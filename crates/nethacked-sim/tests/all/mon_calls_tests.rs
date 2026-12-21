@@ -3,7 +3,7 @@
 //! currency, a hallucinated "someone", a minion's faith and the level a
 //! kill gives.
 
-use nethacked_arena::{ActorId, ActorSex, Emin, Epri, ItemLocation};
+use nethacked_arena::{ActorId, ActorSex, DLevel, Egd, Emin, Epri, ItemLocation};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::attributes::Attr;
 use nethacked_sim::mdeath::XKILL_GIVEMSG;
@@ -185,29 +185,42 @@ fn a_kill_that_reaches_the_next_level_raises_it() {
 }
 
 /// C monmove.c:1806-1812: `m_move` gives a shopkeeper, a guard and a priest
-/// their own movers, after the covetous block, and no other monster.
+/// their own movers, after the covetous block, and no other monster. A
+/// priest out of his temple (`pri_move` -1) steps as the others do; the
+/// priest in his temple mills around his altar (temple_tests).
 // C: monmove.c m_move
 #[test]
 fn only_a_shopkeeper_guard_or_priest_takes_its_own_step() {
-    let movers = ["shk_move", "gd_move", "pri_move"];
     let (mut w, jackal) = one_monster(M::JACKAL, 26, 10);
     w.take_entered_stubs();
     let _ = w.m_move(jackal, false, &mut Vec::new());
     let entered = w.take_entered_stubs();
-    assert!(movers.iter().all(|s| !entered.contains(s)), "{entered:?}");
-    for (n, mover) in movers.into_iter().enumerate() {
+    assert!(!entered.contains(&"shk_move"), "{entered:?}");
+    assert_ne!(w.arena.actors[jackal].coord.x, 0);
+    for n in 0..3 {
         let (mut w, mon) = one_monster(M::JACKAL, 26, 10);
+        let gdlevel = DLevel {
+            dnum: w.current_branch as i16,
+            dlevel: w.depth as i16,
+        };
         let m = &mut w.arena.actors[mon].mon;
         (m.isshk, m.isgd, m.ispriest) = (n == 0, n == 1, n == 2);
+        // a guard whose work is done (vault.c gd_move)
+        let egd = *Egd::newegd(m.m_id);
+        m.egd = (n == 1).then(|| {
+            Box::new(Egd {
+                gdlevel,
+                gddone: true,
+                ..egd
+            })
+        });
         w.take_entered_stubs();
         let _ = w.m_move(mon, false, &mut Vec::new());
         let entered = w.take_entered_stubs();
-        let others = movers.iter().filter(|s| **s != mover);
-        assert!(entered.contains(&mover), "{entered:?}");
-        assert!(
-            others.into_iter().all(|s| !entered.contains(s)),
-            "{entered:?}"
-        );
+        assert_eq!(entered.contains(&"shk_move"), n == 0, "{entered:?}");
+        // gd_move parks him at <0,0> and lets him go
+        let parked = w.arena.actors[mon].coord.x == 0;
+        assert_eq!(parked && !w.arena.actors[mon].mon.isgd, n == 1, "{n}");
     }
 }
 
@@ -226,7 +239,8 @@ fn only_a_dead_shopkeeper_is_gone_from_its_shop() {
 
 /// C end.c:1234-1243: `really_done` settles the bills (`paybill`, `paygd`,
 /// `clearpriests`) unless the game panicked; `finish_paybill` waits for the
-/// bones.
+/// bones. `clearpriests` (priest.c): a priest away from his shrine's level
+/// is gone.
 // C: end.c really_done
 #[test]
 fn the_end_settles_the_bills_unless_it_panicked() {
@@ -235,13 +249,40 @@ fn the_end_settles_the_bills_unless_it_panicked() {
         (EndHow::Escaped, true),
         (EndHow::Panicked, false),
     ] {
-        let (mut w, _) = one_monster(M::JACKAL, 26, 10);
+        let (mut w, priest) = one_monster(M::JACKAL, 26, 10);
+        let shrlevel = DLevel { dnum: 0, dlevel: 9 };
+        let m = &mut w.arena.actors[priest].mon;
+        (m.ispriest, m.epri) = (
+            true,
+            Some(Epri {
+                shrlevel,
+                ..Epri::default()
+            }),
+        );
+        // a peaceful guard out of his vault, the hero with gold (vault.c paygd)
+        let guard = walk::spawn(&mut w, M::GUARD, walk::at(28, 10));
+        let gdlevel = DLevel {
+            dnum: w.current_branch as i16,
+            dlevel: w.depth as i16,
+        };
+        let g = &mut w.arena.actors[guard];
+        (g.mon.isgd, g.is_peaceful) = (true, true);
+        g.mon.egd = Some(Box::new(Egd {
+            gdlevel,
+            ..*Egd::newegd(g.mon.m_id)
+        }));
+        w.player_gold = 5;
         w.take_entered_stubs();
         let _ = w.end_game(how, Killer::default());
         let entered = w.take_entered_stubs();
-        for stub in ["paybill", "paygd", "clearpriests"] {
-            assert_eq!(entered.contains(&stub), settles, "{how:?} {stub}");
-        }
+        assert_eq!(entered.contains(&"paybill"), settles, "{how:?} paybill");
+        // a peaceful guard has no "right" to the hero's gold: he goes
+        assert_eq!(w.arena.actors[guard].hp == 0, settles, "{how:?} paygd");
+        assert_eq!(
+            w.arena.actors[priest].hp == 0,
+            settles,
+            "{how:?} clearpriests"
+        );
         assert!(!entered.contains(&"finish_paybill"), "{how:?}");
     }
 }

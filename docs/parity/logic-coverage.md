@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 809 | 489 |
+| all | 5081 | 1664 | 817 | 497 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 143 | 93 |
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 56 | 29 |
-| items | 1303 | 541 | 290 | 153 |
+| items | 1303 | 541 | 291 | 153 |
 | levelgen | 572 | 125 | 28 | 6 |
-| monsters | 462 | 184 | 159 | 130 |
-| world | 648 | 322 | 103 | 58 |
+| monsters | 462 | 184 | 159 | 132 |
+| world | 648 | 322 | 110 | 64 |
 
 ## By file
 
@@ -29,7 +29,7 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|---:|
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
-| apply.c | items | 76 | 43 | 3 | 3 |
+| apply.c | items | 76 | 43 | 4 | 3 |
 | artifact.c | items | 76 | 23 | 2 | 1 |
 | attrib.c | hero | 34 | 13 | 10 | 9 |
 | ball.c | world | 17 | 7 | 1 | 0 |
@@ -108,7 +108,7 @@ Referenced is not the same as ported exactly.
 | polyself.c | hero | 34 | 20 | 3 | 2 |
 | potion.c | items | 66 | 50 | 24 | 15 |
 | pray.c | hero | 45 | 28 | 5 | 1 |
-| priest.c | monsters | 23 | 6 | 5 | 2 |
+| priest.c | monsters | 23 | 6 | 5 | 4 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
 | questpgr.c | hero | 21 | 3 | 2 | 1 |
 | read.c | items | 62 | 39 | 15 | 9 |
@@ -136,7 +136,7 @@ Referenced is not the same as ported exactly.
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
-| teleport.c | world | 37 | 23 | 12 | 9 |
+| teleport.c | world | 37 | 23 | 12 | 10 |
 | timeout.c | world | 54 | 19 | 11 | 4 |
 | topten.c | interface | 24 | 2 | 1 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
@@ -144,7 +144,7 @@ Referenced is not the same as ported exactly.
 | u_init.c | hero | 17 | 6 | 6 | 5 |
 | uhitm.c | combat | 102 | 80 | 59 | 36 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
-| vault.c | world | 25 | 11 | 4 | 0 |
+| vault.c | world | 25 | 11 | 11 | 5 |
 | version.c | interface | 18 | 2 | 0 | 0 |
 | vision.c | interface | 19 | 0 | 0 | 0 |
 | weapon.c | items | 40 | 13 | 9 | 5 |

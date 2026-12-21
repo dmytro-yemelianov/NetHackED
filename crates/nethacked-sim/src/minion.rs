@@ -16,6 +16,8 @@ mod dlords;
 mod summon;
 mod talk;
 
+pub(crate) use talk::scan_long;
+
 /// C `A_LAWFUL` (align.h).
 pub(crate) const A_LAWFUL: i8 = 1;
 /// C `A_NEUTRAL`.

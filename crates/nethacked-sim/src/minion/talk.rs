@@ -4,7 +4,7 @@
 use nethacked_arena::ActorId;
 use nethacked_core::Reply;
 use nethacked_data::mondata::is_dprince;
-use nethacked_i18n::monnam::{a_monnam_cap, mon_nam};
+use nethacked_i18n::monnam::a_monnam_cap;
 use nethacked_i18n::Messages;
 
 use super::sgn;
@@ -18,7 +18,7 @@ use crate::world::{say, SimulationWorld};
 
 /// C `sscanf(buf, "%ld", &offer) != 1 ? 0 : offer`: leading blanks, a sign
 /// and digits; anything else is 0.
-fn scan_long(buf: &str) -> i64 {
+pub(crate) fn scan_long(buf: &str) -> i64 {
     let s = buf.trim_start();
     let (neg, digits) = match s.as_bytes().first() {
         Some(b'-') => (true, &s[1..]),
@@ -200,9 +200,14 @@ impl SimulationWorld {
 
     /// C `bribe(mtmp, prompt)` after its `getlin`: what the hero gives.
     // C: minion.c bribe
-    fn bribe(&mut self, mtmp: ActorId, mut offer: i64, events: &mut Vec<GameEvent>) -> i64 {
+    pub(crate) fn bribe(
+        &mut self,
+        mtmp: ActorId,
+        mut offer: i64,
+        events: &mut Vec<GameEvent>,
+    ) -> i64 {
         let umoney = self.money_cnt();
-        let who = mon_nam(&self.monster_view(mtmp), self.locale);
+        let who = self.priest_monnam(&self.arena.actors[mtmp], false);
         if offer < 0 {
             say(events, &Messages::shortchange(&who, self.locale));
             return 0;

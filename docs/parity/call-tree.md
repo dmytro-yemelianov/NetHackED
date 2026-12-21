@@ -10,24 +10,24 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1097 | 601 | 21,666 | 14 | 436 |
-| M5c | 202 | 101 | 101 | 5,157 | 13 | 26 |
-| M6 | 738 | 145 | 593 | 24,054 | 73 | 98 |
+| done | 1698 | 1097 | 601 | 21,666 | 14 | 435 |
+| M5c | 202 | 125 | 77 | 3,851 | 6 | 18 |
+| M6 | 738 | 145 | 593 | 24,054 | 72 | 97 |
 | M7 | 990 | 330 | 660 | 29,396 | 260 | 193 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 51 | 1134 | 32,953 | 6 | 41 |
-| **all** | 5075 | 1749 | 3326 | 123,500 | 384 | 820 |
+| **all** | 5075 | 1773 | 3302 | 122,194 | 376 | 810 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 319 ported; 243 calls their Rust does not make and no marker excuses (32 observable, the rest silent; silent ones in italics); 335 unported functions they reach (13,780 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 343 ported; 227 calls their Rust does not make and no marker excuses (25 observable, the rest silent; silent ones in italics); 335 unported functions they reach (13,780 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
 | M5c | 1 | 6 |
-| M6 | 118 | 4,131 |
+| M6 | 117 | 4,119 |
 | M7 | 111 | 5,665 |
-| M8 | 42 | 1,853 |
+| M8 | 43 | 1,865 |
 | interface | 63 | 2,125 |
 
 ### A0
@@ -663,7 +663,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q3
 
-34 ports, 34 ported, 46 missing calls, 152 unported functions reached.
+34 ports, 34 ported, 45 missing calls, 146 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -675,7 +675,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | dogmove.c `dog_move` | *`place_monster`* |
 | end.c `done` | *`formatkiller`* |
 | end.c `really_done` | *`night`*, *`free_oname`*, *`on_level`*, *`money_cnt`*, *`carrying`*, *`adj_lev`*, *`formatkiller`*, *`topten`*, *`hidden_gold`* |
-| makemon.c `makemon` | *`isok`*, *`newedog`*, *`on_level`*, *`set_mon_data`*, *`newepri`*, *`neweshk`*, *`place_monster`*, *`newegd`* |
+| makemon.c `makemon` | *`isok`*, *`newedog`*, *`on_level`*, *`set_mon_data`*, *`newepri`*, *`neweshk`*, *`place_monster`* |
 | makemon.c `set_mimic_sym` | *`on_level`*, *`in_town`*, *`newmcorpsenm`*, *`t_at`* |
 | mon.c `m_consume_obj` | *`dmgtype`* |
 | mon.c `see_monster_closeup` | *`experience`* |
@@ -765,7 +765,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | objnam.c `the_unique_obj` | 1 | `artifact_score` | 12 | M7 |
 | pickup.c `observe_quantum_cat` | 1 | `really_done` | 72 | M7 |
 | polyself.c `set_uasmon` | 1 | `moveloop_core` | 90 | M7 |
-| priest.c `clearpriests` | 1 | `really_done` | 11 | M5c card T1 |
 | questpgr.c `quest_info` | 1 | `makemon` | 16 | M8 |
 | read.c `create_particular` | 1 | `create_critters` | 37 | M6 |
 | read.c `unpunish` | 1 | `m_consume_obj` | 12 | M7 |
@@ -789,15 +788,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | trap.c `launch_in_progress` | 1 | `really_done` | 6 | M6 |
 | trap.c `mintrap` | 1 | `postmov` | 108 | M7 |
 | trap.c `sink_into_lava` | 1 | `moveloop_core` | 44 | M6 |
-| vault.c `invault` | 1 | `moveloop_core` | 313 | M5c card V1 |
-| vault.c `paygd` | 1 | `really_done` | 43 | M5c card V1 |
 | vision.c `get_unused_cs` | 1 | `vision_recalc` | 26 | interface |
 | vision.c `rogue_vision` | 1 | `vision_recalc` | 51 | M6 |
 | were.c `you_were` | 1 | `moveloop_core` | 19 | M7 |
 | worn.c `clear_bypasses` | 1 | `moveloop_core` | 47 | interface |
 | apply.c `unleash_all` | 2 | `finish_paybill` | 11 | M7 |
 | dig.c `watchman_canseeu` | 2 | `watch_dig` (callback) | 7 | M6 |
-| dungeon.c `assign_level` | 2 | `invault` | 5 | M6 |
 | dungeon.c `room_discovered` | 2 | `check_special_room` | 9 | M6 |
 | hack.c `avoid_moving_on_liquid` | 2 | `lookaround` | 28 | M6 |
 | hack.c `avoid_moving_on_trap` | 2 | `lookaround` | 17 | M6 |
@@ -816,8 +812,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | sounds.c `temple_priest_sound` | 2 | `dosounds` (callback) | 48 | M5c card C1 |
 | sounds.c `throne_mon_sound` | 2 | `dosounds` (callback) | 29 | M5c card C1 |
 | sounds.c `zoo_mon_sound` | 2 | `dosounds` (callback) | 14 | M5c card C1 |
-| timeout.c `spot_stop_timers` | 2 | `invault` | 23 | M7 |
-| vault.c `find_guard_dest` | 2 | `invault` | 34 | M5c card V1 |
 | engrave.c `del_engr_at` | 3 | `repair_damage` | 7 | M7 |
 | lock.c `picking_at` | 3 | `repair_damage` | 5 | M6 |
 | shk.c `call_kops` | 3 | `u_left_shop` | 55 | M5c card S1 |
@@ -933,24 +927,29 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T1
 
-10 ports, 2 ported, 19 missing calls, 5 unported functions reached.
+10 ports, 10 ported, 1 missing calls, 5 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| priest.c `intemple` | `Monnam`, `makemon`, *`on_level`*, *`nomul`*, *`findpriest`*, *`has_shrine`*, *`p_coaligned`*, *`temple_occupied`* |
-| priest.c `priest_talk` | `exercise`, `Monnam`, `mon_nam`, `currency`, `pronoun_gender`, *`adjalign`*, *`money_cnt`*, *`incr_itimeout`*, *`has_shrine`*, *`inhistemple`*, *`p_coaligned`* |
+| priest.c `intemple` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | dungeon.c `assign_level` | 1 | `restpriest` | 5 | M6 |
-| dungeon.c `mapseen_temple` | 1 | `intemple` | 12 | M6 |
+| dungeon.c `mapseen_temple` | 1 | `intemple` | 12 | M8 |
 | insight.c `record_achievement` | 1 | `intemple` | 66 | M8 |
 | shk.c `money2u` | 1 | `priest_talk` | 27 | M5c card P1 |
 | mkobj.c `obj_extract_self` | 2 | `money2u` | 36 | interface |
 
 ### V1
 
-16 ports, 0 ported, 0 missing calls, 7 unported functions reached.
+16 ports, 16 ported, 3 missing calls, 7 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| vault.c `clear_fcorr` | *`t_at`* |
+| vault.c `gd_move` | *`sticks`* |
+| vault.c `wallify_vault` | *`t_at`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -1190,7 +1189,7 @@ Silent calls are in italics.
 | makemon.c `is_home_elemental` | *`on_level`* |
 | makemon.c `m_initinv` | *`findgold`*, *`on_level`* |
 | makemon.c `m_initweap` | *`on_level`* |
-| makemon.c `makemon` | *`isok`*, *`newedog`*, *`newegd`*, *`newepri`*, *`neweshk`*, *`on_level`*, *`place_monster`*, *`set_mon_data`* |
+| makemon.c `makemon` | *`isok`*, *`newedog`*, *`newepri`*, *`neweshk`*, *`on_level`*, *`place_monster`*, *`set_mon_data`* |
 | makemon.c `newmcorpsenm` | *`newmextra`* |
 | makemon.c `newmextra` | *`init_mextra`* |
 | makemon.c `rndmonst_adj` | *`In_hell`*, *`on_level`* |
@@ -1354,9 +1353,8 @@ Silent calls are in italics.
 | potion.c `toggle_blindness` | `vision_recalc` |
 | pray.c `altarmask_at` | *`isok`* |
 | pray.c `bestow_artifact` | *`nartifact_exist`*, *`weapon_type`*, `exercise` |
-| priest.c `intemple` | *`findpriest`*, *`has_shrine`*, *`nomul`*, *`on_level`*, *`p_coaligned`*, *`temple_occupied`*, `Monnam`, `makemon` |
+| priest.c `intemple` | *`on_level`* |
 | priest.c `newepri` | *`newmextra`* |
-| priest.c `priest_talk` | *`adjalign`*, *`has_shrine`*, *`incr_itimeout`*, *`inhistemple`*, *`money_cnt`*, *`p_coaligned`*, `Monnam`, `currency`, `exercise`, `mon_nam`, `pronoun_gender` |
 | priest.c `priestini` | *`mon_learns_traps`*, *`on_level`*, *`p_coaligned`*, *`which_armor`*, `curse`, `makemon`, `mkobj`, `rloc`, `uncurse` |
 | priest.c `priestname` | *`on_level`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `polyself`, `rehumanize` |
@@ -1409,7 +1407,7 @@ Silent calls are in italics.
 | teleport.c `rloc_to_core` | *`place_monster`*, `discover_object` |
 | teleport.c `safe_teleds` | *`t_at`* |
 | teleport.c `scrolltele` | *`isok`*, `learnscroll`, `teleds`, `teleok` |
-| teleport.c `teleds` | *`vault_occupied`*, `findgd`, `hideunder`, `near_capacity`, `notice_all_mons`, `vision_recalc` |
+| teleport.c `teleds` | `hideunder`, `near_capacity`, `notice_all_mons`, `vision_recalc` |
 | teleport.c `teleok` | *`t_at`* |
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`artifact_light`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
@@ -1446,7 +1444,10 @@ Silent calls are in italics.
 | uhitm.c `mhitm_ad_wrap` | *`sticks`* |
 | uhitm.c `mhitm_knockback` | *`which_armor`* |
 | uhitm.c `that_is_a_mimic` | *`dealloc_obj`* |
+| vault.c `clear_fcorr` | *`t_at`* |
+| vault.c `gd_move` | *`sticks`* |
 | vault.c `newegd` | *`newmextra`* |
+| vault.c `wallify_vault` | *`t_at`* |
 | vision.c `do_clear_area` | *`on_level`* |
 | vision.c `vision_recalc` | *`is_pool`*, *`isok`*, *`on_level`* |
 | vision.c `vision_reset` | *`does_block`* |
