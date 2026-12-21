@@ -147,9 +147,11 @@ impl SimulationWorld {
             }
         } else if run == 1 {
             Look::Corridor
-        } else if run == 8 || mon {
-            Look::Pass
-        } else if (x == ux - u.dx && y != uy + u.dy) || (y == uy - u.dy && x != ux + u.dx) {
+        } else if run == 8
+            || mon
+            || (x == ux - u.dx && y != uy + u.dy)
+            || (y == uy - u.dy && x != ux + u.dx)
+        {
             Look::Pass
         } else {
             Look::Stop

@@ -89,7 +89,7 @@ impl SimulationWorld {
         if throws_rocks(you) {
             let diagonal = at.x != hero.x && at.y != hero.y;
             let rock = |x, y| !zap_pos(self.level.get_tile(Coord::new_unchecked(x, y)));
-            return !diagonal || !(rock(hero.x, at.y) && rock(at.x, hero.y));
+            return !(diagonal && rock(hero.x, at.y) && rock(at.x, hero.y));
         }
         if verysmall(you) {
             return true;

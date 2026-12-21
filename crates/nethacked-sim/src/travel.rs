@@ -212,9 +212,8 @@ impl SimulationWorld {
             dist2((ux, uy), p),
             (COLNO * ROWNO) as i32,
         );
-        for tx in 1..COLNO {
-            for ty in 0..ROWNO {
-                let ctrav = travel[tx][ty];
+        for (tx, col) in travel.iter().enumerate().skip(1) {
+            for (ty, &ctrav) in col.iter().enumerate() {
                 let t = (tx as i32, ty as i32);
                 if !(self.couldsee(Coord::new_unchecked(tx, ty)) && ctrav > 0) {
                     continue;
@@ -344,7 +343,7 @@ impl SimulationWorld {
             }
         }
         // testdiag:
-        !(diagonal && !passes && (!self.doorless_door(to) || self.block_door(to, events)))
+        !diagonal || passes || (self.doorless_door(to) && !self.block_door(to, events))
     }
 
     /// Travel's squares to keep off (C `context.run == 8`): a trap she has seen, water or
