@@ -17,7 +17,7 @@ impl SimulationWorld {
     /// C `u_entered_shop(enterstring)`: the hero comes into the shop `enterstring[0]`;
     /// its keeper greets her, or she finds it deserted.
     // not modelled: C's static `empty_shops`, the shops found empty that keep the line
-    // from coming back each step, and the `bill_p` of -1000 of a keeper away (X3)
+    // from coming back each step (M5c: a field of state, a task of lane sim)
     // C: shk.c u_entered_shop
     pub(crate) fn u_entered_shop(&mut self, enterstring: [u8; 5], events: &mut Vec<GameEvent>) {
         let rmno = enterstring[0];
@@ -35,10 +35,17 @@ impl SimulationWorld {
             return;
         };
         if !self.inhishop(shkp) {
-            // dump core when referenced
+            // dump core when referenced: C's bill_p of -1000
+            if let Some(e) = self.arena.actors[shkp].mon.eshk.as_deref_mut() {
+                e.bill_left = true;
+            }
             self.deserted_shop(rmno, events);
             self.hero_rooms.ushops[0] = 0;
             return;
+        }
+        // C eshkp->bill_p = &(eshkp->bill[0])
+        if let Some(e) = self.arena.actors[shkp].mon.eshk.as_deref_mut() {
+            e.bill_left = false;
         }
         // not modelled: record_achievement(ACH_SHOP) (M8)
         self.new_customer(shkp);

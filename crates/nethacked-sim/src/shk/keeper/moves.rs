@@ -180,13 +180,24 @@ impl SimulationWorld {
         Ok(goal)
     }
 
-    /// C `after_shk_move(shkp)`: a keeper back in his shop while the hero is in it,
-    /// whom she found away, now has her as a customer.
-    // not modelled: the `bill_p` of -1000 that `u_entered_shop` leaves for a keeper away,
-    // which this tests before it calls `check_special_room(FALSE)` (X3)
+    /// C `after_shk_move(shkp)`: a keeper back in his shop, whose bill the hero left
+    /// behind when she entered it while he was away (`bill_left`, C's `bill_p` of -1000),
+    /// takes his bill up again, and her occupancy is computed again.
     // C: shk.c after_shk_move
-    #[allow(clippy::ptr_arg)] // X1's signature
-    pub fn after_shk_move(&mut self, _shkp: ActorId, _events: &mut Vec<GameEvent>) {}
+    pub fn after_shk_move(&mut self, shkp: ActorId, events: &mut Vec<GameEvent>) {
+        if !self.eshk(shkp).is_some_and(|e| e.bill_left) || !self.inhishop(shkp) {
+            return;
+        }
+        // reset bill_p, need to re-calc player's occupancy too
+        if let Some(e) = self.arena.actors[shkp].mon.eshk.as_deref_mut() {
+            e.bill_left = false;
+        }
+        // only re-check occupancy if game hasn't just ended
+        if self.game_end().is_none() {
+            let u = self.hero_coord();
+            events.extend(self.check_special_room(false, u, u));
+        }
+    }
 
     /// C `IS_SHOP(roomno)` of `block_door` and `block_entry` (shk.c:5796, 5837): C gives
     /// it the room's number with its offset, as `in_rooms` returns it, so it asks the

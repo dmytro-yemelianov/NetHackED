@@ -10,15 +10,15 @@
 use nethacked_arena::{ActorId, Eshk};
 use nethacked_data::ItemKindId as K;
 use nethacked_sim::oracle::{self, Loader, TraceEvent};
-use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
+use nethacked_sim::{ActionAst, DoorState, GameEvent, SimulationWorld, Tile};
 use nethacked_types::{Coord, Direction};
 
-const DOOR: Coord = Coord::new_unchecked(21, 6);
+pub(crate) const DOOR: Coord = Coord::new_unchecked(21, 6);
 /// The keeper's post, `ESHK(shkp)->shk`, inside the door.
-const POST: Coord = Coord::new_unchecked(21, 5);
+pub(crate) const POST: Coord = Coord::new_unchecked(21, 5);
 
 /// The world once `pred` holds after a state line of the trace `name`.
-fn world_where(name: &str, pred: impl Fn(&SimulationWorld) -> bool) -> SimulationWorld {
+pub(crate) fn world_where(name: &str, pred: impl Fn(&SimulationWorld) -> bool) -> SimulationWorld {
     let t = oracle::load(name);
     let mut l = Loader::new(&t);
     for e in &t.events {
@@ -31,7 +31,7 @@ fn world_where(name: &str, pred: impl Fn(&SimulationWorld) -> bool) -> Simulatio
     panic!("{name}: the condition never holds");
 }
 
-fn said(events: &[GameEvent]) -> Vec<String> {
+pub(crate) fn said(events: &[GameEvent]) -> Vec<String> {
     events
         .iter()
         .filter_map(|e| match e {
@@ -47,7 +47,7 @@ fn c_lines(name: &str, lines: &[String]) -> Vec<String> {
     c.into_iter().filter(|m| lines.contains(m)).collect()
 }
 
-fn keeper(w: &SimulationWorld) -> ActorId {
+pub(crate) fn keeper(w: &SimulationWorld) -> ActorId {
     w.fmon()
         .into_iter()
         .find(|&m| w.arena.actors[m].mon.isshk)
@@ -156,24 +156,22 @@ fn kops_near(w: &SimulationWorld, c: Coord) -> usize {
         .count()
 }
 
-/// The hero in the shop at (22,4), its keeper at his post beside her. The level has a
-/// shop, as C's `stock_room` notes (shknam.c:800); the loader does not read that flag.
-fn keeper_at_post() -> (SimulationWorld, ActorId) {
+/// The hero in the shop at (22,4), its keeper at his post beside her.
+pub(crate) fn keeper_at_post() -> (SimulationWorld, ActorId) {
     let hero = Coord::new_unchecked(22, 4);
-    let mut w = world_where("shop-pay-leave", |w| {
+    let w = world_where("shop-pay-leave", |w| {
         w.hero_coord() == hero && w.actor_at(POST).is_some()
     });
-    w.level.flags.has_shop = true;
     let shk = keeper(&w);
     (w, shk)
 }
 
-fn eshk(w: &mut SimulationWorld, shk: ActorId) -> &mut Eshk {
+pub(crate) fn eshk(w: &mut SimulationWorld, shk: ActorId) -> &mut Eshk {
     w.arena.actors[shk].mon.eshk.as_deref_mut().unwrap()
 }
 
 /// A square of the shop's floor, off the post, with no object and no one on it.
-fn empty_spot(w: &SimulationWorld) -> Coord {
+pub(crate) fn empty_spot(w: &SimulationWorld) -> Coord {
     (3..=5)
         .flat_map(|y| (19..=23).map(move |x| Coord::new_unchecked(x, y)))
         .find(|&c| c != POST && w.arena.items_at_floor(c).is_empty() && w.actor_at(c).is_none())
@@ -322,4 +320,84 @@ fn shop_object_is_the_goods_of_a_costly_spot_of_a_calm_keeper() {
     assert_eq!(w.shop_object(POST), None);
     w.arena.actors[shk].is_peaceful = false;
     assert_eq!(w.shop_object(spot), None);
+}
+
+/// C shk.c:5138-5172: the keeper of a shop the hero damages from inside it cries "How
+/// dare you damage my shop?" and pursues her (`hot_pursuit`, shk.c: riled, following
+/// her as his customer).
+// C: shk.c getcad
+#[test]
+fn a_keeper_cries_out_at_damage_done_from_inside_and_pursues() {
+    let (mut w, shk) = keeper_at_post();
+    let mut events = Vec::new();
+    let wall = Coord::new_unchecked(23, 2);
+    w.getcad(shk, "damage", wall, true, false, false, &mut events);
+    assert_eq!(said(&events), ["\"How dare you damage my shop?\""]);
+    assert!(!w.arena.actors[shk].is_peaceful);
+    let e = eshk(&mut w, shk);
+    assert!(e.following);
+    assert_eq!(e.customer, "wizard");
+}
+
+/// C shk.c:5158-5164: damage the hero does from afar, out of his shop and more than a
+/// square away from it, makes the keeper shout "Who dared break my door?".
+// C: shk.c getcad
+#[test]
+fn a_keeper_shouts_at_damage_done_from_afar() {
+    let (mut w, shk) = keeper_at_post();
+    let mut events = Vec::new();
+    w.getcad(shk, "break", DOOR, false, false, false, &mut events);
+    assert_eq!(
+        said(&events),
+        ["Holmavik shouts:", "\"Who dared break my door?\""]
+    );
+    assert!(eshk(&mut w, shk).following);
+}
+
+/// C shk.c:5908-5937: a keeper calls a female hero (a Valkyrie, `poly_gender`,
+/// polyself.c:2154-2156) a "minx"; as a cry, `"Minx!  `.
+// C: shk.c cad
+#[test]
+fn a_keeper_calls_a_female_hero_a_minx() {
+    let (w, _) = keeper_at_post();
+    assert_eq!(w.cad(false), "minx");
+    assert_eq!(w.cad(true), "\"Minx!  ");
+}
+
+/// C shk.c:5826-5856: on his broken door, a hero who carries a pick-axe is blocked from
+/// stepping diagonally into the shop beside the keeper at his post, "Holmavik blocks your
+/// way!" (with `svr.rooms[3]` a shop, as C's `IS_SHOP(roomno)` reads, shk.c:5837); with
+/// the door not broken, or without the pick, she passes.
+// C: shk.c block_entry
+#[test]
+fn the_keeper_blocks_a_diagonal_entry_from_his_broken_door_with_a_pick() {
+    let diagonal = Coord::new_unchecked(20, 5);
+    let on_door = |pick: bool, broken: bool| {
+        let mut w = world_where("shop-pay-leave", |w| w.hero_coord() == DOOR);
+        let shk = keeper(&w);
+        w.arena.actors[shk].coord = POST;
+        let shop = w.level.rooms[0];
+        w.level.rooms.extend([shop; 3]);
+        if pick {
+            let pick = w.mksobj(K::PICK_AXE, false, false);
+            w.addinv(pick, &mut Vec::new());
+        }
+        if broken {
+            let state = DoorState::Broken;
+            w.level.set_tile(
+                DOOR,
+                Tile::Door {
+                    state,
+                    trapped: false,
+                },
+            );
+        }
+        let mut events = Vec::new();
+        let blocked = w.block_entry(diagonal, &mut events);
+        (blocked, said(&events))
+    };
+    let blocks = vec!["Holmavik blocks your way!".to_string()];
+    assert_eq!(on_door(true, true), (true, blocks));
+    assert_eq!(on_door(true, false), (false, vec![]));
+    assert_eq!(on_door(false, true), (false, vec![]));
 }

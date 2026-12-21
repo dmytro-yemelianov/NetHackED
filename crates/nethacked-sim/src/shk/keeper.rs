@@ -95,21 +95,27 @@ impl SimulationWorld {
     }
 
     /// C `replshk(mtmp, mtmp2)`: `mtmp2` replaces `mtmp` as his shop's resident.
-    // not modelled: `bill_p = &bill[0]`, the pointer of C's bill; the engine's bill is a
-    // Vec, and its -1000 of a shop entered while he was away is not kept (X3)
+    /// C's `bill_p = &bill[0]` is `bill_left` cleared: the engine's bill is a Vec.
     // C: shk.c replshk
-    pub fn replshk(&mut self, _mtmp: ActorId, mtmp2: ActorId) {
+    pub fn replshk(&mut self, mtmp: ActorId, mtmp2: ActorId) {
         let Some(idx) = self.eshk(mtmp2).map(|e| room_index(e.shoproom)) else {
             return;
         };
         if let Some(room) = self.svr_room_mut(idx) {
             room.resident = Some(mtmp2);
         }
+        let shoproom = self.eshk(mtmp).map(|e| e.shoproom as u8);
+        if self.inhishop(mtmp) && Some(self.hero_rooms.ushops[0]) == shoproom {
+            if let Some(e) = self.arena.actors[mtmp2].mon.eshk.as_deref_mut() {
+                e.bill_left = false;
+            }
+        }
     }
 
     /// C `restshk(shkp, ghostly)`: a shopkeeper restored with his level; one of a bones
     /// level keeps his shop there and forgives a customer who is not the hero.
-    // not modelled: `bill_p` (see `replshk`, X3)
+    /// C's `bill_p`, a pointer, points again at `bill[0]` unless it is -1000: the
+    /// engine's bill is a Vec, so `bill_left` comes back as it was saved.
     // C: shk.c restshk
     pub fn restshk(&mut self, shkp: ActorId, ghostly: bool) {
         if self.depth == 0 || !ghostly {
@@ -161,7 +167,10 @@ impl SimulationWorld {
         if let Some(p) = shops.iter().position(|&c| c == shoproom as u8) {
             // setpaid says nothing; the engine's caller has no line to give it
             self.setpaid(mtmp, &mut Vec::new());
-            // not modelled: `bill_p = 0` (see `replshk`, X3)
+            // C eshk->bill_p = (struct bill_x *) 0: no bill, so no bill left behind
+            if let Some(e) = self.arena.actors[mtmp].mon.eshk.as_deref_mut() {
+                e.bill_left = false;
+            }
             // remove eshk->shoproom from u.ushops
             let mut left = [0; 5];
             let rest = shops.iter().enumerate().filter(|&(i, _)| i != p);
