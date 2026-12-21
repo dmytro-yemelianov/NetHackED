@@ -192,11 +192,9 @@ impl SimulationWorld {
         self.set_malign(mtmp);
         // flags.verbose is on
         say(events, Messages::frightened_unable_to_move(loc));
-        // not modelled: nomovemsg "You regain your composure.", which
-        // NoMoveMsg does not hold (R1)
         let text = "being terrified of a ghost".to_string();
         let why = MultiReason::Dynamic(DynamicReason { m_id: 0, text });
-        self.nomul_helpless(3, NoMoveMsg::Silent, why);
+        self.nomul_helpless(3, NoMoveMsg::RegainComposure, why);
     }
 }
 

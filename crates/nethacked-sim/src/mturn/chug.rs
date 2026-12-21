@@ -367,8 +367,7 @@ impl SimulationWorld {
     /// strikes; one that moved lets go of the hero when it wandered off, and
     /// strikes from afar only with a ranged attack or a weapon when it was
     /// not next to her. `Err` ends the turn (true: it died).
-    // not modelled: a vault guard that vanished (M5c); disturb_buried_zombies
-    // (M6)
+    // not modelled: disturb_buried_zombies (M6)
     // C: monmove.c dochug
     fn after_m_move(
         &mut self,
@@ -379,6 +378,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Result<Moved, bool> {
         match moved.status {
+            _ if moved.status != MMove::Moved && self.guard_vanished(mon) => return Err(true),
             MMove::NoMoves => moved.panicattk = reach.scared,
             MMove::Nothing | MMove::Done => {}
             MMove::Died => return Err(true),

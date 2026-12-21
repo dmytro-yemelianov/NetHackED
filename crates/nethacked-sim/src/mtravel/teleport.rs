@@ -80,11 +80,23 @@ impl SimulationWorld {
     /// C `rloc_pos_ok(x, y, mtmp)`: whether `mon` may come to `c` by a
     /// teleport or a fall: `goodpos` with `onscary`.
     // not modelled: the regions where a level is entered from above or below
-    // and the Wizard's Tower (M6), the shopkeeper's shop and the priest's
-    // temple (M5c), the no-teleport regions of `tele_jump_ok` (M6)
+    // and the Wizard's Tower, the no-teleport regions of `tele_jump_ok` (M6)
     // C: teleport.c rloc_pos_ok
     pub(crate) fn rloc_pos_ok(&mut self, c: Coord, mon: ActorId) -> bool {
-        self.goodpos_mon(c, mon, MmFlags::GP_CHECKSCARY)
+        if !self.goodpos_mon(c, mon, MmFlags::GP_CHECKSCARY) {
+            return false;
+        }
+        // [try to] prevent a shopkeeper or temple priest from being sent out
+        // of his room
+        let m = &self.arena.actors[mon].mon;
+        let room = if m.isshk && self.inhishop(mon) {
+            m.eshk.as_ref().map(|e| e.shoproom)
+        } else if self.inhistemple(Some(mon)) {
+            m.epri.as_ref().map(|e| e.shroom)
+        } else {
+            None
+        };
+        room.is_none_or(|r| i32::from(self.level.roomno(c)) == r as i32)
     }
 
     /// C `rloc_to(mtmp, x, y)`: `mon` goes to `c` without a line.

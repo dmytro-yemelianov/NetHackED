@@ -33,7 +33,6 @@ impl SimulationWorld {
         exploding_wand_typ: Option<K>,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
-        self.add_damage(at, crate::shk::SHOP_BARS_COST);
         let see_it = self.cansee(at);
         let mut rangemod = 0;
         let damgtype = zaptype(kind) % 10;
@@ -121,7 +120,7 @@ impl SimulationWorld {
         if breaks {
             // not modelled: the door that the ray destroys, its line, the
             // shop's bill and stop_occupation() of a hero picking its lock
-            // (M6, M5c)
+            // (M6)
             return;
         }
         let line = if !see_it {

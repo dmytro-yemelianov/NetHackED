@@ -3,9 +3,12 @@
 #![allow(clippy::ptr_arg)] // C's `events` vector
 
 use nethacked_arena::{ActorId, ItemId};
+use nethacked_data::WornMask;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{objnam, Messages};
 
 use crate::events::GameEvent;
+use crate::shk::has_room;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -61,13 +64,25 @@ impl SimulationWorld {
         // might not be printed, and do it before extracting obj from minvent
         let obj_name = self.distant_name(obj, objnam::doname);
         self.extract_from_minvent(mon, obj, false, true, events);
-        // not modelled: an owned saddle on a dead steed in a shop (M5c)
+        // don't charge for an owned saddle on dead steed (provided that the
+        // hero is within the same shop at the time)
+        if unwornmask & WornMask::W_SADDLE.bits() != 0
+            && self.arena.actors[mon].tameness > 0
+            && !self.arena.items[obj].obj.unpaid
+            && self.costly_spot(at)
+            && has_room(
+                &self.in_rooms(self.hero_coord(), SHOPBASE),
+                self.level.roomno(at),
+            )
+        {
+            self.arena.items[obj].obj.no_charge = true;
+        }
         if verbosely && self.cansee(at) {
             let view = self.monster_view(mon);
             say(events, &Messages::mon_drops(&view, &obj_name, self.locale));
         }
         // not modelled: flooreffects, water, lava and pits under it (M6)
-        self.place_object(obj, at);
+        self.place_object_with(obj, at, events);
         self.stackobj(obj, events);
         // do this last, after placing obj on floor
         if self.arena.actors[mon].hp > 0 && unwornmask != 0 {

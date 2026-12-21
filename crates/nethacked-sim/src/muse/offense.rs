@@ -60,7 +60,6 @@ impl SimulationWorld {
     /// with. True when it found one, in `attack.muse.offensive` and
     /// `.has_offense`. C's comment says the last viable item wins; C's
     /// `nomore` lets a later item replace the choice only by an earlier test.
-    // not modelled: in_your_sanctuary (M5c)
     // C: muse.c find_offensive
     pub fn find_offensive(&mut self, mon: ActorId) -> bool {
         self.attack.muse.offensive = None;
@@ -74,6 +73,9 @@ impl SimulationWorld {
             return false;
         }
         if self.plight.uswallow {
+            return false;
+        }
+        if self.in_your_sanctuary(Some(mon), self.arena.actors[mon].coord) {
             return false;
         }
         let w = &self.worn;

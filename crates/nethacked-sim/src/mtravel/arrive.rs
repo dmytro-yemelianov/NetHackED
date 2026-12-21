@@ -20,10 +20,11 @@ impl SimulationWorld {
     /// `migrating_mons` that never left this level, the hero's companions
     /// (`mydogs`, as `keepdogs` gave them), the others bound for this level;
     /// those that find no room wait in limbo to come back.
-    // not modelled: shopkeepers who dismiss their Kops (M5c)
     // C: dog.c losedogs
     pub fn losedogs(&mut self, mydogs: Vec<ActorId>, events: &mut Vec<GameEvent>) {
-        self.make_happy_shoppers(false, events);
+        if self.kops_dismissed(&mydogs) {
+            self.make_happy_shoppers(true, events);
+        }
         let mut failed = Vec::new();
         self.arrive_migrants(true, &mut failed, events);
         for mon in mydogs {
@@ -34,6 +35,39 @@ impl SimulationWorld {
         for mon in failed.into_iter().rev() {
             self.m_into_limbo(mon, events);
         }
+    }
+
+    /// Whether a shopkeeper who comes back to this level, paid off elsewhere,
+    /// dismisses his Kops: not while one who is not pacified comes too.
+    // C: dog.c losedogs
+    fn kops_dismissed(&mut self, mydogs: &[ActorId]) -> bool {
+        let here = (self.current_branch, self.depth);
+        let (mut dismiss, mut hostile) = (false, false);
+        // check for returning shk(s)
+        for m in self.migrating.iter_mut().filter(|m| (m.mux, m.muy) == here) {
+            let peaceful = m.actor.is_peaceful;
+            if let Some(eshk) = m
+                .actor
+                .mon
+                .eshk
+                .as_deref_mut()
+                .filter(|_| m.actor.mon.isshk)
+            {
+                if std::mem::take(&mut eshk.dismiss_kops) {
+                    dismiss = true;
+                } else if !peaceful {
+                    // an unpacified shk is returning; don't dismiss kops even
+                    // if another pacified one is willing to do so
+                    hostile = true;
+                }
+            }
+        }
+        // hostile shk might accompany hero
+        hostile |= mydogs.iter().any(|&mon| {
+            let m = &self.arena.actors[mon];
+            m.mon.isshk && !m.is_peaceful
+        });
+        dismiss && !hostile
     }
 
     /// The migrants of this level whose code is (`exact`) or is not
@@ -99,9 +133,6 @@ impl SimulationWorld {
     /// the Wizard: see [`Self::mon_arrive_from`].
     // C: dog.c mon_arrive
     pub fn mon_arrive(&mut self, mon: ActorId, when: Arrival, events: &mut Vec<GameEvent>) -> bool {
-        self.set_residency(mon, false);
-        let _ = self.stairway_find(self.u_uz());
-        let _ = self.stairway_find_dir(true);
         self.mon_arrive_from(mon, when, None, events)
     }
 
@@ -112,7 +143,6 @@ impl SimulationWorld {
     /// map. Another catches up with the time it was away and comes by its
     /// code (`from`: the level it left, C `mtrack[2]`). False when it found
     /// no room; the Wizard then waits in limbo.
-    // not modelled: a shopkeeper's residency (M5c card S1)
     // C: dog.c mon_arrive
     pub fn mon_arrive_from(
         &mut self,
@@ -122,6 +152,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         self.arrives_newest(mon);
+        self.set_residency(mon, false); // a shopkeeper's
         self.worm_arrives(mon);
         let hero = self.hero_coord();
         let m = &mut self.arena.actors[mon];

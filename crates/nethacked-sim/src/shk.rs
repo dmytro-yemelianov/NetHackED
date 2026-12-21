@@ -12,10 +12,11 @@ mod query;
 mod sell;
 mod special;
 
-pub(crate) use query::{cstr, on_level, without_prefix, ANY_SHOP};
+pub(crate) use query::{cstr, has_room, on_level, without_prefix, ANY_SHOP};
 
 use nethacked_arena::{ActorId, DLevel, ItemId};
 use nethacked_data::ItemKindId as K;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_types::Coord;
 
 use crate::events::GameEvent;
@@ -26,9 +27,6 @@ pub(crate) const SELL_NORMAL: i32 = 0;
 pub(crate) const SELL_DELIBERATE: i32 = 1;
 pub(crate) const SELL_DONTSELL: i32 = 2;
 pub(crate) const SHOP_DOOR_COST: i64 = 400;
-pub(crate) const SHOP_BARS_COST: i64 = 300;
-pub(crate) const SHOP_HOLE_COST: i64 = 200;
-pub(crate) const SHOP_WALL_COST: i64 = 200;
 
 // C hack.h:284-303 `cost_alteration_types`, hack.h:308 `unpaid_cost_flags`.
 pub(crate) const COST_DRAIN: i32 = 1;
@@ -37,7 +35,11 @@ pub(crate) const COST_UNBLSS: i32 = 3;
 pub(crate) const COST_UNCURS: i32 = 4;
 pub(crate) const COST_DECHNT: i32 = 5;
 pub(crate) const COST_DEGRD: i32 = 6;
+pub(crate) const COST_BURN: i32 = 9;
 pub(crate) const COST_BITE: i32 = 13;
+pub(crate) const COST_RUST: i32 = 16;
+pub(crate) const COST_ROT: i32 = 17;
+pub(crate) const COST_CORRODE: i32 = 18;
 /// C `unpaid_cost`'s `cost_type` (hack.h:308-310).
 pub const COST_NOCONTENTS: u8 = 0;
 pub const COST_CONTENTS: u8 = 1;
@@ -67,6 +69,14 @@ impl SimulationWorld {
         }
         self.shkcatch(obj, at, events)
     }
+
+    /// C's `if (*in_rooms(x, y, SHOPBASE)) add_damage(x, y, cost);`: what a shop's keeper
+    /// mends at `at`.
+    pub(crate) fn add_shop_damage(&mut self, at: Coord, cost: i64) {
+        if !self.in_rooms(at, SHOPBASE).is_empty() {
+            self.add_damage(at, cost);
+        }
+    }
 }
 
 impl SimulationWorld {
@@ -79,6 +89,6 @@ impl SimulationWorld {
     // `useup`, `useupf` and `obfree` (M8)
     // C: pickup.c tipcontainer
     pub fn tipcontainer_bill(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        self.addtobill(obj, true, false, false, events); // pickup.c:3771
+        self.addtobill(obj, false, false, true, events); // pickup.c:3771
     }
 }

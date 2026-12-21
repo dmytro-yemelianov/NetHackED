@@ -61,7 +61,7 @@ impl SimulationWorld {
                 let wep = self.attack.mon_currwep;
                 if wep.is_some() {
                     // by_you: hero's passive counterattack
-                    self.drain_item(wep, true);
+                    self.drain_item(wep, true, events);
                 }
                 return MAttk::HIT;
             }
@@ -289,7 +289,7 @@ impl SimulationWorld {
             DamageType::Disenchant => {
                 // mhitm.c:1351: remove enchantment
                 if mhitb && !self.arena.actors[mdef].is_cancelled && mwep.is_some() {
-                    self.drain_item(mwep, false);
+                    self.drain_item(mwep, false, events);
                 }
             }
             _ => {}

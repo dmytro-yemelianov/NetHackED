@@ -431,7 +431,7 @@ impl SimulationWorld {
                     self.arena.items[obj].location == ItemLocation::CarriedBy(self.player_id);
                 let it = &self.arena.items[obj];
                 let shows = it.obj.known || it.class == ItemClass::Armor;
-                if self.drain_item(Some(obj), true) && carried && shows {
+                if self.drain_item(Some(obj), true, events) && carried && shows {
                     let seem = self.yobjnam2_observe(obj, Some("seem"));
                     say(events, &Messages::seems_less_effective(&seem, self.locale));
                 }

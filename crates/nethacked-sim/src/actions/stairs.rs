@@ -7,6 +7,7 @@ use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::mkobj::Birthplace;
+use crate::priest::forget_temple_times;
 use crate::world::{SimulationWorld, StoredLevel};
 #[cfg(test)]
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
@@ -77,8 +78,7 @@ impl SimulationWorld {
             .collect();
 
         let monster_set: std::collections::HashSet<ActorId> = monster_ids.iter().copied().collect();
-        // Items belonging to the level: floor items, items carried by packed monsters, and
-        // everything transitively inside those.
+        // the level's items: on the floor, carried by packed monsters, and all inside those
         let mut item_ids: Vec<ItemId> = self
             .arena
             .items
@@ -103,7 +103,8 @@ impl SimulationWorld {
 
         let mut monsters = Vec::with_capacity(monster_ids.len());
         for mid in monster_ids {
-            if let Some(actor) = self.arena.destroy_actor(mid) {
+            if let Some(mut actor) = self.arena.destroy_actor(mid) {
+                forget_temple_times(&mut actor); // C savemonchn
                 monsters.push((mid, actor));
             }
         }

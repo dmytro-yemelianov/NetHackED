@@ -38,7 +38,7 @@ impl SimulationWorld {
                 &Messages::goes_out(&view, self.whose(obj), self.locale),
             );
         }
-        // not modelled: no_charge = 0, the goods of the hero in a shop (M5c)
+        self.arena.items[obj].obj.no_charge = false;
         // some object handling is only done if mtmp isn't a pet
         if !self.arena.actors[mon].is_tame {
             // one who holds or engulfs her she feels
@@ -178,7 +178,7 @@ impl SimulationWorld {
             // instead of waiting until it picks something up
             self.check_gear_next_turn(mon);
         }
-        self.obj_no_longer_held(obj);
+        self.obj_no_longer_held(obj, events);
         if unwornmask & WornMask::W_WEP.bits() != 0 {
             self.mwepgone(mon, events); // unwields and sets weapon_check to NEED_WEAPON
         }
@@ -195,7 +195,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         self.extract_from_minvent(mon, obj, true, false, events);
-        self.place_object(obj, self.arena.actors[mon].coord);
+        self.place_object_with(obj, self.arena.actors[mon].coord, events);
         // not modelled: bypass_obj of a polymorph that should leave it (M7);
         // newsym, the map is drawn every step
     }
@@ -210,9 +210,9 @@ impl SimulationWorld {
     /// C `obj_no_longer_held(obj)`: a crysknife that nobody holds becomes a
     /// worm tooth; a fixed one does so one time in ten.
     // C: do.c obj_no_longer_held
-    pub fn obj_no_longer_held(&mut self, obj: ItemId) {
+    pub fn obj_no_longer_held(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         for inner in self.arena.items_in_container(obj) {
-            self.obj_no_longer_held(inner);
+            self.obj_no_longer_held(inner, events);
         }
         if self.otyp(obj) != Some(K::CRYSKNIFE) {
             return;
@@ -220,7 +220,7 @@ impl SimulationWorld {
         if !self.arena.items[obj].proofed || self.rn2(10) == 0 {
             // if monsters aren't moving, assume player is responsible
             if !self.attack.mon_moving && self.ending.game.is_none() {
-                self.costly_alteration(obj, crate::shk::COST_DEGRD, &mut Vec::new());
+                self.costly_alteration(obj, crate::shk::COST_DEGRD, events);
             }
             self.set_otyp(obj, K::WORM_TOOTH);
             self.arena.items[obj].proofed = false;

@@ -75,6 +75,7 @@ impl SimulationWorld {
             return (events, false);
         }
         self.domove_swap_with_pet(mon, from, to, &mut events);
+        self.run_stops_on(to); // hack.c:2958
         (events, true)
     }
 

@@ -283,14 +283,13 @@ impl SimulationWorld {
     /// The line's name of the type `idx`, cut to `room` and with its price quote (o_init.c:720).
     pub(crate) fn disco_priced_typename(&self, idx: ObjIdx, room: usize) -> String {
         let mut name = disco_append_typename(&self.disco_typename(idx), room);
-        self.append_price_quote(&mut name, 0);
+        self.append_price_quote(&mut name, idx.c_otyp() as i32);
         name
     }
 }
 
 // C: o_init.c disco_append_typename
 pub(crate) fn disco_append_typename(typename: &str, room: usize) -> String {
-    // not modelled: append_price_quote, the prices shopkeepers named (M5c)
     let len = typename.chars().count();
     if len <= room {
         return typename.to_string();

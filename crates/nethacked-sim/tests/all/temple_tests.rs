@@ -351,7 +351,8 @@ fn reload(w: &SimulationWorld) -> SimulationWorld {
 
 /// C priest.c:877-911 `angry_priest`: the priest of the temple the hero is
 /// in gets angry (C's line, `setmangry`) and, his altar standing, stays its
-/// priest; a save and a load keep his record and his hostility.
+/// priest; a save and a load keep his record and his hostility, but for the
+/// times of his greetings (save.c:893 `forget_temple_entry`).
 // C: priest.c angry_priest
 #[test]
 fn an_angry_priest_keeps_his_hostility_after_load() {
@@ -365,8 +366,14 @@ fn an_angry_priest_keeps_his_hostility_after_load() {
     let back = reload(&w);
     let (was, now) = (&w.arena.actors[p], &back.arena.actors[p]);
     assert!(now.mon.ispriest && !now.is_peaceful);
-    assert_eq!(now.mon.epri, was.mon.epri);
+    let mut kept = was.mon.epri.clone();
+    let times = kept.as_mut().unwrap();
+    assert!(times.intone_time > 0 && times.enter_time > 0 && times.hostile_time > 0);
+    (times.intone_time, times.enter_time) = (0, 0);
+    (times.hostile_time, times.peaceful_time) = (0, 0);
+    assert_eq!(now.mon.epri, kept);
     assert_eq!(now.malign, was.malign);
+    w.arena.actors[p].mon.epri = kept;
     assert_eq!(mon_fields(&back, p), mon_fields(&w, p));
 }
 

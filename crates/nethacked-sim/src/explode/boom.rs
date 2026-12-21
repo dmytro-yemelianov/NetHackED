@@ -107,7 +107,8 @@ impl SimulationWorld {
         if b.uhurt != 0 {
             self.boom_hero(&b, events);
         }
-        // not modelled: pay_for_damage of a shop's walls and doors (M5c)
+        // not modelled: pay_for_damage of a shop's doors that the blast broke
+        // (M6)
         // explosions are noisy
         let mut noise = (dam * dam).max(50);
         if b.inside_engulfer {

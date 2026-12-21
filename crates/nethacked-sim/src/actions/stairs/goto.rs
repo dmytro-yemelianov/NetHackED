@@ -55,7 +55,9 @@ impl SimulationWorld {
             self.impact_drop(None, self.hero_coord(), depth as i16, events);
         }
         // probably was a trap door
-        let _ = self.check_special_room(true, self.hero_coord(), self.hero_coord());
+        let here = self.hero_coord();
+        let lines = self.check_special_room(true, here, here);
+        events.extend(lines);
         self.set_ustuck(None); // clear u.ustuck and u.uswallow
         let from_depth = self.depth;
         let mydogs = self.keepdogs(false, events);

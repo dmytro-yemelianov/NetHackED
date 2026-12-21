@@ -7,7 +7,6 @@ use nethacked_data::ItemKindId as K;
 use nethacked_types::{Coord, Tile};
 
 use crate::events::GameEvent;
-use crate::mon_types::MmFlags;
 use crate::monmove::flags::nodiag;
 use crate::throw::zap_pos;
 use crate::world::SimulationWorld;
@@ -101,12 +100,10 @@ impl SimulationWorld {
     /// Whether travel may take the single step to `at` next to the hero: a good place for
     /// her (C `goodpos`), straight; diagonally not for a grid bug, not into an intact or
     /// blocked doorway, and not through a gap too narrow for her.
-    // not modelled: `goodpos` asks the hero's form as a monster's (V1)
     // C: hack.c crawl_destination
     pub fn crawl_destination(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         let you = self.youmonst_data().cloned();
-        // C's `goodpos` for `&youmonst` takes her own square
-        if !self.goodpos(at, you.as_ref(), MmFlags::GP_ALLOW_U) {
+        if !self.goodpos_hero(at) {
             return false;
         }
         let hero = self.hero_coord();

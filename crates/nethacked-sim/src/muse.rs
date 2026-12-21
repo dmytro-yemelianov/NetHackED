@@ -233,8 +233,7 @@ impl SimulationWorld {
         }
         nomore!(self, MUSE_SCR_TELEPORTATION);
         let m = &self.arena.actors[mon].mon;
-        // not modelled: inhishop, a shopkeeper is in his shop (M5c)
-        let keeper = m.isshk || m.isgd || m.ispriest;
+        let keeper = (m.isshk && self.inhishop(mon)) || m.isgd || m.ispriest;
         let reads = m.mcansee && haseyes(mdat) && (!cursed || !keeper);
         if otyp == Some(K::SCR_TELEPORTATION) && reads && self.tele_useful(mon) {
             self.set_defense(Some(obj), MUSE_SCR_TELEPORTATION);

@@ -163,7 +163,7 @@ impl SimulationWorld {
             // not modelled: a hole or a trap door below (down_gate,
             // ship_object, M6); flooreffects, water and lava (M6)
             let mut mtmp = self.m_at(at);
-            self.place_object(obj, at);
+            self.place_object_with(obj, at, events);
             if mtmp.is_none() && at == self.hero_coord() {
                 mtmp = Some(self.player_id);
             }

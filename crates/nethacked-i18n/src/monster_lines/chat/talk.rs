@@ -51,14 +51,6 @@ impl Messages {
         }
     }
 
-    /// sounds.c:1317: an ettin talks to itself.
-    pub fn other_head_boring(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You discover that your other head makes boring conversation.",
-            Locale::Uk => "Ви виявляєте, що ваша друга голова — нудний співрозмовник.",
-        }
-    }
-
     /// sounds.c:1321.
     pub fn talking_to_yourself(locale: Locale) -> &'static str {
         match locale {

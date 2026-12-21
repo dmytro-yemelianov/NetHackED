@@ -13,33 +13,48 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// `d`: drops the object at `idx` of the pack, or `count` of it: getobj
     /// splits that many off the stack first. A count of 0 cancels. Not
-    /// modelled: `sellobj_state` (M5c) and `reset_occupations` (M7).
+    /// modelled: `reset_occupations` (M7).
     // C: do.c dodrop
     pub(crate) fn dodrop(&mut self, idx: usize, count: Option<u32>) -> Vec<GameEvent> {
-        self.sellobj_state(crate::shk::SELL_DELIBERATE);
-        self.sellobj_state(crate::shk::SELL_NORMAL);
         let mut events = Vec::new();
         let Some(obj) = self.carried_at(idx) else {
             say(&mut events, "You don't have that item in your pack.");
             return events;
         };
-        let Some((obj, _)) = self.getobj_split(obj, count) else {
-            return events;
-        };
-        if self.drop(obj, &mut events) {
+        let dropped = self.dropping_to_sell(|w| {
+            let Some((obj, _)) = w.getobj_split(obj, count) else {
+                return false;
+            };
+            w.drop(obj, &mut events)
+        });
+        if dropped {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events
+    }
+
+    /// `dodrop`'s frame round getobj and drop: in a shop the hero offers
+    /// what she drops for sale.
+    // C: do.c dodrop
+    fn dropping_to_sell(&mut self, drop: impl FnOnce(&mut Self) -> bool) -> bool {
+        if self.hero_rooms.ushops[0] != 0 {
+            self.sellobj_state(crate::shk::SELL_DELIBERATE);
+        }
+        let result = drop(self);
+        if self.hero_rooms.ushops[0] != 0 {
+            self.sellobj_state(crate::shk::SELL_NORMAL);
+        }
+        result
     }
 
     /// `d$`: drops the gold of the purse, or `count` of it; whether time
     /// passes.
     // C: do.c dodrop
     pub(crate) fn drop_gold(&mut self, count: Option<u32>, events: &mut Vec<GameEvent>) -> bool {
-        match self.getobj_gold(count) {
-            Some(gold) => self.drop(gold, events),
+        self.dropping_to_sell(|w| match w.getobj_gold(count) {
+            Some(gold) => w.drop(gold, events),
             None => false,
-        }
+        })
     }
 
     /// Drops `obj` out of the pack; whether time passes.
@@ -137,9 +152,12 @@ impl SimulationWorld {
             self.dropz_inside(mon, obj, events);
         } else {
             // not modelled: flooreffects (M6), container_impact_dmg,
-            // impact_disturbs_zombies and sellobj (M5c)
+            // impact_disturbs_zombies (M6)
             let here = self.hero_coord();
-            self.place_object(obj, here);
+            self.place_object_with(obj, here, events);
+            if self.level.flags.has_shop {
+                self.sellobj(obj, here, events);
+            }
             events.push(GameEvent::ItemDropped {
                 actor: self.player_id,
                 item: obj,

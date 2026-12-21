@@ -113,7 +113,7 @@ impl SimulationWorld {
             1 => {
                 let line = Messages::whip_yanks_from(&view, the_weapon, hands, self.locale);
                 say(events, &line);
-                self.place_object(obj, self.arena.actors[mon].coord);
+                self.place_object_with(obj, self.arena.actors[mon].coord, events);
             }
             2 => {
                 let surface = self.surface(self.hero_coord());

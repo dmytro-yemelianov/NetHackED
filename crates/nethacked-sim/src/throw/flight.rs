@@ -66,8 +66,7 @@ impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
     /// the hero is inside. Not modelled: a steed's potion (M7), levitation's
     /// `hurtle` (M6), iron bars and webs on the path (M6), shade_miss (M7),
-    /// `flooreffects` (M6), a shopkeeper's catch and shop costs (M5c),
-    /// `container_impact_dmg` and light sources (M7).
+    /// `flooreffects` (M6), `container_impact_dmg` and light sources (M7).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -77,7 +76,6 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        self.check_shop_obj(obj, self.hero_coord(), false, events);
         let Some(wobj) = self.weapon_obj(obj) else {
             return;
         };
@@ -150,9 +148,6 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        if let Some(mon) = mon {
-            self.hot_pursuit(mon, events);
-        }
         let Some(m) = mon else {
             return;
         };
@@ -161,6 +156,7 @@ impl SimulationWorld {
         if self.thitmonst(m, obj, shot, events) {
             shot.thrown = None;
         }
+        self.shk_struck_outside(shot.bhitpos, events);
         if inside && self.attack.thrownobj.take().is_none() {
             shot.thrown = None; // xkilled gave it to the engulfer
         }
@@ -391,13 +387,17 @@ impl SimulationWorld {
             let heavy = self.arena.items.get(obj).is_some_and(|i| i.weight > 9);
             say(events, Messages::splash_or_plop(heavy, self.locale));
         }
-        self.obj_no_longer_held(obj);
+        self.obj_no_longer_held(obj, events);
         if mon.is_some_and(|m| self.shk_snatches_pick(m, obj, at, events)) {
             shot.thrown = None;
             return;
         }
         shot.thrown = None;
-        self.place_object(obj, at);
+        self.place_object_with(obj, at, events);
+        // charge for items thrown out of shop; shk takes those thrown into one
+        if self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid {
+            self.check_shop_obj(obj, at, false, events);
+        }
         self.stackobj(obj, events);
     }
 

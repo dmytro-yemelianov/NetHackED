@@ -145,7 +145,7 @@ impl SimulationWorld {
             say(events, &Messages::obj_stops(&stops));
         }
         // dog_eat expects a floor object
-        self.place_object(obj, at);
+        self.place_object_with(obj, at, events);
         // eating might have killed it, which does not matter here: the object
         // is gone
         self.dog_eat(mon, obj, at, false, false, events); // the hero's food
@@ -200,7 +200,7 @@ impl SimulationWorld {
         if let Some(food) = obj {
             // thrown food, eaten once the extension is set up
             let at = self.arena.actors[mon].coord;
-            self.place_object(food, at);
+            self.place_object_with(food, at, events);
             // it might grow into a larger, genocided monster
             if self.dog_eat(mon, food, at, true, false, events) == 2 {
                 return true; // oops, it died

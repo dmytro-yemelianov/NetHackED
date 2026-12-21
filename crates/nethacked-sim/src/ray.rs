@@ -91,7 +91,6 @@ impl SimulationWorld {
         forcemiss: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        self.pay_for_damage("burn away", false, events);
         let flags = (sayhit, saymiss, forcemiss);
         self.dobuzz_ray(kind, nd, at, (dx, dy), flags, events);
     }

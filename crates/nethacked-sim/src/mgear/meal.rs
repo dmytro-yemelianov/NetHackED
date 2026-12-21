@@ -56,11 +56,17 @@ impl SimulationWorld {
 
     /// C `delobj(obj)`: the object and what is in it are gone, unless it
     /// resists everything.
-    // C: invent.c delobj, delobj_core
+    // C: invent.c delobj
     pub(crate) fn delobj(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.delobj_core(obj, false, events);
+    }
+
+    /// C `delobj_core(obj, force)`: with `force` also what resists.
+    // C: invent.c delobj_core
+    pub(crate) fn delobj_core(&mut self, obj: ItemId, force: bool, events: &mut Vec<GameEvent>) {
         // obj_resists(obj,0,0) protects the Amulet, the invocation tools, and
         // Rider corpses
-        if self.obj_resists(obj, 0, 0) {
+        if !force && self.obj_resists(obj, 0, 0) {
             return;
         }
         if let ItemLocation::Floor(at) = self.arena.items[obj].location {

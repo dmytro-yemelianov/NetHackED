@@ -340,6 +340,6 @@ impl SimulationWorld {
     // not modelled: the door's state, the spell and the wand's other effects (M6)
     // C: lock.c doorlock
     pub fn doorlock(&mut self, at: Coord) {
-        self.add_damage(at, 0); // lock.c:1264
+        self.add_shop_damage(at, 0); // lock.c:1264
     }
 }

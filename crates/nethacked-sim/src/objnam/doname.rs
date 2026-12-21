@@ -50,15 +50,26 @@ impl SimulationWorld {
         text.replace(PRICE_MARK, &unit)
     }
 
+    /// The price a shop asks for `obj` as `doname_with_price` ends in it; a
+    /// hallucinating hero is told it in a random currency.
+    // C: objnam.c doname_with_price
+    pub(crate) fn asked_price(&mut self, obj: ItemId) -> String {
+        let mut asked = 0;
+        let suffix = self.shop_price_suffix(obj, |_, price| {
+            asked = price;
+            PRICE_MARK.to_string()
+        });
+        if asked == 0 {
+            return suffix;
+        }
+        let unit = self.currency(asked);
+        suffix.replace(PRICE_MARK, &unit)
+    }
+
     /// The number `doname` prints for `id` (a plus or minus, or the charges),
     /// as the hero knows it; none when `doname` prints none.
     // C: objnam.c doname_base
     pub fn doname_number(&self, id: ItemId) -> Option<i32> {
-        let (mut quote, mut nochrg) = (String::new(), 0);
-        let _ = self.unpaid_cost(id, crate::shk::COST_CONTENTS); // objnam.c:1656
-        let _ = self.get_cost_of_shop_item(id, &mut nochrg); // :1666
-        self.record_price_quote(0, 0, false); // :1663,1681
-        self.append_price_quote(&mut quote, 0); // :1677,1683
         objnam::doname_number(&self.obj_view(id))
     }
 }

@@ -6,7 +6,7 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_types::{Coord, DamageType};
 
-use crate::elements::{ErodeResult, ErodeType, EF_DESTROY};
+use crate::elements::{ErodeResult, ErodeType, EF_DESTROY, EF_PAY};
 use crate::events::GameEvent;
 use crate::ray::zt_spell;
 use crate::world::SimulationWorld;
@@ -104,8 +104,8 @@ impl SimulationWorld {
                 continue;
             };
             let name = self.xname_observe(otmp);
-            // not modelled: EF_PAY, the bill of a shop's armor (M5c)
-            let r = self.erode_obj(otmp, Some(&name), erosion, EF_DESTROY, events);
+            let flags = EF_DESTROY | EF_PAY;
+            let r = self.erode_obj(otmp, Some(&name), erosion, flags, events);
             ret |= r != ErodeResult::Nothing;
             if r == ErodeResult::Destroyed {
                 break;

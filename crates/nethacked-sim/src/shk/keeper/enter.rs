@@ -359,7 +359,6 @@ impl SimulationWorld {
     }
 
     /// C `pick_pick(obj)`: the hero picked up a digging tool of her own in a shop.
-    // not modelled: the static `pickmovetime`, which says it once a move (X3)
     // C: shk.c pick_pick
     pub fn pick_pick(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let is_pick = matches!(self.otyp(obj), Some(K::PICK_AXE | K::DWARVISH_MATTOCK));
@@ -370,6 +369,12 @@ impl SimulationWorld {
         let Some(shkp) = self.shop_keeper(rmno).filter(|&s| self.inhishop(s)) else {
             return;
         };
+        // if you bring a sack of N picks into a shop to sell, and drop them, no
+        // N messages: one a move
+        let moves = self.scheduler.turn;
+        if std::mem::replace(&mut self.hero_rooms.pickmovetime, moves) == moves {
+            return;
+        }
         let line = if !self.deaf() && !self.muteshk(shkp) {
             // not modelled: SetVoice (M8)
             Messages::shk_sneaky_pick(self.cad(false), self.locale)

@@ -16,7 +16,6 @@ impl SimulationWorld {
     /// its things. `None` when it is too weak, extinct or has no room.
     /// `mon_moving` is C's `svc.context.mon_moving`: the monsters' turn, when
     /// the hero's luck has no say.
-    // not modelled: a shopkeeper's name (M5c)
     // C: makemon.c clone_mon
     pub fn clone_mon(
         &mut self,
@@ -49,6 +48,9 @@ impl SimulationWorld {
             isshk: false,
             isgd: false,
             ispriest: false,
+            eshk: None,
+            epri: None,
+            egd: None,
             edog: None,
             emin: None,
             mcorpsenm: None,
@@ -56,6 +58,10 @@ impl SimulationWorld {
         };
         let clone = self.arena.spawn_actor(new);
         self.mon_track_clear(clone);
+        if old.mon.isshk && old.mon.mgivenname.is_none() {
+            let name = self.shkname(mon);
+            self.christen_monst(clone, &name);
+        }
         self.not_all_stay_friends(mon, clone, mon_moving);
         let tameness = self.arena.actors[clone].tameness;
         if self.arena.actors[clone].mon.isminion {

@@ -326,7 +326,7 @@ impl SimulationWorld {
                 self.mpickobj(mon, cobj, events);
             } else {
                 // not modelled: flooreffects, water or lava under it (M6)
-                self.place_object(cobj, at);
+                self.place_object_with(cobj, at, events);
             }
         }
     }

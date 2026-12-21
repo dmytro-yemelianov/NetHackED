@@ -28,6 +28,10 @@ pub struct HeroRooms {
     /// last found one deserted, which she is not told of again. A static: not saved.
     #[serde(skip)]
     pub empty_shops: [u8; 5],
+    /// `pickmovetime`, `pick_pick`'s static (shk.c:923): the move in which a shopkeeper last
+    /// saw her pick up a pick. A static: not saved.
+    #[serde(skip)]
+    pub pickmovetime: u64,
     /// `u.uinvault`: the moves spent in a vault.
     pub uinvault: i32,
     /// `u.tx`, `u.ty`: the destination of travel.

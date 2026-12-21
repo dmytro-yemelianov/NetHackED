@@ -287,7 +287,7 @@ impl SimulationWorld {
                 if self.otyp(obj) == Some(K::BOULDER) && self.arena.actors[mon].hp > 0 {
                     // not modelled: bypass_obj and flooreffects (M6)
                     self.arena.set_location(obj, ItemLocation::Limbo);
-                    self.place_object(obj, at);
+                    self.place_object_with(obj, at, events);
                 }
             }
         }

@@ -85,12 +85,13 @@ impl SimulationWorld {
     }
 
     /// C `dropz` of a hero inside an engulfer: what she drops goes into it,
-    /// unless it digests the food at once. Not modelled: `stolen_value` of
-    /// an unpaid object (M5c).
+    /// unless it digests the food at once.
     // C: do.c dropz
     pub(crate) fn dropz_inside(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
-        self.sellobj(obj, self.hero_coord(), events);
-        let _ = self.stolen_value(obj, self.hero_coord(), false, false, events);
+        // moving shop item into engulfer's inventory treated as theft
+        if self.is_unpaid(obj) {
+            self.stolen_value(obj, self.hero_coord(), true, false, events);
+        }
         // not modelled: uball, which the engulfer does not take (M7)
         if !self.engulfer_digests_food(mon, obj, events) {
             self.mpickobj(mon, obj, events);

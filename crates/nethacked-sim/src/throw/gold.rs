@@ -84,7 +84,7 @@ impl SimulationWorld {
             let surface = self.surface(shot.bhitpos);
             say(events, &Messages::gold_hits(surface, self.locale));
         }
-        self.place_object(obj, shot.bhitpos);
+        self.place_object_with(obj, shot.bhitpos, events);
         if self.hero_rooms.ushops[0] != 0 {
             self.sellobj(obj, shot.bhitpos, events);
         }

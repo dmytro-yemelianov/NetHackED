@@ -6,6 +6,7 @@ use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_types::{BranchId, Coord, ItemClass};
 
 use super::Birthplace;
+use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 /// The class a roll of `rnd(100)` falls on in one of C's `icp` tables.
@@ -158,10 +159,22 @@ impl SimulationWorld {
         id
     }
 
-    /// C `place_object(obj, x, y)`: `obj` goes on top of the pile at `at`.
-    // C: mkobj.c place_object
+    /// [`Self::place_object_with`] of an object that no shop can charge for,
+    /// as while a level is made.
     pub(crate) fn place_object(&mut self, obj: ItemId, at: Coord) {
-        self.obj_no_longer_held(obj);
+        self.place_object_with(obj, at, &mut Vec::new());
+    }
+
+    /// C `place_object(obj, x, y)`: `obj` goes on top of the pile at `at`; a
+    /// crysknife that turns into a worm tooth may be charged for.
+    // C: mkobj.c place_object
+    pub(crate) fn place_object_with(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.obj_no_longer_held(obj, events);
         // not modelled: a boulder's `block_point`, which the engine's vision
         // reads off the map, and the pile's order under a boulder (M6)
         self.arena.set_location(obj, ItemLocation::Floor(at));
