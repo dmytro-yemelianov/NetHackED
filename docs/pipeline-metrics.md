@@ -462,3 +462,23 @@ From `scripts/plan/pipeline_metrics.py --since 2026-12-20T08:48` over this sessi
 - **Writing the seams from the graph found what the hand had not:** markers naming M6 at `block_door`, `crawl_destination`, `sellobj` and `subfrombill` outranked the cards whose Ports lines name them, so the tool took the four for M6's. A card's Ports line now owns a function before any older marker. X1's hand-written table of the done ports' calls had 8 rows; the graph has 81 callees.
 - **The orchestrator's cost is its context, not its output:** a mean of 158 thousand tokens a request and six compactions in two hours; writes were 39% of its dollars, output 24%. Plan prose went to a Sonnet worker at 2.36 dollars; wave 0 starts from a fresh session.
 - **Making M5c's plan the latest exposed stale owners in tests:** four markers named M5b's cards (`G1`, `O7`, `S7`) or M5c with no card, and `check-exception-owners` failed. They were given live owners (F108, F179, the new F197 on Q3); a check that runs against the newest plan should run when a plan is added, not first at its gate.
+
+## Gates 0 and 1 of M5c (2026-12-20 to 2026-12-22)
+
+From `scripts/plan/pipeline_metrics.py --since 2026-12-20T10:45` over this session, at list prices, and `scripts/plan/gate_metrics.py m5c-gate-0 HEAD`, just before gate 1's `check-all.sh`. The whole is 436 dollars, 37 of them the first-person view's.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Wave 0: K0, X0, X1, D0, O1, X2 (Sonnet), H0, Q1 to Q3 (Opus) | 8 | 89.42 | 2224 | Q1 to Q3 59.21 in one agent with 9 compactions |
+| Gate 0 review, four finders and four refuters | 8 | 28.10 | 681 | 46 of 47 findings confirmed: 0.61 dollars a finding |
+| Gate 0 repairs: Y1 (Opus), Y2 (Sonnet) | 2 | 15.53 | 398 | 38 rows |
+| Wave 1 ports: L1 L2, B1, S1, T1 V1, R1 C1 (Opus) | 5 | 164.21 | 3231 | 8,714 C lines: 18.8 dollars a thousand; 121 to 285 active minutes each |
+| X3 (Sonnet) | 1 | 0.91 | 56 | |
+| Gate 1 review, same form | 8 | 11.66 | 71 | 43 findings, none refuted, 40 rows: 0.29 dollars a row |
+| Gate 1 repairs: Y3, Y4 Y5 (Opus), F1 (Sonnet) | 3 | 18.84 | 238 | 84 active minutes by Opus |
+| Gate 1 chores (Haiku) | 2 | 0.07 | 62 | lane checks; rows, statuses, board and 12 checks |
+| The orchestrator | 1 | 70.04 | 931 | 13 compactions, a mean of 155 thousand tokens a request |
+
+- **One Sonnet card cost two Opus repairs.** X1 put the stub calls at the head of done ports, without C's conditions. Most rows of both reviews and Y1, Y4 (23 dollars with Y5) come from it. A stub call is part of the port: it goes where C has it, by a porter, or it is not written.
+- **`--seams-check` passed while the calls were wrong:** it asks whether a port calls the stub, not under which condition. When Y4 took the false calls away it failed on `zap_dig` and `zap_over_floor`, whose branches with those calls are not ported.
+- **Haiku does the gate's routine for cents,** and stopped where the brief told it to. `apply_rows.py` let the last report overwrite the statuses of an earlier one (GR15-2, -15, -16); that is the tool's gap, not the agent's.

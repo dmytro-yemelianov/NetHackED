@@ -29,7 +29,7 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | Y3 | fix | Opus | done | 1015508a, merge 83ce6450 | what the merged shop, temple and vault traces show: a pickup in a shop called the Kops, a priest without his god, prices of glass, the replay's keys; before gate 1's tag |
 | Y4 | shk | Opus | done | 36ae93c5, merge 366167de | the engine rows of GR15: the shop calls X1 put at the head of done ports, at C's places; before gate 1's tag |
 | Y5 | shk | Opus | done | a17dae3f, merge 366167de | the tests wave 1 lost (GR15): backfire, usage fee, setpaid; after Y4 |
-| F1 | fix | Sonnet | runs | | the cross-lane tests of gate 1 |
+| F1 | fix | Sonnet | done | 59cb5d5f, merge 46a8c6c9 | nine cross-lane tests of gate 1: the guard on a generated level, the bill, save and load, #chat, runs through a shop's door; no engine defect |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
 | View | view | Opus, then Sonnet | moved out | 10b18ed5 → 779b4245 | the owner's request 2026-12-20: the contract `nethacked-scene` (version 1), the engine and the page, built (W1 → W3) and reviewed (Workflow `wf_c00c60ee-5e9`: 31 findings confirmed, all fixed); then moved with its history into its own public repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (the owner, 2026-12-20). `feat/view` stays unmerged, as an archive. The translator T1 stays here, after v0.10.0, and pins the contract by a tag |
 
