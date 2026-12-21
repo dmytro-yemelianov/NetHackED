@@ -118,7 +118,7 @@ impl SimulationWorld {
             // not modelled: Underwater, which names the object (M7)
             Some(None)
         } else {
-            Some(Some(self.doname(obj)))
+            Some(Some(self.doname_drawn(obj)))
         };
         let what = match &what {
             None => HiddenUnder::Something,

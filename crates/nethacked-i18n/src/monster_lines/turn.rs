@@ -409,6 +409,8 @@ impl Messages {
 
     /// C `mon_yells` (monmove.c:110-114): "shakes %s head" for a monster
     /// without limbs, else "waves %s arms" (`mhis`, `mbodypart`).
+    // not modelled: mbodypart, a monster's own head and arms, such as a
+    // blob's "cerebral area" (polyself.c:1983) (M7)
     pub fn angry_gesture(nolimbs: bool, his: Sex, locale: Locale) -> String {
         let his = his.his(locale);
         match (locale, nolimbs) {

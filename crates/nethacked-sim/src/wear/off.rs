@@ -269,7 +269,7 @@ impl SimulationWorld {
         self.observe_for_name(otmp);
         say(
             events,
-            &Messages::were_wearing(&self.doname(otmp), self.locale),
+            &Messages::were_wearing(&self.doname_drawn(otmp), self.locale),
         );
     }
 }

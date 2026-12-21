@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1087 | 611 | 21,876 | 12 | 439 |
-| M5c | 202 | 65 | 137 | 6,349 | 15 | 35 |
-| M6 | 738 | 91 | 647 | 25,679 | 70 | 110 |
-| M7 | 990 | 328 | 662 | 29,455 | 258 | 195 |
+| done | 1698 | 1087 | 611 | 21,876 | 13 | 438 |
+| M5c | 202 | 66 | 136 | 6,332 | 15 | 35 |
+| M6 | 738 | 91 | 647 | 25,679 | 70 | 106 |
+| M7 | 990 | 328 | 662 | 29,455 | 258 | 194 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 50 | 1135 | 32,971 | 6 | 39 |
-| **all** | 5075 | 1646 | 3429 | 126,604 | 379 | 844 |
+| **all** | 5075 | 1647 | 3428 | 126,587 | 380 | 838 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 220 ported; 261 calls their Rust does not make and no marker excuses (32 observable, the rest silent; silent ones in italics); 338 unported functions they reach (13,851 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 221 ported; 261 calls their Rust does not make and no marker excuses (32 observable, the rest silent; silent ones in italics); 338 unported functions they reach (13,851 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -36,7 +36,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### B1
 
-52 ports, 13 ported, 16 missing calls, 18 unported functions reached.
+52 ports, 14 ported, 16 missing calls, 18 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -331,7 +331,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### P2
 
-10 ports, 0 ported, 0 missing calls, 42 unported functions reached.
+10 ports, 0 ported, 0 missing calls, 41 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -349,7 +349,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `setpaid` | 1 | `inherits` | 35 | M5c card B1 |
 | shk.c `special_stock` | 1 | `sellobj` | 42 | M5c card B1 |
 | shk.c `sub_one_frombill` | 1 | `sellobj` | 30 | M5c card B1 |
-| shk.c `subfrombill` | 1 | `sellobj` | 17 | M5c card B1 |
 | mkobj.c `obj_extract_self` | 2 | `setpaid` | 36 | interface |
 | shk.c `add_to_billobjs` | 2 | `sub_one_frombill` | 18 | M5c card B1 |
 | shk.c `after_shk_move` | 2 | `home_shk` | 12 | M5c card S1 |
@@ -380,7 +379,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q1
 
-40 ports, 40 ported, 39 missing calls, 194 unported functions reached.
+40 ports, 40 ported, 39 missing calls, 193 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -571,7 +570,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `special_stock` | 2 | `sellobj` | 42 | M5c card B1 |
 | shk.c `stolen_container` | 2 | `stolen_value` | 39 | M5c card B1 |
 | shk.c `sub_one_frombill` | 2 | `stolen_value` | 30 | M5c card B1 |
-| shk.c `subfrombill` | 2 | `sellobj` | 17 | M5c card B1 |
 | shk.c `u_entered_shop` | 2 | `check_special_room` | 167 | M5c card S1 |
 | shk.c `u_left_shop` | 2 | `check_special_room` | 47 | M5c card S1 |
 | sounds.c `set_voice` | 2 | `addtobill` | 22 | M7 |
@@ -603,7 +601,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q2
 
-35 ports, 35 ported, 60 missing calls, 187 unported functions reached.
+35 ports, 35 ported, 60 missing calls, 186 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -787,7 +785,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `special_stock` | 2 | `sellobj` | 42 | M5c card B1 |
 | shk.c `stolen_container` | 2 | `stolen_value` | 39 | M5c card B1 |
 | shk.c `sub_one_frombill` | 2 | `stolen_value` | 30 | M5c card B1 |
-| shk.c `subfrombill` | 2 | `check_shop_obj` | 17 | M5c card B1 |
 | shk.c `u_entered_shop` | 2 | `check_special_room` | 167 | M5c card S1 |
 | shk.c `u_left_shop` | 2 | `check_special_room` | 47 | M5c card S1 |
 | mkobj.c `obj_extract_self` | 3 | `setpaid` | 36 | interface |
@@ -827,7 +824,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q3
 
-34 ports, 34 ported, 46 missing calls, 186 unported functions reached.
+34 ports, 34 ported, 46 missing calls, 185 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -1016,7 +1013,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `setpaid` | 3 | `inherits` | 35 | M5c card B1 |
 | shk.c `stolen_container` | 3 | `stolen_value` | 39 | M5c card B1 |
 | shk.c `sub_one_frombill` | 3 | `stolen_value` | 30 | M5c card B1 |
-| shk.c `subfrombill` | 3 | `bill_dummy_object` | 17 | M5c card B1 |
 | sounds.c `set_voice` | 3 | `u_entered_shop` | 22 | M7 |
 | stairs.c `stairway_find_special_dir` | 3 | `u_on_sstairs` | 11 | M5c card L2 |
 | trap.c `deltrap` | 3 | `repair_damage` | 19 | M6 |
@@ -1062,7 +1058,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S1
 
-31 ports, 0 ported, 0 missing calls, 36 unported functions reached.
+31 ports, 0 ported, 0 missing calls, 32 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -1098,14 +1094,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | ball.c `placebc` | 4 | `litter_scatter` | 17 | M7 |
 | ball.c `unplacebc` | 4 | `litter_scatter` | 8 | M7 |
 | mkobj.c `remove_object` | 4 | `litter_scatter` | 14 | interface |
-| shk.c `subfrombill` | 4 | `litter_scatter` | 17 | M5c card B1 |
-| shk.c `sub_one_frombill` | 5 | `subfrombill` | 30 | M5c card B1 |
-| shk.c `add_to_billobjs` | 6 | `sub_one_frombill` | 18 | M5c card B1 |
-| timeout.c `obj_stop_timers` | 7 | `add_to_billobjs` | 22 | M7 |
 
 ### S2
 
-16 ports, 0 ported, 0 missing calls, 50 unported functions reached.
+16 ports, 0 ported, 0 missing calls, 49 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -1128,7 +1120,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | shk.c `pacify_shk` | 1 | `pay_for_damage` | 15 | M5c card S1 |
 | shk.c `picked_container` | 1 | `impact_drop` | 16 | M5c card B1 |
 | shk.c `stolen_value` | 1 | `impact_drop` | 119 | M5c card B1 |
-| shk.c `subfrombill` | 1 | `litter_scatter` | 17 | M5c card B1 |
 | trap.c `deltrap` | 1 | `repair_damage` | 19 | M6 |
 | shk.c `after_shk_move` | 2 | `home_shk` | 12 | M5c card S1 |
 | shk.c `billable` | 2 | `stolen_value` | 37 | M5c card B1 |
@@ -1636,16 +1627,16 @@ Silent calls are in italics.
 | stairs.c `stairs_description` | *`depth`*, *`on_level`* |
 | steal.c `maybe_absorb_item` | *`shop_keeper`* |
 | steal.c `mdrop_obj` | *`costly_spot`* |
-| steal.c `mpickobj` | *`Mgender`*, *`attacktype`*, *`find_objowner`* |
-| steal.c `steal` | *`shop_keeper`* |
+| steal.c `mpickobj` | *`Mgender`*, *`attacktype`*, `subfrombill` |
 | steal.c `stealamulet` | *`shop_keeper`* |
+| steal.c `stealarm` | *`shop_keeper`* |
 | steal.c `stealgold` | *`findgold`*, *`g_at`*, *`money_cnt`* |
 | steed.c `place_monster` | *`isok`* |
 | teleport.c `enexto_core` | *`set_mon_data`* |
 | teleport.c `goodpos` | *`isok`*, *`on_level`* |
 | teleport.c `rloc` | `tele` |
 | teleport.c `rloc_pos_ok` | *`inhishop`*, *`inhistemple`* |
-| teleport.c `rloc_to_core` | *`costly_spot`*, *`find_objowner`*, *`inhishop`*, *`onshopbill`*, *`place_monster`*, `discover_object` |
+| teleport.c `rloc_to_core` | *`place_monster`*, `discover_object` |
 | teleport.c `safe_teleds` | *`t_at`* |
 | teleport.c `scrolltele` | *`isok`*, `learnscroll`, `teleds`, `teleok` |
 | teleport.c `teleds` | *`vault_occupied`*, `findgd`, `hideunder`, `near_capacity`, `notice_all_mons`, `vision_recalc` |
@@ -1709,7 +1700,7 @@ Silent calls are in italics.
 | worn.c `setnotworn` | *`is_art`* |
 | worn.c `setworn` | *`is_art`* |
 | worn.c `update_mon_extrinsics` | *`is_art`* |
-| zap.c `bhit` | *`In_hell`*, *`costly_spot`*, *`inside_shop`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, `doorlock`, `test_move` |
+| zap.c `bhit` | *`In_hell`*, *`costly_spot`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, `doorlock`, `test_move` |
 | zap.c `bhitm` | *`adjalign`*, *`find_mac`*, *`m_is_steadfast`*, *`newmcorpsenm`*, *`resists_drli`*, *`which_armor`*, `abuse_dog`, `healmon`, `killed`, `mcureblindness`, `mdrop_obj`, `mhurtle`, `miss`, `mon_set_minvis`, `monflee`, `monhp_per_lvl`, `newcham`, `newexplevel`, `seemimic`, `set_mimic_sym`, `sleep_monst`, `slept_monst`, `that_is_a_mimic`, `u_teleport_mon` |
 | zap.c `boomhit` | *`In_hell`*, *`on_level`*, `throwit_mon_hit`, `wake_nearto` |
 | zap.c `dobuzz` | *`on_level`* |

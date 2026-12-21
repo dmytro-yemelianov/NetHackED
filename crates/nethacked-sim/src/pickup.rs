@@ -339,7 +339,7 @@ impl SimulationWorld {
         });
         self.pickup_prinv(obj, count, removing, events);
         if let Some(cost) = self.get_unpaid_cost(obj) {
-            let zm = nethacked_i18n::currency(cost, nethacked_types::Locale::En);
+            let zm = self.currency(cost.into());
             events.push(GameEvent::LogMessage {
                 text: format!("The shopkeeper says: 'That will be {cost} {zm}.'"),
             });

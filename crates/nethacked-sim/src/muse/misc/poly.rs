@@ -150,7 +150,7 @@ impl SimulationWorld {
             let ptr = self.mdat(mon).map_or(nethacked_i18n::Gait::Walks, gait);
             let verb = Messages::locomotion(ptr, Messages::jump_verb(self.locale), self.locale);
             let name = tseen.then(|| trapname(ttyp));
-            let view = self.monster_view(mon);
+            let view = self.augmented_view(mon); // Some_Monnam
             say(
                 events,
                 &Messages::jumps_onto_trap(&view, &verb, name, self.locale),

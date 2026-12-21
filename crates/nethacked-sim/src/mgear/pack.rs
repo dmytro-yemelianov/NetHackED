@@ -18,11 +18,10 @@ impl SimulationWorld {
     /// merged into a stack the monster carries (and is gone).
     // C: steal.c mpickobj
     pub fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
-        let _ = self.count_unpaid(&self.arena.items_carried_by(self.player_id));
-        self.subfrombill(obj, mon, events);
         // gt.thrownobj and gk.kickedobj: the throw reads what this returns.
         // An unpaid item can be on the floor; if a monster picks it up, take
         // it off the shop bill.
+        self.mpickobj_off_bill(mon, obj, events);
         self.off_the_bill(obj);
         // don't want hidden light source inside the monster; assumes that
         // engulfers won't have external inventories; whirly monsters cause the
@@ -65,6 +64,33 @@ impl SimulationWorld {
             self.arena.items[obj].obj.lamplit = false;
         }
         freed_otmp
+    }
+
+    /// `mpickobj`'s bill (steal.c:641): an unpaid object, or one with unpaid
+    /// contents, leaves the bill of the shopkeeper who owns it where it was
+    /// (C `otmp->ox`, `oy`: its floor square, else the monster's).
+    // C: steal.c mpickobj
+    fn mpickobj_off_bill(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let contents = self.arena.items_in_container(obj);
+        if self.is_unpaid(obj) || (!contents.is_empty() && self.count_unpaid(&contents) != 0) {
+            let at = match self.arena.items[obj].location {
+                ItemLocation::Floor(c) => c,
+                _ => self.arena.actors[mon].coord,
+            };
+            if let Some(shkp) = self.find_objowner(obj, at) {
+                self.subfrombill(obj, shkp, events);
+            }
+        }
+    }
+
+    /// C `subfrombill(otmp, shop_keeper(*u.ushops))`: the unpaid `otmp` the
+    /// hero loses leaves the bill of the shop she is in.
+    // C: steal.c steal
+    pub(crate) fn subfrombill_ushops(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+        if let Some(shkp) = self.shop_keeper(self.hero_rooms.ushops[0]) {
+            self.subfrombill(otmp, shkp, events);
+        }
+        self.off_the_bill(otmp);
     }
 
     /// C `subfrombill` for what a monster takes: the object and what is in it

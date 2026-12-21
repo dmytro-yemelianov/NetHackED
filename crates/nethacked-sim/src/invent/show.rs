@@ -145,8 +145,8 @@ impl SimulationWorld {
         lets: Option<&str>,
         xtra_choice: Option<&str>,
     ) -> InvView {
-        let view = self.display_pickinv(lets, xtra_choice);
-        match &view {
+        let mut view = self.display_pickinv(lets, xtra_choice);
+        match &mut view {
             InvView::Empty(_) => {}
             InvView::Line(_) => {
                 if let Some(otmp) = self.lettered(lets) {
@@ -159,9 +159,27 @@ impl SimulationWorld {
                     let _ = self.sortloot(&pack, SortLoot::Invlet);
                 }
                 self.observe_rows(rows);
+                self.price_rows(rows);
             }
         }
         view
+    }
+
+    /// The rows' `doname` again for each object whose price it prints, with
+    /// C's `currency()` (objnam.c:1658): a hallucinating hero's draw.
+    // C: objnam.c doname
+    fn price_rows(&mut self, rows: &mut [InvRow]) {
+        if !self.hallucination() {
+            return;
+        }
+        for row in rows {
+            if let InvRow::Item {
+                id: Some(id), text, ..
+            } = row
+            {
+                *text = self.doname_drawn(*id);
+            }
+        }
     }
 
     /// `i`: the objects with the letters `lets`, or the whole pack. Not

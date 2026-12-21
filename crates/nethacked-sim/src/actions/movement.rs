@@ -10,6 +10,11 @@ use crate::world::{say, SimulationWorld};
 use crate::Attr;
 use nethacked_data::Prop;
 
+/// C `TRAVP_TRAVEL` (hack.c:68): `findtravelpath`'s mode for the path itself.
+pub(crate) const TRAVP_TRAVEL: i32 = 0;
+/// C `TRAVP_GUESS` (hack.c:69): the mode that guesses a step when no path is found.
+pub(crate) const TRAVP_GUESS: i32 = 1;
+
 impl SimulationWorld {
     /// The door rule of C `test_move` for the single step `from` -> `to`:
     /// no diagonal move into an intact doorway (hack.c:1141, checked first) or
@@ -49,10 +54,7 @@ impl SimulationWorld {
     // not modelled: the `m` prefix's bump into a monster, `domove_bump_mon`
     // (M8)
     pub(crate) fn handle_move(&mut self, dir: Direction) -> Vec<GameEvent> {
-        let at = self.hero_coord();
-        let _ = self.block_door(at, &mut Vec::new());
-        let _ = self.block_entry(at, &mut Vec::new());
-        let _ = self.could_move_onto_boulder(at);
+        self.travel_step_path();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return Vec::new();
         };
@@ -68,18 +70,19 @@ impl SimulationWorld {
         let Some(target_coord) = crate::monmove::isok(nx as i32, ny as i32) else {
             return self.move_out_of_bounds();
         };
+        // C nomul(0) and no time when it says so
+        if !self.plight.uswallow && self.avoid_running_into_trap_or_liquid(target_coord) {
+            return Vec::new();
+        }
         let mut events = Vec::new();
         if self.escape_from_sticky_mon(target_coord, &mut events) {
             self.scheduler.hero_act(move_cost);
             return events;
         }
-        let door_blocked = self
-            .diagonal_door_block_between(player.coord, target_coord)
-            .is_some();
         self.plight.set_u0(player.coord); // C hack.c:2780
         if let Some(target_id) = self.actor_at(target_coord) {
             let to = (player.coord, target_coord);
-            events.extend(self.move_into_actor(target_id, to.0, to.1, door_blocked, move_cost));
+            events.extend(self.move_into_actor(target_id, to.0, to.1, move_cost));
             return events;
         }
         // not modelled: iron bars and webs (M6)
@@ -88,14 +91,21 @@ impl SimulationWorld {
             return events;
         }
         self.unmap_invisible(target_coord);
+        if self.u_rooted(&mut events) {
+            self.scheduler.hero_act(move_cost); // hack.c:2820
+            return events;
+        }
         if self.worm_in_your_way(player.coord, target_coord, &mut events) {
             return events; // C test_move fails: no time passes
         }
         let stepped = if let Some(boulder_id) = self.floor_boulder_at(target_coord) {
+            if !self.may_push_boulder(target_coord) {
+                return events;
+            }
             // Boulder pushing mechanics are modeled in Lean 4
             self.push_boulder(boulder_id, target_coord, dir, move_cost)
         } else {
-            self.move_onto_tile(player.coord, target_coord, door_blocked, move_cost)
+            self.move_onto_tile(player.coord, target_coord, move_cost)
         };
         events.extend(stepped);
         events
@@ -114,7 +124,6 @@ impl SimulationWorld {
         target_id: nethacked_arena::ActorId,
         from: Coord,
         to: Coord,
-        door_blocked: bool,
         move_cost: u32,
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -124,11 +133,11 @@ impl SimulationWorld {
                 self.nomul();
             }
             self.unmap_invisible(to);
-            return self.move_onto_tile(from, to, door_blocked, move_cost);
+            return self.rooted_or_onto_tile(from, to, move_cost);
         }
         if safe {
             let took_time;
-            (events, took_time) = self.bump_safemon(target_id, from, to, door_blocked);
+            (events, took_time) = self.bump_safemon(target_id, from, to);
             if took_time {
                 self.scheduler.hero_act(move_cost);
             }
@@ -136,9 +145,74 @@ impl SimulationWorld {
             self.scheduler.hero_act(move_cost);
         } else {
             // C do_attack's FALSE: she stumbles on into the square
-            events.extend(self.move_onto_tile(from, to, door_blocked, move_cost));
+            events.extend(self.rooted_or_onto_tile(from, to, move_cost));
         }
         events
+    }
+
+    /// `domove_core` once no monster stops the hero: she may be rooted
+    /// (`u_rooted`, hack.c:2820; the move takes its time), else `test_move`
+    /// and the step.
+    // C: hack.c domove_core
+    fn rooted_or_onto_tile(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        if self.u_rooted(&mut events) {
+            self.scheduler.hero_act(move_cost);
+            return events;
+        }
+        self.move_onto_tile(from, to, move_cost)
+    }
+
+    /// C `domove_core`'s path of a traveller (hack.c:2724): the travel path,
+    /// or a guess at one, and `travel1` cleared.
+    // C: hack.c domove_core
+    fn travel_step_path(&mut self) {
+        if self.move_ctx.travel {
+            if !self.findtravelpath(TRAVP_TRAVEL) {
+                let _ = self.findtravelpath(TRAVP_GUESS);
+            }
+            self.move_ctx.travel1 = false;
+        }
+    }
+
+    /// `test_move`'s boulder for a runner (hack.c:1217): with `context.run`
+    /// 2 or more and the hero seeing, she does not push it unless she could
+    /// move onto it; refused, she stops and the move takes no time.
+    // not modelled: Passes_walls, the message of `mention_walls` (M8)
+    // C: hack.c test_move
+    fn may_push_boulder(&mut self, at: Coord) -> bool {
+        if self.move_ctx.run >= 2
+            && !(self.blind() || self.hallucination())
+            && !self.could_move_onto_boulder(at)
+        {
+            self.nomul();
+            return false;
+        }
+        true
+    }
+
+    /// `test_move`'s doorways for the hero's step `from` -> `to`: a diagonal
+    /// step into (hack.c:1141) or out of (hack.c:1209) a doorway is refused
+    /// when its door is intact, or when the shopkeeper blocks the doorless
+    /// one (`block_door` into his shop, `block_entry` out of it).
+    // not modelled: Passes_walls, the Rogue level's doors (M7)
+    // C: hack.c test_move
+    pub(crate) fn hero_door_blocked(
+        &mut self,
+        from: Coord,
+        to: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if from.x == to.x || from.y == to.y {
+            return false;
+        }
+        let door = |t: &Tile| matches!(t, Tile::Door { .. });
+        let into = self.level.get_tile(to).clone();
+        if door(&into) && (into.has_intact_door() || self.block_door(to, events)) {
+            return true;
+        }
+        let out = self.level.get_tile(from).clone();
+        door(&out) && (out.has_intact_door() || self.block_entry(to, events))
     }
 
     /// C `test_move`'s diagonal step between two consecutive segments of a
@@ -160,14 +234,9 @@ impl SimulationWorld {
 
     /// The hero moves onto the empty square `to`: opens a closed door, lowers
     /// a raised drawbridge, steps, or bumps a wall.
-    fn move_onto_tile(
-        &mut self,
-        from: Coord,
-        to: Coord,
-        door_blocked: bool,
-        move_cost: u32,
-    ) -> Vec<GameEvent> {
+    fn move_onto_tile(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
         let tile = self.level.get_tile(to).clone();
+        let mut events = Vec::new();
         match tile {
             Tile::Door {
                 state: DoorState::Closed | DoorState::Locked,
@@ -182,7 +251,7 @@ impl SimulationWorld {
             }
             // hack.c:1141 (into) / :1209 (out of): refused, no time
             // (:2843), silently without `mention_walls` (:1146).
-            _ if tile.is_passable() && door_blocked => Vec::new(),
+            _ if tile.is_passable() && self.hero_door_blocked(from, to, &mut events) => events,
             _ if tile.is_passable() => self.step_hero_onto(from, to, move_cost),
             // Impassable obstacle; do not consume energy
             _ => vec![GameEvent::LogMessage {

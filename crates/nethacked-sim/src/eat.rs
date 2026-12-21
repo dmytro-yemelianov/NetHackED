@@ -84,7 +84,7 @@ impl SimulationWorld {
         if self.is_corpse(item) {
             // C eatcorpse has its own lines
         } else if already_partly_eaten {
-            let food = self.doname(id);
+            let food = self.doname_drawn(id);
             say(
                 events,
                 &Messages::begin_eating(delay == 1, &food, self.locale),

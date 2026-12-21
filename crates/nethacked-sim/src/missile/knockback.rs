@@ -355,7 +355,7 @@ impl SimulationWorld {
             say(events, &line);
         } else if u_agr {
             // hero knocks unseen foe back; noticed by touch
-            let view = self.monster_view(mdef);
+            let view = self.augmented_view(mdef); // some_mon_nam
             say(events, &Messages::feel_knocked(&view, how, self.locale));
         }
     }

@@ -318,9 +318,6 @@ impl SimulationWorld {
         mut range: i32,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
-        self.add_damage(self.hero_coord(), crate::shk::SHOP_DOOR_COST);
-        self.pay_for_damage("destroy", false, events);
-        let _ = self.shkcatch(obj, self.hero_coord(), events);
         shot.bhitpos = self.hero_coord();
         let mut skip = self.rock_skip(obj, range);
         while range > 0 {
@@ -331,6 +328,9 @@ impl SimulationWorld {
                 break;
             };
             shot.bhitpos = next;
+            if let Some(m) = self.shkcatch_pick(obj, next, events) {
+                return Some(m);
+            }
             let mon = self.actor_at(next).filter(|m| *m != self.player_id);
             let mon = self.skip_rock(&mut skip, (obj, next, range), mon, events);
             if let Some(m) = mon {

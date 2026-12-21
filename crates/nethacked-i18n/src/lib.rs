@@ -1208,8 +1208,8 @@ impl Messages {
         }
     }
 
-    pub fn not_enough_gold(due: u32, gold: u32, locale: Locale) -> String {
-        let zm = currency(due, locale);
+    /// `zm`, the caller's C `currency(due)`.
+    pub fn not_enough_gold(due: u32, gold: u32, zm: &str, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 format!("You don't have enough gold! You owe {due} {zm} but only have {gold}.")
@@ -1220,8 +1220,8 @@ impl Messages {
         }
     }
 
-    pub fn pay_shopkeeper(paid: u32, locale: Locale) -> String {
-        let zm = currency(paid, locale);
+    /// `zm`, the caller's C `currency(paid)`.
+    pub fn pay_shopkeeper(paid: u32, zm: &str, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 format!("You pay the shopkeeper {paid} {zm}. 'Thank you for your business!'")
@@ -1739,9 +1739,9 @@ impl Messages {
         }
     }
 
-    /// C `objnam.c doname` suffix of unpaid shop goods.
-    pub fn unpaid_cost(cost: u32, locale: Locale) -> String {
-        let zm = currency(cost, locale);
+    /// C `objnam.c doname` suffix of unpaid shop goods, `zm` the caller's
+    /// C `currency(cost)`.
+    pub fn unpaid_cost(cost: u32, zm: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!(" (unpaid, {cost} {zm})"),
             Locale::Uk => format!(" (не оплачено, {cost} {zm})"),

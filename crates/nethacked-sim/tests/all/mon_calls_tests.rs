@@ -7,8 +7,8 @@ use nethacked_arena::{ActorId, ActorSex, Emin, Epri, ItemLocation};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::attributes::Attr;
 use nethacked_sim::mdeath::XKILL_GIVEMSG;
-use nethacked_sim::SimulationWorld;
-use nethacked_types::{Alignment, Locale};
+use nethacked_sim::{ActionAst, EndHow, Killer, SimulationWorld};
+use nethacked_types::{Alignment, Direction, Locale};
 
 use crate::elements_tests::draw;
 use crate::theft_tests::{carry, heroine, lines, thief};
@@ -62,15 +62,17 @@ fn a_vault_guards_gold_vanishes_rather_than_drop() {
 }
 
 /// C monmove.c:108-117: a deaf hero sees a limbless monster shake its head
-/// and one with arms wave them, with `mhis`.
+/// and one with arms wave them, with `mhis`. A snake's `mbodypart(HEAD)` is
+/// "head" (polyself.c:2126, snake_parts); the jelly_parts' "cerebral area"
+/// of a blob waits for `mbodypart` (M7).
 // C: monmove.c mon_yells
 #[test]
 fn a_deaf_hero_sees_the_angry_gesture_of_its_body() {
-    let (mut w, blob) = one_monster(M::ACID_BLOB, 22, 10);
+    let (mut w, snake) = one_monster(M::SNAKE, 22, 10);
     walk::grant(&mut w, Prop::Deaf);
     let mut events = Vec::new();
-    w.mon_yells(blob, "Halt, thief!", &mut events);
-    assert_eq!(lines(&events), ["An acid blob angrily shakes its head!"]);
+    w.mon_yells(snake, "Halt, thief!", &mut events);
+    assert_eq!(lines(&events), ["A snake angrily shakes its head!"]);
     let (mut w, watchman) = one_monster(M::WATCHMAN, 22, 10);
     w.arena.actors[watchman].sex = Some(ActorSex::Male);
     walk::grant(&mut w, Prop::Deaf);
@@ -180,4 +182,78 @@ fn a_kill_that_reaches_the_next_level_raises_it() {
         "{said:?}"
     );
     assert_eq!(w.arena.actors[pid].level, 2);
+}
+
+/// C monmove.c:1806-1812: `m_move` gives a shopkeeper, a guard and a priest
+/// their own movers, after the covetous block, and no other monster.
+// C: monmove.c m_move
+#[test]
+fn only_a_shopkeeper_guard_or_priest_takes_its_own_step() {
+    let movers = ["shk_move", "gd_move", "pri_move"];
+    let (mut w, jackal) = one_monster(M::JACKAL, 26, 10);
+    w.take_entered_stubs();
+    let _ = w.m_move(jackal, false, &mut Vec::new());
+    let entered = w.take_entered_stubs();
+    assert!(movers.iter().all(|s| !entered.contains(s)), "{entered:?}");
+    for (n, mover) in movers.into_iter().enumerate() {
+        let (mut w, mon) = one_monster(M::JACKAL, 26, 10);
+        let m = &mut w.arena.actors[mon].mon;
+        (m.isshk, m.isgd, m.ispriest) = (n == 0, n == 1, n == 2);
+        w.take_entered_stubs();
+        let _ = w.m_move(mon, false, &mut Vec::new());
+        let entered = w.take_entered_stubs();
+        let others = movers.iter().filter(|s| **s != mover);
+        assert!(entered.contains(&mover), "{entered:?}");
+        assert!(
+            others.into_iter().all(|s| !entered.contains(s)),
+            "{entered:?}"
+        );
+    }
+}
+
+/// C mon.c:2784: `m_detach` calls `shkgone` for a shopkeeper only.
+// C: mon.c m_detach
+#[test]
+fn only_a_dead_shopkeeper_is_gone_from_its_shop() {
+    for isshk in [false, true] {
+        let (mut w, mon) = one_monster(M::JACKAL, 21, 10);
+        w.arena.actors[mon].mon.isshk = isshk;
+        w.take_entered_stubs();
+        w.xkilled(mon, XKILL_GIVEMSG, &mut Vec::new());
+        assert_eq!(w.take_entered_stubs().contains(&"shkgone"), isshk);
+    }
+}
+
+/// C end.c:1234-1243: `really_done` settles the bills (`paybill`, `paygd`,
+/// `clearpriests`) unless the game panicked; `finish_paybill` waits for the
+/// bones.
+// C: end.c really_done
+#[test]
+fn the_end_settles_the_bills_unless_it_panicked() {
+    for (how, settles) in [
+        (EndHow::Quit, true),
+        (EndHow::Escaped, true),
+        (EndHow::Panicked, false),
+    ] {
+        let (mut w, _) = one_monster(M::JACKAL, 26, 10);
+        w.take_entered_stubs();
+        let _ = w.end_game(how, Killer::default());
+        let entered = w.take_entered_stubs();
+        for stub in ["paybill", "paygd", "clearpriests"] {
+            assert_eq!(entered.contains(&stub), settles, "{how:?} {stub}");
+        }
+        assert!(!entered.contains(&"finish_paybill"), "{how:?}");
+    }
+}
+
+/// C hack.c:2724-2728: only a travelling hero's step looks for a path.
+// C: hack.c domove_core
+#[test]
+fn a_step_that_is_no_travel_seeks_no_path() {
+    let (mut w, _) = one_monster(M::JACKAL, 26, 14);
+    w.take_entered_stubs();
+    w.step_player_action(ActionAst::Move(Direction::West));
+    let entered = w.take_entered_stubs();
+    assert!(!entered.contains(&"findtravelpath"), "{entered:?}");
+    assert!(entered.contains(&"u_rooted"), "{entered:?}");
 }

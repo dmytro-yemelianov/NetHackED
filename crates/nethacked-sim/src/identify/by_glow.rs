@@ -49,10 +49,9 @@ impl SimulationWorld {
         sobj: &ItemRecord,
         events: &mut Vec<GameEvent>,
     ) {
-        if let Some(uwep) = self.invent().first().copied() {
-            self.costly_alteration(uwep, crate::shk::COST_DEGRD, events);
-        }
-        // not modelled: a confused reading, which proofs the weapon (M7)
+        // not modelled: a confused reading, which proofs the weapon, with its
+        // costly_alteration(uwep, COST_DEGRD) when a cursed one unproofs it
+        // (read.c:1659-1662) (M7)
         let spe = |w: &Self, id| w.arena.items.get(id).map_or(0, |i| i.enchantment);
         let uwep = self.uwep().map(|id| (id, spe(self, id)));
         let gain_roll = match uwep {

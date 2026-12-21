@@ -218,8 +218,9 @@ pub struct ObjView {
     pub owner: Option<String>,
     /// C `is_unpaid(obj)` of `doname_base` (objnam.c:1654): whether the
     /// object itself is unpaid (else its contents are), and its
-    /// `unpaid_cost(obj, COST_CONTENTS)`; `None` when nothing in it is.
-    pub unpaid: Option<(bool, i64)>,
+    /// `unpaid_cost(obj, COST_CONTENTS)` with its `currency()` word (which
+    /// the caller draws); `None` when nothing in it is.
+    pub unpaid: Option<(bool, i64, String)>,
 }
 
 impl Default for TypeView {

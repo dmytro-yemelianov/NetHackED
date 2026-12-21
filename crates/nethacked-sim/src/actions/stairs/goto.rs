@@ -10,10 +10,10 @@ use crate::events::GameEvent;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `goto_level(newlevel, at_stairs, ...)` (do.c:1479), as the stairs
-    /// use it: her companions leave the map with her, the level is stored
-    /// with the turn each of its monsters saw last, `branch`, `depth` is
-    /// entered at its up stairs (`up_stairs`) or its down stairs, the
+    /// C `goto_level(newlevel, at_stairs, falling, ...)` (do.c:1479): her
+    /// companions leave the map with her, the level is stored with the turn
+    /// each of its monsters saw last, `branch`, `depth` is entered at its up
+    /// stairs (`up_stairs`) or its down stairs if she came by the stairs, the
     /// companions and the migrants arrive, and then the timers run.
     // not modelled: the endgame and the tutorial, which the hero cannot go
     // back to (`discard_migrations`), and the Wizard's `resurrect` on the
@@ -29,11 +29,33 @@ impl SimulationWorld {
         up_stairs: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        self.goto_level_by(branch, depth, up_stairs, (true, false), events);
+    }
+
+    /// `goto_level` of a hero who climbs and whom the mysterious force
+    /// pushes down to `depth` of Gehennom: C clears `at_stairs` (do.c:1571).
+    // C: do.c goto_level
+    pub(crate) fn goto_level_pushed(&mut self, depth: usize, events: &mut Vec<GameEvent>) {
+        self.goto_level_by(BranchId::Gehennom, depth, true, (false, false), events);
+    }
+
+    /// [`Self::goto_level`] with C's `at_stairs` and `falling`.
+    // C: do.c goto_level
+    fn goto_level_by(
+        &mut self,
+        branch: BranchId,
+        depth: usize,
+        up_stairs: bool,
+        (at_stairs, falling): (bool, bool),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let newdungeon = branch != self.current_branch;
         self.stairway_free_all();
-        self.u_on_upstairs();
-        self.u_on_dnstairs();
-        self.u_on_sstairs(0);
-        self.impact_drop(None, self.hero_coord(), 0, events);
+        if falling {
+            // assuming this is only trap door or hole
+            self.impact_drop(None, self.hero_coord(), depth as i16, events);
+        }
+        // probably was a trap door
         let _ = self.check_special_room(true, self.hero_coord(), self.hero_coord());
         self.set_ustuck(None); // clear u.ustuck and u.uswallow
         let from_depth = self.depth;
@@ -46,13 +68,14 @@ impl SimulationWorld {
             .any(|(k, _)| *k == (branch, depth));
         (self.current_branch, self.depth) = (branch, depth);
         events.extend(self.unpack_level(branch, depth));
-        let at = if up_stairs {
-            self.level.stairs_up
+        if at_stairs {
+            self.u_on_stairs(up_stairs, newdungeon);
+            self.stair_passage(!up_stairs, events);
         } else {
-            self.level.stairs_down
-        };
-        self.u_on_arrival(at);
-        self.stair_passage(!up_stairs, events);
+            // trap door or level_tele: C's `up`, which only a climbing hero
+            // the mysterious force pushes down keeps here (do.c:1541)
+            self.u_on_rndspot(true);
+        }
         self.losedogs(mydogs, events);
         events.extend(self.level_settled());
         self.collide_on_arrival(events);
@@ -61,6 +84,29 @@ impl SimulationWorld {
             to_depth: self.depth,
         });
         self.arrived(new, events);
+    }
+
+    /// `goto_level`'s hero who came by the stairs: on those back to the level
+    /// she left (the engine's stand-in for `stairway_find_from(&u.uz0)`: the
+    /// new level's up stairs if she went down, its down stairs if up), else
+    /// on the branch stairs of a new dungeon, else on the other stairs.
+    // C: do.c goto_level
+    fn u_on_stairs(&mut self, up_stairs: bool, newdungeon: bool) {
+        let level = &self.level;
+        let stway = if up_stairs {
+            level.stairs_up
+        } else {
+            level.stairs_down
+        };
+        if stway.x != 0 {
+            self.u_on_arrival(stway);
+        } else if newdungeon {
+            self.u_on_sstairs(i32::from(!up_stairs));
+        } else if up_stairs {
+            self.u_on_upstairs();
+        } else {
+            self.u_on_dnstairs();
+        }
     }
 
     /// `goto_level`'s line of the stairs the hero went by, and her fall

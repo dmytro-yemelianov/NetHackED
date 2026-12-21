@@ -107,11 +107,21 @@ fn every_square_of_a_room_knows_its_room() {
     assert_eq!(w.level.roomno(Coord::new_unchecked(0, 0)), NO_ROOM);
 }
 
+/// C allmain.c:808-810: `newgame` puts the hero on the up stairs, then calls
+/// `check_special_room(FALSE)`; the stairs are in no shop.
+// C: allmain.c newgame
 #[test]
 fn a_new_hero_is_in_no_shop() {
-    let w = world();
+    let mut w = world();
+    assert!(w.take_entered_stubs().contains(&"check_special_room"));
     assert_eq!(w.hero_rooms.ushops, [0; 5]);
-    assert_eq!(w.hero_rooms.urooms, [0; 5]);
+    assert_ne!(
+        w.level.roomno(w.hero_coord()),
+        NO_ROOM,
+        "the up stairs are in a room"
+    );
+    // not modelled: check_special_room's move_update (hack.c:3631), which
+    // makes `urooms` the room of the stairs (S1)
     assert_eq!(w.hero_rooms.uinvault, 0);
     assert_eq!(w.move_ctx.run, 0);
 }

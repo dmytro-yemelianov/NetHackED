@@ -181,10 +181,12 @@ impl SimulationWorld {
                 text: nethacked_i18n::Messages::no_unpaid_items(self.locale).into(),
             });
         } else if self.player_gold < total_due {
+            let zm = self.currency(total_due.into());
             events.push(GameEvent::LogMessage {
                 text: nethacked_i18n::Messages::not_enough_gold(
                     total_due,
                     self.player_gold,
+                    &zm,
                     self.locale,
                 ),
             });
@@ -193,8 +195,9 @@ impl SimulationWorld {
             for id in to_pay {
                 self.remove_unpaid(id);
             }
+            let zm = self.currency(total_due.into());
             events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::pay_shopkeeper(total_due, self.locale),
+                text: nethacked_i18n::Messages::pay_shopkeeper(total_due, &zm, self.locale),
             });
             self.scheduler.hero_act(NORMAL_SPEED);
         }

@@ -120,13 +120,12 @@ impl SimulationWorld {
         false
     }
 
-    /// C `mbag_explodes(obj, 0)` of the core's form.
+    /// C `mbag_explodes(obj, 0)` of the core's form, its rolls the taped
+    /// `rn2`.
+    // C: pickup.c mbag_explodes
     fn bag_explodes(&mut self, obj: ItemId) -> bool {
         let tree = self.bag_check_tree(obj);
-        let rng = &mut self.rng;
-        nethacked_core::mbag_explodes(&tree, 0, &mut |bound| {
-            rand::Rng::random_range(rng, 0..bound.max(1))
-        })
+        nethacked_core::mbag_explodes(&tree, 0, &mut |bound| self.rn2(bound))
     }
 
     /// `in_container`'s bag of holding that blows up with `obj`, which was

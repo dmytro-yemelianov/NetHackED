@@ -8,7 +8,7 @@ use super::doname_uk::doname_uk;
 use super::view::{ObjKind, ObjView};
 use super::worn::{plur, WornPhrase};
 use super::xname::{obj_is_pname, the_unique_obj, xname};
-use crate::{an, capitalize_first, currency, Messages};
+use crate::{an, capitalize_first, Messages};
 
 /// C `doname(obj)`: "a blessed rusty +1 dagger (weapon in right hand)".
 // C: objnam.c doname
@@ -366,11 +366,11 @@ fn worn_suffix(o: &ObjView) -> String {
 /// contents (objnam.c:1654-1662): " (unpaid, 10 zorkmids)".
 // C: objnam.c doname_base
 pub(super) fn unpaid_suffix(o: &ObjView, locale: Locale) -> String {
-    let Some((own, price)) = o.unpaid else {
+    let Some((own, price, unit)) = &o.unpaid else {
         return String::new();
     };
     // separately formatted suffix avoids need for ConcatF3()
-    let pricebuf = format!("{price} {}", currency(price, locale));
+    let pricebuf = format!("{price} {unit}");
     let what = match (locale, own) {
         (Locale::En, true) => "unpaid",
         (Locale::En, false) => "contents",

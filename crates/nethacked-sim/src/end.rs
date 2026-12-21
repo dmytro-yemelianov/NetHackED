@@ -223,7 +223,7 @@ impl SimulationWorld {
         if self.scheduler.turn <= 1 && how < EndHow::Panicked {
             say(&mut events, Messages::do_not_pass_go(self.locale));
         }
-        self.really_done(how, killer);
+        self.really_done(how, killer, &mut events);
         events
     }
 
@@ -367,15 +367,12 @@ impl SimulationWorld {
     /// score and the end record.
     // not modelled: bones (M8): the pets kept by `keepdogs` (end.c:1298),
     // the hero's grave and corpse of `mk_named_object` (end.c:1313) and
-    // `savebones` (end.c:1365); the end pages (M8): the pets with their
-    // `mon_nam` (end.c:1456) and the valuables, each a `mksobj` named with
-    // its `currency` and freed by `obfree` (end.c:1501-1512)
-    fn really_done(&mut self, mut how: EndHow, mut killer: Killer) {
-        let ev = &mut Vec::new();
-        let _ = self.paybill(0, false, ev);
-        self.paygd(false, ev);
-        self.clearpriests();
-        self.finish_paybill(ev);
+    // `savebones` (end.c:1365), and `finish_paybill` of what `paybill` took
+    // (end.c:1302); the end pages (M8): the pets with their `mon_nam`
+    // (end.c:1456) and the valuables, each a `mksobj` named with its
+    // `currency` and freed by `obfree` (end.c:1501-1512)
+    // C: end.c really_done
+    fn really_done(&mut self, mut how: EndHow, mut killer: Killer, ev: &mut Vec<GameEvent>) {
         if how == EndHow::Quit {
             killer.format = KillerFormat::NoKillerPrefix;
             if self
@@ -393,6 +390,20 @@ impl SimulationWorld {
             killer.format = KillerFormat::NoKillerPrefix;
         }
         self.fixup_death(how);
+        if how != EndHow::Panicked {
+            // not modelled: done_stopprint, the player's escape from the
+            // end's lines (M8): `silently` is FALSE
+            let silently = false;
+            // these affect score and/or bones, but avoid them during panic
+            let croaked = if how == EndHow::Escaped {
+                -1
+            } else {
+                i32::from(how != EndHow::Quit)
+            };
+            let _taken = self.paybill(croaked, silently, ev);
+            self.paygd(silently, ev);
+            self.clearpriests();
+        }
         let deepest = self.deepest_level();
         let gain = i64::from(self.player_gold) - i64::from(self.ending.umoney0);
         let score = final_score(self.progress.urexp, gain, how, deepest);

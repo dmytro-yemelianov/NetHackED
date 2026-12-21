@@ -69,7 +69,7 @@ impl SimulationWorld {
             let shot = self.mshot_ordinal(id);
             let view = self.observed_view(id);
             let name = match view.quan > 1 {
-                true => objnam::doname(&view, locale),
+                true => self.priced(view.clone(), |v| objnam::doname(v, locale)),
                 false => objnam::mshot_xname(&view, shot, locale),
             };
             let knm = Killer::by(self.killer_xname_observe(id));

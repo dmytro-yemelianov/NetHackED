@@ -228,7 +228,7 @@ impl SimulationWorld {
         } else if self.blind() || self.is_pool(at) {
             Messages::wait_hidden_monster(self.locale).into()
         } else if let Some(&obj) = self.arena.items_at_floor(at).first() {
-            Messages::wait_hiding_under(name.as_deref(), &self.doname(obj), self.locale)
+            Messages::wait_hiding_under(name.as_deref(), &self.doname_drawn(obj), self.locale)
         } else {
             return;
         };

@@ -233,6 +233,8 @@ impl SimulationWorld {
 
     /// C `doname(obj)`: the whole name, with what the hero knows of its
     /// blessing, enchantment and state, and the phrase of its slot.
+    // not modelled: the `currency()` draw of an unpaid price, which a name
+    // made behind `&self` cannot make: the clients' lists (M8)
     pub fn doname(&self, id: ItemId) -> String {
         objnam::doname(&self.obj_view(id), self.locale)
     }
@@ -265,7 +267,7 @@ impl SimulationWorld {
     /// object's own `unpaid` or that of something inside it, and
     /// `unpaid_cost(obj, COST_CONTENTS)`.
     // C: objnam.c doname_base
-    pub(crate) fn unpaid_quote(&self, id: ItemId) -> Option<(bool, i64)> {
+    pub(crate) fn unpaid_quote(&self, id: ItemId) -> Option<(bool, i64, String)> {
         fn count_unpaid(w: &SimulationWorld, id: ItemId) -> bool {
             let inside = w.arena.items_in_container(id);
             inside
@@ -278,7 +280,12 @@ impl SimulationWorld {
         }
         // not modelled: record_price_quote of the price shown, which doname
         // cannot do as it reads the world (M5c card B1)
-        Some((own, self.unpaid_cost(id, crate::shk::COST_CONTENTS)))
+        let price = self.unpaid_cost(id, crate::shk::COST_CONTENTS);
+        Some((
+            own,
+            price,
+            nethacked_i18n::currency(price, self.locale).into(),
+        ))
     }
 
     /// C `doffing(obj)`: worn armor or an accessory is being taken off, by
