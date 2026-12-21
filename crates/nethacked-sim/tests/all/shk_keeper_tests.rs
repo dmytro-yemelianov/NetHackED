@@ -3,13 +3,19 @@
 //! `call_kops`, `makekops`). The scenes are the general store of the traces
 //! shop-pay-leave and shop-teleport (Holmavik's, x 19-23, y 3-5, its door at
 //! (21,6)), as the loader reads them; the hero then steps by the engine. Her
-//! debt is `debit`, as C's usage fees are, so no bill is added up (B1).
+//! debt is `debit`, as C's usage fees are, so no bill is added up (B1). The keeper's
+//! move, his door and his quotes (`shk_move`, `block_door`, `price_quote`,
+//! `shop_object`) are called directly, as no trace reaches them yet.
 
+use nethacked_arena::{ActorId, Eshk};
+use nethacked_data::ItemKindId as K;
 use nethacked_sim::oracle::{self, Loader, TraceEvent};
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Coord, Direction};
 
 const DOOR: Coord = Coord::new_unchecked(21, 6);
+/// The keeper's post, `ESHK(shkp)->shk`, inside the door.
+const POST: Coord = Coord::new_unchecked(21, 5);
 
 /// The world once `pred` holds after a state line of the trace `name`.
 fn world_where(name: &str, pred: impl Fn(&SimulationWorld) -> bool) -> SimulationWorld {
@@ -41,7 +47,7 @@ fn c_lines(name: &str, lines: &[String]) -> Vec<String> {
     c.into_iter().filter(|m| lines.contains(m)).collect()
 }
 
-fn keeper(w: &SimulationWorld) -> nethacked_arena::ActorId {
+fn keeper(w: &SimulationWorld) -> ActorId {
     w.fmon()
         .into_iter()
         .find(|&m| w.arena.actors[m].mon.isshk)
@@ -53,7 +59,7 @@ fn inside_owing(debit: i64) -> SimulationWorld {
     let inside = Coord::new_unchecked(21, 5);
     let mut w = world_where("shop-pay-leave", |w| w.hero_coord() == inside);
     let shk = keeper(&w);
-    w.arena.actors[shk].mon.eshk.as_deref_mut().unwrap().debit = debit;
+    eshk(&mut w, shk).debit = debit;
     w
 }
 
@@ -148,4 +154,172 @@ fn kops_near(w: &SimulationWorld, c: Coord) -> usize {
             near && a.name.contains("Kop")
         })
         .count()
+}
+
+/// The hero in the shop at (22,4), its keeper at his post beside her. The level has a
+/// shop, as C's `stock_room` notes (shknam.c:800); the loader does not read that flag.
+fn keeper_at_post() -> (SimulationWorld, ActorId) {
+    let hero = Coord::new_unchecked(22, 4);
+    let mut w = world_where("shop-pay-leave", |w| {
+        w.hero_coord() == hero && w.actor_at(POST).is_some()
+    });
+    w.level.flags.has_shop = true;
+    let shk = keeper(&w);
+    (w, shk)
+}
+
+fn eshk(w: &mut SimulationWorld, shk: ActorId) -> &mut Eshk {
+    w.arena.actors[shk].mon.eshk.as_deref_mut().unwrap()
+}
+
+/// A square of the shop's floor, off the post, with no object and no one on it.
+fn empty_spot(w: &SimulationWorld) -> Coord {
+    (3..=5)
+        .flat_map(|y| (19..=23).map(move |x| Coord::new_unchecked(x, y)))
+        .find(|&c| c != POST && w.arena.items_at_floor(c).is_empty() && w.actor_at(c).is_none())
+        .expect("the store has an empty square")
+}
+
+/// C shk.c:5796: `block_door` asks `IS_SHOP(roomno)` with the shop's number as
+/// `in_rooms` gives it, `ROOMOFFSET` included, so it reads `svr.rooms[3]` for the shop
+/// `svr.rooms[0]`: on this level, which has no such room, the keeper never blocks.
+// C: shk.c block_door
+#[test]
+fn block_door_asks_the_room_three_past_the_shop() {
+    let (mut w, shk) = keeper_at_post();
+    eshk(&mut w, shk).debit = 24;
+    let mut events = Vec::new();
+    assert!(!w.block_door(DOOR, &mut events));
+    assert!(events.is_empty(), "{events:?}");
+}
+
+/// C shk.c:5806-5815: with `svr.rooms[3]` a shop as well, the keeper at his post blocks
+/// the hero's way out of his door while she owes him, "Holmavik blocks your way!": for
+/// the unpaid goods on his bill (the trace's), or a debt; owing nothing, or with him off
+/// his post, she passes.
+// C: shk.c block_door
+#[test]
+fn the_keeper_at_his_post_blocks_the_door_while_the_hero_owes() {
+    let (mut w, shk) = keeper_at_post();
+    let shop = w.level.rooms[0];
+    w.level.rooms.extend([shop; 3]);
+    assert_eq!(eshk(&mut w, shk).billct(), 1);
+    let mut events = Vec::new();
+    assert!(w.block_door(DOOR, &mut events));
+    assert_eq!(said(&events), ["Holmavik blocks your way!"]);
+    eshk(&mut w, shk).bill.clear();
+    let mut events = Vec::new();
+    assert!(!w.block_door(DOOR, &mut events));
+    eshk(&mut w, shk).debit = 24;
+    assert!(w.block_door(DOOR, &mut events));
+    assert_eq!(said(&events), ["Holmavik blocks your way!"]);
+    w.arena.actors[shk].coord = empty_spot(&w);
+    let mut events = Vec::new();
+    assert!(!w.block_door(DOOR, &mut events));
+    assert!(events.is_empty(), "{events:?}");
+}
+
+/// C shk.c:4913-4919: a keeper who follows the hero and stands beside her asks for his
+/// money, "Velkommen, wizard!  Didn't you forget to pay?" (the hero is a Valkyrie:
+/// `Hello`, role.c:2131-2136), and not again within four turns.
+// C: shk.c shk_move
+#[test]
+fn a_following_keeper_beside_the_hero_asks_whether_she_forgot_to_pay() {
+    let (mut w, shk) = keeper_at_post();
+    w.arena.actors[shk]
+        .mon
+        .eshk
+        .as_deref_mut()
+        .unwrap()
+        .following = true;
+    let mut events = Vec::new();
+    w.shk_move(shk, &mut events);
+    let lines = said(&events);
+    let asked = "\"Velkommen, wizard!  Didn't you forget to pay?\"";
+    assert_eq!(lines.first().map(String::as_str), Some(asked), "{lines:?}");
+    assert_eq!(w.move_ctx.followmsg, w.scheduler.turn as i64);
+    w.arena.actors[shk].coord = POST;
+    let mut events = Vec::new();
+    w.shk_move(shk, &mut events);
+    let lines = said(&events);
+    assert!(!lines.iter().any(|l| l == asked), "{lines:?}");
+}
+
+/// C shk.c:4903-4910: a keeper who follows another customer greets the hero, "Velkommen,
+/// wizard!  I was looking for Kiwi.", stops following and stays where he is.
+// C: shk.c shk_move
+#[test]
+fn a_keeper_who_follows_another_customer_gives_up() {
+    let (mut w, shk) = keeper_at_post();
+    let e = eshk(&mut w, shk);
+    (e.following, e.customer) = (true, "Kiwi".into());
+    let mut events = Vec::new();
+    assert_eq!(w.shk_move(shk, &mut events), 0);
+    assert_eq!(
+        said(&events),
+        ["\"Velkommen, wizard!  I was looking for Kiwi.\""]
+    );
+    assert!(!w.arena.actors[shk].mon.eshk.as_deref().unwrap().following);
+    assert_eq!(w.arena.actors[shk].coord, POST);
+}
+
+/// C shk.c:4957-4963: with the hero on his door carrying a pick-axe, the keeper at his
+/// post stays on it (`satdoor && badinv`); without one he stands aside for her
+/// (shk.c:4964, 4973-4974).
+// C: shk.c shk_move
+#[test]
+fn the_keeper_keeps_his_post_while_the_hero_on_the_door_carries_a_pick() {
+    let on_door = |pick: bool| {
+        let mut w = world_where("shop-pay-leave", |w| w.hero_coord() == DOOR);
+        let shk = keeper(&w);
+        w.arena.actors[shk].coord = POST;
+        if pick {
+            let pick = w.mksobj(K::PICK_AXE, false, false);
+            w.addinv(pick, &mut Vec::new());
+        }
+        let z = w.shk_move(shk, &mut Vec::new());
+        (z, w.arena.actors[shk].coord)
+    };
+    assert_eq!(on_door(true), (0, POST));
+    let (z, at) = on_door(false);
+    assert!(z > 0 && at != POST, "{z} {at:?}");
+}
+
+/// C shk.c:5428-5454: one object at no charge, quoted aloud, "<goods>, no charge!", with
+/// no price asked of the bill (`get_cost`); of more than one the keeper shows a window
+/// (the interface's) and says nothing.
+// C: shk.c price_quote
+#[test]
+fn the_keeper_quotes_goods_at_no_charge() {
+    let (mut w, _) = keeper_at_post();
+    let spot = empty_spot(&w);
+    let apple = w.mksobj_at(K::APPLE, spot, false, false);
+    w.arena.items[apple].obj.no_charge = true;
+    let mut events = Vec::new();
+    w.price_quote(apple, &mut events);
+    let name = w.doname(apple);
+    let upstart = name[..1].to_uppercase() + &name[1..];
+    assert_eq!(said(&events), [format!("\"{upstart}, no charge!\"")]);
+    let carrot = w.mksobj_at(K::CARROT, spot, false, false);
+    w.arena.items[carrot].obj.no_charge = true;
+    let mut events = Vec::new();
+    w.price_quote(carrot, &mut events);
+    assert!(said(&events).is_empty(), "{events:?}");
+}
+
+/// C shk.c:5390-5400: the goods #chat asks about: the topmost object of a costly spot
+/// that is no coin, while the keeper is in his shop and not angry; his post is no costly
+/// spot (shk.c `costly_spot`).
+// C: shk.c shop_object
+#[test]
+fn shop_object_is_the_goods_of_a_costly_spot_of_a_calm_keeper() {
+    let (mut w, shk) = keeper_at_post();
+    let spot = empty_spot(&w);
+    let apple = w.mksobj_at(K::APPLE, spot, false, false);
+    w.mksobj_at(K::GOLD_PIECE, spot, false, false);
+    assert_eq!(w.shop_object(spot), Some(apple));
+    w.mksobj_at(K::APPLE, POST, false, false);
+    assert_eq!(w.shop_object(POST), None);
+    w.arena.actors[shk].is_peaceful = false;
+    assert_eq!(w.shop_object(spot), None);
 }

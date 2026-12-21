@@ -1,9 +1,10 @@
 //! The shopkeeper's talk (card S1, C shk.c): `shk_chat`, `price_quote`, `shk_embellish`,
-//! `getcad` and `cad`, and the stub of `shop_object`.
+//! `getcad`, `cad` and `shop_object`.
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::is_demon;
 use nethacked_data::objclass_of;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, ItemClass};
@@ -210,13 +211,20 @@ impl SimulationWorld {
         Messages::shk_embellish(if artifact { 5 } else { 0 }, false, false, loc)
     }
 
-    /// C `shop_object(x, y)` (card S1): a stub. C asks `shop_keeper` and `costly_spot`,
-    /// which take the world to write (they rile a keeper), and this takes it to read;
-    /// its caller, `dochat`, is card C1's.
+    /// C `shop_object(x, y)`: the goods at `at` a #chat asks the price of, while their
+    /// shopkeeper is in his shop, not angry and able to speak; called by `dotalk` (C1).
     // C: shk.c shop_object
-    pub fn shop_object(&self, _at: Coord) -> Option<ItemId> {
-        self.entered_stub("shop_object");
-        None
+    pub fn shop_object(&mut self, at: Coord) -> Option<ItemId> {
+        let rmno = self.in_rooms(at, SHOPBASE).first().copied().unwrap_or(0);
+        let shkp = self.shop_keeper(rmno).filter(|&s| self.inhishop(s))?;
+        let otmp = self
+            .arena
+            .items_at_floor(at)
+            .into_iter()
+            .find(|&o| self.arena.items[o].class != ItemClass::Coin)?;
+        // note: otmp might have ->no_charge set, but that's ok
+        let notangry = self.arena.actors[shkp].is_peaceful;
+        (self.costly_spot(at) && notangry && !self.muteshk(shkp)).then_some(otmp)
     }
 
     /// C `getcad(shkp, dmgstr, x, y, uinshp, animal, pursue)`: the keeper's outcry at the

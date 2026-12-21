@@ -145,7 +145,6 @@ pub const M5C_STUBS: &[&str] = &[
     "shk_fixes_damage",
     "shk_names_obj",
     "shkcatch",
-    "shop_object",
     "somexy",
     "stairway_add",
     "stairway_find",
