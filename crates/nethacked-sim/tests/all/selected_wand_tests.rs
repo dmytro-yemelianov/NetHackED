@@ -1043,9 +1043,7 @@ mod p1_pre {
 /// P11a-C1-IN1 public fixtures on the legacy route (zap.c:2514-2522,
 /// 2626-2683): the signed charge gate for every valid selected or first
 /// wand, failed attempts, the zero-charge wrest and negative-charge dust
-/// through the accepted LIFE finalizer. F-PRE-09 lives in `p1_pre`; the
-/// cursed zero-charge backfire (F09/F10) in tests/b1_pre_backfire_tests.rs;
-/// the facade twins in the item-effects oracle tests. Every wrest draw is an
+/// through the accepted LIFE finalizer. The facade twins in the item-effects oracle tests. Every wrest draw is an
 /// independent `random_range(0..121)` oracle, never the production sampler.
 mod in1 {
     use super::*;

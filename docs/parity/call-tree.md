@@ -841,6 +841,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
+### Y3
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### Y4
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### Y5
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
 ### Z1
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
