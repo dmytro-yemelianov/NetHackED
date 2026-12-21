@@ -96,9 +96,9 @@ impl Messages {
         }
     }
 
-    /// C `ghitm` (dokick.c:341-342): "You have 30 zorkmids in credit."
-    pub fn gold_in_credit(credit: i64, locale: Locale) -> String {
-        let unit = crate::currency(credit, locale);
+    /// C `ghitm` (dokick.c:341-342): "You have 30 zorkmids in credit.",
+    /// `unit` the caller's `currency(credit)`.
+    pub fn gold_in_credit(credit: i64, unit: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You have {credit} {unit} in credit."),
             Locale::Uk => format!("У вас {credit} {unit} кредиту."),

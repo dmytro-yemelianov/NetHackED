@@ -78,10 +78,10 @@ impl SimulationWorld {
     // not modelled: `pickup` (1), the look at the starting square, and the
     // `encumber_msg` after it (allmain.c:75, 91): the engine's preamble
     // comes before C's welcome, whose lines would follow (M8); a restored
-    // game's `read_engr_at` (allmain.c:87, M8)
+    // game's `read_engr_at` (allmain.c:87) and `fix_shop_damage`
+    // (allmain.c:88) (M8)
     // C: allmain.c moveloop_preamble
     pub(crate) fn moveloop_preamble(&mut self) {
-        self.fix_shop_damage(&mut Vec::new());
         // svc.context.rndencode: the escape of the window port's glyphs
         // (windows.c:1432), of no use to the engine
         let _ = self.rnd(9000);

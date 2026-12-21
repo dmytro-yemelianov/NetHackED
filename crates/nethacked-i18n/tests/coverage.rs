@@ -199,7 +199,7 @@ fn command_api_texts_follow_c_and_are_translated() {
         pairs(|l| Messages::in_what_direction(l).into()),
         pairs(|l| Messages::not_implemented(l).into()),
         pairs(|l| Messages::being_worn(l).into()),
-        pairs(|l| Messages::unpaid_cost(10, l)),
+        pairs(|l| Messages::unpaid_cost(10, nethacked_i18n::currency(10, l), l)),
         pairs(|l| Messages::you_kill(true, &named("little dog", l), l)),
         pairs(|l| Messages::is_killed(false, &named("little dog", l), l)),
         pairs(|l| Messages::is_killed(true, "", l)),

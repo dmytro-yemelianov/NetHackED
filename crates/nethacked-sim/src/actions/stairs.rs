@@ -400,7 +400,7 @@ impl SimulationWorld {
                             _ => None,
                         };
                         if let Some(pushed_depth) = pushed.filter(|&p| p != self.depth) {
-                            self.goto_level(BranchId::Gehennom, pushed_depth, true, &mut events);
+                            self.goto_level_pushed(pushed_depth, &mut events);
                             events.push(GameEvent::LogMessage {
                                 text: nethacked_i18n::Messages::mysterious_force_pushes(
                                     pushed_depth,

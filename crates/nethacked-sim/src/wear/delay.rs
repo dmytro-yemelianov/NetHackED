@@ -162,7 +162,7 @@ impl SimulationWorld {
         let loc = self.locale;
         // doname (steal.c:302)
         self.observe_for_name(obj);
-        let objbuf = Messages::stolen_worn_name(&self.doname(obj), loc);
+        let objbuf = Messages::stolen_worn_name(&self.doname_drawn(obj), loc);
         let mask = self.worn.owornmask(obj);
         let weapon = mask.intersects(WornMask::W_WEAPONS);
         let accessory = mask.intersects(WornMask::W_ACCESSORY);

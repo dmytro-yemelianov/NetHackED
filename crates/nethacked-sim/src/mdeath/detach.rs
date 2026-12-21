@@ -51,7 +51,6 @@ impl SimulationWorld {
         due_to_death: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        self.shkgone(mon);
         // not modelled: m_unleash, the leash (M7)
         let lit = mptr.is_some_and(|m| mondata::emits_light(&self.ruleset.monsters[m]) > 0);
         if lit {
@@ -73,7 +72,9 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.m_id == self.attack.stealmid {
             self.thiefdead(); // mon.c:2783
         }
-        // not modelled: shkgone (M5c)
+        if self.arena.actors[mon].mon.isshk {
+            self.shkgone(mon); // mon.c:2784
+        }
         if self.arena.actors[mon].mon.wormno != 0 {
             self.wormgone(mon); // C: mon.c m_detach
         }

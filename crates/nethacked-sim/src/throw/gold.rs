@@ -216,7 +216,11 @@ impl SimulationWorld {
             };
             e.credit += value;
             let credit = e.credit;
-            say(events, &Messages::gold_in_credit(credit, self.locale));
+            let unit = self.currency(credit);
+            say(
+                events,
+                &Messages::gold_in_credit(credit, &unit, self.locale),
+            );
         } else {
             say(events, Messages::gold_thanks(GoldThanks::Scum, self.locale));
         }

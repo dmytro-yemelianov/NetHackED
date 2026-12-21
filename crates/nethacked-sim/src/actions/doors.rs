@@ -4,6 +4,7 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{Futile, Messages};
 use nethacked_types::{Coord, DoorState, Tile};
 
@@ -21,7 +22,6 @@ impl SimulationWorld {
     /// the hero is confused or stunned.
     // C: lock.c doopen_indir
     pub(crate) fn handle_open_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
-        self.add_damage(target_coord, crate::shk::SHOP_DOOR_COST);
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id) else {
             return events;
@@ -62,6 +62,12 @@ impl SimulationWorld {
                 coord: at,
                 new_state: state,
             });
+            if trapped {
+                // not modelled: b_trapped's explosion, the door gone (D_NODOOR) (M6)
+                if !self.in_rooms(at, SHOPBASE).is_empty() {
+                    self.add_damage(at, crate::shk::SHOP_DOOR_COST);
+                }
+            }
         } else {
             self.exercise(Attr::Str, true, events);
             let text = Messages::door_resists(self.locale).into();

@@ -45,9 +45,6 @@ impl SimulationWorld {
         mut objnambuf: Option<&mut String>,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
-        if let Some(obj) = self.invent().first().copied() {
-            self.subfrombill(obj, mtmp, events);
-        }
         if let Some(buf) = objnambuf.as_deref_mut() {
             buf.clear();
         }
@@ -256,7 +253,7 @@ impl SimulationWorld {
             self.arena.actors[t.mtmp].mon.mavenge = true;
         }
         if self.is_unpaid(otmp) {
-            self.off_the_bill(otmp); // subfrombill(otmp, shop_keeper(*u.ushops))
+            self.subfrombill_ushops(otmp, events);
         }
         self.freeinv(otmp);
         let nymph = self.mdat(t.mtmp).is_some_and(|d| d.glyph == 'n'); // S_NYMPH

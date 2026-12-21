@@ -542,7 +542,7 @@ impl SimulationWorld {
     /// Full C recovery restores globals, then reloads current-level locals (restore.c:811-898).
     /// Other levels are written back while recovering: their same-deadline order reverses once.
     pub(crate) fn restore_saved_object_timers(&mut self) {
-        let _ = self.check_special_room(true, self.hero_coord(), self.hero_coord());
+        let _ = self.check_special_room(false, self.hero_coord(), self.hero_coord());
         let saved = std::mem::take(&mut self.object_timers.entries);
         let mut global = Vec::new();
         let mut local = Vec::new();

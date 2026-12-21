@@ -127,7 +127,8 @@ impl SimulationWorld {
     /// where C passes `xname`, pass `&objnam::cxname`.
     // C: objnam.c singular
     pub fn singular_observe(&mut self, id: ItemId, func: NameFn<'_>) -> String {
-        objnam::singular(&self.cxname_view(id), func, self.locale)
+        let (view, locale) = (self.cxname_view(id), self.locale);
+        self.priced(view, |v| objnam::singular(v, func, locale))
     }
 
     /// C `safe_qbuf(qbuf, qprefix, qsuffix, obj, func, altfunc, lastR)`: a
@@ -147,6 +148,8 @@ impl SimulationWorld {
     ) -> String {
         let view = self.observed_view(id);
         let locale = self.locale;
-        objnam::safe_qbuf(qprefix, qsuffix, &view, func, altfunc, last_r, locale)
+        self.priced(view, |v| {
+            objnam::safe_qbuf(qprefix, qsuffix, v, func, altfunc, last_r, locale)
+        })
     }
 }
