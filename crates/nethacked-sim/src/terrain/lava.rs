@@ -232,18 +232,11 @@ impl SimulationWorld {
         false
     }
 
-    /// C `sink_into_lava()`: each turn the hero is stuck in lava.
-    // C: trap.c sink_into_lava
-    #[allow(dead_code)] // called by E1
-    pub(crate) fn sink_into_lava(&mut self, events: &mut Vec<GameEvent>) {
-        self.sink_into_lava_moved(false, events);
-    }
-
-    /// [`Self::sink_into_lava`], `umoved` being C's `u.umoved`: she tried to
-    /// pull herself out this turn.
+    /// C `sink_into_lava()`: each turn the hero is stuck in lava; `umoved`
+    /// is C's `u.umoved`: she tried to pull herself out this turn.
     // not modelled: u.uinvulnerable, the hero at prayer (M7)
     // C: trap.c sink_into_lava
-    pub(crate) fn sink_into_lava_moved(&mut self, umoved: bool, events: &mut Vec<GameEvent>) {
+    pub(crate) fn sink_into_lava(&mut self, umoved: bool, events: &mut Vec<GameEvent>) {
         if self.plight.utrap == 0 || self.plight.utraptype != UTrapType::Lava {
             return;
         }

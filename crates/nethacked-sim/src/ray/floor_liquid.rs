@@ -8,6 +8,7 @@ use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{Messages, ZapLine};
 use nethacked_types::{Coord, Tile, TrapType};
 
+use crate::attack_state::PlnMsg;
 use crate::events::GameEvent;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::object_timers::ObjectTimerKind;
@@ -84,14 +85,13 @@ impl SimulationWorld {
     }
 
     /// `zap_over_floor` of fire over water: steam, and a pool becomes a pit.
-    // not modelled: the Plane of Water, "Some water boils." (M6c);
-    // `PLNMSG_ENVELOPED_IN_GAS`, the cloud's own line, which takes the
-    // place of this one (R1)
+    // not modelled: the Plane of Water, "Some water boils." (M6c)
     // C: zap.c zap_over_floor
     fn fire_over_water(&mut self, at: Coord, kind: i32, events: &mut Vec<GameEvent>) -> i32 {
         let see_it = self.cansee(at);
         let size = self.rnd(5) as i32;
         self.create_gas_cloud(at, size, 0, events); // 1..5, no damage
+        let msggiven = self.last_msg(events) == PlnMsg::EnvelopedInGas;
         let pool = *self.level.get_tile(at) == Tile::Pool;
         if pool {
             self.level.set_tile(at, Tile::Room);
@@ -103,7 +103,7 @@ impl SimulationWorld {
             _ if !self.deaf() => Some(ZapLine::HissingGas),
             _ => (kind >= 0).then_some(ZapLine::Uneventful),
         };
-        if let Some(line) = line {
+        if let Some(line) = line.filter(|_| !msggiven) {
             self.norep(events, line.text(self.locale));
         }
         if !pool {

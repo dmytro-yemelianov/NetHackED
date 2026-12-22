@@ -93,6 +93,10 @@ pub struct MoveContext {
     /// `iflags.in_lava_effects`, while `safe_teleds` takes her out of the lava.
     #[serde(skip)]
     pub in_lava_effects: bool,
+    /// C sets `u.umoved` also for a hero who pulls at the lava that holds her
+    /// (hack.c:1629).
+    #[serde(skip)]
+    pub pulled_in_lava: bool,
 }
 
 impl MoveContext {

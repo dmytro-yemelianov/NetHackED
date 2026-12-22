@@ -169,7 +169,8 @@ impl SimulationWorld {
         if spent_time && !kicked {
             self.kickedloc = None;
         }
-        events.extend(self.process_turn_ticks(spent_time, moved));
+        let umoved = std::mem::take(&mut self.move_ctx.pulled_in_lava) || moved;
+        events.extend(self.process_turn_ticks(spent_time, umoved));
 
         if spent_time {
             self.update_memory(); // the map as the hero sees it after the monsters move

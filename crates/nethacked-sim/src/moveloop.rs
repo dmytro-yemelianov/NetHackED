@@ -174,7 +174,7 @@ impl SimulationWorld {
             self.moveloop.seer_turn = self.scheduler.turn + self.rn1(31, 15) as u64;
         }
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Lava {
-            self.sink_into_lava(events);
+            self.sink_into_lava(umoved, events);
         } else if !umoved {
             // when she escapes from lava, she can't just stay there
             self.pooleffects(false, events);

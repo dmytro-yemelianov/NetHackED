@@ -400,8 +400,19 @@ fn rays_freeze_melt_and_boil() {
             "The water freezes for a moment.",
         ),
         (ZT_FIRE, moat, Tile::Moat, "The ice crackles and melts."),
-        (ZT_FIRE, Tile::Pool, Tile::Room, "The water evaporates."),
-        (ZT_FIRE, Tile::Moat, Tile::Moat, "Some water evaporates."),
+        // the steam of zap.c:5183 reaches her: `msggiven`
+        (
+            ZT_FIRE,
+            Tile::Pool,
+            Tile::Room,
+            "You are enveloped in a cloud of steam!",
+        ),
+        (
+            ZT_FIRE,
+            Tile::Moat,
+            Tile::Moat,
+            "You are enveloped in a cloud of steam!",
+        ),
         (
             ZT_FIRE,
             fountain.clone(),
@@ -415,7 +426,8 @@ fn rays_freeze_melt_and_boil() {
         let mut events = Vec::new();
         let start = at(HERO.0 + 1, HERO.1 - 3);
         w.buzz(-30 - ray, 6, start, 0, 1, &mut events);
-        assert_eq!(lines(&events)[0], line);
+        assert!(lines(&events).iter().any(|l| l == line), "{line}");
+        assert!(!lines(&events).iter().any(|l| l.contains("evaporates")));
         assert_eq!(*w.level.get_tile(east()), after, "{line}");
         let trap = w.level.traps.get(&east()).map(|t| t.trap_type);
         assert_eq!(trap, boils.then_some(TrapType::Pit));

@@ -91,11 +91,11 @@ impl SimulationWorld {
 
     /// `trapmove` out of molten lava, which the hero leaves only for a
     /// square without any. The low byte of `utrap` counts the way out.
-    // not modelled: hliquid's hallucinated liquids (M7); u.umoved, which the
-    // engine sets only for a hero who moved (M7)
+    // not modelled: hliquid's hallucinated liquids (M7)
     // C: hack.c trapmove
     fn held_in_lava(&mut self, at: Coord, steed: Option<&str>, events: &mut Vec<GameEvent>) {
         self.still_held(HeldIn::Lava, steed, events);
+        self.move_ctx.pulled_in_lava = true;
         if self.level.get_tile(at).is_lava() {
             return;
         }
