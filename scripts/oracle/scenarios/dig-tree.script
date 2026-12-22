@@ -1,0 +1,27 @@
+; dig-tree: the hero cuts down a tree with an axe
+@turns
+@nowizard
+@want cut down the tree|fruit
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

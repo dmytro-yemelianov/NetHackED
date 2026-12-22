@@ -1,0 +1,35 @@
+; dig-flow: the hero digs through between two pits beside a moat
+@turns
+@nowizard
+@want (?i)water|flow
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key #
+ext untrap
+key s
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe
