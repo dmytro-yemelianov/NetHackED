@@ -20,7 +20,7 @@ pub(super) const BLCORNER: i8 = 5;
 /// C `BRCORNER` (rm.h:62).
 pub(super) const BRCORNER: i8 = 6;
 /// C `DBWALL` (rm.h:68).
-pub(super) const DBWALL: i8 = 12;
+pub(crate) const DBWALL: i8 = 12;
 /// C `SCORR` (rm.h:71).
 pub(super) const SCORR: i8 = 15;
 /// C `POOL` (rm.h:72).

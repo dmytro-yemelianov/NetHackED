@@ -41,6 +41,10 @@ pub struct Loader {
     pub(super) timers: bool,
     /// `level room`: the `m_id` of each room's resident, 0 for none.
     pub(super) residents: Vec<u32>,
+    /// A `level begin` has come: the next one at another depth leaves it.
+    pub(super) level_loaded: bool,
+    /// The `list` of the last `level timers` line.
+    pub(super) level_timers: Option<Value>,
 }
 
 fn role(word: &str) -> RoleId {
@@ -124,6 +128,8 @@ impl Loader {
             floor: Vec::new(),
             timers: false,
             residents: Vec::new(),
+            level_loaded: false,
+            level_timers: None,
         }
     }
 

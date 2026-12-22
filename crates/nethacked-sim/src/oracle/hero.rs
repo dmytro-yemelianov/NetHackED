@@ -190,7 +190,7 @@ const NUMS2: [(&str, Get, Set); 13] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 11] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 10] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
@@ -210,8 +210,6 @@ pub const SKIPPED_HERO_FIELDS: [&str; 11] = [
     // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
     // (P), goto_level (M6, branches)
     "uz0",
-    // u.uinwater: no state, the hero under water is M6's; create_critters makemon.c:1578
-    "uinwater",
     // u.ulycn: `Hero.lycanthropy.species` is the engine's own id, with no map to
     // C's PM_ numbers; resists_drli mondata.c:207 (M7)
     "ulycn",
@@ -221,9 +219,6 @@ pub const SKIPPED_HERO_FIELDS: [&str; 11] = [
 ];
 
 /// More of them: C's flags that are not the hero's.
-/// The keys the kit writes for M6a's terrain that the loader does not read yet
-/// (scripts/oracle-fields-allowed.txt, owner X2).
-const TERRAIN_HERO_FIELDS: [&str; 2] = ["utotype", "digging"];
 const SKIPPED_HERO_FLAGS: [&str; 3] = [
     // u.uevent.qexpelled, udemigod, invoked: the engine's QuestState and
     // RitualProgress are other shapes; mon_arrive dog.c:564 (P), M6 quest, M8
@@ -249,7 +244,6 @@ fn is_known(key: &str) -> bool {
         || SKIPPED_HERO_FLAGS.contains(&key)
         || super::shop_state::ROOM_LISTS.contains(&key)
         || super::hero_state::HELD.contains(&key)
-        || TERRAIN_HERO_FIELDS.contains(&key)
         || ["track", "pack"].contains(&key)
 }
 
@@ -271,8 +265,7 @@ impl Loader {
         }
         for key in line.fields.keys() {
             let flag = SKIPPED_HERO_FLAGS.contains(&key.as_str());
-            let terrain = TERRAIN_HERO_FIELDS.contains(&key.as_str());
-            if flag || terrain || SKIPPED_HERO_FIELDS.contains(&key.as_str()) {
+            if flag || SKIPPED_HERO_FIELDS.contains(&key.as_str()) {
                 self.skip("hero", key);
             }
         }

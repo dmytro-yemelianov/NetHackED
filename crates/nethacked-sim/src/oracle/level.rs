@@ -1,7 +1,7 @@
 //! `level` and `sq` lines: the terrain, the light grid, traps, engravings and
 //! floor objects of a level. The engine's `Tile` is coarser than C's
-//! `levl[x][y].typ`: corners, tees, trees, iron bars, fountains and the like
-//! become the nearest `Tile`, and the report says so.
+//! `levl[x][y].typ`: corners and tees become the nearest wall, and the report
+//! says so.
 
 use nethacked_arena::ItemLocation;
 use nethacked_dungeon::level::DungeonLevel;
@@ -12,8 +12,9 @@ use serde_json::Value;
 use super::loader::{int, merge, Loader};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
 use super::shop_state::doors_of;
-use super::sq_things::{engr_json, trap_json};
+use super::sq_things::{engr_json, trap_diff, trap_json};
 use super::state::{plane, write_plane, Fields, StateLine};
+use super::terrain::{level_flags, room_diff, sq_room_of, wall_bits};
 use crate::world::SimulationWorld;
 use nethacked_dungeon::level::SqRoom;
 
@@ -117,18 +118,8 @@ pub(super) fn typ_of(t: &Tile) -> (i64, i64) {
     (i64::from(t.typ()), i64::from(t.flags()))
 }
 
-/// The keys of a `sq` line that are in [`SqRoom`] (its `doormask` is `flags`, read as the `Tile`).
-const SQ_ROOM_KEYS: [&str; 2] = ["edge", "horizontal"];
-
-/// The [`SqRoom`] of a square's model.
-fn sq_room_of(model: &Fields) -> SqRoom {
-    SqRoom {
-        roomno: int(model, "roomno") as u8,
-        edge: int(model, "edge") != 0,
-        horizontal: int(model, "horizontal") != 0,
-        ..SqRoom::default()
-    }
-}
+/// The keys of a `sq` line that [`SqRoom`] is made of (`flags`: a wall's `wall_info`).
+const SQ_ROOM_KEYS: [&str; 4] = ["typ", "flags", "edge", "horizontal"];
 
 fn coord(x: i64, y: i64) -> Coord {
     Coord::new_unchecked(x as usize, y as usize)
@@ -151,13 +142,14 @@ impl Loader {
             }
             // C: mklev.c add_door; svd.doors
             Some("doors") => self.world.level.doors = doors_of(&line.words),
-            // not modelled: the regions and timers of M6a's terrain traces (M6a)
-            Some(word @ ("regions" | "timers")) => self.skip("level", word),
+            Some("regions") => self.level_regions(line),
+            Some("timers") => self.level_timers_line(line),
             other => panic!("unknown level line {other:?}"),
         }
     }
 
     fn level_begin(&mut self, line: &StateLine) {
+        self.leave_level(int(&line.fields, "depth") as usize);
         let pid = self.world.player_id;
         let mut keep = self.world.arena.items_carried_by(pid);
         let mut at = 0;
@@ -175,17 +167,7 @@ impl Loader {
         };
         level.no_teleport = flag("noteleport");
         level.shortsighted = flag("shortsighted");
-        // X3: every flag of C's levelflags that LevelFlags has a field for
-        level.flags.has_temple = flag("has_temple");
-        level.flags.has_shop = flag("has_shop");
-        level.flags.has_vault = flag("has_vault");
-        level.flags.has_zoo = flag("has_zoo");
-        level.flags.has_court = flag("has_court");
-        level.flags.has_morgue = flag("has_morgue");
-        level.flags.has_beehive = flag("has_beehive");
-        level.flags.has_barracks = flag("has_barracks");
-        level.flags.has_swamp = flag("has_swamp");
-        level.flags.has_town = flag("has_town");
+        level.flags = level_flags(line);
         self.world.level = level;
         self.world.depth = int(&line.fields, "depth") as usize;
         (self.sq, self.mons, self.rows) = Default::default();
@@ -200,11 +182,12 @@ impl Loader {
         );
         // `nroom` is the count of the `room` lines. The rest has no place in the engine:
         // ledger: save keys (M6); special: which special level (C1 C3 N1 must add it,
-        // do_name.c:988, makemon.c:168); flags: rndmongen (C1 makemon.c:1168), temperature (C1 makemon.c:1641); has_temple is
-        // the rooms; dnum, dlevel: as the hero's (M6).
+        // do_name.c:988, makemon.c:168); flags: rndmongen (C1 makemon.c:1168) and the other
+        // switches of levelflags that LevelFlags has no field for; dnum, dlevel: as the
+        // hero's (M6).
         for k in [
             "ledger",
-            "flags (but noteleport, shortsighted and the has_ flags)",
+            "flags (nommap, sokoban_rules, is_maze_lev, rndmongen, deathdrops, noautosearch, fumaroles, stormy, debug_mongen)",
             "special",
             "dnum",
             "dlevel",
@@ -231,19 +214,14 @@ impl Loader {
         let mut lossy = false;
         for x in 1..COLNO {
             let typ = get("typ", x) - 128;
-            lossy |= matches!(typ, 3..=13 | 15 | 21 | 22 | 28..=31 | 35 | 36);
+            lossy |= matches!(typ, 3..=12);
             let tile = tile_of(typ, get("flags", x), false);
             self.world.level.set_tile(coord(x as i64, y as i64), tile);
             let lit = get("bits", x) >> 1 & 1 == 1;
             self.world.level.lit.as_mut().expect("light grid")[x][y] = lit;
         }
         if lossy {
-            // no Tile for a tree, iron bars, a sink or a fountain: mfndpos mon.c:2214
-            // (W1), holds_up_web monmove.c:1235, set_mimic_sym makemon.c:2420 (C2)
-            self.skip(
-                "level",
-                "typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)",
-            );
+            self.skip("level", "typ (corners and tees: the nearest wall)");
         }
         self.rows.insert(y, planes);
         for x in 1..COLNO {
@@ -300,6 +278,7 @@ impl Loader {
             f.insert("horizontal".into(), (get("bits") & 1).into());
             f.insert("edge".into(), (get("bits") >> 3 & 1).into());
             f.insert("roomno".into(), get("roomno").into());
+            f.insert("candig".into(), (get("bits") >> 4 & 1).into());
         }
         if let Some(own) = self.sq.get(&(x, y)) {
             merge(&mut f, own);
@@ -361,7 +340,8 @@ pub fn sq_fields(w: &SimulationWorld, c: Coord) -> Fields {
     let (typ, flags) = typ_of(w.level.get_tile(c));
     let mut f = Fields::new();
     f.insert("typ".into(), typ.into());
-    f.insert("flags".into(), flags.into());
+    let wall = w.level.sq.get(&c).map_or(0, wall_bits);
+    f.insert("flags".into(), (flags | wall).into());
     f.insert("lit".into(), (w.level.lit_at(c) as i64).into());
     f.insert("trap".into(), trap_json(w, c));
     f.insert("engr".into(), engr_json(w, c));
@@ -395,24 +375,21 @@ pub fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
         }
         let (g, m) = (g.unwrap_or(&Value::Null), m.unwrap_or(&Value::Null));
         let of = |v: &Value, f: &str| v.get(f).cloned().unwrap_or(0.into());
-        match k {
-            "trap" => ["ttyp", "seen"].iter().all(|f| of(g, f) == of(m, f)),
-            _ => {
-                let held = |v: &Value| {
-                    of(v, "type")
-                        .as_i64()
-                        .map_or(1, |t| if t > 4 { 1 } else { t })
-                };
-                of(g, "text") == of(m, "text") && held(g) == held(m)
-            }
-        }
+        let held = |v: &Value| {
+            of(v, "type")
+                .as_i64()
+                .map_or(1, |t| if t == 5 { 1 } else { t })
+        };
+        of(g, "text") == of(m, "text") && held(g) == held(m)
     };
-    out.extend(
-        ["trap", "engr"]
-            .into_iter()
-            .filter(|k| !same(k))
-            .map(String::from),
-    );
+    let none = Value::Null;
+    out.extend(trap_diff(
+        got.get("trap").unwrap_or(&none),
+        model.get("trap").unwrap_or(&none),
+    ));
+    if !same("engr") {
+        out.push("engr".into());
+    }
     let list = |f: &Fields| {
         f.get("pile")
             .and_then(Value::as_array)
@@ -423,25 +400,6 @@ pub fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     out
 }
 
-/// The names of the fields of [`SqRoom`] that differ from the model.
-fn room_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
-    let (got, want) = (
-        w.level.sq.get(&c).copied().unwrap_or_default(),
-        sq_room_of(model),
-    );
-    let mut out = Vec::new();
-    for (name, same) in [
-        ("roomno", got.roomno == want.roomno),
-        ("edge", got.edge == want.edge),
-        ("horizontal", got.horizontal == want.horizontal),
-    ] {
-        if !same {
-            out.push(name.to_string());
-        }
-    }
-    out
-}
-
 /// The `level` rows and the `sq` lines of the squares with something on
 /// them, written from the world (what [`super::block_of`] puts after `level begin`).
 pub(super) fn level_lines(w: &SimulationWorld) -> Vec<String> {
@@ -449,7 +407,6 @@ pub(super) fn level_lines(w: &SimulationWorld) -> Vec<String> {
     for y in 0..ROWNO {
         let at = |x: usize| typ_of(w.level.get_tile(coord(x as i64, y as i64)));
         let typ: Vec<u32> = (0..COLNO).map(|x| (at(x).0 + 128) as u32).collect();
-        let flags: Vec<u32> = (0..COLNO).map(|x| at(x).1 as u32).collect();
         let lit = |x: usize| w.level.lit_at(coord(x as i64, y as i64));
         let room = |x: usize| {
             w.level
@@ -458,10 +415,14 @@ pub(super) fn level_lines(w: &SimulationWorld) -> Vec<String> {
                 .copied()
                 .unwrap_or_default()
         };
+        let flags: Vec<u32> = (0..COLNO)
+            .map(|x| (at(x).1 | wall_bits(&room(x))) as u32)
+            .collect();
         let bits: Vec<u32> = (0..COLNO)
             .map(|x| {
                 let r = room(x);
-                u32::from(r.horizontal) | (lit(x) as u32) << 1 | u32::from(r.edge) << 3
+                let edge = u32::from(r.edge) << 3 | u32::from(r.candig) << 4;
+                u32::from(r.horizontal) | (lit(x) as u32) << 1 | edge
             })
             .collect();
         let roomno: Vec<u32> = (0..COLNO).map(|x| u32::from(room(x).roomno)).collect();

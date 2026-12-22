@@ -1,0 +1,309 @@
+//! The terrain of M6a in the state lines: the level's flags, the walls'
+//! bits, the regions and timers, a second level, and the hero's pending
+//! level change and dig (`tests/oracle/README.md`, *Terrain*).
+
+use nethacked_dungeon::level::{LevelFlags, SqRoom};
+use nethacked_dungeon::region::{NhRect, NhRegion};
+use nethacked_types::Coord;
+use serde_json::{json, Value};
+
+use super::loader::{int, Loader};
+use super::state::{Fields, StateLine};
+use crate::carry_over::DigInfo;
+use crate::object_timers::ObjectTimerTarget;
+use crate::vault::typ::DBWALL;
+use crate::world::SimulationWorld;
+
+/// C rm.h `TREE` and `IRONBARS`, which with `IS_STWALL` (`typ <= DBWALL`) are
+/// the squares whose `flags` are `wall_info` (sp_lev.c sel_set_wall_property).
+const TREE: i64 = 13;
+const IRONBARS: i64 = 22;
+const W_NONDIGGABLE: i64 = 0x08;
+const W_NONPASSWALL: i64 = 0x10;
+
+/// The [`SqRoom`] of a square's model.
+// C: rm.h struct rm roomno, edge, horizontal, wall_info, candig
+pub(super) fn sq_room_of(model: &Fields) -> SqRoom {
+    let typ = int(model, "typ");
+    let wall = typ <= i64::from(DBWALL) || typ == TREE || typ == IRONBARS;
+    let bit = |b: i64| wall && int(model, "flags") & b != 0;
+    SqRoom {
+        roomno: int(model, "roomno") as u8,
+        edge: int(model, "edge") != 0,
+        horizontal: int(model, "horizontal") != 0,
+        nondiggable: bit(W_NONDIGGABLE),
+        nonpasswall: bit(W_NONPASSWALL),
+        candig: int(model, "candig") != 0,
+    }
+}
+
+/// The `wall_info` bits of a square, to go with its tile's `flags`.
+pub(super) fn wall_bits(r: &SqRoom) -> i64 {
+    i64::from(r.nondiggable) * W_NONDIGGABLE + i64::from(r.nonpasswall) * W_NONPASSWALL
+}
+
+/// The names of the fields of [`SqRoom`] that differ from the model. `candig`
+/// is not compared: hack.c sets it in play, and no `sq` line writes it.
+pub(super) fn room_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
+    let got = w.level.sq.get(&c).copied().unwrap_or_default();
+    let want = sq_room_of(model);
+    [
+        ("roomno", got.roomno == want.roomno),
+        ("edge", got.edge == want.edge),
+        ("horizontal", got.horizontal == want.horizontal),
+        ("nondiggable", got.nondiggable == want.nondiggable),
+        ("nonpasswall", got.nonpasswall == want.nonpasswall),
+    ]
+    .into_iter()
+    .filter(|(_, same)| !same)
+    .map(|(name, _)| name.to_string())
+    .collect()
+}
+
+/// `flags=` of `level begin`: what [`LevelFlags`] has of C's `levelflags`.
+pub(super) fn level_flags(line: &StateLine) -> LevelFlags {
+    let n = |k: &str| {
+        let flags = line.fields.get("flags").and_then(|f| f.get(k));
+        flags.and_then(Value::as_i64).unwrap_or(0)
+    };
+    let on = |k: &str| n(k) != 0;
+    LevelFlags {
+        has_shop: on("has_shop"),
+        has_vault: on("has_vault"),
+        has_zoo: on("has_zoo"),
+        has_court: on("has_court"),
+        has_morgue: on("has_morgue"),
+        has_beehive: on("has_beehive"),
+        has_barracks: on("has_barracks"),
+        has_temple: on("has_temple"),
+        has_swamp: on("has_swamp"),
+        has_town: on("has_town"),
+        hardfloor: on("hardfloor"),
+        is_cavernous_lev: on("is_cavernous_lev"),
+        arboreal: on("arboreal"),
+        graveyard: on("graveyard"),
+        temperature: n("temperature") as i8,
+        nfountains: n("nfountains") as u8,
+        nsinks: n("nsinks") as u8,
+    }
+}
+
+/// The `flags=` of the world's level.
+pub(super) fn level_flags_json(w: &SimulationWorld) -> Value {
+    let (l, f) = (&w.level, &w.level.flags);
+    let b = i64::from;
+    json!({ "noteleport": b(l.no_teleport), "shortsighted": b(l.shortsighted),
+        "has_temple": b(f.has_temple), "has_shop": b(f.has_shop), "has_vault": b(f.has_vault),
+        "has_zoo": b(f.has_zoo), "has_court": b(f.has_court), "has_morgue": b(f.has_morgue),
+        "has_beehive": b(f.has_beehive), "has_barracks": b(f.has_barracks),
+        "has_swamp": b(f.has_swamp), "has_town": b(f.has_town),
+        "hardfloor": b(f.hardfloor), "is_cavernous_lev": b(f.is_cavernous_lev),
+        "arboreal": b(f.arboreal), "graveyard": b(f.graveyard),
+        "temperature": f.temperature, "nfountains": f.nfountains, "nsinks": f.nsinks })
+}
+
+/// One region of `level regions`, by C's field names.
+fn region_of(v: &Value) -> NhRegion {
+    let n = |k: &str| v.get(k).and_then(Value::as_i64).unwrap_or(0);
+    let text = |k: &str| v.get(k).and_then(Value::as_str).map(str::to_string);
+    let rect = |r: &Value| {
+        let at = |i: usize| r.get(i).and_then(Value::as_i64).unwrap_or(0) as i16;
+        NhRect {
+            lx: at(0),
+            ly: at(1),
+            hx: at(2),
+            hy: at(3),
+        }
+    };
+    let list = |k: &str| v.get(k).and_then(Value::as_array).into_iter().flatten();
+    NhRegion {
+        bounding_box: v.get("box").map(rect).unwrap_or_default(),
+        rects: list("rects").map(rect).collect(),
+        attach_2_u: n("attach_2_u") != 0,
+        attach_2_m: n("attach_2_m") as u32,
+        enter_msg: text("enter_msg"),
+        leave_msg: text("leave_msg"),
+        ttl: n("ttl"),
+        expire_f: n("expire_f") as i16,
+        can_enter_f: n("can_enter_f") as i16,
+        enter_f: n("enter_f") as i16,
+        can_leave_f: n("can_leave_f") as i16,
+        leave_f: n("leave_f") as i16,
+        inside_f: n("inside_f") as i16,
+        player_flags: n("player_flags") as u32,
+        monsters: list("monsters")
+            .filter_map(Value::as_u64)
+            .map(|m| m as u32)
+            .collect(),
+        visible: n("visible") != 0,
+        glyph: n("glyph") as i32,
+        arg: n("arg") as i32,
+    }
+}
+
+fn region_json(r: &NhRegion) -> Value {
+    let rect = |r: &NhRect| json!([r.lx, r.ly, r.hx, r.hy]);
+    let mut v = json!({ "box": rect(&r.bounding_box),
+        "rects": r.rects.iter().map(rect).collect::<Vec<_>>(),
+        "attach_2_u": i64::from(r.attach_2_u), "attach_2_m": r.attach_2_m, "ttl": r.ttl,
+        "expire_f": r.expire_f, "can_enter_f": r.can_enter_f, "enter_f": r.enter_f,
+        "can_leave_f": r.can_leave_f, "leave_f": r.leave_f, "inside_f": r.inside_f,
+        "player_flags": r.player_flags, "visible": i64::from(r.visible), "glyph": r.glyph,
+        "arg": r.arg, "monsters": r.monsters });
+    if let Some(m) = &r.enter_msg {
+        v["enter_msg"] = json!(m);
+    }
+    if let Some(m) = &r.leave_msg {
+        v["leave_msg"] = json!(m);
+    }
+    v
+}
+
+/// C timeout.h `TIMER_OBJECT`, `ROT_CORPSE` and `REVIVE_MON`: the timers the
+/// engine holds.
+const TIMER_OBJECT: i64 = 3;
+const HELD_FUNCTIONS: [i64; 2] = [1, 2];
+
+/// `(o_id, func, when)` of an entry of `level timers` the engine can hold.
+fn held_timer(t: &Value) -> Option<(u32, i64, i64)> {
+    let n = |k: &str| t.get(k).and_then(Value::as_i64);
+    let held = n("kind") == Some(TIMER_OBJECT) && HELD_FUNCTIONS.contains(&n("func")?);
+    held.then_some((n("o_id")? as u32, n("func")?, n("when")?))
+}
+
+/// The engine's timers of the objects of the current level and the pack.
+fn timers_of(w: &SimulationWorld) -> Vec<(u32, i64, i64)> {
+    let entries = w.object_timers.entries().iter();
+    let mut out: Vec<_> = entries
+        .filter_map(|t| {
+            let ObjectTimerTarget::Active(id) = t.target else {
+                return None;
+            };
+            let o_id = w.arena.items.get(id)?.obj.o_id;
+            let func = super::attack_fields::function_of_kind(t.kind);
+            Some((o_id, func, t.due as i64))
+        })
+        .collect();
+    out.sort();
+    out
+}
+
+/// The `level regions` and `level timers` lines of the world.
+pub(super) fn list_lines(w: &SimulationWorld) -> [String; 2] {
+    let regions: Vec<Value> = w.level.regions.iter().map(region_json).collect();
+    let timers: Vec<Value> = timers_of(w)
+        .into_iter()
+        .map(|(o, f, when)| json!({"kind": TIMER_OBJECT, "func": f, "when": when, "o_id": o}))
+        .collect();
+    let line = |word: &str, list: Vec<Value>| {
+        format!(
+            "level {word} n={} list={}",
+            list.len(),
+            Value::from(list.clone())
+        )
+    };
+    [line("regions", regions), line("timers", timers)]
+}
+
+impl Loader {
+    /// `level regions`: C's `gr.regions`, whole each time.
+    pub(super) fn level_regions(&mut self, line: &StateLine) {
+        let list = line.fields.get("list").and_then(Value::as_array);
+        self.world.level.regions = list.into_iter().flatten().map(region_of).collect();
+    }
+
+    /// `level timers`: kept for [`Self::timers_diff`] (an object's own
+    /// `timers` starts its timer); what the engine cannot hold is skipped.
+    pub(super) fn level_timers_line(&mut self, line: &StateLine) {
+        let list = line.fields.get("list").cloned().unwrap_or_default();
+        for t in list.as_array().into_iter().flatten() {
+            if held_timer(t).is_none() {
+                let (kind, func) = (&t["kind"], &t["func"]);
+                self.skip("level", &format!("timers (kind {kind}, function {func})"));
+            }
+        }
+        self.level_timers = Some(list);
+    }
+
+    /// The timers of `got` against the last `level timers` line, for the
+    /// objects the lines made (a buried one is in none); empty without a line.
+    pub fn timers_diff(&self, got: &SimulationWorld) -> Vec<String> {
+        let Some(list) = &self.level_timers else {
+            return Vec::new();
+        };
+        let items = self.world.arena.items.iter();
+        let known: std::collections::HashSet<u32> = items.map(|(_, i)| i.obj.o_id).collect();
+        let mut want: Vec<_> = (list.as_array().into_iter().flatten())
+            .filter_map(held_timer)
+            .filter(|t| known.contains(&t.0))
+            .collect();
+        want.sort();
+        let have = timers_of(got);
+        if want == have {
+            return Vec::new();
+        }
+        vec![format!("timers: C {want:?}, Rust {have:?}")]
+    }
+
+    /// Before a `level begin`: a level at another depth is left behind as a
+    /// visited one (`stored_levels`), so that the engine can go back to it,
+    /// and the lines replace what was stored of the one that comes.
+    pub(super) fn leave_level(&mut self, next: usize) {
+        if std::mem::replace(&mut self.level_loaded, true) && next != self.world.depth {
+            self.end_group();
+            self.world.pack_current_level();
+            let key = (self.world.current_branch, next);
+            self.world.stored_levels.retain(|(k, _)| *k != key);
+        }
+        self.level_timers = None;
+    }
+}
+
+/// The keys of a `hero` line that are the world's `carry` and `plight`.
+pub(super) fn hero_fields_of(w: &SimulationWorld) -> Fields {
+    let d = &w.carry.digging;
+    let pos = d.pos.map_or((0, 0), |c| (c.x, c.y));
+    let b = i64::from;
+    let digging = json!({ "effort": d.effort, "level": [d.level.0, d.level.1],
+        "pos": [pos.0, pos.1], "lastdigtime": d.lastdigtime, "down": b(d.down),
+        "chew": b(d.chew), "warned": b(d.warned), "quiet": b(d.quiet) });
+    [
+        ("utotype", w.carry.goto.utotype.into()),
+        ("uinwater", b(w.plight.uinwater).into()),
+        ("digging", digging),
+    ]
+    .into_iter()
+    .map(|(k, v): (&str, Value)| (k.to_string(), v))
+    .collect()
+}
+
+/// `context.digging` (context.h `struct dig_info`); a `pos` of 0,0 is none.
+fn digging_of(v: &Value) -> DigInfo {
+    let n = |k: &str| v.get(k).and_then(Value::as_i64).unwrap_or(0);
+    let at = |k: &str, i: usize| v.get(k).and_then(|p| p.get(i)).and_then(Value::as_i64);
+    let pair = |k: &str| (at(k, 0).unwrap_or(0), at(k, 1).unwrap_or(0));
+    let ((dnum, dlevel), (x, y)) = (pair("level"), pair("pos"));
+    DigInfo {
+        effort: n("effort") as i32,
+        level: (dnum as i16, dlevel as i16),
+        pos: (x > 0).then(|| Coord::new_unchecked(x as usize, y as usize)),
+        lastdigtime: n("lastdigtime"),
+        down: n("down") != 0,
+        chew: n("chew") != 0,
+        warned: n("warned") != 0,
+        quiet: n("quiet") != 0,
+    }
+}
+
+/// Sets `utotype`, `uinwater` and `digging` from a `hero` line.
+pub(super) fn apply_hero(w: &mut SimulationWorld, f: &Fields) {
+    if let Some(v) = f.get("utotype").and_then(Value::as_i64) {
+        w.carry.goto.utotype = v as u32;
+    }
+    if let Some(v) = f.get("uinwater").and_then(Value::as_i64) {
+        w.plight.uinwater = v != 0;
+    }
+    if let Some(v) = f.get("digging") {
+        w.carry.digging = digging_of(v);
+    }
+}

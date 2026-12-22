@@ -27,6 +27,7 @@ mod shop_state;
 mod sq_things;
 mod state;
 mod tables;
+mod terrain;
 mod turns;
 
 pub use adapters::stub_call;
