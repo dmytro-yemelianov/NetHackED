@@ -12,7 +12,8 @@ fs.mkdirSync(path.join(dir, 'pkg'));
 fs.writeFileSync(
   path.join(dir, 'pkg', 'nethacked_wasm.js'),
   "export default async () => {}; export const uiStringsJson = () => JSON.stringify({ role: {}, race: {} });" +
-    "export const commandForKey = () => 'null';",
+    "export const commandForKey = () => 'null';" +
+    "export class WasmMenu { view() { return JSON.stringify({ rows: [], label: null, count: 0 }); } };",
 );
 const base = pathToFileURL(dir).href + '/';
 globalThis.document = {
@@ -66,9 +67,11 @@ test('the item count is capped at LARGEST_INT and echoed as Count: N', () => {
   assert.deepEqual(s.sent.at(-1), [{ ItemCount: ['b', 32767] }]);
 });
 
-test('the getpos cursor starts on a hidden hero at the engine position', () => {
-  state.session = session();
-  cursorStart();
+test('the getpos cursor starts where the engine says for the prompt', () => {
+  state.session = session({ cursorStartJson: (id) => JSON.stringify(id === 'getpos:travel' ? { x: 40, y: 3 } : { x: 12, y: 7 }) });
+  cursorStart('getpos:travel');
+  assert.deepEqual(state.cursor, { x: 40, y: 3 });
+  cursorStart('getpos:call');
   assert.deepEqual(state.cursor, { x: 12, y: 7 });
 });
 
@@ -100,6 +103,7 @@ const QUESTIONS = {
 function questionSession(prompt) {
   return session({
     pending: true,
+    moreLabel: () => '--More--',
     pendingQuestionJson() {
       const kind = typeof prompt.kind === 'string' ? prompt.kind : Object.keys(prompt.kind)[0];
       return JSON.stringify(this.pending ? { text: prompt.text, kind } : null);
@@ -153,13 +157,14 @@ test('a restored game with a pending question asks it at once', () => {
   assert.equal(s.sent.at(-1).cmd, 'answer');
 });
 
-test('a line unread when a text question is asked waits behind --More--', () => {
-  Object.assign(state, { mode: 'play', messages: [], message: 'The guard enters!' });
-  state.session = questionSession(QUESTIONS.text);
-  state.session.moreLabel = () => '--More--';
-  askPending();
-  assert.deepEqual(state.messages, ['The guard enters! --More--']);
-  assert.equal(state.pending.kind, 'Text');
+test('a line unread when a question is asked waits behind --More--, of every kind', () => {
+  const menu = { text: 'Pay for which?', kind: { Menu: { mode: 'Any', items: [] } } };
+  for (const prompt of [QUESTIONS.text, QUESTIONS.yesno, menu]) {
+    Object.assign(state, { mode: 'play', messages: ['first --More--'], message: 'The guard enters!' });
+    state.session = questionSession(prompt);
+    askPending();
+    assert.deepEqual(state.messages, ['first --More--', 'The guard enters! --More--']);
+  }
 });
 
 test('a yes/no with no choices is answered by any key, its case kept, and draws no []', () => {

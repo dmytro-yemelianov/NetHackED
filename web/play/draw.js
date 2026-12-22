@@ -78,7 +78,8 @@ export function draw() {
     loadScreen();
     for (const row of state.screen) lines.push(pad(row.map((c) => c[0]).join('')));
     lines.push(...statusLines().map(pad));
-    const win = state.overlay || menuLines();
+    // a window waits for the --More-- of the lines before it (C tty_display_nhwindow)
+    const win = state.messages.length ? null : state.overlay || menuLines();
     if (win) {
       // Right-aligned overlay window, like NetHack's menus.
       // A window that reaches the status lines takes the whole screen (C clears it).
@@ -93,7 +94,7 @@ export function draw() {
     }
   }
   while (lines.length < ROWS) lines.push(pad(''));
-  const mapShown = state.mode !== 'pick' && !state.overlay && !menuLines();
+  const mapShown = state.mode !== 'pick' && (state.messages.length > 0 || (!state.overlay && !menuLines()));
   if (pixel) drawPixel(lines.slice(0, ROWS), mapShown);
   term.innerHTML = lines
     .slice(0, ROWS)

@@ -21,7 +21,6 @@ use nethacked_agent::{
     Command, Prompt, PromptKind, Reply,
 };
 use nethacked_i18n::{t, Locale, Messages};
-use nethacked_sim::Coord;
 use std::io::{self, Stdout};
 use std::path::PathBuf;
 
@@ -265,7 +264,7 @@ pub(crate) fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io:
             let line = read_line(stdout, app, &prompt.text)?;
             Ok(line.map_or(Answer::Cancel, Answer::Text))
         }
-        PromptKind::Position => ask_position(stdout, app, &prompt.text),
+        PromptKind::Position => ask_position(stdout, app, prompt),
         PromptKind::Page { lines } => {
             // A page may carry its title as the prompt text (`#enhance`).
             let mut all = Vec::new();
@@ -341,16 +340,11 @@ fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer
     }
 }
 
-/// C `getpos`: a cursor on the map, starting on the hero.
-fn ask_position(stdout: &mut Stdout, app: &App, text: &str) -> io::Result<Answer> {
-    let world = app.session.world();
-    let mut cursor = world
-        .arena
-        .actors
-        .get(world.player_id)
-        .map_or(Coord::new_unchecked(0, 0), |p| p.coord);
+/// C `getpos`: a cursor on the map, starting where the engine says.
+fn ask_position(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
+    let mut cursor = app.session.cursor_start(&prompt.id);
     loop {
-        render(stdout, &app.session, text, app.seed, Some(cursor))?;
+        render(stdout, &app.session, &prompt.text, app.seed, Some(cursor))?;
         match position_step(cursor, read_key(stdout)?) {
             PosStep::Moved(to) => cursor = to,
             PosStep::Picked(at) => return Ok(Answer::Position(at)),

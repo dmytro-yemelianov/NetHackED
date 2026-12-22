@@ -79,6 +79,12 @@ impl AgentSession {
         self.dev = dev;
     }
 
+    /// A new game for a running client keeps its dev mode.
+    pub(crate) fn with_dev(mut self, dev: bool) -> Self {
+        self.dev = dev;
+        self
+    }
+
     /// Whether dev mode is on.
     pub fn dev(&self) -> bool {
         self.dev

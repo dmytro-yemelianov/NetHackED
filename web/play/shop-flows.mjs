@@ -9,12 +9,11 @@ const shop = (unpaid) => ({ room: { shop: { type: 'general store', ...(unpaid ? 
 const words = new Proxy({}, { get: (_, k) => k });
 
 export function runShopFlows(t, lang) {
-  const { state, hero, keys, id, menuHeadings, menuLines, runNamed, tapMap, setLine } = t;
+  const { state, hero, keys, id, menuHeadings, menuLines, runNamed, tapMap, setLine, through } = t;
   const tag = (s) => `${lang}: ${s}`;
   const coord = () => JSON.parse(state.session.get_observation_json()).player_coord;
   const gold = () => JSON.parse(state.session.get_observation_json()).player_gold;
   const bar = () => barFor(state, words);
-  const through = () => { while (state.messages.length) keys(' '); };
 
   test(tag('p pays the bill from its menu'), () => {
     hero(shop('food ration'));
@@ -42,6 +41,13 @@ export function runShopFlows(t, lang) {
     hero(shop());
     keys('d', 'a');
     assert.equal(id(), 'question:answer');
+    // the drop's line is read before the offer is answered (C tty_yn_function)
+    const more = ` ${state.session.moreLabel()}`;
+    const log = JSON.parse(state.session.messages_json());
+    const unread = state.messages.map((l) => l.replace(more, '')).join('  ');
+    assert.ok(state.messages.length && state.messages.every((l) => l.endsWith(more)), unread);
+    assert.ok(log.some((l) => unread.includes(l)) && !state.message.includes(unread), unread);
+    through();
     assert.deepEqual(bar().keys.map((b) => b.key), ['y', 'n', 'q', 'Escape']);
     keys('y');
     through();
