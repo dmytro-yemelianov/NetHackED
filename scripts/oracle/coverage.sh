@@ -1,6 +1,6 @@
 #!/bin/sh
-# Which lines of the C functions of M6a's cards do the oracle scenarios reach?
-# usage: scripts/oracle/coverage.sh [scenario...]   (default: M6a's scenarios, the families of card O1)
+# Which lines of the C functions of M6b's cards do the oracle scenarios reach?
+# usage: scripts/oracle/coverage.sh [scenario...]   (default: M6b's scenarios, the families of card O1)
 #
 # A local tool, not a CI step. It builds a second copy of the kit with clang's coverage flags
 # in $NETHACKED_ORACLE/cov (default ~/.cache/nethacked-oracle/cov), runs the scenarios there
@@ -22,7 +22,7 @@ if [ $# -gt 0 ]; then
     scen="$*"
 else
     scen=$(cd "$KIT/scenarios" && /bin/ls | sed -n 's/\.script$//p' |
-        grep -E '^(trap-|water-|lava-|ice-|dig-|tele-|gas-|lock-|force-|untrap-|box-|fountain-|sink-|throne-|grave-|buried-|bars-|fall-|scatter-|sit-|push-|sokoban-|mktrap-|level-traps|ftn-|snk-|thr-|unt-|float-|rb-|lvl-)')
+        grep -E '^(dungeon$|splev-|rogue|maze-|level-real-|themed-|zoo-|overview-|annotate-)')
 fi
 
 rm -rf "$COV/prof" "$COV/out"

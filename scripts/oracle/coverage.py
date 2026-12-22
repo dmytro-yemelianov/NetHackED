@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Which lines of the C functions of M6a's cards do the oracle scenarios reach?
+"""Which lines of the C functions of M6b's cards do the oracle scenarios reach?
 
 usage: coverage.py <lcov> <out.tsv>   (coverage.sh makes the lcov file)
 
 The lcov file is of the patched copy of the C tree; its lines are mapped to the real tree
 (the tree of scripts/nhversion.py) by a diff of each file against the patched one, and the functions come from
-the **Ports** lines of the terrain plan (M6a), as scripts/plan/engine_map.py reads them, with their
+the **Ports** lines of the levels plan (M6b), as scripts/plan/engine_map.py reads them, with their
 line ranges from data/<version>/logic-index.json.
 """
 import difflib
@@ -21,10 +21,10 @@ sys.path.insert(0, str(ROOT / "scripts" / "extract"))
 import engine_map  # noqa: E402
 import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 
-# the terrain plan (M6a): each card's functions, by card id. M5 used the same ids, so each row
-# names the milestone beside the card.
-MILESTONE = "M6a"
-PLANS = [ROOT / "docs/superpowers/plans/2026-12-22-m6a-terrain.md"]
+# the levels plan (M6b): each card's functions, by card id. Earlier milestones used the same ids, so
+# each row names the milestone beside the card.
+MILESTONE = "M6b"
+PLANS = [ROOT / "docs/superpowers/plans/2026-12-23-m6b-levels.md"]
 INDEX = nhv.data_dir(ROOT) / "logic-index.json"
 REAL = nhv.tree(ROOT)
 

@@ -1,0 +1,26 @@
+; overview-walk: #overview after a walk through three levels: a fountain, a temple and a shop on the first
+@timeout 60
+@want A general store
+@reseed
+setup
+mapseen
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+key ^V
+line 2
+log on
+log off
+key ^V
+line 3
+log on
+key #
+ext overview
+log off
+probe

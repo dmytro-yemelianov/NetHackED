@@ -353,3 +353,12 @@ oracle_mklv(const char *args)
     mklev();
     return 1;
 }
+
+/* `mapseen`: a staging file's des.reset_level runs makemap_prepost, which
+   drops the level's #overview record (cmd.c rm_mapseen), and no mklev makes a
+   new one. This is mklev's init_mapseen (mklev.c:1582) for the staged level. */
+void
+oracle_mapseen(void)
+{
+    init_mapseen(&u.uz);
+}

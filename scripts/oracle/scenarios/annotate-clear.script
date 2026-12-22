@@ -1,0 +1,30 @@
+; annotate-clear: #annotate takes a name away with a blank line
+@timeout 60
+@want to be forgotten
+@reseed
+setup
+mapseen
+probe
+log on
+key #
+ext annotate
+line to be forgotten
+key #
+ext overview
+key #
+ext annotate
+line \s
+key #
+ext overview
+log off
+key ^V
+line 2
+log on
+log off
+key ^V
+line 3
+log on
+key #
+ext overview
+log off
+probe
