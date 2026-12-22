@@ -191,6 +191,21 @@ Two switches and three script commands, all **named deviations from C** where th
   C makes no level in the recorded part; `tele-level-random`, `push-level-teleport`, `throne-kick` and
   `throne-sit-*` can change level by C's own draw, and then C makes it.
 
+## Levels of the dungeon (O1, M6b)
+
+`@nodebug` sets the kit switch `NH_ORACLE_NODEBUG`: `flags.debug` is 0 around `init_dungeons`
+and `mklev`, `makemaz` still reads `SPLEVTYPE` and `nh.debug_themerm` still reads `THEMERM` and
+`THEMERMFILL` (`@splevtype`, `@themerm`, `@themermfill` set them). `@levels` writes the trace to
+`tests/oracle/traces/levels/`. The C side is `orclevel.h`; `levels.py` holds the rest of the
+recorder's part, and `gen_levels.py` wrote the scenarios `splev-*`, `rogue-*`, `maze-*`,
+`level-real-*`, `themed-*` and `zoo-*`.
+
+The script item `mklv NAME [N]` makes a level as `#wizmakemap` does (`makemap_prepost`, then
+`mklev`), at its own place: `NAME` is a special level's proto (the level `N` below it, 0 by
+default: `mklv medusa 1`) or a dungeon's name with `_` for spaces and its level (`mklv
+The_Gnomish_Mines 1`; `-1` the last). The hero stands off the map. A place the game does not have
+(no Big Room) is an error, which `@reseed` turns into the next seed.
+
 ## Adding a scenario
 
 A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
@@ -236,6 +251,7 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@log start` | log from process start: the driver turns logging on before the first draw (`NH_RNGLOG_ON`), the `step` marks and the whole of `newgame()` are in the trace, and the first `probe` is the header's |
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
 | `@nowizard` | no debug mode in the recorded part (*Terrain scenes*) |
+| `@levels`, `@nodebug`, `@splevtype X`, `@themerm X`, `@themermfill X` | *Levels of the dungeon* above |
 | `@keep STEP ...` | keep the draws of these steps of `newgame()` too (`mklev`; `newgame_end` holds every draw after it, so a level made by `^V`) (`level-traps-*`) |
 | `@plainlevel [topologize\|fill]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, `topologize` or `fill` |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |

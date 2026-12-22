@@ -12,7 +12,7 @@
  
 --- a/include/rnglog.h
 +++ b/include/rnglog.h
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,35 @@
 +/* oracle kit (scripts/oracle): log every core RNG call with its call site */
 +#ifndef RNGLOG_H
 +#define RNGLOG_H
@@ -27,6 +27,14 @@
 +extern void oracle_mklev_begin(void);
 +extern void oracle_mklev_end(void);
 +extern void oracle_room_made(void);
++/* O1 (M6b): levels and the dungeon (orclevel.h) */
++extern int oracle_lvl(void);
++extern void oracle_dgn_begin(void);
++extern void oracle_dgn_end(void);
++extern void oracle_mklev_seeded(void);
++extern void oracle_mklev_done(void);
++extern void oracle_load_enter(const char *);
++extern void oracle_load_leave(const char *);
 +extern int rnglog_rn2(int, const char *, const char *, int);
 +extern int rnglog_rnl(int, const char *, const char *, int);
 +extern int rnglog_rnd(int, const char *, const char *, int);
@@ -66,7 +74,7 @@
  void
  newgame(void)
  {
-@@ -780,17 +790,22 @@
+@@ -780,17 +790,28 @@
      for (i = LOW_PM; i < NUMMONS; i++)
          svm.mvitals[i].mvflags = mons[i].geno & G_NOCORPSE;
  
@@ -79,9 +87,15 @@
                            * and init_artifacts() */
  
 +    NEWGAME_STEP("init_dungeons");
++#ifdef RNGLOG
++    oracle_dgn_begin(); /* oracle kit (M6b): no debug mode, the draws kept */
++#endif
      init_dungeons();  /* must be before u_init() to avoid rndmonst()
                         * creating odd monsters for any tins and eggs
                         * in hero's initial inventory */
++#ifdef RNGLOG
++    oracle_dgn_end();
++#endif
 +    NEWGAME_STEP("init_artifacts");
      init_artifacts(); /* before u_init() in case $WIZKIT specifies
                         * any artifacts */
@@ -89,7 +103,7 @@
      u_init_misc();
  
      l_nhcore_init();  /* create a Lua state that lasts until end of game */
-@@ -804,6 +819,7 @@
+@@ -804,6 +825,7 @@
  #endif
      /* quest_init();  --  Now part of role_init() */
  
@@ -97,7 +111,7 @@
      mklev();
      u_on_upstairs();
      vision_reset();          /* set up internals for level (after mklev) */
-@@ -811,8 +827,10 @@
+@@ -811,8 +833,10 @@
  
      if (MON_AT(u.ux, u.uy))
          mnexto(m_at(u.ux, u.uy), RLOC_NOMSG);
@@ -108,7 +122,7 @@
      u_init_inventory_attrs();
      docrt();
      flush_screen(1);
-@@ -821,7 +839,10 @@
+@@ -821,7 +845,10 @@
          u_init_inventory_attrs();
          bot();
      }
@@ -430,7 +444,16 @@
              }
          }
      }
-@@ -1584,7 +1587,13 @@
+@@ -1578,15 +1581,27 @@
+ {
+     reseed_random(rn2);
+     reseed_random(rn2_on_display_rng);
++#ifdef RNGLOG
++    oracle_mklev_seeded(); /* oracle kit (M6b): the draws count from here */
++#endif
+ 
+     init_mapseen(&u.uz);
+     if (getbones())
          return;
  
      gi.in_mklev = TRUE;
@@ -443,7 +466,49 @@
 +#endif
  
      level_finalize_topology();
++#ifdef RNGLOG
++    oracle_mklev_done(); /* oracle kit (M6b): the level's end state */
++#endif
  
+     reseed_random(rn2);
+     reseed_random(rn2_on_display_rng);
+--- a/src/mkmaze.c
++++ b/src/mkmaze.c
+@@ -1157,7 +1157,13 @@
+         Strcpy(protofile, "");
+ 
+     /* SPLEVTYPE format is "level-choice,level-choice"... */
+-    if (wizard && *protofile && sp && sp->rndlevs) {
++    if (
++#ifdef RNGLOG
++        (wizard || oracle_lvl()) /* oracle kit (M6b) */
++#else
++        wizard
++#endif
++        && *protofile && sp && sp->rndlevs) {
+         char *ep = getenv("SPLEVTYPE"); /* not nh_getenv */
+ 
+         if (ep) {
+@@ -1194,6 +1200,9 @@
+         impossible("Couldn't load \"%s\" - making a maze.", protofile);
+     }
+ 
++#ifdef RNGLOG
++    oracle_load_enter("-"); /* oracle kit (M6b): a maze without a file */
++#endif
+     svl.level.flags.is_maze_lev = 1;
+     svl.level.flags.corrmaze = !rn2(3);
+ 
+@@ -1220,6 +1229,9 @@
+     place_branch(Is_branchlev(&u.uz), 0, 0);
+ 
+     populate_maze();
++#ifdef RNGLOG
++    oracle_load_leave("-");
++#endif
+ }
+ 
+ #ifdef MICRO
 --- a/src/mon.c
 +++ b/src/mon.c
 @@ -1844,7 +1844,7 @@
@@ -618,7 +683,19 @@
      char nambuf[BUFSZ];
 --- a/src/nhlua.c
 +++ b/src/nhlua.c
-@@ -1230,6 +1230,11 @@
+@@ -997,7 +997,11 @@
+         char *dbg_themerm = (char *) 0;
+         boolean is_fill = lua_toboolean(L, 1);
+         lua_pop(L, 1);
++#ifdef RNGLOG
++        if (wizard || oracle_lvl()) /* oracle kit (M6b) */
++#else
+         if (wizard)
++#endif
+             dbg_themerm = getenv(is_fill ? "THEMERMFILL" : "THEMERM");
+         if (!dbg_themerm || !*dbg_themerm) {
+             lua_pushnil(L);
+@@ -1230,6 +1234,11 @@
          return 0;
      }
  
@@ -630,7 +707,7 @@
      lua_getglobal(gl.luacore, "nh_lua_variables");
      if (!lua_istable(gl.luacore, -1)) {
          impossible("nh_lua_variables is not a lua table");
-@@ -2030,6 +2035,27 @@
+@@ -2030,6 +2039,27 @@
  staticfn int
  nhl_meta_u_newindex(lua_State *L)
  {
@@ -658,7 +735,7 @@
      nhl_error(L, "Cannot set u table values");
      /*NOTREACHED*/
      return 0;
-@@ -2042,6 +2068,11 @@
+@@ -2042,6 +2072,11 @@
  {
      while (gi.invent)
          useupall(gi.invent);
@@ -680,7 +757,30 @@
  #include "hack.h"
  
  #ifdef USE_ISAAC64
-@@ -57,10 +58,17 @@
+@@ -22,6 +23,11 @@
+ };
+ 
+ enum { CORE = 0, DISP = 1 };
++#ifdef RNGLOG
++/* O1 (M6b): raw CORE draws since mklev's reseed, and the last CORE seed */
++long oracle_draws;
++unsigned long oracle_last_seed;
++#endif
+ 
+ static struct rnglist_t rnglist[] = {
+     { rn2, FALSE, { 0 } },                      /* CORE */
+@@ -49,6 +55,10 @@
+     if (rngindx < 0)
+         panic("Bad rng function passed to init_isaac64().");
+ 
++#ifdef RNGLOG
++    if (rngindx == CORE)
++        oracle_last_seed = seed;
++#endif
+     for (i = 0; i < sizeof seed; i++) {
+         new_rng_state[i] = (unsigned char) (seed & 0xFF);
+         seed >>= 8;
+@@ -57,10 +67,17 @@
                   (int) sizeof seed);
  }
  
@@ -699,7 +799,7 @@
  }
  
  /* 0 <= rn2(x) < x, but on a different sequence from the "main" rn2;
-@@ -310,3 +318,116 @@
+@@ -310,3 +327,119 @@
  }
  
  /*rnd.c*/
@@ -715,6 +815,7 @@
 +extern void oracle_step(const char *);
 +extern void oracle_turn(void);
 +extern void oracle_track(int *, int *, coord **);
++extern void oracle_dgn_note(const char *, int);
 +static FILE *rnglog_fp;
 +static int rnglog_depth;
 +static long rnglog_seq;
@@ -753,6 +854,7 @@
 +{
 +    size_t n = strlen(rnglog_buf);
 +
++    oracle_draws++;
 +    if (!rnglog_enabled)
 +        return;
 +    if (rnglog_depth == 0) {
@@ -770,6 +872,7 @@
 +{
 +    const char *b = strrchr(file, '/');
 +
++    oracle_dgn_note(call, r);
 +    if (rnglog_enabled)
 +        fprintf(rnglog_out(), "rng %ld %s=%d @%s %s:%d raw=[%s]\n",
 +                ++rnglog_seq, call, r, fn, b ? b + 1 : file, line,
@@ -816,6 +919,28 @@
 +/* oracle kit, O5: the state lines (scripts/oracle/oraclestate.h) */
 +#include "oraclestate.h"
 +#endif /* RNGLOG */
+--- a/src/sp_lev.c
++++ b/src/sp_lev.c
+@@ -6456,6 +6456,9 @@
+     boolean result = FALSE;
+     nhl_sandbox_info sbi = {NHL_SB_SAFE, 1*1024*1024, 0, 1*1024*1024};
+ 
++#ifdef RNGLOG
++    oracle_load_enter(name); /* oracle kit (M6b): the first mark */
++#endif
+     create_des_coder();
+ 
+     if (!load_lua(name, &sbi))
+@@ -6493,6 +6496,9 @@
+     if (gc.coder->premapped)
+         premap_detect();
+ 
++#ifdef RNGLOG
++    oracle_load_leave(name); /* oracle kit (M6b): the second mark */
++#endif
+     result = TRUE;
+  give_up:
+     Free(gc.coder);
 --- a/src/steal.c
 +++ b/src/steal.c
 @@ -340,7 +340,7 @@

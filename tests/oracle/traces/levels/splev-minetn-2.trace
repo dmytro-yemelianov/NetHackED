@@ -1,0 +1,1823 @@
+# scenario: splev-minetn-2
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 12
+# Co: 18
+# In: 8
+# Wi: 8
+# Ch: 9
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: none
+# debug_flags: mongen=on hunger=on
+# seed: 3871235727
+# now: 1797163200
+level dgn draws rn2(3)=2 rn2(2)=1 rn2(100)=3 rn2(5)=1 rn2(100)=62 rn2(100)=97 rn2(100)=21 rn2(100)=90 rn2(100)=83 rn2(4)=0 rn2(5)=4 rn2(3)=1 rn2(4)=0 rn2(1)=0 rn2(100)=29 rn2(5)=2 rn2(1)=0 rn2(100)=60 rn2(100)=69 rn2(100)=98 rn2(100)=73 rn2(100)=13 rn2(100)=92 rn2(100)=78 rn2(100)=73 rn2(100)=83 rn2(100)=36 rn2(100)=92 rn2(1)=0 rn2(1)=0 rn2(4)=1 rn2(4)=0 rn2(4)=0 rn2(6)=1 rn2(1)=0 rn2(1)=0 rn2(3)=1 rn2(4)=0 rn2(3)=1 rn2(100)=22 rn2(2)=0 rn2(3)=1 rn2(100)=7 rn2(100)=71 rn2(2)=0 rn2(1)=0 rn2(100)=90 rn2(2)=0 rn2(2)=0 rn2(100)=16 rn2(100)=39 rn2(100)=18 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=72 rn2(1)=0 rn2(100)=39 rn2(100)=88 rn2(100)=53 rn2(100)=77 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=24 rn2(4)=3 rn2(100)=73 rn2(1)=0 rn2(100)=18 rn2(5)=2 rn2(100)=57 rn2(100)=83 rn2(100)=37 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=82 rn2(1)=0 rn2(100)=16 rn2(100)=81 rn2(100)=0 rn2(100)=91 rn2(100)=27 rn2(100)=46 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=44 rn2(100)=52 rn2(100)=11 rn2(1)=0 rn2(1)=0 rn2(7)=5 rn2(7)=2 rn2(7)=0 rn2(7)=0 rn2(7)=4
+level dgn begin n=9 tune=FCAAE
+level dgn dungeon 0 name="The Dungeons of Doom" proto="" fill="" themes="themerms.lua" flags=0 entry=1 num=26 ledger=0 depth=1
+level dgn dungeon 1 name="Gehennom" proto="" fill="hellfill" themes="" flags=6 entry=1 num=22 ledger=26 depth=27
+level dgn dungeon 2 name="The Gnomish Mines" proto="" fill="minefill" themes="" flags=4 entry=1 num=8 ledger=48 depth=5
+level dgn dungeon 3 name="The Quest" proto="" fill="" themes="" flags=0 entry=1 num=5 ledger=56 depth=16
+level dgn dungeon 4 name="Sokoban" proto="" fill="" themes="" flags=4 entry=4 num=4 ledger=61 depth=6
+level dgn dungeon 5 name="Fort Ludios" proto="" fill="" themes="" flags=4 entry=1 num=1 ledger=65 depth=18
+level dgn dungeon 6 name="Vlad's Tower" proto="tower" fill="" themes="" flags=4 entry=3 num=3 ledger=66 depth=35
+level dgn dungeon 7 name="The Elemental Planes" proto="" fill="" themes="" flags=4 entry=5 num=6 ledger=69 depth=-5
+level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 entry=1 num=2 ledger=75 depth=1
+level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,4,2,1,0],[3,0,0,10,4,4,1],[2,3,0,16,3,1,0],[0,1,0,26,1,1,0],[5,0,1,12,6,3,1],[4,3,9,18,5,1,0]]
+level dgn levels list=[["oracle",0,9,0,32],["bigrm",0,11,13,0],["rogue",0,15,0,8],["medusa",0,22,4,16],["castle",0,26,0,0],["valley",1,1,0,0],["asmodeus",1,2,0,0],["juiblex",1,5,0,0],["baalz",1,6,0,0],["orcus",1,11,0,0],["wizard1",1,12,0,0],["wizard2",1,13,0,0],["wizard3",1,14,0,0],["fakewiz1",1,17,0,0],["fakewiz2",1,19,0,0],["sanctum",1,22,0,0],["minetn",2,3,7,1],["minend",2,8,3,0],["Val-strt",3,1,0,0],["Val-loca",3,3,0,0],["Val-goal",3,5,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
+cmd mklv minetn
+rng rn2(3)=2 @getbones bones.c:645
+rng rnd(7)=5 @makemaz mkmaze.c:1136
+level mark enter file=minetn-2.lua draws=2 core=0xf9764190a6e0b8c9 seed=7435824686474013069 themes=0
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(100)=49 @build_room sp_lev.c:2811
+rng rn2(100)=83 @nhl_random nhlua.c:948
+rng rn2(100)=42 @nhl_random nhlua.c:948
+rng rn2(100)=29 @build_room sp_lev.c:2811
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(2)=1 @create_door sp_lev.c:1768
+rng rn2(100)=57 @nhl_random nhlua.c:948
+rng rn2(100)=84 @build_room sp_lev.c:2811
+rng rnd(8)=4 @litstate_rnd mkmap.c:446
+rng rn2(77)=73 @litstate_rnd mkmap.c:446
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(2)=0 @create_door sp_lev.c:1786
+rng rn2(100)=83 @nhl_random nhlua.c:948
+rng rn2(100)=19 @nhl_random nhlua.c:948
+rng rn2(100)=55 @build_room sp_lev.c:2811
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(2)=0 @create_door sp_lev.c:1768
+rng rn2(100)=23 @nhl_random nhlua.c:948
+rng rn2(100)=41 @build_room sp_lev.c:2811
+rng rnd(8)=8 @litstate_rnd mkmap.c:446
+rng rn2(77)=55 @litstate_rnd mkmap.c:446
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(2)=0 @create_door sp_lev.c:1768
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(2)=1 @somex mkroom.c:668
+rng rn2(2)=1 @somey mkroom.c:674
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(1,8)=3 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rnd(14)=6 @m_initweap makemon.c:533
+rng rn2(75)=18 @m_initweap makemon.c:570
+rng rn2(20)=1 @m_initinv makemon.c:810
+rng rn2(50)=3 @m_initinv makemon.c:826
+rng rn2(100)=84 @m_initinv makemon.c:828
+rng rn2(100)=84 @makemon makemon.c:1447
+rng rn2(100)=12 @nhl_random nhlua.c:948
+rng rn2(100)=42 @build_room sp_lev.c:2811
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(2)=1 @create_door sp_lev.c:1786
+rng rn2(100)=82 @nhl_random nhlua.c:948
+rng rn2(100)=70 @nhl_random nhlua.c:948
+rng rn2(100)=64 @build_room sp_lev.c:2811
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(2)=0 @create_door sp_lev.c:1768
+rng rn2(100)=62 @nhl_random nhlua.c:948
+rng rn2(100)=92 @build_room sp_lev.c:2811
+rng rnd(8)=8 @litstate_rnd mkmap.c:446
+rng rn2(77)=68 @litstate_rnd mkmap.c:446
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(2)=0 @create_door sp_lev.c:1759
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(2)=0 @somex mkroom.c:668
+rng rn2(2)=1 @somey mkroom.c:674
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(1,8)=6 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rnd(14)=14 @m_initweap makemon.c:533
+rng rn2(75)=64 @m_initweap makemon.c:570
+rng rn2(20)=9 @m_initinv makemon.c:810
+rng rn2(50)=9 @m_initinv makemon.c:826
+rng rn2(100)=83 @m_initinv makemon.c:828
+rng rn2(100)=26 @makemon makemon.c:1447
+rng rn2(100)=26 @build_room sp_lev.c:2811
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(3)=0 @create_door sp_lev.c:1777
+rng rn2(100)=84 @build_room sp_lev.c:2811
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(3)=1 @create_door sp_lev.c:1786
+rng rn2(100)=95 @build_room sp_lev.c:2811
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(3)=1 @create_door sp_lev.c:1759
+rng rn2(100)=85 @build_room sp_lev.c:2811
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(3)=2 @create_door sp_lev.c:1786
+rng rn2(100)=13 @nhl_random nhlua.c:948
+rng rn2(100)=20 @build_room sp_lev.c:2811
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(3)=1 @create_door sp_lev.c:1759
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(3)=0 @somex mkroom.c:668
+rng rn2(3)=2 @somey mkroom.c:674
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(1,8)=7 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rnd(14)=13 @m_initweap makemon.c:533
+rng rn2(75)=58 @m_initweap makemon.c:570
+rng rn2(20)=9 @m_initinv makemon.c:810
+rng rn2(50)=26 @m_initinv makemon.c:826
+rng rn2(100)=58 @m_initinv makemon.c:828
+rng rn2(100)=60 @makemon makemon.c:1447
+rng rn2(100)=35 @build_room sp_lev.c:2811
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=1 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1754
+rng rn2(4)=0 @create_door sp_lev.c:1759
+rng rn2(8)=4 @priestini priest.c:229
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(11,8)=52 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(3)=3 @m_initweap makemon.c:266
+rng rn2(2)=1 @m_initweap makemon.c:267
+rng rn2(75)=23 @m_initweap makemon.c:570
+rng rn2(7)=1 @m_initinv makemon.c:723
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=53 @mkobj_erosions mkobj.c:202
+rng rn2(80)=43 @mkobj_erosions mkobj.c:205
+rng rn2(80)=44 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=209 @mkobj_erosions mkobj.c:219
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=82 @mkobj_erosions mkobj.c:202
+rng rn2(80)=58 @mkobj_erosions mkobj.c:205
+rng rn2(80)=29 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=973 @mkobj_erosions mkobj.c:219
+rng rn2(10)=9 @m_initinv makemon.c:727
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(50)=25 @m_initinv makemon.c:826
+rng rn2(100)=38 @m_initinv makemon.c:828
+rng rn2(100)=56 @makemon makemon.c:1447
+rng rn2(3)=2 @priestini priest.c:265
+rng rnd(999)=107 @rnd_class objnam.c:5413
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=5 @blessorcurse mkobj.c:1846
+rng rnd(999)=357 @rnd_class objnam.c:5413
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=13 @blessorcurse mkobj.c:1846
+rng rnd(999)=816 @rnd_class objnam.c:5413
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=10 @blessorcurse mkobj.c:1846
+rng rnd(999)=285 @rnd_class objnam.c:5413
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=9 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @priestini priest.c:269
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(4)=0 @somex mkroom.c:668
+rng rn2(4)=3 @somey mkroom.c:674
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(3,8)=12 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(20)=7 @m_initinv makemon.c:810
+rng rn2(50)=34 @m_initinv makemon.c:826
+rng rn2(100)=96 @m_initinv makemon.c:828
+rng rn2(100)=5 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(4)=2 @somex mkroom.c:668
+rng rn2(4)=2 @somey mkroom.c:674
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(3,8)=12 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(20)=14 @m_initinv makemon.c:810
+rng rn2(50)=28 @m_initinv makemon.c:826
+rng rn2(100)=8 @m_initinv makemon.c:828
+rng rn2(100)=14 @makemon makemon.c:1447
+rng rn2(100)=25 @nhl_random nhlua.c:948
+rng rn2(100)=54 @build_room sp_lev.c:2811
+rng rn2(4)=3 @create_door sp_lev.c:1754
+rng rn2(4)=2 @create_door sp_lev.c:1754
+rng rn2(3)=1 @create_door sp_lev.c:1777
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(4)=1 @somex mkroom.c:668
+rng rn2(3)=0 @somey mkroom.c:674
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(3,8)=12 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rnd(12)=2 @m_initweap makemon.c:533
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=10 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+rng rn2(100)=69 @mkobj_erosions mkobj.c:202
+rng rn2(80)=39 @mkobj_erosions mkobj.c:205
+rng rn2(80)=9 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=648 @mkobj_erosions mkobj.c:219
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:877
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+rng rn2(100)=84 @mksobj_init mkobj.c:886
+rng rn2(100)=36 @mkobj_erosions mkobj.c:202
+rng rn2(80)=9 @mkobj_erosions mkobj.c:205
+rng rn2(80)=19 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=437 @mkobj_erosions mkobj.c:219
+rng rn2(12)=3 @m_initthrow makemon.c:153
+rng rn2(75)=34 @m_initweap makemon.c:570
+rng rn2(20)=14 @m_initinv makemon.c:810
+rng rn2(50)=27 @m_initinv makemon.c:826
+rng rn2(100)=94 @m_initinv makemon.c:828
+rng rn2(100)=73 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(31)=20 @somex mkroom.c:668
+rng rn2(15)=14 @somey mkroom.c:674
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(6,8)=33 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(3)=0 @m_initweap makemon.c:192
+rng rn2(12)=0 @m_initweap makemon.c:197
+rng rn2(2)=0 @m_initweap makemon.c:199
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=82 @mkobj_erosions mkobj.c:202
+rng rn2(80)=47 @mkobj_erosions mkobj.c:205
+rng rn2(80)=52 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=656 @mkobj_erosions mkobj.c:219
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(100)=87 @mkobj_erosions mkobj.c:202
+rng rn2(80)=24 @mkobj_erosions mkobj.c:205
+rng rn2(80)=8 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=5 @mkobj_erosions mkobj.c:219
+rng rn2(75)=16 @m_initweap makemon.c:570
+rng rn2(5)=0 @m_initinv makemon.c:644
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=41 @mkobj_erosions mkobj.c:202
+rng rn2(80)=44 @mkobj_erosions mkobj.c:205
+rng rn2(80)=21 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=895 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:652
+rng rn2(2)=1 @m_initinv makemon.c:654
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=79 @mkobj_erosions mkobj.c:202
+rng rn2(80)=19 @mkobj_erosions mkobj.c:205
+rng rn2(80)=43 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=820 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:659
+rng rn2(2)=1 @m_initinv makemon.c:661
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=2 @mksobj_init mkobj.c:1092
+rng rn2(100)=64 @mkobj_erosions mkobj.c:202
+rng rn2(80)=58 @mkobj_erosions mkobj.c:205
+rng rn2(80)=46 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=885 @mkobj_erosions mkobj.c:219
+rng rn2(3)=1 @m_initinv makemon.c:666
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=38 @mkobj_erosions mkobj.c:202
+rng rn2(80)=19 @mkobj_erosions mkobj.c:205
+rng rn2(80)=71 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=920 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:673
+rng rn2(2)=1 @m_initinv makemon.c:675
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+rng rn2(100)=81 @mkobj_erosions mkobj.c:202
+rng rn2(80)=26 @mkobj_erosions mkobj.c:205
+rng rn2(80)=63 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=462 @mkobj_erosions mkobj.c:219
+rng rn2(3)=1 @m_initinv makemon.c:685
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(50)=32 @m_initinv makemon.c:826
+rng rn2(100)=86 @m_initinv makemon.c:828
+rng rn2(100)=24 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(31)=22 @somex mkroom.c:668
+rng rn2(15)=13 @somey mkroom.c:674
+rng rn2(31)=26 @somex mkroom.c:668
+rng rn2(15)=10 @somey mkroom.c:674
+rng rn2(31)=8 @somex mkroom.c:668
+rng rn2(15)=5 @somey mkroom.c:674
+rng rn2(31)=9 @somex mkroom.c:668
+rng rn2(15)=10 @somey mkroom.c:674
+rng rn2(31)=13 @somex mkroom.c:668
+rng rn2(15)=6 @somey mkroom.c:674
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(6,8)=31 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(3)=1 @m_initweap makemon.c:192
+rng rn2(2)=1 @m_initweap makemon.c:201
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=88 @mkobj_erosions mkobj.c:202
+rng rn2(80)=45 @mkobj_erosions mkobj.c:205
+rng rn2(80)=27 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=831 @mkobj_erosions mkobj.c:219
+rng rn2(4)=0 @m_initweap makemon.c:222
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=53 @mkobj_erosions mkobj.c:202
+rng rn2(80)=1 @mkobj_erosions mkobj.c:205
+rng rn2(80)=53 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=81 @mkobj_erosions mkobj.c:219
+rng rn2(75)=43 @m_initweap makemon.c:570
+rng rn2(5)=4 @m_initinv makemon.c:644
+rng rn2(3)=0 @m_initinv makemon.c:645
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+rng rn2(100)=86 @mkobj_erosions mkobj.c:202
+rng rn2(80)=74 @mkobj_erosions mkobj.c:205
+rng rn2(80)=47 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=694 @mkobj_erosions mkobj.c:219
+rng rn2(3)=2 @m_initinv makemon.c:652
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=33 @mkobj_erosions mkobj.c:202
+rng rn2(80)=27 @mkobj_erosions mkobj.c:205
+rng rn2(80)=73 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=721 @mkobj_erosions mkobj.c:219
+rng rn2(3)=2 @m_initinv makemon.c:659
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=15 @mkobj_erosions mkobj.c:202
+rng rn2(80)=25 @mkobj_erosions mkobj.c:205
+rng rn2(80)=20 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=98 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:666
+rng rn2(2)=0 @m_initinv makemon.c:668
+rng rn2(3)=1 @m_initinv makemon.c:673
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=81 @mkobj_erosions mkobj.c:202
+rng rn2(80)=2 @mkobj_erosions mkobj.c:205
+rng rn2(80)=18 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=968 @mkobj_erosions mkobj.c:219
+rng rn2(3)=2 @m_initinv makemon.c:685
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(50)=18 @m_initinv makemon.c:826
+rng rn2(100)=30 @m_initinv makemon.c:828
+rng rn2(100)=41 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(31)=16 @somex mkroom.c:668
+rng rn2(15)=11 @somey mkroom.c:674
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(6,8)=20 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(3)=1 @m_initweap makemon.c:192
+rng rn2(2)=0 @m_initweap makemon.c:201
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=8 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=29 @mkobj_erosions mkobj.c:202
+rng rn2(80)=49 @mkobj_erosions mkobj.c:205
+rng rn2(80)=0 @mkobj_erosions mkobj.c:211
+rng rn2(9)=6 @mkobj_erosions mkobj.c:214
+rng rn2(1000)=220 @mkobj_erosions mkobj.c:219
+rng rn2(4)=2 @m_initweap makemon.c:222
+rng rn2(75)=20 @m_initweap makemon.c:570
+rng rn2(5)=2 @m_initinv makemon.c:644
+rng rn2(3)=1 @m_initinv makemon.c:645
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=28 @mkobj_erosions mkobj.c:202
+rng rn2(80)=58 @mkobj_erosions mkobj.c:205
+rng rn2(80)=25 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=226 @mkobj_erosions mkobj.c:219
+rng rn2(3)=2 @m_initinv makemon.c:652
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+rng rn2(100)=30 @mkobj_erosions mkobj.c:202
+rng rn2(80)=65 @mkobj_erosions mkobj.c:205
+rng rn2(80)=17 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=40 @mkobj_erosions mkobj.c:219
+rng rn2(3)=1 @m_initinv makemon.c:659
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=28 @mkobj_erosions mkobj.c:202
+rng rn2(80)=36 @mkobj_erosions mkobj.c:205
+rng rn2(80)=54 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=164 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:666
+rng rn2(2)=0 @m_initinv makemon.c:668
+rng rn2(3)=0 @m_initinv makemon.c:673
+rng rn2(2)=1 @m_initinv makemon.c:675
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=21 @mkobj_erosions mkobj.c:202
+rng rn2(80)=67 @mkobj_erosions mkobj.c:205
+rng rn2(80)=73 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=364 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:685
+rng rn2(50)=32 @m_initinv makemon.c:826
+rng rn2(100)=71 @m_initinv makemon.c:828
+rng rn2(100)=18 @makemon makemon.c:1447
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(31)=3 @somex mkroom.c:668
+rng rn2(15)=11 @somey mkroom.c:674
+rng rn2(31)=19 @somex mkroom.c:668
+rng rn2(15)=4 @somey mkroom.c:674
+rng rn2(31)=5 @somex mkroom.c:668
+rng rn2(15)=6 @somey mkroom.c:674
+rng rn2(31)=17 @somex mkroom.c:668
+rng rn2(15)=7 @somey mkroom.c:674
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(6,8)=35 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(3)=0 @m_initweap makemon.c:192
+rng rn2(12)=2 @m_initweap makemon.c:197
+rng rn2(2)=1 @m_initweap makemon.c:199
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=6 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(100)=67 @mkobj_erosions mkobj.c:202
+rng rn2(80)=7 @mkobj_erosions mkobj.c:205
+rng rn2(80)=18 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=381 @mkobj_erosions mkobj.c:219
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=9 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=23 @mkobj_erosions mkobj.c:202
+rng rn2(80)=59 @mkobj_erosions mkobj.c:205
+rng rn2(80)=39 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=865 @mkobj_erosions mkobj.c:219
+rng rn2(75)=49 @m_initweap makemon.c:570
+rng rn2(5)=4 @m_initinv makemon.c:644
+rng rn2(3)=0 @m_initinv makemon.c:645
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=73 @mkobj_erosions mkobj.c:202
+rng rn2(80)=18 @mkobj_erosions mkobj.c:205
+rng rn2(80)=63 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=874 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:652
+rng rn2(2)=1 @m_initinv makemon.c:654
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=13 @mkobj_erosions mkobj.c:202
+rng rn2(80)=38 @mkobj_erosions mkobj.c:205
+rng rn2(80)=20 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=501 @mkobj_erosions mkobj.c:219
+rng rn2(3)=1 @m_initinv makemon.c:659
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=39 @mkobj_erosions mkobj.c:202
+rng rn2(80)=46 @mkobj_erosions mkobj.c:205
+rng rn2(80)=79 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=410 @mkobj_erosions mkobj.c:219
+rng rn2(3)=2 @m_initinv makemon.c:666
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+rng rn2(100)=77 @mkobj_erosions mkobj.c:202
+rng rn2(80)=42 @mkobj_erosions mkobj.c:205
+rng rn2(80)=10 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=638 @mkobj_erosions mkobj.c:219
+rng rn2(3)=1 @m_initinv makemon.c:673
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=77 @mkobj_erosions mkobj.c:202
+rng rn2(80)=65 @mkobj_erosions mkobj.c:205
+rng rn2(80)=38 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=654 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:685
+rng rn2(50)=23 @m_initinv makemon.c:826
+rng rn2(100)=38 @m_initinv makemon.c:828
+rng rn2(100)=98 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(31)=27 @somex mkroom.c:668
+rng rn2(15)=4 @somey mkroom.c:674
+rng rn2(31)=29 @somex mkroom.c:668
+rng rn2(15)=13 @somey mkroom.c:674
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(9,8)=43 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(2)=0 @m_initweap makemon.c:211
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=8 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(4)=0 @m_initweap makemon.c:222
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+rng rn2(100)=86 @mkobj_erosions mkobj.c:202
+rng rn2(80)=28 @mkobj_erosions mkobj.c:205
+rng rn2(80)=65 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=508 @mkobj_erosions mkobj.c:219
+rng rn2(75)=67 @m_initweap makemon.c:570
+rng rn2(5)=0 @m_initinv makemon.c:639
+rng rn2(5)=0 @m_initinv makemon.c:642
+rng rn2(5)=1 @m_initinv makemon.c:644
+rng rn2(3)=2 @m_initinv makemon.c:645
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+rng rn2(100)=72 @mkobj_erosions mkobj.c:202
+rng rn2(80)=79 @mkobj_erosions mkobj.c:205
+rng rn2(80)=8 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=321 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:652
+rng rn2(2)=1 @m_initinv makemon.c:654
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=3 @mksobj_init mkobj.c:1095
+rng rn2(100)=27 @mkobj_erosions mkobj.c:202
+rng rn2(80)=67 @mkobj_erosions mkobj.c:205
+rng rn2(80)=34 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=42 @mkobj_erosions mkobj.c:219
+rng rn2(3)=0 @m_initinv makemon.c:659
+rng rn2(2)=0 @m_initinv makemon.c:661
+rng rn2(3)=2 @m_initinv makemon.c:666
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=1 @mkobj_erosions mkobj.c:202
+rng rn2(80)=2 @mkobj_erosions mkobj.c:205
+rng rn2(80)=60 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=294 @mkobj_erosions mkobj.c:219
+rng rn2(3)=2 @m_initinv makemon.c:673
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=9 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=56 @mkobj_erosions mkobj.c:202
+rng rn2(80)=18 @mkobj_erosions mkobj.c:205
+rng rn2(80)=8 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=676 @mkobj_erosions mkobj.c:219
+rng rn2(50)=2 @m_initinv makemon.c:826
+rng rn2(11)=10 @rnd_defensive_item muse.c:1232
+rng rn2(3)=1 @rnd_defensive_item muse.c:1246
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=37 @m_initinv makemon.c:828
+rng rn2(100)=46 @makemon makemon.c:1447
+rng rn2(100)=54 @build_room sp_lev.c:2811
+rng rnd(8)=7 @litstate_rnd mkmap.c:446
+rng rn2(77)=73 @litstate_rnd mkmap.c:446
+rng rn2(2)=0 @rnd_rect rect.c:106
+rng rn2(8)=7 @create_room sp_lev.c:1548
+rng rn2(4)=1 @create_room sp_lev.c:1549
+rng rn2(7)=1 @create_room sp_lev.c:1560
+rng rn2(12)=7 @create_room sp_lev.c:1562
+rng rn2(1)=0 @create_room sp_lev.c:1564
+rng rn2(3)=2 @create_room sp_lev.c:1566
+rng rn2(10)=2 @somex mkroom.c:668
+rng rn2(3)=2 @somey mkroom.c:674
+rng rn2(100)=25 @build_room sp_lev.c:2811
+rng rnd(8)=5 @litstate_rnd mkmap.c:446
+rng rn2(77)=37 @litstate_rnd mkmap.c:446
+rng rn2(2)=0 @rnd_rect rect.c:106
+rng rn2(8)=1 @create_room sp_lev.c:1548
+rng rn2(4)=0 @create_room sp_lev.c:1549
+rng rn2(13)=6 @create_room sp_lev.c:1560
+rng rn2(13)=12 @create_room sp_lev.c:1562
+rng rn2(2)=1 @create_room sp_lev.c:1564
+rng rn2(4)=3 @somex mkroom.c:668
+rng rn2(3)=0 @somey mkroom.c:674
+rng rn2(4)=1 @somex mkroom.c:668
+rng rn2(3)=1 @somey mkroom.c:674
+rng rnd(25)=11 @traptype_rnd mklev.c:1956
+rng rnd(4)=4 @mktrap mklev.c:2152
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(4)=0 @somex mkroom.c:668
+rng rn2(3)=0 @somey mkroom.c:674
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(1,8)=3 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rnd(14)=12 @m_initweap makemon.c:533
+rng rn2(75)=24 @m_initweap makemon.c:570
+rng rn2(20)=14 @m_initinv makemon.c:810
+rng rn2(50)=2 @m_initinv makemon.c:826
+rng rn2(100)=60 @m_initinv makemon.c:828
+rng rn2(100)=31 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(4)=3 @somex mkroom.c:668
+rng rn2(3)=1 @somey mkroom.c:674
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(1,8)=6 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rnd(14)=1 @m_initweap makemon.c:533
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:877
+rng rn2(11)=7 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+rng rn2(100)=33 @mksobj_init mkobj.c:886
+rng rn2(100)=43 @mkobj_erosions mkobj.c:202
+rng rn2(80)=19 @mkobj_erosions mkobj.c:205
+rng rn2(80)=36 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=664 @mkobj_erosions mkobj.c:219
+rng rn2(12)=8 @m_initthrow makemon.c:153
+rng rn2(75)=31 @m_initweap makemon.c:570
+rng rn2(20)=3 @m_initinv makemon.c:810
+rng rn2(50)=35 @m_initinv makemon.c:826
+rng rn2(100)=92 @m_initinv makemon.c:828
+rng rn2(100)=4 @makemon makemon.c:1447
+rng rn2(100)=33 @build_room sp_lev.c:2811
+rng rnd(8)=5 @litstate_rnd mkmap.c:446
+rng rn2(77)=72 @litstate_rnd mkmap.c:446
+rng rn2(2)=0 @rnd_rect rect.c:106
+rng rn2(8)=2 @create_room sp_lev.c:1548
+rng rn2(4)=2 @create_room sp_lev.c:1549
+rng rn2(12)=6 @create_room sp_lev.c:1560
+rng rn2(4)=1 @create_room sp_lev.c:1562
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(5)=0 @somex mkroom.c:668
+rng rn2(5)=2 @somey mkroom.c:674
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(3,8)=6 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(7)=0 @m_initweap makemon.c:381
+rng rn2(7)=4 @m_initweap makemon.c:383
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=93 @mkobj_erosions mkobj.c:202
+rng rn2(80)=67 @mkobj_erosions mkobj.c:205
+rng rn2(80)=68 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=695 @mkobj_erosions mkobj.c:219
+rng rn2(4)=1 @m_initweap makemon.c:385
+rng rn2(3)=0 @m_initweap makemon.c:398
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(100)=84 @mkobj_erosions mkobj.c:202
+rng rn2(80)=10 @mkobj_erosions mkobj.c:205
+rng rn2(80)=72 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=12 @mkobj_erosions mkobj.c:219
+rng rn2(75)=7 @m_initweap makemon.c:570
+rng rn2(50)=6 @m_initinv makemon.c:826
+rng rn2(100)=24 @m_initinv makemon.c:828
+rng rn2(5)=0 @m_initinv makemon.c:830
+rng d(7,5)=24 @m_initinv makemon.c:832
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(100)=38 @makemon makemon.c:1447
+rng rn2(100)=27 @build_room sp_lev.c:2811
+rng rnd(8)=5 @litstate_rnd mkmap.c:446
+rng rn2(77)=76 @litstate_rnd mkmap.c:446
+rng rn2(1)=0 @rnd_rect rect.c:106
+rng rn2(8)=2 @create_room sp_lev.c:1548
+rng rn2(4)=1 @create_room sp_lev.c:1549
+rng rn2(12)=0 @create_room sp_lev.c:1560
+rng rn2(3)=1 @create_room sp_lev.c:1562
+rng rn2(5)=2 @somex mkroom.c:668
+rng rn2(4)=1 @somey mkroom.c:674
+rng rnd(25)=15 @traptype_rnd mklev.c:1956
+rng rnd(4)=1 @mktrap mklev.c:2152
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(5)=2 @somex mkroom.c:668
+rng rn2(4)=0 @somey mkroom.c:674
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(1,8)=6 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rnd(14)=8 @m_initweap makemon.c:533
+rng rn2(75)=12 @m_initweap makemon.c:570
+rng rn2(20)=5 @m_initinv makemon.c:810
+rng rn2(50)=39 @m_initinv makemon.c:826
+rng rn2(100)=93 @m_initinv makemon.c:828
+rng rn2(100)=32 @makemon makemon.c:1447
+rng rn2(15)=1 @finddpos mklev.c:186
+rng rn2(3)=2 @finddpos mklev.c:186
+rng rn2(100)=61 @maybe_sdoor mklev.c:1810
+rng rn2(9)=7 @dig_corridor sp_lev.c:2616
+rng rn2(100)=12 @maybe_sdoor mklev.c:1810
+rng rn2(8)=2 @dig_corridor sp_lev.c:2616
+rng rn2(100)=62 @maybe_sdoor mklev.c:1810
+rng rn2(7)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=14 @maybe_sdoor mklev.c:1810
+rng rn2(6)=3 @dig_corridor sp_lev.c:2616
+rng rn2(100)=21 @maybe_sdoor mklev.c:1810
+rng rn2(5)=3 @dig_corridor sp_lev.c:2616
+rng rn2(100)=57 @maybe_sdoor mklev.c:1810
+rng rn2(4)=2 @dig_corridor sp_lev.c:2616
+rng rn2(100)=72 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dig_corridor sp_lev.c:2616
+rng rn2(100)=18 @maybe_sdoor mklev.c:1810
+rng rn2(100)=64 @maybe_sdoor mklev.c:1810
+rng rn2(100)=54 @maybe_sdoor mklev.c:1810
+rng rn2(100)=25 @maybe_sdoor mklev.c:1810
+rng rn2(8)=3 @maybe_sdoor mklev.c:1810
+rng rn2(3)=2 @dosdoor mklev.c:626
+rng rn2(8)=4 @maybe_sdoor mklev.c:1810
+rng rn2(3)=2 @dosdoor mklev.c:626
+rng rn2(50)=46 @makecorridors mklev.c:532
+rng rn2(3)=1 @finddpos mklev.c:186
+rng rn2(3)=0 @finddpos mklev.c:186
+rng rn2(3)=1 @finddpos mklev.c:186
+rng rn2(100)=76 @maybe_sdoor mklev.c:1810
+rng rn2(42)=18 @dig_corridor sp_lev.c:2616
+rng rn2(100)=6 @maybe_sdoor mklev.c:1810
+rng rn2(41)=7 @dig_corridor sp_lev.c:2616
+rng rn2(100)=73 @maybe_sdoor mklev.c:1810
+rng rn2(40)=6 @dig_corridor sp_lev.c:2616
+rng rn2(100)=76 @maybe_sdoor mklev.c:1810
+rng rn2(39)=9 @dig_corridor sp_lev.c:2616
+rng rn2(100)=77 @maybe_sdoor mklev.c:1810
+rng rn2(38)=15 @dig_corridor sp_lev.c:2616
+rng rn2(100)=42 @maybe_sdoor mklev.c:1810
+rng rn2(37)=6 @dig_corridor sp_lev.c:2616
+rng rn2(100)=89 @maybe_sdoor mklev.c:1810
+rng rn2(36)=4 @dig_corridor sp_lev.c:2616
+rng rn2(100)=32 @maybe_sdoor mklev.c:1810
+rng rn2(35)=24 @dig_corridor sp_lev.c:2616
+rng rn2(100)=86 @maybe_sdoor mklev.c:1810
+rng rn2(34)=22 @dig_corridor sp_lev.c:2616
+rng rn2(100)=77 @maybe_sdoor mklev.c:1810
+rng rn2(33)=25 @dig_corridor sp_lev.c:2616
+rng rn2(34)=30 @dig_corridor sp_lev.c:2616
+rng rn2(100)=22 @maybe_sdoor mklev.c:1810
+rng rn2(35)=20 @dig_corridor sp_lev.c:2616
+rng rn2(100)=13 @maybe_sdoor mklev.c:1810
+rng rn2(36)=4 @dig_corridor sp_lev.c:2616
+rng rn2(100)=26 @maybe_sdoor mklev.c:1810
+rng rn2(37)=36 @dig_corridor sp_lev.c:2616
+rng rn2(100)=10 @maybe_sdoor mklev.c:1810
+rng rn2(38)=20 @dig_corridor sp_lev.c:2616
+rng rn2(100)=98 @maybe_sdoor mklev.c:1810
+rng rn2(39)=17 @dig_corridor sp_lev.c:2616
+rng rn2(100)=86 @maybe_sdoor mklev.c:1810
+rng rn2(40)=23 @dig_corridor sp_lev.c:2616
+rng rn2(100)=28 @maybe_sdoor mklev.c:1810
+rng rn2(41)=19 @dig_corridor sp_lev.c:2616
+rng rn2(100)=32 @maybe_sdoor mklev.c:1810
+rng rn2(42)=23 @dig_corridor sp_lev.c:2616
+rng rn2(100)=60 @maybe_sdoor mklev.c:1810
+rng rn2(43)=41 @dig_corridor sp_lev.c:2616
+rng rn2(100)=13 @maybe_sdoor mklev.c:1810
+rng rn2(100)=84 @maybe_sdoor mklev.c:1810
+rng rn2(43)=18 @dig_corridor sp_lev.c:2616
+rng rn2(100)=46 @maybe_sdoor mklev.c:1810
+rng rn2(42)=30 @dig_corridor sp_lev.c:2616
+rng rn2(100)=80 @maybe_sdoor mklev.c:1810
+rng rn2(41)=15 @dig_corridor sp_lev.c:2616
+rng rn2(100)=39 @maybe_sdoor mklev.c:1810
+rng rn2(40)=11 @dig_corridor sp_lev.c:2616
+rng rn2(8)=5 @maybe_sdoor mklev.c:1810
+rng rn2(3)=1 @dosdoor mklev.c:626
+rng rn2(50)=27 @makecorridors mklev.c:532
+rng rn2(3)=2 @finddpos mklev.c:186
+rng rn2(5)=1 @finddpos mklev.c:186
+rng rn2(100)=26 @maybe_sdoor mklev.c:1810
+rng rn2(51)=17 @dig_corridor sp_lev.c:2616
+rng rn2(100)=80 @maybe_sdoor mklev.c:1810
+rng rn2(50)=18 @dig_corridor sp_lev.c:2616
+rng rn2(100)=75 @maybe_sdoor mklev.c:1810
+rng rn2(49)=21 @dig_corridor sp_lev.c:2616
+rng rn2(100)=6 @maybe_sdoor mklev.c:1810
+rng rn2(48)=0 @dig_corridor sp_lev.c:2616
+rng rn2(100)=63 @maybe_sdoor mklev.c:1810
+rng rn2(49)=6 @dig_corridor sp_lev.c:2616
+rng rn2(100)=87 @maybe_sdoor mklev.c:1810
+rng rn2(48)=15 @dig_corridor sp_lev.c:2616
+rng rn2(100)=41 @maybe_sdoor mklev.c:1810
+rng rn2(47)=5 @dig_corridor sp_lev.c:2616
+rng rn2(100)=30 @maybe_sdoor mklev.c:1810
+rng rn2(46)=31 @dig_corridor sp_lev.c:2616
+rng rn2(100)=93 @maybe_sdoor mklev.c:1810
+rng rn2(45)=4 @dig_corridor sp_lev.c:2616
+rng rn2(100)=67 @maybe_sdoor mklev.c:1810
+rng rn2(44)=2 @dig_corridor sp_lev.c:2616
+rng rn2(100)=37 @maybe_sdoor mklev.c:1810
+rng rn2(43)=18 @dig_corridor sp_lev.c:2616
+rng rn2(100)=1 @maybe_sdoor mklev.c:1810
+rng rn2(100)=92 @maybe_sdoor mklev.c:1810
+rng rn2(43)=22 @dig_corridor sp_lev.c:2616
+rng rn2(100)=93 @maybe_sdoor mklev.c:1810
+rng rn2(42)=10 @dig_corridor sp_lev.c:2616
+rng rn2(100)=29 @maybe_sdoor mklev.c:1810
+rng rn2(41)=18 @dig_corridor sp_lev.c:2616
+rng rn2(100)=1 @maybe_sdoor mklev.c:1810
+rng rn2(40)=10 @dig_corridor sp_lev.c:2616
+rng rn2(100)=48 @maybe_sdoor mklev.c:1810
+rng rn2(39)=21 @dig_corridor sp_lev.c:2616
+rng rn2(100)=6 @maybe_sdoor mklev.c:1810
+rng rn2(38)=27 @dig_corridor sp_lev.c:2616
+rng rn2(100)=33 @maybe_sdoor mklev.c:1810
+rng rn2(37)=4 @dig_corridor sp_lev.c:2616
+rng rn2(100)=70 @maybe_sdoor mklev.c:1810
+rng rn2(36)=10 @dig_corridor sp_lev.c:2616
+rng rn2(100)=84 @maybe_sdoor mklev.c:1810
+rng rn2(35)=20 @dig_corridor sp_lev.c:2616
+rng rn2(100)=63 @maybe_sdoor mklev.c:1810
+rng rn2(34)=22 @dig_corridor sp_lev.c:2616
+rng rn2(100)=55 @maybe_sdoor mklev.c:1810
+rng rn2(33)=17 @dig_corridor sp_lev.c:2616
+rng rn2(100)=39 @maybe_sdoor mklev.c:1810
+rng rn2(32)=24 @dig_corridor sp_lev.c:2616
+rng rn2(100)=72 @maybe_sdoor mklev.c:1810
+rng rn2(31)=19 @dig_corridor sp_lev.c:2616
+rng rn2(100)=83 @maybe_sdoor mklev.c:1810
+rng rn2(30)=25 @dig_corridor sp_lev.c:2616
+rng rn2(100)=53 @maybe_sdoor mklev.c:1810
+rng rn2(29)=6 @dig_corridor sp_lev.c:2616
+rng rn2(100)=28 @maybe_sdoor mklev.c:1810
+rng rn2(28)=12 @dig_corridor sp_lev.c:2616
+rng rn2(100)=69 @maybe_sdoor mklev.c:1810
+rng rn2(27)=6 @dig_corridor sp_lev.c:2616
+rng rn2(100)=12 @maybe_sdoor mklev.c:1810
+rng rn2(26)=0 @dig_corridor sp_lev.c:2616
+rng rn2(100)=81 @maybe_sdoor mklev.c:1810
+rng rn2(25)=4 @dig_corridor sp_lev.c:2616
+rng rn2(100)=53 @maybe_sdoor mklev.c:1810
+rng rn2(24)=4 @dig_corridor sp_lev.c:2616
+rng rn2(100)=63 @maybe_sdoor mklev.c:1810
+rng rn2(23)=11 @dig_corridor sp_lev.c:2616
+rng rn2(100)=92 @maybe_sdoor mklev.c:1810
+rng rn2(22)=18 @dig_corridor sp_lev.c:2616
+rng rn2(100)=79 @maybe_sdoor mklev.c:1810
+rng rn2(21)=16 @dig_corridor sp_lev.c:2616
+rng rn2(100)=57 @maybe_sdoor mklev.c:1810
+rng rn2(20)=4 @dig_corridor sp_lev.c:2616
+rng rn2(100)=48 @maybe_sdoor mklev.c:1810
+rng rn2(19)=9 @dig_corridor sp_lev.c:2616
+rng rn2(100)=98 @maybe_sdoor mklev.c:1810
+rng rn2(18)=15 @dig_corridor sp_lev.c:2616
+rng rn2(100)=77 @maybe_sdoor mklev.c:1810
+rng rn2(17)=0 @dig_corridor sp_lev.c:2616
+rng rn2(100)=69 @maybe_sdoor mklev.c:1810
+rng rn2(16)=7 @dig_corridor sp_lev.c:2616
+rng rn2(100)=16 @maybe_sdoor mklev.c:1810
+rng rn2(15)=4 @dig_corridor sp_lev.c:2616
+rng rn2(100)=94 @maybe_sdoor mklev.c:1810
+rng rn2(14)=11 @dig_corridor sp_lev.c:2616
+rng rn2(100)=60 @maybe_sdoor mklev.c:1810
+rng rn2(13)=5 @dig_corridor sp_lev.c:2616
+rng rn2(100)=15 @maybe_sdoor mklev.c:1810
+rng rn2(12)=2 @dig_corridor sp_lev.c:2616
+rng rn2(100)=69 @maybe_sdoor mklev.c:1810
+rng rn2(11)=10 @dig_corridor sp_lev.c:2616
+rng rn2(100)=81 @maybe_sdoor mklev.c:1810
+rng rn2(10)=9 @dig_corridor sp_lev.c:2616
+rng rn2(100)=15 @maybe_sdoor mklev.c:1810
+rng rn2(9)=8 @dig_corridor sp_lev.c:2616
+rng rn2(100)=41 @maybe_sdoor mklev.c:1810
+rng rn2(8)=7 @dig_corridor sp_lev.c:2616
+rng rn2(100)=4 @maybe_sdoor mklev.c:1810
+rng rn2(7)=4 @dig_corridor sp_lev.c:2616
+rng rn2(100)=81 @maybe_sdoor mklev.c:1810
+rng rn2(6)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=69 @maybe_sdoor mklev.c:1810
+rng rn2(5)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=39 @maybe_sdoor mklev.c:1810
+rng rn2(4)=0 @dig_corridor sp_lev.c:2616
+rng rn2(100)=53 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dig_corridor sp_lev.c:2616
+rng rn2(100)=73 @maybe_sdoor mklev.c:1810
+rng rn2(2)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=8 @maybe_sdoor mklev.c:1810
+rng rn2(100)=83 @maybe_sdoor mklev.c:1810
+rng rn2(2)=1 @dig_corridor sp_lev.c:2618
+rng rn2(100)=17 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dig_corridor sp_lev.c:2618
+rng rn2(100)=48 @maybe_sdoor mklev.c:1810
+rng rn2(4)=1 @dig_corridor sp_lev.c:2618
+rng rn2(100)=17 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dig_corridor sp_lev.c:2618
+rng rn2(100)=73 @maybe_sdoor mklev.c:1810
+rng rn2(4)=3 @dig_corridor sp_lev.c:2618
+rng rn2(3)=2 @dig_corridor sp_lev.c:2618
+rng rn2(2)=0 @dig_corridor sp_lev.c:2618
+rng rn2(3)=1 @dig_corridor sp_lev.c:2618
+rng rn2(100)=75 @maybe_sdoor mklev.c:1810
+rng rn2(2)=0 @dig_corridor sp_lev.c:2618
+rng rn2(100)=56 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dig_corridor sp_lev.c:2618
+rng rn2(100)=85 @maybe_sdoor mklev.c:1810
+rng rn2(4)=0 @dig_corridor sp_lev.c:2618
+rng rn2(100)=12 @maybe_sdoor mklev.c:1810
+rng rn2(5)=3 @dig_corridor sp_lev.c:2618
+rng rn2(100)=28 @maybe_sdoor mklev.c:1810
+rng rn2(4)=3 @dig_corridor sp_lev.c:2618
+rng rn2(100)=50 @maybe_sdoor mklev.c:1810
+rng rn2(3)=1 @dig_corridor sp_lev.c:2618
+rng rn2(100)=38 @maybe_sdoor mklev.c:1810
+rng rn2(2)=0 @dig_corridor sp_lev.c:2618
+rng rn2(100)=38 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dig_corridor sp_lev.c:2618
+rng rn2(100)=94 @maybe_sdoor mklev.c:1810
+rng rn2(4)=2 @dig_corridor sp_lev.c:2618
+rng rn2(100)=61 @maybe_sdoor mklev.c:1810
+rng rn2(3)=1 @dig_corridor sp_lev.c:2618
+rng rn2(100)=35 @maybe_sdoor mklev.c:1810
+rng rn2(2)=1 @dig_corridor sp_lev.c:2618
+rng rn2(100)=9 @maybe_sdoor mklev.c:1810
+rng rn2(100)=90 @maybe_sdoor mklev.c:1810
+rng rn2(2)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=19 @maybe_sdoor mklev.c:1810
+rng rn2(100)=30 @maybe_sdoor mklev.c:1810
+rng rn2(100)=5 @maybe_sdoor mklev.c:1810
+rng rn2(8)=2 @maybe_sdoor mklev.c:1810
+rng rn2(3)=1 @dosdoor mklev.c:626
+rng rn2(8)=0 @maybe_sdoor mklev.c:1810
+rng rn2(5)=0 @dosdoor mklev.c:669
+rng rn2(20)=11 @dosdoor mklev.c:674
+rng rn2(50)=3 @makecorridors mklev.c:532
+rng rn2(5)=0 @finddpos mklev.c:186
+rng rn2(5)=0 @finddpos mklev.c:186
+rng rn2(5)=1 @finddpos mklev.c:186
+rng rn2(4)=1 @finddpos mklev.c:186
+rng rn2(37)=19 @dig_corridor sp_lev.c:2616
+rng rn2(100)=42 @maybe_sdoor mklev.c:1810
+rng rn2(36)=26 @dig_corridor sp_lev.c:2616
+rng rn2(100)=86 @maybe_sdoor mklev.c:1810
+rng rn2(35)=32 @dig_corridor sp_lev.c:2616
+rng rn2(100)=66 @maybe_sdoor mklev.c:1810
+rng rn2(34)=13 @dig_corridor sp_lev.c:2616
+rng rn2(100)=83 @maybe_sdoor mklev.c:1810
+rng rn2(33)=27 @dig_corridor sp_lev.c:2616
+rng rn2(100)=28 @maybe_sdoor mklev.c:1810
+rng rn2(32)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=96 @maybe_sdoor mklev.c:1810
+rng rn2(31)=22 @dig_corridor sp_lev.c:2616
+rng rn2(100)=73 @maybe_sdoor mklev.c:1810
+rng rn2(30)=15 @dig_corridor sp_lev.c:2616
+rng rn2(100)=95 @maybe_sdoor mklev.c:1810
+rng rn2(29)=24 @dig_corridor sp_lev.c:2616
+rng rn2(28)=26 @dig_corridor sp_lev.c:2616
+rng rn2(29)=3 @dig_corridor sp_lev.c:2616
+rng rn2(30)=2 @dig_corridor sp_lev.c:2616
+rng rn2(31)=27 @dig_corridor sp_lev.c:2616
+rng rn2(32)=15 @dig_corridor sp_lev.c:2616
+rng rn2(33)=4 @dig_corridor sp_lev.c:2616
+rng rn2(34)=30 @dig_corridor sp_lev.c:2616
+rng rn2(35)=6 @dig_corridor sp_lev.c:2616
+rng rn2(36)=1 @dig_corridor sp_lev.c:2616
+rng rn2(37)=25 @dig_corridor sp_lev.c:2616
+rng rn2(37)=36 @dig_corridor sp_lev.c:2616
+rng rn2(36)=13 @dig_corridor sp_lev.c:2616
+rng rn2(35)=33 @dig_corridor sp_lev.c:2616
+rng rn2(34)=28 @dig_corridor sp_lev.c:2616
+rng rn2(33)=6 @dig_corridor sp_lev.c:2616
+rng rn2(32)=3 @dig_corridor sp_lev.c:2616
+rng rn2(31)=29 @dig_corridor sp_lev.c:2616
+rng rn2(30)=7 @dig_corridor sp_lev.c:2616
+rng rn2(29)=18 @dig_corridor sp_lev.c:2616
+rng rn2(28)=8 @dig_corridor sp_lev.c:2616
+rng rn2(27)=9 @dig_corridor sp_lev.c:2616
+rng rn2(26)=19 @dig_corridor sp_lev.c:2616
+rng rn2(25)=20 @dig_corridor sp_lev.c:2616
+rng rn2(24)=22 @dig_corridor sp_lev.c:2616
+rng rn2(23)=11 @dig_corridor sp_lev.c:2616
+rng rn2(22)=2 @dig_corridor sp_lev.c:2616
+rng rn2(21)=6 @dig_corridor sp_lev.c:2616
+rng rn2(20)=12 @dig_corridor sp_lev.c:2616
+rng rn2(19)=0 @dig_corridor sp_lev.c:2616
+rng rn2(18)=0 @dig_corridor sp_lev.c:2616
+rng rn2(17)=11 @dig_corridor sp_lev.c:2616
+rng rn2(16)=9 @dig_corridor sp_lev.c:2616
+rng rn2(15)=1 @dig_corridor sp_lev.c:2616
+rng rn2(14)=0 @dig_corridor sp_lev.c:2616
+rng rn2(13)=10 @dig_corridor sp_lev.c:2616
+rng rn2(12)=7 @dig_corridor sp_lev.c:2616
+rng rn2(11)=10 @dig_corridor sp_lev.c:2616
+rng rn2(10)=7 @dig_corridor sp_lev.c:2616
+rng rn2(9)=1 @dig_corridor sp_lev.c:2616
+rng rn2(8)=0 @dig_corridor sp_lev.c:2616
+rng rn2(7)=5 @dig_corridor sp_lev.c:2616
+rng rn2(6)=1 @dig_corridor sp_lev.c:2616
+rng rn2(5)=2 @dig_corridor sp_lev.c:2616
+rng rn2(4)=3 @dig_corridor sp_lev.c:2616
+rng rn2(3)=1 @dig_corridor sp_lev.c:2616
+rng rn2(2)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=52 @maybe_sdoor mklev.c:1810
+rng rn2(100)=49 @maybe_sdoor mklev.c:1810
+rng rn2(2)=1 @dig_corridor sp_lev.c:2618
+rng rn2(100)=64 @maybe_sdoor mklev.c:1810
+rng rn2(100)=71 @maybe_sdoor mklev.c:1810
+rng rn2(100)=56 @maybe_sdoor mklev.c:1810
+rng rn2(8)=7 @maybe_sdoor mklev.c:1810
+rng rn2(3)=2 @dosdoor mklev.c:626
+rng rn2(8)=2 @maybe_sdoor mklev.c:1810
+rng rn2(3)=1 @dosdoor mklev.c:626
+rng rn2(50)=19 @makecorridors mklev.c:532
+rng rn2(15)=14 @finddpos mklev.c:186
+rng rn2(3)=2 @finddpos mklev.c:186
+rng rn2(100)=79 @maybe_sdoor mklev.c:1810
+rng rn2(8)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=24 @maybe_sdoor mklev.c:1810
+rng rn2(7)=3 @dig_corridor sp_lev.c:2616
+rng rn2(100)=2 @maybe_sdoor mklev.c:1810
+rng rn2(6)=3 @dig_corridor sp_lev.c:2616
+rng rn2(100)=74 @maybe_sdoor mklev.c:1810
+rng rn2(5)=3 @dig_corridor sp_lev.c:2616
+rng rn2(100)=19 @maybe_sdoor mklev.c:1810
+rng rn2(4)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=85 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dig_corridor sp_lev.c:2616
+rng rn2(100)=30 @maybe_sdoor mklev.c:1810
+rng rn2(4)=3 @dig_corridor sp_lev.c:2616
+rng rn2(100)=19 @maybe_sdoor mklev.c:1810
+rng rn2(3)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=67 @maybe_sdoor mklev.c:1810
+rng rn2(2)=0 @dig_corridor sp_lev.c:2616
+rng rn2(8)=7 @maybe_sdoor mklev.c:1810
+rng rn2(3)=1 @dosdoor mklev.c:626
+rng rn2(8)=0 @maybe_sdoor mklev.c:1810
+rng rn2(3)=2 @dosdoor mklev.c:626
+rng rn2(10)=8 @finddpos mklev.c:185
+rng rn2(5)=3 @finddpos mklev.c:185
+rng rn2(100)=83 @maybe_sdoor mklev.c:1810
+rng rn2(100)=85 @maybe_sdoor mklev.c:1810
+rng rn2(100)=25 @maybe_sdoor mklev.c:1810
+rng rn2(100)=21 @maybe_sdoor mklev.c:1810
+rng rn2(8)=7 @maybe_sdoor mklev.c:1810
+rng rn2(3)=2 @dosdoor mklev.c:626
+rng rn2(8)=7 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dosdoor mklev.c:626
+rng rn2(5)=0 @dosdoor mklev.c:627
+rng rn2(4)=3 @finddpos mklev.c:185
+rng rn2(5)=1 @finddpos mklev.c:185
+rng rn2(100)=22 @maybe_sdoor mklev.c:1810
+rng rn2(5)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=16 @maybe_sdoor mklev.c:1810
+rng rn2(4)=0 @dig_corridor sp_lev.c:2616
+rng rn2(100)=35 @maybe_sdoor mklev.c:1810
+rng rn2(5)=3 @dig_corridor sp_lev.c:2616
+rng rn2(100)=57 @maybe_sdoor mklev.c:1810
+rng rn2(4)=2 @dig_corridor sp_lev.c:2616
+rng rn2(100)=66 @maybe_sdoor mklev.c:1810
+rng rn2(3)=2 @dig_corridor sp_lev.c:2616
+rng rn2(100)=72 @maybe_sdoor mklev.c:1810
+rng rn2(2)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=74 @maybe_sdoor mklev.c:1810
+rng rn2(100)=10 @maybe_sdoor mklev.c:1810
+rng rn2(2)=1 @dig_corridor sp_lev.c:2618
+rng rn2(100)=67 @maybe_sdoor mklev.c:1810
+rng rn2(100)=69 @maybe_sdoor mklev.c:1810
+rng rn2(2)=1 @dig_corridor sp_lev.c:2616
+rng rn2(100)=41 @maybe_sdoor mklev.c:1810
+rng rn2(100)=81 @maybe_sdoor mklev.c:1810
+rng rn2(100)=65 @maybe_sdoor mklev.c:1810
+rng rn2(8)=2 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dosdoor mklev.c:626
+rng rn2(5)=1 @dosdoor mklev.c:627
+rng rn2(6)=1 @dosdoor mklev.c:629
+rng rn2(25)=23 @dosdoor mklev.c:635
+rng rn2(8)=2 @maybe_sdoor mklev.c:1810
+rng rn2(3)=1 @dosdoor mklev.c:626
+rng rn2(5)=3 @makecorridors mklev.c:548
+rng rn2(5)=3 @makecorridors mklev.c:549
+rng rn2(3)=0 @makecorridors mklev.c:550
+rng rn2(5)=0 @finddpos mklev.c:186
+rng rn2(5)=2 @finddpos mklev.c:186
+rng rn2(5)=0 @finddpos mklev.c:186
+rng rn2(5)=4 @finddpos mklev.c:186
+rng rn2(15)=8 @finddpos mklev.c:186
+rng rn2(35)=4 @dig_corridor sp_lev.c:2585
+rng rn2(100)=2 @maybe_sdoor mklev.c:1810
+rng rn2(50)=12 @dig_corridor sp_lev.c:2604
+rng rn2(5)=0 @dig_corridor sp_lev.c:2616
+rng rn2(35)=32 @dig_corridor sp_lev.c:2585
+rng rn2(100)=47 @maybe_sdoor mklev.c:1810
+rng rn2(50)=22 @dig_corridor sp_lev.c:2604
+rng rn2(6)=4 @dig_corridor sp_lev.c:2616
+rng rn2(35)=22 @dig_corridor sp_lev.c:2585
+rng rn2(100)=29 @maybe_sdoor mklev.c:1810
+rng rn2(50)=21 @dig_corridor sp_lev.c:2604
+rng rn2(5)=2 @dig_corridor sp_lev.c:2616
+rng rn2(35)=28 @dig_corridor sp_lev.c:2585
+rng rn2(100)=16 @maybe_sdoor mklev.c:1810
+rng rn2(50)=3 @dig_corridor sp_lev.c:2604
+rng rn2(4)=3 @dig_corridor sp_lev.c:2616
+rng rn2(35)=19 @dig_corridor sp_lev.c:2585
+rng rn2(100)=6 @maybe_sdoor mklev.c:1810
+rng rn2(50)=12 @dig_corridor sp_lev.c:2604
+rng rn2(3)=0 @dig_corridor sp_lev.c:2616
+rng rn2(35)=33 @dig_corridor sp_lev.c:2585
+rng rn2(100)=46 @maybe_sdoor mklev.c:1810
+rng rn2(50)=38 @dig_corridor sp_lev.c:2604
+rng rn2(4)=3 @dig_corridor sp_lev.c:2616
+rng rn2(35)=25 @dig_corridor sp_lev.c:2585
+rng rn2(100)=21 @maybe_sdoor mklev.c:1810
+rng rn2(50)=23 @dig_corridor sp_lev.c:2604
+rng rn2(3)=2 @dig_corridor sp_lev.c:2616
+rng rn2(35)=8 @dig_corridor sp_lev.c:2585
+rng rn2(100)=17 @maybe_sdoor mklev.c:1810
+rng rn2(50)=6 @dig_corridor sp_lev.c:2604
+rng rn2(2)=1 @dig_corridor sp_lev.c:2616
+rng rn2(35)=31 @dig_corridor sp_lev.c:2585
+rng rn2(100)=9 @maybe_sdoor mklev.c:1810
+rng rn2(50)=9 @dig_corridor sp_lev.c:2604
+rng rn2(35)=23 @dig_corridor sp_lev.c:2585
+rng rn2(100)=74 @maybe_sdoor mklev.c:1810
+rng rn2(50)=23 @dig_corridor sp_lev.c:2604
+rng rn2(2)=1 @dig_corridor sp_lev.c:2618
+rng rn2(35)=18 @dig_corridor sp_lev.c:2585
+rng rn2(35)=30 @dig_corridor sp_lev.c:2585
+rng rn2(100)=32 @maybe_sdoor mklev.c:1810
+rng rn2(50)=39 @dig_corridor sp_lev.c:2604
+rng rn2(2)=1 @dig_corridor sp_lev.c:2616
+rng rn2(35)=3 @dig_corridor sp_lev.c:2585
+rng rn2(100)=48 @maybe_sdoor mklev.c:1810
+rng rn2(50)=15 @dig_corridor sp_lev.c:2604
+rng rn2(35)=4 @dig_corridor sp_lev.c:2585
+rng rn2(35)=5 @dig_corridor sp_lev.c:2585
+rng rn2(8)=5 @maybe_sdoor mklev.c:1810
+rng rn2(3)=2 @dosdoor mklev.c:626
+rng rn2(8)=4 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dosdoor mklev.c:626
+rng rn2(5)=4 @dosdoor mklev.c:627
+rng rn2(6)=2 @dosdoor mklev.c:629
+rng rn2(25)=18 @dosdoor mklev.c:635
+rng rn2(5)=4 @makecorridors mklev.c:549
+rng rn2(3)=0 @makecorridors mklev.c:550
+rng rn2(4)=2 @finddpos mklev.c:186
+rng rn2(4)=0 @finddpos mklev.c:186
+rng rn2(4)=3 @finddpos mklev.c:186
+rng rn2(15)=12 @finddpos mklev.c:186
+rng rn2(35)=27 @dig_corridor sp_lev.c:2585
+rng rn2(100)=33 @maybe_sdoor mklev.c:1810
+rng rn2(50)=17 @dig_corridor sp_lev.c:2604
+rng rn2(8)=1 @dig_corridor sp_lev.c:2618
+rng rn2(35)=8 @dig_corridor sp_lev.c:2585
+rng rn2(100)=88 @maybe_sdoor mklev.c:1810
+rng rn2(50)=38 @dig_corridor sp_lev.c:2604
+rng rn2(7)=4 @dig_corridor sp_lev.c:2618
+rng rn2(35)=14 @dig_corridor sp_lev.c:2585
+rng rn2(100)=7 @maybe_sdoor mklev.c:1810
+rng rn2(50)=13 @dig_corridor sp_lev.c:2604
+rng rn2(6)=2 @dig_corridor sp_lev.c:2618
+rng rn2(35)=34 @dig_corridor sp_lev.c:2585
+rng rn2(100)=14 @maybe_sdoor mklev.c:1810
+rng rn2(50)=8 @dig_corridor sp_lev.c:2604
+rng rn2(5)=0 @dig_corridor sp_lev.c:2618
+rng rn2(35)=18 @dig_corridor sp_lev.c:2585
+rng rn2(100)=70 @maybe_sdoor mklev.c:1810
+rng rn2(50)=35 @dig_corridor sp_lev.c:2604
+rng rn2(6)=2 @dig_corridor sp_lev.c:2618
+rng rn2(35)=22 @dig_corridor sp_lev.c:2585
+rng rn2(100)=93 @maybe_sdoor mklev.c:1810
+rng rn2(50)=16 @dig_corridor sp_lev.c:2604
+rng rn2(5)=1 @dig_corridor sp_lev.c:2618
+rng rn2(35)=24 @dig_corridor sp_lev.c:2585
+rng rn2(100)=2 @maybe_sdoor mklev.c:1810
+rng rn2(50)=16 @dig_corridor sp_lev.c:2604
+rng rn2(4)=0 @dig_corridor sp_lev.c:2618
+rng rn2(35)=29 @dig_corridor sp_lev.c:2585
+rng rn2(100)=49 @maybe_sdoor mklev.c:1810
+rng rn2(50)=27 @dig_corridor sp_lev.c:2604
+rng rn2(5)=3 @dig_corridor sp_lev.c:2618
+rng rn2(35)=11 @dig_corridor sp_lev.c:2585
+rng rn2(100)=99 @maybe_sdoor mklev.c:1810
+rng rn2(50)=27 @dig_corridor sp_lev.c:2604
+rng rn2(4)=0 @dig_corridor sp_lev.c:2618
+rng rn2(35)=6 @dig_corridor sp_lev.c:2585
+rng rn2(35)=32 @dig_corridor sp_lev.c:2585
+rng rn2(35)=4 @dig_corridor sp_lev.c:2585
+rng rn2(35)=14 @dig_corridor sp_lev.c:2585
+rng rn2(35)=1 @dig_corridor sp_lev.c:2585
+rng rn2(100)=36 @maybe_sdoor mklev.c:1810
+rng rn2(50)=22 @dig_corridor sp_lev.c:2604
+rng rn2(8)=4 @maybe_sdoor mklev.c:1810
+rng rn2(3)=1 @dosdoor mklev.c:626
+rng rn2(8)=5 @maybe_sdoor mklev.c:1810
+rng rn2(3)=0 @dosdoor mklev.c:626
+rng rn2(5)=3 @dosdoor mklev.c:627
+rng rn2(6)=0 @dosdoor mklev.c:629
+rng rn2(25)=0 @dosdoor mklev.c:635
+rng rn2(5)=3 @makecorridors mklev.c:549
+rng rn2(3)=2 @makecorridors mklev.c:550
+rng rn2(5)=2 @finddpos mklev.c:186
+rng rn2(5)=3 @finddpos mklev.c:186
+rng rn2(5)=3 @finddpos mklev.c:186
+rng rn2(5)=0 @finddpos mklev.c:186
+rng rn2(5)=4 @finddpos mklev.c:186
+rng rn2(3)=2 @finddpos mklev.c:186
+rng rn2(5)=3 @makecorridors mklev.c:549
+rng rn2(3)=1 @makecorridors mklev.c:550
+rng rn2(5)=3 @finddpos mklev.c:185
+rng rn2(10)=7 @finddpos mklev.c:185
+rng rn2(10)=9 @finddpos mklev.c:185
+rng rn2(10)=1 @finddpos mklev.c:185
+rng rn2(5)=4 @makecorridors mklev.c:549
+rng rn2(3)=1 @makecorridors mklev.c:550
+rng rn2(4)=2 @finddpos mklev.c:186
+rng rn2(4)=0 @finddpos mklev.c:186
+rng rn2(4)=3 @finddpos mklev.c:186
+rng rn2(3)=1 @finddpos mklev.c:186
+rng rn2(3)=0 @finddpos mklev.c:186
+rng rn2(5)=3 @makecorridors mklev.c:549
+rng rn2(3)=0 @makecorridors mklev.c:550
+rng rn2(5)=4 @finddpos mklev.c:186
+rng rn2(15)=4 @finddpos mklev.c:186
+rng rn2(5)=1 @makecorridors mklev.c:549
+rng rn2(3)=2 @makecorridors mklev.c:550
+rng rn2(3)=0 @finddpos mklev.c:186
+rng rn2(4)=1 @finddpos mklev.c:186
+rng rn2(2)=1 @flip_level_rnd sp_lev.c:975
+rng rn2(2)=0 @flip_level_rnd sp_lev.c:977
+level mark leave file=minetn-2.lua draws=1379 core=0x764df2a31610bc55 seed=7435824686474013069 themes=0
+level begin dnum=2 dlevel=3 depth=7 ledger=51 cols=80 rows=21 nroom=5 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":1,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":1,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":2,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":1,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 100:97 146:147 147:148 148:146 160:161 161:160 166:167 167:166 168:172 170:168 172:170 173:190 174:192 175:193 176:182 177:178 178:188 179:177 180:181 181:173 182:194 183:197 184:187 185:196 187:176 188:199 189:174 190:195 191:179 192:185 193:191 194:189 195:200 196:183 197:184 198:175 199:180 200:198 201:207 202:201 203:205 205:206 206:210 207:211 208:209 209:203 210:208 211:202 297:307 298:304 299:308 300:311 301:306 302:316 303:318 304:302 305:309 306:320 307:310 308:314 309:299 310:312 311:300 312:315 313:297 314:305 315:317 316:313 317:319 318:298 319:303 320:301 323:331 324:361 325:349 326:342 327:360 328:339 329:344 330:324 331:343 332:345 333:335 334:347 335:332 337:334 338:352 339:353 340:341 341:354 342:327 343:340 344:338 345:358 346:355 347:348 348:328 349:363 350:330 351:356 352:362 353:326 354:333 355:323 356:351 357:325 358:350 359:346 360:329 361:359 362:357 363:337 366:373 367:397 368:403 369:400 370:367 371:376 372:402 373:368 374:390 375:389 376:378 377:370 378:385 379:387 380:386 381:392 382:401 383:381 384:366 385:379 386:395 387:393 388:372 389:369 390:398 391:405 392:388 393:377 395:391 396:383 397:374 398:396 399:371 400:404 401:382 402:384 403:380 404:375 405:399 410:411 411:435 412:436 413:415 414:422 415:424 416:433 417:432 418:417 419:425 420:418 421:427 422:426 423:412 424:420 425:413 426:416 427:414 428:429 429:419 431:421 432:410 433:431 434:428 435:423 436:434 446:443
+level row 0 typ=20{80} flags=00{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=00{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{24}2O2322{31}2420{22} flags=00{80} bits=00{25}0B{33}00{22} seenv=00{80} roomno=00{25}03{33}00{22}
+level row 3 typ=20{8}2322{5}2420{9}2O212P{31}2N2O{6}20{16} flags=00{80} bits=00{8}0B{7}00{10}0A02{31}0A00{22} seenv=00{80} roomno=00{8}06{7}00{10}03{33}00{22}
+level row 4 typ=20{8}212P{5}2N2O20{8}2O212P2322{4}2922{3}2922{4}242P2322{4}2922{4}242P{3}2120{5}2O{3}20202322{4}2420{6} flags=00{80} bits=00{8}0A02{5}0A00{10}0A020B{15}020B{11}02{3}0A00{10}0B{6}00{6} seenv=00{80} roomno=00{8}06{7}00{10}030301{15}0301{11}03{4}00{10}05{6}00{6}
+level row 5 typ=20{8}212P{5}212O{4}20{5}2O212P212P{4}212P{3}212P{4}2N2P212P{4}212P{4}212P{3}2N2O20{5}2O{4}2N2P{4}2120{6} flags=00{41}0400{15}0O00{22} bits=00{8}0A02{5}0A00{10}0A020A02{4}0A02{3}0A02{4}0A020A02{4}0A02{4}0A02{3}0A00{10}0A02{4}0A00{6} seenv=00{80} roomno=00{8}06{7}00{10}0303010p{4}010t{3}010s{4}0103010v{4}010q{4}0103{4}00{10}05{6}00{6}
+level row 6 typ=20{8}212P{5}2120{3}2O{5}202O212P212P{4}212P{3}212P{4}212P2N2P{4}212P{4}2N2P{3}212O{7}20{3}212P{4}2120{6} flags=00{43}0800{9}0400{26} bits=00{8}0A02{5}0A00{10}0A020A02{4}0A02{3}0A02{4}0A020A02{4}0A02{4}0A02{3}0A00{10}0A02{4}0A00{6} seenv=00{80} roomno=00{8}06{7}00{10}0303010p{4}010t{3}010s{4}0103010v{4}010q{4}0103{4}00{10}05{6}00{6}
+level row 7 typ=20{8}212P{5}2N2O{10}212P2N2P{4}212P{3}212P{4}212P212P{4}212P{4}212P{3}212O20{9}212P{3}2Q2120{6} flags=00{27}0400{44}0200{7} bits=00{8}0A02{5}0A00{10}0A020A02{4}0A02{3}0A02{4}0A020A02{4}0A02{4}0A02{3}0A00{10}0A02{4}0A00{6} seenv=00{80} roomno=00{8}06{7}00{10}0303010p{4}010t{3}010s{4}0103010v{4}010q{4}0103{4}00{10}05{6}00{6}
+level row 8 typ=20{8}212P{5}212O{3}20{4}2O{3}212P2522{4}28222N222822{4}262P252922{3}282922{3}2A2P{3}212O20{9}2522{3}2N2620{6} flags=00{34}0800{37}0400{7} bits=00{8}0A02{5}0A00{10}0A020B{15}020B{11}02{3}0A00{10}0B{6}00{6} seenv=00{80} roomno=00{8}06{7}00{10}030301{15}0301{11}03{4}00{10}05{6}00{6}
+level row 9 typ=20{8}2522{3}2N222620202O20{6}2O2N2P{13}2S2P{4}212P{4}212P{3}212P{3}212O2O20{11}2O2O20{7} flags=00{12}0200{12}0400{54} bits=00{8}0B{7}00{10}0A02{18}0A02{4}0A02{3}0A02{3}0A00{22} seenv=00{80} roomno=00{8}06{7}00{10}03{19}010u{4}010r{3}0103{4}00{22}
+level row 10 typ=20{12}2O20{4}2O20{6}2O212P{4}232N22292222242P{7}212P2P2W2P212P{3}212P{3}212O{3}20{5}2O{6}20{8} flags=00{31}0400{15}0C00{32} bits=00{25}0A02{4}0B{7}02{7}0A02{4}0A02{3}0A02{3}0A00{22} seenv=00{80} roomno=00{25}03{5}01{7}03{7}010u{4}010r{3}0103{4}00{22}
+level row 11 typ=20{12}2O20{4}2O20{6}2O212P{4}212P2P212P2P212P{7}212P{4}212P{3}212P{3}212O202O20{5}2O20{13} flags=00{80} bits=00{25}0A02{4}0A02020A02020A02{7}0A02{4}0A02{3}0A02{3}0A00{22} seenv=00{80} roomno=00{25}03{5}010n0n010o0o0103{7}010u{4}010r{3}0103{4}00{22}
+level row 12 typ=20{12}2O20{4}2O{3}20{4}2O212P{4}212P2P212P2P212P{6}2S212P{4}212P{3}212P{3}212O202O2O20202O{3}20{13} flags=00{80} bits=00{25}0A02{4}0A02020A02020A02{7}0A02{4}0A02{3}0A02{3}0A00{22} seenv=00{80} roomno=00{25}03{5}010n0n010o0o0103{7}010u{4}010r{3}0103{4}00{22}
+level row 13 typ=20{12}2O20{6}2O20{4}2O212P{4}252222282N22262P{7}252N22{3}28222N22262P{3}212O20202O20202O20{15} flags=00{34}0800{10}0400{5}0400{28} bits=00{25}0A02{4}0B{7}02{7}0B{10}02{3}0A00{22} seenv=00{80} roomno=00{25}03{5}01{7}03{7}01{10}03{4}00{22}
+level row 14 typ=20{3}2322{8}2N222420{4}2O20{4}2O212P{31}212O20202O23222N22{3}2420{11} flags=00{80} bits=00{3}0B{12}00{10}0A02{31}0A00{4}0B{7}00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{33}00{4}07{7}00{11}
+level row 15 typ=20{3}212P2P2Q2P{7}2N2O{8}202O212P{4}23222N292222242P{7}232N22292N22292222242P{3}212O20202O2N2P{5}2120{11} flags=00{6}0100{25}0400{12}0400000400{31} bits=00{3}0A02{10}0A00{10}0A02{4}0B{7}02{7}0B{10}02{3}0A00{4}0A02{5}0A00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{5}01{7}03{7}01{10}03{4}00{4}07{7}00{11}
+level row 16 typ=20{3}212P{10}2120{3}2O{7}2N2P{4}212P2P212P2P212P{7}212P2P212P2P212P2P2N2P{3}212O20{3}212P{5}2120{11} flags=00{53}0400{26} bits=00{3}0A02{10}0A00{10}0A02{4}0A02020A02020A02{7}0A02020A02020A02020A02{3}0A00{4}0A02{5}0A00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{5}010i0i010j0j0103{7}010k0k010l0l010m0m0103{4}00{4}07{7}00{11}
+level row 17 typ=20{3}212P{10}2N2O{10}212P{4}212P2P212P2P2N2P{7}212P2P212P2P212P2P212P{3}212O202O2O2N2P{5}2120{11} flags=00{36}0400{43} bits=00{3}0A02{10}0A00{10}0A02{4}0A02020A02020A02{7}0A02020A02020A02020A02{3}0A00{4}0A02{5}0A00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{5}010i0i010j0j0103{7}010k0k010l0l010m0m0103{4}00{4}07{7}00{11}
+level row 18 typ=20{3}2522{10}2620{8}2O2O2522{4}2822222822222822{7}2822222822222822222822{3}262O202O20212P{5}2120{11} flags=00{80} bits=00{3}0B{12}00{10}0B{33}00{4}0A02{5}0A00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{5}01{7}03{7}01{10}03{4}00{4}07{7}00{11}
+level row 19 typ=20{24}2O{37}202522{5}2620{11} flags=00{80} bits=00{62}0B{7}00{11} seenv=00{80} roomno=00{62}07{7}00{11}
+level row 20 typ=20{80} flags=00{80} bits=00{80} seenv=00{80} roomno=00{80}
+level room 0 rtype=0 lx=26 hx=56 ly=3 hy=17 rlit=1 irregular=1 doorct=18 nsubrooms=14 fdoor=14 orig_rtype=0 resident=0
+level room 1 rtype=0 lx=4 hx=13 ly=15 hy=17 rlit=1 irregular=0 doorct=3 nsubrooms=0 fdoor=32 orig_rtype=0 resident=0
+level room 2 rtype=0 lx=69 hx=72 ly=5 hy=7 rlit=1 irregular=0 doorct=2 nsubrooms=0 fdoor=35 orig_rtype=0 resident=0
+level room 3 rtype=0 lx=9 hx=13 ly=4 hy=8 rlit=1 irregular=0 doorct=3 nsubrooms=0 fdoor=37 orig_rtype=0 resident=0
+level room 4 rtype=0 lx=63 hx=67 ly=15 hy=18 rlit=1 irregular=0 doorct=3 nsubrooms=0 fdoor=40 orig_rtype=0 resident=0
+level doors n=43 32,15 36,17 45,15 48,15 53,16 31,10 34,13 27,7 53,6 51,13 41,5 34,8 45,13 43,6 57,5 25,9 57,3 25,16 53,6 53,16 51,13 48,15 45,13 45,15 43,6 41,5 36,17 34,8 34,13 32,15 31,10 27,7 12,14 14,17 14,15 72,8 68,5 14,4 12,9 14,7 62,15 64,14 62,17
+level stair 72,7 up=0 ladder=0 to=2,4 traversed=0
+level stair 6,15 up=1 ladder=0 to=2,2 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 70 6 typ=25 flags=0 lit=1 trap={"ttyp":11,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1],"conjoined":0}
+sq 65 17 typ=25 flags=0 lit=1 trap={"ttyp":15,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+mon 171 mnum=165 species=165 cham=-1 x=65 y=18 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
+mon 167 mnum=44 species=44 cham=-1 x=9 y=6 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=32 minvent=[{"o_id":170,"otyp":438,"quan":24,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":169,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"age":1},{"o_id":168,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1,"owornmask":32}]
+mon 163 mnum=165 species=165 cham=-1 x=72 y=6 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 minvent=[{"o_id":165,"otyp":24,"quan":11,"spe":0,"corpsenm":-1,"owt":11,"age":1}]
+mon 162 mnum=165 species=165 cham=-1 x=69 y=7 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 148 mnum=283 species=283 cham=-1 x=55 y=4 mux=0 muy=0 mhp=43 mhpmax=43 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=53 minvent=[{"o_id":160,"otyp":329,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":158,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":16},{"o_id":156,"otyp":163,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":32},{"o_id":154,"otyp":95,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"blessed":1,"dknown":1,"age":1,"owornmask":4},{"o_id":152,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1,"owornmask":1},{"o_id":151,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"age":1},{"o_id":150,"otyp":51,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"age":1}]
+mon 137 mnum=282 species=282 cham=-1 x=43 y=10 mux=0 muy=0 mhp=35 mhpmax=35 m_lev=6 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1 misc_worn_check=61 minvent=[{"o_id":147,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":16},{"o_id":145,"otyp":163,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1,"owornmask":32},{"o_id":144,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":143,"otyp":95,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":4},{"o_id":141,"otyp":131,"quan":1,"spe":0,"corpsenm":-1,"owt":200,"dknown":1,"age":1,"owornmask":1},{"o_id":139,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":138,"otyp":61,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"cursed":1,"age":1}]
+mon 128 mnum=282 species=282 cham=-1 x=42 y=6 mux=0 muy=0 mhp=20 mhpmax=20 m_lev=6 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=15 minvent=[{"o_id":135,"otyp":145,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":133,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":132,"otyp":97,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4},{"o_id":130,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1,"owornmask":1},{"o_id":129,"otyp":46,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"oeroded2":1,"age":1}]
+mon 115 mnum=282 species=282 cham=-1 x=39 y=11 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=6 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=29 minvent=[{"o_id":126,"otyp":245,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":125,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":16},{"o_id":123,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":122,"otyp":97,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":4},{"o_id":120,"otyp":131,"quan":1,"spe":0,"corpsenm":-1,"owt":200,"dknown":1,"age":1,"owornmask":1},{"o_id":119,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"blessed":1,"age":1},{"o_id":117,"otyp":27,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":1}]
+mon 102 mnum=282 species=282 cham=-1 x=46 y=3 mux=0 muy=0 mhp=33 mhpmax=33 m_lev=6 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=47 minvent=[{"o_id":114,"otyp":245,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":112,"otyp":145,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":110,"otyp":163,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":32},{"o_id":109,"otyp":156,"quan":1,"spe":-2,"corpsenm":-1,"owt":100,"cursed":1,"dknown":1,"age":1,"owornmask":8},{"o_id":108,"otyp":95,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":4},{"o_id":107,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1,"owornmask":1},{"o_id":105,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"cursed":1,"age":1},{"o_id":104,"otyp":59,"quan":1,"spe":0,"corpsenm":-1,"owt":80,"age":1}]
+mon 98 mnum=166 species=166 cham=-1 x=45 y=7 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 minvent=[{"o_id":100,"otyp":23,"quan":6,"spe":0,"corpsenm":-1,"owt":6,"age":1},{"o_id":99,"otyp":88,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"age":1}]
+mon 97 mnum=167 species=167 cham=-1 x=47 y=10 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 96 mnum=167 species=167 cham=-1 x=45 y=9 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 83 mnum=275 species=275 cham=-1 x=48 y=10 mux=0 muy=0 mhp=52 mhpmax=52 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 ispriest=1 mgenmklev=1 mtrapseen=-1 misc_worn_check=10 mcorpsenm=-1 epri={"shralign":1,"shroom":56,"shrpos":[47,10],"shrdnum":2,"shrdlevel":3,"cheapskate_count":0,"intone_time":0,"enter_time":0,"hostile_time":0,"peaceful_time":0} minvent=[{"o_id":94,"otyp":376,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":92,"otyp":396,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":91,"otyp":377,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":90,"otyp":370,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":88,"otyp":438,"quan":29,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":87,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":86,"otyp":143,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":84,"otyp":73,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"age":1}]
+mon 82 mnum=165 species=165 cham=-1 x=33 y=5 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 80 mnum=165 species=165 cham=-1 x=34 y=11 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 79 mnum=165 species=165 cham=-1 x=49 y=16 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
+hero x=0 y=0 dnum=2 dlevel=3 hp=16 hpmax=16 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=173 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=26 uy0=2 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=1 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=8 dex=12 con=18 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":73,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":74,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":76,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":77,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 44 born=1 died=0 flags=0
+vitals 165 born=6 died=0 flags=0
+vitals 166 born=1 died=0 flags=0
+vitals 167 born=2 died=0 flags=0
+vitals 275 born=1 died=0 flags=0
+vitals 282 born=4 died=0 flags=0
+vitals 283 born=1 died=0 flags=0
+level flags2 hero_memory=1 wizard_bones=0 corrmaze=0 stasis_until=0 themes=0
+level exclusion list=[]
+level roomx 0 needfill=1 needjoining=1 roomnoidx=0
+level roomx 1 needfill=1 needjoining=1 roomnoidx=1
+level roomx 2 needfill=1 needjoining=1 roomnoidx=2
+level roomx 3 needfill=1 needjoining=1 roomnoidx=3
+level roomx 4 needfill=1 needjoining=1 roomnoidx=4
+level subroom 0 rtype=0 orig_rtype=0 lx=31 hx=32 ly=16 hy=17 rlit=0 irregular=0 doorct=1 fdoor=0 needfill=1 needjoining=1 roomnoidx=41 nsubrooms=0 resident=0 parent="r0"
+level subroom 1 rtype=0 orig_rtype=0 lx=34 hx=35 ly=16 hy=17 rlit=1 irregular=0 doorct=1 fdoor=1 needfill=1 needjoining=1 roomnoidx=42 nsubrooms=0 resident=0 parent="r0"
+level subroom 2 rtype=0 orig_rtype=0 lx=45 hx=46 ly=16 hy=17 rlit=0 irregular=0 doorct=1 fdoor=2 needfill=1 needjoining=1 roomnoidx=43 nsubrooms=0 resident=0 parent="r0"
+level subroom 3 rtype=0 orig_rtype=0 lx=48 hx=49 ly=16 hy=17 rlit=1 irregular=0 doorct=1 fdoor=3 needfill=1 needjoining=1 roomnoidx=44 nsubrooms=0 resident=0 parent="r0"
+level subroom 4 rtype=0 orig_rtype=0 lx=51 hx=52 ly=16 hy=17 rlit=0 irregular=0 doorct=1 fdoor=4 needfill=1 needjoining=1 roomnoidx=45 nsubrooms=0 resident=0 parent="r0"
+level subroom 5 rtype=0 orig_rtype=0 lx=31 hx=32 ly=11 hy=12 rlit=1 irregular=0 doorct=1 fdoor=5 needfill=1 needjoining=1 roomnoidx=46 nsubrooms=0 resident=0 parent="r0"
+level subroom 6 rtype=0 orig_rtype=0 lx=34 hx=35 ly=11 hy=12 rlit=1 irregular=0 doorct=1 fdoor=6 needfill=1 needjoining=1 roomnoidx=47 nsubrooms=0 resident=0 parent="r0"
+level subroom 7 rtype=14 orig_rtype=0 lx=28 hx=31 ly=5 hy=7 rlit=1 irregular=0 doorct=1 fdoor=7 needfill=1 needjoining=1 roomnoidx=48 nsubrooms=0 resident=0 parent="r0"
+level subroom 8 rtype=22 orig_rtype=0 lx=49 hx=52 ly=5 hy=7 rlit=1 irregular=0 doorct=1 fdoor=8 needfill=1 needjoining=1 roomnoidx=49 nsubrooms=0 resident=0 parent="r0"
+level subroom 9 rtype=0 orig_rtype=0 lx=50 hx=52 ly=9 hy=12 rlit=1 irregular=0 doorct=1 fdoor=9 needfill=1 needjoining=1 roomnoidx=50 nsubrooms=0 resident=0 parent="r0"
+level subroom 10 rtype=25 orig_rtype=0 lx=37 hx=40 ly=5 hy=7 rlit=1 irregular=0 doorct=1 fdoor=10 needfill=1 needjoining=1 roomnoidx=51 nsubrooms=0 resident=0 parent="r0"
+level subroom 11 rtype=0 orig_rtype=0 lx=33 hx=35 ly=5 hy=7 rlit=0 irregular=0 doorct=1 fdoor=11 needfill=1 needjoining=1 roomnoidx=52 nsubrooms=0 resident=0 parent="r0"
+level subroom 12 rtype=10 orig_rtype=0 lx=45 hx=48 ly=9 hy=12 rlit=1 irregular=0 doorct=1 fdoor=12 needfill=1 needjoining=1 roomnoidx=53 nsubrooms=0 resident=0 parent="r0"
+level subroom 13 rtype=0 orig_rtype=0 lx=44 hx=47 ly=5 hy=7 rlit=1 irregular=0 doorct=1 fdoor=13 needfill=1 needjoining=1 roomnoidx=54 nsubrooms=0 resident=0 parent="r0"
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(11,8)=58 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(75)=30 @m_initweap makemon.c:570
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=0 @m_initinv makemon.c:704
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=10 @blessorcurse mkobj.c:1846
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=7 @blessorcurse mkobj.c:1846
+rng rn2(50)=31 @m_initinv makemon.c:826
+rng rn2(100)=5 @m_initinv makemon.c:828
+rng rn2(40)=24 @rnd_misc_item muse.c:2669
+rng rn2(3)=0 @rnd_misc_item muse.c:2672
+rng rn2(6)=0 @rnd_misc_item muse.c:2676
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1124
+rng rn2(17)=14 @blessorcurse mkobj.c:1846
+rng rn2(100)=53 @makemon makemon.c:1447
+rng rnd(100)=36 @shkinit shknam.c:682
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=1 @shkinit shknam.c:687
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rnd(9)=4 @stock_room shknam.c:777
+rng rn2(100)=29 @mkshobj_at shknam.c:470
+rng rnd(100)=74 @get_shop_item shknam.c:835
+rng rnd(100)=81 @mkobj mkobj.c:280
+rng rnd(1000)=52 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=71 @mkshobj_at shknam.c:470
+rng rnd(100)=55 @get_shop_item shknam.c:835
+rng rnd(100)=30 @mkobj mkobj.c:280
+rng rnd(1000)=616 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+rng rn2(100)=80 @mkshobj_at shknam.c:470
+rng rnd(100)=92 @get_shop_item shknam.c:835
+rng rnd(100)=60 @mkobj mkobj.c:280
+rng rnd(1000)=540 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=13 @mkshobj_at shknam.c:470
+rng rnd(100)=11 @get_shop_item shknam.c:835
+rng rnd(100)=11 @mkobj mkobj.c:280
+rng rnd(1000)=388 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+rng rn2(40)=7 @mksobj_init mkobj.c:1098
+rng rn2(100)=41 @mkobj_erosions mkobj.c:202
+rng rn2(80)=18 @mkobj_erosions mkobj.c:205
+rng rn2(80)=70 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=627 @mkobj_erosions mkobj.c:219
+rng rn2(100)=2 @mkshobj_at shknam.c:470
+rng rn2(9)=3 @mkclass_aligned makemon.c:1934
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rn2(2)=0 @mkclass_aligned makemon.c:1946
+rng rn2(9)=4 @mkclass_aligned makemon.c:1934
+rng rn2(2)=0 @mkclass_aligned makemon.c:1946
+rng rnd(4)=3 @mkclass_aligned makemon.c:1969
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=33 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(10)=3 @set_mimic_sym makemon.c:2468
+rng rnd(100)=42 @get_shop_item shknam.c:835
+rng rn2(15)=6 @set_mimic_sym makemon.c:2484
+rng rnd(1000)=389 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(50)=44 @m_initinv makemon.c:826
+rng rn2(100)=17 @m_initinv makemon.c:828
+rng rn2(100)=7 @makemon makemon.c:1447
+rng rn2(100)=36 @mkshobj_at shknam.c:470
+rng rnd(100)=41 @get_shop_item shknam.c:835
+rng rnd(100)=100 @mkobj mkobj.c:280
+rng rnd(1000)=639 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1063
+rng rn2(100)=75 @mkshobj_at shknam.c:470
+rng rnd(100)=63 @get_shop_item shknam.c:835
+rng rnd(100)=41 @mkobj mkobj.c:280
+rng rnd(1000)=420 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(12)=8 @assign_candy_wrapper read.c:308
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+rng rn2(100)=47 @mkshobj_at shknam.c:470
+rng rnd(100)=83 @get_shop_item shknam.c:835
+rng rnd(100)=72 @mkobj mkobj.c:280
+rng rnd(1000)=152 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=85 @mkshobj_at shknam.c:470
+rng rnd(100)=27 @get_shop_item shknam.c:835
+rng rnd(100)=80 @mkobj mkobj.c:280
+rng rnd(1000)=784 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(11,8)=57 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(75)=64 @m_initweap makemon.c:570
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @m_initinv makemon.c:704
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=15 @blessorcurse mkobj.c:1846
+rng rn2(50)=14 @m_initinv makemon.c:826
+rng rn2(100)=55 @m_initinv makemon.c:828
+rng rn2(100)=89 @makemon makemon.c:1447
+rng rnd(100)=30 @shkinit shknam.c:682
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rn2(40)=1 @nameshk shknam.c:519
+rng rnd(9)=6 @stock_room shknam.c:777
+rng rn2(100)=44 @mkshobj_at shknam.c:470
+rng rnd(100)=31 @get_shop_item shknam.c:835
+rng rnd(1000)=312 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(100)=7 @mkshobj_at shknam.c:470
+rng rnd(100)=91 @get_shop_item shknam.c:835
+rng rnd(1000)=951 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(100)=18 @mkshobj_at shknam.c:470
+rng rnd(100)=47 @get_shop_item shknam.c:835
+rng rnd(1000)=62 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1012
+rng rn2(10)=5 @mksobj_init mkobj.c:1013
+rng rn2(6)=0 @mkbox_cnts mkobj.c:338
+rng rn2(100)=54 @mkshobj_at shknam.c:470
+rng rnd(100)=1 @get_shop_item shknam.c:835
+rng rnd(1000)=93 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=0 @mkbox_cnts mkobj.c:338
+rng rn2(100)=15 @mkshobj_at shknam.c:470
+rng rnd(100)=61 @get_shop_item shknam.c:835
+rng rnd(1000)=953 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1056
+rng rn2(100)=71 @mkshobj_at shknam.c:470
+rng rnd(100)=96 @get_shop_item shknam.c:835
+rng rnd(1000)=234 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(100)=61 @mkshobj_at shknam.c:470
+rng rnd(100)=66 @get_shop_item shknam.c:835
+rng rnd(1000)=245 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(100)=85 @mkshobj_at shknam.c:470
+rng rnd(100)=16 @get_shop_item shknam.c:835
+rng rnd(1000)=47 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @mksobj_init mkobj.c:1012
+rng rn2(10)=6 @mksobj_init mkobj.c:1013
+rng rn2(8)=5 @mkbox_cnts mkobj.c:338
+rng rnd(100)=72 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=521 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=6 @blessorcurse mkobj.c:1846
+rng rnd(100)=36 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=368 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+rng rnd(100)=4 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=468 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:982
+rng rnd(100)=62 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=259 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rnd(100)=80 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=479 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=10 @blessorcurse mkobj.c:1846
+rng rn2(100)=33 @mkshobj_at shknam.c:470
+rng rnd(100)=59 @get_shop_item shknam.c:835
+rng rnd(1000)=481 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(11,8)=37 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(75)=63 @m_initweap makemon.c:570
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=0 @m_initinv makemon.c:704
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @mksobj_init mkobj.c:1124
+rng rn2(17)=1 @blessorcurse mkobj.c:1846
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1124
+rng rn2(17)=14 @blessorcurse mkobj.c:1846
+rng rn2(50)=20 @m_initinv makemon.c:826
+rng rn2(100)=45 @m_initinv makemon.c:828
+rng rn2(100)=76 @makemon makemon.c:1447
+rng rnd(100)=68 @shkinit shknam.c:682
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(9)=2 @stock_room shknam.c:777
+rng rn2(100)=40 @mkshobj_at shknam.c:470
+rng rnd(100)=48 @get_shop_item shknam.c:835
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=1 @mksobj_init mkobj.c:995
+rng rn2(7)=1 @mksobj_init mkobj.c:995
+rng rn2(5)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=13 @mkshobj_at shknam.c:470
+rng rnd(100)=62 @get_shop_item shknam.c:835
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=0 @mksobj_init mkobj.c:995
+rng rn2(5)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=57 @mkshobj_at shknam.c:470
+rng rnd(100)=19 @get_shop_item shknam.c:835
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=0 @mksobj_init mkobj.c:995
+rng rn2(5)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=56 @mkshobj_at shknam.c:470
+rng rnd(100)=19 @get_shop_item shknam.c:835
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=1 @mksobj_init mkobj.c:995
+rng rn2(7)=5 @mksobj_init mkobj.c:995
+rng rn2(5)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=57 @mkshobj_at shknam.c:470
+rng rnd(100)=69 @get_shop_item shknam.c:835
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=0 @mksobj_init mkobj.c:995
+rng rn2(5)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=38 @mkshobj_at shknam.c:470
+rng rnd(100)=83 @get_shop_item shknam.c:835
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(500)=396 @mksobj_init mkobj.c:1001
+rng rn2(5)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=58 @mkshobj_at shknam.c:470
+rng rnd(100)=1 @get_shop_item shknam.c:835
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=0 @mksobj_init mkobj.c:995
+rng rn2(5)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=93 @mkshobj_at shknam.c:470
+rng rnd(100)=61 @get_shop_item shknam.c:835
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=0 @mksobj_init mkobj.c:995
+rng rn2(5)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=66 @mkshobj_at shknam.c:470
+rng rnd(100)=88 @get_shop_item shknam.c:835
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(500)=436 @mksobj_init mkobj.c:1001
+rng rn2(5)=2 @blessorcurse mkobj.c:1846
+level mark end file=- draws=1677 core=0xf752312e67d73c0a seed=7435824686474013069 themes=0
+level begin dnum=2 dlevel=3 depth=7 ledger=51 cols=80 rows=21 nroom=5 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":1,"has_shop":1,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":1,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":2,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":1,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 100:97 146:147 147:148 148:146 160:161 161:160 166:167 167:166 168:172 170:168 172:170 173:190 174:192 175:193 176:182 177:178 178:188 179:177 180:181 181:173 182:194 183:197 184:187 185:196 187:176 188:199 189:174 190:195 191:179 192:185 193:191 194:189 195:200 196:183 197:184 198:175 199:180 200:198 201:207 202:201 203:205 205:206 206:210 207:211 208:209 209:203 210:208 211:202 297:307 298:304 299:308 300:311 301:306 302:316 303:318 304:302 305:309 306:320 307:310 308:314 309:299 310:312 311:300 312:315 313:297 314:305 315:317 316:313 317:319 318:298 319:303 320:301 323:331 324:361 325:349 326:342 327:360 328:339 329:344 330:324 331:343 332:345 333:335 334:347 335:332 337:334 338:352 339:353 340:341 341:354 342:327 343:340 344:338 345:358 346:355 347:348 348:328 349:363 350:330 351:356 352:362 353:326 354:333 355:323 356:351 357:325 358:350 359:346 360:329 361:359 362:357 363:337 366:373 367:397 368:403 369:400 370:367 371:376 372:402 373:368 374:390 375:389 376:378 377:370 378:385 379:387 380:386 381:392 382:401 383:381 384:366 385:379 386:395 387:393 388:372 389:369 390:398 391:405 392:388 393:377 395:391 396:383 397:374 398:396 399:371 400:404 401:382 402:384 403:380 404:375 405:399 410:411 411:435 412:436 413:415 414:422 415:424 416:433 417:432 418:417 419:425 420:418 421:427 422:426 423:412 424:420 425:413 426:416 427:414 428:429 429:419 431:421 432:410 433:431 434:428 435:423 436:434 446:443
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O0O08{73}0O{5} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{24}2O2322{31}2420{22} flags=0O0O0800{22}01{33}00{16}080O{5} bits=00{25}0B{33}00{22} seenv=00{80} roomno=00{25}03{33}00{22}
+level row 3 typ=20{8}2322{5}2420{9}2O212P{31}2N2O{6}20{16} flags=0O0O0800{5}01{7}00{10}0100{48}080O{5} bits=00{8}0B{7}00{10}0A02{31}0A00{22} seenv=00{80} roomno=00{8}06{7}00{10}03{33}00{22}
+level row 4 typ=20{8}212P{5}2N2O20{8}2O212P2322{4}2922{3}2922{4}242P2322{4}2922{4}242P{3}2120{5}2O{3}20202322{4}2420{6} flags=0O0O0800{5}0100{16}0100{31}0200{10}01{6}080O{5} bits=00{8}0A02{5}0A00{10}0A020B{15}020B{11}02{3}0A00{10}0B{6}00{6} seenv=00{80} roomno=00{8}06{7}00{10}030301{15}0301{11}03{4}00{10}05{6}00{6}
+level row 5 typ=20{8}212P{5}212O{4}20{5}2O212P212P{4}212P{3}212P{4}2N2P212P{4}212P{4}212P{3}2N2O20{5}2O{4}2N2P{4}2120{6} flags=0O0O0800{5}0100{5}0200{10}0100{15}0400{15}0O00{15}02080O{5} bits=00{8}0A02{5}0A00{10}0A020A02{4}0A02{3}0A02{4}0A020A02{4}0A02{4}0A02{3}0A00{10}0A02{4}0A00{6} seenv=00{80} roomno=00{8}06{7}00{10}0303010p{4}010t{3}010s{4}0103010v{4}010q{4}0103{4}00{10}05{6}00{6}
+level row 6 typ=20{8}212P{5}2120{3}2O{5}202O212P212P{4}212P{3}212P{4}212P2N2P{4}212P{4}2N2P{3}212O{7}20{3}212P{4}2120{6} flags=0O0O0800{5}0100{5}0200{10}0100{17}0800{9}0400{3}0200{10}0100{4}02080O{5} bits=00{8}0A02{5}0A00{10}0A020A02{4}0A02{3}0A02{4}0A020A02{4}0A02{4}0A02{3}0A00{10}0A02{4}0A00{6} seenv=00{80} roomno=00{8}06{7}00{10}0303010p{4}010t{3}010s{4}0103010v{4}010q{4}0103{4}00{10}05{6}00{6}
+level row 7 typ=20{8}212P{5}2N2O{10}212P2N2P{4}212P{3}212P{4}212P212P{4}212P{4}212P{3}212O20{9}212P{3}2Q2120{6} flags=0O0O0800{5}0100{16}01000400{29}0200{10}0100{3}0202080O{5} bits=00{8}0A02{5}0A00{10}0A020A02{4}0A02{3}0A02{4}0A020A02{4}0A02{4}0A02{3}0A00{10}0A02{4}0A00{6} seenv=00{80} roomno=00{8}06{7}00{10}0303010p{4}010t{3}010s{4}0103010v{4}010q{4}0103{4}00{10}05{6}00{6}
+level row 8 typ=20{8}212P{5}212O{3}20{4}2O{3}212P2522{4}28222N222822{4}262P252922{3}282922{3}2A2P{3}212O20{9}2522{3}2N2620{6} flags=0O0O0800{5}0100{5}0200{10}0100{8}0800{22}0200{10}0102{3}0401080O{5} bits=00{8}0A02{5}0A00{10}0A020B{15}020B{11}02{3}0A00{10}0B{6}00{6} seenv=00{80} roomno=00{8}06{7}00{10}030301{15}0301{11}03{4}00{10}05{6}00{6}
+level row 9 typ=20{8}2522{3}2N222620202O20{6}2O2N2P{13}2S2P{4}212P{4}212P{3}212P{3}212O2O20{11}2O2O20{7} flags=0O0O0800{5}0102{5}0100{10}0400{31}0200{16}080O{5} bits=00{8}0B{7}00{10}0A02{18}0A02{4}0A02{3}0A02{3}0A00{22} seenv=00{80} roomno=00{8}06{7}00{10}03{19}010u{4}010r{3}0103{4}00{22}
+level row 10 typ=20{12}2O20{4}2O20{6}2O212P{4}232N22292222242P{7}212P2P2W2P212P{3}212P{3}212O{3}20{5}2O{6}20{8} flags=0O0O0800{22}0100{5}0400{15}0C00{9}0200{16}080O{5} bits=00{25}0A02{4}0B{7}02{7}0A02{4}0A02{3}0A02{3}0A00{22} seenv=00{80} roomno=00{25}03{5}01{7}03{7}010u{4}010r{3}0103{4}00{22}
+level row 11 typ=20{12}2O20{4}2O20{6}2O212P{4}212P2P212P2P212P{7}212P{4}212P{3}212P{3}212O202O20{5}2O20{13} flags=0O0O0800{22}0100{31}0200{16}080O{5} bits=00{25}0A02{4}0A02020A02020A02{7}0A02{4}0A02{3}0A02{3}0A00{22} seenv=00{80} roomno=00{25}03{5}010n0n010o0o0103{7}010u{4}010r{3}0103{4}00{22}
+level row 12 typ=20{12}2O20{4}2O{3}20{4}2O212P{4}212P2P212P2P212P{6}2S212P{4}212P{3}212P{3}212O202O2O20202O{3}20{13} flags=0O0O0800{22}0100{31}0200{16}080O{5} bits=00{25}0A02{4}0A02020A02020A02{7}0A02{4}0A02{3}0A02{3}0A00{22} seenv=00{80} roomno=00{25}03{5}010n0n010o0o0103{7}010u{4}010r{3}0103{4}00{22}
+level row 13 typ=20{12}2O20{6}2O20{4}2O212P{4}252222282N22262P{7}252N22{3}28222N22262P{3}212O20202O20202O20{15} flags=0O0O0800{22}0100{8}0800{10}0400{5}0400{5}0200{16}080O{5} bits=00{25}0A02{4}0B{7}02{7}0B{10}02{3}0A00{22} seenv=00{80} roomno=00{25}03{5}01{7}03{7}01{10}03{4}00{22}
+level row 14 typ=20{3}2322{8}2N222420{4}2O20{4}2O212P{31}212O20202O23222N22{3}2420{11} flags=0O0O0801{9}00010100{10}0100{31}0200{4}01010001{4}00{5}080O{5} bits=00{3}0B{12}00{10}0A02{31}0A00{4}0B{7}00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{33}00{4}07{7}00{11}
+level row 15 typ=20{3}212P2P2Q2P{7}2N2O{8}202O212P{4}23222N292222242P{7}232N22292N22292222242P{3}212O20202O2N2P{5}2120{11} flags=0O0O080100000100{18}0100{6}0400{12}0400000400{8}0200{10}0200{5}080O{5} bits=00{3}0A02{10}0A00{10}0A02{4}0B{7}02{7}0B{10}02{3}0A00{4}0A02{5}0A00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{5}01{7}03{7}01{10}03{4}00{4}07{7}00{11}
+level row 16 typ=20{3}212P{10}2120{3}2O{7}2N2P{4}212P2P212P2P212P{7}212P2P212P2P212P2P2N2P{3}212O20{3}212P{5}2120{11} flags=0O0O080100{10}0200{38}0400{3}0200{4}0100{5}0200{5}080O{5} bits=00{3}0A02{10}0A00{10}0A02{4}0A02020A02020A02{7}0A02020A02020A02020A02{3}0A00{4}0A02{5}0A00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{5}010i0i010j0j0103{7}010k0k010l0l010m0m0103{4}00{4}07{7}00{11}
+level row 17 typ=20{3}212P{10}2N2O{10}212P{4}212P2P212P2P2N2P{7}212P2P212P2P212P2P212P{3}212O202O2O2N2P{5}2120{11} flags=0O0O080100{21}0100{10}0400{20}0200{10}0200{5}080O{5} bits=00{3}0A02{10}0A00{10}0A02{4}0A02020A02020A02{7}0A02020A02020A02020A02{3}0A00{4}0A02{5}0A00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{5}010i0i010j0j0103{7}010k0k010l0l010m0m0103{4}00{4}07{7}00{11}
+level row 18 typ=20{3}2522{10}2620{8}2O2O2522{4}2822222822222822{7}2822222822222822222822{3}262O202O20212P{5}2120{11} flags=0O0O080102{10}0100{10}0102{4}0102020102020102{7}0102020102020102020102{3}0100{4}0100{5}0200{5}080O{5} bits=00{3}0B{12}00{10}0B{33}00{4}0A02{5}0A00{11} seenv=00{80} roomno=00{3}04{12}00{10}03{5}01{7}03{7}01{10}03{4}00{4}07{7}00{11}
+level row 19 typ=20{24}2O{37}202522{5}2620{11} flags=0O0O0800{59}0102{5}0100{5}080O{5} bits=00{62}0B{7}00{11} seenv=00{80} roomno=00{62}07{7}00{11}
+level row 20 typ=20{80} flags=0O0O08{73}0O{5} bits=00{80} seenv=00{80} roomno=00{80}
+level room 0 rtype=0 lx=26 hx=56 ly=3 hy=17 rlit=1 irregular=1 doorct=18 nsubrooms=14 fdoor=14 orig_rtype=0 resident=0
+level room 1 rtype=0 lx=4 hx=13 ly=15 hy=17 rlit=1 irregular=0 doorct=3 nsubrooms=0 fdoor=32 orig_rtype=0 resident=0
+level room 2 rtype=0 lx=69 hx=72 ly=5 hy=7 rlit=1 irregular=0 doorct=2 nsubrooms=0 fdoor=35 orig_rtype=0 resident=0
+level room 3 rtype=0 lx=9 hx=13 ly=4 hy=8 rlit=1 irregular=0 doorct=3 nsubrooms=0 fdoor=37 orig_rtype=0 resident=0
+level room 4 rtype=0 lx=63 hx=67 ly=15 hy=18 rlit=1 irregular=0 doorct=3 nsubrooms=0 fdoor=40 orig_rtype=0 resident=0
+level doors n=43 32,15 36,17 45,15 48,15 53,16 31,10 34,13 27,7 53,6 51,13 41,5 34,8 45,13 43,6 57,5 25,9 57,3 25,16 53,6 53,16 51,13 48,15 45,13 45,15 43,6 41,5 36,17 34,8 34,13 32,15 31,10 27,7 12,14 14,17 14,15 72,8 68,5 14,4 12,9 14,7 62,15 64,14 62,17
+level stair 72,7 up=0 ladder=0 to=2,4 traversed=0
+level stair 6,15 up=1 ladder=0 to=2,2 traversed=0
+level floor 258 256 255 253 252 250 248 247 246 232 222 221 219 218 217 216 214 212 201 200 198 197 191 189 187 186
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 29 5 typ=25 flags=0 lit=1 pile=[{"o_id":186,"otyp":323,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"blessed":1,"known":1,"age":1}]
+sq 30 5 typ=25 flags=0 lit=1 pile=[{"o_id":191,"otyp":130,"quan":1,"spe":-1,"corpsenm":-1,"owt":250,"cursed":1,"dknown":1,"age":1}]
+sq 31 5 typ=25 flags=0 lit=1 pile=[{"o_id":198,"otyp":288,"quan":1,"spe":9,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 37 5 typ=25 flags=0 lit=1 pile=[{"o_id":246,"otyp":224,"quan":2,"spe":1,"corpsenm":-1,"owt":4,"known":1,"age":200}]
+sq 38 5 typ=25 flags=0 lit=1 pile=[{"o_id":250,"otyp":225,"quan":6,"spe":1,"corpsenm":-1,"owt":12,"known":1,"age":400}]
+sq 39 5 typ=25 flags=0 lit=1 pile=[{"o_id":255,"otyp":225,"quan":1,"spe":1,"corpsenm":-1,"owt":2,"known":1,"age":400}]
+sq 49 5 typ=25 flags=0 lit=1 pile=[{"o_id":212,"otyp":223,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 50 5 typ=25 flags=0 lit=1 pile=[{"o_id":217,"otyp":217,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"known":1,"age":1}]
+sq 51 5 typ=25 flags=0 lit=1 pile=[{"o_id":221,"otyp":222,"quan":1,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1}]
+sq 29 6 typ=25 flags=0 lit=1 pile=[{"o_id":187,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":1}]
+sq 31 6 typ=25 flags=0 lit=1 pile=[{"o_id":200,"otyp":301,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 37 6 typ=25 flags=0 lit=1 pile=[{"o_id":247,"otyp":224,"quan":1,"spe":1,"corpsenm":-1,"owt":2,"known":1,"age":200}]
+sq 38 6 typ=25 flags=0 lit=1 pile=[{"o_id":252,"otyp":224,"quan":1,"spe":1,"corpsenm":-1,"owt":2,"known":1,"age":200}]
+sq 39 6 typ=25 flags=0 lit=1 pile=[{"o_id":256,"otyp":224,"quan":1,"spe":1,"corpsenm":-1,"owt":2,"blessed":1,"known":1,"age":200}]
+sq 49 6 typ=25 flags=0 lit=1 pile=[{"o_id":214,"otyp":249,"quan":1,"spe":0,"corpsenm":-1,"owt":18,"known":1,"age":1}]
+sq 50 6 typ=25 flags=0 lit=1 pile=[{"o_id":218,"otyp":250,"quan":1,"spe":7,"corpsenm":-1,"owt":18,"age":1}]
+sq 51 6 typ=25 flags=0 lit=1 pile=[{"o_id":222,"otyp":215,"quan":1,"spe":0,"corpsenm":-1,"owt":726,"known":1,"olocked":1,"age":1,"contents":[{"o_id":231,"otyp":382,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":229,"otyp":327,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":227,"otyp":464,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1},{"o_id":226,"otyp":306,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":224,"otyp":384,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1}]}]
+sq 70 6 typ=25 flags=0 lit=1 trap={"ttyp":11,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1],"conjoined":0}
+sq 29 7 typ=25 flags=0 lit=1 pile=[{"o_id":189,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 30 7 typ=25 flags=0 lit=1 pile=[{"o_id":197,"otyp":206,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"cursed":1,"known":1,"dknown":1,"age":1}]
+sq 31 7 typ=25 flags=0 lit=1 pile=[{"o_id":201,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+sq 37 7 typ=25 flags=0 lit=1 pile=[{"o_id":248,"otyp":225,"quan":1,"spe":1,"corpsenm":-1,"owt":2,"known":1,"age":400}]
+sq 38 7 typ=25 flags=0 lit=1 pile=[{"o_id":253,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"age":1396}]
+sq 39 7 typ=25 flags=0 lit=1 pile=[{"o_id":258,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"age":1436}]
+sq 49 7 typ=25 flags=0 lit=1 pile=[{"o_id":216,"otyp":215,"quan":1,"spe":0,"corpsenm":-1,"owt":600,"known":1,"age":1}]
+sq 50 7 typ=25 flags=0 lit=1 pile=[{"o_id":219,"otyp":221,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+sq 51 7 typ=25 flags=0 lit=1 pile=[{"o_id":232,"otyp":230,"quan":1,"spe":0,"corpsenm":-1,"owt":13,"known":1,"age":1}]
+sq 65 17 typ=25 flags=0 lit=1 trap={"ttyp":15,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+mon 233 mnum=271 species=271 cham=-1 x=40 y=5 mux=0 muy=0 mhp=37 mhpmax=37 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] isshk=1 mgenmklev=1 mtrapseen=-1 mcorpsenm=-1 eshk={"following":0,"shk":[40,5],"shd":[41,5],"shoptype":25,"shoproom":54,"billct":0,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":2,"shdlevel":3,"break_seq":0,"seq_peaceful":0,"visitct":0,"customer":"","shknam":"+Izchak","bill":[]} minvent=[{"o_id":244,"otyp":438,"quan":3040,"spe":0,"corpsenm":-1,"owt":30,"known":1,"age":1},{"o_id":242,"otyp":417,"quan":1,"spe":4,"corpsenm":-1,"owt":7,"age":1},{"o_id":240,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":239,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":237,"otyp":429,"quan":1,"spe":6,"corpsenm":-1,"owt":7,"age":1},{"o_id":235,"otyp":221,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+mon 202 mnum=271 species=271 cham=-1 x=52 y=6 mux=0 muy=0 mhp=57 mhpmax=57 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] isshk=1 mgenmklev=1 mtrapseen=-1 mcorpsenm=-1 eshk={"following":0,"shk":[52,6],"shd":[53,6],"shoptype":22,"shoproom":52,"billct":0,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":2,"shdlevel":3,"break_seq":0,"seq_peaceful":0,"visitct":0,"customer":"","shknam":"Eed-morra","bill":[]} minvent=[{"o_id":210,"otyp":342,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":208,"otyp":438,"quan":1900,"spe":0,"corpsenm":-1,"owt":19,"known":1,"age":1},{"o_id":207,"otyp":417,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":205,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":204,"otyp":221,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+mon 193 mnum=65 species=65 cham=-1 x=30 y=6 mux=0 muy=0 mhp=33 mhpmax=33 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=307 m_ap_type=2 female=1 mgenmklev=1
+mon 173 mnum=271 species=271 cham=-1 x=28 y=7 mux=0 muy=0 mhp=58 mhpmax=58 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 isshk=1 mgenmklev=1 mtrapseen=-1 mcorpsenm=-1 eshk={"following":0,"shk":[28,7],"shd":[27,7],"shoptype":14,"shoproom":51,"billct":0,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":2,"shdlevel":3,"break_seq":0,"seq_peaceful":0,"visitct":0,"customer":"","shknam":"Kinojevis","bill":[]} minvent=[{"o_id":185,"otyp":342,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":184,"otyp":438,"quan":2080,"spe":0,"corpsenm":-1,"owt":21,"known":1,"age":1},{"o_id":183,"otyp":420,"quan":1,"spe":4,"corpsenm":-1,"owt":7,"age":1},{"o_id":182,"otyp":417,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":180,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":178,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":176,"otyp":429,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":174,"otyp":221,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+mon 171 mnum=165 species=165 cham=-1 x=65 y=18 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
+mon 167 mnum=44 species=44 cham=-1 x=9 y=6 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=32 minvent=[{"o_id":170,"otyp":438,"quan":24,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":169,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"age":1},{"o_id":168,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1,"owornmask":32}]
+mon 163 mnum=165 species=165 cham=-1 x=72 y=6 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 minvent=[{"o_id":165,"otyp":24,"quan":11,"spe":0,"corpsenm":-1,"owt":11,"age":1}]
+mon 162 mnum=165 species=165 cham=-1 x=69 y=7 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 148 mnum=283 species=283 cham=-1 x=55 y=4 mux=0 muy=0 mhp=43 mhpmax=43 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=53 minvent=[{"o_id":160,"otyp":329,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":158,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":16},{"o_id":156,"otyp":163,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":32},{"o_id":154,"otyp":95,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"blessed":1,"dknown":1,"age":1,"owornmask":4},{"o_id":152,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1,"owornmask":1},{"o_id":151,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"age":1},{"o_id":150,"otyp":51,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"age":1}]
+mon 137 mnum=282 species=282 cham=-1 x=43 y=10 mux=0 muy=0 mhp=35 mhpmax=35 m_lev=6 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1 misc_worn_check=61 minvent=[{"o_id":147,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":16},{"o_id":145,"otyp":163,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1,"owornmask":32},{"o_id":144,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":143,"otyp":95,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":4},{"o_id":141,"otyp":131,"quan":1,"spe":0,"corpsenm":-1,"owt":200,"dknown":1,"age":1,"owornmask":1},{"o_id":139,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":138,"otyp":61,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"cursed":1,"age":1}]
+mon 128 mnum=282 species=282 cham=-1 x=42 y=6 mux=0 muy=0 mhp=20 mhpmax=20 m_lev=6 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=15 minvent=[{"o_id":135,"otyp":145,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":133,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":132,"otyp":97,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4},{"o_id":130,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1,"owornmask":1},{"o_id":129,"otyp":46,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"oeroded2":1,"age":1}]
+mon 115 mnum=282 species=282 cham=-1 x=39 y=11 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=6 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=29 minvent=[{"o_id":126,"otyp":245,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":125,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":16},{"o_id":123,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":122,"otyp":97,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":4},{"o_id":120,"otyp":131,"quan":1,"spe":0,"corpsenm":-1,"owt":200,"dknown":1,"age":1,"owornmask":1},{"o_id":119,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"blessed":1,"age":1},{"o_id":117,"otyp":27,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":1}]
+mon 102 mnum=282 species=282 cham=-1 x=46 y=3 mux=0 muy=0 mhp=33 mhpmax=33 m_lev=6 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=47 minvent=[{"o_id":114,"otyp":245,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":112,"otyp":145,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":110,"otyp":163,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":32},{"o_id":109,"otyp":156,"quan":1,"spe":-2,"corpsenm":-1,"owt":100,"cursed":1,"dknown":1,"age":1,"owornmask":8},{"o_id":108,"otyp":95,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":4},{"o_id":107,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1,"owornmask":1},{"o_id":105,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"cursed":1,"age":1},{"o_id":104,"otyp":59,"quan":1,"spe":0,"corpsenm":-1,"owt":80,"age":1}]
+mon 98 mnum=166 species=166 cham=-1 x=45 y=7 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 minvent=[{"o_id":100,"otyp":23,"quan":6,"spe":0,"corpsenm":-1,"owt":6,"age":1},{"o_id":99,"otyp":88,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"age":1}]
+mon 97 mnum=167 species=167 cham=-1 x=47 y=10 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 96 mnum=167 species=167 cham=-1 x=45 y=9 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 83 mnum=275 species=275 cham=-1 x=48 y=10 mux=0 muy=0 mhp=52 mhpmax=52 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 ispriest=1 mgenmklev=1 mtrapseen=-1 misc_worn_check=10 mcorpsenm=-1 epri={"shralign":1,"shroom":56,"shrpos":[47,10],"shrdnum":2,"shrdlevel":3,"cheapskate_count":0,"intone_time":0,"enter_time":0,"hostile_time":0,"peaceful_time":0} minvent=[{"o_id":94,"otyp":376,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":92,"otyp":396,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":91,"otyp":377,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":90,"otyp":370,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"age":1},{"o_id":88,"otyp":438,"quan":29,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":87,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":86,"otyp":143,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1,"owornmask":2},{"o_id":84,"otyp":73,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"age":1}]
+mon 82 mnum=165 species=165 cham=-1 x=33 y=5 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 80 mnum=165 species=165 cham=-1 x=34 y=11 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+mon 79 mnum=165 species=165 cham=-1 x=49 y=16 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
+hero x=0 y=0 dnum=2 dlevel=3 hp=16 hpmax=16 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=259 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=26 uy0=2 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=8 dex=12 con=18 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":73,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":74,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":76,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":77,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 44 born=1 died=0 flags=0
+vitals 65 born=1 died=0 flags=0
+vitals 165 born=6 died=0 flags=0
+vitals 166 born=1 died=0 flags=0
+vitals 167 born=2 died=0 flags=0
+vitals 271 born=3 died=0 flags=0
+vitals 275 born=1 died=0 flags=0
+vitals 282 born=4 died=0 flags=0
+vitals 283 born=1 died=0 flags=0
+level flags2 hero_memory=1 wizard_bones=0 corrmaze=0 stasis_until=0 themes=0
+level exclusion list=[]
+level roomx 0 needfill=1 needjoining=1 roomnoidx=0
+level roomx 1 needfill=1 needjoining=1 roomnoidx=1
+level roomx 2 needfill=1 needjoining=1 roomnoidx=2
+level roomx 3 needfill=1 needjoining=1 roomnoidx=3
+level roomx 4 needfill=1 needjoining=1 roomnoidx=4
+level subroom 0 rtype=0 orig_rtype=0 lx=31 hx=32 ly=16 hy=17 rlit=0 irregular=0 doorct=1 fdoor=0 needfill=1 needjoining=1 roomnoidx=41 nsubrooms=0 resident=0 parent="r0"
+level subroom 1 rtype=0 orig_rtype=0 lx=34 hx=35 ly=16 hy=17 rlit=1 irregular=0 doorct=1 fdoor=1 needfill=1 needjoining=1 roomnoidx=42 nsubrooms=0 resident=0 parent="r0"
+level subroom 2 rtype=0 orig_rtype=0 lx=45 hx=46 ly=16 hy=17 rlit=0 irregular=0 doorct=1 fdoor=2 needfill=1 needjoining=1 roomnoidx=43 nsubrooms=0 resident=0 parent="r0"
+level subroom 3 rtype=0 orig_rtype=0 lx=48 hx=49 ly=16 hy=17 rlit=1 irregular=0 doorct=1 fdoor=3 needfill=1 needjoining=1 roomnoidx=44 nsubrooms=0 resident=0 parent="r0"
+level subroom 4 rtype=0 orig_rtype=0 lx=51 hx=52 ly=16 hy=17 rlit=0 irregular=0 doorct=1 fdoor=4 needfill=1 needjoining=1 roomnoidx=45 nsubrooms=0 resident=0 parent="r0"
+level subroom 5 rtype=0 orig_rtype=0 lx=31 hx=32 ly=11 hy=12 rlit=1 irregular=0 doorct=1 fdoor=5 needfill=1 needjoining=1 roomnoidx=46 nsubrooms=0 resident=0 parent="r0"
+level subroom 6 rtype=0 orig_rtype=0 lx=34 hx=35 ly=11 hy=12 rlit=1 irregular=0 doorct=1 fdoor=6 needfill=1 needjoining=1 roomnoidx=47 nsubrooms=0 resident=0 parent="r0"
+level subroom 7 rtype=14 orig_rtype=14 lx=28 hx=31 ly=5 hy=7 rlit=1 irregular=0 doorct=1 fdoor=7 needfill=1 needjoining=1 roomnoidx=48 nsubrooms=0 resident=173 parent="r0"
+level subroom 8 rtype=22 orig_rtype=22 lx=49 hx=52 ly=5 hy=7 rlit=1 irregular=0 doorct=1 fdoor=8 needfill=1 needjoining=1 roomnoidx=49 nsubrooms=0 resident=202 parent="r0"
+level subroom 9 rtype=0 orig_rtype=0 lx=50 hx=52 ly=9 hy=12 rlit=1 irregular=0 doorct=1 fdoor=9 needfill=1 needjoining=1 roomnoidx=50 nsubrooms=0 resident=0 parent="r0"
+level subroom 10 rtype=25 orig_rtype=25 lx=37 hx=40 ly=5 hy=7 rlit=1 irregular=0 doorct=1 fdoor=10 needfill=1 needjoining=1 roomnoidx=51 nsubrooms=0 resident=233 parent="r0"
+level subroom 11 rtype=0 orig_rtype=0 lx=33 hx=35 ly=5 hy=7 rlit=0 irregular=0 doorct=1 fdoor=11 needfill=1 needjoining=1 roomnoidx=52 nsubrooms=0 resident=0 parent="r0"
+level subroom 12 rtype=10 orig_rtype=10 lx=45 hx=48 ly=9 hy=12 rlit=1 irregular=0 doorct=1 fdoor=12 needfill=1 needjoining=1 roomnoidx=53 nsubrooms=0 resident=0 parent="r0"
+level subroom 13 rtype=0 orig_rtype=0 lx=44 hx=47 ly=5 hy=7 rlit=1 irregular=0 doorct=1 fdoor=13 needfill=1 needjoining=1 roomnoidx=54 nsubrooms=0 resident=0 parent="r0"
