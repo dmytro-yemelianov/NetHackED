@@ -1,6 +1,5 @@
 //! Where a hero saved from the water or the lava finds herself (C trap.c
 //! `back_on_ground`, `rescued_from_terrain`), card H0.
-#![allow(dead_code)] // drown and lava_effects are W1's
 
 use nethacked_i18n::Messages;
 

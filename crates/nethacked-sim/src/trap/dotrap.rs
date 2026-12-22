@@ -12,8 +12,9 @@ impl SimulationWorld {
     /// C `dotrap`.
     // C: trap.c dotrap
     // not modelled: all of it (T1)
-    pub(crate) fn dotrap(&mut self, _trap: Coord, _trflags: u32, _events: &mut Vec<GameEvent>) {
+    pub(crate) fn dotrap(&mut self, trap: Coord, _trflags: u32, events: &mut Vec<GameEvent>) {
         self.entered_stub("dotrap");
+        events.extend(self.spring_trap_on_hero(trap));
     }
 
     /// C `mintrap(mon, mintrapflags)` (trap.c): `mon` is on its square's

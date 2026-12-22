@@ -128,13 +128,13 @@ impl SimulationWorld {
             let x = self.rn1((hx - lx + 1) as u32, lx as i32) as usize;
             let y = self.rn1((hy - ly + 1) as u32, ly as i32) as usize;
             if self.put_lregion_here(Coord::new_unchecked(x, y), oneshot, events) {
-                return;
+                return self.switch_terrain(events);
             }
         }
         for x in lx..=hx {
             for y in ly..=hy {
                 if self.put_lregion_here(Coord::new_unchecked(x, y), true, events) {
-                    return;
+                    return self.switch_terrain(events);
                 }
             }
         }

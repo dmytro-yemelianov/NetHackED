@@ -56,7 +56,7 @@ impl Messages {
     }
 
     /// C `destroy_strings[dindx][cnt > 1]` (zap.c:5778) in Ukrainian.
-    pub(super) fn destroyed_how_uk(dindx: usize, plural: bool) -> &'static str {
+    pub(crate) fn destroyed_how_uk(dindx: usize, plural: bool) -> &'static str {
         let both: [[&str; 2]; 7] = [
             ["замерзає й розбивається", "замерзають і розбиваються"],
             ["закипає й вибухає", "закипають і вибухають"],

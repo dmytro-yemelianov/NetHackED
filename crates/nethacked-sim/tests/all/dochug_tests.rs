@@ -368,7 +368,7 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-traps-known", 3, DiffKind::Message, "spider web", "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
     ("pet-crowd", 5, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-left", 2, DiffKind::Draw, "nhl_rn2", THEMED),
-    ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
+    ("pet-nowhere", 0, DiffKind::Draw, "rn2(5)", "the hero plunges down a hole on purpose, TOOKPLUNGE without the rn2(5) of a seen trap: card T1's dotrap"),
     ("pet-stairs", 2, DiffKind::Draw, "nhl_rn2", THEMED),
     ("walk-aggress", 28, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, regurgitated by the purple worm (mon.c:3465 unstuck), the engine's game ends (F188, later M8)"),
     ("walk-pudding", 10, DiffKind::Draw, "C made", "the slimed hero turns into a green slime: slimed_to_death's polymon(PM_GREEN_SLIME) (timeout.c:493, M7), then the wizard mode's `Die?` answered no (F188, later M8)"),

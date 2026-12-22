@@ -289,9 +289,11 @@ impl SimulationWorld {
             let at = self.arena.actors[mon].coord;
             for obj in self.minvent(mon) {
                 if self.otyp(obj) == Some(K::BOULDER) && self.arena.actors[mon].hp > 0 {
-                    // not modelled: bypass_obj and flooreffects (M6)
+                    // not modelled: bypass_obj of a polymorph zap (M7)
                     self.arena.set_location(obj, ItemLocation::Limbo);
-                    self.place_object_with(obj, at, events);
+                    if !self.flooreffects(obj, at, "", events) {
+                        self.place_object_with(obj, at, events);
+                    }
                 }
             }
         }

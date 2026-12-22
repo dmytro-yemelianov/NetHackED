@@ -100,7 +100,7 @@ impl SimulationWorld {
         if std::mem::take(&mut self.attack.stoned) {
             // goto cleanup
         } else if !nocorpse {
-            self.xkilled_leaves(mon, (mndx, at), wasinside, events);
+            self.xkilled_leaves(mon, (mndx, at, flags & XKILL_NOMSG != 0), wasinside, events);
         }
         let rec = self.arena.actors[mon].clone();
         self.punish_the_kill(&rec, mndx, events);
@@ -137,12 +137,12 @@ impl SimulationWorld {
     fn xkilled_leaves(
         &mut self,
         mon: ActorId,
-        (mndx, at): (Option<Mndx>, Coord),
+        (mndx, at, nomsg): (Option<Mndx>, Coord, bool),
         wasinside: bool,
         events: &mut Vec<GameEvent>,
     ) {
         if self.accessible(at) || self.is_pool(at) {
-            self.death_gift(mon, mndx, at, events);
+            self.death_gift(mon, mndx, (at, nomsg), events);
             // corpse--none if hero was inside the monster
             if !wasinside && self.corpse_chance(mon, None, false, events) {
                 let zombie = mndx.and_then(|m| zombie_form(&self.ruleset.monsters[m]));
@@ -159,7 +159,8 @@ impl SimulationWorld {
         if wasinside {
             // poor man's expels(); C's `goto cleanup` skips it (mon.c:3638)
             let here = self.hero_coord();
-            self.spoteffects(here, here, events);
+            self.plight.set_u0(here);
+            self.spoteffects_here(true, events);
         }
     }
 
@@ -171,7 +172,7 @@ impl SimulationWorld {
         &mut self,
         mon: ActorId,
         mndx: Option<Mndx>,
-        at: Coord,
+        (at, nomsg): (Coord, bool),
         events: &mut Vec<GameEvent>,
     ) {
         let rules = std::sync::Arc::clone(&self.ruleset);
@@ -202,8 +203,7 @@ impl SimulationWorld {
                 self.arena.artifact_history.remove(&art); // un-create
             }
             self.delobj(otmp, events);
-        } else {
-            // not modelled: flooreffects, water, lava and pits (M6)
+        } else if !self.flooreffects(otmp, at, if nomsg { "" } else { "fall" }, events) {
             self.place_object_with(otmp, at, events);
             self.stackobj(otmp, events);
         }

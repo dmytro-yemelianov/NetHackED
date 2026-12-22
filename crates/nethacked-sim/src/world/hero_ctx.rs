@@ -90,6 +90,9 @@ pub struct MoveContext {
     pub sell_how: i8,
     /// `iflags.suppress_price`: a price is not shown while it is set.
     pub suppress_price: i32,
+    /// `iflags.in_lava_effects`, while `safe_teleds` takes her out of the lava.
+    #[serde(skip)]
+    pub in_lava_effects: bool,
 }
 
 impl MoveContext {

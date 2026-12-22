@@ -18,6 +18,11 @@ use nethacked_types::{Buc, Coord, Direction, DoorState, ItemClass, Tile, COLNO, 
 use ports::*;
 use rand::Rng;
 
+/// Whether a ray of cold does something to `tile`: water, lava or ice.
+fn freezes(tile: &Tile) -> bool {
+    tile.is_pool() || tile.is_lava() || tile.is_ice()
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum WandError<E> {
     Authority(E),
@@ -324,11 +329,8 @@ pub fn try_zap_with_survivor<E>(
                         session.locale,
                     )));
                 }
-            } else if resolved_id == Some(ItemKindId::WAN_COLD) && matches!(tile, Tile::Pool) {
+            } else if resolved_id == Some(ItemKindId::WAN_COLD) && freezes(&tile) {
                 geography.freeze_pool(coord)?;
-                events.extend(message(nethacked_i18n::Messages::pool_frozen(
-                    session.locale,
-                )));
             }
             if let Some(target_id) = actors.at(coord)? {
                 if target_id != player_id {

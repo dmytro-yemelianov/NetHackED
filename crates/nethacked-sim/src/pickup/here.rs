@@ -28,7 +28,7 @@ impl SimulationWorld {
         }
         let here = self.hero_coord();
         let tile = self.level.get_tile(here);
-        let sunk = tile.is_lava() || tile.is_pool();
+        let sunk = tile.is_lava() || (tile.is_pool() && !self.plight.uinwater);
         let pile = self.arena.items_at_floor(here);
         // no auto-pick if no-pick move, nothing there, or in a pool
         if self.move_ctx.nopick || pile.is_empty() || sunk || !self.can_reach_floor_here() {

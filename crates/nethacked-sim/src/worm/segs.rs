@@ -185,17 +185,23 @@ impl SimulationWorld {
         }
     }
 
-    /// C `rnd_nextto_goodpos(&x, &y, mtmp)` for a monster: a good place for
-    /// `mon` next to `at`, the eight directions shuffled first.
-    // not modelled: the hero's crawl_destination (trap.c:5154, M6)
+    /// The eight directions, shuffled as `rnd_nextto_goodpos` does.
     // C: trap.c rnd_nextto_goodpos
-    pub(crate) fn rnd_nextto_goodpos(&mut self, at: Coord, mon: ActorId) -> Option<Coord> {
+    pub(crate) fn shuffled_dirs(&mut self) -> [usize; 8] {
         let mut dirs: [usize; 8] = std::array::from_fn(|i| i);
         for i in (1..=dirs.len()).rev() {
             let j = self.rn2(i as u32) as usize;
             dirs.swap(j, i - 1);
         }
-        for d in dirs {
+        dirs
+    }
+
+    /// C `rnd_nextto_goodpos(&x, &y, mtmp)` for a monster: a good place for
+    /// `mon` next to `at`, the eight directions shuffled first.
+    /// The hero's crawl_destination is terrain/drown.rs's.
+    // C: trap.c rnd_nextto_goodpos
+    pub(crate) fn rnd_nextto_goodpos(&mut self, at: Coord, mon: ActorId) -> Option<Coord> {
+        for d in self.shuffled_dirs() {
             let (dx, dy) = C_DIRS[d].delta();
             let (nx, ny) = (at.x as isize + dx, at.y as isize + dy);
             if nx < 0 || ny < 0 {

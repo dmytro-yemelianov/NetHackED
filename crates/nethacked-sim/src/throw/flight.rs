@@ -59,7 +59,7 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
     /// the hero is inside. Not modelled: a steed's potion, shade_miss, light sources
-    /// (M7), levitation's `hurtle`, iron bars, webs, `flooreffects` (M6).
+    /// (M7), levitation's `hurtle`, iron bars, webs (M6).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -375,9 +375,10 @@ impl SimulationWorld {
             self.breakobj(obj, at, true, true, events);
             return;
         }
-        if soft {
-            let heavy = self.arena.items.get(obj).is_some_and(|i| i.weight > 9);
-            say(events, Messages::splash_or_plop(heavy, self.locale));
+        self.splash_of_landing(obj, at, events);
+        if self.flooreffects(obj, at, "fall", events) {
+            shot.thrown = None;
+            return;
         }
         self.obj_no_longer_held(obj, events);
         if mon.is_some_and(|m| self.shk_snatches_pick(m, obj, at, events)) {

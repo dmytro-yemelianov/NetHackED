@@ -91,7 +91,8 @@ impl SimulationWorld {
         }
         self.element_resisted(mdef, Element::Fire, sees, !by_hero, mhm, events);
         mhm.damage += self.destroy_items(mdef, D::Fire, orig_dmg, events);
-        // not modelled: ignite_items, lighting the candles and lamps it carries (M6)
+        let pack = self.minvent(mdef);
+        self.ignite_items(&pack, events);
     }
 
     /// C mhitm_ad_fire's mhitu branch.
@@ -127,7 +128,8 @@ impl SimulationWorld {
         }
         if self.arena.actors[magr].level as i32 > self.rn2(20) as i32 {
             self.destroy_items(self.player_id, D::Fire, orig_dmg, events);
-            // not modelled: ignite_items, lighting the candles and lamps she carries (M6)
+            let pack = self.invent();
+            self.ignite_items(&pack, events);
         }
         self.burn_away_slime(events);
     }

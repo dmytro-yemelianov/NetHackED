@@ -3,9 +3,10 @@
 //! comes and goes with `setworn` (its `oc_oprop`); these add what C adds.
 
 use nethacked_arena::{ActorSex, ItemId};
+use nethacked_data::mondata::cant_drown;
 use nethacked_data::props::intrinsic::TIMEOUT;
 use nethacked_data::{ItemKindId, Prop, WornMask};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{LiquidLine, Messages};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -211,8 +212,7 @@ impl SimulationWorld {
             ItemKindId::AMULET_OF_MAGICAL_BREATHING => {
                 self.setworn(None, WornMask::W_AMUL);
                 self.off_msg(amul, events);
-                // not modelled: Underwater's drown() and region_danger's
-                // "You are breathing poison gas!", both with mkn (M6)
+                self.breath_ends(mkn, events);
                 true
             }
             ItemKindId::AMULET_OF_STRANGULATION => {
@@ -246,6 +246,23 @@ impl SimulationWorld {
         }
     }
 
+    /// `Amulet_off`'s amulet of magical breathing: under water, or in a
+    /// cloud of gas, the hero notices.
+    // C: do_wear.c Amulet_off
+    fn breath_ends(&mut self, mkn: &mut bool, events: &mut Vec<GameEvent>) {
+        let cant = self.youmonst_data().is_some_and(cant_drown);
+        if self.plight.uinwater && !cant && !self.swimming() {
+            say(events, LiquidLine::InhaleWater.text(self.locale));
+            *mkn = true; // in case of life-saving
+            self.drown(events);
+        }
+        if self.region_danger() {
+            // "breathing": wouldn't get here otherwise
+            say(events, LiquidLine::PoisonGas.text(self.locale));
+            *mkn = true;
+        }
+    }
+
     /// `Amulet_off`'s amulet of flying: the hero lands unless something
     /// else keeps her up.
     fn amulet_of_flying_off(
@@ -260,11 +277,11 @@ impl SimulationWorld {
         self.float_vs_flight();
         if was_flying && !self.flying() {
             let tile = self.level.get_tile(self.hero_coord());
-            // not modelled: the Planes of Water and Air (M6)
+            // not modelled: the Planes of Water and Air (M6c)
             let over = tile.is_pool() || tile.is_lava();
             say(events, Messages::stop_flying(over, self.locale));
             *mkn = true;
-            // not modelled: spoteffects(TRUE), landing in water or on a trap (M6)
+            self.spoteffects_here(true, events);
         }
         true
     }

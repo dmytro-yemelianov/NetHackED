@@ -34,6 +34,7 @@ mod throw; // missiles, knockback and hurtling
 mod trap; // traps and terrain, for every lane (M6a H0)
 mod travel; // how monsters travel
 mod turn; // a monster's turn
+mod water; // water, lava and ice (M6a W1)
 mod wizard; // the Wizard of Yendor and those who curse the hero
 
 pub use bill::pay::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
@@ -65,3 +66,4 @@ pub use tele::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use trap::{MonSelfTouch, SelfTouch};
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};
+pub use water::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};

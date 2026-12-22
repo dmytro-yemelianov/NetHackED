@@ -200,6 +200,7 @@ mod vault_tests;
 mod wake_tests;
 mod wand_backfire_tests;
 mod wand_of_nothing_recharge;
+mod water_tests;
 mod weapons_repair_tests;
 mod wear_tests;
 mod were_tests;

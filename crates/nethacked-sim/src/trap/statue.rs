@@ -379,11 +379,6 @@ impl SimulationWorld {
         self.shop_keeper(room)
     }
 
-    /// C `carried(obj)`.
-    fn is_carried(&self, obj: ItemId) -> bool {
-        self.arena.items[obj].location == ItemLocation::CarriedBy(self.player_id)
-    }
-
     /// C `activate_statue_trap(trap, x, y, shatter)`: the hero stepped onto a
     /// statue trap, found it or tried to break it. The monster it was.
     // C: trap.c activate_statue_trap

@@ -242,16 +242,29 @@ pub(super) fn group_action(
     action_of(&keys, &answers, world)
 }
 
-/// The answer to C's question which ring-finger a ring goes on.
-fn ring_hand(answer: char) -> Option<RingHand> {
+/// The answer to "Which ring-finger, Right or Left?".
+// C: do_wear.c accessory_or_armor_on
+fn ring_finger(answer: Option<char>) -> Option<RingHand> {
     match answer {
-        'l' => Some(RingHand::Left),
-        'r' => Some(RingHand::Right),
+        Some('l') => Some(RingHand::Left),
+        Some('r') => Some(RingHand::Right),
         _ => None,
     }
 }
 
-/// The item commands (`E`, `w`, `t`, `a`, `q`, `r`, `e`, `d`, `z`) with the answers C was given.
+/// `E-`: the text C was given, written with the fingers.
+// C: engrave.c doengrave
+fn engrave_in_dust(answers: &[&str]) -> Result<ActionAst, String> {
+    let text = (answers.iter())
+        .find_map(|a| a.strip_prefix("line "))
+        .ok_or("no text")?;
+    Ok(ActionAst::Engrave {
+        text: text.to_string(),
+        medium: nethacked_core::EngravingMedium::Dust(1),
+    })
+}
+
+/// The item commands (`E`, `w`, `t`, `a`, `q`, `r`, `e`, `d`, `z`, `P`) with the answers C was given.
 // C: engrave.c doengrave; wield.c dowield; dothrow.c dothrow; apply.c doapply; potion.c dodrink; zap.c dozap
 fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
     let letter = |a: Option<&&str>| {
@@ -274,6 +287,10 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
         "d" if letter(answers.first()) == Some('$') => {
             ActionAst::Gold(GoldUse::Drop { count: None })
         }
+        "P" => ActionAst::PutOn {
+            item: item(letter(answers.first()))?,
+            hand: ring_finger(letter(answers.get(1))),
+        },
         "d" => ActionAst::Drop(item(letter(answers.first()))?),
         // C `getdir`'s up and down have no action
         "z" => ActionAst::ZapSelectedWand {
@@ -285,10 +302,6 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
                 .0,
             energy: nethacked_core::energy::NORMAL_SPEED,
         },
-        "P" => ActionAst::PutOn {
-            item: item(letter(answers.first()))?,
-            hand: letter(answers.get(1)).and_then(ring_hand),
-        },
         "t" => ActionAst::Throw {
             item: item(letter(answers.first()))?,
             count: None,
@@ -297,15 +310,7 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
                 .and_then(direction)
                 .map(|d| d.0),
         },
-        "E" if letter(answers.first()) == Some('-') => {
-            let text = (answers.iter())
-                .find_map(|a| a.strip_prefix("line "))
-                .ok_or("no text")?;
-            ActionAst::Engrave {
-                text: text.to_string(),
-                medium: nethacked_core::EngravingMedium::Dust(1),
-            }
-        }
+        "E" if letter(answers.first()) == Some('-') => engrave_in_dust(answers)?,
         other => {
             return Err(format!(
                 "key {other:?} with these answers has no action in replay_turns"

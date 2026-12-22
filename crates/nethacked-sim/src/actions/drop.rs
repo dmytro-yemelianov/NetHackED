@@ -137,7 +137,7 @@ impl SimulationWorld {
     // C: do.c dropx
     pub(crate) fn dropx(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.freeinv(obj);
-        // not modelled: ship_object, a hole or trap door below (M6)
+        // not modelled: ship_object, a hole or trap door below (D2)
         if self.on_altar() && !self.plight.uswallow {
             self.doaltarobj(obj, events); // set bknown
         }
@@ -152,9 +152,11 @@ impl SimulationWorld {
         if let Some(mon) = self.engulfer() {
             self.dropz_inside(mon, obj, events);
         } else {
-            // not modelled: flooreffects (M6), container_impact_dmg,
-            // impact_disturbs_zombies (M6)
             let here = self.hero_coord();
+            if self.flooreffects(obj, here, "drop", events) {
+                return;
+            }
+            // not modelled: container_impact_dmg, impact_disturbs_zombies (M7)
             self.place_object_with(obj, here, events);
             if self.level.flags.has_shop {
                 self.sellobj(obj, here, events);

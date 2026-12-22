@@ -231,6 +231,17 @@ impl SimulationWorld {
         }
     }
 
+    /// C `the(xname(obj))` of an object the hero may see now for the first
+    /// time.
+    // C: objnam.c xname
+    pub(crate) fn the_xname_observe(&mut self, id: ItemId) -> String {
+        let name = self.xname_observe(id);
+        match self.locale {
+            Locale::En => the(&name),
+            Locale::Uk => name,
+        }
+    }
+
     /// C `doname(obj)`: the whole name, with what the hero knows of its
     /// blessing, enchantment and state, and the phrase of its slot.
     // not modelled: the `currency()` draw of an unpaid price, which a name

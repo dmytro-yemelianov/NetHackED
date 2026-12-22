@@ -220,6 +220,12 @@ impl SimulationWorld {
         self.teleds_by(c, true, events);
     }
 
+    /// C `teleds(nux, nuy, TELEDS_ALLOW_DRAG)`: the hero crawls to `c`.
+    // C: teleport.c teleds
+    pub(crate) fn teleds_drag(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
+        self.teleds_by(c, false, events);
+    }
+
     /// C `teleds(nux, nuy, teleds_flags)`: the hero lands at `c`, with "You
     /// materialize in a different location!" for a teleport (C's
     /// `flags.verbose` being on).

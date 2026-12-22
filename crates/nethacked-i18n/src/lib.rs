@@ -46,6 +46,7 @@ pub use monster_lines::{
     Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
 };
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
+pub use monster_lines::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
@@ -703,13 +704,6 @@ impl Messages {
         }
     }
 
-    pub fn pool_frozen(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The ray of frost freezes the water into a sheet of solid ice!",
-            Locale::Uk => "Промінь холоду перетворює воду на шар міцного льоду!",
-        }
-    }
-
     pub fn secret_doors_found(count: usize, locale: Locale) -> String {
         match locale {
             Locale::En => format!("The wand tingles! {count} hidden door(s) are revealed!"),
@@ -962,7 +956,7 @@ impl Messages {
 
     pub fn no_stairs_down(locale: Locale) -> &'static str {
         match locale {
-            Locale::En => "There are no stairs leading down here.",
+            Locale::En => "You can't go down here.",
             Locale::Uk => "Тут немає сходів, що ведуть вниз.",
         }
     }
