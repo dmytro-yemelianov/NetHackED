@@ -9,6 +9,7 @@ import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel
 import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
+import { latinKey } from './layout.js';
 import { fpKey, fpStart, fpToggle } from './fp.js';
 const { WasmGameSession, WasmPack } = wasm;
 
@@ -63,6 +64,12 @@ function onDisplayKey(key) {
   return true;
 }
 
+// Whether the keys are the letters of a line (a name, a search text), not commands.
+function typing() {
+  const p = state.mode === 'prompt' && state.pending;
+  return Boolean(p) && (p.kind === 'Text' || typeof p.search === 'string');
+}
+
 // The key of a keydown, as C sees it: Ctrl+letter is a control character,
 // Alt+letter is the letter | 0x80 (e.key is unreliable under Alt).
 function keyOf(e) {
@@ -72,8 +79,11 @@ function keyOf(e) {
     const c = e.shiftKey ? e.code[3] : e.code[3].toLowerCase();
     return String.fromCharCode(c.charCodeAt(0) | 0x80);
   }
-  if (e.ctrlKey) return /^[a-z]$/i.test(e.key) ? String.fromCharCode(e.key.toUpperCase().charCodeAt(0) & 0x1f) : null;
-  return arrowKey(e.key);
+  if (e.ctrlKey) {
+    const c = latinKey(e);
+    return /^[a-z]$/i.test(c) ? String.fromCharCode(c.toUpperCase().charCodeAt(0) & 0x1f) : null;
+  }
+  return arrowKey(typing() ? e.key : latinKey(e));
 }
 
 // Continue a saved game: the save is deleted once restored (C `dorecover`

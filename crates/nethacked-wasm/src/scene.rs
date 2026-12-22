@@ -3,11 +3,9 @@
 
 use wasm_bindgen::prelude::*;
 
+use crate::status::WIDTH;
 use crate::WasmGameSession;
 use nethacked_types::Locale;
-
-/// C `COLNO`: the width the status lines are fitted to.
-const WIDTH: usize = 80;
 
 #[wasm_bindgen]
 impl WasmGameSession {
