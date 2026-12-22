@@ -98,6 +98,14 @@ fn track_id_is_kept_while_known_and_never_reused_after_loss() {
     // Ensure the adjacent tile is open room floor and visible, and (1, 1) is solid stone.
     session.world_mut().level.set_tile(near, Tile::Room);
     session.world_mut().level.set_tile(hidden_pos, Tile::Stone);
+    // The pet may have started there.
+    let there = |s: &AgentSession| {
+        let mut on = s.world().arena.actors.iter();
+        on.find(|(_, m)| m.coord == near).map(|(id, _)| id)
+    };
+    while let Some(other) = there(&session) {
+        session.world_mut().arena.actors.remove(other);
+    }
     let id = spawn_jackal(&mut session, near);
 
     let mut tracker = SceneTracker::new();
@@ -136,6 +144,23 @@ fn track_id_is_kept_while_known_and_never_reused_after_loss() {
         .expect("jackal seen again");
     let t4 = c4.track.expect("new track assigned");
     assert_ne!(t4, t1, "lost creature must never regain its old track");
+}
+
+#[test]
+fn a_square_two_share_shows_the_same_one_every_frame() {
+    let mut session = AgentSession::new(42).unwrap();
+    let hero = session.world().hero_coord();
+    let near = Coord::new(hero.x + 1, hero.y).unwrap();
+    session.world_mut().level.set_tile(near, Tile::Room);
+    spawn_jackal(&mut session, near);
+    spawn_jackal(&mut session, near);
+    let mut tracker = SceneTracker::new();
+    let first = tracker.translate_session(&session, &[], &[]).creatures;
+    assert!(!first.is_empty());
+    for _ in 0..32 {
+        let next = tracker.translate_session(&session, &[], &[]).creatures;
+        assert_eq!(next, first);
+    }
 }
 
 #[test]

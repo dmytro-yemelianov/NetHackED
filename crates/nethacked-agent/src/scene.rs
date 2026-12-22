@@ -94,7 +94,10 @@ impl SceneTracker {
         cells: &mut [Cell],
     ) -> Vec<Creature> {
         let mut by_pos: BTreeMap<(usize, usize), (ActorId, Creature)> = BTreeMap::new();
-        for &id in spotted {
+        // By id: a square two share must show the same one every frame.
+        let mut ids: Vec<ActorId> = spotted.iter().copied().collect();
+        ids.sort_unstable();
+        for id in ids {
             if id == world.player_id {
                 continue;
             }
