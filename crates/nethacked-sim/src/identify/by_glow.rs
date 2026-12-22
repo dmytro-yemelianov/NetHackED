@@ -113,7 +113,7 @@ impl SimulationWorld {
         outcome: EnchantOutcome,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: a worm tooth or a crysknife, a stack fused with its
+        // not modelled: a worm tooth or a crysknife (`simpleonames`), a stack fused with its
         // `encumber_msg`; an artifact that resists the change of its name (M7)
         let (blind, loc) = (self.blind(), self.locale);
         let raised = otmp.buc != Buc::Cursed; // C amount >= 0

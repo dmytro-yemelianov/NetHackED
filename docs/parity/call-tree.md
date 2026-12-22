@@ -11,16 +11,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
 | done | 1698 | 1120 | 578 | 20,597 | 10 | 426 |
-| M5c | 202 | 193 | 9 | 358 | 9 | 24 |
+| M5c | 202 | 193 | 9 | 358 | 5 | 24 |
 | M6 | 738 | 152 | 586 | 23,851 | 67 | 93 |
 | M7 | 990 | 341 | 649 | 29,058 | 245 | 183 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 55 | 1130 | 32,828 | 7 | 42 |
-| **all** | 5075 | 1886 | 3189 | 116,966 | 356 | 794 |
+| **all** | 5075 | 1886 | 3189 | 116,966 | 352 | 794 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 445 ported; 219 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 328 unported functions they reach (13,670 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 445 ported; 215 calls their Rust does not make and no marker excuses (11 observable, the rest silent; silent ones in italics); 328 unported functions they reach (13,670 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -191,14 +191,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### P1
 
-18 ports, 18 ported, 4 missing calls, 2 unported functions reached.
+18 ports, 18 ported, 2 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| shk.c `dopay` | `make_itemized_bill` |
 | shk.c `make_itemized_bill` | *`sortbill_cmp` (callback)* |
 | shk.c `money2mon` | *`findgold`* |
-| shk.c `money2u` | `a_monnam` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -668,12 +666,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S2
 
-16 ports, 15 ported, 4 missing calls, 9 unported functions reached.
+16 ports, 15 ported, 2 missing calls, 9 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | dokick.c `drop_to` | *`on_level`* |
-| shk.c `repair_damage` | `stop_occupation`, `mksobj`, *`closed_door`* |
+| shk.c `repair_damage` | *`closed_door`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -1147,13 +1145,11 @@ Silent calls are in italics.
 | shk.c `call_kops` | *`isok`* |
 | shk.c `clear_no_charge_obj` | *`isok`* |
 | shk.c `costly_adjacent` | *`isok`* |
-| shk.c `dopay` | `make_itemized_bill` |
 | shk.c `finish_paybill` | *`isok`* |
 | shk.c `globby_bill_fixup` | *`next_shkp`* |
 | shk.c `make_itemized_bill` | *`sortbill_cmp` (callback)* |
 | shk.c `money2mon` | *`findgold`* |
-| shk.c `money2u` | `a_monnam` |
-| shk.c `repair_damage` | *`closed_door`*, `mksobj`, `stop_occupation` |
+| shk.c `repair_damage` | *`closed_door`* |
 | shk.c `sellobj` | *`money_cnt`* |
 | shk.c `shk_chat` | *`money_cnt`* |
 | shknam.c `neweshk` | *`newmextra`* |

@@ -30,6 +30,7 @@ impl SimulationWorld {
 
     /// C `money2u(mon, amount)`: `amount` of `mon`'s gold goes to the hero, or to the floor when
     /// her pack has no room for it.
+    // not modelled: `a_monnam` in its impossible() line (M8)
     // C: shk.c money2u
     pub fn money2u(&mut self, mon: ActorId, amount: i64, events: &mut Vec<GameEvent>) {
         // C: impossible() for no payment, or more than it has

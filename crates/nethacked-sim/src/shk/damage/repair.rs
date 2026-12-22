@@ -110,7 +110,8 @@ impl SimulationWorld {
 
     /// The trap at `at` is gone (C `repair_damage`'s `if (ttmp)`), with its engraving.
     // not modelled: a land mine and a bear trap, which become objects in the shopkeeper's
-    // pack ("%s untraps %s."), and a hole: the engine has none of them (M6)
+    // pack (`mksobj`, `ansimpleoname` in "%s untraps %s."), and a hole: the engine has none of
+    // them (M6)
     // C: shk.c repair_damage
     fn repair_trap(
         &mut self,
@@ -137,8 +138,8 @@ impl SimulationWorld {
 
     /// C `repair_damage(shkp, tmp_dam, catchup)`: 0 the repair is postponed, 1 a silent
     /// repair, 2 a normal one, 3 a trap is gone.
-    // not modelled: picking_at, which stops the hero who picks the lock of the door that is
-    // repaired (M6)
+    // not modelled: picking_at, which stops (`stop_occupation`) the hero who picks the lock of
+    // the door that is repaired (M6)
     // C: shk.c repair_damage
     pub(super) fn repair_damage(
         &mut self,

@@ -216,6 +216,7 @@ impl SimulationWorld {
 
     /// C `buy_container(shkp, indx, ibillct, ibill)`: the unpaid contents of a container without
     /// itemizing, and the container itself if it is unpaid too.
+    // not modelled: `simpleonames` in its two impossible() lines (M8)
     // C: shk.c buy_container
     fn buy_container(
         &mut self,
