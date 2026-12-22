@@ -43,8 +43,9 @@ archive. The reasons are in
   `call_tree.py --seams --plan <plan>` prints each card's **Calls into other
   lanes** line, the stubs they need (a call to a card in a later wave, another
   lane of the same wave, or later in the card's own lane), the calls of done
-  ports into the cards (X1 writes them through the stubs, and the section
-  reads `none` when it has), and each card's calls into a later milestone's
+  ports into the cards (the card of the *callee* makes them, at C's line and
+  under C's condition, when it ports the callee; paste the table: a seam card
+  that wrote them ahead cost M5c a repair at two gates, GR14 and GR15), and each card's calls into a later milestone's
   function that draws (6 more of those findings: the card's trace stops at
   such a call, so port the callee on the card or say where it stops). Paste
   the lines and the stub table (`| Stub | Card | Body until then |`) into the

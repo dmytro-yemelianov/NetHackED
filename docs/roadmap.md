@@ -172,10 +172,17 @@ Each part has its own specification, plan, branch review and pull request.
 
 **Goal.** The full NetHack dungeon.
 
-**Scope:**
-- C level generation: doors, secret doors and corridors; special rooms (zoos, barracks, beehives, throne rooms, temples with priests, typed shops); fountains, sinks and thrones;
-- all trap types in normal play, with their effects;
-- the full dungeon structure from `dungeon.lua`: Oracle, Big Room, the real Sokoban (4 levels, 8 maps), all Minetown and Mines' End variants, a separate quest per role, Fort Ludios, Medusa, Castle, Valley, the Gehennom lairs, the towers, and the Elemental and Astral Planes.
+M6 owns 25,806 lines of C that the engine does not have (2026-12-22), so it is
+three releases, as M5 was:
+
+| Release | Part | What it holds | C lines |
+|---|---|---|---:|
+| v0.11.0 | [M6a](superpowers/specs/2026-12-22-m6a-terrain-design.md) | traps and terrain on the levels the engine has: every trap type, water, lava and ice, fountains, sinks, thrones and graves, digging, teleport and falling, locks, `#force` and `#untrap`, gas regions | 14,464 |
+| v0.12.0 | M6b | C's level language (`dat/*.lua` read as they are) and the dungeon: special rooms (zoos, barracks, beehives, throne rooms), themed rooms, the real Sokoban, the Mines with every Minetown and Mines' End, the Oracle, the Big Room, a quest per role, Medusa | measured by its plan |
+| v0.13.0 | M6c | the drawbridge and the Castle, Fort Ludios, the Valley, the Gehennom mazes and lairs, the towers, the invocation, the Elemental and Astral Planes with the guardian angel | measured by its plan |
+
+M6a comes first: the levels of M6b and M6c are full of the traps, doors and
+furniture that it brings.
 
 **Exit criteria.** The level, trap and branch rows in [objects-dungeon.md](parity/objects-dungeon.md) are ✅. Level definitions come from the C `dat/*.lua` maps.
 

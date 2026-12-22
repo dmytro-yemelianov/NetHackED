@@ -28,7 +28,7 @@ LAST_FIELD = re.compile(r",\s*" + STRING + r"\s*,?\s*\)")
 ARM = re.compile(r"=>\s*(?:Some\(\s*)?" + STRING)
 CARD_REF = re.compile(r"\bcard ([A-Z]\d+)\b|\b([A-Z]\d+)(?:'s\b| \()")
 TASK = re.compile(r"^### Task ([A-Za-z0-9-]+):", re.M)
-OWNER = re.compile(r"\b(?:F\d+|GR\d+(?:-\d+)?|T\d+|M5c|M[678])\b")
+OWNER = re.compile(r"\b(?:F\d+|GR\d+(?:-\d+)?|T\d+|M6[abc]?|M[78])\b")
 FILTER_FN = re.compile(r"\bfn (\w+)\s*(?:<[^>]*>)?\(([^{;]*?)\)\s*->\s*(bool|Option<&'static str>)\s*\{", re.S)
 FILTER_NAMES = {"known_gap", "purse", "excuse"}
 SOME = re.compile(r"\bSome\(\s*" + STRING + r"\s*\)", re.S)
@@ -175,7 +175,7 @@ def find(root, plan=None):
             for why in problems(reason, cards, functions, milestone, table):
                 found.append((str(p.relative_to(root)), line, reason, why))
         for line, reason in filters(p, cards):
-            found.append((str(p.relative_to(root)), line, reason, "a filter returns no owner (an F, GR or T row, a card, M5c to M8)"))
+            found.append((str(p.relative_to(root)), line, reason, "a filter returns no owner (an F, GR or T row, a card, M6a to M8)"))
     return found
 
 
