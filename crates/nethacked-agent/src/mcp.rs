@@ -1,4 +1,5 @@
-//! JSON-RPC 2.0 message parser and dispatcher for Model Context Protocol (MCP).
+//! JSON-RPC 2.0 message parser and dispatcher for Model Context Protocol (MCP):
+//! the stdio server here, the HTTP one in [`http`].
 
 use nethacked_sim::SimulationWorld;
 use serde_json::{json, Value};
@@ -9,6 +10,9 @@ use crate::rpc::{
     self, error_response, result_response, RpcRequest, INVALID_PARAMS, METHOD_NOT_FOUND,
 };
 use crate::session::AgentSession;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub mod http;
 
 /// Every action string `nethacked_step` accepts; also used as the schema enum.
 pub const STEP_ACTIONS: &[&str] = &[
