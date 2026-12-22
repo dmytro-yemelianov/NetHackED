@@ -217,13 +217,14 @@ impl SimulationWorld {
     }
 
     /// The end of C `rloc_to_core`: the hero may notice `mon` and stop, and a
-    /// trapped one is tried by its new trap.
+    /// trapped one, but no long worm, is tried by its new trap.
     // C: teleport.c rloc_to_core
     fn rloc_ends(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if self.moveloop.occupation.is_some() {
             self.dochugw(mon, false, events);
         }
-        if self.arena.actors[mon].mon.mtrapped {
+        let m = &self.arena.actors[mon].mon;
+        if m.mtrapped && m.wormno == 0 {
             self.mintrap(mon, mintrapflags::NO_TRAP_FLAGS, events);
         }
     }

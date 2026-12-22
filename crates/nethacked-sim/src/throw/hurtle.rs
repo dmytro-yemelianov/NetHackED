@@ -380,8 +380,10 @@ impl SimulationWorld {
             mc.y as isize + (dy * range) as isize,
         );
         self.walk_path(mc, cc, |w, x, y| w.mhurtle_step(mon, x, y, events));
-        if !self.arena.actors[mon].is_dead {
-            if self.trap_at(self.arena.actors[mon].coord).is_some() {
+        // a trap on the way may have taken it off the level
+        let landed = self.arena.actors.get(mon).filter(|m| !m.is_dead);
+        if let Some(at) = landed.map(|m| m.coord) {
+            if self.trap_at(at).is_some() {
                 self.mintrap(mon, FORCEBUNGLE, events);
             } else {
                 self.minliquid(mon, mon_moving, events);

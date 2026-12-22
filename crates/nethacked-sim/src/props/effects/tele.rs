@@ -3,9 +3,7 @@
 //! says.
 
 use nethacked_arena::{ActorId, ItemRecord};
-use nethacked_data::mondata::{
-    amorphous, amphibious, breathless, is_swimmer, likes_lava, passes_walls, throws_rocks,
-};
+use nethacked_data::mondata::{amorphous, is_swimmer, likes_lava, passes_walls, throws_rocks};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_i18n::Messages;
@@ -178,7 +176,8 @@ impl SimulationWorld {
     }
 
     /// C `goodpos(x, y, &gy.youmonst, 0)`: on the map, no monster there,
-    /// water only for a hero who levitates, flies or walks on water, lava
+    /// water only for a hero who swims, breathes there, levitates, flies or
+    /// walks on water (C asks nothing of one that does not breathe), lava
     /// only for one who levitates or flies, accessible, no boulder; and what
     /// the form she took bears, passes or throws.
     // C: teleport.c goodpos
@@ -194,7 +193,8 @@ impl SimulationWorld {
         let is = |test: fn(&MonsterDef) -> bool| form.as_ref().is_some_and(test);
         // not modelled: the Plane of Water (M6c)
         if tile.is_pool() {
-            let swims = is(is_swimmer) || is(amphibious) || is(breathless);
+            // C keeps Swimming up to date with the form (polyself.c PROPSET)
+            let swims = self.swimming() || is(is_swimmer) || self.hero_amphibious();
             let over = self.levitation() || self.flying() || self.wwalking();
             return swims || (!tile.is_waterwall() && over);
         }

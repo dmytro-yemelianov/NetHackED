@@ -156,7 +156,7 @@ impl SimulationWorld {
             if self.flooreffects(obj, here, "drop", events) {
                 return;
             }
-            // not modelled: container_impact_dmg, impact_disturbs_zombies (M7)
+            // not modelled: container_impact_dmg, impact_disturbs_zombies (D2)
             self.place_object_with(obj, here, events);
             if self.level.flags.has_shop {
                 self.sellobj(obj, here, events);

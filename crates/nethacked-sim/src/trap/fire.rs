@@ -112,9 +112,9 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let mut killed = false;
-        // the dead have dropped their pack, but its empty slots still draw
+        // the dead have dropped their pack, but destroy_items still draws
         let burns = self.burnarmor(mon, events) || self.rn2(3) != 0;
-        if burns && !self.deadmonster(mon) {
+        if burns {
             let xtradmg = self.destroy_items(mon, DamageType::Fire, orig_dmg, events);
             let minvent = self.minvent(mon);
             self.ignite_items(&minvent, events);

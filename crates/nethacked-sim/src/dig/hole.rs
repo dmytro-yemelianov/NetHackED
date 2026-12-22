@@ -248,7 +248,7 @@ impl SimulationWorld {
         self.goto_level_below(events);
         // messages for arriving in special rooms
         let here = self.hero_coord();
-        self.spoteffects(here, here, events);
+        self.spoteffects_from(here, false, events);
     }
 
     /// `digactualhole`: a hole opens elsewhere, perhaps under a monster.

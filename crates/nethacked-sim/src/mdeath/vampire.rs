@@ -59,6 +59,9 @@ impl SimulationWorld {
         // not modelled: uunstick, a sticky hero who holds it lets go (M7)
         if self.plight.ustuck == Some(mon) && self.plight.uswallow {
             self.expels(mon, self.monsndx(mon), false, events);
+            if self.ending.game.is_some() {
+                return (true, false); // C is not back from her death
+            }
         }
         if !self.newcham(mon, Some(mndx), 0, how.mon_moving, events) {
             return (self.arena.actors[mon].hp > 0, false);
@@ -141,6 +144,9 @@ impl SimulationWorld {
         // this can happen if previously a fog cloud
         if self.engulfing_u(mon) {
             self.expels(mon, self.monsndx(mon), false, events);
+            if self.ending.game.is_some() {
+                return false; // C is not back from her death
+            }
         }
         if amorphous && crate::throw::closed_door(self.level.get_tile(at)) {
             let own = self.ruleset.monsters[mndx].clone();

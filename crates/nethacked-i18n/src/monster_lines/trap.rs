@@ -38,6 +38,30 @@ pub enum MonSelfTouch {
 }
 
 impl Messages {
+    /// The note `tnote` of a squeaky board where English does not name it:
+    /// C's own name (`trapnote`) is the engine's.
+    // C: trap.c trapnote
+    pub fn board_note(tnote: u8, locale: Locale) -> Option<&'static str> {
+        const UK: [&str; 12] = [
+            "нота до",
+            "нота ре-бемоль",
+            "нота ре",
+            "нота мі-бемоль",
+            "нота мі",
+            "нота фа",
+            "нота фа-дієз",
+            "нота соль",
+            "нота соль-дієз",
+            "нота ля",
+            "нота сі-бемоль",
+            "нота сі",
+        ];
+        match locale {
+            Locale::En => None,
+            Locale::Uk => UK.get(usize::from(tnote)).copied(),
+        }
+    }
+
     /// C `reset_utrap` (trap.c:1053): `You("can fly.")`.
     pub fn you_can_fly(locale: Locale) -> &'static str {
         match locale {

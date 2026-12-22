@@ -11,7 +11,7 @@ use nethacked_i18n::{BearMisses, Messages};
 use nethacked_types::{Coord, BOLT_LIM};
 
 use super::hit::TrapHit;
-use super::make::trapnote;
+use super::make::{tnote, trapnote};
 use super::parts::Part;
 use crate::attributes::Attr;
 use crate::end::Killer;
@@ -35,10 +35,14 @@ fn is_bear(ptr: &MonsterDef) -> bool {
 }
 
 impl SimulationWorld {
-    /// The note of the board at `trap`, "an F sharp".
+    /// The note of the board at `trap`, "an F sharp", in the player's
+    /// language.
     fn board_note(&self, trap: Coord) -> String {
         let board = self.level.traps.get(&trap);
-        board.map_or_else(String::new, |t| trapnote(t, false))
+        board.map_or_else(String::new, |t| {
+            let local = Messages::board_note(tnote(t).unwrap_or(0), self.locale);
+            local.map_or_else(|| trapnote(t, false), str::to_owned)
+        })
     }
 
     /// `trap->madeby_u`.
