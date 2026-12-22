@@ -322,7 +322,7 @@ impl SimulationWorld {
     }
 
     /// The species name of a cockatrice-like corpse (C `pmnames[NEUTRAL]`).
-    fn petrifying_corpse(&self, obj: ItemId) -> Option<String> {
+    pub(crate) fn petrifying_corpse(&self, obj: ItemId) -> Option<String> {
         if self.otyp(obj) != Some(K::CORPSE) {
             return None;
         }

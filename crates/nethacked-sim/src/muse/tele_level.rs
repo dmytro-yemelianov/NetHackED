@@ -1,16 +1,17 @@
 //! The level a cursed or confused scroll of teleportation sends a monster to
 //! (C teleport.c `random_teleport_level`, dungeon.c `get_level`).
 
-use nethacked_core::branch::{branch_max_depth, exit_branch, level_depth};
+use nethacked_core::branch::{exit_branch, level_depth};
 use nethacked_types::{BranchCoord, BranchId};
 
+use crate::terrain::dunlevs_in_dungeon;
 use crate::world::SimulationWorld;
 
 /// The depths of the shallowest and the deepest level of branch `b`: C's
 /// `depth_start` and `depth_start + dunlevs_in_dungeon - 1`, for a branch
 /// that goes down or up.
 fn depth_range(b: BranchId) -> (i32, i32) {
-    let (first, last) = (level_depth(b, 1), level_depth(b, branch_max_depth(b)));
+    let (first, last) = (level_depth(b, 1), level_depth(b, dunlevs_in_dungeon(b)));
     (first.min(last), first.max(last))
 }
 
@@ -81,7 +82,7 @@ impl SimulationWorld {
         }
         let (_, bottom) = depth_range(b);
         if levnum > bottom {
-            let last = (1..=branch_max_depth(b)).find(|l| level_depth(b, *l) == bottom);
+            let last = (1..=dunlevs_in_dungeon(b)).find(|l| level_depth(b, *l) == bottom);
             return (b, last.unwrap_or(self.depth));
         }
         let mut dgn = b;
@@ -92,7 +93,7 @@ impl SimulationWorld {
             });
             dgn = parent.map_or(BranchId::DungeonsOfDoom, |p| p.branch);
         }
-        let level = (1..=branch_max_depth(dgn)).find(|l| level_depth(dgn, *l) == levnum);
+        let level = (1..=dunlevs_in_dungeon(dgn)).find(|l| level_depth(dgn, *l) == levnum);
         (dgn, level.unwrap_or(1))
     }
 }

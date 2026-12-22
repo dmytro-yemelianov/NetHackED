@@ -5,7 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::webmaker;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Tile, TrapRecord, TrapType};
+use nethacked_types::{Coord, Tile, TrapType};
 
 use crate::events::GameEvent;
 use crate::monmove::isok;
@@ -39,7 +39,7 @@ impl SimulationWorld {
         };
         let webs = self.count_traps(TrapType::Web);
         let prob = per_wall * (self.count_webbing_walls(at) + 1) - 3 * webs;
-        if (self.rn2(1000) as i32) >= prob || !self.maketrap_web(at) {
+        if (self.rn2(1000) as i32) >= prob || !self.maketrap(at, TrapType::Web, events) {
             return;
         }
         self.arena.actors[mon].mspec_used = self.d(4, 4) as u8; // 4..16
@@ -93,28 +93,5 @@ impl SimulationWorld {
     pub(crate) fn count_traps(&self, trap: TrapType) -> i32 {
         let webs = self.level.traps.values().filter(|t| t.trap_type == trap);
         webs.count() as i32
-    }
-
-    /// C `maketrap(x, y, WEB)` on a square without a trap: not on stairs,
-    /// water, lava, an altar or a raised bridge. True when it made one.
-    // C: trap.c maketrap
-    pub(crate) fn maketrap_web(&mut self, at: Coord) -> bool {
-        let ordinary = matches!(
-            self.level.get_tile(at),
-            Tile::Room
-                | Tile::Air
-                | Tile::Cloud
-                | Tile::Corr
-                | Tile::Door { .. }
-                | Tile::Drawbridge { open: true }
-                | Tile::Ice { .. }
-        );
-        if !ordinary {
-            return false;
-        }
-        self.level
-            .traps
-            .insert(at, TrapRecord::new(TrapType::Web, at));
-        true
     }
 }

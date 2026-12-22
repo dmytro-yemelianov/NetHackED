@@ -320,7 +320,8 @@ impl SimulationWorld {
     pub fn u_on_sstairs(&mut self, upflag: i32) {
         match self.stairway_find_special_dir(upflag != 0) {
             Some(s) => self.u_on_newpos(coord_of(&s)),
-            None => self.u_on_rndspot(upflag & 1 != 0),
+            // the line it could say is of a solved Sokoban, which has stairs
+            None => self.u_on_rndspot(upflag & 1 != 0, &mut Vec::new()),
         }
     }
 

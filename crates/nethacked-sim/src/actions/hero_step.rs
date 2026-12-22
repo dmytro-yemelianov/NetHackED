@@ -89,6 +89,7 @@ impl SimulationWorld {
                 .is_some_and(|t| is_pit(t.trap_type)),
             is_occupied,
         );
+        let mut events = Vec::new();
         let text = match outcome {
             PushOutcome::Moved(new_pos) => {
                 self.arena
@@ -98,15 +99,17 @@ impl SimulationWorld {
             PushOutcome::FilledPit(pit_pos) => {
                 self.arena.destroy_item(boulder_id);
                 // the boulder fills the pit, or the moat
-                if self.level.traps.remove(&pit_pos).is_none() {
-                    self.level.set_tile(pit_pos, Tile::Room);
+                match self.trap_at(pit_pos) {
+                    Some(_) => self.deltrap(pit_pos, &mut events),
+                    None => self.level.set_tile(pit_pos, Tile::Room),
                 }
                 Messages::boulder_falls_into_pit(self.locale)
             }
             PushOutcome::Blocked => return vec![wont_budge(self)],
         };
         self.scheduler.hero_act(move_cost);
-        vec![GameEvent::LogMessage { text: text.into() }]
+        events.insert(0, GameEvent::LogMessage { text: text.into() });
+        events
     }
 
     /// The hero steps from `from` onto the free square `to` (C `domove`

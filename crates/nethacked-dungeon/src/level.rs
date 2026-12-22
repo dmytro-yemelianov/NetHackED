@@ -423,6 +423,24 @@ impl DungeonLevel {
             .iter()
             .any(|r| c.x >= r.x1 && c.x <= r.x2 && c.y >= r.y1 && c.y <= r.y2 && !r.is_dark)
     }
+
+    /// C `levl[x][y].lit = lit`. A level without a light grid gets one, as
+    /// [`Self::lit_at`] answers, when the square's light changes.
+    // C: rm.h levl[x][y].lit
+    pub fn set_lit(&mut self, c: Coord, lit: bool) {
+        if self.lit_at(c) == lit {
+            return;
+        }
+        if self.lit.is_none() {
+            let at = |x, y| self.lit_at(Coord::new_unchecked(x, y));
+            let column = |x| (0..ROWNO).map(|y| at(x, y)).collect();
+            self.lit = Some((0..COLNO).map(column).collect());
+        }
+        let grid = self.lit.as_mut().expect("just made");
+        if let Some(square) = grid.get_mut(c.x).and_then(|col| col.get_mut(c.y)) {
+            *square = lit;
+        }
+    }
 }
 
 /// Serializes `HashMap<Coord, V>` as a coordinate-sorted sequence of `(Coord, V)` pairs:

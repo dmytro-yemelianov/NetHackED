@@ -256,6 +256,17 @@ impl SimulationWorld {
         Some(self.ruleset.item_by_id(kind)?.name.clone())
     }
 
+    /// C `obj_pmname(obj)` of the object `id`; empty for one of no monster.
+    // C: do_name.c obj_pmname
+    pub(crate) fn obj_pmname_of(&self, id: ItemId) -> String {
+        let item = &self.arena.items[id];
+        let kind = self
+            .otyp(id)
+            .and_then(single_kind)
+            .unwrap_or(ObjKind::Corpse);
+        self.mon_view(item, kind).map_or(String::new(), |m| m.name)
+    }
+
     /// What the names of corpses, statues, figurines, tins and eggs read of
     /// the monster. A monster of a rule pack has its one name.
     fn mon_view(&self, item: &ItemRecord, kind: ObjKind) -> Option<MonView> {

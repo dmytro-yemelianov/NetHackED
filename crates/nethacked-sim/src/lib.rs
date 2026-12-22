@@ -21,6 +21,7 @@ mod exercise;
 mod experience;
 mod explode;
 pub mod fmon;
+mod grave;
 pub mod helpless;
 mod hunger;
 mod identify;

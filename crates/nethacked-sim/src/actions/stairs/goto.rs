@@ -76,7 +76,7 @@ impl SimulationWorld {
         } else {
             // trap door or level_tele: C's `up`, which only a climbing hero
             // the mysterious force pushes down keeps here (do.c:1541)
-            self.u_on_rndspot(true);
+            self.u_on_rndspot(true, events);
         }
         self.losedogs(mydogs, events);
         events.extend(self.level_settled());

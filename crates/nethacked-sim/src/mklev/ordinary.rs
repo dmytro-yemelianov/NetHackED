@@ -5,7 +5,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::room::{FILL_NORMAL, MAXNROFROOMS};
 use nethacked_dungeon::Room;
-use nethacked_types::{BranchId, Buc, Coord, ItemClass};
+use nethacked_types::{BranchId, Buc, Coord, ItemClass, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
@@ -89,7 +89,7 @@ impl SimulationWorld {
         let tmonst = self.makemon(None, Some(pos), MmFlags::NOGRP, events);
         let spider = tmonst.and_then(|m| self.mdat(m)?.id) == Some(Pm::GIANT_SPIDER);
         if spider && !self.occupied(pos) {
-            self.maketrap_web(pos);
+            self.maketrap(pos, TrapType::Web, events);
         }
     }
 

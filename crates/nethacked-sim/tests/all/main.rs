@@ -190,6 +190,7 @@ mod theft_tests;
 mod throw_slip_tests;
 mod throw_tests;
 mod touch_tests;
+mod trap_make_tests;
 mod travel_tests;
 mod vault_tests;
 mod wake_tests;

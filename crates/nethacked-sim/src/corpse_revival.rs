@@ -1,7 +1,7 @@
 //! The troll that gets up again (C do.c `revive_mon`, zap.c `revive` and
 //! `montraits`), when its corpse's timer runs out.
 //!
-//! Not modelled: Riders, zombies, eels and the corpses of ice; the ghost
+//! Not modelled: Riders, eels and the corpses of ice; the ghost
 //! that returns to its body (M7), and C's `wary_dog` for a pet that comes
 //! back (P1).
 
@@ -20,6 +20,7 @@ use nethacked_i18n::Messages;
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
+use crate::monmove::aggress::zombie_form;
 use crate::world::say;
 use crate::{ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 
@@ -45,7 +46,7 @@ impl SimulationWorld {
             return;
         };
         match self.ruleset.corpse_body_definition(item) {
-            CorpseDefinition::Owned(body) if is_ordinary_troll(body) => {}
+            CorpseDefinition::Owned(body) if is_ordinary_troll(body) || body.glyph == 'Z' => {}
             _ => return,
         }
         // not modelled: a Rider's revival (M7, as in start_corpse_timeout): it
@@ -70,6 +71,25 @@ impl SimulationWorld {
             self.start_object_timer(target, ObjectTimerKind::RotCorpse, when)
                 .expect("revival rot deadline fits");
         }
+    }
+
+    /// C `zombify_mon(body)`: the corpse `id` gets up as a zombie, or rots
+    /// away.
+    // C: do.c zombify_mon
+    pub(crate) fn zombify_mon(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
+        let form = self.corpsenm(id).and_then(|m| {
+            let zmon = zombie_form(&self.ruleset.monsters[m])?;
+            self.species_index(zmon)
+        });
+        let Some(zmon) = form.filter(|&m| !self.is_genod(m)) else {
+            self.rot_corpse(id);
+            return;
+        };
+        let item = &mut self.arena.items[id];
+        item.obj.free_omid();
+        item.saved_monster_traits = None; // C free_omonst
+        self.set_corpsenm(id, Some(zmon), self.birthplace());
+        self.revive_mon(id, events);
     }
 
     /// C `revive(corpse, FALSE)`: the creature of the corpse `id` lives

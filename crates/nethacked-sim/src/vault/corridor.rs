@@ -55,7 +55,7 @@ impl SimulationWorld {
                     self.m_into_limbo(mtmp, events);
                 }
             }
-            sawcorridor |= self.fcorr_square_back(fc, f);
+            sawcorridor |= self.fcorr_square_back(fc, f, events);
             if let Some(egrd) = self.egd_mut(grd) {
                 egrd.fcbeg += 1;
             }
@@ -89,12 +89,17 @@ impl SimulationWorld {
     /// light go with stone, an engraving goes. Whether the hero saw a
     /// corridor go.
     // C: vault.c clear_fcorr
-    fn fcorr_square_back(&mut self, fc: Coord, f: FakeCorridor) -> bool {
+    fn fcorr_square_back(
+        &mut self,
+        fc: Coord,
+        f: FakeCorridor,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let saw = typ_of(self.level.get_tile(fc)).0 == typ::CORR && self.cansee(fc);
         self.level.set_tile(fc, tile_of(f.ftyp, f.flags));
         if typ::is_stwall(f.ftyp) {
             // destroy any trap here when the spot reverts to stone
-            self.level.traps.remove(&fc);
+            self.deltrap(fc, events);
             // undo scroll/wand/spell of light affecting this spot
             if f.ftyp == typ::STONE {
                 self.blackout(fc);
@@ -228,7 +233,7 @@ impl SimulationWorld {
                 self.obfree(rocks);
             }
         }
-        self.level.traps.remove(&c);
+        self.deltrap(c, events);
         gold.is_some()
     }
 

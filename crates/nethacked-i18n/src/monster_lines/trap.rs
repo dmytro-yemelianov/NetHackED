@@ -1,0 +1,180 @@
+//! The lines of traps and terrain that every lane says (M6a H0): a trap's
+//! missile, a booby-trapped door or tin, a cockatrice corpse in a hand, and
+//! where a hero saved from the water finds herself.
+
+use nethacked_types::Locale;
+
+use crate::equipment::surface_uk;
+use crate::grammar::{an, cap_the, the};
+use crate::monnam::{mon_nam, monnam_cap, MonsterView};
+use crate::{t_item, Messages};
+
+impl Messages {
+    /// C `reset_utrap` (trap.c:1053): `You("can fly.")`.
+    pub fn you_can_fly(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You can fly.",
+            Locale::Uk => "Ви можете літати.",
+        }
+    }
+
+    /// C `thitm` (trap.c:6733): the trap's missile misses a monster.
+    pub fn almost_hit_by(mon: &MonsterView, missile: &str, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} is almost hit by {missile}!"),
+            Locale::Uk => format!("{who} ледь не отримує влучання: {missile}!"),
+        }
+    }
+
+    /// C `thitm` (trap.c:6741): the trap's missile hits a monster.
+    pub fn hit_by(mon: &MonsterView, missile: &str, harmless: bool, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match (locale, harmless) {
+            (Locale::En, true) => format!("{who} is hit by {missile} but is not harmed."),
+            (Locale::En, false) => format!("{who} is hit by {missile}!"),
+            (Locale::Uk, true) => format!("{who} отримує влучання без шкоди: {missile}."),
+            (Locale::Uk, false) => format!("{who} отримує влучання: {missile}!"),
+        }
+    }
+
+    /// C `b_trapped` (trap.c:6700): the "door" or the "tin" goes off.
+    pub fn was_booby_trapped(item: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("KABOOM!!  {} was booby-trapped!", cap_the(item)),
+            Locale::Uk => match item {
+                "door" => "БА-БАХ!!  Двері було заміновано!".into(),
+                "tin" => "БА-БАХ!!  Бляшанку було заміновано!".into(),
+                _ => format!("БА-БАХ!!  Тут була пастка: {}!", t_item(item, locale)),
+            },
+        }
+    }
+
+    /// C `selftouch` (trap.c:3891): `arg` ("Falling, you") touch the corpse
+    /// of `pmname`.
+    pub fn touch_the_corpse(arg: &str, pmname: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{arg} touch the {pmname} corpse."),
+            Locale::Uk => {
+                let corpse = t_item(&format!("{pmname} corpse"), locale);
+                format!("{arg} торкаєтеся того, що тримаєте: {corpse}.")
+            }
+        }
+    }
+
+    /// C `mselftouch` (trap.c:3923): a monster touches the corpse it wields.
+    pub fn mon_touches_corpse(
+        arg: Option<&str>,
+        mon: &MonsterView,
+        corpse: &str,
+        locale: Locale,
+    ) -> String {
+        let who = match arg {
+            Some(arg) => format!("{arg}{}", mon_nam(mon, locale)),
+            None => monnam_cap(mon, locale),
+        };
+        match locale {
+            Locale::En => format!("{who} touches {corpse}."),
+            Locale::Uk => format!("{who} торкається того, що тримає: {corpse}."),
+        }
+    }
+
+    /// C `back_on_ground` (trap.c:5007): "You are back on solid ground.", or
+    /// for a rescued hero "You find yourself ...". `surf` is C `surface`,
+    /// `over` whether she levitates or flies.
+    pub fn back_on_ground(rescued: bool, over: bool, surf: &str, locale: Locale) -> String {
+        let you_are_back = match (locale, rescued) {
+            (Locale::En, true) => "You find yourself",
+            (Locale::En, false) => "You are back",
+            (Locale::Uk, true) => "Ви опиняєтеся",
+            (Locale::Uk, false) => "Ви знову",
+        };
+        let ground = matches!(surf, "floor" | "ground");
+        // on the surface, not in the cloud, the air, the wall, the doorway
+        let on = ground
+            || matches!(
+                surf,
+                "ice" | "bridge" | "altar" | "headstone" | "stairs" | "lava" | "bottom"
+            );
+        let place = match locale {
+            Locale::En => {
+                let surf = match surf {
+                    "ice" => "ice".to_string(),
+                    _ if ground => "solid ground".to_string(),
+                    "stairs" | "lava" | "bottom" | "air" => the(surf),
+                    _ => an(surf),
+                };
+                let preposit = match (on, over) {
+                    (false, _) => "in",
+                    (true, true) => "over",
+                    (true, false) => "on",
+                };
+                format!("{preposit} {surf}")
+            }
+            Locale::Uk if on && over => format!("над {}", surface_over_uk(surf)),
+            Locale::Uk => match surf {
+                _ if ground => "на твердій землі".into(),
+                "headstone" => "на надгробку".into(),
+                "bottom" => "на дні".into(),
+                "cloud" => "у хмарі".into(),
+                "air" => "в повітрі".into(),
+                "fountain" => "у фонтані".into(),
+                _ if on || surf == "doorway" => format!("на {}", surface_uk(surf)),
+                _ => format!("у {}", surface_uk(surf)),
+            },
+        };
+        format!("{you_are_back} {place}.")
+    }
+
+    /// C `rescued_from_terrain` (trap.c:5026): saved from drowning, and still
+    /// at the water.
+    pub fn find_yourself_of_water(midst: bool, locale: Locale) -> &'static str {
+        match (locale, midst) {
+            (Locale::En, true) => "You find yourself in the midst of water.",
+            (Locale::En, false) => "You find yourself on top of water.",
+            (Locale::Uk, true) => "Ви опиняєтеся посеред води.",
+            (Locale::Uk, false) => "Ви опиняєтеся на поверхні води.",
+        }
+    }
+
+    /// C `rescued_from_terrain` (trap.c:5032).
+    pub fn find_yourself_mid_air(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You find yourself in mid air.",
+            Locale::Uk => "Ви опиняєтеся в повітрі.",
+        }
+    }
+
+    /// C `rescued_from_terrain` (trap.c:5040): saved from the lava, into the
+    /// water or onto it.
+    pub fn find_yourself_water(inside: bool, locale: Locale) -> &'static str {
+        match (locale, inside) {
+            (Locale::En, true) => "You find yourself in water.",
+            (Locale::En, false) => "You find yourself on water.",
+            (Locale::Uk, true) => "Ви опиняєтеся у воді.",
+            (Locale::Uk, false) => "Ви опиняєтеся на воді.",
+        }
+    }
+
+    /// C `rescued_from_terrain` (trap.c:5044).
+    pub fn find_yourself_on_lava(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You find yourself on top of molten lava.",
+            Locale::Uk => "Ви опиняєтеся на поверхні розплавленої лави.",
+        }
+    }
+}
+
+/// C `surface` names after "над" (instrumental, "over").
+fn surface_over_uk(surface: &str) -> &'static str {
+    match surface {
+        "ice" => "льодом",
+        "bridge" => "мостом",
+        "altar" => "вівтарем",
+        "headstone" => "надгробком",
+        "stairs" => "сходами",
+        "lava" => "лавою",
+        "bottom" => "дном",
+        _ => "твердою землею",
+    }
+}

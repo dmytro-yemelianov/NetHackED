@@ -38,8 +38,9 @@ const DEFENSIVE: [&str; 5] = [
     "muse-slime",
 ];
 
-/// What other lanes fill: the hole a wand of digging makes (M6).
-const STUBS: [&str; 1] = ["maketrap"];
+/// What other lanes fill: what was buried where a wand of digging makes a
+/// hole (D2).
+const STUBS: [&str; 1] = ["unearth_objs"];
 
 thread_local! {
     /// The `has_defense=` of the `find_defensive` before each call of
