@@ -103,3 +103,30 @@ fn every_file_runs_and_logs_as_the_reference_does() {
     }
     assert!(wrong.is_empty(), "{} files: {wrong:#?}", wrong.len());
 }
+
+/// A measurement, printed: `cargo test -p nethacked-lua --release --test host
+/// time_of -- --nocapture`
+#[test]
+fn time_of_themerms_and_hellfill() {
+    let Some(dat) = common::dat_dir() else {
+        println!("skipped: no NetHack dat directory (set NETHACK_SRC)");
+        return;
+    };
+    const RUNS: u32 = 20;
+    for name in ["themerms.lua", "hellfill.lua"] {
+        let source = std::fs::read(dat.join(name)).unwrap();
+        let start = std::time::Instant::now();
+        for _ in 0..RUNS {
+            Lua::<Host>::new().load(name, &source).unwrap();
+        }
+        let parse = start.elapsed() / RUNS;
+        let start = std::time::Instant::now();
+        for _ in 0..RUNS {
+            assert!(log_of(&dat, name).1.is_none());
+        }
+        println!(
+            "{name}: parse {parse:?}, state + nhlib + parse + run + log {:?}",
+            start.elapsed() / RUNS
+        );
+    }
+}

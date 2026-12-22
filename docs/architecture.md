@@ -82,6 +82,7 @@ graph TD
 | [nethacked-dungeon](../crates/nethacked-dungeon/src/) | 1,873 | `DungeonLevel`, generators, FOV, raycasting, reachability |
 | [nethacked-data](../crates/nethacked-data/src/) | 2,510 | Static tables: `BESTIARY`, `ITEM_CATALOG`, `ROLES`, `RACES`, pantheons |
 | [nethacked-i18n](../crates/nethacked-i18n/src/lib.rs) | 1,526 | English and Ukrainian strings, `t(key, locale)` |
+| [nethacked-lua](../crates/nethacked-lua/src/lib.rs) | 4,730 | A Lua 5.4 interpreter for C's level files over a host type; no dependencies, no I/O, not yet used by the engine |
 | [nethacked-sim](../crates/nethacked-sim/src/) | 10,646 | `SimulationWorld`, action dispatch, monster AI, turn processing, level persistence, bones |
 | [nethacked-agent](../crates/nethacked-agent/src/) | 5,502 | Shared command parser, sessions, MCP / JSON-RPC / GraphQL servers, bones server and client, benchmark arena, 6 binaries |
 | [nethacked-tui](../crates/nethacked-tui/src/main.rs) | 1,712 | `nethacked` terminal binary (crossterm) |
