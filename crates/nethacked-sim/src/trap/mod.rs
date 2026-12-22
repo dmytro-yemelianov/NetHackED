@@ -2,7 +2,7 @@
 
 mod avoid;
 mod dotrap;
-mod effects;
+pub(crate) mod effects;
 mod fall;
 mod field;
 mod fire;

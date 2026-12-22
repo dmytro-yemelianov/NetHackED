@@ -11,10 +11,8 @@ use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::mdeath::KilledHow;
 use crate::mon_types::MTrap;
+use crate::terrain::damage::ER_NOTHING;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
-
-/// C `ER_NOTHING` (hack.h) of `water_damage`.
-const ER_NOTHING: i32 = 0;
 
 impl SimulationWorld {
     /// C `trapeffect_rust_trap(mtmp, trap, trflags)`.

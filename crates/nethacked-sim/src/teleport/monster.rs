@@ -1,6 +1,5 @@
 //! The traps that teleport monsters (C teleport.c `mtele_trap`,
 //! `mlevel_tele_trap`).
-#![allow(dead_code)] // T2's trap effects call it
 
 use nethacked_arena::ActorId;
 use nethacked_data::generation::is_home_elemental;
@@ -14,12 +13,9 @@ use crate::carry_over::migr;
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::mtravel::RLOC_MSG;
+use crate::trap::effects::{TRAP_EFFECT_FINISHED, TRAP_MOVED_MON};
 use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
-
-/// C trap.h `Trap_Effect_Finished` and `Trap_Moved_Mon`.
-const TRAP_EFFECT_FINISHED: i32 = 0;
-const TRAP_MOVED_MON: i32 = 3;
 
 impl SimulationWorld {
     /// C `m_blocks_teleporting(mtmp)`: a demon lord or prince, whose court
