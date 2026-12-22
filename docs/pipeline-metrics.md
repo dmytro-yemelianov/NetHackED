@@ -482,3 +482,19 @@ From `scripts/plan/pipeline_metrics.py --since 2026-12-20T10:45` over this sessi
 - **One Sonnet card cost two Opus repairs.** X1 put the stub calls at the head of done ports, without C's conditions. Most rows of both reviews and Y1, Y4 (23 dollars with Y5) come from it. A stub call is part of the port: it goes where C has it, by a porter, or it is not written.
 - **`--seams-check` passed while the calls were wrong:** it asks whether a port calls the stub, not under which condition. When Y4 took the false calls away it failed on `zap_dig` and `zap_over_floor`, whose branches with those calls are not ported.
 - **Haiku does the gate's routine for cents,** and stopped where the brief told it to. `apply_rows.py` let the last report overwrite the statuses of an earlier one (GR15-2, -15, -16); that is the tool's gap, not the agent's.
+
+## Gate 2 of M5c (2026-12-22)
+
+From `scripts/plan/pipeline_metrics.py --since 2026-12-21T23:20:30Z` over this session, at list prices, just before gate 2's `check-all.sh`; A1 and Q4 had only started.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Wave 2 ports: L3, P1 P2, S2 (Opus) | 3 | 23.88 | 242 | 3,625 C lines: 6.6 dollars a thousand; 37 to 59 active minutes each, side by side |
+| Gate 2 review, four finders and four refuters | 8 | 7.97 | 62 | 13 findings, none refuted, 11 rows |
+| Gate 2 repairs: Y6 (Opus), F2 (Sonnet) | 2 | 4.83 | 94 | 9 rows and the cross-lane tests |
+| Gate 2 chores (Haiku) | 1 | 0.02 | 20 | rows, map, findings |
+| The orchestrator | 1 | 10.09 | 127 | 3 compactions |
+
+- **A thousand C lines cost a third of wave 1's 18.8 dollars.** Part of it is the wave: smaller cards on helpers that wave 1 had made. The rest was not measured; the model changed within wave 1, so the two waves are no clean comparison.
+- **11 rows against gate 1's 40.** Each brief of the wave said that a stub's call goes where C has it, under C's conditions, and no row of this review is of that kind.
+- **The review's finders overlapped twice** (the credit lines' currency, the sale of a bag): two of four read the same card from two sides.
