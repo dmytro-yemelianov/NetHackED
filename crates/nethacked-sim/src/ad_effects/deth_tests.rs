@@ -98,10 +98,6 @@ fn cloak_mr_touch_replays_mhitm_ad_deth() {
             })
             .collect();
         assert_eq!(got, want, "rn2(20)={roll}");
-        assert_eq!(
-            mhm.damage,
-            if roll < 5 { 0 } else { 30 },
-            "rn2(20)={roll}"
-        );
+        assert_eq!(mhm.damage, if roll < 5 { 0 } else { 30 }, "rn2(20)={roll}");
     }
 }
