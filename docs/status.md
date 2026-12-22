@@ -9,7 +9,7 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | P | orchestrator | Opus | done | | [design](superpowers/specs/2026-12-22-m6a-terrain-design.md) and [plan](superpowers/plans/2026-12-22-m6a-terrain.md) from `call_tree.py`: 15,411 C lines on 14 port cards; `--owners` 144 reached, 0 without owner; `--seams-check` 0 |
 | P review | orchestrator | Opus | done | | find-then-refute Workflow: 42 findings, 34 confirmed, 8 in part, all in the plan and the spec |
 | Owner | owner |  | asked | | the spec's calls 1 (M6 is three releases) and 6 (M6b reads C's Lua through our own interpreter) |
-| K0 | tools | Sonnet | runs | | exit rows and clusters for M6a to M6c |
+| K0 | tools | Sonnet | done | a81e5029 | exit rows and clusters for M6a to M6c |
 | X1 | sim | Sonnet | runs | | tiles, `struct trap`, the position question, stubs |
 | H0 | sim | Opus | waits | | the helpers every lane calls, C's timer queue |
 | O1 → X2 | oracle | Sonnet | runs | | the terrain traces and their loader |
