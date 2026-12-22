@@ -1,6 +1,5 @@
-//! The commands M5c adds: chatting and the bill's listing. Each reaches the stub of its card
-//! (X1) and nothing more until C1 and B1 replace them; running and travel are R1's
-//! (`run::cmd`).
+//! The commands of shops and talk: `#chat` runs `dotalk`; `Iu` counts the unpaid objects and, in a
+//! shop, the used-up ones on the bill (`doinvbill(0)`).
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
