@@ -106,7 +106,7 @@ export function draw() {
     .join('\n');
   touchSync(); // the bar's class first: fit() needs the room it leaves
   fit();
-  fpSync(lines[0]);
+  fpSync(lines[0], (y, from, to) => cellLine(state.screen[y].slice(from, to), y));
 }
 
 export function pickScreen() {

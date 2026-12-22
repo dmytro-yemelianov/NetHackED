@@ -30,7 +30,9 @@ Without WebGL2 the page falls back to a plain text terminal.
 | `F2` | Display system: VGA 640×400, EGA 640×350, SGA 640×480 or SVGA 800×600 (the systems with at least 80 columns) |
 | `F3` | Palette |
 | `F4` | Visual effects: Default, Clean, CRT, Arcade, Bloom, Glitch |
-| `F6` | First-person view, on and off (also the button at the top, or `?view=fp`). Up and down walk forward and back, left and right turn at no cost of time, the number pad walks eight ways by the facing; the letters stay NetHack's commands. Menus, text windows and the square picker open in the terminal |
+| `F6` | First-person view, on and off (also the button at the top, or `?view=fp`). Up and down walk forward and back, left and right turn at no cost of time, the number pad walks eight ways by the facing; the letters stay NetHack's commands. Menus, text windows and the square picker open in the terminal. The game's own map is small in the corner, in the glyphs and palette of F2 and F3 |
+| `F7` | The small window. On the map: the first-person picture in a corner, on and off; a click on it changes to the first-person view. In first person: the map near the hero, or whole |
+| `F1` | All the keys in one window (also the `?` button at the top) |
 
 The choice is remembered in the browser.
 
