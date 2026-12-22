@@ -161,8 +161,8 @@ impl SimulationWorld {
     }
 
     /// `dotele` without a trap: teleportitis at a level that masters it.
-    // not modelled: known_spell and spelleffects of the spell of teleport
-    // away, which the engine's heroes cannot learn (M7)
+    // not modelled: known_spell, `exercise` and spelleffects of the spell of
+    // teleport away, which the engine's heroes cannot learn (M7)
     // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c dotele
     fn dotele_at_will(&mut self, break_the_rules: bool, events: &mut Vec<GameEvent>) -> i32 {

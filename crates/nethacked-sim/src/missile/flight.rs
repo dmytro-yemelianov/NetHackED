@@ -1,6 +1,6 @@
 //! A missile's flight over its squares (C mthrowu.c `m_throw`).
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{mondata, ItemKindId as K};
 use nethacked_i18n::{objnam, Messages};
 use nethacked_types::{Buc, Coord, ItemClass, Locale, Skill, Tile};
@@ -139,7 +139,7 @@ impl SimulationWorld {
         } else {
             self.splitobj(item, 1)
         };
-        self.arena.set_location(single, ItemLocation::Limbo); // obj_extract_self
+        self.obj_extract_self(single);
         self.attack.thrownobj = Some(single);
         self.arena.items[single].obj.owornmask = 0;
         if !self.canseemon(&self.arena.actors[mon]) {

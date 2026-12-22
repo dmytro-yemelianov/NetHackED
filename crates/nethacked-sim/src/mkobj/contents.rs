@@ -125,6 +125,13 @@ impl SimulationWorld {
         self.set_own_weight(object);
     }
 
+    /// C `obj_extract_self(obj)`: `obj` is on no list: no floor, no pack and
+    /// no box has it.
+    // C: mkobj.c obj_extract_self
+    pub(crate) fn obj_extract_self(&mut self, obj: ItemId) {
+        self.arena.set_location(obj, ItemLocation::Limbo);
+    }
+
     /// C `dealloc_obj(obj)` of an object no one saw: it is gone with its
     /// timers and its contents.
     // C: mkobj.c dealloc_obj

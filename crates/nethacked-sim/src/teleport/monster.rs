@@ -31,7 +31,8 @@ impl SimulationWorld {
 
     /// C `teleport_pet(mtmp, force_it)`: whether `mon` may be teleported; the
     /// steed may not.
-    // not modelled: m_unleash and yelp of a pet on a leash (M7)
+    // not modelled: m_unleash and `yelp` of a pet on a leash, and the
+    // `Monnam` of one without its leash (M7)
     // C: teleport.c teleport_pet
     #[allow(clippy::ptr_arg)] // m_unleash will speak
     pub(crate) fn teleport_pet(
@@ -79,7 +80,7 @@ impl SimulationWorld {
             self.mvault_tele(mon, events);
         } else if let Some(dest) = teledest {
             if self.mon_at(dest).is_none() && self.hero_coord() != dest {
-                self.rloc_to_flag(mon, dest, RLOC_MSG, events);
+                self.rloc_to_core(mon, dest, RLOC_MSG, events);
             }
         } else {
             self.rloc(mon, 0, events);

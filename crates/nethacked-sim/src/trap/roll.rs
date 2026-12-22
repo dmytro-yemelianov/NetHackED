@@ -47,7 +47,7 @@ impl SimulationWorld {
     /// C `find_random_launch_coord(ttmp, cc)`: a square from which a boulder
     /// could roll over the trap at `trap`.
     // not modelled: gl.launchplace, the offset from the trap that a special
-    // level gives its boulder (M6c)
+    // level gives its boulder, if they are `linedup` (M6c)
     // C: trap.c find_random_launch_coord
     fn find_random_launch_coord(&mut self, trap: Coord) -> Option<Coord> {
         if self.sokoban_rules() {

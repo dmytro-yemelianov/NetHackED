@@ -40,7 +40,7 @@ impl SimulationWorld {
                 return events;
             }
             Tile::Door { state, .. } => Messages::this_door(state, self.locale),
-            _ => Messages::no_door_there(self.locale),
+            _ => Messages::no_door_there(self.blind(), self.locale),
         };
         let text = self.drawbridge_line(target_coord, true).unwrap_or(text);
         events.push(GameEvent::LogMessage { text: text.into() });
@@ -108,7 +108,7 @@ impl SimulationWorld {
     /// resists; any other door or spot is named, without a turn unless the
     /// hero is confused or stunned.
     // not modelled: stumble_on_door_mimic, obstructed (L1);
-    // a form without hands or too small, a steed, feel_location (M7)
+    // a form without hands or too small, a steed (M7)
     // C: lock.c doclose
     pub(crate) fn handle_close_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -131,12 +131,13 @@ impl SimulationWorld {
                 ..
             } => Messages::door_already_closed(self.locale),
             Tile::Door { state, .. } => Messages::this_door(state, self.locale),
-            _ => Messages::no_door_there(self.locale),
+            _ => Messages::no_door_there(self.blind(), self.locale),
         };
+        let learned = self.blind_feels_for_door(target_coord, &mut events);
         let text = self.drawbridge_line(target_coord, false).unwrap_or(text);
         say(&mut events, text);
         let t = &self.hero.afflictions.transient;
-        if t.confused > 0 || t.stunned > 0 {
+        if learned || t.confused > 0 || t.stunned > 0 {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events

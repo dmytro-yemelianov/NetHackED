@@ -1,6 +1,6 @@
 //! A land mine (C trap.c), card T2.
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, Tile, TrapType};
@@ -263,7 +263,7 @@ impl SimulationWorld {
             if self.otyp(obj) == Some(K::CORPSE) && steed {
                 // move saddle
                 if let Some(at) = self.get_obj_location(obj) {
-                    self.arena.set_location(saddle, ItemLocation::Limbo);
+                    self.obj_extract_self(saddle);
                     self.place_object(saddle, at);
                     self.stackobj(saddle, &mut Vec::new());
                 }

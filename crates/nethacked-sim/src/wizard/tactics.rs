@@ -1,6 +1,6 @@
 //! How a covetous monster goes for what it wants (C wizard.c `tactics`).
 
-use nethacked_arena::{ActorId, ItemLocation};
+use nethacked_arena::ActorId;
 use nethacked_i18n::{objnam, Messages};
 use nethacked_types::{Coord, BOLT_LIM};
 
@@ -137,7 +137,7 @@ impl SimulationWorld {
             let view = self.monster_view(mon);
             say(events, &Messages::mon_picks_up(&view, &name, self.locale));
         }
-        self.arena.set_location(otmp, ItemLocation::Limbo); // obj_extract_self
+        self.obj_extract_self(otmp);
         self.mpickobj(mon, otmp, events);
         1
     }

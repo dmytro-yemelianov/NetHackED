@@ -14,6 +14,7 @@ use crate::monmove::flags::nodiag;
 use crate::monmove::isok;
 use crate::mtravel::migr;
 use crate::seduce::sex_of;
+use crate::terrain::dunlevs_in_dungeon;
 use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
 
@@ -176,11 +177,10 @@ impl SimulationWorld {
         let line = |way| Messages::mon_escapes(&view, way, locale);
         let (line, xyloc) = match how {
             MUSE_UPSTAIRS => {
-                let bottom = nethacked_core::branch::branch_max_depth(b) as i32;
                 if self.inhell()
                     && self.mon_has_amulet(mon)
                     && self.rn2(4) == 0
-                    && (depth as i32) < bottom - 3
+                    && self.dunlev() + 3 < dunlevs_in_dungeon(b)
                 {
                     if u.vismon {
                         let him = sex_of(self.mon_gender(mon)); // mhim

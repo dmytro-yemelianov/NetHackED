@@ -1,6 +1,6 @@
 //! Y2: iron bars, which stop most and not all (C hack.c `test_move`, mon.c
 //! `mfndpos`, monmove.c `postmov`, mhitm.c `engulf_target`, zap.c `bhit`,
-//! mthrowu.c `m_throw`).
+//! mthrowu.c `m_throw`), and the door a blind hero feels for (lock.c `doclose`).
 
 #[path = "support/one_hero.rs"]
 #[allow(dead_code)]
@@ -120,4 +120,19 @@ fn what_flies_or_strikes_at_bars_asks_them() {
     assert!(w.take_entered_stubs().contains(&"hits_bars"));
     w.step_player_action(ActionAst::MeleeAttack(at(HERO.0 + 1, HERO.1)));
     assert!(w.take_entered_stubs().contains(&"domove_fight_ironbars"));
+}
+
+// C: lock.c:997-1015 doclose: to learn something of the square takes the turn
+#[test]
+fn a_blind_hero_feels_for_the_door_she_closes() {
+    let mut w = room();
+    w.hero.afflictions.transient.blinded = 100;
+    let east = at(HERO.0 + 1, HERO.1);
+    w.level.last_seen.remove(&east);
+    for learns in [true, false] {
+        let turn = w.scheduler.turn;
+        let said = lines(&w.step_player_action(ActionAst::CloseDoor(east)));
+        assert_eq!(said, ["You feel no door there."]);
+        assert_eq!(w.scheduler.turn > turn, learns);
+    }
 }

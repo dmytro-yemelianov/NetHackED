@@ -28,6 +28,8 @@ impl SimulationWorld {
         // caller should have changed levl[x][y].typ to POOL, MOAT, or LAVA
         let tile = self.level.get_tile(at);
         if !tile.is_pool() && !tile.is_lava() {
+            // C's impossible() names the trap; no play comes here
+            // C: trap.c trapname
             return;
         }
         if let Some(trap) = trap {

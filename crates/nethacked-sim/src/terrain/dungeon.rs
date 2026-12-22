@@ -115,7 +115,6 @@ impl SimulationWorld {
     /// C `clamp_hole_destination(dlev)`: the furthest level the hero should be
     /// able to fall to.
     // C: trap.c clamp_hole_destination
-    #[allow(dead_code)] // dodown's (W1) and the trap doors' (T1)
     pub(crate) fn clamp_hole_destination(&self, (branch, dlevel): (BranchId, usize)) -> usize {
         let bottom = self.dng_bottom(branch);
         match builds_up(branch) {

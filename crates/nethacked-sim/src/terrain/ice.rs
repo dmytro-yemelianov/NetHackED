@@ -69,7 +69,7 @@ impl SimulationWorld {
             );
         }
         while let Some(otmp) = self.floor_boulder_at(at).filter(|_| self.is_pool(at)) {
-            self.arena.set_location(otmp, ItemLocation::Limbo); // obj_extract_self
+            self.obj_extract_self(otmp);
             self.boulder_hits_pool(otmp, at, false, events);
         }
     }

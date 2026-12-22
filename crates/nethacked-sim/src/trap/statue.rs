@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation, MApType};
+use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::monsters::MonsterSound;
 use nethacked_data::{mondata, ItemKindId as K, MonsterSpeciesId as M, RoleId};
 use nethacked_dungeon::room::rtype::SHOPBASE;
@@ -89,7 +89,7 @@ impl SimulationWorld {
         };
         for otmp in self.minvent(mon) {
             self.arena.items[otmp].obj.owornmask = 0;
-            self.arena.set_location(otmp, ItemLocation::Limbo); // obj_extract_self
+            self.obj_extract_self(otmp);
             let _ = self.add_to_container(statue, otmp);
         }
         self.container_weight(statue);
@@ -247,7 +247,7 @@ impl SimulationWorld {
         self.tell_statue_wakes(s, events);
         self.statue_is_gone(s, events);
         for item in self.arena.items_in_container(statue) {
-            self.arena.set_location(item, ItemLocation::Limbo); // obj_extract_self
+            self.obj_extract_self(item);
             let _ = self.mpickobj(mon, item, events);
         }
         self.m_dowear(mon, true, events);

@@ -28,7 +28,7 @@ impl SimulationWorld {
             ItemLocation::Floor(c) => Some(c),
             _ => None,
         };
-        self.arena.set_location(obj, ItemLocation::Limbo); // obj_extract_self
+        self.obj_extract_self(obj);
         let to = self.rloco_spot(from.is_none());
         if self.flooreffects(obj, to, "fall", events) {
             return false;

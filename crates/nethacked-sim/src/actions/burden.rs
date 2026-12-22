@@ -98,7 +98,11 @@ impl SimulationWorld {
     /// stands beside.
     // not modelled: flags.autodig, off (M8): use_pick_axe2(uwep) at (0,0,1);
     // " yet" on the vibrating square (M6c)
+    // C's jump through a hole asks Can_fall_thru and clamp_hole_destination,
+    // but no hero gets there: `uescaped_shaft` answers for every hole she
+    // sees, and `dotrap` makes both calls (fall_through).
     // C: do.c dodown
+    // C: dungeon.c Can_fall_thru; trap.c clamp_hole_destination
     pub(crate) fn dodown_no_stairs(&mut self, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
         if self.uteetering_at_seen_pit(here) || self.uescaped_shaft(here) {

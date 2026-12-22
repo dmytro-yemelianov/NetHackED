@@ -55,7 +55,7 @@ impl SimulationWorld {
         say(events, Messages::trap_shoots_at_you(false, self.locale));
         let otmp = self.t_missile(K::ARROW, trap);
         if self.missile_trap_hits(trap, otmp, (8, "arrow"), events) {
-            self.dealloc_obj(otmp);
+            self.obfree(otmp);
         }
         MTrap::NotCaught
     }
@@ -93,7 +93,7 @@ impl SimulationWorld {
                 let what = (A_CON, "little dart");
                 self.poisoned(("dart", &told), what, (fatal, true), events);
             }
-            self.dealloc_obj(otmp);
+            self.obfree(otmp);
         }
         MTrap::NotCaught
     }

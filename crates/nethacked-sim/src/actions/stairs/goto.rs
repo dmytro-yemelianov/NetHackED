@@ -105,6 +105,8 @@ impl SimulationWorld {
         how: Arrival,
         events: &mut Vec<GameEvent>,
     ) {
+        // the engine's `depth` of a branch is C's `dunlev(newlevel)`
+        // C: dungeon.c dunlev
         let depth = depth.min(dunlevs_in_dungeon(branch));
         let left = Left {
             up,

@@ -129,8 +129,10 @@ impl SimulationWorld {
         }
     }
 
-    /// `digactualhole`'s lines of the new pit or hole.
+    /// `digactualhole`'s lines of the new pit or hole. Its `tname`, never
+    /// hallucinated, is "pit" or "hole": `hole` picks the whole line.
     // C: dig.c digactualhole
+    // C: trap.c trapname
     fn hole_lines(&mut self, dug: &Dug, events: &mut Vec<GameEvent>) {
         let (loc, hole, seen) = (self.locale, dug.hole, self.cansee(dug.at));
         let digger = match dug.madeby {

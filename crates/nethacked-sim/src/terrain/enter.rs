@@ -87,7 +87,7 @@ impl SimulationWorld {
     /// or lava. `newspot` when she just came there. True to skip the rest of
     /// `spoteffects`.
     // not modelled: the Plane of Water (M6c); the steed over or in the pool
-    // (M7); docrt, the frontends draw each step (M8)
+    // (`check_special_room` after it, M7); docrt, the frontends draw each step (M8)
     // C: hack.c pooleffects
     pub(crate) fn pooleffects(&mut self, newspot: bool, events: &mut Vec<GameEvent>) -> bool {
         let here = self.hero_coord();

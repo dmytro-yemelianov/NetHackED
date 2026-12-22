@@ -52,6 +52,23 @@ impl SimulationWorld {
         }
     }
 
+    /// C's `if (Blind)` of `doclose`: she feels for the door at `at`. True when
+    /// her map of the square changes, which takes her turn.
+    // C: part of lock.c doclose
+    pub(crate) fn blind_feels_for_door(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+        if !self.blind() {
+            return false;
+        }
+        let map = |w: &Self| {
+            let level = &w.level;
+            let unseen = level.remembered_unseen.contains(&at);
+            (level.last_seen.get(&at).cloned(), unseen)
+        };
+        let old = map(self);
+        self.feel_location(at, events);
+        map(self) != old
+    }
+
     /// C `feeltrap(trap)`: like `seetrap`, but a hero who cannot see the trap at
     /// `at` knows of it too, and her map keeps it.
     // C: trap.c feeltrap; display.c map_trap
@@ -100,8 +117,10 @@ impl SimulationWorld {
     }
 
     /// C `_map_location(x, y, 1)`: the top object there, else a trap she knows
-    /// of, else the terrain.
+    /// of, else the terrain. The cloud that C draws over it for a hero who sees
+    /// is no memory: the frontends draw it (`shown_region`).
     // C: display.c _map_location
+    // C: region.c show_region
     fn map_location(&mut self, at: Coord) {
         let tile = self.level.get_tile(at);
         // C covers_objects

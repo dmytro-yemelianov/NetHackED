@@ -157,7 +157,13 @@ impl SimulationWorld {
     /// told what she sees of it. A trapped one is tried by its new trap.
     // not modelled: a monster's light region (M6)
     // C: teleport.c rloc_to_core
-    fn rloc_to_core(&mut self, mon: ActorId, c: Coord, flags: u32, events: &mut Vec<GameEvent>) {
+    pub(crate) fn rloc_to_core(
+        &mut self,
+        mon: ActorId,
+        c: Coord,
+        flags: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
         let from = self.arena.actors[mon].coord;
         let resident_shk = self.arena.actors[mon].mon.isshk && self.inhishop(mon);
         let appearmsg = self.arena.actors[mon].mon.mstrategy & STRAT_APPEARMSG != 0;
@@ -207,6 +213,13 @@ impl SimulationWorld {
             // then known: no zap of the engine teleports a monster (M6)
         }
         self.rloc_shop_goods(mon, resident_shk, (from, c), events);
+        self.rloc_ends(mon, events);
+    }
+
+    /// The end of C `rloc_to_core`: the hero may notice `mon` and stop, and a
+    /// trapped one is tried by its new trap.
+    // C: teleport.c rloc_to_core
+    fn rloc_ends(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if self.moveloop.occupation.is_some() {
             self.dochugw(mon, false, events);
         }

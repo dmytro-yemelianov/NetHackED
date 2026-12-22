@@ -31,7 +31,9 @@ impl SimulationWorld {
                 return false;
             }
             // we're now wielding it. next turn, apply to dig.
-            self.moveloop.canned_rub = Some(obj); // cmdq_add_ec
+            // cmdq_add_ec(CQ_CANNED, doapply) and the tool's letter
+            // C: apply.c doapply
+            self.moveloop.canned_rub = Some(obj);
             return true;
         }
         let chop = !self.is_pick(obj);
@@ -174,7 +176,9 @@ impl SimulationWorld {
         self.set_digging(obj);
     }
 
-    /// C `set_occupation(dig, verbing, 0)`, with `did_dig_msg` cleared.
+    /// C `set_occupation(dig, verbing, 0)`, with `did_dig_msg` cleared: the
+    /// engine names the occupation, C passes the function.
+    // C: dig.c dig
     fn set_digging(&mut self, obj: ItemId) {
         self.moveloop.occupation = Some(Occupation::Digging {
             chopping: !self.is_pick(obj),

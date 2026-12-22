@@ -96,7 +96,7 @@ impl SimulationWorld {
 
     /// The places where C calls [`Self::deferred_goto`]: whether the hero
     /// left the level.
-    // C: allmain.c moveloop_core (`if (u.utotype) deferred_goto()`)
+    // (`if (u.utotype) deferred_goto()`: moveloop_core, movemon, unmul)
     pub(crate) fn goto_if_scheduled(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let going = self.carry.goto.utotype != 0 && self.ending.game.is_none();
         if going {

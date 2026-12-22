@@ -1,7 +1,7 @@
 //! A pit: who falls into it, a boulder that fills it and the way out of it
 //! (C trap.c), card T2.
 
-use nethacked_arena::{ActorId, ItemLocation};
+use nethacked_arena::ActorId;
 use nethacked_data::mondata::{is_clinger, passes_walls};
 use nethacked_data::{MonsterDef, MonsterSize};
 use nethacked_data::{MonsterSpeciesId as M, WornMask};
@@ -323,7 +323,7 @@ impl SimulationWorld {
             return;
         }
         if let Some(otmp) = self.floor_boulder_at(at) {
-            self.arena.set_location(otmp, ItemLocation::Limbo); // obj_extract_self
+            self.obj_extract_self(otmp);
             let filled = self.flooreffects(otmp, at, "settle", events);
             // C's flooreffects always takes a boulder at a pit or a hole;
             // one that it did not take stays in the engine
@@ -335,6 +335,7 @@ impl SimulationWorld {
 
     /// C `climb_pit()`: the hero tries to leave the pit.
     // not modelled: body_part of a changed hero, whose "leg" is another (M7);
+    // `trapname` of a hallucinating hero, whose pit has another name (M8);
     // the display's flush (the interface); the option `verbose`, on (M8)
     // C: trap.c climb_pit
     pub(crate) fn climb_pit(&mut self, events: &mut Vec<GameEvent>) {
