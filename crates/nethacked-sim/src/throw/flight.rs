@@ -41,10 +41,7 @@ pub(crate) fn closed_door(tile: &Tile) -> bool {
 /// C `IS_SOFT(typ)`: pools, moats and a raised drawbridge's water, where
 /// nothing breaks (air and clouds are not engine terrain).
 pub(crate) fn is_soft(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Moat | Tile::Pool | Tile::Water | Tile::Drawbridge { open: false }
-    )
+    tile.is_pool()
 }
 
 /// C `throwing_weapon(obj)` (dothrow.c:1432): missiles, spears, piercing

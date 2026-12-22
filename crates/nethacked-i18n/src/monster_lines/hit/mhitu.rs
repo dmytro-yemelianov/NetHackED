@@ -34,6 +34,7 @@ pub enum WildMiss {
     SpotBeside,
     /// "strikes at thin air!".
     ThinAir,
+    EmptyWater,
     /// "smiles seductively at your displaced image...".
     SmilesAtImage {
         /// C `compat == 2`.
@@ -196,15 +197,17 @@ impl Messages {
 
     /// C `explmu` (mhitu.c:1607): an exploder misses where it guesses the
     /// hero is; `None` for one the hero does not see ("It").
-    pub fn explodes_at_a_spot(mon: Option<&MonsterView>, locale: Locale) -> String {
+    pub fn explodes_at_a_spot(mon: Option<&MonsterView>, water: bool, locale: Locale) -> String {
         let who = match (mon, locale) {
             (Some(m), _) => monnam_cap(m, locale),
             (None, Locale::En) => "It".to_owned(),
             (None, Locale::Uk) => "Воно".to_owned(),
         };
-        match locale {
-            Locale::En => format!("{who} explodes at a spot in thin air!"),
-            Locale::Uk => format!("{who} вибухає в порожнечі!"),
+        match (locale, water) {
+            (Locale::En, true) => format!("{who} explodes at a spot in empty water!"),
+            (Locale::En, false) => format!("{who} explodes at a spot in thin air!"),
+            (Locale::Uk, true) => format!("{who} вибухає в порожній воді!"),
+            (Locale::Uk, false) => format!("{who} вибухає в порожнечі!"),
         }
     }
 
@@ -365,6 +368,7 @@ fn wild_miss_en(who: &str, how: WildMiss) -> String {
         }
         WildMiss::SpotBeside => format!("{who} attacks a spot beside you."),
         WildMiss::ThinAir => format!("{who} strikes at thin air!"),
+        WildMiss::EmptyWater => format!("{who} strikes at empty water!"),
         WildMiss::SmilesAtImage {
             engagingly,
             invisible,
@@ -407,6 +411,7 @@ fn wild_miss_uk(who: &str, how: WildMiss) -> String {
         }
         WildMiss::SpotBeside => format!("{who} атакує місце поруч із вами."),
         WildMiss::ThinAir => format!("{who} б'є в порожнечу!"),
+        WildMiss::EmptyWater => format!("{who} б'є в порожню воду!"),
         WildMiss::SmilesAtImage {
             engagingly,
             invisible,

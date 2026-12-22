@@ -5,7 +5,7 @@ use nethacked_arena::{ActorRecord, ItemId};
 use nethacked_data::{
     item_skill_id, ItemKindId as K, Material, MonsterDef, MonsterSize, MonsterSpeciesId,
 };
-use nethacked_types::{Buc, Coord, ItemClass, Skill, Tile};
+use nethacked_types::{Buc, Coord, ItemClass, Skill};
 
 use crate::actions::equipment::resolve_item_def;
 use crate::world::SimulationWorld;
@@ -208,12 +208,7 @@ impl SimulationWorld {
             tmp += 2;
         }
         if otmp.otyp == Some(K::TRIDENT) && mon.swimmer {
-            // C is_pool: moats and unfrozen pools.
-            let pool = matches!(
-                self.level.get_tile(mon.at),
-                Tile::Moat | Tile::Pool | Tile::Water
-            );
-            if pool {
+            if self.is_pool(mon.at) {
                 tmp += 4;
             } else if mon.mlet == ';' || mon.mlet == 'S' {
                 tmp += 2;

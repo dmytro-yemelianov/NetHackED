@@ -9,6 +9,8 @@ use nethacked_data::mondata::{digests, enfolds, is_animal};
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT};
 use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
 
+use crate::events::GameEvent;
+use crate::trap::undestroyable_trap;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -58,11 +60,12 @@ impl SimulationWorld {
                 (false, false) => "nonesuch", // can't happen
             };
         }
-        match self.level.get_tile(c) {
+        // C SURFACE_AT: a raised drawbridge is what it spans
+        let under = self.db_under_typ(c);
+        match under.as_ref().unwrap_or(self.level.get_tile(c)) {
             Tile::Cloud => "cloud",
             Tile::Air => "air",
-            // a raised drawbridge spans the moat (C SURFACE_AT)
-            tile if tile.is_pool() || matches!(tile, Tile::Drawbridge { open: false }) => "water",
+            tile if tile.is_pool() => "water",
             tile if tile.is_ice() => "ice",
             tile if tile.is_lava() => "lava",
             Tile::Drawbridge { open: true } => "bridge",
@@ -107,7 +110,7 @@ impl SimulationWorld {
     /// `dndest` yet, so from above it is anywhere), the whole level when
     /// it has none. The Wizard's Tower case is not modelled.
     // C: dungeon.c u_on_rndspot
-    pub(crate) fn u_on_rndspot(&mut self, up: bool) {
+    pub(crate) fn u_on_rndspot(&mut self, up: bool, events: &mut Vec<GameEvent>) {
         let region = self.level.updest.filter(|_| up);
         let (lx, ly, hx, hy) = region.map_or((1, 0, COLNO - 1, ROWNO - 1), |r| {
             (r.x1.max(1), r.y1, r.x2.min(COLNO - 1), r.y2.min(ROWNO - 1))
@@ -116,13 +119,13 @@ impl SimulationWorld {
         for _ in 0..200 {
             let x = self.rn1((hx - lx + 1) as u32, lx as i32) as usize;
             let y = self.rn1((hy - ly + 1) as u32, ly as i32) as usize;
-            if self.put_lregion_here(Coord::new_unchecked(x, y), oneshot) {
+            if self.put_lregion_here(Coord::new_unchecked(x, y), oneshot, events) {
                 return;
             }
         }
         for x in lx..=hx {
             for y in ly..=hy {
-                if self.put_lregion_here(Coord::new_unchecked(x, y), true) {
+                if self.put_lregion_here(Coord::new_unchecked(x, y), true, events) {
                     return;
                 }
             }
@@ -134,12 +137,18 @@ impl SimulationWorld {
     /// monster there makes C try again, or with no other choice is moved
     /// away (`rloc`).
     // C: mkmaze.c put_lregion_here
-    fn put_lregion_here(&mut self, c: Coord, oneshot: bool) -> bool {
+    fn put_lregion_here(&mut self, c: Coord, oneshot: bool, events: &mut Vec<GameEvent>) -> bool {
         if self.bad_location(c) {
             if !oneshot {
                 return false;
             }
-            self.level.traps.remove(&c); // no undestroyable traps in the engine
+            // avoid failure due to a misplaced trap
+            if self.trap_at(c).is_some_and(|t| !undestroyable_trap(t)) {
+                if let Some(mtmp) = self.m_at(c) {
+                    self.arena.actors[mtmp].mon.mtrapped = false;
+                }
+                self.deltrap(c, events);
+            }
             if self.bad_location(c) {
                 return false;
             }

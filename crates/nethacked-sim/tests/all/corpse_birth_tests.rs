@@ -38,7 +38,7 @@ fn world(seed: u64) -> SimulationWorld {
     world.recompute_hero_ac();
     world.set_uwep(None);
     world.scheduler.turn = 73;
-    world.depth = 10;
+    world.depth = 4;
     world.arena.actors[world.player_id].level = 18;
     world.rng = ChaCha8Rng::seed_from_u64(seed);
     // C attrib.c AVAL: at the cap a discovery's exercise(A_WIS) draws nothing
@@ -195,7 +195,7 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
         sim.step_player_action(ActionAst::Descend);
         assert!(matches!(
             sim.object_timers.entries()[0].target,
-            Target::Cached { depth: 10, .. }
+            Target::Cached { depth: 4, .. }
         ));
     }
     assert_eq!(save(&copy), save(&world));

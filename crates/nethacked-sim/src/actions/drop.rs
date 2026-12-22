@@ -78,7 +78,7 @@ impl SimulationWorld {
         } else {
             // not modelled: dosinkring (M7) and finesse_ahriman, with the
             // `float_down` of the Heart of Ahriman's levitation (M7)
-            if !self.can_reach_floor() {
+            if !self.can_reach_floor(true) {
                 self.say_drop(obj, events);
                 self.freeinv(obj);
                 self.hitfloor(obj, true, events);

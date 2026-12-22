@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Tile};
+use nethacked_types::Coord;
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -18,15 +18,6 @@ pub(super) struct RockSkip {
     allow: bool,
     in_skip: bool,
     count: u32,
-}
-
-/// C `is_pool(x, y)`: a moat, an unfrozen pool or a raised drawbridge
-/// over its moat.
-pub(crate) fn is_pool(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Moat | Tile::Pool | Tile::Water | Tile::Drawbridge { open: false }
-    )
 }
 
 impl SimulationWorld {
@@ -78,7 +69,7 @@ impl SimulationWorld {
     ) -> Option<ActorId> {
         let name = self.obj_name(obj);
         if skip.start != 0 && range == skip.start && skip.allow {
-            if is_pool(self.level.get_tile(at)) && mon.is_none() {
+            if self.is_pool(at) && mon.is_none() {
                 skip.in_skip = true;
                 // Yname2 or yname (zap.c:3949-3953) name it, blind or not
                 self.observe_for_name(obj);

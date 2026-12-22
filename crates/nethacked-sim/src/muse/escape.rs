@@ -106,7 +106,7 @@ impl SimulationWorld {
                 continue;
             }
             // not modelled: trap doors and holes, MUSE_TRAPDOOR, which come
-            // first, on a level `Can_fall_thru` (M6)
+            // first, on a level `Can_fall_thru` (T1)
             if t == TrapType::Teleport {
                 (self.attack.trapx, self.attack.trapy) = (c.x as i16, c.y as i16);
                 self.attack.muse.has_defense = MUSE_TELEPORT_TRAP;
@@ -250,41 +250,33 @@ impl SimulationWorld {
             self.makeknown(K::WAN_DIGGING);
         }
         let at = self.arena.actors[mon].coord;
-        // not modelled: the walls of a drawbridge, is_drawbridge_wall (M7)
         let tile = self.level.get_tile(at);
-        let fixed = tile.is_furniture() || matches!(tile, Tile::Drawbridge { .. });
+        let fixed = tile.is_furniture()
+            || matches!(tile, Tile::Drawbridge { .. })
+            || self.is_drawbridge_wall(at).is_some();
         if fixed || self.stairway_at(at).is_some() {
             say(events, Messages::digging_ray_ineffective(self.locale));
             return 2;
         }
-        // not modelled: hardfloor, Invocation_lev and levl[][].candig (M6)
-        if self.is_botlevel() {
+        if !self.can_dig_down() && !self.level.sq(at).candig {
             // can't dig further if there's already a pit (or other trap)
             // here, or if pit creation fails for some reason
-            if self.trap_at(at).is_some() || !self.maketrap(at) {
+            if self.trap_at(at).is_some() || !self.maketrap(at, TrapType::Pit, events) {
                 if u.vismon {
                     let surface = self.surface(at);
                     say(events, &Messages::too_hard_to_dig(surface, self.locale));
                 }
                 return 2;
             }
-            // not modelled: the pit made, `seetrap`, fill_pit and
-            // mintrap(FORCEBUNGLE) (M6)
+            // not modelled: `seetrap` and the pit's line, fill_pit and
+            // mintrap(FORCEBUNGLE) (T1)
             return 2;
         }
-        if !self.maketrap(at) {
+        if !self.maketrap(at, TrapType::Hole, events) {
             return 2;
         }
-        // not modelled: the hole made, `seetrap`, its lines, fill_pit and the
-        // fall to ledger_no + 1 (M6)
+        // not modelled: `seetrap` and the hole's lines, fill_pit and the fall
+        // to ledger_no + 1 (T1)
         2
-    }
-
-    /// C `maketrap(x, y, PIT)` or `maketrap(x, y, HOLE)` of a monster's wand
-    /// of digging. Stub (M6): no trap is made, as when C's fails.
-    // C: trap.c maketrap
-    pub fn maketrap(&mut self, _at: Coord) -> bool {
-        self.entered_stub("maketrap");
-        false
     }
 }

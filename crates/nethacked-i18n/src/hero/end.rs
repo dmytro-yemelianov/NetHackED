@@ -177,6 +177,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("wand", "чарівна паличка"),
     ("psychic blast", "психічний удар"),
     ("magical explosion", "магічний вибух"),
+    ("explosion", "вибух"),
     ("life drainage", "висмоктування життя"),
     ("terminal frailty", "смертельна кволість"),
     ("the touch of death", "дотик смерті"),

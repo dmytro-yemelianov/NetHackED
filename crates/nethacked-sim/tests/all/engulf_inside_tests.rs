@@ -186,7 +186,7 @@ fn a_thrown_towel_vanishes_into_the_currents() {
 #[test]
 fn the_stairs_do_not_take_an_engulfed_or_held_hero() {
     let (mut w, _) = inside(M::FOG_CLOUD);
-    assert!(!w.can_reach_floor());
+    assert!(!w.can_reach_floor(true));
     let here = w.hero_coord();
     w.level.set_tile(here, Tile::Stairs { up: true });
     let events = w.step_player_action(ActionAst::Ascend);
@@ -208,7 +208,7 @@ fn the_stairs_do_not_take_an_engulfed_or_held_hero() {
     w.set_ustuck(Some(bear));
     let hero = &mut w.arena.actors[w.player_id];
     (hero.hp, hero.max_hp) = (200, 200);
-    assert!(!w.can_reach_floor(), "its hug pins her arms");
+    assert!(!w.can_reach_floor(true), "its hug pins her arms");
     let events = w.step_player_action(ActionAst::Descend);
     let line = "You are being held, and cannot go down.";
     assert!(said(&events, line), "{:?}", lines(&events));

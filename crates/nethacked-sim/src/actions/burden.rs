@@ -5,12 +5,14 @@
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::inventory::EncumbranceTier;
+use nethacked_data::MonsterSize;
 use nethacked_i18n::Messages;
-use nethacked_types::{AttackType, Tile};
+use nethacked_types::{AttackType, Tile, TrapType};
 
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
 use crate::mgear::species::attacktype;
+use crate::mtravel::is_pit;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -83,33 +85,57 @@ impl SimulationWorld {
     }
 
     /// C `can_reach_floor(check_pit)`: an engulfed hero cannot, nor one held
-    /// in a hug or levitating.
+    /// in a hug or levitating, nor, with `check_pit`, one at the edge of a pit
+    /// she sees or of a hole that did not take her.
     // C: engrave.c can_reach_floor
-    pub fn can_reach_floor(&self) -> bool {
-        // not modelled: the Planes of Air and Water (M6), an unskilled
-        // rider (M7), a hiding ceiling clinger (M7), and, unless flying or
-        // huge, the edge of a seen pit or an escaped shaft (M6)
+    pub fn can_reach_floor(&self, check_pit: bool) -> bool {
+        // not modelled: the Planes of Air and Water (M6c), an unskilled
+        // rider (M7), a hiding ceiling clinger (M7)
         let hugged = self.plight.ustuck.is_some_and(|m| {
             !self.youmonst_data().is_some_and(sticks)
                 && self.mdat(m).is_some_and(|d| attacktype(d, AttackType::Hug))
         });
-        !(self.plight.uswallow || hugged || self.levitation())
+        if self.plight.uswallow || hugged || self.levitation() {
+            return false;
+        }
+        let huge = self
+            .youmonst_data()
+            .is_some_and(|d| d.size >= MonsterSize::Huge);
+        if self.flying() || huge {
+            return true;
+        }
+        let here = self.hero_coord();
+        !(check_pit && (self.uteetering_at_seen_pit(here) || self.uescaped_shaft(here)))
+    }
+
+    /// C `can_reach_floor(t && is_pit(t->ttyp))`, `t` the trap under the hero.
+    pub fn can_reach_floor_here(&self) -> bool {
+        self.can_reach_floor(self.trap_at(self.hero_coord()).is_some_and(is_pit))
     }
 
     /// C `pickup_checks`'s line when the hero cannot reach the floor (it
-    /// takes no time): "You cannot reach anything here." while blind, else
-    /// "You cannot reach the <surface>.".
+    /// takes no time): the bottom of the pit she stands beside, "You cannot
+    /// reach anything here." while blind, else "You cannot reach the
+    /// <surface>.".
     // C: hack.c pickup_checks
     pub(crate) fn cannot_reach_floor_line(&self) -> Option<String> {
-        if self.can_reach_floor() {
+        if self.can_reach_floor_here() {
             return None;
         }
-        // not modelled: the bottom of a pit, an unskilled rider's line, and
-        // a hole's or trap door's edge (M6, M7)
-        Some(if self.blind() {
+        let here = self.hero_coord();
+        // not modelled: an unskilled rider's line (M7)
+        // if there's a hole here, any objects here clearly aren't at the
+        // bottom, so only check for pits
+        Some(if self.uteetering_at_seen_pit(here) {
+            Messages::cannot_reach_surface("bottom of the pit", self.locale)
+        } else if self.blind() {
             Messages::cannot_reach_anything(self.locale).to_string()
         } else {
-            let surface = self.surface(self.hero_coord());
+            let surface = match self.trap_at(here) {
+                Some(TrapType::Hole) => "edge of the hole",
+                Some(TrapType::TrapDoor) => "trap door",
+                _ => self.surface(here),
+            };
             Messages::cannot_reach_surface(surface, self.locale)
         })
     }

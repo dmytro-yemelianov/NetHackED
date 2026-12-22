@@ -86,6 +86,7 @@ impl Objects for LegacyObjects<'_> {
                 .iter()
                 .find(|(key, _)| *key == (branch, depth))
                 .is_some_and(|(_, items)| items.iter().any(|(id, _)| *id == item)),
+            ObjectTimerTarget::Spot(_) | ObjectTimerTarget::CachedSpot { .. } => true,
         }
     }
     fn frozen(&self, id: ItemId) -> bool {

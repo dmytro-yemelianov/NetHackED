@@ -37,11 +37,14 @@ impl SimulationWorld {
     }
 
     /// C `occupied(x, y)`: a trap, furniture, lava or water is there.
-    // not modelled: invocation_pos, the vibrating square (M6)
     // C: mklev.c occupied
     pub fn occupied(&self, at: Coord) -> bool {
         let tile = self.level.get_tile(at);
-        self.trap_at(at).is_some() || is_furniture(tile) || tile.is_lava() || self.is_pool(at)
+        self.trap_at(at).is_some()
+            || is_furniture(tile)
+            || tile.is_lava()
+            || self.is_pool(at)
+            || self.invocation_pos(at)
     }
 
     /// C `topologize(croom)`: the squares of room `idx` and of its walls know the room.

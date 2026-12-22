@@ -245,6 +245,9 @@ impl SimulationWorld {
             // C test_move fails at rock or a wall: no time, and silent
             // not modelled: the lines of the option `mention_walls` (M8)
             _ => {
+                if self.is_db_wall(to) {
+                    say(&mut events, Messages::drawbridge_is_up(self.locale));
+                }
                 self.nomul();
                 events
             }

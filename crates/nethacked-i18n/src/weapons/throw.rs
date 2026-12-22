@@ -336,18 +336,24 @@ impl Messages {
 
     /// C `toss_up` (dothrow.c:1284): "A dagger hits the ceiling, then falls
     /// back on top of your head."; `hits` false: "almost hits".
-    pub fn toss_up_falls(o: &ObjView, hits: bool, ceiling: &str, locale: Locale) -> String {
+    pub fn toss_up_falls(o: &ObjView, hits: Option<bool>, ceiling: &str, locale: Locale) -> String {
         match locale {
             Locale::En => {
-                let action = if hits { "hits" } else { "almost hits" };
+                let action = match hits {
+                    // into "the sky" or "the water above"
+                    None => "flies up into",
+                    Some(true) => "hits",
+                    Some(false) => "almost hits",
+                };
                 format!(
                     "{} {action} the {ceiling}, then falls back on top of your head.",
                     doname2(o, locale)
                 )
             }
             Locale::Uk => format!(
-                "{} б'ється об {} й падає вам на голову.",
+                "{} {} {} й падає вам на голову.",
                 doname2(o, locale),
+                hits.map_or("злітає в", |_| "б'ється об"),
                 ceiling_uk(ceiling)
             ),
         }

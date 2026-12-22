@@ -66,10 +66,10 @@ impl SimulationWorld {
         if !foundyou && thinks_it_foundyou && !undirected {
             let rec = &self.arena.actors[mtmp];
             let who = self.canseemon(rec).then(|| self.caster_monnam(mtmp));
-            // not modelled: is_waterwall, the walls of the Plane of Water (M6)
+            let water = self.level.get_tile(self.mux(mtmp)).is_waterwall();
             say(
                 events,
-                &Messages::casts_at_nothing(who.as_deref(), false, self.locale),
+                &Messages::casts_at_nothing(who.as_deref(), water, self.locale),
             );
             return MAttk::MISS;
         }

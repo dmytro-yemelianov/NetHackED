@@ -13,6 +13,7 @@ use nethacked_types::{Alignment, ItemClass};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -106,18 +107,23 @@ impl SimulationWorld {
     }
 
     /// C `float_vs_flight`: levitation blocks flying (`BFlying`'s
-    /// `I_SPECIAL`); being stuck in the floor is not modelled (M6).
+    /// `I_SPECIAL`), and being stuck in the floor blocks both.
     // C: polyself.c float_vs_flight
     pub(crate) fn float_vs_flight(&mut self) {
-        let lev = self.uprop(Prop::Levitation);
-        let levitating = lev.intrinsic != 0 || lev.extrinsic != 0;
-        let fly = &mut self.hero_props.get_mut(Prop::Flying).blocked;
-        *fly = if levitating {
-            *fly | I_SPECIAL
-        } else {
-            *fly & !I_SPECIAL
+        let stuck_in_floor = self.plight.utrap > 0 && self.plight.utraptype != UTrapType::Pit;
+        let has = |w: &Self, p| w.uprop(p).intrinsic != 0 || w.uprop(p).extrinsic != 0;
+        // floating overrides flight; being trapped overrides both
+        let levitating = has(self, Prop::Levitation);
+        let flying = has(self, Prop::Flying);
+        let mut block = |p, blocks| {
+            let blocked = &mut self.hero_props.get_mut(p).blocked;
+            *blocked = match blocks {
+                true => *blocked | I_SPECIAL,
+                false => *blocked & !I_SPECIAL,
+            };
         };
-        self.hero_props.get_mut(Prop::Levitation).blocked &= !I_SPECIAL;
+        block(Prop::Flying, levitating || (flying && stuck_in_floor));
+        block(Prop::Levitation, levitating && stuck_in_floor);
         // not modelled: steed_vs_stealth (M7)
     }
 

@@ -7,6 +7,7 @@ use nethacked_types::BranchId;
 
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::terrain::dunlevs_in_dungeon;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 impl SimulationWorld {
@@ -49,6 +50,7 @@ impl SimulationWorld {
         (at_stairs, falling): (bool, bool),
         events: &mut Vec<GameEvent>,
     ) {
+        let depth = depth.min(dunlevs_in_dungeon(branch));
         let newdungeon = branch != self.current_branch;
         if falling {
             // assuming this is only trap door or hole
@@ -58,7 +60,10 @@ impl SimulationWorld {
         let here = self.hero_coord();
         let lines = self.check_special_room(true, here, here);
         events.extend(lines);
+        self.reset_utrap(false, events); // needed in level_tele
+                                         // not modelled: fill_pit, the boulder over the pit she leaves (E1)
         self.set_ustuck(None); // clear u.ustuck and u.uswallow
+        self.set_uinwater(false, events);
         let from_depth = self.depth;
         let mydogs = self.keepdogs(false, events);
         self.update_mlstmv();
@@ -70,13 +75,14 @@ impl SimulationWorld {
             .any(|(k, _)| *k == (branch, depth));
         (self.current_branch, self.depth) = (branch, depth);
         events.extend(self.unpack_level(branch, depth));
+        self.set_uinwater(false, events);
         if at_stairs {
             self.u_on_stairs(up_stairs, newdungeon);
             self.stair_passage(!up_stairs, events);
         } else {
             // trap door or level_tele: C's `up`, which only a climbing hero
             // the mysterious force pushes down keeps here (do.c:1541)
-            self.u_on_rndspot(true);
+            self.u_on_rndspot(true, events);
         }
         self.losedogs(mydogs, events);
         events.extend(self.level_settled());

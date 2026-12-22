@@ -4,7 +4,6 @@ use nethacked_arena::ItemLocation;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::Coord;
 
 use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
@@ -191,13 +190,9 @@ impl SimulationWorld {
             };
 
             let kind = resolve_item_def(item, &self.ruleset).and_then(|def| def.id);
-            let player_coord = self
-                .arena
-                .actors
-                .get(self.player_id)
-                .map(|p| p.coord)
-                .unwrap_or(Coord::new_unchecked(0, 0));
-            let on_vs = self.vibrating_square == Some(player_coord);
+            let here = self.hero_coord();
+            // C: On_stairs too, for the bell (apply.c:1209) and the candles (:1361)
+            let on_vs = self.invocation_pos(here) && self.stairway_at(here).is_none();
 
             // C: apply.c doapply, the switch on `obj->otyp`
             if kind == Some(K::BELL_OF_OPENING) {

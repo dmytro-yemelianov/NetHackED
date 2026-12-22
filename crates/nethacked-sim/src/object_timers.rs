@@ -12,6 +12,7 @@ use nethacked_types::BranchId;
 use serde::{Deserialize, Serialize};
 
 mod queue;
+mod spots;
 pub use queue::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -226,20 +227,8 @@ impl SimulationWorld {
         kind: ObjectTimerKind,
         due: Option<u64>,
     ) -> Result<u64, ObjectTimerError> {
-        let items = &self.arena.items;
-        let cached = &self.stored_levels;
-        self.object_timers
-            .start_at(target, kind, due, |target| match target {
-                ObjectTimerTarget::Active(id) => items.contains_key(id),
-                ObjectTimerTarget::Cached {
-                    branch,
-                    depth,
-                    item,
-                } => cached
-                    .iter()
-                    .find(|(key, _)| *key == (branch, depth))
-                    .is_some_and(|(_, stored)| stored.items.iter().any(|(id, _)| *id == item)),
-            })
+        let exists = timer_target_exists(&self.arena, &self.stored_levels);
+        self.object_timers.start_at(target, kind, due, exists)
     }
 
     /// Materialize a sampled tree once, preserving generation order and clock.
@@ -294,19 +283,8 @@ impl SimulationWorld {
 
     /// Direct arena removals are supported: stale generations never dispatch.
     pub(crate) fn reconcile_object_timers(&mut self) {
-        let items = &self.arena.items;
-        let cached = &self.stored_levels;
-        self.object_timers.reconcile(|target| match target {
-            ObjectTimerTarget::Active(id) => items.contains_key(id),
-            ObjectTimerTarget::Cached {
-                branch,
-                depth,
-                item,
-            } => cached
-                .iter()
-                .find(|(key, _)| *key == (branch, depth))
-                .is_some_and(|(_, stored)| stored.items.iter().any(|(id, _)| *id == item)),
-        });
+        let exists = timer_target_exists(&self.arena, &self.stored_levels);
+        self.object_timers.reconcile(exists);
     }
 
     pub(crate) fn validate_object_timers(&self) -> Result<(), String> {
@@ -366,7 +344,10 @@ impl SimulationWorld {
                         local.push(timer);
                     }
                 }
-                ObjectTimerTarget::Cached { .. } => self.object_timers.insert(timer),
+                ObjectTimerTarget::Spot(_) => local.push(timer),
+                ObjectTimerTarget::Cached { .. } | ObjectTimerTarget::CachedSpot { .. } => {
+                    self.object_timers.insert(timer);
+                }
             }
         }
         for timer in global.into_iter().chain(local) {
@@ -381,34 +362,56 @@ impl SimulationWorld {
         let mut events = Vec::new();
         while let Some(timer) = self.object_timers.pop_due_active(self.scheduler.turn) {
             events.push(GameEvent::ObjectTimerExpired { timer });
-            if timer.kind == ObjectTimerKind::ReviveMonster {
-                let ObjectTimerTarget::Active(id) = timer.target else {
-                    unreachable!()
-                };
-                self.revive_mon(id, &mut events);
-            }
-            if timer.kind == ObjectTimerKind::RotCorpse {
-                let ObjectTimerTarget::Active(id) = timer.target else {
-                    unreachable!()
-                };
-                // C dig.c:2127–2140 buries a corpse's contents before disposal.
-                // That owner is missing: no recursive destruction substitute.
-                if !self
-                    .arena
-                    .items
-                    .get(id)
-                    .is_some_and(|item| item.is_corpse())
-                    || !self.arena.items_in_container(id).is_empty()
-                {
-                    continue;
+            match (timer.kind, timer.target) {
+                (ObjectTimerKind::RotCorpse, ObjectTimerTarget::Active(id)) => self.rot_corpse(id),
+                (ObjectTimerKind::ReviveMonster, ObjectTimerTarget::Active(id)) => {
+                    self.revive_mon(id, &mut events);
                 }
-                // C dealloc_obj cancels all remaining object timers; the due
-                // entry and expiry envelope already precede this real effect.
-                self.cancel_object_timers(timer.target);
-                self.forget_rot_corpse_references(id);
-                self.obfree(id); // a billed corpse stays on the bill
+                (ObjectTimerKind::ZombifyMon, ObjectTimerTarget::Active(id)) => {
+                    self.zombify_mon(id, &mut events);
+                }
+                (ObjectTimerKind::MeltIceAway, ObjectTimerTarget::Spot(at)) => {
+                    self.melt_ice_away(at, timer.due as i64, &mut events);
+                }
+                // not modelled: rot_organic, a buried object that rots (D2)
+                _ => {}
             }
         }
         events
+    }
+
+    /// C `rot_corpse`'s end, for a corpse with nothing in it.
+    // not modelled: what a corpse holds, buried by rot_organic; the lines and
+    // the unwielding for one in a pack (D2)
+    // C: dig.c rot_corpse
+    pub(crate) fn rot_corpse(&mut self, id: ItemId) {
+        let is_corpse = self.arena.items.get(id).is_some_and(|i| i.is_corpse());
+        if !is_corpse || !self.arena.items_in_container(id).is_empty() {
+            return;
+        }
+        // C dealloc_obj cancels all remaining object timers; the due
+        // entry and expiry envelope already precede this real effect.
+        self.cancel_object_timers(ObjectTimerTarget::Active(id));
+        self.forget_rot_corpse_references(id);
+        self.obfree(id); // a billed corpse stays on the bill
+    }
+}
+
+/// Whether what a timer is on is still there.
+fn timer_target_exists<'a>(
+    arena: &'a nethacked_arena::EntityArena,
+    cached: &'a [((BranchId, usize), crate::world::StoredLevel)],
+) -> impl FnMut(ObjectTimerTarget) -> bool + 'a {
+    let left = |key: (BranchId, usize)| cached.iter().find(move |(k, _)| *k == key);
+    move |target| match target {
+        ObjectTimerTarget::Active(id) => arena.items.contains_key(id),
+        ObjectTimerTarget::Cached {
+            branch,
+            depth,
+            item,
+        } => left((branch, depth))
+            .is_some_and(|(_, stored)| stored.items.iter().any(|(id, _)| *id == item)),
+        ObjectTimerTarget::Spot(_) => true,
+        ObjectTimerTarget::CachedSpot { branch, depth, .. } => left((branch, depth)).is_some(),
     }
 }

@@ -27,6 +27,7 @@ mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
+mod trap; // traps and terrain, for every lane (M6a H0)
 mod travel; // how monsters travel
 mod turn; // a monster's turn
 mod wizard; // the Wizard of Yendor and those who curse the hero

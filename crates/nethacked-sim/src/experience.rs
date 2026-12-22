@@ -399,7 +399,7 @@ impl SimulationWorld {
         self.pack_current_level();
         (self.current_branch, self.depth) = (to_branch, to_depth);
         events.extend(self.unpack_or_generate_level(to_branch, to_depth));
-        self.u_on_rndspot(true); // C goto_level, up
+        self.u_on_rndspot(true, events); // C goto_level, up
         let from_depth = depth;
         events.push(GameEvent::LevelChanged {
             from_depth,

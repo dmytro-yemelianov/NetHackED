@@ -13,6 +13,7 @@ use nethacked_types::Tile;
 
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
+use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -20,10 +21,16 @@ impl SimulationWorld {
     // C: trap.c float_up
     pub(crate) fn float_up(&mut self, events: &mut Vec<GameEvent>) {
         // not modelled: disp.botl (the frontends draw each step)
-        // not modelled: u.utrap, the pit, lava, floor, buried ball, web and
-        // bear trap lines (M6); u.uinwater's spoteffects (M6); the Plane of
-        // Air's "You gain control over your movements." (M6)
-        if let Some(mon) = self.engulfer() {
+        // not modelled: u.utrap, the lava, floor, web and bear trap lines
+        // (T2), the buried ball's (M7); u.uinwater's spoteffects (W1); the
+        // Plane of Air's "You gain control over your movements." (M6c)
+        let in_pit = self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Pit;
+        if in_pit {
+            self.reset_utrap(false, events);
+            say(events, Messages::float_out_of_the_pit(self.locale));
+            // vision limits change; not modelled: fill_pit (T2)
+            self.vision.full_recalc = true;
+        } else if let Some(mon) = self.engulfer() {
             self.float_up_inside(mon, events);
         } else {
             let text = Messages::start_to_float(self.hallucination(), self.locale);

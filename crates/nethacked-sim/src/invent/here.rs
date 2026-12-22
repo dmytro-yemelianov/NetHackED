@@ -42,10 +42,8 @@ impl SimulationWorld {
             return Vec::new();
         }
         let fbuf = feature.map(|f| Messages::there_is_here(&f, loc));
-        let sunk = matches!(
-            self.level.get_tile(here),
-            Tile::Lava | Tile::LavaWall | Tile::Moat | Tile::Pool | Tile::Water
-        );
+        let tile = self.level.get_tile(here);
+        let sunk = tile.is_lava() || tile.is_pool();
         let pile = self.arena.items_at_floor(here);
         if pile.is_empty() || sunk {
             events.extend(fbuf.map(|text| GameEvent::LogMessage { text }));
@@ -86,11 +84,9 @@ impl SimulationWorld {
     pub fn here_window(&mut self, obj_cnt: usize) -> Vec<String> {
         let here = self.hero_coord();
         let n = self.arena.items_at_floor(here).len();
-        let sunk = matches!(
-            self.level.get_tile(here),
-            Tile::Lava | Tile::LavaWall | Tile::Moat | Tile::Pool | Tile::Water
-        );
-        let reach = !self.blind() || self.can_reach_floor();
+        let tile = self.level.get_tile(here);
+        let sunk = tile.is_lava() || tile.is_pool();
+        let reach = !self.blind() || self.can_reach_floor_here();
         if self.engulfer().is_some() || obj_cnt >= PILE_LIMIT || n < 2 || sunk || !reach {
             return Vec::new();
         }
@@ -217,7 +213,6 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let loc = self.locale;
-        let reach = self.can_reach_floor();
         match self.level.get_tile(here) {
             // C: dfeature starts "altar "; a high altar's does not
             Tile::Altar { .. } => say(events, Messages::try_to_feel_here(loc)),
@@ -229,7 +224,7 @@ impl SimulationWorld {
                 say(events, Messages::try_to_feel_on_it(loc));
             }
             tile => {
-                let on = reach.then(|| self.surface(here));
+                let on = (self.can_reach_floor(true)).then(|| self.surface(here));
                 say(events, &Messages::try_to_feel(on, loc));
                 // C: a dfeature equal to `surface`, the doorway, is not repeated
                 let doorway = DoorState::NoDoor;
@@ -238,6 +233,7 @@ impl SimulationWorld {
                 }
             }
         }
+        let reach = self.can_reach_floor_here();
         if !reach {
             say(events, Messages::cant_reach_it(loc));
         }
@@ -259,6 +255,10 @@ impl SimulationWorld {
             Tile::IronBars => Some(t_explain("set of iron bars", self.locale)),
             Tile::Ladder { up: true } => Some(t_explain("ladder up", self.locale)),
             Tile::Ladder { up: false } => Some(t_explain("ladder down", self.locale)),
+            // override the door's description for an open drawbridge
+            Tile::Door { .. } if self.is_drawbridge_wall(c).is_some() => {
+                Some(Messages::portcullis(self.locale).into())
+            }
             Tile::Door { .. }
             | Tile::Drawbridge { .. }
             | Tile::Lava

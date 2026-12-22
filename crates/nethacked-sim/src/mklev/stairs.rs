@@ -2,11 +2,12 @@
 //! `mklev.c`: `mkstairs`, `generate_stairs`, `place_branch` and `Is_branchlev`.
 
 use nethacked_arena::DLevel;
-use nethacked_core::branch::{branch_entrance_depth, branch_max_depth};
+use nethacked_core::branch::branch_entrance_depth;
 use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::Stairway;
 use nethacked_types::{BranchId, Coord, Tile};
 
+use crate::terrain::dunlevs_in_dungeon;
 use crate::world::SimulationWorld;
 
 /// C `br->type` of a branch (dungeon.h `BR_STAIR`, `BR_NO_END1`, `BR_NO_END2`, `BR_PORTAL`).
@@ -62,13 +63,12 @@ impl SimulationWorld {
             self.level.set_tile(at, Tile::Room);
         }
         // C's impossible when the square is not floor, corridor or ice; it goes on
-        let dunlev = self.depth as i16;
         let end = if up {
             1
         } else {
-            branch_max_depth(self.current_branch) as i16
+            dunlevs_in_dungeon(self.current_branch)
         };
-        if dunlev == end {
+        if self.dunlev() == end {
             return;
         }
         let uz = self.u_uz();
@@ -77,8 +77,7 @@ impl SimulationWorld {
             dlevel: uz.dlevel + if up { -1 } else { 1 },
         };
         self.stairway_add(at, up, false, dest);
-        // not modelled: set_levltyp's ice and lava under the stairs (M6)
-        self.level.set_tile(at, Tile::Stairs { up });
+        self.set_levltyp(at, Tile::Stairs { up });
         if up {
             self.level.stairs_up = at;
         } else {
@@ -133,9 +132,7 @@ impl SimulationWorld {
         if make_stairs {
             let goes_up = if on_end1 { end1_up } else { !end1_up };
             self.stairway_add(at, goes_up, false, dest);
-            // not modelled: set_levltyp's ice and lava under the stairs (M6)
-            self.level
-                .set_tile(at, self.branch_tile(br, goes_up, on_end1));
+            self.set_levltyp(at, self.branch_tile(br, goes_up, on_end1));
             if br == BranchId::AstralPlane {
                 self.level.stairs_up = at;
             }
@@ -320,7 +317,8 @@ impl SimulationWorld {
     pub fn u_on_sstairs(&mut self, upflag: i32) {
         match self.stairway_find_special_dir(upflag != 0) {
             Some(s) => self.u_on_newpos(coord_of(&s)),
-            None => self.u_on_rndspot(upflag & 1 != 0),
+            // the line it could say is of a solved Sokoban, which has stairs
+            None => self.u_on_rndspot(upflag & 1 != 0, &mut Vec::new()),
         }
     }
 

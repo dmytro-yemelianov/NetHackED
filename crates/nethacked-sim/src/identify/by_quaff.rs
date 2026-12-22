@@ -6,7 +6,7 @@ use nethacked_arena::ItemRecord;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{props::intrinsic::I_SPECIAL, ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, Buc, Tile};
+use nethacked_types::{Buc, Tile};
 
 use crate::attributes::Attr;
 use crate::end::Killer;
@@ -143,8 +143,7 @@ impl SimulationWorld {
         if let Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. } = tile {
             return Some(self.doup_by_potion(&tile.clone(), seen, events));
         }
-        // C has_ceiling; not modelled: the Plane of Earth, which has one (M6)
-        if self.current_branch == BranchId::AstralPlane {
+        if !self.has_ceiling() {
             return None;
         }
         let sides = match self.worn_in(ArmorSlot::Helmet) {

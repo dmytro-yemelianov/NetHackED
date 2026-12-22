@@ -621,6 +621,7 @@ fn public_descend_generates_troll_trial_successes_and_failures() {
                     assert!((300..=597).contains(&timer.due));
                     rotted += 1;
                 }
+                other => panic!("a corpse has {other:?}"),
             }
         }
     }

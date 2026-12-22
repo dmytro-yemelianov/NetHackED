@@ -122,10 +122,8 @@ fn look_here(
     lines.extend(feature.as_deref().map(|f| Messages::there_is_here(f, loc)));
     let engraving = read_engr_at(w, here);
     // C lists nothing in lava or in water the hero is not under.
-    let sunk = matches!(
-        w.level.get_tile(here),
-        Tile::Lava | Tile::LavaWall | Tile::Moat | Tile::Pool | Tile::Water
-    );
+    let tile = w.level.get_tile(here);
+    let sunk = tile.is_lava() || tile.is_pool();
     let count = w.arena.items_at_floor(here).len();
     if count == 0 || sunk {
         lines.extend(engraving);
@@ -229,7 +227,7 @@ fn feel_floor(
     lines: &mut Vec<String>,
 ) -> bool {
     let loc = w.locale;
-    let reach = w.can_reach_floor();
+    let reach = w.can_reach_floor_here();
     match w.level.get_tile(here) {
         // C: dfeature starts "altar "; a high altar's does not.
         Tile::Altar { .. } => lines.push(Messages::try_to_feel_here(loc).into()),
@@ -321,7 +319,7 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
         EngravingMedium::Headstone => ("engrave", true),
     };
     let blind = hero_blind(w);
-    if blind && !(felt && w.can_reach_floor()) {
+    if blind && !(felt && w.can_reach_floor(true)) {
         return Vec::new();
     }
     let ice = matches!(w.level.get_tile(c), Tile::Ice { .. });

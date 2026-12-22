@@ -128,8 +128,7 @@ impl SimulationWorld {
             let line = Messages::shk_trap_mended(trapname(ttyp), pit, self.locale);
             say(events, &line);
         }
-        // deltrap(ttmp)
-        self.level.traps.remove(&at);
+        self.deltrap(at, events);
         self.level.remove_engraving(at); // del_engr_at
     }
 
