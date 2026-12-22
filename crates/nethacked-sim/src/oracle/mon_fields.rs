@@ -247,7 +247,7 @@ const INTS2: [(&str, Get, Set); 5] = [
 /// every report names them. Each has a note: who needs it and what is lacking.
 pub const SKIPPED_MON_FIELDS: [&str; 3] = [
     // C `mburied`: nobody reads it in the files of M5a; engine: mon_state.rs
-    // leaves it out (`bury_monst`, which C never calls)
+    // leaves it out (`bury_monst`, which C has under `#if 0`)
     "mburied",
     // C `mleashed`: dog_move dogmove.c:1093,:1199 (P2), mon_arrive dog.c:436 (P);
     // engine: mon_state.rs leaves it out for M7 (leashes)

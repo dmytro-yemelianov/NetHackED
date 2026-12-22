@@ -78,6 +78,11 @@ class Hear(Tree):
         self.put("crates/nethacked-sim/src/b.rs", "fn ok(&self) { if self.deaf() && !self.unaware() { return; } Messages::faint(l); }\nfn ok2(&self) { self.you_hear(); Messages::faint(l); }\n")
         self.assertEqual(load("check-hear-lines").find(self.root), [])
 
+    def test_the_hearing_argument(self):
+        self.put("crates/nethacked-i18n/src/a.rs", "pub fn faint(how: Hearing, l: Locale) -> String { let you = Messages::you_hear(how, l); format!(\"{you} a noise.\") }\n")
+        self.put("crates/nethacked-sim/src/b.rs", "fn ok(&self) { if !self.deaf() { Messages::faint(self.hearing(), l); } }\nfn bad(&self) { if !self.deaf() { Messages::faint(Hearing::Plainly, l); } }\n")
+        self.assertEqual(load("check-hear-lines").find(self.root), [("crates/nethacked-sim/src/b.rs", 2, "bad", "faint")])
+
     def test_failing(self):
         self.put("crates/nethacked-i18n/src/a.rs", self.I18N)
         self.put("crates/nethacked-sim/src/b.rs", "fn bad(&self) { Messages::faint(l); }\n")
