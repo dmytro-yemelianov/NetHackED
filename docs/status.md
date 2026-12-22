@@ -22,7 +22,7 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | D1 | dig | Opus | done | b87f5535 | wave 1 |
 | Y2 | sim | Opus | done | 14bf67f7 | gate 1's repairs: what the merges show |
 | Y3 | sim | Opus | running | | gate 1's review, the engine: GR19 |
-| I1 | fix | Sonnet | running | | gate 1's shared tests |
+| I1 | fix | Sonnet | done | 13b7de18 | gate 1's shared tests |
 | L1 → T4 | lock | Opus | waits | | wave 2 |
 | F1 → F2 | feature | Opus | waits | | wave 2 |
 | D2 | dig | Opus | waits | | wave 2 |
