@@ -32,6 +32,8 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | N1 · B1 | terminal, browser | Sonnet | waits | | wave 3, after A1 |
 | Z1 | sim | Sonnet | waits | | wave 3, after Q1 |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
+| A2 | agent | Sonnet | waits | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
+| S1 | sim | Sonnet | waits | | after A2: a faster turn (the view cache halves the CPU time in a trial); added by the owner 2026-12-22 |
 
 ## Open, for later milestones
 
