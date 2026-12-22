@@ -234,7 +234,7 @@ impl SimulationWorld {
 }
 
 /// The note of a squeaky board.
-fn tnote(t: &TrapRecord) -> Option<u8> {
+pub(super) fn tnote(t: &TrapRecord) -> Option<u8> {
     match (t.trap_type, t.vl) {
         (TrapType::SqueakyBoard, TrapVl::Tnote(n)) => Some(n),
         // C's tnote of a board that was given none is 0

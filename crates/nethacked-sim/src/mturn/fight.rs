@@ -75,7 +75,8 @@ impl SimulationWorld {
         // attacked monsters may hit back, mostly those that resist conflict
         let hit = result.contains(MAttk::HIT) && !result.contains(MAttk::DEF_DIED);
         if hit && self.rn2(4) != 0 {
-            let movement = self.arena.actors[other].movement;
+            // none is left to one knocked back, on this level or off it
+            let movement = self.arena.actors.get(other).map_or(0, |m| m.movement);
             if movement > self.rn2(NORMAL_SPEED) as i32 {
                 self.arena.actors[other].movement = movement - NORMAL_SPEED as i32;
                 self.attack.bhitpos = Some(self.arena.actors[mon].coord);

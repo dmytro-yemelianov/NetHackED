@@ -9,9 +9,11 @@ mod turn;
 mod walk;
 
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply;
 use nethacked_data::attack_tables::{ZT_COLD, ZT_FIRE};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::oracle::{self, replay_turns};
+use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::{ActionAst, GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 use nethacked_types::{Coord, Direction, Tile, TrapType};
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
@@ -249,6 +251,60 @@ fn no_way_out_of_the_water_is_death_or_life_saving() {
             assert_eq!(end.killer.name, "pool of water");
         }
     }
+}
+
+/// A master of teleportitis with teleport control walks into the pool: she
+/// is asked where to, and nothing else happens before the answer.
+fn sinks_and_is_asked() -> SimulationWorld {
+    let mut w = beside(Tile::Pool);
+    let pid = w.player_id;
+    w.arena.actors[pid].level = 12;
+    (w.player_pw, w.player_max_pw, w.player_nutrition) = (99, 99, 900);
+    grant(&mut w, Prop::Teleport);
+    grant(&mut w, Prop::TeleportControl);
+    let turn = w.scheduler.turn;
+    let said = walk_east(&mut w);
+    assert_eq!(said[..2], FALLS);
+    let asks = "Where do you want to be teleported?";
+    assert_eq!(said[2..], ["You attempt a teleport spell.", asks]);
+    assert!(matches!(w.pending, Some(PendingQuestion::Position(_))));
+    assert_eq!((w.hero_coord(), w.scheduler.turn), (east(), turn));
+    w
+}
+
+// C: trap.c:5127 drown, dotele(FALSE), then is_pool(u.ux, u.uy)
+#[test]
+fn a_drowning_hero_chooses_where_she_teleports_to() {
+    let mut w = sinks_and_is_asked();
+    let json = serde_json::to_string(&w).unwrap();
+    let mut loaded: SimulationWorld = serde_json::from_str(&json).unwrap();
+    let nutrition = w.player_nutrition;
+    for w in [&mut w, &mut loaded] {
+        let turn = w.scheduler.turn;
+        let said = act(w, ActionAst::Answer(Reply::Position(at(10, 7))));
+        assert_eq!(w.hero_coord(), at(10, 7), "{said:?}");
+        assert!(!has(&said, CRAWL[0]) && !has(&said, "You drown."));
+        assert!(w.pending.is_none() && !w.plight.uinwater);
+        // the hunger of the spell, and the time of the step
+        assert_eq!(w.player_nutrition, nutrition - 100);
+        assert_eq!(w.scheduler.turn, turn + 1);
+    }
+}
+
+// C: trap.c:5132 drown goes on when she is still in the water
+#[test]
+fn a_drowning_hero_who_escapes_the_question_crawls_or_drowns() {
+    let mut w = sinks_and_is_asked();
+    let json = serde_json::to_string(&w).unwrap();
+    let mut w2: SimulationWorld = serde_json::from_str(&json).unwrap();
+    let said = act(&mut w, ActionAst::Answer(Reply::Quit));
+    assert_eq!(said[..2], CRAWL);
+    assert_eq!(w.hero_coord().chebyshev_distance(east()), 1);
+    flood(&mut w2);
+    w2.level.set_tile(at(HERO.0, HERO.1), Tile::Pool);
+    let said = act(&mut w2, ActionAst::Answer(Reply::Quit));
+    assert_eq!(said[0], "You drown.");
+    assert!(w2.ending.game.is_some());
 }
 
 // C: dothrow.c hurtle_step: "allow movement now so that drown() will give a

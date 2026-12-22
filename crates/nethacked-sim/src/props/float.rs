@@ -165,6 +165,9 @@ impl SimulationWorld {
     /// picked up unless she left the level.
     // C: trap.c float_down
     fn float_down_meets(&mut self, events: &mut Vec<GameEvent>) {
+        if self.drown_waits() {
+            return; // she looks around where the teleport puts her
+        }
         let level = (self.current_branch, self.depth);
         let here = self.hero_coord();
         let springs = match self.level.traps.get(&here).map(|t| t.trap_type) {
@@ -228,7 +231,7 @@ impl SimulationWorld {
     /// stops here (C's `ECMD_TIME` spends the move).
     // C: do.c dodown
     pub(crate) fn dodown_levitation(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        // not modelled: u_rooted, forms that cannot move (M7); stucksteed (M7)
+        // not modelled: stucksteed (M7)
         let w = self.uprop(Prop::Levitation);
         if w.intrinsic == 0 && w.extrinsic == 0 {
             return false;

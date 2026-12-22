@@ -333,10 +333,13 @@ impl SimulationWorld {
             if !u_agr {
                 *hitflags = *hitflags | MAttk::HIT;
             }
-            if self.arena.actors[mdef].is_dead {
+            // one that a trap took off the level lives, stunned by its flight
+            if self.arena.actors.get(mdef).is_some_and(|m| m.is_dead) {
                 *hitflags = *hitflags | MAttk::DEF_DIED;
             } else if self.rn2(4) == 0 {
-                self.arena.actors[mdef].mon.mstun = true;
+                if let Some(m) = self.arena.actors.get_mut(mdef) {
+                    m.mon.mstun = true;
+                }
             }
         }
         if !u_agr && self.arena.actors[magr].is_dead {

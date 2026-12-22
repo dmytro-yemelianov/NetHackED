@@ -28,8 +28,7 @@ impl SimulationWorld {
             tile,
             Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. }
         );
-        // not modelled: u_rooted (forms, M7), climbing out of a pit (T2),
-        // stucksteed (M7)
+        // not modelled: stucksteed (M7)
         if !up {
             return false;
         }
@@ -46,13 +45,17 @@ impl SimulationWorld {
         true
     }
 
-    /// C `dodown`'s checks before the stairs: levitation, then a hero held
+    /// C `dodown`'s checks before the stairs: a form that cannot move,
+    /// levitation, then a hero held
     /// or engulfed (`u_stuck_cannot_go`). True when `>` stops here; the turn
     /// passes.
     // C: do.c dodown
     pub(crate) fn dodown_checks(&mut self, events: &mut Vec<GameEvent>) -> bool {
         self.set_move_cmd(b'>' as i32, 0);
-        let _ = self.u_rooted(events);
+        if self.u_rooted(events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+            return true;
+        }
         if self.dodown_levitation(events) {
             return true;
         }

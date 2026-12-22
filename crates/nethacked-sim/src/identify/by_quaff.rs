@@ -167,6 +167,9 @@ impl SimulationWorld {
     fn doup_by_potion(&mut self, tile: &Tile, seen: bool, events: &mut Vec<GameEvent>) -> Quaffed {
         let energy = self.scheduler.hero_energy;
         let mut quaffed = Quaffed::Shown;
+        if self.u_rooted(events) {
+            return quaffed;
+        }
         if !self.on_first_level() {
             events.extend(self.handle_ascend());
         } else if !self.doup_too_heavy(tile, events) {

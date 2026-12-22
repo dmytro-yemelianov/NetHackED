@@ -156,10 +156,16 @@ impl SimulationWorld {
     }
 
     // not modelled: `dosinkfall` (F1); `inspoteffects`, which a hero who
-    // turns human again on the way needs (M7); `iflags.terrain_typ` of a new
-    // level (E1); `in_steed_dismounting` (M7)
+    // turns human again on the way needs (M7); `in_steed_dismounting` (M7);
+    // `iflags.terrain_typ`, which classify_terrain of the option
+    // `terrainstatus`, off by default, keeps (M8)
     // C: hack.c spoteffects
-    fn spoteffects_from(&mut self, from: Coord, mut pick: bool, events: &mut Vec<GameEvent>) {
+    pub(crate) fn spoteffects_from(
+        &mut self,
+        from: Coord,
+        mut pick: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         if self.move_ctx.in_lava_effects {
             return;
         }

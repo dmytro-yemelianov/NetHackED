@@ -159,8 +159,7 @@ impl SimulationWorld {
                 Messages::engulf_line(EngulfLine::LandHard, self.locale),
             );
         }
-        // not modelled: spoteffects(TRUE), the traps and the water where she
-        // lands (M6)
+        self.spoteffects_here(true, events); // may kill her
     }
 
     /// C `mon_reflects(mon, str)` with a format: when something of `mon`
@@ -216,7 +215,8 @@ impl SimulationWorld {
 
     /// C `newcham`'s engulfer of the hero that took the form `mdat`, of no
     /// engulfing attack: she breaks out of a solid one, which is left almost
-    /// dead, and is let out. True when she was told (C's `msg = FALSE`).
+    /// dead, and is let out. True when she was told (C's `msg = FALSE`), or
+    /// died where she landed: C does not come back from that.
     /// `l_oldname` is the old form's name.
     // C: part of newcham (mon.c:5411-5440)
     pub(crate) fn newcham_expels(
@@ -248,6 +248,6 @@ impl SimulationWorld {
             self.arena.actors[mon].hp = 1; // almost dead
         }
         self.expels(mon, Some(olddata), false, events);
-        solid
+        solid || self.ending.game.is_some()
     }
 }

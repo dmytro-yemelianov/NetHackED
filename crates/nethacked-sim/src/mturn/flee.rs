@@ -46,6 +46,9 @@ impl SimulationWorld {
         }
         if self.plight.ustuck == Some(mon) {
             self.release_hero(mon, events); // expels/unstuck
+            if self.ending.game.is_some() {
+                return; // C is not back from her death where she landed
+            }
         }
         let m = &self.arena.actors[mon];
         if !first || !m.is_fleeing {

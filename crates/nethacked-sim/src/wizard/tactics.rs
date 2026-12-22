@@ -42,6 +42,9 @@ impl SimulationWorld {
         if self.plight.uswallow && self.plight.ustuck == Some(mon) {
             let mdat = self.monsndx(mon);
             self.expels(mon, mdat, true, events);
+            if self.ending.game.is_some() {
+                return Some(0); // C is not back from her death
+            }
         }
         // if wounded, hole up on or near the stairs (to block them)
         let stairs = self.choose_stairs(self.arena.actors[mon].mon.m_id % 2 == 1);

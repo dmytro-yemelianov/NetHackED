@@ -237,8 +237,8 @@ impl SimulationWorld {
 
     /// `goto_level`'s line of the stairs the hero went by, and her fall
     /// down them, burdened or fumbling. The engine has no ladders.
-    // not modelled: a Punished hero's `drag_down` and ball, the steed's
-    // `dismount_steed`, and `selftouch` of a cockatrice corpse (M7)
+    // not modelled: a Punished hero's `drag_down` and ball, and the steed's
+    // `dismount_steed` (M7)
     // C: do.c goto_level
     fn stair_passage(&mut self, up: bool, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
@@ -262,6 +262,9 @@ impl SimulationWorld {
             let dmg = maybe_half_phys(self.rnd(3) as i32, self.half_physical_damage());
             let killer = Killer::by("tumbling down a flight of stairs");
             self.losehp(dmg, killer, events);
+            if self.ending.game.is_none() {
+                self.selftouch(SelfTouch::Falling, events);
+            }
         }
     }
 

@@ -32,6 +32,8 @@ mod caller_tests;
 #[cfg(all(test, feature = "oracle"))]
 mod effect_tests;
 #[cfg(all(test, feature = "oracle"))]
+mod gate_tests;
+#[cfg(all(test, feature = "oracle"))]
 mod pit_tests;
 #[cfg(all(test, feature = "oracle"))]
 mod roll_tests;

@@ -230,7 +230,12 @@ impl SimulationWorld {
             return Some(res);
         }
         // the defender was knocked off the level (C mon_offmap: not MON_FLOOR)
-        if self.arena.actors[mdef].mon.mstate != 0 {
+        if self
+            .arena
+            .actors
+            .get(mdef)
+            .is_none_or(|d| d.mon.mstate != 0)
+        {
             return Some(res);
         }
         if res.contains(MAttk::HIT) {
@@ -239,10 +244,14 @@ impl SimulationWorld {
         None
     }
 
-    /// C `distmin` of two monsters: the larger of the two distances.
+    /// C `distmin` of two monsters: the larger of the two distances; one
+    /// that has left the level (C's `mx` of 0) is out of reach.
     pub(super) fn distmin_mm(&self, a: ActorId, b: ActorId) -> u32 {
-        let (a, b) = (self.arena.actors[a].coord, self.arena.actors[b].coord);
-        a.chebyshev_distance(b) as u32
+        let at = |m| self.arena.actors.get(m).map(|m| m.coord);
+        match (at(a), at(b)) {
+            (Some(a), Some(b)) => a.chebyshev_distance(b) as u32,
+            _ => u32::MAX,
+        }
     }
 
     /// C mattackm, `AT_WEAP`: at range a throw; else the monster wields what
@@ -381,8 +390,9 @@ impl SimulationWorld {
         );
         let material = mwep.and_then(|w| self.weapon_obj(w)).map(|o| o.material);
         let iron = matches!(material, Some(Material::Iron | Material::Metal));
-        let d = &self.arena.actors[mdef];
-        if !pudding || !iron || d.hp <= 1 || d.is_cancelled {
+        let whole = self.arena.actors.get(mdef);
+        let whole = whole.is_some_and(|d| d.hp > 1 && !d.is_cancelled);
+        if !pudding || !iron || !whole {
             return;
         }
         let mon_moving = self.attack.mon_moving;

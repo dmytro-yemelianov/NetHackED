@@ -111,7 +111,8 @@ impl SimulationWorld {
         } else if otyp == K::WAN_NOTHING {
             wake = false;
         }
-        if wake && !self.deadmonster(mon) {
+        // C does not come back from the death of a hero it let out
+        if wake && !self.deadmonster(mon) && self.ending.game.is_none() {
             self.wakeup(mon, true, events);
             self.m_respond(mon, events);
             if self.hero_rooms.ushops[0] == 0 {
