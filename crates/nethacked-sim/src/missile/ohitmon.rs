@@ -277,8 +277,9 @@ impl SimulationWorld {
                 &Messages::ohitmon_dies(&view, destroyed, self.locale),
             );
         }
-        // not modelled: `otrapped`, a rolling boulder trap's own boulder (M6)
-        let boulder_rolled = self.otyp(otmp) == Some(K::BOULDER) && range < 0;
+        // C otrapped: the hero set off the rolling boulder trap herself
+        let boulder_rolled =
+            self.otyp(otmp) == Some(K::BOULDER) && range < 0 && !self.arena.items[otmp].trapped;
         if !self.attack.mon_moving && !boulder_rolled {
             self.xkilled(mtmp, XKILL_NOMSG, events);
         } else {

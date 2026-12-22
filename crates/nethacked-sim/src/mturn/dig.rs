@@ -200,12 +200,14 @@ impl SimulationWorld {
         self.fracture_rock(otmp);
     }
 
-    /// C `fracture_rock(obj)` (zap.c) as a monster does it: the boulder
-    /// becomes `rn1(60, 7)` rocks on top of its pile.
-    // not modelled: the hero's fracture in a shop and Sokoban's guilt, which
-    // a monster never causes (M6)
+    /// C `fracture_rock(obj)` (zap.c): the boulder becomes `rn1(60, 7)` rocks
+    /// on top of its pile.
+    // not modelled: the shop's charge for what the hero breaks (M7)
     // C: zap.c fracture_rock
     pub(crate) fn fracture_rock(&mut self, obj: ItemId) {
+        if !self.attack.mon_moving && self.otyp(obj) == Some(K::BOULDER) {
+            self.sokoban_guilt(&mut Vec::new()); // it says nothing
+        }
         self.set_otyp(obj, K::ROCK);
         let quan = self.rn1(60, 7).max(1) as u32;
         let item = &mut self.arena.items[obj];

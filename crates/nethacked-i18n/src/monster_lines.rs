@@ -50,7 +50,9 @@ pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
 pub use muse::{Escape, Healed, MuseSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
-pub use pit::{DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, WebWay};
+pub use pit::{
+    Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
+};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};

@@ -28,7 +28,7 @@ impl SimulationWorld {
     // not modelled: a ladder, a hole and a trap door, which the engine has not, and
     // qstart_level closed to a hero who may not go on her quest (M6)
     // C: dokick.c down_gate
-    fn down_gate(&self, at: Coord) -> i16 {
+    pub(crate) fn down_gate(&self, at: Coord) -> i16 {
         match self.stairway_at(at).filter(|s| !s.up).map(|s| s.to) {
             Some(Some((branch, _))) if branch != self.current_branch => migr::SSTAIRS,
             Some(_) => migr::STAIRS_UP,

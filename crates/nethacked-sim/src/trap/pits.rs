@@ -8,7 +8,7 @@ use crate::mtravel::is_pit;
 use crate::world::SimulationWorld;
 
 /// C `xdir`, `ydir` (decl.c:77) of the eight ways, from the west clockwise.
-const DIRS: [(i32, i32); 8] = [
+pub(super) const DIRS: [(i32, i32); 8] = [
     (-1, 0),
     (-1, -1),
     (0, -1),

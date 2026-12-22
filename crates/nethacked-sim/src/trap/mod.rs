@@ -13,6 +13,8 @@ mod make;
 mod pit;
 pub(crate) mod pits;
 mod rescue;
+mod roll;
+mod statue;
 mod web;
 mod web_fight;
 
@@ -22,6 +24,10 @@ pub(crate) use make::undestroyable_trap;
 mod caller_tests;
 #[cfg(all(test, feature = "oracle"))]
 mod pit_tests;
+#[cfg(all(test, feature = "oracle"))]
+mod roll_tests;
+#[cfg(all(test, feature = "oracle"))]
+mod statue_tests;
 #[cfg(all(test, feature = "oracle"))]
 mod tests;
 #[cfg(all(test, feature = "oracle"))]

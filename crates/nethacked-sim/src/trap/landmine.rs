@@ -1,6 +1,6 @@
 //! A land mine (C trap.c), card T2.
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, Tile, TrapType};
@@ -19,10 +19,10 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 const MINE_TRIGGER_WT: u32 = 800 / 2;
 
 /// C hack.h:1339: the flags of `scatter`.
-const VIS_EFFECTS: u32 = 0x01;
-const MAY_HIT: u32 = 0x02 | 0x04;
-const MAY_DESTROY: u32 = 0x08;
-const MAY_FRACTURE: u32 = 0x10;
+pub(super) const VIS_EFFECTS: u32 = 0x01;
+pub(super) const MAY_HIT: u32 = 0x02 | 0x04;
+pub(super) const MAY_DESTROY: u32 = 0x08;
+pub(super) const MAY_FRACTURE: u32 = 0x10;
 
 impl SimulationWorld {
     /// C `trapeffect_landmine`.
@@ -245,5 +245,35 @@ impl SimulationWorld {
         let seen = self.cansee(trap);
         let fillmsg = seen.then(|| Messages::hole_fills_with(self.locale));
         self.liquid_flow(trap, typ, Some(trap), fillmsg, events);
+    }
+
+    /// C `keep_saddle_with_steedcorpse(steed_mid, objchn, saddle)`: the
+    /// saddle lies down by the corpse of the steed that wore it, which is in
+    /// the pile `objchn` or in something there.
+    // C: trap.c keep_saddle_with_steedcorpse
+    pub(crate) fn keep_saddle_with_steedcorpse(
+        &mut self,
+        steed_mid: u32,
+        objchn: &[ItemId],
+        saddle: ItemId,
+    ) -> bool {
+        for &obj in objchn {
+            let omonst = self.arena.items[obj].saved_monster_traits.as_ref();
+            let steed = omonst.is_some_and(|t| t.actor.mon.m_id == steed_mid);
+            if self.otyp(obj) == Some(K::CORPSE) && steed {
+                // move saddle
+                if let Some(at) = self.get_obj_location(obj) {
+                    self.arena.set_location(saddle, ItemLocation::Limbo);
+                    self.place_object(saddle, at);
+                    self.stackobj(saddle, &mut Vec::new());
+                }
+                return true;
+            }
+            let inside = self.arena.items_in_container(obj);
+            if self.keep_saddle_with_steedcorpse(steed_mid, &inside, saddle) {
+                return true;
+            }
+        }
+        false
     }
 }

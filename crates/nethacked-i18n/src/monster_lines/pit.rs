@@ -8,12 +8,16 @@ use crate::hero::ceiling_uk;
 use crate::monnam::{a_monnam_cap, mon_nam, monnam_cap, MonsterView};
 use crate::{capitalize_first, Messages};
 
+mod boulder;
 mod held;
 mod mine;
+mod statue;
 mod web;
 
+pub use boulder::{Crash, Rumbling};
 pub use held::{EdgeWay, HeldIn};
 pub use mine::{FootUnder, MonFoot};
+pub use statue::Awakes;
 pub use web::WebWay;
 
 /// C `a_your[madeby_u]`.
