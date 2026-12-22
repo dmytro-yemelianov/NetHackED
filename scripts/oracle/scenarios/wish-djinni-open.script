@@ -2,6 +2,7 @@
 ; comes and stays untamed (one time in 30). Then a farlook at the nearest monster,
 ; `m`, whose autodescribe names the square he came to: nobody has moved yet.
 @retry 200
+@reseed
 @want msg (peaceful )?djinni <
 setup
 probe

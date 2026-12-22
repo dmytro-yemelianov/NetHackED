@@ -45,7 +45,7 @@ META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
         "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
-        "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": "", "keep": ""}
+        "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": "", "keep": "", "reseed": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
 # Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
 # Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
@@ -123,7 +123,7 @@ def expand(name, path):
             continue
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
-            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard") else "")
+            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard", "reseed") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -544,7 +544,11 @@ def record(name):
                 if meta["want"] and not re.search(meta["want"], text, re.M | re.S):
                     raise WantMiss(f"no match for @want {meta['want']}")
                 break
-            except WantMiss:
+            except RecordError as err:
+                # `@reseed`: a game in which C asks what the script does not answer is no attempt
+                other_prompt = bool(meta["reseed"]) and str(err).startswith("driver exit 3:")
+                if not (isinstance(err, WantMiss) or other_prompt):
+                    raise
                 # a rejected attempt is no stored trace: its coverage counters go too
                 drop_profiles(profiles_before)
                 if attempt + 1 == int(meta["retry"]):
