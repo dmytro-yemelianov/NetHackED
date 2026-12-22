@@ -3,22 +3,28 @@
 //! word of the question ([`SimulationWorld::pending_question`]); nothing here
 //! writes one.
 
+use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
-use nethacked_sim::question::{QuestionKind, QuestionView};
+use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionView, UntrapStage};
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::Coord;
+use nethacked_types::ItemClass;
+use nethacked_types::{Coord, Direction};
 
 use crate::command::{Answer, MenuMode, Plan, Prompt, PromptKind, Reply as CommandReply};
-use crate::getobj::Answers;
+use crate::filters::otyp;
+use crate::getobj::{carried_ids, item_prompt, Answers, Fit, ItemQuery};
 use crate::menus::{heading, line, MenuAsk, Row};
 use crate::session::AgentSession;
+use nethacked_data::commands::{DIRECTION_KEYS, SELF_DIRECTION_KEYS};
 
 /// Text actions that answer the pending question.
 pub const QUESTION_STEP_ACTIONS: &[&str] = &["answer", "answer_quit"];
 
-/// The prompt a question of a line or a square comes to; `None` for a menu.
-fn prompt_of(q: &QuestionView) -> Option<Prompt> {
+/// The prompt a question comes to; `None` for a menu. `direction`: the line it
+/// waits for is the one key of C `getdir`.
+fn prompt_of(q: &QuestionView, direction: bool) -> Option<Prompt> {
     let kind = match q.kind {
+        _ if direction => PromptKind::Direction,
         QuestionKind::YesNo => PromptKind::YesNo {
             choices: "yn".into(),
         },
@@ -34,6 +40,42 @@ fn prompt_of(q: &QuestionView) -> Option<Prompt> {
         text: q.text.clone(),
         kind,
     })
+}
+
+/// What quiets a squeaky board.
+const UNSQUEAK: ItemQuery = ItemQuery {
+    verb: "untrap with",
+    fit: unsqueak_ok,
+    gold: Fit::Exclude,
+    prompt_always: true,
+    hands: Fit::Exclude,
+    allow_count: false,
+};
+
+// C: trap.c unsqueak_ok
+fn unsqueak_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(&id) = carried_ids(w).get(index) else {
+        return Fit::Exclude;
+    };
+    let Some(item) = w.arena.items.get(id) else {
+        return Fit::Exclude;
+    };
+    let oil = otyp(w, id) == Some(K::POT_OIL);
+    match otyp(w, id) {
+        Some(K::CAN_OF_GREASE) => Fit::Suggest,
+        _ if oil && item.obj.dknown && w.oc_name_known(K::POT_OIL) => Fit::Suggest,
+        _ if item.class == ItemClass::Potion => Fit::Downplay,
+        _ => Fit::Exclude,
+    }
+}
+
+/// The key of `sdir`, or of self, that names `dir`: what a direction question
+/// reads.
+// C: cmd.c getdir
+fn direction_text(dir: Direction) -> Option<Answer> {
+    let keys = SELF_DIRECTION_KEYS.iter().chain(DIRECTION_KEYS);
+    let (key, _) = keys.into_iter().find(|(_, d)| *d == dir)?;
+    Some(Answer::Text(key.to_string()))
 }
 
 /// The rows of a menu question in the engine's order, each with its number in the
@@ -106,6 +148,30 @@ fn reply_from_text(kind: QuestionKind, text: &str) -> Result<nethacked_core::Rep
 }
 
 impl AgentSession {
+    /// The prompt for the tool of a squeaky board, where that is the question:
+    /// C reads it with `getobj`. The engine checks the letter.
+    // C: trap.c disarm_squeaky_board
+    #[allow(clippy::result_large_err)]
+    fn tool_prompt(&self) -> Result<Option<Prompt>, CommandReply> {
+        let w = self.world();
+        let Some(PendingQuestion::Untrap(q)) = &w.pending else {
+            return Ok(None);
+        };
+        if !matches!(q.stage, UntrapStage::Tool { .. }) {
+            return Ok(None);
+        }
+        let all = self.pack_choices();
+        let fits: Vec<Fit> = all
+            .iter()
+            .map(|c| c.index.map_or(UNSQUEAK.gold, |i| unsqueak_ok(w, i)))
+            .collect();
+        let prompt = item_prompt("untrap", &UNSQUEAK, all, &fits, w.locale)?;
+        Ok(Some(Prompt {
+            id: "question:answer".into(),
+            ..prompt
+        }))
+    }
+
     /// The question the hero must answer before anything else, if any.
     pub fn pending_question(&self) -> Option<QuestionView> {
         self.world().pending_question()
@@ -140,7 +206,12 @@ impl AgentSession {
         let Some(q) = self.pending_question() else {
             return Err(crate::command::refuse(""));
         };
-        let Some(prompt) = prompt_of(&q) else {
+        let direction = matches!(self.world().pending, Some(PendingQuestion::Direction(_)));
+        let prompt = match self.tool_prompt()? {
+            Some(tool) => Some(tool),
+            None => prompt_of(&q, direction),
+        };
+        let Some(prompt) = prompt else {
             let menu = MenuAsk {
                 id: "question",
                 title: q.text.clone(),
@@ -152,10 +223,17 @@ impl AgentSession {
         };
         match answers.take() {
             None => Err(CommandReply::Ask(prompt)),
-            Some(a) => match reply_of(q.kind, a) {
-                Some(r) => Ok(Plan::Act(ActionAst::Answer(r))),
-                None => Err(crate::command::refuse("")),
-            },
+            Some(a) => {
+                let typed = match a {
+                    Answer::Direction(d) if direction => direction_text(*d),
+                    Answer::Item(letter) => Some(Answer::Text(letter.to_string())),
+                    _ => None,
+                };
+                match reply_of(q.kind, typed.as_ref().unwrap_or(a)) {
+                    Some(r) => Ok(Plan::Act(ActionAst::Answer(r))),
+                    None => Err(crate::command::refuse("")),
+                }
+            }
         }
     }
 }

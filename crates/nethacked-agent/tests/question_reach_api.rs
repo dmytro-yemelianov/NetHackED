@@ -6,7 +6,7 @@ mod asked;
 
 use asked::{Asked, CASES};
 use nethacked_agent::jsonrpc::handle_jsonrpc_request;
-use nethacked_agent::{AgentSession, Answer, Command, PromptKind, Reply};
+use nethacked_agent::{direction_for_key, AgentSession, Answer, Command, PromptKind, Reply};
 use serde_json::{json, Value};
 
 /// `case` asked through the command API, answered there.
@@ -21,6 +21,10 @@ fn through_the_command_api(case: &Asked) {
     let answer = match p.kind {
         PromptKind::YesNo { .. } => Answer::YesNo(case.answer.chars().next().unwrap()),
         PromptKind::Text => Answer::Text(case.answer.into()),
+        PromptKind::Direction => {
+            let key = case.answer.chars().next().unwrap();
+            Answer::Direction(direction_for_key(key).expect(case.name))
+        }
         other => panic!("{}: {other:?}", case.name),
     };
     let r = s.command(Command::Answer, &[answer]);

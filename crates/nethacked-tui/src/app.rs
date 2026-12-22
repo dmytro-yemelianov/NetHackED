@@ -9,7 +9,6 @@ use crate::modals::{
     show_page,
 };
 use crate::prompts::{answer_for_input, key_char, PromptInput, PromptStep};
-use crate::questions::{key_answer, takes_one_key};
 use crate::render::{render, toggle, top_width, SHOW_EXP, SHOW_TIME};
 use crate::saves::write_save;
 use crossterm::{
@@ -262,9 +261,6 @@ fn show_prev_messages(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
 /// Ask one prompt on the top line until a key (or a line) answers it.
 pub(crate) fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
     match &prompt.kind {
-        PromptKind::Text if takes_one_key(app.session.world(), prompt) => {
-            ask_one_key(stdout, app, &prompt.text)
-        }
         PromptKind::Text => {
             let line = read_line(stdout, app, &prompt.text)?;
             Ok(line.map_or(Answer::Cancel, Answer::Text))
@@ -341,16 +337,6 @@ fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer
             PromptStep::ShowCandidates => show_choices(stdout, app, prompt, false)?,
             PromptStep::ShowAll => show_choices(stdout, app, prompt, true)?,
             PromptStep::Search | PromptStep::Ignore => {}
-        }
-    }
-}
-
-/// C `getdir`: the next key answers, with no Enter.
-fn ask_one_key(stdout: &mut Stdout, app: &App, text: &str) -> io::Result<Answer> {
-    loop {
-        draw(stdout, app, &format!("{text} "))?;
-        if let Some(answer) = key_answer(read_key(stdout)?) {
-            return Ok(answer);
         }
     }
 }

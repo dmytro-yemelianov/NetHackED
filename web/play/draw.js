@@ -54,6 +54,9 @@ function cellRole(cell) {
   if (ch === '<' || ch === '>') return ROLE.stairs;
   if (ch === '+' || ((ch === '|' || ch === '-') && color === 3)) return ROLE.door;
   if (ch === '|' || ch === '-') return ROLE.wall;
+  // C defsym.h:138-139: lava is CLR_RED, a wall of lava CLR_ORANGE, both `}` as
+  // water is; the palettes' red is the monsters' role
+  if (ch === '}' && (color === 1 || color === 9)) return ROLE.monster;
   if (ch === '}' || ch === '~') return ROLE.water;
   return ROLE.text;
 }

@@ -5,7 +5,6 @@
 use crate::cursor::{position_step, PosStep};
 use crate::flow_tests::{session, Played};
 use crate::prompts::{answer_for_input, key_char, PromptInput, PromptStep};
-use crate::questions::{key_answer, takes_one_key};
 use crate::render::screen_lines;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use nethacked_agent::{
@@ -50,9 +49,7 @@ fn run(s: &mut AgentSession, cmd: Command, keys: &str) -> Played {
             Reply::Ask(p) => {
                 played.screens.push(format!("{} | {}", p.id, p.text));
                 let next = keys.next().unwrap_or_else(|| panic!("no key for {}", p.id));
-                answers.push(if takes_one_key(s.world(), &p) {
-                    key_answer(key(next)).unwrap()
-                } else if p.kind == PromptKind::Text {
+                answers.push(if p.kind == PromptKind::Text {
                     let mut line = String::from(next);
                     line.extend(keys.by_ref().take_while(|c| *c != '\n'));
                     Answer::Text(line)
