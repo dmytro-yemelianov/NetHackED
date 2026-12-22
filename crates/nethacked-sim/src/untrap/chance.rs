@@ -184,6 +184,7 @@ impl SimulationWorld {
         }
         self.plight.set_u0(from);
         self.u_on_newpos(trap);
+        self.move_ctx.umoved = true;
         events.push(GameEvent::ActorMoved {
             actor: self.player_id,
             from,

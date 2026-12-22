@@ -3,7 +3,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::{ActionAst, Reply};
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, WornMask};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_sim::oracle::{self, replay_turns};
 use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{Alignment, Coord, Direction, TrapType};
@@ -215,4 +215,24 @@ fn a_wand_zapped_at_herself_springs_what_is_under_her() {
         .iter()
         .any(|(id, _)| w.otyp(id) == Some(K::ROCK)));
     assert_eq!(w.hero_coord(), at(HERO.0, HERO.1));
+}
+
+// C: trap.c:5410 move_into_trap sets u.umoved; timeout.c:905 trips her by it
+#[test]
+fn a_hero_who_falls_into_the_trap_she_disarms_has_moved() {
+    let (mut fell, mut stayed) = (0, 0);
+    for seed in 0..60 {
+        let mut w = seeded(seed);
+        set_trap(&mut w, EAST, TrapType::Web);
+        w.level.traps.get_mut(&EAST).unwrap().tseen = true;
+        let fumble = w.hero_props.get_mut(Prop::Fumbling);
+        (fumble.extrinsic, fumble.intrinsic) = (WornMask::W_ARMG.bits(), 1);
+        let lines = act(&mut w, ActionAst::Untrap(EAST));
+        assert!(w.pending.is_none(), "{lines:?}");
+        let moved = w.hero_coord() == EAST;
+        let tripped = w.multi_reason() == Some("fumbling");
+        assert_eq!(tripped, moved, "seed {seed}: {lines:?}");
+        *(if moved { &mut fell } else { &mut stayed }) += 1;
+    }
+    assert!(fell > 0 && stayed > 0, "{fell} {stayed}");
 }

@@ -195,10 +195,8 @@ impl SimulationWorld {
     /// the action that settles the question takes it, once.
     // C: allmain.c moveloop_core
     fn umoved_now(&mut self, moved: bool, spent_time: bool) -> bool {
-        let pulled = std::mem::take(&mut self.move_ctx.pulled_in_lava);
-        let held = std::mem::take(&mut self.move_ctx.umoved_held);
-        let umoved = moved || pulled || held;
-        self.move_ctx.umoved_held = umoved && !spent_time && self.pending.is_some();
+        let umoved = std::mem::take(&mut self.move_ctx.umoved) || moved;
+        self.move_ctx.umoved = umoved && !spent_time && self.pending.is_some();
         umoved
     }
 

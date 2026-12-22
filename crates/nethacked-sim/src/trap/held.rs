@@ -95,7 +95,7 @@ impl SimulationWorld {
     // C: hack.c trapmove
     fn held_in_lava(&mut self, at: Coord, steed: Option<&str>, events: &mut Vec<GameEvent>) {
         self.still_held(HeldIn::Lava, steed, events);
-        self.move_ctx.pulled_in_lava = true;
+        self.move_ctx.umoved = true;
         if self.level.get_tile(at).is_lava() {
             return;
         }

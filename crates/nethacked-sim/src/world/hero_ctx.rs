@@ -93,14 +93,12 @@ pub struct MoveContext {
     /// `iflags.in_lava_effects`, while `safe_teleds` takes her out of the lava.
     #[serde(skip)]
     pub in_lava_effects: bool,
-    /// C sets `u.umoved` also for a hero who pulls at the lava that holds her
-    /// (hack.c:1629).
-    #[serde(skip)]
-    pub pulled_in_lava: bool,
-    /// C's `u.umoved` of a step whose energy waits in a question it came to
-    /// (a trap that asks where to go), until the answer pays that energy.
+    /// C's `u.umoved` where it is no step's own: she pulls at the lava that
+    /// holds her (hack.c:1629) or falls into the trap she disarms
+    /// (trap.c:5410); and of a step whose energy waits in a question it came
+    /// to (a trap that asks where to go), until the answer pays that energy.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub umoved_held: bool,
+    pub umoved: bool,
 }
 
 impl MoveContext {
