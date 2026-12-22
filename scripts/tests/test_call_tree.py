@@ -3,6 +3,7 @@
 import sys
 import tempfile
 import textwrap
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -335,9 +336,16 @@ class PlanMilestone(unittest.TestCase):
         self.assertEqual(ct.milestone_of(None), "M5b")
 
     def test_the_plans_own_milestone_excuses_nothing(self):
-        self.assertEqual(ct.later_owners("M5b"), ("M6a", "M6b", "M6c", "M7", "M8", "interface"))
+        self.assertEqual(ct.later_owners("M5b"), ("M6b", "M6c", "M7", "M8", "interface"))
         self.assertEqual(ct.later_owners("M6a"), ("M6b", "M6c", "M7", "M8", "interface"))
         self.assertEqual(ct.later_owners("M8"), ("interface",))
+
+    def test_no_function_is_left_to_a_shipped_m6a(self):
+        ms = tomllib.loads(ct.MILESTONES.read_text())
+        for name in ("dig", "fountain", "lock", "mklev", "region", "sit", "teleport", "trap"):
+            self.assertEqual(ms["files"][f"{name}.c"], "done", name)
+        self.assertNotIn("M6a", [*ms["files"].values(), *ms["functions"].values()])
+        self.assertNotIn("M6a", ct.MILESTONES_AHEAD)
 
     def test_a_bare_m6_excuses_no_function_of_a_card(self):
         t = ct.Tree.__new__(ct.Tree)
