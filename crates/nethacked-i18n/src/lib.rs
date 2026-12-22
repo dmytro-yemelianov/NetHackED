@@ -1012,27 +1012,6 @@ impl Messages {
         }
     }
 
-    pub fn push_boulder(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You push the boulder.",
-            Locale::Uk => "Ви штовхаєте валун.",
-        }
-    }
-
-    pub fn boulder_falls_into_pit(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The boulder falls into the pit and fills it!",
-            Locale::Uk => "Валун падає в яму і заповнює її!",
-        }
-    }
-
-    pub fn boulder_wont_budge(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You try to move the boulder, but it won't budge.",
-            Locale::Uk => "Ви намагаєтеся зрушити валун, але він не піддається.",
-        }
-    }
-
     pub fn drawbridge_lower(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You lower the drawbridge over the moat. The portcullis creaks open.",

@@ -19,10 +19,11 @@ use nethacked_types::{Coord, Direction, Tile, TrapType};
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 
 /// The traces of the card that agree to their end.
-const AGREE: [&str; 10] = [
+const AGREE: [&str; 11] = [
     "water-acid",
     "water-crawl-out",
     "water-pack-wet",
+    "water-boulder",
     "water-walk-in",
     "ice-melt-hero",
     "ice-melt-mon",
@@ -33,10 +34,9 @@ const AGREE: [&str; 10] = [
 ];
 
 const BONES: &str = "the death's can_make_bones rn2(1) (bones.c, M8)";
-const PUSH: &str = "the push of the boulder, card D2's moverock";
+const TIP: &str = "the tip that C gives once, svc.context.tips (M8)";
 const ZAP: &str = "the hero's own zap: exercise and dobuzz of a wand (M7)";
 
-const DRAWS_4: &str = "C made 4 draws Rust did not";
 const DRAW_1: &str = "C made 1 draws Rust did not";
 const EXERCISE: &str = "at exercise attrib.c:509";
 const DOBUZZ: &str = "at dobuzz zap.c:4824";
@@ -45,9 +45,8 @@ const VAPORS: &str = "the vapors of the boiled potion, potionbreathe (M7)";
 /// The other traces: exactly the commands that agree, a word of the difference
 /// that ends the replay, and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 12] = [
-    ("water-boulder", 0, DRAWS_4, PUSH),
-    ("lava-boulder", 0, DRAWS_4, PUSH),
+const STOPS: [(&str, usize, &str, &str); 11] = [
+    ("lava-boulder", 2, "(Tip: use 'm' prefix", TIP),
     ("water-drown", 3, DRAW_1, BONES),
     ("lava-walk-in", 0, DRAW_1, BONES),
     ("lava-sink", 13, DRAW_1, BONES),

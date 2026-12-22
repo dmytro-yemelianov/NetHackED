@@ -1,6 +1,7 @@
 //! The lane of D1 and D2.
 
 mod bars;
+mod boulder;
 mod bury;
 mod cave;
 pub(crate) mod check;
@@ -10,7 +11,7 @@ mod grave;
 mod hole;
 mod liquid;
 mod pick;
-mod rest;
+mod push;
 mod scatter;
 mod ship;
 mod typ;

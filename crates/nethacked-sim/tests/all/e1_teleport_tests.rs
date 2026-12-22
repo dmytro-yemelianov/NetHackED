@@ -43,8 +43,8 @@ const REPLAYS: [(&str, usize, Option<&str>, &str); 20] = [
     ("tele-whistle", 0, Some("C made 3 draws"), "M7: apply.c use_magic_whistle"),
     ("trap-teleport-mon", 10, None, ""),
     ("trap-level-teleport-mon", 10, None, ""),
-    ("push-teleport", 0, Some("at rloco"), "card D2: moverock, a boulder pushed onto a trap"),
-    ("push-level-teleport", 0, Some("random_teleport_level"), "card D2: moverock, a boulder pushed onto a trap"),
+    ("push-teleport", 3, None, ""),
+    ("push-level-teleport", 1, Some("at nhl_rn2 nhlua.c:930"), "M6b: the themed rooms of the new level, themerms.lua"),
     ("rb-levtele", 3, None, ""),
 ];
 

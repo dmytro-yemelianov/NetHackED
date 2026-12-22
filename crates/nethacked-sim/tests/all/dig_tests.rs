@@ -94,7 +94,7 @@ fn has(said: &[String], text: &str) -> bool {
 }
 
 /// The traces C and Rust agree on to the end.
-const TRACES: [&str; 16] = [
+const TRACES: [&str; 28] = [
     "dig-down",
     "dig-rock",
     "dig-wall",
@@ -111,6 +111,18 @@ const TRACES: [&str; 16] = [
     "bars-throw",
     "rb-landmine",
     "scatter-landmine-mon",
+    "push-boulder",
+    "push-door",
+    "push-hole",
+    "push-landmine",
+    "push-monster",
+    "push-object",
+    "push-pit",
+    "push-rolling-boulder",
+    "push-spiked-pit",
+    "push-trapdoor",
+    "push-wall",
+    "push-web",
 ];
 
 const ZAP: &str = "the hero's own zap: exercise and dobuzz of a wand (M7)";
