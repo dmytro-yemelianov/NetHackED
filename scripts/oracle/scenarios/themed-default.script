@@ -1,0 +1,14 @@
+; themed-default: room 'default' of themerms.lua (nh.debug_themerm)
+@levels
+@nodebug
+@state
+@lua -
+@themerm default
+@want \A(?!.*^level mark enter)(?=.*^level mark end)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 6

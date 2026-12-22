@@ -1,0 +1,14 @@
+; themed-room-with-both-normal-contents-and-themed-fill: room 'Room with both normal contents and themed fill' of themerms.lua (nh.debug_themerm)
+@levels
+@nodebug
+@state
+@lua -
+@themerm Room with both normal contents and themed fill
+@want \A(?!.*^level mark enter)(?=.*^level mark end)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 6

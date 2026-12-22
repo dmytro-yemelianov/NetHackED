@@ -1,0 +1,14 @@
+; themed-circular-medium: room 'Circular, medium' of themerms.lua (nh.debug_themerm)
+@levels
+@nodebug
+@state
+@lua -
+@themerm Circular, medium
+@want \A(?!.*^level mark enter)(?=.*^level mark end)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 6
