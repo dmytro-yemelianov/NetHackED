@@ -32,6 +32,7 @@ export function mapDraw(hero, key, rowHtml) {
   } else if (rowHtml) {
     text.innerHTML = Array.from({ length: part.rows }, (_, i) => rowHtml(part.y + i, part.x, part.x + part.cols)).join('\n');
     text.style.fontSize = `${(whole ? 0.5 : 0.24) * stage.clientWidth / part.cols / 0.6}px`;
+    stage.classList.add('mapped');
   }
 }
 
@@ -41,7 +42,7 @@ export function mapFrame() {
   const c = cellBox({ width: canvas.width, height: canvas.height });
   // The terminal is shown 4:3 whatever its pixels are: so are the map's squares.
   const look = cellBox({ width: 4, height: 3 }), ratio = look.w / look.h;
-  const h = Math.min((whole ? 0.55 : 0.27) * stage.clientHeight / part.rows, 0.5 * stage.clientWidth / part.cols / ratio);
+  const h = Math.min((whole ? 0.55 : 0.34) * stage.clientHeight / part.rows, 0.5 * stage.clientWidth / part.cols / ratio);
   const dpr = window.devicePixelRatio || 1, w = h * ratio;
   const W = Math.round(w * part.cols * dpr), H = Math.round(h * part.rows * dpr);
   if (box.width !== W || box.height !== H) Object.assign(box, { width: W, height: H });
@@ -50,6 +51,7 @@ export function mapFrame() {
   g.imageSmoothingQuality = 'high';
   // Row 0 of the screen is the message line.
   g.drawImage(canvas, c.x + part.x * c.w, c.y + (part.y + 1) * c.h, part.cols * c.w, part.rows * c.h, 0, 0, W, H);
+  stage.classList.add('mapped');
   if (facing?.way) mark(g, W / part.cols, H / part.rows);
 }
 

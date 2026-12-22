@@ -114,9 +114,10 @@
     /* Small, over a corner of the terminal; fp.js gives its place and size. */
     body.fp-small #fp { inset: auto; cursor: pointer; outline: 2px solid #596273; box-shadow: 0 0 12px #000; }
     /* The game's own map over the picture (minimap.js). */
-    .fp-map { display: none; position: absolute; top: calc(3 * var(--u)); right: calc(3 * var(--u)); margin: 0; cursor: pointer; background: #000; opacity: 0.88; outline: 1px solid #596273; }
+    .fp-map { display: none; position: absolute; top: calc(3 * var(--u)); right: calc(3 * var(--u)); margin: 0; cursor: pointer; background: #000; opacity: 0.93; outline: 1px solid #596273; }
     #fp.whole .fp-map { top: calc(20 * var(--u)); } /* under the compass */
-    body.fp.pixel #fp-map, body.fp:not(.pixel) #fp-map-text { display: block; }
+    /* `mapped`: something is drawn on it. */
+    body.fp.pixel .mapped #fp-map, body.fp:not(.pixel) .mapped #fp-map-text { display: block; }
     #fp-map-text { font: 10px/1.15 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; color: var(--fg); }
     /* The keys' window (help.js). */
     #help { width: min(64rem, 94vw); max-height: 90dvh; padding: 0; overflow: auto; color: #c0c0c0; background: #0b0f15; border: 1px solid #596273; border-radius: 4px; font: 0.85rem/1.35 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
