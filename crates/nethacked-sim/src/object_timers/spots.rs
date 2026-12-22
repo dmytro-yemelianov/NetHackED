@@ -27,17 +27,6 @@ impl SimulationWorld {
         self.peek_timer(kind, ObjectTimerTarget::Active(object)) != 0
     }
 
-    /// C `obj_move_timers(src, dest)`: the timers of `src` are `dest`'s now.
-    // C: timeout.c obj_move_timers
-    #[allow(dead_code)] // the callers are M7's
-    pub(crate) fn obj_move_timers(&mut self, src: ItemId, dest: ItemId) {
-        for timer in &mut self.object_timers.entries {
-            if timer.target == ObjectTimerTarget::Active(src) {
-                timer.target = ObjectTimerTarget::Active(dest);
-            }
-        }
-    }
-
     /// C `spot_stop_timers(x, y, func_index)`: the square has no timer of
     /// this kind any more.
     // C: timeout.c spot_stop_timers
