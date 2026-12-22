@@ -1,4 +1,4 @@
-; untrap-arrow: the hero disarms a arrow trap
+; untrap-arrow: the hero fails to disarm an arrow trap
 @turns
 @want difficult to disarm
 @nowizard

@@ -1,9 +1,9 @@
 ; rb-door: a rolling boulder crashes through a closed door
 @turns
 @timeout 6
-@retry 1
+@retry 20
 @nowizard
-@want (?i)boulder|click
+@want crashes through a door
 yn-default y
 setup
 probe

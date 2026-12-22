@@ -1,4 +1,4 @@
-; untrap-bear: the hero disarms a bear trap
+; untrap-bear: the hero fails to disarm a bear trap and is caught
 @turns
 @want bear trap closes
 @nowizard

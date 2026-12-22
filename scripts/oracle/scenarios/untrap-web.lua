@@ -1,4 +1,4 @@
--- untrap-web: the hero frees a hill orc caught in a web
+-- untrap-web: the hero fails to free a hill orc from a web and is caught
 nh.debug_flags({ mongen = true, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip", "nomongen");

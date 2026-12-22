@@ -1,4 +1,4 @@
--- untrap-board: the hero disarms a board trap
+-- untrap-board: the hero fails to disarm a squeaky board
 nh.debug_flags({ mongen = false, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip");

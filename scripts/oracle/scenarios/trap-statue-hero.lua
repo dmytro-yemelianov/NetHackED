@@ -1,7 +1,7 @@
--- trap-statue-hero: the hero walks onto a statue trap
-nh.debug_flags({ mongen = false, hunger = false, overwrite_stairs = true });
+-- trap-statue-hero: the hero walks onto a statue trap and the statue comes to life
+nh.debug_flags({ mongen = true, hunger = false, overwrite_stairs = true });
 des.reset_level();
-des.level_flags("noflip");
+des.level_flags("noflip", "nomongen");
 des.level_init({ style = "solidfill", fg = ".", lit = true });
 des.teleport_region({ region = {10,5,10,5}, region_islev = true, dir = "both" });
 des.terrain(70,18,".");des.levregion({ region = {70,18,70,18}, region_islev = true, type = "branch" });

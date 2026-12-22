@@ -1,4 +1,4 @@
--- untrap-dart: the hero disarms a dart trap
+-- untrap-dart: the hero fails to disarm a dart trap
 nh.debug_flags({ mongen = false, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip");
