@@ -1,6 +1,6 @@
 # Status
 
-**M6a — Traps and terrain** (v0.11.0): the spec and the plan are written on `feat/m6a` (2026-12-22); reviewed the same day; wave 0 is merged and reviewed (gate 0, tag `m6a-gate-0` on `a7eb545b`), wave 1 runs.
+**M6a — Traps and terrain** (v0.11.0): all its cards are merged on `feat/m6a` and the final review (GR21) is repaired; gate 3 is the full check, CI and the PR to `main`. The release is the owner's word. Next: cards A2 and S1, then M6b (`lane/lua` holds its interpreter).
 Latest release: [v0.10.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.10.0) (M5c, [PR #40](https://github.com/dmytro-yemelianov/NetHackED/pull/40), merge `8387d6fe`).
 The board of M5c is in the git history (`58394458`); its reports are in `~/.cache/nethacked-m5c/reports/`.
 
@@ -33,8 +33,8 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | N1 · B1 | terminal, browser | Sonnet | done | | wave 3, after A1 |
 | Z1 | sim | Sonnet | done | 1423b49d | wave 3, after Q1 |
 | A0 | agent | Sonnet | done | 4a7478e6 | MCP over a port; the owner said to start, 2026-12-22 |
-| Y5 | sim | Opus | running | | the final review, the engine: GR21 |
-| I3 | agent | Sonnet | running | | the final review, clients and records: GR21 |
+| Y5 | sim | Opus | done | d885991f | the final review, the engine: GR21 |
+| I3 | agent | Sonnet | done | 34fe4c6f | the final review, clients and records: GR21 |
 | LU1 | lua | Sonnet | done | 38ba0dbf | M6b ahead of its plan: the Lua interpreter, on `lane/lua`; merged after v0.11.0. The scripts that take the latest plan read its plan then: M6b's own plan has to be there first |
 | A2 | agent | Sonnet | waits | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
 | S1 | sim | Sonnet | waits | | after A2: a faster turn (the view cache halves the CPU time in a trial); added by the owner 2026-12-22 |
@@ -45,6 +45,6 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- M6 as three releases (M6a, M6b, M6c), and M6b's own small Lua interpreter: calls 1 and 6 of the [design](superpowers/specs/2026-12-22-m6a-terrain-design.md). Wave 0 depends on neither.
+- The release of v0.11.0, once the PR of M6a is merged.
 
 The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.

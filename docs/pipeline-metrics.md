@@ -565,3 +565,22 @@ At list prices, by `pipeline_metrics.py`, from the tag of gate 1 to the start of
 - **`call_tree.py --calls` and `--seams-check` found 40 differences after the merge, and none was a missing behaviour**: markers without the callee in backticks, and helpers without a tag of the C function they stand for.
 - **A test was enabled and committed without a run, and cost one full check.** An `#[ignore]` that comes off is a change of a test: run it before the commit.
 - **`trial_merge.sh` builds the workspace anew in a temporary folder** (6 GB). For conflicts alone, `git merge-tree --write-tree` answers in a second.
+
+## Gate 3 of M6a (2026-12-22)
+
+At list prices, by `pipeline_metrics.py`, from the tag of gate 2 to the last full check.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Q1 (Opus) | 1 | 14.3 | 105 | the markers of M6 without an owner |
+| A1 and its repair, N1, B1, Z1 (Sonnet) | 5 | 7.4 | 11 to 41 each | the clients and the cleaning |
+| A0 (Sonnet) | 1 | 0.6 | 9 | MCP over a port |
+| LU1 (Sonnet) | 1 | 2.7 | 22 | the Lua interpreter of M6b, on its own lane |
+| Final review, four finders and four refuters | 8 | 8.3 | 1 to 5 each | 16 findings, 13 rows, none refuted |
+| Final repairs: Y5 (Opus), I3 (Sonnet) | 2 | 2.5 | 13 and 23 | 11 rows; one is left to M8, one was the orchestrator's |
+| The orchestrator | 1 | 9.8 | | |
+
+- **Two of the 13 rows were in the engine, the other 11 in the clients and the records**, as in M5c. The one of high severity was a client's: publishing an old action in a schema made its test-only argument public.
+- **17 of the 18 rows the spec planned as ✅ stayed 🟡**: each names a part of a later milestone (steeds, the ball and chain). A plan's exit table has to subtract what the plan itself defers.
+- **One C flag had become two fields, and the next caller set neither** (`u.umoved`). A field of ours that holds half of a C variable is a gap waiting for its third writer.
+- **The disk stopped the work for some minutes**: builds of another project's session filled it. A full check needs 7 GB free before it starts.
