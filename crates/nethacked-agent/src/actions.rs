@@ -26,9 +26,9 @@ impl AgentSession {
         // A tracker of its own: the page's scenes keep their numbers.
         let scene = SceneTracker::new().translate(self.world(), &[], &[]);
         let mut out = Vec::new();
-        here(self.world(), &scene, &mut out);
-        beside(self.world(), &scene, &mut out);
-        pack(self.world(), &scene, &mut out);
+        offer_here(self.world(), &scene, &mut out);
+        offer_beside(self.world(), &scene, &mut out);
+        offer_pack(self.world(), &scene, &mut out);
         out
     }
 }
@@ -38,7 +38,7 @@ fn suggests(w: &SimulationWorld, q: &ItemQuery) -> bool {
     (0..carried_ids(w).len()).any(|i| (q.fit)(w, i) == Fit::Suggest)
 }
 
-fn here(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
+fn offer_here(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
     let Some(cell) = scene.cell(scene.hero.at) else {
         return;
     };
@@ -54,7 +54,7 @@ fn here(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
     }
 }
 
-fn beside(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
+fn offer_beside(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
     let at = scene.hero.at;
     let next = |p: Pos| p != at && p.x.abs_diff(at.x) <= 1 && p.y.abs_diff(at.y) <= 1;
     let (mut open, mut close, mut untrap) = (false, false, false);
@@ -99,7 +99,7 @@ fn beside(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
     }
 }
 
-/// The traps C `trap.c untrap` has a way with.
+/// The traps a hero may disarm.
 fn can_untrap(t: Trap) -> bool {
     use Trap::*;
     matches!(
@@ -125,7 +125,7 @@ fn peaceful(w: &SimulationWorld, c: &Creature) -> bool {
     there.any(|(_, m)| m.is_peaceful)
 }
 
-fn pack(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
+fn offer_pack(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
     let ids = carried_ids(w);
     if ids.iter().any(|&id| w.is_unpaid(id)) {
         out.extend(["pay", "inventorybill"]);
@@ -137,17 +137,16 @@ fn pack(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
     if !w.known_spells.is_empty() {
         out.push("cast");
     }
-    let asks: [(&'static str, &ItemQuery); 6] = [
-        ("eat", &filters::EAT),
-        ("quaff", &filters::DRINK),
-        ("read", &filters::READ),
-        ("wear", &filters::WEAR),
-        ("puton", &filters::PUT_ON),
-        ("apply", &filters::APPLY),
-    ];
     // The blind read nothing but what they know by heart.
-    let fits = asks
-        .iter()
-        .filter(|(name, _)| *name != "read" || !scene.hero.blind);
-    out.extend(fits.filter(|(_, q)| suggests(w, q)).map(|(name, _)| *name));
+    let sighted = !scene.hero.blind;
+    let asks: [(&'static str, &ItemQuery, bool); 6] = [
+        ("eat", &filters::EAT, true),
+        ("quaff", &filters::DRINK, true),
+        ("read", &filters::READ, sighted),
+        ("wear", &filters::WEAR, true),
+        ("puton", &filters::PUT_ON, true),
+        ("apply", &filters::APPLY, true),
+    ];
+    let fits = asks.iter().filter(|(_, q, may)| *may && suggests(w, q));
+    out.extend(fits.map(|(name, ..)| *name));
 }
