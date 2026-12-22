@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1034 | 668 |
+| all | 5081 | 1664 | 1034 | 670 |
 
 ## By area
 
@@ -21,7 +21,7 @@ Referenced is not the same as ported exactly.
 | items | 1303 | 541 | 336 | 197 |
 | levelgen | 572 | 125 | 41 | 19 |
 | monsters | 462 | 184 | 161 | 133 |
-| world | 648 | 322 | 254 | 164 |
+| world | 648 | 322 | 254 | 166 |
 
 ## By file
 
@@ -51,7 +51,7 @@ Referenced is not the same as ported exactly.
 | do_wear.c | items | 79 | 42 | 38 | 18 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
-| dokick.c | world | 22 | 15 | 9 | 6 |
+| dokick.c | world | 22 | 15 | 9 | 7 |
 | dothrow.c | items | 39 | 21 | 20 | 15 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 110 | 15 | 1 | 0 |
@@ -73,7 +73,7 @@ Referenced is not the same as ported exactly.
 | invent.c | items | 119 | 37 | 26 | 16 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
-| lock.c | world | 20 | 11 | 11 | 7 |
+| lock.c | world | 20 | 11 | 11 | 8 |
 | mail.c | interface | 9 | 4 | 0 | 0 |
 | makemon.c | monsters | 41 | 18 | 16 | 14 |
 | mcastu.c | combat | 26 | 24 | 24 | 19 |
