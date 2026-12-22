@@ -1,0 +1,577 @@
+# scenario: shop-broken-door
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 11
+# Co: 17
+# In: 9
+# Wi: 9
+# Ch: 10
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: shop-broken-door.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3673196323
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 11
+# end-Co: 17
+# end-In: 9
+# end-Wi: 9
+# end-Ch: 10
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 12
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=1 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":1,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 99:98 100:99 146:147 147:149 149:146 159:160 160:159 166:168 167:171 168:172 169:166 171:169 172:167 173:200 174:176 175:185 176:187 177:178 178:174 180:186 181:193 182:183 183:173 184:175 185:180 186:181 187:192 188:191 189:190 190:184 191:195 192:197 193:188 194:196 195:182 196:199 197:177 199:189 200:194 201:209 202:201 203:202 204:211 206:204 207:206 209:210 210:207 211:203 297:315 298:310 299:321 300:302 301:319 302:306 303:320 304:299 306:314 307:316 308:301 309:307 310:311 311:297 312:304 313:312 314:317 315:309 316:318 317:300 318:308 319:313 320:303 321:298 323:357 324:331 325:329 326:354 327:351 328:342 329:350 330:340 331:353 332:328 333:338 334:348 335:345 336:323 337:330 338:325 339:324 340:359 341:333 342:360 343:339 344:356 345:347 346:344 347:343 348:355 350:352 351:341 352:336 353:361 354:327 355:346 356:334 357:358 358:326 359:335 360:363 361:332 362:337 363:362 366:383 367:395 368:403 369:398 370:396 371:388 372:376 373:387 374:379 375:367 376:400 377:371 378:386 379:406 380:399 381:372 382:392 383:404 384:401 385:397 386:390 387:381 388:368 389:374 390:384 392:369 393:373 394:393 395:366 396:370 397:380 398:389 399:394 400:385 401:402 402:382 403:405 404:377 405:375 406:378 410:427 411:431 412:433 413:421 414:425 415:424 416:410 417:419 418:411 419:422 420:437 421:428 422:420 423:415 424:430 425:436 426:434 427:423 428:435 429:432 430:417 431:426 432:414 433:416 434:418 435:429 436:412 437:413 446:443 448:443
+level row 0 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{17}08{9}0O{54} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 2 typ=20{18}2322{5}2420{55} flags=0O{17}0801{7}080O{54} bits=000002{16}0B0B0F{3}0B0B02{54}00 seenv=00{20}0G0W1000{57} roomno=00{18}03{7}00{55}
+level row 3 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0A02020602020A02{54}00 seenv=00{21}0W00{58} roomno=00{18}03{7}00{55}
+level row 4 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0A02020602020A02{54}00 seenv=00{21}0W00{58} roomno=00{18}03{7}00{55}
+level row 5 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0A02020602020A02{54}00 seenv=00{21}0W00{58} roomno=00{18}03{7}00{55}
+level row 6 typ=20{18}2522222N22222620{55} flags=0O{17}0800{3}0100{3}080O{54} bits=000002{15}060B{3}0F0B{3}0602{53}00 seenv=00{17}0G00{3}0W00{3}1000{54} roomno=00{18}03{7}00{55}
+level row 7 typ=20{18}2P{7}20{55} flags=0O{17}0800{7}080O{54} bits=000002{15}0600{7}0602{53}00 seenv=00{17}0G00{7}1000{54} roomno=00{80}
+level row 8 typ=20{18}2P{7}20{55} flags=0O{17}0800{7}080O{54} bits=000002{15}0600{7}0602{53}00 seenv=00{17}0G00000G0W1000001000{54} roomno=00{80}
+level row 9 typ=20{18}2P{6}2Q20{55} flags=0O{17}0800{6}01080O{54} bits=000002{15}0600{7}0602{53}00 seenv=00{17}080000083/2000002000{54} roomno=00{80}
+level row 10 typ=20{80} flags=0O{17}08{9}0O{54} bits=000002{15}06{9}02{53}00 seenv=00{17}04{4}0201{4}00{54} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level room 0 rtype=14 lx=19 hx=23 ly=3 hy=5 rlit=1 irregular=0 doorct=1 nsubrooms=0 fdoor=0 orig_rtype=14 resident=70
+level doors n=1 21,6
+level stair 24,9 up=1 ladder=0 to=7,5 traversed=0
+level floor 93 91 90 88 86 84 83 82 80 79
+sq 19 3 typ=25 flags=0 lit=1 pile=[{"o_id":79,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1}]
+sq 20 3 typ=25 flags=0 lit=1 pile=[{"o_id":82,"otyp":285,"quan":1,"spe":1,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+sq 21 3 typ=25 flags=0 lit=1 pile=[{"o_id":84,"otyp":287,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"age":1}]
+sq 22 3 typ=25 flags=0 lit=1 pile=[{"o_id":88,"otyp":463,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 23 3 typ=25 flags=0 lit=1 pile=[{"o_id":91,"otyp":311,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 19 4 typ=25 flags=0 lit=1 pile=[{"o_id":80,"otyp":170,"quan":1,"spe":1,"corpsenm":-1,"owt":50,"blessed":1,"dknown":1,"age":1}]
+sq 20 4 typ=25 flags=0 lit=1 pile=[{"o_id":83,"otyp":418,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"age":1}]
+sq 21 4 typ=25 flags=0 lit=1 pile=[{"o_id":86,"otyp":461,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 22 4 typ=25 flags=0 lit=1 pile=[{"o_id":90,"otyp":284,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 23 4 typ=25 flags=0 lit=1 pile=[{"o_id":93,"otyp":299,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+mon 70 mnum=271 species=271 cham=-1 x=21 y=5 mux=0 muy=0 mhp=50 mhpmax=50 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] isshk=1 meverseen=1 mtrapseen=-1 mcorpsenm=-1 eshk={"following":0,"shk":[21,5],"shd":[21,6],"shoptype":14,"shoproom":3,"billct":0,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":0,"shdlevel":1,"break_seq":0,"seq_peaceful":0,"visitct":0,"customer":"","shknam":"Chibougamau","bill":[]} minvent=[{"o_id":78,"otyp":342,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"cursed":1,"known":1,"age":1},{"o_id":76,"otyp":438,"quan":3070,"spe":0,"corpsenm":-1,"owt":31,"known":1,"age":1},{"o_id":74,"otyp":417,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":72,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"blessed":1,"known":1,"age":1},{"o_id":71,"otyp":221,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+hero x=21 y=9 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=96 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=6000 ux0=4 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=9 dex=11 con=17 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=95 dkillers=[] multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":95,"otyp":438,"quan":6000,"spe":0,"corpsenm":-1,"owt":60,"known":1,"age":1,"invlet":36}]
+vitals 271 born=1 died=0 flags=0
+cmd key k
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=16 @dosounds sounds.c:313
+rng rn2(73)=65 @moveloop_core allmain.c:360
+mon 70 movement=12
+hero y=8 moves=2 ux0=21 uy0=9 track={"cnt":1,"pnt":1,"sq":[[21,8]]}
+cmd key k
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(1)=0 @move_special priest.c:85
+rng rn2(2)=1 @move_special priest.c:85
+rng rn2(3)=0 @move_special priest.c:85
+rng rn2(4)=2 @move_special priest.c:85
+rng rn2(5)=4 @move_special priest.c:85
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=106 @dosounds sounds.c:313
+rng rn2(73)=68 @moveloop_core allmain.c:360
+mon 70 y=4 mux=21 muy=7
+hero y=7 moves=3 uy0=8 track={"cnt":2,"pnt":2,"sq":[[21,8],[21,7]]}
+cmd key k
+msg "Velkommen, wizard!  Welcome to Chibougamau's general store!"
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=93 @dosounds sounds.c:313
+rng rn2(73)=31 @moveloop_core allmain.c:360
+sq 20 4 pile=[{"o_id":83,"otyp":418,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"dknown":1,"age":1}]
+sq 21 4 pile=[{"o_id":86,"otyp":461,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"dknown":1,"age":1}]
+sq 22 4 pile=[{"o_id":90,"otyp":284,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1}]
+mon 70 muy=6 movement=24 eshk={"following":0,"shk":[21,5],"shd":[21,6],"shoptype":14,"shoproom":3,"billct":0,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":0,"shdlevel":1,"break_seq":0,"seq_peaceful":0,"visitct":1,"customer":"wizard","shknam":"Chibougamau","bill":[]}
+hero y=6 moves=4 uy0=7 ushops=[3] track={"cnt":3,"pnt":3,"sq":[[21,8],[21,7],[21,6]]}
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=39 @dosounds sounds.c:313
+rng rn2(73)=34 @moveloop_core allmain.c:360
+mon 70 movement=12
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[21,8],[21,7],[21,6],[21,6]]}
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=46 @dosounds sounds.c:313
+rng rn2(73)=28 @moveloop_core allmain.c:360
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6]]}
+cmd key k
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=18 @dosounds sounds.c:313
+rng rn2(73)=23 @moveloop_core allmain.c:360
+sq 20 3 pile=[{"o_id":82,"otyp":285,"quan":1,"spe":1,"corpsenm":-1,"owt":5,"known":1,"dknown":1,"age":1}]
+sq 21 3 pile=[{"o_id":84,"otyp":287,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1}]
+sq 22 3 pile=[{"o_id":88,"otyp":463,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"dknown":1,"age":1}]
+sq 23 4 pile=[{"o_id":93,"otyp":299,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
+mon 70 muy=5 movement=24
+hero y=5 moves=7 uy0=6 ushops0=[3] track={"cnt":6,"pnt":6,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5]]}
+cmd key u
+msg You see here a clove of garlic (for sale, 9 zorkmids).
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(1)=0 @move_special priest.c:85
+rng rn2(2)=0 @move_special priest.c:85
+rng rn2(3)=1 @move_special priest.c:85
+rng rn2(4)=1 @move_special priest.c:85
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=199 @dosounds sounds.c:313
+rng rn2(73)=70 @moveloop_core allmain.c:360
+sq 23 3 pile=[{"o_id":91,"otyp":311,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
+mon 70 x=20 y=5 mux=22 muy=4 movement=12
+hero x=22 y=4 moves=8 uy0=5 track={"cnt":7,"pnt":7,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[22,4]]}
+cmd key ,
+rng rn2(4)=3 @append_honorific shk.c:3611
+msg "For you, esteemed lady; only 9 zorkmids for this clove of garlic."
+msg a - a clove of garlic (unpaid, 9 zorkmids).
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=26 @dosounds sounds.c:313
+rng rn2(73)=20 @moveloop_core allmain.c:360
+sq 22 4 pile=[]
+mon 70 x=21 eshk={"following":0,"shk":[21,5],"shd":[21,6],"shoptype":14,"shoproom":3,"billct":1,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":0,"shdlevel":1,"break_seq":0,"seq_peaceful":0,"visitct":1,"customer":"wizard","shknam":"Chibougamau","bill":[[90,0,9,1]]}
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[22,4],[22,4]]} pack=[{"o_id":95,"otyp":438,"quan":6000,"spe":0,"corpsenm":-1,"owt":60,"known":1,"age":1,"invlet":36},{"o_id":90,"otyp":284,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"unpaid":1,"age":1,"invlet":97}]
+cmd key j
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=160 @dosounds sounds.c:313
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(73)=38 @moveloop_core allmain.c:360
+mon 70 muy=5 movement=24
+hero y=5 moves=10 ux0=22 uy0=4 track={"cnt":9,"pnt":9,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[22,4],[22,4],[22,5]]}
+cmd key b
+msg "wizard!  Please pay before leaving."
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(1)=0 @move_special priest.c:85
+rng rn2(2)=0 @move_special priest.c:85
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=94 @dosounds sounds.c:313
+rng rn2(73)=19 @moveloop_core allmain.c:360
+mon 70 x=22 y=4 mux=21 muy=6 movement=12
+hero x=21 y=6 moves=11 uy0=5 track={"cnt":10,"pnt":10,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[22,4],[22,4],[22,5],[21,6]]}
+cmd key j
+msg You escaped the shop without paying!
+msg You stole 9 zorkmids worth of merchandise.
+msg An alarm sounds!
+msg The Keystone Kops appear!
+rng rnd(5)=3 @makekops shk.c:5119
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=11 @collect_coords teleport.c:700
+rng rn2(15)=6 @collect_coords teleport.c:700
+rng rn2(14)=5 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=0 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=0 @collect_coords teleport.c:700
+rng rn2(23)=21 @collect_coords teleport.c:700
+rng rn2(22)=10 @collect_coords teleport.c:700
+rng rn2(21)=13 @collect_coords teleport.c:700
+rng rn2(20)=2 @collect_coords teleport.c:700
+rng rn2(19)=6 @collect_coords teleport.c:700
+rng rn2(18)=0 @collect_coords teleport.c:700
+rng rn2(17)=9 @collect_coords teleport.c:700
+rng rn2(16)=7 @collect_coords teleport.c:700
+rng rn2(15)=5 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=2 @collect_coords teleport.c:700
+rng rn2(12)=6 @collect_coords teleport.c:700
+rng rn2(11)=10 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(1,8)=7 @newmonhp makemon.c:1042
+rng rn2(4)=3 @m_initweap makemon.c:405
+rng rn2(3)=2 @m_initweap makemon.c:407
+rng rn2(75)=41 @m_initweap makemon.c:570
+rng rn2(50)=38 @m_initinv makemon.c:826
+rng rn2(100)=3 @m_initinv makemon.c:828
+rng rn2(100)=19 @makemon makemon.c:1447
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=0 @collect_coords teleport.c:700
+rng rn2(15)=10 @collect_coords teleport.c:700
+rng rn2(14)=5 @collect_coords teleport.c:700
+rng rn2(13)=11 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=2 @collect_coords teleport.c:700
+rng rn2(23)=11 @collect_coords teleport.c:700
+rng rn2(22)=4 @collect_coords teleport.c:700
+rng rn2(21)=19 @collect_coords teleport.c:700
+rng rn2(20)=4 @collect_coords teleport.c:700
+rng rn2(19)=2 @collect_coords teleport.c:700
+rng rn2(18)=9 @collect_coords teleport.c:700
+rng rn2(17)=10 @collect_coords teleport.c:700
+rng rn2(16)=6 @collect_coords teleport.c:700
+rng rn2(15)=5 @collect_coords teleport.c:700
+rng rn2(14)=4 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=11 @collect_coords teleport.c:700
+rng rn2(11)=5 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(1,8)=3 @newmonhp makemon.c:1042
+rng rn2(4)=0 @m_initweap makemon.c:405
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+rng rn2(2)=1 @m_initthrow makemon.c:153
+rng rn2(3)=0 @m_initweap makemon.c:407
+rng rn2(2)=0 @m_initweap makemon.c:408
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+rng rn2(100)=80 @mkobj_erosions mkobj.c:202
+rng rn2(80)=26 @mkobj_erosions mkobj.c:205
+rng rn2(80)=54 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=995 @mkobj_erosions mkobj.c:219
+rng rn2(75)=20 @m_initweap makemon.c:570
+rng rn2(50)=32 @m_initinv makemon.c:826
+rng rn2(100)=91 @m_initinv makemon.c:828
+rng rn2(100)=15 @makemon makemon.c:1447
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=10 @collect_coords teleport.c:700
+rng rn2(15)=13 @collect_coords teleport.c:700
+rng rn2(14)=0 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=4 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=16 @collect_coords teleport.c:700
+rng rn2(23)=10 @collect_coords teleport.c:700
+rng rn2(22)=5 @collect_coords teleport.c:700
+rng rn2(21)=14 @collect_coords teleport.c:700
+rng rn2(20)=3 @collect_coords teleport.c:700
+rng rn2(19)=17 @collect_coords teleport.c:700
+rng rn2(18)=2 @collect_coords teleport.c:700
+rng rn2(17)=0 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=2 @collect_coords teleport.c:700
+rng rn2(13)=5 @collect_coords teleport.c:700
+rng rn2(12)=7 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=6 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(1,8)=1 @newmonhp makemon.c:1042
+rng rn2(4)=1 @m_initweap makemon.c:405
+rng rn2(3)=2 @m_initweap makemon.c:407
+rng rn2(75)=66 @m_initweap makemon.c:570
+rng rn2(50)=18 @m_initinv makemon.c:826
+rng rn2(100)=68 @m_initinv makemon.c:828
+rng rn2(100)=87 @makemon makemon.c:1447
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=6 @collect_coords teleport.c:700
+rng rn2(15)=8 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=0 @collect_coords teleport.c:700
+rng rn2(12)=7 @collect_coords teleport.c:700
+rng rn2(11)=4 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=6 @collect_coords teleport.c:700
+rng rn2(23)=15 @collect_coords teleport.c:700
+rng rn2(22)=18 @collect_coords teleport.c:700
+rng rn2(21)=20 @collect_coords teleport.c:700
+rng rn2(20)=11 @collect_coords teleport.c:700
+rng rn2(19)=17 @collect_coords teleport.c:700
+rng rn2(18)=2 @collect_coords teleport.c:700
+rng rn2(17)=6 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=9 @collect_coords teleport.c:700
+rng rn2(14)=10 @collect_coords teleport.c:700
+rng rn2(13)=7 @collect_coords teleport.c:700
+rng rn2(12)=6 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(1,8)=5 @newmonhp makemon.c:1042
+rng rn2(4)=0 @m_initweap makemon.c:405
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+rng rn2(2)=1 @m_initthrow makemon.c:153
+rng rn2(3)=1 @m_initweap makemon.c:407
+rng rn2(75)=66 @m_initweap makemon.c:570
+rng rn2(50)=33 @m_initinv makemon.c:826
+rng rn2(100)=62 @m_initinv makemon.c:828
+rng rn2(100)=52 @makemon makemon.c:1447
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=15 @collect_coords teleport.c:700
+rng rn2(15)=11 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=4 @collect_coords teleport.c:700
+rng rn2(12)=11 @collect_coords teleport.c:700
+rng rn2(11)=4 @collect_coords teleport.c:700
+rng rn2(10)=0 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=0 @collect_coords teleport.c:700
+rng rn2(23)=4 @collect_coords teleport.c:700
+rng rn2(22)=15 @collect_coords teleport.c:700
+rng rn2(21)=9 @collect_coords teleport.c:700
+rng rn2(20)=4 @collect_coords teleport.c:700
+rng rn2(19)=7 @collect_coords teleport.c:700
+rng rn2(18)=9 @collect_coords teleport.c:700
+rng rn2(17)=12 @collect_coords teleport.c:700
+rng rn2(16)=7 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=0 @collect_coords teleport.c:700
+rng rn2(13)=5 @collect_coords teleport.c:700
+rng rn2(12)=1 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=5 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(1,8)=5 @newmonhp makemon.c:1042
+rng rn2(4)=2 @m_initweap makemon.c:405
+rng rn2(3)=0 @m_initweap makemon.c:407
+rng rn2(2)=1 @m_initweap makemon.c:408
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=5 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=56 @mkobj_erosions mkobj.c:202
+rng rn2(80)=35 @mkobj_erosions mkobj.c:205
+rng rn2(80)=45 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=639 @mkobj_erosions mkobj.c:219
+rng rn2(75)=41 @m_initweap makemon.c:570
+rng rn2(50)=6 @m_initinv makemon.c:826
+rng rn2(100)=23 @m_initinv makemon.c:828
+rng rn2(100)=80 @makemon makemon.c:1447
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=3 @collect_coords teleport.c:700
+rng rn2(13)=7 @collect_coords teleport.c:700
+rng rn2(12)=2 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=6 @collect_coords teleport.c:700
+rng rn2(9)=5 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=3 @collect_coords teleport.c:700
+rng rn2(23)=10 @collect_coords teleport.c:700
+rng rn2(22)=13 @collect_coords teleport.c:700
+rng rn2(21)=8 @collect_coords teleport.c:700
+rng rn2(20)=19 @collect_coords teleport.c:700
+rng rn2(19)=17 @collect_coords teleport.c:700
+rng rn2(18)=6 @collect_coords teleport.c:700
+rng rn2(17)=16 @collect_coords teleport.c:700
+rng rn2(16)=15 @collect_coords teleport.c:700
+rng rn2(15)=3 @collect_coords teleport.c:700
+rng rn2(14)=7 @collect_coords teleport.c:700
+rng rn2(13)=7 @collect_coords teleport.c:700
+rng rn2(12)=0 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(1,8)=7 @newmonhp makemon.c:1042
+rng rn2(4)=0 @m_initweap makemon.c:405
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+rng rn2(2)=1 @m_initthrow makemon.c:153
+rng rn2(3)=2 @m_initweap makemon.c:407
+rng rn2(75)=30 @m_initweap makemon.c:570
+rng rn2(50)=34 @m_initinv makemon.c:826
+rng rn2(100)=84 @m_initinv makemon.c:828
+rng rn2(100)=45 @makemon makemon.c:1447
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(25)=12 @m_search_items monmove.c:1355
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=174 @dosounds sounds.c:313
+rng rn2(73)=68 @moveloop_core allmain.c:360
+mon 112 mnum=180 species=180 cham=-1 x=18 y=7 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=10 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] minvent=[{"o_id":113,"otyp":287,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":11}]
+mon 108 mnum=180 species=180 cham=-1 x=18 y=8 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=10 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] minvent=[{"o_id":110,"otyp":77,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":11}]
+mon 104 mnum=179 species=179 cham=-1 x=19 y=8 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=1 movement=12 mtame=0 mpeaceful=0 malign=9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] minvent=[{"o_id":106,"otyp":287,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":11}]
+mon 103 mnum=179 species=179 cham=-1 x=20 y=7 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 98 mnum=179 species=179 cham=-1 x=21 y=8 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=12 mtame=0 mpeaceful=0 malign=9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":101,"otyp":78,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"age":11},{"o_id":100,"otyp":287,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":11}]
+mon 96 mnum=179 species=179 cham=-1 x=22 y=8 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=1 movement=12 mtame=0 mpeaceful=0 malign=9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 70 y=5 muy=7 movement=24 mpeaceful=0 mtrack=[[22,4],[0,0],[0,0],[0,0]] weapon_check=1 eshk={"following":1,"shk":[21,5],"shd":[21,6],"shoptype":14,"shoproom":3,"billct":0,"robbed":9,"credit":0,"debit":0,"loan":0,"surcharge":1,"dismiss_kops":0,"shdnum":0,"shdlevel":1,"break_seq":0,"seq_peaceful":0,"visitct":1,"customer":"wizard","shknam":"Chibougamau","bill":[]}
+hero y=7 moves=12 ident=115 ux0=21 uy0=6 ushops=[] track={"cnt":11,"pnt":11,"sq":[[21,8],[21,7],[21,6],[21,6],[21,6],[21,5],[22,4],[22,4],[22,5],[21,6],[21,7]]} pack=[{"o_id":95,"otyp":438,"quan":6000,"spe":0,"corpsenm":-1,"owt":60,"known":1,"age":1,"invlet":36},{"o_id":90,"otyp":284,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1,"invlet":97}]
+vitals 179 born=4 died=0 flags=0
+vitals 180 born=2 died=0 flags=0
