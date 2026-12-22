@@ -1,21 +1,14 @@
 // The getpos cursor: a map position the player moves with keys (C getpos).
-import { state, loadScreen } from './state.js';
+import { state } from './state.js';
 import { dirOf } from './dirs.js';
 
 const COLNO = 80;
 const ROWNO = 21;
 
-// Start on the hero, as C getpos does.
-export function cursorStart() {
-  loadScreen();
-  // A hidden hero has no Hero cell: C getpos still starts at u.ux, u.uy.
-  const at = JSON.parse(state.session.get_observation_json()).player_coord;
-  state.cursor = { x: at.x, y: at.y };
-  state.screen.forEach((row, y) =>
-    row.forEach((cell, x) => {
-      if (cell[1] === 'Hero') state.cursor = { x, y };
-    }),
-  );
+// C getpos starts at the square its caller passes; the engine says which for
+// this prompt (C dotravel: the cached goal, else the hero).
+export function cursorStart(promptId) {
+  state.cursor = JSON.parse(state.session.cursorStartJson(promptId));
 }
 
 // One key: move (8 for a capital) and return null, or return the picked

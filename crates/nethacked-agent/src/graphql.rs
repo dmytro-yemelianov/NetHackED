@@ -135,7 +135,7 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             SessionRequest::Reset { seed, respond } => {
                 let result = match AgentSession::new(seed) {
                     Ok(fresh) => {
-                        session = fresh;
+                        session = fresh.with_dev(session.dev());
                         Ok(())
                     }
                     Err(e) => Err(e),
@@ -149,7 +149,7 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             } => {
                 let result = match AgentSession::new_with_character(seed, config) {
                     Ok(fresh) => {
-                        session = fresh;
+                        session = fresh.with_dev(session.dev());
                         Ok((session.get_observation(), render_ascii_map(session.world())))
                     }
                     Err(e) => Err(e),

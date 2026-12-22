@@ -74,8 +74,10 @@ export function run(command, answers = []) {
 export function askPending() {
   const q = state.mode === 'play' && JSON.parse(state.session.pendingQuestionJson());
   if (!q) return;
-  // C getlin: a line still unread is shown behind --More-- before the query
-  if (q.kind === 'Text' && state.message) {
+  // C tty_yn_function, hooked_tty_getlin, tty_display_nhwindow (a menu): a line
+  // still unread is shown behind --More-- before the question. Every kind the
+  // engine leaves pending takes the top line or covers it.
+  if (state.message) {
     state.messages = [...state.messages, `${state.message} ${state.session.moreLabel()}`];
     state.message = '';
   }
@@ -132,7 +134,7 @@ function saved(bytes) {
 
 function ask(command, answers, prompt) {
   const kind = kindName(prompt.kind);
-  if (kind === 'Position') cursorStart();
+  if (kind === 'Position') cursorStart(prompt.id);
   if (kind === 'Page') openPages(pagesOf(prompt.kind.Page.lines, prompt.text ? [prompt.text, ''] : []));
   state.mode = 'prompt';
   state.pending = { command, answers, prompt, kind, text: '', count: '' };
@@ -374,7 +376,10 @@ export function runNamed(name) {
 }
 
 // A tap on a map square answers a position question; in play it travels
-// there (C domousecmd). False when the tap is not taken.
+// there through the travel command. False when the tap is not taken.
+// not modelled: C's mouse click, cmd.c domouseaction: only a far click travels
+// (dotravel_target, no question); the hero's and adjacent squares pick their
+// own command, up, down, pickup, rest, kick, open, search or a step (M8)
 export function tapMap(x, y) {
   if (!state.session || state.overlay) return false;
   const at = { Position: { x, y } };

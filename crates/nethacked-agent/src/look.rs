@@ -38,6 +38,20 @@ impl AgentSession {
     }
 
     // C: pager.c doquickwhatis
+    /// Where the cursor of the `getpos` prompt `prompt_id` starts: for travel
+    /// the goal still cached (C `iflags.travelcc`), else the hero.
+    // C: cmd.c dotravel
+    pub fn cursor_start(&self, prompt_id: &str) -> Coord {
+        let (x, y) = self.world().move_ctx.travelcc;
+        let cached = prompt_id == "getpos:travel" && x > 0; // C isok: x >= 1
+        let hero = || self.player_coord().unwrap_or(Coord::new_unchecked(0, 0));
+        if cached {
+            Coord::new_unchecked(x as usize, y as usize)
+        } else {
+            hero()
+        }
+    }
+
     pub(crate) fn glance(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
         let text = Messages::pick_location(false, self.world().locale);
         let c = ask_position("glance", text, answers)?;
