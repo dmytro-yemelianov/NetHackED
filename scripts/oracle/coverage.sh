@@ -22,7 +22,7 @@ if [ $# -gt 0 ]; then
     scen="$*"
 else
     scen=$(cd "$KIT/scenarios" && /bin/ls | sed -n 's/\.script$//p' |
-        grep -E '^(trap-|water-|lava-|ice-|dig-|tele-|gas-|lock-|force-|untrap-|box-|fountain-|sink-|throne-|grave-|buried-|bars-|fall-|scatter-|sit-|push-|sokoban-|mktrap-|level-traps)')
+        grep -E '^(trap-|water-|lava-|ice-|dig-|tele-|gas-|lock-|force-|untrap-|box-|fountain-|sink-|throne-|grave-|buried-|bars-|fall-|scatter-|sit-|push-|sokoban-|mktrap-|level-traps|ftn-|snk-|thr-|unt-|float-|rb-|lvl-)')
 fi
 
 rm -rf "$COV/prof" "$COV/out"
