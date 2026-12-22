@@ -11,6 +11,7 @@ use nethacked_types::{Buc, ItemClass};
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::question::{PositionPurpose, TeleportAfter};
+use crate::sight::UTrapType;
 use crate::u_init::{book_spell, KEEN};
 use crate::world::{say, SimulationWorld};
 
@@ -156,8 +157,11 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: the steed's saddle (M7), unpunish (M7), a buried
-        // ball (M6)
+        // not modelled: the steed's saddle (M7), unpunish (M7)
+        if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
+            self.buried_ball_to_freedom(events);
+            say(events, Messages::clasp_vanishes(self.locale));
+        }
     }
 
     /// Whether `seffect_remove_curse` counts `obj` as in use: worn or

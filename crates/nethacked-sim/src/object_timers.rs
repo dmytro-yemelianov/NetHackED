@@ -363,7 +363,12 @@ impl SimulationWorld {
         while let Some(timer) = self.object_timers.pop_due_active(self.scheduler.turn) {
             events.push(GameEvent::ObjectTimerExpired { timer });
             match (timer.kind, timer.target) {
-                (ObjectTimerKind::RotCorpse, ObjectTimerTarget::Active(id)) => self.rot_corpse(id),
+                (ObjectTimerKind::RotCorpse, ObjectTimerTarget::Active(id)) => {
+                    self.rot_corpse(id, &mut events);
+                }
+                (ObjectTimerKind::RotOrganic, ObjectTimerTarget::Active(id)) => {
+                    self.rot_organic(id);
+                }
                 (ObjectTimerKind::ReviveMonster, ObjectTimerTarget::Active(id)) => {
                     self.revive_mon(id, &mut events);
                 }
@@ -373,27 +378,10 @@ impl SimulationWorld {
                 (ObjectTimerKind::MeltIceAway, ObjectTimerTarget::Spot(at)) => {
                     self.melt_ice_away(at, timer.due as i64, &mut events);
                 }
-                // not modelled: rot_organic, a buried object that rots (D2)
                 _ => {}
             }
         }
         events
-    }
-
-    /// C `rot_corpse`'s end, for a corpse with nothing in it.
-    // not modelled: what a corpse holds, buried by rot_organic; the lines and
-    // the unwielding for one in a pack (D2)
-    // C: dig.c rot_corpse
-    pub(crate) fn rot_corpse(&mut self, id: ItemId) {
-        let is_corpse = self.arena.items.get(id).is_some_and(|i| i.is_corpse());
-        if !is_corpse || !self.arena.items_in_container(id).is_empty() {
-            return;
-        }
-        // C dealloc_obj cancels all remaining object timers; the due
-        // entry and expiry envelope already precede this real effect.
-        self.cancel_object_timers(ObjectTimerTarget::Active(id));
-        self.forget_rot_corpse_references(id);
-        self.obfree(id); // a billed corpse stays on the bill
     }
 }
 

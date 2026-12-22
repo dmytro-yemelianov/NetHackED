@@ -7,7 +7,6 @@ use nethacked_types::{BranchId, Coord, Direction, DoorState, Tile};
 
 use crate::events::GameEvent;
 use crate::monmove::flags::passes_bars;
-use crate::run::UDir;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 use nethacked_data::Prop;
@@ -150,8 +149,8 @@ impl SimulationWorld {
     }
 
     /// `domove_core` once nothing is asked, or the answer was yes: a hero in
-    /// a trap tries to leave it, then `test_move`, and she pushes the boulder
-    /// on `to`, swaps with her pet or steps.
+    /// a trap tries to leave it, then `test_move`, and she swaps with her
+    /// pet or steps.
     // C: hack.c domove_core
     pub(crate) fn domove_goes_on(
         &mut self,
@@ -184,27 +183,22 @@ impl SimulationWorld {
             {
                 self.domove_swap_with_pet(pet, from, to, &mut events);
                 self.run_stops_on(to); // hack.c:2958
+                self.tread_disturbs_zombies();
                 self.scheduler.hero_act(move_cost);
             }
             return events;
         }
-        let dir = UDir::between(from, to).dir();
-        let stepped = match self.floor_boulder_at(to) {
-            Some(_) if !self.may_push_boulder(to) => return events,
-            // Boulder pushing mechanics are modeled in Lean 4
-            Some(boulder) => self.push_boulder(boulder, to, dir, move_cost),
-            None => self.move_onto_tile(from, to, move_cost),
-        };
-        events.extend(stepped);
+        events.extend(self.move_onto_tile(from, to, move_cost));
         events
     }
 
-    /// `domove_core` after `test_move`: water or lava she would swim in stops
-    /// the step, which takes no time, and a region may hold her, which does.
+    /// The end of `test_move`, a boulder at `to`, and `domove_core` after it:
+    /// water or lava she would swim in stops the step, which takes no time,
+    /// and a region may hold her, which does.
     // not modelled: Punished, drag_ball (M7)
     // C: hack.c domove_core
     fn step_is_free(&mut self, to: Coord, move_cost: u32, events: &mut Vec<GameEvent>) -> bool {
-        if self.swim_move_danger(to, events) {
+        if !self.passes_boulder(to, events) || self.swim_move_danger(to, events) {
             self.nomul();
             return false;
         }
@@ -215,20 +209,27 @@ impl SimulationWorld {
         true
     }
 
-    /// `test_move`'s boulder for a runner (hack.c:1217): with `context.run`
-    /// 2 or more and the hero seeing, she does not push it unless she could
-    /// move onto it; refused, she stops and the move takes no time.
-    // not modelled: Passes_walls, the message of `mention_walls` (M8)
+    /// `test_move`'s boulder (hack.c:1217): a runner who sees it stops unless
+    /// she could move onto it, any other pushes it ([`Self::moverock`]).
+    /// Whether she goes on.
+    // not modelled: a hero who tunnels without a pick, `still_chewing` (M7);
+    // the message of `mention_walls`, off (M8)
     // C: hack.c test_move
-    fn may_push_boulder(&mut self, at: Coord) -> bool {
+    fn passes_boulder(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+        let free = self.passes_walls() && !self.sokoban_rules();
+        if free || self.floor_boulder_at(at).is_none() {
+            return true;
+        }
         if self.move_ctx.run >= 2
             && !(self.blind() || self.hallucination())
             && !self.could_move_onto_boulder(at)
         {
-            self.nomul();
             return false;
         }
-        true
+        let hero = self.hero_coord();
+        let step = (at.x as i32 - hero.x as i32, at.y as i32 - hero.y as i32);
+        // a mine under the boulder may have killed her
+        self.moverock(step, events) >= 0 && self.ending.game.is_none()
     }
 
     /// `test_move`'s doorways for the hero's step `from` -> `to`: a diagonal

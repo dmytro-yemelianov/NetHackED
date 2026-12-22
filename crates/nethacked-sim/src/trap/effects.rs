@@ -24,7 +24,7 @@ pub(crate) const TRAP_MOVED_MON: i32 = 3;
 
 impl SimulationWorld {
     /// C `u.usteed`.
-    pub(super) fn usteed(&self) -> Option<ActorId> {
+    pub(crate) fn usteed(&self) -> Option<ActorId> {
         self.hero.mount.as_ref().map(|m| m.steed_id)
     }
 
@@ -35,7 +35,7 @@ impl SimulationWorld {
 
     /// C `grounded(mptr)` (mondata.h:23).
     // C: mondata.h grounded
-    pub(super) fn grounded(&self, ptr: &MonsterDef) -> bool {
+    pub(crate) fn grounded(&self, ptr: &MonsterDef) -> bool {
         !is_flyer(ptr) && !is_floater(ptr) && (!is_clinger(ptr) || !self.has_ceiling())
     }
 

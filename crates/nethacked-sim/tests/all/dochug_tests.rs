@@ -362,8 +362,8 @@ const THEMED: &str = "makerooms of the new level: the themed rooms of themerms.l
 const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-mindflayer", 19, DiffKind::Draw, "mhitm_ad_drin", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (F188, later M8)"),
     ("walk-squeeze", 26, DiffKind::Message, "wields", "select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)"),
-    ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
     ("walk-traps-known", 14, DiffKind::Message, "oil lamp catches light", "ignite_items (trap.c:7161) is a stub: the fire vortex lights no lamp (M7)"),
+    ("walk-leprechaun", 29, DiffKind::Draw, "makemon/place.rs", "a level without random monsters, rndmongen (M6)"),
     ("pet-crowd", 5, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-left", 2, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-nowhere", 0, DiffKind::Draw, "nhl_rn2", THEMED),

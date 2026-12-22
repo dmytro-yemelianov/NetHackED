@@ -74,6 +74,8 @@ impl SimulationWorld {
     /// C `float_down(hmask, emask)`: the levitation from those sources ends
     /// and, unless the hero still levitates, she comes down. Returns C's 1
     /// when she did.
+    // not modelled: a punished hero follows her ball into the water or the
+    // hole under it, with `movobj` of the chain (M7)
     // C: trap.c float_down
     pub(crate) fn float_down(
         &mut self,

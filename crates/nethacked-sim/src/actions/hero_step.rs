@@ -1,11 +1,10 @@
 //! The pieces of the hero's step (C `domove`): its cost, swapping places,
 //! pushing a boulder, and what happens on the square the hero arrives on.
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::sokoban::PushOutcome;
-use nethacked_i18n::{LiquidLine, Messages};
-use nethacked_types::{Coord, Direction, Tile};
+use nethacked_i18n::LiquidLine;
+use nethacked_types::Coord;
 
 use crate::events::GameEvent;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
@@ -54,64 +53,9 @@ impl SimulationWorld {
         ]
     }
 
-    /// A boulder lying on the floor at `c`.
+    /// The first boulder of the pile at `c` (C `sobj_at(BOULDER, x, y)`).
     pub(crate) fn floor_boulder_at(&self, c: Coord) -> Option<ItemId> {
-        self.arena.items.iter().find_map(|(id, item)| {
-            (item.location == ItemLocation::Floor(c)
-                && self.otyp_of(item) == Some(nethacked_data::ItemKindId::BOULDER))
-            .then_some(id)
-        })
-    }
-
-    /// The hero pushes the boulder at `at` one square towards `dir`.
-    /// A boulder that will not budge costs no time.
-    // C: part of `moverock` (hack.c)
-    pub(crate) fn push_boulder(
-        &mut self,
-        boulder_id: ItemId,
-        at: Coord,
-        dir: Direction,
-        move_cost: u32,
-    ) -> Vec<GameEvent> {
-        let wont_budge = |w: &Self| GameEvent::LogMessage {
-            text: Messages::boulder_wont_budge(w.locale).into(),
-        };
-        let Some(next_c) = at.step(dir) else {
-            return vec![wont_budge(self)];
-        };
-        let is_occupied =
-            self.actor_at(next_c).is_some() || self.floor_boulder_at(next_c).is_some();
-        let outcome = nethacked_core::sokoban::push_boulder(
-            at,
-            dir,
-            self.level.get_tile(next_c),
-            self.level
-                .traps
-                .get(&next_c)
-                .is_some_and(|t| is_pit(t.trap_type)),
-            is_occupied,
-        );
-        let mut events = Vec::new();
-        let text = match outcome {
-            PushOutcome::Moved(new_pos) => {
-                self.arena
-                    .set_location(boulder_id, ItemLocation::Floor(new_pos));
-                Messages::push_boulder(self.locale)
-            }
-            PushOutcome::FilledPit(pit_pos) => {
-                self.arena.destroy_item(boulder_id);
-                // the boulder fills the pit, or the moat
-                match self.trap_at(pit_pos) {
-                    Some(_) => self.deltrap(pit_pos, &mut events),
-                    None => self.level.set_tile(pit_pos, Tile::Room),
-                }
-                Messages::boulder_falls_into_pit(self.locale)
-            }
-            PushOutcome::Blocked => return vec![wont_budge(self)],
-        };
-        self.scheduler.hero_act(move_cost);
-        events.insert(0, GameEvent::LogMessage { text: text.into() });
-        events
+        self.sobj_here(nethacked_data::ItemKindId::BOULDER, c)
     }
 
     /// The hero steps from `from` onto the free square `to` (C `domove`
@@ -135,6 +79,7 @@ impl SimulationWorld {
         }];
         self.m_postmove_effect(self.player_id, &mut events);
         self.run_stops_on(to);
+        self.tread_disturbs_zombies();
         self.spoteffects(from, to, &mut events);
         self.scheduler.hero_act(move_cost);
         events
@@ -179,7 +124,7 @@ impl SimulationWorld {
             return;
         }
         events.extend(self.check_special_room(false, from, to));
-        if matches!(self.level.get_tile(to), Tile::Sink { .. }) && self.levitation() {
+        if matches!(self.level.get_tile(to), crate::Tile::Sink { .. }) && self.levitation() {
             self.dosinkfall(events);
         }
         let mut trap = self.level.traps.get(&to).map(|t| t.trap_type);

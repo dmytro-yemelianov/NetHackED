@@ -4,12 +4,14 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemClass, ItemKindId as K};
 use nethacked_dungeon::room::rtype::SHOPBASE;
-use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, Coord};
+use nethacked_i18n::{GateStr, Messages};
+use nethacked_types::{BranchId, Coord, TrapType};
 
+use crate::carry_over;
 use crate::events::GameEvent;
 use crate::mtravel::migr;
 use crate::shk::cstr;
+use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
 
 /// C `MIGR_NOWHERE` (dungeon.h).
@@ -25,20 +27,42 @@ struct Before {
 
 impl SimulationWorld {
     /// C `down_gate(x, y)`: how an object at `at` leaves for the level below, a `MIGR_*`.
-    // not modelled: a ladder, a hole and a trap door, which the engine has not, and
-    // qstart_level closed to a hero who may not go on her quest (M6)
     // C: dokick.c down_gate
     pub(crate) fn down_gate(&self, at: Coord) -> i16 {
-        match self.stairway_at(at).filter(|s| !s.up).map(|s| s.to) {
-            Some(Some((branch, _))) if branch != self.current_branch => migr::SSTAIRS,
-            Some(_) => migr::STAIRS_UP,
+        match self.gate_str(at) {
             None => MIGR_NOWHERE,
+            Some(GateStr::Ladder) => migr::LADDER_UP,
+            Some(GateStr::Hole | GateStr::TrapDoor) => carry_over::migr::RANDOM as i16,
+            Some(GateStr::Stairs) => match self.stairway_at(at).and_then(|s| s.to) {
+                Some((branch, _)) if branch != self.current_branch => migr::SSTAIRS,
+                _ => migr::STAIRS_UP,
+            },
+        }
+    }
+
+    /// C `gg.gate_str`, which `down_gate` sets: what leads down from `at`.
+    // not modelled: a ladder, which the engine's stairway_at has not (M6b)
+    // C: dokick.c down_gate
+    pub(crate) fn gate_str(&self, at: Coord) -> Option<GateStr> {
+        // this matches the player restriction in goto_level()
+        if self.quest_shut() {
+            return None;
+        }
+        if self.stairway_at(at).is_some_and(|s| !s.up) {
+            return Some(GateStr::Stairs);
+        }
+        // hole will always be flagged as seen; trap drop might or might not
+        let ttmp = self.level.traps.get(&at).filter(|t| t.tseen);
+        match ttmp.map(|t| t.trap_type) {
+            Some(TrapType::TrapDoor) => Some(GateStr::TrapDoor),
+            Some(typ) if is_hole(typ) => Some(GateStr::Hole),
+            _ => None,
         }
     }
 
     /// C `drop_to(cc, loc, x, y)`: the level an object at `at` falls to by `loc`, `None` for
     /// nowhere.
-    // not modelled: Is_stronghold, whose holes lead to the Valley (M6)
+    // not modelled: Is_stronghold, whose holes lead to the Valley (M6b)
     // C: dokick.c drop_to
     pub fn drop_to(&self, loc: i16, at: Coord) -> Option<(BranchId, usize)> {
         // C MIGR_RANDOM, a trap door or a hole, is 0
@@ -54,20 +78,27 @@ impl SimulationWorld {
 
     /// C `impact_drop(missile, x, y, dlev)`: the hero or `missile` hits `at`, and what lies
     /// there falls to the level below, `dlev` with her if not 0; a shop's goods are charged.
-    // not modelled: add_to_migration with the level, the place and `dlev` of what fell, which
-    // obj_delivery puts there: the engine has no list of migrating objects, and they stay off
-    // the map (M6); uball and uchain, which do not fall (M7)
+    // not modelled: uball and uchain, which do not fall (M7)
     // C: dokick.c impact_drop
     pub fn impact_drop(
         &mut self,
         missile: Option<ItemId>,
         at: Coord,
-        _dlev: i16,
+        dlev: i16,
         events: &mut Vec<GameEvent>,
     ) {
         let pile = self.arena.items_at_floor(at);
-        if pile.is_empty() || self.drop_to(self.down_gate(at), at).is_none() {
+        let Some(gate) = self.gate_str(at).filter(|_| !pile.is_empty()) else {
             return;
+        };
+        let mut toloc = self.down_gate(at) as u32;
+        let Some((branch, below)) = self.drop_to(self.down_gate(at), at) else {
+            return;
+        };
+        let mut cc = (branch as i16, below as i16);
+        if dlev != 0 {
+            // send objects next to player falling through trap door
+            (toloc, cc.1) = (carry_over::migr::WITH_HERO, dlev);
         }
         let costly = self.costly_spot(at);
         let rmno = self.in_rooms(at, SHOPBASE).first().copied().unwrap_or(0);
@@ -91,10 +122,12 @@ impl SimulationWorld {
             if costly {
                 price += self.fallen_goods_value(obj, at, rmno, events);
             }
+            self.migrate_object(obj, cc, toloc);
             dct += quan; // number of fallen objects
         }
         if dct != 0 && self.cansee(at) {
-            let line = Messages::impact_objects_fall(missile.is_some(), dct, oct, self.locale);
+            let line =
+                Messages::impact_objects_fall(missile.is_some(), dct, oct, gate, self.locale);
             say(events, &line);
         }
         if let Some(before) = before.filter(|_| price != 0) {

@@ -36,6 +36,7 @@ pub use gait::Gait;
 pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
@@ -512,7 +513,7 @@ pub fn t_branch(branch: BranchId, locale: Locale) -> &'static str {
 }
 
 /// C `upstart`/`Monnam`: upper-case the first character.
-fn capitalize_first(s: &str) -> String {
+pub fn capitalize_first(s: &str) -> String {
     let mut c = s.chars();
     match c.next() {
         Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
@@ -1011,27 +1012,6 @@ impl Messages {
         match locale {
             Locale::En => "The projectile breaks!",
             Locale::Uk => "Снаряд розбивається вщент!",
-        }
-    }
-
-    pub fn push_boulder(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You push the boulder.",
-            Locale::Uk => "Ви штовхаєте валун.",
-        }
-    }
-
-    pub fn boulder_falls_into_pit(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The boulder falls into the pit and fills it!",
-            Locale::Uk => "Валун падає в яму і заповнює її!",
-        }
-    }
-
-    pub fn boulder_wont_budge(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You try to move the boulder, but it won't budge.",
-            Locale::Uk => "Ви намагаєтеся зрушити валун, але він не піддається.",
         }
     }
 

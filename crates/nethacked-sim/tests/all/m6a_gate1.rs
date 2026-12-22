@@ -21,7 +21,7 @@ mod walk;
 use walk::{at, drop_at, grant, room, set_trap, spawn, HERO};
 
 /// The traces that agree with C to the end.
-const WHOLE: [&str; 28] = [
+const WHOLE: [&str; 31] = [
     "trap-hole-hero",
     "trap-trapdoor-hero",
     "trap-pit-hero",
@@ -46,6 +46,9 @@ const WHOLE: [&str; 28] = [
     "rb-boulder",
     "rb-door",
     "rb-empty",
+    "rb-hole",
+    "rb-landmine",
+    "rb-bars",
     "dig-flood",
     "trap-teleport-hero",
     "sit-trap",
@@ -57,11 +60,10 @@ const WHOLE: [&str; 28] = [
 /// makemon/place.rs where C drew `u_wipe_engr`'s (allmain.c:360).
 const NO_RNDMONGEN: &str = "a level without random monsters, rndmongen (M6c)";
 const UNTRAP: &str = "#untrap has no action in the replay: card T4";
-const D2: &str = "card D2's scatter, ship_object and hits_bars";
 
 /// The other traces: exactly the commands that agree, a word of what ends the
 /// replay there, and who owns it.
-const STOPS: [(&str, usize, &str, &str); 10] = [
+const STOPS: [(&str, usize, &str, &str); 7] = [
     ("trap-spiked-pit-mon", 9, "makemon", NO_RNDMONGEN),
     ("trap-statue-mon", 0, "makemon", NO_RNDMONGEN),
     ("walk-displace", 14, "makemon", NO_RNDMONGEN),
@@ -69,9 +71,6 @@ const STOPS: [(&str, usize, &str, &str); 10] = [
     ("untrap-pit-mon", 3, "untrap", UNTRAP),
     ("untrap-web", 3, "untrap", UNTRAP),
     ("dig-flow", 9, "untrap", UNTRAP),
-    ("rb-bars", 0, "obj_resists", D2),
-    ("rb-hole", 0, "ship_object", D2),
-    ("rb-landmine", 0, "scatter", D2),
 ];
 
 // C: trap.c dotrap, mintrap, launch_obj; dig.c liquid_flow

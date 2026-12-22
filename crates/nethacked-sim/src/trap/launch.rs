@@ -6,8 +6,8 @@ use nethacked_data::{mondata, ItemKindId as K};
 use nethacked_i18n::{Crash, Messages, Rumbling};
 use nethacked_types::{Coord, DoorState, Tile, TrapType};
 
-use super::landmine::{MAY_DESTROY, MAY_FRACTURE, MAY_HIT, VIS_EFFECTS};
 use crate::carry_over::{migr, DigInfo, LaunchPlace};
+use crate::dig::{MAY_DESTROY, MAY_FRACTURE, MAY_HIT, VIS_EFFECTS};
 use crate::events::GameEvent;
 use crate::monmove::isok;
 use crate::props::effects::dist2;
@@ -175,7 +175,7 @@ impl SimulationWorld {
 
     /// C `obj_extract_self(obj)` of an object on the floor of `at`.
     // C: mkobj.c remove_object
-    fn take_off_floor(&mut self, obj: ItemId, at: Coord) {
+    pub(crate) fn take_off_floor(&mut self, obj: ItemId, at: Coord) {
         self.arena.set_location(obj, ItemLocation::Limbo);
         if self.otyp(obj) == Some(K::BOULDER) {
             self.recalc_block_point(at);
@@ -184,7 +184,7 @@ impl SimulationWorld {
 
     /// C `place_object(obj, x, y)` with what a boulder does to the view.
     // C: mkobj.c place_object
-    fn lay_down(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
+    pub(crate) fn lay_down(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
         self.place_object_with(obj, at, events);
         if self.otyp(obj) == Some(K::BOULDER) {
             self.recalc_block_point(at);

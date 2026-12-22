@@ -121,8 +121,7 @@ impl SimulationWorld {
         }
         // the quest's first level lets her go no further without the
         // leader's go-ahead
-        let qstart = self.current_branch == BranchId::Quest && self.depth == 1;
-        if qstart && !left.newdungeon && self.quest_state.progress == QuestProgress::Unassigned {
+        if self.quest_shut() && !left.newdungeon {
             say(events, Messages::force_prevents_descending(self.locale));
             return;
         }
@@ -156,6 +155,13 @@ impl SimulationWorld {
         self.arrived(new, &left, how.falling, events);
     }
 
+    /// C `on_level(&u.uz, &qstart_level) && !ok_to_quest()`: the quest's
+    /// first level lets nothing further without the leader's go-ahead.
+    pub(crate) fn quest_shut(&self) -> bool {
+        let qstart = self.current_branch == BranchId::Quest && self.depth == 1;
+        qstart && self.quest_state.progress == QuestProgress::Unassigned
+    }
+
     /// The level she is on is left: what falls with her, the room, what held
     /// her.
     // not modelled: the ball and chain, `unplacebc` (M7)
@@ -165,6 +171,8 @@ impl SimulationWorld {
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_punishment(events); // before the old level is saved
         }
+        // a box on the floor stays behind, one that is carried goes along
+        self.maybe_reset_pick(None);
         self.move_ctx.travelcc = (0, 0); // travel destination cache
         let here = self.hero_coord();
         if falling {

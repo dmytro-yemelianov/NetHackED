@@ -17,20 +17,20 @@ use nethacked_core::{
     mysterious_force, offer_amulet_on_high_altar, onscary_exempt, peace_minded, pet_tile_steppable,
     pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
     priest_suggested_donation, priest_uncurse, promote_pet, protection_purchase_count,
-    protection_purchase_step, push_boulder, quest_progress_rank, recharge_wand, reflect, resisted,
+    protection_purchase_step, quest_progress_rank, recharge_wand, reflect, resisted,
     resolve_breath_damage, resolve_gaze, resolve_sacrifice, return_to_leader_with_artifact,
     sell_price, step_luck_decay, step_ray, step_ritual, swap_displacement, tick_light_fuel,
     tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit,
     zap_wand, Alignment, ArtifactLocation, AscensionOutcome, BagCheckItem, BagCheckKind, BeamRay,
     BranchCoord, BranchId, BreathType, Buc, CandelabrumState, Combatant, Coord, DilutionState,
-    Direction, DivineState, DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition,
-    DungeonDepth, EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats,
-    GazeEffect, GazeType, HeroInteraction, HeroQuestEligibility, Intrinsics, InvocationStep,
-    LightSource, MetricState, MysteriousForceOutcome, PeaceMindedInput, PetFamily, PetGoal,
-    PetSpeciesTier, PolyEntity, PushOutcome, QuestProgress, QuestState, RechargeResult,
-    RitualProgress, SchedulerState, SpellKind, StepAction, StepResult, SurfaceOrientation,
-    TacticalAction, TacticalContext, Tile, Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION,
-    NORMAL_SPEED, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL, REQUIRED_CANDLES,
+    DivineState, DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth,
+    EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType,
+    HeroInteraction, HeroQuestEligibility, Intrinsics, InvocationStep, LightSource, MetricState,
+    MysteriousForceOutcome, PeaceMindedInput, PetFamily, PetGoal, PetSpeciesTier, PolyEntity,
+    QuestProgress, QuestState, RechargeResult, RitualProgress, SchedulerState, SpellKind,
+    StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile, Velocity,
+    WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
+    QUEST_MIN_LEVEL, REQUIRED_CANDLES,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -976,50 +976,6 @@ proptest! {
         } else {
             prop_assert!(pw < mana_cost(spell));
         }
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: wall_strictly_blocks & pit_push_fills & floor_push_advances
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_boulder_push_theorems(x in 10usize..70, y in 5usize..15, dir_idx in 0usize..4) {
-        let dir = match dir_idx {
-            0 => Direction::North,
-            1 => Direction::East,
-            2 => Direction::South,
-            _ => Direction::West,
-        };
-        let pos = Coord::new_unchecked(x, y);
-        let next_pos = pos.step(dir).unwrap();
-
-        // Wall strictly blocks
-        let wall = Tile::Wall { horizontal: true };
-        prop_assert_eq!(push_boulder(pos, dir, &wall, false, false), PushOutcome::Blocked);
-
-        // Pit push fills
-        let room = Tile::Room;
-        prop_assert_eq!(push_boulder(pos, dir, &room, true, false), PushOutcome::FilledPit(next_pos));
-
-        // Floor push advances
-        prop_assert_eq!(push_boulder(pos, dir, &room, false, false), PushOutcome::Moved(next_pos));
-
-        // Occupied target strictly blocks
-        prop_assert_eq!(push_boulder(pos, dir, &room, false, true), PushOutcome::Blocked);
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: corner_deadlock_blocked
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_corner_deadlock(x in 10usize..70, y in 5usize..15) {
-        let pos = Coord::new_unchecked(x, y);
-        let wall = Tile::Wall { horizontal: true };
-
-        // Pushing North or East into corner walls
-        let res_n = push_boulder(pos, Direction::North, &wall, false, false);
-        let res_e = push_boulder(pos, Direction::East, &wall, false, false);
-        prop_assert_eq!(res_n, PushOutcome::Blocked);
-        prop_assert_eq!(res_e, PushOutcome::Blocked);
     }
 
     // -------------------------------------------------------------

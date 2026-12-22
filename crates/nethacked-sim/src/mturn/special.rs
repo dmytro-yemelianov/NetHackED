@@ -6,7 +6,7 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::mondata::{mindless, telepathic};
-use nethacked_data::{Material, MonsterSound, MonsterSpeciesId as M};
+use nethacked_data::{ItemKindId as K, Material, MonsterSound, MonsterSpeciesId as M};
 use nethacked_i18n::{Locks, Messages};
 use nethacked_types::{AttackType, Buc, Coord, DamageType};
 
@@ -272,15 +272,13 @@ impl SimulationWorld {
     pub(crate) fn findgold(&self, owner: ActorId) -> Option<ItemId> {
         let pack = self.minvent(owner).into_iter();
         pack.into_iter()
-            .find(|o| self.otyp(*o) == Some(nethacked_data::ItemKindId::GOLD_PIECE))
+            .find(|o| self.otyp(*o) == Some(K::GOLD_PIECE))
     }
 
     /// C `leppie_stash(mon)`: an unseen leprechaun with gold on a room's floor
     /// may bury it (`rn2(4)`).
-    // not modelled: the gold dropped and buried, `mdrop_obj` and
-    // `bury_an_obj`: the engine keeps no buried objects (M6); the draw stays
     // C: monmove.c leppie_stash
-    pub(crate) fn leppie_stash(&mut self, mon: ActorId, _events: &mut Vec<GameEvent>) {
+    pub(crate) fn leppie_stash(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let Some(m) = self.arena.actors.get(mon) else {
             return;
         };
@@ -292,8 +290,14 @@ impl SimulationWorld {
         if *self.level.get_tile(at) != nethacked_types::Tile::Room || self.trap_at(at).is_some() {
             return;
         }
-        if self.rn2(4) != 0 && self.findgold(mon).is_some() {
-            // the gold would go under the floor here
+        if self.rn2(4) == 0 {
+            return;
+        }
+        if let Some(gold) = self.findgold(mon) {
+            self.mdrop_obj(mon, gold, false, events);
+            if let Some(gold) = self.sobj_here(K::GOLD_PIECE, at) {
+                let _ = self.bury_an_obj(gold); // g_at
+            }
         }
     }
 

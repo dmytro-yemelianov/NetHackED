@@ -8,6 +8,7 @@ use nethacked_types::{Coord, DoorState, Tile, TrapType};
 use super::effects::{TRAP_EFFECT_FINISHED, TRAP_KILLED_MON};
 use super::hit::TrapHit;
 use crate::attributes::Attr;
+use crate::dig::{MAY_DESTROY, MAY_FRACTURE, MAY_HIT, VIS_EFFECTS};
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::helpless::NoMoveMsg;
@@ -16,13 +17,7 @@ use crate::mtrap::mintrapflags::{FAILEDUNTRAP, FORCEBUNGLE, FORCETRAP, RECURSIVE
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// C `WT_ELF / 2U` (`MINE_TRIGGER_WT`): a lighter monster never sets it off.
-const MINE_TRIGGER_WT: u32 = 800 / 2;
-
-/// C hack.h:1339: the flags of `scatter`.
-pub(super) const VIS_EFFECTS: u32 = 0x01;
-pub(super) const MAY_HIT: u32 = 0x02 | 0x04;
-pub(super) const MAY_DESTROY: u32 = 0x08;
-pub(super) const MAY_FRACTURE: u32 = 0x10;
+pub(crate) const MINE_TRIGGER_WT: u32 = 800 / 2;
 
 impl SimulationWorld {
     /// C `trapeffect_landmine`.

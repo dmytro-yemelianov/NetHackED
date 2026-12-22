@@ -348,12 +348,8 @@ impl SimulationWorld {
         if moved.status == MMove::Nothing {
             moved.status = self.m_move(mon, false, events); // a cast bypasses m_move
         }
-        if self
-            .arena
-            .actors
-            .get(mon)
-            .is_none_or(|m| m.mon.mstate != MON_FLOOR)
-        {
+        let m = self.arena.actors.get(mon);
+        if m.is_none_or(|m| m.mon.mstate != MON_FLOOR) {
             return Err(true);
         }
         if moved.status != MMove::Died {
@@ -367,7 +363,6 @@ impl SimulationWorld {
     /// strikes; one that moved lets go of the hero when it wandered off, and
     /// strikes from afar only with a ranged attack or a weapon when it was
     /// not next to her. `Err` ends the turn (true: it died).
-    // not modelled: disturb_buried_zombies (M6)
     // C: monmove.c dochug
     fn after_m_move(
         &mut self,
@@ -383,10 +378,13 @@ impl SimulationWorld {
             MMove::Nothing | MMove::Done => {}
             MMove::Died => return Err(true),
             MMove::Moved => {
-                let m = &self.arena.actors[mon];
-                let next2u = m.coord.chebyshev_distance(self.hero_coord()) <= 1;
+                let at = self.arena.actors[mon].coord;
+                let next2u = at.chebyshev_distance(self.hero_coord()) <= 1;
                 if self.plight.ustuck == Some(mon) && !next2u {
                     self.unstuck(mon, events); // a confused grabber has wandered off
+                }
+                if self.grounded(mdat) {
+                    self.disturb_buried_zombies(self.arena.actors[mon].coord);
                 }
                 let m = &self.arena.actors[mon].mon;
                 if m.msleeping || !m.mcanmove {

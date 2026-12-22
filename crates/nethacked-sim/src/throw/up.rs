@@ -4,7 +4,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId};
 use nethacked_i18n::{Messages, TossUpHead};
-use nethacked_types::{ItemClass, Tile};
+use nethacked_types::{Coord, ItemClass, Tile, TrapType};
 
 use super::flight::is_soft;
 use super::Shot;
@@ -13,30 +13,33 @@ use crate::events::GameEvent;
 use crate::weapon::WeaponObj;
 use crate::world::{say, SimulationWorld};
 
-/// C `harmless_missile(obj)` (dothrow.c:1220) for the engine's objects:
-/// scrolls and cloth; the listed foods and tools by type.
-fn harmless_missile(otyp: Option<K>, class: ItemClass, material: Material) -> bool {
-    matches!(
-        otyp,
-        Some(
-            K::SLING
+impl SimulationWorld {
+    /// C `harmless_missile(obj)`: does not hurt whom it falls on.
+    // C: dothrow.c harmless_missile
+    pub(crate) fn harmless_missile(&self, obj: ItemId) -> bool {
+        let item = &self.arena.items[obj];
+        match self.otyp(obj) {
+            // this list is fairly arbitrary
+            Some(
+                K::SLING
                 | K::EUCALYPTUS_LEAF
                 | K::KELP_FROND
                 | K::SPRIG_OF_WOLFSBANE
                 | K::FORTUNE_COOKIE
-                | K::PANCAKE
-        )
-    ) || class == ItemClass::Scroll
-        || material == Material::Cloth
-}
+                | K::PANCAKE,
+            ) => true,
+            Some(K::RUBBER_HOSE | K::BAG_OF_TRICKS) => item.enchantment < 1,
+            Some(K::SACK | K::OILSKIN_SACK | K::BAG_OF_HOLDING) => !self.has_contents(obj),
+            // scrolls but not all paper objs
+            _ => item.class == ItemClass::Scroll || self.material(obj) == Material::Cloth,
+        }
+    }
 
-impl SimulationWorld {
     /// An object thrown upward comes down on the hero's head. Not
     /// modelled: a level with no ceiling (M6); a potion's `potionhit`, a cream pie's or
     /// venom's blinding and "You've got it all over your face!" (M7); an
     /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
-    /// missile through a xorn hero (M7); the rubber hose, bag of tricks and
-    /// sacks of `harmless_missile` (M6).
+    /// missile through a xorn hero (M7).
     // not modelled: `poly_when_stoned`, whose `polymon` saves a hero from
     // the egg and the corpse (M7); the stone missile that does not hurt
     // a hero in xorn form, named by `thesimpleoname` (M7)
@@ -75,7 +78,7 @@ impl SimulationWorld {
             self.arena.destroy_item(obj);
         } else if self.breaktest(obj) {
             self.toss_up_breaks(obj, &wobj, events);
-        } else if harmless_missile(wobj.otyp, wobj.class, wobj.material) {
+        } else if self.harmless_missile(obj) {
             say(
                 events,
                 &Messages::toss_up_head(TossUpHead::DoesntHurt, self.locale),
@@ -249,8 +252,7 @@ impl SimulationWorld {
     }
 
     /// An object lands at the hero's feet, or in the engulfer she is inside.
-    /// Not modelled: a seen trap's surface (M6), `ship_object` (U-30) and
-    /// `u.uinwater` (M6).
+    // not modelled: u.uinwater (M6b)
     // C: dothrow.c hitfloor
     pub(crate) fn hitfloor(&mut self, obj: ItemId, verbosely: bool, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
@@ -273,7 +275,7 @@ impl SimulationWorld {
                 name.obj(),
                 name.whose(),
                 verb,
-                self.surface(here),
+                self.floor_or_edge(here),
                 self.locale,
             );
             say(events, &line);
@@ -281,8 +283,21 @@ impl SimulationWorld {
         if self.hero_breaks(obj, here, events) {
             return;
         }
-        // C dropz(obj, TRUE); not modelled: the impact, container_impact_dmg (M7)
-        // and impact_disturbs_zombies (M6), as in dropy
-        self.dropy(obj, events);
+        if self.ship_object(obj, here, false, events) {
+            return;
+        }
+        self.dropz(obj, true, events);
+    }
+
+    /// `hitfloor`'s surface: a seen trap might keep the object where it is.
+    // C: dothrow.c hitfloor
+    fn floor_or_edge(&self, at: Coord) -> &'static str {
+        let trap = self.level.traps.get(&at).filter(|t| t.tseen);
+        match trap.map(|t| t.trap_type) {
+            Some(TrapType::TrapDoor) => "trap door",
+            Some(TrapType::Hole) => "edge of the hole",
+            Some(TrapType::Pit | TrapType::SpikedPit) => "edge of the pit",
+            _ => self.surface(at),
+        }
     }
 }

@@ -84,6 +84,8 @@ impl SimulationWorld {
     // not modelled: `com_pager` of the legacy text, an option off in the
     // engine (M8); `welcome` (allmain.c:843), the greeting, which the agent
     // gives (nethacked-agent session.rs `welcome`)
+    // not modelled: `obj_delivery` of the wizard's kit, which only the debug
+    // mode reads (M8)
     // C: allmain.c newgame
     pub(crate) fn newgame_end(&mut self) {
         self.recompute_hero_ac();

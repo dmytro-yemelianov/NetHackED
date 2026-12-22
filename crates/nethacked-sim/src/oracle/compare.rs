@@ -240,10 +240,19 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
         w.arena.items.iter().map(|(_, i)| i.clone()).collect()
     };
     let (g, e) = (items(got), items(exp));
-    // C keeps what is used up on `billobjs`, a chain that no line shows
-    let on_billobjs = |item: &ItemRecord| {
-        let list = &got.level.billobjs;
-        list.iter().any(|id| got.arena.items.get(*id) == Some(item))
+    // C keeps what is used up on `billobjs`, what is under the floor on
+    // `buriedobjlist` and what leaves the level on `migrating_objs`: chains
+    // that no line shows
+    let on_hidden_chain = |item: &ItemRecord| match item.location {
+        ItemLocation::Buried(_) => true,
+        ItemLocation::Migrating => {
+            let mut list = got.carry.migrating_objs.iter();
+            list.any(|m| got.arena.items.get(m.item) == Some(item))
+        }
+        _ => {
+            let mut list = got.level.billobjs.iter();
+            list.any(|id| got.arena.items.get(*id) == Some(item))
+        }
     };
     let same = |a: &ItemRecord, b: &ItemRecord| {
         if a.obj.o_id != 0 {
@@ -259,7 +268,7 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
             if let Some(t) = twin {
                 note(ch, owner(exp, t));
             }
-            if twin.is_none() && owner(got, item).is_none() && !on_billobjs(item) {
+            if twin.is_none() && owner(got, item).is_none() && !on_hidden_chain(item) {
                 ch.orphans.push(format!(
                     "item o_id {} ({:?}) is in no place",
                     item.obj.o_id, item.location

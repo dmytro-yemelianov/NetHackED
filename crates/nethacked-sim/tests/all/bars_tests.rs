@@ -98,8 +98,8 @@ fn some_monsters_squeeze_past_the_bars_and_some_eat_them() {
             said[0].contains(line) && said[0].ends_with("the iron bars."),
             "{said:?}"
         );
-        let eaten = w.take_entered_stubs().contains(&"dissolve_bars");
-        assert_eq!(eaten, end == MMove::Done);
+        let left = *w.level.get_tile(w.arena.actors[mon].coord) == Tile::IronBars;
+        assert_eq!(left, end != MMove::Done);
     }
 }
 
@@ -109,16 +109,18 @@ fn what_flies_or_strikes_at_bars_asks_them() {
     let mut w = barred();
     let pid = w.player_id;
     give(&mut w, pid, K::DAGGER);
-    w.take_entered_stubs();
-    w.step_player_action(ActionAst::Throw {
+    let said = lines(&w.step_player_action(ActionAst::Throw {
         item: 0,
         count: None,
         shotlimit: None,
         dir: Some(Direction::East),
-    });
-    assert!(w.take_entered_stubs().contains(&"hits_bars"));
-    w.step_player_action(ActionAst::MeleeAttack(at(HERO.0 + 1, HERO.1)));
-    assert!(w.take_entered_stubs().contains(&"domove_fight_ironbars"));
+    }));
+    assert!(said.iter().any(|t| t == "Clonk!"), "{said:?}");
+    let club = give(&mut w, pid, K::MACE);
+    w.set_uwep(Some(club));
+    let bars = ActionAst::MeleeAttack(at(HERO.0 + 1, HERO.1));
+    let said = lines(&w.step_player_action(bars));
+    assert!(said.iter().any(|t| t == "Clonk!"), "{said:?}");
 }
 
 // C: lock.c:997-1015 doclose: to learn something of the square takes the turn

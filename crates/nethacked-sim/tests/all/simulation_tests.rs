@@ -648,15 +648,10 @@ fn test_boh_explosion_scatters_inserted_boh_contents_per_item() {
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("blasted by a magical explosion"))));
-    let survivors = daggers
-        .iter()
-        .filter(|&&d| {
-            matches!(
-                sim.arena.items.get(d).map(|r| r.location.clone()),
-                Some(ItemLocation::Floor(_))
-            )
-        })
-        .count();
+    // two that land on one square are one stack (C stackobj)
+    let on_floor = |i: &&ItemRecord| matches!(i.location, ItemLocation::Floor(_));
+    let left = daggers.iter().filter_map(|&d| sim.arena.items.get(d));
+    let survivors: u32 = left.filter(on_floor).map(|i| i.quantity).sum();
     assert!(
         survivors >= 10,
         "most inner contents scatter, got {survivors}"
@@ -1161,7 +1156,7 @@ fn test_boulder_push_floor() {
 
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("You push the boulder"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "With great effort you move the boulder.")
     ));
     assert_eq!(
         sim.arena.items.get(boulder_id).unwrap().location,
@@ -1193,9 +1188,9 @@ fn test_boulder_push_pit_fill() {
     ));
 
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("fills it"))));
+    assert!(events.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "The boulder fills a pit.")
+    ));
     assert_eq!(sim.level.get_tile(pit_coord), &Tile::Room);
     assert!(!sim.level.traps.contains_key(&pit_coord), "pit filled");
     assert!(
@@ -1229,7 +1224,7 @@ fn test_boulder_push_blocked_by_wall() {
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
     assert!(events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("won't budge"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You try to move the boulder, but in vain.")));
     assert_eq!(
         sim.arena.items.get(boulder_id).unwrap().location,
         ItemLocation::Floor(b_coord)

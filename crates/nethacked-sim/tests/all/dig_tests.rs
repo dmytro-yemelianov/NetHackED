@@ -1,7 +1,7 @@
 //! M6a D1: the hero digs with a pick or an axe (dig.c), against C's traces
 //! and, for the lines no trace reaches, against C's own code and texts.
 
-use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_arena::{ItemId, ItemLocation, ObjState};
 use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{
     create_item_record, ItemKindId as K, MonsterSpeciesId as M, Prop, RaceId, RoleId,
@@ -9,7 +9,7 @@ use nethacked_data::{
 use nethacked_sim::oracle::{self, replay_turns};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::sight::UTrapType;
-use nethacked_sim::{Buc, GameEvent, SimulationWorld};
+use nethacked_sim::{Buc, GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapType};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -94,7 +94,7 @@ fn has(said: &[String], text: &str) -> bool {
 }
 
 /// The traces C and Rust agree on to the end.
-const TRACES: [&str; 13] = [
+const TRACES: [&str; 29] = [
     "dig-down",
     "dig-rock",
     "dig-wall",
@@ -108,13 +108,94 @@ const TRACES: [&str; 13] = [
     "dig-adj-pit",
     "dig-flood",
     "dig-fountain",
+    "rb-bars",
+    "bars-throw",
+    "rb-landmine",
+    "scatter-landmine-mon",
+    "push-boulder",
+    "push-door",
+    "push-hole",
+    "push-landmine",
+    "push-monster",
+    "push-object",
+    "push-pit",
+    "push-rolling-boulder",
+    "push-spiked-pit",
+    "push-trapdoor",
+    "push-wall",
+    "push-web",
 ];
 
-// C: dig.c use_pick_axe, use_pick_axe2, dig, dighole, digactualhole
+const ZAP: &str = "the hero's own zap: exercise and dobuzz of a wand (M7)";
+const VAPORS: &str = "the vapors of the broken potion, potionbreathe (M7)";
+const KICK: &str = "dokick, the hero's kick (M7)";
+const CHEW: &str = "still_chewing of a hero in another form (M7)";
+
+/// The other traces: exactly the commands that agree, a word of what ends the
+/// replay there, and who owns it.
+const STOPS: [(&str, usize, &str, &str); 4] = [
+    ("scatter-landmine", 0, "at exercise attrib.c:509", VAPORS),
+    ("bars-chew", 0, "You start chewing on a bar.", CHEW),
+    ("bars-walk", 2, "key \"^D\" has no action", KICK),
+    ("bars-zap", 0, "at exercise attrib.c:509", ZAP),
+];
+
+// C: dig.c use_pick_axe, use_pick_axe2, dig, dighole, digactualhole; mthrowu.c
+// hits_bars, hit_bars; hack.c moverock; explode.c scatter
 #[test]
-fn the_traces_of_the_hero_who_digs() {
-    for name in TRACES {
-        let report = replay_turns(&oracle::load(name));
+fn the_traces_of_the_card() {
+    let mut bad = Vec::new();
+    let whole = TRACES.iter().map(|n| (*n, None));
+    let stops = STOPS.iter().map(|s| (s.0, Some(s)));
+    for (name, stop) in whole.chain(stops) {
+        let r = replay_turns(&oracle::load(name));
+        let end = (r.difference.as_ref().map(|d| d.text.clone())).or(r.stopped.clone());
+        let good = match (stop, &end) {
+            (None, None) => r.agreed == r.played,
+            (Some(s), Some(text)) => r.agreed == s.1 && text.contains(s.2),
+            _ => false,
+        };
+        if !good {
+            let owner = stop.map_or("", |s| s.3);
+            bad.push(format!("{name} ({owner}): {} agreed, {end:?}", r.agreed));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// The traces do not tell what lies under the floor: the objects of the
+/// scenario (scripts/oracle/scenarios/buried-dig.lua) with the ids C gave them.
+// C: dig.c unearth_objs, digactualhole (:739 "something unearthed")
+#[test]
+fn the_traces_of_what_is_buried() {
+    for (name, first, rots) in [("buried-dig", 80, 242), ("buried-wait", 43, 247)] {
+        let report = oracle::replay_turns_from(&oracle::load(name), |w| {
+            let kinds = [K::POT_HEALING, K::CORPSE, K::DAGGER];
+            for (n, kind) in kinds.into_iter().enumerate() {
+                let c = at(10 + n / 2, 5);
+                let mut item = create_item_record(kind, ItemLocation::Buried(c), Buc::Uncursed);
+                item.obj = ObjState {
+                    o_id: first + n as u32,
+                    age: 1,
+                    dknown: false,
+                    bknown: false,
+                    rknown: false,
+                    cknown: false,
+                    lknown: false,
+                    ..Default::default()
+                };
+                if kind == K::CORPSE {
+                    let rules = w.ruleset.clone();
+                    rules.set_corpse_species(&mut item, &rules.monsters[M::NEWT.0 as usize]);
+                }
+                let item = w.arena.spawn_item(item);
+                w.arena.items[item].weight = [20, 10, 10][n];
+                if kind == K::CORPSE {
+                    let corpse = ObjectTimerTarget::Active(item);
+                    let _ = w.start_object_timer(corpse, ObjectTimerKind::RotCorpse, rots - 1);
+                }
+            }
+        });
         let end = (&report.difference, &report.stopped);
         assert!(matches!(end, (None, None)), "{name}: {end:?}");
         assert_eq!(report.agreed, report.played, "{name}");
@@ -595,4 +676,61 @@ fn a_grave_opened_by_a_samurai_who_sees_things() {
         grant(w, Prop::Blinded);
     });
     assert_eq!(owners.map(|o| has(&said, o)), [false; 4]);
+}
+
+/// The bars east of her, and what she strikes them with.
+fn strike(
+    kind: K,
+    change: impl Fn(&mut SimulationWorld, ItemId),
+) -> (SimulationWorld, Vec<String>) {
+    let (mut w, wep) = digger(kind);
+    w.level.set_tile(east(), Tile::IronBars);
+    change(&mut w, wep);
+    let said = lines(&w.step_player_action(ActionAst::MeleeAttack(east())));
+    (w, said)
+}
+
+// C: mthrowu.c hit_bars, barsounds; hack.c domove_fight_ironbars
+#[test]
+fn the_bars_ring_by_what_strikes_them() {
+    for (kind, sound) in [
+        (K::HEAVY_IRON_BALL, "Whang!"),
+        (K::PANCAKE, "Whap!"),
+        (K::LEATHER_ARMOR, "Flapp!"),
+        (K::SILVER_SABER, "Clink!"),
+        (K::MACE, "Clonk!"),
+    ] {
+        let (_, said) = strike(kind, |_, _| {});
+        assert!(has(&said, sound), "{kind:?}: {said:?}");
+    }
+}
+
+// C: mthrowu.c hit_bars, POT_ACID; monmove.c dissolve_bars
+#[test]
+fn acid_dissolves_the_bars_that_may_be_dug() {
+    let (w, said) = strike(K::POT_ACID, |_, _| {});
+    assert!(has(&said, "The iron bars are dissolved!"), "{said:?}");
+    assert_eq!(*w.level.get_tile(east()), Tile::Corr, "outside of a room");
+    assert_eq!(w.uwep(), None);
+    let (w, said) = strike(K::POT_ACID, |w, _| {
+        w.level.sq.entry(east()).or_default().nondiggable = true;
+    });
+    assert!(has(&said, "You hear a hissing noise."), "{said:?}");
+    assert_eq!(*w.level.get_tile(east()), Tile::IronBars);
+}
+
+// C: mthrowu.c hit_bars, max(2, 40 - acurrstr() - spe)
+#[test]
+fn a_heavy_hammer_breaks_the_bars() {
+    let (mut w, wep) = digger(K::WAR_HAMMER);
+    w.arena.items[wep].enchantment = 100;
+    for _ in 0..60 {
+        w.level.set_tile(east(), Tile::IronBars);
+        let said = lines(&w.step_player_action(ActionAst::MeleeAttack(east())));
+        if has(&said, "You break the bars apart!") {
+            assert_eq!(*w.level.get_tile(east()), Tile::Corr);
+            return;
+        }
+    }
+    panic!("one chance in two never came");
 }

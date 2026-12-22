@@ -221,11 +221,26 @@ impl SimulationWorld {
         at: Coord,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if !self.breaktest(obj) {
-            return false;
-        }
-        let in_view = !self.blind();
+        self.breaktest(obj) && self.breaks_known(obj, at, (true, true), events)
+    }
+
+    /// C `breaks(obj, x, y)`: an object that the hero did not send may break.
+    // C: dothrow.c breaks
+    pub(crate) fn breaks(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+        self.breaktest(obj) && self.breaks_known(obj, at, (false, false), events)
+    }
+
+    /// `hero_breaks` and `breaks` of an object that is known to break.
+    // C: dothrow.c hero_breaks, breaks
+    pub(crate) fn breaks_known(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        (by_hero, from_inv): (bool, bool),
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let in_view = !self.blind() && (from_inv || self.cansee(at));
         self.breakmsg(obj, in_view, events);
-        self.breakobj(obj, at, true, true, events)
+        self.breakobj(obj, at, by_hero, from_inv, events)
     }
 }

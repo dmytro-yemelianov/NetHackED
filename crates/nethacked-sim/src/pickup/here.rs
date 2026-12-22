@@ -14,7 +14,8 @@ impl SimulationWorld {
     /// C `pickup(1)` with `flags.pickup` off: the hero who arrives looks at
     /// what lies here. The lines of a pile's window are returned.
     // not modelled: describe_decor of a hero who cannot reach the floor,
-    // which reads `iflags.prev_decor`, and autopick inside an engulfer (M8)
+    // which reads `iflags.prev_decor`, `uteetering_at_seen_pit` and
+    // `uescaped_shaft`, asked only with `flags.pickup` on, and autopick inside an engulfer (M8)
     // not modelled: a hero in the form of a hider hides under what is left
     // (`hideunder`) (M7)
     // C: pickup.c pickup

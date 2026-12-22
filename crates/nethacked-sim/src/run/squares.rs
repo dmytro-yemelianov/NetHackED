@@ -47,7 +47,6 @@ impl SimulationWorld {
     }
 
     /// C `Known_wwalking`: the hero wears water walking boots and knows them.
-    // not modelled: a steed (M7)
     // C: hack.c Known_wwalking
     pub(crate) fn known_wwalking(&self) -> bool {
         let boots = self.worn.uarmf;
@@ -80,6 +79,9 @@ impl SimulationWorld {
     pub fn could_move_onto_boulder(&self, at: Coord) -> bool {
         if self.passes_walls() {
             return true;
+        }
+        if self.usteed().is_some() {
+            return false;
         }
         let Some(you) = self.youmonst_data() else {
             return false;

@@ -10,6 +10,8 @@ use nethacked_types::{BranchId, Coord, COLNO, ROWNO};
 use super::levels::off_map;
 use super::{migr, Arrival, MON_LIMBO, MON_MIGRATING, MON_OFFMAP, MON_STILL_ARRIVING};
 use super::{RLOC_NOMSG, STRAT_ARRIVE};
+use crate::carry_over;
+use crate::dig::DF_ALL;
 use crate::events::GameEvent;
 use crate::mon_types::{MigratingMon, MmFlags};
 use crate::monmove::flags::nodiag;
@@ -267,6 +269,12 @@ impl SimulationWorld {
             }
             // MIGR_RANDOM, and MIGR_PORTAL, whose portals the engine lacks (M6)
             _ => (x, y) = (0, 0),
+        }
+        let leftovers =
+            self.arena.actors[mon].mon.migflags & i64::from(carry_over::migr::LEFTOVERS) != 0;
+        if leftovers && !self.carry.migrating_objs.is_empty() {
+            // Pick up the rest of the MIGR_TO_SPECIES objects
+            self.deliver_obj_to_mon(mon, 0, DF_ALL);
         }
         if x != 0 && wander != 0 {
             (x, y) = self.wander_from((x, y), wander);

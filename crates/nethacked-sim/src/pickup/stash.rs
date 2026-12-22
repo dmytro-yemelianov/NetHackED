@@ -139,10 +139,10 @@ impl SimulationWorld {
             &Messages::blasted_by_magical_explosion(&name, self.locale),
         );
         if self.otyp(obj) == Some(K::BAG_OF_HOLDING) {
-            self.do_boh_explosion(obj); // one bag of holding into another
+            self.do_boh_explosion(obj, events); // one bag of holding into another
         }
         self.obfree(obj);
-        self.do_boh_explosion(bag);
+        self.do_boh_explosion(bag, events);
         self.useup(bag);
         let dmg = self.d(6, 6) as i32;
         self.losehp(dmg, Killer::an(MAGICAL_EXPLOSION), events);

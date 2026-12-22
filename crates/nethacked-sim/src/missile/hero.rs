@@ -160,8 +160,10 @@ impl SimulationWorld {
         if broken {
             self.delobj(obj, events);
         } else {
-            // not modelled: a hole or a trap door below (down_gate,
-            // ship_object, D2)
+            if self.down_gate(at) != -1 && self.ship_object(obj, at, false, events) {
+                self.attack.thrownobj = None;
+                return true;
+            }
             let mut mtmp = self.m_at(at);
             if self.flooreffects(obj, at, "fall", events) {
                 self.attack.thrownobj = None;

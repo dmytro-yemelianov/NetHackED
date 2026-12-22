@@ -137,17 +137,27 @@ impl SimulationWorld {
     // C: do.c dropx
     pub(crate) fn dropx(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.freeinv(obj);
-        // not modelled: ship_object, a hole or trap door below (D2)
-        if self.on_altar() && !self.plight.uswallow {
-            self.doaltarobj(obj, events); // set bknown
+        if !self.plight.uswallow {
+            if self.ship_object(obj, self.hero_coord(), false, events) {
+                return;
+            }
+            if self.on_altar() {
+                self.doaltarobj(obj, events); // set bknown
+            }
         }
         self.dropy(obj, events);
     }
 
     /// Puts an object no one holds on the floor at the hero's feet, where it
     /// joins a stack, or into the engulfer she is inside.
-    // C: do.c dropy, dropz
+    // C: do.c dropy
     pub(crate) fn dropy(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.dropz(obj, false, events);
+    }
+
+    /// `dropy`, with what an impact does to a box's contents.
+    // C: do.c dropz
+    pub(crate) fn dropz(&mut self, obj: ItemId, with_impact: bool, events: &mut Vec<GameEvent>) {
         self.leave_slots(obj, events);
         if let Some(mon) = self.engulfer() {
             self.dropz_inside(mon, obj, events);
@@ -156,8 +166,11 @@ impl SimulationWorld {
             if self.flooreffects(obj, here, "drop", events) {
                 return;
             }
-            // not modelled: container_impact_dmg, impact_disturbs_zombies (D2)
             self.place_object_with(obj, here, events);
+            if with_impact {
+                self.container_impact_dmg(obj, here, events);
+            }
+            self.impact_disturbs_zombies(obj, with_impact);
             if self.level.flags.has_shop {
                 self.sellobj(obj, here, events);
             }
