@@ -1,34 +1,15 @@
 //! The built-in policies that walk, fight and eat: random, survival and speedrun.
 
 use nethacked_arena::ItemLocation;
-use nethacked_core::pathfinding::DijkstraField;
 use nethacked_core::{ActionAst, Direction, SpellKind};
-use nethacked_sim::{Coord, DoorState, SimulationWorld, Tile};
+use nethacked_sim::{DoorState, SimulationWorld, Tile};
 use nethacked_types::ItemClass;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
+use super::route::Route;
 use super::AgentPolicy;
 use crate::GameObservation;
-
-/// A bot's next cell towards `target`. Closed and locked doors count as
-/// passable (the bot opens or kicks them); no step breaks the door rule the
-/// monsters use. C: hack.c test_move, mon.c mfndpos.
-pub(super) fn next_step_towards(
-    world: &SimulationWorld,
-    from: Coord,
-    target: Coord,
-) -> Option<Coord> {
-    let field = DijkstraField::compute_with_edges(
-        target,
-        |c| {
-            let t = world.level.get_tile(c);
-            t.is_passable() || matches!(t, Tile::Door { .. })
-        },
-        |a, b| world.can_step(a, b),
-    );
-    field.steepest_descent_by(from, |a, b| world.can_step(a, b))
-}
 
 /// Baseline policy: executes pseudo-random legal actions.
 pub struct RandomPolicy {
@@ -118,11 +99,15 @@ impl AgentPolicy for RandomPolicy {
 }
 
 /// Survival Heuristic Policy: Prioritizes combat, healing, eating, and controlled exploration.
-pub struct SurvivalPolicy;
+pub struct SurvivalPolicy {
+    route: Route,
+}
 
 impl SurvivalPolicy {
     pub fn new() -> Self {
-        Self
+        Self {
+            route: Route::default(),
+        }
     }
 }
 
@@ -230,7 +215,7 @@ impl AgentPolicy for SurvivalPolicy {
 
         // 6. Navigate towards stairs down via Dijkstra field
         let target = world.level.stairs_down;
-        if let Some(next) = next_step_towards(world, player.coord, target) {
+        if let Some(next) = self.route.next_step(world, player.coord, target) {
             let t = world.level.get_tile(next);
             if matches!(
                 t,
@@ -264,11 +249,15 @@ impl AgentPolicy for SurvivalPolicy {
 
 /// Speedrun Policy: Goal-oriented agent that rushes depth 5, secures the Amulet of Yendor,
 /// and ascends back to the surface for Victory.
-pub struct SpeedrunPolicy;
+pub struct SpeedrunPolicy {
+    route: Route,
+}
 
 impl SpeedrunPolicy {
     pub fn new() -> Self {
-        Self
+        Self {
+            route: Route::default(),
+        }
     }
 }
 
@@ -379,7 +368,7 @@ impl AgentPolicy for SpeedrunPolicy {
         };
 
         // Dijkstra navigation to target
-        if let Some(next) = next_step_towards(world, player.coord, target_coord) {
+        if let Some(next) = self.route.next_step(world, player.coord, target_coord) {
             // If monster occupies next coordinate, attack it or cast offensive spell
             if let Some(target_id) = world.actor_at(next) {
                 if target_id != world.player_id {

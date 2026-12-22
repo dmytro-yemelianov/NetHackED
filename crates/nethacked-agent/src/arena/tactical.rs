@@ -4,7 +4,7 @@ use nethacked_core::{ActionAst, Direction, SpellKind};
 use nethacked_sim::{DoorState, SimulationWorld, Tile};
 use nethacked_types::ItemClass;
 
-use super::policies::next_step_towards;
+use super::route::Route;
 use super::AgentPolicy;
 use crate::GameObservation;
 
@@ -19,6 +19,7 @@ use crate::GameObservation;
 pub struct PetTesterTacticalPolicy {
     pub pet_tested_cursed: std::collections::HashSet<nethacked_sim::Coord>,
     pub pet_tested_safe: std::collections::HashSet<nethacked_sim::Coord>,
+    route: Route,
 }
 
 impl PetTesterTacticalPolicy {
@@ -26,6 +27,7 @@ impl PetTesterTacticalPolicy {
         Self {
             pet_tested_cursed: std::collections::HashSet::new(),
             pet_tested_safe: std::collections::HashSet::new(),
+            route: Route::default(),
         }
     }
 }
@@ -183,7 +185,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
 
         // 9. Goal Navigation: Dijkstra descent to stairs down
         let target = world.level.stairs_down;
-        if let Some(next) = next_step_towards(world, player.coord, target) {
+        if let Some(next) = self.route.next_step(world, player.coord, target) {
             let t = world.level.get_tile(next);
             if matches!(
                 t,
