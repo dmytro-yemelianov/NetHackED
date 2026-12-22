@@ -171,11 +171,14 @@ const DIRS: [Direction; 8] = [
 // maybe_smudge_engr (hack.c) too. Without the two, the old values pass.
 // M6a L1: seed 1 moves with the pit of doopen_indir (lock.c:816): from a pit she reaches no door.
 // Taking that test out restores the old value.
+// M6a D2: all four move with moverock (hack.c), the commit 2486ca0c alone: the hero pushes a
+// boulder as C does, which twelve push traces replay whole. The commit before it, af8edae3, has
+// the old values.
 const EXPECTED_RUNS: [u64; 4] = [
-    7_966_490_151_694_630_284,
-    13_890_911_648_137_334_091,
-    62_103_091_563_387_006,
-    6_061_569_011_460_165_376,
+    17_584_734_359_084_303_996,
+    15_369_533_154_880_029_276,
+    13_962_673_210_171_361_630,
+    2_257_534_700_215_822_571,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
