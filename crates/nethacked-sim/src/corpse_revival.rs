@@ -212,7 +212,7 @@ impl SimulationWorld {
         }
         let m = &mut self.arena.actors[mon].mon;
         m.mundetected = false;
-        m.m_ap_type = Default::default();
+        (m.m_ap_type, m.m_ap_dknown) = Default::default();
         m.mrevived = true;
         self.forget_rot_corpse_references(one);
         match self.arena.items[one].location {
@@ -245,6 +245,7 @@ fn mon_state_of_revived(old: &MonState, new: &MonState) -> MonState {
         mfleetim: new.mfleetim,
         mlstmv: new.mlstmv,
         m_ap_type: new.m_ap_type,
+        m_ap_dknown: new.m_ap_dknown,
         mrevived: true,
         mavenge: false,
         meating: 0,

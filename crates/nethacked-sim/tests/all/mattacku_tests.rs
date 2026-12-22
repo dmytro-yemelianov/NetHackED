@@ -55,13 +55,6 @@ pub(crate) fn hitmu_alone_gap(name: &str, d: &CallDiff) -> Option<&'static str> 
             "hitmsg's \" again\": a hitmu alone has no gh.hitmsg_prev of mattacku's last slot",
         );
     }
-    if name == "hit-sgld" && all(&|t| t.starts_with("mon ") || t.starts_with("hero ")) {
-        // steal.c stealgold: the hero's coins stay 100 (C 5), the thief's
-        // keep o_id 50 (C 56), the next ident is 55 (C 57). C's splitobj
-        // takes nextoid from the purse's o_id (mkobj.c:469, 536), which the
-        // engine's purse, a count, does not keep: a field of state (F197)
-        return Some("stealgold's coins and their o_id (F197)");
-    }
     None
 }
 
@@ -92,6 +85,15 @@ fn every_mattacku_and_hitmu_call_of_the_hit_traces_agrees_up_to_its_first_stub()
         agreed > 0,
         "the calls that enter no stub agree in everything"
     );
+}
+
+// C: steal.c stealgold: the thief's part of the purse is numbered from the
+// purse's own o_id (mkobj.c splitobj, nextoid) (F197)
+#[test]
+fn every_theft_of_gold_agrees_to_the_o_id_of_the_coins() {
+    for r in [replay_mattacku("hit-sgld"), replay_hitmu("hit-sgld")] {
+        assert!(r.calls > 0 && r.agreed == r.calls, "{}", r.summary());
+    }
 }
 
 // C: uhitm.c mhitm_ad_phys

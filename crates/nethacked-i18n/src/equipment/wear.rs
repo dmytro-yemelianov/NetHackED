@@ -273,9 +273,13 @@ impl Messages {
 
     /// C `select_off`: "%s %s are too slippery to take off." ("Your" or,
     /// unpaid, "The").
-    pub fn gloves_too_slippery(gloves: &str, locale: Locale) -> String {
+    pub fn gloves_too_slippery(gloves: &str, unpaid: bool, locale: Locale) -> String {
+        let whose = if unpaid { "The" } else { "Your" };
         match locale {
-            Locale::En => format!("Your {gloves} are too slippery to take off."),
+            Locale::En => format!("{whose} {gloves} are too slippery to take off."),
+            Locale::Uk if unpaid => {
+                format!("Ці {} надто слизькі, щоб їх зняти.", wear_word_uk(gloves))
+            }
             Locale::Uk => format!("Ваші {} надто слизькі, щоб їх зняти.", wear_word_uk(gloves)),
         }
     }

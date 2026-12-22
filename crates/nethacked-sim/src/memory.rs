@@ -10,11 +10,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MApType};
+use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MApType, MonState};
 use nethacked_data::symbols::{cmap::*, MAP_SYMS};
 use nethacked_data::{
     map_glyph, monster_color, ItemKindId as K, MonsterSpeciesId, ObjIdx, NO_COLOR,
 };
+use nethacked_dungeon::Posed;
 use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapState, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
@@ -34,6 +35,23 @@ pub(crate) fn is_near(here: Coord, at: Coord) -> bool {
     const NEARDIST: usize = R * R * 2 - R;
     let (dx, dy) = (at.x.abs_diff(here.x), at.y.abs_diff(here.y));
     dx * dx + dy * dy <= NEARDIST
+}
+
+/// The glyph of what `m` poses as: a corpse's and a statue's tell the species, a tengu's when
+/// it has none.
+// C: display.c display_monster; display.h obj_to_glyph
+pub(crate) fn posed_as(m: &MonState) -> Option<Posed> {
+    let otyp = m.mappearance;
+    match m.m_ap_type {
+        MApType::Furniture => Some(Posed::Furniture(otyp)),
+        MApType::Object => {
+            let of = |kind: K| otyp == u32::from(kind.obj_index().c_otyp());
+            let body = of(K::CORPSE) || of(K::STATUE);
+            let corpsenm = body.then(|| m.mcorpsenm.unwrap_or(MonsterSpeciesId::TENGU.0.into()));
+            Some(Posed::Object { otyp, corpsenm })
+        }
+        MApType::Monster | MApType::Nothing => None,
+    }
 }
 
 impl SimulationWorld {
@@ -56,19 +74,21 @@ impl SimulationWorld {
             let at = self.arena.actors[id].coord;
             if seen.contains(&at) {
                 self.level.remembered_unseen.remove(&at);
-                disguises.extend(self.disguise_in_sight(id).map(|glyph| (at, glyph)));
+                disguises.extend(self.disguise_in_sight(id).map(|shown| (at, shown)));
             }
         }
         self.specify_near_generics(&seen);
         let objects = self.floor_object_glyphs();
         for c in seen {
-            let glyph = disguises
-                .get(&c)
-                .or_else(|| objects.get(&c))
-                .copied()
+            if let Some(&(glyph, posed)) = disguises.get(&c) {
+                self.level.remember(c, glyph, posed);
+                continue;
+            }
+            let object = objects.get(&c).copied();
+            let glyph = object
                 .or_else(|| self.trap_glyph(c))
                 .unwrap_or_else(|| self.terrain_glyph(c));
-            self.level.memory.insert(c, glyph);
+            self.level.remember(c, glyph, None);
         }
     }
 
@@ -78,10 +98,19 @@ impl SimulationWorld {
     // not modelled: Warn_of_mon (M7); while she hallucinates, a random
     // object (M7, as for the objects she remembers)
     // C: display.c display_monster (`PHYSICALLY_SEEN`)
-    fn disguise_in_sight(&self, mon: ActorId) -> Option<(char, u8)> {
+    fn disguise_in_sight(&self, mon: ActorId) -> Option<((char, u8), Option<Posed>)> {
         let m = &self.arena.actors[mon];
         let see_it = self.canseemon(m) || self.tp_sensemon(m);
-        see_it.then(|| self.disguise_glyph(mon)).flatten()
+        let glyph = see_it.then(|| self.disguise_glyph(mon)).flatten()?;
+        Some((glyph, posed_as(&m.mon)))
+    }
+
+    /// What a mimic posed as at `at`, which the map still shows out of sight, whether it is
+    /// there or has left. In sight C draws what lies there.
+    // C: display.c display_monster, the hero's memory of a mimic
+    pub(crate) fn remembered_pose(&self, at: Coord) -> Option<Posed> {
+        let posed = self.level.posed.get(&at).copied()?;
+        (!self.cansee(at)).then_some(posed)
     }
 
     /// The symbol and colour of what a mimic poses as on the map: a map
@@ -231,7 +260,7 @@ impl SimulationWorld {
             self.observe_object(id);
             if generic && self.remembered_glyph(c) == Some(glyph) {
                 let glyph = self.map_glyph_of(id).0;
-                self.level.memory.insert(c, glyph); // C newsym_force
+                self.level.remember(c, glyph, None); // C newsym_force
             }
         }
     }

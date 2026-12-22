@@ -51,6 +51,10 @@ pub struct MoveLoop {
     /// when she was not, until `unmul`. A save of a flag reads as turn 1.
     #[serde(deserialize_with = "turn_or_flag")]
     pub usleep: u64,
+    /// C's `CQ_CANNED` queue, as far as `dorub` fills it: the object to rub once it is
+    /// wielded (C queues its letter). C clears the queue when it saves the game (save.c:1132).
+    #[serde(skip)]
+    pub canned_rub: Option<nethacked_arena::ItemId>,
     /// `handle_kick` set `kickedloc` during this command (never saved).
     #[serde(skip)]
     pub kicked_now: bool,
@@ -121,6 +125,14 @@ impl SimulationWorld {
         }
         events.extend(self.exerchk());
         self.invault(events); // allmain.c:357
+        if !self.monster_asks() {
+            self.hero_turn_after_invault(events);
+        }
+    }
+
+    /// The rest of `hero_turn`, once the vault's guard has his answer.
+    // C: allmain.c moveloop_core
+    pub(crate) fn hero_turn_after_invault(&mut self, events: &mut Vec<GameEvent>) {
         if self.hero_has_amulet() {
             self.amulet(events); // allmain.c:358
         }

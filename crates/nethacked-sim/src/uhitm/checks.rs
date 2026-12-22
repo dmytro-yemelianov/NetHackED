@@ -6,11 +6,13 @@
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::hides_under;
+use nethacked_dungeon::Posed;
 use nethacked_i18n::{monnam, Locale, Messages};
 use nethacked_types::{Coord, DamageType};
 
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
+use crate::memory::posed_as;
 use crate::monmove::resist::dmgtype;
 use crate::mturn::swap::tame;
 use crate::question::{AttackQuestion, PendingQuestion};
@@ -26,9 +28,11 @@ pub(crate) enum Shown {
     Warning,
     /// The 'I' of a monster she felt (C `GLYPH_INVISIBLE`).
     Invisible,
-    /// An object: one on the floor, `None` for the one a mimic plays.
-    Object(Option<ItemId>),
-    /// A map symbol (C `cmap::S_*`): terrain, a trap, a mimic's furniture.
+    /// An object on the floor.
+    Object(ItemId),
+    /// The furniture or the object a mimic plays, or played where she remembers it.
+    Posed(Posed),
+    /// A map symbol (C `cmap::S_*`): terrain, a trap.
     Cmap(usize),
     /// A square she has never seen.
     Unexplored,
@@ -50,9 +54,8 @@ impl SimulationWorld {
                 return match m.mon.m_ap_type {
                     MApType::Nothing => Shown::Monster(None),
                     _ if sensed => Shown::Monster(None),
-                    MApType::Furniture => Shown::Cmap(m.mon.mappearance as usize),
-                    MApType::Object => Shown::Object(None),
                     MApType::Monster => Shown::Monster(Some(m.mon.mappearance)),
+                    _ => posed_as(&m.mon).map_or(Shown::Monster(None), Shown::Posed),
                 };
             }
             if self.mon_warning(m) {
@@ -65,12 +68,12 @@ impl SimulationWorld {
         let Some(glyph) = self.remembered_glyph(at) else {
             return Shown::Unexplored;
         };
-        if let Some(disguise) = self.remembered_disguise(at, glyph) {
-            return disguise;
+        if let Some(posed) = self.remembered_pose(at) {
+            return Shown::Posed(posed);
         }
         let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == glyph;
         if let Some(id) = self.arena.items_at_floor(at).into_iter().find(is_shown) {
-            return Shown::Object(Some(id));
+            return Shown::Object(id);
         }
         match self.trap_glyph(at) == Some(glyph) {
             true => Shown::Cmap(self.seen_trap_sym(at).unwrap_or_default()),
@@ -91,23 +94,6 @@ impl SimulationWorld {
             true => self.mon_visible(m),
             false => self.sensemon(m),
         }
-    }
-
-    /// What the map shows out of sight where the hero remembers what a mimic
-    /// that is still there posed as. In sight C draws what lies there.
-    // not modelled: what a mimic that has left posed as; the memory keeps a
-    // symbol, not C's glyph (M6)
-    // C: display.c display_monster, the hero's memory of a mimic
-    fn remembered_disguise(&self, at: Coord, glyph: (char, u8)) -> Option<Shown> {
-        let mon = self.m_at(at).filter(|_| !self.cansee(at))?;
-        if self.disguise_glyph(mon)? != glyph {
-            return None;
-        }
-        let m = &self.arena.actors[mon].mon;
-        Some(match m.m_ap_type {
-            MApType::Furniture => Shown::Cmap(m.mappearance as usize),
-            _ => Shown::Object(None),
-        })
     }
 
     /// C `attack_checks(mtmp, wep)`: whether the hero's attack on `mtmp` stops
@@ -266,6 +252,7 @@ impl SimulationWorld {
     pub(crate) fn map_invisible(&mut self, at: Coord) {
         if at != self.hero_coord() {
             self.level.remembered_unseen.insert(at);
+            self.level.posed.remove(&at); // the 'I' takes the place of the glyph
         }
     }
 
@@ -292,6 +279,6 @@ impl SimulationWorld {
             None if self.level.memory.contains_key(&at) => self.terrain_glyph(at),
             None => return,
         };
-        self.level.memory.insert(at, glyph);
+        self.level.remember(at, glyph, None);
     }
 }

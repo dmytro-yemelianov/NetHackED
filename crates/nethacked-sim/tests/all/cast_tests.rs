@@ -13,7 +13,7 @@ use c_attack::call_attack;
 use nethacked_arena::{ActorId, ItemId, MSpeed};
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_sim::mon_types::MAttk;
-use nethacked_sim::oracle::{self, replay_calls, CallDiff, CallOutcome, CallRet, Draw};
+use nethacked_sim::oracle::{self, replay_calls, CallOutcome, CallRet, Draw};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Attack, AttackType, Coord, Locale};
 
@@ -26,14 +26,6 @@ const CAST_TRACES: [&str; 5] = [
     "cast-lich",
     "cast-lich-far",
 ];
-
-/// The call that differs for want of another lane's part: the name of an
-/// aligned priest (C `priestname`, "the priest of Odin", not modelled, M5c).
-fn known(name: &str, d: &CallDiff) -> bool {
-    let text = |k: &str| d.diffs.iter().all(|x| x.text.contains(k));
-    // the priest's name (M5c)
-    name == "cast-priest" && text("priest of Odin")
-}
 
 #[test]
 fn every_castmu_of_the_cast_traces_agrees_with_c() {
@@ -54,7 +46,7 @@ fn every_castmu_of_the_cast_traces_agrees_with_c() {
             CallOutcome::new(CallRet::Int(i64::from(hit.0)), events)
         });
         agreed += r.agreed;
-        let odd: Vec<_> = r.differed.iter().filter(|d| !known(name, d)).collect();
+        let odd: Vec<_> = r.differed.iter().collect();
         assert!(odd.is_empty(), "{name}: {}", r.summary());
         let entered: Vec<_> = r
             .entered

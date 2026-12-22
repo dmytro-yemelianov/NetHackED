@@ -9,16 +9,16 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 857 | 543 |
+| all | 5081 | 1664 | 859 | 546 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 143 | 93 |
+| combat | 251 | 169 | 143 | 94 |
 | hero | 229 | 90 | 30 | 20 |
-| interface | 1616 | 233 | 65 | 36 |
-| items | 1303 | 541 | 316 | 185 |
+| interface | 1616 | 233 | 66 | 37 |
+| items | 1303 | 541 | 317 | 186 |
 | levelgen | 572 | 125 | 30 | 7 |
 | monsters | 462 | 184 | 160 | 133 |
 | world | 648 | 322 | 113 | 69 |
@@ -29,7 +29,7 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|---:|
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
-| apply.c | items | 76 | 43 | 4 | 3 |
+| apply.c | items | 76 | 43 | 5 | 4 |
 | artifact.c | items | 76 | 23 | 2 | 1 |
 | attrib.c | hero | 34 | 13 | 10 | 9 |
 | ball.c | world | 17 | 7 | 1 | 0 |
@@ -57,7 +57,7 @@ Referenced is not the same as ported exactly.
 | dungeon.c | levelgen | 110 | 15 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 20 | 8 |
-| end.c | interface | 29 | 9 | 6 | 5 |
+| end.c | interface | 29 | 9 | 7 | 5 |
 | engrave.c | world | 34 | 14 | 5 | 2 |
 | exper.c | hero | 9 | 4 | 4 | 2 |
 | explode.c | combat | 8 | 5 | 3 | 2 |
@@ -127,7 +127,7 @@ Referenced is not the same as ported exactly.
 | shk.c | items | 137 | 47 | 47 | 28 |
 | shknam.c | items | 17 | 7 | 7 | 4 |
 | sit.c | items | 7 | 7 | 3 | 2 |
-| sounds.c | interface | 28 | 15 | 14 | 5 |
+| sounds.c | interface | 28 | 15 | 14 | 6 |
 | sp_lev.c | levelgen | 142 | 28 | 6 | 2 |
 | spell.c | items | 43 | 20 | 8 | 6 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
@@ -142,7 +142,7 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 16 | 7 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
-| uhitm.c | combat | 102 | 80 | 59 | 36 |
+| uhitm.c | combat | 102 | 80 | 59 | 37 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 11 | 5 |
 | version.c | interface | 18 | 2 | 0 | 0 |

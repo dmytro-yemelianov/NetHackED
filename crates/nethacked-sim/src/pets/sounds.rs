@@ -12,7 +12,6 @@ use nethacked_data::{MonsterSound as Ms, MonsterSpeciesId as M};
 use nethacked_i18n::{AnimalNoise, Messages, HALLU_SOUNDS};
 
 use crate::events::GameEvent;
-use crate::peace::alignment_type;
 use crate::world::{say, SimulationWorld};
 
 /// C `growl_sound(mtmp)` of a species' sound (sounds.c:351): the verb of a
@@ -176,20 +175,22 @@ impl SimulationWorld {
 
     /// C `maybe_gasp(mon)`: the hero attacked a peaceful in the sight of
     /// `mon`, a humanoid; the exclamation it makes, if any.
-    // not modelled: a renegade or co-aligned angel (EMIN, M5c); a priest's
-    // own god (EPRI, M5c), the species' alignment stands for it
     // C: sounds.c maybe_gasp
     pub fn maybe_gasp(&mut self, mon: ActorId) -> Option<String> {
         let ptr = self.mdat(mon)?;
         let mut msound = ptr.msound;
-        let (species, mlet, maligntyp) = (ptr.id, ptr.glyph, ptr.maligntyp);
+        let (species, mlet) = (ptr.id, ptr.glyph);
         // C `urole.guardnum`
         let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
         let guardnum = self.ruleset.monster(quest.guardian_name).and_then(|d| d.id);
-        let coaligned = alignment_type(self.hero_alignment()) == i32::from(maligntyp.signum());
+        let m = &self.arena.actors[mon];
+        let coaligned = self.p_coaligned(m);
+        let renegade = m.mon.emin.as_ref().map(|e| e.renegade);
         // other roles' guardians and cross-aligned priests don't gasp
         if (msound == Ms::Guardian && species != guardnum) || (msound == Ms::Priest && !coaligned) {
             msound = Ms::Silent;
+        } else if msound == Ms::Cuss && renegade.is_some_and(|r| r != coaligned) {
+            msound = Ms::Humanoid; // co-aligned angels do gasp
         }
         let dogasp = match msound {
             Ms::Humanoid | Ms::Arrest | Ms::Soldier | Ms::Guard | Ms::Nurse | Ms::Seduce => true,

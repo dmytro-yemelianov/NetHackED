@@ -213,10 +213,9 @@ fn a_cursed_rise_lands_in_the_region_and_names_the_ceiling() {
         let mut w = world(&t);
         w.depth = 2;
         w.level.set_tile(HERE, tile);
-        w.level.rooms = room
-            .map(|r| Room::new(Rect::new(8, 3, 4, 4), r))
-            .into_iter()
-            .collect();
+        let rooms = room.map(|r| Room::new(Rect::new(8, 3, 4, 4), r));
+        w.level.sq.clear();
+        w.level.set_rooms(rooms.into_iter().collect()); // `ceiling` asks in_rooms
         store_level_above(&mut w);
         let idx = carry(
             &mut w,

@@ -9,6 +9,7 @@ use nethacked_data::props::intrinsic::{FROMOUTSIDE, INTRINSIC};
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_dungeon::room::rtype::TEMPLE;
 use nethacked_i18n::{Messages, PriestThanks as T};
+use serde::{Deserialize, Serialize};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
@@ -19,7 +20,7 @@ use super::query::ALGN_SINNED;
 
 /// What `priest_talk` asks of a hero with gold: C's `suggested` (the
 /// base), `quan` and `bribe`'s question.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PriestAsk {
     pub suggested: i64,
     pub quan: i64,
@@ -61,11 +62,7 @@ impl SimulationWorld {
             return self.priest_alms(priest, coaligned && !strayed, events);
         }
         let ask = self.priest_asks(priest, events);
-        // not modelled: the hero's answer to bribe's getlin, which no question
-        // of the engine holds: a trace's answer, else C's answer to Escape
-        // (the interface, M8)
-        let buf = self.getlin_answer();
-        self.priest_offer(priest, &ask, &buf, events);
+        self.ask_offer(priest, ask); // answer_priest goes on
     }
 
     /// `priest_talk` of a priest who will not talk: one out of his temple,

@@ -8,13 +8,17 @@ mod timers;
 pub(crate) use timers::{SICK_ALL, SICK_NONVOMITABLE};
 
 use nethacked_arena::{ActorId, MApType};
+use nethacked_data::mondata::type_is_pname;
 use nethacked_data::Prop;
+use nethacked_i18n::grammar::the;
 use nethacked_i18n::Messages;
 use nethacked_types::{Attack, DamageType as D};
 
+use crate::end::delayed::{KILLED_BY, KILLED_BY_AN};
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mhitm_ad::MhitmData;
+use crate::monnam::mon_pmname;
 use crate::world::{say, SimulationWorld};
 
 /// C `TELL` (hack.h:45): `resist` says what it does.
@@ -78,8 +82,8 @@ impl SimulationWorld {
         &mut self,
         time: i64,
         msg: Option<&str>,
-        _killedby: i32,
-        _killer: Option<&str>,
+        killedby: i32,
+        killer: Option<&str>,
         events: &mut Vec<GameEvent>,
     ) {
         let old = self.stoned_left();
@@ -90,9 +94,11 @@ impl SimulationWorld {
                 say(events, msg);
             }
         }
-        // not modelled: delayed_killer(STONED, killedby, killer) and
-        // dealloc_killer: the engine keeps no delayed killer (a state field,
-        // F160, M5c), so the end takes C's default "killed by petrification"
+        if self.stoned_left() == 0 {
+            self.dealloc_killer(Prop::Stoned);
+        } else if old == 0 {
+            self.delayed_killer(Prop::Stoned, killedby, killer);
+        }
     }
 
     /// C `make_slimed(time, msg)`: sliming starts or stops.
@@ -105,8 +111,11 @@ impl SimulationWorld {
                 say(events, msg);
             }
         }
-        // not modelled: dealloc_killer (no delayed killer, F160, M5c), and the green
-        // slime the hero looks like late in the countdown (display, M8)
+        if self.slimed_left() == 0 {
+            self.dealloc_killer(Prop::Slimed);
+            // not modelled: the green slime the hero looks like late in the
+            // countdown (display, M8)
+        }
     }
 
     /// C `make_sick(time, cause, talk, kind)`: the hero falls ill, or the
@@ -115,7 +124,7 @@ impl SimulationWorld {
     pub fn make_sick(
         &mut self,
         time: i64,
-        _cause: Option<&str>,
+        cause: Option<&str>,
         talk: bool,
         kind: i32,
         events: &mut Vec<GameEvent>,
@@ -153,8 +162,14 @@ impl SimulationWorld {
         }
         if self.uprop(Prop::Sick).intrinsic != 0 {
             self.exercise(crate::attributes::Attr::Con, false, events);
-            // not modelled: delayed_killer(SICK, kpfx, cause): no delayed
-            // killer (F160, M5c); the end takes C's default
+            // only approximate, says C: when a cure of food poisoning leaves
+            // a fatal illness, the killer that is there stays
+            if time != 0 || old == 0 || self.find_delayed_killer(Prop::Sick).is_none() {
+                // not modelled: KILLED_BY for the cause "#wizintrinsic" (M8)
+                self.delayed_killer(Prop::Sick, KILLED_BY_AN, cause);
+            }
+        } else {
+            self.dealloc_killer(Prop::Sick);
         }
     }
 
@@ -182,10 +197,15 @@ impl SimulationWorld {
         if self.stoned_left() != 0 || self.stone_resistance() {
             return 0;
         }
-        // not modelled: kformat and kname, pmname or the() of a unique: no
-        // delayed killer is kept (F160, M5c)
-        let _ = mon;
-        self.make_stoned(5, None, 0, None, events);
+        let mut kformat = KILLED_BY_AN;
+        let mut kname = mon_pmname(self.mdat(mon), &self.arena.actors[mon]);
+        if let Some(d) = self.mdat(mon).filter(|d| d.is_unique) {
+            if !type_is_pname(d) {
+                kname = the(&kname);
+            }
+            kformat = KILLED_BY;
+        }
+        self.make_stoned(5, None, kformat, Some(&kname), events);
         1
     }
 

@@ -11,6 +11,7 @@ mod pay;
 mod query;
 mod sell;
 mod special;
+mod used_up;
 
 pub(crate) use query::{cstr, has_room, on_level, without_prefix, ANY_SHOP};
 

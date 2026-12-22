@@ -3,7 +3,9 @@
 //! `#chat`; `#chat` to a temple's priest; runs into a shop and a temple.
 
 use nethacked_arena::{ActorId, BillX, ItemId};
+use nethacked_core::Reply;
 use nethacked_dungeon::room::rtype::VAULT;
+use nethacked_i18n::Locale;
 use nethacked_sim::oracle::{self, world_from_trace};
 use nethacked_sim::{ActionAst, GoldUse, RunMode, SimulationWorld, Tile, COST_CONTENTS};
 use nethacked_types::{Coord, Direction};
@@ -92,7 +94,24 @@ struct Answered {
 /// The hero with 100 zorkmids in the vault until its guard asks her name,
 /// which is on the 30th turn there, and her answer `name`.
 fn guard_asks(name: &str) -> Answered {
+    let (mut w, before) = guard_at_the_door(Locale::En);
+    let view = w.pending_question().expect("the guard asks");
+    assert_eq!(view.text, "\"Hello stranger, who are you?\" -");
+    let guard = w.findgd().expect("he came in");
+    let events = w.step_player_action(ActionAst::Answer(Reply::Text(name.into())));
+    Answered {
+        w,
+        guard,
+        before,
+        said: said(&events),
+    }
+}
+
+/// The hero with 100 zorkmids in the vault, the guard's question before her;
+/// the level's tiles before he came.
+pub(crate) fn guard_at_the_door(locale: Locale) -> (SimulationWorld, Vec<Tile>) {
     let (mut w, inside) = generated_vault();
+    w.locale = locale;
     w.teleds(inside, &mut Vec::new());
     w.move_update(false);
     w.player_gold = 100;
@@ -101,25 +120,15 @@ fn guard_asks(name: &str) -> Answered {
         w.step_player_action(ActionAst::Wait);
     }
     let before = tiles(&w);
-    // C's getlin of the guard's question has no question of the engine: the
-    // turn's `invault` is called here to give the answer
-    let mut events = Vec::new();
-    let ask = w.invault_asks(&mut events).expect("the guard asks");
+    let events = w.step_player_action(ActionAst::Wait);
     // the 30th turn, and one more for the guard who came in
     assert_eq!(w.hero_rooms.uinvault, 31);
-    assert_eq!(
-        said(&events),
-        ["Suddenly one of the Vault's guards enters!"]
-    );
-    assert_eq!(ask.prompt, "\"Hello stranger, who are you?\" -");
-    let mut events = Vec::new();
-    w.guard_answer(&ask, name, &mut events);
-    Answered {
-        w,
-        guard: ask.guard,
-        before,
-        said: said(&events),
+    let lines = said(&events);
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    if locale == Locale::En {
+        assert_eq!(lines[0], "Suddenly one of the Vault's guards enters!");
     }
+    (w, before)
 }
 
 /// She drops her gold and walks after the guard until he is gone; what was
@@ -339,8 +348,9 @@ fn chatting_to_a_priest_with_gold_asks_for_a_contribution() {
         ("temple-coaligned", "priest of Odin"),
         ("temple-cross", "priestess of Tyr"),
     ] {
-        let (w, lines) = priest_chat(scene, 3000);
-        // no answer is C's Escape: an offer of 0
+        let (mut w, mut lines) = priest_chat(scene, 3000);
+        // Escape is an offer of 0
+        lines.extend(said(&w.step_player_action(ActionAst::Answer(Reply::Quit))));
         let want = [
             format!("The {who} asks you for a contribution for the temple."),
             "You refuse.".to_string(),

@@ -5,6 +5,7 @@ use nethacked_types::Locale;
 
 use crate::ending::ordin;
 use crate::grammar::{cap_the, otense, the, vtense};
+use crate::hero::ceiling_uk;
 
 use crate::objnam::{
     cxname, doname2, is_plural, mshot_xname, singular, tobjnam, xname, ObjView, Whose,
@@ -343,27 +344,28 @@ impl Messages {
 
     /// C `toss_up` (dothrow.c:1284): "A dagger hits the ceiling, then falls
     /// back on top of your head."; `hits` false: "almost hits".
-    pub fn toss_up_falls(o: &ObjView, hits: bool, locale: Locale) -> String {
+    pub fn toss_up_falls(o: &ObjView, hits: bool, ceiling: &str, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 let action = if hits { "hits" } else { "almost hits" };
                 format!(
-                    "{} {action} the ceiling, then falls back on top of your head.",
+                    "{} {action} the {ceiling}, then falls back on top of your head.",
                     doname2(o, locale)
                 )
             }
             Locale::Uk => format!(
-                "{} б'ється об стелю й падає вам на голову.",
-                doname2(o, locale)
+                "{} б'ється об {} й падає вам на голову.",
+                doname2(o, locale),
+                ceiling_uk(ceiling)
             ),
         }
     }
 
     /// C `toss_up` (dothrow.c:1269): "A potion of water hits the ceiling."
-    pub fn toss_up_breaks(o: &ObjView, locale: Locale) -> String {
+    pub fn toss_up_breaks(o: &ObjView, ceiling: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("{} hits the ceiling.", doname2(o, locale)),
-            Locale::Uk => format!("{} б'ється об стелю.", doname2(o, locale)),
+            Locale::En => format!("{} hits the {ceiling}.", doname2(o, locale)),
+            Locale::Uk => format!("{} б'ється об {}.", doname2(o, locale), ceiling_uk(ceiling)),
         }
     }
 

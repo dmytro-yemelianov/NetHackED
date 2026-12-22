@@ -75,11 +75,8 @@ pub(super) fn apply_room_lists(w: &mut SimulationWorld, f: &Fields) {
         w.ending.delayed_killers = list
             .iter()
             .map(|e| {
-                let format = match e.get(1).and_then(Value::as_i64).unwrap_or(0) {
-                    0 => KillerFormat::KilledByAn,
-                    1 => KillerFormat::KilledBy,
-                    _ => KillerFormat::NoKillerPrefix,
-                };
+                let format = e.get(1).and_then(Value::as_i64).unwrap_or(0) as i32;
+                let format = KillerFormat::from_c(format);
                 let name = e.get(2).and_then(Value::as_str).unwrap_or("").to_string();
                 DelayedKiller {
                     id: e.get(0).and_then(Value::as_i64).unwrap_or(0) as i32,

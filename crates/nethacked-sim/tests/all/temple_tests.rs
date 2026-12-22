@@ -104,7 +104,7 @@ pub(crate) fn hero_to(l: &mut Loader, events: &[TraceEvent]) {
 }
 
 /// The temple's priest.
-fn priest(w: &SimulationWorld) -> ActorId {
+pub(crate) fn priest(w: &SimulationWorld) -> ActorId {
     let mut all = w.arena.actors.iter();
     all.find_map(|(id, a)| a.mon.ispriest.then_some(id))
         .expect("a priest")

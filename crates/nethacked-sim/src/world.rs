@@ -413,8 +413,7 @@ impl SimulationWorld {
         sim
     }
 
-    /// The first level (C allmain.c:807 `newgame`: `mklev` with the hero nowhere, then
-    /// `u_on_upstairs`; a monster made on the stairs goes next to her).
+    /// The first level: `mklev` with the hero nowhere, then her on the stairs, their monster beside.
     // C: allmain.c newgame
     fn newgame_level(&mut self, player_id: ActorId) {
         self.arena.actors[player_id].coord = Coord::new_unchecked(0, 0);
@@ -424,10 +423,11 @@ impl SimulationWorld {
         starting::spawn_starting_floor_items(&ruleset, &self.level, &mut self.arena);
         self.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
         self.u_on_upstairs();
-        let _ = self.check_special_room(false, self.hero_coord(), self.hero_coord());
+        let mut events = self.check_special_room(false, self.hero_coord(), self.hero_coord());
         if let Some(mon) = self.mon_at(self.hero_coord()) {
-            self.mnexto(mon, crate::mtravel::RLOC_NOMSG, &mut Vec::new());
+            self.mnexto(mon, crate::mtravel::RLOC_NOMSG, &mut events);
         }
+        self.record_events(&events);
     }
 
     /// Initialize a new deterministic simulation world with a custom character configuration.

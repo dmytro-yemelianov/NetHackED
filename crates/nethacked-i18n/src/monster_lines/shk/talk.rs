@@ -165,6 +165,36 @@ impl Messages {
         }
     }
 
+    /// C `price_quote` (shk.c:5423): the head of the list of more than one.
+    pub fn shk_fine_goods(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Fine goods for sale:",
+            Locale::Uk => "Чудовий товар на продаж:",
+        }
+    }
+
+    /// C `price_quote` (shk.c:5437-5444): a row of that list; `price` is the sum, its
+    /// currency and whether it is for each of a stack.
+    pub fn shk_quote_row(
+        name: &str,
+        contents: bool,
+        price: Option<(i64, &str, bool)>,
+        locale: Locale,
+    ) -> String {
+        let (of, each, free) = match locale {
+            Locale::En => ("the contents of ", " each", "no charge"),
+            Locale::Uk => ("вміст: ", " за штуку", "безкоштовно"),
+        };
+        let of = if contents { of } else { "" };
+        match price {
+            None => format!("{of}{name}, {free}"),
+            Some((cost, cur, many)) => {
+                let each = if many { each } else { "" };
+                format!("{of}{name}, {cost} {cur}{each}")
+            }
+        }
+    }
+
     /// C `price_quote` (shk.c:5452): "%s!" of `upstart(buf)`, "<doname>, no charge".
     pub fn shk_quote_no_charge(name: &str, locale: Locale) -> String {
         let name = crate::capitalize_first(name);

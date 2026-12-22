@@ -137,8 +137,7 @@ impl SimulationWorld {
 
     /// Wield `wep` (`None`: empty the hands), with C's checks and lines.
     /// Returns whether time passes. Not modelled: `retouch_object` (an
-    /// artifact's blast), `arti_speak` and `artifact_light` (M7); an
-    /// unpaid weapon's shopkeeper line (shop names, M5c).
+    /// artifact's blast), `arti_speak` and `artifact_light` (M7).
     // C: wield.c ready_weapon
     fn ready_weapon(&mut self, wep: Option<ItemId>, events: &mut Vec<GameEvent>) -> bool {
         let was_twoweap = self.worn().twoweap();
@@ -194,8 +193,24 @@ impl SimulationWorld {
                 say(events, Messages::no_longer_twoweap(can, self.locale));
             }
         }
+        self.keeper_minds_weapon(wep, events);
         // not modelled: disp.botl, the status line is drawn every step
         true
+    }
+
+    /// The end of `ready_weapon` (wield.c:260): the keeper of the shop the
+    /// hero stands in minds his unpaid `wep`.
+    // C: wield.c ready_weapon
+    fn keeper_minds_weapon(&mut self, wep: ItemId, events: &mut Vec<GameEvent>) {
+        if !self.is_unpaid(wep) {
+            return;
+        }
+        let Some(shkp) = self.shop_keeper(self.inside_shop(self.hero_coord())) else {
+            return;
+        };
+        let (who, name) = (self.shkname(shkp), self.obj_name_observe(wep));
+        let line = Messages::be_careful_with_my(&who, name.obj(), self.locale);
+        say(events, &line);
     }
 
     /// C `setuwep(obj)`: an artifact light let go stops shining. Not

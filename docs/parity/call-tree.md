@@ -10,24 +10,24 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1120 | 578 | 20,597 | 10 | 422 |
+| done | 1698 | 1124 | 574 | 20,539 | 8 | 417 |
 | M5c | 202 | 201 | 1 | 8 | 0 | 20 |
-| M6 | 738 | 160 | 578 | 23,566 | 61 | 88 |
-| M7 | 990 | 341 | 649 | 29,058 | 244 | 183 |
+| M6 | 738 | 161 | 577 | 23,557 | 61 | 88 |
+| M7 | 990 | 342 | 648 | 28,999 | 243 | 185 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 55 | 1130 | 32,828 | 7 | 42 |
-| **all** | 5075 | 1902 | 3173 | 116,331 | 340 | 781 |
+| **all** | 5075 | 1908 | 3167 | 116,205 | 337 | 778 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 460 ported; 195 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 327 unported functions they reach (13,666 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 460 ported; 193 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 326 unported functions they reach (13,655 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
 | M6 | 110 | 4,013 |
 | M7 | 113 | 5,680 |
 | M8 | 43 | 1,872 |
-| interface | 61 | 2,101 |
+| interface | 60 | 2,090 |
 
 ### A0
 
@@ -201,7 +201,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q1
 
-40 ports, 40 ported, 39 missing calls, 123 unported functions reached.
+40 ports, 40 ported, 39 missing calls, 122 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -248,7 +248,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | cmd.c `cmdq_add_int` | 1 | `getobj` | 17 | interface |
 | cmd.c `cmdq_add_key` | 1 | `getobj` | 17 | interface |
 | cmd.c `cmdq_clear` | 1 | `getobj` | 12 | M7 |
-| cmd.c `cmdq_pop` | 1 | `getobj` | 11 | interface |
 | cmd.c `get_count` | 1 | `adjust_split` | 81 | interface |
 | cmd.c `readchar` | 1 | `getobj` | 9 | interface |
 | dig.c `buried_ball_to_punishment` | 1 | `goto_level` | 21 | M6 |
@@ -353,14 +352,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q2
 
-35 ports, 35 ported, 55 missing calls, 97 unported functions reached.
+35 ports, 35 ported, 53 missing calls, 96 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | attrib.c `poisoned` | *`adjuhploss`*, *`minuhpmax`*, *`setuhpmax`*, *`name_to_mon`* |
 | attrib.c `uchangealign` | *`on_level`* |
 | cmd.c `rhack` | *`set_occupation`* |
-| dokick.c `ghitm` | *`money_cnt`*, *`hidden_gold`* |
 | dothrow.c `dofire` | *`is_art`*, *`acurr`* |
 | dothrow.c `thitmonst` | *`is_quest_artifact`* |
 | dothrow.c `throw_gold` | *`on_level`*, *`dmgtype_fromattack`* |
@@ -407,7 +405,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | cmd.c `cmdq_add_key` | 1 | `dofire` | 17 | interface |
 | cmd.c `cmdq_clear` | 1 | `rhack` | 12 | M7 |
 | cmd.c `cmdq_peek` | 1 | `rhack` | 4 | interface |
-| cmd.c `cmdq_pop` | 1 | `rhack` | 11 | interface |
 | cmd.c `cmdq_shift` | 1 | `rhack` | 16 | interface |
 | cmd.c `do_repeat` | 1 | `rhack` (callback) | 23 | interface |
 | cmd.c `do_reqmenu` | 1 | `rhack` (callback) | 12 | interface |
@@ -776,6 +773,7 @@ Silent calls are in italics.
 | allmain.c `moveloop_preamble` | *`change_luck`*, *`initrack`* |
 | allmain.c `regen_hp` | *`is_pool`*, *`on_level`* |
 | apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `flip_coin`, `unbless`, `use_camera`, `use_unicorn_horn` |
+| apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup`, `wake_nearby` |
 | apply.c `use_candelabrum` | *`On_stairs`*, `begin_burn`, `end_burn` |
@@ -842,7 +840,7 @@ Silent calls are in italics.
 | do_name.c `new_oname` | *`free_oname`*, *`newoextra`* |
 | do_name.c `oname` | *`new_oname`* |
 | do_wear.c `Amulet_off` | *`is_pool_or_lava`*, *`on_level`*, `spoteffects` |
-| do_wear.c `Amulet_on` | *`poly_gender`*, `make_slimed`, `useup` |
+| do_wear.c `Amulet_on` | *`poly_gender`*, `useup` |
 | do_wear.c `Armor_off` | *`artifact_light`*, `Tobjnam`, `end_burn` |
 | do_wear.c `Armor_on` | *`artifact_light`*, `Yname2` |
 | do_wear.c `Helmet_on` | `curse` |
@@ -868,7 +866,6 @@ Silent calls are in italics.
 | dogmove.c `score_targ` | *`on_level`* |
 | dokick.c `down_gate` | *`on_level`*, *`t_at`* |
 | dokick.c `drop_to` | *`on_level`* |
-| dokick.c `ghitm` | *`hidden_gold`*, *`money_cnt`* |
 | dothrow.c `dofire` | *`acurr`*, *`is_art`* |
 | dothrow.c `hitfloor` | *`t_at`* |
 | dothrow.c `hurtle_step` | *`is_lava`*, *`is_pool`*, *`on_level`*, *`sobj_at`* |
@@ -892,7 +889,6 @@ Silent calls are in italics.
 | eat.c `doeat` | *`consume_oeaten`*, *`obj_nutrition`*, *`set_bknown`*, *`welded`*, `do_reset_eat`, `dropy`, `freeinv`, `make_stunned`, `remove_worn_item`, `splitobj`, `stackobj`, `trycall` |
 | eat.c `done_eating` | `useupf` |
 | eat.c `eat_brains` | *`Mgender`* |
-| eat.c `fix_petrification` | `make_stoned` |
 | eat.c `fprefx` | *`iter_mons`*, *`more_experienced`*, `explode`, `newexplevel`, `singular`, `useup`, `useupf`, `xname` (callback) |
 | eat.c `givit` | *`incr_itimeout`*, `should_givit` |
 | eat.c `lesshungry` | `eatfood` (callback), `reset_eat` |
@@ -901,6 +897,7 @@ Silent calls are in italics.
 | eat.c `start_eating` | *`set_occupation`* |
 | eat.c `tin_details` | `tin_variety` |
 | eat.c `touchfood` | *`obj_nutrition`* |
+| end.c `delayed_killer` | *`find_delayed_killer`* |
 | end.c `done` | *`formatkiller`* |
 | end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
 | end.c `really_done` | *`adj_lev`*, *`carrying`*, *`formatkiller`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`*, *`topten`* |
@@ -935,6 +932,7 @@ Silent calls are in italics.
 | invent.c `addinv_core1` | *`is_quest_artifact`* |
 | invent.c `count_contents` | *`get_obj_location`* |
 | invent.c `dfeature_at` | *`is_ice`*, *`is_lava`*, *`stairway_at`* |
+| invent.c `display_inventory` | *`cmdq_pop`* |
 | invent.c `display_pickinv` | *`count_unidentified`*, *`inv_cnt`*, *`not_fully_identified`* |
 | invent.c `doorganize` | *`check_invent_gold`* |
 | invent.c `freeinv` | *`extract_nobj`* |
@@ -1018,7 +1016,6 @@ Silent calls are in italics.
 | mon.c `mpickgold` | *`g_at`* |
 | mon.c `newcham` | *`on_level`*, *`place_monster`* |
 | mon.c `pacify_guards` | *`iter_mons`* |
-| mon.c `peacefuls_respond` | `angry_guards` |
 | mon.c `pick_animal` | *`on_level`* |
 | mon.c `pickvampshape` | *`on_level`* |
 | mon.c `rescham` | *`iter_mons`* |
@@ -1094,6 +1091,8 @@ Silent calls are in italics.
 | potion.c `make_blinded` | *`set_itimeout`* |
 | potion.c `make_confused` | *`set_itimeout`* |
 | potion.c `make_hallucinated` | *`set_itimeout`* |
+| potion.c `make_slimed` | *`find_delayed_killer`* |
+| potion.c `make_stoned` | *`find_delayed_killer`* |
 | potion.c `make_stunned` | *`set_itimeout`* |
 | potion.c `peffect_acid` | `exercise`, `losehp` |
 | potion.c `peffect_gain_level` | *`depth`*, *`get_level`*, *`ledger_no`*, *`on_level`* |
@@ -1111,7 +1110,7 @@ Silent calls are in italics.
 | priest.c `newepri` | *`newmextra`* |
 | priest.c `priestname` | *`on_level`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `polyself`, `rehumanize` |
-| read.c `do_genocide` | *`adjalign`*, *`monster_census`*, *`name_to_mon`*, `done`, `polyself`, `rehumanize`, `rndmonst` |
+| read.c `do_genocide` | *`adjalign`*, *`delayed_killer`*, *`monster_census`*, *`name_to_mon`*, `done`, `polyself`, `rehumanize`, `rndmonst` |
 | read.c `doread` | *`bcsign`*, *`is_art`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
 | read.c `recharge` | `Ring_gone`, `Ring_off`, `Ring_on`, `alter_cost`, `bless`, `curse`, `end_burn`, `setworn`, `uncurse`, `useup` |
 | read.c `seffect_charging` | `recharge`, `useup` |
@@ -1143,7 +1142,6 @@ Silent calls are in italics.
 | sounds.c `domonnoise` | *`genus`*, *`t_at`* |
 | sounds.c `dosounds` | *`on_level`* |
 | sounds.c `growl` | *`nomul`* |
-| sounds.c `maybe_gasp` | *`p_coaligned`* |
 | sounds.c `whimper` | *`nomul`* |
 | sounds.c `yelp` | *`nomul`* |
 | sp_lev.c `create_monster` | *`block_point`*, *`christen_monst`*, *`does_block`*, *`inside_room`*, *`name_to_mon`*, *`place_monster`*, *`set_mon_data`*, *`validvamp`*, `discard_minvent`, `mdrop_special_objs`, `mgender_from_permonst`, `mkclass`, `newcham`, `select_newcham_form`, `set_mimic_sym` |
@@ -1170,7 +1168,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`artifact_light`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`is_fainted`*, *`name_to_mon`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |
@@ -1218,12 +1216,9 @@ Silent calls are in italics.
 | wield.c `chwepon` | *`is_art`*, *`restrict_name`* |
 | wield.c `doquiver_core` | *`inv_cnt`*, *`reset_remarm`*, *`splittable`*, `Shk_Your` |
 | wield.c `dowield` | *`inv_cnt`*, *`reset_remarm`*, *`splittable`* |
-| wield.c `ready_weapon` | *`inside_shop`*, *`shop_keeper`*, `shkname` |
 | wield.c `setuwep` | *`is_art`* |
 | wizard.c `intervene` | *`on_level`* |
 | wizard.c `pick_nasty` | *`big_to_little`*, *`on_level`* |
-| wizard.c `strategy` | *`inhishop`*, *`inhistemple`* |
-| wizard.c `target_on` | *`inhistemple`* |
 | worn.c `m_dowear_type` | *`is_art`* |
 | worn.c `mon_break_armor` | *`Mgender`* |
 | worn.c `setnotworn` | *`is_art`* |

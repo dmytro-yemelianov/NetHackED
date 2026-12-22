@@ -5,7 +5,7 @@
 //! `ndemon`).
 //!
 //! not modelled: the guardian angel of the Astral Plane, lose_guardian_angel
-//! and gain_guardian_angel (minion.c:468, 498; M5c)
+//! and gain_guardian_angel (minion.c:468, 498; M6)
 
 use nethacked_arena::ActorRecord;
 use nethacked_core::peace::A_NONE;

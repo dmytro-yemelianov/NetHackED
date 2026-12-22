@@ -17,6 +17,7 @@ use crate::progress::HeroProgress;
 use crate::world::{KillerFormat, LoseHpOutcome, SimulationWorld};
 use crate::GameEvent;
 
+pub(crate) mod delayed;
 mod savelife;
 
 /// C `pickup.c` killer of a bag of holding's explosion.
@@ -147,7 +148,6 @@ pub struct EndState {
     #[serde(default)]
     pub died: BTreeMap<MonsterSpeciesId, u8>,
     /// C `svk.killer.next`: the chain of delayed killers, in C's order.
-    /// Nothing reads it yet (M5c Q4).
     #[serde(default)]
     pub delayed_killers: Vec<DelayedKiller>,
     /// C's `o_id` of the hero's coins (`splitobj` numbers the thief's part

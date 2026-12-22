@@ -123,9 +123,8 @@ impl SimulationWorld {
         };
         let data = self.ruleset.monster_for_actor(&mon).cloned();
         let flag = |flag| data.as_ref().is_some_and(|d| d.has_flag(flag));
-        let (shk, priest) = (mon.mon.isshk, mon.mon.ispriest);
-        // not modelled: a vault's guard (M5c)
-        if !flag("greedy") && !shk && !priest && !flag("merc") {
+        let (shk, priest, guard) = (mon.mon.isshk, mon.mon.ispriest, mon.mon.isgd);
+        if !flag("greedy") && !shk && !priest && !guard && !flag("merc") {
             self.wakeup(mtmp, true, events);
             let name = self.obj_name_observe(gold);
             let who = self.mon_nam(&mon);
@@ -143,7 +142,7 @@ impl SimulationWorld {
         self.arena.actors[mtmp].mon.msleeping = false; // indeterminate sleep
         self.finish_meating(mtmp);
         let value = i64::from(self.arena.items[gold].quantity);
-        if self.rn2(4) == 0 {
+        if !guard && self.rn2(4) == 0 {
             self.setmangry(mtmp, true, events); // not always pleasing
         }
         if self.compute_perception().0.contains(&mon.coord) {
@@ -164,6 +163,7 @@ impl SimulationWorld {
         let thanks = match (data, peaceful) {
             (_, true) if priest => GoldThanks::Contribution,
             (_, false) if priest => GoldThanks::Scum,
+            _ if guard => self.guard_takes_gold(peaceful),
             (Some(data), _) if nethacked_data::mondata::is_mercenary(&data) => {
                 self.bribe_soldier(mtmp, &data, value)
             }
@@ -171,6 +171,19 @@ impl SimulationWorld {
         };
         say(events, Messages::gold_thanks(thanks, self.locale));
         true
+    }
+
+    /// What the vault's guard says to gold thrown at him, by what the hero
+    /// still has (dokick.c:352).
+    // C: dokick.c ghitm
+    fn guard_takes_gold(&self, peaceful: bool) -> GoldThanks {
+        if self.money_cnt() != 0 {
+            GoldThanks::DropTheRest
+        } else if self.hidden_gold(true) != 0 {
+            GoldThanks::HiddenGold
+        } else {
+            GoldThanks::MoveAlong { peaceful }
+        }
     }
 
     /// `gold` hits `mon`, who cannot move, too light to do real damage.

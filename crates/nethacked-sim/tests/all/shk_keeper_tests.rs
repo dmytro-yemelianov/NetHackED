@@ -285,8 +285,7 @@ fn the_keeper_keeps_his_post_while_the_hero_on_the_door_carries_a_pick() {
 }
 
 /// C shk.c:5428-5454: one object at no charge, quoted aloud, "<goods>, no charge!", with
-/// no price asked of the bill (`get_cost`); of more than one the keeper shows a window
-/// (the interface's) and says nothing.
+/// no price asked of the bill (`get_cost`); more than one in a list, a row for each.
 // C: shk.c price_quote
 #[test]
 fn the_keeper_quotes_goods_at_no_charge() {
@@ -300,10 +299,23 @@ fn the_keeper_quotes_goods_at_no_charge() {
     let upstart = name[..1].to_uppercase() + &name[1..];
     assert_eq!(said(&events), [format!("\"{upstart}, no charge!\"")]);
     let carrot = w.mksobj_at(K::CARROT, spot, false, false);
-    w.arena.items[carrot].obj.no_charge = true;
     let mut events = Vec::new();
     w.price_quote(carrot, &mut events);
-    assert!(said(&events).is_empty(), "{events:?}");
+    let shk = keeper(&w);
+    let cost = w.get_cost(carrot, shk);
+    let rows = [
+        "Fine goods for sale:".to_string(),
+        format!("{}, {cost} zorkmids", w.doname(carrot)),
+        format!("{name}, no charge"),
+    ];
+    assert!(cost > 1);
+    assert_eq!(said(&events), rows);
+    w.locale = nethacked_i18n::Locale::Uk;
+    let mut events = Vec::new();
+    w.price_quote(carrot, &mut events);
+    let said = said(&events);
+    assert_eq!(said[0], "Чудовий товар на продаж:");
+    assert!(said[2].ends_with(", безкоштовно"), "{said:?}");
 }
 
 /// C shk.c:5390-5400: the goods #chat asks about: the topmost object of a costly spot

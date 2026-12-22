@@ -11,6 +11,8 @@ pub(crate) mod typ;
 mod walk;
 mod wall;
 
+pub use arrive::GuardAsk;
+
 use nethacked_arena::{ActorId, Egd};
 use nethacked_i18n::monnam::noit_monnam_cap;
 use nethacked_i18n::{GuardSays, Messages};

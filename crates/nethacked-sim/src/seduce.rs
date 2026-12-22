@@ -151,7 +151,7 @@ impl SimulationWorld {
                     .map_or(0, |i| i + 1);
                 self.seduce_undress(mon, &mut seduction, next, events)
             }
-            MonsterStage::Bribe { .. } => 0,
+            MonsterStage::Bribe { .. } | MonsterStage::Guard { .. } => 0,
         }
     }
 

@@ -5,7 +5,9 @@ use nethacked_arena::{ActorId, MApType};
 use nethacked_data::symbols::cmap::S_trapped_chest;
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::{pmname, MonsterSpeciesId};
+use nethacked_dungeon::Posed;
 use nethacked_i18n::monnam::{self, Article, EXACT_NAME};
+use nethacked_i18n::objnam;
 use nethacked_i18n::{Messages, MimicLook};
 
 use super::checks::Shown;
@@ -89,17 +91,30 @@ impl SimulationWorld {
         let m = &self.arena.actors[mtmp];
         let (at, shape) = (m.coord, m.mon.m_ap_type);
         match self.glyph_at(at) {
+            Shown::Posed(Posed::Furniture(sym)) if shape == MApType::Furniture => {
+                Look::Furniture(MAP_SYMS[sym as usize].explain)
+            }
             Shown::Cmap(sym)
                 if shape == MApType::Furniture
                     || (shape == MApType::Object && sym == S_trapped_chest) =>
             {
                 Look::Furniture(MAP_SYMS[sym].explain)
             }
-            Shown::Object(None) => {
+            Shown::Posed(Posed::Object { otyp, .. })
+                if shape == MApType::Object && otyp == m.mon.mappearance =>
+            {
                 let (name, _, plural) = self.mimic_object(mtmp);
                 Look::Object(name, plural)
             }
-            Shown::Object(Some(id)) => {
+            Shown::Posed(Posed::Object { .. }) => match self.remembered_object(at) {
+                // what another mimic left on the map
+                Some(glyph) => {
+                    let view = self.object_from_map(glyph, at).view;
+                    Look::Object(objnam::simpleonames(&view, self.locale), view.quan > 1)
+                }
+                None => Look::Object(self.strange_object(), false),
+            },
+            Shown::Object(id) => {
                 if at.is_adjacent(self.hero_coord()) && self.observes() {
                     self.observe_object(id);
                 }

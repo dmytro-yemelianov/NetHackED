@@ -18,16 +18,6 @@ impl Clone for StubLog {
 }
 
 impl SimulationWorld {
-    /// What the hero typed at a `getlin` the engine cannot ask: the next answer of
-    /// the trace a replay plays, else C's Escape.
-    pub(crate) fn getlin_answer(&mut self) -> String {
-        #[cfg(feature = "oracle")]
-        if let Some(line) = self.replay.answers.pop_front() {
-            return line;
-        }
-        "\u{1b}".into()
-    }
-
     /// The first line of every stub's body. `name` is the C function.
     #[cfg(feature = "oracle")]
     #[inline]
@@ -49,8 +39,8 @@ impl SimulationWorld {
     }
 
     /// Whether one of this level's rooms is a shop, a temple or a vault, where a replay names the stubs
-    /// of [`M5C_STUBS`] it entered (gate 0 of M5c). Elsewhere they are not named, so the suites from
-    /// before M5c keep their attribution. Not all of them are idle there: `dosounds` draws on a level
+    /// of [`M5C_STUBS`] it entered. Elsewhere they are not named, so the suites from
+    /// before the shops keep their attribution. Not all of them are idle there: `dosounds` draws on a level
     /// with a fountain, and `domove`, `mklev`, `somexy`, `lookaround`, the stairway functions and
     /// `u_on_*` act on every level; a difference after one of them there is the replaying card's
     /// (feature `oracle`).
@@ -83,7 +73,7 @@ impl SimulationWorld {
     }
 }
 
-/// The stubs X1 wrote for the cards of M5c: a replay that reaches one is compared up to it and the
+/// The stubs X1 wrote for the shops' cards: a replay that reaches one is compared up to it and the
 /// rest is replayed by the card (F1, F2).
 #[cfg(feature = "oracle")]
 pub const M5C_STUBS: &[&str] = &[];

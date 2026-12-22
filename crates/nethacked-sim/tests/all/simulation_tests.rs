@@ -2785,11 +2785,9 @@ fn test_magic_lamp_rub_djinni_and_wishing() {
     sim.step_player_action(ActionAst::Answer(Reply::Text("nothing".into())));
     assert_eq!(sim.arena.items.get(lamp).unwrap().name, "oil lamp");
 
-    // Rub oil lamp -> just smoke
-    let events_smoke = sim.step_player_action(ActionAst::Rub(idx));
-    assert!(events_smoke
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("smoke"))));
+    // Rub oil lamp -> nothing (C dorub: only the magic lamp smokes)
+    let events = sim.step_player_action(ActionAst::Rub(idx));
+    assert!(says(&events, "Nothing happens."));
 
     // Rub cursed magic lamps -> most of their djinn are hostile
     let mut events = Vec::new();

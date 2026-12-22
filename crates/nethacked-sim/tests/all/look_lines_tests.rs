@@ -110,12 +110,21 @@ fn rubbing_tells_nothing() {
     for (kind, want) in [
         (K::WAN_SLEEP, &["Nothing happens."][..]),
         (K::RUBY, &["Sorry, I don't know how to use that."]),
+        (K::OIL_LAMP, &["Nothing happens."]),
         (K::BRASS_LANTERN, &electric),
     ] {
         let mut w = hero();
         let id = carry(&mut w, kind, Buc::Uncursed);
         let item = index(&w, id);
-        assert_eq!(act(&mut w, ActionAst::Rub(item)), want);
+        let (turn, stone) = (w.scheduler.turn, kind == K::RUBY);
+        let mut said = act(&mut w, ActionAst::Rub(item));
+        if !stone {
+            // C wields what it rubs, a turn of its own, and then rubs
+            assert!(said.remove(0).starts_with("You now wield "));
+            assert_eq!(w.uwep(), Some(id));
+        }
+        assert_eq!(said, want);
+        assert_eq!(w.scheduler.turn, turn + if stone { 0 } else { 2 });
     }
 }
 

@@ -3,15 +3,19 @@
 //! it and the end's settling.
 
 use nethacked_arena::ActorId;
+use nethacked_core::Reply;
 use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::{GuardSays, Messages};
 use nethacked_types::Coord;
 
+use super::arrive::GuardAsk;
 use super::VAULT_GUARD_TIME;
 use crate::events::GameEvent;
 use crate::mtravel::RLOC_NOMSG;
+use crate::question::{MonsterStage, QuestionKind};
 use crate::shk::{cstr, on_level};
+use crate::wish::text::mungspaces;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -108,15 +112,44 @@ impl SimulationWorld {
 
     /// C `invault()`: a turn of the hero in a vault; after
     /// `VAULT_GUARD_TIME` of them its guard comes and asks who she is.
-    // not modelled: the hero's answer to the guard's getlin, which no
-    // question of the engine holds: a trace's answer, else C's answer to
-    // Escape (the interface, M8)
+    /// The turn stops in the question ([`Self::turn_after_invault`] ends it).
     // C: vault.c invault
     pub fn invault(&mut self, events: &mut Vec<GameEvent>) {
         if let Some(ask) = self.invault_asks(events) {
-            let buf = self.getlin_answer();
-            self.guard_answer(&ask, &buf, events);
+            self.guard_asks_name(ask, 5, events); // C's trycount
         }
+    }
+
+    /// The guard's `getlin`, with `tries` left to give a name.
+    // C: vault.c invault
+    fn guard_asks_name(&mut self, ask: GuardAsk, tries: u8, events: &mut Vec<GameEvent>) {
+        let stage = MonsterStage::Guard {
+            ask: ask.clone(),
+            tries,
+        };
+        let prompt = ask.prompt.clone();
+        if let Some(reply) = self.ask_monster(ask.guard, prompt, QuestionKind::Text, stage) {
+            self.guard_named(ask, tries, &reply, events);
+        }
+    }
+
+    /// The name she gives; he asks again for an empty one while `tries` last.
+    // C: vault.c invault
+    pub(crate) fn guard_named(
+        &mut self,
+        ask: GuardAsk,
+        tries: u8,
+        reply: &Reply,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let buf = match reply {
+            Reply::Text(buf) => buf.as_str(),
+            _ => "\u{1b}", // getlin's Escape
+        };
+        if mungspaces(buf.bytes()).is_empty() && tries > 1 {
+            return self.guard_asks_name(ask, tries - 1, events);
+        }
+        self.guard_answer(&ask, buf, events);
     }
 
     /// C `vault_summon_gd()`: a whistle in a vault with no guard calls one

@@ -14,6 +14,7 @@ mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
 mod gear; // what monsters wear and wield
 mod grab; // thieves
 mod hit; // the helpers of the monsters' attacks
+mod left; // the lines the last card of the shops found missing (Q4)
 mod level; // the words a new level is made with (L3)
 mod meal; // what monsters pick up and eat
 mod minion; // demons and minions

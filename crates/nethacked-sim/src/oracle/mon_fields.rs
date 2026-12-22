@@ -57,8 +57,8 @@ const INTS: [(&str, Get, Set); 49] = [
     ),
     (
         "m_ap_type",
-        |a| a.mon.m_ap_type as i64,
-        |a, v| a.mon.m_ap_type = ap_type(v),
+        |a| a.mon.m_ap_type as i64 | (i64::from(a.mon.m_ap_dknown) << 3), // M_AP_F_DKNOWN
+        |a, v| (a.mon.m_ap_type, a.mon.m_ap_dknown) = (ap_type(v), v & 8 != 0),
     ),
     (
         "mintrinsics",

@@ -65,6 +65,7 @@ impl SimulationWorld {
         events.extend(self.act_toward(action, &mut u));
         self.domove_turns(&mut u, &mut events);
         self.run_occupation(&mut events);
+        self.run_canned(&mut events);
         events
     }
 

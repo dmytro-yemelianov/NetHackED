@@ -72,6 +72,22 @@ impl Messages {
         format!("{letter} - {name:<45} {cost:6} {currency}")
     }
 
+    /// The title of `I x` (shk.c:4230).
+    pub fn used_up_title(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Unpaid articles already used up:",
+            Locale::Uk => "Неоплачене, що вже використано:",
+        }
+    }
+
+    /// The debt without a list (shk.c:4260).
+    pub fn usage_fees(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "usage charges and/or other fees",
+            Locale::Uk => "плата за користування та інші збори",
+        }
+    }
+
     /// The sum under the unpaid objects (invent.c:3753), in `currency`.
     pub fn total_cost(cost: u32, currency: &str, locale: Locale) -> String {
         let total = match locale {

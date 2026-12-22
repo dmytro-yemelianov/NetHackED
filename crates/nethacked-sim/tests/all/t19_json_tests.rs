@@ -256,6 +256,7 @@ fn question(q: &PendingQuestion) -> usize {
         PendingQuestion::PayDamage(_) => 7,
         PendingQuestion::Pay(_) => 8,
         PendingQuestion::Sell(_) => 9,
+        PendingQuestion::Priest(_) => 10,
     }
 }
 
@@ -295,9 +296,9 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
     let lines: Vec<&str> = QUESTIONS.lines().collect();
     assert_eq!(
         lines.len(),
-        14,
-        "lift, identify (two), wish (two), call (two), climb, attack, monster (two), \
-         pay for damage, pay, sell"
+        16,
+        "lift, identify (two), wish (two), call (two), climb, attack, monster (three), \
+         pay for damage, pay, sell, priest"
     );
     let mut seen = std::collections::BTreeSet::new();
     for line in lines {
@@ -313,7 +314,7 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
         let back: SimulationWorld = serde_json::from_str(&save).unwrap();
         assert_eq!(back.pending, world.pending);
     }
-    assert_eq!(seen.len(), 10, "a question is missing from the fixture");
+    assert_eq!(seen.len(), 11, "a question is missing from the fixture");
     world.pending = None;
     assert!(serde_json::to_string(&world)
         .unwrap()

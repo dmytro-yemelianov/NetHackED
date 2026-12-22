@@ -17,7 +17,12 @@ type Get = fn(&SimulationWorld) -> i64;
 type Set = fn(&mut SimulationWorld, i64);
 
 /// The numbers of the `hero` line that the engine holds: (name, get, set).
-const NUMS: [(&str, Get, Set); 17] = [
+const NUMS: [(&str, Get, Set); 18] = [
+    (
+        "ublessed",
+        |w| w.divine_protection.into(),
+        |w, v| w.divine_protection = v as u32,
+    ),
     (
         "x",
         |w| w.hero_coord().x as i64,
@@ -185,7 +190,7 @@ const NUMS2: [(&str, Get, Set); 13] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 12] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 11] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
@@ -213,9 +218,6 @@ pub const SKIPPED_HERO_FIELDS: [&str; 12] = [
     // u.mfemale: the sex of a polymorphed hero (not flags.female); Mgender
     // do_name.c:1294, namefloorobj :724 (N1 reads it only when Upolyd, M7)
     "mfemale",
-    // u.ublessed (divine protection from a priest): no place; the engine's protection
-    // is M5c (priests); read by mhitu.c mattacku, find_roll_to_hit
-    "ublessed",
 ];
 
 /// More of them: C's flags that are not the hero's.

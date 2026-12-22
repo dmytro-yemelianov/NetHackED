@@ -314,7 +314,8 @@ fn chatting_to_the_priest_of_a_generated_temple_asks_for_a_contribution() {
     w.teleds(beside, &mut Vec::new());
     assert_eq!(w.arena.actors[priest].coord, at);
     w.player_gold = 3000;
-    let lines = said(&w.step_player_action(ActionAst::Chat(toward)));
+    let mut lines = said(&w.step_player_action(ActionAst::Chat(toward)));
+    lines.extend(said(&w.step_player_action(ActionAst::Answer(Reply::Quit))));
     assert!(
         lines[0].ends_with("asks you for a contribution for the temple."),
         "{lines:?}"

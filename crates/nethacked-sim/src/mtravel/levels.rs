@@ -34,8 +34,7 @@ impl SimulationWorld {
     /// noticed her (`pets_only`: every pet, whatever it does). They leave the
     /// map and wait in the list this gives, C's `gm.mydogs`, the first to
     /// arrive first; those that must stay reachable go to `migrating_mons`.
-    // not modelled: the Wizard who chases the Amulet from anywhere (M5c), a
-    // leash that goes slack (M7)
+    // not modelled: a leash that goes slack (M7)
     // C: dog.c keepdogs
     pub fn keepdogs(&mut self, pets_only: bool, events: &mut Vec<GameEvent>) -> Vec<ActorId> {
         let mut mydogs = Vec::new();

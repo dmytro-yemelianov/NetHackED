@@ -11,12 +11,14 @@ use nethacked_data::Prop;
 use nethacked_i18n::{CastLine, Gait, Locale, Messages};
 use nethacked_types::{Attack, DamageType as D};
 
+use crate::end::delayed::KILLED_BY_AN;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mdeath::{NC_SHOW_MSG, NO_NC_FLAGS, XKILL_NOMSG};
 use crate::mhitm_ad::MhitmData;
 use crate::mon_types::MAttk;
 use crate::monmove::gait::gait;
+use crate::monnam::mon_pmname;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -279,9 +281,11 @@ impl SimulationWorld {
         say(events, Messages::slime_touch(line, self.locale));
         match line {
             1 | 2 => mhm.damage = 0,
-            // not modelled: delayed_killer(SLIMED, KILLED_BY_AN, pmname): no
-            // delayed killer is kept (F160, M5c)
-            3 => self.make_slimed(10, None, events),
+            3 => {
+                self.make_slimed(10, None, events);
+                let kname = mon_pmname(self.mdat(magr), &self.arena.actors[magr]);
+                self.delayed_killer(Prop::Slimed, KILLED_BY_AN, Some(&kname));
+            }
             _ => {}
         }
     }

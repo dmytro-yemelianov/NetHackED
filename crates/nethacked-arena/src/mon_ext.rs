@@ -1,5 +1,5 @@
-//! C's monster extensions of `mextra.h` that M5c adds: the shopkeeper (`struct eshk`, :123), the
-//! temple priest (`struct epri`, :95) and the vault guard (`struct egd`, :77). C allocates each
+//! C's monster extensions of `mextra.h` for shops, temples and vaults: the shopkeeper
+//! (`struct eshk`, :123), the temple priest (`struct epri`, :95) and the vault guard (`struct egd`, :77). C allocates each
 //! with `neweshk`, `newepri` and `newegd` and frees it with `free_eshk`, `free_epri` and
 //! `free_egd`; here the constructor is the allocator and the `Option` of
 //! [`crate::MonState`] being `None` is the freed extension.
@@ -68,7 +68,6 @@ pub struct Eshk {
     pub shknam: String,
     /// C `bill_p == (struct bill_x *) -1000` (shk.c:295, :776, read at :5001):
     /// the shopkeeper is out of his shop and his bill is left behind.
-    /// State only; M5c S1 sets and reads it.
     pub bill_left: bool,
 }
 

@@ -5,13 +5,11 @@ use nethacked_data::{mondata, ItemKindId as K};
 use nethacked_i18n::{objnam, Messages};
 use nethacked_types::{Buc, Coord, ItemClass, Locale, Skill};
 
+use crate::end::delayed::KILLED_BY;
 use crate::events::GameEvent;
 use crate::throw::{closed_door, isok, zap_pos};
 use crate::weapon::is_ammo;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
-
-/// C `KILLED_BY` (hack.h:603).
-const KILLED_BY: i32 = 1;
 
 impl SimulationWorld {
     /// C `m_throw(mon, x, y, dx, dy, range, obj)`: `mon` throws one of

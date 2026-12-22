@@ -6,9 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
 use nethacked_sim::mon_types::MmFlags;
-use nethacked_sim::oracle::{
-    self, replay_calls, CallOutcome, CallRet, Diff, DiffKind, Trace, TraceEvent,
-};
+use nethacked_sim::oracle::{self, replay_calls, CallOutcome, CallRet, Trace, TraceEvent};
 use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, Tile};
 use rand::SeedableRng;
@@ -41,31 +39,12 @@ fn lines_before(t: &Trace) -> Vec<Option<String>> {
     before
 }
 
-/// Whether only C's line names the god of a priest or of an angel (priest.c
-/// `priestname`, M5c), and the gear that C's `mongets` makes proof against
-/// rust for a minion of a priest's god (`mon_aligntyp` of an `epri`, M5c).
-fn of_a_god(diffs: &[Diff]) -> bool {
-    let proofed = |t: &str| t.replace("\"oerodeproof\":1,", "");
-    let same_pack = |text: &str| {
-        let (_, packs) = text.split_once("minvent: C ")?;
-        let (c, rust) = packs.split_once(", Rust ")?;
-        Some(proofed(c) == proofed(rust))
-    };
-    diffs.iter().all(|d| {
-        let (c, rust) = d.text.split_once("Rust").unwrap_or((&d.text, ""));
-        let name = d.kind == DiffKind::Message && c.contains(" of ") && !rust.contains(" of ");
-        name || (d.kind == DiffKind::Mon && same_pack(&d.text) == Some(true))
-    })
-}
-
-/// What the replay of a trace's calls of `makemon` gave: how many agree whole,
-/// and how many up to the name of a god's priest, which another card makes.
+/// What the replay of a trace's calls of `makemon` gave: how many agree whole.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct Replayed {
     calls: usize,
     whole: usize,
-    until: BTreeMap<String, usize>,
-    /// The calls that are neither.
+    /// The others.
     wrong: Vec<String>,
 }
 
@@ -114,14 +93,10 @@ fn replayed(name: &str) -> Replayed {
         .map(|d| (d.call, d))
         .collect();
     for d in all.into_values() {
-        if of_a_god(&d.diffs) {
-            *out.until.entry("priestname".into()).or_default() += 1;
-        } else {
-            out.wrong.push(format!(
-                "{name}: call {}, event {}, after {} draws: {:?}",
-                d.call, d.event, d.draws_agreed, d.diffs
-            ));
-        }
+        out.wrong.push(format!(
+            "{name}: call {}, event {}, after {} draws: {:?}",
+            d.call, d.event, d.draws_agreed, d.diffs
+        ));
     }
     out
 }
@@ -130,7 +105,7 @@ fn replayed(name: &str) -> Replayed {
 #[test]
 fn every_species_is_made_as_c_makes_it() {
     let r = replayed("makemon-all");
-    println!("{} calls, {} whole, until {:?}", r.calls, r.whole, r.until);
+    println!("{} calls, {} whole", r.calls, r.whole);
     assert!(r.calls > 0);
     assert!(
         r.wrong.is_empty(),
@@ -144,7 +119,7 @@ fn every_species_is_made_as_c_makes_it() {
 #[test]
 fn a_random_monster_comes_as_c_makes_it() {
     let r = replayed("makemon-random");
-    println!("{} calls, {} whole, until {:?}", r.calls, r.whole, r.until);
+    println!("{} calls, {} whole", r.calls, r.whole);
     assert!(r.calls > 0);
     assert!(
         r.wrong.is_empty(),
@@ -158,7 +133,7 @@ fn a_random_monster_comes_as_c_makes_it() {
 #[test]
 fn a_mimic_comes_as_c_makes_it() {
     let r = replayed("makemon-mimics");
-    println!("{} calls, {} whole, until {:?}", r.calls, r.whole, r.until);
+    println!("{} calls, {} whole", r.calls, r.whole);
     assert!(r.calls > 0);
     assert!(
         r.wrong.is_empty(),
@@ -172,7 +147,7 @@ fn a_mimic_comes_as_c_makes_it() {
 #[test]
 fn a_pony_comes_as_c_makes_it() {
     let r = replayed("makemon-ponies");
-    println!("{} calls, {} whole, until {:?}", r.calls, r.whole, r.until);
+    println!("{} calls, {} whole", r.calls, r.whole);
     assert!(r.calls > 0);
     assert!(
         r.wrong.is_empty(),

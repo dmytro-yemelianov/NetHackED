@@ -12,7 +12,7 @@
 //! invent.c `identify_pack`), `Wish` (Q2, zap.c `makewish`), `Call` (D2,
 //! do_name.c `docall`), `Climb` (do.c `doup`), `Attack` (V3, uhitm.c
 //! `attack_checks`), `PayDamage` (S2, shk.c `pay_for_damage`), `Pay` (P1, shk.c
-//! `menu_pick_pay_items`) and `Sell` (P2, shk.c `sellobj`). Each card builds its own
+//! `menu_pick_pay_items`) and `Sell` (P2, shk.c `sellobj`), with `Priest` (Q4, minion.c `bribe`). Each card builds its own
 //! variant with the text of its own i18n line and answers it.
 //!
 //! A question may come after the command spent its energy. C asks before the
@@ -34,6 +34,7 @@ mod lift;
 mod monster;
 mod pay;
 mod pay_damage;
+mod priest;
 mod sell;
 mod wish;
 
@@ -47,6 +48,7 @@ pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use pay::PayQuestion;
 pub(crate) use pay::{BillStatus, SortBillItem};
 pub use pay_damage::PayDamageQuestion;
+pub use priest::PriestQuestion;
 pub(crate) use sell::Sale;
 pub use sell::SellQuestion;
 pub use wish::{WishGiver, WishQuestion};
@@ -78,8 +80,8 @@ pub enum PendingQuestion {
     Climb(ClimbQuestion),
     /// uhitm.c `attack_checks` before a peaceful monster.
     Attack(AttackQuestion),
-    /// A monster's question in its move: minion.c `bribe`, mhitu.c
-    /// `doseduce` and `mayberem`.
+    /// A question in the monsters' part of a turn: minion.c `bribe`, mhitu.c
+    /// `doseduce` and `mayberem`, vault.c `invault`.
     Monster(MonsterQuestion),
     /// shk.c `pay_for_damage`.
     PayDamage(PayDamageQuestion),
@@ -87,6 +89,8 @@ pub enum PendingQuestion {
     Pay(PayQuestion),
     /// shk.c `sellobj`.
     Sell(SellQuestion),
+    /// minion.c `bribe` of a priest.
+    Priest(PriestQuestion),
 }
 
 /// How a question is answered.
@@ -129,6 +133,7 @@ impl SimulationWorld {
             PendingQuestion::PayDamage(q) => q.view(),
             PendingQuestion::Pay(q) => q.view(),
             PendingQuestion::Sell(q) => q.view(),
+            PendingQuestion::Priest(q) => q.view(),
         })
     }
 
@@ -164,6 +169,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::Attack(AttackQuestion { spent, .. }))
         | Some(PendingQuestion::PayDamage(PayDamageQuestion { spent, .. }))
         | Some(PendingQuestion::Pay(PayQuestion { spent, .. }))
+        | Some(PendingQuestion::Priest(PriestQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -190,6 +196,7 @@ impl SimulationWorld {
             Some(PendingQuestion::PayDamage(_)) => self.answer_pay_damage(reply),
             Some(PendingQuestion::Pay(_)) => self.answer_pay(reply),
             Some(PendingQuestion::Sell(_)) => self.answer_sell(reply),
+            Some(PendingQuestion::Priest(_)) => self.answer_priest(reply),
         }
     }
 }

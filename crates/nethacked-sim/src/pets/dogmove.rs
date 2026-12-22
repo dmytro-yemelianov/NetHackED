@@ -1,10 +1,11 @@
 //! A pet's turn (P2; C dogmove.c `dog_move`, `finish_meating`).
 //!
 //! Not modelled: the leash and the steed (M7), a guardian angel and what
-//! conflict does to it (M5c), regions (`m_in_out_region`, M6).
+//! conflict does to it (M6), regions (`m_in_out_region`, M6).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;
+use nethacked_dungeon::Posed;
 use nethacked_i18n::{objnam, Messages};
 use nethacked_types::{Buc, Coord};
 
@@ -61,7 +62,7 @@ impl SimulationWorld {
             return MMove::Nothing;
         };
         if self.conflict() && !self.resist_conflict(mon) && !has_edog {
-            // not modelled: lose_guardian_angel (M5c); the angel stays
+            // not modelled: lose_guardian_angel (M6); the angel stays
             return MMove::Nothing;
         }
         let allowflags = self.mon_allowflags(mon);
@@ -336,9 +337,14 @@ impl SimulationWorld {
     // C: dogmove.c dog_move
     fn steps_reluctantly(&mut self, mon: ActorId, at: Coord, events: &mut Vec<GameEvent>) {
         let remembered = self.remembered_glyph(at);
-        let object_glyph = remembered.is_some()
-            && remembered != self.trap_glyph(at)
-            && remembered != Some(self.terrain_glyph(at));
+        let object_glyph = match self.level.posed.get(&at) {
+            Some(posed) => matches!(posed, Posed::Object { .. }),
+            None => {
+                remembered.is_some()
+                    && remembered != self.trap_glyph(at)
+                    && remembered != Some(self.terrain_glyph(at))
+            }
+        };
         let top = self.arena.items_at_floor(at).first().copied();
         let what = top
             .filter(|_| !self.hallucination() && object_glyph)
@@ -366,8 +372,7 @@ impl SimulationWorld {
         };
         m.mon.meating = 0;
         if m.mon.m_ap_type != MApType::Nothing && !mimic {
-            m.mon.m_ap_type = MApType::Nothing;
-            m.mon.mappearance = 0;
+            m.mon.pose(MApType::Nothing, 0);
         }
     }
 }

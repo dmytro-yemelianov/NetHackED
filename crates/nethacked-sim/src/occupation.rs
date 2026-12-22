@@ -247,13 +247,14 @@ impl SimulationWorld {
             }
         }
         self.nomul();
+        self.moveloop.canned_rub = None; // cmdq_clear, also of a helpless hero
     }
 
     /// C `nomul(0)`: a count or a run stops (`end_running`), and the hero wakes; a
     /// helpless hero (C `multi < 0`) is left as she is. The engine's `nomul(-n)` is the
     /// hero's helplessness, set where C calls it.
-    // not modelled: `u.uinvulnerable` (M7); the command queue, `cmdq_clear`: the engine holds no
-    // command queue (M8)
+    // not modelled: `u.uinvulnerable` (M7); `cmdq_clear` of C's queue of repeated commands, which
+    // the engine does not hold (the interface, M8)
     // C: hack.c nomul
     pub(crate) fn nomul(&mut self) {
         if self.hero_helpless() {
@@ -264,6 +265,7 @@ impl SimulationWorld {
         self.moveloop.multi_reason = None;
         self.moveloop.interrupted = true;
         self.end_running(true);
+        self.moveloop.canned_rub = None; // cmdq_clear
     }
 
     /// C `steal`: `stop_donning(otmp)`, then "you're going to notice the

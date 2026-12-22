@@ -190,13 +190,6 @@ impl Loader {
         {
             self.skip("mon", key);
         }
-        self.note_flag_bits(f);
-    }
-
-    fn note_flag_bits(&mut self, f: &Fields) {
-        if int(f, "m_ap_type") & !7 != 0 {
-            self.skip("mon", "m_ap_type (flag bits)");
-        }
     }
 
     fn apply_special(&mut self, aid: ActorId, f: &Fields, full: bool) {
@@ -442,7 +435,6 @@ pub(super) fn compare_mon(got: &Fields, want: &Fields) -> Vec<String> {
         }
         let (g, w) = (got.get(k).unwrap_or(&zero), want.get(k).unwrap_or(&zero));
         let masked = |v: &Value| match k.as_str() {
-            "m_ap_type" => Value::from(v.as_i64().unwrap_or(0) & 7),
             // C's NON_PM (-1) is the same as no value
             "mcorpsenm" => Value::from(v.as_i64().unwrap_or(0).max(0)),
             _ => v.clone(),
