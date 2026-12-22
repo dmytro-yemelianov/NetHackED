@@ -6,9 +6,9 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 978 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 675 unported functions remain, with 572 calls among them.
+- **Graph.** 1664 mechanics functions. 979 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 674 unported functions remain, with 565 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
-- **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C and M6A plans (below): at most 14 functions and 850 C lines (`end - line`). Draws and messages are shown, not capped.
+- **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C and M6A plans (below): at most 14 functions and 845.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6b, `hero` M7). Else unassigned, with the first milestone that calls it.
 - **Order.** Inside a milestone a cluster's callees come first; in a cycle, the cluster with the fewest open callees goes first. *Later* lists the callees that sit in a later milestone or are unassigned: the order of the milestones runs against the calls there.
 
@@ -128,12 +128,13 @@ Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `
 | 2026-12-22-m6 | E1 | 19 | 1041 | 9 | 50 |
 | 2026-12-22-m6 | R1 | 30 | 841 | 7 | 15 |
 | 2026-12-22-m6 | D1 | 22 | 1413 | 23 | 75 |
+| 2026-12-22-m6 | Y2 | 1 | 7 | 0 | 0 |
 | 2026-12-22-m6 | L1 | 18 | 850 | 5 | 50 |
 | 2026-12-22-m6 | T4 | 24 | 1204 | 32 | 71 |
-| 2026-12-22-m6 | F1 | 18 | 920 | 27 | 90 |
+| 2026-12-22-m6 | F1 | 19 | 1004 | 30 | 93 |
 | 2026-12-22-m6 | F2 | 6 | 553 | 31 | 75 |
 | 2026-12-22-m6 | D2 | 33 | 1635 | 19 | 44 |
-| **median** | | **14** | **850** | **11** | **14** |
+| **median** | | **14** | **845.5** | **10.5** | **13.5** |
 
 ## Totals
 
@@ -142,17 +143,17 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 5 | 11 | 565 | 11 | 21 | 0 | 3 | 2 |
-| M6a Dungeon breadth | 7 | 40 | 2219 | 38 | 135 | 1 | 6 | 0 |
+| M6a Dungeon breadth | 7 | 39 | 2146 | 37 | 134 | 1 | 6 | 0 |
 | M6b Dungeon breadth | 11 | 70 | 3179 | 145 | 18 | 1 | 8 | 2 |
 | M6c Dungeon breadth | 3 | 30 | 1574 | 74 | 51 | 1 | 2 | 0 |
 | M7 Content breadth | 35 | 235 | 18032 | 481 | 1019 | 25 | 8 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3289 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
-| unassigned, first called from M6a | 2 | 19 | 987 | 13 | 63 | 0 | 0 | 0 |
+| unassigned, first called from M6a | 2 | 19 | 1005 | 13 | 64 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 7 | 65 | 3312 | 50 | 171 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 34 | 149 | 9099 | 122 | 323 | 0 | 0 | 0 |
-| all | 115 | 675 | 42470 | 946 | 1855 | | | |
+| all | 115 | 674 | 42415 | 945 | 1855 | | | |
 
 ## Calls against the milestone order
 
@@ -162,7 +163,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 |---|---|---:|---:|---:|
 | M5 | unassigned | 2 | 1 | 1 |
 | M6a | M6b | 1 | 1 | 1 |
-| M6a | M7 | 9 | 4 | 4 |
+| M6a | M7 | 7 | 3 | 3 |
 | M6a | M8 | 2 | 1 | 1 |
 | M6a | unassigned | 3 | 2 | 2 |
 | M6b | M6c | 1 | 1 | 1 |
@@ -172,7 +173,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M6c | M8 | 1 | 1 | 1 |
 | M6c | unassigned | 4 | 2 | 1 |
 | M7 | M8 | 9 | 8 | 3 |
-| M7 | unassigned | 48 | 24 | 7 |
+| M7 | unassigned | 47 | 23 | 6 |
 | M8 | unassigned | 3 | 2 | 2 |
 
 ## M5 — Living monsters
@@ -189,15 +190,15 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M6a — Dungeon breadth
 
-7 clusters, 40 functions, 2219 C lines, 38 draws, 135 messages.
+7 clusters, 39 functions, 2146 C lines, 37 draws, 134 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
-| M6a-01 | end.c: container_contents; lock.c: boxlock; pickup.c: able_to_loot, do_loot_cont, doloot_core, reverse_loot, loot_mon, use_container, in_or_out_menu | 848 | 8 | 32 | file | - | M6b-04, M7-12, M7-16, M8-01, U-03 |
+| M6a-01 | end.c: container_contents; lock.c: boxlock; pickup.c: do_loot_cont, doloot_core, reverse_loot, loot_mon, u_handsy, use_container, in_or_out_menu | 830 | 8 | 31 | file | - | M6b-04, M8-01, U-02 |
 | M6a-02 | lock.c: picklock, breakchestlock, forcelock, chest_shatter_msg | 223 | 5 | 16 | file | - | M7-32 |
 | M6a-03 | teleport.c: control_mon_tele | 35 | 0 | 2 | file | - | - |
-| M6a-04 | fountain.c: dowatersnakes, dowaterdemon, dowaternymph, gush, dofindgem, watchman_warn_fountain, dipfountain, wash_hands, dipsink, sink_backs_up; potion.c: dodip | 517 | 9 | 45 | rows | hero: Excalibur by dipping a long sword in a fountain; hero: Dipping into a fountain (Excalibur, water moccasins, nymph, demon wish); hero: Sinks (quaff, kick, ring identification, dip); flow-ui: #dip (M-d); objects-dungeon: Dipping (holy/unholy water, dilution); hero: Fountain drying up / gems | M7-12, M7-31, M7-32, U-02 |
-| M6a-05 | trap.c: untrap_prob, try_disarm, reward_untrap, disarm_holdingtrap, disarm_landmine, disarm_squeaky_board, disarm_shooting_trap, try_lift, help_monster_out, disarm_box, untrap_box, trapname | 449 | 15 | 34 | file | - | M7-12 |
+| M6a-04 | fountain.c: dowatersnakes, dowaterdemon, dowaternymph, gush, dofindgem, watchman_warn_fountain, dipfountain, wash_hands, dipsink, sink_backs_up; potion.c: dodip | 517 | 9 | 45 | rows | hero: Excalibur by dipping a long sword in a fountain; hero: Dipping into a fountain (Excalibur, water moccasins, nymph, demon wish); hero: Sinks (quaff, kick, ring identification, dip); flow-ui: #dip (M-d); objects-dungeon: Dipping (holy/unholy water, dilution); hero: Fountain drying up / gems | M7-12, M7-31, M7-32, U-03 |
+| M6a-05 | trap.c: untrap_prob, try_disarm, reward_untrap, disarm_holdingtrap, disarm_landmine, disarm_squeaky_board, disarm_shooting_trap, try_lift, help_monster_out, disarm_box, untrap_box | 394 | 14 | 34 | file | - | M7-12 |
 | M6a-06 | mklev.c: traptype_roguelvl, mkinvokearea | 115 | 1 | 3 | file | - | - |
 | M6a-07 | dig.c: wiz_debug_cmd_bury | 32 | 0 | 3 | file | - | - |
 
@@ -246,7 +247,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-09 | pray.c: can_pray, maybe_turn_mon_iter, doturn, altar_wrath | 206 | 4 | 10 | rows | hero: Prayer timeout value and decay; hero: Prayer success depends on luck/alignment/anger; flow-ui: #turn (M-t) | - |
 | M7-10 | spell.c: confused_book, book_cursed, learn, rejectcasting, dowizcast, spell_backfire, spellsortmenu, dovspell | 291 | 5 | 13 | rows | flow-ui: + showspells; hero: Learning from spellbooks (study time, difficulty, failure) | M8-01, U-01 |
 | M7-11 | files.c: choose_passage, read_tribute; spell.c: study_book | 383 | 7 | 11 | rows | hero: Learning from spellbooks (study time, difficulty, failure); objects-dungeon: Spellbook reading/learning | U-01 |
-| M7-12 | steed.c: rider_cant_reach, use_saddle, landing_spot, dismount_steed, maybewakesteed, poly_steed | 506 | 7 | 24 | rows | hero: Dismount and landing spot; hero: Saddling | U-03 |
+| M7-12 | steed.c: rider_cant_reach, use_saddle, landing_spot, dismount_steed, maybewakesteed, poly_steed | 506 | 7 | 24 | rows | hero: Dismount and landing spot; hero: Saddling | - |
 | M7-13 | dokick.c: kick_dumb, kick_ouch, kick_door, kick_nondoor; engrave.c: disturb_grave | 392 | 32 | 31 | file | - | U-01 |
 | M7-14 | apply.c: use_mirror, do_break_wand; zap.c: zapwrapup | 424 | 12 | 41 | rows | objects-dungeon: Breaking wands (apply) / item destruction by rays; objects-dungeon: Mirror | U-08 |
 | M7-15 | weapon.c: special_dmgval, dry_a_towel | 91 | 4 | 2 | file | - | - |
@@ -278,26 +279,26 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M8-01 | options.c: optfn_pickup_types; windows.c: choose_classes_menu, add_menu | 237 | 0 | 1 | file | - | - |
-| M8-02 | options.c: handler_autopickup_exception, handler_menu_colors, handler_msgtype, query_msgtype, add_menu_cmd_alias, doset_simple_menu, doset, handle_add_list_remove, dotogglepickup | 715 | 0 | 4 | rows | flow-ui: O options; flow-ui: In-game options menu; flow-ui: @ autopickup toggle | U-11 |
-| M8-03 | cmd.c: cmdname_from_func; insight.c: set_vanq_order; options.c: ask_do_tutorial, optfn_fruit, optfn_sortvanquished, optfn_versinfo, optfn_boolean, handler_menustyle, handler_paranoid_confirmation, handler_versinfo, rejectoption, fruitadd | 847 | 1 | 8 | file | - | - |
+| M8-02 | options.c: handler_autopickup_exception, handler_menu_colors, handler_msgtype, feature_alert_opts, query_msgtype, add_menu_cmd_alias, doset_simple_menu, doset, handle_add_list_remove, dotogglepickup | 742 | 0 | 6 | rows | flow-ui: O options; flow-ui: In-game options menu; flow-ui: @ autopickup toggle | U-11 |
+| M8-03 | cmd.c: cmdname_from_func; insight.c: set_vanq_order; options.c: ask_do_tutorial, optfn_fruit, optfn_sortvanquished, optfn_versinfo, optfn_boolean, handler_menustyle, handler_paranoid_confirmation, handler_versinfo, fruitadd | 839 | 1 | 7 | file | - | - |
 | M8-04 | insight.c: do_gamelog, ustatusline | 99 | 0 | 2 | file | flow-ui: v chronicle | - |
 | M8-05 | rumors.c: getrumor, rumor_check, outrumor, outoracle, doconsult | 349 | 5 | 12 | rows | flow-ui: Oracle consultations; flow-ui: Fortune cookies / rumors | U-01 |
-| M8-06 | options.c: handler_align_misc, handler_autounlock, handler_disclose, handler_menu_objsyms, handler_msg_window, handler_number_pad, handler_perminv_mode, handler_pickup_burden, handler_runmode, handler_sortloot, handler_whatis_coord, handler_whatis_filter, handler_windowborders, feature_alert_opts | 662 | 0 | 6 | file | - | - |
-| M8-07 | bones.c: getbones; restore.c: trickery | 133 | 1 | 7 | rows | objects-dungeon: Bones files | - |
-| M8-08 | mail.c: getmailstatus, md_stop, md_rush, newmail | 233 | 2 | 9 | file | - | - |
+| M8-06 | bones.c: getbones; restore.c: trickery | 133 | 1 | 7 | rows | objects-dungeon: Bones files | - |
+| M8-07 | mail.c: getmailstatus, md_stop, md_rush, newmail | 233 | 2 | 9 | file | - | - |
+| M8-08 | options.c: handler_align_misc, handler_autounlock, handler_disclose, handler_menu_objsyms, handler_msg_window, handler_number_pad, handler_perminv_mode, handler_pickup_burden, handler_runmode, handler_sortloot, handler_whatis_coord, handler_whatis_filter, handler_windowborders, rejectoption | 643 | 0 | 5 | file | - | - |
 | M8-09 | questpgr.c: qt_montype | 14 | 3 | 0 | file | - | - |
 
 ## Unassigned
 
-45 clusters, 237 functions, 13612 C lines, 185 draws, 562 messages.
+45 clusters, 237 functions, 13630 C lines, 185 draws, 563 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
 | # | Functions | Lines | Draws | Msgs | First called from | Callers | Parity rows |
 |---|---|---:|---:|---:|---|---|---|
 | U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M5 | M5-01 | - |
-| U-02 | do.c: polymorph_sink, teleport_sink, dosinkring, better_not_try_to_drop_that, currentlevel_rewrite, familiar_level_msg, wipeoff, dowipe | 353 | 8 | 38 | M6a | M6a-04 | flow-ui: #wipe (M-w) |
-| U-03 | pickup.c: simple_look, query_classes, describe_decor, is_boh_item_gone, mbag_item_gone, u_handsy, traditional_loot, choose_tip_container_menu, dotip, tipcontainer_gettarget; sounds.c: tiphat | 634 | 5 | 25 | M6a | M6a-01 | objects-dungeon: #loot floor containers, #tip, cursed BoH item loss |
+| U-02 | pickup.c: simple_look, query_classes, describe_decor, able_to_loot, is_boh_item_gone, mbag_item_gone, traditional_loot, choose_tip_container_menu, dotip, tipcontainer_gettarget; sounds.c: tiphat | 652 | 5 | 26 | M6a | M6a-01 | objects-dungeon: #loot floor containers, #tip, cursed BoH item loss |
+| U-03 | do.c: polymorph_sink, teleport_sink, dosinkring, better_not_try_to_drop_that, currentlevel_rewrite, familiar_level_msg, wipeoff, dowipe | 353 | 8 | 38 | M6a | M6a-04 | flow-ui: #wipe (M-w) |
 | U-04 | apply.c: use_camera, use_towel, magic_whistled, use_leash, use_leash_core, mleashed_next2u, use_candle, snuff_candle, snuff_lit, catch_lit, light_cocktail, fig_transform, figurine_location_checks, use_figurine | 811 | 7 | 55 | M7 | M7-18, U-08 | - |
 | U-05 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, doprgold, invdisp_nothing, display_cinventory, sync_perminvent | 602 | 0 | 16 | M7 | M7-05 | flow-ui: D droptype; flow-ui: $ showgold |
 | U-06 | potion.c: make_vomiting, self_invis_message, ghost_from_bottle, peffect_hallucination, peffect_water, peffect_booze, peffect_enlightenment, peffect_invisibility, peffect_see_invisible, peffect_sleeping, peffect_sickness, peffect_confusion, peffect_blindness; zap.c: do_enlightenment_effect | 289 | 23 | 34 | M7 | M7-04, M7-28, M7-30, M7-34 | - |

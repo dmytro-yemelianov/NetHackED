@@ -10,18 +10,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1354 | 546 | 19,268 | 50 | 456 |
-| M6a | 328 | 248 | 80 | 4,199 | 49 | 94 |
+| done | 1900 | 1354 | 546 | 19,268 | 44 | 448 |
+| M6a | 328 | 248 | 80 | 4,199 | 12 | 93 |
 | M6b | 338 | 66 | 272 | 8,810 | 32 | 29 |
-| M6c | 72 | 18 | 54 | 2,144 | 12 | 19 |
-| M7 | 990 | 361 | 629 | 28,577 | 249 | 192 |
+| M6c | 72 | 18 | 54 | 2,144 | 9 | 19 |
+| M7 | 990 | 361 | 629 | 28,577 | 247 | 189 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
-| ui | 1185 | 60 | 1125 | 32,611 | 12 | 51 |
-| **all** | 5075 | 2135 | 2940 | 105,729 | 423 | 872 |
+| ui | 1185 | 60 | 1125 | 32,611 | 9 | 51 |
+| **all** | 5075 | 2135 | 2940 | 105,729 | 372 | 860 |
 
 ## The plan's tree (M6a)
 
-311 functions on the cards' **Ports** lines, 206 ported; 146 calls their Rust does not make and no marker excuses (40 observable, the rest silent; silent ones in italics); 127 unported functions they reach (6,783 C lines), 0 of them without an owner.
+313 functions on the cards' **Ports** lines, 207 ported; 105 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 127 unported functions they reach (6,783 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -50,25 +50,23 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### D1
 
-22 ports, 22 ported, 31 missing calls, 38 unported functions reached.
+22 ports, 22 ported, 21 missing calls, 38 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| dig.c `adj_pit_checks` | *`isok`*, *`On_ladder`*, *`On_stairs`* |
-| dig.c `dig` | `mon_nam`, `obj_extract_self`, *`sobj_at`* |
+| dig.c `adj_pit_checks` | *`isok`*, *`On_stairs`* |
+| dig.c `dig` | *`sobj_at`* |
 | dig.c `dig_check` | *`is_pool_or_lava`*, *`on_level`*, *`altarmask_at`*, *`stairway_at`* |
 | dig.c `dig_typ` | *`isok`* |
 | dig.c `dig_up_grave` | *`isok`* |
-| dig.c `digactualhole` | `feeltrap`, `trapname`, *`ledger_no`*, *`on_level`* |
+| dig.c `digactualhole` | *`ledger_no`*, *`on_level`* |
 | dig.c `dighole` | *`isok`*, *`find_drawbridge`*, *`is_pool_or_lava`*, *`sobj_at`* |
 | dig.c `furniture_handled` | *`find_drawbridge`* |
-| dig.c `holetime` | `dig` (callback) |
-| dig.c `is_digging` | `dig` (callback) |
-| dig.c `liquid_flow` | `trapname`, *`is_pool_or_lava`* |
+| dig.c `liquid_flow` | *`is_pool_or_lava`* |
 | dig.c `pick_can_reach` | *`t_at`* |
 | dig.c `pit_flow` | *`t_at`* |
-| dig.c `use_pick_axe` | `doapply` (callback), *`dxdy_moveok`* |
-| dig.c `use_pick_axe2` | `dig` (callback), *`is_pool_or_lava`* |
+| dig.c `use_pick_axe` | *`dxdy_moveok`* |
+| dig.c `use_pick_axe2` | *`is_pool_or_lava`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -143,7 +141,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-19 ports, 19 ported, 18 missing calls, 34 unported functions reached.
+19 ports, 19 ported, 13 missing calls, 34 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -151,15 +149,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | do.c `hellish_smoke_mesg` | *`olfaction`* |
 | do.c `temperature_change_msg` | *`In_hell`* |
 | teleport.c `domagicportal` | *`on_level`* |
-| teleport.c `dotele` | `exercise`, *`t_at`* |
+| teleport.c `dotele` | *`t_at`* |
 | teleport.c `level_tele` | *`on_level`* |
 | teleport.c `mlevel_tele_trap` | *`ledger_no`*, *`on_level`* |
-| teleport.c `mtele_trap` | `rloc_to_core`, *`isok`* |
-| teleport.c `rloco` | `obj_extract_self` |
+| teleport.c `mtele_trap` | *`isok`* |
 | teleport.c `tele_jump_ok` | *`isok`* |
 | teleport.c `tele_to_rnd_pet` | *`isok`* |
 | teleport.c `tele_trap` | *`isok`* |
-| teleport.c `teleport_pet` | `Monnam`, `yelp` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -200,7 +196,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### F1
 
-18 ports, 1 ported, 0 missing calls, 37 unported functions reached.
+19 ports, 1 ported, 0 missing calls, 37 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -264,7 +260,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### H0
 
-55 ports, 49 ported, 19 missing calls, 33 unported functions reached.
+55 ports, 49 ported, 18 missing calls, 33 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -281,7 +277,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | trap.c `clear_conjoined_pits` | *`t_at`* |
 | trap.c `conjoined_pits` | *`isok`* |
 | trap.c `dng_bottom` | *`In_hell`* |
-| trap.c `maketrap` | `obj_ice_effects`, *`isok`*, *`is_pool_or_lava`*, *`spot_stop_timers`* |
+| trap.c `maketrap` | *`isok`*, *`is_pool_or_lava`*, *`spot_stop_timers`* |
 | trap.c `rescued_from_terrain` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -381,11 +377,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### M1
 
-13 ports, 13 ported, 13 missing calls, 12 unported functions reached.
+13 ports, 13 ported, 12 missing calls, 12 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| display.c `feel_location` | `show_region`, *`isok`*, *`is_pool_or_lava`*, *`In_hell`*, *`on_level`*, *`sobj_at`*, *`visible_region_at`*, *`t_at`* |
+| display.c `feel_location` | *`isok`*, *`is_pool_or_lava`*, *`In_hell`*, *`on_level`*, *`sobj_at`*, *`visible_region_at`*, *`t_at`* |
 | mklev.c `mineralize` | *`on_level`* |
 | mklev.c `mktrap` | *`is_pool_or_lava`*, *`on_level`* |
 | mklev.c `water_has_kelp` | *`on_level`* |
@@ -424,11 +420,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-30 ports, 30 ported, 9 missing calls, 2 unported functions reached.
+30 ports, 30 ported, 8 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| region.c `add_mon_to_reg` | `m_monnam` |
 | region.c `add_region` | *`isok`* |
 | region.c `clear_regions` | *`free_region`* |
 | region.c `expire_gas_cloud` | *`does_block`*, *`unblock_point`* |
@@ -443,19 +438,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T1
 
-17 ports, 17 ported, 10 missing calls, 8 unported functions reached.
+17 ports, 17 ported, 5 missing calls, 8 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | trap.c `domagictrap` | *`on_level`* |
 | trap.c `dotrap` | *`isok`*, *`t_at`* |
 | trap.c `mintrap` | *`isok`* |
-| trap.c `trapeffect_arrow_trap` | `obfree` |
-| trap.c `trapeffect_bear_trap` | `feeltrap` |
-| trap.c `trapeffect_dart_trap` | `obfree` |
 | trap.c `trapeffect_fire_trap` | *`t_at`* |
-| trap.c `trapeffect_poly_trap` | `prinv` |
-| trap.c `trapeffect_rocktrap` | `feeltrap` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -470,23 +460,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T2
 
-18 ports, 18 ported, 22 missing calls, 21 unported functions reached.
+18 ports, 18 ported, 12 missing calls, 21 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | hack.c `avoid_trap_andor_region` | *`t_at`* |
 | hack.c `domove_fight_web` | *`t_at`* |
 | trap.c `blow_up_landmine` | *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`* |
-| trap.c `climb_pit` | `trapname`, *`sobj_at`*, *`m_easy_escape_pit`* |
-| trap.c `fall_through` | `feeltrap`, *`depth`*, *`on_level`* |
-| trap.c `fill_pit` | `obj_extract_self`, *`sobj_at`* |
-| trap.c `trapeffect_hole` | `trapname` |
-| trap.c `trapeffect_landmine` | `feeltrap`, *`sobj_at`* |
-| trap.c `trapeffect_magic_portal` | `feeltrap` |
-| trap.c `trapeffect_pit` | `feeltrap`, *`on_level`* |
-| trap.c `trapeffect_rolling_boulder_trap` | `feeltrap` |
-| trap.c `trapeffect_vibrating_square` | `feeltrap` |
-| trap.c `trapeffect_web` | `feeltrap` |
+| trap.c `climb_pit` | *`sobj_at`*, *`m_easy_escape_pit`* |
+| trap.c `fall_through` | *`depth`*, *`on_level`* |
+| trap.c `fill_pit` | *`sobj_at`* |
+| trap.c `trapeffect_landmine` | *`sobj_at`* |
+| trap.c `trapeffect_pit` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -514,15 +499,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T3
 
-13 ports, 13 ported, 6 missing calls, 18 unported functions reached.
+13 ports, 13 ported, 2 missing calls, 18 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | trap.c `activate_statue_trap` | *`nxtobj`*, *`sobj_at`* |
-| trap.c `animate_statue` | `obj_extract_self` |
-| trap.c `find_random_launch_coord` | `linedup` |
-| trap.c `keep_saddle_with_steedcorpse` | `obj_extract_self` |
-| trap.c `mk_trap_statue` | `obj_extract_self` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -569,20 +550,19 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### W1
 
-25 ports, 24 ported, 18 missing calls, 37 unported functions reached.
+25 ports, 24 ported, 14 missing calls, 37 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | do.c `boulder_hits_pool` | *`is_pool_or_lava`*, *`on_level`*, *`t_at`* |
 | do.c `flooreffects` | *`t_at`* |
-| hack.c `pooleffects` | `check_special_room`, *`is_pool_or_lava`*, *`has_ceiling`*, *`on_level`* |
+| hack.c `pooleffects` | *`is_pool_or_lava`*, *`has_ceiling`*, *`on_level`* |
 | hack.c `slippery_ice_fumbling` | *`Resists_Elem`* |
 | hack.c `u_simple_floortyp` | *`is_waterwall`* |
-| trap.c `drown` | `vision_recalc`, *`on_level`* |
-| trap.c `fire_damage` | `obj_extract_self` |
+| trap.c `drown` | *`on_level`* |
 | trap.c `lava_effects` | *`on_level`* |
 | trap.c `water_damage` | *`isok`* |
-| zap.c `melt_ice` | `obj_extract_self`, *`sobj_at`*, *`t_at`* |
+| zap.c `melt_ice` | *`sobj_at`*, *`t_at`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -636,6 +616,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
+### Y2
+
+1 ports, 1 ported, 0 missing calls, 0 unported functions reached.
+
+### Y3
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
 ### Z1
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
@@ -677,7 +665,7 @@ Silent calls are in italics.
 | cmd.c `movecmd` | `dodown` (table), `doup` (table) |
 | cmd.c `rhack` | *`set_occupation`* |
 | cmd.c `set_occupation` | *`timed_occupation` (callback)* |
-| dbridge.c `destroy_drawbridge` | *`does_block`*, *`is_pool`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`unblock_point`*, `flooreffects`, `minliquid`, `mksobj_at`, `obj_extract_self`, `spoteffects`, `vision_recalc`, `wake_nearto` |
+| dbridge.c `destroy_drawbridge` | *`does_block`*, *`is_pool`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`unblock_point`*, `minliquid`, `mksobj_at`, `spoteffects`, `vision_recalc`, `wake_nearto` |
 | dbridge.c `is_drawbridge_wall` | *`isok`* |
 | dbridge.c `is_ice` | *`isok`* |
 | dbridge.c `is_lava` | *`isok`* |
@@ -690,29 +678,27 @@ Silent calls are in italics.
 | detect.c `dosearch0` | *`isok`*, *`t_at`* |
 | detect.c `find_trap` | *`In_hell`*, *`on_level`* |
 | detect.c `warnreveal` | *`isok`* |
-| dig.c `adj_pit_checks` | *`On_ladder`*, *`On_stairs`*, *`isok`* |
-| dig.c `dig` | *`sobj_at`*, `mon_nam`, `obj_extract_self` |
+| dig.c `adj_pit_checks` | *`On_stairs`*, *`isok`* |
+| dig.c `dig` | *`sobj_at`* |
 | dig.c `dig_check` | *`altarmask_at`*, *`is_pool_or_lava`*, *`on_level`*, *`stairway_at`* |
 | dig.c `dig_typ` | *`isok`* |
 | dig.c `dig_up_grave` | *`isok`* |
-| dig.c `digactualhole` | *`ledger_no`*, *`on_level`*, `feeltrap`, `trapname` |
+| dig.c `digactualhole` | *`ledger_no`*, *`on_level`* |
 | dig.c `dighole` | *`find_drawbridge`*, *`is_pool_or_lava`*, *`isok`*, *`sobj_at`* |
 | dig.c `furniture_handled` | *`find_drawbridge`* |
-| dig.c `holetime` | `dig` (callback) |
-| dig.c `is_digging` | `dig` (callback) |
-| dig.c `liquid_flow` | *`is_pool_or_lava`*, `trapname` |
+| dig.c `liquid_flow` | *`is_pool_or_lava`* |
 | dig.c `mdig_tunnel` | *`closed_door`* |
 | dig.c `pick_can_reach` | *`t_at`* |
 | dig.c `pit_flow` | *`t_at`* |
 | dig.c `rot_corpse` | `hideunder`, `remove_worn_item`, `setmnotwielded`, `stop_occupation` |
-| dig.c `use_pick_axe` | *`dxdy_moveok`*, `doapply` (callback) |
-| dig.c `use_pick_axe2` | *`is_pool_or_lava`*, `dig` (callback) |
+| dig.c `use_pick_axe` | *`dxdy_moveok`* |
+| dig.c `use_pick_axe2` | *`is_pool_or_lava`* |
 | display.c `back_to_glyph` | *`In_hell`*, *`on_level`*, *`stairway_at`* |
 | display.c `display_monster` | *`In_hell`*, *`is_pool`*, *`on_level`* |
-| display.c `feel_location` | *`In_hell`*, *`is_pool_or_lava`*, *`isok`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`visible_region_at`*, `show_region` |
+| display.c `feel_location` | *`In_hell`*, *`is_pool_or_lava`*, *`isok`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`visible_region_at`* |
 | display.c `glyph_at` | *`In_hell`*, *`on_level`* |
 | display.c `is_safemon` | *`is_pool`*, *`worm_known`* |
-| display.c `map_location` | *`t_at`*, *`visible_region_at`*, `show_region` |
+| display.c `map_location` | *`t_at`*, *`visible_region_at`* |
 | display.c `map_object` | `observe_object` |
 | display.c `map_trap` | *`In_hell`*, *`on_level`* |
 | display.c `mon_overrides_region` | *`is_pool`* |
@@ -725,12 +711,12 @@ Silent calls are in italics.
 | do.c `boulder_hits_pool` | *`is_pool_or_lava`*, *`on_level`*, *`t_at`* |
 | do.c `canletgo` | *`set_bknown`* |
 | do.c `deferred_goto` | *`on_level`*, *`t_at`* |
-| do.c `dodown` | *`Can_fall_thru`*, *`clamp_hole_destination`*, *`is_pool_or_lava`*, *`on_level`*, *`stairway_at`*, *`t_at`*, `losehp` |
+| do.c `dodown` | *`is_pool_or_lava`*, *`on_level`*, *`stairway_at`*, *`t_at`*, `losehp` |
 | do.c `doup` | *`stairway_at`* |
 | do.c `drop` | *`dmgtype_fromattack`* |
 | do.c `engulfer_digests_food` | *`dmgtype_fromattack`* |
 | do.c `flooreffects` | *`t_at`* |
-| do.c `goto_level` | *`In_hell`*, *`dunlev`*, *`ledger_no`*, *`on_level`*, *`welded`*, `safe_teleds` |
+| do.c `goto_level` | *`In_hell`*, *`ledger_no`*, *`on_level`*, *`welded`*, `safe_teleds` |
 | do.c `hellish_smoke_mesg` | *`olfaction`* |
 | do.c `revive_corpse` | *`get_obj_location`*, *`t_at`* |
 | do.c `revive_mon` | *`get_obj_location`* |
@@ -771,7 +757,6 @@ Silent calls are in italics.
 | dogmove.c `score_targ` | *`on_level`* |
 | dokick.c `down_gate` | *`on_level`*, *`t_at`* |
 | dokick.c `drop_to` | *`on_level`* |
-| dokick.c `impact_drop` | `obj_extract_self` |
 | dothrow.c `dofire` | *`acurr`*, *`is_art`* |
 | dothrow.c `hitfloor` | *`t_at`* |
 | dothrow.c `hurtle_step` | *`on_level`*, *`sobj_at`* |
@@ -837,7 +822,7 @@ Silent calls are in italics.
 | hack.c `monster_nearby` | *`isok`* |
 | hack.c `move_out_of_bounds` | *`isok`*, `domove_fight_empty` |
 | hack.c `pickup_checks` | *`dmgtype_fromattack`*, *`on_level`* |
-| hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`*, `check_special_room` |
+| hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`* |
 | hack.c `slippery_ice_fumbling` | *`Resists_Elem`* |
 | hack.c `spoteffects` | *`t_at`* |
 | hack.c `test_move` | *`dmgtype`*, *`is_pool_or_lava`*, *`passes_bars`* |
@@ -894,7 +879,7 @@ Silent calls are in italics.
 | mklev.c `water_has_kelp` | *`on_level`* |
 | mkmaze.c `bound_digging` | *`on_level`* |
 | mkmaze.c `place_lregion` | *`Is_branchlev`*, `place_branch` |
-| mkmaze.c `put_lregion_here` | *`Is_branchlev`*, `m_into_limbo`, `mkstairs`, `place_branch`, `u_on_newpos` |
+| mkmaze.c `put_lregion_here` | *`Is_branchlev`*, `m_into_limbo`, `mkstairs`, `place_branch` |
 | mkmaze.c `set_levltyp` | *`isok`* |
 | mkmaze.c `set_levltyp_lit` | *`isok`* |
 | mkobj.c `bill_dummy_object` | *`free_omid`* |
@@ -934,7 +919,7 @@ Silent calls are in italics.
 | mon.c `meatbox` | *`isok`*, `obj_extract_self` |
 | mon.c `meatcorpse` | *`nxtobj`*, *`sobj_at`* |
 | mon.c `meatobj` | `obj_extract_self` |
-| mon.c `mfndpos` | *`In_hell`*, *`dmgtype`*, *`hastrack`*, *`isok`*, *`on_level`* |
+| mon.c `mfndpos` | *`In_hell`*, *`hastrack`*, *`isok`*, *`on_level`* |
 | mon.c `minliquid_core` | *`on_level`* |
 | mon.c `mm_2way_aggression` | *`on_level`* |
 | mon.c `mnearto` | *`isok`* |
@@ -943,7 +928,6 @@ Silent calls are in italics.
 | mon.c `mon_leaving_level` | *`isok`* |
 | mon.c `mon_to_stone` | *`Mgender`* |
 | mon.c `mondead` | *`stairway_find_type_dir`* |
-| mon.c `movemon` | `deferred_goto` |
 | mon.c `mpickgold` | *`g_at`*, `obj_extract_self` |
 | mon.c `mpickstuff` | `obj_extract_self` |
 | mon.c `newcham` | *`on_level`*, *`place_monster`*, `obj_extract_self` |
@@ -979,12 +963,10 @@ Silent calls are in italics.
 | monmove.c `m_move` | *`noteleport_level`*, *`on_level`*, *`place_monster`* |
 | monmove.c `monflee` | *`artifact_light`* |
 | monmove.c `onscary` | *`In_hell`* |
-| monmove.c `postmov` | *`dmgtype`*, *`place_monster`* |
+| monmove.c `postmov` | *`place_monster`* |
 | monmove.c `set_apparxy` | *`money_cnt`* |
-| monmove.c `soko_allow_web` | *`clear_path`* |
 | mthrowu.c `blocking_terrain` | *`isok`* |
 | mthrowu.c `drop_throw` | `down_gate` |
-| mthrowu.c `m_throw` | `obj_extract_self` |
 | mthrowu.c `ohitmon` | `obj_extract_self` |
 | mthrowu.c `return_from_mtoss` | *`is_flammable`*, *`isok`*, *`weight`* |
 | mthrowu.c `spitmm` | `obj_extract_self` |
@@ -993,13 +975,12 @@ Silent calls are in italics.
 | muse.c `find_defensive` | *`on_level`* |
 | muse.c `find_offensive` | *`mon_knows_traps`*, *`noteleport_level`*, *`on_level`* |
 | muse.c `hero_behind_chokepoint` | *`xytodir`* |
-| muse.c `mloot_container` | *`weight`*, `obj_extract_self` |
+| muse.c `mloot_container` | *`weight`* |
 | muse.c `mon_likes_objpile_at` | *`isok`* |
 | muse.c `munslime` | *`attacktype_fordmg`* |
 | muse.c `rnd_defensive_item` | *`attacktype`* |
 | muse.c `rnd_misc_item` | *`attacktype`* |
 | muse.c `rnd_offensive_item` | *`attacktype`* |
-| muse.c `use_defensive` | *`dunlev`*, *`dunlevs_in_dungeon`* |
 | muse.c `use_misc` | *`ledger_no`*, *`on_level`* |
 | muse.c `you_aggravate` | *`In_hell`*, *`on_level`* |
 | o_init.c `setgemprobs` | *`ledger_no`* |
@@ -1062,7 +1043,6 @@ Silent calls are in italics.
 | read.c `seffects` | `seffect_blank_paper`, `seffect_enchant_armor`, `seffect_enchant_weapon`, `seffect_genocide`, `seffect_teleportation` |
 | read.c `valid_cloud_pos` | *`isok`* |
 | read.c `wand_explode` | `exercise`, `losehp`, `useup` |
-| region.c `add_mon_to_reg` | `m_monnam` |
 | region.c `add_region` | *`isok`* |
 | region.c `clear_regions` | *`free_region`* |
 | region.c `expire_gas_cloud` | *`does_block`*, *`unblock_point`* |
@@ -1071,7 +1051,7 @@ Silent calls are in italics.
 | region.c `rest_regions` | *`clear_regions`* |
 | region.c `update_monster_region` | *`mon_in_region`* |
 | restore.c `dorecover` | *`init_oclass_probs`*, *`ledger_no`*, *`on_level`*, `check_special_room`, `setworn` |
-| restore.c `getlev` | *`Is_branchlev`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `deltrap`, `peace_minded`, `rest_regions`, `set_ustuck` |
+| restore.c `getlev` | *`Is_branchlev`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `peace_minded`, `rest_regions`, `set_ustuck` |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | save.c `savemonchn` | *`dealloc_monst`* |
 | shk.c `add_one_tobill` | *`newomid`* |
@@ -1115,16 +1095,15 @@ Silent calls are in italics.
 | steal.c `stealgold` | *`findgold`*, *`g_at`*, *`money_cnt`*, `obj_extract_self` |
 | steed.c `place_monster` | *`isok`* |
 | teleport.c `domagicportal` | *`on_level`* |
-| teleport.c `dotele` | *`t_at`*, `exercise` |
+| teleport.c `dotele` | *`t_at`* |
 | teleport.c `enexto_core` | *`set_mon_data`* |
 | teleport.c `goodpos` | *`on_level`* |
 | teleport.c `level_tele` | *`on_level`* |
 | teleport.c `mlevel_tele_trap` | *`ledger_no`*, *`on_level`* |
-| teleport.c `mtele_trap` | *`isok`*, `rloc_to_core` |
+| teleport.c `mtele_trap` | *`isok`* |
 | teleport.c `random_teleport_level` | *`In_hell`* |
 | teleport.c `rloc` | `tele` |
 | teleport.c `rloc_to_core` | *`place_monster`*, `discover_object` |
-| teleport.c `rloco` | `obj_extract_self` |
 | teleport.c `safe_teleds` | *`t_at`* |
 | teleport.c `scrolltele` | `mon_nam` |
 | teleport.c `tele_jump_ok` | *`isok`* |
@@ -1132,7 +1111,6 @@ Silent calls are in italics.
 | teleport.c `tele_trap` | *`isok`* |
 | teleport.c `teleds` | `hideunder`, `near_capacity` |
 | teleport.c `teleok` | *`t_at`* |
-| teleport.c `teleport_pet` | `Monnam`, `yelp` |
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`artifact_light`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
@@ -1142,41 +1120,26 @@ Silent calls are in italics.
 | topten.c `tt_doppel` | *`christen_monst`* |
 | trap.c `activate_statue_trap` | *`nxtobj`*, *`sobj_at`* |
 | trap.c `adj_nonconjoined_pit` | *`t_at`* |
-| trap.c `animate_statue` | `obj_extract_self` |
 | trap.c `blow_up_landmine` | *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`* |
 | trap.c `clear_conjoined_pits` | *`t_at`* |
-| trap.c `climb_pit` | *`m_easy_escape_pit`*, *`sobj_at`*, `trapname` |
+| trap.c `climb_pit` | *`m_easy_escape_pit`*, *`sobj_at`* |
 | trap.c `conjoined_pits` | *`isok`* |
 | trap.c `dng_bottom` | *`In_hell`* |
 | trap.c `domagictrap` | *`on_level`* |
 | trap.c `dotrap` | *`isok`*, *`t_at`* |
-| trap.c `drown` | *`on_level`*, `vision_recalc` |
-| trap.c `fall_through` | *`depth`*, *`on_level`*, `feeltrap` |
-| trap.c `fill_pit` | *`sobj_at`*, `obj_extract_self` |
-| trap.c `find_random_launch_coord` | `linedup` |
-| trap.c `fire_damage` | `obj_extract_self` |
+| trap.c `drown` | *`on_level`* |
+| trap.c `fall_through` | *`depth`*, *`on_level`* |
+| trap.c `fill_pit` | *`sobj_at`* |
 | trap.c `float_down` | *`dmgtype_fromattack`*, *`on_level`*, *`sticks`*, *`t_at`* |
 | trap.c `float_up` | *`on_level`*, `trapname` |
-| trap.c `keep_saddle_with_steedcorpse` | `obj_extract_self` |
 | trap.c `lava_effects` | *`on_level`* |
 | trap.c `m_harmless_trap` | *`check_in_air`* |
-| trap.c `maketrap` | *`is_pool_or_lava`*, *`isok`*, *`spot_stop_timers`*, `obj_ice_effects` |
+| trap.c `maketrap` | *`is_pool_or_lava`*, *`isok`*, *`spot_stop_timers`* |
 | trap.c `mintrap` | *`isok`* |
-| trap.c `mk_trap_statue` | `obj_extract_self` |
 | trap.c `rescued_from_terrain` | *`on_level`* |
-| trap.c `trapeffect_arrow_trap` | `obfree` |
-| trap.c `trapeffect_bear_trap` | `feeltrap` |
-| trap.c `trapeffect_dart_trap` | `obfree` |
 | trap.c `trapeffect_fire_trap` | *`t_at`* |
-| trap.c `trapeffect_hole` | `trapname` |
-| trap.c `trapeffect_landmine` | *`sobj_at`*, `feeltrap` |
-| trap.c `trapeffect_magic_portal` | `feeltrap` |
-| trap.c `trapeffect_pit` | *`on_level`*, `feeltrap` |
-| trap.c `trapeffect_poly_trap` | `prinv` |
-| trap.c `trapeffect_rocktrap` | `feeltrap` |
-| trap.c `trapeffect_rolling_boulder_trap` | `feeltrap` |
-| trap.c `trapeffect_vibrating_square` | `feeltrap` |
-| trap.c `trapeffect_web` | `feeltrap` |
+| trap.c `trapeffect_landmine` | *`sobj_at`* |
+| trap.c `trapeffect_pit` | *`on_level`* |
 | trap.c `water_damage` | *`isok`* |
 | u_init.c `ini_inv` | *`dealloc_obj`* |
 | u_init.c `knows_class` | *`is_art`*, `knows_object` |
@@ -1223,7 +1186,6 @@ Silent calls are in italics.
 | wield.c `setuwep` | *`is_art`* |
 | wizard.c `intervene` | *`on_level`* |
 | wizard.c `pick_nasty` | *`big_to_little`*, *`on_level`* |
-| wizard.c `tactics` | `obj_extract_self` |
 | worn.c `extract_from_minvent` | `obj_extract_self` |
 | worn.c `m_dowear_type` | *`is_art`* |
 | worn.c `mon_break_armor` | *`Mgender`* |
@@ -1237,9 +1199,9 @@ Silent calls are in italics.
 | zap.c `dozap` | `check_unpaid` |
 | zap.c `fracture_rock` | *`costly_spot`*, *`get_obj_location`*, `billable`, `obj_extract_self`, `shkname` |
 | zap.c `makewish` | *`on_level`* |
-| zap.c `melt_ice` | *`sobj_at`*, *`t_at`*, `obj_extract_self` |
+| zap.c `melt_ice` | *`sobj_at`*, *`t_at`* |
 | zap.c `montraits` | *`dealloc_monst`*, *`dmgtype`*, *`get_mtraits`*, *`neweshk`*, `restore_cham` |
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
 | zap.c `revive` | *`cant_revive`*, *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, `Monnam`, `add_to_minv`, `mon_adjust_speed`, `mongone`, `newcham`, `obj_extract_self`, `seemimic`, `tamedog`, `wary_dog` |
-| zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`db_under_typ`*, *`find_drawbridge`*, *`is_db_wall`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `destroy_drawbridge`, `draft_message`, `force_decor`, `make_engr_at`, `trapname`, `wipe_engr_at` |
+| zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `make_engr_at`, `trapname`, `wipe_engr_at` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`*, `stop_occupation` |

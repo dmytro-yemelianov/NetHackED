@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 985 | 623 |
+| all | 5081 | 1664 | 986 | 628 |
 
 ## By area
 
@@ -19,9 +19,9 @@ Referenced is not the same as ported exactly.
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 67 | 37 |
 | items | 1303 | 541 | 329 | 190 |
-| levelgen | 572 | 125 | 39 | 16 |
+| levelgen | 572 | 125 | 39 | 17 |
 | monsters | 462 | 184 | 161 | 133 |
-| world | 648 | 322 | 215 | 132 |
+| world | 648 | 322 | 216 | 136 |
 
 ## By file
 
@@ -40,10 +40,10 @@ Referenced is not the same as ported exactly.
 | cmd.c | interface | 148 | 36 | 11 | 7 |
 | coloratt.c | interface | 24 | 2 | 0 | 0 |
 | date.c | interface | 2 | 0 | 0 | 0 |
-| dbridge.c | world | 28 | 8 | 1 | 0 |
+| dbridge.c | world | 28 | 8 | 1 | 1 |
 | decl.c | interface | 3 | 0 | 0 | 0 |
 | detect.c | world | 42 | 22 | 5 | 2 |
-| dig.c | world | 34 | 19 | 18 | 10 |
+| dig.c | world | 34 | 19 | 18 | 13 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 21 | 16 |
@@ -83,7 +83,7 @@ Referenced is not the same as ported exactly.
 | minion.c | monsters | 14 | 8 | 7 | 5 |
 | mklev.c | levelgen | 57 | 22 | 20 | 10 |
 | mkmap.c | levelgen | 14 | 3 | 1 | 0 |
-| mkmaze.c | levelgen | 44 | 23 | 3 | 0 |
+| mkmaze.c | levelgen | 44 | 23 | 3 | 1 |
 | mkobj.c | items | 99 | 23 | 20 | 10 |
 | mkroom.c | levelgen | 30 | 12 | 5 | 3 |
 | mon.c | monsters | 129 | 47 | 43 | 38 |
@@ -140,7 +140,7 @@ Referenced is not the same as ported exactly.
 | timeout.c | world | 54 | 19 | 13 | 5 |
 | topten.c | interface | 24 | 2 | 1 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
-| trap.c | world | 124 | 73 | 61 | 42 |
+| trap.c | world | 124 | 73 | 62 | 42 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
 | uhitm.c | combat | 102 | 80 | 59 | 37 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
