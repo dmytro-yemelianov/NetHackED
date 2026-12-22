@@ -375,6 +375,8 @@ impl SimulationWorld {
 
     /// C mattackm: a black or brown pudding hit with iron or metal divides.
     // C: mhitm.c mattackm
+    // not modelled: a pudding this blow knocked off the level divides too, there and in
+    // the hero's own blow (mhitm.c:463, uhitm.c:1625) (M7)
     fn mattackm_divides(
         &mut self,
         magr: ActorId,

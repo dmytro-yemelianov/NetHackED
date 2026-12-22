@@ -166,6 +166,7 @@ impl SimulationWorld {
     // C: trap.c float_down
     fn float_down_meets(&mut self, events: &mut Vec<GameEvent>) {
         if self.drown_waits() {
+            // not modelled: the second `pickup(1)` of trap.c:4177 after her answer (M8)
             return; // she looks around where the teleport puts her
         }
         let level = (self.current_branch, self.depth);

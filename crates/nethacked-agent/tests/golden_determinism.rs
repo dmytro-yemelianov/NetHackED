@@ -170,8 +170,8 @@ const DIRS: [Direction; 8] = [
 // special room, as L2 makes them, draws `rn2(200)` each turn. M5c R1: seeds 1 and 3 move with the `rnd(5)` of
 // maybe_smudge_engr (hack.c) too. Without the two, the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    5_679_575_490_164_139_870,
-    6_393_612_490_550_111_548,
+    16_072_947_202_556_136_005,
+    13_890_911_648_137_334_091,
     62_103_091_563_387_006,
     6_061_569_011_460_165_376,
 ];
@@ -197,6 +197,8 @@ const EXPECTED_RUNS: [u64; 4] = [
 // boulder, square and teleport arms of `trapeffect_selector` returning at once, runs 1 and 4 give
 // lane trap's values again. Runs 2 and 3 do not, and what else moves them is not found. R1's clouds
 // move none.
+// M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
+// levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
     13_765_137_856_242_435_972,
     7_298_216_477_439_070_551,
