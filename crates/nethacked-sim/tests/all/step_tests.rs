@@ -16,7 +16,7 @@ mod replay;
 #[path = "support/walk.rs"]
 mod walk;
 
-use replay::{gas, hero_field, replay_all};
+use replay::{hero_field, replay_all};
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -33,9 +33,6 @@ fn every_set_apparxy_of_the_traces() {
 fn unlike(t: &Trace, d: &CallDiff) -> Option<&'static str> {
     if hero_field(t, d.event, "umonnum") != hero_field(t, d.event, "umonster") {
         return Some("a polymorphed hero (M7)");
-    }
-    if gas(t, d.event) {
-        return Some("a cloud of gas in the line of sight (M6)");
     }
     None
 }

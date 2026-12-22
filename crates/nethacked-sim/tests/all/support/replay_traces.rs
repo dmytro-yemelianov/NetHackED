@@ -100,28 +100,3 @@ pub fn hero_field(t: &Trace, at: usize, key: &str) -> i64 {
     });
     values.next().unwrap_or(0)
 }
-
-/// Whether clouds of gas hang over the level at the event `at`.
-pub fn gas(t: &Trace, at: usize) -> bool {
-    let mut clouds = BTreeSet::new();
-    for e in &t.events[..at] {
-        let TraceEvent::State { tag, text } = e else {
-            continue;
-        };
-        if tag != "sq" || !text.contains("region=") {
-            continue;
-        }
-        let line = StateLine::parse(tag, text).expect("an sq line");
-        let at = (line.word_int(0), line.word_int(1));
-        if line
-            .fields
-            .get("region")
-            .is_some_and(|r| r.as_object().is_some_and(|o| !o.is_empty()))
-        {
-            clouds.insert(format!("{at:?}"));
-        } else {
-            clouds.remove(&format!("{at:?}"));
-        }
-    }
-    !clouds.is_empty()
-}

@@ -7,7 +7,7 @@ mod replay;
 
 use std::collections::BTreeMap;
 
-use nethacked_sim::oracle::{self, replay_calls, stub_call, CallDiff, Trace};
+use nethacked_sim::oracle::{self, replay_calls, stub_call};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -41,19 +41,10 @@ const STUBS: [&str; 8] = [
     "wake_nearto",
 ];
 
-/// Why a call of `t` may differ without a stub of another lane.
-fn excuse(t: &Trace, d: &CallDiff) -> Option<&'static str> {
-    if replay::gas(t, d.event) {
-        return Some("a cloud of gas in the line of sight (M6)");
-    }
-    None
-}
-
 #[test]
 fn every_postmov_of_the_traces() {
     let (mut calls, mut agreed, mut bad) = (0, 0, Vec::new());
     let mut held: BTreeMap<String, usize> = BTreeMap::new();
-    let mut excused: BTreeMap<&str, usize> = BTreeMap::new();
     for name in TRACES {
         let t = oracle::load(name);
         let r = replay_calls(&t, "postmov", stub_call("postmov"));
@@ -68,14 +59,12 @@ fn every_postmov_of_the_traces() {
                 bad.push(format!("{name}: call {}: stub {stub}", d.call));
             } else if let Some(stub) = stubs.first() {
                 *held.entry((*stub).clone()).or_default() += 1;
-            } else if let Some(why) = excuse(&t, d) {
-                *excused.entry(why).or_default() += 1;
             } else {
                 bad.push(format!("{name}: call {}: {:?}", d.call, d.diffs));
             }
         }
     }
-    println!("postmov: {calls} calls, {agreed} agreed, held back {held:?}, excused {excused:?}");
+    println!("postmov: {calls} calls, {agreed} agreed, held back {held:?}");
     assert!(calls > 0);
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
