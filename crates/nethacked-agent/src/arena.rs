@@ -10,12 +10,16 @@ use std::sync::Arc;
 
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 
+use crate::batch::{default_threads, pool};
 use crate::GameObservation;
 
+mod drive;
 mod policies;
 mod summary;
 mod tactical;
 
+pub(crate) use drive::{drive, ending, Limits};
+use drive::{over, refresh};
 pub use policies::{RandomPolicy, SpeedrunPolicy, SurvivalPolicy};
 pub use summary::{summarize, ArenaSummary, BenchmarkReport, PolicyStats};
 pub use tactical::PetTesterTacticalPolicy;
@@ -24,6 +28,11 @@ pub use tactical::PetTesterTacticalPolicy;
 pub trait AgentPolicy {
     fn name(&self) -> &'static str;
     fn decide_action(&mut self, obs: &GameObservation, world: &SimulationWorld) -> ActionAst;
+    /// A bot that answers no gets the game's first observation at every
+    /// command: making one adds 30 to 60% to the CPU time of a game.
+    fn reads_observation(&self) -> bool {
+        true
+    }
 }
 
 /// Results of a single evaluation run.
@@ -61,15 +70,6 @@ pub fn run_single_game<P: AgentPolicy>(
     )
 }
 
-/// Why a bot's game is over, if it is.
-fn over(world: &SimulationWorld) -> Option<&'static str> {
-    match world.arena.actors.get(world.player_id) {
-        None => Some("Player removed from arena"),
-        Some(hero) if hero.is_dead => Some("Killed in dungeon"),
-        Some(_) => world.game_end().map(|_| "Left the dungeon"),
-    }
-}
-
 /// Executes a single simulation run under the given policy, configuration, and custom ruleset.
 pub fn run_single_game_with_ruleset<P: AgentPolicy>(
     mut policy: P,
@@ -82,60 +82,12 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
     let role_str = format!("{:?}", config.role);
     let mut world =
         SimulationWorld::new_with_character_and_ruleset(seed, config, ruleset, ruleset_ref);
-    let mut max_depth = 1usize;
-    let mut monsters_slain = 0u32;
-    let mut food_eaten = 0u32;
-    let mut spells_cast = 0u32;
-    let mut victory = false;
-    let mut end_reason = "Turn limit reached".to_string();
     let mut stuck = crate::bot_step::Stuck::default();
-
-    while world.scheduler.turn < max_turns {
-        if world.depth > max_depth {
-            max_depth = world.depth;
-        }
-
-        if let Some(why) = over(&world) {
-            end_reason = why.into();
-            break;
-        }
-
-        // Extract observation (legacy oracle path: no owner runtime installed)
-        let obs = crate::session::observe_world(&world, &[]);
-
-        let action = policy.decide_action(&obs, &world);
-
-        match &action {
-            ActionAst::Eat(_) => food_eaten += 1,
-            ActionAst::Cast { .. } => spells_cast += 1,
-            _ => {}
-        }
-
-        let events = stuck.step(&mut world, action);
-
-        for e in &events {
-            match e {
-                GameEvent::Victory => {
-                    victory = true;
-                    end_reason = "Ascended with the Amulet of Yendor!".into();
-                }
-                GameEvent::AttackLanded {
-                    lethal: true,
-                    attacker,
-                    ..
-                } => {
-                    if *attacker == world.player_id {
-                        monsters_slain += 1;
-                    }
-                }
-                _ => {}
-            }
-        }
-
-        if victory {
-            break;
-        }
-    }
+    let limits = Limits {
+        turns: max_turns,
+        inputs: u64::MAX,
+    };
+    let tally = drive(&mut world, &mut policy, limits, &mut stuck);
 
     let (final_hp, max_hp) = world
         .arena
@@ -143,21 +95,22 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
         .get(world.player_id)
         .map(|p| (p.hp, p.max_hp))
         .unwrap_or((0, 0));
+    let end_reason = ending(&world, tally.victory, stuck.tape.sent, limits);
 
     RunResult {
         seed,
         policy_name: policy.name().to_string(),
         role: role_str,
         turns: world.scheduler.turn,
-        max_depth,
+        max_depth: tally.max_depth,
         final_hp,
         max_hp,
         gold: world.player_gold,
-        monsters_slain,
-        food_eaten,
-        spells_cast,
-        victory,
-        end_reason,
+        monsters_slain: tally.monsters_slain,
+        food_eaten: tally.food_eaten,
+        spells_cast: tally.spells_cast,
+        victory: tally.victory,
+        end_reason: end_reason.into(),
     }
 }
 
@@ -201,6 +154,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
     let mut end_reason = "Turn limit reached".to_string();
     let mut stuck = crate::bot_step::Stuck::default();
     let mut steps = Vec::new();
+    let mut obs = crate::session::observe_world(&world, &[]);
 
     while world.scheduler.turn < max_turns {
         if world.depth > max_depth {
@@ -213,9 +167,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
         }
         let player = world.arena.actors[world.player_id].clone();
 
-        // Legacy oracle path: observe without installing an owner runtime.
-        let obs = crate::session::observe_world(&world, &[]);
-
+        refresh(&mut obs, &policy, &world);
         let action = policy.decide_action(&obs, &world);
 
         match &action {
@@ -306,6 +258,21 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
     (run_res, recording)
 }
 
+/// The character a bot plays a role with: the race is Human, no pet.
+pub(crate) fn config_of(ruleset: &Ruleset, role: RoleId) -> CharacterConfig {
+    let alignment = ruleset
+        .role(role)
+        .map(|r| r.default_alignment)
+        .unwrap_or(nethacked_types::Alignment::Neutral);
+    CharacterConfig {
+        name: format!("{role:?}"),
+        role,
+        gender: nethacked_data::roles::Gender::Female,
+        alignment,
+        ..Default::default()
+    }
+}
+
 /// Runs every built-in policy for one seed across the given roles using vanilla ruleset.
 pub fn run_seed_games(seed: u64, roles: &[RoleId], max_turns: u64) -> Vec<RunResult> {
     run_seed_games_with_ruleset(
@@ -327,17 +294,7 @@ pub fn run_seed_games_with_ruleset(
 ) -> Vec<RunResult> {
     let mut results = Vec::new();
     for &role in roles {
-        let def_align = ruleset
-            .role(role)
-            .map(|r| r.default_alignment)
-            .unwrap_or(nethacked_types::Alignment::Neutral);
-        let config = CharacterConfig {
-            name: format!("{role:?}"),
-            role,
-            gender: nethacked_data::roles::Gender::Female,
-            alignment: def_align,
-            ..Default::default() // the race is Human, no pet
-        };
+        let config = config_of(&ruleset, role);
 
         // 1. Random policy
         results.push(run_single_game_with_ruleset(
@@ -385,10 +342,14 @@ pub fn run_evaluation_suite(
     roles: &[RoleId],
     max_turns: u64,
 ) -> (Vec<RunResult>, ArenaSummary) {
-    let mut results = Vec::new();
-    for &seed in seeds {
-        results.extend(run_seed_games(seed, roles, max_turns));
-    }
+    let games: Vec<(u64, RoleId)> = seeds
+        .iter()
+        .flat_map(|&seed| roles.iter().map(move |&role| (seed, role)))
+        .collect();
+    let results = pool(games.len(), default_threads(), |i| {
+        run_seed_games(games[i].0, &[games[i].1], max_turns)
+    });
+    let results: Vec<RunResult> = results.into_iter().flatten().collect();
     let summary = summarize(&results);
     (results, summary)
 }

@@ -50,6 +50,10 @@ name = "nethacked-benchmark"
 path = "src/bin/benchmark.rs"
 
 [[bin]]
+name = "nethacked-batch"
+path = "src/bin/batch.rs"
+
+[[bin]]
 name = "nethacked-demo"
 path = "src/bin/demo.rs"
 

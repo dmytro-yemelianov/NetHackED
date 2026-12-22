@@ -41,6 +41,10 @@ impl AgentPolicy for PetTesterTacticalPolicy {
         "PetTesterTactical"
     }
 
+    fn reads_observation(&self) -> bool {
+        false
+    }
+
     fn decide_action(&mut self, _obs: &GameObservation, world: &SimulationWorld) -> ActionAst {
         let player = match world.arena.actors.get(world.player_id) {
             Some(p) => p,

@@ -48,6 +48,10 @@ impl AgentPolicy for RandomPolicy {
         "RandomBaseline"
     }
 
+    fn reads_observation(&self) -> bool {
+        false
+    }
+
     fn decide_action(&mut self, _obs: &GameObservation, world: &SimulationWorld) -> ActionAst {
         let player = match world.arena.actors.get(world.player_id) {
             Some(p) => p,
@@ -131,6 +135,10 @@ impl Default for SurvivalPolicy {
 impl AgentPolicy for SurvivalPolicy {
     fn name(&self) -> &'static str {
         "SurvivalHeuristic"
+    }
+
+    fn reads_observation(&self) -> bool {
+        false
     }
 
     fn decide_action(&mut self, _obs: &GameObservation, world: &SimulationWorld) -> ActionAst {
@@ -273,6 +281,10 @@ impl Default for SpeedrunPolicy {
 impl AgentPolicy for SpeedrunPolicy {
     fn name(&self) -> &'static str {
         "AmuletSpeedrunner"
+    }
+
+    fn reads_observation(&self) -> bool {
+        false
     }
 
     fn decide_action(&mut self, _obs: &GameObservation, world: &SimulationWorld) -> ActionAst {
