@@ -237,11 +237,11 @@ impl SimulationWorld {
             }
             // hack.c:1141 (into) / :1209 (out of): refused, no time
             // (:2843), silently without `mention_walls` (:1146).
-            _ if tile.is_passable() && self.hero_door_blocked(from, to, &mut events) => {
+            _ if test_move_passes(&tile) && self.hero_door_blocked(from, to, &mut events) => {
                 self.nomul();
                 events
             }
-            _ if tile.is_passable() => self.step_hero_onto(from, to, move_cost),
+            _ if test_move_passes(&tile) => self.step_hero_onto(from, to, move_cost),
             // C test_move fails at rock or a wall: no time, and silent
             // not modelled: the lines of the option `mention_walls` (M8)
             _ => {
@@ -322,4 +322,11 @@ impl SimulationWorld {
         self.nomul();
         events
     }
+}
+
+/// Whether `test_move` lets the hero onto `tile`: it stops her at rock and
+/// iron bars, not at water or lava (`swim_move_danger` asks about those).
+// C: hack.c test_move
+fn test_move_passes(tile: &Tile) -> bool {
+    tile.is_passable() || tile.is_pool() || tile.is_lava()
 }

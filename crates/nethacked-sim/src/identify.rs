@@ -23,7 +23,7 @@ use crate::weapon::is_weptool;
 use crate::world::{say, SimulationWorld};
 
 /// C `Is_container(o)` (obj.h:337).
-fn is_container(otyp: K) -> bool {
+pub(crate) fn is_container(otyp: K) -> bool {
     let bags = K::LARGE_BOX.obj_index()..=K::BAG_OF_TRICKS.obj_index();
     bags.contains(&otyp.obj_index())
 }

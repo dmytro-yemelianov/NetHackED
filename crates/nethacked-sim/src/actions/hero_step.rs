@@ -4,12 +4,14 @@
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::sokoban::PushOutcome;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{LiquidLine, Messages};
 use nethacked_types::{Coord, Direction, Tile, TrapType};
 
 use crate::events::GameEvent;
+use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::mtravel::is_pit;
-use crate::world::SimulationWorld;
+use crate::object_timers::ObjectTimerKind;
+use crate::world::{say, SimulationWorld};
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::Prop;
 
@@ -141,13 +143,34 @@ impl SimulationWorld {
     /// C `spoteffects(TRUE)` after a step from `from` to `to`: the room is
     /// entered, then what lies here is picked up before a trap springs, or
     /// after it for a pit; then a monster here is met.
-    // not modelled: switch_terrain and pooleffects (M6), `dosinkfall` (M6),
-    // the Warning of thin ice (M6)
     // C: hack.c spoteffects
-    pub(crate) fn spoteffects(&mut self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) {
+    pub(crate) fn spoteffects(&mut self, from: Coord, _to: Coord, events: &mut Vec<GameEvent>) {
+        self.spoteffects_from(from, true, events);
+    }
+
+    /// C `spoteffects(pick)`: what the hero's square does to her. The water
+    /// and the lava come first.
+    // C: hack.c spoteffects
+    pub(crate) fn spoteffects_here(&mut self, pick: bool, events: &mut Vec<GameEvent>) {
+        self.spoteffects_from(self.plight.u0(), pick, events);
+    }
+
+    // not modelled: `dosinkfall` (F1); `inspoteffects`, which a hero who
+    // turns human again on the way needs (M7); `iflags.terrain_typ` of a new
+    // level (E1); `in_steed_dismounting` (M7)
+    // C: hack.c spoteffects
+    fn spoteffects_from(&mut self, from: Coord, mut pick: bool, events: &mut Vec<GameEvent>) {
+        let to = self.hero_coord();
+        let typ = |w: &Self, c| std::mem::discriminant(w.level.get_tile(c));
+        // moving onto different terrain might cause Lev or Fly to toggle
+        if typ(self, from) != typ(self, to) {
+            self.switch_terrain(events);
+        }
+        if self.pooleffects(true, events) {
+            return;
+        }
         events.extend(self.check_special_room(false, from, to));
         let mut trap = self.level.traps.get(&to).map(|t| t.trap_type);
-        let mut pick = true;
         // a levitation that runs out on this move: no trap twice
         if trap.is_some() && self.levitation_ends_now() {
             if self.rn2(2) != 0 {
@@ -162,12 +185,29 @@ impl SimulationWorld {
             let _ = self.autopickup(events);
         }
         if trap.is_some() {
-            events.extend(self.spring_trap_on_hero(to));
+            self.dotrap(to, NO_TRAP_FLAGS, events);
         }
         if pick && pit {
             let _ = self.autopickup(events);
         }
+        self.warns_of_thin_ice(events);
         self.monster_at_hero_spot(events);
+    }
+
+    /// `spoteffects`: Warning alerts the hero to ice danger.
+    // C: hack.c spoteffects
+    fn warns_of_thin_ice(&self, events: &mut Vec<GameEvent>) {
+        let here = self.hero_coord();
+        if !self.warning() || !self.level.get_tile(here).is_ice() {
+            return;
+        }
+        let line = match self.spot_time_left(here, ObjectTimerKind::MeltIceAway) {
+            1..5 => LiquidLine::IceBreaks,
+            5..10 => LiquidLine::IceShifts,
+            10..15 => LiquidLine::IceSlushy,
+            _ => return,
+        };
+        say(events, line.text(self.locale));
     }
 
     /// C `(HLevitation & TIMEOUT) == 1L && !(ELevitation || (HLevitation &
@@ -179,7 +219,7 @@ impl SimulationWorld {
 
     /// A trap at `at` springs on the hero.
     // C: part of `dotrap` (trap.c)
-    fn spring_trap_on_hero(&mut self, at: Coord) -> Vec<GameEvent> {
+    pub(crate) fn spring_trap_on_hero(&mut self, at: Coord) -> Vec<GameEvent> {
         // C trap.c check_in_air: Levitation, or Flying && !plunged (a hero
         // stepping on a trap has not plunged)
         let is_flying = self.levitation() || self.flying();

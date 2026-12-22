@@ -11,6 +11,7 @@ mod bounce;
 mod breath;
 mod buzz;
 mod floor;
+mod floor_liquid;
 mod zhitm;
 mod zhitu;
 

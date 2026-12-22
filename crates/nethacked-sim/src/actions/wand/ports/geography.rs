@@ -26,6 +26,9 @@ pub enum Disclosure {
     DoorBroken(Coord),
     /// A wand of striking destroyed a drawbridge (`zap_map`).
     DrawbridgeDestroyed,
+    /// A ray of cold passed the water, the lava or the ice here: the caller
+    /// does what `zap_over_floor` does to it.
+    Froze(Coord),
     /// The hero zapped inside an engulfer (`weffects` with `u.uswallow`):
     /// the caller does what the wand does to it.
     Engulfer,

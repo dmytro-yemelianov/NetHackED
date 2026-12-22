@@ -324,8 +324,7 @@ impl SimulationWorld {
             self.apply_corpse_freeze_transitions(frozen);
             if engulf_contents {
                 self.mpickobj(mon, cobj, events);
-            } else {
-                // not modelled: flooreffects, water or lava under it (M6)
+            } else if !self.flooreffects(cobj, at, "", events) {
                 self.place_object_with(cobj, at, events);
             }
         }

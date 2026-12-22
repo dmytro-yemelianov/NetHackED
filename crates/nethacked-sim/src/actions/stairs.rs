@@ -226,9 +226,9 @@ impl SimulationWorld {
     }
 
     /// The command `>`: down the stairs, or a branch's.
-    // not modelled: a trap door or a hole (`dotrap` at a seen pit, a huge
-    // form's squeeze and its `losehp`), and dungeon.c's `next_level` with
-    // its stairways (the engine reads the level off the tile) (M6)
+    // not modelled: dungeon.c's `next_level` with its stairways: the engine
+    // reads the level off the tile (M6b). C's jump through a trap door is
+    // never reached: `uescaped_shaft` has sent the hero to `dotrap`
     // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -307,11 +307,7 @@ impl SimulationWorld {
                 self.goto_level(branch, level, true, &mut events);
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
-            _ => {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::no_stairs_down(self.locale).into(),
-                });
-            }
+            _ => self.dodown_no_stairs(&mut events),
         }
 
         events

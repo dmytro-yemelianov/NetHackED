@@ -7,10 +7,11 @@ mod stash;
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::mondata::{is_clinger, is_floater, likes_lava};
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::objnam::Cxn;
-use nethacked_i18n::{Fixture, Messages, WornPhrase};
+use nethacked_i18n::{Fixture, FloorLine, Messages, WornPhrase};
 use nethacked_types::{Buc, DoorState, ItemClass, Tile};
 
 use crate::events::GameEvent;
@@ -114,6 +115,8 @@ impl SimulationWorld {
                 return self.scheduler.hero_act(NORMAL_SPEED);
             }
             // C loot_mon; not modelled: its saddle question (M7)
+        } else if let Some(line) = self.out_of_reach_in_liquid() {
+            return say(events, line.text(self.locale));
         } else if picks.is_empty() {
             // C pickup_checks takes no time
             return say(events, self.nothing_to_lift());
@@ -125,9 +128,34 @@ impl SimulationWorld {
         self.menu_pickup(picks, events);
     }
 
+    /// `pickup_checks`'s water and lava, before it looks for objects: why
+    /// the hero cannot reach what lies in them.
+    // C: hack.c pickup_checks
+    fn out_of_reach_in_liquid(&self) -> Option<FloorLine> {
+        let tile = self.level.get_tile(self.hero_coord());
+        let form = self.youmonst_data();
+        let above = self.wwalking()
+            || form.is_some_and(|d| is_floater(d) || is_clinger(d))
+            || (self.flying() && !self.breathless());
+        if tile.is_pool() {
+            return match (above, self.plight.uinwater) {
+                (true, _) => Some(FloorLine::CannotDive),
+                (_, false) => Some(FloorLine::CannotSeeBottom),
+                _ => None,
+            };
+        }
+        if !tile.is_lava() {
+            return None;
+        }
+        match (above, form.is_some_and(likes_lava)) {
+            (true, _) => Some(FloorLine::CannotReachBottom),
+            (_, false) => Some(FloorLine::WouldBurn),
+            _ => None,
+        }
+    }
+
     /// What `,` says where no object lies. C has no line of its own for a
     /// ladder.
-    // not modelled: the pool and the lava she is over or in, before the objects (M7)
     // C: part of `pickup_checks` (hack.c)
     fn nothing_to_lift(&self) -> &'static str {
         let fixture = match *self.level.get_tile(self.hero_coord()) {

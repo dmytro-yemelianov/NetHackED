@@ -65,7 +65,7 @@ impl SimulationWorld {
     /// `teleok` takes, then the spots around the hero in shuffled rings,
     /// then the first one with a trap. Returns whether she moved.
     // C: teleport.c safe_teleds
-    fn safe_teleds(&mut self, events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn safe_teleds(&mut self, events: &mut Vec<GameEvent>) -> bool {
         for _ in 0..40 {
             let nux = self.rnd(COLNO as u32 - 1) as i64;
             let nuy = self.rn2(ROWNO as u32) as i64;
@@ -158,6 +158,21 @@ impl SimulationWorld {
     /// location!".
     // C: teleport.c teleds
     pub fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
+        self.teleds_how(c, true, events);
+        // not modelled: switch_terrain and spoteffects, what is where she
+        // lands (E1), and invocation_message (M7)
+    }
+
+    /// C `teleds(nux, nuy, TELEDS_ALLOW_DRAG)`: the hero crawls to `c`.
+    // C: teleport.c teleds
+    pub(crate) fn teleds_drag(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
+        self.teleds_how(c, false, events);
+        self.spoteffects_here(true, events);
+    }
+
+    /// `teleds` until the hero meets what is at `c`.
+    // C: teleport.c teleds
+    fn teleds_how(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
         let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
         let vault_guard = if in_vault { self.findgd() } else { None };
         // not modelled: the buried ball, the ball and chain (M7)
@@ -172,13 +187,14 @@ impl SimulationWorld {
         // frontends draw every step)
         self.nomul();
         let same = c == old;
-        say(events, Messages::materialize(same, self.locale));
-        // not modelled: switch_terrain (M6)
+        if is_teleport {
+            say(events, Messages::materialize(same, self.locale));
+        } else if self.level.get_tile(c) != self.level.get_tile(old) {
+            self.switch_terrain(events);
+        }
         if let Some(grd) = vault_guard {
             self.teleds_left_vault(grd, events);
         }
-        // not modelled: spoteffects (traps, pools and pickup where she
-        // lands, M6) and invocation_message (M7)
     }
 
     /// teleport.c:553-565: the guard's alarm, if any, comes before the

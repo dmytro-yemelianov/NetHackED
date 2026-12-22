@@ -63,11 +63,31 @@ impl SimulationWorld {
         }
         if notcaught {
             // not modelled: snuff_candle (no returning candle, M7); ship_object
-            // down a hole and flooreffects (M6)
+            // down a hole (D2)
+            if self.flooreffects(otmp, at, "drop", events) {
+                return;
+            }
             self.place_object_with(otmp, at, events);
             self.stackobj(otmp, events);
-            // not modelled: "Splash!" or "Plop!" by weight() in water or lava
-            // (M6); a light it sheds (vision)
+            self.mtoss_splashes(otmp, at, events);
+            // not modelled: a light it sheds (M7)
+        }
+    }
+
+    /// `return_from_mtoss`'s "Splash!" or "Plop!" in water or lava.
+    // C: mthrowu.c return_from_mtoss
+    fn mtoss_splashes(
+        &self,
+        otmp: ItemId,
+        at: nethacked_types::Coord,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let tile = self.level.get_tile(at);
+        // C: && !is_flammable(otmp), and an aklys, of iron, never is
+        let liquid = tile.is_pool() || tile.is_lava();
+        if liquid && !self.deaf() && !self.plight.uinwater {
+            let heavy = self.arena.items[otmp].weight > 9;
+            say(events, Messages::splash_or_plop(heavy, self.locale));
         }
     }
 

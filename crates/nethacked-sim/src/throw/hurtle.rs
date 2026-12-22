@@ -9,21 +9,19 @@ use nethacked_data::{MonsterSize, Prop, WornMask};
 use nethacked_i18n::grammar::an;
 use nethacked_i18n::monnam::{a_monnam, x_monnam, Article, AUGMENT_IT, EXACT_NAME};
 use nethacked_i18n::monnam::{SUPPRESS_NAME, SUPPRESS_SADDLE};
-use nethacked_i18n::{Messages, MonGender};
-use nethacked_types::{Coord, DoorState, Tile, TrapType};
+use nethacked_i18n::{LiquidLine, Messages, MonGender};
+use nethacked_types::{Coord, DoorState, Tile};
 
 use super::flight::{closed_door, isok, zap_pos};
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::helpless::MultiReason;
 use crate::helpless::NoMoveMsg;
-use crate::memory::trapname;
 use crate::mon_types::MTrap;
 use crate::mon_types::MmFlags;
 use crate::monmove::carry::WT_TOOMUCH_DIAGONAL;
 use crate::monmove::flags::nodiag;
 use crate::mtrap::mintrapflags::FORCEBUNGLE;
-use crate::mtravel::is_pit;
 use crate::uhitm::Shown;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
@@ -81,8 +79,10 @@ impl SimulationWorld {
         verbose: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: Punished, the tug of the iron ball (M7); u.utrap,
-        // "You are anchored by the %s." (traps, M6)
+        // not modelled: Punished, the tug of the iron ball (M7)
+        if self.anchored_by_trap(events) {
+            return;
+        }
         // make sure dx and dy are [-1,0,1]
         let (dx, dy) = (dx.signum(), dy.signum());
         if range == 0 || (dx == 0 && dy == 0) || self.plight.ustuck.is_some() {
@@ -131,8 +131,7 @@ impl SimulationWorld {
             say(events, Messages::spirits_hold_back(self.locale));
             return false;
         };
-        // not modelled: in_out_region, the regions of gas (M6)
-        if *range == 0 {
+        if !self.in_out_region(at, events) || *range == 0 {
             return false; // previous step wants to stop now
         }
         // not modelled: via_jumping (EWwalking & I_SPECIAL, M7); it is never
@@ -158,40 +157,19 @@ impl SimulationWorld {
         self.u_on_newpos(at);
         self.place_steed_with_hero();
         self.vision_recalc();
-        // not modelled: switch_terrain (M7)
+        if self.level.get_tile(u) != self.level.get_tile(at) {
+            self.switch_terrain(events);
+        }
         // might be entering a special room, or leaving shop with unpaid goods
         events.extend(self.check_special_room(false, u, at));
-        // not modelled: water and lava on the path, drown and "You move over
-        // %s." (M6)
+        if self.hurtles_over_liquid(at, events) {
+            return false;
+        }
         if let Some(ret) = self.hurtle_trap(at, range, events) {
             return ret;
         }
         *range = (*range - 1).max(0); // make sure our range never goes negative
         true
-    }
-
-    /// `hurtle_step`'s trap on the path (dothrow.c:944-966), never stopping
-    /// short: `Some` of its return when the trap ends the step. The
-    /// engine's traps have no magic portal, vibrating square, hole or trap
-    /// door (M6).
-    fn hurtle_trap(&mut self, at: Coord, range: &mut i32, ev: &mut Vec<GameEvent>) -> Option<bool> {
-        let ttyp = self.trap_at(at)?;
-        if ttyp == TrapType::Fire {
-            // not modelled: dotrap(ttmp, NO_TRAP_FLAGS), trap.c (M6)
-        } else if is_pit(ttyp) && self.sokoban_rules() {
-            // air currents overcome the recoil in Sokoban
-            // not modelled: dotrap(ttmp, NO_TRAP_FLAGS), trap.c (M6)
-            *range = 0;
-            return Some(true);
-        } else {
-            // a pit of the map, with no trap record, is in plain sight
-            let seen = self.level.traps.get(&at);
-            if seen.is_none_or(|t| t.tseen) {
-                let name = trapname(ttyp);
-                say(ev, &Messages::pass_right_over(name, self.locale));
-            }
-        }
-        None
     }
 
     /// Whether the hero's diagonal step `u` -> `at` goes between two rocks
@@ -243,7 +221,10 @@ impl SimulationWorld {
             say(events, Messages::ouch(self.locale));
             return Some(why);
         }
-        // not modelled: iron bars (M6)
+        if tile == Tile::IronBars {
+            say(events, LiquidLine::CrashIntoBars.text(self.locale));
+            return Some("crashing into iron bars");
+        }
         if let Some(boulder) = self.floor_boulder_at(at) {
             let name = self.xname_observe(boulder);
             say(events, &Messages::bump_into_boulder(&name, self.locale));
@@ -424,7 +405,7 @@ impl SimulationWorld {
         let Some(at) = isok(x, y) else {
             return false;
         };
-        // not modelled: m_in_out_region, the regions of gas (M6)
+        // not modelled: m_in_out_region, the regions of gas (R1)
         if self.will_hurtle(mon, Some(at)) {
             if !self.is_usteed(mon) {
                 self.arena.actors[mon].coord = at;

@@ -81,9 +81,10 @@ impl SimulationWorld {
             let view = self.monster_view(mon);
             say(events, &Messages::mon_drops(&view, &obj_name, self.locale));
         }
-        // not modelled: flooreffects, water, lava and pits under it (M6)
-        self.place_object_with(obj, at, events);
-        self.stackobj(obj, events);
+        if !self.flooreffects(obj, at, "fall", events) {
+            self.place_object_with(obj, at, events);
+            self.stackobj(obj, events);
+        }
         // do this last, after placing obj on floor
         if self.arena.actors[mon].hp > 0 && unwornmask != 0 {
             self.update_mon_extrinsics(mon, obj, false, true, events);

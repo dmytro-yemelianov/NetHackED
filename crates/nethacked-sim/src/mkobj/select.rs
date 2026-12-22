@@ -177,6 +177,8 @@ impl SimulationWorld {
         self.obj_no_longer_held(obj, events);
         // not modelled: a boulder's `block_point`, which the engine's vision
         // reads off the map, and the pile's order under a boulder (M6)
+        self.arena.set_location(obj, ItemLocation::Limbo);
+        self.obj_timer_checks(obj); // remove_object's, off the ice
         self.arena.set_location(obj, ItemLocation::Floor(at));
         // if placed outside of shop, no_charge is no longer applicable
         if self.arena.items[obj].obj.no_charge && !self.costly_spot(at) {
@@ -185,6 +187,6 @@ impl SimulationWorld {
                 self.arena.items[obj].obj.no_charge = false;
             }
         }
-        // not modelled: obj_timer_checks (M7)
+        self.obj_timer_checks(obj);
     }
 }
