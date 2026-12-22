@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1034 | 673 |
+| all | 5081 | 1664 | 1034 | 676 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 145 | 97 |
 | hero | 229 | 90 | 29 | 20 |
 | interface | 1616 | 233 | 68 | 38 |
-| items | 1303 | 541 | 336 | 199 |
+| items | 1303 | 541 | 336 | 200 |
 | levelgen | 572 | 125 | 41 | 19 |
 | monsters | 462 | 184 | 161 | 133 |
-| world | 648 | 322 | 254 | 167 |
+| world | 648 | 322 | 254 | 169 |
 
 ## By file
 
@@ -46,9 +46,9 @@ Referenced is not the same as ported exactly.
 | dig.c | world | 34 | 19 | 18 | 13 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
-| do.c | world | 44 | 33 | 23 | 18 |
+| do.c | world | 44 | 33 | 23 | 19 |
 | do_name.c | interface | 55 | 12 | 11 | 4 |
-| do_wear.c | items | 79 | 42 | 38 | 18 |
+| do_wear.c | items | 79 | 42 | 38 | 19 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
 | dokick.c | world | 22 | 15 | 9 | 7 |
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 16 | 9 |
 | getpos.c | interface | 22 | 3 | 1 | 1 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 39 | 25 |
+| hack.c | world | 95 | 45 | 39 | 26 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 4 | 0 |

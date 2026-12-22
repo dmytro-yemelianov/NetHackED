@@ -63,7 +63,7 @@ impl SimulationWorld {
     /// of what `gulpmu` answers when she is not, `None` when she is.
     // not modelled: u.usteed's "plucks you off" (M7);
     // number_leashed and unleash_all (M7); swallowed(1), newsym (display);
-    // snuff_lit of her lit objects (M6)
+    // snuff_lit of her lit objects (M7)
     // C: part of mhitu.c gulpmu
     fn gulp_swallow(
         &mut self,
@@ -110,7 +110,7 @@ impl SimulationWorld {
         self.vision_recalc(); // C vision_recalc(2): she sees nothing in here
         self.plight.uswldtim = self.gulp_time(mon, mattk);
         if !lit {
-            // not modelled: snuff_lit of each lit object she carries (M6)
+            // not modelled: snuff_lit of each lit object she carries (M7)
         }
         None
     }

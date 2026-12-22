@@ -7,6 +7,7 @@ pub(crate) mod flight;
 mod gold;
 mod hurtle;
 mod liquid;
+mod range;
 mod skip;
 mod thit;
 mod unicorn;
@@ -125,7 +126,7 @@ impl SimulationWorld {
     /// handed on and the split (the part, its stack). `None`: a count of 0,
     /// getobj's cancel. A count of the whole stack splits nothing, nor
     /// does an unsplittable stack. Not modelled: the cursed loadstone's
-    /// `corpsenm` kludge for `canletgo` (M6).
+    /// `corpsenm` kludge for `canletgo` (M7).
     // not modelled here: getobj's prompt, which the interface asks: its
     // lists (`sortloot`) and its refusal of an object the command would not
     // take (`silly_thing`, which the command says, as `drink` does) (M8)
@@ -333,7 +334,8 @@ impl SimulationWorld {
     }
 
     /// Whether `obj` may leave the hero's hands to `verb` it. Not
-    /// modelled: a cursed loadstone, a tied leash and a saddle (M6).
+    /// modelled: a tied leash and a saddle, and the count of a dropped
+    /// cursed loadstone (`corpsenm`) (M7).
     // C: do.c canletgo
     pub(crate) fn canletgo(
         &mut self,
@@ -349,6 +351,15 @@ impl SimulationWorld {
         if Some(obj) == self.uwep() && self.welded_learn(self.uwep()) {
             let hands = self.bimanual(self.uwep());
             say(events, &Messages::canletgo(verb, Some(hands), self.locale));
+            return false;
+        }
+        if self.otyp(obj) == Some(K::LOADSTONE) && self.arena.items[obj].buc == Buc::Cursed {
+            if !verb.is_empty() {
+                let many = self.arena.items[obj].quantity > 1;
+                let line = Messages::cannot_leave_stone(verb, many, self.locale);
+                say(events, &line);
+            }
+            self.set_bknown(obj, true);
             return false;
         }
         true

@@ -203,8 +203,7 @@ impl SimulationWorld {
         let odoor_diag = open_door && diagonal;
         if !zap_pos(&tile) || closed_door(&tile) || odoor_diag {
             // C IS_TREE (rm.h)
-            let tree = matches!(tile, Tile::Tree { .. })
-                || (self.level.flags.arboreal && matches!(tile, Tile::Stone));
+            let tree = self.is_tree(at);
             let why = match (!zap_pos(&tile), odoor_diag) {
                 (true, _) if tree => "bumping into a tree",
                 (true, _) => "bumping into a wall",

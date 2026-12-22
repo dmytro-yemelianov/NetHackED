@@ -11,7 +11,7 @@ use nethacked_types::{Coord, Locale};
 use serde_json::json;
 
 fn dev() -> AgentSession {
-    let mut s = AgentSession::new(1).unwrap();
+    let mut s = AgentSession::new(14).unwrap();
     s.set_dev(true);
     s
 }

@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use nethacked_arena::{ActorId, MApType};
 use nethacked_data::ruleset::MonsterDef;
+use nethacked_data::MonsterSpeciesId;
 
 use super::Birth;
 use crate::events::GameEvent;
@@ -76,9 +77,7 @@ impl SimulationWorld {
     /// C `create_critters(cnt, mptr, neverask)`: `cnt` monsters next to the
     /// hero, of `species` or at random. True when she knows that monsters
     /// were made.
-    // not modelled: the wizard's question (`create_particular`), and a wet
-    // place, an `enexto` for a giant eel, for a hero who is in the water
-    // (`u.uinwater`, M6)
+    // not modelled: the wizard's question (`create_particular`, M8)
     // C: makemon.c create_critters
     pub fn create_critters(
         &mut self,
@@ -88,8 +87,15 @@ impl SimulationWorld {
     ) -> bool {
         let mut known = false;
         for _ in 0..cnt {
-            let here = self.hero_coord();
-            let Some(mon) = self.makemon(species, Some(here), MmFlags::NONE, events) else {
+            let mut at = self.hero_coord();
+            // in the water, a wet place encourages an aquatic monster
+            if species.is_none() && self.plight.uinwater {
+                let rules = Arc::clone(&self.ruleset);
+                let eel = self.species_index(MonsterSpeciesId::GIANT_EEL);
+                let eel = eel.map(|m| &rules.monsters[m]);
+                at = self.enexto_maybe(at, eel).unwrap_or(at);
+            }
+            let Some(mon) = self.makemon(species, Some(at), MmFlags::NONE, events) else {
                 continue;
             };
             let m = &self.arena.actors[mon];

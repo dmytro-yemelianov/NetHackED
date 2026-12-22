@@ -127,7 +127,7 @@ fn c_initial_draws(rng: &mut ChaCha8Rng, selection_bound: u32) -> i64 {
 
 #[test]
 fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng() {
-    let mut world = world(928);
+    let mut world = world(932);
     let mut actor = world
         .ruleset
         .monster_by_id(M::TROLL)
@@ -357,7 +357,7 @@ fn public_wish_passes_actual_genocide_registry_to_initial_selection() {
 
 #[test]
 fn public_nocorpse_death_returns_before_any_initialization_draw() {
-    let mut world = world(826);
+    let mut world = world(828);
     let mut rules = (*world.ruleset).clone();
     let def = rules
         .monsters

@@ -17,9 +17,9 @@ impl SimulationWorld {
     /// LEFT_SIDE and RIGHT_SIDE).
     // C: hack.c weight_cap
     pub fn hero_weight_capacity(&self) -> u32 {
-        // not modelled: forms (M7), a strong steed (M7), the Plane of Air
-        // (M6), and `Boots_on`'s levitation boots while donning (M7)
-        let levitating = self.levitation();
+        // not modelled: forms (M7), a strong steed (M7), and
+        // `Boots_on`'s levitation boots while donning (M7)
+        let levitating = self.levitation() || self.is_airlevel();
         let legs = self.uprop(Prop::WoundedLegs).extrinsic;
         let sides = [WornMask::W_RINGL, WornMask::W_RINGR];
         let wounded = sides.iter().filter(|s| legs & s.0 != 0).count() as u8;

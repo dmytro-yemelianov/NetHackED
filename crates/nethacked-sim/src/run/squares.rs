@@ -2,6 +2,7 @@
 //! `avoid_moving_on_trap`, `avoid_moving_on_liquid`, `could_move_onto_boulder`,
 //! `crawl_destination` and `maybe_smudge_engr`.
 
+use nethacked_core::EngravingMedium;
 use nethacked_data::mondata::{throws_rocks, verysmall};
 use nethacked_data::ItemKindId as K;
 use nethacked_types::{Coord, Tile};
@@ -130,21 +131,24 @@ impl SimulationWorld {
         );
         !(self.bad_rock(&you, c1)
             && self.bad_rock(&you, c2)
-            && self.hero_cant_squeeze_thru(&you, false))
+            && self.hero_cant_squeeze_thru(&you, false).is_some())
     }
 
     /// After a step the hero began (C `domove_succeeded`): the engravings she left and
     /// came to wear, when she can reach the floor (C `wipe_engr_at(x, y, rnd(5), FALSE)`).
-    // not modelled: a headstone's engraving, which does not wear (graves, M6)
     // C: hack.c maybe_smudge_engr
     pub(crate) fn maybe_smudge_engr(&mut self, (x1, x2): (Coord, Coord)) -> Vec<GameEvent> {
         let mut events = Vec::new();
         if self.can_reach_floor(true) {
-            if self.level.engravings.contains_key(&x1) {
+            let wears = |w: &Self, c| {
+                let engr = w.level.engravings.get(&c);
+                engr.is_some_and(|e| e.medium != EngravingMedium::Headstone)
+            };
+            if wears(self, x1) {
                 let cnt = self.rnd(5);
                 events.extend(self.wipe_engr_at(x1, cnt, false));
             }
-            if x2 != x1 && self.level.engravings.contains_key(&x2) {
+            if x2 != x1 && wears(self, x2) {
                 let cnt = self.rnd(5);
                 events.extend(self.wipe_engr_at(x2, cnt, false));
             }

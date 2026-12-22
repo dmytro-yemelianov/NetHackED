@@ -113,6 +113,7 @@ fn flying_hero_passes_over_a_floor_trap() {
     w.level.set_tile(east, Tile::Room);
     let trap = TrapRecord::new(TrapType::Arrow, east);
     w.level.traps.insert(east, trap);
+    let mut again = w.clone();
     let events = w.step_player_action(ActionAst::Move(Direction::East));
     assert_eq!(w.hero_coord(), east);
     assert!(
@@ -120,6 +121,16 @@ fn flying_hero_passes_over_a_floor_trap() {
         "{events:?}"
     );
     assert!(!w.level.traps[&east].tseen);
+    // one she has seen: "You %s over %s %s." (F61)
+    again.level.traps.get_mut(&east).unwrap().tseen = true;
+    again.step_player_action(ActionAst::Move(Direction::East)); // she is asked
+    let yes = ActionAst::Answer(nethacked_core::Reply::Yes);
+    let events = again.step_player_action(yes);
+    let said = lines(&events);
+    assert!(
+        said.iter().any(|l| l == "You fly over an arrow trap."),
+        "{said:?}"
+    );
 }
 
 /// A raven next to the hero whose one attack is a sure blinding claw.

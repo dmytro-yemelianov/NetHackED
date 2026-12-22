@@ -602,7 +602,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
         .actors
         .iter()
         .any(|(_, a)| a.name == "troll" && a.movement == 0));
-    let mut w = world(61);
+    let mut w = world(63);
     w.depth = 4; // above the Dungeons' last level
     let id = corpse(&mut w, ItemLocation::Floor(ORIGIN));
     w.start_object_timer(Target::Active(id), Kind::ReviveMonster, 2)
@@ -673,7 +673,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
 #[test]
 fn actual_death_generated_and_wish_revival() {
     for mode in ["death", "generated", "wish"] {
-        let mut w = world(928);
+        let mut w = world(933);
         let mut rules = (*w.ruleset).clone();
         for d in &mut rules.monsters {
             d.frequency = 0;

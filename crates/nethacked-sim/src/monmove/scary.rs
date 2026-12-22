@@ -1,6 +1,7 @@
 //! What a monster fears (W1; C monmove.c `onscary`).
 
 use nethacked_arena::{ActorId, ActorRecord};
+use nethacked_core::EngravingMedium;
 use nethacked_data::mondata::*;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_types::{BranchId, Coord, Tile};
@@ -47,12 +48,12 @@ impl SimulationWorld {
     // C: monmove.c onscary
     fn elbereth_guards(&self, c: Coord, m: &ActorRecord) -> bool {
         // sengr_at is strict here: the whole text, in any letter case
-        // not modelled: a headstone (make_grave, M7; mkgrave, M6), and an
-        // engraving not finished yet (engr_time, M7)
-        let written =
-            (self.level.get_engraving(c)).is_some_and(|e| e.text.eq_ignore_ascii_case("Elbereth"));
+        // not modelled: an engraving not finished yet (engr_time, M7)
+        let written = (self.level.get_engraving(c)).is_some_and(|e| {
+            e.medium != EngravingMedium::Headstone && e.text.eq_ignore_ascii_case("Elbereth")
+        });
         // not modelled: ep->guardobjects, the Elbereth that guards what lies
-        // on it (the engine's engravings do not have it; M6)
+        // on it (the engine's engravings do not have it; M6b)
         let guarded = c == self.hero_coord()
             || (self.displaced() && (m.mon.mux, m.mon.muy) == (c.x as i16, c.y as i16));
         // C Inhell and In_endgame: Vlad's Tower is not hellish (dungeon.lua)

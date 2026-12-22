@@ -233,7 +233,7 @@ impl SimulationWorld {
     /// saved by life saving loses the amulet.
     // C: timeout.c nh_timeout (STRANGLED)
     fn strangled_timed_out(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: u.uburied, "suffocation" (burial, M6)
+        // not modelled: u.uburied, "suffocation" (a polymorphed hero who digs herself in, M7)
         // not modelled: done_timeout's I_SPECIAL, read by the final disclosure (M8)
         events.extend(self.end_game(EndHow::Died, Killer::by("strangulation")));
         if self.ending.game.is_some() {
@@ -268,8 +268,7 @@ impl SimulationWorld {
             let line = if i == 2 {
                 Messages::float_slightly_lower(self.locale).to_string()
             } else {
-                // not modelled: Is_waterlevel (M6)
-                let danger = pool_or_lava.then(|| self.surface(here));
+                let danger = (pool_or_lava && !self.is_waterlevel()).then(|| self.surface(here));
                 Messages::wobble_unsteadily(danger, self.locale)
             };
             say(events, &line);
@@ -315,13 +314,13 @@ impl SimulationWorld {
 
     /// C `slip_or_trip`: the fumbling hero trips over the top object here,
     /// slips on ice, or stumbles. She is always on foot: riding is not
-    /// modelled (M7), nor is being in water (`u.uinwater`, M6).
+    /// modelled (M7).
     // C: timeout.c slip_or_trip
     fn slip_or_trip(&mut self, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
         let mut otmp = self.arena.items_at_floor(here).first().copied();
-        if otmp.is_some() && tile.is_pool() {
+        if otmp.is_some() && tile.is_pool() && !self.plight.uinwater {
             otmp = None;
         }
         if let Some(id) = otmp {
@@ -337,10 +336,14 @@ impl SimulationWorld {
             // not modelled: falling from a steed (!on_foot, ice_only, rn2(3); M7)
             let dex = self.acurr(Attr::Dex).max(0) as u32;
             if self.rn2(10 + dex) == 0 {
-                // C confdir(TRUE): dirs_ord[rn2(N_DIRS)]. not modelled: a
-                // grid bug skips it (NODIAG, M7); hurtle(u.dx, u.dy, 1,
-                // FALSE) unless back where the move began (M6).
-                let _dir = self.rn2(8);
+                // not modelled: a grid bug keeps its way (`NODIAG`, M7)
+                let (dx, dy) = self.confdir().delta();
+                let to = (here.x as isize + dx, here.y as isize + dy);
+                // only if that is not back where this move started
+                let u0 = self.plight.u0();
+                if to != (u0.x as isize, u0.y as isize) {
+                    self.hurtle(dx as i32, dy as i32, 1, false, events);
+                }
             }
         } else {
             let case = self.rn2(4);

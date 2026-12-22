@@ -248,13 +248,12 @@ impl SimulationWorld {
 
     /// A hero in a form that does not move (C `!youmonst.data->mmove`): "You are rooted
     /// in place." while she levitates, else "to the ground."; she stops.
-    // not modelled: the Planes of Air and Water (M6)
     // C: hack.c u_rooted
     pub fn u_rooted(&mut self, events: &mut Vec<GameEvent>) -> bool {
         if self.youmonst_data().is_none_or(|d| d.speed != 0) {
             return false;
         }
-        let in_place = self.levitation();
+        let in_place = self.levitation() || self.is_airlevel() || self.is_waterlevel();
         say(events, Messages::rooted(in_place, self.locale));
         self.nomul();
         true

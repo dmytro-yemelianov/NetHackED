@@ -11,6 +11,7 @@ use nethacked_i18n::Messages;
 use crate::events::GameEvent;
 use crate::helpless::{DynamicReason, MultiReason, NoMoveMsg};
 use crate::mon_types::MmFlags;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 use super::query::ALGN_SINNED;
@@ -167,9 +168,10 @@ impl SimulationWorld {
         match self.rn2(4) {
             0 => say(events, Messages::eerie_feeling(loc)),
             1 => say(events, Messages::being_watched(loc)),
-            // not modelled: body_part of a hero polymorphed into a monster
-            // without a spine (M6)
-            2 => say(events, Messages::shiver_runs_down(loc)),
+            2 => {
+                let spine = self.body_part(self.player_id, Part::Spine);
+                say(events, &Messages::shiver_runs_down(spine, loc));
+            }
             _ => {} // no message
         }
         if self.rn2(5) != 0 {

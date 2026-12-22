@@ -513,6 +513,7 @@ fn one_that_covets_attacks_who_has_the_goal() {
 fn the_hero_inside_an_engulfer() {
     // monmove.c:1851-1859
     let mut w = room();
+    w.rng = rand::SeedableRng::seed_from_u64(1);
     let vortex = spawn(&mut w, M::FOG_CLOUD, at(15, 10));
     let jackal = spawn(&mut w, M::JACKAL, at(14, 10));
     (w.plight.ustuck, w.plight.uswallow) = (Some(vortex), true);

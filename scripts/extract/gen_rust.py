@@ -298,12 +298,36 @@ def item_skill(o):
     return f"    Some(({rs(o['skill'])}, {str(o.get('skill_is_ammo', False)).lower()})),\n"
 
 
+# C: artifact.c set_artifact_intrinsic: `defn.adtyp` and each `spfx` with its property
+ARTI_DEFN = {"fire": "FireRes", "cold": "ColdRes", "elec": "ShockRes", "magm": "Antimagic", "disn": "DisintRes",
+             "drst": "PoisonRes", "drli": "DrainRes"}
+ARTI_SPFX = {"search": "Searching", "esp": "Telepat", "stlth": "Stealth", "regen": "Regeneration",
+             "tctrl": "TeleportControl", "eregen": "EnergyRegeneration", "hspdam": "HalfSpdam", "hphdam": "HalfPhdam",
+             "reflect": "Reflecting", "protect": "Protection"}
+
+
+def artifact_worn_props(a):
+    ad = a.get("defense", {}).get("ad")
+    out = [ARTI_DEFN[ad]] if ad in ARTI_DEFN else []
+    out += [ARTI_SPFX[s] for s in a["spfx"] if s in ARTI_SPFX]
+    if "warn" in a["spfx"]:  # spec_m2: SPFX_DFLAG2 warns of one kind only
+        out.append("WarnOfMon" if "dflag2" in a["spfx"] else "Warning")
+    if a["id"] == "SUNSWORD":
+        out.append("BlndRes")
+    return out
+
+
 def render_artifacts(arts):
     rows = []
     for a in arts:
         role = "Some(" + rs(a["role"]) + ")" if a.get("role") else "None"
         rows.append(f"    ({rs('ART_' + a['id'])}, ItemKindId::ART_{a['id']}, ItemKindId::{a['base']}, {str('nogen' in a['spfx']).lower()}, {a['gen_spe']}, {a['gift_value']}, {role}, {str(a['id'] == 'GRIMTOOTH').lower()}),\n")
-    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n"
+    worn = ("\n/// The properties an artifact confers in its slot by `defn` and `spfx`\n"
+            "/// (C: artifact.c set_artifact_intrinsic of a mask other than `W_ART`).\n"
+            "pub const ARTIFACT_WORN_PROPS: &[(&str, &[Prop])] = &[\n"
+            + "".join(f"    ({rs('ART_' + a['id'])}, &[{', '.join('Prop::' + x for x in props)}]),\n"
+                      for a in arts if (props := artifact_worn_props(a))) + "];\n")
+    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + worn
 
 
 def render_class_probs(tables):

@@ -35,7 +35,7 @@ impl SimulationWorld {
 
     /// C `tactics`, `case STRAT_HEAL`: hole up on or near the stairs, heal
     /// when the hero is far; `None` falls through to harass.
-    // not modelled: the Wizard's Tower, where one teleports (M6)
+    // not modelled: the Wizard's Tower, where one teleports (M6c)
     // C: wizard.c tactics
     fn hide_and_recover(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Option<i32> {
         let mut at = self.arena.actors[mon].coord;

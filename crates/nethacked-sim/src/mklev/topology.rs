@@ -47,7 +47,7 @@ impl SimulationWorld {
     }
 
     /// C `topologize(croom)`: the squares of room `idx` and of its walls know the room.
-    // not modelled: the subrooms, which only special levels and themed rooms make (M6)
+    // not modelled: the subrooms, which only special levels and themed rooms make (M6b)
     // C: mklev.c topologize
     pub fn topologize(&mut self, idx: usize) {
         self.level.topologize(idx);

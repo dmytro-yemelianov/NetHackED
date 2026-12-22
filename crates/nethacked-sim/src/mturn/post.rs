@@ -8,7 +8,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::{amorphous, corpse_eater, hides_under, metallivorous, passes_walls};
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::MonsterSpeciesId as M;
-use nethacked_i18n::{Messages, Sense};
+use nethacked_i18n::{Hearing, Messages, Sense};
 use nethacked_types::{Coord, DamageType, DoorState, Tile};
 
 use crate::events::GameEvent;
@@ -340,19 +340,25 @@ impl SimulationWorld {
 
     /// The opening of C `You_hear`, or `None` when the hero hears nothing:
     /// she is deaf and awake.
-    // not modelled: "You barely hear" under water (M6)
     // C: pline.c You_hear
     pub(crate) fn you_hear(&self) -> Option<&'static str> {
-        let unaware = self.unaware();
-        if self.deaf() && !unaware {
+        if self.deaf() && !self.unaware() {
             return None;
         }
-        Some(Messages::you_sense(
-            Sense::Hear,
-            unaware,
-            false,
-            self.locale,
-        ))
+        Some(Messages::you_hear(self.hearing(), self.locale))
+    }
+
+    /// How C `You_hear` words what she hears: barely under water, in a dream
+    /// while she is unconscious.
+    // C: pline.c You_hear
+    pub(crate) fn hearing(&self) -> Hearing {
+        if self.plight.uinwater {
+            Hearing::Barely
+        } else if self.unaware() {
+            Hearing::Dreaming
+        } else {
+            Hearing::Plainly
+        }
     }
 
     /// The opening of C `You_see`.

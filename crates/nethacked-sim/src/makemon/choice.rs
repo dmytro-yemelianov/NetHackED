@@ -18,7 +18,7 @@ use crate::world::SimulationWorld;
 
 /// What C `rndmonst` reads of a level of `branch`: the dungeon's alignment
 /// (dungeon.lua) and its heat (mklev.c:898), besides how hard it is.
-// not modelled: the Oracle's level, neutral, and Medusa's, chaotic (M6)
+// not modelled: the Oracle's level, neutral, and Medusa's, chaotic (M6b)
 // C: makemon.c align_shift, temperature_shift
 pub(crate) fn gen_context(
     branch: BranchId,
@@ -63,7 +63,7 @@ impl SimulationWorld {
     /// C `rndmonst_adj(minadj, maxadj)`: the same with an adjusted
     /// difficulty.
     // not modelled: the quest's own monsters, six times in seven
-    // (`qt_montype`, M7), and the Rogue level, all in capitals (M6)
+    // (`qt_montype`, M7), and the Rogue level, all in capitals (M6b)
     // C: makemon.c rndmonst_adj
     pub(crate) fn rndmonst_adj(
         &mut self,

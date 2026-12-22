@@ -213,7 +213,7 @@ impl SimulationWorld {
         let own = cham.as_ref().and_then(|c| rules.monster_for_species(c));
         let own_id = own.and_then(|d| d.id);
         let own = own.and_then(|d| rules.monsters.iter().position(|e| std::ptr::eq(d, e)));
-        // not modelled: uppercase_only, the Rogue level (M6)
+        // not modelled: uppercase_only, the Rogue level (M6b)
         let at = self.arena.actors[mon].coord;
         let mut pick = own;
         let mut wolfchance = 10;

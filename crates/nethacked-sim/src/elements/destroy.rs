@@ -70,7 +70,7 @@ impl SimulationWorld {
     // C: zap.c destroyable
     fn destroyable(&self, obj: ItemId, adtyp: DamageType) -> bool {
         let item = &self.arena.items[obj];
-        // not modelled: obj->in_use, the engine has no such bit (M6)
+        // not modelled: obj->in_use, the engine has no such bit (M7)
         if item.artifact_id.is_some() {
             return false;
         }
@@ -273,7 +273,7 @@ impl SimulationWorld {
         } else if r.skip {
             return r.dmg;
         }
-        // not modelled: obj->in_use, the engine has no such bit (M6)
+        // not modelled: obj->in_use, the engine has no such bit (M7)
         let cnt = (0..r.quan).filter(|_| self.rn2(3) == 0).count() as u32;
         if cnt == 0 {
             return 0;

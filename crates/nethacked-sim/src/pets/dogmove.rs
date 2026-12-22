@@ -1,7 +1,7 @@
 //! A pet's turn (P2; C dogmove.c `dog_move`, `finish_meating`).
 //!
 //! Not modelled: the leash and the steed (M7), a guardian angel and what
-//! conflict does to it (M6).
+//! conflict does to it (M6c).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;
@@ -61,7 +61,7 @@ impl SimulationWorld {
             return MMove::Nothing;
         };
         if self.conflict() && !self.resist_conflict(mon) && !has_edog {
-            // not modelled: lose_guardian_angel (M6); the angel stays
+            // not modelled: lose_guardian_angel (M6c); the angel stays
             return MMove::Nothing;
         }
         let allowflags = self.mon_allowflags(mon);

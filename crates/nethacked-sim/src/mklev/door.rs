@@ -30,7 +30,7 @@ impl SimulationWorld {
 
     /// C `dosdoor(x, y, aroom, type)`: a door of room `aroom` at `at`, secret (`sdoor`) only
     /// in a wall; open, closed, locked, trapped or none by chance, and a shop's always open.
-    // not modelled: on_level (Is_rogue_level), the Rogue level's doorless doors (M6)
+    // not modelled: on_level (Is_rogue_level), the Rogue level's doorless doors (M6b)
     // C: mklev.c dosdoor
     pub(super) fn dosdoor(
         &mut self,
@@ -96,7 +96,6 @@ impl SimulationWorld {
                 trapped: false,
             };
         }
-        // not modelled: what a trapped door does when it is opened (M6)
         Tile::Door { state, trapped }
     }
 

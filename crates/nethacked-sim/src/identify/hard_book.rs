@@ -8,6 +8,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Buc, ItemClass};
 
 use crate::attributes::Attr;
+use crate::elements::{ErodeType, EF_GREASE, EF_VERBOSE};
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::helpless::MultiReason;
@@ -121,8 +122,9 @@ impl SimulationWorld {
     // C: spell.c cursed_book, attrib.c poison_strdmg
     fn contact_poison(&mut self, events: &mut Vec<GameEvent>) {
         say(events, Messages::book_has_contact_poison(self.locale));
-        if self.worn_in(ArmorSlot::Gloves).is_some() {
-            // not modelled: erode_obj(uarmg, "gloves", ERODE_CORRODE) (M6)
+        if let Some(uarmg) = self.worn_in(ArmorSlot::Gloves) {
+            let flags = EF_GREASE | EF_VERBOSE;
+            self.erode_obj(uarmg, Some("gloves"), ErodeType::Corrode, flags, events);
             return;
         }
         let (strloss, dmg) = if self.poison_resistance() {

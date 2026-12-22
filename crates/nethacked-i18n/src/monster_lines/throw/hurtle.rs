@@ -5,11 +5,31 @@
 use nethacked_types::Locale;
 
 use super::{him, pick};
-use crate::grammar::{an, vtense};
+use crate::grammar::{an, cap_the, otense, vtense};
 use crate::monnam::{monnam_cap, some_mon_nam, some_monnam_cap, MonsterView};
-use crate::{Messages, MonGender};
+use crate::{capitalize_first, Messages, MonGender};
 
 impl Messages {
+    /// C `boomhit` (zap.c:4222): a boomerang falls on a sink.
+    pub fn boomerang_klonk(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Klonk!",
+            Locale::Uk => "Брязь!",
+        }
+    }
+
+    /// C `m_throw` (mthrowu.c:806): the flight ends at a sink.
+    pub fn missile_onto_sink(missile: &str, many: bool, hallu: bool, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let falls = otense(many, if hallu { "plop" } else { "drop" });
+                format!("{} {falls} onto the sink.", cap_the(missile))
+            }
+            Locale::Uk if hallu => format!("{} плюхається на раковину.", capitalize_first(missile)),
+            Locale::Uk => format!("{} падає на раковину.", capitalize_first(missile)),
+        }
+    }
+
     /// C `hurtle` (dothrow.c:1116): "You hurtle in the opposite direction."
     pub fn hurtle_away(far: bool, locale: Locale) -> &'static str {
         match (locale, far) {

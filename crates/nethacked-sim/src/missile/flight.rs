@@ -62,8 +62,7 @@ impl SimulationWorld {
                     break;
                 }
             }
-            let forcehit = i32::from(self.rn2(5) == 0);
-            if range == 0 || self.mt_flightcheck(&mut left, at, (dx, dy), forcehit, events) {
+            if self.mthrow_stops(&mut left, at, (dx, dy), range, events) {
                 back = left.is_some() && self.mthrow_ends(single, at, range, tethered, events);
                 break;
             }
@@ -76,6 +75,23 @@ impl SimulationWorld {
             self.mthrow_blinds(blindinc, events);
         }
         self.attack.thrownobj = None;
+    }
+
+    /// Whether the missile of `m_throw` ends its flight at `at`.
+    // C: mthrowu.c m_throw
+    fn mthrow_stops(
+        &mut self,
+        left: &mut Option<ItemId>,
+        at: Coord,
+        delta: (i32, i32),
+        range: i32,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let forcehit = i32::from(self.rn2(5) == 0);
+        range == 0
+            || self.mt_flightcheck(left, at, delta, forcehit, events)
+            // thrown objects "sink"
+            || matches!(self.level.get_tile(at), Tile::Sink { .. })
     }
 
     /// The end of `m_throw`: the venom or the pie in the hero's eyes.
@@ -357,13 +373,17 @@ impl SimulationWorld {
         tethered: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        // not modelled: "onto the sink", no sinks (M6)
-        let _ = range;
         let shot = &self.attack.m_shot;
         let at_hero = at == self.hero_coord();
         let archer = self.attack.marcher.map(|m| &self.arena.actors[m]);
         let seen = self.cansee(at) || archer.is_some_and(|m| self.canseemon(m));
-        if shot.n > 1 && (self.attack.mesg_given == 0 || !at_hero) && seen {
+        if range > 0 && self.cansee(at) && matches!(self.level.get_tile(at), Tile::Sink { .. }) {
+            let view = self.observed_view(single);
+            let name = objnam::mshot_xname(&view, self.mshot_ordinal(single), self.locale);
+            let (many, hallu) = (self.arena.items[single].quantity != 1, self.hallucination());
+            let line = Messages::missile_onto_sink(&name, many, hallu, self.locale);
+            say(events, &line);
+        } else if shot.n > 1 && (self.attack.mesg_given == 0 || !at_hero) && seen {
             let view = self.observed_view(single);
             let name = objnam::mshot_xname(&view, self.mshot_ordinal(single), self.locale);
             say(events, &Messages::missile_misses_alone(&name, self.locale));

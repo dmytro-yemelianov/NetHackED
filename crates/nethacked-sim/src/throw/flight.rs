@@ -4,12 +4,12 @@
 use nethacked_arena::{ActorId, HowLost, ItemId};
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile, BOLT_LIM};
+use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile};
 
 use super::Shot;
 use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::weapon::{ammo_and_launcher, is_ammo, weapon_type, WeaponObj};
+use crate::weapon::{ammo_and_launcher, WeaponObj};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
@@ -59,7 +59,7 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
     /// the hero is inside. Not modelled: a steed's potion, shade_miss, light sources
-    /// (M7), levitation's `hurtle`, iron bars, webs (M6).
+    /// (M7).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -92,7 +92,8 @@ impl SimulationWorld {
         } else if shot.dz != 0 {
             self.throw_vertical(obj, wep_mask, twoweap, impaired, shot, events);
             return;
-        } else if wobj.otyp == Some(K::BOOMERANG) {
+        } else if wobj.otyp == Some(K::BOOMERANG) && !self.plight.uinwater {
+            self.throw_recoil(shot, 1, events);
             match self.boomhit(obj, shot, events) {
                 Some(None) => {
                     self.exercise(Attr::Dex, true, events);
@@ -105,8 +106,9 @@ impl SimulationWorld {
             }
             shot.returning = false;
         } else {
-            let range = self.throw_range(&wobj, tethered, events);
+            let (range, urange) = self.throw_range(&wobj, tethered, events);
             mon = self.bhit(obj, shot, range, events);
+            self.throw_recoil(shot, urange, events); // after bhit, for the hero's place
         }
         self.throwit_mon_hit(mon, obj, shot, events);
         if shot.thrown.is_none() {
@@ -253,47 +255,11 @@ impl SimulationWorld {
             );
             self.return_throw_to_inv(obj, wep_mask, twoweap, shot, events);
         } else if shot.dz < 0 {
-            // not modelled: Underwater (M7)
-            let hitsroof = self.rn2(5) != 0;
+            let hitsroof = self.rn2(5) != 0 && !self.plight.uinwater;
             self.toss_up(obj, hitsroof, shot, events);
         } else {
             self.hitfloor(obj, true, events);
         }
-    }
-
-    /// The missile's range (dothrow.c:1614-1672). Not modelled: the heavy
-    /// iron ball, a boulder and Mjollnir (M6, M7), levitation (M6).
-    fn throw_range(
-        &mut self,
-        wobj: &WeaponObj,
-        tethered: bool,
-        events: &mut Vec<GameEvent>,
-    ) -> i32 {
-        let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
-        let launched = ammo_and_launcher(wobj, uwep.as_ref());
-        let crossbowing = launched && weapon_type(uwep.as_ref()) == Some(Skill::Crossbow);
-        let urange = if crossbowing { 18 } else { self.acurrstr() } / 2;
-        let mut range = (urange - (wobj.owt / 40) as i32).max(1);
-        if is_ammo(wobj.class, wobj.skill) {
-            if launched {
-                range = if crossbowing { BOLT_LIM } else { range + 1 };
-            } else if wobj.class != ItemClass::Gem {
-                range /= 2;
-                // C skill_name(weapon_type(obj)), weapon_descr(obj)
-                let (launcher, descr) = match wobj.skill {
-                    Some((Skill::Bow, _)) => ("bow", "arrow"),
-                    Some((Skill::Crossbow, _)) => ("crossbow", "bolt"),
-                    _ => ("sling", "weapon"),
-                };
-                let line = Messages::throw_by_hand(launcher, descr, self.locale);
-                say(events, &line);
-            }
-        }
-        if tethered {
-            // C isqrt(AKLYS_LIM * AKLYS_LIM)
-            range = range.min(BOLT_LIM / 2);
-        }
-        range
     }
 
     /// C `bhit(u.dx, u.dy, range, THROWN_WEAPON, ...)`: the square the
@@ -334,6 +300,9 @@ impl SimulationWorld {
                 let back = isok(x - shot.dx, y - shot.dy);
                 shot.bhitpos = back.unwrap_or(next);
                 break;
+            }
+            if matches!(tile, Tile::Sink { .. }) {
+                break; // physical objects fall onto sink
             }
         }
         None

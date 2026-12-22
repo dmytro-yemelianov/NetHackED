@@ -174,11 +174,17 @@ const DIRS: [Direction; 8] = [
 // M6a D2: all four move with moverock (hack.c), the commit 2486ca0c alone: the hero pushes a
 // boulder as C does, which twelve push traces replay whole. The commit before it, af8edae3, has
 // the old values.
+// M6a Q1: runs, logs and combat all move with F63: a new game makes the hero's hit points, power
+// and first abilities before her first level (allmain.c newgame); the commit before 4ee46054 has the
+// old values. Then the fountains and sinks of dosounds (sounds.c:211, `rn2(400)` and `rn2(300)`)
+// move all four runs, logs 1, 3, 4, 8 and 9 and combat[1]: without `water_sounds` the logs,
+// combat and runs 3 and 4 of 4ee46054 are back. Runs 1 and 2 move once more with a headstone, whose text does not
+// wear and is no Elbereth (hack.c maybe_smudge_engr, monmove.c onscary).
 const EXPECTED_RUNS: [u64; 4] = [
-    17_584_734_359_084_303_996,
-    15_369_533_154_880_029_276,
-    13_962_673_210_171_361_630,
-    2_257_534_700_215_822_571,
+    9_544_793_711_437_272_063,
+    16_277_290_967_087_623_802,
+    5_115_174_884_469_704_640,
+    7_330_503_733_064_637_304,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -205,15 +211,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    13_765_137_856_242_435_972,
-    7_298_216_477_439_070_551,
-    17_873_868_751_163_234_517,
-    4_240_797_305_865_724_489,
-    17_227_598_317_088_705_200,
-    4_301_535_627_765_562_526,
-    1_094_713_580_384_718_545,
-    4_841_567_723_311_247_116,
-    9_940_743_678_458_129_526,
+    2_520_493_860_723_585_736,
+    10_363_869_659_828_909_967,
+    577_332_290_161_195_364,
+    4_016_938_405_477_120_429,
+    37_759_252_393_694_678,
+    4_415_033_951_075_447_010,
+    7_061_594_815_745_920_564,
+    15_478_806_431_007_418_818,
+    475_390_057_284_115_816,
 ];
 
 #[test]
@@ -333,9 +339,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    8_083_071_638_979_696_723,
-    7_286_314_248_487_701_788,
-    13_692_883_212_183_110_732,
+    9_051_402_272_077_924_189,
+    10_735_754_169_653_505_505,
+    2_580_216_787_820_833_825,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

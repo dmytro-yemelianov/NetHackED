@@ -41,7 +41,7 @@ impl SimulationWorld {
                 t.monnambuf = monnam_cap(&self.monster_view(t.mtmp), self.locale);
             }
         } else if mask.bits() != 0 {
-            // weapon; not modelled: uball, whose uchain is named (M6)
+            // weapon; not modelled: uball, whose uchain is named (M7)
             self.worn_item_removal(t.mtmp, otmp, events);
             if self.owornmask(otmp).intersects(WornMask::W_WEAPONS) {
                 self.remove_worn_item(otmp, events);

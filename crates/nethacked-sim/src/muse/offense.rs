@@ -245,7 +245,7 @@ impl SimulationWorld {
     /// `find_offensive`'s scroll of earth (muse.c:1550-1561) past the
     /// scroll: the boulder will not hurt `mon` much, or one time in ten,
     /// with the hero next to where it sees.
-    // not modelled: Is_rogue_level and Is_earthlevel (M6)
+    // not modelled: `Is_rogue_level` (M6b) and `Is_earthlevel` (M6c)
     // C: muse.c find_offensive
     fn earth_useful(&mut self, mon: ActorId, mdat: &MonsterDef, helmet: Option<ItemId>) -> bool {
         let m = &self.arena.actors[mon];

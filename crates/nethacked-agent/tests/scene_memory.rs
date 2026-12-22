@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 
 /// A lit floor round the hero with `what` staged on it, and the square `dx` east of her.
 fn staged(what: Value, dx: usize) -> (AgentSession, Coord) {
-    let mut s = AgentSession::new(7).unwrap();
+    let mut s = AgentSession::new(53).unwrap();
     s.set_dev(true);
     s.stage(&what.to_string()).unwrap();
     let h = s.world().hero_coord();

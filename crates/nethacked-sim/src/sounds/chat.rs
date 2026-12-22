@@ -38,7 +38,6 @@ impl SimulationWorld {
     }
 
     /// What `dochat` does without a direction.
-    // not modelled: Underwater (M6)
     // C: sounds.c dochat
     fn before_getdir(&mut self) -> Option<NoDirection> {
         if let Some(line) = self.cannot_speak() {
@@ -112,6 +111,9 @@ impl SimulationWorld {
         }
         if self.plight.uswallow {
             return Some(Messages::wont_hear_out_there(self.locale).into());
+        }
+        if self.plight.uinwater {
+            return Some(Messages::speech_unintelligible(self.locale).into());
         }
         None
     }

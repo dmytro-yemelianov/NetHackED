@@ -72,7 +72,7 @@ impl SimulationWorld {
             return self.posed_object(posed);
         }
         // not modelled: an object the map still shows and that is gone: the
-        // memory has its symbol, not its type (M6); buried objects (M7)
+        // memory has its symbol, not its type (M8); buried objects (M7)
         let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == shown;
         let id = self.arena.items_at_floor(at).into_iter().find(is_shown)?;
         if self.hallucination() {

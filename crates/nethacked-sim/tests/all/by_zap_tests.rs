@@ -27,7 +27,7 @@ fn hero() -> SimulationWorld {
         role: RoleId::Valkyrie,
         ..Default::default()
     };
-    let mut w = one_hero::with(5, config);
+    let mut w = one_hero::with(6, config);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, ALL_WORN);

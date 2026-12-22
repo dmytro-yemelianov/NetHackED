@@ -23,7 +23,9 @@ impl SimulationWorld {
         self.clear_unpaid(shkp, &self.invent());
         let fobj: Vec<ItemId> = self.fobj().into_iter().map(|(o, _)| o).collect();
         self.clear_unpaid(shkp, &fobj);
-        // not modelled: buried objects and migrating monsters (M6)
+        let buried: Vec<ItemId> = self.buriedobjlist().into_iter().map(|(o, _)| o).collect();
+        self.clear_unpaid(shkp, &buried);
+        // not modelled: the packs of `migrating_mons`, kept as records (M6b)
         if let Some(thrown) = self.attack.thrownobj {
             self.clear_unpaid_obj(shkp, thrown);
         }
@@ -37,6 +39,7 @@ impl SimulationWorld {
         // clear obj->no_charge for all obj in shkp's shop
         let fobj: Vec<ItemId> = self.fobj().into_iter().map(|(o, _)| o).collect();
         self.clear_no_charge_of(Some(shkp), &fobj);
+        self.clear_no_charge_of(Some(shkp), &buried);
         for obj in std::mem::take(&mut self.level.billobjs) {
             self.dealloc_obj(obj);
         }

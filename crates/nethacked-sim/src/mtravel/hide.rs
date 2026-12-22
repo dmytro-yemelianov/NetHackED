@@ -93,7 +93,6 @@ impl SimulationWorld {
     }
 
     /// `hideunder` with `seeit`, whether the hero sees `mon`.
-    // not modelled: the Plane of Water, and a hero under water (M6)
     // C: mon.c hideunder
     pub(super) fn hideunder_seen(
         &mut self,
@@ -111,7 +110,9 @@ impl SimulationWorld {
             false
         } else if eel {
             seenobj = Some(Messages::the_water(self.locale).to_string());
-            self.level.get_tile(at).is_pool()
+            self.is_pool(at)
+                && !self.is_waterlevel()
+                && (!self.plight.uinwater || !self.couldsee(at))
         } else if let Some(obj) = self.hiding_place(mon, at) {
             seenobj = Some(self.ansimpleoname(obj));
             self.under_more_than_cockatrices(mon, obj)

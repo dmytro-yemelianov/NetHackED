@@ -100,7 +100,7 @@ impl SimulationWorld {
         let mndx = self.monsndx(mon); // note: mondead can change mtmp->data
         if std::mem::take(&mut self.attack.stoned) {
             // goto cleanup
-        } else if !nocorpse {
+        } else if !nocorpse && !self.leaves_nothing_here(mndx) {
             let how = (flags & XKILL_NOMSG != 0, buried);
             self.xkilled_leaves(mon, (mndx, at), how, wasinside, events);
         }
@@ -132,9 +132,15 @@ impl SimulationWorld {
         }
     }
 
+    /// `xkilled`'s `LEVEL_SPECIFIC_NOCORPSE` of the species it died as.
+    // C: mon.c xkilled
+    fn leaves_nothing_here(&mut self, mndx: Option<Mndx>) -> bool {
+        let rules = std::sync::Arc::clone(&self.ruleset);
+        mndx.is_some_and(|m| self.level_specific_nocorpse(&rules.monsters[m]))
+    }
+
     /// C `xkilled`'s drops where `mon` died: the treasure, and its corpse
     /// unless the hero was inside it, who is then put back on her square.
-    // not modelled: LEVEL_SPECIFIC_NOCORPSE (M6)
     // C: part of mon.c xkilled
     fn xkilled_leaves(
         &mut self,
@@ -320,10 +326,10 @@ impl SimulationWorld {
             }
         } else if mon.is_tame {
             self.adjalign_by(-15, lim); // bad!!
-            let dreams = self.unaware();
+            let how = self.hearing();
             let line = match self.hallucination() {
-                false => Messages::distant_thunder(dreams, self.locale),
-                true => Messages::studio_audience(dreams, self.locale),
+                false => Messages::distant_thunder(how, self.locale),
+                true => Messages::studio_audience(how, self.locale),
             };
             if self.you_hear().is_some() {
                 say(events, &line);

@@ -39,7 +39,7 @@ pub fn world(t: &Trace) -> SimulationWorld {
         race: RaceId::Human,
         ..CharacterConfig::default()
     };
-    let mut w = SimulationWorld::new_with_character(1, config);
+    let mut w = SimulationWorld::new_with_character(2, config);
     oracle::hero_from_header(&mut w, t);
     w.depth = t.header["dlvl"].parse().expect("dlvl");
     w

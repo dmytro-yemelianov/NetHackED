@@ -77,8 +77,13 @@ fn shop() -> (SimulationWorld, ActorId) {
 /// A carried, identified wand of light with `spe` charges, on `shk`'s bill
 /// at its `get_cost`, as `addtobill` puts it there.
 fn unpaid_wand(w: &mut SimulationWorld, shk: ActorId, spe: i8) -> ItemId {
+    unpaid(w, shk, K::WAN_LIGHT, spe)
+}
+
+/// The same of any `kind`.
+fn unpaid(w: &mut SimulationWorld, shk: ActorId, kind: K, spe: i8) -> ItemId {
     let hero = ItemLocation::CarriedBy(w.player_id);
-    let mut wand = create_item_record(K::WAN_LIGHT, hero, Buc::Uncursed);
+    let mut wand = create_item_record(kind, hero, Buc::Uncursed);
     // seen, and an o_id that is not a multiple of 4: no oid_price_adjustment
     (wand.obj.dknown, wand.obj.o_id, wand.enchantment) = (true, 1, spe);
     let wand = w.arena.spawn_item(wand);
@@ -413,4 +418,37 @@ fn stolen_goods_are_a_debt_to_a_calm_keeper_and_robbery_to_the_other() {
         let line = GameEvent::LogMessage { text: line };
         assert!(ev.contains(&line), "{ev:?}");
     }
+}
+
+// C: do_name.c oname of fountain.c dipfountain, `alter_cost(obj, 0L)`
+#[test]
+fn excalibur_costs_more_than_the_sword_it_was() {
+    let (mut base, shk) = shop();
+    let fountain = Tile::Fountain {
+        looted: false,
+        warned: false,
+        blessed: false,
+    };
+    base.level.set_tile(at(13, 4), fountain);
+    let hero = base.player_id;
+    base.arena.actors[hero].level = 5;
+    base.arena.actors[hero].alignment = nethacked_types::Alignment::Lawful;
+    let sword = unpaid(&mut base, shk, K::LONG_SWORD, 0);
+    let before = eshk(&base, shk).bill[0].price;
+    let pack = base.arena.items_carried_by(hero);
+    let dip = ActionAst::Dip {
+        item_index: pack.iter().position(|i| *i == sword).unwrap(),
+        into_water: None, // she is asked
+    };
+    let after = (0..400).find_map(|seed| {
+        let mut w = base.clone();
+        w.rng = ChaCha8Rng::seed_from_u64(seed);
+        w.step_player_action(dip.clone());
+        w.step_player_action(ActionAst::Answer(nethacked_core::Reply::Yes));
+        let made = w.arena.items[sword].artifact_id.is_some();
+        made.then(|| (eshk(&w, shk).bill[0].price, w.get_cost(sword, shk)))
+    });
+    let (price, cost) = after.expect("one in thirty");
+    assert!(price > before);
+    assert_eq!(price, cost);
 }

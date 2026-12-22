@@ -185,8 +185,8 @@ impl SimulationWorld {
             code.x
         };
         let placed = self.arrive_by_code(mon, (xyloc, code.y), locale, from, events);
-        // not modelled: the `relmon` of one with no room onto C's
-        // `failed_arrivals`: the caller's list (`losedogs`, M6)
+        // C's `relmon` of one with no room onto `failed_arrivals` is the
+        // caller's list (`losedogs`)
         if !placed && when == Arrival::WizArrive {
             // not being called by losedogs(), which deals with the others
             self.m_into_limbo(mon, events);
@@ -229,8 +229,7 @@ impl SimulationWorld {
     /// time away, then the place near which it may wander up to eight squares.
     // not modelled: stairs and ladders that lead to a level, which the engine
     // does not keep (`stairway_find_from`): a level's own up or down stairs;
-    // the endgame's portals (M8); objects that wait for it (`MIGR_LEFTOVERS`,
-    // M6)
+    // the endgame's portals (M6c)
     // C: dog.c mon_arrive
     fn arrive_by_code(
         &mut self,
@@ -267,7 +266,7 @@ impl SimulationWorld {
                 };
                 (x, y) = (s.x as i32, s.y as i32);
             }
-            // MIGR_RANDOM, and MIGR_PORTAL, whose portals the engine lacks (M6)
+            // MIGR_RANDOM, and MIGR_PORTAL, whose portals the engine lacks (M6b)
             _ => (x, y) = (0, 0),
         }
         let leftovers =
@@ -290,7 +289,7 @@ impl SimulationWorld {
 
     /// dog.c:571: a migrant away longer than a turn wanders `wander` squares
     /// from its mark: inside a room to any square of it, else by two draws.
-    // not modelled: rooms that are not rectangles, and rooms in rooms (M6),
+    // not modelled: rooms that are not rectangles, and rooms in rooms (M6b),
     // C's `somexy` of them, whose stand-in is the engine's until card L2
     // C: dog.c mon_arrive
     fn wander_from(&mut self, (x, y): (i32, i32), wander: i32) -> (i32, i32) {

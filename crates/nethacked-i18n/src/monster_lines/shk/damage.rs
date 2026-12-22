@@ -37,6 +37,14 @@ impl Messages {
         }
     }
 
+    /// C `repair_damage`: "Asidonhopo untraps a bear trap."
+    pub fn shk_untraps(shk: &str, trap: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{shk} untraps {trap}."),
+            Locale::Uk => format!("{shk} знешкоджує пастку ({trap})."),
+        }
+    }
+
     /// C `repair_damage` (shk.c:4825).
     pub fn shk_wall_closes_up(locale: Locale) -> &'static str {
         match locale {

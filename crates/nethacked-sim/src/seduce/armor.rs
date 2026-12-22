@@ -70,7 +70,6 @@ impl SimulationWorld {
     /// for `slot`, asking first when `rn2(20) < ACURR(A_CHA)`; the hero may
     /// say no. True while her question waits (`ring`: it is the gloves before
     /// that ring).
-    // not modelled: u.utotype, a trap that sent the hero away (M6)
     // C: mhitu.c mayberem
     pub(super) fn mayberem(
         &mut self,
@@ -83,7 +82,10 @@ impl SimulationWorld {
         let Some(obj) = self.undress_piece(slot) else {
             return false;
         };
-        if self.worn.owornmask(obj).bits() == 0 || !self.m_next2u(mon) {
+        if self.worn.owornmask(obj).bits() == 0
+            || self.carry.goto.utotype != 0
+            || !self.m_next2u(mon)
+        {
             return false;
         }
         let what = self.undress_name(slot, obj);

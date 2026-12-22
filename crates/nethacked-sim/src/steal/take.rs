@@ -185,7 +185,7 @@ impl SimulationWorld {
 
     /// steal.c:461-473: whether the hero could not give `otmp` up herself
     /// (an animal cannot overcome a curse).
-    // not modelled: uball (M6); u.uhandedness, the hero is right-handed, so
+    // not modelled: uball (M7); u.uhandedness, the hero is right-handed, so
     // RING_ON_PRIMARY is uright (M7)
     fn monkey_stuck(&self, otmp: ItemId) -> bool {
         if Some(otmp) == self.uquiver() || (Some(otmp) == self.uswapwep() && !self.worn.twoweap()) {
@@ -248,7 +248,7 @@ impl SimulationWorld {
         if let Some(buf) = objnambuf {
             *buf = self.yname_observe(otmp);
         }
-        // not modelled: was_punished, an iron ball taken off (M6)
+        // not modelled: was_punished, an iron ball taken off (M7)
         if !self.h_or_e(Prop::Conflict) {
             self.arena.actors[t.mtmp].mon.mavenge = true;
         }

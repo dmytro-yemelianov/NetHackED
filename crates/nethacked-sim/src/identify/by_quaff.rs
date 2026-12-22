@@ -128,7 +128,10 @@ impl SimulationWorld {
                 self.incr_itimeout(Prop::Levitation, n);
             }
         }
-        // not modelled: spoteffects(FALSE) over a sink (M6)
+        if self.levitation() && matches!(self.level.get_tile(self.hero_coord()), Tile::Sink { .. })
+        {
+            self.spoteffects_here(false, events);
+        }
         self.float_vs_flight(); // levitating blocks flying
         quaffed
     }

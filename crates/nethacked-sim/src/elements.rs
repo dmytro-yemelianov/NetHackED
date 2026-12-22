@@ -39,7 +39,7 @@ pub enum ErodeType {
     /// `ERODE_CORRODE`.
     Corrode,
 }
-// not modelled: ERODE_CRACK, the crystal plate mail of a hurtle (M6)
+// not modelled: ERODE_CRACK, the crystal plate mail of a hurtle (M7)
 
 impl ErodeType {
     /// The words of `erode_obj`'s lines.

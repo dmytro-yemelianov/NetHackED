@@ -128,7 +128,7 @@ impl SimulationWorld {
     /// C `dog_invent(mtmp, edog, udist)`: a pet that carries something may
     /// drop it near the hero; one that carries nothing eats or picks up what
     /// lies where it stands. 1 when it ate, 2 when it died of it.
-    // not modelled: the prizes of the Mines and of Sokoban (M6)
+    // not modelled: the prizes of the Mines and of Sokoban (M6b)
     // C: dogmove.c dog_invent
     pub fn dog_invent(&mut self, mon: ActorId, udist: i64, events: &mut Vec<GameEvent>) -> i32 {
         if self.mon_helpless(mon) || self.arena.actors[mon].mon.meating != 0 {

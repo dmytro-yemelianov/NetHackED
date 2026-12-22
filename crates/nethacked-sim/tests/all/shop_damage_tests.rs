@@ -185,6 +185,39 @@ fn a_seen_web_vanishes_and_its_floor_needs_no_repair() {
     assert_eq!(*w.level.get_tile(c), Tile::Room);
 }
 
+// C: shk.c repair_damage: a land mine and a bear trap go into his pack
+#[test]
+fn the_keeper_keeps_the_trap_he_removes() {
+    for (ttyp, kind, object, trap_name) in [
+        (TrapType::BearTrap, K::BEARTRAP, "beartrap", "bear trap"),
+        (TrapType::Landmine, K::LAND_MINE, "land mine", "land mine"),
+    ] {
+        for near in [true, false] {
+            let (mut w, shk) = keeper_at_post();
+            let shk_at = w.arena.actors[shk].coord;
+            let beside =
+                |c: &Coord| near == (c.x.abs_diff(shk_at.x) <= 1 && c.y.abs_diff(shk_at.y) <= 1);
+            let mut floor = (19..=23).flat_map(|x| (3..=5).map(move |y| at(x, y)));
+            let free = |c: &Coord| *c != shk_at && w.arena.items_at_floor(*c).is_empty();
+            let c = floor.find(|c| beside(c) && free(c)).unwrap();
+            old_damage(&mut w, c, Tile::Room);
+            let trap = nethacked_types::TrapRecord {
+                tseen: true,
+                ..nethacked_types::TrapRecord::new(ttyp, c)
+            };
+            w.level.traps.insert(c, trap);
+            let lines = fixes(&mut w, shk);
+            let want = match near {
+                true => format!("Holmavik untraps a {object}."),
+                false => format!("The {trap_name} vanishes."),
+            };
+            assert_eq!(lines[1..], [want]);
+            let pack = w.arena.items_carried_by(shk);
+            assert!(pack.iter().any(|&i| w.otyp(i) == Some(kind)));
+        }
+    }
+}
+
 // C: shk.c shk_fixes_damage, repair_damage
 #[test]
 fn a_blind_hero_feels_or_hears_the_wall_close() {
@@ -526,6 +559,7 @@ fn the_watch_stops_a_digger_and_arrests_one_with_a_wand() {
 fn an_impact_on_the_stairs_drops_the_goods_and_the_hero_owes_for_them() {
     let (mut w, shk) = keeper_at_post();
     let c = empty_spot(&w);
+    w.hero_rooms.urooms = [eshk(&mut w, shk).shoproom as u8, 0, 0, 0, 0];
     let depth = w.depth;
     let below = (BranchId::DungeonsOfDoom, depth + 1);
     assert_eq!(w.drop_to(3, c), Some(below)); // MIGR_STAIRS_UP

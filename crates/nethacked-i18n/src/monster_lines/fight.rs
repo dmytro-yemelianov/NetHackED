@@ -91,6 +91,10 @@ pub enum MimicLook<'a> {
 pub enum Futile<'a> {
     /// "thin air".
     ThinAir,
+    /// Under water, a square without any: "nothing".
+    Nothing,
+    /// The same on the Plane of Water: "an air bubble".
+    AirBubble,
     /// A boulder or a statue, already named ("a boulder").
     Object(&'a str),
     /// Solid terrain by C's `defsyms[]` explanation ("wall").
@@ -242,12 +246,16 @@ impl Messages {
     pub fn attack_empty(what: Futile, locale: Locale) -> String {
         match (locale, what) {
             (Locale::En, Futile::ThinAir) => "You attack thin air.".into(),
+            (Locale::En, Futile::Nothing) => "You harmlessly attack nothing.".into(),
+            (Locale::En, Futile::AirBubble) => "You harmlessly attack an air bubble.".into(),
             (Locale::En, Futile::Object(name)) => format!("You harmlessly attack {name}."),
             (Locale::En, Futile::Terrain(expl)) => {
                 format!("You harmlessly attack {}.", crate::grammar::the(expl))
             }
             (Locale::En, Futile::Unknown) => "You harmlessly attack an unknown obstacle.".into(),
             (Locale::Uk, Futile::ThinAir) => "Ви атакуєте порожнечу.".into(),
+            (Locale::Uk, Futile::Nothing) => "Ви марно атакуєте порожнечу.".into(),
+            (Locale::Uk, Futile::AirBubble) => "Ви марно атакуєте бульбашку повітря.".into(),
             (Locale::Uk, Futile::Object(name)) => format!("Ви марно атакуєте: {name}."),
             (Locale::Uk, Futile::Terrain(expl)) => {
                 format!("Ви марно атакуєте: {}.", crate::t_explain(expl, locale))

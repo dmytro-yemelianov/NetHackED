@@ -479,7 +479,7 @@ impl WishData {
             Some(self.found(*otyp))
         } else if self.trapped == 1 || !rest.is_empty() {
             // not modelled: the armed trap, by its `trapname`, for
-            // wizterrainwish (M6)
+            // wizterrainwish (M8)
             Some(Goto::Wiztrap)
         } else {
             None

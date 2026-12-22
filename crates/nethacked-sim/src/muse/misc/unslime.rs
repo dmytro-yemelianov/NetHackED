@@ -260,7 +260,7 @@ impl SimulationWorld {
             let name = self.ansimpleoname(obj);
             say(events, &Messages::mon_ignites(&view, &name, self.locale));
         }
-        // not modelled: `begin_burn`, the light of the burning potion (M6)
+        // not modelled: `begin_burn`, the light of the burning potion (M7)
         // a burning potion may make it seen
         let vis = vis || self.canseemon(&self.arena.actors[mon]);
         if vis {

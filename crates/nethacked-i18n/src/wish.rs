@@ -57,8 +57,9 @@ impl Messages {
     /// C `makewish`'s `verb` for a wished object the hero cannot hold:
     /// `away` from her over water, lava or ice, `deadly` for a corpse that
     /// kills at a touch.
-    pub fn wish_falls_verb(away: bool, deadly: bool, locale: Locale) -> &'static str {
+    pub fn wish_falls_verb(away: bool, slips: bool, deadly: bool, locale: Locale) -> &'static str {
         match locale {
+            Locale::En if slips => "slip",
             Locale::En if deadly => "materialize",
             Locale::En => "drop",
             Locale::Uk if away => "відлітає",

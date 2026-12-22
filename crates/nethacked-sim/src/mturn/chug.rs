@@ -188,12 +188,11 @@ impl SimulationWorld {
         mdat: &MonsterDef,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        // not modelled: noteleport_level's demon court and stronghold (M6)
         if !self.arena.actors[mon].is_fleeing || self.rn2(40) != 0 {
             return false;
         }
         let iswiz = self.arena.actors[mon].mon.iswiz;
-        if !can_teleport(mdat) || iswiz || self.level.no_teleport {
+        if !can_teleport(mdat) || iswiz || self.noteleport_level(mon) {
             return false;
         }
         if self.rloc(mon, RLOC_MSG, events) {

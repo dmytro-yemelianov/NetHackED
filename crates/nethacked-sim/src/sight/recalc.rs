@@ -66,8 +66,14 @@ impl SimulationWorld {
             view.computed_for = Some(key);
             return view;
         }
-        // not modelled: the Rogue level (`rogue_vision`, M6), Underwater (M6)
-        if key.plight.in_pit() && !blind {
+        // not modelled: the Rogue level (`rogue_vision`, M6b)
+        let submerged = key.plight.uinwater && !self.is_waterlevel() && !blind;
+        if submerged {
+            // only the squares around her that are under water too
+            let wet = next_to(at).filter(|&c| self.is_pool(c));
+            view.couldsee = wet.collect();
+            view.cansee = view.couldsee;
+        } else if key.plight.in_pit() && !blind {
             let next = next_to(at);
             view.couldsee = next.collect();
             view.cansee = view.couldsee;
@@ -78,7 +84,8 @@ impl SimulationWorld {
         if !blind {
             let (xray, night) = (key.plight.xray_range, key.plight.nv_range);
             within(at, xray).for_each(|c| view.cansee.insert(c));
-            if xray < night {
+            // the water overrides night vision, not x-ray vision
+            if xray < night && !submerged {
                 let near = within(at, night).filter(|c| night == 0 || view.couldsee.contains(*c));
                 near.for_each(|c| view.cansee.insert(c));
             }
@@ -183,7 +190,8 @@ impl SimulationWorld {
             view_from(&grid, center, range, &mut |c| seen.push(c));
             return seen;
         }
-        // not modelled: detection through water and clouds (M6)
+        // not modelled: detection through water and clouds, on the planes of
+        // water and air (`detecting`, M6c)
         if self.vision.full_recalc {
             self.vision_recalc();
         }

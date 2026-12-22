@@ -29,13 +29,13 @@ impl SimulationWorld {
     // C: part of begin_burn (timeout.c)
     pub(crate) fn begin_artifact_light(&mut self, obj: ItemId) {
         self.arena.items[obj].obj.lamplit = true;
-        // not modelled: new_light_source, the monsters' lights (vision, M6)
+        // not modelled: new_light_source, the monsters' lights (vision, M7)
     }
 
     /// The branch of C `end_burn(obj, FALSE)`: no timer runs.
     // C: part of end_burn (timeout.c)
     pub(crate) fn end_artifact_light(&mut self, obj: ItemId) {
-        // not modelled: del_light_source, the monsters' lights (vision, M6)
+        // not modelled: del_light_source, the monsters' lights (vision, M7)
         self.arena.items[obj].obj.lamplit = false;
     }
 

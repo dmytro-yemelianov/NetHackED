@@ -7,6 +7,7 @@ use crate::Messages;
 mod blow;
 mod gold;
 mod kill;
+mod letgo;
 mod objnam;
 mod skip;
 mod throw;

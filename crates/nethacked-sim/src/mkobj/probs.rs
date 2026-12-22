@@ -14,7 +14,7 @@ const DOOM_LEVELS: usize = 25;
 const DOOM_AND_GEHENNOM_LEVELS: usize = 45;
 
 /// C `ledger_no(dlev)`: the level's number among all levels. Not modelled:
-/// the dungeons' sizes of this game, so also `maxledgerno` (M6); past level
+/// the dungeons' sizes of this game, so also `maxledgerno` (M6b); past level
 /// 26, where the numbers differ, every gem has its chance.
 // C: dungeon.c ledger_no
 pub(crate) fn ledger_no((branch, depth): (BranchId, usize)) -> usize {

@@ -118,7 +118,7 @@ impl SimulationWorld {
         if self.warning() {
             self.warnreveal(events);
         }
-        // not modelled: set_uasmon for were_changes (M7), mkot_trap_warn and do_storms (M6)
+        // not modelled: set_uasmon for were_changes (M7), `mkot_trap_warn` (M7) and `do_storms` (M6c)
         self.dosounds(events); // allmain.c:352
         self.gethungry(events);
         if self.ending.game.is_some() {

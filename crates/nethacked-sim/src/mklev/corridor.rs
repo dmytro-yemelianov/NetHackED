@@ -72,7 +72,7 @@ impl SimulationWorld {
 
     /// C `join(a, b, nxcor)`: a corridor from room `a` to room `b` with a door at each end;
     /// `nxcor`, one of the extra ones, may stop short.
-    // not modelled: an arboreal level's corridors of floor (M6)
+    // not modelled: an arboreal level's corridors of floor (M6b)
     // C: mklev.c join
     fn join(&mut self, a: usize, b: usize, nxcor: bool, events: &mut Vec<GameEvent>) {
         let (croom, troom) = (self.level.rooms[a], self.level.rooms[b]);

@@ -141,7 +141,7 @@ impl SimulationWorld {
             }
         }
         // not modelled: Orcus's ghost town, on_level of the orcus_level: its shop_keeper goes
-        // by mongone (M6)
+        // by mongone (M6b)
         self.level.flags.has_shop = true;
     }
 

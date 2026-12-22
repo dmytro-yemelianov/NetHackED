@@ -11,6 +11,7 @@ use nethacked_types::{BranchId, Coord, ItemClass, Tile, TrapType};
 use super::flags::{ALLOW_M, ALLOW_MDISP};
 use super::traps::ttyp;
 use crate::events::GameEvent;
+use crate::mgear::NEED_AXE;
 use crate::mon_types::MonSquare;
 use crate::props::effects::dist2;
 use crate::throw::closed_door;
@@ -104,9 +105,10 @@ impl SimulationWorld {
         if !closed && !self.may_dig(c) {
             return false;
         }
-        // not modelled: a tree, which needs an axe (NEED_AXE; M6)
         let need = if closed {
             (!wields(Skill::PickAxe) || !wields(Skill::Axe)).then_some(NEED_PICK_OR_AXE)
+        } else if self.is_tree(c) {
+            (!wields(Skill::Axe)).then_some(NEED_AXE)
         } else if matches!(tile, Tile::Stone | Tile::Wall { .. } | Tile::SecretCorr) {
             (!wields(Skill::PickAxe)).then_some(NEED_PICK_AXE)
         } else {

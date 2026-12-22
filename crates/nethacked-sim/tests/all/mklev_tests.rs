@@ -282,7 +282,7 @@ fn each_trace_level_is_c_level_to_the_loop_that_fills_each_room() {
                     .collect::<Vec<_>>()
             };
             if stop == Stop::None {
-                // the engine's Sokoban is on depth 4, where C has no branch (M6)
+                // the engine's Sokoban is on depth 4, where C has no branch (M6b)
                 let sokoban = c.depth == 4 && !exp.iter().any(|s| s.contains("branch"));
                 let got = if sokoban { ours(&got) } else { got.clone() };
                 assert_eq!(&got, exp, "{at}");

@@ -29,7 +29,7 @@ impl SimulationWorld {
     /// C `mbhit(mon, range, fhitm, fhito, obj)`: the wand `obj` flies from
     /// `mon` toward where it takes the hero to be, `fhitm` on whom it meets
     /// and `fhito` on the objects it passes.
-    // not modelled: `find_drawbridge` and `destroy_drawbridge` (M6)
+    // not modelled: `find_drawbridge` and `destroy_drawbridge` (M6c)
     // C: muse.c mbhit
     pub(super) fn mbhit(
         &mut self,

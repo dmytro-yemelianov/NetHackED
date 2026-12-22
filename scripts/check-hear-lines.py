@@ -5,9 +5,9 @@
 
 C's You_hear (pline.c:436) says nothing to a Deaf hero who is awake, says "You dream that you hear" to
 an unaware one and "You barely hear" under water. An i18n function of crates/nethacked-i18n/src whose
-English line opens `You hear`, `You barely hear` or `You dream that you hear` (or that calls `you_sense(Sense::Hear, ..)`) is a hear line. A `Messages::` call of
+English line opens `You hear`, `You barely hear` or `You dream that you hear` (or that calls `you_sense(Sense::Hear, ..)` or `you_hear(how, ..)`) is a hear line. A `Messages::` call of
 one from crates/nethacked-sim/src is fine only in a function that calls `you_hear(` or tests both
-`deaf(` and `unaware(`. scripts/hear-lines-allowed.txt (`<file> | <function> | <i18n function>  # <owner>`)
+`deaf(` and one of `unaware(` and `hearing()`. scripts/hear-lines-allowed.txt (`<file> | <function> | <i18n function>  # <owner>`)
 holds the sites that stay; the comment is required, and an entry that matches nothing fails.
 --check exits 1 on a finding. Standard library only.
 """
@@ -19,6 +19,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 HEAR = re.compile(r'"(?:You hear|You barely hear|You dream that you hear)\b')
+# the i18n opening of C `You_hear` that takes a `Hearing`
+OPENS = re.compile(r"\b(?:Messages|Self)::you_hear\(")
 FN = re.compile(r"\bfn (\w+)\b[^{;]*\{", re.S)
 
 
@@ -47,7 +49,7 @@ def is_hear(body):
     argument (`Sense::See`, `Feel`, `Smell` arms) is judged by its caller."""
     if "Sense::See" in body or "Sense::Feel" in body or "Sense::Smell" in body:
         return False
-    return bool(HEAR.search(body) or "Sense::Hear" in body)
+    return bool(HEAR.search(body) or OPENS.search(body) or "Sense::Hear" in body)
 
 
 def hear_functions(root):
@@ -61,7 +63,8 @@ def hear_functions(root):
 
 
 def hears(body):
-    return "you_hear(" in body or ("deaf(" in body and "unaware(" in body)
+    """`hearing()` words the under-water and the dream form, so with a test of `deaf` it is C's `if (!Deaf) You_hear`."""
+    return "you_hear(" in body or ("deaf(" in body and ("unaware(" in body or "hearing()" in body))
 
 
 def find(root):

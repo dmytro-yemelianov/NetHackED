@@ -17,12 +17,6 @@ impl SimulationWorld {
     /// `use_bell` of the Bell of Opening; `invoking` at the vibrating square.
     // C: part of `use_bell` (apply.c)
     pub(crate) fn use_bell(&mut self, obj: ItemId, invoking: bool, events: &mut Vec<GameEvent>) {
-        self.ritual_progress = step_ritual(
-            self.ritual_progress,
-            InvocationStep::RingBell,
-            invoking,
-            &self.candelabrum_state,
-        );
         let name = self.xname_observe(obj);
         say(events, &Messages::you_ring(&name, self.locale));
         let ordinary = self.spe(obj) <= 0;
@@ -74,6 +68,13 @@ impl SimulationWorld {
         }
         if invoking {
             say(events, &Messages::issues_shrill_sound(name, self.locale));
+            self.arena.items[obj].obj.age = self.scheduler.turn as i64;
+            self.ritual_progress = step_ritual(
+                self.ritual_progress,
+                InvocationStep::RingBell,
+                invoking,
+                &self.candelabrum_state,
+            );
             self.learns_bell(obj);
         } else if buc == Buc::Blessed
             && self.plight.utrap != 0
@@ -87,7 +88,7 @@ impl SimulationWorld {
     }
 
     /// `use_candelabrum`. Not modelled: snuffing it, a cursed one, and the
-    /// dim light of fewer than seven candles (M6).
+    /// dim light of fewer than seven candles (M7).
     // C: part of `use_candelabrum` (apply.c)
     pub(crate) fn use_candelabrum(
         &mut self,
@@ -96,6 +97,10 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let (blind, loc) = (self.blind(), self.locale);
+        if self.plight.uinwater && self.candelabrum_state.candle_count > 0 {
+            say(events, Messages::no_fire_under_water(loc));
+            return;
+        }
         let name = self.xname_observe(obj);
         if !self.candelabrum_state.light() {
             let spe = self.candelabrum_state.candle_count;
@@ -121,7 +126,7 @@ impl SimulationWorld {
             say(events, &Messages::strange_light(&name, blind, loc));
             self.set_known(obj);
         } else {
-            // not modelled: the candles' fuel (M6)
+            // not modelled: the candles' fuel (M7)
             say(events, Messages::candles_are_consumed(loc));
         }
     }
@@ -144,7 +149,7 @@ impl SimulationWorld {
             return self.use_lamp(obj, events);
         };
         // not modelled: the question "Attach it?", a stack of candles, which
-        // the engine counts as one, and a lit candelabrum (M6)
+        // the engine counts as one, and a lit candelabrum (M7)
         let name = self.xname_observe(otmp);
         let line = Messages::you_attach_candles(1, spe > 0, &name, self.locale);
         say(events, &line);
@@ -167,15 +172,19 @@ impl SimulationWorld {
     /// `use_lamp`: a lamp, a lantern or a candle goes on or off.
     // C: part of `use_lamp` (apply.c)
     pub(crate) fn use_lamp(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: fuel, a magic lamp without its djinni, water, and a
-        // cursed lamp that flickers (M6)
+        // not modelled: fuel (`begin_burn`), a magic lamp without its djinni,
+        // and a cursed lamp that flickers (M7)
         let (candle, loc) = (self.is_candle(obj), self.locale);
         let lantern = self.otyp(obj) == Some(K::BRASS_LANTERN);
         let on = !self.arena.items[obj].obj.lamplit;
+        if on && self.plight.uinwater {
+            say(events, Messages::no_lamp_under_water(candle, loc));
+            return;
+        }
         if on && !candle {
             self.check_unpaid(obj, events);
         } else if on && self.unburnt_unpaid_candle(obj) {
-            // not modelled: "You burn %s, you bought %s!" (apply.c:1694) (M6)
+            // not modelled: "You burn %s, you bought %s!" (apply.c:1694) (M7)
             self.bill_dummy_object(obj, events);
         }
         let line = match (candle, on) {

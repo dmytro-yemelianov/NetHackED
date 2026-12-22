@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use nethacked_arena::ItemId;
-use nethacked_data::{ItemKindId as K, Prop};
+use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::{makeplural, DipLine as Line, Messages, MonHand};
 use nethacked_types::{Alignment, Buc, Tile};
 
@@ -78,6 +78,14 @@ impl SimulationWorld {
             // oname: can't dual-wield with artifact as secondary weapon
             if self.uswapwep() == Some(obj) {
                 self.untwoweapon(events);
+            }
+            if self.uwep() == Some(obj) {
+                let mut worn = self.worn_parts();
+                worn.set_artifact_intrinsic(obj, true, WornMask::W_WEP);
+            }
+            // if obj is owned by a shop, increase your bill
+            if self.arena.items[obj].obj.unpaid {
+                self.alter_cost(obj, 0);
             }
             // not modelled: discover_artifact(ART_EXCALIBUR), the list of the
             // artifacts she knows (M7)

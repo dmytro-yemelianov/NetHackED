@@ -201,7 +201,7 @@ impl SimulationWorld {
         self.ini_inv_with(kit, &mut NoCreate::default());
     }
 
-    /// Not modelled: the pauper's and the nudist's conducts (M6).
+    /// Not modelled: the pauper's and the nudist's conducts (M8).
     // C: u_init.c ini_inv
     fn ini_inv_with(&mut self, kit: &[KitItem], nc: &mut NoCreate) {
         let mut got_sp1 = false;

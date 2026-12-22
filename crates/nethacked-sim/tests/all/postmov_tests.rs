@@ -12,8 +12,7 @@ use nethacked_sim::oracle::{self, replay_calls, stub_call};
 #[path = "support/one_hero.rs"]
 mod one_hero;
 
-/// The traces of doors, digging, boulders and meals. None has a trap, so
-/// `mintrap` (M6) holds back nothing in them.
+/// The traces of doors, digging, boulders and meals. None has a trap.
 const TRACES: [&str; 12] = [
     "walk-doors",
     "walk-doors-burst",

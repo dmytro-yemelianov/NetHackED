@@ -211,8 +211,8 @@ impl SimulationWorld {
     }
 
     /// Picks up `count` of `obj` from the floor or the engulfer, 0 for all of
-    /// it. Not modelled: `uchain` (M6), `touch_artifact` (M7),
-    /// `rider_corpse_revival` (M7), `fix_ghostly_obj` (M6).
+    /// it. Not modelled: `uchain` (M7), `touch_artifact` (M7),
+    /// `rider_corpse_revival` (M7), `fix_ghostly_obj` (M8).
     // C: pickup.c pickup_object
     pub(crate) fn pickup_object(
         &mut self,
@@ -382,7 +382,7 @@ impl SimulationWorld {
     /// C `pick_obj(otmp)`: `otmp` leaves the floor or the engulfer for the
     /// pack, by way of the bill if it lies in a shop; one taken from outside
     /// its shop is a burglary. The object it ended up in.
-    // not modelled: uball, the ball (M6); newsym of its square, which the
+    // not modelled: uball, the ball (M7); newsym of its square, which the
     // clients draw from the world (M8)
     // C: pickup.c pick_obj
     pub(crate) fn pick_obj(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
