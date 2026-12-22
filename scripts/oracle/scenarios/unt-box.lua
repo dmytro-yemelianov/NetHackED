@@ -1,4 +1,4 @@
--- unt-box: the hero disarms a box trap she knows of
+-- unt-box: the hero fails to disarm a box trap she knows of
 nh.debug_flags({ mongen = false, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip");

@@ -4,13 +4,13 @@
 
 use nethacked_dungeon::level::{LevelFlags, SqRoom};
 use nethacked_dungeon::region::{NhRect, NhRegion};
-use nethacked_types::Coord;
+use nethacked_types::{Coord, Tile};
 use serde_json::{json, Value};
 
 use super::loader::{int, Loader};
 use super::state::{Fields, StateLine};
 use crate::carry_over::DigInfo;
-use crate::object_timers::ObjectTimerTarget;
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::vault::typ::DBWALL;
 use crate::world::SimulationWorld;
 
@@ -44,13 +44,19 @@ pub(super) fn wall_bits(r: &SqRoom) -> i64 {
 
 /// The names of the fields of [`SqRoom`] that differ from the model. `candig`
 /// is not compared: hack.c sets it in play, and no `sq` line writes it.
+/// `horizontal` of a fountain or a grave is the tile's (`blessed`,
+/// `disturbed`), compared as `typ`.
 pub(super) fn room_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     let got = w.level.sq.get(&c).copied().unwrap_or_default();
     let want = sq_room_of(model);
+    let in_tile = matches!(
+        w.level.get_tile(c),
+        Tile::Fountain { .. } | Tile::Grave { .. }
+    );
     [
         ("roomno", got.roomno == want.roomno),
         ("edge", got.edge == want.edge),
-        ("horizontal", got.horizontal == want.horizontal),
+        ("horizontal", in_tile || got.horizontal == want.horizontal),
         ("nondiggable", got.nondiggable == want.nondiggable),
         ("nonpasswall", got.nonpasswall == want.nonpasswall),
     ]
@@ -159,42 +165,68 @@ fn region_json(r: &NhRegion) -> Value {
     v
 }
 
-/// C timeout.h `TIMER_OBJECT`, `ROT_CORPSE` and `REVIVE_MON`: the timers the
-/// engine holds.
+/// C timeout.h `TIMER_LEVEL` (a square's timer) and `TIMER_OBJECT`.
+const TIMER_LEVEL: i64 = 1;
 const TIMER_OBJECT: i64 = 3;
-const HELD_FUNCTIONS: [i64; 2] = [1, 2];
+/// C timeout.h `enum timeout_types`: `ROT_ORGANIC`, `ROT_CORPSE`,
+/// `REVIVE_MON` and `ZOMBIFY_MON` of an object, `MELT_ICE_AWAY` of a square.
+const OBJECT_FUNCTIONS: std::ops::RangeInclusive<i64> = 0..=3;
+const MELT_ICE_AWAY: i64 = 8;
 
-/// `(o_id, func, when)` of an entry of `level timers` the engine can hold.
-fn held_timer(t: &Value) -> Option<(u32, i64, i64)> {
-    let n = |k: &str| t.get(k).and_then(Value::as_i64);
-    let held = n("kind") == Some(TIMER_OBJECT) && HELD_FUNCTIONS.contains(&n("func")?);
-    held.then_some((n("o_id")? as u32, n("func")?, n("when")?))
+/// What a timer the engine can hold is on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum On {
+    Object(u32),
+    Spot(i64, i64),
 }
 
-/// The engine's timers of the objects of the current level and the pack.
-fn timers_of(w: &SimulationWorld) -> Vec<(u32, i64, i64)> {
+/// `(on, func, when)` of an entry of `level timers`.
+type Held = (On, i64, i64);
+
+/// The entry of `level timers` the engine can hold.
+fn held_timer(t: &Value) -> Option<Held> {
+    let n = |k: &str| t.get(k).and_then(Value::as_i64);
+    let func = n("func")?;
+    let on = match n("kind")? {
+        TIMER_OBJECT if OBJECT_FUNCTIONS.contains(&func) => On::Object(n("o_id")? as u32),
+        TIMER_LEVEL if func == MELT_ICE_AWAY => On::Spot(n("x")?, n("y")?),
+        _ => return None,
+    };
+    Some((on, func, n("when")?))
+}
+
+/// The engine's timers of the current level's squares and objects and the pack.
+fn timers_of(w: &SimulationWorld) -> Vec<Held> {
     let entries = w.object_timers.entries().iter();
     let mut out: Vec<_> = entries
         .filter_map(|t| {
-            let ObjectTimerTarget::Active(id) = t.target else {
-                return None;
+            let on = match t.target {
+                ObjectTimerTarget::Active(id) => On::Object(w.arena.items.get(id)?.obj.o_id),
+                ObjectTimerTarget::Spot(at) => On::Spot(at.x as i64, at.y as i64),
+                _ => return None,
             };
-            let o_id = w.arena.items.get(id)?.obj.o_id;
             let func = super::attack_fields::function_of_kind(t.kind);
-            Some((o_id, func, t.due as i64))
+            Some((on, func, t.due as i64))
         })
         .collect();
     out.sort();
     out
 }
 
+/// An entry of `level timers`, in C's form.
+fn timer_json((on, func, when): Held) -> Value {
+    match on {
+        On::Object(o) => json!({"kind": TIMER_OBJECT, "func": func, "when": when, "o_id": o}),
+        On::Spot(x, y) => {
+            json!({"kind": TIMER_LEVEL, "func": func, "when": when, "x": x, "y": y})
+        }
+    }
+}
+
 /// The `level regions` and `level timers` lines of the world.
 pub(super) fn list_lines(w: &SimulationWorld) -> [String; 2] {
     let regions: Vec<Value> = w.level.regions.iter().map(region_json).collect();
-    let timers: Vec<Value> = timers_of(w)
-        .into_iter()
-        .map(|(o, f, when)| json!({"kind": TIMER_OBJECT, "func": f, "when": when, "o_id": o}))
-        .collect();
+    let timers: Vec<Value> = timers_of(w).into_iter().map(timer_json).collect();
     let line = |word: &str, list: Vec<Value>| {
         format!(
             "level {word} n={} list={}",
@@ -205,6 +237,15 @@ pub(super) fn list_lines(w: &SimulationWorld) -> [String; 2] {
     [line("regions", regions), line("timers", timers)]
 }
 
+/// Cancels the squares' timers that `gone` picks.
+fn cancel_spot_timers(w: &mut SimulationWorld, gone: impl Fn(ObjectTimerTarget) -> bool) {
+    let entries = w.object_timers.entries().iter();
+    let targets: Vec<_> = entries.map(|t| t.target).filter(|t| gone(*t)).collect();
+    for target in targets {
+        w.cancel_object_timers(target);
+    }
+}
+
 impl Loader {
     /// `level regions`: C's `gr.regions`, whole each time.
     pub(super) fn level_regions(&mut self, line: &StateLine) {
@@ -212,33 +253,52 @@ impl Loader {
         self.world.level.regions = list.into_iter().flatten().map(region_of).collect();
     }
 
-    /// `level timers`: kept for [`Self::timers_diff`] (an object's own
-    /// `timers` starts its timer); what the engine cannot hold is skipped.
+    /// `level timers`: the squares' timers are started (an object's own
+    /// `timers` starts its timer) and the list is kept for
+    /// [`Self::timers_diff`]; what the engine cannot hold is skipped.
     pub(super) fn level_timers_line(&mut self, line: &StateLine) {
         let list = line.fields.get("list").cloned().unwrap_or_default();
-        for t in list.as_array().into_iter().flatten() {
-            if held_timer(t).is_none() {
-                let (kind, func) = (&t["kind"], &t["func"]);
-                self.skip("level", &format!("timers (kind {kind}, function {func})"));
+        cancel_spot_timers(&mut self.world, |t| matches!(t, ObjectTimerTarget::Spot(_)));
+        // C's queue order: each insertion goes before its ties
+        for t in list.as_array().into_iter().flatten().rev() {
+            match held_timer(t) {
+                Some((On::Spot(x, y), _, when)) => self.start_melt(x, y, when),
+                Some(_) => {}
+                None => {
+                    let (kind, func) = (&t["kind"], &t["func"]);
+                    self.skip("level", &format!("timers (kind {kind}, function {func})"));
+                }
             }
         }
         self.level_timers = Some(list);
     }
 
+    fn start_melt(&mut self, x: i64, y: i64, when: i64) {
+        let at = Coord::new_unchecked(x as usize, y as usize);
+        let target = ObjectTimerTarget::Spot(at);
+        let kind = ObjectTimerKind::MeltIceAway;
+        self.world
+            .start_object_timer_at(target, kind, u64::try_from(when).ok())
+            .unwrap_or_else(|e| panic!("melt timer at {x},{y}: {e:?}"));
+    }
+
     /// The timers of `got` against the last `level timers` line, for the
-    /// objects the lines made (a buried one is in none); empty without a line.
+    /// squares and the objects the lines made (a buried one is in none);
+    /// empty without a line.
     pub fn timers_diff(&self, got: &SimulationWorld) -> Vec<String> {
         let Some(list) = &self.level_timers else {
             return Vec::new();
         };
         let items = self.world.arena.items.iter();
         let known: std::collections::HashSet<u32> = items.map(|(_, i)| i.obj.o_id).collect();
-        let mut want: Vec<_> = (list.as_array().into_iter().flatten())
-            .filter_map(held_timer)
-            .filter(|t| known.contains(&t.0))
-            .collect();
+        let made = |t: &Held| match t.0 {
+            On::Object(o) => known.contains(&o),
+            On::Spot(..) => true,
+        };
+        let entries = list.as_array().into_iter().flatten();
+        let mut want: Vec<_> = entries.filter_map(held_timer).filter(made).collect();
         want.sort();
-        let have = timers_of(got);
+        let have: Vec<_> = timers_of(got).into_iter().filter(made).collect();
         if want == have {
             return Vec::new();
         }
@@ -254,6 +314,10 @@ impl Loader {
             self.world.pack_current_level();
             let key = (self.world.current_branch, next);
             self.world.stored_levels.retain(|(k, _)| *k != key);
+            cancel_spot_timers(&mut self.world, |t| {
+                matches!(t, ObjectTimerTarget::CachedSpot { branch, depth, .. }
+                    if (branch, depth) == key)
+            });
         }
         self.level_timers = None;
     }

@@ -121,7 +121,7 @@ fn every_trace_loads_and_writes_its_terrain_back_and_holds_its_timers() {
     ] {
         assert!(!skipped.contains(gone), "{gone}");
     }
-    assert!(skipped.contains("level.timers (kind 1, function 8)"));
+    assert!(!skipped.contains("level.timers (kind 1, function 8)"));
     assert!(!skipped.iter().any(|s| s.starts_with("sq.trap")));
 }
 
@@ -131,12 +131,10 @@ fn a_block_of_a_terrain_world_is_a_fixed_point() {
         "level-traps-4",
         "gas-scroll",
         "dig-interrupt",
-        "trap-squeaky-board-hero",
+        "trap-sqky-board-hero",
+        "ice-melt-hero",
     ] {
-        let Some(name) = names().into_iter().find(|n| n == name) else {
-            continue;
-        };
-        let block = block_of(&world_from_trace(&oracle::load(&name)));
+        let block = block_of(&world_from_trace(&oracle::load(name)));
         let again = oracle::parse(&block.join("\n")).expect("the block parses");
         assert_eq!(block_of(&world_from_trace(&again)), block, "{name}");
     }
@@ -294,5 +292,85 @@ fn the_loader_follows_the_change_of_level_in_the_trace() {
         stored,
         [1],
         "the level she left, and no copy of the one she is on"
+    );
+}
+
+#[test]
+fn the_melt_timer_of_a_square_is_loaded_and_a_planted_difference_is_found() {
+    let t = oracle::load("ice-melt-hero");
+    let mut l = Loader::new(&t);
+    for line in &first_lines(&t) {
+        l.apply(line);
+    }
+    l.end_group();
+    let block = block_of(&l.world);
+    let timers = block.iter().find(|b| b.starts_with("level timers"));
+    let (_, list) = timers.and_then(|b| b.split_once(" list=")).expect("a list");
+    let list: Value = serde_json::from_str(list).expect("JSON");
+    assert_eq!(
+        list,
+        json!([{"kind": 1, "func": 8, "when": 5, "x": 10, "y": 5}])
+    );
+    assert!(l.timers_diff(&l.world).is_empty());
+    let mut bad = l.world.clone();
+    let target = bad.object_timers.entries()[0].target;
+    bad.cancel_object_timers(target);
+    assert_eq!(l.timers_diff(&bad).len(), 1);
+}
+
+/// [`sq_fields`] with the square's `roomno`, which it does not write.
+fn room_model(w: &nethacked_sim::SimulationWorld, c: Coord) -> Fields {
+    let mut model = sq_fields(w, c);
+    let room = w.level.sq.get(&c).copied().unwrap_or_default();
+    model.insert("roomno".into(), room.roomno.into());
+    model
+}
+
+#[test]
+fn a_planted_difference_in_the_horizontal_of_a_fountain_and_a_grave_is_found() {
+    let w = world_from_trace(&oracle::load("level-traps-sink"));
+    let c = Coord::new_unchecked(67, 16);
+    let model = room_model(&w, c);
+    assert_eq!(model["horizontal"], 1);
+    let mut plain = model.clone();
+    plain.remove("horizontal");
+    assert_eq!(sq_diff(&w, c, &plain), ["typ"]);
+    let mut bad = w.clone();
+    let (looted, warned, blessed) = (false, false, false);
+    bad.level.set_tile(
+        c,
+        Tile::Fountain {
+            looted,
+            warned,
+            blessed,
+        },
+    );
+    assert_eq!(sq_diff(&bad, c, &model), ["typ"]);
+
+    // the trace's grave
+    let c = Coord::new_unchecked(56, 17);
+    let model = room_model(&w, c);
+    let mut bad = w.clone();
+    let (disturbed, empty) = (true, false);
+    bad.level.set_tile(c, Tile::Grave { disturbed, empty });
+    assert_eq!(sq_diff(&bad, c, &model), ["typ"]);
+    let mut moved = model.clone();
+    moved.insert("horizontal".into(), 1.into());
+    assert_eq!(sq_diff(&w, c, &moved), ["typ"]);
+}
+
+#[test]
+fn a_blessed_fountain_of_a_trace_loads_as_one_and_is_written_back() {
+    let w = world_from_trace(&oracle::load("level-traps-sink"));
+    let c = Coord::new_unchecked(67, 16);
+    // C mklev.c mkfount: `blessedftn` is `horizontal`
+    assert!(matches!(
+        w.level.get_tile(c),
+        Tile::Fountain { blessed: true, .. }
+    ));
+    let again = oracle::parse(&block_of(&w).join("\n")).expect("the block parses");
+    assert_eq!(
+        world_from_trace(&again).level.get_tile(c),
+        w.level.get_tile(c)
     );
 }

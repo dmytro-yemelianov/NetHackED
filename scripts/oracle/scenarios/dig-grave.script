@@ -1,7 +1,8 @@
-; dig-grave: the hero digs up a grave
+; dig-grave: the hero digs up a grave and its monster rises
 @turns
 @nowizard
-@want grave|corpse|unearth
+@retry 40
+@want (very upset|disturbed a tomb)!
 yn-default y
 setup
 probe

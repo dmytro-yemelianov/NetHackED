@@ -1,4 +1,4 @@
-; untrap-dart: the hero disarms a dart trap
+; untrap-dart: the hero fails to disarm a dart trap
 @turns
 @want little dart
 @nowizard

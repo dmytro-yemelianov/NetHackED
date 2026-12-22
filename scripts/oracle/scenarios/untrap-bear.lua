@@ -1,4 +1,4 @@
--- untrap-bear: the hero disarms a bear trap
+-- untrap-bear: the hero fails to disarm a bear trap and is caught
 nh.debug_flags({ mongen = false, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip");

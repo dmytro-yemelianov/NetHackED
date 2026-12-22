@@ -1,4 +1,4 @@
-; unt-help-web: the hero helps a peaceful dwarf out of a web
+; unt-help-web: the hero fails to help a peaceful dwarf out of a web
 @turns
 @timeout 6
 @retry 1

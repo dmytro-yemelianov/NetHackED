@@ -1,6 +1,7 @@
 ; trap-hole-mon: a hill orc walks over a hole trap to the hero
 @turns
-@want @mintrap.*^msg|@mintrap
+@retry 40
+@want ^mongone
 yn-default y
 setup
 monset hill_orc hpmax 200

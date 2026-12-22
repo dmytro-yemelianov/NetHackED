@@ -42,7 +42,7 @@ fn mask_align(m: i64) -> Alignment {
 
 /// The `Tile` of C's `typ` and `flags` (rm.h:51-90, `doormask`, `altarmask`).
 /// `up` says which way a staircase goes.
-pub(super) fn tile_of(typ: i64, flags: i64, up: bool) -> Tile {
+pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile {
     match typ {
         1 | 3..=12 => Tile::Wall { horizontal: false },
         2 => Tile::Wall { horizontal: true },
@@ -75,7 +75,7 @@ pub(super) fn tile_of(typ: i64, flags: i64, up: bool) -> Tile {
         25 => Tile::Room,
         26 => Tile::Stairs { up },
         27 => Tile::Ladder { up },
-        28..=31 => furniture_of(typ, flags),
+        28..=31 => furniture_of(typ, flags, horizontal),
         32 => Tile::Altar {
             align: mask_align(flags),
         },
@@ -90,14 +90,15 @@ pub(super) fn tile_of(typ: i64, flags: i64, up: bool) -> Tile {
 }
 
 /// A fountain, throne, sink or grave of C's `flags`; `blessedftn` and
-/// `disturbed` are C's `horizontal`, which the engine does not read back.
-fn furniture_of(typ: i64, flags: i64) -> Tile {
+/// `disturbed` are C's `horizontal`.
+// C: rm.h:404-405 blessedftn, disturbed
+fn furniture_of(typ: i64, flags: i64, horizontal: bool) -> Tile {
     let on = |bit: i64| flags & bit != 0;
     match typ {
         28 => Tile::Fountain {
             looted: on(1),
             warned: on(2),
-            blessed: false,
+            blessed: horizontal,
         },
         29 => Tile::Throne { looted: on(1) },
         30 => Tile::Sink {
@@ -106,9 +107,25 @@ fn furniture_of(typ: i64, flags: i64) -> Tile {
             ring: on(4),
         },
         _ => Tile::Grave {
-            disturbed: false,
+            disturbed: horizontal,
             empty: on(1),
         },
+    }
+}
+
+/// [`tile_of`] of a square's model.
+fn tile_of_model(model: &Fields, up: bool) -> Tile {
+    let horizontal = int(model, "horizontal") != 0;
+    tile_of(int(model, "typ"), int(model, "flags"), horizontal, up)
+}
+
+/// C's `horizontal` of a square: a fountain's and a grave's is in the tile,
+/// any other's in the [`SqRoom`].
+pub(super) fn horizontal_of(t: &Tile, r: &SqRoom) -> bool {
+    match t {
+        Tile::Fountain { blessed, .. } => *blessed,
+        Tile::Grave { disturbed, .. } => *disturbed,
+        _ => r.horizontal,
     }
 }
 
@@ -215,7 +232,8 @@ impl Loader {
         for x in 1..COLNO {
             let typ = get("typ", x) - 128;
             lossy |= matches!(typ, 3..=12);
-            let tile = tile_of(typ, get("flags", x), false);
+            let horizontal = get("bits", x) & 1 == 1;
+            let tile = tile_of(typ, get("flags", x), horizontal, false);
             self.world.level.set_tile(coord(x as i64, y as i64), tile);
             let lit = get("bits", x) >> 1 & 1 == 1;
             self.world.level.lit.as_mut().expect("light grid")[x][y] = lit;
@@ -302,12 +320,14 @@ impl Loader {
         if SQ_ROOM_KEYS.iter().any(|k| f.contains_key(*k)) {
             self.set_sq_room(x, y);
         }
-        if f.contains_key("typ") || f.contains_key("flags") {
+        if ["typ", "flags", "horizontal"]
+            .iter()
+            .any(|k| f.contains_key(*k))
+        {
             let all = self.sq_model(x, y);
             let up = c == self.world.level.stairs_up;
-            self.world
-                .level
-                .set_tile(c, tile_of(int(&all, "typ"), int(&all, "flags"), up));
+            let tile = tile_of_model(&all, up);
+            self.world.level.set_tile(c, tile);
         }
         if let Some(v) = f.get("lit") {
             self.world.level.lit.as_mut().expect("light grid")[x][y] = v.as_i64() != Some(0);
@@ -342,6 +362,12 @@ pub fn sq_fields(w: &SimulationWorld, c: Coord) -> Fields {
     f.insert("typ".into(), typ.into());
     let wall = w.level.sq.get(&c).map_or(0, wall_bits);
     f.insert("flags".into(), (flags | wall).into());
+    let tile = w.level.get_tile(c);
+    if matches!(tile, Tile::Fountain { .. } | Tile::Grave { .. })
+        && horizontal_of(tile, &SqRoom::default())
+    {
+        f.insert("horizontal".into(), 1.into());
+    }
     f.insert("lit".into(), (w.level.lit_at(c) as i64).into());
     f.insert("trap".into(), trap_json(w, c));
     f.insert("engr".into(), engr_json(w, c));
@@ -359,7 +385,7 @@ pub fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     let got = sq_fields(w, c);
     let mut out = Vec::new();
     let up = c == w.level.stairs_up;
-    let want = tile_of(int(model, "typ"), int(model, "flags"), up);
+    let want = tile_of_model(model, up);
     if &want != w.level.get_tile(c) {
         out.push("typ".into());
     }
@@ -421,8 +447,9 @@ pub(super) fn level_lines(w: &SimulationWorld) -> Vec<String> {
         let bits: Vec<u32> = (0..COLNO)
             .map(|x| {
                 let r = room(x);
+                let tile = w.level.get_tile(coord(x as i64, y as i64));
                 let edge = u32::from(r.edge) << 3 | u32::from(r.candig) << 4;
-                u32::from(r.horizontal) | (lit(x) as u32) << 1 | edge
+                u32::from(horizontal_of(tile, &r)) | (lit(x) as u32) << 1 | edge
             })
             .collect();
         let roomno: Vec<u32> = (0..COLNO).map(|x| u32::from(room(x).roomno)).collect();

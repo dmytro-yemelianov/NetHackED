@@ -1,4 +1,4 @@
-; unt-box: the hero disarms a box trap she knows of
+; unt-box: the hero fails to disarm a box trap she knows of
 @turns
 @timeout 6
 @retry 1

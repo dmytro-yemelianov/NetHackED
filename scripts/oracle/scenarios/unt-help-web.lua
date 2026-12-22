@@ -1,4 +1,4 @@
--- unt-help-web: the hero helps a peaceful dwarf out of a web
+-- unt-help-web: the hero fails to help a peaceful dwarf out of a web
 nh.debug_flags({ mongen = true, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip", "nomongen");

@@ -1,4 +1,4 @@
--- untrap-arrow: the hero disarms a arrow trap
+-- untrap-arrow: the hero fails to disarm an arrow trap
 nh.debug_flags({ mongen = false, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip");

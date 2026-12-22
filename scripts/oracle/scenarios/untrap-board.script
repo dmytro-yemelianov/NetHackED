@@ -1,4 +1,4 @@
-; untrap-board: the hero disarms a board trap
+; untrap-board: the hero fails to disarm a squeaky board
 @turns
 @want squeaks
 @nowizard

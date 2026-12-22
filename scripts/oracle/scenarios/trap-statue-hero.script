@@ -1,7 +1,8 @@
-; trap-statue-hero: the hero walks onto a statue trap
+; trap-statue-hero: the hero walks onto a statue trap and the statue comes to life
 @turns
 @nowizard
-@want statue
+@retry 30
+@want (comes to life|moves)!
 yn-default y
 setup
 probe
