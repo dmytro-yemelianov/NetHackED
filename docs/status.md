@@ -15,7 +15,8 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | K0 | tools | Sonnet | merged | 97a1ff71 | wave 0 |
 | X0 | sim | Sonnet | running | | wave 0, after S1: C's walls, bridges, dungeon numbers |
 | X1 | sim | Sonnet | waits | | wave 0, after X0 |
-| O1 → X2 | oracle | Sonnet | running | | wave 0 |
+| O1 | oracle | Sonnet | merged | 0e539fc2 | 229 traces of the dungeon and its levels, 4 of the overview; 298 of the 409 functions reached |
+| X2 | oracle | Sonnet | waits | | wave 0, after X1 |
 | G1 | glue | Opus | waits | | wave 0, after X1's commit |
 | D1 → R1 | dungeon | Opus | waits | | wave 1 |
 | E1 | select | Opus | waits | | wave 1 |
