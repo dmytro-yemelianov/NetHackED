@@ -82,7 +82,20 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "seetools" => SeeTools,
         "save" => Save,
         "quit" => Quit,
-        _ => Move(move_dir(name)?),
+        _ => return talk_or_travel_name(name).or_else(|| move_dir(name).map(Move)),
+    })
+}
+
+/// [`command_for_name`] of talk, travel and the bill (M5c).
+fn talk_or_travel_name(name: &str) -> Option<Command> {
+    // typed: a command name a player or a client gives
+    Some(match name {
+        "chat" => Command::Chat,
+        "run" => Command::Run,
+        "travel" => Command::Travel,
+        "retravel" => Command::Retravel,
+        "inventorybill" => Command::InventoryBill,
+        _ => return None,
     })
 }
 

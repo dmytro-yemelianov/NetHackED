@@ -6,6 +6,7 @@ use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
 use nethacked_types::{SlotId, WaterType};
 pub(crate) mod m3;
 pub(crate) mod m4;
+mod m5c;
 mod target;
 pub(crate) use target::whole_square;
 
@@ -176,6 +177,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),
+        "chat" | "run" | "travel" | "retravel" | "inventorybill" => m5c::parse(&n, args),
         _ => m4::parse_m4_action(&n, name, args),
     }
 }

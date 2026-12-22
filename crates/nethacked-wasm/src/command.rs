@@ -28,6 +28,8 @@ pub(crate) const INDEX_ACTIONS: &[&str] = &[
 ];
 /// Actions whose argument is a direction.
 const DIRECTION_ACTIONS: &[&str] = &[
+    "chat",
+    "run",
     "move",
     "cast",
     "zap",

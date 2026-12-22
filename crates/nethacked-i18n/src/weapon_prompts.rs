@@ -146,16 +146,24 @@ impl Messages {
     /// The line when the stack stays (wield.c:437, 603, 642): "Your %s %s
     /// readied.", "... wielded.", "... wielded." or "... as secondary
     /// weapon." (C `Shk_Your`, `simpleonames`, `otense(obj, "remain")`).
-    pub fn stack_stays(stack: Stack, name: &str, quan: u32, locale: Locale) -> String {
+    /// `owner` is C's `Shk_Your` for a thing that is not the hero's ("Izchak's ").
+    pub fn stack_stays(
+        stack: Stack,
+        owner: Option<&str>,
+        name: &str,
+        quan: u32,
+        locale: Locale,
+    ) -> String {
         let names = simple(name, locale);
+        let your = owner.unwrap_or("Your ");
         let remain = if quan == 1 { "remains" } else { "remain" };
         match (locale, stack) {
-            (Locale::En, Stack::Readied) => format!("Your {names} {remain} readied."),
+            (Locale::En, Stack::Readied) => format!("{your}{names} {remain} readied."),
             (Locale::En, Stack::Wielded | Stack::Alternate(true)) => {
-                format!("Your {names} {remain} wielded.")
+                format!("{your}{names} {remain} wielded.")
             }
             (Locale::En, Stack::Alternate(false)) => {
-                format!("Your {names} {remain} as secondary weapon.")
+                format!("{your}{names} {remain} as secondary weapon.")
             }
             (Locale::Uk, Stack::Readied) => format!("{names} лишається напоготові."),
             (Locale::Uk, Stack::Wielded | Stack::Alternate(true)) => {

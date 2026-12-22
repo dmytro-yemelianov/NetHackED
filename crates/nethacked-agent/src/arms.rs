@@ -26,6 +26,7 @@ mod m3;
 mod naming;
 mod remarm;
 mod stacks;
+mod travel;
 mod typeinv;
 mod weapons;
 mod worn;
