@@ -8,6 +8,7 @@ import { touchSync } from './touch.js';
 import { fitTerm } from './fit-math.js';
 import { helpWindow } from './help.js';
 import { fpSync } from './fp.js';
+import { splashDraw, splashOpen } from './splash.js';
 
 // C colour index (include/color.h CLR_*) to the CSS class .k<n>; remembered
 // cells are dimmed, the hero is bold, the getpos cursor is reversed.
@@ -82,6 +83,11 @@ function overlay(lines, win, heads) {
 }
 
 export function draw() {
+  if (splashOpen()) {
+    splashDraw();
+    fit();
+    return;
+  }
   const lines = [];
   headings = new Map();
   const help = helpWindow(21);

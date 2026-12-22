@@ -40,6 +40,9 @@
       outline: none;
       transform-origin: center;
     }
+    /* The title's ANSI colours, for the page without the pixel screen (splash.js). */
+    .a0 { color: #000; } .a1 { color: #a00; } .a2 { color: #0a0; } .a3 { color: #a50; } .a4 { color: #00a; } .a5 { color: #a0a; } .a6 { color: #0aa; } .a7 { color: #aaa; } .a8 { color: #555; } .a9 { color: #f55; } .a10 { color: #5f5; } .a11 { color: #ff5; } .a12 { color: #55f; } .a13 { color: #f5f; } .a14 { color: #5ff; } .a15 { color: #fff; }
+    .b0 { background: #000; } .b1 { background: #a00; } .b2 { background: #0a0; } .b3 { background: #a50; } .b4 { background: #00a; } .b5 { background: #a0a; } .b6 { background: #0aa; } .b7 { background: #aaa; } .b8 { background: #555; } .b9 { background: #f55; } .b10 { background: #5f5; } .b11 { background: #ff5; } .b12 { background: #55f; } .b13 { background: #f5f; } .b14 { background: #5ff; } .b15 { background: #fff; }
     .k0 { color: #4a5568; }
     .k1 { color: #cc4444; }
     .k2 { color: #3fb950; }
@@ -122,7 +125,7 @@
     body.fp.pixel canvas#screen { display: none; }
     #fp-screen { display: block; image-rendering: pixelated; }
     /* A sheet of the view (a menu, a text, the keys) takes the map's place. */
-    body.fp-sheet .mapped .fp-map { display: none !important; }
+    body.fp-sheet .mapped .fp-map, body.fp-hall .mapped .fp-map { display: none !important; }
     body.fp .project-links { right: auto; left: max(0.5rem, env(safe-area-inset-left)); opacity: 0.6; }
     body.fp .project-links:hover { opacity: 1; }
     body.fp .project-links a { display: none; }

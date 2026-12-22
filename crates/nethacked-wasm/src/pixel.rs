@@ -90,6 +90,22 @@ pub fn palette_index(role: u8) -> u8 {
     }
 }
 
+/// Palette index of an ANSI color (0 to 15). Palettes with the 6x6x6 color cube
+/// have it there, near its CGA value; the others show their nearest UI color.
+pub fn ansi_index(palette: ColorPalette, color: u8) -> u8 {
+    const CUBE: [u8; 16] = [
+        0, 124, 34, 130, 19, 127, 37, 248, 240, 203, 83, 227, 63, 207, 87, 231,
+    ];
+    const UI: [u8; 16] = [0, 10, 8, 9, 7, 11, 12, 5, 4, 10, 8, 9, 7, 11, 12, 14];
+    let c = (color & 15) as usize;
+    let cube = Framebuffer::palette_for_palette(palette)[231] == [255; 4];
+    if cube {
+        CUBE[c]
+    } else {
+        UI[c]
+    }
+}
+
 /// Framebuffer plus the active system and palette; no browser APIs, so it is
 /// testable natively.
 pub struct PixelGrid {
@@ -184,6 +200,21 @@ impl PixelGrid {
         }
     }
 
+    /// Draw a picture of 80 x 24 cells in the 16 ANSI colors: `chars` row by
+    /// row, a foreground and a background per cell.
+    pub fn draw_ansi(&mut self, chars: &str, fg: &[u8], bg: &[u8]) {
+        self.fb.clear(0);
+        let (ox, oy) = self.origin();
+        let lh = self.mode().line_height();
+        let cells = GRID_COLS as usize * GRID_ROWS as usize;
+        for ((i, ch), (fg, bg)) in chars.chars().take(cells).enumerate().zip(fg.iter().zip(bg)) {
+            let (col, row) = (i as u16 % GRID_COLS, i as u16 / GRID_COLS);
+            let [fg, bg] = [*fg, *bg].map(|c| ansi_index(self.palette, c));
+            self.fb
+                .draw_char(ox + col * CELL_W, oy + row * lh, ch, fg, Some(bg));
+        }
+    }
+
     pub fn label(&self) -> String {
         format!("{} · {}", self.mode().name(), self.palette.name())
     }
@@ -240,6 +271,20 @@ mod tests {
         assert_eq!(cell_has_ink(&g, 10, 5), Some(palette_index(role::HERO)));
         assert_eq!(cell_has_ink(&g, 11, 5), None);
         assert_eq!(cell_has_ink(&g, 10, 4), None);
+    }
+
+    #[test]
+    fn ansi_cells_have_both_colors_in_every_palette() {
+        let mut g = PixelGrid::new();
+        for _ in 0..ColorPalette::ALL.len() {
+            g.draw_ansi("\u{2580}", &[15], &[1]);
+            let (ox, oy) = g.origin();
+            let at = |y: u16| g.fb.pixels[(oy + y) as usize * g.fb.width as usize + ox as usize];
+            let rgb = Framebuffer::palette_for_palette(g.palette);
+            assert_ne!(rgb[at(0) as usize], rgb[0], "{:?}", g.palette);
+            assert_ne!(at(0), at(g.mode().line_height() - 1), "{:?}", g.palette);
+            g.cycle_palette();
+        }
     }
 
     #[test]
@@ -325,6 +370,13 @@ mod screen {
         /// Draw 24 lines of text with one color role per cell (see `pixel::role`).
         pub fn draw(&mut self, text: &str, roles: &[u8]) {
             self.grid.draw(text, roles);
+            self.dirty = true;
+        }
+
+        /// Draw a picture in ANSI colors (see [`PixelGrid::draw_ansi`]).
+        #[wasm_bindgen(js_name = drawAnsi)]
+        pub fn draw_ansi(&mut self, chars: &str, fg: &[u8], bg: &[u8]) {
+            self.grid.draw_ansi(chars, fg, bg);
             self.dirty = true;
         }
 

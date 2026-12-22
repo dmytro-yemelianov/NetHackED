@@ -2,7 +2,7 @@
 // keyboard. Line 0 is the message line, lines 1-21 the map, 22-23 status.
 // URL options: ?pack=<bundled pack id>  ?lang=uk  ?seed=<n>
 
-import { wasm, BASE, term, pixel, params, LANG } from './env.js';
+import { wasm, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
 import { COLS, STR, ROLES, PETS } from './strings.js';
 import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, askPending, promptKey, runNamed, extKey, startExt, prevMessage, helpPages } from './prompt.js';
@@ -10,32 +10,21 @@ import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
-import { fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
+import { forgetSeed, makeSession, packBytes } from './start.js';
+import { fpHallKey, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
+import { splashKey, splashStart } from './splash.js';
 import { mapFrame } from './minimap.js';
 import { helpKey, helpOpen, helpStart, helpToggle } from './help.js';
-const { WasmGameSession, WasmPack } = wasm;
 
 async function newGame(roleIdx) {
-  const [role, race] = ROLES[roleIdx];
-  const seed = BigInt(params.get('seed') || Math.floor(Math.random() * 2 ** 31));
-  const pet = PETS[state.pet];
-  const packId = params.get('pack');
   try {
-    if (packId) {
-      const index = await (await fetch(`${BASE}packs/index.json`)).json();
-      const entry = index.find((p) => p.id === packId);
-      if (!entry) throw new Error(`unknown pack "${packId}"`);
-      const bytes = new Uint8Array(await (await fetch(`${BASE}packs/${entry.file}`)).arrayBuffer());
-      state.session = WasmGameSession.newWithPackPet(seed, role, race, STR.hero, pet, WasmPack.fromNhpack(bytes));
-    } else {
-      state.session = WasmGameSession.new_with_pet(seed, role, race, STR.hero, pet);
-    }
+    state.session = makeSession(roleIdx, await packBytes());
   } catch (e) {
-    state.session = WasmGameSession.new_with_pet(seed, role, race, STR.hero, pet);
+    state.session = makeSession(roleIdx, null);
     state.message = STR.packFail(e.message || e);
     state.packLabel = '';
   }
-  if (params.get('lang') === 'uk') state.session.set_locale('uk');
+  forgetSeed();
   // Dev mode (`?dev=1`) allows the `stage` action: session.step('stage', json).
   if (params.get('dev') === '1') state.session.setDev(true);
   setEndContext(state.session);
@@ -170,6 +159,7 @@ function endGame() {
 function onKey(e) {
   // the touch bar's line types for itself
   if (e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
+  if (splashKey(e, draw)) return;
   if (e.key === 'F1') {
     e.preventDefault();
     if (!e.repeat) helpToggle(draw);
@@ -188,6 +178,10 @@ function onKey(e) {
   if (e.key === 'F6' || e.key === 'F7') {
     e.preventDefault();
     if (!e.repeat) (e.key === 'F6' ? fpToggle : fpSmall)(draw);
+    return;
+  }
+  if (state.mode === 'pick' && !e.ctrlKey && !e.metaKey && !e.altKey && fpHallKey(latinKey(e), newGame, draw)) {
+    e.preventDefault();
     return;
   }
   const byFacing = fpKey(e);
@@ -233,7 +227,8 @@ if (pixel) {
 try { state.showTime = localStorage.getItem('nethacked.time') !== '0'; state.showExp = localStorage.getItem('nethacked.exp') === '1'; } catch { /* storage unavailable */ }
 const packParam = params.get('pack');
 if (packParam) state.packLabel = packParam;
+splashStart(draw);
 draw();
-fpStart(draw);
+fpStart(draw, newGame);
 helpStart(draw);
 term.focus();
