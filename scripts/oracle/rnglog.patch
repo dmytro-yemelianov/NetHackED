@@ -74,7 +74,7 @@
  void
  newgame(void)
  {
-@@ -780,17 +790,28 @@
+@@ -780,17 +790,30 @@
      for (i = LOW_PM; i < NUMMONS; i++)
          svm.mvitals[i].mvflags = mons[i].geno & G_NOCORPSE;
  
@@ -90,12 +90,14 @@
 +#ifdef RNGLOG
 +    oracle_dgn_begin(); /* oracle kit (M6b): no debug mode, the draws kept */
 +#endif
++#line 802
      init_dungeons();  /* must be before u_init() to avoid rndmonst()
                         * creating odd monsters for any tins and eggs
                         * in hero's initial inventory */
 +#ifdef RNGLOG
 +    oracle_dgn_end();
 +#endif
++#line 805
 +    NEWGAME_STEP("init_artifacts");
      init_artifacts(); /* before u_init() in case $WIZKIT specifies
                         * any artifacts */
@@ -103,7 +105,7 @@
      u_init_misc();
  
      l_nhcore_init();  /* create a Lua state that lasts until end of game */
-@@ -804,6 +825,7 @@
+@@ -804,6 +827,7 @@
  #endif
      /* quest_init();  --  Now part of role_init() */
  
@@ -111,7 +113,7 @@
      mklev();
      u_on_upstairs();
      vision_reset();          /* set up internals for level (after mklev) */
-@@ -811,8 +833,10 @@
+@@ -811,8 +835,10 @@
  
      if (MON_AT(u.ux, u.uy))
          mnexto(m_at(u.ux, u.uy), RLOC_NOMSG);
@@ -122,7 +124,7 @@
      u_init_inventory_attrs();
      docrt();
      flush_screen(1);
-@@ -821,7 +845,10 @@
+@@ -821,7 +847,10 @@
          u_init_inventory_attrs();
          bot();
      }
@@ -444,13 +446,14 @@
              }
          }
      }
-@@ -1578,15 +1581,27 @@
+@@ -1578,15 +1581,29 @@
  {
      reseed_random(rn2);
      reseed_random(rn2_on_display_rng);
 +#ifdef RNGLOG
 +    oracle_mklev_seeded(); /* oracle kit (M6b): the draws count from here */
 +#endif
++#line 1584
  
      init_mapseen(&u.uz);
      if (getbones())
@@ -469,12 +472,13 @@
 +#ifdef RNGLOG
 +    oracle_mklev_done(); /* oracle kit (M6b): the level's end state */
 +#endif
++#line 1599
  
      reseed_random(rn2);
      reseed_random(rn2_on_display_rng);
 --- a/src/mkmaze.c
 +++ b/src/mkmaze.c
-@@ -1157,7 +1157,13 @@
+@@ -1157,7 +1157,14 @@
          Strcpy(protofile, "");
  
      /* SPLEVTYPE format is "level-choice,level-choice"... */
@@ -486,26 +490,29 @@
 +        wizard
 +#endif
 +        && *protofile && sp && sp->rndlevs) {
++#line 1161
          char *ep = getenv("SPLEVTYPE"); /* not nh_getenv */
  
          if (ep) {
-@@ -1194,6 +1200,9 @@
+@@ -1194,6 +1201,10 @@
          impossible("Couldn't load \"%s\" - making a maze.", protofile);
      }
  
 +#ifdef RNGLOG
 +    oracle_load_enter("-"); /* oracle kit (M6b): a maze without a file */
 +#endif
++#line 1197
      svl.level.flags.is_maze_lev = 1;
      svl.level.flags.corrmaze = !rn2(3);
  
-@@ -1220,6 +1229,9 @@
+@@ -1220,6 +1231,10 @@
      place_branch(Is_branchlev(&u.uz), 0, 0);
  
      populate_maze();
 +#ifdef RNGLOG
 +    oracle_load_leave("-");
 +#endif
++#line 1223
  }
  
  #ifdef MICRO
@@ -683,19 +690,21 @@
      char nambuf[BUFSZ];
 --- a/src/nhlua.c
 +++ b/src/nhlua.c
-@@ -997,7 +997,11 @@
+@@ -997,7 +997,13 @@
          char *dbg_themerm = (char *) 0;
          boolean is_fill = lua_toboolean(L, 1);
          lua_pop(L, 1);
 +#ifdef RNGLOG
 +        if (wizard || oracle_lvl()) /* oracle kit (M6b) */
 +#else
++#line 1000
          if (wizard)
 +#endif
++#line 1001
              dbg_themerm = getenv(is_fill ? "THEMERMFILL" : "THEMERM");
          if (!dbg_themerm || !*dbg_themerm) {
              lua_pushnil(L);
-@@ -1230,6 +1234,11 @@
+@@ -1230,6 +1236,11 @@
          return 0;
      }
  
@@ -707,7 +716,7 @@
      lua_getglobal(gl.luacore, "nh_lua_variables");
      if (!lua_istable(gl.luacore, -1)) {
          impossible("nh_lua_variables is not a lua table");
-@@ -2030,6 +2039,27 @@
+@@ -2030,6 +2041,27 @@
  staticfn int
  nhl_meta_u_newindex(lua_State *L)
  {
@@ -735,7 +744,7 @@
      nhl_error(L, "Cannot set u table values");
      /*NOTREACHED*/
      return 0;
-@@ -2042,6 +2072,11 @@
+@@ -2042,6 +2074,11 @@
  {
      while (gi.invent)
          useupall(gi.invent);
@@ -921,23 +930,25 @@
 +#endif /* RNGLOG */
 --- a/src/sp_lev.c
 +++ b/src/sp_lev.c
-@@ -6456,6 +6456,9 @@
+@@ -6456,6 +6456,10 @@
      boolean result = FALSE;
      nhl_sandbox_info sbi = {NHL_SB_SAFE, 1*1024*1024, 0, 1*1024*1024};
  
 +#ifdef RNGLOG
 +    oracle_load_enter(name); /* oracle kit (M6b): the first mark */
 +#endif
++#line 6459
      create_des_coder();
  
      if (!load_lua(name, &sbi))
-@@ -6493,6 +6496,9 @@
+@@ -6493,6 +6497,10 @@
      if (gc.coder->premapped)
          premap_detect();
  
 +#ifdef RNGLOG
 +    oracle_load_leave(name); /* oracle kit (M6b): the second mark */
 +#endif
++#line 6496
      result = TRUE;
   give_up:
      Free(gc.coder);

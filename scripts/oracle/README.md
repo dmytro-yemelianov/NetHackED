@@ -69,6 +69,9 @@ Environment:
 
 Game rules are untouched.
 
+A hunk that adds lines to a file whose draws the traces name (`@function file:line`) ends with
+`#line N`, so those numbers stay what the stored traces hold (O1, M6b).
+
 ## The state code (O5)
 
 `oraclestate.h` is a file of the kit, not of the patch: `build.sh` copies it to
