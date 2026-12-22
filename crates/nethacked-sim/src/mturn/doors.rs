@@ -3,7 +3,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::amorphous;
-use nethacked_data::MonsterSpeciesId as M;
+use nethacked_data::{MonsterSpeciesId as M, RoleId};
 use nethacked_i18n::{DoorChange, Messages};
 use nethacked_types::{DoorState, Tile};
 
@@ -146,7 +146,11 @@ impl SimulationWorld {
     /// the Key works for it: blessed, or not cursed for a rogue.
     // C: artifact.c has_magic_key
     pub(crate) fn has_magic_key(&self, mon: ActorId) -> bool {
-        let rogue = self.mdat(mon).and_then(|d| d.id) == Some(M::ROGUE);
+        // C Role_if: the hero's record has no species
+        let rogue = match mon == self.player_id {
+            true => self.role_is(RoleId::Rogue),
+            false => self.mdat(mon).and_then(|d| d.id) == Some(M::ROGUE),
+        };
         let mut has = self.minvent(mon).into_iter();
         has.any(|id| self.magic_key_for(rogue, id))
     }

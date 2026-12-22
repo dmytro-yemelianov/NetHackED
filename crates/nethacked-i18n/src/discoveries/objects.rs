@@ -180,6 +180,22 @@ impl Messages {
         }
     }
 
+    /// C `use_bell` under water, or of an ordinary bell in an engulfer.
+    pub fn sound_is_muffled(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "But the sound is muffled.",
+            Locale::Uk => "Але звук приглушений.",
+        }
+    }
+
+    /// C `use_bell` without charges at the invocation position.
+    pub fn makes_no_sound(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "But it makes no sound.",
+            Locale::Uk => "Але звуку немає.",
+        }
+    }
+
     /// C `use_bell` at the invocation position: `Tobjnam(obj, "issue")`.
     pub fn issues_shrill_sound(xname: &str, locale: Locale) -> String {
         match locale {

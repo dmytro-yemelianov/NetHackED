@@ -79,7 +79,8 @@ pub struct DigInfo {
     pub quiet: bool,
 }
 
-/// C `struct xlock_s` (hack.h), `gx.xlock`.
+/// C `struct xlock_s` (hack.h), `gx.xlock`. A save holds it only with a
+/// question or an occupation that works on it (`forget_lock_in_save`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Xlock {
     /// The square of `door`.

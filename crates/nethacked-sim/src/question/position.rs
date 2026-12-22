@@ -2,7 +2,7 @@
 //! interface's; the engine asks with C's prompt and the caller checks the
 //! square it gets.
 
-use nethacked_core::Reply;
+use nethacked_core::{energy::NORMAL_SPEED, Reply};
 use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
@@ -70,13 +70,15 @@ impl SimulationWorld {
         if at_will && self.ending.game.is_none() {
             self.more_hungry(100, &mut events);
         }
+        let mut spent = q.spent;
         if let PositionPurpose::TeleportFromThrone(at) = q.purpose {
             self.throne_may_vanish(at, &mut events);
+            spent = NORMAL_SPEED; // dosit's ECMD_TIME, which it left to the answer
         }
         if drowning && self.ending.game.is_none() && self.is_pool(self.hero_coord()) {
             self.drown_after_teleport(&mut events);
         }
-        self.scheduler.hero_act(q.spent);
+        self.scheduler.hero_act(spent);
         events
     }
 }

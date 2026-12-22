@@ -13,7 +13,7 @@ use nethacked_data::mondata;
 use nethacked_data::monsters::{CorpseThawPolicy, CorpseTimeoutPolicy, DamageType};
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::ItemKindId;
-use nethacked_types::{Coord, COLNO, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_MALE, ROWNO};
+use nethacked_types::{Coord, Tile, COLNO, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_MALE, ROWNO};
 
 use nethacked_i18n::Messages;
 
@@ -127,7 +127,9 @@ impl SimulationWorld {
 
     /// Where the corpse `id` may give its creature back: on the floor, in a
     /// pack, or in a container that is open, not deep inside others, no
-    /// statue, and one time in 40 a bag of holding.
+    /// statue, and one time in 40 a bag of holding. A zombie, or a buried
+    /// corpse that revives by itself, may dig itself out of the ground, but not
+    /// out of a buried container.
     // C: zap.c revive
     fn revival_place(&mut self, id: ItemId) -> Option<Coord> {
         let mut location = self.arena.items[id].location.clone();
@@ -144,6 +146,7 @@ impl SimulationWorld {
             ItemLocation::CarriedBy(who) => {
                 self.arena.actors.get(who).filter(|a| !a.is_dead)?.coord
             }
+            ItemLocation::Buried(at) if parents.is_empty() && self.digs_itself_out(id, at) => at,
             _ => return None,
         };
         if at.x == 0 || at.x >= COLNO || at.y >= ROWNO {
@@ -162,6 +165,19 @@ impl SimulationWorld {
             }
         }
         Some(at)
+    }
+
+    /// C `is_zomb` of the buried corpse `id`, and `zombie_can_dig(x, y)`: no
+    /// trap is at `at`, and the ground is soft.
+    // C: zap.c revive, zombie_can_dig
+    fn digs_itself_out(&self, id: ItemId, at: Coord) -> bool {
+        let body = self.corpsenm(id).map(|m| &self.ruleset.monsters[m]);
+        body.is_some_and(|d| d.glyph == 'Z' || mondata::is_reviver(d))
+            && !self.level.traps.contains_key(&at)
+            && matches!(
+                self.level.get_tile(at),
+                Tile::Room | Tile::Corr | Tile::Grave { .. }
+            )
     }
 
     /// C `montraits(obj, cc, adjacentok)`: the very creature that died, healed

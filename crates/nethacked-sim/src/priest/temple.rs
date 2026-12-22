@@ -49,13 +49,14 @@ impl SimulationWorld {
     }
 
     /// The world as a save holds it: savemonchn forgets when the hero was
-    /// last greeted in a temple.
+    /// last greeted in a temple, and the lock she worked on is not in it.
     // C: save.c savemonchn
     pub(crate) fn clone_to_save(&self) -> Self {
         let mut saved = self.clone();
         for (_, m) in saved.arena.actors.iter_mut() {
             forget_temple_times(m);
         }
+        saved.forget_lock_in_save();
         saved
     }
 

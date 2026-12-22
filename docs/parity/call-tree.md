@@ -10,14 +10,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1390 | 510 | 17,619 | 45 | 441 |
+| done | 1900 | 1391 | 509 | 17,613 | 45 | 441 |
 | M6a | 328 | 313 | 15 | 688 | 8 | 99 |
 | M6b | 338 | 68 | 270 | 8,772 | 32 | 29 |
 | M6c | 72 | 18 | 54 | 2,144 | 9 | 18 |
-| M7 | 990 | 366 | 624 | 28,171 | 264 | 184 |
+| M7 | 990 | 367 | 623 | 28,158 | 263 | 186 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
 | ui | 1185 | 60 | 1125 | 32,611 | 9 | 51 |
-| **all** | 5075 | 2243 | 2832 | 100,125 | 386 | 853 |
+| **all** | 5075 | 2245 | 2830 | 100,106 | 385 | 855 |
 
 ## The plan's tree (M6a)
 
@@ -515,7 +515,7 @@ Silent calls are in italics.
 | apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `flip_coin`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
-| apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup`, `wake_nearby` |
+| apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup` |
 | apply.c `use_candelabrum` | *`On_stairs`*, *`invocation_pos`*, `begin_burn`, `end_burn` |
 | apply.c `use_candle` | *`carrying`*, *`shop_keeper`*, *`weight`*, `end_burn`, `splitobj`, `useupall` |
 | apply.c `use_lamp` | *`shop_keeper`*, `begin_burn`, `end_burn` |
@@ -1092,3 +1092,4 @@ Silent calls are in italics.
 | zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `make_engr_at`, `trapname`, `wipe_engr_at` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`* |
 | zap.c `zapyourself` | *`incr_itimeout`*, *`monstseesu`*, *`monstunseesu`*, `bhito`, `burn_away_slime`, `burnarmor`, `destroy_items`, `done`, `exercise`, `explode`, `fall_asleep`, `fix_petrification`, `flashburn`, `ignite_items`, `losexp`, `merged`, `polyself`, `speed_up`, `tele`, `u_slow_down`, `yname` |
+| zap.c `zombie_can_dig` | *`isok`*, *`t_at`* |

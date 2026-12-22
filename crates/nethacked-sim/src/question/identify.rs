@@ -5,6 +5,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::Reply;
 use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_i18n::Messages;
+use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionRow, QuestionView};
@@ -27,6 +28,10 @@ pub struct IdentifyQuestion {
     /// The energy of the command that asked.
     #[serde(default)]
     pub spent: u32,
+    /// The throne that asked (sit.c `throne_sit_effect`): it may vanish after
+    /// the last menu.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub throne: Option<Coord>,
 }
 
 /// C `menu_identify`'s `tryct`.
@@ -70,6 +75,7 @@ impl SimulationWorld {
             next: now.next,
             tries: now.tries,
             spent: 0,
+            throne: None,
         }));
     }
 
@@ -108,6 +114,7 @@ impl SimulationWorld {
             next,
             tries,
             spent,
+            throne,
             ..
         })) = self.pending.take()
         else {
@@ -139,11 +146,21 @@ impl SimulationWorld {
                 }
             }
         }
-        match &mut self.pending {
-            Some(PendingQuestion::Identify(IdentifyQuestion { spent: held, .. })) => *held = spent,
-            _ => self.scheduler.hero_act(spent),
-        }
+        self.identify_goes_on(spent, throne, &mut events);
         events
+    }
+
+    /// What the next menu keeps of the last one, or, when there is none, the
+    /// end of the command that asked: its throne may vanish, its time passes.
+    fn identify_goes_on(&mut self, spent: u32, throne: Option<Coord>, events: &mut Vec<GameEvent>) {
+        if let Some(PendingQuestion::Identify(q)) = &mut self.pending {
+            (q.spent, q.throne) = (spent, throne);
+            return;
+        }
+        if let Some(at) = throne {
+            self.throne_may_vanish(at, events);
+        }
+        self.scheduler.hero_act(spent);
     }
 }
 

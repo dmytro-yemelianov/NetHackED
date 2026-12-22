@@ -67,8 +67,7 @@ impl SimulationWorld {
     /// `u.uz.dlevel + 1`, which the engine counts down where the branch climbs.
     // C: do.c goto_level
     pub(crate) fn goto_level_below(&mut self, events: &mut Vec<GameEvent>) {
-        let up = nethacked_core::branch::builds_up(self.current_branch);
-        let depth = if up { self.depth - 1 } else { self.depth + 1 };
+        let depth = self.level_below();
         let how = Arrival {
             falling: true,
             ..Arrival::default()

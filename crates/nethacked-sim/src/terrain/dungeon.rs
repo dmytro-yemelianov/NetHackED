@@ -93,6 +93,15 @@ impl SimulationWorld {
         }
     }
 
+    /// The engine's number of the level under this one, C's `u.uz.dlevel + 1`:
+    /// a branch that climbs is counted down.
+    pub(crate) fn level_below(&self) -> usize {
+        match builds_up(self.current_branch) {
+            true => self.depth - 1,
+            false => self.depth + 1,
+        }
+    }
+
     /// C `hole_destination()`: the level a new hole leads to, three in
     /// four that it is the next one: C's `dst.dnum` and `dst.dlevel`.
     // C: trap.c hole_destination

@@ -12,7 +12,7 @@ use crate::events::GameEvent;
 use crate::makemon::ClassPick;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
-use crate::question::{PositionPurpose, WishGiver};
+use crate::question::{PendingQuestion, PositionPurpose, WishGiver};
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -20,7 +20,7 @@ use crate::Attr;
 impl SimulationWorld {
     /// C `throne_sit_effect()`: maybe the throne does something to the hero,
     /// and maybe it is gone then. False when a question is open whose answer
-    /// goes on with it and takes the move.
+    /// goes on with it and takes the move; the menu of an insight only holds it.
     // not modelled: "Throne sit effect", which C asks a wizard (M8)
     // C: sit.c throne_sit_effect
     pub(super) fn throne_sit_effect(&mut self, events: &mut Vec<GameEvent>) -> bool {
@@ -43,7 +43,9 @@ impl SimulationWorld {
             };
             say(events, line.text(self.locale));
         }
-        if !special_throne {
+        // the menu of its insight takes the move with the answer
+        let asks = matches!(self.pending, Some(PendingQuestion::Identify(_)));
+        if !special_throne && !asks {
             self.throne_may_vanish(at, events);
         }
         true
@@ -112,10 +114,7 @@ impl SimulationWorld {
             }
             12 => {
                 say(events, Line::Insight.text(loc));
-                if !self.invent().is_empty() {
-                    let limit = self.rn2(5) as usize; // agrees w/seffects()
-                    self.identify_pack(limit, false, events);
-                }
+                self.throne_insight(at, events);
             }
             _ => {
                 say(events, Line::Pretzel.text(loc));
@@ -125,6 +124,20 @@ impl SimulationWorld {
             }
         }
         true
+    }
+
+    /// The throne identifies some of the pack. Its menu keeps the throne at
+    /// `at`, which may vanish only after the last answer.
+    // C: part of `throne_sit_effect` (sit.c), case 12
+    fn throne_insight(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        if self.pack_is_empty() {
+            return;
+        }
+        let limit = self.rn2(5) as usize; // agrees w/seffects()
+        self.identify_pack(limit, false, events);
+        if let Some(PendingQuestion::Identify(q)) = &mut self.pending {
+            q.throne = Some(at);
+        }
     }
 
     /// `rn2(A_MAX)`.

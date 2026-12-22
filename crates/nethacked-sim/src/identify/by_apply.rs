@@ -25,15 +25,37 @@ impl SimulationWorld {
         );
         let name = self.xname_observe(obj);
         say(events, &Messages::you_ring(&name, self.locale));
-        // not modelled: a bell without charges, which lures nymphs (M7)
-        if self.spe(obj) > 0 {
-            self.charged_bell(obj, invoking, &name, events);
+        let ordinary = self.spe(obj) <= 0;
+        let wakem = if self.plight.uinwater || (self.plight.uswallow && ordinary) {
+            say(events, Messages::sound_is_muffled(self.locale));
+            false
+        } else if invoking && ordinary {
+            // needs to be recharged; help player figure out why
+            say(events, Messages::makes_no_sound(self.locale));
+            self.learns_bell(obj);
+            false
+        } else if ordinary {
+            // not modelled: the nymph that a cursed one lures (M7)
+            true
+        } else {
+            self.charged_bell(obj, invoking, &name, events)
+        };
+        if wakem {
+            self.wake_nearby(true, events);
         }
     }
 
-    /// `use_bell`'s charged Bell of Opening.
-    // not modelled: openit, what it opens around her, with `unpunish` of a
-    // hero on a chain; mkundead of a cursed one (M7)
+    /// `use_bell`'s `learno`.
+    // C: part of `use_bell` (apply.c)
+    fn learns_bell(&mut self, obj: ItemId) {
+        self.makeknown(K::BELL_OF_OPENING);
+        self.set_known(obj);
+    }
+
+    /// `use_bell`'s charged Bell of Opening. Whether it wakes those near her.
+    // not modelled: openit, what it opens around her or in her engulfer, with
+    // `unpunish` of a hero on a chain; mkundead of a cursed one; findit of an
+    // uncursed one; "Nothing happens" when these find nothing (M7)
     // C: apply.c use_bell
     fn charged_bell(
         &mut self,
@@ -41,25 +63,27 @@ impl SimulationWorld {
         invoking: bool,
         name: &str,
         events: &mut Vec<GameEvent>,
-    ) {
+    ) -> bool {
         self.consume_obj_charge(obj, true, events);
         let buc = self.arena.items[obj].buc;
         if self.plight.uswallow || buc == Buc::Cursed {
-            return;
+            if self.plight.uswallow && buc == Buc::Cursed {
+                say(events, Messages::nothing_happens(self.locale));
+            }
+            return !self.plight.uswallow;
         }
         if invoking {
             say(events, &Messages::issues_shrill_sound(name, self.locale));
-            self.makeknown(K::BELL_OF_OPENING);
-            self.set_known(obj);
+            self.learns_bell(obj);
         } else if buc == Buc::Blessed
             && self.plight.utrap != 0
             && self.plight.utraptype == UTrapType::BuriedBall
         {
             self.buried_ball_to_freedom(events);
             say(events, Messages::something_opens(self.locale));
-            self.makeknown(K::BELL_OF_OPENING);
-            self.set_known(obj);
+            self.learns_bell(obj);
         }
+        invoking
     }
 
     /// `use_candelabrum`. Not modelled: snuffing it, a cursed one, and the

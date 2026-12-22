@@ -14,6 +14,7 @@ use nethacked_data::{create_item_record, ItemKindId};
 use nethacked_dungeon::level::SqRoom;
 use nethacked_dungeon::region::{NhRect, NhRegion, REG_HERO_INSIDE, REG_NOT_HEROS};
 use nethacked_sim::carry_over::{migr, utotype, DigInfo, Goto, LaunchPlace, MigratingObj, Xlock};
+use nethacked_sim::occupation::Occupation;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, BranchId, Buc, DoorState, Tile, TrapRecord, TrapType, TrapVl};
 use walk::{at, room};
@@ -355,6 +356,11 @@ fn a_save_keeps_the_level_and_world_fields_of_the_milestone() {
     assert_eq!(back.level.get_engraving(here), Some(&grave));
     assert_eq!(back.arena.items[item].location, ItemLocation::Buried(here));
     assert_eq!(back.arena.items[other].location, ItemLocation::Migrating);
+    // C saves no gx.xlock: only a question or an occupation keeps it
+    assert_eq!(back.carry.xlock, Xlock::default());
+    w.moveloop.occupation = Some(Occupation::ForcingLock);
+    let json = w.to_save_json().expect("serialize");
+    let back: SimulationWorld = serde_json::from_str(&json).expect("deserialize");
     assert_eq!(back.carry, w.carry);
     assert!(back.plight.uinwater);
 }
