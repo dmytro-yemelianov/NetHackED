@@ -5,9 +5,10 @@ use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::sokoban::PushOutcome;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Direction, Tile, TrapType};
+use nethacked_types::{Coord, Direction, Tile};
 
 use crate::events::GameEvent;
+use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::mtravel::is_pit;
 use crate::world::SimulationWorld;
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
@@ -162,7 +163,7 @@ impl SimulationWorld {
             let _ = self.autopickup(events);
         }
         if trap.is_some() {
-            events.extend(self.spring_trap_on_hero(to));
+            self.dotrap(to, NO_TRAP_FLAGS, events);
         }
         if pick && pit {
             let _ = self.autopickup(events);
@@ -175,57 +176,5 @@ impl SimulationWorld {
     fn levitation_ends_now(&self) -> bool {
         let w = self.uprop(Prop::Levitation);
         w.intrinsic & TIMEOUT == 1 && w.extrinsic == 0 && w.intrinsic & !(I_SPECIAL | TIMEOUT) == 0
-    }
-
-    /// A trap at `at` springs on the hero.
-    // C: part of `dotrap` (trap.c)
-    fn spring_trap_on_hero(&mut self, at: Coord) -> Vec<GameEvent> {
-        // C trap.c check_in_air: Levitation, or Flying && !plunged (a hero
-        // stepping on a trap has not plunged)
-        let is_flying = self.levitation() || self.flying();
-        // C `rn2(5)` seen-trap escape draw, once per encounter (C: part of `dotrap`, trap.c).
-        let rn2_5: u32 = if self.level.traps.contains_key(&at) {
-            self.rn2(5) as _
-        } else {
-            1
-        };
-        let triggered = self
-            .level
-            .traps
-            .get_mut(&at)
-            .and_then(|trap| nethacked_core::traps::trigger_trap(trap, is_flying, rn2_5));
-        match triggered {
-            Some(kind) => self.trap_springs(kind),
-            None => vec![],
-        }
-    }
-
-    /// What a sprung trap of `kind` does to the hero.
-    fn trap_springs(&mut self, kind: TrapType) -> Vec<GameEvent> {
-        let locale = self.locale;
-        let say = |text: String| GameEvent::LogMessage { text };
-        match kind {
-            TrapType::Arrow | TrapType::Dart => {
-                let mut events = vec![say(Messages::trap_shoots(&format!("{kind:?}"), locale))];
-                // C trap.c: thitu(8, .., "arrow"), thitu(7, .., "little dart").
-                let missile = if kind == TrapType::Arrow {
-                    "arrow"
-                } else {
-                    "little dart"
-                };
-                events.extend(self.damage_player(2, missile));
-                events
-            }
-            // Teleport logic omitted for brevity, just send event
-            TrapType::Teleport => vec![say(Messages::trap_teleport(locale).into())],
-            TrapType::LevelTeleport => vec![say(Messages::trap_level_teleport(locale).into())],
-            TrapType::Pit | TrapType::SpikedPit => {
-                vec![say(Messages::trap_fall_into_pit(locale).into())]
-            }
-            _ => vec![say(Messages::trap_trigger_generic(
-                &format!("{kind:?}"),
-                locale,
-            ))],
-        }
     }
 }

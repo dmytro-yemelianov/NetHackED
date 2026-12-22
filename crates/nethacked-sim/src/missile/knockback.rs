@@ -58,7 +58,7 @@ impl SimulationWorld {
     }
 
     /// C `is_art(obj, art)`.
-    fn is_art(&self, obj: Option<ItemId>, art: &str) -> bool {
+    pub(crate) fn is_art(&self, obj: Option<ItemId>, art: &str) -> bool {
         obj.is_some_and(|o| self.arena.items[o].artifact_id.as_deref() == Some(art))
     }
 

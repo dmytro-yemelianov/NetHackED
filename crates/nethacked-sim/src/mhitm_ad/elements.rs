@@ -373,7 +373,7 @@ impl SimulationWorld {
         } else if mdef == self.player_id {
             self.hitmsg(magr, mattk, None, events);
             if !negated && self.rn2(4) == 0 {
-                self.drain_en(mhm.damage.max(0) as u32, events);
+                self.drain_en(mhm.damage.max(0) as u32, false, events);
             }
         } else if !negated && self.rn2(4) == 0 {
             let spots = self.attack.vis

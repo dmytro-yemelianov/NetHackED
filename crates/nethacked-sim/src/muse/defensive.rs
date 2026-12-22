@@ -21,8 +21,9 @@ pub(super) const MUSE_WAN_TELEPORTATION_SELF: i32 = 2;
 pub(super) const MUSE_POT_HEALING: i32 = 3;
 pub(super) const MUSE_POT_EXTRA_HEALING: i32 = 4;
 pub(super) const MUSE_WAN_DIGGING: i32 = 5;
-// MUSE_TRAPDOOR (6), MUSE_UP_LADDER (12) and MUSE_DN_LADDER (13): not
-// modelled, the engine has no trap doors, holes or ladders (M6)
+pub(super) const MUSE_TRAPDOOR: i32 = 6;
+// MUSE_UP_LADDER (12) and MUSE_DN_LADDER (13): not modelled, the engine has
+// no ladders (M6)
 pub(super) const MUSE_TELEPORT_TRAP: i32 = 7;
 pub(super) const MUSE_UPSTAIRS: i32 = 8;
 pub(super) const MUSE_DOWNSTAIRS: i32 = 9;
@@ -52,7 +53,7 @@ impl SimulationWorld {
     /// C `use_defensive(mon)`: `mon` does what `find_defensive` chose. 0: it
     /// did something, 1: it died, 2: it did something and cannot attack
     /// again.
-    // not modelled: MUSE_TRAPDOOR, MUSE_UP_LADDER, MUSE_DN_LADDER (M6)
+    // not modelled: MUSE_UP_LADDER, MUSE_DN_LADDER (M6)
     // C: muse.c use_defensive
     pub fn use_defensive(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> i32 {
         let otmp = self.attack.muse.defensive;
@@ -85,6 +86,7 @@ impl SimulationWorld {
         match (how, otmp) {
             (MUSE_UNICORN_HORN, _) => self.use_unicorn_horn(u, otmp, events),
             (MUSE_UPSTAIRS | MUSE_DOWNSTAIRS | MUSE_SSTAIRS, _) => self.use_stairs(u, how, events),
+            (MUSE_TRAPDOOR, _) => self.use_trapdoor(u, events),
             (MUSE_TELEPORT_TRAP, _) => self.use_teleport_trap(u, events),
             // C panics without the object
             (_, None) => 0,

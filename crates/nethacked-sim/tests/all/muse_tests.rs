@@ -436,15 +436,20 @@ fn a_monster_runs_for_fleetim_turns_unless_it_is_the_wizard() {
     let wand = give(&mut w, orc, K::WAN_DIGGING, Buc::Uncursed, 3);
     use_it(&mut w, orc, WAN_DIGGING, Some(wand));
     // C muse.c:812: 33 - 30 * 10 / 30
-    let m = &w.arena.actors[orc];
+    let m = &w.migrating[0].actor; // it fell through its hole
     assert!(m.is_fleeing);
     assert_eq!(m.mon.mfleetim, 23);
-    assert_eq!(w.arena.items[wand].enchantment, 2, "a charge is spent");
+    let pack = &w.migrating[0].pack;
+    assert_eq!(
+        (pack[0].0, pack[0].1.enchantment),
+        (wand, 2),
+        "a charge is spent"
+    );
     let wizard = foe(&mut w, "hill orc", 9);
     w.arena.actors[wizard].mon.iswiz = true;
     let wand = give(&mut w, wizard, K::WAN_DIGGING, Buc::Uncursed, 3);
     use_it(&mut w, wizard, WAN_DIGGING, Some(wand));
-    assert!(!w.arena.actors[wizard].is_fleeing);
+    assert!(!w.migrating[0].actor.is_fleeing);
 }
 
 #[test]
@@ -842,13 +847,16 @@ fn an_unseen_monster_zapping_is_heard_nearby_or_far() {
     let orc = orc(&mut w);
     let wand = give(&mut w, orc, K::WAN_DIGGING, Buc::Uncursed, 3);
     let (_, lines) = use_it(&mut w, orc, WAN_DIGGING, Some(wand));
-    assert_eq!(lines, ["You hear a nearby zap."]);
+    // C muse.c:962: she does not see the hole it leaves by
+    let crash = "You hear something crash through the floor.";
+    assert_eq!(lines, ["You hear a nearby zap.", crash]);
+    assert!(!here(&w, orc));
     let far = Coord::new_unchecked(25, 5);
     w.level.set_tile(far, Tile::Room);
     let other = foe(&mut w, "hill orc", 25);
     let wand = give(&mut w, other, K::WAN_DIGGING, Buc::Uncursed, 3);
     let (_, lines) = use_it(&mut w, other, WAN_DIGGING, Some(wand));
-    assert_eq!(lines, ["You hear a distant zap."]);
+    assert_eq!(lines, ["You hear a distant zap.", crash]);
 }
 
 // The lines of find_defensive no trace reaches (tests/oracle/coverage.tsv).

@@ -22,14 +22,10 @@ use crate::mon_types::MTrap;
 use crate::mon_types::MmFlags;
 use crate::monmove::carry::WT_TOOMUCH_DIAGONAL;
 use crate::monmove::flags::nodiag;
-use crate::mtrap::mintrapflags::FORCEBUNGLE;
+use crate::mtrap::mintrapflags::{FORCEBUNGLE, HURTLING};
 use crate::mtravel::is_pit;
 use crate::uhitm::Shown;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
-
-/// C hack.h `HURTLING`: the `mintrap` flag of a monster hurtling through
-/// the air.
-const HURTLING: u32 = 0x80;
 
 impl SimulationWorld {
     /// C `walk_path(src_cc, dest_cc, check_proc, arg)`: the squares of the

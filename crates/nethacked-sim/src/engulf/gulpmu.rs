@@ -174,7 +174,7 @@ impl SimulationWorld {
             DamageType::DrainEnergy => {
                 // AC magic cancellation doesn't help when engulfed
                 if !self.arena.actors[mon].is_cancelled && self.rn2(4) != 0 {
-                    self.drain_en(tmp as u32, events);
+                    self.drain_en(tmp as u32, false, events);
                 }
                 tmp = 0;
             }

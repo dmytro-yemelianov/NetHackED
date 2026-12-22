@@ -41,6 +41,7 @@ pub use monster_lines::{
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
 pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd};
+pub use monster_lines::{BearMisses, Gush, Homesick, Lethargy}; // the traps (T1)
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
@@ -1036,41 +1037,6 @@ impl Messages {
         match locale {
             Locale::En => "You lower the drawbridge over the moat. The portcullis creaks open.",
             Locale::Uk => "Ви опускаєте розвідний міст через рів. Грати з рипінням відчиняються.",
-        }
-    }
-
-    pub fn trap_shoots(trap_name: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("A {trap_name} trap shoots you!"),
-            Locale::Uk => format!("Пастка ({trap_name}) стріляє у вас!"),
-        }
-    }
-
-    pub fn trap_teleport(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You trigger a teleport trap!",
-            Locale::Uk => "Ви активуєте пастку телепортації!",
-        }
-    }
-
-    pub fn trap_level_teleport(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You trigger a level teleport trap!",
-            Locale::Uk => "Ви активуєте пастку міжрівневої телепортації!",
-        }
-    }
-
-    pub fn trap_fall_into_pit(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You fall into a pit!",
-            Locale::Uk => "Ви падаєте в яму!",
-        }
-    }
-
-    pub fn trap_trigger_generic(trap_name: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You trigger a {trap_name} trap!"),
-            Locale::Uk => format!("Ви активуєте пастку: {trap_name}!"),
         }
     }
 

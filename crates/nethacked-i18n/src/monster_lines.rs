@@ -28,6 +28,7 @@ mod shk; // the shopkeeper (S1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
 mod trap; // traps and terrain, for every lane (M6a H0)
+mod trapfx; // what a trap says when it goes off (M6a T1)
 mod travel; // how monsters travel
 mod turn; // a monster's turn
 mod wizard; // the Wizard of Yendor and those who curse the hero
@@ -54,4 +55,6 @@ pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use trap::{MonSelfTouch, SelfTouch};
+pub use trapfx::burn::{Gush, Homesick, Lethargy};
+pub use trapfx::BearMisses;
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

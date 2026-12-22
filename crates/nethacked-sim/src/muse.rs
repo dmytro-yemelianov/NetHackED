@@ -11,6 +11,7 @@ use nethacked_types::{BranchId, Buc, TrapType};
 
 mod defensive;
 mod escape;
+mod holes;
 mod mbhit;
 mod misc;
 mod offense;

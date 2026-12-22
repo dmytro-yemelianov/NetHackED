@@ -64,6 +64,10 @@ fn every_m_move_of_the_traces() {
         if name == "walk-angry" && d.call == 17 {
             return Some("W_NONDIGGABLE, walls nobody digs (M6)");
         }
+        // call 7: C names the dwarf "bluebird of happiness"
+        if name == "walk-hallu" && d.call == 7 {
+            return Some("rndmonnam, the names a hallucinating hero gives (M8)");
+        }
         let mut odd = odd.borrow_mut();
         let of_trace = odd.entry(name.to_string());
         unlike(t, d, of_trace.or_insert_with(|| odd_mfndpos(t)))
