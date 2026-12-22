@@ -7,7 +7,7 @@ use nethacked_sim::mon_types::MMove;
 use nethacked_sim::monmove::goal::Aim;
 use nethacked_sim::monmove::lined::Boulders;
 use nethacked_sim::monmove::traps::ttyp;
-use nethacked_sim::oracle::{CallDiff, Trace};
+use nethacked_sim::oracle::{CallDiff, Diff, Trace};
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapType};
 
@@ -43,8 +43,9 @@ fn unlike(t: &Trace, d: &CallDiff) -> Option<&'static str> {
 #[test]
 fn every_m_move_of_the_traces() {
     let all = replay_all("m_move", |name, t, d| {
-        // call 7: C names the dwarf "bluebird of happiness"
-        if name == "walk-hallu" && d.call == 7 {
+        // call 7: C names the dwarf "bluebird of happiness"; that line alone
+        let bluebird = |x: &Diff| x.text.contains("bluebird of happiness");
+        if name == "walk-hallu" && d.call == 7 && d.diffs.iter().all(bluebird) {
             return Some("rndmonnam, the names a hallucinating hero gives (M8)");
         }
         unlike(t, d)
