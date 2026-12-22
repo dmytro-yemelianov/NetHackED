@@ -28,7 +28,7 @@ pub(super) const POOL: i8 = 16;
 /// C `DRAWBRIDGE_UP` (rm.h:75).
 pub(super) const DRAWBRIDGE_UP: i8 = 19;
 /// C `DOOR` (rm.h:79).
-pub(super) const DOOR: i8 = 23;
+pub(crate) const DOOR: i8 = 23;
 /// C `CORR` (rm.h:80).
 pub(super) const CORR: i8 = 24;
 /// C `ROOM` (rm.h:81).
@@ -38,7 +38,7 @@ pub(super) const ROOM: i8 = 25;
 pub(super) const D_NODOOR: u8 = 0;
 
 /// C `IS_WALL(typ)` (rm.h:117).
-pub(super) fn is_wall(typ: i8) -> bool {
+pub(crate) fn is_wall(typ: i8) -> bool {
     typ != STONE && typ <= DBWALL
 }
 
@@ -48,7 +48,7 @@ pub(super) fn is_stwall(typ: i8) -> bool {
 }
 
 /// C `IS_OBSTRUCTED(typ)` (rm.h:119).
-pub(super) fn is_obstructed(typ: i8) -> bool {
+pub(crate) fn is_obstructed(typ: i8) -> bool {
     typ < POOL
 }
 
@@ -58,7 +58,7 @@ pub(super) fn accessible(typ: i8) -> bool {
 }
 
 /// C `IS_ROOM(typ)` (rm.h:126): a room's floor, stairs or furniture.
-pub(super) fn is_room(typ: i8) -> bool {
+pub(crate) fn is_room(typ: i8) -> bool {
     typ >= ROOM
 }
 
@@ -69,7 +69,7 @@ pub(super) fn is_pool(typ: i8) -> bool {
 
 /// C's `typ` and `flags` (a door's `doormask`, an altar's `altarmask`) of
 /// a square of the engine.
-pub(super) fn typ_of(t: &Tile) -> (i8, u8) {
+pub(crate) fn typ_of(t: &Tile) -> (i8, u8) {
     match t {
         Tile::Stone => (STONE, 0),
         Tile::Wall { horizontal } => (if *horizontal { HWALL } else { VWALL }, 0),
@@ -88,7 +88,7 @@ pub(super) fn typ_of(t: &Tile) -> (i8, u8) {
 
 /// The square of the engine for C's `typ` and `flags` that a fake
 /// corridor kept: a wall, stone, a corridor, a doorway or a room's floor.
-pub(super) fn tile_of(typ: i8, flags: u8) -> Tile {
+pub(crate) fn tile_of(typ: i8, flags: u8) -> Tile {
     match typ {
         HWALL => Tile::Wall { horizontal: true },
         t if is_wall(t) => Tile::Wall { horizontal: false },

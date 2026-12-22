@@ -2,8 +2,10 @@
 //! `rob_shop`, `deserted_shop` and the shopkeeper's moods; the other lines are in the
 //! submodules.
 
+mod damage; // shk_fixes_damage, repair_damage and watch_dig
 mod enter; // u_entered_shop and hack.c's check_special_room
 mod moves; // shk_move, pick_pick, block_door and block_entry
+mod pay_damage; // pay_for_damage, shopdig and impact_drop
 mod talk; // shk_chat, price_quote, shk_embellish, getcad and cad
 
 use nethacked_types::Locale;

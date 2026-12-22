@@ -140,6 +140,7 @@ impl SimulationWorld {
 
     // not modelled: kick_monster and kickdmg (cluster U-27), so no kick
     // practises martial arts (the use_skill at the end of kickdmg)
+    // not modelled: add_damage and pay_for_damage for a door the hero kicks in (M7)
     pub(crate) fn handle_kick(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
         // C dokick.c: gk.kickedloc, so that pets avoid the place

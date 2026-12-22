@@ -87,24 +87,17 @@ impl SimulationWorld {
 /// rest is replayed by the card (F1, F2).
 #[cfg(feature = "oracle")]
 pub const M5C_STUBS: &[&str] = &[
-    "add_damage",
-    "discard_damage_owned_by",
     "do_mkroom",
     "doinvbill",
     "donate_gold",
     "dopay",
     "fill_ordinary_room",
     "finish_paybill",
-    "fix_shop_damage",
-    "impact_drop",
     "money2u",
-    "pay_for_damage",
     "paybill",
     "sellobj",
     "sellobj_state",
-    "shk_fixes_damage",
     "shk_names_obj",
     "shkcatch",
     "stock_room",
-    "watch_dig",
 ];

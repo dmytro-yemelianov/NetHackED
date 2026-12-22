@@ -9,3 +9,4 @@
 {"Attack":{"prompt":"Really attack the gnome?","target":{"idx":2,"version":1},"spent":12}}
 {"Monster":{"prompt":"How much will you offer?","kind":"Text","mon":{"idx":2,"version":1},"stage":{"Bribe":{"demand":5600}},"resume":{"reach":[true,true,false],"chugw":[{"x":10,"y":5},true],"somebody_can_move":true,"umoved":false}}}
 {"Monster":{"prompt":"\"Shall I remove your cloak, dear?\"","kind":"YesNo","mon":{"idx":2,"version":1},"stage":{"SeduceArmor":{"slot":"Cloak","seduction":{"fem":true,"tried_gloves":false,"who":"The succubus","seewho":true}}},"resume":{"reach":[true,true,false],"chugw":null,"somebody_can_move":false,"umoved":true}}}
+{"PayDamage":{"prompt":"\"Cad!  You did 400 zorkmids worth of damage!\"  Pay?","shkp":{"idx":3,"version":1},"cost":400,"spent":12}}
