@@ -30,6 +30,7 @@ pub(crate) const INDEX_ACTIONS: &[&str] = &[
 const DIRECTION_ACTIONS: &[&str] = &[
     "chat",
     "run",
+    "rush",
     "move",
     "cast",
     "zap",

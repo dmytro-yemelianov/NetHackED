@@ -21,7 +21,7 @@ pub enum LocalKey {
 pub fn local_key(c: char) -> Option<LocalKey> {
     match c {
         '?' => Some(LocalKey::Help),
-        'L' => Some(LocalKey::Language),
+        '{' => Some(LocalKey::Language),
         '#' => Some(LocalKey::Extended),
         'O' => Some(LocalKey::ToggleTime),
         '~' => Some(LocalKey::ToggleExp),
@@ -35,7 +35,7 @@ pub const LOCAL_HELP: &[(&str, &str)] = &[
     ("#", "help.ext"),
     ("#enhance", "help.enhance"),
     ("#conduct", "help.conducts"),
-    ("L", "help.lang"),
+    ("{", "help.lang"),
     ("O", "help.time"),
     ("~", "help.exp"),
 ];
@@ -190,7 +190,7 @@ mod tests {
     #[test]
     fn local_keys_never_take_a_bound_key() {
         let bound: Vec<char> = default_keymap().into_iter().map(|(c, _)| c).collect();
-        for c in ['?', 'L', '#', '~', 'O'] {
+        for c in ['?', '{', '#', '~', 'O'] {
             assert!(local_key(c).is_some(), "'{c}' is not a local key");
             assert!(
                 !bound.contains(&c),

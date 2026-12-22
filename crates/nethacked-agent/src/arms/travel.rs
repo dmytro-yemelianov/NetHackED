@@ -25,15 +25,20 @@ impl AgentSession {
                     None => Err(refuse("")),
                 }
             }
-            Command::Run => {
+            Command::Run | Command::Rush => {
+                let (name, mode) = match cmd {
+                    Command::Rush => ("rush", RunMode::Rush),
+                    _ => ("run", RunMode::Run),
+                };
                 let text = Messages::in_what_direction(loc);
-                match ask_direction_of("run", text, answers)? {
+                match ask_direction_of(name, text, answers)? {
                     Some(Direction::Up | Direction::Down | Direction::None) | None => {
                         Err(refuse(""))
                     }
-                    Some(dir) => act(ActionAst::Run(dir, RunMode::Run)),
+                    Some(dir) => act(ActionAst::Run(dir, mode)),
                 }
             }
+            Command::ShiftMove(dir) => act(ActionAst::Run(dir, RunMode::Shift)),
             Command::Travel => {
                 let at = ask_position("travel", Messages::travel_prompt(loc), answers)?;
                 act(ActionAst::Travel(at))

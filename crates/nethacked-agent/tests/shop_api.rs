@@ -4,12 +4,13 @@
 use nethacked_agent::jsonrpc::handle_jsonrpc_request;
 use nethacked_agent::mcp::{handle_mcp_request, M5C_STEP_ACTIONS};
 use nethacked_agent::{
-    command_for_key, command_for_name, AgentSession, Answer, Command, PromptKind, Reply,
+    command_for_key, command_for_name, default_keymap, AgentSession, Answer, Command, PromptKind,
+    Reply,
 };
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT};
 use nethacked_sim::question::QuestionKind;
 use nethacked_sim::{ActionAst, Coord, RunMode};
-use nethacked_types::Direction;
+use nethacked_types::{Direction, ItemClass};
 use serde_json::{json, Value};
 
 fn staged(seed: u64, stage: Value) -> AgentSession {
@@ -169,6 +170,14 @@ fn a_staged_vault_holds_the_hero_and_its_guard_comes() {
             .filter(|a| a.mon.isgd)
             .count()
     };
+    // C: mkroom.h FILL_NORMAL, sp_lev.c fill_special_room: gold on each of the 2x2 squares
+    let w = s.world();
+    let gold = w
+        .arena
+        .items
+        .values()
+        .filter(|i| i.class == ItemClass::Coin);
+    assert_eq!(gold.count(), 4);
     assert_eq!(guards(&s), 0);
     s.step(ActionAst::Wait).unwrap();
     assert_eq!(guards(&s), 1);
@@ -179,6 +188,7 @@ fn the_new_commands_go_by_name_and_by_key() {
     for (name, key, cmd) in [
         ("chat", Some('\u{e3}'), Command::Chat),
         ("run", Some('G'), Command::Run),
+        ("rush", Some('g'), Command::Rush),
         ("travel", Some('_'), Command::Travel),
         ("retravel", Some('\u{1f}'), Command::Retravel),
         ("inventorybill", None, Command::InventoryBill),
@@ -190,11 +200,56 @@ fn the_new_commands_go_by_name_and_by_key() {
     }
 }
 
+// C: cmd.c reset_commands (number_pad off: `highc` of a walk key runs)
+#[test]
+fn the_shifted_walk_keys_are_the_run_moves() {
+    for (name, key, dir) in [
+        ("runwest", 'H', Direction::West),
+        ("runnorthwest", 'Y', Direction::NorthWest),
+        ("runnorth", 'K', Direction::North),
+        ("runnortheast", 'U', Direction::NorthEast),
+        ("runeast", 'L', Direction::East),
+        ("runsoutheast", 'N', Direction::SouthEast),
+        ("runsouth", 'J', Direction::South),
+        ("runsouthwest", 'B', Direction::SouthWest),
+    ] {
+        let cmd = Command::ShiftMove(dir);
+        assert_eq!(command_for_name(name), Some(cmd.clone()), "{name}");
+        assert_eq!(command_for_key(key), Some(cmd.clone()), "{name}");
+        assert!(default_keymap().contains(&(key, cmd)), "{name}");
+    }
+}
+
+// C: cmd.c do_rush, do_run, do_run_east: run 2, 3 and 1; each moves the hero
+#[test]
+fn rush_run_and_the_shifted_move_run_the_hero() {
+    let east = vec![Answer::Direction(Direction::East)];
+    for (cmd, answers) in [
+        (Command::Rush, east.clone()),
+        (Command::Run, east),
+        (Command::ShiftMove(Direction::East), vec![]),
+    ] {
+        let mut s = staged(5, json!({"room": {"vault": {}}}));
+        let hero = |s: &AgentSession| {
+            let w = s.world();
+            w.arena.actors[w.player_id].coord
+        };
+        let start = hero(&s);
+        let reply = s.command(cmd.clone(), &answers);
+        assert!(matches!(reply, Reply::Done { .. }), "{cmd:?}: {reply:?}");
+        assert_ne!(hero(&s), start, "{cmd:?}");
+    }
+}
+
 // C: sounds.c dochat, cmd.c do_run, dotravel, doretravel
 #[test]
 fn the_new_commands_ask_their_direction_or_goal() {
     let mut s = AgentSession::new(5).unwrap();
-    for (cmd, id) in [(Command::Chat, "getdir:chat"), (Command::Run, "getdir:run")] {
+    for (cmd, id) in [
+        (Command::Chat, "getdir:chat"),
+        (Command::Run, "getdir:run"),
+        (Command::Rush, "getdir:rush"),
+    ] {
         let Reply::Ask(p) = s.command(cmd, &[]) else {
             panic!("a direction is asked")
         };

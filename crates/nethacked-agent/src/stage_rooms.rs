@@ -4,7 +4,7 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::monster_tables::SHTYPES;
 use nethacked_dungeon::room::rtype::{OROOM, SHOPBASE, TEMPLE, VAULT};
-use nethacked_dungeon::room::ROOMOFFSET;
+use nethacked_dungeon::room::{FILL_NORMAL, ROOMOFFSET};
 use nethacked_dungeon::{DungeonLevel, RoomType};
 use nethacked_sim::{normalize_wish_name, Coord, GameEvent, SimulationWorld};
 use nethacked_types::{Alignment, DoorState, Tile};
@@ -72,7 +72,7 @@ pub(crate) fn build_room(
             build_temple(w, *aligned, *tended, events);
             Coord::new_unchecked(13, 9)
         }
-        StageRoom::Vault {} => build_vault(w),
+        StageRoom::Vault {} => build_vault(w, events),
     };
     let at = free_square(w, from).ok_or("no room for the hero")?;
     let hero = w.player_id;
@@ -158,14 +158,15 @@ fn build_temple(w: &mut SimulationWorld, aligned: bool, tended: bool, ev: &mut V
 
 /// A two by two vault, and a corridor away from it for the guard to come from. The hero's
 /// square.
-// not modelled: the vault's gold, which `fill_special_room` (crate-private) lays (M8)
-fn build_vault(w: &mut SimulationWorld) -> Coord {
+fn build_vault(w: &mut SimulationWorld, events: &mut Vec<GameEvent>) -> Coord {
     w.add_room((10, 5, 11, 6), true, VAULT, false);
     w.topologize(0);
     for y in 3..=12 {
         w.level.set_tile(Coord::new_unchecked(16, y), Tile::Corr);
     }
-    w.level.flags.has_vault = true;
+    // C `make_vault` then `fill_special_room`, which lays the gold and sets `has_vault`.
+    w.level.rooms[0].needfill = FILL_NORMAL;
+    w.fill_special_room(0, events);
     Coord::new_unchecked(10, 5)
 }
 

@@ -54,15 +54,14 @@ pub enum Command {
     Engrave,
     Pray,
     Pay,
-    /// C `dotalk` (`#chat`, M-c).
+    /// C `dotalk` (M-c), `do_run` (`G`), `do_rush` (`g`), `do_run_<dir>` (a shifted walk key),
+    /// `dotravel` (`_`), `doretravel` (`^_`) and `dotypeinv` with `u` (the shop's bill).
     Chat,
-    /// C `do_run` (`G`), asking its direction.
     Run,
-    /// C `dotravel` (`_`), asking its goal.
+    Rush,
+    ShiftMove(Direction),
     Travel,
-    /// C `doretravel` (`^_`): travel to the goal last chosen.
     Retravel,
-    /// C `dotypeinv` (`I`) with `u`: the unpaid objects and the shop's bill.
     InventoryBill,
     Offer,
     Up,
@@ -395,6 +394,8 @@ impl AgentSession {
             Command::Pay => act(ActionAst::Pay),
             Command::Chat
             | Command::Run
+            | Command::Rush
+            | Command::ShiftMove(_)
             | Command::Travel
             | Command::Retravel
             | Command::InventoryBill => self.talk_or_travel(cmd, answers),

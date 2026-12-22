@@ -177,7 +177,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),
-        "chat" | "run" | "travel" | "retravel" | "inventorybill" => m5c::parse(&n, args),
+        n if crate::mcp::M5C_STEP_ACTIONS.contains(&n) => m5c::parse(n, args),
         _ => m4::parse_m4_action(&n, name, args),
     }
 }
