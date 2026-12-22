@@ -11,5 +11,5 @@ u.uhpmax = 900; u.uhp = 900;
 u.clear_inventory();
 u.giveobj(obj.new("uncursed wand of opening"));
 u.giveobj(obj.new("uncursed wand of locking"));
-des.trap({ type = "bear", x = 11, y = 5, victim = false, seen = true });
+des.trap({ type = "bear", x = 11, y = 5, victim = false });
 
