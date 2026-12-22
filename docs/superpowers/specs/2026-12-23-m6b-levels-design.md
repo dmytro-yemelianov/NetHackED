@@ -17,16 +17,17 @@ from `makelevel` or from its own file `dat/*.lua`, read as it is.
 
 ## What was measured (2026-12-23, `feat/m6b` at `00ea4416`)
 
-**C, unported:** 389 functions with 11,590 lines, on eleven cards.
+**C, unported:** 409 functions with 13,250 lines, on 13 cards. The review of
+the plan added 20 to the first count: functions a stand-in of the engine had hidden.
 
 | File | Functions | Lines | |
 |---|---:|---:|---|
-| `sp_lev.c` | 134 | 4,515 | the level language |
-| `nhlua.c`, `nhlobj.c`, `nhlsel.c`, `selvar.c` | 125 | 2,976 | what the files call, without C's own memory and state handling |
-| `dungeon.c` | 75 | 2,091 | the dungeon, its queries, the overview |
-| `mkmaze.c` | 25 | 881 | mazes, regions of arrival, wallification, Orcish Town |
-| `mkmap.c`, `extralev.c`, `mkroom.c` | 25 | 991 | caves, the Rogue level, zoos and swamps |
-| `mklev.c`, `dbridge.c` | 5 | 136 | the themes' end, the Rogue level's traps, a drawbridge set up |
+| `sp_lev.c` | 137 | 5,099 | the level language |
+| `nhlua.c`, `nhlobj.c`, `nhlsel.c`, `selvar.c` | 126 | 2,995 | what the files call, without C's own memory and state handling |
+| `dungeon.c` | 78 | 2,375 | the dungeon, its queries, the overview |
+| `mkmaze.c` | 32 | 1,351 | mazes, regions of arrival, wallification, Orcish Town, the planes' bubbles |
+| `mkmap.c`, `extralev.c`, `mkroom.c` | 26 | 1,027 | caves, the Rogue level, zoos and swamps |
+| `mklev.c`, `dbridge.c`, `detect.c`, `mplayer.c`, `region.c`, `questpgr.c` | 10 | 403 | the themes' end, a drawbridge set up, Sokoban's map, player monsters, clouds, a level's message |
 
 **The files:** 131 `dat/*.lua`, 626,939 bytes; `quest.lua` is text for M8. The
 interpreter (`crates/nethacked-lua`, card LU1, on `lane/lua`) runs all of them on
@@ -71,10 +72,10 @@ changes the roadmap.
    dungeon as one tree: `init_dungeons` places all branches in one run of draws.
    *Otherwise:* C's Dungeons of Doom would hang on the engine's hand-made
    Gehennom, and that joint would be written, tested and thrown away in M6c. The
-   price is about 950 lines of `mkmaze.c` and `dbridge.c` moved from M6c.
-   M6c keeps: opening, closing and destroying a drawbridge and its tune, Juiblex's
-   and Baalzebub's peculiarities (`baalz_fixup`), the fumaroles, the bubbles of
-   the Planes of Water and Air, the invocation (`mkinvokearea`), the way into the
+   price is about 1,250 lines of `mkmaze.c` and `dbridge.c` moved from M6c.
+   M6c keeps: opening, closing and destroying a drawbridge and its tune, the
+   fumaroles, the moving of the bubbles and clouds of the Planes of Water and Air
+   (they are made here, with Baalzebub's walls), the special player monsters, the invocation (`mkinvokearea`), the way into the
    planes, the guardian angel.
 2. **`BranchId` keeps its name and becomes C's dungeon number**, one variant for
    each dungeon of `dungeon.lua`; `RogueLevel` and `WizardsTower` go. The depths,
@@ -156,33 +157,40 @@ The `Dungeon` (dungeons, branches, special levels, level flags, `mapseen`), the
 level's own additions (regions of arrival, exclusion zones, `is_maze_lev`,
 `corrmaze`, `rndmongen`, `deathdrops`, the premapped and wall flags), a drawbridge
 with its direction and what is under it, `DBWALL`; the interpreter in the
-workspace, the files in `data/`, and stubs for the later cards.
+workspace, the files in `data/`, and stubs for the later cards. The level in the
+making is a field of the world that is not saved, and the world is the host of
+the interpreter. Before it a card of types alone: C's 11 kinds of wall, the
+drawbridge, and C's number for each dungeon.
 
 ### Part 2. The glue (lane `glue`, Opus, wave 0)
 
 The Lua state of a level: `nhlib.lua`, the readers of a table's fields
 (`get_table_*`), `nh.*`, `obj.*`, `u.*`, and the places a command names
-(`get_location` and its family). Every other card stands on it.
+(`get_location` and its family), and the way in (`load_special`, `des.level_init`,
+`des.level_flags`), so that each lane of wave 1 can replay. Every other card stands on it.
 
 ### Part 3. Oracle (lane `oracle`, Sonnet, wave 0)
 
 The kit writes the dungeon after `init_dungeons`, and a scene for every level
-file: each variant once, some flipped, and themed rooms by name.
+file: each variant once, some flipped, themed rooms by name, mazes and the Rogue
+level, which have no file, and ordinary levels as play makes them. C runs without
+its debug mode here, for that mode changes the draws of the dungeon.
 
 ### Part 4. Wave 1
 
 - `dungeon`: `init_dungeons` and the queries on it.
 - `select`: selections.
-- `level`: the level's frame: `load_special`, filling, flipping, joining doors, ways out.
+- `level`: the level's frame: filling, flipping, joining doors, ways out; then monsters and objects.
 - `map`: maps, terrain, regions, mazes' paths.
-- `thing`: rooms, monsters, objects, doors, stairs, altars, traps.
+- `thing`: rooms, doors, stairs, altars, traps.
 - `maze`: mazes and arrival regions; caves, the Rogue level, a drawbridge.
 - `dungeon`, after its first card: zoos, throne rooms, swamps.
 
 ### Part 5. Wave 2
 
-- `sim`: the cutover. `makelevel` picks the level as C does, the dungeon is made
-  at the start of a game, and the hand-made levels go.
+- `sim`: first the tests move to levels named as C names them; then the cutover:
+  `makelevel` picks the level as C does, the dungeon is made
+  at the start of a game, and the hand-made levels go; then the arrivals of `goto_level`.
 - `dungeon`: the overview.
 
 ### Part 6. Wave 3
@@ -196,53 +204,56 @@ Rows of [objects-dungeon.md](../../parity/objects-dungeon.md) and
 
 | Row | Planned | Cards |
 |---|---|---|
-| objects-dungeon "Special-level engine (sp_lev.c + Lua des.* API)" | ✅ | G1, E1, L1, L2, L3 |
-| objects-dungeon "Dungeon structure (dungeon.lua, branch placement)" | ✅ | D1, C1 |
-| objects-dungeon "Stairs and branch stairs" | ✅ | C1 |
-| objects-dungeon "Themed rooms" | ✅ | C1 |
-| objects-dungeon "Room-and-corridor generation" | ✅ | C1 |
+| objects-dungeon "Special-level engine (sp_lev.c + Lua des.* API)" | ✅ | G1, E1, L1, L4, L2, L3 |
+| objects-dungeon "Dungeon structure (dungeon.lua, branch placement)" | ✅ | D1, C2 |
+| objects-dungeon "Stairs and branch stairs" | ✅ | C2, C3 |
+| objects-dungeon "Themed rooms" | ✅ | C2 |
+| objects-dungeon "Room-and-corridor generation" | ✅ | C2 |
 | objects-dungeon "Zoos, throne rooms, beehives, barracks, graveyards, morgues, leprechaun halls, cockatrice nests, anthills, swamps" | ✅ | R1 |
-| objects-dungeon "Trap generation on levels" | ✅ | M2, C1 |
+| objects-dungeon "Trap generation on levels" | ✅ | M2, C2 |
 | objects-dungeon "Doors, secret doors, secret corridors" | ✅ | L1, L3 |
 | objects-dungeon "Locked doors in levels" | ✅ | L3 |
 | objects-dungeon "Lit/dark rooms" | ✅ | L1, L2 |
 | objects-dungeon "Fountains, sinks, thrones, graves, trees, iron bars, ladders, altars in rooms" | ✅ | L2, L3 |
-| objects-dungeon "Vaults and vault guards, niches, closets" | ✅ | C1 |
-| objects-dungeon "Shops (by type)" | ✅ | L3 |
+| objects-dungeon "Vaults and vault guards, niches, closets" | ✅ | C2 |
+| objects-dungeon "Shops (by type)" | ✅ | L3, L4 |
 | objects-dungeon "Temples / priests" | ✅ | L3 |
-| objects-dungeon "Gnomish Mines filler levels" | ✅ | M2, C1 |
-| objects-dungeon "Minetown variants (7)" | ✅ | M1, C1 |
-| objects-dungeon "Mines' End variants (3) + luckstone" | ✅ | L2, C1 |
-| objects-dungeon "Sokoban (4 levels x 2 variants, C puzzles)" | ✅ | L2, L3, C1 |
-| objects-dungeon "Oracle" | 🟡 (the consultation: M8) | L2, C1 |
-| objects-dungeon "Big Room (13 variants)" | ✅ | E1, L2, C1 |
-| objects-dungeon "Rogue level" | ✅ | M2, C1 |
-| objects-dungeon "Quest per role (home/locate/goal + fillers, 13 roles)" | 🟡 (the talk and the entry: M8) | C1 |
-| objects-dungeon "Medusa's level (4 variants)" | 🟡 (the mirror: M7) | M1, C1 |
-| objects-dungeon "Fort Ludios" | ✅ | D1, C1 |
-| objects-dungeon "Castle (drawbridge, wand of wishing)" | 🟡 (the bridge's tune and its end: M6c) | M2, C1 |
-| objects-dungeon "Valley of the Dead" | ✅ | C1 |
-| objects-dungeon "Gehennom mazes" | ✅ | M1, C1 |
-| objects-dungeon "Demon lairs (Juiblex, Orcus, Asmodeus, Baalzebub), fake wizard towers" | 🟡 (`baalz_fixup`: M6c) | C1 |
-| objects-dungeon "Vlad's Tower" | ✅ | C1 |
-| objects-dungeon "Wizard's Tower" | ✅ | C1 |
-| objects-dungeon "Moloch's Sanctum" | 🟡 (the way in: M6c) | C1 |
-| objects-dungeon "Elemental Planes (Earth, Air, Fire, Water)" | 🟡 (bubbles, fumaroles and the way in: M6c) | L1, C1 |
-| objects-dungeon "Astral Plane" | 🟡 (the angel and the end: M6c) | C1 |
-| objects-dungeon "Vibrating square / invocation" | 🟡 (`mkinvokearea`: M6c) | M1, C1 |
+| objects-dungeon "Gnomish Mines filler levels" | ✅ | M2, C2 |
+| objects-dungeon "Minetown variants (7)" | ✅ | M1, C2 |
+| objects-dungeon "Mines' End variants (3) + luckstone" | ✅ | L2, C2 |
+| objects-dungeon "Sokoban (4 levels x 2 variants, C puzzles)" | ✅ | L2, L3, C2 |
+| objects-dungeon "Oracle" | 🟡 (the consultation: M8) | L2, C2 |
+| objects-dungeon "Big Room (13 variants)" | ✅ | E1, L2, C2 |
+| objects-dungeon "Rogue level" | ✅ | M2, C2 |
+| objects-dungeon "Quest per role (home/locate/goal + fillers, 13 roles)" | 🟡 (the talk and the entry: M8) | C2 |
+| objects-dungeon "Medusa's level (4 variants)" | 🟡 (the mirror: M7) | M1, C2 |
+| objects-dungeon "Fort Ludios" | ✅ | D1, C2 |
+| objects-dungeon "Castle (drawbridge, wand of wishing)" | 🟡 (the bridge's tune and its end: M6c) | M2, C2 |
+| objects-dungeon "Valley of the Dead" | ✅ | C2, C3 |
+| objects-dungeon "Gehennom mazes" | ✅ | M1, C2 |
+| objects-dungeon "Demon lairs (Juiblex, Orcus, Asmodeus, Baalzebub), fake wizard towers" | ✅ | M1, C2 |
+| objects-dungeon "Vlad's Tower" | ✅ | C2 |
+| objects-dungeon "Wizard's Tower" | ✅ | C2 |
+| objects-dungeon "Moloch's Sanctum" | 🟡 (the way in: M6c) | C2 |
+| objects-dungeon "Elemental Planes (Earth, Air, Fire, Water)" | 🟡 (moving bubbles, fumaroles and the way in: M6c) | M1, C2 |
+| objects-dungeon "Astral Plane" | 🟡 (the angel and the end: M6c) | C2 |
+| objects-dungeon "Vibrating square / invocation" | 🟡 (`mkinvokearea`: M6c) | M1, C3 |
 | flow-ui "`^O` overview" | ✅ | V1, A1, N1, B1 |
 | flow-ui "`#annotate` (M-A)" | ✅ | V1, A1, N1, B1 |
 | flow-ui "Dungeon overview" | ✅ | V1 |
 
 ## Done when
 
-- Every card is done, and no marker in `crates/` names M6b.
+- Every card is done, and no marker in `crates/` names M6b; each that names M6c
+  is of call 1's list.
 - The rows above are as planned, or their notes name what each still waits for.
 - `check-all.sh` and CI are green; each golden that moved has a proven cause.
 - From one seed the engine and C make the same dungeon, for 50 seeds.
 - Each level file but the tutorial's has a trace that the engine replays to the
   end of the level's making: squares, light, rooms, doors, stairs, traps,
   monsters, objects and the state of the random numbers.
+- The same for the Rogue level, for mazes without a file, and for 20 ordinary
+  levels with C's themed rooms.
 - A bot's game goes from level 1 through the Mines, Sokoban and down to Medusa
   without a panic; every level of a dungeon is made for 20 seeds.
 - Both frontends show the overview, and the browser smoke passes.
@@ -250,12 +261,13 @@ Rows of [objects-dungeon.md](../../parity/objects-dungeon.md) and
 ## Risks
 
 - **The cutover touches everything that names a depth**: 322 tests in 67 files.
-  A test that needs a level asks for it by name; C1 lands that helper first and
-  the tests move in their own commits.
+  A test that needs a level asks for it by name; C1 brings that helper, and
+  the tests that can move do so before the switch.
 - **One wrong draw early in a level hides everything after it.** The scenes are
   ordered from the simplest file to the largest, and a comparison names the first
   draw that parts.
-- **Stubs called at the wrong place.** As in M6a, X1 calls none.
+- **Stubs called at the wrong place.** As in M6a, X1 calls none but
+  for the two new commands.
 - **Play gets much longer.** The dungeon goes from 5 to about 50 levels. Saves and
   the page's memory grow with the levels visited; Z1 measures both.
 - **Hunger, difficulty and bots** were tuned by nobody for this depth, and by C for

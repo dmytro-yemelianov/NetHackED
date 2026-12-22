@@ -40,7 +40,7 @@ impl SimulationWorld {
     /// traps, contents; M6b, with the level scripts), and the achievement of a
     /// prize, which also never merges (`nomerge`, M8).
     // not modelled: a buried object of a script, `bury_an_obj` (M6b)
-    // C: sp_lev.c create_object
+    // stands in for C's `des.object` until M6b's levels
     pub(super) fn create_object(
         &mut self,
         otyp: ItemKindId,

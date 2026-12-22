@@ -66,7 +66,6 @@ pub fn exit_branch(bc: BranchCoord) -> Option<BranchCoord> {
 /// [`branch_entrance_depth`]'s; and the ways into the towers, the Rogue level
 /// and Fort Ludios, which no stairs of the engine lead to.
 // C: dungeon.c depth
-// C: dungeon.c init_dungeon_set_depth
 pub const fn level_depth(b: BranchId, level: usize) -> i32 {
     let (from, level) = (branch_entrance_depth(b), level as i32);
     match b {
@@ -88,7 +87,6 @@ pub const fn level_depth(b: BranchId, level: usize) -> i32 {
 /// The number C gives a level on the status line, in the overview and on the
 /// end screens: its depth, but the quest and Fort Ludios count from 1. Not
 /// modelled (M7): the names of the endgame's planes, which count from 1 too.
-// C: dungeon.c print_mapseen depthstart
 // C: end.c really_done
 pub const fn shown_level(b: BranchId, level: usize) -> i32 {
     match b {

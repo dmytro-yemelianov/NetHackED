@@ -118,7 +118,7 @@ impl SimulationWorld {
     }
 
     /// C `place_lregion(.., LR_UPTELE or LR_DOWNTELE, (d_level *) 0)`.
-    // C: mkmaze.c place_lregion
+    // the hero's arm alone; the whole function is M6b's
     fn place_lregion_hero(&mut self, up: bool, events: &mut Vec<GameEvent>) {
         let dest = match up {
             true => self.level.updest,
@@ -150,7 +150,7 @@ impl SimulationWorld {
     /// spot is refused, or with no other choice cleared of its trap; a
     /// monster there makes C try again, or with no other choice is moved
     /// away (`rloc`).
-    // C: mkmaze.c put_lregion_here
+    // the hero's arm alone; the whole function is M6b's
     fn put_lregion_here(
         &mut self,
         c: Coord,
@@ -186,7 +186,7 @@ impl SimulationWorld {
     /// C `bad_location`: `occupied` (a trap, furniture, lava or water), in the
     /// region `not` that takes nobody, or not plain floor.
     // not modelled: the corridors of a maze level, is_exclusion_zone (M6b)
-    // C: mkmaze.c bad_location, mklev.c occupied
+    // C: mklev.c occupied
     fn bad_location(&self, c: Coord, not: Option<Rect>) -> bool {
         let _ = self.occupied(c);
         self.level.traps.contains_key(&c)

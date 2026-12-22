@@ -252,7 +252,7 @@ fn here_word(how: EndHow) -> &'static str {
     }
 }
 
-// C: dungeon.c show_overview (final): every level the hero has been on, by
+// Stands in for C's overview at the end of a game (M6b): every level the hero has been on, by
 // dungeon; the features C lists per level are not modelled
 pub(crate) fn overview_page(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let loc = w.locale;

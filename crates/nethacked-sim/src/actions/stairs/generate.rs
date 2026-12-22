@@ -50,7 +50,7 @@ impl SimulationWorld {
     /// Valley, the sanctum, the quest's home (`*-strt.lua`) and its locate
     /// level (`*-loca.lua`, but not the Monk's and the Rogue's), Sokoban's
     /// entry (`soko4-*.lua`), the towers and the planes.
-    // C: sp_lev.c lspo_level_flags
+    // stands in for `des.level_flags` until M6b's levels
     fn has_hardfloor(&self, branch: BranchId, depth: usize) -> bool {
         match branch {
             BranchId::Gehennom => matches!(depth, 1 | SANCTUM_DEPTH),
@@ -66,7 +66,7 @@ impl SimulationWorld {
     fn gen_sokoban(&mut self, depth: usize, place: Birthplace, events: &mut Vec<GameEvent>) {
         let (soko_level, boulder_coords) = generate_sokoban_level(depth);
         self.level = soko_level;
-        self.level.flags.sokoban_rules = true; // C: sp_lev.c lspo_level_flags
+        self.level.flags.sokoban_rules = true; // `des.level_flags`
 
         // Spawn puzzle boulders (C: soko1-1.lua:40)
         for bc in boulder_coords {

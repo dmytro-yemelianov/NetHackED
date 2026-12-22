@@ -14,7 +14,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ### Slice size
 
-Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `dig`, `dungeon`, `engulf`, `feature`, `fix`, `gear`, `glue`, `grab`, `grammar`, `hero`, `hit`, `ident`, `integ`, `invent`, `level`, `lock`, `map`, `maze`, `misc`, `mkobj`, `muse`, `names`, `pets`, `pit`, `ray`, `repair`, `select`, `shk`, `sight`, `sim`, `stacks`, `tele`, `temple`, `thing`, `throw`, `trap`, `travel`, `turn`, `walk`, `water`, `weapons`, `wish` and `wizard`) of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B and M6B plans, measured over the mechanics functions it names for a card or a sheet; for a task with a **Ports** line, over exactly the functions on it, read from the C source as well as the index, C lines as `end - line + 1`. Left out, as they port no mechanics: M3 X0, M4 X0, X1, X2 and X3, M5A X0, X1 and X2, M5B X0, X1 and X2, M5C X0, X1 and X2, M6A X1 and X2 and M6B X1 and X2. 
+Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `dig`, `dungeon`, `engulf`, `feature`, `fix`, `gear`, `glue`, `grab`, `grammar`, `hero`, `hit`, `ident`, `integ`, `invent`, `level`, `lock`, `map`, `maze`, `misc`, `mkobj`, `muse`, `names`, `pets`, `pit`, `ray`, `repair`, `select`, `shk`, `sight`, `sim`, `stacks`, `tele`, `temple`, `thing`, `throw`, `trap`, `travel`, `turn`, `walk`, `water`, `weapons`, `wish` and `wizard`) of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B and M6B plans, measured over the mechanics functions it names for a card or a sheet; for a task with a **Ports** line, over exactly the functions on it, read from the C source as well as the index, C lines as `end - line + 1`. Left out, as they port no mechanics: M3 X0, M4 X0, X1, X2 and X3, M5A X0, X1 and X2, M5B X0, X1 and X2, M5C X0, X1 and X2, M6A X1 and X2 and M6B X0, X1 and X2. 
 
 | Plan | Slice | Functions | C lines | Draws | Messages |
 |---|---|---:|---:|---:|---:|
@@ -134,17 +134,19 @@ Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `
 | 2026-12-22-m6 | F1 | 19 | 1004 | 30 | 93 |
 | 2026-12-22-m6 | F2 | 6 | 553 | 31 | 75 |
 | 2026-12-22-m6 | D2 | 33 | 1635 | 19 | 44 |
-| 2026-12-23-m6 | G1 | 85 | 1857 | 5 | 2 |
-| 2026-12-23-m6 | D1 | 44 | 1054 | 11 | 9 |
+| 2026-12-23-m6 | G1 | 94 | 2148 | 8 | 2 |
+| 2026-12-23-m6 | D1 | 45 | 1089 | 11 | 9 |
 | 2026-12-23-m6 | R1 | 7 | 313 | 23 | 0 |
 | 2026-12-23-m6 | E1 | 55 | 1459 | 7 | 0 |
-| 2026-12-23-m6 | L1 | 33 | 1279 | 17 | 0 |
-| 2026-12-23-m6 | L2 | 33 | 1092 | 6 | 0 |
-| 2026-12-23-m6 | L3 | 53 | 1804 | 29 | 0 |
-| 2026-12-23-m6 | M1 | 25 | 881 | 43 | 2 |
-| 2026-12-23-m6 | M2 | 21 | 773 | 45 | 0 |
-| 2026-12-23-m6 | C1 | 2 | 41 | 0 | 0 |
-| 2026-12-23-m6 | V1 | 31 | 1036 | 0 | 1 |
+| 2026-12-23-m6 | L1 | 28 | 1113 | 14 | 0 |
+| 2026-12-23-m6 | L4 | 21 | 1401 | 67 | 0 |
+| 2026-12-23-m6 | L2 | 34 | 1116 | 6 | 0 |
+| 2026-12-23-m6 | L3 | 35 | 1114 | 23 | 0 |
+| 2026-12-23-m6 | M1 | 32 | 1351 | 57 | 6 |
+| 2026-12-23-m6 | M2 | 22 | 809 | 45 | 0 |
+| 2026-12-23-m6 | C2 | 2 | 41 | 0 | 0 |
+| 2026-12-23-m6 | C3 | 1 | 10 | 0 | 0 |
+| 2026-12-23-m6 | V1 | 33 | 1285 | 0 | 1 |
 | **median** | | **15** | **858** | **11** | **11** |
 
 ## Totals

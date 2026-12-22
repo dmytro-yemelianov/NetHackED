@@ -37,7 +37,7 @@ impl SimulationWorld {
     /// engine's layouts name the middle of a room, which may also be rock or
     /// hold the stairs.
     // not modelled: what a script says of it: asleep, its name, its things (M6b)
-    // C: sp_lev.c create_monster
+    // stands in for C's `des.monster` until M6b's levels
     pub(crate) fn create_monster(
         &mut self,
         species: Mndx,
