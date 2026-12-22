@@ -193,6 +193,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "pray" => Ok(ActionAst::Pray),
         "sit" => Ok(ActionAst::Sit),
         "force" => Ok(ActionAst::Force),
+        "teleport" => Ok(ActionAst::Teleport),
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),

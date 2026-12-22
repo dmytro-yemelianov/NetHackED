@@ -16,7 +16,7 @@ use crate::session::AgentSession;
 /// Text actions that answer the pending question.
 pub const QUESTION_STEP_ACTIONS: &[&str] = &["answer", "answer_quit"];
 
-/// The prompt a question of a line comes to; `None` for a menu.
+/// The prompt a question of a line or a square comes to; `None` for a menu.
 fn prompt_of(q: &QuestionView) -> Option<Prompt> {
     let kind = match q.kind {
         QuestionKind::YesNo => PromptKind::YesNo {
@@ -26,7 +26,8 @@ fn prompt_of(q: &QuestionView) -> Option<Prompt> {
             choices: "ynq".into(),
         },
         QuestionKind::Text => PromptKind::Text,
-        QuestionKind::Menu | QuestionKind::Position => return None,
+        QuestionKind::Position => PromptKind::Position,
+        QuestionKind::Menu => return None,
     };
     Some(Prompt {
         id: "question:answer".into(),
@@ -64,6 +65,7 @@ pub fn reply_of(kind: QuestionKind, answer: &Answer) -> Option<nethacked_core::R
         (QuestionKind::YesNo | QuestionKind::YesNoQuit, Answer::YesNo('n')) => Some(Reply::No),
         (QuestionKind::YesNoQuit, Answer::YesNo('q')) => Some(Reply::Quit),
         (QuestionKind::Text, Answer::Text(s)) => Some(Reply::Text(s.clone())),
+        (QuestionKind::Position, Answer::Position(c)) => Some(Reply::Position(*c)),
         _ => None,
     }
 }

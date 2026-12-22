@@ -7,6 +7,7 @@ pub(super) fn command_help_uk_underfoot(name: &str) -> Option<&'static str> {
         "dip" => "занурити предмет у щось",
         "sit" => "сісти",
         "force" => "зламати замок",
+        "teleport" => "телепортуватися по рівню",
         _ => return None,
     })
 }

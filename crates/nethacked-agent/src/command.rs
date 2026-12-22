@@ -47,6 +47,8 @@ pub enum Command {
     Sit,
     /// C `doforce` (`#force`, M-f).
     Force,
+    /// C `dotelecmd` (`#teleport`, ^T).
+    Teleport,
     Read,
     Eat,
     Apply,

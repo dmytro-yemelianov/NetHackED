@@ -80,3 +80,31 @@ fn dipping_underfoot_and_sitting_are_steps() {
     step(&mut s, "answer", Some("n"));
     step(&mut s, "sit", None);
 }
+
+// C: cmd.c dotelecmd, teleport.c scrolltele
+#[test]
+fn the_square_of_a_teleport_is_asked_by_command_json() {
+    let mut s = staged(
+        r#"{"intrinsics":[{"prop":"Teleport_control"}],
+        "items":[{"name":"scroll of teleportation","buc":"uncursed"}]}"#,
+    );
+    let run = |s: &mut WasmGameSession, cmd: &str, answers: &str| -> Value {
+        let r: Value = serde_json::from_str(&s.command_json(cmd, answers, 80)).unwrap();
+        r["reply"].clone()
+    };
+    let refused = run(&mut s, r#""teleport""#, "[]");
+    assert_eq!(
+        refused["Done"]["messages"][0], "You don't know that spell.",
+        "{refused}"
+    );
+    let scroll = last(&s);
+    step(&mut s, "read", Some(&scroll));
+    let asked = run(&mut s, r#""answer""#, "[]");
+    assert_eq!(asked["Ask"]["kind"], "Position", "{asked}");
+    let here: Value = serde_json::from_str(&s.get_observation_json()).unwrap();
+    let answers = format!(r#"[{{"Position":{}}}]"#, here["player_coord"]);
+    let done = run(&mut s, r#""answer""#, &answers);
+    assert!(done.get("Done").is_some(), "{done}");
+    assert_eq!(s.pending_question_json(), "null");
+    step(&mut s, "teleport", None);
+}
