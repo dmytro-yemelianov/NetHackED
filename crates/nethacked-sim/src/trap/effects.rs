@@ -24,7 +24,7 @@ pub(crate) const TRAP_MOVED_MON: i32 = 3;
 
 impl SimulationWorld {
     /// C `u.usteed`.
-    pub(super) fn usteed(&self) -> Option<ActorId> {
+    pub(crate) fn usteed(&self) -> Option<ActorId> {
         self.hero.mount.as_ref().map(|m| m.steed_id)
     }
 

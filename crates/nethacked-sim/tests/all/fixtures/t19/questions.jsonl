@@ -17,3 +17,4 @@
 {"Position":{"prompt":"Where do you want to be teleported?","purpose":"Teleport","from":{"x":3,"y":4},"spent":0}}
 {"Trap":{"prompt":"Really step into that pit?","at":{"x":10,"y":5},"stage":"Trap","last_str_turn":0}}
 {"Lock":{"prompt":"Unlock it?","stage":{"Door":{"pick":{"idx":10,"version":1},"at":{"x":11,"y":8}}},"spent":0,"moving":false}}
+{"Untrap":{"prompt":"Disarm it?","stage":{"Door":{"at":{"x":11,"y":8}}},"spent":0}}

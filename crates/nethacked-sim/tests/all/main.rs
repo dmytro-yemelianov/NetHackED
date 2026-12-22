@@ -202,6 +202,7 @@ mod touch_tests;
 mod trap_make_tests;
 mod trap_tests;
 mod travel_tests;
+mod untrap_tests;
 mod vault_tests;
 mod wake_tests;
 mod wand_backfire_tests;

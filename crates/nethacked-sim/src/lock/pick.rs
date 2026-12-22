@@ -176,7 +176,7 @@ impl SimulationWorld {
 
     /// The next box of the pile under her, after `after`; with `only`, that
     /// one.
-    pub(super) fn next_box_here(
+    pub(crate) fn next_box_here(
         &self,
         after: Option<ItemId>,
         only: Option<ItemId>,

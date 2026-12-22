@@ -46,7 +46,7 @@ impl SimulationWorld {
     }
 
     /// `trap->madeby_u`.
-    pub(super) fn trap_madeby_u(&self, trap: Coord) -> bool {
+    pub(crate) fn trap_madeby_u(&self, trap: Coord) -> bool {
         self.level.traps.get(&trap).is_some_and(|t| t.madeby_u)
     }
 

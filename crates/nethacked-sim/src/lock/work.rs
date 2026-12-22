@@ -56,7 +56,7 @@ impl SimulationWorld {
             item.locked = !item.locked;
             item.obj.lknown = true;
             if item.trapped {
-                self.chest_trap(b, Part::Finger as i32, false, events);
+                self.chest_trap(b, Part::Finger, false, events);
             }
         }
         self.exercise(Attr::Dex, true, events);

@@ -41,6 +41,7 @@ mod priest;
 mod sell;
 mod teleport;
 mod trap;
+pub(crate) mod untrap;
 mod wish;
 
 pub use attack::AttackQuestion;
@@ -61,6 +62,7 @@ pub(crate) use sell::Sale;
 pub use sell::SellQuestion;
 pub use teleport::{TeleportAfter, TeleportQuestion, TeleportStage};
 pub use trap::{TrapQuestion, TrapStage};
+pub use untrap::{UntrapQuestion, UntrapStage};
 pub use wish::{WishGiver, WishQuestion};
 
 /// One offered object of a menu question.
@@ -111,6 +113,8 @@ pub enum PendingQuestion {
     Teleport(TeleportQuestion),
     /// lock.c `pick_lock`, `picklock`, `doforce` (L1).
     Lock(LockQuestion),
+    /// trap.c `untrap`, `untrap_box`, `disarm_squeaky_board`.
+    Untrap(UntrapQuestion),
 }
 
 /// How a question is answered.
@@ -161,6 +165,7 @@ impl SimulationWorld {
             PendingQuestion::Trap(q) => q.view(),
             PendingQuestion::Teleport(q) => q.view(),
             PendingQuestion::Lock(q) => q.view(),
+            PendingQuestion::Untrap(q) => q.view(),
         })
     }
 
@@ -200,6 +205,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::Position(PositionQuestion { spent, .. }))
         | Some(PendingQuestion::Teleport(TeleportQuestion { spent, .. }))
         | Some(PendingQuestion::Lock(LockQuestion { spent, .. }))
+        | Some(PendingQuestion::Untrap(UntrapQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -232,6 +238,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Trap(_)) => self.answer_trap(reply),
             Some(PendingQuestion::Teleport(_)) => self.answer_teleport(reply),
             Some(PendingQuestion::Lock(_)) => self.answer_lock(reply),
+            Some(PendingQuestion::Untrap(_)) => self.answer_untrap(reply),
         }
     }
 }

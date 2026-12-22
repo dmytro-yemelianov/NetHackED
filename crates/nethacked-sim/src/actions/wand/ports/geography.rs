@@ -22,6 +22,9 @@ pub enum Disclosure {
     Struck(Coord),
     /// The monster here took another form (`bhitm`).
     Polymorphed(Coord),
+    /// A wand of opening or locking hit the monster here (`bhitm`): the
+    /// caller does what it does to the trap there.
+    OpensOrLocks(Coord),
     /// A wand of striking broke the closed door here (`bhit`).
     DoorBroken(Coord),
     /// A wand of striking destroyed a drawbridge (`zap_map`).

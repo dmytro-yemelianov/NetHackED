@@ -5,6 +5,7 @@
 mod bill; // the shop bill and its prices (B1)
 mod cast; // a monster's spells
 mod chat; // the hero's running and travel, #chat and the level's sounds (R1, C1)
+mod chest_trap; // a trapped box (M6a T4)
 mod create; // a monster that comes into being
 mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
@@ -37,6 +38,8 @@ mod trap; // traps and terrain, for every lane (M6a H0)
 mod trapfx; // what a trap says when it goes off (M6a T1)
 mod travel; // how monsters travel
 mod turn; // a monster's turn
+mod untrap; // #untrap (M6a T4)
+mod untrap_help; // out of a pit, let go by magic (M6a T4)
 mod water; // water, lava and ice (M6a W1)
 mod wizard; // the Wizard of Yendor and those who curse the hero
 
@@ -44,6 +47,7 @@ pub use bill::pay::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
 pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use chat::{LevelSound, MonDoes, MonSays, VaultSound};
+pub use chest_trap::{ChestLine, GasLook, LuckyTrap};
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
@@ -73,4 +77,6 @@ pub use trap::{MonSelfTouch, SelfTouch};
 pub use trapfx::burn::{Gush, Homesick, Lethargy};
 pub use trapfx::BearMisses;
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};
+pub use untrap::{CantUntrap, Disarmed, UntrapLine, WebCut};
+pub use untrap_help::LetGoBy;
 pub use water::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};

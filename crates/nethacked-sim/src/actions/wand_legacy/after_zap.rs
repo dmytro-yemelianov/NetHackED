@@ -18,6 +18,14 @@ pub(super) fn after_zap(
     if let Some(wand) = survivor.filter(|_| shown.contains(&Disclosure::Engulfer)) {
         world.zap_engulfer(wand, dir, events);
     }
+    if let Some(wand) = survivor.filter(|_| dir == Direction::None) {
+        world.zap_opens_or_locks_hero(wand, events);
+    }
+    for d in shown {
+        if let (Disclosure::OpensOrLocks(at), Some(wand)) = (*d, survivor) {
+            world.zap_opens_or_locks_mon(at, wand, events);
+        }
+    }
     cold_after_zap(world, shown, events);
     polymorph_after_zap(world, shown, events);
 }
