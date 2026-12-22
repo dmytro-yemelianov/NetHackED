@@ -15,3 +15,4 @@
 {"Sell":{"sale":{"shkp":{"idx":2,"version":1},"obj":{"idx":10,"version":1},"offer":2,"credit":false,"deliberate":true,"saleitem":true,"some_inside":false},"prompt":"Wonotobo offers 2 gold pieces for your dagger.  Sell it?","spent":12}}
 {"Priest":{"priest":{"idx":2,"version":1},"ask":{"suggested":184,"quan":2,"prompt":"How much will you offer (suggested: 368 or 736)?"},"spent":12}}
 {"Position":{"prompt":"Where do you want to be teleported?","purpose":"Teleport","from":{"x":3,"y":4},"spent":0}}
+{"Trap":{"prompt":"Really step into that pit?","at":{"x":10,"y":5},"stage":"Trap","last_str_turn":0}}

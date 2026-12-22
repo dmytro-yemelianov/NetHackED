@@ -21,6 +21,7 @@ mod minion; // demons and minions
 mod misc; // a monster's other items and its cures
 mod muse; // the items monsters use
 mod pets; // pets
+mod pit; // pits, holes, webs, mines and boulders, and what holds the hero (M6a T2)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
@@ -49,6 +50,7 @@ pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
 pub use muse::{Escape, Healed, MuseSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
+pub use pit::{DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, WebWay};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};

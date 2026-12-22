@@ -49,7 +49,6 @@ impl SimulationWorld {
     /// C `conjoined_pits(trap2, trap1, u_entering_trap2)`: the pits at the
     /// two squares are joined.
     // C: trap.c conjoined_pits
-    #[allow(dead_code)] // dotrap's (T1) and domove_core's (T2)
     pub(crate) fn conjoined_pits(
         &self,
         trap2: Coord,
@@ -101,7 +100,6 @@ impl SimulationWorld {
     /// C `adj_nonconjoined_pit(adjtrap)`: the hero climbed out of a pit into
     /// the pit at `adjtrap` beside it, the way (`dx`, `dy`).
     // C: trap.c adj_nonconjoined_pit
-    #[allow(dead_code)] // trapeffect_pit's (T2)
     pub(crate) fn adj_nonconjoined_pit(&self, adjtrap: Coord, (dx, dy): (i32, i32)) -> bool {
         self.plight.in_pit()
             && self.pit_joins(self.plight.u0()).is_some()

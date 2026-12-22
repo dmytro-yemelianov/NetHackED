@@ -31,14 +31,25 @@ impl SimulationWorld {
         let ux1 = self.hero_coord();
         let mut step = Vec::new();
         self.domove_core(u, &mut step);
+        self.domove_ends(ux1, u, &mut step);
+        events.append(&mut step);
+    }
+
+    /// `domove` after `domove_core`, whose events are `step`, from `ux1`. A step that
+    /// asks first ends when it is answered.
+    // C: hack.c domove
+    pub(crate) fn domove_ends(&mut self, ux1: Coord, u: &UDir, step: &mut Vec<GameEvent>) {
+        if self.step_asks() {
+            self.keep_for_answer(u);
+            return;
+        }
         let me = self.player_id;
         // C `domove_succeeded`: the step itself moved her (hack.c:2966)
         let moved = step.iter().any(|e| {
             matches!(e, GameEvent::ActorMoved { actor, from, to } if *actor == me && *from == ux1 && to != from)
         });
-        events.append(&mut step);
         if moved && self.move_ctx.domove_attempting & (DOMOVE_RUSH | DOMOVE_WALK) != 0 {
-            events.extend(self.maybe_smudge_engr((ux1, self.hero_coord())));
+            step.extend(self.maybe_smudge_engr((ux1, self.hero_coord())));
         }
         self.move_ctx.domove_attempting = 0;
         self.kickedloc = None;
@@ -46,7 +57,7 @@ impl SimulationWorld {
 
     /// C `domove_core`'s start: travel's next step (C `findtravelpath`, or its guess),
     /// then a confused or stunned hero's way (`impaired_movement`), then the step.
-    // not modelled: air turbulence and slippery ice (M6)
+    // not modelled: `air_turbulence` and `water_turbulence` of the Planes (M6c)
     // C: hack.c domove_core
     fn domove_core(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {
         if self.move_ctx.travel {
@@ -61,6 +72,7 @@ impl SimulationWorld {
             events.extend(self.handle_move(dir));
             return;
         }
+        self.slippery_ice_fumbling(events);
         match self.impaired_movement(dir) {
             // C: travel that found no way steps onto her own square, which takes the move
             Some(Direction::None) => self.scheduler.hero_act(self.hero_move_cost()),
@@ -123,6 +135,9 @@ impl SimulationWorld {
     // C: allmain.c moveloop_core
     pub(crate) fn domove_turns(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {
         while self.moveloop.multi > 0 && self.move_ctx.mv {
+            if self.step_asks() {
+                break; // the run goes on with the answer
+            }
             if !self.hero_in_play() || self.monster_asks() || self.hero_helpless() {
                 // C: a helpless hero's `nomul(-n)` ends the run; the engine's run does not
                 // go on after a death or a monster's question either
@@ -141,7 +156,8 @@ impl SimulationWorld {
                 }
                 let at = self.hero_coord();
                 self.domove_u(u, &mut turn);
-                if self.hero_coord() == at && self.scheduler.hero_energy == start.0 {
+                let still = self.hero_coord() == at && self.scheduler.hero_energy == start.0;
+                if still && !self.step_asks() {
                     // the engine's guard: a step that neither moves her nor takes time
                     // ends the run, as each of C's such steps does with `nomul(0)`
                     self.nomul();

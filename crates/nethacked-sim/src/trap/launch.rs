@@ -7,6 +7,11 @@ use crate::world::SimulationWorld;
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_types::Coord;
 
+/// C hack.h:1347: `launch_obj`'s `style`.
+pub(crate) const ROLL: i32 = 0x01;
+pub(crate) const LAUNCH_UNSEEN: i32 = 0x40;
+pub(crate) const LAUNCH_KNOWN: i32 = 0x80;
+
 impl SimulationWorld {
     /// C `activate_statue_trap`.
     // C: trap.c activate_statue_trap

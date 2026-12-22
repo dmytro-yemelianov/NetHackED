@@ -51,7 +51,10 @@ impl SimulationWorld {
             return events;
         }
         let mut events = self.finish_armor_delay(&action);
-        self.begin_command(&action);
+        let asked = self.asked_way();
+        if asked.is_none() {
+            self.begin_command(&action); // else C is still in the step that asks
+        }
         let mut refused = Vec::new();
         if self.refuses_unsafe(&action, menu_requested, &mut refused) {
             self.record_events(&refused);
@@ -60,7 +63,7 @@ impl SimulationWorld {
         }
         let mut u = UDir {
             menu_requested,
-            ..UDir::default()
+            ..asked.unwrap_or_default()
         };
         events.extend(self.act_toward(action, &mut u));
         self.domove_turns(&mut u, &mut events);
@@ -91,7 +94,7 @@ impl SimulationWorld {
         let movement_action = matches!(
             action,
             ActionAst::Move(_) | ActionAst::Run(..) | ActionAst::Travel(_) | ActionAst::Retravel
-        );
+        ) || self.step_asks();
         let monster_asked = self.monster_asks() && matches!(action, ActionAst::Answer(_));
         self.dispatch(action, u, &mut events);
         self.hold_time_while_asked(start.0);

@@ -20,7 +20,6 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 /// What [`SimulationWorld::thitm`] hits with (C's `tlev`, `d_override` and
 /// `nocorpse`).
 #[derive(Debug, Clone, Copy, Default)]
-#[allow(dead_code)] // the trap effects' (T1, T2)
 pub(crate) struct TrapHit {
     /// The missile's attack level.
     pub tlev: i32,
@@ -49,7 +48,6 @@ impl SimulationWorld {
     /// missile `obj`, hits `mon` or misses; the missile that missed lies
     /// there. Whether `mon` died.
     // C: trap.c thitm
-    #[allow(dead_code)] // the trap effects' (T1, T2)
     pub(crate) fn thitm(
         &mut self,
         mon: ActorId,
@@ -130,7 +128,7 @@ impl SimulationWorld {
 
     /// C `m_easy_escape_pit(mtmp)`: a pit fiend, or a huge monster.
     // C: trap.c m_easy_escape_pit
-    #[allow(dead_code)] // trapeffect_pit's (T2) and m_move's (T1)
+    #[allow(dead_code)] // m_move's and mintrap's (T1)
     pub(crate) fn m_easy_escape_pit(&self, mtmp: ActorId) -> bool {
         self.mdat(mtmp)
             .is_some_and(|d| d.id == Some(M::PIT_FIEND) || d.size >= MonsterSize::Huge)

@@ -292,8 +292,6 @@ impl SimulationWorld {
 
     /// The `F` command at a square next to the hero: she attacks the monster
     /// there, or the empty square ([`Self::domove_fight_empty`]).
-    // not modelled: iron bars and webs (`domove_fight_ironbars`,
-    // `domove_fight_web`; M6)
     // C: hack.c domove_core
     pub(crate) fn handle_melee_attack(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -303,6 +301,7 @@ impl SimulationWorld {
         self.plight.set_u0(self.hero_coord()); // C hack.c:2780, domove_core
         match self.m_at(target_coord) {
             Some(target) => _ = self.do_attack((target, target_coord), true, &mut events),
+            None if self.domove_fight_web(target_coord, &mut events) => {}
             None => _ = self.domove_fight_empty(target_coord, true, &mut events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);

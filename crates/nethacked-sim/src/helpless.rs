@@ -38,6 +38,8 @@ pub enum NoMoveMsg {
     Aggravated,
     /// priest.c intemple: "You regain your composure."
     RegainComposure,
+    /// trap.c trapeffect_landmine: "The explosion awakens you!"
+    ExplosionAwakens,
 }
 
 impl NoMoveMsg {
@@ -50,6 +52,7 @@ impl NoMoveMsg {
             NoMoveMsg::CombatAwakens => Messages::combat_awakens(locale),
             NoMoveMsg::Aggravated => Messages::aggravated_jolted(locale),
             NoMoveMsg::RegainComposure => Messages::regain_composure(locale),
+            NoMoveMsg::ExplosionAwakens => Messages::explosion_awakens(locale),
         }
     }
 }

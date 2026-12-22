@@ -359,7 +359,13 @@ fn door_sym(state: DoorState, horizontal: bool) -> usize {
 
 /// C `trapname(ttyp, FALSE)`: the trap's `defsyms[]` explanation.
 pub(crate) fn trapname(kind: TrapType) -> &'static str {
-    nethacked_data::symbols::MAP_SYMS[trap_sym(kind)].explain
+    ttypname(kind.ttyp())
+}
+
+/// C `defsyms[trap_to_defsym(ttyp)].explanation`, with the types of a trapped
+/// door and chest, which no square of the map has.
+pub(crate) fn ttypname(ttyp: i32) -> &'static str {
+    nethacked_data::symbols::MAP_SYMS[S_arrow_trap + ttyp as usize - 1].explain
 }
 
 /// C `trap_to_defsym` (rm.h).

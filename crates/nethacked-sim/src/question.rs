@@ -37,6 +37,7 @@ mod pay_damage;
 mod position;
 mod priest;
 mod sell;
+mod trap;
 mod wish;
 
 pub use attack::AttackQuestion;
@@ -53,6 +54,7 @@ pub use position::{PositionPurpose, PositionQuestion};
 pub use priest::PriestQuestion;
 pub(crate) use sell::Sale;
 pub use sell::SellQuestion;
+pub use trap::{TrapQuestion, TrapStage};
 pub use wish::{WishGiver, WishQuestion};
 
 /// One offered object of a menu question.
@@ -95,6 +97,8 @@ pub enum PendingQuestion {
     Priest(PriestQuestion),
     /// getpos.c `getpos`: a square.
     Position(PositionQuestion),
+    /// hack.c `avoid_trap_andor_region` before a known trap or a cloud.
+    Trap(TrapQuestion),
 }
 
 /// How a question is answered.
@@ -141,6 +145,7 @@ impl SimulationWorld {
             PendingQuestion::Sell(q) => q.view(),
             PendingQuestion::Priest(q) => q.view(),
             PendingQuestion::Position(q) => q.view(),
+            PendingQuestion::Trap(q) => q.view(),
         })
     }
 
@@ -206,6 +211,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Sell(_)) => self.answer_sell(reply),
             Some(PendingQuestion::Priest(_)) => self.answer_priest(reply),
             Some(PendingQuestion::Position(_)) => self.answer_position(reply),
+            Some(PendingQuestion::Trap(_)) => self.answer_trap(reply),
         }
     }
 }
