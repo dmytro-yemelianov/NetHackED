@@ -9,7 +9,7 @@ import { STR } from './strings.js';
 import { menuLines } from './prompt.js';
 import { facingKey, REPEAT_MS } from './fp-keys.js';
 import { corner, heroAt, stepKey } from './mini.js';
-import { mapDraw, mapWhole } from './minimap.js';
+import { mapDraw, mapEye, mapWhole } from './minimap.js';
 import { cellBox } from './cells.js';
 
 const stage = document.getElementById('fp');
@@ -29,6 +29,7 @@ async function load() {
     stage.style.setProperty('--u', `${unit}px`);
   });
   view.setMap(false);
+  view.onFrame(mapEye);
 }
 
 // Whether the terminal has something to show that the view has not.
@@ -73,7 +74,7 @@ export function fpSync(line, rowHtml) {
   else for (const k of ['left', 'top', 'width', 'height']) stage.style[k] = '';
   view?.bare(shown === 'small');
   view?.show(Boolean(shown));
-  if (full) mapDraw(at, view.facing(), rowHtml);
+  if (full) mapDraw(at, rowHtml);
   button.textContent = on ? STR.fpMap : STR.fp;
 }
 
@@ -137,7 +138,6 @@ export function fpKey(e) {
   acted = now;
   if (act.turn) {
     view.turn(act.turn);
-    mapDraw(hero, view.facing());
     return '';
   }
   return view.step(act.step);
