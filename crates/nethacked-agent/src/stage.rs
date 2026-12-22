@@ -238,6 +238,27 @@ impl AgentSession {
                 return Err("a staged question names an item that is not carried".into());
             }
         }
+        self.check_monsters(st)?;
+        check_hero(st.hero.as_ref(), &st.monsters)?;
+        check_room(w, st)?;
+        if let Some(sk) = &st.skills {
+            for (k, v) in sk {
+                if k == "slots" {
+                    v.as_u64()
+                        .filter(|n| *n <= 255)
+                        .ok_or("skills.slots must be 0..=255")?;
+                } else {
+                    crate::commands::m3::skill(k).map_err(|_| format!("unknown skill '{k}'"))?;
+                    parse_level(v.as_str().ok_or("a skill level is a string")?)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Each staged monster exists and has room.
+    fn check_monsters(&self, st: &Stage) -> Result<(), String> {
+        let w = self.world();
         let here = self.player_coord().ok_or("no hero")?;
         let mut taken: Vec<Coord> = Vec::new();
         for m in &st.monsters {
@@ -253,20 +274,6 @@ impl AgentSession {
             check_monster(w, m)?;
             taken.push(at);
             tail_squares(w, m, here, &mut taken)?;
-        }
-        check_hero(st.hero.as_ref(), &st.monsters)?;
-        check_room(w, st)?;
-        if let Some(sk) = &st.skills {
-            for (k, v) in sk {
-                if k == "slots" {
-                    v.as_u64()
-                        .filter(|n| *n <= 255)
-                        .ok_or("skills.slots must be 0..=255")?;
-                } else {
-                    crate::commands::m3::skill(k).map_err(|_| format!("unknown skill '{k}'"))?;
-                    parse_level(v.as_str().ok_or("a skill level is a string")?)?;
-                }
-            }
         }
         Ok(())
     }
