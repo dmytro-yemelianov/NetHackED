@@ -2,7 +2,7 @@
 //! `unpack_or_generate_level`).
 
 use nethacked_core::branch::branch_entrance_depth;
-use nethacked_data::{ItemKindId, MonsterSpeciesId};
+use nethacked_data::{ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::{
     generate_gehennom_maze_level, generate_moloch_sanctum_level, generate_sokoban_level,
@@ -42,6 +42,24 @@ impl SimulationWorld {
             (BranchId::Quest, 2) => self.gen_quest_locate(events),
             (BranchId::Quest, 3) => self.gen_quest_goal(events),
             _ => self.gen_dungeon(branch, depth, place, events),
+        }
+        self.level.flags.hardfloor = self.has_hardfloor(branch, depth);
+    }
+
+    /// Whether the level's script in C's `dat/` has the flag `hardfloor`: the
+    /// Valley, the sanctum, the quest's home (`*-strt.lua`) and its locate
+    /// level (`*-loca.lua`, but not the Monk's and the Rogue's), Sokoban's
+    /// entry (`soko4-*.lua`), the towers and the planes.
+    // C: sp_lev.c lspo_level_flags
+    fn has_hardfloor(&self, branch: BranchId, depth: usize) -> bool {
+        match branch {
+            BranchId::Gehennom => matches!(depth, 1 | SANCTUM_DEPTH),
+            BranchId::Quest if depth == 2 => {
+                !self.role_is(RoleId::Monk) && !self.role_is(RoleId::Rogue)
+            }
+            BranchId::Quest | BranchId::Sokoban => depth == 1,
+            BranchId::VladsTower | BranchId::WizardsTower | BranchId::AstralPlane => true,
+            _ => false,
         }
     }
 

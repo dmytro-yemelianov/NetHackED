@@ -86,6 +86,7 @@ fn api1_active_cached_signed_oldsave_roundtrip_and_public_continuation() {
     original.stored_levels.push((
         (BranchId::DungeonsOfDoom, 8),
         nethacked_sim::world::StoredLevel {
+            tmstamp: 0,
             level: original.level.clone(),
             monsters: vec![],
             items: cached,
@@ -1415,6 +1416,7 @@ mod in1 {
             original.stored_levels.push((
                 (BranchId::DungeonsOfDoom, 8),
                 nethacked_sim::world::StoredLevel {
+                    tmstamp: 0,
                     level: original.level.clone(),
                     monsters: vec![],
                     items: cached,

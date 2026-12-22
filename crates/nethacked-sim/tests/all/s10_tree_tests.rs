@@ -54,7 +54,13 @@ fn a_bolt_reveals_a_secret_door() {
     for blind in [false, true] {
         let mut w = room();
         let door = at(HERO.0 + 3, HERO.1);
-        w.level.set_tile(door, Tile::SecretDoor { locked: false });
+        w.level.set_tile(
+            door,
+            Tile::SecretDoor {
+                locked: false,
+                trapped: false,
+            },
+        );
         if blind {
             w.hero.afflictions.transient.blinded = 50;
         }

@@ -64,7 +64,7 @@ pub(crate) fn encode_tile(tile: &Tile) -> [u8; 2] {
             let flags = index_of(&DOOR_STATES, &state);
             (4, flags | if trapped { TRAPPED } else { 0 })
         }
-        Tile::SecretDoor { locked } => (5, bits([locked])),
+        Tile::SecretDoor { locked, trapped } => (5, bits([locked, trapped])),
         Tile::Stairs { up } => (6, bits([up])),
         Tile::BranchStairs { branch, .. } => (BRANCH_STAIRS, index_of(&BRANCHES, &branch)),
         Tile::Altar { align } => (8, index_of(&ALIGNMENTS, &align)),
@@ -110,7 +110,10 @@ pub(crate) fn decode_tile([code, flags]: [u8; 2]) -> Result<Tile, String> {
             state: from_index(&DOOR_STATES, flags & !TRAPPED, "door state")?,
             trapped: flags & TRAPPED != 0,
         },
-        5 => Tile::SecretDoor { locked: on(0) },
+        5 => Tile::SecretDoor {
+            locked: on(0),
+            trapped: on(1),
+        },
         6 => Tile::Stairs { up: on(0) },
         8 => Tile::Altar {
             align: from_index(&ALIGNMENTS, flags, "alignment")?,

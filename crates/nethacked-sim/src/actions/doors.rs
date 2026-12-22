@@ -386,8 +386,8 @@ impl SimulationWorld {
         }
         // C's sawit and seeit: the view does not change until vision_recalc
         let seen = self.cansee(at);
-        if let Tile::SecretDoor { .. } = self.level.get_tile(at) {
-            let (state, trapped) = (DoorState::Closed, false);
+        if let Tile::SecretDoor { trapped, .. } = *self.level.get_tile(at) {
+            let state = DoorState::Closed; // whatever its lock was
             self.level.set_tile(at, Tile::Door { state, trapped });
             if seen {
                 say(events, Messages::door_appears_in_wall(self.locale));

@@ -39,8 +39,22 @@ fn tile_byte_roundtrip_covers_every_variant() {
             state: DoorState::Broken,
             trapped: true,
         },
-        Tile::SecretDoor { locked: true },
-        Tile::SecretDoor { locked: false },
+        Tile::SecretDoor {
+            locked: true,
+            trapped: true,
+        },
+        Tile::SecretDoor {
+            locked: false,
+            trapped: true,
+        },
+        Tile::SecretDoor {
+            locked: true,
+            trapped: false,
+        },
+        Tile::SecretDoor {
+            locked: false,
+            trapped: false,
+        },
         Tile::Stairs { up: true },
         Tile::Stairs { up: false },
         Tile::BranchStairs {

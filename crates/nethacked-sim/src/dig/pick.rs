@@ -70,10 +70,16 @@ impl SimulationWorld {
         false
     }
 
-    /// C `use_pick_axe2`.
+    /// C `use_pick_axe2`: `(dx, dy, dz)` are C's `u.dx`, `u.dy` and `u.dz`,
+    /// which the engine has no field for; `dodown` digs with `(0, 0, 1)`.
     // C: dig.c use_pick_axe2
     // not modelled: all of it (D1)
-    pub(crate) fn use_pick_axe2(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn use_pick_axe2(
+        &mut self,
+        _obj: ItemId,
+        (_dx, _dy, _dz): (i32, i32, i32),
+        _events: &mut Vec<GameEvent>,
+    ) -> bool {
         self.entered_stub("use_pick_axe2");
         false
     }

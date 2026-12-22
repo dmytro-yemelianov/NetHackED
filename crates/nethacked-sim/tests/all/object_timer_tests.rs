@@ -268,6 +268,7 @@ fn actual_cache_return_reinserts_local_ties_before_live_global_and_new_timers() 
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 2),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items: vec![],
@@ -554,6 +555,7 @@ fn offlevel_same_handle_isolation_and_return_remap_catchup() {
     w.stored_levels.push((
         (branch, 9),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items: vec![(item, stored_item)],
@@ -629,6 +631,7 @@ fn actual_stairs_pack_nested_records_and_remap_timer_targets_once() {
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 2),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items: vec![],
@@ -722,6 +725,7 @@ fn cached_remint_preserves_live_keys_and_matches_saved_allocator_with_actor_hole
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 8),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![(old_actor, live_actor)],
             items: vec![(carried, stored_item)],

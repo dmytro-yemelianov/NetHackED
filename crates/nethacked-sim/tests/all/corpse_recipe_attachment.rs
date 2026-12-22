@@ -290,6 +290,7 @@ fn installed_recipe_survives_public_cache_return_and_mid_cache_save_without_resa
     world.stored_levels.push((
         (BranchId::DungeonsOfDoom, 2),
         StoredLevel {
+            tmstamp: 0,
             level: world.level.clone(),
             monsters: vec![],
             items: vec![],
@@ -514,6 +515,7 @@ fn troll_revive_recipe_survives_public_cache_return_and_mid_cache_save() {
     world.stored_levels.push((
         (BranchId::DungeonsOfDoom, 2),
         StoredLevel {
+            tmstamp: 0,
             level: world.level.clone(),
             monsters: vec![],
             items: vec![],

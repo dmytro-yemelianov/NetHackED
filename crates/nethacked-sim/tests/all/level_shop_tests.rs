@@ -172,11 +172,15 @@ fn a_room_with_one_door_and_no_stairs_is_a_shop() {
 #[test]
 fn a_shops_door_is_whole_and_a_locked_one_has_a_notice() {
     use DoorState::{Closed, Locked, NoDoor, Open};
+    let sdoor = |locked, trapped| Tile::SecretDoor { locked, trapped };
     for (before, after, notice) in [
         (door(NoDoor, false), door(Open, false), false),
         (door(Closed, false), door(Closed, false), false),
         (door(Closed, true), door(Locked, false), true),
         (door(Locked, false), door(Locked, false), true),
+        (sdoor(false, false), door(Closed, false), false),
+        (sdoor(false, true), door(Locked, false), true),
+        (sdoor(true, true), door(Locked, false), true),
     ] {
         let (mut w, at) = one_room(before.clone());
         w.level.rooms[0].rtype = SHOPBASE;

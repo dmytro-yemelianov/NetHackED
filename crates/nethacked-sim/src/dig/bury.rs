@@ -131,10 +131,10 @@ impl SimulationWorld {
         self.entered_stub("impact_disturbs_zombies");
     }
 
-    /// C `moverock`.
+    /// C `moverock`: `(dx, dy)` are C's `u.dx` and `u.dy`.
     // C: hack.c moverock
     // not modelled: all of it (D2)
-    pub(crate) fn moverock(&mut self, _events: &mut Vec<GameEvent>) -> i32 {
+    pub(crate) fn moverock(&mut self, (_dx, _dy): (i32, i32), _events: &mut Vec<GameEvent>) -> i32 {
         self.entered_stub("moverock");
         0
     }

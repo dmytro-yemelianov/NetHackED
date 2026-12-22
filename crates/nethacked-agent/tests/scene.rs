@@ -192,7 +192,10 @@ fn all_tiles_and_traps_map_without_panicking() {
             state: DoorState::NoDoor,
             trapped: false,
         },
-        Tile::SecretDoor { locked: false },
+        Tile::SecretDoor {
+            locked: false,
+            trapped: false,
+        },
         Tile::Stairs { up: true },
         Tile::Stairs { up: false },
         Tile::BranchStairs {

@@ -103,7 +103,13 @@ fn flagged_tiles(i: u8) -> [(Tile, u8); 10] {
         up: on(0),
     };
     [
-        (Tile::SecretDoor { locked: on(0) }, SDOOR),
+        (
+            Tile::SecretDoor {
+                locked: on(0),
+                trapped: on(1),
+            },
+            SDOOR,
+        ),
         (Tile::Stairs { up: on(0) }, STAIRS),
         (branch, STAIRS),
         (Tile::Ladder { up: on(0) }, LADDER),

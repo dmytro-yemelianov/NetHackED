@@ -6,7 +6,7 @@
 
 use nethacked_core::nutrition::HungerState;
 use nethacked_data::{RaceId, RoleId};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Messages, SelfTouch};
 
 use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
@@ -108,7 +108,7 @@ impl SimulationWorld {
                 self.nomul_helpless((10 - div) as u32, NoMoveMsg::RegainConsciousness, why);
                 self.moveloop.fainted = true;
                 if !self.levitation() {
-                    self.selftouch("Falling, you", events);
+                    self.selftouch(SelfTouch::Falling, events);
                 }
             }
             return false;

@@ -48,6 +48,7 @@ pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile 
         2 => Tile::Wall { horizontal: true },
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,
+            trapped: flags & 0x10 != 0,
         },
         13 => Tile::Tree {
             looted: flags & 0x1 != 0,

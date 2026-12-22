@@ -412,7 +412,13 @@ fn searching_finds_hidden_door() {
     // the hero is found on !rnl(7), with exercise(A_WIS, TRUE).
     let mut w = world();
     let door = Coord::new_unchecked(41, 11);
-    w.level.set_tile(door, Tile::SecretDoor { locked: false });
+    w.level.set_tile(
+        door,
+        Tile::SecretDoor {
+            locked: false,
+            trapped: false,
+        },
+    );
     put_on(&mut w, K::RIN_SEARCHING, 0, WornMask::W_RINGL);
     assert!(wait(&mut w, "rng rnl(7)=3 @dosearch0 detect.c:2043\n").is_empty());
     let found = "rng rnl(7)=0 @dosearch0 detect.c:2043\n\

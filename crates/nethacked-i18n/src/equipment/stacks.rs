@@ -8,15 +8,39 @@ use crate::{Locale, Messages};
 /// What the hero stands on and `,` does not lift (hack.c `pickup_checks`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Fixture {
+    /// `looted`: C's `lev->looted`.
+    Throne {
+        looted: bool,
+    },
+    Sink,
+    Grave,
+    Fountain,
     OpenDoor,
     Altar,
     Stairs,
 }
 
 impl Messages {
-    /// C `pickup_checks` (hack.c:3839-3843) where no object lies.
+    /// C `pickup_checks` (hack.c:3830-3843) where no object lies.
+    // not modelled: hliquid, a hallucinating hero's liquid (M7)
     pub fn stays_where_it_is(what: Fixture, locale: Locale) -> &'static str {
         let (en, uk) = match what {
+            Fixture::Throne { looted: false } => {
+                ("It must weigh a ton!", "Він, мабуть, важить тонну!")
+            }
+            Fixture::Throne { looted: true } => (
+                "It must weigh almost a ton!",
+                "Він, мабуть, важить майже тонну!",
+            ),
+            Fixture::Sink => (
+                "The plumbing connects it to the floor.",
+                "Труби з'єднують її з підлогою.",
+            ),
+            Fixture::Grave => (
+                "You don't need a gravestone.  Yet.",
+                "Надгробок вам не потрібен.  Поки що.",
+            ),
+            Fixture::Fountain => ("You could drink the water...", "Ви могли б випити води..."),
             Fixture::OpenDoor => (
                 "It won't come off the hinges.",
                 "Вони не знімаються із завіс.",

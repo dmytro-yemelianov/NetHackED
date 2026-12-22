@@ -54,3 +54,15 @@ fn a_save_while_a_level_is_cached_keeps_every_later_handle() {
         serde_json::from_str::<serde_json::Value>(&loaded.to_save_json().unwrap()).unwrap()
     );
 }
+
+// C: region.c:750 save_regions, "region-tmstamp" is svm.moves
+#[test]
+fn a_left_level_knows_when_she_left_it() {
+    let mut world = SimulationWorld::new_with_seed(7);
+    world.scheduler.turn = 77;
+    world.pack_current_level();
+    let save = world.to_save_json().unwrap();
+    let loaded =
+        SimulationWorld::from_save_json(&save, world.ruleset.clone(), &world.ruleset_ref).unwrap();
+    assert_eq!(loaded.stored_levels[0].1.tmstamp, 77);
+}

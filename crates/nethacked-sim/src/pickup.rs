@@ -125,11 +125,16 @@ impl SimulationWorld {
         self.menu_pickup(picks, events);
     }
 
-    /// What `,` says where no object lies. Not modelled: water and lava, which the hero cannot stand over yet (M6); a throne, a
-    /// sink, a grave and a fountain, which no tile is (M7).
+    /// What `,` says where no object lies. C has no line of its own for a
+    /// ladder.
+    // not modelled: the pool and the lava she is over or in, before the objects (M7)
     // C: part of `pickup_checks` (hack.c)
     fn nothing_to_lift(&self) -> &'static str {
-        let fixture = match self.level.get_tile(self.hero_coord()) {
+        let fixture = match *self.level.get_tile(self.hero_coord()) {
+            Tile::Throne { looted } => Fixture::Throne { looted },
+            Tile::Sink { .. } => Fixture::Sink,
+            Tile::Grave { .. } => Fixture::Grave,
+            Tile::Fountain { .. } => Fixture::Fountain,
             Tile::Door {
                 state: DoorState::Open,
                 ..

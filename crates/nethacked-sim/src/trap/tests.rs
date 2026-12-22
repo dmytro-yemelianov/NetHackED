@@ -145,6 +145,14 @@ fn whom_a_trap_does_nothing_to() {
     w.hero_props.get_mut(Prop::SleepRes).intrinsic = 1 << 26;
     assert_eq!(w.immune_to_trap(hero, TrapType::SleepingGas), Hidden);
     assert_eq!(w.immune_to_trap(hero, TrapType::Statue), Not);
+    // C wizard.c:106 mon_has_amulet reads minvent, which youmonst has not
+    let mon = monster(&mut w, M::JACKAL, east);
+    for (who, immune) in [(mon, Clearly), (hero, Not)] {
+        let amulet = w.mksobj(K::AMULET_OF_YENDOR, false, false);
+        w.arena.set_location(amulet, ItemLocation::CarriedBy(who));
+        assert_eq!(w.immune_to_trap(who, TrapType::Teleport), immune);
+        assert_eq!(w.immune_to_trap(who, TrapType::LevelTeleport), immune);
+    }
 }
 
 // C: trap.c:6711 thitm: AC 7 + level 8 > 14 misses, 15 > 14 hits
@@ -253,6 +261,77 @@ fn where_the_dungeon_ends() {
     assert_eq!(w.clamp_hole_destination((BranchId::Quest, 3)), 3);
     w.current_branch = BranchId::AstralPlane;
     assert!(!w.has_ceiling());
+}
+
+// C: trap.c:442 hole_destination, clamp_hole_destination. The engine counts
+// Sokoban from its entry, the lowest level: 1 is C's dunlev 4 (base 4, entry -1).
+#[test]
+fn a_hole_in_sokoban_leads_toward_its_entry() {
+    let (mut w, _) = world();
+    w.current_branch = BranchId::Sokoban;
+    for (depth, draws, dlevel) in [
+        (3, &[1][..], 2),
+        (3, &[0, 1], 1),
+        (3, &[0, 0], 1),
+        (2, &[0], 1),
+        (1, &[], 1),
+    ] {
+        w.depth = depth;
+        let draws: Vec<_> = draws.iter().map(|&d| ("rn2", 4, d)).collect();
+        tape(&mut w, &draws);
+        let dst = (BranchId::Sokoban as i16, dlevel);
+        assert_eq!(w.hole_destination(), dst, "from {depth}: {draws:?}");
+        assert_eq!(w.tape_left(), 0);
+    }
+    assert_eq!(w.clamp_hole_destination((BranchId::Sokoban, 2)), 2);
+}
+
+// C: teleport.c random_teleport_level: 1 + rn2(cur + 3 - 1), past the current
+// depth, and no deeper than Sokoban's entry, which lies at depth 3
+#[test]
+fn a_random_level_teleport_in_sokoban_is_bound_by_its_entry() {
+    for (level, draws, depth) in [
+        (1, &[("rn2", 5, 1), ("rn2", 5, 1)][..], 2),
+        (1, &[("rn2", 5, 1), ("rn2", 5, 2), ("rnd", 3, 2)], 1),
+        (2, &[("rn2", 5, 1), ("rn2", 4, 1)], 3),
+        (2, &[("rn2", 5, 1), ("rn2", 4, 3)], 3),
+    ] {
+        let (mut w, _) = world();
+        (w.current_branch, w.depth) = (BranchId::Sokoban, level);
+        tape(&mut w, draws);
+        assert_eq!(w.random_teleport_level(), depth, "{level}: {draws:?}");
+        assert_eq!(w.tape_left(), 0);
+    }
+}
+
+// C: sp_lev.c:3774 level_flags "hardfloor" of dat/valley.lua, sanctum.lua,
+// *-strt.lua, *-loca.lua (not Mon and Rog), soko4-*.lua; dungeon.c Can_dig_down
+#[test]
+fn the_floor_of_a_special_level_is_hard() {
+    use nethacked_data::RoleId::{Monk, Rogue, Valkyrie};
+    for (branch, depth, role, hard) in [
+        (BranchId::Gehennom, 1, Valkyrie, true),
+        (BranchId::Gehennom, 2, Valkyrie, false),
+        (BranchId::Gehennom, 6, Valkyrie, true),
+        (BranchId::Quest, 1, Valkyrie, true),
+        (BranchId::Quest, 1, Monk, true),
+        (BranchId::Quest, 2, Valkyrie, true),
+        (BranchId::Quest, 2, Monk, false),
+        (BranchId::Quest, 2, Rogue, false),
+        (BranchId::Quest, 3, Valkyrie, false),
+        (BranchId::Sokoban, 1, Valkyrie, true),
+        (BranchId::Sokoban, 2, Valkyrie, false),
+        (BranchId::GnomishMines, 3, Valkyrie, false),
+        (BranchId::DungeonsOfDoom, 3, Valkyrie, false),
+    ] {
+        let mut w = SimulationWorld::new_with_seed(1);
+        w.role_id = Some(role);
+        (w.current_branch, w.depth) = (branch, depth);
+        w.unpack_or_generate_level(branch, depth);
+        let at = (branch, depth, role);
+        assert_eq!(w.level.flags.hardfloor, hard, "{at:?}");
+        assert!(!(hard && w.can_dig_down()), "{at:?}");
+    }
 }
 
 // C: dbridge.c is_moat, is_drawbridge_wall, find_drawbridge, db_under_typ

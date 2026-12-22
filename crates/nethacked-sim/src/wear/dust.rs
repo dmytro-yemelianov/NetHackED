@@ -3,7 +3,7 @@
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_i18n::{ArmorDust, Messages};
+use nethacked_i18n::{ArmorDust, Messages, SelfTouch};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -57,7 +57,7 @@ impl SimulationWorld {
         self.wornarm_destroyed(otmp, events);
         // glove loss means wielded weapon will be touched
         if dust == ArmorDust::Gloves {
-            self.selftouch("You", events);
+            self.selftouch(SelfTouch::You, events);
         }
         self.stop_occupation(events);
         true

@@ -3,7 +3,7 @@
 
 use nethacked_arena::{ActorId, ItemLocation, MApType};
 use nethacked_data::{mondata, ItemKindId as K, MonsterDef, MonsterSpeciesId as Pm, WornMask};
-use nethacked_i18n::{monnam, Messages};
+use nethacked_i18n::{monnam, Messages, MonSelfTouch};
 use nethacked_types::{AttackType, DamageType, BOLT_LIM};
 
 use crate::events::GameEvent;
@@ -280,7 +280,7 @@ impl SimulationWorld {
         self.mon_break_armor(mon, before.polyspot, events);
         let gloves = self.arena.actors[mon].mon.misc_worn_check & WornMask::W_ARMG.bits() != 0;
         if !gloves {
-            let arg = Some("No longer petrify-resistant, ");
+            let arg = Some(MonSelfTouch::NoLongerResistant);
             self.mselftouch(mon, arg, !before.mon_moving, events);
         }
         self.check_gear_next_turn(mon);

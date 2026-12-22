@@ -3,6 +3,7 @@
 
 use nethacked_arena::ItemLocation;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
+use nethacked_i18n::{MonSelfTouch, SelfTouch};
 use nethacked_types::{BranchId, DoorState, Tile, TrapType};
 
 use super::tests::{monster, said, tape, world};
@@ -139,6 +140,114 @@ fn a_fainting_hero_falls_on_the_corpse_she_wields() {
         assert_eq!(said(&events).contains(&touched), stoned, "{events:?}");
         let how = w.game_end().map(|end| end.how);
         assert_eq!(how, stoned.then_some(EndHow::Stoning));
+    }
+}
+
+// The Ukrainian lines hold no English lead-in.
+#[test]
+fn who_touches_a_corpse_reads_it_in_her_language() {
+    let latin = |line: &str| line.chars().any(|c| c.is_ascii_alphabetic());
+    let (mut w, east) = world();
+    w.set_locale(nethacked_types::Locale::Uk);
+    let mon = monster(&mut w, M::HILL_ORC, east);
+    let hers = corpse_of(&mut w, M::COCKATRICE);
+    w.arena.set_location(hers, ItemLocation::CarriedBy(mon));
+    w.arena.actors[mon].mon.mw = Some(hers);
+    let mut events = Vec::new();
+    let why = Some(MonSelfTouch::NoLongerResistant);
+    w.mselftouch(mon, why, false, &mut events);
+    assert!(said(&events)[0].starts_with("Втративши стійкість"));
+    assert!(!latin(said(&events)[0]), "{events:?}");
+    w.worn.uarmg = None;
+    let corpse = corpse_of(&mut w, M::COCKATRICE);
+    w.arena
+        .set_location(corpse, ItemLocation::CarriedBy(w.player_id));
+    w.worn.uwep = Some(corpse);
+    let mut events = Vec::new();
+    w.selftouch(SelfTouch::Falling, &mut events);
+    assert!(said(&events)[0].starts_with("Падаючи, ви торкаєтеся"));
+    assert!(!latin(said(&events)[0]), "{events:?}");
+}
+
+// C: detect.c:1589 cvt_sdoor_to_door, lock.c:1120 doorlock
+#[test]
+fn a_secret_door_keeps_its_trap_when_it_is_found() {
+    let (mut w, east) = world();
+    let sdoor = |locked, trapped| Tile::SecretDoor { locked, trapped };
+    for (locked, state) in [(false, DoorState::Closed), (true, DoorState::Locked)] {
+        for trapped in [false, true] {
+            w.level.set_tile(east, sdoor(locked, trapped));
+            w.cvt_sdoor_to_door(east);
+            assert_eq!(*w.level.get_tile(east), Tile::Door { state, trapped });
+        }
+    }
+    // D_NODOOR of the Rogue level has no trap
+    w.current_branch = BranchId::RogueLevel;
+    w.level.set_tile(east, sdoor(true, true));
+    w.cvt_sdoor_to_door(east);
+    let (state, trapped) = (DoorState::NoDoor, false);
+    assert_eq!(*w.level.get_tile(east), Tile::Door { state, trapped });
+    w.current_branch = BranchId::DungeonsOfDoom;
+    // striking: the trap goes off, and leaves no door where a plain one breaks
+    let wand = w.mksobj(K::WAN_STRIKING, false, false);
+    for (trapped, state) in [(true, DoorState::NoDoor), (false, DoorState::Broken)] {
+        w.level.set_tile(east, sdoor(true, trapped));
+        assert!(w.doorlock(wand, east, &mut Vec::new()));
+        let trapped = false;
+        assert_eq!(*w.level.get_tile(east), Tile::Door { state, trapped });
+    }
+}
+
+// C: dothrow.c:805 hurtle_step, rm.h IS_TREE
+#[test]
+fn a_hero_who_flies_into_a_tree_bumps_into_a_tree() {
+    let tree = Tile::Tree {
+        looted: false,
+        swarm: false,
+    };
+    let wall = Tile::Wall { horizontal: false };
+    for (tile, arboreal, what) in [
+        (tree, false, "bumping into a tree"),
+        (Tile::Stone, true, "bumping into a tree"),
+        (Tile::Stone, false, "bumping into a wall"),
+        (wall, true, "bumping into a wall"),
+    ] {
+        let (mut w, east) = world();
+        w.level.set_tile(east, tile.clone());
+        w.level.flags.arboreal = arboreal;
+        w.arena.actors[w.player_id].hp = 1;
+        w.hurtle(1, 0, 2, true, &mut Vec::new());
+        let end = w.game_end().expect("a bump of 2 or more");
+        assert!(format!("{end:?}").contains(what), "{tile:?}: {end:?}");
+    }
+}
+
+// C: hack.c:3959 lookaround, rm.h IS_AIR and IS_SOFT
+#[test]
+fn a_run_passes_air_and_clouds_and_nothing_breaks_there() {
+    for (tile, passes) in [
+        (Tile::Air, true),
+        (Tile::Cloud, true),
+        (
+            Tile::Grave {
+                disturbed: false,
+                empty: false,
+            },
+            false,
+        ),
+    ] {
+        let (mut w, east) = world();
+        for (dx, dy) in [(0, 0), (1, 0), (2, 0), (0, 2), (1, 2), (2, 2), (0, 1)] {
+            let c = nethacked_types::Coord::new_unchecked(east.x - 2 + dx, east.y - 1 + dy);
+            w.level.set_tile(c, Tile::Room);
+        }
+        let ahead = nethacked_types::Coord::new_unchecked(east.x, east.y - 1);
+        w.level.set_tile(ahead, tile.clone());
+        w.move_ctx.run = 2;
+        let mut way = crate::run::UDir::of(nethacked_types::Direction::East);
+        w.lookaround(&mut way, &mut Vec::new());
+        assert_eq!(w.move_ctx.run == 2, passes, "{tile:?}");
+        assert_eq!(crate::throw::flight::is_soft(&tile), passes, "{tile:?}");
     }
 }
 

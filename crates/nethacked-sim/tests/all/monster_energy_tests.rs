@@ -539,6 +539,7 @@ fn public_cache_departure_save_and_arrival_preserve_remaining_credit() {
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 2),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items: vec![],

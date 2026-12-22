@@ -108,18 +108,15 @@ impl SimulationWorld {
                 monsters.push((mid, actor));
             }
         }
-        let mut items = Vec::with_capacity(item_ids.len());
         self.cache_object_timers(from_key.0, from_key.1, &item_ids);
-        for iid in &item_ids {
-            if let Some(item) = self.arena.destroy_item(*iid) {
-                items.push((*iid, item));
-            }
-        }
+        let gone = |iid: ItemId| Some((iid, self.arena.destroy_item(iid)?));
+        let items = item_ids.into_iter().filter_map(gone).collect();
 
         let stored_current = StoredLevel {
             level: self.level.clone(),
             monsters,
             items,
+            tmstamp: self.scheduler.turn,
         };
 
         self.store_worms(from_key); // C savelev's save_worm

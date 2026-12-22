@@ -254,6 +254,7 @@ fn active_cached_and_legacy_saves_keep_identity_omission_and_native_continuation
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 8),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items: vec![(id, custom)],

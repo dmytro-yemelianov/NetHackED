@@ -63,7 +63,10 @@ impl SimulationWorld {
             SleepingGas if is_you && self.sleep_resistance() => TrapImmune::Hidden,
             SleepingGas => clearly(!is_you && self.resists_elem(mon, Prop::SleepRes)),
             // consider unintended teleporting to be an adverse effect
-            LevelTeleport | Teleport => clearly(self.in_endgame() || self.mon_has_amulet(mon)),
+            // C reads minvent, which youmonst has not: hers does not count
+            LevelTeleport | Teleport => {
+                clearly(self.in_endgame() || (!is_you && self.mon_has_amulet(mon)))
+            }
             Polymorph if is_you && self.antimagic() => TrapImmune::Hidden,
             Polymorph => clearly(!is_you && self.resists_magm(mon)),
             // no effect on monsters, only affects players; a portal never

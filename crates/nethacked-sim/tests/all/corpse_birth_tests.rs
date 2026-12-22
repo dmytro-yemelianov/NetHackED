@@ -184,6 +184,7 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
         sim.stored_levels.push((
             (BranchId::DungeonsOfDoom, 11),
             StoredLevel {
+                tmstamp: 0,
                 level: sim.level.clone(),
                 monsters: vec![],
                 items: vec![],

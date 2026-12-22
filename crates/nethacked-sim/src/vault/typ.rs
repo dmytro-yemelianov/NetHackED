@@ -81,6 +81,7 @@ pub(crate) fn tile_of(typ: i8, flags: u8) -> Tile {
         t if is_wall(t) => Tile::Wall { horizontal: false },
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,
+            trapped: flags & 0x10 != 0,
         },
         CORR => Tile::Corr,
         DOOR => Tile::Door {
