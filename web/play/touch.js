@@ -1,84 +1,95 @@
-// Touch controls for a menu window, for a phone with no keyboard: a tap picks
-// the row it lands on, buttons turn the page, tick a page, end or cancel, and
-// a number pad types the count before a row. Every control sends the key that
-// the window already knows; no rule is kept here.
+// Touch controls, for a phone with no keyboard: the commands in play, the
+// answers of a question (a menu's pages and counts, yes and no, a line, a
+// direction, an item's letter) and a tap on the map. Every control sends what
+// the page already takes (bar.js says which); no rule is kept here.
 import { state } from './state.js';
-import { menuTapKey } from './prompt.js';
+import { menuTapKey, setLine, tapMap } from './prompt.js';
 import { canvas, term, pixel } from './env.js';
-import { ROWS, STR } from './strings.js';
-
-const BUTTONS = [
-  ['^', '⇤'],
-  ['<', '‹'],
-  ['>', '›'],
-  ['|', '⇥'],
-  [',', STR.page],
-  ['Enter', 'OK'],
-  ['Escape', 'Esc'],
-];
-// (Esc while a count is typed only drops the count, as in C)
-const PAD = [...'1234567890'];
+import { COLS, ROWS, STR } from './strings.js';
+import { barFor } from './bar.js';
 
 const press = (key) => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+const send = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
 
-function button(key, label) {
+function button(spec) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.textContent = label ?? key;
-  b.dataset.key = key;
+  b.textContent = spec.label;
+  b.dataset[spec.cmd ? 'cmd' : 'key'] = spec.cmd ?? spec.key;
   // a button must not take the focus: the page reads the keyboard itself
   b.addEventListener('pointerdown', (e) => e.preventDefault());
-  b.addEventListener('click', () => press(key));
+  b.addEventListener('click', () => (spec.cmd ? send('nh-command', spec.cmd) : press(spec.key)));
   return b;
 }
 
-const bar = document.createElement('div');
-bar.id = 'touch';
-bar.hidden = true;
+// The line of a text question: what is typed here is the question's line.
+const line = document.createElement('input');
+line.id = 'touch-line';
+line.type = 'text';
+line.autocomplete = 'off';
+line.setAttribute('autocapitalize', 'off');
+line.addEventListener('input', () => { setLine(line.value); send('nh-redraw'); });
+line.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== 'Escape') return;
+  e.preventDefault();
+  line.blur();
+  press(e.key);
+});
+
+const root = document.createElement('div');
+root.id = 'touch';
+root.hidden = true;
 const keys = document.createElement('div');
 keys.className = 'touch-keys';
-BUTTONS.forEach(([k, l]) => keys.append(button(k, l)));
 const pad = document.createElement('div');
 pad.className = 'touch-pad';
-PAD.forEach((k) => pad.append(button(k)));
-bar.append(keys, pad);
-document.body.append(bar);
+root.append(keys, pad);
+document.body.append(root);
 
-// The window line under a tap: the screen is 24 lines over the shown element.
-function lineAt(e) {
-  const el = pixel ? canvas : term;
-  const r = el.getBoundingClientRect();
-  const y = (e.clientY - r.top) / r.height;
+// The screen cell under a tap: 80 by 24 over the shown element.
+function cellAt(e) {
+  const r = (pixel ? canvas : term).getBoundingClientRect();
   const x = (e.clientX - r.left) / r.width;
-  return y < 0 || y >= 1 || x < 0 || x >= 1 ? null : Math.floor(y * ROWS);
+  const y = (e.clientY - r.top) / r.height;
+  return x < 0 || x >= 1 || y < 0 || y >= 1 ? null : { col: Math.floor(x * COLS), row: Math.floor(y * ROWS) };
 }
 
+// A tap on a menu row picks it; on the map it names a square (C's mouse click).
 function tap(e) {
+  const at = e.button > 0 ? null : cellAt(e);
+  if (!at || state.messages.length) return;
   const p = state.mode === 'prompt' && state.pending;
-  if (!p || p.kind !== 'Menu' || p.search !== null) return;
-  const line = lineAt(e);
-  const key = line === null ? null : menuTapKey(line - 1); // line 0 is the message
-  if (key === null) return;
-  e.preventDefault();
-  press(key);
+  if (p && p.kind === 'Menu') {
+    const key = p.search === null ? menuTapKey(at.row - 1) : null; // line 0 is the message
+    if (key === null) return;
+    e.preventDefault();
+    press(key);
+  } else if (at.row >= 1 && at.row <= 21 && tapMap(at.col, at.row - 1)) {
+    e.preventDefault();
+    send('nh-redraw');
+  }
 }
 canvas.addEventListener('pointerup', tap);
 term.addEventListener('pointerup', tap);
 
-// Shown while a menu is asked; the page-turning buttons only when it has pages.
-// The "select page" button only where the menu takes any number of rows.
+// The buttons are made again only when they change: one must live from the
+// finger's touch to its click.
+let drawn = '';
+
 export function touchSync() {
-  const p = state.mode === 'prompt' && state.pending;
-  const menu = p && p.kind === 'Menu' && p.view;
-  bar.hidden = !menu;
-  document.body.classList.toggle('touch', Boolean(menu)); // the screen makes room for the bar
-  if (!menu) return;
-  const paged = Boolean(p.view.label);
-  const any = p.prompt.kind.Menu.mode === 'Any';
-  const none = p.prompt.kind.Menu.mode === 'None';
-  for (const b of keys.children) {
-    const k = b.dataset.key;
-    b.hidden = (['^', '<', '>', '|'].includes(k) && !paged) || (k === ',' && !any) || (k === 'Enter' && none);
+  const spec = state.session ? barFor(state, STR.bar) : null;
+  root.hidden = !spec;
+  document.body.classList.toggle('touch', Boolean(spec)); // the screen makes room for the bar
+  document.body.classList.toggle('touch-menu', spec?.kind === 'menu');
+  if (!spec) return;
+  const next = JSON.stringify(spec);
+  if (next !== drawn) {
+    drawn = next;
+    const text = spec.kind === 'text';
+    keys.replaceChildren(...(text ? [line] : []), ...spec.keys.map(button));
+    pad.replaceChildren(...spec.pad.map(button));
+    pad.hidden = !spec.pad.length;
   }
-  pad.hidden = none;
+  const typed = state.pending?.text ?? '';
+  if (spec.kind === 'text' && line.value !== typed) line.value = typed;
 }

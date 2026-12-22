@@ -82,7 +82,7 @@
     #touch[hidden], #touch [hidden] { display: none; }
     body.touch { display: flex; flex-direction: column; justify-content: center; align-items: center; }
     body.touch { --bar-h: calc(6.7rem + env(safe-area-inset-bottom)); }
-    body.touch .project-links { display: none; }
+    body.touch-menu .project-links { display: none; }
     .touch-keys, .touch-pad { display: flex; gap: 0.3rem; }
     #touch button {
       flex: 1; min-height: 2.75rem; min-width: 0; padding: 0;
@@ -90,6 +90,11 @@
       color: #c0c0c0; background: #151a22; border: 1px solid #596273; border-radius: 4px;
     }
     #touch button:active { color: #fff; border-color: #fff; }
+    #touch-line {
+      flex: 4; min-width: 0; min-height: 2.75rem; padding: 0 0.5rem;
+      font: 16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* 16px: no zoom on focus */
+      color: #fff; background: #000; border: 1px solid #596273; border-radius: 4px;
+    }
     /* wide screens (a phone on its side): the bar stands to the right of the screen */
     @media (min-aspect-ratio: 3 / 2) {
       body.touch { flex-direction: row; --bar-h: 0px; --bar-w: 13rem; }
@@ -101,7 +106,7 @@
     @media (hover: hover) and (pointer: fine) and (min-width: 701px) {
       #touch { display: none; }
       body.touch { display: grid; --bar-w: 0px; --bar-h: 0px; }
-      body.touch .project-links { display: flex; }
+      body.touch-menu .project-links { display: flex; }
     }
     /* The first-person view (fp.js) takes the whole window; --u is one unit of its HUD. */
     #fp { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000; --u: 2px; }

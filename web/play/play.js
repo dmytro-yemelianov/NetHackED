@@ -5,7 +5,7 @@
 import { wasm, BASE, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
 import { COLS, STR, ROLES, PETS } from './strings.js';
-import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, askPending, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
+import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, askPending, promptKey, runNamed, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
@@ -81,6 +81,7 @@ function keyOf(e) {
   }
   if (e.ctrlKey) {
     const c = latinKey(e);
+    if (c === '_') return '\x1f'; // C('_'): retravel
     return /^[a-z]$/i.test(c) ? String.fromCharCode(c.toUpperCase().charCodeAt(0) & 0x1f) : null;
   }
   return arrowKey(typing() ? e.key : latinKey(e));
@@ -165,7 +166,8 @@ function endGame() {
 }
 
 function onKey(e) {
-  if (e.target.closest?.('.project-links a')) return;
+  // the touch bar's line types for itself
+  if (e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
   if (onDisplayKey(e.key)) {
     e.preventDefault();
     return;
@@ -196,6 +198,15 @@ function onKey(e) {
 }
 
 window.addEventListener('keydown', onKey);
+window.addEventListener('nh-command', (e) => {
+  if (state.mode !== 'play' && state.mode !== 'prev') return;
+  state.mode = 'play';
+  state.prev = null;
+  state.message = '';
+  runNamed(e.detail);
+  draw();
+});
+window.addEventListener('nh-redraw', draw);
 
 if (pixel) {
   const t0 = performance.now();
