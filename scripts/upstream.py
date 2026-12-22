@@ -135,6 +135,11 @@ def bodies(blob):
             for name, npos, _op, cl in c_logic.find_bodies(c_logic.strip_c(text))}
 
 
+def use_cache(path):
+    """A worker of Linux's fork server keeps the environment of the server's start: name the cache to it."""
+    os.environ["NETHACKED_UPSTREAM"] = path
+
+
 def scan_commit(sha):
     """-> (sha, [[file, function]], [files of SCOPES])"""
     funcs, files = [], []
@@ -165,7 +170,7 @@ def commits(since, branch):
         known = {"version": SCAN_VERSION}
     todo = [c["sha"] for c in out if c["sha"] not in known]
     if todo:
-        with multiprocessing.Pool(min(8, os.cpu_count() or 1)) as pool:
+        with multiprocessing.Pool(min(8, os.cpu_count() or 1), use_cache, (str(nhv.cache()),)) as pool:
             for sha, funcs, files in pool.imap_unordered(scan_commit, todo, chunksize=4):
                 known[sha] = [funcs, files]
         tmp = store.with_suffix(f".{os.getpid()}")
