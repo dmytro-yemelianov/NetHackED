@@ -53,18 +53,6 @@ impl SimulationWorld {
         self.entered_stub("sellobj_state");
     }
 
-    /// C `shk.c` `shk_names_obj` (card P2): a stub until its card replaces it.
-    // C: shk.c shk_names_obj
-    pub fn shk_names_obj(
-        &mut self,
-        _shkp: ActorId,
-        _obj: ItemId,
-        _fmt: &str,
-        _events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("shk_names_obj");
-    }
-
     /// C `shk.c` `shkcatch` (card P2): a stub until its card replaces it.
     // C: shk.c shkcatch
     pub fn shkcatch(

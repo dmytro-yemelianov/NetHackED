@@ -32,6 +32,7 @@ impl ClimbQuestion {
             text: self.prompt.clone(),
             kind: QuestionKind::YesNo,
             rows: Vec::new(),
+            heads: Vec::new(),
         }
     }
 }

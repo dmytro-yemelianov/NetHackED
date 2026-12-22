@@ -32,6 +32,10 @@ pub struct HeroRooms {
     /// saw her pick up a pick. A static: not saved.
     #[serde(skip)]
     pub pickmovetime: u64,
+    /// `credit_snap`, `credit_report`'s static (shk.c:632): the credit, the debit and the loan
+    /// before (`[0]`) and now (`[1]`). A static: not saved.
+    #[serde(skip)]
+    pub credit_snap: [[i64; 3]; 2],
     /// `u.uinvault`: the moves spent in a vault.
     pub uinvault: i32,
     /// `u.tx`, `u.ty`: the destination of travel.

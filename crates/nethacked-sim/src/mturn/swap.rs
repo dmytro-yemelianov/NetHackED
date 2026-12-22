@@ -46,7 +46,7 @@ impl SimulationWorld {
                 && self.canspotmon(&self.arena.actors[mon])
                 && self.arena.actors[mon].mon.isshk
             {
-                events.extend(self.dopay()); // ECMD_TIME | dopay()
+                self.dopay_core(&mut events); // the move takes the time, whatever it returns
                 return (events, true);
             }
             self.end_running(true); // uhitm.c:501

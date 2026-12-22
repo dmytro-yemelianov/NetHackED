@@ -29,6 +29,7 @@ mod travel; // how monsters travel
 mod turn; // a monster's turn
 mod wizard; // the Wizard of Yendor and those who curse the hero
 
+pub use bill::pay::{Deal, NoGold, NotSold, PayLine};
 pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
 pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use chat::{LevelSound, MonDoes, MonSays, VaultSound};

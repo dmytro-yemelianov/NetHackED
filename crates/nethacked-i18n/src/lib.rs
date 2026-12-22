@@ -44,6 +44,7 @@ pub use monster_lines::{
 pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd};
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
+pub use monster_lines::{Deal, NoGold, NotSold, PayLine};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
@@ -1201,35 +1202,6 @@ impl Messages {
         match locale {
             Locale::En => "There is no trap here to disarm.",
             Locale::Uk => "Тут немає пастки для знешкодження.",
-        }
-    }
-
-    pub fn no_unpaid_items(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You have no unpaid items to pay for.",
-            Locale::Uk => "У вас немає неоплачених речей для розрахунку.",
-        }
-    }
-
-    /// `zm`, the caller's C `currency(due)`.
-    pub fn not_enough_gold(due: u32, gold: u32, zm: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => {
-                format!("You don't have enough gold! You owe {due} {zm} but only have {gold}.")
-            }
-            Locale::Uk => {
-                format!("У вас недостатньо золота! Ви винні {due} {zm}, а маєте лише {gold}.")
-            }
-        }
-    }
-
-    /// `zm`, the caller's C `currency(paid)`.
-    pub fn pay_shopkeeper(paid: u32, zm: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => {
-                format!("You pay the shopkeeper {paid} {zm}. 'Thank you for your business!'")
-            }
-            Locale::Uk => format!("Ви платите крамарю {paid} {zm}. 'Дякую за покупку!'"),
         }
     }
 

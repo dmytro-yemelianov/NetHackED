@@ -29,6 +29,7 @@ impl LiftQuestion {
             text: self.prompt.clone(),
             kind: QuestionKind::YesNoQuit,
             rows: Vec::new(),
+            heads: Vec::new(),
         }
     }
 }

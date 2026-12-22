@@ -500,7 +500,12 @@ paybill = { rust = "self.paybill({0}, {1} != 0, events)", seen = "crates/nethack
 sellobj = { rust = "self.sellobj({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/shk/sell.rs sellobj" }
 sellobj_state = { rust = "self.sellobj_state({0})", seen = "crates/nethacked-sim/src/shk/sell.rs sellobj_state" }
 shkcatch = { rust = "self.shkcatch({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/shk/sell.rs shkcatch" }
-money2u = { rust = "self.money2u({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/pay.rs money2u" }
+money2u = { rust = "self.money2u({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/pay/money.rs money2u" }
+money2mon = { rust = "self.money2mon({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/pay/money.rs money2mon" }
+pay = { rust = "self.pay({0}, {1}, events)", seen = "crates/nethacked-sim/src/shk/pay/money.rs pay" }
+shopper_financial_report = { rust = "self.shopper_financial_report(events)", seen = "crates/nethacked-sim/src/shk/pay/report.rs shopper_financial_report" }
+credit_report = { rust = "self.credit_report({0}, {1} != 0, {2} != 0, events)", seen = "crates/nethacked-sim/src/shk/pay/report.rs credit_report" }
+paydoname = { rust = "self.paydoname({0})", seen = "crates/nethacked-sim/src/shk/pay/itemized.rs paydoname" }
 dopay = { rust = "self.dopay()", seen = "crates/nethacked-sim/src/shk/pay.rs dopay" }
 add_damage = { rust = "self.add_damage(Coord::new_unchecked({0} as usize, {1} as usize), {2})", seen = "crates/nethacked-sim/src/shk/damage.rs add_damage" }
 discard_damage_owned_by = { rust = "self.discard_damage_owned_by({0})", seen = "crates/nethacked-sim/src/shk/damage.rs discard_damage_owned_by" }
@@ -533,7 +538,7 @@ uleftvault = { rust = "self.uleftvault({0}, events)", seen = "crates/nethacked-s
 somexy = { rust = "self.somexy({0})", seen = "crates/nethacked-sim/src/mklev/somexy.rs somexy" }
 check_special_room = { rust = "self.check_special_room({0} != 0, self.hero_coord(), self.hero_coord())", seen = "crates/nethacked-sim/src/shk/special.rs check_special_room" }
 append_price_quote = { rust = "self.append_price_quote({0}, {1})", seen = "crates/nethacked-sim/src/shk/cost.rs append_price_quote" }
-shk_names_obj = { rust = "self.shk_names_obj({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/shk/sell.rs shk_names_obj" }
+shk_names_obj = { rust = "self.shk_names_obj({0}, {1}, {2}, {3}, events)", seen = "crates/nethacked-sim/src/shk/pay/buy.rs shk_names_obj" }
 impact_drop = { rust = "self.impact_drop({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3} as i16, events)", seen = "crates/nethacked-sim/src/shk/damage.rs impact_drop" }
 domove = { rust = "self.domove(Direction::None)", seen = "crates/nethacked-sim/src/run/domove.rs domove" }
 ESHK = { rust = "self.arena.actors[{0}].mon.eshk.as_mut().unwrap()", type = "struct eshk *", args = ["struct monst *"], seen = "crates/nethacked-arena/src/mon_state.rs eshk" }

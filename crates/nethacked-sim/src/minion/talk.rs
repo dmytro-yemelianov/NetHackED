@@ -226,26 +226,6 @@ impl SimulationWorld {
         offer
     }
 
-    /// C `money2mon(mon, amount)`: `amount` of the hero's gold goes to
-    /// `mon`. What it paid.
-    // C: shk.c money2mon
-    pub(crate) fn money2mon(
-        &mut self,
-        mon: ActorId,
-        amount: i64,
-        events: &mut Vec<GameEvent>,
-    ) -> i64 {
-        // C: impossible() for no payment, or more than she has
-        if amount <= 0 || self.money_cnt() < amount {
-            return 0;
-        }
-        // not modelled: `remove_worn_item` of quivered gold, as the purse is
-        // no object that a slot can hold (M7)
-        let ygold = self.purse_coins(amount as u32);
-        self.add_to_minv(mon, ygold, events);
-        amount
-    }
-
     /// C `reset_faint()`: a fainted hero comes round now.
     // C's test is afternmv == unfaint, which u.uhs == FAINTED sets
     // C: eat.c reset_faint

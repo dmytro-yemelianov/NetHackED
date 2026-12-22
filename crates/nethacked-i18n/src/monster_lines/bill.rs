@@ -8,6 +8,7 @@ use nethacked_types::Locale;
 use crate::Messages;
 
 mod credit;
+pub(super) mod pay;
 
 /// How `append_honorific` addresses the hero (shk.c:3615-3623).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
