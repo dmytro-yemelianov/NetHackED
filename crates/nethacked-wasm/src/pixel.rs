@@ -150,6 +150,14 @@ impl PixelGrid {
         (x, y)
     }
 
+    /// Where the game's squares lie in the frame: the first one's `x`, `y`, a
+    /// square's width and height, the frame's width and height.
+    pub fn cells(&self) -> [u16; 6] {
+        let (x, y) = self.origin();
+        let lh = self.mode().line_height();
+        [x, y, CELL_W, lh, self.fb.width, self.fb.height]
+    }
+
     /// Draw `text` (up to 24 lines of up to 80 chars) with one color role per
     /// cell (`roles[row * 80 + col]`; missing roles default to plain text).
     pub fn draw(&mut self, text: &str, roles: &[u8]) {
@@ -208,6 +216,9 @@ mod tests {
             let (ox, oy) = g.origin();
             assert!(ox + GRID_COLS * CELL_W <= g.fb.width);
             assert!(oy + GRID_ROWS * g.mode().line_height() <= g.fb.height);
+            let [x, y, w, h, fw, fh] = g.cells();
+            assert_eq!((x, y, fw, fh), (ox, oy, g.fb.width, g.fb.height));
+            assert!(x + GRID_COLS * w <= fw && y + GRID_ROWS * h <= fh);
             g.cycle_system();
         }
         assert_eq!(g.mode(), ResolutionMode::Vga, "cycle wraps");
@@ -317,11 +328,23 @@ mod screen {
             self.dirty = true;
         }
 
+        /// The squares' place in the frame (see [`PixelGrid::cells`]).
+        pub fn cells(&self) -> Vec<u16> {
+            self.grid.cells().to_vec()
+        }
+
+        /// The next `frame` draws, changed or not.
+        pub fn redraw(&mut self) {
+            self.dirty = true;
+        }
+
         /// Render one frame; call from `requestAnimationFrame` with seconds since start.
-        pub fn frame(&mut self, time_s: f32) {
+        /// True if it drew: only then, until the browser shows it, the canvas can be copied.
+        pub fn frame(&mut self, time_s: f32) -> bool {
             let fx = effect_presets()[self.effects].1;
             let animated = fx.jitter > 0.001 || fx.noise > 0.001 || fx.antenna_hum > 0.001;
-            if self.dirty || animated {
+            let draws = self.dirty || animated;
+            if draws {
                 self.renderer.render_frame_with_effects(
                     &self.grid.fb,
                     &fx,
@@ -332,6 +355,7 @@ mod screen {
                 );
                 self.dirty = false;
             }
+            draws
         }
 
         /// F2: next display system. Returns its label.

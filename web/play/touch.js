@@ -6,6 +6,7 @@ import { state } from './state.js';
 import { menuTapKey, setLine, tapMap } from './prompt.js';
 import { canvas, term, pixel } from './env.js';
 import { COLS, ROWS, STR } from './strings.js';
+import { cellBox } from './cells.js';
 import { barFor } from './bar.js';
 
 const press = (key) => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
@@ -49,9 +50,10 @@ document.body.append(root);
 // The screen cell under a tap: 80 by 24 over the shown element.
 function cellAt(e) {
   const r = (pixel ? canvas : term).getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width;
-  const y = (e.clientY - r.top) / r.height;
-  return x < 0 || x >= 1 || y < 0 || y >= 1 ? null : { col: Math.floor(x * COLS), row: Math.floor(y * ROWS) };
+  const c = cellBox(r);
+  const col = Math.floor((e.clientX - r.left - c.x) / c.w);
+  const row = Math.floor((e.clientY - r.top - c.y) / c.h);
+  return col < 0 || col >= COLS || row < 0 || row >= ROWS ? null : { col, row };
 }
 
 // A tap on a menu row picks it; on the map it names a square (C's mouse click).
