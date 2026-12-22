@@ -867,7 +867,7 @@ fn test_floor_engraving_and_smudge() {
 
 #[test]
 fn test_elbereth_repels_monsters() {
-    let mut sim = SimulationWorld::new_with_seed(111);
+    let mut sim = SimulationWorld::new_with_seed(112);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     sim.step_player_action(ActionAst::Engrave {

@@ -28,7 +28,7 @@ impl SimulationWorld {
     }
 
     /// C `level.buriedobjlist`, the newest first, with their squares.
-    pub(super) fn buriedobjlist(&self) -> Vec<(ItemId, Coord)> {
+    pub(crate) fn buriedobjlist(&self) -> Vec<(ItemId, Coord)> {
         let place = |o: &ItemLocation| match o {
             ItemLocation::Buried(c) => Some(*c),
             _ => None,

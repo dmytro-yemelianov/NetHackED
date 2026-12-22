@@ -268,8 +268,7 @@ impl SimulationWorld {
             let line = if i == 2 {
                 Messages::float_slightly_lower(self.locale).to_string()
             } else {
-                // not modelled: Is_waterlevel (M6)
-                let danger = pool_or_lava.then(|| self.surface(here));
+                let danger = (pool_or_lava && !self.is_waterlevel()).then(|| self.surface(here));
                 Messages::wobble_unsteadily(danger, self.locale)
             };
             say(events, &line);

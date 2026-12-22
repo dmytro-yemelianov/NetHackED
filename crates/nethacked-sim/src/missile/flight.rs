@@ -357,13 +357,17 @@ impl SimulationWorld {
         tethered: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        // not modelled: "onto the sink", no sinks (M6)
-        let _ = range;
         let shot = &self.attack.m_shot;
         let at_hero = at == self.hero_coord();
         let archer = self.attack.marcher.map(|m| &self.arena.actors[m]);
         let seen = self.cansee(at) || archer.is_some_and(|m| self.canseemon(m));
-        if shot.n > 1 && (self.attack.mesg_given == 0 || !at_hero) && seen {
+        if range > 0 && self.cansee(at) && matches!(self.level.get_tile(at), Tile::Sink { .. }) {
+            let view = self.observed_view(single);
+            let name = objnam::mshot_xname(&view, self.mshot_ordinal(single), self.locale);
+            let (many, hallu) = (self.arena.items[single].quantity != 1, self.hallucination());
+            let line = Messages::missile_onto_sink(&name, many, hallu, self.locale);
+            say(events, &line);
+        } else if shot.n > 1 && (self.attack.mesg_given == 0 || !at_hero) && seen {
             let view = self.observed_view(single);
             let name = objnam::mshot_xname(&view, self.mshot_ordinal(single), self.locale);
             say(events, &Messages::missile_misses_alone(&name, self.locale));

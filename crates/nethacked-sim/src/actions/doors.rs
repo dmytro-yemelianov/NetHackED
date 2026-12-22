@@ -172,7 +172,7 @@ impl SimulationWorld {
     /// statue, or solid terrain. The 'I' goes. Whether she did (and spends
     /// the time).
     // not modelled: a polymorphed hero who explodes, with `wake_nearto`,
-    // `explum` and `rehumanize` (M7), Underwater (M6), the `m` prefix (no card)
+    // `explum` and `rehumanize` (M7), the `m` prefix (no card)
     // C: hack.c domove_fight_empty
     pub(crate) fn domove_fight_empty(
         &mut self,
@@ -188,21 +188,7 @@ impl SimulationWorld {
         }
         let tile = self.level.get_tile(at).clone();
         let solid = !accessible_at(&tile) || is_furniture(&tile);
-        let statue = |id: &ItemId| self.otyp(*id) == Some(K::STATUE);
-        let boulder = match glyph {
-            Shown::Object(id) if statue(&id) => {
-                self.arena.items_at_floor(at).into_iter().find(statue)
-            }
-            Shown::Posed(Posed::Object { otyp, .. })
-                if otyp == u32::from(K::STATUE.obj_index().c_otyp()) =>
-            {
-                self.arena.items_at_floor(at).into_iter().find(statue)
-            }
-            Shown::Monster(_) if self.hallucination() => {
-                self.arena.items_at_floor(at).into_iter().find(statue)
-            }
-            _ => self.floor_boulder_at(at),
-        };
+        let boulder = self.fights_boulder(glyph, at);
         // force fight at boulder/statue or wall/door while wielding pick:
         // start digging to break the boulder or wall
         if let Some(uwep) = self.uwep().filter(|_| forcefight && !self.plight.uinwater) {
@@ -223,6 +209,13 @@ impl SimulationWorld {
         let seen = self.level.memory.contains_key(&at);
         let what = match (&label, solid) {
             (Some(label), _) => Futile::Object(label),
+            // the map under water shows blank there
+            (None, _) if self.plight.uinwater && !tile.is_pool() => {
+                match self.is_waterlevel() && tile == Tile::Air {
+                    true => Futile::AirBubble,
+                    false => Futile::Nothing,
+                }
+            }
             (None, true) if seen || tile.is_obstructed() => {
                 Futile::Terrain(MAP_SYMS[self.terrain_sym(at)].explain)
             }
@@ -232,6 +225,28 @@ impl SimulationWorld {
         say(ev, &Messages::attack_empty(what, self.locale));
         self.nomul();
         true
+    }
+
+    /// The boulder or the shown statue that `domove_fight_empty` attacks;
+    /// none under water.
+    // C: hack.c domove_fight_empty
+    fn fights_boulder(&self, glyph: Shown, at: Coord) -> Option<ItemId> {
+        let statue = |id: &ItemId| self.otyp(*id) == Some(K::STATUE);
+        match glyph {
+            Shown::Object(id) if statue(&id) => {
+                self.arena.items_at_floor(at).into_iter().find(statue)
+            }
+            Shown::Posed(Posed::Object { otyp, .. })
+                if otyp == u32::from(K::STATUE.obj_index().c_otyp()) =>
+            {
+                self.arena.items_at_floor(at).into_iter().find(statue)
+            }
+            Shown::Monster(_) if self.hallucination() => {
+                self.arena.items_at_floor(at).into_iter().find(statue)
+            }
+            _ => self.floor_boulder_at(at),
+        }
+        .filter(|_| !self.plight.uinwater)
     }
 }
 

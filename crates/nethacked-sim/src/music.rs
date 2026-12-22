@@ -81,7 +81,7 @@ impl SimulationWorld {
             say(events, &Messages::ready_for_battle(&view, self.locale));
         } else if !self.deaf() {
             // a Norep of a literal "You hear" (music.c:183): no dream form
-            let line = Messages::you_hear_battle_gear(false, self.locale);
+            let line = Messages::you_hear_battle_gear(self.hearing(), self.locale);
             self.norep(events, &line);
         }
     }

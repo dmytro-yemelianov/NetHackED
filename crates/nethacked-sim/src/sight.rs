@@ -142,7 +142,6 @@ impl SimulationWorld {
             let def = self.ruleset.monster_for_actor(m);
             def.is_some_and(nethacked_data::mondata::perceives)
         };
-        // not modelled: Underwater (M6)
-        (!self.invis() || perceives()) && self.couldsee(m.coord)
+        (!self.invis() || perceives()) && !self.plight.uinwater && self.couldsee(m.coord)
     }
 }

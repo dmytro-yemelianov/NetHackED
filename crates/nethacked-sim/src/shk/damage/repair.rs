@@ -11,6 +11,7 @@ use nethacked_types::{Coord, DoorState, Tile, TrapType};
 use crate::events::GameEvent;
 use crate::memory::trapname;
 use crate::monmove::isok;
+use crate::props::effects::dist2;
 use crate::throw::flight::closed_door;
 use crate::throw::zap_pos;
 use crate::vault::typ::{is_room, is_wall, tile_of, typ_of, DOOR};
@@ -109,13 +110,12 @@ impl SimulationWorld {
         }
     }
 
-    /// The trap at `at` is gone (C `repair_damage`'s `if (ttmp)`), with its engraving.
-    // not modelled: a land mine and a bear trap, which become objects in the shopkeeper's
-    // pack (`mksobj`, `ansimpleoname` in "%s untraps %s."), and a hole: the engine has none of
-    // them (M6)
+    /// The trap at `at` is gone (C `repair_damage`'s `if (ttmp)`), with its engraving. A land
+    /// mine or a bear trap goes into the shopkeeper's pack.
     // C: shk.c repair_damage
     fn repair_trap(
         &mut self,
+        shkp: ActorId,
         at: Coord,
         ttyp: TrapType,
         catchup: bool,
@@ -124,10 +124,29 @@ impl SimulationWorld {
         // C ttmp->tseen
         let trap = self.level.traps.get(&at);
         let tseen = trap.is_none_or(|t| t.tseen);
-        if !catchup && tseen && self.cansee(at) {
-            let pit = matches!(ttyp, TrapType::Pit | TrapType::SpikedPit);
+        let kept = match ttyp {
+            TrapType::Landmine => Some(K::LAND_MINE),
+            TrapType::BearTrap => Some(K::BEARTRAP),
+            _ => None,
+        };
+        let kept = kept.map(|otyp| {
+            let otmp = self.mksobj(otyp, true, false);
+            self.arena.items[otmp].quantity = 1;
+            otmp
+        });
+        let keeper = &self.arena.actors[shkp];
+        let near = self.canseemon(keeper) && dist2(at, keeper.coord) <= 2;
+        if let Some(otmp) = kept.filter(|_| !catchup && near) {
+            let what = self.ansimpleoname(otmp);
+            let line = Messages::shk_untraps(&self.shknam_cap(shkp), &what, self.locale);
+            say(events, &line);
+        } else if !catchup && tseen && self.cansee(at) {
+            let pit = matches!(ttyp, TrapType::Hole | TrapType::Pit | TrapType::SpikedPit);
             let line = Messages::shk_trap_mended(trapname(ttyp), pit, self.locale);
             say(events, &line);
+        }
+        if let Some(otmp) = kept {
+            self.mpickobj(shkp, otmp, events);
         }
         self.deltrap(at, events);
         self.level.remove_engraving(at); // del_engr_at
@@ -150,7 +169,7 @@ impl SimulationWorld {
         let seeit = self.cansee(at);
         let mut disposition = 1;
         if let Some(ttyp) = self.trap_at(at) {
-            self.repair_trap(at, ttyp, catchup, events);
+            self.repair_trap(shkp, at, ttyp, catchup, events);
             if !catchup {
                 disposition = 3;
             }

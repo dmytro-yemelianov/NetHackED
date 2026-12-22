@@ -26,8 +26,7 @@ impl SimulationWorld {
         s: &Seduction,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
-        // not modelled: u.utotype, a trap that sent the hero away (M6)
-        if !self.m_next2u(mon) {
+        if self.carry.goto.utotype != 0 || !self.m_next2u(mon) {
             return 1;
         }
         let dressed = [Undress::Suit, Undress::Cloak]

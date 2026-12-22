@@ -171,14 +171,10 @@ impl SimulationWorld {
                 return events;
             }
         }
-        if self.worm_in_your_way(from, to, &mut events) {
-            self.nomul(); // C test_move fails: no time passes
-            return events;
-        }
         let safe =
             |w: &Self, m: &nethacked_arena::ActorId| w.is_safemon(*m) && !w.walks_under(*m, true);
         if let Some(pet) = self.m_at(to).filter(|m| safe(self, m)) {
-            // test_move refuses a diagonal through a doorway, silently and in no time
+            // test_move refuses the diagonal, in no time
             if !self.hero_door_blocked(from, to, &mut events)
                 && self.step_is_free(to, move_cost, &mut events)
             {
@@ -237,7 +233,8 @@ impl SimulationWorld {
     /// `test_move`'s doorways for the hero's step `from` -> `to`: a diagonal
     /// step into (hack.c:1141) or out of (hack.c:1209) a doorway is refused
     /// when its door is intact, or when the shopkeeper blocks the doorless
-    /// one (`block_door` into his shop, `block_entry` out of it).
+    /// one (`block_door` into his shop, `block_entry` out of it). Between the
+    /// two, the squeeze between rocks or a worm's segments ([`Self::squeeze_blocked`]).
     // not modelled: Passes_walls, the Rogue level's doors (M7)
     // C: hack.c test_move
     pub(crate) fn hero_door_blocked(
@@ -252,16 +249,45 @@ impl SimulationWorld {
         let door = |t: &Tile| matches!(t, Tile::Door { .. });
         let into = self.level.get_tile(to).clone();
         if door(&into) && (into.has_intact_door() || self.block_door(to, events)) {
+            if self.blind() {
+                self.feel_location(to, events);
+            }
+            if self.plight.uinwater {
+                say(events, Messages::no_diagonal_into_doorway(self.locale));
+            }
+            return true;
+        }
+        if self.squeeze_blocked(from, to, events) {
             return true;
         }
         let out = self.level.get_tile(from).clone();
         door(&out) && (out.has_intact_door() || self.block_entry(to, events))
     }
 
+    /// C `test_move`'s diagonal step between two squares of rock, at `<ux, y>`
+    /// and `<x, uy>`, where she may not fit (hack.c:1154), else between two
+    /// consecutive segments of a long worm.
+    // C: hack.c test_move
+    fn squeeze_blocked(&self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) -> bool {
+        let sides = [
+            Coord::new_unchecked(from.x, to.y),
+            Coord::new_unchecked(to.x, from.y),
+        ];
+        let Some(you) = self.youmonst_data() else {
+            return false;
+        };
+        if !sides.iter().all(|&c| self.bad_rock(you, c)) {
+            return self.worm_in_your_way(from, to, events);
+        }
+        let Some(why) = self.hero_cant_squeeze_thru(you, self.passes_walls()) else {
+            return false;
+        };
+        say(events, Messages::cannot_squeeze(why, self.locale));
+        true
+    }
+
     /// C `test_move`'s diagonal step between two consecutive segments of a
     /// long worm, at `<ux, y>` and `<x, uy>`: "%s is in your way."
-    // not modelled: the squeeze between two squares of rock before it, which
-    // the hero's step does not test (M6)
     // C: hack.c test_move
     fn worm_in_your_way(&self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) -> bool {
         let (ux, uy, x, y) = (from.x as i32, from.y as i32, to.x as i32, to.y as i32);
@@ -350,14 +376,15 @@ impl SimulationWorld {
 
     /// C `carrying_too_much()`'s test: `Some(overloaded)` when the load
     /// stops the step (an overload, or a strain with the hit points low).
-    // not modelled: Is_airlevel, where any load moves (M6)
+    // C: hack.c carrying_too_much
     pub(crate) fn too_much_to_move(&self) -> Option<bool> {
         use nethacked_core::inventory::EncumbranceTier as E;
         let wtcap = self.hero_encumbrance();
         let p = self.arena.actors.get(self.player_id)?;
         // not modelled: a polymorphed hero's `u.mh < 5 && u.mh != u.mhmax` (M7)
         let weak = p.hp < 10 && p.hp != p.max_hp;
-        (wtcap >= E::Overloaded || (wtcap > E::Stressed && weak)).then_some(wtcap >= E::Overloaded)
+        let heavy = wtcap >= E::Overloaded || (wtcap > E::Stressed && weak);
+        (heavy && !self.is_airlevel()).then_some(wtcap >= E::Overloaded)
     }
 
     /// C `carrying_too_much()`: the hero who carries too much does not
@@ -383,8 +410,7 @@ impl SimulationWorld {
     /// || uy != u.uy)`); confused, stunned or fumbling, straight at it, she
     /// bumps into it (and spends the move) if impaired, else is told so.
     // not modelled: the option `autoopen`, on (M8); the forms that pass,
-    // ooze or tunnel through (M7); a steed (M7); `feel_location` of a
-    // blind hero (M6)
+    // ooze or tunnel through (M7); a steed (M7)
     // C: hack.c test_move
     fn closed_door_in_the_way(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
         let t = &self.hero.afflictions.transient;
@@ -392,6 +418,14 @@ impl SimulationWorld {
         let fumble = self.uprop(Prop::Fumbling);
         let fumbling = fumble.intrinsic != 0 || fumble.extrinsic != 0;
         let mut events = Vec::new();
+        if self.blind() {
+            self.feel_location(to, &mut events);
+        }
+        if self.plight.uinwater {
+            say(&mut events, Messages::there_is_an_obstacle(self.locale));
+            self.nomul();
+            return events;
+        }
         if self.move_ctx.run == 0 && !confused && !stunned && !fumbling {
             _ = self.doopen_indir(to, &mut events);
             // the answer about her key takes no time either

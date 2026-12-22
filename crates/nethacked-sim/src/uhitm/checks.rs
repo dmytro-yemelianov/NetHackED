@@ -200,7 +200,6 @@ impl SimulationWorld {
     }
 
     /// "Wait!  There's a snake hiding under a dagger!", and its kin.
-    // not modelled: Underwater (M6)
     // C: uhitm.c attack_checks
     fn hider_line(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
         let view = self.monster_view(mtmp);
@@ -211,7 +210,7 @@ impl SimulationWorld {
         let at = m.coord;
         let line = if !self.blind() && self.hallucination() {
             Messages::hallu_hider_appears(tame(m), name.as_deref(), self.locale)
-        } else if self.blind() || self.is_pool(at) {
+        } else if self.blind() || (self.is_pool(at) && !self.plight.uinwater) {
             Messages::wait_hidden_monster(self.locale).into()
         } else if let Some(&obj) = self.arena.items_at_floor(at).first() {
             Messages::wait_hiding_under(name.as_deref(), &self.doname_drawn(obj), self.locale)

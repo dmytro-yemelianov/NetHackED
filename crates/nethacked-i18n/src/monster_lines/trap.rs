@@ -37,6 +37,17 @@ pub enum MonSelfTouch {
     NoLongerResistant,
 }
 
+/// Why the hero does not fit between two rocks (C `cant_squeeze_thru`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Squeeze {
+    /// 1: she is too big.
+    Body,
+    /// 2: she lugs too much.
+    Load,
+    /// 3: Sokoban does not let her.
+    Sokoban,
+}
+
 impl Messages {
     /// The note `tnote` of a squeaky board where English does not name it:
     /// C's own name (`trapnote`) is the engine's.
@@ -125,6 +136,18 @@ impl Messages {
         match locale {
             Locale::En => "There is an obstacle there.",
             Locale::Uk => "Там перешкода.",
+        }
+    }
+
+    /// C `test_move` (hack.c:1158-1169): the squeeze between two rocks.
+    pub fn cannot_squeeze(why: Squeeze, locale: Locale) -> &'static str {
+        match (locale, why) {
+            (Locale::En, Squeeze::Sokoban) => "You cannot pass that way.",
+            (Locale::En, Squeeze::Load) => "You are carrying too much to get through.",
+            (Locale::En, Squeeze::Body) => "Your body is too large to fit through.",
+            (Locale::Uk, Squeeze::Sokoban) => "Тут не пройти.",
+            (Locale::Uk, Squeeze::Load) => "Ви несете забагато, щоб протиснутися.",
+            (Locale::Uk, Squeeze::Body) => "Ваше тіло завелике, щоб протиснутися.",
         }
     }
 

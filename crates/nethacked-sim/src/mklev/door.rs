@@ -96,7 +96,6 @@ impl SimulationWorld {
                 trapped: false,
             };
         }
-        // not modelled: what a trapped door does when it is opened (M6)
         Tile::Door { state, trapped }
     }
 

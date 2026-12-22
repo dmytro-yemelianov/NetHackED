@@ -36,6 +36,7 @@ struct Walk<'a> {
     poolok: bool,
     lavaok: bool,
     rockok: bool,
+    treeok: bool,
     thrudoor: bool,
     /// It avoids poison gas: gas would trouble it, and it is in none.
     shuns_gas: bool,
@@ -45,6 +46,16 @@ struct Walk<'a> {
 }
 
 impl SimulationWorld {
+    /// C `IS_TREE(levl[x][y].typ)`: a tree, or the stone of an arboreal level.
+    // C: rm.h IS_TREE
+    pub(crate) fn is_tree(&self, c: Coord) -> bool {
+        match self.level.get_tile(c) {
+            Tile::Tree { .. } => true,
+            Tile::Stone => self.level.flags.arboreal,
+            _ => false,
+        }
+    }
+
     /// C `is_pool(x, y)` (dbridge.c): water to swim in.
     // C: dbridge.c is_pool
     pub(crate) fn is_pool(&self, c: Coord) -> bool {
@@ -138,19 +149,18 @@ impl SimulationWorld {
         let in_air = self.m_in_air(mon);
         let wantpool = mdat.glyph == ';';
         let rockok = flag & ALLOW_DIG != 0 && self.digs_rock(mon, mdat);
+        let treeok = flag & ALLOW_DIG != 0 && self.digs_trees(mon, mdat);
         let mut walk = Walk {
             mon,
             mdat,
             from: self.arena.actors[mon].coord,
             wantpool,
-            // not modelled: the Plane of Water, where none is above it (M6)
-            poolok: in_air || (is_swimmer(mdat) && !wantpool),
+            poolok: (in_air && !self.is_waterlevel()) || (is_swimmer(mdat) && !wantpool),
             // a floating eye prefers to avoid heat
             lavaok: (in_air || likes_lava(mdat)) && mdat.id != Some(M::FLOATING_EYE),
             rockok,
-            thrudoor: flag & (ALLOW_WALL | BUSTDOOR) != 0
-                || rockok
-                || (flag & ALLOW_DIG != 0 && self.digs_trees(mon, mdat)),
+            treeok,
+            thrudoor: flag & (ALLOW_WALL | BUSTDOOR) != 0 || rockok || treeok,
             shuns_gas: self.m_poisongas_ok(mon) != PoisonGas::Ok
                 && self.cloud_at(self.arena.actors[mon].coord) != Some(true),
             flag,
@@ -182,8 +192,8 @@ impl SimulationWorld {
         )
     }
 
-    /// `treeok` of `mfndpos`: it has an axe. The engine has no trees (M6), but
-    /// the axe opens doors too (`thrudoor`).
+    /// `treeok` of `mfndpos`: it has an axe, which opens doors too
+    /// (`thrudoor`).
     // C: mon.c mfndpos
     fn digs_trees(&self, mon: ActorId, mdat: &MonsterDef) -> bool {
         self.digs_with(mon, mdat, Skill::Axe, (K::AXE, K::BATTLE_AXE))
@@ -237,9 +247,11 @@ impl SimulationWorld {
         let (mdat, flag) = (walk.mdat, walk.flag);
         let ntyp = self.level.get_tile(at);
         if !zap_pos(ntyp) {
-            // not modelled: trees, which take an axe (M6)
             let passes = flag & ALLOW_WALL != 0 && self.may_passwall(at);
-            let digs = walk.rockok && self.may_dig(at);
+            let digs = match self.is_tree(at) {
+                true => walk.treeok,
+                false => walk.rockok,
+            } && self.may_dig(at);
             if !passes && !digs {
                 return false;
             }
@@ -252,7 +264,9 @@ impl SimulationWorld {
                 return false;
             }
         }
-        // not modelled: walls of water and of lava (M6c)
+        if ntyp.is_waterwall() && !is_swimmer(mdat) {
+            return false;
+        }
         let corrodes = || dmgtype(mdat, DamageType::Rust) || dmgtype(mdat, DamageType::Corrode);
         if *ntyp == Tile::IronBars
             && (flag & ALLOW_BARS == 0 || (self.level.sq(at).nondiggable && corrodes()))

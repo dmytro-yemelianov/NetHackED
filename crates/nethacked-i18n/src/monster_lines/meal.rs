@@ -6,7 +6,7 @@ use nethacked_types::Locale;
 use crate::equipment::surface_onto_uk;
 use crate::grammar::{an, cap_the, s_suffix};
 use crate::monnam::{monnam_cap, MonsterView};
-use crate::{capitalize_first, Messages};
+use crate::{capitalize_first, Hearing, Messages};
 
 /// What the hero hears of a meal she does not see.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -95,37 +95,19 @@ impl Messages {
         }
     }
 
-    /// C `You_hear` of a meal (mon.c:1513, 1627, 1645, 1706). `dreams`: the
-    /// hero is unconscious.
-    pub fn you_hear_a_meal(sound: MealSound, dreams: bool, locale: Locale) -> String {
+    /// C `You_hear` of a meal (mon.c:1513, 1627, 1645, 1706).
+    pub fn you_hear_a_meal(sound: MealSound, how: Hearing, locale: Locale) -> String {
         use MealSound::{Crunching, Masticating, SeveralSlurping, Slurping};
-        let (you, what) = match locale {
-            Locale::En => (
-                if dreams {
-                    "You dream that you hear"
-                } else {
-                    "You hear"
-                },
-                match sound {
-                    Crunching => "a crunching sound",
-                    Slurping => "a slurping sound",
-                    SeveralSlurping => "several slurping sounds",
-                    Masticating => "a masticating sound",
-                },
-            ),
-            Locale::Uk => (
-                if dreams {
-                    "Вам сниться, що ви чуєте"
-                } else {
-                    "Ви чуєте"
-                },
-                match sound {
-                    Crunching => "хрускіт",
-                    Slurping => "сьорбання",
-                    SeveralSlurping => "кілька сьорбань",
-                    Masticating => "плямкання",
-                },
-            ),
+        let you = Messages::you_hear(how, locale);
+        let what = match (locale, sound) {
+            (Locale::En, Crunching) => "a crunching sound",
+            (Locale::En, Slurping) => "a slurping sound",
+            (Locale::En, SeveralSlurping) => "several slurping sounds",
+            (Locale::En, Masticating) => "a masticating sound",
+            (Locale::Uk, Crunching) => "хрускіт",
+            (Locale::Uk, Slurping) => "сьорбання",
+            (Locale::Uk, SeveralSlurping) => "кілька сьорбань",
+            (Locale::Uk, Masticating) => "плямкання",
         };
         format!("{you} {what}.")
     }

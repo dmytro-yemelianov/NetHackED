@@ -109,7 +109,7 @@ impl SimulationWorld {
                     name.whose(),
                     skip.count > 0,
                     blind,
-                    self.unaware(),
+                    self.hearing(),
                     self.locale,
                 );
                 if !blind || self.you_hear().is_some() {

@@ -196,8 +196,8 @@ impl SimulationWorld {
     fn defensive_pack(&mut self, mon: ActorId, mdat: &MonsterDef, stuck: bool) {
         let at = self.arena.actors[mon].coord;
         // kludge to cut down on trap destruction (particularly portals)
-        // not modelled: BEAR_TRAP, which the engine has not (M6)
-        let pit = |t: TrapType| matches!(t, TrapType::Pit | TrapType::SpikedPit | TrapType::Web);
+        use TrapType::{BearTrap, Pit, SpikedPit, Web};
+        let pit = |t: TrapType| matches!(t, Pit | SpikedPit | Web | BearTrap);
         let t = self.trap_at(at).filter(|t| !pit(*t));
         let dig_ok = !stuck && t.is_none() && self.may_dig_down(mon, mdat);
         for obj in self.minvent(mon) {

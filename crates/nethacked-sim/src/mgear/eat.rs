@@ -42,10 +42,9 @@ impl SimulationWorld {
         if self.h_or_e(Prop::Deaf) && !unaware {
             return;
         }
-        // not modelled: "You barely hear" under water (M6)
         say(
             events,
-            &Messages::you_hear_a_meal(sound, unaware, self.locale),
+            &Messages::you_hear_a_meal(sound, self.hearing(), self.locale),
         );
     }
 

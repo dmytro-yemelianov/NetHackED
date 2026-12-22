@@ -16,15 +16,15 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `dosounds()`: once a turn, the sounds of the level's special rooms, each by its own
     /// chance; the first that is heard ends the turn's sounds.
-    // not modelled: the option `acoustics`, on (the options, M8); Underwater (M6); the sounds
-    // of fountains and sinks (`level.flags.nfountains`, `nsinks`): the engine's levels have
-    // neither (M6); Soundeffect, a sound library's (M8)
+    // not modelled: the option `acoustics`, on (the options, M8);
+    // Soundeffect, a sound library's (M8)
     // C: sounds.c dosounds
     pub fn dosounds(&mut self, events: &mut Vec<GameEvent>) {
-        if self.deaf() || self.plight.uswallow {
+        if self.deaf() || self.plight.uswallow || self.plight.uinwater {
             return;
         }
         let hallu = usize::from(self.hallucination());
+        self.water_sounds(hallu, events);
         let f = self.level.flags;
         if f.has_court && self.rn2(200) == 0 && self.throne_mon_sound(events) {
             return;
@@ -97,6 +97,29 @@ impl SimulationWorld {
         if let Some(you) = self.you_hear() {
             let line = Messages::you_hear_sound(you, &LevelSound::Vault(sound), self.locale);
             say(events, &line);
+        }
+    }
+
+    /// `dosounds` of fountains and sinks (sounds.c:211-222); neither ends the turn's sounds.
+    // C: sounds.c dosounds
+    fn water_sounds(&mut self, hallu: usize, events: &mut Vec<GameEvent>) {
+        let f = self.level.flags;
+        let fountain = f.nfountains != 0 && self.rn2(400) == 0;
+        if fountain {
+            let i = self.rn2(3) as usize + hallu;
+            self.hear_level_sound(&LevelSound::Fountain(i), events);
+        }
+        if f.nsinks != 0 && self.rn2(300) == 0 {
+            let i = self.rn2(2) as usize + hallu;
+            self.hear_level_sound(&LevelSound::Sink(i), events);
+        }
+    }
+
+    /// C `You_hear1` of a sound of the level.
+    // C: sounds.c dosounds
+    fn hear_level_sound(&self, sound: &LevelSound, events: &mut Vec<GameEvent>) {
+        if let Some(you) = self.you_hear() {
+            say(events, &Messages::you_hear_sound(you, sound, self.locale));
         }
     }
 

@@ -51,7 +51,7 @@ impl DigCheck {
 impl SimulationWorld {
     /// C `Is_airlevel(&u.uz)`.
     // not modelled: the elemental planes (M6c)
-    pub(super) fn is_airlevel(&self) -> bool {
+    pub(crate) fn is_airlevel(&self) -> bool {
         false
     }
 

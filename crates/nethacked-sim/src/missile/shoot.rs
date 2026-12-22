@@ -386,7 +386,7 @@ impl SimulationWorld {
             Messages::dry_rattle(&self.monster_view(mtmp), self.locale)
         } else {
             // not modelled: Soundeffect(se_dry_throat_rattle) (sound)
-            Messages::hear_dry_rattle(self.unaware(), self.locale)
+            Messages::hear_dry_rattle(self.hearing(), self.locale)
         };
         say(events, &line);
     }

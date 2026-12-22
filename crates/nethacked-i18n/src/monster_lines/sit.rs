@@ -364,6 +364,48 @@ impl Messages {
         }
     }
 
+    /// C `select_off` (do_wear.c:2748).
+    pub fn bear_trap_keeps_boots(foot: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                format!("The bear trap prevents you from pulling your {foot} out.")
+            }
+            Locale::Uk => "Капкан не дає вам витягти ногу.".into(),
+        }
+    }
+
+    /// C `select_off` (do_wear.c:2752): `what` is `surface()`.
+    pub fn stuck_cannot_pull_out(what: &str, feet: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You are stuck in the {what}, and cannot pull your {feet} out."),
+            Locale::Uk => "Ви загрузли й не можете витягти ноги.".into(),
+        }
+    }
+
+    /// C `canwearobj` (do_wear.c:2125).
+    pub fn foot_is_trapped(foot: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Your {foot} is trapped!"),
+            Locale::Uk => "Ваша нога в капкані!".into(),
+        }
+    }
+
+    /// C `canwearobj` (do_wear.c:2128): `what` is `surface()`.
+    pub fn feet_are_stuck(feet: &str, what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Your {feet} are stuck in the {what}!"),
+            Locale::Uk => "Ваші ноги загрузли!".into(),
+        }
+    }
+
+    /// C `canwearobj` (do_wear.c:2132).
+    pub fn leg_on_buried_ball(leg: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Your {leg} is attached to the buried ball!"),
+            Locale::Uk => "Ваша нога прикута до закопаної кулі!".into(),
+        }
+    }
+
     /// C `sit_message`: `what` is the terrain's name.
     // C: sit.c dosit
     pub fn sit_on_the(what: &str, locale: Locale) -> String {

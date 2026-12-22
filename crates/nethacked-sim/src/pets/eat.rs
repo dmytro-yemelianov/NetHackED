@@ -150,8 +150,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let m = &self.arena.actors[mon];
-        // not modelled: an Underwater hero (M6)
-        if self.is_pool(m.coord) {
+        if self.is_pool(m.coord) && !self.plight.uinwater {
             return;
         }
         let seeobj = self.cansee(m.coord);

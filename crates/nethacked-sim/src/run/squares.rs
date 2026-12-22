@@ -130,7 +130,7 @@ impl SimulationWorld {
         );
         !(self.bad_rock(&you, c1)
             && self.bad_rock(&you, c2)
-            && self.hero_cant_squeeze_thru(&you, false))
+            && self.hero_cant_squeeze_thru(&you, false).is_some())
     }
 
     /// After a step the hero began (C `domove_succeeded`): the engravings she left and

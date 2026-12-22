@@ -46,7 +46,7 @@ impl SimulationWorld {
             if self.you_hear().is_some() {
                 say(
                     events,
-                    &Messages::hear_loud_snap(self.unaware(), self.locale),
+                    &Messages::hear_loud_snap(self.hearing(), self.locale),
                 );
             }
             notcaught = true;
@@ -143,8 +143,8 @@ impl SimulationWorld {
                 Messages::flies_back_hitting(&flies, &view, g, self.locale)
             }
             (false, _) if self.deaf() => return,
-            (false, false) => Messages::hear_land_near(self.unaware(), &view, self.locale),
-            (false, true) => Messages::hear_thud(self.unaware(), &view, self.locale),
+            (false, false) => Messages::hear_land_near(self.hearing(), &view, self.locale),
+            (false, true) => Messages::hear_thud(self.hearing(), &view, self.locale),
         };
         say(events, &line);
     }

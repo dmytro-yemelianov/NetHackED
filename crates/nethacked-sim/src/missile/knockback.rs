@@ -7,7 +7,7 @@ use nethacked_data::items::objclass_of;
 use nethacked_data::mondata::{is_floater, is_flyer, unsolid};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_i18n::monnam::{monnam_cap, y_monnam};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Messages, Squeeze};
 use nethacked_types::{Attack, AttackType, Coord, DamageType, ItemClass, Tile};
 
 use crate::events::GameEvent;
@@ -203,15 +203,20 @@ impl SimulationWorld {
     /// C `cant_squeeze_thru(&youmonst)`, nonzero.
     // not modelled: can_fog, the hero as fog (M7)
     // C: hack.c cant_squeeze_thru
-    pub(crate) fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> bool {
+    pub(crate) fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> Option<Squeeze> {
         use nethacked_data::mondata::{amorphous, bigmonst, is_whirly, noncorporeal, slithy};
         if passes {
-            return false;
+            return None;
         }
         let soft = amorphous(you) || is_whirly(you) || noncorporeal(you) || slithy(you);
+        if bigmonst(you) && !soft {
+            return Some(Squeeze::Body);
+        }
         // lugging too much junk? (WT_TOOMUCH_DIAGONAL)
-        let amt = self.inv_weight() + i64::from(self.hero_weight_capacity());
-        (bigmonst(you) && !soft) || amt > 600 || self.sokoban_rules()
+        if self.inv_weight() + i64::from(self.hero_weight_capacity()) > 600 {
+            return Some(Squeeze::Load);
+        }
+        self.sokoban_rules().then_some(Squeeze::Sokoban)
     }
 
     /// The tests of C `mhitm_knockback` between the step and the steadfast

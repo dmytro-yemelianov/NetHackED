@@ -37,8 +37,9 @@ impl SimulationWorld {
         };
         let notseen = !self.arena.actors[mon].mon.mcansee || (self.invis() && !perceives(mdat));
         let notthere = self.displaced() && mdat.id != Some(M::DISPLACER_BEAST);
-        // not modelled: Underwater, seen one square off (M6)
-        let displ: i32 = if notseen {
+        let displ: i32 = if self.plight.uinwater {
+            1
+        } else if notseen {
             // xorns smell quantities of valuable metal
             i32::from(mdat.id != Some(M::XORN) || self.player_gold == 0)
         } else if notthere {
@@ -50,7 +51,15 @@ impl SimulationWorld {
         } else {
             0
         };
-        if displ == 0 || self.rn2(if notseen { 3 } else { 4 }) == 0 {
+        if displ == 0 {
+            return here;
+        }
+        let gotu = match (notseen, notthere) {
+            (true, _) => self.rn2(3) == 0,
+            (false, true) => self.rn2(4) == 0,
+            (false, false) => false,
+        };
+        if gotu {
             return here;
         }
         // at most 200 tries
