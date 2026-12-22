@@ -10,7 +10,6 @@ impl SimulationWorld {
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Self {
-        let rng = ChaCha8Rng::seed_from_u64(seed);
         let level = DungeonLevel::default(); // `mklev` below makes the first one
         let mut arena = EntityArena::new();
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
@@ -54,7 +53,7 @@ impl SimulationWorld {
             mysterious_force_count: 0,
             role_name: format!("{:?}", config.role),
             role_id: Some(config.role),
-            rng,
+            rng: ChaCha8Rng::seed_from_u64(seed),
             seed,
             event_log: Vec::new(),
             max_event_log_len: Some(DEFAULT_MAX_EVENT_LOG_LEN),
@@ -80,6 +79,7 @@ impl SimulationWorld {
             move_ctx: MoveContext::default(),
             mklev_globals: MklevGlobals::default(),
             vision: Default::default(),
+            fresh: Default::default(),
             plight: Default::default(),
             attack: Default::default(),
             worms: Default::default(),

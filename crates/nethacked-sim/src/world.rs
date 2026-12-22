@@ -231,6 +231,8 @@ pub struct SimulationWorld {
     /// What the hero sees for the moment; not saved, stale by default.
     #[serde(skip)]
     pub vision: crate::sight::Vision,
+    #[serde(skip)]
+    pub(crate) fresh: crate::sight::Fresh,
     /// C `struct you`: how far the hero sees, and what holds her.
     #[serde(default, skip_serializing_if = "crate::sight::HeroPlight::is_default")]
     pub plight: crate::sight::HeroPlight,

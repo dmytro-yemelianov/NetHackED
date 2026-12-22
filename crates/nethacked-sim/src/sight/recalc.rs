@@ -55,8 +55,13 @@ impl SimulationWorld {
     /// the frontends draw the map from the result.
     // C: part of `vision_recalc` (vision.c)
     pub fn view_from_here(&self) -> Vision {
+        self.view_for(self.view_key())
+    }
+
+    /// [`Self::view_from_here`], of which `key` is the key. What else it reads
+    /// is what `fresh` compares.
+    pub(super) fn view_for(&self, key: ViewKey) -> Vision {
         let mut view = Vision::default();
-        let key = self.view_key();
         let (at, blind) = (key.hero, key.blind);
         view.opaque = self.opaque_terrain();
         let grid = super::block::clear_grid_of(&view.opaque, &key.things);

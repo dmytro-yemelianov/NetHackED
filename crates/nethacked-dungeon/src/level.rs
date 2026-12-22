@@ -4,6 +4,7 @@ use nethacked_core::engraving::Engraving;
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::last_seen::LastSeen;
 use crate::room::{Room, NO_ROOM, ROOMOFFSET, SHARED};
@@ -181,9 +182,11 @@ pub struct DungeonLevel {
     /// empty until V3.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub remembered_unseen: BTreeSet<Coord>,
-    /// Raised by [`DungeonLevel::set_tile`] and [`DungeonLevel::get_tile_mut`]:
-    /// a view computed for another number is stale. Not saved.
-    #[serde(skip)]
+    /// Raised by [`DungeonLevel::set_tile`] and [`DungeonLevel::get_tile_mut`],
+    /// which the engine changes `tiles` by, and each level made or loaded
+    /// starts its own range: a view computed for another number is stale.
+    /// Not saved.
+    #[serde(skip, default = "new_revisions")]
     pub revision: u64,
     /// C `svd.doors`: the doors of the level, grouped by room (`Room::fdoor`, `doorct`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -213,6 +216,13 @@ pub struct DungeonLevel {
 
 fn is_zero_usize(n: &usize) -> bool {
     *n == 0
+}
+
+/// The first `revision` of a level: no other level of this process has it,
+/// nor any of the next 2^32 after it.
+fn new_revisions() -> u64 {
+    static LEVELS: AtomicU64 = AtomicU64::new(0);
+    LEVELS.fetch_add(1, Ordering::Relaxed) << 32
 }
 
 impl Default for DungeonLevel {
@@ -249,7 +259,7 @@ impl DungeonLevel {
             utrack: Utrack::default(),
             lit: None,
             remembered_unseen: BTreeSet::new(),
-            revision: 0,
+            revision: new_revisions(),
             doors: Vec::new(),
             nroom: 0,
             sq: HashMap::new(),
