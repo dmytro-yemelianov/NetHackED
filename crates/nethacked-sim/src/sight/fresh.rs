@@ -1,17 +1,19 @@
 //! The last view computed for a reader while the stored one is stale. A
 //! reader asks many times between two recalculations, so it is kept with all
 //! it was computed from, and computed again only when one of those changed.
+//! What blocks the view changes less often still, and is kept the same way.
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use nethacked_dungeon::DungeonLevel;
+use nethacked_dungeon::{ClearGrid, DungeonLevel, Squares};
 
+use super::block::clear_grid_of;
 use super::{ViewKey, Vision};
 use crate::world::SimulationWorld;
 
 /// Not part of the game: not saved, and empty in a clone.
 #[derive(Debug, Default)]
-pub(crate) struct Fresh(Mutex<Option<Kept>>);
+pub(crate) struct Fresh(Mutex<Option<Kept>>, Mutex<Option<Arc<Blocked>>>);
 
 impl Clone for Fresh {
     fn clone(&self) -> Self {
@@ -34,6 +36,16 @@ struct LightRead {
     is_dark: bool,
     /// The bounds of each room and whether it is dark.
     rooms: Vec<RoomLight>,
+}
+
+/// What blocks the view: `opaque_terrain` of a `revision`, under water or
+/// not, and the grid it makes with the things that block.
+#[derive(Debug)]
+pub(super) struct Blocked {
+    of: (u64, bool),
+    things: Squares,
+    pub(super) opaque: Squares,
+    pub(super) grid: ClearGrid,
 }
 
 type RoomLight = (usize, usize, usize, usize, bool);
@@ -60,6 +72,26 @@ impl LightRead {
 }
 
 impl SimulationWorld {
+    /// What blocks the view with `things` in it, from what is kept while the
+    /// terrain and the things are the same.
+    pub(super) fn blocked(&self, things: &Squares) -> Arc<Blocked> {
+        let of = (self.level.revision, self.plight.uinwater);
+        let mut kept = self.fresh.1.lock().unwrap_or_else(PoisonError::into_inner);
+        let terrain = kept.as_ref().filter(|blocked| blocked.of == of);
+        if let Some(blocked) = terrain.filter(|blocked| blocked.things == *things) {
+            return blocked.clone();
+        }
+        let opaque = terrain.map_or_else(|| self.opaque_terrain(), |blocked| blocked.opaque);
+        let blocked = Arc::new(Blocked {
+            of,
+            things: *things,
+            opaque,
+            grid: clear_grid_of(&opaque, things),
+        });
+        *kept = Some(blocked.clone());
+        blocked
+    }
+
     /// [`Self::view_from_here`], of which `key` is the key, from the one kept
     /// when nothing it was computed from has changed.
     pub(super) fn fresh_view(&self, key: ViewKey) -> Arc<Vision> {

@@ -99,12 +99,6 @@ impl SimulationWorld {
         opaque
     }
 
-    /// C `viz_clear` and its pointers for the level as it is.
-    // C: part of `vision_reset` (vision.c)
-    pub(super) fn clear_grid(&self, things: &Squares) -> ClearGrid {
-        clear_grid_of(&self.opaque_terrain(), things)
-    }
-
     /// C `block_point(x, y)` (vision.c): a door, a boulder or a mimic now
     /// blocks the view at `c`. What the hero sees changes with the next
     /// recalculation, which is due if she could see the square.

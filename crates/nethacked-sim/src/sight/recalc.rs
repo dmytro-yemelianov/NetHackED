@@ -63,8 +63,9 @@ impl SimulationWorld {
     pub(super) fn view_for(&self, key: ViewKey) -> Vision {
         let mut view = Vision::default();
         let (at, blind) = (key.hero, key.blind);
-        view.opaque = self.opaque_terrain();
-        let grid = super::block::clear_grid_of(&view.opaque, &key.things);
+        let blocked = self.blocked(&key.things);
+        view.opaque = blocked.opaque;
+        let grid = &blocked.grid; // C `viz_clear` and its pointers
         view.glowing = self.moving_lights();
         if key.plight.uswallow {
             // she sees nothing, and nothing sees her
@@ -84,7 +85,7 @@ impl SimulationWorld {
             view.cansee = view.couldsee;
         } else {
             // also for a blind hero, so that monsters can see her
-            view_from(&grid, at, 0, &mut |c| view.couldsee.insert(c));
+            view_from(grid, at, 0, &mut |c| view.couldsee.insert(c));
         }
         if !blind {
             let (xray, night) = (key.plight.xray_range, key.plight.nv_range);
@@ -94,8 +95,8 @@ impl SimulationWorld {
                 let near = within(at, night).filter(|c| night == 0 || view.couldsee.contains(*c));
                 near.for_each(|c| view.cansee.insert(c));
             }
-            do_light_sources(&mut view, at, &grid, &key.lamps);
-            self.see_what_is_lit(&mut view, at, &grid);
+            do_light_sources(&mut view, at, grid, &key.lamps);
+            self.see_what_is_lit(&mut view, at, grid);
         }
         view.computed_for = Some(key);
         view
@@ -190,9 +191,9 @@ impl SimulationWorld {
     // C: vision.c do_clear_area
     pub fn do_clear_area(&mut self, center: Coord, range: usize) -> Vec<Coord> {
         if center != self.hero_coord() {
-            let grid = self.clear_grid(&self.blocking_things());
+            let blocked = self.blocked(&self.blocking_things());
             let mut seen = Vec::new();
-            view_from(&grid, center, range, &mut |c| seen.push(c));
+            view_from(&blocked.grid, center, range, &mut |c| seen.push(c));
             return seen;
         }
         // not modelled: detection through water and clouds, on the planes of
