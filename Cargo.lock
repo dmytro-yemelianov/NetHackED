@@ -1018,6 +1018,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "nethacked-lua"
+version = "0.10.0"
+
+[[package]]
 name = "nethacked-pack"
 version = "0.10.0"
 dependencies = [

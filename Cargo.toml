@@ -12,6 +12,7 @@ members = [
     "crates/nethacked-py",
     "crates/nethacked-i18n",
     "crates/nethacked-pack",
+    "crates/nethacked-lua",
 ]
 resolver = "2"
 

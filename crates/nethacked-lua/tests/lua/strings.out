@@ -1,0 +1,17 @@
+a	b
+c'dABCD
+long
+string	with ]] inside
+first newline skipped
+after comment
+after level two
+3	0	true	true	true	true
+5	ell	llo	HELLO	hello	xxx	ab,ab,ab
+72	Hi	abc		ab
+3 -4 x nil
+[   42][42   ][-0042][+5][ff][FF][10][A]
+[0.333][   -3.14][2.50    ][1e+20][0.0001][100][3.14]
+[        ab][ab        ][ab][%][1.234568e+04]
+3 east	3	1.5 true
+nil	false	12	12.5	string
+nil	boolean	number	string	table	function
