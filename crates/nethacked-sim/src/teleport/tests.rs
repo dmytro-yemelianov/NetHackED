@@ -9,6 +9,7 @@ use crate::carry_over::utotype;
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::mtrap::mintrapflags;
+use crate::oracle::Draw;
 use crate::world::SimulationWorld;
 
 /// The hero alone in a lit room without a trap.
@@ -26,6 +27,17 @@ fn world() -> SimulationWorld {
 fn beside(w: &SimulationWorld) -> Coord {
     let here = w.hero_coord();
     Coord::new_unchecked(here.x + 1, here.y)
+}
+
+/// These `rn2` draws, in order.
+fn tape(w: &mut SimulationWorld, draws: &[(i64, i64)]) {
+    let draw = |&(arg, result): &(i64, i64)| Draw {
+        func: "rn2".into(),
+        args: vec![arg],
+        result,
+        site: "test teleport.c:0".into(),
+    };
+    w.attach_tape(draws.iter().map(draw).collect());
 }
 
 /// An orc on a trap beside the hero.
@@ -125,7 +137,7 @@ fn the_heros_trap_moves_who_stands_on_its_place() {
     assert_eq!(said(&events), ["You feel a wrenching sensation."]);
 }
 
-// C: teleport.c level_tele_trap
+// C: teleport.c level_tele_trap, level_tele, random_teleport_level
 #[test]
 fn a_level_teleporter_goes_by_antimagic_and_control() {
     let mut w = world();
@@ -137,10 +149,30 @@ fn a_level_teleporter_goes_by_antimagic_and_control() {
     let onto = "You step onto a level teleport trap!";
     assert_eq!(said(&events), [onto, "You feel a wrenching sensation."]);
     assert!(w.level.traps.contains_key(&here));
+    // rn2(5) lets her go, and rn2(3) = 0 from depth 1 is depth 2
     events.clear();
+    tape(&mut w, &[(5, 1), (3, 0)]);
     w.level_tele_trap(here, mintrapflags::VIASITTING, &mut events);
     assert_eq!(said(&events)[0], "You trigger a level teleport trap!");
-    assert!(w.level.traps.is_empty() && w.carry.goto.utotype != 0 || w.depth == 1);
+    assert!(w.level.traps.is_empty());
+    assert_eq!(w.tape_left(), 0);
+    let to = (BranchId::DungeonsOfDoom as i16, 2);
+    assert_ne!(w.carry.goto.utotype, 0);
+    assert_eq!(w.carry.goto.utolev, to);
+}
+
+// C: teleport.c random_teleport_level's rn2(5) = 0, level_tele's shudder
+#[test]
+fn a_level_teleporter_may_only_shake_her() {
+    let mut w = world();
+    let here = w.hero_coord();
+    w.maketrap(here, TrapType::LevelTeleport, &mut Vec::new());
+    let mut events = Vec::new();
+    tape(&mut w, &[(5, 0)]);
+    w.level_tele_trap(here, mintrapflags::VIASITTING, &mut events);
+    assert_eq!(said(&events)[1], "You shudder for a moment.");
+    assert!(w.level.traps.is_empty());
+    assert_eq!(w.carry.goto.utotype, 0);
 }
 
 // C: teleport.c domagicportal, do.c deferred_goto, goto_level (portal)
