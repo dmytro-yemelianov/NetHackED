@@ -94,7 +94,7 @@ fn has(said: &[String], text: &str) -> bool {
 }
 
 /// The traces C and Rust agree on to the end.
-const TRACES: [&str; 10] = [
+const TRACES: [&str; 11] = [
     "dig-rock",
     "dig-wall",
     "dig-door",
@@ -105,6 +105,7 @@ const TRACES: [&str; 10] = [
     "dig-grave",
     "dig-interrupt",
     "dig-adj-pit",
+    "dig-flood",
 ];
 
 // C: dig.c use_pick_axe, use_pick_axe2, dig, dighole, digactualhole

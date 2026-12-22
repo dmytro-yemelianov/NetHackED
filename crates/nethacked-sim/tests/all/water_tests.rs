@@ -17,7 +17,7 @@ use nethacked_types::{Coord, Direction, Tile, TrapType};
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 
 /// The traces of the card that agree to their end.
-const AGREE: [&str; 8] = [
+const AGREE: [&str; 10] = [
     "water-acid",
     "water-crawl-out",
     "water-pack-wet",
@@ -26,6 +26,8 @@ const AGREE: [&str; 8] = [
     "ice-melt-mon",
     "ice-melt-object",
     "ice-walk",
+    "lava-flood",
+    "lava-resist",
 ];
 
 const BONES: &str = "the death's can_make_bones rn2(1) (bones.c, M8)";
@@ -38,12 +40,7 @@ const STOPS: &[(&str, usize, &str)] = &[
     ("lava-boulder", 0, PUSH),
     ("water-drown", 3, BONES),
     ("lava-walk-in", 0, BONES),
-    ("lava-sink", 1, "the lava pulls her down each turn: card E1"),
-    (
-        "lava-resist",
-        1,
-        "the lava pulls her down each turn: card E1",
-    ),
+    ("lava-sink", 13, BONES),
     (
         "lava-pack",
         1,
@@ -53,11 +50,6 @@ const STOPS: &[(&str, usize, &str)] = &[
         "lava-drop",
         3,
         "the vapors of the boiled potion, potionbreathe (M7)",
-    ),
-    (
-        "lava-flood",
-        1,
-        "the pick-axe applied downwards, card D1's dig",
     ),
     ("water-freeze", 0, ZAP),
     ("water-pack-burn", 0, ZAP),

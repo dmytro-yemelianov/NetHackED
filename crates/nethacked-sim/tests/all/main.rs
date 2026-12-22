@@ -89,6 +89,7 @@ mod m5c_gate1_tests;
 mod m5c_gate2_tests;
 mod m5c_query_tests;
 mod m5c_seams;
+mod m6a_gate1;
 mod m6a_seams;
 mod makemon_tests;
 mod map_object_tests;
