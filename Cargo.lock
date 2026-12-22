@@ -1052,7 +1052,7 @@ dependencies = [
 [[package]]
 name = "nethacked-scene"
 version = "0.9.0"
-source = "git+https://github.com/dmytro-yemelianov/nethacked-view.git?tag=scene-v3#cb76064df2d6adf174e8bcefe2875f8be84fe7ab"
+source = "git+https://github.com/dmytro-yemelianov/nethacked-view.git?tag=scene-v3.1#9200fbc5d42f76c79ca190deeeb7c8161e555f52"
 dependencies = [
  "serde",
 ]

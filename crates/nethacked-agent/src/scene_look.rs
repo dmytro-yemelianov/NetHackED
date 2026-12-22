@@ -4,7 +4,8 @@ use nethacked_arena::{
     ActorId, ActorRecord, ActorSex, CorpseSpecies, ItemDefinition, ItemRecord, MApType,
 };
 use nethacked_data::{
-    monster_color, ItemKindId as K, MonsterDef, MonsterSpeciesId, ObjIdx, NO_COLOR,
+    monster_color, pmname, ItemKindId as K, MonGender, MonsterDef, MonsterSpeciesId, ObjIdx,
+    NO_COLOR,
 };
 use nethacked_scene::{Cell, Creature, Look, Objects, Sense};
 use nethacked_sim::sight::{MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_XRAYVIS};
@@ -80,7 +81,7 @@ fn monster_look_by_species(world: &SimulationWorld, raw_species: u32) -> Look {
 }
 
 pub(crate) fn def_look(def: Option<&MonsterDef>, fallback_name: &str) -> Look {
-    let name = def.map_or(fallback_name, |d| d.name.as_str()).trim();
+    let name = def.map_or(fallback_name, neutral_name).trim();
     let name = if name.is_empty() { "monster" } else { name };
     let ch = def.map_or('I', |d| d.glyph);
     let color = def
@@ -88,6 +89,16 @@ pub(crate) fn def_look(def: Option<&MonsterDef>, fallback_name: &str) -> Look {
         .map_or(NO_COLOR, monster_color)
         .min(15);
     Look::new(format!("mon:{name}"), ch, color)
+}
+
+/// The contract's name of a species: C's `pmnames[NEUTRAL]` ("gnome leader",
+/// where the ruleset has the male "gnome lord"); a rule pack's own species
+/// keeps the name it has.
+fn neutral_name(def: &MonsterDef) -> &str {
+    match def.id {
+        Some(id) => pmname(id, MonGender::Neutral),
+        None => def.name.as_str(),
+    }
 }
 
 pub(crate) fn item_look(world: &SimulationWorld, item: &ItemRecord) -> Look {
@@ -123,7 +134,13 @@ fn object_look(world: &SimulationWorld, item: &ItemRecord) -> Look {
     };
     let kind = def.and_then(|d| d.id);
     let (appearance, color) = if !item.obj.dknown && is_generic_item(item.class, kind) {
-        (class, CLR_GRAY)
+        // objects.h GENERIC: the description is the class's name, but for this one
+        let app = if class == "spbook" {
+            "spellbook"
+        } else {
+            class
+        };
+        (app, CLR_GRAY)
     } else {
         let descr = kind.and_then(|k| world.oc_descr(k));
         let fallback = def.map_or(item.name.as_str(), |d| d.name.as_str()).trim();
@@ -175,7 +192,7 @@ fn species_name<'a>(world: &'a SimulationWorld, species: Option<&'a CorpseSpecie
             .monsters
             .iter()
             .find(|d| d.id.is_some_and(|i| i.c_name() == key))
-            .map(|d| d.name.as_str()),
+            .map(neutral_name),
         CorpseSpecies::Custom(key) => Some(key.as_str()),
     });
     let name = found.unwrap_or("unknown").trim();
@@ -219,5 +236,28 @@ fn class_slug(class: ItemClass) -> &'static str {
         ItemClass::Ball => "ball",
         ItemClass::Chain => "chain",
         ItemClass::Venom => "venom",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The names the ruleset has are the male ones; the contract's are not.
+    #[test]
+    fn a_species_goes_by_its_neutral_name() {
+        let world = SimulationWorld::new_with_seed(1);
+        let key = |name: &str| {
+            let def = world.ruleset.monsters.iter().find(|d| d.name == name);
+            def_look(Some(def.unwrap()), "").key
+        };
+        assert_eq!(key("gnome lord"), "mon:gnome leader");
+        assert_eq!(key("jackal"), "mon:jackal");
+        let unknown: Vec<String> = (world.ruleset.monsters.iter())
+            .map(|d| def_look(Some(d), "monster"))
+            .filter(|l| !l.known())
+            .map(|l| l.key)
+            .collect();
+        assert!(unknown.is_empty(), "{unknown:?}");
     }
 }
