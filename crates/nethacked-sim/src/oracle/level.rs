@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use super::loader::{int, merge, Loader};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
-use super::shop_state::doors_of;
+use super::shop_state::{dest_of, doors_of};
 use super::sq_things::{engr_json, trap_diff, trap_json};
 use super::state::{plane, write_plane, Fields, StateLine};
 use super::terrain::{level_flags, room_diff, sq_room_of, wall_bits};
@@ -160,6 +160,12 @@ impl Loader {
             }
             // C: mklev.c add_door; svd.doors
             Some("doors") => self.world.level.doors = doors_of(&line.words),
+            // C: decl.h updest, dndest; absent from a trace older than Y2
+            Some("dest") => {
+                let level = &mut self.world.level;
+                level.updest = dest_of(line.fields.get("updest"));
+                level.dndest = dest_of(line.fields.get("dndest"));
+            }
             Some("regions") => self.level_regions(line),
             Some("timers") => self.level_timers_line(line),
             other => panic!("unknown level line {other:?}"),
@@ -205,7 +211,7 @@ impl Loader {
         // hero's (M6).
         for k in [
             "ledger",
-            "flags (nommap, sokoban_rules, is_maze_lev, rndmongen, deathdrops, noautosearch, fumaroles, stormy, debug_mongen)",
+            "flags (nommap, is_maze_lev, rndmongen, deathdrops, noautosearch, fumaroles, stormy, debug_mongen)",
             "special",
             "dnum",
             "dlevel",

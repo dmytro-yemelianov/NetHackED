@@ -65,6 +65,7 @@ level row 18 typ=20{71}2P20{8} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seen
 level row 19 typ=20{80} flags=0O{3}08{70}0O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
 level doors n=0
+level dest updest=[3,3,30,11,3,3,20,11] dndest=[10,5,10,5,-1,-1,-1,-1]
 level floor 132 131 130 129 127 123 121 113 111 109 108 106 105 104 101
 level regions n=0 list=[]
 level timers n=0 list=[]

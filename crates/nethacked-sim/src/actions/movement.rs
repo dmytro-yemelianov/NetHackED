@@ -3,9 +3,10 @@
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::grid::{diagonal_door_block, DiagonalDoorBlock};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Direction, DoorState, Tile};
+use nethacked_types::{BranchId, Coord, Direction, DoorState, Tile};
 
 use crate::events::GameEvent;
+use crate::monmove::flags::passes_bars;
 use crate::run::UDir;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -300,16 +301,48 @@ impl SimulationWorld {
                 }
                 events
             }
-            // C test_move fails at rock or a wall: no time, and silent
-            // not modelled: the lines of the option `mention_walls` (M8)
             _ => {
-                if self.is_db_wall(to) {
-                    say(&mut events, Messages::drawbridge_is_up(self.locale));
+                if self.passes_obstacle(to, &mut events)
+                    && !self.hero_door_blocked(from, to, &mut events)
+                {
+                    if self.step_is_free(to, move_cost, &mut events) {
+                        events.extend(self.step_hero_onto(from, to, move_cost));
+                    }
+                } else {
+                    self.nomul(); // C test_move fails: no time
                 }
-                self.nomul();
                 events
             }
         }
+    }
+
+    /// `test_move`'s rock, wall or iron bars at `to`: whether she passes.
+    // not modelled: the hero who eats bars or rock, still_chewing (M7); the
+    // options `autodig` and `mention_walls`, both off, with the lines "You
+    // cannot pass through the bars." and "It's %s." of the latter (M8)
+    // C: hack.c test_move
+    fn passes_obstacle(&mut self, to: Coord, events: &mut Vec<GameEvent>) -> bool {
+        if self.blind() {
+            self.feel_location(to, events);
+        }
+        let passes = self.passes_walls();
+        if passes && self.may_passwall(to) {
+            return true;
+        }
+        if self.plight.uinwater {
+            say(events, Messages::there_is_an_obstacle(self.locale));
+            return false;
+        }
+        if *self.level.get_tile(to) == Tile::IronBars {
+            return passes || self.youmonst_data().is_some_and(passes_bars);
+        }
+        if self.is_db_wall(to) {
+            say(events, Messages::drawbridge_is_up(self.locale));
+        } else if passes && self.current_branch == BranchId::Sokoban {
+            // the restriction stays even after the puzzle is solved
+            say(events, Messages::sokoban_walls_resist(self.locale));
+        }
+        false
     }
 
     /// C `carrying_too_much()`'s test: `Some(overloaded)` when the load

@@ -52,6 +52,43 @@ impl SimulationWorld {
         }
     }
 
+    /// C's `if (Blind)` of `doclose`: she feels for the door at `at`. True when
+    /// her map of the square changes, which takes her turn.
+    // C: part of lock.c doclose
+    pub(crate) fn blind_feels_for_door(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+        if !self.blind() {
+            return false;
+        }
+        let map = |w: &Self| {
+            let level = &w.level;
+            let unseen = level.remembered_unseen.contains(&at);
+            (level.last_seen.get(&at).cloned(), unseen)
+        };
+        let old = map(self);
+        self.feel_location(at, events);
+        map(self) != old
+    }
+
+    /// C `feeltrap(trap)`: like `seetrap`, but a hero who cannot see the trap at
+    /// `at` knows of it too, and her map keeps it.
+    // C: trap.c feeltrap; display.c map_trap
+    pub(crate) fn feeltrap(&mut self, at: Coord) {
+        self.seetrap(at);
+        if let Some(glyph) = self.trap_glyph(at) {
+            let trap = self.known_trap(at);
+            self.level.remembered_unseen.remove(&at);
+            self.level.remember(at, glyph, None);
+            let saw = self.level.last_seen.entry(at).or_default();
+            (saw.trap, saw.object) = (trap, None);
+        }
+        // newsym: in case it's beneath something; a square in sight is drawn
+        // after her move
+        let feels = !self.plight.uswallow && !self.plight.uinwater;
+        if at == self.hero_coord() && !self.cansee(at) && feels {
+            self.feel_location(at, &mut Vec::new());
+        }
+    }
+
     /// `feel_location` over open floor or water, out of reach: only what she
     /// remembers there wrongly changes.
     // C: display.c feel_location
@@ -80,8 +117,10 @@ impl SimulationWorld {
     }
 
     /// C `_map_location(x, y, 1)`: the top object there, else a trap she knows
-    /// of, else the terrain.
+    /// of, else the terrain. The cloud that C draws over it for a hero who sees
+    /// is no memory: the frontends draw it (`shown_region`).
     // C: display.c _map_location
+    // C: region.c show_region
     fn map_location(&mut self, at: Coord) {
         let tile = self.level.get_tile(at);
         // C covers_objects

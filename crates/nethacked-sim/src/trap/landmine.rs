@@ -1,6 +1,6 @@
 //! A land mine (C trap.c), card T2.
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, Tile, TrapType};
@@ -54,7 +54,7 @@ impl SimulationWorld {
         } else {
             // not modelled: recursive_mine, the mine that throws her off a
             // steed onto the same mine (dismount_steed, M7)
-            self.seetrap(trap); // feeltrap
+            self.feeltrap(trap);
             let yours = self.made_by_hero(trap);
             say(events, &Messages::you_trigger_a_mine(yours, self.locale));
             let steed = self.usteed().and_then(|s| self.arena.actors.get(s));
@@ -109,7 +109,7 @@ impl SimulationWorld {
         if !already_seen && self.rn2(3) != 0 {
             return false;
         }
-        self.seetrap(trap); // feeltrap
+        self.feeltrap(trap);
         let (yours, locale) = (self.made_by_hero(trap), self.locale);
         say(
             events,
@@ -263,7 +263,7 @@ impl SimulationWorld {
             if self.otyp(obj) == Some(K::CORPSE) && steed {
                 // move saddle
                 if let Some(at) = self.get_obj_location(obj) {
-                    self.arena.set_location(saddle, ItemLocation::Limbo);
+                    self.obj_extract_self(saddle);
                     self.place_object(saddle, at);
                     self.stackobj(saddle, &mut Vec::new());
                 }

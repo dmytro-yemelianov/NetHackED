@@ -87,11 +87,12 @@ mod walk;
 
 use nethacked_arena::ActorId;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_dungeon::Stairway;
 use nethacked_sim::mon_types::{DoorTools, MMove};
 use nethacked_sim::mturn::post::{SEEN, SPOTTED};
 use nethacked_sim::oracle::Draw;
 use nethacked_sim::{GameEvent, SimulationWorld};
-use nethacked_types::{Coord, DoorState, Tile, TrapType};
+use nethacked_types::{Coord, DoorState, Tile, TrapType, ROWNO};
 use walk::{at, drop_at, give, room, set_trap, spawn};
 
 /// The door in the wall east of the hero (20, 10).
@@ -427,6 +428,33 @@ fn digging_draws_even_on_open_floor() {
     assert_eq!(r, (MMove::Moved, Vec::<String>::new()));
     assert_eq!(w.level.get_tile(at(12, 10)), &Tile::Room);
     assert_eq!(w.tape_left(), 0);
+}
+
+// C: monmove.c:1252 soko_allow_web, sp_lev.c lspo_level_flags
+#[test]
+fn a_spider_in_sokoban_spins_where_it_sees_the_stairs_up() {
+    for (wall, spins) in [(false, true), (true, false)] {
+        let mut w = room();
+        w.level.flags.sokoban_rules = true;
+        w.level.stairs = vec![Stairway {
+            sx: 14,
+            sy: 10,
+            tolev: (0, 0),
+            up: true,
+            isladder: false,
+            u_traversed: false,
+        }];
+        for y in (0..ROWNO).filter(|_| wall) {
+            w.level
+                .set_tile(at(13, y), Tile::Wall { horizontal: false });
+        }
+        let spider = spawn(&mut w, M::GIANT_SPIDER, at(12, 10));
+        tape(&mut w, &[("rn2", &[1000], 0), ("d", &[4, 4], 9)]);
+        let can = DoorTools::default();
+        after_step(&mut w, spider, at(11, 10), MMove::Moved, can);
+        assert_eq!(web_at(&w, at(12, 10)).is_some(), spins);
+        assert_eq!(w.tape_left() == 0, spins, "no draw without the leave");
+    }
 }
 
 // C: monmove.c:1244-1293

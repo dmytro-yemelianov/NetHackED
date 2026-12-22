@@ -130,7 +130,7 @@ impl SimulationWorld {
             say(events, FloorLine::ContentsFallOut.text(self.locale));
         }
         for otmp in contents {
-            self.arena.set_location(otmp, ItemLocation::Limbo);
+            self.obj_extract_self(otmp);
             if !self.flooreffects(otmp, at, "", events) {
                 self.place_object_with(otmp, at, events);
             }

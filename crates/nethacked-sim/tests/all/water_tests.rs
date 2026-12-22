@@ -277,6 +277,20 @@ fn a_push_into_water_and_over_lava() {
     assert_eq!(w.hero_coord(), east());
 }
 
+// C: hack.c domove_core, swim_move_danger
+#[test]
+fn a_step_beside_water_she_sees() {
+    let mut w = beside(Tile::Pool);
+    w.level.memory.insert(east(), Default::default());
+    let turn = w.scheduler.turn;
+    let said = walk_east(&mut w);
+    assert_eq!(said[0], "You avoid stepping into the pool of water.");
+    assert_eq!(
+        (w.hero_coord(), w.scheduler.turn),
+        (at(HERO.0, HERO.1), turn)
+    );
+}
+
 // C: trap.c lava_effects
 #[test]
 fn a_walk_into_lava() {

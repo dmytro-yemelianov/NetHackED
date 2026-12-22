@@ -69,11 +69,13 @@ impl Messages {
         }
     }
 
-    /// C `lock.c doopen_indir`: `You("%s no door there.", "see")`.
-    pub fn no_door_there(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You see no door there.",
-            Locale::Uk => "Ви не бачите там дверей.",
+    /// C `lock.c doopen_indir`: `You("%s no door there.", Blind ? "feel" : "see")`.
+    pub fn no_door_there(blind: bool, locale: Locale) -> &'static str {
+        match (locale, blind) {
+            (Locale::En, false) => "You see no door there.",
+            (Locale::En, true) => "You feel no door there.",
+            (Locale::Uk, false) => "Ви не бачите там дверей.",
+            (Locale::Uk, true) => "Ви не намацуєте там дверей.",
         }
     }
 }

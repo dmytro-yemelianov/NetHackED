@@ -72,6 +72,9 @@ pub struct LevelFlags {
     pub has_swamp: bool,
     /// `has_town` (rm.h:456): the level contains a town.
     pub has_town: bool,
+    /// `sokoban_rules` (rm.h:451), C's `Sokoban`: the puzzle is not solved.
+    #[serde(default)]
+    pub sokoban_rules: bool,
     #[serde(default)]
     pub hardfloor: bool,
     #[serde(default)]
@@ -163,7 +166,10 @@ pub struct DungeonLevel {
     /// C `svu.updest`: where a hero arriving from below by other means than
     /// stairs lands (inclusive bounds); `None` (C `lx == 0`) is anywhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub updest: Option<crate::room::Rect>,
+    pub updest: Option<crate::room::DestArea>,
+    /// C `svd.dndest`: the same for one who arrives from above.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dndest: Option<crate::room::DestArea>,
     /// C `utrack`, `utcnt`, `utpnt`: the hero's track on this level.
     #[serde(default, skip_serializing_if = "Utrack::is_empty")]
     pub utrack: Utrack,
@@ -239,6 +245,7 @@ impl DungeonLevel {
             posed: HashMap::new(),
             last_seen: HashMap::new(),
             updest: None,
+            dndest: None,
             utrack: Utrack::default(),
             lit: None,
             remembered_unseen: BTreeSet::new(),

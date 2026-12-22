@@ -4,7 +4,7 @@
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::Rect;
-use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapType, TrapVl};
+use nethacked_types::{Coord, DoorState, Tile, TrapType, TrapVl};
 
 use super::launch::{LAUNCH_KNOWN, LAUNCH_UNSEEN, ROLL};
 use super::tests::{monster, said, tape, world};
@@ -308,7 +308,7 @@ fn a_boulder_waits_where_both_ways_are_clear() {
 #[test]
 fn the_rules_of_sokoban_end_with_its_last_pit() {
     let mut w = hall();
-    w.current_branch = BranchId::Sokoban;
+    w.level.flags.sokoban_rules = true;
     let events = &mut Vec::new();
     assert!(w.maketrap(c(30, 10), TrapType::Hole, events));
     assert!(w.maketrap(c(31, 10), TrapType::Pit, events));
@@ -327,7 +327,11 @@ fn the_rules_of_sokoban_end_with_its_last_pit() {
     w.deltrap(c(31, 10), &mut Vec::new());
     assert_eq!(luck(&mut w, false), 0); // her own pit does not count
 
-    // a trap has no boulder there
+    // a new pit does not bring the rules back
     w.maketrap(c(31, 10), TrapType::Pit, &mut Vec::new());
+    assert_eq!(luck(&mut w, false), 0);
+
+    // a trap has no boulder there
+    w.level.flags.sokoban_rules = true;
     assert_eq!(rolling(&mut w, &[]), (c(40, 10), c(40, 10), false));
 }

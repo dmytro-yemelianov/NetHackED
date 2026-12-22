@@ -10,6 +10,7 @@ mod adjust_tests;
 mod affliction_timer_tests;
 mod afflictions_tests;
 mod attribute_tests;
+mod bars_tests;
 mod belongings_tests;
 mod blessing_tests;
 mod blow_line_tests;

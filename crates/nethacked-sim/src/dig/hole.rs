@@ -116,8 +116,10 @@ impl SimulationWorld {
             trap.madeby_u = dug.heros_fault();
             trap.tseen = false;
         }
-        if self.cansee(at) || madeby == DigBy::You {
-            self.seetrap(at); // or feeltrap
+        if self.cansee(at) {
+            self.seetrap(at);
+        } else if madeby == DigBy::You {
+            self.feeltrap(at);
         }
         self.hole_lines(&dug, events);
         match (dug.hole, at == self.hero_coord()) {
@@ -127,8 +129,10 @@ impl SimulationWorld {
         }
     }
 
-    /// `digactualhole`'s lines of the new pit or hole.
+    /// `digactualhole`'s lines of the new pit or hole. Its `tname`, never
+    /// hallucinated, is "pit" or "hole": `hole` picks the whole line.
     // C: dig.c digactualhole
+    // C: trap.c trapname
     fn hole_lines(&mut self, dug: &Dug, events: &mut Vec<GameEvent>) {
         let (loc, hole, seen) = (self.locale, dug.hole, self.cansee(dug.at));
         let digger = match dug.madeby {

@@ -70,6 +70,10 @@ fn farlook_tells_a_tame_monster() {
     w.level.traps.insert(at(3, 3), web);
     assert_eq!(look(&mut w, at(3, 3)), said("hill orc, trapped in a web"));
     assert!(w.level.traps[&at(3, 3)].tseen);
+    let trap = TrapRecord::new(TrapType::BearTrap, at(3, 3));
+    w.level.traps.insert(at(3, 3), trap);
+    let held = said("hill orc, trapped in a bear trap");
+    assert_eq!(look(&mut w, at(3, 3)), held);
     // pager.c:703-707: every square around a hero who is swallowed
     let vortex = spawn(&mut w, Pm::ICE_VORTEX, at(5, 5));
     w.plight.ustuck = Some(vortex);

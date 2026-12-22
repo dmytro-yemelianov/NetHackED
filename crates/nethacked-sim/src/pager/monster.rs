@@ -165,9 +165,13 @@ impl SimulationWorld {
             return None;
         }
         let tt = self.trap_at(at)?;
-        // C is_pit: PIT or SPIKED_PIT; not modelled: BEAR_TRAP, which the
-        // engine's traps have not
-        let holds = [TrapType::Pit, TrapType::SpikedPit, TrapType::Web];
+        // C is_pit: PIT or SPIKED_PIT
+        let holds = [
+            TrapType::BearTrap,
+            TrapType::Pit,
+            TrapType::SpikedPit,
+            TrapType::Web,
+        ];
         if !holds.contains(&tt) {
             return None;
         }

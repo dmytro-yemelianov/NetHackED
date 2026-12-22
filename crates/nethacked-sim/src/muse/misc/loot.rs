@@ -1,7 +1,7 @@
 //! A monster takes things out of a container it carries (C muse.c
 //! `mloot_container`, `MUSE_BAG`).
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::monnam::MonsterView;
 use nethacked_i18n::{objnam, Messages};
@@ -60,7 +60,7 @@ impl SimulationWorld {
             let cname = contnr_nam.as_deref().unwrap_or_default();
             let frozen = self.corpse_freeze_snapshot(xobj);
             // out, so that can_carry weighs the container without it
-            self.arena.set_location(xobj, ItemLocation::Limbo); // obj_extract_self
+            self.obj_extract_self(xobj);
             if self.can_carry(mon, xobj) != 0 {
                 if vismon {
                     let said = (&view, cname, pronoun);

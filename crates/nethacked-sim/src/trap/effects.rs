@@ -164,7 +164,7 @@ impl SimulationWorld {
     ) -> i32 {
         let known = self.level.traps.get(&trap).is_some_and(|t| t.tseen);
         if mon == self.player_id {
-            self.seetrap(trap); // feeltrap
+            self.feeltrap(trap);
             let line = Messages::you_trigger_a_boulder(self.deaf(), self.locale);
             say(events, line);
             let style = ROLL | if known { LAUNCH_KNOWN } else { 0 };
@@ -207,7 +207,7 @@ impl SimulationWorld {
         if mon != self.player_id {
             return self.trapeffect_level_telep(mon, trap, trflags, events);
         }
-        self.seetrap(trap); // feeltrap
+        self.feeltrap(trap);
         self.domagicportal(trap, events);
         TRAP_EFFECT_FINISHED
     }
@@ -224,7 +224,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         if mon == self.player_id {
-            self.seetrap(trap); // feeltrap
+            self.feeltrap(trap);
             return TRAP_EFFECT_FINISHED;
         }
         let at = self.arena.actors[mon].coord;

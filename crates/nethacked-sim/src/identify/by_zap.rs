@@ -5,6 +5,8 @@
 use nethacked_arena::ItemId;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 
+use nethacked_types::Coord;
+
 use crate::actions::wand::ports::Disclosure;
 use crate::end::more_experienced;
 use crate::world::SimulationWorld;
@@ -13,6 +15,9 @@ impl SimulationWorld {
     /// The hero zapped `obj` and it did what `shown` lists. Called after the
     /// whole zap: the engine's zap ends at the first monster and at a closed
     /// door, so C draws nothing between its `learnwand` and this one.
+    // not modelled: zap_map's `find_drawbridge` and `is_db_wall` for a wand of
+    // opening or locking and for a portcullis, and probing's `db_under_typ`
+    // (M7)
     // C: zap.c weffects, zapnodir, bhitm, bhit, zap_map
     pub(crate) fn zap_discloses(
         &mut self,
@@ -33,6 +38,11 @@ impl SimulationWorld {
             }
             return;
         }
+        for effect in shown {
+            if let Disclosure::DrawbridgeDestroyed(at) = effect {
+                self.bridge_drops_its_boulder(*at, events);
+            }
+        }
         let known = shown.iter().any(|effect| match effect {
             // findit gives sufficient feedback even when it finds nothing
             Disclosure::SecretDoors => true,
@@ -46,7 +56,7 @@ impl SimulationWorld {
             // no monster is invisible yet: canseemon before is canspotmon after
             Disclosure::Polymorphed(at) => !self.hallucination() && cansee.contains(at),
             Disclosure::DoorBroken(at) => cansee.contains(at) || !self.deaf(),
-            Disclosure::DrawbridgeDestroyed => true,
+            Disclosure::DrawbridgeDestroyed(_) => true,
             _ => false,
         });
         if learn_it {
@@ -64,6 +74,15 @@ impl SimulationWorld {
         }
         if shopdoor {
             self.pay_for_damage("destroy", false, events);
+        }
+    }
+
+    /// The boulder on a drawbridge that fell into the moat falls after it.
+    // C: dbridge.c destroy_drawbridge
+    fn bridge_drops_its_boulder(&mut self, at: Coord, events: &mut Vec<crate::GameEvent>) {
+        if let Some(boulder) = self.floor_boulder_at(at) {
+            self.obj_extract_self(boulder);
+            self.flooreffects(boulder, at, "fall", events);
         }
     }
 

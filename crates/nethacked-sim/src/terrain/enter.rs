@@ -87,7 +87,7 @@ impl SimulationWorld {
     /// or lava. `newspot` when she just came there. True to skip the rest of
     /// `spoteffects`.
     // not modelled: the Plane of Water (M6c); the steed over or in the pool
-    // (M7); docrt, the frontends draw each step (M8)
+    // (`check_special_room` after it, M7); docrt, the frontends draw each step (M8)
     // C: hack.c pooleffects
     pub(crate) fn pooleffects(&mut self, newspot: bool, events: &mut Vec<GameEvent>) -> bool {
         let here = self.hero_coord();
@@ -138,7 +138,6 @@ impl SimulationWorld {
     /// C `u_simple_floortyp(x, y)`: the liquid the hero would meet at `at`,
     /// else a room's floor.
     // C: hack.c u_simple_floortyp
-    #[allow(dead_code)] // by swim_move_danger, called by T2
     fn u_simple_floortyp(&self, at: Coord) -> Tile {
         // C grounded(gy.youmonst.data)
         let off_ground = self
@@ -162,7 +161,6 @@ impl SimulationWorld {
     // not modelled: TIP_SWIM's bit of `svc.context.tips`, so that the tip
     // comes each time (M8); ParanoidSwim off, an option (M8)
     // C: hack.c swim_move_danger
-    #[allow(dead_code)] // called by T2
     pub(crate) fn swim_move_danger(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         let newtyp = self.u_simple_floortyp(at);
         let liquid_wall = matches!(newtyp, Tile::Water | Tile::LavaWall);

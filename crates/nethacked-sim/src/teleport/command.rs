@@ -17,11 +17,14 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `tele_jump_ok(x1, y1, x2, y2)`: whether a teleport may go from
     /// `from` to `to`.
-    // not modelled: the no-teleport regions of a special level, svd.dndest
-    // and svu.updest's `nlx` (M6b)
     // C: teleport.c tele_jump_ok
-    pub(crate) fn tele_jump_ok(&self, _from: Coord, to: Coord) -> bool {
-        (1..nethacked_types::COLNO).contains(&to.x) && to.y < nethacked_types::ROWNO
+    pub(crate) fn tele_jump_ok(&self, from: Coord, to: Coord) -> bool {
+        // who is in a restricted region can't teleport outside, nor inside from outside
+        let dests = [self.level.dndest, self.level.updest];
+        let mut closed = dests.into_iter().filter_map(|d| d?.exclude);
+        (1..nethacked_types::COLNO).contains(&to.x)
+            && to.y < nethacked_types::ROWNO
+            && closed.all(|n| n.within(from) == n.within(to))
     }
 
     /// C `vault_tele()`: into the vault, or anywhere if there is none.
@@ -158,8 +161,8 @@ impl SimulationWorld {
     }
 
     /// `dotele` without a trap: teleportitis at a level that masters it.
-    // not modelled: known_spell and spelleffects of the spell of teleport
-    // away, which the engine's heroes cannot learn (M7)
+    // not modelled: known_spell, `exercise` and spelleffects of the spell of
+    // teleport away, which the engine's heroes cannot learn (M7)
     // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c dotele
     fn dotele_at_will(&mut self, break_the_rules: bool, events: &mut Vec<GameEvent>) -> i32 {

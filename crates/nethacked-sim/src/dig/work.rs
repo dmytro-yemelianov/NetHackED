@@ -4,6 +4,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{RaceId, WornMask};
 use nethacked_dungeon::room::rtype::SHOPBASE;
+use nethacked_i18n::monnam::mon_nam;
 use nethacked_i18n::{DigDone, Fumble, Messages};
 use nethacked_types::{Coord, DoorState, Tile, TrapType};
 
@@ -105,7 +106,6 @@ impl SimulationWorld {
     }
 
     /// `dig` of a Fumbling hero.
-    // not modelled: the steed a welded tool hits (M7)
     // C: dig.c dig
     fn dig_fumbles(&mut self, uwep: ItemId, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
@@ -119,9 +119,12 @@ impl SimulationWorld {
                 let verb = (loc == nethacked_types::Locale::En).then_some("bounce");
                 let tool = self.yobjnam2_observe(uwep, verb);
                 let plural = self.is_plural(uwep);
+                let steed = self.hero.mount.as_ref().map(|m| m.steed_id);
+                let steed = steed.map(|s| mon_nam(&self.monster_view(s), loc));
                 let how = Fumble::Bounce {
                     tool: &tool,
                     plural,
+                    steed: steed.as_deref(),
                 };
                 say(events, &Messages::dig_fumble(how, loc));
                 let timex = 5 + self.rnd(5);
@@ -346,6 +349,7 @@ impl SimulationWorld {
             self.fracture_rock(boulder);
             if let Some(another) = self.floor_boulder_at(at) {
                 // another boulder here, restack it to the top
+                self.obj_extract_self(another);
                 self.place_object_with(another, at, events);
             }
             return Some((Some(Messages::boulder_falls_apart(loc).into()), None));

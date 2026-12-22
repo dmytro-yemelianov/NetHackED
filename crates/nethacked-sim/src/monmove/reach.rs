@@ -8,9 +8,10 @@ use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Skill, WornMask};
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE};
-use nethacked_types::{BranchId, Buc, Coord, DoorState, Tile, COLNO, ROWNO};
+use nethacked_types::{BranchId, Buc, Coord, DamageType, DoorState, Tile, COLNO, ROWNO};
 
 use super::flags::*;
+use super::resist::dmgtype;
 use super::traps::ttyp;
 use crate::mgear::NO_WEAPON_WANTED;
 use crate::mon_types::MonSquare;
@@ -124,9 +125,6 @@ impl SimulationWorld {
         let passes = passes_walls(mdat) && self.may_passwall(c);
         !zap_pos(self.level.get_tile(c)) && !digs && !passes
     }
-
-    // not modelled: dissolve_bars, what is left of iron bars that were eaten
-    // or corroded (M6c)
 
     /// C `mfndpos(mon, data, flag)`: the squares `mon` may step to, in C's
     /// order (x outside, y inside), each with its `info` bits. A monster next
@@ -254,7 +252,13 @@ impl SimulationWorld {
                 return false;
             }
         }
-        // not modelled: walls of water and of lava, iron bars (M6)
+        // not modelled: walls of water and of lava (M6c)
+        let corrodes = || dmgtype(mdat, DamageType::Rust) || dmgtype(mdat, DamageType::Corrode);
+        if *ntyp == Tile::IronBars
+            && (flag & ALLOW_BARS == 0 || (self.level.sq(at).nondiggable && corrodes()))
+        {
+            return false;
+        }
         let shut = match ntyp {
             Tile::Door { state, .. } => {
                 (*state == DoorState::Closed && flag & OPENDOOR == 0)

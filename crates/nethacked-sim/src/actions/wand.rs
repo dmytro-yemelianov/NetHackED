@@ -314,7 +314,7 @@ pub fn try_zap_with_survivor<E>(
                 if matches!(tile, Tile::Drawbridge { .. }) {
                     let _ = nethacked_core::endgame::destroy_drawbridge();
                     geography.collapse_drawbridge(coord)?;
-                    geography.disclose(Disclosure::DrawbridgeDestroyed)?;
+                    geography.disclose(Disclosure::DrawbridgeDestroyed(coord))?;
                     events.extend(message(nethacked_i18n::Messages::drawbridge_collapse(
                         session.locale,
                     )));

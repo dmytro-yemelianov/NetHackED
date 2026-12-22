@@ -69,7 +69,7 @@ impl SimulationWorld {
             );
         }
         while let Some(otmp) = self.floor_boulder_at(at).filter(|_| self.is_pool(at)) {
-            self.arena.set_location(otmp, ItemLocation::Limbo); // obj_extract_self
+            self.obj_extract_self(otmp);
             self.boulder_hits_pool(otmp, at, false, events);
         }
     }
@@ -208,7 +208,7 @@ impl SimulationWorld {
     /// move, unless something keeps her feet.
     // not modelled: the steed as the skater (M7)
     // C: hack.c slippery_ice_fumbling
-    #[allow(dead_code, clippy::ptr_arg)] // called by T2
+    #[allow(clippy::ptr_arg)] // C has a line to come here
     pub(crate) fn slippery_ice_fumbling(&mut self, _events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
         let mut on_ice = !self.levitation() && self.level.get_tile(here).is_ice();

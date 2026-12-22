@@ -119,6 +119,9 @@ impl SimulationWorld {
             };
             self.liquid_line(line, events);
         }
+        // C's vision_recalc(2) clears what she saw from the shore before the
+        // map of the water; the one full recalculation does both
+        // C: vision.c vision_recalc
         self.set_uinwater(true, events);
         // not modelled: under_water, the map of the squares around (M8)
         self.vision.full_recalc = true;

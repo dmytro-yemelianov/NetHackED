@@ -181,7 +181,7 @@ impl SimulationWorld {
                 let boots = self.yname2_observe(uarmf);
                 say(events, &Messages::boots_warp(&boots, self.locale));
                 // not modelled: poly_obj(uarmf, KICKING_BOOTS or IRON_SHOES),
-                // and prinv of what they become (M7)
+                // and `prinv` of what they become (M7)
             }
         } else if self.antimagic() || self.unchanging() {
             // not modelled: shieldeff(u.ux, u.uy) (M8)

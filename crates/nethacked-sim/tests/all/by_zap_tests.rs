@@ -211,6 +211,23 @@ fn a_destroyed_drawbridge_teaches_even_the_blind() {
     assert_eq!(w.progress.urexp, urexp);
 }
 
+/// C dbridge.c:924-929 `destroy_drawbridge`: the boulder on it falls after it,
+/// and fills the moat or sinks.
+#[test]
+fn a_boulder_goes_down_with_the_drawbridge() {
+    let mut w = hero();
+    let id = wand(&mut w, K::WAN_STRIKING, true);
+    w.level.set_tile(NEXT, Tile::Drawbridge { open: true });
+    let floor = ItemLocation::Floor(NEXT);
+    let boulder = w
+        .ruleset
+        .create_item_record_by_id(K::BOULDER, floor, Buc::Uncursed)
+        .unwrap();
+    let boulder = w.arena.spawn_item(boulder);
+    zap(&mut w, id, Direction::East);
+    assert!(!w.arena.items.contains_key(boulder));
+}
+
 #[test]
 fn a_polymorph_must_be_seen_for_what_it_is() {
     for (sees, hallucinates) in [(true, false), (false, false), (true, true)] {

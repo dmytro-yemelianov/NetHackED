@@ -5,9 +5,9 @@
 use nethacked_types::Locale;
 
 use crate::equipment::surface_uk;
-use crate::grammar::{an, cap_the, the};
+use crate::grammar::{an, cap_the, makeplural, the};
 use crate::monnam::{mon_nam, monnam_cap, MonsterView};
-use crate::{t_item, Messages};
+use crate::{t_item, Gait, Messages};
 
 /// Why the hero touches the corpse she wields: C's `arg` of `selftouch`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -66,6 +66,58 @@ impl Messages {
         match locale {
             Locale::En => "You float up, out of the pit!",
             Locale::Uk => "Ви злітаєте вгору, геть із ями!",
+        }
+    }
+
+    /// C `postmov` (monmove.c:1630): the monster eats the iron bars.
+    pub fn mon_eats_bars(mon: &MonsterView, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} eats through the iron bars."),
+            Locale::Uk => format!("{who} проїдає залізні ґрати."),
+        }
+    }
+
+    /// C `postmov` (monmove.c:1635): it goes past the iron bars, `through`
+    /// them if it passes walls. `gait` is how it moves (C `locomotion`).
+    pub fn mon_passes_bars(mon: &MonsterView, gait: Gait, through: bool, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => {
+                let passes = makeplural(&Self::locomotion(gait, "pass", locale));
+                let how = if through { "through" } else { "between" };
+                format!("{who} {passes} {how} the iron bars.")
+            }
+            Locale::Uk => {
+                let passes = Self::locomotion(gait, "проходить", locale);
+                let how = if through { "крізь" } else { "поміж" };
+                format!("{who} {passes} {how} залізні ґрати.")
+            }
+        }
+    }
+
+    /// C `test_move` (hack.c:1023): `There("is an obstacle there.")`.
+    pub fn there_is_an_obstacle(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "There is an obstacle there.",
+            Locale::Uk => "Там перешкода.",
+        }
+    }
+
+    /// C `test_move` (hack.c:1034). Not shown yet: C needs `mention_walls`,
+    /// which the engine lacks.
+    pub fn cannot_pass_through_bars(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You cannot pass through the bars.",
+            Locale::Uk => "Ви не можете пройти крізь ґрати.",
+        }
+    }
+
+    /// C `test_move` (hack.c:1055): `pline_The("Sokoban walls resist ..")`.
+    pub fn sokoban_walls_resist(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "The Sokoban walls resist your ability.",
+            Locale::Uk => "Стіни Сокобану опираються вашій здібності.",
         }
     }
 

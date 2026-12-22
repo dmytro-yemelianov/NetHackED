@@ -321,6 +321,9 @@ impl SimulationWorld {
                 shot.thrown = None; // alert shk caught it
                 return Some(m);
             }
+            if self.bars_stop(obj, shot, events) {
+                break;
+            }
             let mon = self.actor_at(next).filter(|m| *m != self.player_id);
             let mon = self.skip_rock(&mut skip, (obj, next, range), mon, events);
             if let Some(m) = mon {

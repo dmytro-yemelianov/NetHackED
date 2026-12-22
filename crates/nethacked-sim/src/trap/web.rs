@@ -82,7 +82,7 @@ impl SimulationWorld {
         let mut webmsgok = trflags & NOWEBMSG == 0;
         let caught = trflags & (FORCETRAP | FAILEDUNTRAP | VIASITTING) != 0;
         let (yours, locale) = (self.made_by_hero(trap), self.locale);
-        self.seetrap(trap); // feeltrap
+        self.feeltrap(trap);
         if self.mu_maybe_destroy_web(mon, webmsgok, trap, events) {
             return TRAP_EFFECT_FINISHED;
         }

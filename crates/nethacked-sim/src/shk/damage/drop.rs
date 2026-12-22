@@ -1,7 +1,7 @@
 //! What an impact at a stairway drops to the level below (card S2, C dokick.c): `drop_to`
 //! and `impact_drop`, with the `down_gate` they read.
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemClass, ItemKindId as K};
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::Messages;
@@ -87,7 +87,7 @@ impl SimulationWorld {
             if (isrock && boulder) || self.rn2(if boulder { 30 } else { 3 }) != 0 {
                 continue;
             }
-            self.arena.set_location(obj, ItemLocation::Limbo); // obj_extract_self
+            self.obj_extract_self(obj);
             if costly {
                 price += self.fallen_goods_value(obj, at, rmno, events);
             }

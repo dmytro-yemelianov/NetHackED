@@ -138,7 +138,7 @@ impl SimulationWorld {
         if (self.levitation() || self.flying()) && !forcetrap {
             return MTrap::NotCaught;
         }
-        self.seetrap(trap); // feeltrap
+        self.feeltrap(trap);
         let by_you = self.trap_madeby_u(trap);
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id);
         let you = self.youmonst_data();

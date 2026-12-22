@@ -804,6 +804,9 @@ unsigned `STRAT_` word. The hero has 2000 hit points; `mongen` is off.
 - `level doors n=<doorindex> x,y x,y ...`: `svd.doors[0..doorindex-1]`, one
   `x,y` per door; written in the level block and again in a turn's diff when it
   changes.
+- `level dest updest=[lx,ly,hx,hy,nlx,nly,nhx,nhy] dndest=[..]` (Y2, M6a):
+  `svu.updest` and `svd.dndest`, in the level block of a level that has one. A
+  trace recorded before Y2 has no such line.
 - `sq`: ` doormask=N` (for `DOOR` and `SDOOR`), ` edge=1` and ` horizontal=1`,
   each only when nonzero.
 - `level room`: ` fdoor=N orig_rtype=N resident=<m_id>` after `nsubrooms`.

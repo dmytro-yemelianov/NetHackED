@@ -84,6 +84,7 @@ pub(super) fn level_flags(line: &StateLine) -> LevelFlags {
         has_temple: on("has_temple"),
         has_swamp: on("has_swamp"),
         has_town: on("has_town"),
+        sokoban_rules: on("sokoban_rules"),
         hardfloor: on("hardfloor"),
         is_cavernous_lev: on("is_cavernous_lev"),
         arboreal: on("arboreal"),
@@ -103,7 +104,7 @@ pub(super) fn level_flags_json(w: &SimulationWorld) -> Value {
         "has_zoo": b(f.has_zoo), "has_court": b(f.has_court), "has_morgue": b(f.has_morgue),
         "has_beehive": b(f.has_beehive), "has_barracks": b(f.has_barracks),
         "has_swamp": b(f.has_swamp), "has_town": b(f.has_town),
-        "hardfloor": b(f.hardfloor), "is_cavernous_lev": b(f.is_cavernous_lev),
+        "sokoban_rules": b(f.sokoban_rules), "hardfloor": b(f.hardfloor), "is_cavernous_lev": b(f.is_cavernous_lev),
         "arboreal": b(f.arboreal), "graveyard": b(f.graveyard),
         "temperature": f.temperature, "nfountains": f.nfountains, "nsinks": f.nsinks })
 }

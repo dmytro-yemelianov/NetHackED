@@ -55,6 +55,8 @@ pub enum Fumble<'a> {
     Bounce {
         tool: &'a str,
         plural: bool,
+        /// `mon_nam(u.usteed)`, which it hits in her place.
+        steed: Option<&'a str>,
     },
     /// `the(xname(uwep))`.
     BroadSide(&'a str),
@@ -214,18 +216,29 @@ impl Messages {
     pub fn dig_fumble(what: Fumble<'_>, locale: Locale) -> String {
         match (locale, what) {
             (Locale::En, Fumble::Drop(tool)) => format!("You fumble and drop {tool}."),
-            (Locale::En, Fumble::Bounce { tool, plural }) => {
+            (
+                Locale::En,
+                Fumble::Bounce {
+                    tool,
+                    plural,
+                    steed,
+                },
+            ) => {
                 let hit = if plural { "hit" } else { "hits" };
-                format!("Ouch!  {tool} and {hit} you!")
+                match steed {
+                    Some(steed) => format!("{tool} and {hit} {steed}!"),
+                    None => format!("Ouch!  {tool} and {hit} you!"),
+                }
             }
             (Locale::En, Fumble::BroadSide(tool)) => {
                 format!("Bang!  You hit with the broad side of {tool}!")
             }
             (Locale::En, Fumble::Miss) => "Your swing misses its mark.".into(),
             (Locale::Uk, Fumble::Drop(tool)) => format!("Ви незграбно впускаєте: {tool}."),
-            (Locale::Uk, Fumble::Bounce { tool, .. }) => {
-                format!("Ой!  {tool}: відскік, і удар дістається вам!")
-            }
+            (Locale::Uk, Fumble::Bounce { tool, steed, .. }) => match steed {
+                Some(steed) => format!("{tool}: відскік, і удар приймає {steed}!"),
+                None => format!("Ой!  {tool}: відскік, і удар дістається вам!"),
+            },
             (Locale::Uk, Fumble::BroadSide(tool)) => format!("Бах!  Ви б'єте плазом: {tool}!"),
             (Locale::Uk, Fumble::Miss) => "Ваш замах не влучає в ціль.".into(),
         }

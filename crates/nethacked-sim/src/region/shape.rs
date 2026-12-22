@@ -59,8 +59,10 @@ pub(super) fn add_rect_to_reg(reg: &mut NhRegion, rect: NhRect) {
     (b.hx, b.hy) = (b.hx.max(rect.hx), b.hy.max(rect.hy));
 }
 
-/// Adds a monster, once: a long worm may have several squares inside.
+/// Adds a monster, once: a long worm may have several squares inside (C's
+/// impossible() names any other that is in twice).
 // C: region.c add_mon_to_reg
+// C: do_name.c m_monnam
 pub(super) fn add_mon_to_reg(reg: &mut NhRegion, m_id: u32) {
     if !mon_in_region(reg, m_id) {
         reg.monsters.push(m_id);

@@ -103,8 +103,10 @@ impl SimulationWorld {
         }
     }
 
-    /// C `is_digging()`.
+    /// C `is_digging()`: C compares `go.occupation` with its function `dig`,
+    /// the engine's occupation has a name.
     // C: dig.c is_digging
+    // C: dig.c dig
     pub(crate) fn is_digging(&self) -> bool {
         matches!(self.moveloop.occupation, Some(Occupation::Digging { .. }))
     }
@@ -112,6 +114,7 @@ impl SimulationWorld {
     /// C `holetime()`: when will the hole be finished? A very rough
     /// indication used by the shopkeeper; -1 when none is dug in a shop.
     // C: dig.c holetime
+    // `occupation != dig`: is_digging
     pub(crate) fn holetime(&self) -> i32 {
         if !self.is_digging() || self.hero_rooms.ushops[0] == 0 {
             return -1;

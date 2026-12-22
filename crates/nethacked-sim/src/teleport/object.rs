@@ -13,8 +13,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `rloco(obj)`: puts `obj` on a random square; false if it is gone
     /// (a Rider's corpse revives, water takes it).
-    // not modelled: the region of an object that fell from above and the
-    // Wizard's Tower, svd.dndest (M6b)
+    // not modelled: On_W_tower_level, inside or outside as before (M6b)
     // C: teleport.c rloco
     pub(crate) fn rloco(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let rider = self.otyp(obj) == Some(K::CORPSE)
@@ -29,8 +28,8 @@ impl SimulationWorld {
             ItemLocation::Floor(c) => Some(c),
             _ => None,
         };
-        self.arena.set_location(obj, ItemLocation::Limbo); // obj_extract_self
-        let to = self.rloco_spot();
+        self.obj_extract_self(obj);
+        let to = self.rloco_spot(from.is_none());
         if self.flooreffects(obj, to, "fall", events) {
             return false;
         }
@@ -41,16 +40,21 @@ impl SimulationWorld {
         true
     }
 
-    /// `rloco`'s square: 4000 tries for a good one, and then the last.
+    /// `rloco`'s square: 4000 tries for a good one, and then the last. What
+    /// `fell` lands where one from above arrives.
     // C: teleport.c rloco
-    fn rloco_spot(&mut self) -> Coord {
+    fn rloco_spot(&mut self, fell: bool) -> Coord {
+        let restricted_fall = self.level.dndest.filter(|_| fell);
         let mut try_limit = 4000;
         loop {
             let tx = self.rn2(COLNO as u32 - 3) + 2; // rn1(COLNO - 3, 2)
             let ty = self.rn2(ROWNO as u32);
             let to = Coord::new_unchecked(tx as usize, ty as usize);
             try_limit -= 1;
-            if try_limit == 0 || self.goodpos(to, None, MmFlags::NONE) {
+            let lands = |w: &mut Self| {
+                w.goodpos(to, None, MmFlags::NONE) && restricted_fall.is_none_or(|d| d.takes(to))
+            };
+            if try_limit == 0 || lands(self) {
                 return to;
             }
         }

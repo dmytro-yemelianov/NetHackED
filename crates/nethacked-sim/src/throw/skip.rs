@@ -4,8 +4,9 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, Tile};
 
+use super::Shot;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -54,6 +55,35 @@ impl SimulationWorld {
             allow,
             ..RockSkip::default()
         }
+    }
+
+    /// bhit's iron bars at `shot.bhitpos`: whether they stop the missile
+    /// `obj`, which may break on them (then `shot.thrown` is `None`). A small
+    /// one is never stopped right beside the hero.
+    // C: zap.c bhit
+    pub(super) fn bars_stop(
+        &mut self,
+        obj: ItemId,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let bars = shot.bhitpos;
+        if *self.level.get_tile(bars) != Tile::IronBars {
+            return false;
+        }
+        let (x, y) = (bars.x as isize - shot.dx, bars.y as isize - shot.dy);
+        let from = Coord::new_unchecked(x as usize, y as usize);
+        let point_blank = from == self.hero_coord();
+        let always = i32::from(!point_blank && self.rn2(5) == 0);
+        let mut left = Some(obj);
+        if !self.hits_bars(&mut left, from, bars, always, 1, events) {
+            return false;
+        }
+        if left.is_none() {
+            shot.thrown = None;
+        }
+        shot.bhitpos = from;
+        true
     }
 
     /// bhit's skipping rocks at `at`, `range` squares left

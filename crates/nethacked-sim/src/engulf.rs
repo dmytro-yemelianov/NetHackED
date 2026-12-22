@@ -75,17 +75,15 @@ pub(crate) fn um_dist(hero: Coord, c: Coord, n: i32) -> bool {
 }
 
 /// C `IS_OBSTRUCTED(typ) || closed_door(x, y) || IS_TREE(typ)` of
-/// `engulf_target`.
-fn blocks_engulfing(tile: &Tile) -> bool {
-    tile.is_obstructed() || closed_door(tile)
+/// `engulf_target`, or iron bars, which only a whirly `other` shares.
+fn blocks_engulfing(tile: &Tile, other: &MonsterDef) -> bool {
+    tile.is_obstructed() || closed_door(tile) || (*tile == Tile::IronBars && !is_whirly(other))
 }
 
 impl SimulationWorld {
     /// C `engulf_target(magr, mdef)`: whether `magr` may swallow `mdef`
     /// (either may be the hero): not too big, neither trapped, and both
     /// squares open to the one that does not pass walls.
-    // not modelled: iron bars, which a whirly engulfer may share; the loader
-    // gives them the tile of stone (M6)
     // C: mhitm.c engulf_target
     pub(crate) fn engulf_target(&self, magr: ActorId, mdef: ActorId) -> bool {
         let data = |m: ActorId| match m == self.player_id {
@@ -110,11 +108,11 @@ impl SimulationWorld {
             }
             false => passes_walls(ptr),
         };
-        let open = |m: ActorId, ptr: &MonsterDef| {
+        let open = |m: ActorId, ptr: &MonsterDef, other: &MonsterDef| {
             let tile = self.level.get_tile(self.arena.actors[m].coord);
-            walls(m, ptr) || !blocks_engulfing(tile)
+            walls(m, ptr) || !blocks_engulfing(tile, other)
         };
-        open(mdef, pd) && open(magr, pa)
+        open(mdef, pd, pa) && open(magr, pa, pd)
     }
 
     /// C `expels(mtmp, mdat, message)`: the engulfer `mon`, of the form

@@ -438,6 +438,25 @@ orc_level_flags(OSB *b)
           (int) f->nfountains, (int) f->nsinks, (int) iflags.debug_mongen);
 }
 
+/* Y2 (M6a): svu.updest and svd.dndest, where a level change without stairs
+   lands; no line for a level that has neither */
+static void
+orc_dest_line(OSB *b)
+{
+    dest_area *up = &svu.updest, *dn = &svd.dndest;
+
+    if (!up->lx && !dn->lx)
+        return;
+    osb_clear(b);
+    osb_f(b, "level dest updest=[%d,%d,%d,%d,%d,%d,%d,%d]",
+          (int) up->lx, (int) up->ly, (int) up->hx, (int) up->hy,
+          (int) up->nlx, (int) up->nly, (int) up->nhx, (int) up->nhy);
+    osb_f(b, " dndest=[%d,%d,%d,%d,%d,%d,%d,%d]",
+          (int) dn->lx, (int) dn->ly, (int) dn->hx, (int) dn->hy,
+          (int) dn->nlx, (int) dn->nly, (int) dn->nhx, (int) dn->nhy);
+    orc_emit(b->p);
+}
+
 /* forget the squares and monsters of the level that was left */
 static void
 orc_reset_level(void)
@@ -629,6 +648,7 @@ orc_level_block(void)
         orc_emit(b->p);
     }
     orc_doors_line(b, 1);
+    orc_dest_line(b);
     for (st = gs.stairs; st; st = st->next) {
         osb_clear(b);
         osb_f(b, "level stair %d,%d up=%d ladder=%d to=%d,%d traversed=%d",

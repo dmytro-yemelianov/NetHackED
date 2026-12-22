@@ -105,6 +105,8 @@ impl SimulationWorld {
         how: Arrival,
         events: &mut Vec<GameEvent>,
     ) {
+        // the engine's `depth` of a branch is C's `dunlev(newlevel)`
+        // C: dungeon.c dunlev
         let depth = depth.min(dunlevs_in_dungeon(branch));
         let left = Left {
             up,
@@ -289,7 +291,7 @@ impl SimulationWorld {
             self.fix_shop_damage(events);
         }
         if falling {
-            let dmg: i32 = (0..left.dist.max(1)).map(|_| self.rnd(6) as i32).sum();
+            let dmg = self.d(left.dist.max(1) as u32, 6) as i32;
             let dmg = maybe_half_phys(dmg, self.half_physical_damage());
             self.losehp(dmg, Killer::by("falling down a mine shaft"), events);
         }

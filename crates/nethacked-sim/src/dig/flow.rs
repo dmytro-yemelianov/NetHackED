@@ -32,7 +32,7 @@ impl SimulationWorld {
             Tile::Stone | Tile::SecretCorr => return Ok(()),
             Tile::IronBars => AdjPit::Bars,
             Tile::Sink { .. } => AdjPit::Plumbing,
-            Tile::Ladder { .. } => AdjPit::Ladder,
+            _ if self.on_ladder(at) => AdjPit::Ladder,
             Tile::Fountain { .. } => AdjPit::Supporting("fountain"),
             Tile::Throne { .. } => AdjPit::Supporting("throne"),
             Tile::Altar { .. } | Tile::HighAltar { .. } => AdjPit::Supporting("altar"),

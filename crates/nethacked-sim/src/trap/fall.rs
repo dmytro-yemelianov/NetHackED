@@ -16,9 +16,9 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `trapeffect_hole`: a hole or a trap door. On a level that lets
-    /// nobody fall through C only reports the bug.
+    /// nobody fall through C only reports the bug, by its `trapname`.
     // C: trap.c trapeffect_hole
-    #[allow(dead_code)] // the callers are dotrap and mintrap (T1)
+    // C: trap.c trapname
     pub(crate) fn trapeffect_hole(
         &mut self,
         mon: ActorId,
@@ -94,7 +94,7 @@ impl SimulationWorld {
         let trap = self.trap_at(here).filter(|_| td);
         let trapdoor = trap == Some(TrapType::TrapDoor);
         if td {
-            self.seetrap(here); // feeltrap
+            self.feeltrap(here);
             if !sokoban && !plunge {
                 say(events, Messages::hole_under_you(trapdoor, locale));
             }

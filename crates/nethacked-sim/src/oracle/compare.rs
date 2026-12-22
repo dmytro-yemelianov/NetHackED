@@ -394,6 +394,7 @@ fn level_parts(got: &SimulationWorld, exp: &SimulationWorld, clouds: bool) -> Ve
         ("stairs_down", g.stairs_down == e.stairs_down),
         ("noteleport", g.no_teleport == e.no_teleport),
         ("flags", g.flags == e.flags),
+        ("dest", (g.updest, g.dndest) == (e.updest, e.dndest)),
         ("regions", !clouds || g.regions == e.regions),
     ]
     .into_iter()

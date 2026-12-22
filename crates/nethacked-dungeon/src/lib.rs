@@ -34,7 +34,7 @@ pub use quest::{
 };
 pub use raycast::trace_beam_path;
 pub use reach::{find_free_floor, reachable_from, reachable_from_with};
-pub use room::{Rect, Room, RoomType};
+pub use room::{DestArea, Rect, Room, RoomType};
 pub use sokoban::generate_sokoban_level;
 pub use vision::{circle_squares, clear_path, view_from, ClearGrid, Squares};
 
