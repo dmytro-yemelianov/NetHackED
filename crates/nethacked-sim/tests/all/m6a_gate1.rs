@@ -56,8 +56,8 @@ const SIT: &str = "#sit has no action in the replay: card F2";
 const DNDEST: &str = "svd.dndest, where she falls to: card Y2";
 const D2: &str = "card D2's scatter, ship_object and hits_bars";
 
-/// The other traces: the commands that agree, a word of what ends the replay
-/// there, and who owns it. A card merged later may carry a trace further.
+/// The other traces: exactly the commands that agree, a word of what ends the
+/// replay there, and who owns it.
 const STOPS: [(&str, usize, &str, &str); 14] = [
     ("trap-spiked-pit-mon", 9, "makemon", NO_RNDMONGEN),
     ("trap-statue-mon", 0, "makemon", NO_RNDMONGEN),
@@ -85,9 +85,9 @@ fn the_traces_of_wave_one_replay_whole() {
         let r = replay_turns(&oracle::load(name));
         let end = (r.difference.as_ref().map(|d| d.text.clone())).or(r.stopped.clone());
         let good = match (stop, &end) {
-            (None, end) => end.is_none() && r.agreed == r.played,
-            (Some(_), None) => true,
-            (Some(s), Some(text)) => r.agreed > s.1 || (r.agreed == s.1 && text.contains(s.2)),
+            (None, None) => r.agreed == r.played,
+            (Some(s), Some(text)) => r.agreed == s.1 && text.contains(s.2),
+            _ => false,
         };
         if !good {
             let owner = stop.map_or("whole", |s| s.3);
