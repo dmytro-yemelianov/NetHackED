@@ -170,10 +170,10 @@ const DIRS: [Direction; 8] = [
 // special room, as L2 makes them, draws `rn2(200)` each turn. M5c R1: seeds 1 and 3 move with the `rnd(5)` of
 // maybe_smudge_engr (hack.c) too. Without the two, the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    4_170_730_337_843_112_864,
-    725_092_182_994_035_334,
-    3_693_642_383_458_676_359,
-    5_259_042_559_063_912_178,
+    5_679_575_490_164_139_870,
+    6_393_612_490_550_111_548,
+    62_103_091_563_387_006,
+    6_061_569_011_460_165_376,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -187,16 +187,20 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M5c C1: all nine move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. M5c R1: and all nine with test_move's silent refusal
 // at a wall (hack.c, no `mention_walls`). Without the two, the old values pass.
+// M6a gate 1: runs, logs and combat all move with M1: a new level draws C's traps, victims, furniture
+// and ore (mklev.c mktrap); with the old `mklev` the old values pass (proven
+// in lane trap). W1 moves the logs alone by dodown's "You can't go down here." (do.c), R1 three of
+// combat by the clouds monsters leave.
 const EXPECTED_LOGS: [u64; 9] = [
-    10_998_879_336_294_837_732,
-    3_225_850_319_501_389_333,
-    5_572_790_815_615_325_471,
-    15_745_458_166_079_963_945,
-    17_179_846_321_374_225_802,
-    3_314_251_112_771_700_296,
-    2_470_456_073_282_066_473,
-    14_232_252_740_925_784_724,
-    4_517_694_325_057_383_978,
+    13_765_137_856_242_435_972,
+    7_298_216_477_439_070_551,
+    17_873_868_751_163_234_517,
+    4_240_797_305_865_724_489,
+    17_227_598_317_088_705_200,
+    4_301_535_627_765_562_526,
+    1_094_713_580_384_718_545,
+    4_841_567_723_311_247_116,
+    9_940_743_678_458_129_526,
 ];
 
 #[test]
@@ -317,8 +321,8 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
     8_083_071_638_979_696_723,
-    3_146_931_058_658_116_580,
-    8_110_592_735_328_367_678,
+    7_286_314_248_487_701_788,
+    13_692_883_212_183_110_732,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

@@ -20,7 +20,8 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | W1 | water | Opus | done | 9a9a033e | wave 1 |
 | E1 → R1 | tele | Opus | done | 274b7c4d | wave 1: teleport, then gas regions |
 | D1 | dig | Opus | done | b87f5535 | wave 1 |
-| I1 | fix | Sonnet | waits | | gate 1's shared tests |
+| Y2 | sim | Opus | running | | gate 1's repairs: what the merges show |
+| I1 | fix | Sonnet | running | | gate 1's shared tests |
 | L1 → T4 | lock | Opus | waits | | wave 2 |
 | F1 → F2 | feature | Opus | waits | | wave 2 |
 | D2 | dig | Opus | waits | | wave 2 |

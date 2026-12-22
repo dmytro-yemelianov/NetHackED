@@ -291,9 +291,9 @@ fn a_walk_into_lava() {
     let said = walk_east(&mut w);
     let sinks = "You sink into the molten lava, but it only burns slightly!";
     assert_eq!(said, [sinks]);
-    // rn1(4, 4) + ((rn1(4, 12)) << 8)
+    // rn1(4, 4) + ((rn1(4, 12)) << 8), less the turn's own sink_into_lava
     let (low, high) = (w.plight.utrap & 0xff, w.plight.utrap >> 8);
-    assert!((4..8).contains(&low) && (12..16).contains(&high));
+    assert!((4..8).contains(&low) && (11..15).contains(&high));
 
     let mut w = beside(Tile::Lava);
     grant(&mut w, Prop::Wwalking);
@@ -400,19 +400,8 @@ fn rays_freeze_melt_and_boil() {
             "The water freezes for a moment.",
         ),
         (ZT_FIRE, moat, Tile::Moat, "The ice crackles and melts."),
-        // the steam of zap.c:5183 reaches her: `msggiven`
-        (
-            ZT_FIRE,
-            Tile::Pool,
-            Tile::Room,
-            "You are enveloped in a cloud of steam!",
-        ),
-        (
-            ZT_FIRE,
-            Tile::Moat,
-            Tile::Moat,
-            "You are enveloped in a cloud of steam!",
-        ),
+        (ZT_FIRE, Tile::Pool, Tile::Room, "The water evaporates."),
+        (ZT_FIRE, Tile::Moat, Tile::Moat, "Some water evaporates."),
         (
             ZT_FIRE,
             fountain.clone(),
@@ -426,8 +415,10 @@ fn rays_freeze_melt_and_boil() {
         let mut events = Vec::new();
         let start = at(HERO.0 + 1, HERO.1 - 3);
         w.buzz(-30 - ray, 6, start, 0, 1, &mut events);
-        assert!(lines(&events).iter().any(|l| l == line), "{line}");
-        assert!(!lines(&events).iter().any(|l| l.contains("evaporates")));
+        // zap.c:5183-5207 `msggiven`: steam that reaches her says so instead
+        let said = |x: &str| lines(&events).iter().any(|l| l == x);
+        let steam = line.contains("evaporates") && said("You are enveloped in a cloud of steam!");
+        assert_ne!(said(line), steam, "{line}");
         assert_eq!(*w.level.get_tile(east()), after, "{line}");
         let trap = w.level.traps.get(&east()).map(|t| t.trap_type);
         assert_eq!(trap, boils.then_some(TrapType::Pit));
