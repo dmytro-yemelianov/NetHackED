@@ -26,8 +26,8 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | L1 → T4 | lock | Opus | done | 20f8f2c8 | wave 2 |
 | F1 → F2 | feature | Opus | done | 63a89ea1 | wave 2 |
 | D2 | dig | Opus | done | b243d098 | wave 2 |
-| Y4 | sim | Opus | running | | gate 2's review, the engine: GR20 |
-| I2 | fix | Sonnet | running | | gate 2's shared tests |
+| Y4 | sim | Opus | done | | gate 2's review, the engine: GR20 |
+| I2 | fix | Sonnet | done | | gate 2's shared tests |
 | Q1 | fix | Opus | waits | | wave 3: the markers left |
 | A1 | agent | Sonnet | waits | | wave 3 |
 | N1 · B1 | terminal, browser | Sonnet | waits | | wave 3, after A1 |

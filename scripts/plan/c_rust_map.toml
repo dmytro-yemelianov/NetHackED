@@ -682,6 +682,9 @@ doopen = { rust = "self.handle_open_door({0})", seen = "crates/nethacked-sim/src
 mbodypart = { rust = "self.her_parts({1})", seen = "crates/nethacked-sim/src/untrap/help.rs her_parts" }
 dountrap = { rust = "self.dountrap({0}, events)", seen = "crates/nethacked-sim/src/untrap/mod.rs dountrap" }
 chest_trap = { rust = "self.chest_trap({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/untrap/boxes.rs chest_trap" }
+# From the `map:` lines of report Y4
+reset_occupations = { rust = "self.reset_occupations()", seen = "crates/nethacked-sim/src/lock/context.rs reset_occupations" }
+zombie_can_dig = { rust = "self.digs_itself_out({0}, {1})", seen = "crates/nethacked-sim/src/corpse_revival.rs digs_itself_out" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
