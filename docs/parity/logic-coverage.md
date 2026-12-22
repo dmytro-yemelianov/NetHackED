@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 938 | 553 |
+| all | 5081 | 1664 | 939 | 553 |
 
 ## By area
 
@@ -21,7 +21,7 @@ Referenced is not the same as ported exactly.
 | items | 1303 | 541 | 322 | 186 |
 | levelgen | 572 | 125 | 36 | 7 |
 | monsters | 462 | 184 | 161 | 133 |
-| world | 648 | 322 | 178 | 76 |
+| world | 648 | 322 | 179 | 76 |
 
 ## By file
 
@@ -40,7 +40,7 @@ Referenced is not the same as ported exactly.
 | cmd.c | interface | 148 | 36 | 11 | 7 |
 | coloratt.c | interface | 24 | 2 | 0 | 0 |
 | date.c | interface | 2 | 0 | 0 | 0 |
-| dbridge.c | world | 28 | 8 | 0 | 0 |
+| dbridge.c | world | 28 | 8 | 1 | 0 |
 | decl.c | interface | 3 | 0 | 0 | 0 |
 | detect.c | world | 42 | 22 | 5 | 2 |
 | dig.c | world | 34 | 19 | 13 | 5 |

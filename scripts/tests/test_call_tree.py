@@ -480,6 +480,33 @@ class StubsAndSeams(unittest.TestCase):
         self.assertNotIn(("a.c", "grab"), stubs)
         self.assertIn("| `grab` (G1) | `attack`", ct.render_seams(t, ct.card_meta(plan)))
 
+    def test_a_body_that_reads_one_field_of_a_table_calls_only_that_fields_functions(self):
+        src = Path(self.tmp.name) / "tab" / "src"
+        src.mkdir(parents=True)
+        (src / "t.c").write_text("stop() { if (timeout_funcs[i].cleanup) x(); }\n"
+                                 "run() { (*timeout_funcs[i].f)(a); }\nrot() { }\ncleanup_burn() { }\n")
+        fns = [{"file": "t.c", "name": n, "line": i, "end": i, "calls": [], "refs": [], "sites": {}}
+               for i, n in enumerate(("stop", "run", "rot", "cleanup_burn"), 1)]
+        table = {"var": "timeout_funcs", "file": "t.c", "line": 1, "funcs": ["rot", "cleanup_burn"]}
+        users = ct.C({"functions": fns, "tables": [table]}, src.parent).table_users()
+        self.assertEqual(users[("t.c", "stop")], {("t.c", "cleanup_burn")})
+        self.assertEqual(users[("t.c", "run")], {("t.c", "rot"), ("t.c", "cleanup_burn")})
+
+    def test_a_shared_caller_owes_its_calls_until_its_card_is_done(self):
+        plan = Path(self.tmp.name) / "shared.md"
+        plan.write_text("| Function | Wave 1 | Calls of other cards it makes | Wave 2 |\n|---|---|---|---|\n"
+                        "| `dodown`, `hurtle` | E1, then R1 | `dotrap` (T1) | D2: `reset_pick` (L1) |\n"
+                        "| `polymon` | – | – | D2: `selftouch` (H0) |\n\n| Other | x |\n")
+        shared = ct.shared_callers(plan)
+        self.assertEqual(shared["hurtle"], ({"E1", "R1"}, {"D2"}, {"reset_pick"}))
+        self.assertTrue(ct.still_owed(shared, {"E1"}, "dodown", "dunlev"))
+        self.assertFalse(ct.still_owed(shared, {"E1", "R1"}, "dodown", "dunlev"))
+        self.assertTrue(ct.still_owed(shared, {"E1", "R1"}, "dodown", "reset_pick"))
+        self.assertTrue(ct.still_owed(shared, set(), "polymon", "selftouch"))
+        self.assertFalse(ct.still_owed(shared, {"D2"}, "polymon", "selftouch"))
+        self.assertFalse(ct.still_owed(shared, set(), "elsewhere", "dunlev"))
+        self.assertFalse(ct.still_owed(shared, None, "dodown", "dunlev"))  # a board of another plan
+
     def test_a_done_call_counts_once_it_reaches_the_stub(self):
         self.assertIn(("a.c", "grab"), self.done_caller(""))
         self.assertNotIn(("a.c", "grab"), self.done_caller("    grab();"))

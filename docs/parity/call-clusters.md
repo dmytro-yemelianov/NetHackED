@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 931 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 722 unported functions remain, with 614 calls among them.
+- **Graph.** 1664 mechanics functions. 932 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 721 unported functions remain, with 608 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C and M6A plans (below): at most 14 functions and 850 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6b, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -144,7 +144,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M5 Living monsters | 5 | 10 | 559 | 11 | 20 | 0 | 3 | 2 |
 | M6a Dungeon breadth | 12 | 84 | 5739 | 163 | 339 | 4 | 8 | 0 |
 | M6b Dungeon breadth | 10 | 69 | 3172 | 145 | 17 | 1 | 7 | 2 |
-| M6c Dungeon breadth | 3 | 31 | 1705 | 77 | 63 | 1 | 2 | 0 |
+| M6c Dungeon breadth | 3 | 30 | 1574 | 74 | 51 | 1 | 2 | 0 |
 | M7 Content breadth | 35 | 237 | 18022 | 463 | 1013 | 24 | 9 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3289 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
@@ -152,7 +152,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 5 | 37 | 2212 | 20 | 82 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 33 | 147 | 8864 | 119 | 313 | 0 | 0 | 0 |
-| all | 119 | 722 | 46006 | 1057 | 2066 | | | |
+| all | 119 | 721 | 45875 | 1054 | 2054 | | | |
 
 ## Calls against the milestone order
 
@@ -162,7 +162,6 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 |---|---|---:|---:|---:|
 | M5 | unassigned | 2 | 1 | 1 |
 | M6a | M6b | 2 | 2 | 2 |
-| M6a | M6c | 1 | 1 | 1 |
 | M6a | M7 | 14 | 7 | 7 |
 | M6a | M8 | 2 | 1 | 1 |
 | M6a | unassigned | 9 | 7 | 6 |
@@ -200,7 +199,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M6a-04 | teleport.c: level_tele, control_mon_tele | 311 | 3 | 23 | rows | objects-dungeon: Level teleport | M6b-01 |
 | M6a-05 | fountain.c: dowatersnakes, dowaterdemon, dowaternymph, gush, dofindgem, watchman_warn_fountain, dipfountain, wash_hands, dipsink, sink_backs_up; potion.c: dodip | 517 | 9 | 45 | rows | hero: Excalibur by dipping a long sword in a fountain; hero: Dipping into a fountain (Excalibur, water moccasins, nymph, demon wish); hero: Sinks (quaff, kick, ring identification, dip); flow-ui: #dip (M-d); objects-dungeon: Dipping (holy/unholy water, dilution); hero: Fountain drying up / gems | M7-13, M7-28, U-02 |
 | M6a-06 | trap.c: untrap_prob, try_disarm, reward_untrap, disarm_holdingtrap, disarm_landmine, disarm_squeaky_board, disarm_shooting_trap, try_lift, help_monster_out, disarm_box, untrap_box, trapname | 449 | 15 | 34 | file | - | M7-13 |
-| M6a-07 | dig.c: mkcavearea, digcheck_fail_message, dig, dighole, dig_up_grave, wiz_debug_cmd_bury; zap.c: break_statue | 615 | 14 | 43 | file | - | M6c-01, M7-10, U-06 |
+| M6a-07 | dig.c: mkcavearea, digcheck_fail_message, dig, dighole, dig_up_grave, wiz_debug_cmd_bury; zap.c: break_statue | 615 | 14 | 43 | file | - | M7-10, U-06 |
 | M6a-08 | dokick.c: kick_dumb, kick_ouch, kick_door, kick_nondoor; engrave.c: disturb_grave; trap.c: fall_through | 486 | 32 | 38 | file | - | M7-10, U-01 |
 | M6a-09 | apply.c: splash_lit; trap.c: trapeffect_rust_trap, trapeffect_fire_trap, trapeffect_magic_trap, trapeffect_anti_magic, find_random_launch_coord, dofiretrap, domagictrap, pot_acid_damage, emergency_disrobe, drain_en | 840 | 37 | 44 | rows | objects-dungeon: Trap effects | U-03, U-05 |
 | M6a-10 | region.c: inside_gas_cloud, make_gas_cloud | 97 | 3 | 6 | file | - | - |
@@ -226,11 +225,11 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M6c — Dungeon breadth
 
-3 clusters, 31 functions, 1705 C lines, 77 draws, 63 messages.
+3 clusters, 30 functions, 1574 C lines, 74 draws, 51 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
-| M6c-01 | dbridge.c: e_at, e_died, e_missed, e_jumps, do_entity, close_drawbridge, open_drawbridge, destroy_drawbridge | 579 | 5 | 53 | file | - | M7-04 |
+| M6c-01 | dbridge.c: e_at, e_died, e_missed, e_jumps, do_entity, close_drawbridge, open_drawbridge | 448 | 2 | 41 | file | - | M7-04 |
 | M6c-02 | hack.c: water_turbulence; mkmaze.c: maze0xy, maze_remove_deadends, create_maze, pick_vibrasquare_location, populate_maze, makemaz, walkfrom, mazexy, mkportal, fumaroles, water_friction, maybe_adjust_hero_bubble | 489 | 34 | 5 | rows | objects-dungeon: Gehennom mazes | U-01 |
 | M6c-03 | do_name.c: rndorcname; mkmaze.c: fixup_special, migrate_orc, shiny_orc_stuff, migr_booty_item, stolen_booty, setup_waterlevel, mk_bubble, mv_bubble; mon.c: elemental_clog | 637 | 38 | 5 | file | - | M8-03, U-01, U-06 |
 

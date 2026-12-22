@@ -11,7 +11,7 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | Owner | owner |  | asked | | the spec's calls 1 (M6 is three releases) and 6 (M6b reads C's Lua through our own interpreter) |
 | K0 | tools | Sonnet | done | a81e5029 | exit rows and clusters for M6a to M6c |
 | X1 | sim | Sonnet | done | ed6e5c0a | tiles, `struct trap`, the position question, stubs |
-| H0 | sim | Opus | runs | | the helpers every lane calls, C's timer queue |
+| H0 | sim | Opus | done | c95fa142 | the helpers every lane calls, C's timer queue |
 | O1 → X2 | oracle | Sonnet | done | 1f808ac5 | 265 terrain traces, 6,855 of 12,104 C lines reached, and their loader |
 | T1 → M1 | trap | Opus | waits | | wave 1: the traps that hurt, then `mktrap` and the furniture |
 | T2 → T3 | pit | Opus | waits | | wave 1: the traps that hold and move, then boulders and statues |

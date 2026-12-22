@@ -79,6 +79,11 @@ STOP = {"mtmp", "mdat", "mattk", "magr", "mdef", "youmonst", "data", "ptr", "NUL
 TOKEN_RE = re.compile(r"\b(?:u\.[a-z_]\w*(?:\.[a-z_]\w*)?|[A-Za-z_]\w{3,})\b")
 
 
+# A dispatch table's field that holds only some of its functions: a body that reads no other field calls only
+# these (timeout.c:1980-1989: `cleanup` is 0 but for `burn_object`; `name` is a string).
+TABLE_FIELDS = {("timeout_funcs", "cleanup"): {"cleanup_burn"}, ("timeout_funcs", "name"): set()}
+
+
 class C:
     def __init__(self, graph, src):
         self.funcs = graph["functions"]
@@ -177,7 +182,10 @@ class C:
                         texts[f["file"]] = p.read_text(errors="replace").split("\n") if p.exists() else []
                     body = "\n".join(texts[f["file"]][f["line"] - 1:f["end"]])
                     if pat.search(body):
-                        for n in t["funcs"]:
+                        fields = set(re.findall(rf"\b{re.escape(t['var'])}\[[^\]]*\]\.(\w+)", body))
+                        only = [TABLE_FIELDS.get((t["var"], x)) for x in fields]
+                        named = set().union(*only) if only and None not in only else None
+                        for n in t["funcs"] if named is None else sorted(named):
                             for g in self.resolve(n, t["file"]):
                                 self._table_users[(f["file"], f["name"])].add((g["file"], g["name"]))
         return self._table_users
@@ -898,6 +906,32 @@ def done_table(plan):
     return out
 
 
+def shared_callers(plan):
+    """caller -> (its wave 1 cards, its wave 2 cards, the callees its wave 2 card adds), of the plan's table
+    `| Function | Wave 1 | Calls of other cards it makes | Wave 2 |` (*Shared callers*): the one card that opens
+    a done port in a wave makes every call owed there, also those of helpers that landed before it."""
+    out, inside = {}, False
+    for line in Path(plan).read_text().splitlines():
+        if line.startswith("| Function | Wave 1 |"):
+            inside = True
+        elif not line.startswith("|"):
+            inside = False
+        elif inside and not line.startswith("|---"):
+            fns, first, _, second = [c.strip() for c in line.strip().strip("|").split("|")]
+            cards = [set(re.findall(r"\b[A-Z]\d+\b", re.sub(r"\([^)]*\)", "", c))) for c in (first, second)]
+            for n in re.findall(r"`(\w+)`", fns):
+                out[n] = (*cards, set(re.findall(r"`(\w+)`", second)))
+    return out
+
+
+def still_owed(shared, done, caller, callee):
+    """Whether a card of *Shared callers* that is not done on the board still has to make this call."""
+    if caller not in shared or done is None:
+        return False
+    first, second, adds = shared[caller]
+    return bool(second - done if callee in adds else first - done)
+
+
 def later_draws(t):
     """card -> [(caller key, callee key, its owner)]: the calls of a card's ports into a function a later
     milestone owns that draws. A marker there leaves C's draws out, so the card's traces part from C at that
@@ -955,10 +989,12 @@ def check_seams(t, meta, plan):
         if who:
             bad.append(f"done port {who} calls `{g[1]}` of a card and writes neither a stub call nor a later owner's "
                        "marker, and the plan's table `Calls of done ports into the cards` does not name it")
+    shared, closed = shared_callers(plan), board_done(t.plan_label)
     for f in t.c.funcs:
         k = (f["file"], f["name"])
         for g in {e[0] for e in t.c.edges(f)} if t.status(k) == "ported" else ():
-            if k[1] in given.get(g[1], ()) and t.status(g) == "ported" and not written(t, k, g):
+            if (k[1] in given.get(g[1], ()) and t.status(g) == "ported" and not written(t, k, g)
+                    and not still_owed(shared, closed, k[1], g[1])):
                 bad.append(f"`{g[1]}` is ported, and the done port `{k[1]}` still does not call it "
                            "(its card makes the calls of the table `Calls of done ports into the cards`)")
     return bad

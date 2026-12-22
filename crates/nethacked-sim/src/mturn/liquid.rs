@@ -49,6 +49,7 @@ impl SimulationWorld {
         let Some(ptr) = self.mdat(mon).cloned() else {
             return false;
         };
+        // not modelled: a steed's `is_waterwall` (mon.c:964) (M7)
         let at = self.arena.actors[mon].coord;
         let aloft = is_flyer(&ptr) || is_floater(&ptr);
         let tile = self.level.get_tile(at);

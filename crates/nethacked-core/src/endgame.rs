@@ -28,6 +28,7 @@ pub fn toggle_drawbridge(
     }
 }
 
+// not modelled: `deltrap` of a trap under the span and the portcullis (dbridge.c:944) (M6b)
 /// Shatters drawbridge (e.g., via Wand of Striking or destruction effect), collapsing it into the moat.
 pub fn destroy_drawbridge() -> (DrawbridgeState, DrawbridgeTransition) {
     (

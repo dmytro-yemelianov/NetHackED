@@ -21,6 +21,7 @@ impl SimulationWorld {
     /// lines of C's window (a pile, or the engulfer's stomach) are returned.
     /// Not modelled: a gas cloud (`visible_region_at`, M6).
     // C: invent.c look_here
+    // not modelled: `db_under_typ` under a lowered drawbridge (M6b)
     pub fn look_here(
         &mut self,
         obj_cnt: usize,
@@ -287,6 +288,7 @@ impl SimulationWorld {
     /// no stairs are "to level N" or a known branch except the first level's
     /// up stairs, which C marks traversed.
     // C: stairs.c stairs_description
+    // not modelled: the level that travelled stairs lead to, `dunlev` in the Quest (M6b)
     fn stairs_description(&self, up: bool) -> String {
         let loc = self.locale;
         if up && self.depth == 1 && self.current_branch == BranchId::DungeonsOfDoom {
