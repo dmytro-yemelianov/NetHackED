@@ -30,7 +30,7 @@ pub struct IdentifyQuestion {
     pub spent: u32,
     /// The throne that asked (sit.c `throne_sit_effect`): it may vanish after
     /// the last menu.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub throne: Option<Coord>,
 }
 
