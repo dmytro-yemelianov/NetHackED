@@ -65,7 +65,7 @@ try {
   const type = async (s) => { for (const c of s) await key(c); };
   console.log('build', await js(`document.querySelector('meta[name="nethacked-build"]')?.content`), 'webgl', await js(`!!document.createElement('canvas').getContext('webgl2')`));
   const { steps } = await import('./steps.mjs');
-  await steps({ key, type, screen, js, sleep });
+  await steps({ key, type, screen, js, sleep, send });
   if (shot) { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(shot, Buffer.from(r.result.data, 'base64')); }
   console.log('page errors:', errors.length, errors.join(' | '));
   if (errors.length) code = 1;

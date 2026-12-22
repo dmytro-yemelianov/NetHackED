@@ -360,6 +360,31 @@ function clearLine() {
   showLine();
 }
 
+// A command by its C name, from a button.
+export function runNamed(name) {
+  runCommand(JSON.parse(wasm.command_for_name_json(name, LANG)));
+}
+
+// A tap on a map square answers a position question; in play it travels
+// there (C domousecmd). False when the tap is not taken.
+export function tapMap(x, y) {
+  if (!state.session || state.overlay) return false;
+  const at = { Position: { x, y } };
+  if (state.mode === 'prompt' && state.pending.kind === 'Position') answer(at);
+  else if (state.mode === 'play' || state.mode === 'prev') {
+    state.message = '';
+    run(JSON.parse(wasm.command_for_name_json('travel', LANG)), [at]);
+  } else return false;
+  return true;
+}
+
+// The line of a text question or of `#`, typed into a field.
+export function setLine(text) {
+  if (state.mode !== 'prompt' || state.pending.kind !== 'Text') return;
+  state.pending.text = text.slice(0, 255); // C BUFSZ
+  showLine();
+}
+
 // `#`: a text line, then the command by its C name.
 export function startExt() {
   state.mode = 'prompt';

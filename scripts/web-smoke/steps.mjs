@@ -1,4 +1,6 @@
-export async function steps({ key, type, screen, js, sleep }) {
+import { shopScenes } from './shop-steps.mjs';
+
+export async function steps({ key, type, screen, js, sleep, send }) {
   const t = () => js(`document.getElementById('term').textContent`);
   const must = async (what, re) => { const s = await t(); console.log(re.test(s) ? 'ok  ' : 'FAIL', what); if (!re.test(s)) { console.log(s.match(/.{1,80}/gs).map((l) => l.trimEnd()).filter(Boolean).join('\n')); process.exitCode = 1; } };
   await must('role menu', /Valkyrie[\s\S]*Pet: by the role/); await key('p'); await must('pet row', /Pet: little dog/); await key('a'); await must('start', /Dlvl:1/);
@@ -18,7 +20,7 @@ export async function steps({ key, type, screen, js, sleep }) {
   // a closed door (a mimic posing as one: the page has no way to stage terrain) and a sleeping newt, staged
   // in dev mode (?dev=1) on the first free squares east and west of the hero
   const staged = await js(`(async () => { const { state } = await import('./state.js'); const tried = [];
-    for (const [a, b] of [[3, -3], [2, -2], [4, -4], [3, -2], [2, -3], [5, -5]]) {
+    for (const [a, b] of [[-3, 1], [-2, 1], [3, -3], [2, -2], [4, -4], [3, -2], [2, -3], [5, -5]]) {
       const r = state.session.step('stage', JSON.stringify({ monsters: [{ name: 'giant mimic', dx: a, dy: 0, disguise: 'closed door' }, { name: 'newt', dx: b, dy: 0, sleeping: true, peaceful: true }] }));
       tried.push(r); if (!/error/.test(r)) return [a, b]; } return tried; })()`);
   console.log(Array.isArray(staged) && typeof staged[0] === 'number' ? 'ok  ' : 'FAIL', 'staged a door and a sleeper', JSON.stringify(staged));
@@ -38,6 +40,7 @@ export async function steps({ key, type, screen, js, sleep }) {
   // the fog cloud of the last scene may still hold her: C's "You are engulfed, and cannot go up." (do.c doup)
   await key('<'); await must('< on level 1', /climb|stairs|can't go up|cannot go up/i); await key('Escape');
   await key('#'); await type('quit'); await key('Enter'); await must('#quit', /Really quit/); await key('y'); await must('end', /possessions identified/);
+  await shopScenes({ key, js, must, t, sleep, send });
 }
 
 // M5b B1: the page draws what the engine gives of an attack: a ray's squares over the map,
@@ -77,7 +80,7 @@ async function attackScenes({ key, js, must, t, screen }) {
   check('the dragon breathed', zaps.length > 0);
   check(`the page drew the ray's squares (${zaps.length})`, zaps.length > 0 && zaps.every(([, , ch, drawn]) => ch === drawn));
   // 2. a nymph with a mirror: she steals and the page says so
-  check('staged a water nymph', await stageNear([{ name: 'water nymph', dx: 2, carries: [{ name: 'mirror' }] }], { hp: 500 }));
+  check('staged a water nymph', await stageNear([{ name: 'water nymph', dx: -2, carries: [{ name: 'mirror' }] }], { hp: 500 }));
   for (let i = 0; i < 12 && !/nymph/.test(await t()); i++) await pass();
   await must('the nymph is on the page', /nymph|stole|charms/);
   // 3. a fog cloud holds the hero: the map cell of the inside is drawn like any other

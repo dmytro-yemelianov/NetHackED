@@ -1,7 +1,7 @@
 // node --test web/js/question.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keyAnswer, rowOfKey, menuAnswer, lineAnswer, botAnswer, QUIT, words } from './question.js';
+import { keyAnswer, rowOfKey, menuAnswer, menuEntries, lineAnswer, botAnswer, QUIT, words } from './question.js';
 
 const yn = { kind: 'YesNo', rows: [] };
 const ynq = { kind: 'YesNoQuit', rows: [] };
@@ -47,4 +47,10 @@ test('the arena answers as the Rust bots do', () => {
 test('the page words exist in both languages', () => {
   assert.deepEqual(Object.keys(words('en')), Object.keys(words('uk')));
   assert.equal(words('xx').ok, 'OK');
+});
+
+test('the titles of a menu stand before their rows and take no number', () => {
+  const q = { kind: 'Menu', rows: [{ letter: 'a' }, { letter: 'b' }], heads: [[0, 'Used'], [1, 'Unpaid']] };
+  assert.deepEqual(menuEntries(q), [{ title: 'Used' }, { row: q.rows[0], i: 0 }, { title: 'Unpaid' }, { row: q.rows[1], i: 1 }]);
+  assert.deepEqual(menuEntries(menu).map((e) => e.i), [0, 1, 2]);
 });

@@ -1,6 +1,6 @@
 // The question dialog's contents: the engine's text and the controls of its
 // kind. Everything the engine says goes in as text, never as HTML.
-import { menuAnswer, lineAnswer, words } from './question.js';
+import { menuAnswer, menuEntries, lineAnswer, words } from './question.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -8,6 +8,7 @@ function button(label, fn) {
   const b = document.createElement('button');
   b.className = 'start-btn';
   b.textContent = label;
+  b.style.minHeight = '2.75rem';
   b.addEventListener('click', fn);
   el('questionFooter').append(b);
   return b;
@@ -24,7 +25,7 @@ function textLine(w, answer) {
   const input = document.createElement('input');
   input.type = 'text';
   input.id = 'questionLine';
-  input.style.cssText = 'width:100%; padding:0.4rem; background:#000; color:#fff; border:1px solid var(--border-color); font-family:var(--font-mono); border-radius:4px;';
+  input.style.cssText = 'width:100%; min-height:2.75rem; font-size:16px; padding:0.4rem; background:#000; color:#fff; border:1px solid var(--border-color); font-family:var(--font-mono); border-radius:4px;';
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); answer(lineAnswer(input.value)); }
   });
@@ -35,9 +36,17 @@ function textLine(w, answer) {
 
 function menu(q, w, answer) {
   const ticked = new Set();
-  q.rows.forEach((row, i) => {
+  menuEntries(q).forEach(({ title, row, i }) => {
+    if (title !== undefined) {
+      const head = document.createElement('div');
+      head.style.cssText = 'font-family:var(--font-mono); font-weight:700; padding-top:0.5rem;';
+      head.textContent = title;
+      el('questionBody').append(head);
+      return;
+    }
     const label = document.createElement('label');
-    label.style.cssText = 'display:block; font-family:var(--font-mono); cursor:pointer;';
+    // a finger's height for the row
+    label.style.cssText = 'display:block; font-family:var(--font-mono); cursor:pointer; min-height:2.75rem; padding:0.6rem 0;';
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.dataset.row = String(i);
