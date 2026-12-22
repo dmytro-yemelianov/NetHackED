@@ -165,6 +165,23 @@ impl AgentSession {
         self.world().pending_question()
     }
 
+    /// The engine says some prompts as a line too (C `scrolltele`'s "Where do
+    /// you want to be teleported?"). The question shows it, so it leaves the
+    /// step's lines: a client would put it behind `--More--` and ask again.
+    /// The ring and the events keep it.
+    // C: teleport.c scrolltele
+    pub(crate) fn drop_asked_line(&self, reply: &mut CommandReply) {
+        let CommandReply::Done { messages, .. } = reply else {
+            return;
+        };
+        let Some(q) = self.pending_question() else {
+            return;
+        };
+        if let Some(at) = messages.iter().rposition(|line| *line == q.text) {
+            messages.remove(at);
+        }
+    }
+
     /// The `answer` and `answer_quit` text actions. `None`: another name.
     pub(crate) fn answer_action(
         &self,
@@ -195,9 +212,9 @@ impl AgentSession {
             return Err(crate::command::refuse(""));
         };
         let direction = matches!(self.world().pending, Some(PendingQuestion::Direction(_)));
-        let prompt = match self.tool_prompt()? {
-            Some(tool) => Some(tool),
-            None => prompt_of(&q, direction),
+        let (prompt, tool) = match self.tool_prompt()? {
+            Some(tool) => (Some(tool), true),
+            None => (prompt_of(&q, direction), false),
         };
         let Some(prompt) = prompt else {
             let menu = MenuAsk {
@@ -209,8 +226,12 @@ impl AgentSession {
             let reply = picks.map_or(nethacked_core::Reply::Quit, nethacked_core::Reply::Picks);
             return Ok(Plan::Act(ActionAst::Answer(reply)));
         };
-        match answers.take() {
-            None => Err(CommandReply::Ask(prompt)),
+        match self.take_answer(tool, answers) {
+            None => {
+                let said: String = answers.said().iter().map(|l| format!("{l}  ")).collect();
+                let text = format!("{said}{}", prompt.text);
+                Err(CommandReply::Ask(Prompt { text, ..prompt }))
+            }
             Some(a) => {
                 let typed = match a {
                     Answer::Direction(d) if direction => direction_text(*d),
@@ -221,6 +242,20 @@ impl AgentSession {
                     Some(r) => Ok(Plan::Act(ActionAst::Answer(r))),
                     None => Err(crate::command::refuse("")),
                 }
+            }
+        }
+    }
+
+    /// The next answer. At the tool's prompt, which takes no count, one typed
+    /// with a count is told so and passed over.
+    // C: invent.c getobj, `disarm_squeaky_board`'s without GETOBJ_ALLOWCNT
+    fn take_answer<'a>(&self, tool: bool, answers: &mut Answers<'a>) -> Option<&'a Answer> {
+        loop {
+            match answers.take()? {
+                Answer::ItemCount(_, count) if tool && *count > 0 => {
+                    answers.say(Messages::no_count_allowed(self.world().locale));
+                }
+                answer => return Some(answer),
             }
         }
     }

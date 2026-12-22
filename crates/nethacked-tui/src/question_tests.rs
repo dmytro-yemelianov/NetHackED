@@ -188,6 +188,31 @@ fn a_controlled_teleport_takes_the_square_of_the_cursor() {
     assert_eq!(s.world().hero_coord(), to);
 }
 
+// C: teleport.c scrolltele, getpos.c getpos
+#[test]
+fn a_controlled_teleport_is_asked_once_and_its_first_key_moves() {
+    let stage = r#"{"items":[{"name":"ring of teleport control","worn":"ring_left"},
+        {"name":"scroll of teleportation","buc":"uncursed","type_known":true}]}"#;
+    let mut s = session(Locale::En, stage);
+    let scroll = letter(&s, "scroll");
+    let read = run(&mut s, Command::Read, &scroll.to_string());
+    // nothing of the question is left for `more_before_question` to page
+    assert!(
+        read.messages
+            .iter()
+            .all(|m| !m.contains("want to be teleported")),
+        "{read:?}"
+    );
+    let from = s.world().hero_coord();
+    let asked = pending(&mut s, "h.");
+    assert!(
+        asked.screens[0].contains("want to be teleported"),
+        "{asked:?}"
+    );
+    let to = Coord::new_unchecked(from.x - 1, from.y);
+    assert_eq!(s.world().hero_coord(), to);
+}
+
 // C: potion.c dodrink, dodip
 #[test]
 fn the_fountain_underfoot_is_drunk_from_and_dipped_into() {

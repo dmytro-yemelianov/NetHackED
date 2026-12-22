@@ -153,8 +153,10 @@ export function runTerrainFlows(t, lang) {
     hero(CONTROL);
     const from = coord();
     keys('r', staged());
-    through();
+    const paged = state.messages.join('\n');
     asked(/^Where do you want to be teleported\?/, 'Position');
+    // C asks once: nothing behind --More-- says the question (teleport.c scrolltele)
+    assert.ok(!paged.includes(state.pending.prompt.text), paged);
     assert.deepEqual(state.cursor, from, 'C getpos starts on the hero');
     keys('h');
     assert.equal(state.cursor.x, from.x - 1);

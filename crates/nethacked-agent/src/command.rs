@@ -177,7 +177,8 @@ impl AgentSession {
         let count = std::mem::take(&mut self.count);
         let repeat = if repeats(&cmd, answers) { count } else { 0 };
         self.prefix = count;
-        let reply = self.run(cmd, answers, repeat);
+        let mut reply = self.run(cmd, answers, repeat);
+        self.drop_asked_line(&mut reply);
         self.prefix = 0;
         if matches!(reply, Reply::Ask(_)) {
             self.count = count;
