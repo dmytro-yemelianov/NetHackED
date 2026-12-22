@@ -1,0 +1,37 @@
+; annotate-level: #annotate names a level, the prompt over an old name, and the overview shows it
+@timeout 60
+@want high street
+@reseed
+setup
+mapseen
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key #
+ext annotate
+line fountain street
+key #
+ext annotate
+line high street
+key #
+ext overview
+log off
+key ^V
+line 2
+log on
+key #
+ext annotate
+line the cellar
+log off
+key ^V
+line 3
+log on
+key #
+ext overview
+log off
+probe

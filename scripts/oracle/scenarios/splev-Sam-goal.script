@@ -1,0 +1,16 @@
+; splev-Sam-goal: Sam-goal.lua made at its place by mklev (mklv Sam-goal)
+@levels
+@nodebug
+@state
+@lua -
+@role Samurai
+@align lawful
+@gender female
+@want ^level mark leave file=Sam\-goal\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Sam-goal

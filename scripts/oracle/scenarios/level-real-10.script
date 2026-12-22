@@ -1,0 +1,13 @@
+; level-real-10: an ordinary level 10 of the Dungeons, C's themes
+@levels
+@nodebug
+@state
+@lua -
+@want \A(?!.*^level mark enter)(?=.*^level mark end)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 10

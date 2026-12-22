@@ -871,3 +871,67 @@ Traces recorded by O1 carry these besides the lines above. Older traces lack the
 - **`level begin ... stash=1`**: the block of a level the hero is not on yet, written at `log on`
   ahead of the current level's block (*Terrain scenes* in the kit's README). It has no `hero` and
   `vitals` lines.
+
+## Levels and the dungeon (M6b, O1)
+
+These traces are in `tests/oracle/traces/levels/` (`oracle::load("levels/<name>")`): their
+lines are `level` lines the older readers do not know. They are recorded with no debug mode
+while C makes (`@nodebug`: `flags.debug` is 0 around `init_dungeons` and `mklev`), and a level is
+made by the script item `mklv` (scripts/oracle/README.md). Each starts with the block of its own
+game's dungeon, written at `log on`; no block of level 1 follows.
+
+### The dungeon
+
+- `level dgn draws <call>=<r> ...`: every core draw of `init_dungeons`, in order
+  (`rn2(100)=4`).
+- `level dgn begin n=<n_dgns> tune=<svt.tune>`
+- `level dgn dungeon <i> name="" proto="" fill="" themes="" flags=<f> entry= num= ledger= depth=`:
+  `svd.dungeons[i]` (`num_dunlevs`, `ledger_start`, `depth_start`).
+- `level dgn branches list=[[id,type,end1.dnum,end1.dlevel,end2.dnum,end2.dlevel,end1_up],...]`:
+  `svb.branches` in order.
+- `level dgn levels list=[["proto",dnum,dlevel,rndlevs,flags],...]`: `svs.sp_levchn` in order.
+  `flags` of a dungeon or level is `d_flags` as `town | hellish<<1 | maze_like<<2 |
+  rogue_like<<3 | align<<4 | unconnected<<7`.
+- `levels/dungeon.trace`: 50 games, each `level dgn seed <n>` and the lines above.
+
+### The marks
+
+`level mark <enter|leave|end> file=<name> draws=<n> core=0x<hash> seed=<seed> themes=<0|1>`
+
+- `enter`, `leave`: at the entry and the return of `load_special` (`file` as C passes it,
+  `soko4-1.lua`), or of `makemaz`'s maze without a file (`file=-`). An ordinary level has
+  neither.
+- `end`: after `level_finalize_topology`, before `mklev`'s second `reseed_random`.
+- `draws`: raw core draws (`RND`) since `mklev`'s first `reseed_random`.
+- `seed`: the value that reseed gave the core generator: `isaac64_init` with its 8 bytes,
+  little-endian (rnd.c `init_isaac64`). So the generator of any mark is that one advanced by
+  `draws`.
+- `core`: FNV-1a 64 of the core generator: `n` as 8 bytes, then `m[256]`, `a`, `b`, `c` and
+  `r[0..n-1]`, each little-endian (`isaac64_ctx`).
+- `themes`: the dungeon's themed rooms are loaded (`gl.luathemes[dnum]`).
+
+`draws=` of the `enter` mark is what a replay of `load_special` skips.
+
+### The level block
+
+After `leave` and after `end`, the whole block (as in *Monster state lines*), with these lines
+after it. The `flags` plane of `level row` is `wall_info`, `doormask` and `drawbridgemask` (one
+field of `struct rm`); exits of regions of arrival are the `level dest` line.
+
+- `level flags2 hero_memory= wizard_bones= corrmaze= stasis_until= themes=`: the fields of
+  `levelflags` that `level begin flags=` does not have.
+- `level exclusion list=[[zonetype,lx,ly,hx,hy],...]`: `sve.exclusion_zones`.
+- `level roomx <i> needfill= needjoining= roomnoidx=`: more of `svr.rooms[i]`.
+- `level subroom <i> rtype= orig_rtype= lx= hx= ly= hy= rlit= irregular= doorct= fdoor= needfill=
+  needjoining= roomnoidx= nsubrooms= resident= parent="r<i>|s<i>"`: `gs.subrooms[i]` and the room
+  or subroom whose `sbrooms` holds it.
+- `level bridge <x> <y> typ= mask=`: each drawbridge square.
+- `level buried list=[<object>...]`: `svl.level.buriedobjlist`, when not empty.
+
+### A long trace
+
+A trace over `@cap` (200 KB) keeps, in place of each run of its `rng` lines, one line
+`level drawhash n=<count> hash=0x<h>` for each hundred (and the rest of the run):
+FNV-1a 64 of the lines `<call>=<result>\n`. A run ends at any other line. Draws of
+`flip_level_rnd` and `create_maze` stay as `rng` lines. The generated scenarios set `@cap 170`.
+

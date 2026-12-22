@@ -1,0 +1,14 @@
+; splev-soko1-1-flip2: soko1-1.lua made at its place by mklev (mklv soko1), flip 2
+@levels
+@nodebug
+@state
+@lua -
+@splevtype soko1-1
+@want \A(?=.*^level mark leave file=soko1\-1\.lua )(?=.*rng rn2\(2\)=0 @flip_level_rnd \S+\nrng rn2\(2\)=1 @flip_level_rnd \S+\n)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv soko1

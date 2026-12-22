@@ -1,0 +1,14 @@
+; themed-s-shaped-rot-1: room 'S-shaped, rot 1' of themerms.lua (nh.debug_themerm)
+@levels
+@nodebug
+@state
+@lua -
+@themerm S-shaped, rot 1
+@want \A(?!.*^level mark enter)(?=.*^level mark end)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 6

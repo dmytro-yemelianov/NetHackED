@@ -1,0 +1,2539 @@
+# scenario: splev-juiblex
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 14
+# Dx: 17
+# Co: 18
+# In: 9
+# Wi: 8
+# Ch: 9
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: none
+# debug_flags: mongen=on hunger=on
+# seed: 4142530535
+# now: 1797163200
+level dgn draws rn2(3)=2 rn2(2)=0 rn2(100)=55 rn2(5)=1 rn2(100)=28 rn2(100)=12 rn2(100)=13 rn2(100)=27 rn2(100)=10 rn2(4)=2 rn2(5)=2 rn2(3)=0 rn2(4)=2 rn2(1)=0 rn2(100)=30 rn2(5)=1 rn2(1)=0 rn2(100)=34 rn2(100)=52 rn2(100)=99 rn2(100)=38 rn2(100)=67 rn2(100)=36 rn2(100)=57 rn2(100)=2 rn2(100)=2 rn2(100)=52 rn2(100)=49 rn2(1)=0 rn2(1)=0 rn2(4)=2 rn2(3)=0 rn2(4)=0 rn2(6)=0 rn2(1)=0 rn2(1)=0 rn2(3)=0 rn2(4)=1 rn2(3)=2 rn2(100)=14 rn2(2)=1 rn2(3)=1 rn2(100)=32 rn2(100)=12 rn2(2)=0 rn2(1)=0 rn2(100)=95 rn2(2)=1 rn2(2)=0 rn2(100)=65 rn2(100)=3 rn2(100)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=64 rn2(1)=0 rn2(100)=10 rn2(100)=99 rn2(100)=80 rn2(100)=72 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=20 rn2(4)=2 rn2(100)=69 rn2(1)=0 rn2(100)=73 rn2(5)=0 rn2(100)=71 rn2(100)=92 rn2(100)=85 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=19 rn2(1)=0 rn2(100)=5 rn2(100)=9 rn2(100)=73 rn2(100)=77 rn2(100)=28 rn2(100)=65 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=48 rn2(100)=38 rn2(100)=69 rn2(1)=0 rn2(1)=0 rn2(7)=4 rn2(7)=1 rn2(7)=2 rn2(7)=4 rn2(7)=5
+level dgn begin n=9 tune=EBCEF
+level dgn dungeon 0 name="The Dungeons of Doom" proto="" fill="" themes="themerms.lua" flags=0 entry=1 num=26 ledger=0 depth=1
+level dgn dungeon 1 name="Gehennom" proto="" fill="hellfill" themes="" flags=6 entry=1 num=21 ledger=26 depth=27
+level dgn dungeon 2 name="The Gnomish Mines" proto="" fill="minefill" themes="" flags=4 entry=1 num=9 ledger=47 depth=5
+level dgn dungeon 3 name="The Quest" proto="" fill="" themes="" flags=0 entry=1 num=6 ledger=56 depth=14
+level dgn dungeon 4 name="Sokoban" proto="" fill="" themes="" flags=4 entry=4 num=4 ledger=62 depth=4
+level dgn dungeon 5 name="Fort Ludios" proto="" fill="" themes="" flags=4 entry=1 num=1 ledger=66 depth=21
+level dgn dungeon 6 name="Vlad's Tower" proto="tower" fill="" themes="" flags=4 entry=3 num=3 ledger=67 depth=33
+level dgn dungeon 7 name="The Elemental Planes" proto="" fill="" themes="" flags=4 entry=5 num=6 ledger=70 depth=-5
+level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 entry=1 num=2 ledger=76 depth=1
+level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,4,2,1,0],[3,0,0,8,4,4,1],[2,3,0,14,3,1,0],[0,1,0,26,1,1,0],[5,0,1,10,6,3,1],[4,3,9,21,5,1,0]]
+level dgn levels list=[["oracle",0,7,0,32],["bigrm",0,10,13,0],["rogue",0,17,0,8],["medusa",0,24,4,16],["castle",0,26,0,0],["valley",1,1,0,0],["asmodeus",1,2,0,0],["juiblex",1,6,0,0],["baalz",1,7,0,0],["orcus",1,10,0,0],["wizard1",1,11,0,0],["wizard2",1,12,0,0],["wizard3",1,13,0,0],["fakewiz1",1,17,0,0],["fakewiz2",1,19,0,0],["sanctum",1,21,0,0],["minetn",2,3,7,1],["minend",2,9,3,0],["Val-strt",3,1,0,0],["Val-loca",3,3,0,0],["Val-goal",3,6,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
+cmd mklv juiblex
+rng rn2(3)=2 @getbones bones.c:645
+level mark enter file=juiblex.lua draws=1 core=0x6a03d03a99b3f93b seed=10901253042067604812 themes=0
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=0 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=2 @lvlfill_swamp sp_lev.c:410
+rng rn2(3)=1 @lvlfill_swamp sp_lev.c:410
+rng rn2(8)=0 @get_location sp_lev.c:1233
+rng rn2(5)=2 @get_location sp_lev.c:1234
+rng rn2(8)=0 @get_location sp_lev.c:1233
+rng rn2(5)=1 @get_location sp_lev.c:1234
+rng rn2(8)=7 @get_location sp_lev.c:1233
+rng rn2(5)=2 @get_location sp_lev.c:1234
+rng rn2(8)=4 @get_location sp_lev.c:1233
+rng rn2(5)=2 @get_location sp_lev.c:1234
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(8)=3 @get_location sp_lev.c:1233
+rng rn2(5)=1 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @nhl_rn2 nhlua.c:930
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(4)=1 @selection_rndcoord selvar.c:302
+rng rn2(3)=0 @selection_rndcoord selvar.c:302
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(13,8)=74 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(2)=0 @set_mimic_sym makemon.c:2441
+rng rn2(17)=5 @set_mimic_sym makemon.c:2488
+rng rnd(1000)=299 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:971
+rng rn2(50)=6 @m_initinv makemon.c:826
+rng rn2(100)=7 @m_initinv makemon.c:828
+rng rn2(100)=30 @makemon makemon.c:1447
+rng rn2(2)=1 @selection_rndcoord selvar.c:302
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(13,8)=46 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(2)=0 @set_mimic_sym makemon.c:2441
+rng rn2(17)=0 @set_mimic_sym makemon.c:2488
+rng rn2(8)=0 @set_mimic_sym makemon.c:2497
+rng rn2(50)=18 @m_initinv makemon.c:826
+rng rn2(100)=38 @m_initinv makemon.c:828
+rng rn2(100)=3 @makemon makemon.c:1447
+rng rn2(1)=0 @selection_rndcoord selvar.c:302
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(13,8)=62 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(2)=1 @set_mimic_sym makemon.c:2441
+rng rn2(2)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(10)=1 @rndmonst_adj makemon.c:1716
+rng rn2(12)=7 @rndmonst_adj makemon.c:1716
+rng rn2(13)=0 @rndmonst_adj makemon.c:1716
+rng rn2(18)=12 @rndmonst_adj makemon.c:1716
+rng rn2(19)=8 @rndmonst_adj makemon.c:1716
+rng rn2(20)=12 @rndmonst_adj makemon.c:1716
+rng rn2(21)=14 @rndmonst_adj makemon.c:1716
+rng rn2(22)=5 @rndmonst_adj makemon.c:1716
+rng rn2(24)=2 @rndmonst_adj makemon.c:1716
+rng rn2(26)=13 @rndmonst_adj makemon.c:1716
+rng rn2(27)=0 @rndmonst_adj makemon.c:1716
+rng rn2(28)=20 @rndmonst_adj makemon.c:1716
+rng rn2(30)=24 @rndmonst_adj makemon.c:1716
+rng rn2(32)=21 @rndmonst_adj makemon.c:1716
+rng rn2(33)=12 @rndmonst_adj makemon.c:1716
+rng rn2(35)=29 @rndmonst_adj makemon.c:1716
+rng rn2(36)=28 @rndmonst_adj makemon.c:1716
+rng rn2(37)=11 @rndmonst_adj makemon.c:1716
+rng rn2(38)=12 @rndmonst_adj makemon.c:1716
+rng rn2(40)=12 @rndmonst_adj makemon.c:1716
+rng rn2(41)=19 @rndmonst_adj makemon.c:1716
+rng rn2(43)=4 @rndmonst_adj makemon.c:1716
+rng rn2(45)=14 @rndmonst_adj makemon.c:1716
+rng rn2(46)=3 @rndmonst_adj makemon.c:1716
+rng rn2(47)=40 @rndmonst_adj makemon.c:1716
+rng rn2(48)=2 @rndmonst_adj makemon.c:1716
+rng rn2(49)=33 @rndmonst_adj makemon.c:1716
+rng rn2(51)=49 @rndmonst_adj makemon.c:1716
+rng rn2(53)=28 @rndmonst_adj makemon.c:1716
+rng rn2(54)=40 @rndmonst_adj makemon.c:1716
+rng rn2(56)=16 @rndmonst_adj makemon.c:1716
+rng rn2(58)=35 @rndmonst_adj makemon.c:1716
+rng rn2(59)=39 @rndmonst_adj makemon.c:1716
+rng rn2(60)=21 @rndmonst_adj makemon.c:1716
+rng rn2(62)=44 @rndmonst_adj makemon.c:1716
+rng rn2(64)=60 @rndmonst_adj makemon.c:1716
+rng rn2(66)=23 @rndmonst_adj makemon.c:1716
+rng rn2(67)=19 @rndmonst_adj makemon.c:1716
+rng rn2(68)=65 @rndmonst_adj makemon.c:1716
+rng rn2(69)=20 @rndmonst_adj makemon.c:1716
+rng rn2(70)=40 @rndmonst_adj makemon.c:1716
+rng rn2(72)=63 @rndmonst_adj makemon.c:1716
+rng rn2(73)=61 @rndmonst_adj makemon.c:1716
+rng rn2(74)=9 @rndmonst_adj makemon.c:1716
+rng rn2(76)=54 @rndmonst_adj makemon.c:1716
+rng rn2(77)=14 @rndmonst_adj makemon.c:1716
+rng rn2(79)=68 @rndmonst_adj makemon.c:1716
+rng rn2(81)=65 @rndmonst_adj makemon.c:1716
+rng rn2(82)=49 @rndmonst_adj makemon.c:1716
+rng rn2(84)=14 @rndmonst_adj makemon.c:1716
+rng rn2(86)=52 @rndmonst_adj makemon.c:1716
+rng rn2(88)=55 @rndmonst_adj makemon.c:1716
+rng rn2(89)=17 @rndmonst_adj makemon.c:1716
+rng rn2(90)=43 @rndmonst_adj makemon.c:1716
+rng rn2(92)=20 @rndmonst_adj makemon.c:1716
+rng rn2(94)=39 @rndmonst_adj makemon.c:1716
+rng rn2(96)=24 @rndmonst_adj makemon.c:1716
+rng rn2(97)=26 @rndmonst_adj makemon.c:1716
+rng rn2(99)=78 @rndmonst_adj makemon.c:1716
+rng rn2(100)=59 @rndmonst_adj makemon.c:1716
+rng rn2(102)=53 @rndmonst_adj makemon.c:1716
+rng rn2(105)=60 @rndmonst_adj makemon.c:1716
+rng rn2(109)=94 @rndmonst_adj makemon.c:1716
+rng rn2(111)=96 @rndmonst_adj makemon.c:1716
+rng rn2(113)=37 @rndmonst_adj makemon.c:1716
+rng rn2(115)=3 @rndmonst_adj makemon.c:1716
+rng rn2(117)=103 @rndmonst_adj makemon.c:1716
+rng rn2(118)=60 @rndmonst_adj makemon.c:1716
+rng rn2(119)=89 @rndmonst_adj makemon.c:1716
+rng rn2(120)=118 @rndmonst_adj makemon.c:1716
+rng rn2(123)=72 @rndmonst_adj makemon.c:1716
+rng rn2(124)=16 @rndmonst_adj makemon.c:1716
+rng rn2(125)=66 @rndmonst_adj makemon.c:1716
+rng rn2(126)=19 @rndmonst_adj makemon.c:1716
+rng rn2(127)=94 @rndmonst_adj makemon.c:1716
+rng rn2(129)=56 @rndmonst_adj makemon.c:1716
+rng rn2(130)=124 @rndmonst_adj makemon.c:1716
+rng rn2(131)=15 @rndmonst_adj makemon.c:1716
+rng rn2(132)=124 @rndmonst_adj makemon.c:1716
+rng rn2(133)=108 @rndmonst_adj makemon.c:1716
+rng rn2(134)=116 @rndmonst_adj makemon.c:1716
+rng rn2(135)=52 @rndmonst_adj makemon.c:1716
+rng rn2(136)=35 @rndmonst_adj makemon.c:1716
+rng rn2(137)=132 @rndmonst_adj makemon.c:1716
+rng rn2(138)=62 @rndmonst_adj makemon.c:1716
+rng rn2(139)=127 @rndmonst_adj makemon.c:1716
+rng rn2(140)=93 @rndmonst_adj makemon.c:1716
+rng rn2(141)=120 @rndmonst_adj makemon.c:1716
+rng rn2(142)=105 @rndmonst_adj makemon.c:1716
+rng rn2(143)=74 @rndmonst_adj makemon.c:1716
+rng rn2(145)=141 @rndmonst_adj makemon.c:1716
+rng rn2(147)=51 @rndmonst_adj makemon.c:1716
+rng rn2(148)=71 @rndmonst_adj makemon.c:1716
+rng rn2(149)=59 @rndmonst_adj makemon.c:1716
+rng rn2(150)=0 @rndmonst_adj makemon.c:1716
+rng rn2(153)=102 @rndmonst_adj makemon.c:1716
+rng rn2(154)=54 @rndmonst_adj makemon.c:1716
+rng rn2(156)=34 @rndmonst_adj makemon.c:1716
+rng rn2(158)=53 @rndmonst_adj makemon.c:1716
+rng rn2(160)=40 @rndmonst_adj makemon.c:1716
+rng rn2(161)=21 @rndmonst_adj makemon.c:1716
+rng rn2(162)=7 @rndmonst_adj makemon.c:1716
+rng rn2(163)=100 @rndmonst_adj makemon.c:1716
+rng rn2(165)=20 @rndmonst_adj makemon.c:1716
+rng rn2(166)=63 @rndmonst_adj makemon.c:1716
+rng rn2(167)=116 @rndmonst_adj makemon.c:1716
+rng rn2(169)=128 @rndmonst_adj makemon.c:1716
+rng rn2(170)=38 @rndmonst_adj makemon.c:1716
+rng rn2(171)=158 @rndmonst_adj makemon.c:1716
+rng rn2(172)=36 @rndmonst_adj makemon.c:1716
+rng rn2(174)=105 @rndmonst_adj makemon.c:1716
+rng rn2(175)=171 @rndmonst_adj makemon.c:1716
+rng rn2(177)=14 @rndmonst_adj makemon.c:1716
+rng rn2(180)=100 @rndmonst_adj makemon.c:1716
+rng rn2(182)=89 @rndmonst_adj makemon.c:1716
+rng rn2(183)=58 @rndmonst_adj makemon.c:1716
+rng rn2(184)=150 @rndmonst_adj makemon.c:1716
+rng rn2(185)=62 @rndmonst_adj makemon.c:1716
+rng rn2(186)=67 @rndmonst_adj makemon.c:1716
+rng rn2(187)=85 @rndmonst_adj makemon.c:1716
+rng rn2(188)=124 @rndmonst_adj makemon.c:1716
+rng rn2(189)=87 @rndmonst_adj makemon.c:1716
+rng rn2(190)=6 @rndmonst_adj makemon.c:1716
+rng rn2(191)=108 @rndmonst_adj makemon.c:1716
+rng rn2(192)=148 @rndmonst_adj makemon.c:1716
+rng rn2(193)=27 @rndmonst_adj makemon.c:1716
+rng rn2(194)=101 @rndmonst_adj makemon.c:1716
+rng rn2(195)=73 @rndmonst_adj makemon.c:1716
+rng rn2(197)=181 @rndmonst_adj makemon.c:1716
+rng rn2(199)=144 @rndmonst_adj makemon.c:1716
+rng rn2(201)=157 @rndmonst_adj makemon.c:1716
+rng rn2(203)=39 @rndmonst_adj makemon.c:1716
+rng rn2(204)=16 @rndmonst_adj makemon.c:1716
+rng rn2(205)=152 @rndmonst_adj makemon.c:1716
+rng rn2(206)=160 @rndmonst_adj makemon.c:1716
+rng rn2(207)=42 @rndmonst_adj makemon.c:1716
+rng rn2(210)=1 @rndmonst_adj makemon.c:1716
+rng rn2(211)=180 @rndmonst_adj makemon.c:1716
+rng rn2(212)=83 @rndmonst_adj makemon.c:1716
+rng rn2(213)=202 @rndmonst_adj makemon.c:1716
+rng rn2(214)=87 @rndmonst_adj makemon.c:1716
+rng rn2(216)=117 @rndmonst_adj makemon.c:1716
+rng rn2(218)=161 @rndmonst_adj makemon.c:1716
+rng rn2(220)=179 @rndmonst_adj makemon.c:1716
+rng rn2(222)=147 @rndmonst_adj makemon.c:1716
+rng rn2(223)=210 @rndmonst_adj makemon.c:1716
+rng rn2(225)=163 @rndmonst_adj makemon.c:1716
+rng rn2(226)=200 @rndmonst_adj makemon.c:1716
+rng rn2(231)=98 @rndmonst_adj makemon.c:1716
+rng rn2(233)=64 @rndmonst_adj makemon.c:1716
+rng rn2(234)=156 @rndmonst_adj makemon.c:1716
+rng rn2(235)=24 @rndmonst_adj makemon.c:1716
+rng rn2(50)=8 @m_initinv makemon.c:826
+rng rn2(100)=71 @m_initinv makemon.c:828
+rng rn2(100)=37 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(50)=14 @m_initinv makemon.c:826
+rng rn2(11)=10 @rnd_defensive_item muse.c:1232
+rng rn2(3)=0 @rnd_defensive_item muse.c:1246
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=14 @m_initinv makemon.c:828
+rng rn2(40)=0 @rnd_misc_item muse.c:2669
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1063
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=10 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=12 @newmonhp makemon.c:1042
+rng rn2(50)=24 @m_initinv makemon.c:826
+rng rn2(100)=15 @m_initinv makemon.c:828
+rng rn2(100)=56 @makemon makemon.c:1447
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=21 @newmonhp makemon.c:1042
+rng rn2(50)=1 @m_initinv makemon.c:826
+rng rn2(9)=4 @rnd_defensive_item muse.c:1232
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=87 @m_initinv makemon.c:828
+rng rn2(100)=34 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=16 @newmonhp makemon.c:1042
+rng rn2(50)=16 @m_initinv makemon.c:826
+rng rn2(100)=60 @m_initinv makemon.c:828
+rng rn2(100)=55 @makemon makemon.c:1447
+rng rnd(1000)=416 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:982
+rng rnd(1000)=665 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:982
+rng rnd(1000)=6 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rnd(1000)=124 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+rng rnd(1000)=947 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rnd(7)=4 @mkclass_aligned makemon.c:1969
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(7,8)=40 @newmonhp makemon.c:1042
+rng rn2(50)=23 @m_initinv makemon.c:826
+rng rn2(100)=77 @m_initinv makemon.c:828
+rng rn2(100)=99 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rn2(9)=6 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rnd(5)=1 @mkclass_aligned makemon.c:1969
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(4,8)=19 @newmonhp makemon.c:1042
+rng rn2(50)=40 @m_initinv makemon.c:826
+rng rn2(100)=71 @m_initinv makemon.c:828
+rng rn2(100)=62 @makemon makemon.c:1447
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=3 @mkclass_aligned makemon.c:1934
+rng rn2(9)=4 @mkclass_aligned makemon.c:1934
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rnd(17)=10 @mkclass_aligned makemon.c:1969
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(1,8)=5 @newmonhp makemon.c:1042
+rng rn2(50)=32 @m_initinv makemon.c:826
+rng rn2(100)=30 @m_initinv makemon.c:828
+rng rn2(100)=2 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rnd(5)=2 @mkclass_aligned makemon.c:1969
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(6,8)=24 @newmonhp makemon.c:1042
+rng rn2(50)=19 @m_initinv makemon.c:826
+rng rn2(100)=18 @m_initinv makemon.c:828
+rng rn2(100)=55 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rnd(5)=3 @mkclass_aligned makemon.c:1969
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=31 @newmonhp makemon.c:1042
+rng rn2(50)=20 @m_initinv makemon.c:826
+rng rn2(100)=2 @m_initinv makemon.c:828
+rng rn2(100)=18 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rn2(9)=4 @mkclass_aligned makemon.c:1934
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rnd(17)=15 @mkclass_aligned makemon.c:1969
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(4,8)=23 @newmonhp makemon.c:1042
+rng rn2(50)=44 @m_initinv makemon.c:826
+rng rn2(100)=55 @m_initinv makemon.c:828
+rng rn2(100)=31 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=6 @mkclass_aligned makemon.c:1934
+rng rn2(9)=4 @mkclass_aligned makemon.c:1934
+rng rnd(5)=4 @mkclass_aligned makemon.c:1969
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(9,8)=48 @newmonhp makemon.c:1042
+rng rn2(50)=23 @m_initinv makemon.c:826
+rng rn2(100)=66 @m_initinv makemon.c:828
+rng rn2(100)=67 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rnd(7)=1 @mkclass_aligned makemon.c:1969
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(1,8)=4 @newmonhp makemon.c:1042
+rng rn2(16)=5 @peace_minded makemon.c:2306
+rng rn2(2)=1 @peace_minded makemon.c:2307
+rng rn2(50)=12 @m_initinv makemon.c:826
+rng rn2(100)=92 @m_initinv makemon.c:828
+rng rn2(100)=27 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rnd(5)=5 @mkclass_aligned makemon.c:1969
+rng rn2(51)=6 @get_location sp_lev.c:1233
+rng rn2(18)=1 @get_location sp_lev.c:1234
+rng rn2(51)=23 @get_location sp_lev.c:1233
+rng rn2(18)=9 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(9,8)=46 @newmonhp makemon.c:1042
+rng rn2(50)=23 @m_initinv makemon.c:826
+rng rn2(100)=83 @m_initinv makemon.c:828
+rng rn2(100)=75 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rn2(9)=4 @mkclass_aligned makemon.c:1934
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rnd(5)=5 @mkclass_aligned makemon.c:1969
+rng rn2(51)=28 @get_location sp_lev.c:1233
+rng rn2(18)=5 @get_location sp_lev.c:1234
+rng rn2(51)=41 @get_location sp_lev.c:1233
+rng rn2(18)=17 @get_location sp_lev.c:1234
+rng rn2(51)=42 @get_location sp_lev.c:1233
+rng rn2(18)=16 @get_location sp_lev.c:1234
+rng rn2(51)=11 @get_location sp_lev.c:1233
+rng rn2(18)=4 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(9,8)=36 @newmonhp makemon.c:1042
+rng rn2(50)=40 @m_initinv makemon.c:826
+rng rn2(100)=53 @m_initinv makemon.c:828
+rng rn2(100)=33 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rnd(5)=2 @mkclass_aligned makemon.c:1969
+rng rn2(51)=9 @get_location sp_lev.c:1233
+rng rn2(18)=4 @get_location sp_lev.c:1234
+rng rn2(51)=31 @get_location sp_lev.c:1233
+rng rn2(18)=14 @get_location sp_lev.c:1234
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(6,8)=29 @newmonhp makemon.c:1042
+rng rn2(50)=16 @m_initinv makemon.c:826
+rng rn2(100)=77 @m_initinv makemon.c:828
+rng rn2(100)=40 @makemon makemon.c:1447
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rnd(5)=5 @mkclass_aligned makemon.c:1969
+rng rn2(51)=45 @get_location sp_lev.c:1233
+rng rn2(18)=1 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(9,8)=38 @newmonhp makemon.c:1042
+rng rn2(50)=26 @m_initinv makemon.c:826
+rng rn2(100)=75 @m_initinv makemon.c:828
+rng rn2(100)=44 @makemon makemon.c:1447
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rnd(5)=2 @mkclass_aligned makemon.c:1969
+rng rn2(51)=49 @get_location sp_lev.c:1233
+rng rn2(18)=7 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=24 @newmonhp makemon.c:1042
+rng rn2(50)=29 @m_initinv makemon.c:826
+rng rn2(100)=34 @m_initinv makemon.c:828
+rng rn2(100)=36 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rn2(9)=3 @mkclass_aligned makemon.c:1934
+rng rn2(9)=3 @mkclass_aligned makemon.c:1934
+rng rnd(5)=3 @mkclass_aligned makemon.c:1969
+rng rn2(51)=28 @get_location sp_lev.c:1233
+rng rn2(18)=16 @get_location sp_lev.c:1234
+rng rn2(51)=14 @get_location sp_lev.c:1233
+rng rn2(18)=2 @get_location sp_lev.c:1234
+rng rn2(51)=43 @get_location sp_lev.c:1233
+rng rn2(18)=15 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(7,8)=23 @newmonhp makemon.c:1042
+rng rn2(50)=46 @m_initinv makemon.c:826
+rng rn2(100)=77 @m_initinv makemon.c:828
+rng rn2(100)=15 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rnd(5)=5 @mkclass_aligned makemon.c:1969
+rng rn2(51)=50 @get_location sp_lev.c:1233
+rng rn2(18)=17 @get_location sp_lev.c:1234
+rng rn2(51)=32 @get_location sp_lev.c:1233
+rng rn2(18)=0 @get_location sp_lev.c:1234
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(14,8)=66 @newmonhp makemon.c:1042
+rng rn2(50)=2 @m_initinv makemon.c:826
+rng rn2(100)=44 @m_initinv makemon.c:828
+rng rn2(100)=92 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=4 @mkclass_aligned makemon.c:1934
+rng rn2(9)=3 @mkclass_aligned makemon.c:1934
+rng rn2(9)=6 @mkclass_aligned makemon.c:1934
+rng rnd(5)=5 @mkclass_aligned makemon.c:1969
+rng rn2(51)=49 @get_location sp_lev.c:1233
+rng rn2(18)=13 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(14,8)=42 @newmonhp makemon.c:1042
+rng rn2(50)=9 @m_initinv makemon.c:826
+rng rn2(100)=71 @m_initinv makemon.c:828
+rng rn2(100)=30 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=4 @mkclass_aligned makemon.c:1934
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rnd(7)=5 @mkclass_aligned makemon.c:1969
+rng rn2(51)=43 @get_location sp_lev.c:1233
+rng rn2(18)=8 @get_location sp_lev.c:1234
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=7 @collect_coords teleport.c:700
+rng rn2(15)=13 @collect_coords teleport.c:700
+rng rn2(14)=6 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=1 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=2 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=17 @collect_coords teleport.c:700
+rng rn2(23)=7 @collect_coords teleport.c:700
+rng rn2(22)=21 @collect_coords teleport.c:700
+rng rn2(21)=3 @collect_coords teleport.c:700
+rng rn2(20)=16 @collect_coords teleport.c:700
+rng rn2(19)=5 @collect_coords teleport.c:700
+rng rn2(18)=3 @collect_coords teleport.c:700
+rng rn2(17)=0 @collect_coords teleport.c:700
+rng rn2(16)=12 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=12 @collect_coords teleport.c:700
+rng rn2(13)=10 @collect_coords teleport.c:700
+rng rn2(12)=9 @collect_coords teleport.c:700
+rng rn2(11)=10 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(7,8)=26 @newmonhp makemon.c:1042
+rng rn2(50)=10 @m_initinv makemon.c:826
+rng rn2(100)=87 @m_initinv makemon.c:828
+rng rn2(100)=51 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=3 @mkclass_aligned makemon.c:1934
+rng rnd(7)=1 @mkclass_aligned makemon.c:1969
+rng rn2(51)=8 @get_location sp_lev.c:1233
+rng rn2(18)=3 @get_location sp_lev.c:1234
+rng rn2(51)=47 @get_location sp_lev.c:1233
+rng rn2(18)=8 @get_location sp_lev.c:1234
+rng rn2(51)=19 @get_location sp_lev.c:1233
+rng rn2(18)=6 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(1,8)=4 @newmonhp makemon.c:1042
+rng rn2(16)=8 @peace_minded makemon.c:2306
+rng rn2(2)=1 @peace_minded makemon.c:2307
+rng rn2(50)=39 @m_initinv makemon.c:826
+rng rn2(100)=98 @m_initinv makemon.c:828
+rng rn2(100)=9 @makemon makemon.c:1447
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=3 @mkclass_aligned makemon.c:1934
+rng rnd(7)=4 @mkclass_aligned makemon.c:1969
+rng rn2(51)=4 @get_location sp_lev.c:1233
+rng rn2(18)=17 @get_location sp_lev.c:1234
+rng rn2(51)=1 @get_location sp_lev.c:1233
+rng rn2(18)=5 @get_location sp_lev.c:1234
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=42 @newmonhp makemon.c:1042
+rng rn2(50)=23 @m_initinv makemon.c:826
+rng rn2(100)=4 @m_initinv makemon.c:828
+rng rn2(100)=31 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rn2(9)=4 @mkclass_aligned makemon.c:1934
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rnd(17)=17 @mkclass_aligned makemon.c:1969
+rng rn2(51)=28 @get_location sp_lev.c:1233
+rng rn2(18)=4 @get_location sp_lev.c:1234
+rng rn2(51)=19 @get_location sp_lev.c:1233
+rng rn2(18)=4 @get_location sp_lev.c:1234
+rng rn2(51)=15 @get_location sp_lev.c:1233
+rng rn2(18)=1 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=22 @newmonhp makemon.c:1042
+rng rn2(50)=1 @m_initinv makemon.c:826
+rng rn2(100)=36 @m_initinv makemon.c:828
+rng rn2(100)=10 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=1 @mkclass_aligned makemon.c:1934
+rng rnd(17)=17 @mkclass_aligned makemon.c:1969
+rng rn2(51)=42 @get_location sp_lev.c:1233
+rng rn2(18)=2 @get_location sp_lev.c:1234
+rng rn2(51)=3 @get_location sp_lev.c:1233
+rng rn2(18)=8 @get_location sp_lev.c:1234
+rng rn2(51)=45 @get_location sp_lev.c:1233
+rng rn2(18)=13 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=19 @newmonhp makemon.c:1042
+rng rn2(50)=38 @m_initinv makemon.c:826
+rng rn2(100)=2 @m_initinv makemon.c:828
+rng rn2(100)=78 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rn2(9)=4 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=2 @mkclass_aligned makemon.c:1934
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rn2(9)=0 @mkclass_aligned makemon.c:1934
+rng rnd(17)=2 @mkclass_aligned makemon.c:1969
+rng rn2(51)=8 @get_location sp_lev.c:1233
+rng rn2(18)=6 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(4)=3 @newmonhp makemon.c:1039
+rng rn2(50)=30 @m_initinv makemon.c:826
+rng rn2(100)=75 @m_initinv makemon.c:828
+rng rn2(100)=25 @makemon makemon.c:1447
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rn2(9)=5 @mkclass_aligned makemon.c:1934
+rng rn2(9)=6 @mkclass_aligned makemon.c:1934
+rng rn2(9)=8 @mkclass_aligned makemon.c:1934
+rng rnd(4)=4 @mkclass_aligned makemon.c:1969
+rng rn2(51)=2 @get_location sp_lev.c:1233
+rng rn2(18)=12 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(13,8)=53 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(2)=1 @set_mimic_sym makemon.c:2441
+rng rn2(2)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(10)=0 @rndmonst_adj makemon.c:1716
+rng rn2(12)=5 @rndmonst_adj makemon.c:1716
+rng rn2(13)=4 @rndmonst_adj makemon.c:1716
+rng rn2(18)=11 @rndmonst_adj makemon.c:1716
+rng rn2(19)=6 @rndmonst_adj makemon.c:1716
+rng rn2(20)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(22)=5 @rndmonst_adj makemon.c:1716
+rng rn2(24)=4 @rndmonst_adj makemon.c:1716
+rng rn2(26)=8 @rndmonst_adj makemon.c:1716
+rng rn2(27)=0 @rndmonst_adj makemon.c:1716
+rng rn2(28)=14 @rndmonst_adj makemon.c:1716
+rng rn2(30)=17 @rndmonst_adj makemon.c:1716
+rng rn2(32)=29 @rndmonst_adj makemon.c:1716
+rng rn2(33)=32 @rndmonst_adj makemon.c:1716
+rng rn2(35)=32 @rndmonst_adj makemon.c:1716
+rng rn2(36)=17 @rndmonst_adj makemon.c:1716
+rng rn2(37)=21 @rndmonst_adj makemon.c:1716
+rng rn2(38)=10 @rndmonst_adj makemon.c:1716
+rng rn2(40)=25 @rndmonst_adj makemon.c:1716
+rng rn2(41)=12 @rndmonst_adj makemon.c:1716
+rng rn2(43)=25 @rndmonst_adj makemon.c:1716
+rng rn2(45)=21 @rndmonst_adj makemon.c:1716
+rng rn2(46)=30 @rndmonst_adj makemon.c:1716
+rng rn2(47)=32 @rndmonst_adj makemon.c:1716
+rng rn2(48)=6 @rndmonst_adj makemon.c:1716
+rng rn2(49)=12 @rndmonst_adj makemon.c:1716
+rng rn2(51)=33 @rndmonst_adj makemon.c:1716
+rng rn2(53)=30 @rndmonst_adj makemon.c:1716
+rng rn2(54)=31 @rndmonst_adj makemon.c:1716
+rng rn2(56)=16 @rndmonst_adj makemon.c:1716
+rng rn2(58)=11 @rndmonst_adj makemon.c:1716
+rng rn2(59)=18 @rndmonst_adj makemon.c:1716
+rng rn2(60)=28 @rndmonst_adj makemon.c:1716
+rng rn2(62)=20 @rndmonst_adj makemon.c:1716
+rng rn2(64)=36 @rndmonst_adj makemon.c:1716
+rng rn2(66)=39 @rndmonst_adj makemon.c:1716
+rng rn2(67)=58 @rndmonst_adj makemon.c:1716
+rng rn2(68)=0 @rndmonst_adj makemon.c:1716
+rng rn2(69)=58 @rndmonst_adj makemon.c:1716
+rng rn2(70)=39 @rndmonst_adj makemon.c:1716
+rng rn2(72)=2 @rndmonst_adj makemon.c:1716
+rng rn2(73)=47 @rndmonst_adj makemon.c:1716
+rng rn2(74)=33 @rndmonst_adj makemon.c:1716
+rng rn2(76)=27 @rndmonst_adj makemon.c:1716
+rng rn2(77)=51 @rndmonst_adj makemon.c:1716
+rng rn2(79)=72 @rndmonst_adj makemon.c:1716
+rng rn2(81)=42 @rndmonst_adj makemon.c:1716
+rng rn2(82)=69 @rndmonst_adj makemon.c:1716
+rng rn2(84)=34 @rndmonst_adj makemon.c:1716
+rng rn2(86)=19 @rndmonst_adj makemon.c:1716
+rng rn2(88)=24 @rndmonst_adj makemon.c:1716
+rng rn2(89)=1 @rndmonst_adj makemon.c:1716
+rng rn2(90)=72 @rndmonst_adj makemon.c:1716
+rng rn2(92)=32 @rndmonst_adj makemon.c:1716
+rng rn2(94)=81 @rndmonst_adj makemon.c:1716
+rng rn2(96)=15 @rndmonst_adj makemon.c:1716
+rng rn2(97)=59 @rndmonst_adj makemon.c:1716
+rng rn2(99)=27 @rndmonst_adj makemon.c:1716
+rng rn2(100)=36 @rndmonst_adj makemon.c:1716
+rng rn2(102)=32 @rndmonst_adj makemon.c:1716
+rng rn2(105)=32 @rndmonst_adj makemon.c:1716
+rng rn2(109)=25 @rndmonst_adj makemon.c:1716
+rng rn2(111)=13 @rndmonst_adj makemon.c:1716
+rng rn2(113)=80 @rndmonst_adj makemon.c:1716
+rng rn2(115)=71 @rndmonst_adj makemon.c:1716
+rng rn2(117)=51 @rndmonst_adj makemon.c:1716
+rng rn2(118)=6 @rndmonst_adj makemon.c:1716
+rng rn2(119)=81 @rndmonst_adj makemon.c:1716
+rng rn2(120)=64 @rndmonst_adj makemon.c:1716
+rng rn2(123)=100 @rndmonst_adj makemon.c:1716
+rng rn2(124)=73 @rndmonst_adj makemon.c:1716
+rng rn2(125)=18 @rndmonst_adj makemon.c:1716
+rng rn2(126)=121 @rndmonst_adj makemon.c:1716
+rng rn2(127)=125 @rndmonst_adj makemon.c:1716
+rng rn2(129)=97 @rndmonst_adj makemon.c:1716
+rng rn2(130)=27 @rndmonst_adj makemon.c:1716
+rng rn2(131)=80 @rndmonst_adj makemon.c:1716
+rng rn2(132)=28 @rndmonst_adj makemon.c:1716
+rng rn2(133)=75 @rndmonst_adj makemon.c:1716
+rng rn2(134)=118 @rndmonst_adj makemon.c:1716
+rng rn2(135)=109 @rndmonst_adj makemon.c:1716
+rng rn2(136)=50 @rndmonst_adj makemon.c:1716
+rng rn2(137)=101 @rndmonst_adj makemon.c:1716
+rng rn2(138)=50 @rndmonst_adj makemon.c:1716
+rng rn2(139)=51 @rndmonst_adj makemon.c:1716
+rng rn2(140)=12 @rndmonst_adj makemon.c:1716
+rng rn2(141)=109 @rndmonst_adj makemon.c:1716
+rng rn2(142)=19 @rndmonst_adj makemon.c:1716
+rng rn2(143)=111 @rndmonst_adj makemon.c:1716
+rng rn2(145)=105 @rndmonst_adj makemon.c:1716
+rng rn2(147)=11 @rndmonst_adj makemon.c:1716
+rng rn2(148)=108 @rndmonst_adj makemon.c:1716
+rng rn2(149)=143 @rndmonst_adj makemon.c:1716
+rng rn2(150)=133 @rndmonst_adj makemon.c:1716
+rng rn2(153)=116 @rndmonst_adj makemon.c:1716
+rng rn2(154)=2 @rndmonst_adj makemon.c:1716
+rng rn2(156)=140 @rndmonst_adj makemon.c:1716
+rng rn2(158)=111 @rndmonst_adj makemon.c:1716
+rng rn2(160)=72 @rndmonst_adj makemon.c:1716
+rng rn2(161)=122 @rndmonst_adj makemon.c:1716
+rng rn2(162)=146 @rndmonst_adj makemon.c:1716
+rng rn2(163)=162 @rndmonst_adj makemon.c:1716
+rng rn2(165)=35 @rndmonst_adj makemon.c:1716
+rng rn2(166)=35 @rndmonst_adj makemon.c:1716
+rng rn2(167)=25 @rndmonst_adj makemon.c:1716
+rng rn2(169)=142 @rndmonst_adj makemon.c:1716
+rng rn2(170)=77 @rndmonst_adj makemon.c:1716
+rng rn2(171)=13 @rndmonst_adj makemon.c:1716
+rng rn2(172)=141 @rndmonst_adj makemon.c:1716
+rng rn2(174)=151 @rndmonst_adj makemon.c:1716
+rng rn2(175)=86 @rndmonst_adj makemon.c:1716
+rng rn2(177)=18 @rndmonst_adj makemon.c:1716
+rng rn2(180)=74 @rndmonst_adj makemon.c:1716
+rng rn2(182)=53 @rndmonst_adj makemon.c:1716
+rng rn2(183)=47 @rndmonst_adj makemon.c:1716
+rng rn2(184)=98 @rndmonst_adj makemon.c:1716
+rng rn2(185)=130 @rndmonst_adj makemon.c:1716
+rng rn2(186)=145 @rndmonst_adj makemon.c:1716
+rng rn2(187)=46 @rndmonst_adj makemon.c:1716
+rng rn2(188)=142 @rndmonst_adj makemon.c:1716
+rng rn2(189)=0 @rndmonst_adj makemon.c:1716
+rng rn2(190)=124 @rndmonst_adj makemon.c:1716
+rng rn2(191)=86 @rndmonst_adj makemon.c:1716
+rng rn2(192)=130 @rndmonst_adj makemon.c:1716
+rng rn2(193)=161 @rndmonst_adj makemon.c:1716
+rng rn2(194)=118 @rndmonst_adj makemon.c:1716
+rng rn2(195)=102 @rndmonst_adj makemon.c:1716
+rng rn2(197)=79 @rndmonst_adj makemon.c:1716
+rng rn2(199)=103 @rndmonst_adj makemon.c:1716
+rng rn2(201)=41 @rndmonst_adj makemon.c:1716
+rng rn2(203)=131 @rndmonst_adj makemon.c:1716
+rng rn2(204)=169 @rndmonst_adj makemon.c:1716
+rng rn2(205)=9 @rndmonst_adj makemon.c:1716
+rng rn2(206)=26 @rndmonst_adj makemon.c:1716
+rng rn2(207)=144 @rndmonst_adj makemon.c:1716
+rng rn2(210)=29 @rndmonst_adj makemon.c:1716
+rng rn2(211)=92 @rndmonst_adj makemon.c:1716
+rng rn2(212)=2 @rndmonst_adj makemon.c:1716
+rng rn2(213)=204 @rndmonst_adj makemon.c:1716
+rng rn2(214)=91 @rndmonst_adj makemon.c:1716
+rng rn2(216)=13 @rndmonst_adj makemon.c:1716
+rng rn2(218)=204 @rndmonst_adj makemon.c:1716
+rng rn2(220)=56 @rndmonst_adj makemon.c:1716
+rng rn2(222)=127 @rndmonst_adj makemon.c:1716
+rng rn2(223)=101 @rndmonst_adj makemon.c:1716
+rng rn2(225)=219 @rndmonst_adj makemon.c:1716
+rng rn2(226)=68 @rndmonst_adj makemon.c:1716
+rng rn2(231)=157 @rndmonst_adj makemon.c:1716
+rng rn2(233)=26 @rndmonst_adj makemon.c:1716
+rng rn2(234)=211 @rndmonst_adj makemon.c:1716
+rng rn2(235)=11 @rndmonst_adj makemon.c:1716
+rng rn2(50)=43 @m_initinv makemon.c:826
+rng rn2(100)=90 @m_initinv makemon.c:828
+rng rn2(100)=0 @makemon makemon.c:1447
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rn2(9)=3 @mkclass_aligned makemon.c:1934
+rng rn2(9)=7 @mkclass_aligned makemon.c:1934
+rng rn2(9)=3 @mkclass_aligned makemon.c:1934
+rng rnd(4)=4 @mkclass_aligned makemon.c:1969
+rng rn2(51)=16 @get_location sp_lev.c:1233
+rng rn2(18)=14 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(13,8)=50 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(2)=1 @set_mimic_sym makemon.c:2441
+rng rn2(2)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(10)=8 @rndmonst_adj makemon.c:1716
+rng rn2(12)=0 @rndmonst_adj makemon.c:1716
+rng rn2(13)=11 @rndmonst_adj makemon.c:1716
+rng rn2(18)=6 @rndmonst_adj makemon.c:1716
+rng rn2(19)=18 @rndmonst_adj makemon.c:1716
+rng rn2(20)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(22)=1 @rndmonst_adj makemon.c:1716
+rng rn2(24)=1 @rndmonst_adj makemon.c:1716
+rng rn2(26)=23 @rndmonst_adj makemon.c:1716
+rng rn2(27)=13 @rndmonst_adj makemon.c:1716
+rng rn2(28)=6 @rndmonst_adj makemon.c:1716
+rng rn2(30)=17 @rndmonst_adj makemon.c:1716
+rng rn2(32)=15 @rndmonst_adj makemon.c:1716
+rng rn2(33)=28 @rndmonst_adj makemon.c:1716
+rng rn2(35)=30 @rndmonst_adj makemon.c:1716
+rng rn2(36)=25 @rndmonst_adj makemon.c:1716
+rng rn2(37)=11 @rndmonst_adj makemon.c:1716
+rng rn2(38)=23 @rndmonst_adj makemon.c:1716
+rng rn2(40)=18 @rndmonst_adj makemon.c:1716
+rng rn2(41)=19 @rndmonst_adj makemon.c:1716
+rng rn2(43)=13 @rndmonst_adj makemon.c:1716
+rng rn2(45)=0 @rndmonst_adj makemon.c:1716
+rng rn2(46)=31 @rndmonst_adj makemon.c:1716
+rng rn2(47)=7 @rndmonst_adj makemon.c:1716
+rng rn2(48)=39 @rndmonst_adj makemon.c:1716
+rng rn2(49)=11 @rndmonst_adj makemon.c:1716
+rng rn2(51)=27 @rndmonst_adj makemon.c:1716
+rng rn2(53)=0 @rndmonst_adj makemon.c:1716
+rng rn2(54)=26 @rndmonst_adj makemon.c:1716
+rng rn2(56)=32 @rndmonst_adj makemon.c:1716
+rng rn2(58)=0 @rndmonst_adj makemon.c:1716
+rng rn2(59)=18 @rndmonst_adj makemon.c:1716
+rng rn2(60)=35 @rndmonst_adj makemon.c:1716
+rng rn2(62)=27 @rndmonst_adj makemon.c:1716
+rng rn2(64)=26 @rndmonst_adj makemon.c:1716
+rng rn2(66)=65 @rndmonst_adj makemon.c:1716
+rng rn2(67)=24 @rndmonst_adj makemon.c:1716
+rng rn2(68)=27 @rndmonst_adj makemon.c:1716
+rng rn2(69)=68 @rndmonst_adj makemon.c:1716
+rng rn2(70)=16 @rndmonst_adj makemon.c:1716
+rng rn2(72)=10 @rndmonst_adj makemon.c:1716
+rng rn2(73)=62 @rndmonst_adj makemon.c:1716
+rng rn2(74)=58 @rndmonst_adj makemon.c:1716
+rng rn2(76)=69 @rndmonst_adj makemon.c:1716
+rng rn2(77)=29 @rndmonst_adj makemon.c:1716
+rng rn2(79)=73 @rndmonst_adj makemon.c:1716
+rng rn2(81)=54 @rndmonst_adj makemon.c:1716
+rng rn2(82)=69 @rndmonst_adj makemon.c:1716
+rng rn2(84)=69 @rndmonst_adj makemon.c:1716
+rng rn2(86)=67 @rndmonst_adj makemon.c:1716
+rng rn2(88)=55 @rndmonst_adj makemon.c:1716
+rng rn2(89)=84 @rndmonst_adj makemon.c:1716
+rng rn2(90)=43 @rndmonst_adj makemon.c:1716
+rng rn2(92)=10 @rndmonst_adj makemon.c:1716
+rng rn2(94)=51 @rndmonst_adj makemon.c:1716
+rng rn2(96)=0 @rndmonst_adj makemon.c:1716
+rng rn2(97)=12 @rndmonst_adj makemon.c:1716
+rng rn2(99)=21 @rndmonst_adj makemon.c:1716
+rng rn2(100)=49 @rndmonst_adj makemon.c:1716
+rng rn2(102)=24 @rndmonst_adj makemon.c:1716
+rng rn2(105)=9 @rndmonst_adj makemon.c:1716
+rng rn2(109)=7 @rndmonst_adj makemon.c:1716
+rng rn2(111)=44 @rndmonst_adj makemon.c:1716
+rng rn2(113)=19 @rndmonst_adj makemon.c:1716
+rng rn2(115)=24 @rndmonst_adj makemon.c:1716
+rng rn2(117)=22 @rndmonst_adj makemon.c:1716
+rng rn2(118)=10 @rndmonst_adj makemon.c:1716
+rng rn2(119)=78 @rndmonst_adj makemon.c:1716
+rng rn2(120)=45 @rndmonst_adj makemon.c:1716
+rng rn2(123)=75 @rndmonst_adj makemon.c:1716
+rng rn2(124)=17 @rndmonst_adj makemon.c:1716
+rng rn2(125)=97 @rndmonst_adj makemon.c:1716
+rng rn2(126)=62 @rndmonst_adj makemon.c:1716
+rng rn2(127)=59 @rndmonst_adj makemon.c:1716
+rng rn2(129)=22 @rndmonst_adj makemon.c:1716
+rng rn2(130)=81 @rndmonst_adj makemon.c:1716
+rng rn2(131)=92 @rndmonst_adj makemon.c:1716
+rng rn2(132)=102 @rndmonst_adj makemon.c:1716
+rng rn2(133)=4 @rndmonst_adj makemon.c:1716
+rng rn2(134)=32 @rndmonst_adj makemon.c:1716
+rng rn2(135)=26 @rndmonst_adj makemon.c:1716
+rng rn2(136)=4 @rndmonst_adj makemon.c:1716
+rng rn2(137)=130 @rndmonst_adj makemon.c:1716
+rng rn2(138)=90 @rndmonst_adj makemon.c:1716
+rng rn2(139)=122 @rndmonst_adj makemon.c:1716
+rng rn2(140)=39 @rndmonst_adj makemon.c:1716
+rng rn2(141)=24 @rndmonst_adj makemon.c:1716
+rng rn2(142)=49 @rndmonst_adj makemon.c:1716
+rng rn2(143)=129 @rndmonst_adj makemon.c:1716
+rng rn2(145)=20 @rndmonst_adj makemon.c:1716
+rng rn2(147)=23 @rndmonst_adj makemon.c:1716
+rng rn2(148)=107 @rndmonst_adj makemon.c:1716
+rng rn2(149)=112 @rndmonst_adj makemon.c:1716
+rng rn2(150)=89 @rndmonst_adj makemon.c:1716
+rng rn2(153)=6 @rndmonst_adj makemon.c:1716
+rng rn2(154)=124 @rndmonst_adj makemon.c:1716
+rng rn2(156)=101 @rndmonst_adj makemon.c:1716
+rng rn2(158)=125 @rndmonst_adj makemon.c:1716
+rng rn2(160)=80 @rndmonst_adj makemon.c:1716
+rng rn2(161)=111 @rndmonst_adj makemon.c:1716
+rng rn2(162)=108 @rndmonst_adj makemon.c:1716
+rng rn2(163)=118 @rndmonst_adj makemon.c:1716
+rng rn2(165)=111 @rndmonst_adj makemon.c:1716
+rng rn2(166)=26 @rndmonst_adj makemon.c:1716
+rng rn2(167)=155 @rndmonst_adj makemon.c:1716
+rng rn2(169)=42 @rndmonst_adj makemon.c:1716
+rng rn2(170)=69 @rndmonst_adj makemon.c:1716
+rng rn2(171)=17 @rndmonst_adj makemon.c:1716
+rng rn2(172)=117 @rndmonst_adj makemon.c:1716
+rng rn2(174)=50 @rndmonst_adj makemon.c:1716
+rng rn2(175)=146 @rndmonst_adj makemon.c:1716
+rng rn2(177)=125 @rndmonst_adj makemon.c:1716
+rng rn2(180)=10 @rndmonst_adj makemon.c:1716
+rng rn2(182)=74 @rndmonst_adj makemon.c:1716
+rng rn2(183)=50 @rndmonst_adj makemon.c:1716
+rng rn2(184)=118 @rndmonst_adj makemon.c:1716
+rng rn2(185)=105 @rndmonst_adj makemon.c:1716
+rng rn2(186)=86 @rndmonst_adj makemon.c:1716
+rng rn2(187)=48 @rndmonst_adj makemon.c:1716
+rng rn2(188)=105 @rndmonst_adj makemon.c:1716
+rng rn2(189)=92 @rndmonst_adj makemon.c:1716
+rng rn2(190)=139 @rndmonst_adj makemon.c:1716
+rng rn2(191)=187 @rndmonst_adj makemon.c:1716
+rng rn2(192)=10 @rndmonst_adj makemon.c:1716
+rng rn2(193)=125 @rndmonst_adj makemon.c:1716
+rng rn2(194)=71 @rndmonst_adj makemon.c:1716
+rng rn2(195)=59 @rndmonst_adj makemon.c:1716
+rng rn2(197)=107 @rndmonst_adj makemon.c:1716
+rng rn2(199)=191 @rndmonst_adj makemon.c:1716
+rng rn2(201)=88 @rndmonst_adj makemon.c:1716
+rng rn2(203)=18 @rndmonst_adj makemon.c:1716
+rng rn2(204)=4 @rndmonst_adj makemon.c:1716
+rng rn2(205)=7 @rndmonst_adj makemon.c:1716
+rng rn2(206)=189 @rndmonst_adj makemon.c:1716
+rng rn2(207)=36 @rndmonst_adj makemon.c:1716
+rng rn2(210)=98 @rndmonst_adj makemon.c:1716
+rng rn2(211)=140 @rndmonst_adj makemon.c:1716
+rng rn2(212)=184 @rndmonst_adj makemon.c:1716
+rng rn2(213)=28 @rndmonst_adj makemon.c:1716
+rng rn2(214)=79 @rndmonst_adj makemon.c:1716
+rng rn2(216)=29 @rndmonst_adj makemon.c:1716
+rng rn2(218)=21 @rndmonst_adj makemon.c:1716
+rng rn2(220)=99 @rndmonst_adj makemon.c:1716
+rng rn2(222)=125 @rndmonst_adj makemon.c:1716
+rng rn2(223)=50 @rndmonst_adj makemon.c:1716
+rng rn2(225)=91 @rndmonst_adj makemon.c:1716
+rng rn2(226)=185 @rndmonst_adj makemon.c:1716
+rng rn2(231)=128 @rndmonst_adj makemon.c:1716
+rng rn2(233)=230 @rndmonst_adj makemon.c:1716
+rng rn2(234)=31 @rndmonst_adj makemon.c:1716
+rng rn2(235)=229 @rndmonst_adj makemon.c:1716
+rng rn2(50)=44 @m_initinv makemon.c:826
+rng rn2(100)=73 @m_initinv makemon.c:828
+rng rn2(100)=42 @makemon makemon.c:1447
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(51)=25 @get_location sp_lev.c:1233
+rng rn2(18)=9 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=21 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=24 @m_initinv makemon.c:826
+rng rn2(100)=20 @m_initinv makemon.c:828
+rng rn2(100)=90 @makemon makemon.c:1447
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rn2(51)=27 @get_location sp_lev.c:1233
+rng rn2(18)=7 @get_location sp_lev.c:1234
+rng rn2(51)=23 @get_location sp_lev.c:1233
+rng rn2(18)=16 @get_location sp_lev.c:1234
+rng rn2(51)=44 @get_location sp_lev.c:1233
+rng rn2(18)=11 @get_location sp_lev.c:1234
+rng rn2(51)=44 @get_location sp_lev.c:1233
+rng rn2(18)=12 @get_location sp_lev.c:1234
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=25 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=43 @m_initinv makemon.c:826
+rng rn2(100)=46 @m_initinv makemon.c:828
+rng rn2(100)=93 @makemon makemon.c:1447
+rng rn2(51)=19 @get_location sp_lev.c:1233
+rng rn2(18)=7 @get_location sp_lev.c:1234
+rng rnd(1000)=733 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+rng rn2(51)=1 @get_location sp_lev.c:1233
+rng rn2(18)=1 @get_location sp_lev.c:1234
+rng rnd(1000)=684 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rn2(51)=28 @get_location sp_lev.c:1233
+rng rn2(18)=11 @get_location sp_lev.c:1234
+rng rn2(51)=37 @get_location sp_lev.c:1233
+rng rn2(18)=7 @get_location sp_lev.c:1234
+rng rnd(1000)=906 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+rng rn2(51)=3 @get_location sp_lev.c:1233
+rng rn2(18)=4 @get_location sp_lev.c:1234
+rng rn2(51)=8 @get_location sp_lev.c:1233
+rng rn2(18)=9 @get_location sp_lev.c:1234
+rng rn2(51)=15 @get_location sp_lev.c:1233
+rng rn2(18)=6 @get_location sp_lev.c:1234
+rng rn2(51)=19 @get_location sp_lev.c:1233
+rng rn2(18)=7 @get_location sp_lev.c:1234
+rng rnd(1000)=555 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+rng rn2(51)=29 @get_location sp_lev.c:1233
+rng rn2(18)=7 @get_location sp_lev.c:1234
+rng rn2(51)=14 @get_location sp_lev.c:1233
+rng rn2(18)=1 @get_location sp_lev.c:1234
+rng rn2(51)=49 @get_location sp_lev.c:1233
+rng rn2(18)=11 @get_location sp_lev.c:1234
+rng rnd(1000)=523 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:971
+rng rn2(51)=47 @get_location sp_lev.c:1233
+rng rn2(18)=3 @get_location sp_lev.c:1234
+rng rnd(1000)=799 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+rng rn2(51)=19 @get_location sp_lev.c:1233
+rng rn2(18)=6 @get_location sp_lev.c:1234
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(51)=26 @get_location sp_lev.c:1233
+rng rn2(18)=3 @get_location sp_lev.c:1234
+rng rn2(51)=21 @get_location sp_lev.c:1233
+rng rn2(18)=7 @get_location sp_lev.c:1234
+rng rn2(51)=40 @get_location sp_lev.c:1233
+rng rn2(18)=12 @get_location sp_lev.c:1234
+rng rnd(4)=1 @mktrap mklev.c:2146
+rng rn2(51)=29 @get_location sp_lev.c:1233
+rng rn2(18)=1 @get_location sp_lev.c:1234
+rng rnd(4)=4 @mktrap mklev.c:2146
+rng rn2(51)=14 @get_location sp_lev.c:1233
+rng rn2(18)=14 @get_location sp_lev.c:1234
+rng rnd(4)=3 @mktrap mklev.c:2146
+rng rn2(51)=36 @get_location sp_lev.c:1233
+rng rn2(18)=15 @get_location sp_lev.c:1234
+rng rn2(51)=11 @get_location sp_lev.c:1233
+rng rn2(18)=2 @get_location sp_lev.c:1234
+rng rnd(4)=3 @mktrap mklev.c:2146
+rng rn2(51)=21 @get_location sp_lev.c:1233
+rng rn2(18)=17 @get_location sp_lev.c:1234
+rng rn2(51)=18 @get_location sp_lev.c:1233
+rng rn2(18)=9 @get_location sp_lev.c:1234
+rng rnd(4)=1 @mktrap mklev.c:2146
+rng rn2(51)=22 @get_location sp_lev.c:1233
+rng rn2(18)=2 @get_location sp_lev.c:1234
+rng rn2(51)=10 @get_location sp_lev.c:1233
+rng rn2(18)=1 @get_location sp_lev.c:1234
+rng rn2(51)=39 @get_location sp_lev.c:1233
+rng rn2(18)=0 @get_location sp_lev.c:1234
+rng rn2(51)=8 @get_location sp_lev.c:1233
+rng rn2(18)=5 @get_location sp_lev.c:1234
+rng rn2(51)=17 @get_location sp_lev.c:1233
+rng rn2(18)=11 @get_location sp_lev.c:1234
+rng rnd(4)=3 @mktrap mklev.c:2146
+rng rn2(11)=4 @place_lregion mkmaze.c:396
+rng rn2(21)=1 @place_lregion mkmaze.c:397
+rng rn2(11)=8 @place_lregion mkmaze.c:396
+rng rn2(21)=15 @place_lregion mkmaze.c:397
+rng rn2(11)=3 @place_lregion mkmaze.c:396
+rng rn2(21)=4 @place_lregion mkmaze.c:397
+rng rn2(11)=1 @place_lregion mkmaze.c:396
+rng rn2(21)=3 @place_lregion mkmaze.c:397
+rng rn2(11)=10 @place_lregion mkmaze.c:396
+rng rn2(21)=8 @place_lregion mkmaze.c:397
+rng rn2(11)=10 @place_lregion mkmaze.c:396
+rng rn2(21)=4 @place_lregion mkmaze.c:397
+rng rn2(11)=5 @place_lregion mkmaze.c:396
+rng rn2(21)=4 @place_lregion mkmaze.c:397
+rng rn2(11)=3 @place_lregion mkmaze.c:396
+rng rn2(21)=19 @place_lregion mkmaze.c:397
+rng rn2(11)=5 @place_lregion mkmaze.c:396
+rng rn2(21)=13 @place_lregion mkmaze.c:397
+rng rn2(11)=8 @place_lregion mkmaze.c:396
+rng rn2(21)=5 @place_lregion mkmaze.c:397
+level mark leave file=juiblex.lua draws=1651 core=0xddad00226f1e4227 seed=10901253042067604812 themes=0
+level begin dnum=1 dlevel=6 depth=32 ledger=32 cols=80 rows=21 nroom=1 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":1,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":1,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":1,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":1,"mineend":0,"sokoban":0,"endgame":0,"hell":1,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 99:98 100:99 146:148 148:149 149:146 159:161 161:162 162:159 166:167 167:170 168:172 169:168 170:171 171:169 172:166 173:177 174:197 175:190 176:193 177:176 178:188 179:180 180:198 181:195 182:189 183:194 184:174 185:184 186:175 187:200 188:196 189:191 190:179 191:183 192:178 193:187 194:181 195:192 196:182 197:199 198:186 199:185 200:173 201:203 202:207 203:211 204:206 205:210 206:204 207:208 208:205 209:201 210:209 211:202 297:304 299:321 301:307 302:308 303:306 304:319 305:310 306:315 307:302 308:309 309:303 310:312 311:317 312:299 313:314 314:320 315:301 316:297 317:305 319:316 320:311 321:313 323:340 324:350 325:359 326:346 327:356 328:337 329:326 330:362 331:363 332:335 333:349 334:343 335:330 336:334 337:336 338:345 339:329 340:358 341:357 342:328 343:353 344:332 345:354 346:324 347:355 348:347 349:342 350:323 352:327 353:333 354:325 355:348 356:338 357:344 358:352 359:331 360:339 361:360 362:361 363:341 366:376 367:390 368:392 369:405 370:385 371:387 372:389 373:398 374:382 375:368 376:402 377:367 378:394 379:396 380:377 381:371 382:375 383:370 384:401 385:404 386:403 387:391 388:373 389:386 390:369 391:393 392:381 393:395 394:379 395:378 396:372 397:399 398:400 399:366 400:383 401:384 402:374 403:397 404:406 405:388 406:380 410:418 411:428 412:433 413:415 414:434 415:423 416:417 417:411 418:412 419:422 420:437 421:419 422:414 423:413 424:427 425:420 427:436 428:416 429:410 430:421 431:432 432:424 433:430 434:429 436:431 437:425 446:443
+level row 0 typ=20202P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P{7}2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P20 flags=00{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20202H2H2P2H{3}2P2H2P2H2P2H2P2H2P2H{4}2P2H{3}2P2P2H2H2P2H2P2P2H{7}2P2H2H2P2H2P2H2P2P2H2H2P2H{3}2P2H{3}2P2H{3}2P2H2P2P2H2H2P2H2H2P2H{3}2P2H2H20 flags=00{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20202P{9}2H2P{3}2H2P{5}2H2P{5}2H2P2H2P{3}2H2P{3}2H2P2H2P{3}2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P2H2P20 flags=00{80} bits=00{14}08{53}00{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 3 typ=20202H{9}2P2H2H2P2H{5}2P2H{5}2P2H2P2H{4}2P2H2H2P2H2P2H{4}2P2P2H2H2P2H2P2H{3}2P2H{3}2P2H2P2P2H2P2H2P2H2H2P2P2H{3}2P2H2H2P2P2H2H20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 4 typ=20202P2P2Q2H2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P{7}2H2P{3}2H2P2H2P2P2Q2P{4}20 flags=00{4}0200{69}0100{5} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 5 typ=20202H{3}2P2P2H2H2P2P2H2P2H2H2P2P2H2P{4}2H2H2P2H2P2H2P2H2H2P2H2P2H2H2P2H2P2H2P2H2P2H2P2H2H2P2P2H2H2P2H2P2H2P2P2H{3}2P{3}2H2P2H{4}2P2H2P{4}2H{4}20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 6 typ=20202P2H2P2H2P2H2P2H2P2H2P2H2P2H2P{5}2H2P2H2P{3}2H2P{5}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P{3}2H2P2H2P2H2P{7}2H2P{3}20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 7 typ=20202H2P2P2H2H2P2H2P2H2P2H2P2P2H{4}2P2P2H2P2H{3}2P2H{5}2P2H2H2P2H2P2P2H{5}2P2H2H2P2P2H2H2P2P2H{10}2P2H2P2P2H{4}2P2H2H2P2H{4}20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 8 typ=20202P2H2P{5}2H2P2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H{7}2P2H2P2H2P2H2P2H2P2H2P2H2H2P{5}2H2H2P2H2P{3}2H2P2H2P2H2P2H2P2H2P20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 9 typ=20202H2P2H{5}2P2P2H{3}2P2H{4}2P2P2H2H2P2P2H2P2H2H2P2H2P2H2P2P2H{4}2P{3}2H2H2P2H2H2P2P2H2H2P2H2P2P2H2P2P2G2P2G2P2P2H2P2H{4}2P2P2H2H2P2H2P2H2P2H20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 10 typ=20202P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P2H2P2H2P{3}2H2P2H{3}2P2P2G2P2P2H{3}2P2H2P2H2P2H2P{3}2H2H2P{5}2H2P2P2H2P2H2P2H2P2H2P2H2P{3}2H2P20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 11 typ=20202H2P2H2P2H2P2H2P2H2P2P2H2H2P2H2P2H2P2H{3}2P2H2P2H2P2P2H{4}2P2P2H{3}2P2G2P2G2P2H{4}2P2H2P2P2H{3}2P2H{3}2P{3}2H{4}2P2H2P2P2H2P2H2H2P2H2H2P2H2H20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 12 typ=20202P2H2P2H2P2H2P2H2P2H2P{9}2H2P2H2P2H2P{10}2H2H2P2P2G2P2P2H2H2P2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P{7}2H2P{3}2H2P2H2P20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 13 typ=20202P2H2H2P2H2P2P2H2H2P2H{9}2P2H2P2P2H{14}2P{3}2H{5}2P2H2P2H2P2H2P2P2H2H2P2H{3}2P2P2H{8}2P2H{3}2P2P2H2H20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 14 typ=20202P2H2P{5}2H2P{7}2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H{7}2P2H2P{5}2H2P{3}2H2P2H2P{5}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 15 typ=20202P2H{5}2P2H{8}2P2P2H2P2H2H2P2P2H2H2P2H2P2P2H2H2P2H{3}2P2H{4}2P2H2H2P2H{4}2P2H{4}2P2H2P2H{5}2P2P2H2H2P2P2H2P2H{3}2P2H2H2P2H20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 16 typ=20202P{5}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P{3}2H2P{3}2H2P2H2P{3}2H2P2H2P{5}2H2P{3}2H2P{7}2H2P2H2P{7}2H2P{3}2H2P{3}2H2P2H2P2H2P20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 17 typ=20202P2H2P{3}2H2H2P2H2P2P2H2P2H{4}2P2P2H{4}2P2H{3}2P2H2P2H{3}2P2P2H{5}2P2H{3}2P2H{7}2P2H2P2H{4}2P2H2H2P2H{4}2P2H2H2P2H2H2P2H2P2H20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 18 typ=20202P2H2P{9}2H2P2H2P2H2P2S2P{5}2H2P2H2P2H2P2H2P2H2P{5}2H2P{5}2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P{5}2H2P{3}2H2P{3}2H2P20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 19 typ=20202P2H2H2P2H{6}2P2H2P2H2P2H2P2P2H{5}2P2H2P2H2P2H2P2H2P2H{4}2P2H{6}2P2H2P2H2P2H2P2P2H2H2P2H2H2P2H2H2P2H2P2H{5}2P2H{3}2P2H2H2P2H2H20 flags=00{80} bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 20 typ=20202H{77}20 flags=00{80} bits=00{14}08{53}00{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level room 0 rtype=3 lx=15 hx=65 ly=3 hy=19 rlit=0 irregular=0 doorct=0 nsubrooms=0 fdoor=0 orig_rtype=0 resident=0
+level doors n=0
+level dest updest=[1,0,11,20,15,3,65,20] dndest=[69,0,79,20,15,3,65,20]
+level stair 74,4 up=1 ladder=0 to=1,5 traversed=0
+level stair 4,4 up=0 ladder=0 to=1,7 traversed=0
+level floor 125 123 122 120 118 116 115 80 78 77 76 75 59 57
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 16 4 typ=25 flags=0 lit=0 pile=[{"o_id":116,"otyp":313,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 44 4 typ=25 flags=0 lit=0 trap={"ttyp":8,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 72 4 typ=25 flags=0 lit=0 pile=[{"o_id":59,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+sq 26 5 typ=25 flags=0 lit=0 trap={"ttyp":21,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 62 6 typ=25 flags=0 lit=0 pile=[{"o_id":123,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1}]
+sq 34 9 typ=25 flags=0 lit=0 pile=[{"o_id":125,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+sq 58 9 typ=16 flags=0 lit=0 pile=[{"o_id":75,"otyp":464,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 60 9 typ=16 flags=0 lit=0 pile=[{"o_id":76,"otyp":467,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 34 10 typ=25 flags=0 lit=0 pile=[{"o_id":120,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":115,"otyp":314,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 52 10 typ=25 flags=0 lit=0 pile=[{"o_id":118,"otyp":321,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":400}]
+sq 33 12 typ=25 flags=0 lit=0 trap={"ttyp":20,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 58 12 typ=25 flags=0 lit=0 pile=[{"o_id":77,"otyp":297,"quan":1,"spe":0,"corpsenm":0,"owt":20,"cursed":1,"known":1,"age":1}]
+sq 59 12 typ=25 flags=0 lit=0 pile=[{"o_id":78,"otyp":300,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 60 12 typ=25 flags=0 lit=0 pile=[{"o_id":80,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 32 14 typ=25 flags=0 lit=0 trap={"ttyp":20,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 64 14 typ=25 flags=0 lit=0 pile=[{"o_id":122,"otyp":291,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+sq 55 15 typ=25 flags=0 lit=0 trap={"ttyp":8,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 5 17 typ=25 flags=0 lit=0 pile=[{"o_id":57,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+sq 29 17 typ=25 flags=0 lit=0 trap={"ttyp":21,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+mon 114 mnum=316 species=316 cham=-1 x=59 y=15 mux=0 muy=0 mhp=25 mhpmax=25 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mundetected=1 mwandexp=1 mgenmklev=1
+mon 113 mnum=316 species=316 cham=-1 x=40 y=12 mux=0 muy=0 mhp=21 mhpmax=21 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mundetected=1 mwandexp=1 mgenmklev=1
+mon 112 mnum=66 species=66 cham=-1 x=31 y=17 mux=0 muy=0 mhp=50 mhpmax=50 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=476 m_ap_type=2 mwandexp=1 mgenmklev=1 mcorpsenm=107
+mon 111 mnum=66 species=66 cham=-1 x=17 y=15 mux=0 muy=0 mhp=53 mhpmax=53 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=476 m_ap_type=2 mwandexp=1 mgenmklev=1 mcorpsenm=252
+mon 110 mnum=158 species=158 cham=-1 x=23 y=9 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 109 mnum=164 species=164 cham=-1 x=60 y=16 mux=0 muy=0 mhp=19 mhpmax=19 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 108 mnum=164 species=164 cham=-1 x=30 y=4 mux=0 muy=0 mhp=22 mhpmax=22 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 106 mnum=7 species=7 cham=-1 x=16 y=8 mux=0 muy=0 mhp=42 mhpmax=42 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 105 mnum=6 species=6 cham=-1 x=34 y=9 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 104 mnum=7 species=7 cham=-1 x=59 y=12 mux=0 muy=0 mhp=26 mhpmax=26 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 103 mnum=209 species=209 cham=-1 x=64 y=16 mux=0 muy=0 mhp=42 mhpmax=42 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 101 mnum=209 species=209 cham=-1 x=47 y=3 mux=0 muy=0 mhp=66 mhpmax=66 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 100 mnum=207 species=207 cham=-1 x=58 y=18 mux=0 muy=0 mhp=23 mhpmax=23 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 99 mnum=206 species=206 cham=-1 x=64 y=10 mux=0 muy=0 mhp=24 mhpmax=24 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 98 mnum=58 species=58 cham=-1 x=60 y=4 mux=0 muy=0 mhp=38 mhpmax=38 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 96 mnum=56 species=56 cham=-1 x=46 y=17 mux=0 muy=0 mhp=29 mhpmax=29 m_lev=6 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 95 mnum=58 species=58 cham=-1 x=26 y=7 mux=0 muy=0 mhp=36 mhpmax=36 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 94 mnum=58 species=58 cham=-1 x=38 y=12 mux=0 muy=0 mhp=46 mhpmax=46 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 92 mnum=6 species=6 cham=-1 x=40 y=13 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 90 mnum=208 species=208 cham=-1 x=41 y=12 mux=0 muy=0 mhp=48 mhpmax=48 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 88 mnum=163 species=163 cham=-1 x=39 y=12 mux=0 muy=0 mhp=23 mhpmax=23 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 86 mnum=57 species=57 cham=-1 x=42 y=11 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 85 mnum=56 species=56 cham=-1 x=38 y=11 mux=0 muy=0 mhp=24 mhpmax=24 m_lev=6 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 84 mnum=160 species=160 cham=-1 x=41 y=10 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 82 mnum=206 species=206 cham=-1 x=39 y=10 mux=0 muy=0 mhp=19 mhpmax=19 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 81 mnum=7 species=7 cham=-1 x=40 y=9 mux=0 muy=0 mhp=40 mhpmax=40 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 74 mnum=53 species=53 cham=-1 x=60 y=11 mux=0 muy=0 mhp=16 mhpmax=16 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 72 mnum=53 species=53 cham=-1 x=59 y=11 mux=0 muy=0 mhp=21 mhpmax=21 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1 minvent=[{"o_id":73,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+mon 71 mnum=53 species=53 cham=-1 x=58 y=11 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 67 mnum=303 species=303 cham=-1 x=40 y=11 mux=0 muy=0 mhp=88 mhpmax=88 m_lev=22 movement=0 mtame=0 mpeaceful=0 malign=15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1 mstrategy=2684354560 misc_worn_check=65536 minvent=[{"o_id":69,"otyp":202,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"age":1,"owornmask":65536},{"o_id":68,"otyp":413,"quan":1,"spe":14,"corpsenm":-1,"owt":7,"age":1}]
+mon 65 mnum=66 species=66 cham=-1 x=61 y=5 mux=0 muy=0 mhp=62 mhpmax=62 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=37 m_ap_type=1 mwandexp=1 mgenmklev=1 mcorpsenm=279
+mon 63 mnum=66 species=66 cham=-1 x=61 y=18 mux=0 muy=0 mhp=46 mhpmax=46 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=37 m_ap_type=1 female=1 mwandexp=1 mgenmklev=1
+mon 60 mnum=66 species=66 cham=-1 x=19 y=5 mux=0 muy=0 mhp=74 mhpmax=74 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=37 m_ap_type=1 mwandexp=1 mgenmklev=1
+hero x=0 y=0 dnum=1 dlevel=6 hp=16 hpmax=16 ulevel=1 str=14 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=127 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=43 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=1 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=8 dex=17 con=18 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":49,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":51,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":53,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":55,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":56,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1289,"invlet":101}]
+vitals 6 born=2 died=0 flags=0
+vitals 7 born=3 died=0 flags=0
+vitals 53 born=3 died=0 flags=16
+vitals 56 born=2 died=0 flags=0
+vitals 57 born=1 died=0 flags=0
+vitals 58 born=3 died=0 flags=0
+vitals 66 born=5 died=0 flags=0
+vitals 158 born=1 died=0 flags=0
+vitals 160 born=1 died=0 flags=0
+vitals 163 born=1 died=0 flags=0
+vitals 164 born=2 died=0 flags=0
+vitals 206 born=2 died=0 flags=16
+vitals 207 born=1 died=0 flags=16
+vitals 208 born=1 died=0 flags=16
+vitals 209 born=2 died=0 flags=16
+vitals 303 born=1 died=0 flags=17
+vitals 316 born=2 died=0 flags=0
+level flags2 hero_memory=1 wizard_bones=0 corrmaze=0 stasis_until=0 themes=0
+level exclusion list=[]
+level roomx 0 needfill=2 needjoining=1 roomnoidx=0
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(10)=1 @water_has_kelp mklev.c:1439
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(10)=2 @water_has_kelp mklev.c:1439
+rng rn2(10)=6 @water_has_kelp mklev.c:1439
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(10)=5 @water_has_kelp mklev.c:1439
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(10)=8 @water_has_kelp mklev.c:1439
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(10)=5 @water_has_kelp mklev.c:1439
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=27 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=16 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=10 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=24 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=2 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=14 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=4 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=20 @water_has_kelp mklev.c:1440
+rng rn2(30)=12 @water_has_kelp mklev.c:1440
+rng rn2(30)=8 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=18 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=17 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=26 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=11 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=9 @water_has_kelp mklev.c:1440
+rng rn2(30)=23 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=21 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=2 @mksobj_init mkobj.c:946
+rng rn2(30)=19 @water_has_kelp mklev.c:1440
+rng rn2(30)=25 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=6 @water_has_kelp mklev.c:1440
+rng rn2(30)=28 @water_has_kelp mklev.c:1440
+rng rn2(30)=15 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=5 @water_has_kelp mklev.c:1440
+rng rn2(30)=13 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=1 @water_has_kelp mklev.c:1440
+rng rn2(30)=29 @water_has_kelp mklev.c:1440
+rng rn2(30)=22 @water_has_kelp mklev.c:1440
+rng rn2(30)=7 @water_has_kelp mklev.c:1440
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+rng rn2(30)=0 @water_has_kelp mklev.c:1440
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+rng rn2(30)=3 @water_has_kelp mklev.c:1440
+level mark end file=- draws=2444 core=0x27b43f68647a2545 seed=10901253042067604812 themes=0
+level begin dnum=1 dlevel=6 depth=32 ledger=32 cols=80 rows=21 nroom=1 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":1,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":1,"has_town":0,"sokoban_rules":0,"is_maze_lev":1,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":1,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":1,"mineend":0,"sokoban":0,"endgame":0,"hell":1,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 99:98 100:99 146:148 148:149 149:146 159:161 161:162 162:159 166:167 167:170 168:172 169:168 170:171 171:169 172:166 173:177 174:197 175:190 176:193 177:176 178:188 179:180 180:198 181:195 182:189 183:194 184:174 185:184 186:175 187:200 188:196 189:191 190:179 191:183 192:178 193:187 194:181 195:192 196:182 197:199 198:186 199:185 200:173 201:203 202:207 203:211 204:206 205:210 206:204 207:208 208:205 209:201 210:209 211:202 297:304 299:321 301:307 302:308 303:306 304:319 305:310 306:315 307:302 308:309 309:303 310:312 311:317 312:299 313:314 314:320 315:301 316:297 317:305 319:316 320:311 321:313 323:340 324:350 325:359 326:346 327:356 328:337 329:326 330:362 331:363 332:335 333:349 334:343 335:330 336:334 337:336 338:345 339:329 340:358 341:357 342:328 343:353 344:332 345:354 346:324 347:355 348:347 349:342 350:323 352:327 353:333 354:325 355:348 356:338 357:344 358:352 359:331 360:339 361:360 362:361 363:341 366:376 367:390 368:392 369:405 370:385 371:387 372:389 373:398 374:382 375:368 376:402 377:367 378:394 379:396 380:377 381:371 382:375 383:370 384:401 385:404 386:403 387:391 388:373 389:386 390:369 391:393 392:381 393:395 394:379 395:378 396:372 397:399 398:400 399:366 400:383 401:384 402:374 403:397 404:406 405:388 406:380 410:418 411:428 412:433 413:415 414:434 415:423 416:417 417:411 418:412 419:422 420:437 421:419 422:414 423:413 424:427 425:420 427:436 428:416 429:410 430:421 431:432 432:424 433:430 434:429 436:431 437:425 446:443
+level row 0 typ=20202P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P{7}2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P20 flags=0O0800{77}08 bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20202H2H2P2H{3}2P2H2P2H2P2H2P2H2P2H{4}2P2H{3}2P2P2H2H2P2H2P2P2H{7}2P2H2H2P2H2P2H2P2P2H2H2P2H{3}2P2H{3}2P2H{3}2P2H2P2P2H2H2P2H2H2P2H{3}2P2H2H20 flags=0O0800{77}08 bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20202P{9}2H2P{3}2H2P{5}2H2P{5}2H2P2H2P{3}2H2P{3}2H2P2H2P{3}2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P2H2P20 flags=0O0800{77}08 bits=00{14}08{53}00{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 3 typ=20202H{9}2P2H2H2P2H{5}2P2H{5}2P2H2P2H{4}2P2H2H2P2H2P2H{4}2P2P2H2H2P2H2P2H{3}2P2H{3}2P2H2P2P2H2P2H2P2H2H2P2P2H{3}2P2H2H2P2P2H2H20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 4 typ=20202P2P2Q2H2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P{7}2H2P{3}2H2P2H2P2P2Q2P{4}20 flags=0O0800000200{69}0100{4}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 5 typ=20202H{3}2P2P2H2H2P2P2H2P2H2H2P2P2H2P{4}2H2H2P2H2P2H2P2H2H2P2H2P2H2H2P2H2P2H2P2H2P2H2P2H2H2P2P2H2H2P2H2P2H2P2P2H{3}2P{3}2H2P2H{4}2P2H2P{4}2H{4}20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 6 typ=20202P2H2P2H2P2H2P2H2P2H2P2H2P2H2P{5}2H2P2H2P{3}2H2P{5}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P{3}2H2P2H2P2H2P{7}2H2P{3}20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 7 typ=20202H2P2P2H2H2P2H2P2H2P2H2P2P2H{4}2P2P2H2P2H{3}2P2H{5}2P2H2H2P2H2P2P2H{5}2P2H2H2P2P2H2H2P2P2H{10}2P2H2P2P2H{4}2P2H2H2P2H{4}20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 8 typ=20202P2H2P{5}2H2P2H2P{3}2H2P{3}2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H{7}2P2H2P2H2P2H2P2H2P2H2P2H2H2P{5}2H2H2P2H2P{3}2H2P2H2P2H2P2H2P2H2P20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 9 typ=20202H2P2H{5}2P2P2H{3}2P2H{4}2P2P2H2H2P2P2H2P2H2H2P2H2P2H2P2P2H{4}2P{3}2H2H2P2H2H2P2P2H2H2P2H2P2P2H2P2P2G2P2G2P2P2H2P2H{4}2P2P2H2H2P2H2P2H2P2H20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 10 typ=20202P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P2H2P2H2P{3}2H2P2H{3}2P2P2G2P2P2H{3}2P2H2P2H2P2H2P{3}2H2H2P{5}2H2P2P2H2P2H2P2H2P2H2P2H2P{3}2H2P20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 11 typ=20202H2P2H2P2H2P2H2P2H2P2P2H2H2P2H2P2H2P2H{3}2P2H2P2H2P2P2H{4}2P2P2H{3}2P2G2P2G2P2H{4}2P2H2P2P2H{3}2P2H{3}2P{3}2H{4}2P2H2P2P2H2P2H2H2P2H2H2P2H2H20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 12 typ=20202P2H2P2H2P2H2P2H2P2H2P{9}2H2P2H2P2H2P{10}2H2H2P2P2G2P2P2H2H2P2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P{7}2H2P{3}2H2P2H2P20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 13 typ=20202P2H2H2P2H2P2P2H2H2P2H{9}2P2H2P2P2H{14}2P{3}2H{5}2P2H2P2H2P2H2P2P2H2H2P2H{3}2P2P2H{8}2P2H{3}2P2P2H2H20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 14 typ=20202P2H2P{5}2H2P{7}2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P2H2P{3}2H{7}2P2H2P{5}2H2P{3}2H2P2H2P{5}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 15 typ=20202P2H{5}2P2H{8}2P2P2H2P2H2H2P2P2H2H2P2H2P2P2H2H2P2H{3}2P2H{4}2P2H2H2P2H{4}2P2H{4}2P2H2P2H{5}2P2P2H2H2P2P2H2P2H{3}2P2H2H2P2H20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 16 typ=20202P{5}2H2P2H2P2H2P2H2P2H2P{3}2H2P2H2P{3}2H2P{3}2H2P2H2P{3}2H2P2H2P{5}2H2P{3}2H2P{7}2H2P2H2P{7}2H2P{3}2H2P{3}2H2P2H2P2H2P20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 17 typ=20202P2H2P{3}2H2H2P2H2P2P2H2P2H{4}2P2P2H{4}2P2H{3}2P2H2P2H{3}2P2P2H{5}2P2H{3}2P2H{7}2P2H2P2H{4}2P2H2H2P2H{4}2P2H2H2P2H2H2P2H2P2H20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 18 typ=20202P2H2P{9}2H2P2H2P2H2P2S2P{5}2H2P2H2P2H2P2H2P2H2P{5}2H2P{5}2H2P2H2P2H2P2H2P2H2P2H2P{3}2H2P{3}2H2P{5}2H2P{3}2H2P{3}2H2P20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 19 typ=20202P2H2H2P2H{6}2P2H2P2H2P2H2P2P2H{5}2P2H2P2H2P2H2P2H2P2H{4}2P2H{6}2P2H2P2H2P2H2P2P2H2H2P2H2H2P2H2H2P2H2P2H{5}2P2H{3}2P2H2H2P2H2H20 flags=0O0800{77}08 bits=00{14}0800{51}0800{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level row 20 typ=20202H{77}20 flags=0O0800{77}08 bits=00{14}08{53}00{13} seenv=00{80} roomno=00{14}03{53}00{13}
+level room 0 rtype=3 lx=15 hx=65 ly=3 hy=19 rlit=0 irregular=0 doorct=0 nsubrooms=0 fdoor=0 orig_rtype=3 resident=0
+level doors n=0
+level dest updest=[1,0,11,20,15,3,65,20] dndest=[69,0,79,20,15,3,65,20]
+level stair 74,4 up=1 ladder=0 to=1,5 traversed=0
+level stair 4,4 up=0 ladder=0 to=1,7 traversed=0
+level floor 171 170 169 167 166 165 164 162 161 160 158 157 155 153 151 150 149 148 147 146 144 143 141 139 137 135 134 132 130 129 128 127 125 123 122 120 118 116 115 80 78 77 76 75 59 57
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 57 2 typ=17 flags=0 lit=0 edge=1 pile=[{"o_id":164,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 7 3 typ=17 flags=0 lit=0 pile=[{"o_id":130,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 23 3 typ=17 flags=0 lit=0 pile=[{"o_id":147,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 16 4 typ=25 flags=0 lit=0 pile=[{"o_id":116,"otyp":313,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 44 4 typ=25 flags=0 lit=0 trap={"ttyp":8,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 72 4 typ=25 flags=0 lit=0 pile=[{"o_id":59,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+sq 3 5 typ=17 flags=0 lit=0 pile=[{"o_id":127,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 26 5 typ=25 flags=0 lit=0 trap={"ttyp":21,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 21 6 typ=17 flags=0 lit=0 pile=[{"o_id":141,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 27 6 typ=17 flags=0 lit=0 pile=[{"o_id":150,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 49 6 typ=17 flags=0 lit=0 pile=[{"o_id":158,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 62 6 typ=25 flags=0 lit=0 pile=[{"o_id":123,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1}]
+sq 5 7 typ=17 flags=0 lit=0 pile=[{"o_id":129,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 10 7 typ=17 flags=0 lit=0 pile=[{"o_id":132,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 24 7 typ=17 flags=0 lit=0 pile=[{"o_id":148,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 76 7 typ=17 flags=0 lit=0 pile=[{"o_id":170,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 13 9 typ=17 flags=0 lit=0 pile=[{"o_id":137,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 34 9 typ=25 flags=0 lit=0 pile=[{"o_id":125,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+sq 58 9 typ=16 flags=0 lit=0 pile=[{"o_id":75,"otyp":464,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 60 9 typ=16 flags=0 lit=0 pile=[{"o_id":76,"otyp":467,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 66 9 typ=17 flags=0 lit=0 edge=1 pile=[{"o_id":166,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 34 10 typ=25 flags=0 lit=0 pile=[{"o_id":120,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":115,"otyp":314,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 52 10 typ=25 flags=0 lit=0 pile=[{"o_id":118,"otyp":321,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":400}]
+sq 26 11 typ=17 flags=0 lit=0 pile=[{"o_id":149,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 33 12 typ=25 flags=0 lit=0 trap={"ttyp":20,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 47 12 typ=17 flags=0 lit=0 pile=[{"o_id":155,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 49 12 typ=17 flags=0 lit=0 pile=[{"o_id":160,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 58 12 typ=25 flags=0 lit=0 pile=[{"o_id":77,"otyp":297,"quan":1,"spe":0,"corpsenm":0,"owt":20,"cursed":1,"known":1,"age":1}]
+sq 59 12 typ=25 flags=0 lit=0 pile=[{"o_id":78,"otyp":300,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 60 12 typ=25 flags=0 lit=0 pile=[{"o_id":80,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 12 13 typ=17 flags=0 lit=0 pile=[{"o_id":135,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 46 13 typ=17 flags=0 lit=0 pile=[{"o_id":153,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 72 13 typ=17 flags=0 lit=0 pile=[{"o_id":167,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 3 14 typ=17 flags=0 lit=0 pile=[{"o_id":128,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 32 14 typ=25 flags=0 lit=0 trap={"ttyp":20,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 41 14 typ=17 flags=0 lit=0 pile=[{"o_id":151,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 55 14 typ=17 flags=0 lit=0 pile=[{"o_id":162,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 64 14 typ=25 flags=0 lit=0 pile=[{"o_id":122,"otyp":291,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+sq 22 15 typ=17 flags=0 lit=0 pile=[{"o_id":144,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 48 15 typ=17 flags=0 lit=0 pile=[{"o_id":157,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 55 15 typ=25 flags=0 lit=0 trap={"ttyp":8,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 5 17 typ=25 flags=0 lit=0 pile=[{"o_id":57,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+sq 21 17 typ=17 flags=0 lit=0 pile=[{"o_id":143,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 29 17 typ=25 flags=0 lit=0 trap={"ttyp":21,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 53 17 typ=17 flags=0 lit=0 pile=[{"o_id":161,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 57 17 typ=17 flags=0 lit=0 pile=[{"o_id":165,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 77 18 typ=17 flags=0 lit=0 pile=[{"o_id":171,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 11 19 typ=17 flags=0 lit=0 pile=[{"o_id":134,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 13 19 typ=17 flags=0 lit=0 pile=[{"o_id":139,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 22 19 typ=17 flags=0 lit=0 pile=[{"o_id":146,"otyp":275,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 75 19 typ=17 flags=0 lit=0 pile=[{"o_id":169,"otyp":275,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+mon 114 mnum=316 species=316 cham=-1 x=59 y=15 mux=0 muy=0 mhp=25 mhpmax=25 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mundetected=1 mwandexp=1 mgenmklev=1
+mon 113 mnum=316 species=316 cham=-1 x=40 y=12 mux=0 muy=0 mhp=21 mhpmax=21 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mundetected=1 mwandexp=1 mgenmklev=1
+mon 112 mnum=66 species=66 cham=-1 x=31 y=17 mux=0 muy=0 mhp=50 mhpmax=50 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=476 m_ap_type=2 mwandexp=1 mgenmklev=1 mcorpsenm=107
+mon 111 mnum=66 species=66 cham=-1 x=17 y=15 mux=0 muy=0 mhp=53 mhpmax=53 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=476 m_ap_type=2 mwandexp=1 mgenmklev=1 mcorpsenm=252
+mon 110 mnum=158 species=158 cham=-1 x=23 y=9 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 109 mnum=164 species=164 cham=-1 x=60 y=16 mux=0 muy=0 mhp=19 mhpmax=19 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 108 mnum=164 species=164 cham=-1 x=30 y=4 mux=0 muy=0 mhp=22 mhpmax=22 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 106 mnum=7 species=7 cham=-1 x=16 y=8 mux=0 muy=0 mhp=42 mhpmax=42 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 105 mnum=6 species=6 cham=-1 x=34 y=9 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 104 mnum=7 species=7 cham=-1 x=59 y=12 mux=0 muy=0 mhp=26 mhpmax=26 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 103 mnum=209 species=209 cham=-1 x=64 y=16 mux=0 muy=0 mhp=42 mhpmax=42 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 101 mnum=209 species=209 cham=-1 x=47 y=3 mux=0 muy=0 mhp=66 mhpmax=66 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 100 mnum=207 species=207 cham=-1 x=58 y=18 mux=0 muy=0 mhp=23 mhpmax=23 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 99 mnum=206 species=206 cham=-1 x=64 y=10 mux=0 muy=0 mhp=24 mhpmax=24 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 98 mnum=58 species=58 cham=-1 x=60 y=4 mux=0 muy=0 mhp=38 mhpmax=38 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 96 mnum=56 species=56 cham=-1 x=46 y=17 mux=0 muy=0 mhp=29 mhpmax=29 m_lev=6 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 95 mnum=58 species=58 cham=-1 x=26 y=7 mux=0 muy=0 mhp=36 mhpmax=36 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 94 mnum=58 species=58 cham=-1 x=38 y=12 mux=0 muy=0 mhp=46 mhpmax=46 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 92 mnum=6 species=6 cham=-1 x=40 y=13 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 90 mnum=208 species=208 cham=-1 x=41 y=12 mux=0 muy=0 mhp=48 mhpmax=48 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 88 mnum=163 species=163 cham=-1 x=39 y=12 mux=0 muy=0 mhp=23 mhpmax=23 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 86 mnum=57 species=57 cham=-1 x=42 y=11 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 85 mnum=56 species=56 cham=-1 x=38 y=11 mux=0 muy=0 mhp=24 mhpmax=24 m_lev=6 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 84 mnum=160 species=160 cham=-1 x=41 y=10 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 82 mnum=206 species=206 cham=-1 x=39 y=10 mux=0 muy=0 mhp=19 mhpmax=19 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 81 mnum=7 species=7 cham=-1 x=40 y=9 mux=0 muy=0 mhp=40 mhpmax=40 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 74 mnum=53 species=53 cham=-1 x=60 y=11 mux=0 muy=0 mhp=16 mhpmax=16 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 72 mnum=53 species=53 cham=-1 x=59 y=11 mux=0 muy=0 mhp=21 mhpmax=21 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1 minvent=[{"o_id":73,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+mon 71 mnum=53 species=53 cham=-1 x=58 y=11 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 67 mnum=303 species=303 cham=-1 x=40 y=11 mux=0 muy=0 mhp=88 mhpmax=88 m_lev=22 movement=0 mtame=0 mpeaceful=0 malign=15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1 mstrategy=2684354560 misc_worn_check=65536 minvent=[{"o_id":69,"otyp":202,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"age":1,"owornmask":65536},{"o_id":68,"otyp":413,"quan":1,"spe":14,"corpsenm":-1,"owt":7,"age":1}]
+mon 65 mnum=66 species=66 cham=-1 x=61 y=5 mux=0 muy=0 mhp=62 mhpmax=62 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=37 m_ap_type=1 mwandexp=1 mgenmklev=1 mcorpsenm=279
+mon 63 mnum=66 species=66 cham=-1 x=61 y=18 mux=0 muy=0 mhp=46 mhpmax=46 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=37 m_ap_type=1 female=1 mwandexp=1 mgenmklev=1
+mon 60 mnum=66 species=66 cham=-1 x=19 y=5 mux=0 muy=0 mhp=74 mhpmax=74 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mappearance=37 m_ap_type=1 mwandexp=1 mgenmklev=1
+hero x=0 y=0 dnum=1 dlevel=6 hp=16 hpmax=16 ulevel=1 str=14 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=173 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=43 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=8 dex=17 con=18 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":49,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":51,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":53,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":55,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":56,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1289,"invlet":101}]
+vitals 6 born=2 died=0 flags=0
+vitals 7 born=3 died=0 flags=0
+vitals 53 born=3 died=0 flags=16
+vitals 56 born=2 died=0 flags=0
+vitals 57 born=1 died=0 flags=0
+vitals 58 born=3 died=0 flags=0
+vitals 66 born=5 died=0 flags=0
+vitals 158 born=1 died=0 flags=0
+vitals 160 born=1 died=0 flags=0
+vitals 163 born=1 died=0 flags=0
+vitals 164 born=2 died=0 flags=0
+vitals 206 born=2 died=0 flags=16
+vitals 207 born=1 died=0 flags=16
+vitals 208 born=1 died=0 flags=16
+vitals 209 born=2 died=0 flags=16
+vitals 303 born=1 died=0 flags=17
+vitals 316 born=2 died=0 flags=0
+level flags2 hero_memory=1 wizard_bones=0 corrmaze=0 stasis_until=0 themes=0
+level exclusion list=[]
+level roomx 0 needfill=2 needjoining=1 roomnoidx=0

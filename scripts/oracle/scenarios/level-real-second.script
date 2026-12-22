@@ -1,0 +1,14 @@
+; level-real-second: a second level of the Dungeons after the first
+@levels
+@nodebug
+@state
+@lua -
+@want \A(?!.*^level mark enter)(?=.*^level mark end)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 6
+mklv The_Dungeons_of_Doom 8

@@ -1,0 +1,16 @@
+; splev-Kni-loca: Kni-loca.lua made at its place by mklev (mklv Kni-loca)
+@levels
+@nodebug
+@state
+@lua -
+@role Knight
+@align lawful
+@gender female
+@want ^level mark leave file=Kni\-loca\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Kni-loca

@@ -1,0 +1,1043 @@
+# scenario: splev-Mon-strt
+# role: Monk
+# race: human
+# gender: male
+# align: neutral
+# St: 18/01
+# Dx: 14
+# Co: 8
+# In: 11
+# Wi: 13
+# Ch: 10
+# hp: 14
+# hpmax: 14
+# pw: 5
+# pwmax: 5
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: none
+# debug_flags: mongen=on hunger=on
+# seed: 3033980829
+# now: 1797163200
+level dgn draws rn2(3)=1 rn2(2)=1 rn2(100)=35 rn2(5)=1 rn2(100)=40 rn2(100)=60 rn2(100)=5 rn2(100)=13 rn2(100)=98 rn2(4)=2 rn2(5)=3 rn2(3)=0 rn2(4)=3 rn2(1)=0 rn2(100)=96 rn2(5)=2 rn2(1)=0 rn2(100)=42 rn2(100)=58 rn2(100)=14 rn2(100)=57 rn2(100)=90 rn2(100)=65 rn2(100)=60 rn2(100)=50 rn2(100)=42 rn2(100)=8 rn2(100)=98 rn2(1)=0 rn2(1)=0 rn2(4)=2 rn2(3)=2 rn2(5)=3 rn2(6)=2 rn2(1)=0 rn2(1)=0 rn2(3)=1 rn2(4)=1 rn2(3)=1 rn2(100)=7 rn2(2)=1 rn2(3)=1 rn2(100)=1 rn2(100)=89 rn2(2)=0 rn2(1)=0 rn2(100)=78 rn2(2)=0 rn2(2)=0 rn2(100)=68 rn2(100)=11 rn2(100)=56 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=47 rn2(1)=0 rn2(100)=91 rn2(100)=75 rn2(100)=37 rn2(100)=74 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=62 rn2(4)=0 rn2(100)=0 rn2(1)=0 rn2(100)=16 rn2(5)=4 rn2(100)=88 rn2(100)=15 rn2(100)=82 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=22 rn2(1)=0 rn2(100)=94 rn2(100)=2 rn2(100)=5 rn2(100)=44 rn2(100)=50 rn2(100)=79 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(1)=0 rn2(100)=47 rn2(100)=27 rn2(100)=73 rn2(1)=0 rn2(1)=0 rn2(7)=1 rn2(7)=2 rn2(7)=1 rn2(7)=0 rn2(7)=2
+level dgn begin n=9 tune=BCBAC
+level dgn dungeon 0 name="The Dungeons of Doom" proto="" fill="" themes="themerms.lua" flags=0 entry=1 num=26 ledger=0 depth=1
+level dgn dungeon 1 name="Gehennom" proto="" fill="hellfill" themes="" flags=6 entry=1 num=22 ledger=26 depth=27
+level dgn dungeon 2 name="The Gnomish Mines" proto="" fill="minefill" themes="" flags=4 entry=1 num=9 ledger=48 depth=5
+level dgn dungeon 3 name="The Quest" proto="" fill="" themes="" flags=0 entry=1 num=5 ledger=57 depth=15
+level dgn dungeon 4 name="Sokoban" proto="" fill="" themes="" flags=4 entry=4 num=4 ledger=62 depth=5
+level dgn dungeon 5 name="Fort Ludios" proto="" fill="" themes="" flags=4 entry=1 num=1 ledger=66 depth=19
+level dgn dungeon 6 name="Vlad's Tower" proto="tower" fill="" themes="" flags=4 entry=3 num=3 ledger=67 depth=32
+level dgn dungeon 7 name="The Elemental Planes" proto="" fill="" themes="" flags=4 entry=5 num=6 ledger=70 depth=-5
+level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 entry=1 num=2 ledger=76 depth=1
+level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,4,2,1,0],[3,0,0,9,4,4,1],[2,3,0,15,3,1,0],[0,1,0,26,1,1,0],[5,0,1,9,6,3,1],[4,3,9,19,5,1,0]]
+level dgn levels list=[["oracle",0,8,0,32],["bigrm",0,10,13,0],["rogue",0,17,0,8],["medusa",0,25,4,16],["castle",0,26,0,0],["valley",1,1,0,0],["asmodeus",1,5,0,0],["juiblex",1,6,0,0],["baalz",1,9,0,0],["orcus",1,11,0,0],["wizard1",1,13,0,0],["wizard2",1,14,0,0],["wizard3",1,15,0,0],["fakewiz1",1,18,0,0],["fakewiz2",1,19,0,0],["sanctum",1,22,0,0],["minetn",2,3,7,1],["minend",2,9,3,0],["Mon-strt",3,1,0,0],["Mon-loca",3,3,0,0],["Mon-goal",3,5,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
+cmd mklv Mon-strt
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rn2(100)=3 @obj_resists zap.c:1470
+rng rn2(3)=1 @getbones bones.c:645
+level mark enter file=Mon-strt.lua draws=1 core=0x0eeda5e8daba4dd9 seed=3372175693053906931 themes=0
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @splev_initlev sp_lev.c:2992
+rng rn2(100)=38 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=63 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=0 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=44 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=92 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=84 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=81 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=45 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=55 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=90 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=62 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=78 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=59 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=22 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=98 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=82 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=78 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=28 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=58 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=5 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=6 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=0 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=88 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=50 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=37 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=94 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=34 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=70 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=25 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=39 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=81 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=40 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=15 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=69 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=3 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=4 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=11 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=98 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=34 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=52 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=6 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=69 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=32 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=92 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=6 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=69 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=5 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=10 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=7 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=86 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=37 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=7 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=4 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=19 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=97 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=7 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=37 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=4 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=27 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=54 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=60 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=70 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=38 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=92 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=71 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=74 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=60 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=2 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=62 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=35 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=4 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=72 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=19 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=54 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=62 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=88 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=24 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=68 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=88 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=32 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=15 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=3 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=90 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=7 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=10 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=10 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=94 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=93 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=61 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=38 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=99 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=46 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=56 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=51 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=28 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=18 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=38 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=61 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=94 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=1 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=22 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=97 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=31 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=79 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=92 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=81 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=89 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=35 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=41 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=52 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=84 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=41 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=6 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=52 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=87 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=50 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=27 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=24 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=88 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=5 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=24 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=34 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=86 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=26 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=86 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=94 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=66 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=97 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=49 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=39 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=68 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=88 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=39 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=5 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=51 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=63 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=61 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=39 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=64 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=18 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=56 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=26 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=76 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=49 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=71 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=50 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=2 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=36 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=58 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=87 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=79 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=71 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=31 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=52 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=78 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=95 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=93 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=12 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=14 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=90 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=81 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=39 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=18 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=35 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=55 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=3 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=27 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=86 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=44 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=31 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=68 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=56 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=40 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=47 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=43 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=24 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=77 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=76 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=45 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=87 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=72 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=72 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=20 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=8 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=5 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=26 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=6 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=69 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=1 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=83 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=71 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=26 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=95 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=56 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=4 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=45 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=33 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=90 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=33 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=41 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=68 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=63 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=27 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=91 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=83 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=76 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=41 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=22 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=18 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=37 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=59 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=41 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=81 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=13 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=78 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=74 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=64 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=79 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=80 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=65 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=37 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=79 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=5 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=22 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=69 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=33 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=82 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=15 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=31 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=20 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=46 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=80 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=97 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=66 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=28 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=91 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=70 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=7 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=89 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=91 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=55 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=61 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=3 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=19 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=89 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=19 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=93 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=93 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=31 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=20 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=46 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=67 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=99 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=83 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=20 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=84 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=82 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=0 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=44 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=7 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=28 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=26 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=36 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=24 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=12 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=57 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=6 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=9 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=95 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=8 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=68 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=65 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=21 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=33 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=23 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=40 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=61 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=91 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=51 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=21 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=65 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=11 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=3 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=31 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=49 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=23 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=51 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=94 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=78 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=70 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=24 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=8 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=2 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=29 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=83 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=18 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=13 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=29 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=41 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=41 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=50 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=63 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=24 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=49 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=46 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=95 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=59 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=40 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=96 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=91 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=74 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=60 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=0 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=44 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=45 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=74 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=7 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=17 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=20 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=51 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=6 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=91 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=51 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=46 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=69 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=68 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=71 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=44 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=42 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=59 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=97 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=16 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=94 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=10 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=26 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=47 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=64 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=62 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=3 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=77 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=24 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=18 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=35 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=33 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=87 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=74 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=96 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=66 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=67 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=91 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=94 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=59 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=80 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=72 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=28 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=76 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=8 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=89 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=70 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=71 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=12 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=68 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=79 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=83 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=70 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=4 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=74 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=51 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=49 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=51 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=91 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=96 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=16 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=54 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=89 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=65 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=78 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=86 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=99 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=5 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=85 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=96 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=48 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=67 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=31 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=88 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=67 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=8 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=7 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=13 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=53 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=59 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=35 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=89 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=73 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=44 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=33 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=14 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=27 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=81 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=25 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=64 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=81 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=29 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=89 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=27 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=50 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=33 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=35 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(100)=16 @lspo_replace_terrain sp_lev.c:5132
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(24,8)=111 @newmonhp makemon.c:1042
+rng rn2(11)=3 @m_initinv makemon.c:729
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(100)=98 @mkobj_erosions mkobj.c:202
+rng rn2(80)=20 @mkobj_erosions mkobj.c:205
+rng rn2(80)=0 @mkobj_erosions mkobj.c:211
+rng rn2(9)=1 @mkobj_erosions mkobj.c:214
+rng rn2(1000)=962 @mkobj_erosions mkobj.c:219
+rng rn2(50)=35 @m_initinv makemon.c:826
+rng rn2(100)=79 @m_initinv makemon.c:828
+rng rn2(100)=23 @makemon makemon.c:1447
+rng rn2(100)=20 @obj_resists zap.c:1470
+rng rn2(76)=47 @get_location sp_lev.c:1233
+rng rn2(20)=0 @get_location sp_lev.c:1234
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=3 @mksobj_init mkobj.c:1092
+rng rn2(40)=9 @mksobj_init mkobj.c:1098
+rng rn2(100)=33 @mkobj_erosions mkobj.c:202
+rng rn2(80)=11 @mkobj_erosions mkobj.c:205
+rng rn2(80)=30 @mkobj_erosions mkobj.c:211
+rng rn2(1000)=519 @mkobj_erosions mkobj.c:219
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=33 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=7 @m_initinv makemon.c:826
+rng rn2(100)=44 @m_initinv makemon.c:828
+rng rn2(100)=40 @makemon makemon.c:1447
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(7,8)=32 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=6 @m_initinv makemon.c:826
+rng rn2(10)=1 @rnd_defensive_item muse.c:1232
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=59 @m_initinv makemon.c:828
+rng rn2(100)=15 @makemon makemon.c:1447
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=30 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=49 @m_initinv makemon.c:826
+rng rn2(100)=92 @m_initinv makemon.c:828
+rng rn2(100)=76 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=43 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=41 @m_initinv makemon.c:826
+rng rn2(100)=69 @m_initinv makemon.c:828
+rng rn2(100)=98 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=30 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(50)=18 @m_initinv makemon.c:826
+rng rn2(100)=78 @m_initinv makemon.c:828
+rng rn2(100)=85 @makemon makemon.c:1447
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=28 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(50)=23 @m_initinv makemon.c:826
+rng rn2(100)=79 @m_initinv makemon.c:828
+rng rn2(100)=80 @makemon makemon.c:1447
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=27 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(50)=45 @m_initinv makemon.c:826
+rng rn2(100)=47 @m_initinv makemon.c:828
+rng rn2(100)=17 @makemon makemon.c:1447
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(7,8)=26 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(50)=4 @m_initinv makemon.c:826
+rng rn2(10)=2 @rnd_defensive_item muse.c:1232
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=30 @m_initinv makemon.c:828
+rng rn2(100)=16 @makemon makemon.c:1447
+rng rn2(955)=536 @selection_rndcoord selvar.c:302
+rng rnd(4)=2 @mktrap mklev.c:2146
+rng rn2(954)=76 @selection_rndcoord selvar.c:302
+rng rnd(4)=4 @mktrap mklev.c:2146
+rng rn2(76)=26 @get_location sp_lev.c:1233
+rng rn2(20)=6 @get_location sp_lev.c:1234
+rng rnd(25)=14 @traptype_rnd mklev.c:1950
+rng rnd(4)=3 @mktrap mklev.c:2146
+rng rn2(76)=10 @get_location sp_lev.c:1233
+rng rn2(20)=18 @get_location sp_lev.c:1234
+rng rnd(25)=7 @traptype_rnd mklev.c:1950
+rng rn2(5)=2 @find_random_launch_coord trap.c:3626
+rng rn2(8)=0 @find_random_launch_coord trap.c:3627
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(4)=2 @mktrap mklev.c:2146
+rng rn2(76)=20 @get_location sp_lev.c:1233
+rng rn2(20)=14 @get_location sp_lev.c:1234
+rng rn2(76)=63 @get_location sp_lev.c:1233
+rng rn2(20)=5 @get_location sp_lev.c:1234
+rng rnd(25)=23 @traptype_rnd mklev.c:1950
+rng rnd(25)=7 @traptype_rnd mklev.c:1950
+rng rn2(5)=0 @find_random_launch_coord trap.c:3626
+rng rn2(8)=0 @find_random_launch_coord trap.c:3627
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(4)=3 @mktrap mklev.c:2146
+rng rn2(76)=44 @get_location sp_lev.c:1233
+rng rn2(20)=19 @get_location sp_lev.c:1234
+rng rnd(25)=11 @traptype_rnd mklev.c:1950
+rng rnd(4)=1 @mktrap mklev.c:2146
+rng rn2(953)=148 @selection_rndcoord selvar.c:302
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(9,8)=44 @newmonhp makemon.c:1042
+rng rn2(26)=17 @peace_minded makemon.c:2306
+rng rn2(2)=1 @peace_minded makemon.c:2307
+rng rn2(50)=17 @m_initinv makemon.c:826
+rng rn2(100)=61 @m_initinv makemon.c:828
+rng rn2(100)=6 @makemon makemon.c:1447
+rng rn2(952)=194 @selection_rndcoord selvar.c:302
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(9,8)=35 @newmonhp makemon.c:1042
+rng rn2(26)=11 @peace_minded makemon.c:2306
+rng rn2(2)=0 @peace_minded makemon.c:2307
+rng rn2(50)=6 @m_initinv makemon.c:826
+rng rn2(100)=16 @m_initinv makemon.c:828
+rng rn2(100)=43 @makemon makemon.c:1447
+rng rn2(951)=934 @selection_rndcoord selvar.c:302
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(9,8)=40 @newmonhp makemon.c:1042
+rng rn2(26)=9 @peace_minded makemon.c:2306
+rng rn2(2)=1 @peace_minded makemon.c:2307
+rng rn2(50)=31 @m_initinv makemon.c:826
+rng rn2(100)=11 @m_initinv makemon.c:828
+rng rn2(100)=60 @makemon makemon.c:1447
+rng rn2(950)=333 @selection_rndcoord selvar.c:302
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(9,8)=36 @newmonhp makemon.c:1042
+rng rn2(26)=4 @peace_minded makemon.c:2306
+rng rn2(2)=1 @peace_minded makemon.c:2307
+rng rn2(50)=35 @m_initinv makemon.c:826
+rng rn2(100)=27 @m_initinv makemon.c:828
+rng rn2(100)=75 @makemon makemon.c:1447
+rng rn2(949)=740 @selection_rndcoord selvar.c:302
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(9,8)=39 @newmonhp makemon.c:1042
+rng rn2(26)=25 @peace_minded makemon.c:2306
+rng rn2(2)=1 @peace_minded makemon.c:2307
+rng rn2(50)=32 @m_initinv makemon.c:826
+rng rn2(100)=59 @m_initinv makemon.c:828
+rng rn2(100)=54 @makemon makemon.c:1447
+rng rn2(948)=927 @selection_rndcoord selvar.c:302
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(9,8)=31 @newmonhp makemon.c:1042
+rng rn2(26)=21 @peace_minded makemon.c:2306
+rng rn2(2)=0 @peace_minded makemon.c:2307
+rng rn2(50)=39 @m_initinv makemon.c:826
+rng rn2(100)=91 @m_initinv makemon.c:828
+rng rn2(100)=87 @makemon makemon.c:1447
+rng rn2(947)=27 @selection_rndcoord selvar.c:302
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=1 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(9,8)=51 @newmonhp makemon.c:1042
+rng rn2(26)=24 @peace_minded makemon.c:2306
+rng rn2(2)=1 @peace_minded makemon.c:2307
+rng rn2(50)=15 @m_initinv makemon.c:826
+rng rn2(100)=31 @m_initinv makemon.c:828
+rng rn2(100)=98 @makemon makemon.c:1447
+rng rn2(946)=766 @selection_rndcoord selvar.c:302
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(9,8)=41 @newmonhp makemon.c:1042
+rng rn2(26)=25 @peace_minded makemon.c:2306
+rng rn2(2)=1 @peace_minded makemon.c:2307
+rng rn2(50)=22 @m_initinv makemon.c:826
+rng rn2(100)=17 @m_initinv makemon.c:828
+rng rn2(100)=52 @makemon makemon.c:1447
+rng rn2(945)=678 @selection_rndcoord selvar.c:302
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(9,8)=47 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(50)=16 @m_initinv makemon.c:826
+rng rn2(100)=74 @m_initinv makemon.c:828
+rng rn2(100)=91 @makemon makemon.c:1447
+rng rn2(944)=382 @selection_rndcoord selvar.c:302
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(9,8)=49 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=31 @m_initinv makemon.c:826
+rng rn2(100)=11 @m_initinv makemon.c:828
+rng rn2(100)=15 @makemon makemon.c:1447
+rng rn2(943)=499 @selection_rndcoord selvar.c:302
+rng rn2(2)=0 @find_montype sp_lev.c:3156
+rng rn2(3)=2 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(9,8)=57 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+rng rn2(50)=7 @m_initinv makemon.c:826
+rng rn2(11)=10 @rnd_defensive_item muse.c:1232
+rng rn2(3)=0 @rnd_defensive_item muse.c:1246
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=4 @mksobj_init mkobj.c:1124
+rng rn2(17)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=65 @m_initinv makemon.c:828
+rng rn2(100)=26 @makemon makemon.c:1447
+rng rn2(942)=655 @selection_rndcoord selvar.c:302
+rng rn2(2)=1 @find_montype sp_lev.c:3156
+rng rn2(3)=0 @induced_align dungeon.c:2012
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(9,8)=42 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(50)=12 @m_initinv makemon.c:826
+rng rn2(100)=62 @m_initinv makemon.c:828
+rng rn2(100)=16 @makemon makemon.c:1447
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:927
+rng rn2(7)=5 @rndmonst_adj makemon.c:1666
+rng rn2(5)=3 @qt_montype questpgr.c:641
+rng rn2(5)=4 @qt_montype questpgr.c:643
+rng rn2(7)=1 @rndmonst_adj makemon.c:1666
+rng rn2(5)=4 @qt_montype questpgr.c:641
+rng rn2(5)=3 @qt_montype questpgr.c:643
+rng rn2(7)=5 @rndmonst_adj makemon.c:1666
+rng rn2(5)=1 @qt_montype questpgr.c:641
+rng rn2(5)=2 @qt_montype questpgr.c:643
+rng rn2(7)=0 @rndmonst_adj makemon.c:1666
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(13)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(17)=8 @rndmonst_adj makemon.c:1716
+rng rn2(18)=16 @rndmonst_adj makemon.c:1716
+rng rn2(23)=11 @rndmonst_adj makemon.c:1716
+rng rn2(24)=17 @rndmonst_adj makemon.c:1716
+rng rn2(25)=19 @rndmonst_adj makemon.c:1716
+rng rn2(26)=5 @rndmonst_adj makemon.c:1716
+rng rn2(27)=11 @rndmonst_adj makemon.c:1716
+rng rn2(28)=21 @rndmonst_adj makemon.c:1716
+rng rn2(29)=9 @rndmonst_adj makemon.c:1716
+rng rn2(31)=18 @rndmonst_adj makemon.c:1716
+rng rn2(33)=9 @rndmonst_adj makemon.c:1716
+rng rn2(35)=27 @rndmonst_adj makemon.c:1716
+rng rn2(36)=33 @rndmonst_adj makemon.c:1716
+rng rn2(41)=1 @rndmonst_adj makemon.c:1716
+rng rn2(42)=1 @rndmonst_adj makemon.c:1716
+rng rn2(43)=36 @rndmonst_adj makemon.c:1716
+rng rn2(45)=14 @rndmonst_adj makemon.c:1716
+rng rn2(46)=25 @rndmonst_adj makemon.c:1716
+rng rn2(47)=10 @rndmonst_adj makemon.c:1716
+rng rn2(48)=9 @rndmonst_adj makemon.c:1716
+rng rn2(50)=35 @rndmonst_adj makemon.c:1716
+rng rn2(52)=8 @rndmonst_adj makemon.c:1716
+rng rn2(54)=46 @rndmonst_adj makemon.c:1716
+rng rn2(56)=7 @rndmonst_adj makemon.c:1716
+rng rn2(59)=11 @rndmonst_adj makemon.c:1716
+rng rn2(60)=45 @rndmonst_adj makemon.c:1716
+rng rn2(62)=52 @rndmonst_adj makemon.c:1716
+rng rn2(63)=30 @rndmonst_adj makemon.c:1716
+rng rn2(64)=25 @rndmonst_adj makemon.c:1716
+rng rn2(66)=37 @rndmonst_adj makemon.c:1716
+rng rn2(67)=43 @rndmonst_adj makemon.c:1716
+rng rn2(69)=36 @rndmonst_adj makemon.c:1716
+rng rn2(72)=34 @rndmonst_adj makemon.c:1716
+rng rn2(74)=54 @rndmonst_adj makemon.c:1716
+rng rn2(75)=56 @rndmonst_adj makemon.c:1716
+rng rn2(77)=16 @rndmonst_adj makemon.c:1716
+rng rn2(78)=58 @rndmonst_adj makemon.c:1716
+rng rn2(79)=21 @rndmonst_adj makemon.c:1716
+rng rn2(80)=0 @rndmonst_adj makemon.c:1716
+rng rn2(84)=82 @rndmonst_adj makemon.c:1716
+rng rn2(86)=67 @rndmonst_adj makemon.c:1716
+rng rn2(88)=44 @rndmonst_adj makemon.c:1716
+rng rn2(90)=51 @rndmonst_adj makemon.c:1716
+rng rn2(92)=49 @rndmonst_adj makemon.c:1716
+rng rn2(94)=73 @rndmonst_adj makemon.c:1716
+rng rn2(96)=10 @rndmonst_adj makemon.c:1716
+rng rn2(97)=47 @rndmonst_adj makemon.c:1716
+rng rn2(98)=40 @rndmonst_adj makemon.c:1716
+rng rn2(99)=87 @rndmonst_adj makemon.c:1716
+rng rn2(100)=17 @rndmonst_adj makemon.c:1716
+rng rn2(104)=22 @rndmonst_adj makemon.c:1716
+rng rn2(106)=93 @rndmonst_adj makemon.c:1716
+rng rn2(110)=89 @rndmonst_adj makemon.c:1716
+rng rn2(111)=42 @rndmonst_adj makemon.c:1716
+rng rn2(113)=62 @rndmonst_adj makemon.c:1716
+rng rn2(115)=19 @rndmonst_adj makemon.c:1716
+rng rn2(116)=27 @rndmonst_adj makemon.c:1716
+rng rn2(118)=74 @rndmonst_adj makemon.c:1716
+rng rn2(120)=114 @rndmonst_adj makemon.c:1716
+rng rn2(121)=82 @rndmonst_adj makemon.c:1716
+rng rn2(122)=2 @rndmonst_adj makemon.c:1716
+rng rn2(124)=116 @rndmonst_adj makemon.c:1716
+rng rn2(126)=78 @rndmonst_adj makemon.c:1716
+rng rn2(128)=63 @rndmonst_adj makemon.c:1716
+rng rn2(129)=22 @rndmonst_adj makemon.c:1716
+rng rn2(130)=50 @rndmonst_adj makemon.c:1716
+rng rn2(132)=40 @rndmonst_adj makemon.c:1716
+rng rn2(134)=108 @rndmonst_adj makemon.c:1716
+rng rn2(136)=53 @rndmonst_adj makemon.c:1716
+rng rn2(137)=71 @rndmonst_adj makemon.c:1716
+rng rn2(141)=84 @rndmonst_adj makemon.c:1716
+rng rn2(143)=62 @rndmonst_adj makemon.c:1716
+rng rn2(144)=34 @rndmonst_adj makemon.c:1716
+rng rn2(146)=17 @rndmonst_adj makemon.c:1716
+rng rn2(148)=143 @rndmonst_adj makemon.c:1716
+rng rn2(150)=21 @rndmonst_adj makemon.c:1716
+rng rn2(151)=8 @rndmonst_adj makemon.c:1716
+rng rn2(152)=113 @rndmonst_adj makemon.c:1716
+rng rn2(153)=139 @rndmonst_adj makemon.c:1716
+rng rn2(155)=57 @rndmonst_adj makemon.c:1716
+rng rn2(156)=78 @rndmonst_adj makemon.c:1716
+rng rn2(157)=123 @rndmonst_adj makemon.c:1716
+rng rn2(158)=85 @rndmonst_adj makemon.c:1716
+rng rn2(160)=22 @rndmonst_adj makemon.c:1716
+rng rn2(161)=41 @rndmonst_adj makemon.c:1716
+rng rn2(163)=3 @rndmonst_adj makemon.c:1716
+rng rn2(164)=155 @rndmonst_adj makemon.c:1716
+rng rn2(165)=52 @rndmonst_adj makemon.c:1716
+rng rn2(166)=124 @rndmonst_adj makemon.c:1716
+rng rn2(167)=38 @rndmonst_adj makemon.c:1716
+rng rn2(168)=24 @rndmonst_adj makemon.c:1716
+rng rn2(169)=113 @rndmonst_adj makemon.c:1716
+rng rn2(170)=132 @rndmonst_adj makemon.c:1716
+rng rn2(171)=120 @rndmonst_adj makemon.c:1716
+rng rn2(172)=85 @rndmonst_adj makemon.c:1716
+rng rn2(173)=123 @rndmonst_adj makemon.c:1716
+rng rn2(174)=68 @rndmonst_adj makemon.c:1716
+rng rn2(175)=42 @rndmonst_adj makemon.c:1716
+rng rn2(177)=96 @rndmonst_adj makemon.c:1716
+rng rn2(178)=118 @rndmonst_adj makemon.c:1716
+rng rn2(180)=72 @rndmonst_adj makemon.c:1716
+rng rn2(181)=156 @rndmonst_adj makemon.c:1716
+rng rn2(183)=18 @rndmonst_adj makemon.c:1716
+rng rn2(184)=8 @rndmonst_adj makemon.c:1716
+rng rn2(185)=10 @rndmonst_adj makemon.c:1716
+rng rn2(187)=55 @rndmonst_adj makemon.c:1716
+rng rn2(188)=133 @rndmonst_adj makemon.c:1716
+rng rn2(190)=140 @rndmonst_adj makemon.c:1716
+rng rn2(193)=190 @rndmonst_adj makemon.c:1716
+rng rn2(195)=128 @rndmonst_adj makemon.c:1716
+rng rn2(196)=164 @rndmonst_adj makemon.c:1716
+rng rn2(197)=163 @rndmonst_adj makemon.c:1716
+rng rn2(198)=81 @rndmonst_adj makemon.c:1716
+rng rn2(199)=90 @rndmonst_adj makemon.c:1716
+rng rn2(200)=5 @rndmonst_adj makemon.c:1716
+rng rn2(201)=163 @rndmonst_adj makemon.c:1716
+rng rn2(202)=26 @rndmonst_adj makemon.c:1716
+rng rn2(203)=17 @rndmonst_adj makemon.c:1716
+rng rn2(204)=111 @rndmonst_adj makemon.c:1716
+rng rn2(205)=194 @rndmonst_adj makemon.c:1716
+rng rn2(206)=192 @rndmonst_adj makemon.c:1716
+rng rn2(207)=168 @rndmonst_adj makemon.c:1716
+rng rn2(208)=152 @rndmonst_adj makemon.c:1716
+rng rn2(209)=78 @rndmonst_adj makemon.c:1716
+rng rn2(210)=147 @rndmonst_adj makemon.c:1716
+rng rn2(211)=201 @rndmonst_adj makemon.c:1716
+rng rn2(212)=44 @rndmonst_adj makemon.c:1716
+rng rn2(214)=138 @rndmonst_adj makemon.c:1716
+rng rn2(216)=28 @rndmonst_adj makemon.c:1716
+rng rn2(218)=88 @rndmonst_adj makemon.c:1716
+rng rn2(219)=126 @rndmonst_adj makemon.c:1716
+rng rn2(220)=44 @rndmonst_adj makemon.c:1716
+rng rn2(225)=25 @rndmonst_adj makemon.c:1716
+rng rn2(230)=116 @rndmonst_adj makemon.c:1716
+rng rn2(235)=51 @rndmonst_adj makemon.c:1716
+rng rn2(237)=210 @rndmonst_adj makemon.c:1716
+rng rn2(238)=182 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @set_tin_variety eat.c:1481
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(6)=5 @mksobj_init mkobj.c:971
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:971
+rng rn2(2)=1 @flip_level_rnd sp_lev.c:975
+rng rn2(2)=0 @flip_level_rnd sp_lev.c:977
+rng rn2(1)=0 @place_lregion mkmaze.c:396
+rng rn2(1)=0 @place_lregion mkmaze.c:397
+level mark leave file=Mon-strt.lua draws=1029 core=0x53d37924b525e2bf seed=3372175693053906931 themes=0
+level begin dnum=3 dlevel=1 depth=15 ledger=58 cols=80 rows=21 nroom=1 flags={"noteleport":1,"hardfloor":1,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":1,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":1,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 99:97 100:99 146:148 147:149 148:146 149:147 160:161 161:160 166:170 168:166 170:168 173:189 174:184 175:193 176:182 177:174 178:187 179:181 180:185 181:180 182:198 183:175 184:192 185:199 186:195 187:186 188:176 189:183 190:200 191:190 192:179 193:191 194:178 195:196 196:173 197:177 198:197 199:194 200:188 201:202 202:203 203:205 204:201 205:208 206:211 207:206 208:210 210:207 211:204 298:300 299:316 300:308 301:304 302:313 303:301 304:306 305:299 306:298 307:310 308:311 309:303 310:309 311:312 312:319 313:305 314:315 315:318 316:320 317:302 318:317 319:321 320:314 321:307 323:360 324:362 325:323 326:359 328:361 329:328 330:347 331:340 332:333 333:350 334:331 335:326 336:335 337:358 338:332 339:363 340:334 341:339 342:329 343:349 345:338 346:348 347:336 348:346 349:353 350:343 351:324 352:341 353:342 355:330 356:351 357:337 358:356 359:325 360:357 361:355 362:352 363:345 366:369 367:396 368:379 369:367 370:403 371:374 372:397 373:368 374:371 375:398 376:393 377:406 378:400 379:387 380:376 382:370 383:372 384:388 385:392 386:389 387:373 388:394 389:377 390:375 391:402 392:399 393:386 394:382 395:391 396:390 397:385 398:366 399:404 400:405 401:383 402:395 403:378 404:401 405:384 406:380 410:431 411:416 412:423 413:424 414:411 415:428 416:419 417:412 418:415 419:413 420:421 421:432 422:426 423:435 424:420 425:436 426:434 427:429 428:418 429:433 430:425 431:427 432:422 433:417 434:414 435:410 436:437 437:430
+level row 0 typ=20{3}2D2P{65}2D2P2P2D2P{6}20 flags=00{80} bits=000002{78} seenv=00{80} roomno=00{80}
+level row 1 typ=20{3}2P2P2D2P{71}2D2P20 flags=00{80} bits=000002{78} seenv=00{80} roomno=00{80}
+level row 2 typ=20{3}2P{74}2D2P20 flags=00{80} bits=000002{78} seenv=00{80} roomno=00{80}
+level row 3 typ=20{3}2P2D2P{18}2322{16}2922{5}2922{5}2922{5}242P{20}20 flags=00{23}08{36}00{21} bits=000002{21}03{36}02{21} seenv=00{80} roomno=00{80}
+level row 4 typ=20{3}2P{3}2D2P{16}212P{16}212P{5}212P{5}212P{5}212P{20}20 flags=00{23}0800{16}0800{5}0800{5}0800{5}0800{21} bits=000002{78} seenv=00{80} roomno=00{80}
+level row 5 typ=20{3}2P2D2P{18}212P2P2322{10}242P2P2B22222N22222822222N22222822222N22222A2P{17}2D2P2P20 flags=00{23}08000008{12}000008{3}0408{5}0408{5}0408{3}00{21} bits=000002{24}0B{12}02{3}03{17}02{22} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 6 typ=20{3}2P2P2D2P{17}212P2P212P{10}212P2P212P{17}212P{12}2D2P{7}20 flags=00{23}0800000800{10}0800000800{17}0800{21} bits=000002{24}0A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 7 typ=20{3}2P2P2D2D2P{6}2D2P{9}212P2P212P{10}212P2P252N22222922222N2922222N2922222N22222A2P{20}20 flags=00{23}0800000800{10}08000008{7}0408{3}0408{3}0408{3}00{21} bits=000002{24}0A02{10}0A02{3}03{17}02{22} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 8 typ=20{3}2P{6}2D2P{11}2322262P2P212P{10}212P{6}212P{3}212P{3}212P{5}212P{12}2D2P{7}20 flags=00{21}08{3}00000800{10}0800{6}0800{3}0800{3}0800{5}0800{21} bits=000002{19}03{3}02020A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 9 typ=20{3}2P{18}2N2P{4}212P{10}2N2P{6}212P{3}212P{3}212P{5}212P{12}2D2P{7}20 flags=00{21}0800{4}0800{10}0400{6}0800{3}0800{3}0800{5}0800{21} bits=000002{24}0A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 10 typ=20{3}2P2P2D2P{15}2N2P{4}212P{4}2W2P{5}2N2P{6}212P{3}212P{3}212P2P2Q2P2P212P{13}2D2P{4}2D2P20 flags=00{21}0800{4}0800{10}0400{6}0800{3}0800{3}0800000200000800{21} bits=000002{24}0A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 11 typ=20{3}2P{4}2D2P{13}2522242P2P212P{10}212P{6}212P{3}212P{3}212P{5}212P{15}2D2P{4}20 flags=00{21}08{3}00000800{10}0800{6}0800{3}0800{3}0800{5}0800{21} bits=000002{19}03{3}02020A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 12 typ=20{3}2P2P2D2P2P2D2P2D2P{12}212P2P212P{10}212P2P232N2222282N2222282N22222822222N22222A2P{16}2D2P{3}20 flags=00{23}0800000800{10}08000008{5}0408{3}0408{5}0408{3}00{21} bits=000002{24}0A02{10}0A02{3}03{17}02{22} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 13 typ=20{3}2P{4}2D2P{15}212P2P212P{10}212P2P212P{17}212P{20}20 flags=00{23}0800000800{10}0800000800{17}0800{21} bits=000002{24}0A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 14 typ=20{3}2P2P2D2P{7}2D2P{9}212P2P2522{10}262P2P2B22222N22222922222N22222922222N22222A2P{11}2D2P{5}2D2P2P20 flags=00{23}08000008{12}000008{3}0408{5}0408{5}0408{3}00{21} bits=000002{24}0B{12}02{3}03{17}02{22} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 15 typ=20{3}2P{20}212P{16}212P{5}212P{5}212P{5}212P{15}2D2P{4}20 flags=00{23}0800{16}0800{5}0800{5}0800{5}0800{21} bits=000002{78} seenv=00{80} roomno=00{80}
+level row 16 typ=20{3}2P{6}2D2P{3}2D2P{9}2522{16}2822{5}2822{5}2822{5}262P{12}2D2P{7}20 flags=00{23}08{36}00{21} bits=000002{21}03{36}02{21} seenv=00{80} roomno=00{80}
+level row 17 typ=20{3}2D2P{75}20 flags=00{80} bits=000002{78} seenv=00{80} roomno=00{80}
+level row 18 typ=20{3}2P2D2D2P{6}2D2D2P{55}2D2P2D2P{7}20 flags=00{80} bits=000002{78} seenv=00{80} roomno=00{80}
+level row 19 typ=20{3}2P2D2P2D2P{4}2D2P2D2P{59}2D2D2P{4}20 flags=00{80} bits=000002{78} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=00{80} bits=000002{78} seenv=00{80} roomno=00{80}
+level room 0 rtype=10 lx=27 hx=36 ly=6 hy=13 rlit=1 irregular=0 doorct=2 nsubrooms=0 fdoor=0 orig_rtype=0 resident=0
+level doors n=2 37,9 37,10
+level stair 55,10 up=0 ladder=0 to=3,2 traversed=0
+level floor 153 151 130 128
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 47 0 typ=25 flags=0 lit=1 trap={"ttyp":11,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1],"conjoined":0}
+sq 7 1 typ=25 flags=0 lit=1 pile=[{"o_id":128,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+sq 13 1 typ=25 flags=0 lit=1 trap={"ttyp":7,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[7,1],"launch2":[19,1]}
+sq 7 2 typ=25 flags=0 lit=1 trap={"ttyp":2,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 52 2 typ=25 flags=0 lit=1 trap={"ttyp":2,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 32 10 typ=25 flags=0 lit=1 pile=[{"o_id":151,"otyp":296,"quan":2,"spe":1,"corpsenm":62,"owt":20,"age":1}]
+sq 29 13 typ=25 flags=0 lit=1 trap={"ttyp":3,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 66 14 typ=25 flags=0 lit=1 trap={"ttyp":7,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[62,18],"launch2":[70,10]}
+sq 8 15 typ=25 flags=0 lit=1 trap={"ttyp":17,"seen":0,"once":0,"madeby_u":0,"dnum":0,"dlevel":15,"launch":[-1,-1]}
+sq 49 15 typ=25 flags=0 lit=1 pile=[{"o_id":153,"otyp":293,"quan":4,"spe":0,"corpsenm":-1,"owt":80,"known":1,"age":1}]
+sq 62 18 typ=25 flags=0 lit=1 pile=[{"o_id":130,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+mon 149 mnum=232 species=232 cham=-1 x=63 y=11 mux=0 muy=0 mhp=42 mhpmax=42 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 146 mnum=232 species=232 cham=-1 x=47 y=17 mux=0 muy=0 mhp=57 mhpmax=57 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1 minvent=[{"o_id":148,"otyp":413,"quan":1,"spe":15,"corpsenm":-1,"owt":7,"age":1}]
+mon 144 mnum=232 species=232 cham=-1 x=27 y=1 mux=0 muy=0 mhp=49 mhpmax=49 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 142 mnum=232 species=232 cham=-1 x=64 y=10 mux=0 muy=0 mhp=47 mhpmax=47 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 141 mnum=156 species=156 cham=-1 x=68 y=1 mux=0 muy=0 mhp=41 mhpmax=41 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 140 mnum=156 species=156 cham=-1 x=4 y=6 mux=0 muy=0 mhp=51 mhpmax=51 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 139 mnum=156 species=156 cham=-1 x=77 y=3 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 138 mnum=156 species=156 cham=-1 x=67 y=9 mux=0 muy=0 mhp=39 mhpmax=39 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 136 mnum=156 species=156 cham=-1 x=21 y=6 mux=0 muy=0 mhp=36 mhpmax=36 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 135 mnum=156 species=156 cham=-1 x=78 y=16 mux=0 muy=0 mhp=40 mhpmax=40 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 134 mnum=156 species=156 cham=-1 x=14 y=10 mux=0 muy=0 mhp=35 mhpmax=35 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 132 mnum=156 species=156 cham=-1 x=11 y=4 mux=0 muy=0 mhp=44 mhpmax=44 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 124 mnum=374 species=374 cham=-1 x=36 y=7 mux=0 muy=0 mhp=26 mhpmax=26 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1 minvent=[{"o_id":126,"otyp":329,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+mon 122 mnum=374 species=374 cham=-1 x=36 y=8 mux=0 muy=0 mhp=27 mhpmax=27 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 120 mnum=374 species=374 cham=-1 x=36 y=11 mux=0 muy=0 mhp=28 mhpmax=28 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 118 mnum=374 species=374 cham=-1 x=36 y=12 mux=0 muy=0 mhp=30 mhpmax=30 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 116 mnum=374 species=374 cham=-1 x=35 y=7 mux=0 muy=0 mhp=43 mhpmax=43 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 114 mnum=374 species=374 cham=-1 x=35 y=8 mux=0 muy=0 mhp=30 mhpmax=30 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 112 mnum=374 species=374 cham=-1 x=35 y=11 mux=0 muy=0 mhp=32 mhpmax=32 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1 minvent=[{"o_id":113,"otyp":333,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"blessed":1,"known":1,"age":1}]
+mon 110 mnum=374 species=374 cham=-1 x=35 y=12 mux=0 muy=0 mhp=33 mhpmax=33 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 104 mnum=349 species=349 cham=-1 x=31 y=9 mux=0 muy=0 mhp=111 mhpmax=111 m_lev=24 movement=0 mtame=0 mpeaceful=1 malign=-20 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1 mstrategy=2415919104 mtrapseen=-1 misc_worn_check=536870914 minvent=[{"o_id":108,"otyp":143,"quan":1,"spe":6,"corpsenm":-1,"owt":15,"cursed":1,"dknown":1,"age":1,"owornmask":2}]
+hero x=0 y=0 dnum=3 dlevel=1 hp=14 hpmax=14 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=10 alignabuse=0 uhave=0 moves=1 ident=154 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=336 umonster=336 ac=4 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=336 race=260 gold=0 ux0=26 uy0=13 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=5 uenmax=5 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=1 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=14 ublessed=0 multi=0 mon_moving=0 int=11 wis=13 dex=14 con=8 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[3,0,0,83886080],[29,0,0,83886080],[64,0,0,83886080]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":68,"otyp":159,"quan":1,"spe":2,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":16,"invlet":97},{"o_id":70,"otyp":143,"quan":1,"spe":1,"corpsenm":-1,"owt":15,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":2,"invlet":98},{"o_id":72,"otyp":332,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":99},{"o_id":76,"otyp":307,"quan":3,"spe":0,"corpsenm":0,"owt":60,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":78,"otyp":293,"quan":5,"spe":0,"corpsenm":-1,"owt":100,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":101},{"o_id":82,"otyp":277,"quan":5,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":102},{"o_id":88,"otyp":278,"quan":5,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":103},{"o_id":98,"otyp":289,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":104},{"o_id":102,"otyp":377,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":105}]
+vitals 156 born=8 died=0 flags=16
+vitals 232 born=4 died=0 flags=0
+vitals 349 born=1 died=0 flags=1
+vitals 374 born=8 died=0 flags=0
+level flags2 hero_memory=1 wizard_bones=0 corrmaze=0 stasis_until=0 themes=0
+level exclusion list=[]
+level roomx 0 needfill=0 needjoining=1 roomnoidx=0
+level mark end file=- draws=1029 core=0x53d37924b525e2bf seed=3372175693053906931 themes=0
+level begin dnum=3 dlevel=1 depth=15 ledger=58 cols=80 rows=21 nroom=1 flags={"noteleport":1,"hardfloor":1,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":1,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":1,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 99:97 100:99 146:148 147:149 148:146 149:147 160:161 161:160 166:170 168:166 170:168 173:189 174:184 175:193 176:182 177:174 178:187 179:181 180:185 181:180 182:198 183:175 184:192 185:199 186:195 187:186 188:176 189:183 190:200 191:190 192:179 193:191 194:178 195:196 196:173 197:177 198:197 199:194 200:188 201:202 202:203 203:205 204:201 205:208 206:211 207:206 208:210 210:207 211:204 298:300 299:316 300:308 301:304 302:313 303:301 304:306 305:299 306:298 307:310 308:311 309:303 310:309 311:312 312:319 313:305 314:315 315:318 316:320 317:302 318:317 319:321 320:314 321:307 323:360 324:362 325:323 326:359 328:361 329:328 330:347 331:340 332:333 333:350 334:331 335:326 336:335 337:358 338:332 339:363 340:334 341:339 342:329 343:349 345:338 346:348 347:336 348:346 349:353 350:343 351:324 352:341 353:342 355:330 356:351 357:337 358:356 359:325 360:357 361:355 362:352 363:345 366:369 367:396 368:379 369:367 370:403 371:374 372:397 373:368 374:371 375:398 376:393 377:406 378:400 379:387 380:376 382:370 383:372 384:388 385:392 386:389 387:373 388:394 389:377 390:375 391:402 392:399 393:386 394:382 395:391 396:390 397:385 398:366 399:404 400:405 401:383 402:395 403:378 404:401 405:384 406:380 410:431 411:416 412:423 413:424 414:411 415:428 416:419 417:412 418:415 419:413 420:421 421:432 422:426 423:435 424:420 425:436 426:434 427:429 428:418 429:433 430:425 431:427 432:422 433:417 434:414 435:410 436:437 437:430
+level row 0 typ=20{3}2D2P{65}2D2P2P2D2P{6}20 flags=0O0O0800{76}08 bits=000002{78} seenv=00{80} roomno=00{80}
+level row 1 typ=20{3}2P2P2D2P{71}2D2P20 flags=0O0O0800{76}08 bits=000002{78} seenv=00{80} roomno=00{80}
+level row 2 typ=20{3}2P{74}2D2P20 flags=0O0O0800{76}08 bits=000002{78} seenv=00{80} roomno=00{80}
+level row 3 typ=20{3}2P2D2P{18}2322{16}2922{5}2922{5}2922{5}242P{20}20 flags=0O0O0800{20}08{36}00{20}08 bits=000002{21}03{36}02{21} seenv=00{80} roomno=00{80}
+level row 4 typ=20{3}2P{3}2D2P{16}212P{16}212P{5}212P{5}212P{5}212P{20}20 flags=0O0O0800{20}0800{16}0800{5}0800{5}0800{5}0800{20}08 bits=000002{78} seenv=00{80} roomno=00{80}
+level row 5 typ=20{3}2P2D2P{18}212P2P2322{10}242P2P2B22222N22222822222N22222822222N22222A2P{17}2D2P2P20 flags=0O0O0800{20}08000008{12}000008{3}0408{5}0408{5}0408{3}00{20}08 bits=000002{24}0B{12}02{3}03{17}02{22} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 6 typ=20{3}2P2P2D2P{17}212P2P212P{10}212P2P212P{17}212P{12}2D2P{7}20 flags=0O0O0800{20}0800000800{10}0800000800{17}0800{20}08 bits=000002{24}0A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 7 typ=20{3}2P2P2D2D2P{6}2D2P{9}212P2P212P{10}212P2P252N22222922222N2922222N2922222N22222A2P{20}20 flags=0O0O0800{20}0800000800{10}08000008{7}0408{3}0408{3}0408{3}00{20}08 bits=000002{24}0A02{10}0A02{3}03{17}02{22} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 8 typ=20{3}2P{6}2D2P{11}2322262P2P212P{10}212P{6}212P{3}212P{3}212P{5}212P{12}2D2P{7}20 flags=0O0O0800{18}08{3}00000800{10}0800{6}0800{3}0800{3}0800{5}0800{20}08 bits=000002{19}03{3}02020A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 9 typ=20{3}2P{18}2N2P{4}212P{10}2N2P{6}212P{3}212P{3}212P{5}212P{12}2D2P{7}20 flags=0O0O0800{18}0800{4}0800{10}0400{6}0800{3}0800{3}0800{5}0800{20}08 bits=000002{24}0A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 10 typ=20{3}2P2P2D2P{15}2N2P{4}212P{4}2W2P{5}2N2P{6}212P{3}212P{3}212P2P2Q2P2P212P{13}2D2P{4}2D2P20 flags=0O0O0800{18}0800{4}0800{10}0400{6}0800{3}0800{3}0800000200000800{20}08 bits=000002{24}0A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 11 typ=20{3}2P{4}2D2P{13}2522242P2P212P{10}212P{6}212P{3}212P{3}212P{5}212P{15}2D2P{4}20 flags=0O0O0800{18}08{3}00000800{10}0800{6}0800{3}0800{3}0800{5}0800{20}08 bits=000002{19}03{3}02020A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 12 typ=20{3}2P2P2D2P2P2D2P2D2P{12}212P2P212P{10}212P2P232N2222282N2222282N22222822222N22222A2P{16}2D2P{3}20 flags=0O0O0800{20}0800000800{10}08000008{5}0408{3}0408{5}0408{3}00{20}08 bits=000002{24}0A02{10}0A02{3}03{17}02{22} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 13 typ=20{3}2P{4}2D2P{15}212P2P212P{10}212P2P212P{17}212P{20}20 flags=0O0O0800{20}0800000800{10}0800000800{17}0800{20}08 bits=000002{24}0A02{10}0A02{42} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 14 typ=20{3}2P2P2D2P{7}2D2P{9}212P2P2522{10}262P2P2B22222N22222922222N22222922222N22222A2P{11}2D2P{5}2D2P2P20 flags=0O0O0800{20}08000008{12}000008{3}0408{5}0408{5}0408{3}00{20}08 bits=000002{24}0B{12}02{3}03{17}02{22} seenv=00{80} roomno=00{26}03{12}00{42}
+level row 15 typ=20{3}2P{20}212P{16}212P{5}212P{5}212P{5}212P{15}2D2P{4}20 flags=0O0O0800{20}0800{16}0800{5}0800{5}0800{5}0800{20}08 bits=000002{78} seenv=00{80} roomno=00{80}
+level row 16 typ=20{3}2P{6}2D2P{3}2D2P{9}2522{16}2822{5}2822{5}2822{5}262P{12}2D2P{7}20 flags=0O0O0800{20}08{36}00{20}08 bits=000002{21}03{36}02{21} seenv=00{80} roomno=00{80}
+level row 17 typ=20{3}2D2P{75}20 flags=0O0O0800{76}08 bits=000002{78} seenv=00{80} roomno=00{80}
+level row 18 typ=20{3}2P2D2D2P{6}2D2D2P{55}2D2P2D2P{7}20 flags=0O0O0800{76}08 bits=000002{78} seenv=00{80} roomno=00{80}
+level row 19 typ=20{3}2P2D2P2D2P{4}2D2P2D2P{59}2D2D2P{4}20 flags=0O0O0800{76}08 bits=000002{78} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O0O08{78} bits=000002{78} seenv=00{80} roomno=00{80}
+level room 0 rtype=10 lx=27 hx=36 ly=6 hy=13 rlit=1 irregular=0 doorct=2 nsubrooms=0 fdoor=0 orig_rtype=10 resident=0
+level doors n=2 37,9 37,10
+level stair 55,10 up=0 ladder=0 to=3,2 traversed=0
+level floor 153 151 130 128
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 47 0 typ=25 flags=0 lit=1 trap={"ttyp":11,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1],"conjoined":0}
+sq 7 1 typ=25 flags=0 lit=1 pile=[{"o_id":128,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+sq 13 1 typ=25 flags=0 lit=1 trap={"ttyp":7,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[7,1],"launch2":[19,1]}
+sq 7 2 typ=25 flags=0 lit=1 trap={"ttyp":2,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 52 2 typ=25 flags=0 lit=1 trap={"ttyp":2,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 32 10 typ=25 flags=0 lit=1 pile=[{"o_id":151,"otyp":296,"quan":2,"spe":1,"corpsenm":62,"owt":20,"age":1}]
+sq 29 13 typ=25 flags=0 lit=1 trap={"ttyp":3,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 66 14 typ=25 flags=0 lit=1 trap={"ttyp":7,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[62,18],"launch2":[70,10]}
+sq 8 15 typ=25 flags=0 lit=1 trap={"ttyp":17,"seen":0,"once":0,"madeby_u":0,"dnum":0,"dlevel":15,"launch":[-1,-1]}
+sq 49 15 typ=25 flags=0 lit=1 pile=[{"o_id":153,"otyp":293,"quan":4,"spe":0,"corpsenm":-1,"owt":80,"known":1,"age":1}]
+sq 62 18 typ=25 flags=0 lit=1 pile=[{"o_id":130,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+mon 149 mnum=232 species=232 cham=-1 x=63 y=11 mux=0 muy=0 mhp=42 mhpmax=42 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 146 mnum=232 species=232 cham=-1 x=47 y=17 mux=0 muy=0 mhp=57 mhpmax=57 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1 minvent=[{"o_id":148,"otyp":413,"quan":1,"spe":15,"corpsenm":-1,"owt":7,"age":1}]
+mon 144 mnum=232 species=232 cham=-1 x=27 y=1 mux=0 muy=0 mhp=49 mhpmax=49 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 142 mnum=232 species=232 cham=-1 x=64 y=10 mux=0 muy=0 mhp=47 mhpmax=47 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 141 mnum=156 species=156 cham=-1 x=68 y=1 mux=0 muy=0 mhp=41 mhpmax=41 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 140 mnum=156 species=156 cham=-1 x=4 y=6 mux=0 muy=0 mhp=51 mhpmax=51 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 139 mnum=156 species=156 cham=-1 x=77 y=3 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 138 mnum=156 species=156 cham=-1 x=67 y=9 mux=0 muy=0 mhp=39 mhpmax=39 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 136 mnum=156 species=156 cham=-1 x=21 y=6 mux=0 muy=0 mhp=36 mhpmax=36 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 135 mnum=156 species=156 cham=-1 x=78 y=16 mux=0 muy=0 mhp=40 mhpmax=40 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 134 mnum=156 species=156 cham=-1 x=14 y=10 mux=0 muy=0 mhp=35 mhpmax=35 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 132 mnum=156 species=156 cham=-1 x=11 y=4 mux=0 muy=0 mhp=44 mhpmax=44 m_lev=9 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 124 mnum=374 species=374 cham=-1 x=36 y=7 mux=0 muy=0 mhp=26 mhpmax=26 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1 minvent=[{"o_id":126,"otyp":329,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+mon 122 mnum=374 species=374 cham=-1 x=36 y=8 mux=0 muy=0 mhp=27 mhpmax=27 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 120 mnum=374 species=374 cham=-1 x=36 y=11 mux=0 muy=0 mhp=28 mhpmax=28 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 118 mnum=374 species=374 cham=-1 x=36 y=12 mux=0 muy=0 mhp=30 mhpmax=30 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 116 mnum=374 species=374 cham=-1 x=35 y=7 mux=0 muy=0 mhp=43 mhpmax=43 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 114 mnum=374 species=374 cham=-1 x=35 y=8 mux=0 muy=0 mhp=30 mhpmax=30 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
+mon 112 mnum=374 species=374 cham=-1 x=35 y=11 mux=0 muy=0 mhp=32 mhpmax=32 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1 minvent=[{"o_id":113,"otyp":333,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"blessed":1,"known":1,"age":1}]
+mon 110 mnum=374 species=374 cham=-1 x=35 y=12 mux=0 muy=0 mhp=33 mhpmax=33 m_lev=7 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
+mon 104 mnum=349 species=349 cham=-1 x=31 y=9 mux=0 muy=0 mhp=111 mhpmax=111 m_lev=24 movement=0 mtame=0 mpeaceful=1 malign=-20 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1 mstrategy=2415919104 mtrapseen=-1 misc_worn_check=536870914 minvent=[{"o_id":108,"otyp":143,"quan":1,"spe":6,"corpsenm":-1,"owt":15,"cursed":1,"dknown":1,"age":1,"owornmask":2}]
+hero x=0 y=0 dnum=3 dlevel=1 hp=14 hpmax=14 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=10 alignabuse=0 uhave=0 moves=1 ident=154 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=336 umonster=336 ac=4 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=336 race=260 gold=0 ux0=26 uy0=13 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=5 uenmax=5 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=14 ublessed=0 multi=0 mon_moving=0 int=11 wis=13 dex=14 con=8 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[3,0,0,83886080],[29,0,0,83886080],[64,0,0,83886080]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":68,"otyp":159,"quan":1,"spe":2,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":16,"invlet":97},{"o_id":70,"otyp":143,"quan":1,"spe":1,"corpsenm":-1,"owt":15,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":2,"invlet":98},{"o_id":72,"otyp":332,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":99},{"o_id":76,"otyp":307,"quan":3,"spe":0,"corpsenm":0,"owt":60,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":78,"otyp":293,"quan":5,"spe":0,"corpsenm":-1,"owt":100,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":101},{"o_id":82,"otyp":277,"quan":5,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":102},{"o_id":88,"otyp":278,"quan":5,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":103},{"o_id":98,"otyp":289,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":104},{"o_id":102,"otyp":377,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":105}]
+vitals 156 born=8 died=0 flags=16
+vitals 232 born=4 died=0 flags=0
+vitals 349 born=1 died=0 flags=1
+vitals 374 born=8 died=0 flags=0
+level flags2 hero_memory=1 wizard_bones=0 corrmaze=0 stasis_until=0 themes=0
+level exclusion list=[]
+level roomx 0 needfill=0 needjoining=1 roomnoidx=0
