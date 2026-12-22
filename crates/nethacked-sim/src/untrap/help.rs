@@ -139,7 +139,7 @@ impl SimulationWorld {
 
     /// `help_monster_out`: is it a cockatrice?.. She grabs it, and that ends
     /// it, whether she lives on or not.
-    // not modelled: polymon(PM_STONE_GOLEM) of a golem, who goes on (M7)
+    // not modelled: poly_when_stoned and polymon(PM_STONE_GOLEM): she goes on (M7)
     // C: trap.c help_monster_out
     fn stoned_by_helping(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) -> bool {
         let petrifies = self.mdat(mtmp).is_some_and(touch_petrifies);

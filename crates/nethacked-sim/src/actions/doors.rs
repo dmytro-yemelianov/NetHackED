@@ -245,8 +245,8 @@ impl SimulationWorld {
     /// C `doorlock(otmp, x, y)` for a wand of striking: the closed door at `at` is
     /// broken, a secret one found first. True when it did something. Not a
     /// door, or an open one: false.
-    // not modelled: the wands of opening and locking with their spells, force
-    // bolt (M7)
+    // not modelled: the wands of opening and locking (`obstructed`) with their
+    // spells, force bolt (M7)
     // C: lock.c doorlock
     pub fn doorlock(&mut self, otmp: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         if self.otyp(otmp) != Some(K::WAN_STRIKING) {
