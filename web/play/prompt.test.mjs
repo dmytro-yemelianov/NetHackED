@@ -101,7 +101,8 @@ function questionSession(prompt) {
   return session({
     pending: true,
     pendingQuestionJson() {
-      return JSON.stringify(this.pending ? { text: prompt.text } : null);
+      const kind = typeof prompt.kind === 'string' ? prompt.kind : Object.keys(prompt.kind)[0];
+      return JSON.stringify(this.pending ? { text: prompt.text, kind } : null);
     },
     command_json(cmd, answers) {
       const a = JSON.parse(answers);
@@ -150,6 +151,15 @@ test('a restored game with a pending question asks it at once', () => {
   askPending();
   assert.equal(state.mode, 'prompt');
   assert.equal(s.sent.at(-1).cmd, 'answer');
+});
+
+test('a line unread when a text question is asked waits behind --More--', () => {
+  Object.assign(state, { mode: 'play', messages: [], message: 'The guard enters!' });
+  state.session = questionSession(QUESTIONS.text);
+  state.session.moreLabel = () => '--More--';
+  askPending();
+  assert.deepEqual(state.messages, ['The guard enters! --More--']);
+  assert.equal(state.pending.kind, 'Text');
 });
 
 test('a yes/no with no choices is answered by any key, its case kept, and draws no []', () => {

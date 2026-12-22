@@ -61,7 +61,8 @@ export function run(command, answers = []) {
   if (reply.Saved) return saved(reply.Saved.bytes);
   if (reply.Ended) return ended(reply.Ended);
   if (reply.Refused) {
-    state.message = pages[0] || '';
+    // a command refused for a pending question only says the question again
+    state.message = command !== 'answer' && JSON.parse(state.session.pendingQuestionJson()) ? '' : pages[0] || '';
     // an answer the engine refuses is not asked again at once
     if (command === 'answer') return;
   } else showPages(pages, reply.Done.observation.is_game_over);
@@ -71,7 +72,14 @@ export function run(command, answers = []) {
 // C is blocked inside a question (yn_function, getlin, a menu): the engine
 // gives its words and kind, and the page asks it with the prompt of that kind.
 export function askPending() {
-  if (state.mode === 'play' && JSON.parse(state.session.pendingQuestionJson())) run('answer');
+  const q = state.mode === 'play' && JSON.parse(state.session.pendingQuestionJson());
+  if (!q) return;
+  // C getlin: a line still unread is shown behind --More-- before the query
+  if (q.kind === 'Text' && state.message) {
+    state.messages = [...state.messages, `${state.message} ${state.session.moreLabel()}`];
+    state.message = '';
+  }
+  run('answer');
 }
 
 export function showPages(pages, over) {
@@ -153,7 +161,7 @@ function fitPrompt() {
   const cut = full.lastIndexOf('  ');
   const lines = cut > 0 ? [full.slice(0, cut), full.slice(cut + 2)] : [full];
   const pages = JSON.parse(state.session.packJson(JSON.stringify(lines), COLS));
-  state.messages = pages.slice(0, -1);
+  state.messages = [...state.messages, ...pages.slice(0, -1)];
   p.question = pages.at(-1) ?? '';
   state.message = p.question;
 }
