@@ -53,11 +53,11 @@
 "wizard.c" = "done"
 "worm.c" = "done"
 
-# M5c: shops, vault guards, priests
-"priest.c" = "M5c"
-"shk.c" = "M5c"
-"shknam.c" = "M5c"
-"vault.c" = "M5c"
+# shipped with M5c (v0.10.0, 2026-12-22): shops, vault guards, priests
+"priest.c" = "done"
+"shk.c" = "done"
+"shknam.c" = "done"
+"vault.c" = "done"
 
 # M6: levels, traps, branches
 "dbridge.c" = "M6"

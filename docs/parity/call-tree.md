@@ -10,8 +10,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1124 | 574 | 20,539 | 8 | 417 |
-| M5c | 202 | 201 | 1 | 8 | 0 | 20 |
+| done | 1900 | 1325 | 575 | 20,547 | 8 | 437 |
 | M6 | 738 | 161 | 577 | 23,557 | 61 | 88 |
 | M7 | 990 | 342 | 648 | 28,999 | 243 | 185 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |

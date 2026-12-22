@@ -439,6 +439,9 @@ headstone and unfinished engraving are retagged (`make_grave` M7, `mkgrave` M6,
 | flow-ui "Main turn loop (hero acts, monsters move, timers tick)" | their M5c items done; 🟡 with later items moved on |
 | flow-ui "Name a monster / pet" | their M5c items done; 🟡 with later items moved on |
 
+The release: 6 rows ended ✅ and 41 🟡. The owner moved on the 18 of them planned ✅
+(2026-12-22); each row of the parity tables lists its open items.
+
 ## Done when
 
 - Every row above has its target, with a test or a replayed trace as evidence
