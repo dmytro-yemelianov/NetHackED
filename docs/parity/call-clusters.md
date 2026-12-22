@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 845 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 808 unported functions remain, with 828 calls among them.
+- **Graph.** 1664 mechanics functions. 846 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 807 unported functions remain, with 828 calls among them.
 - **Clusters.** Strongly connected parts first: 2 with more than one function (3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B and M5C plans (below): at most 13 functions and 772 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -132,11 +132,11 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M7 Content breadth | 45 | 286 | 21562 | 547 | 1328 | 33 | 10 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3289 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 2 | 6 | 351 | 2 | 10 | 0 | 0 | 0 |
-| unassigned, first called from M6 | 15 | 122 | 6994 | 164 | 394 | 0 | 0 | 0 |
+| unassigned, first called from M6 | 15 | 121 | 6982 | 164 | 393 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 9 | 66 | 3931 | 39 | 196 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 30 | 132 | 7911 | 80 | 250 | 0 | 0 | 0 |
-| all | 133 | 808 | 52053 | 1180 | 2429 | | | |
+| all | 133 | 807 | 52041 | 1180 | 2428 | | | |
 
 ## Calls against the milestone order
 
@@ -259,7 +259,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-57 clusters, 328 functions, 19306 C lines, 285 draws, 850 messages.
+57 clusters, 327 functions, 19294 C lines, 285 draws, 849 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -271,7 +271,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-04 | dothrow.c: release_camera_demon; uhitm.c: check_caitiff, hitum_cleave, hmon_hitmon_misc_obj, hmon_hitmon_poison, hmon_hitmon_jousting, hmon_hitmon_stagger, hmon_hitmon_msg_silver, hmon_hitmon_msg_lightobj, shade_miss, joust, demonpet, damageum | 633 | 21 | 28 | M6 | U-16 | - |
 | U-05 | region.c: run_regions, in_out_region, inside_gas_cloud, make_gas_cloud, create_gas_cloud | 300 | 6 | 10 | M6 | M6-04 | - |
 | U-06 | potion.c: make_vomiting, self_invis_message, ghost_from_bottle, peffect_hallucination, peffect_water, peffect_booze, peffect_enlightenment, peffect_invisibility, peffect_see_invisible, peffect_sleeping, peffect_sickness, peffect_confusion; zap.c: do_enlightenment_effect | 282 | 22 | 34 | M6 | M6-11 | - |
-| U-07 | cmd.c: do_run, do_fight, do_repeat, handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions, randomkey, rnd_extcmd_idx, get_adjacent_loc, dotherecmdmenu, there_cmd_menu, yn_function_menu, dosuspend_core | 495 | 12 | 12 | M6 | U-08 | flow-ui: F fight prefix; flow-ui: G/g run/rush, shift-move |
+| U-07 | cmd.c: do_fight, do_repeat, handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions, randomkey, rnd_extcmd_idx, get_adjacent_loc, dotherecmdmenu, there_cmd_menu, yn_function_menu, dosuspend_core | 483 | 12 | 11 | M6 | U-08 | flow-ui: F fight prefix |
 | U-08 | apply.c: use_camera, use_towel, use_magic_whistle, magic_whistled, use_leash, use_leash_core, mleashed_next2u, use_candle, snuff_candle, snuff_lit, splash_lit, light_cocktail; teleport.c: tele_to_rnd_pet | 684 | 10 | 47 | M6 | M6-12, U-16 | - |
 | U-09 | trap.c: hole_destination, animate_statue, choose_trapnote, find_random_launch_coord, selftouch, mselftouch, fire_damage_chain, emergency_disrobe, back_on_ground, rescued_from_terrain, b_trapped, lava_effects; zap.c: stone_to_flesh_obj | 769 | 10 | 29 | M6 | U-10, U-15, U-17 | - |
 | U-10 | lock.c: picklock, breakchestlock, forcelock, doforce, obstructed, chest_shatter_msg | 330 | 5 | 25 | M6 | U-16 | flow-ui: #force (M-f); objects-dungeon: #force (open locked box with weapon) |

@@ -9,11 +9,14 @@ use nethacked_types::{Direction, Locale};
 use crate::command::Command;
 
 /// The command bound to `key` (C `reset_commands`, number_pad off): a walk
-/// key of `sdir`, a count digit (C `parse`), else the `extcmdlist[]` key.
+/// key of `sdir`, its capital (C `highc`, `do_run_<dir>`), a count digit (C `parse`), else the `extcmdlist[]` key.
 /// C `C('x')` is `x & 0x1f`, `M('x')` is `x | 0x80`.
 pub fn command_for_key(key: char) -> Option<Command> {
     if let Some(dir) = walk_dir(key) {
         return Some(Command::Move(dir));
+    }
+    if let Some(dir) = shift_dir(key) {
+        return Some(Command::ShiftMove(dir));
     }
     if let Some(digit) = key.to_digit(10) {
         return Some(Command::Count(digit as u8));
@@ -82,7 +85,21 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "seetools" => SeeTools,
         "save" => Save,
         "quit" => Quit,
-        _ => Move(move_dir(name)?),
+        _ => return talk_or_travel_name(name).or_else(|| dir_command(name)),
+    })
+}
+
+/// [`command_for_name`] of talk, rush, travel and the bill.
+fn talk_or_travel_name(name: &str) -> Option<Command> {
+    // typed: a command name a player or a client gives
+    Some(match name {
+        "chat" => Command::Chat,
+        "run" => Command::Run,
+        "rush" => Command::Rush,
+        "travel" => Command::Travel,
+        "retravel" => Command::Retravel,
+        "inventorybill" => Command::InventoryBill,
+        _ => return None,
     })
 }
 
@@ -92,12 +109,16 @@ pub fn default_keymap() -> Vec<(char, Command)> {
     let walk = DIRECTION_KEYS
         .iter()
         .filter_map(|&(key, _)| Some((key, Command::Move(walk_dir(key)?))));
+    let shifted = DIRECTION_KEYS.iter().filter_map(|&(key, _)| {
+        let key = key.to_ascii_uppercase();
+        Some((key, Command::ShiftMove(shift_dir(key)?)))
+    });
     let table = EXT_COMMANDS.iter().filter_map(|c| {
         let key = char::from(c.key?);
         let cmd = command_for_name(c.name).filter(|_| walk_dir(key).is_none())?;
         Some((key, cmd))
     });
-    walk.chain(table).collect()
+    walk.chain(shifted).chain(table).collect()
 }
 
 /// C's description of `cmd` (`extcmdlist[]`), localized.
@@ -132,8 +153,8 @@ fn walk_dir(key: char) -> Option<Direction> {
 }
 
 /// The direction of a C `move<dir>` command name.
-fn move_dir(name: &str) -> Option<Direction> {
-    Some(match name.strip_prefix("move")? {
+fn dir_suffix(suffix: &str) -> Option<Direction> {
+    Some(match suffix {
         "west" => Direction::West,
         "northwest" => Direction::NorthWest,
         "north" => Direction::North,
@@ -144,4 +165,20 @@ fn move_dir(name: &str) -> Option<Direction> {
         "southwest" => Direction::SouthWest,
         _ => return None,
     })
+}
+
+/// C `move<dir>` and `run<dir>`, the movement rows of `extcmdlist[]`.
+fn dir_command(name: &str) -> Option<Command> {
+    let moved = name.strip_prefix("move").and_then(dir_suffix);
+    let run = || name.strip_prefix("run").and_then(dir_suffix);
+    moved
+        .map(Command::Move)
+        .or_else(|| run().map(Command::ShiftMove))
+}
+
+/// The direction of a capital of `sdir`.
+fn shift_dir(key: char) -> Option<Direction> {
+    key.is_ascii_uppercase()
+        .then(|| walk_dir(key.to_ascii_lowercase()))
+        .flatten()
 }

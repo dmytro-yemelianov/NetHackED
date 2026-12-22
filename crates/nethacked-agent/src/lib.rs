@@ -41,6 +41,8 @@ pub mod session;
 pub mod stage;
 mod stage_hero;
 mod stage_monster;
+mod stage_question;
+mod stage_rooms;
 pub use pettype::{parse_new_game, parse_pettype};
 pub mod status;
 pub mod stdio;

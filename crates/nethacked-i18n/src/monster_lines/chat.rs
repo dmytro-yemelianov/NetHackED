@@ -73,6 +73,15 @@ impl Messages {
         }
     }
 
+    /// sounds.c:1292: `dochat`'s direction question.
+    // C: sounds.c dochat
+    pub fn talk_to_whom(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Talk to whom? (in what direction)",
+            Locale::Uk => "З ким говорити? (у якому напрямку)",
+        }
+    }
+
     /// cmd.c:5333: `_`'s prompt before the cursor.
     // C: cmd.c dotravel
     pub fn travel_prompt(locale: Locale) -> &'static str {

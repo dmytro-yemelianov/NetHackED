@@ -282,8 +282,9 @@ fn stack_question(
         Messages::instead_question(stack, quan != 1 || pair_of(w, id), loc)
     };
     if ynq(cmd, question, answers)? != 'y' {
-        // not modelled: a shopkeeper's unpaid weapon (C `Shk_Your`, M5c)
-        let line = Messages::stack_stays(stack, name, quan, loc);
+        // C `Shk_Your`: it observes, so an unpaid stack is named on a copy of the world
+        let owner = w.is_unpaid(id).then(|| w.clone().shk_your_cap(id));
+        let line = Messages::stack_stays(stack, owner.as_deref(), name, quan, loc);
         return Ok(Choice::Keep(Plan::Tell(vec![line])));
     }
     Ok(Choice::Whole)

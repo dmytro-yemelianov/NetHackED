@@ -56,6 +56,16 @@ impl Obj {
         }
     }
 
+    /// C `doname_with_price`: [`Self::doname`], and the price a shop's goods show.
+    // C: objnam.c doname_with_price
+    pub(super) fn priced_name(self, w: &mut SimulationWorld) -> String {
+        let name = self.doname(w);
+        match self.item() {
+            Some(id) if !w.is_unpaid(id) => w.doname_with_price(id),
+            _ => name,
+        }
+    }
+
     /// C `is_worn`: worn, wielded or readied.
     // C: invent.c is_worn
     pub(crate) fn is_worn(self, w: &SimulationWorld) -> bool {

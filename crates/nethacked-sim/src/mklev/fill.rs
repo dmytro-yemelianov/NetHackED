@@ -162,7 +162,7 @@ impl SimulationWorld {
     /// C `fill_special_room(croom)`: a special room's stock (a shop's, a vault's gold) and the
     /// level's flag of its kind; its subrooms first.
     // C: sp_lev.c fill_special_room
-    pub(crate) fn fill_special_room(&mut self, croom: usize, events: &mut Vec<GameEvent>) {
+    pub fn fill_special_room(&mut self, croom: usize, events: &mut Vec<GameEvent>) {
         let Some(room) = self.svr_room(croom).copied() else {
             return;
         };

@@ -16,18 +16,19 @@ use crate::session::AgentSession;
 const CONTAINED_SYM: char = '>';
 
 impl AgentSession {
-    /// Not modelled: what was used up and is still on a shop's bill
-    /// (`doinvbill`, M5c), and unpaid things left on the floor (M5c).
+    /// `x`, what was used up and is still on the bill, is offered in a shop.
     // C: invent.c dotypeinv
     pub(crate) fn type_inventory(&mut self, answers: &mut Answers) -> Arm {
         let w = self.world_mut();
         let pack = menus::pack(w);
-        if pack.is_empty() {
+        let billed = w.hero_rooms.ushops[0] != 0 && w.doinvbill(0) != 0;
+        if pack.is_empty() && !billed {
             let line = Messages::arent_carrying_anything(w.locale);
             return Ok(Plan::Tell(vec![line.into()]));
         }
         let flags = CategoryFlags {
             justpicked: true,
+            billed,
             venom: true,
             ..CategoryFlags::default()
         };
@@ -42,6 +43,11 @@ impl AgentSession {
         };
         if kind == Pick::Unpaid {
             return dounpaid(w, &carried_ids(w), answers);
+        }
+        if kind == Pick::UsedUp {
+            // not modelled: the window of the used-up objects, `doinvbill(1)` (M8)
+            let _ = w.doinvbill(1);
+            return nothing();
         }
         let flags = ObjlistFlags {
             use_invlet: true,
@@ -77,7 +83,9 @@ fn this_title(w: &SimulationWorld, kind: Pick) -> Option<&'static str> {
 
 /// What the hero carries and has not paid for, with the prices: a line for
 /// one object, else a window with their sum, at their prices on the bill
-/// (`unpaid_cost`). Not modelled: what lies on or under the floor (M5c).
+/// (`unpaid_cost`).
+// not modelled: C's line on unpaid things on or under the floor, which no i18n line has
+// (M8)
 // C: invent.c dounpaid
 fn dounpaid(w: &mut SimulationWorld, pack: &[ItemId], answers: &mut Answers) -> Arm {
     if answers.take().is_some() {

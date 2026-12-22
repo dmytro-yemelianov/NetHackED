@@ -197,7 +197,7 @@ pub struct StepResultGql {
     pub max_hp: u32,
     pub turn: u64,
     pub is_game_over: bool,
-    /// The question the engine waits on (JSON: text, kind, rows), if any;
+    /// The question the engine waits on (JSON: text, kind, rows, heads), if any;
     /// answer it with the `answer` action.
     pub question_json: Option<String>,
 }
