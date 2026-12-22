@@ -1,13 +1,10 @@
 //! The engine's six kinds of question of M6a, a square for a controlled
 //! teleport, and what is done to the square underfoot, by the terminal's keys.
-//! `pending` answers as `app::answer_question` does.
+//! `pending` answers as `app::run` does.
 
 use crate::cursor::{position_step, PosStep};
 use crate::flow_tests::{session, Played};
 use crate::prompts::{answer_for_input, key_char, PromptInput, PromptStep};
-use crate::questions::{
-    answer_position, is_teleport_key, key_answer, position_question, takes_one_key, teleport,
-};
 use crate::render::screen_lines;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use nethacked_agent::{
@@ -52,12 +49,21 @@ fn run(s: &mut AgentSession, cmd: Command, keys: &str) -> Played {
             Reply::Ask(p) => {
                 played.screens.push(format!("{} | {}", p.id, p.text));
                 let next = keys.next().unwrap_or_else(|| panic!("no key for {}", p.id));
-                answers.push(if takes_one_key(s.world(), &p) {
-                    key_answer(key(next)).unwrap()
-                } else if p.kind == PromptKind::Text {
+                answers.push(if p.kind == PromptKind::Text {
                     let mut line = String::from(next);
                     line.extend(keys.by_ref().take_while(|c| *c != '\n'));
                     Answer::Text(line)
+                } else if p.kind == PromptKind::Position {
+                    let mut cursor = s.cursor_start(&p.id);
+                    let mut next = Some(next);
+                    loop {
+                        match position_step(cursor, key(next.expect("no square picked"))) {
+                            PosStep::Moved(to) => cursor = to,
+                            PosStep::Picked(at) => break Answer::Position(at),
+                            PosStep::Cancelled => break Answer::Cancel,
+                        }
+                        next = keys.next();
+                    }
                 } else {
                     let mut input = PromptInput::default();
                     match answer_for_input(&p.kind, key(next), &mut input) {
@@ -148,11 +154,10 @@ fn a_known_trap_is_asked_about_before_the_step() {
 // C: teleport.c dotele
 #[test]
 fn ctrl_t_on_a_level_teleporter_asks_whether_to_trigger_it() {
-    assert!(is_teleport_key(key_char(key('\x14')).unwrap()));
-    assert!(!is_teleport_key('t'));
+    assert_eq!(command_for_key('t'), Some(Command::Throw));
     let mut s = session(Locale::En, "{}");
     lay_trap(&mut s, 0, TrapType::LevelTeleport);
-    teleport(&mut s);
+    typed(&mut s, '\x14', "");
     assert!(matches!(
         s.world().pending,
         Some(PendingQuestion::Teleport(_))
@@ -173,15 +178,12 @@ fn a_controlled_teleport_takes_the_square_of_the_cursor() {
     let trap = lay_trap(&mut s, 1, TrapType::Teleport);
     s.world_mut().level.traps.get_mut(&trap).unwrap().tseen = false;
     typed(&mut s, 'l', "");
-    let (text, from) = position_question(s.world()).expect("a square is asked");
-    assert!(text.contains("teleported"), "{text}");
-    assert_eq!(from, s.world().hero_coord());
+    assert!(view_text(&s).contains("teleported"), "{}", view_text(&s));
     // one step west with the cursor, then pick
-    let PosStep::Moved(to) = position_step(from, key('h')) else {
-        panic!("the cursor did not move");
-    };
-    assert_eq!(position_step(to, key('.')), PosStep::Picked(to));
-    answer_position(&mut s, Some(to));
+    let from = s.world().hero_coord();
+    let to = Coord::new_unchecked(from.x - 1, from.y);
+    let asked = pending(&mut s, "h.");
+    assert!(asked.screens[0].contains("teleported"), "{asked:?}");
     assert!(s.pending_question().is_none());
     assert_eq!(s.world().hero_coord(), to);
 }

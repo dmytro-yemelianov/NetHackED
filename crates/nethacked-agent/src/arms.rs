@@ -54,6 +54,7 @@ impl AgentSession {
             Command::Dip => self.dip(answers),
             Command::Sit => Ok(Plan::Act(ActionAst::Sit)),
             Command::Force => Ok(Plan::Act(ActionAst::Force)),
+            Command::Teleport => Ok(Plan::Act(ActionAst::Teleport)),
             Command::Read => self.read(answers),
             Command::Apply => self.apply(answers),
             Command::Rub => self.item_arm("rub", &filters::RUB, answers, ActionAst::Rub),

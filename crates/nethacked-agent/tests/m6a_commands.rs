@@ -1,11 +1,12 @@
 //! M6A A1: `q`, `#dip`, `#sit` and `#force` by the command API, and by their
 //! text actions.
 
-use nethacked_agent::{command_for_name, parse_action, ActionArgs, AgentSession};
+use nethacked_agent::{command_for_key, command_for_name, command_help, parse_action};
+use nethacked_agent::{ActionArgs, AgentSession};
 use nethacked_agent::{Answer, Command, Prompt, PromptKind, Reply};
 use nethacked_i18n::Messages;
 use nethacked_sim::ActionAst;
-use nethacked_types::Direction;
+use nethacked_types::{Direction, Locale, Tile, TrapType};
 use serde_json::json;
 
 fn staged(stage: serde_json::Value) -> AgentSession {
@@ -139,6 +140,81 @@ fn a_controlled_teleport_asks_for_a_position() {
     s.command(Command::Read, &[Answer::Item(letter)]);
     let p = asked(s.command(Command::Answer, &[]));
     assert!(matches!(p.kind, PromptKind::Position), "{p:?}");
+    let r = s.command(Command::Answer, &[Answer::Cancel]);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+    assert!(s.pending_question().is_none());
+}
+
+// C: teleport.c scrolltele (getpos)
+#[test]
+fn a_controlled_teleport_asks_for_a_square_and_takes_it() {
+    let scroll = json!({"name": "scroll of teleportation", "buc": "uncursed"});
+    let control = json!({"prop": "Teleport_control"});
+    let mut s = staged(json!({"items": [scroll], "intrinsics": [control]}));
+    let letter = s.inventory().last().unwrap().letter;
+    s.command(Command::Read, &[Answer::Item(letter)]);
+    let p = asked(s.command(Command::Answer, &[]));
+    assert_eq!(p.kind, PromptKind::Position);
+    let here = s.world().hero_coord();
+    assert_eq!(s.cursor_start(&p.id), here);
+    let r = s.command(Command::Answer, &[Answer::Position(here)]);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+    assert!(s.pending_question().is_none());
+}
+
+// C: cmd.c dotelecmd, teleport.c dotele
+#[test]
+fn ctrl_t_teleports_and_without_the_intrinsic_says_so() {
+    assert_eq!(command_for_name("teleport"), Some(Command::Teleport));
+    assert_eq!(command_for_key('\x14'), Some(Command::Teleport));
+    let action = parse_action("teleport", &ActionArgs::default());
+    assert!(matches!(action, Ok(ActionAst::Teleport)), "{action:?}");
+    for locale in [Locale::En, Locale::Uk] {
+        assert!(!command_help(&Command::Teleport, locale).is_empty());
+    }
+    let mut s = staged(json!({}));
+    let r = s.command(Command::Teleport, &[]);
+    let Reply::Done { messages, .. } = r else {
+        panic!("{r:?}");
+    };
+    assert_eq!(messages, ["You don't know that spell."]);
+}
+
+// C: trap.c disarm_squeaky_board getobj, unsqueak_ok
+#[test]
+fn the_tool_for_a_squeaky_board_is_asked_as_an_item() {
+    let grease = json!({"name": "can of grease", "spe": 5});
+    let mut s = staged(json!({"items": [grease]}));
+    let letter = s.inventory().last().unwrap().letter;
+    let mut at = s.world().hero_coord();
+    at.x += 1;
+    let w = s.world_mut();
+    w.level.set_tile(at, Tile::Room);
+    w.level.traps.remove(&at);
+    assert!(w.maketrap(at, TrapType::SqueakyBoard, &mut Vec::new()));
+    w.level.traps.get_mut(&at).unwrap().tseen = true;
+    s.command(Command::Untrap, &[Answer::Direction(Direction::East)]);
+    let p = asked(s.command(Command::Answer, &[]));
+    let PromptKind::Item { candidates, .. } = &p.kind else {
+        panic!("{p:?}");
+    };
+    assert_eq!(
+        candidates.iter().map(|c| c.letter).collect::<String>(),
+        letter.to_string()
+    );
+    assert!(p.text.contains("untrap with"), "{}", p.text);
+    let r = s.command(Command::Answer, &[Answer::Item(letter)]);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+    assert!(s.pending_question().is_none());
+}
+
+#[test]
+fn escape_leaves_the_question_for_a_square() {
+    let scroll = json!({"name": "scroll of teleportation", "buc": "uncursed"});
+    let control = json!({"prop": "Teleport_control"});
+    let mut s = staged(json!({"items": [scroll], "intrinsics": [control]}));
+    let letter = s.inventory().last().unwrap().letter;
+    s.command(Command::Read, &[Answer::Item(letter)]);
     let r = s.command(Command::Answer, &[Answer::Cancel]);
     assert!(matches!(r, Reply::Done { .. }), "{r:?}");
     assert!(s.pending_question().is_none());
