@@ -13,7 +13,7 @@ use std::collections::HashSet;
 /// A giant mimic two squares east of the hero (`dx` of `extra` overrides),
 /// and its square.
 fn mimic(extra: serde_json::Value) -> (AgentSession, Coord) {
-    let mut s = AgentSession::new(7).unwrap();
+    let mut s = AgentSession::new(14).unwrap();
     s.set_dev(true);
     let mut m = json!({"name": "giant mimic", "dx": 2, "dy": 0});
     m.as_object_mut()
