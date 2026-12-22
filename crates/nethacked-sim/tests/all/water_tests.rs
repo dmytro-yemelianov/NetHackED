@@ -17,7 +17,7 @@ use nethacked_types::{Coord, Direction, Tile, TrapType};
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 
 /// The traces of the card that agree to their end.
-const AGREE: [&str; 8] = [
+const AGREE: [&str; 10] = [
     "water-acid",
     "water-crawl-out",
     "water-pack-wet",
@@ -26,62 +26,54 @@ const AGREE: [&str; 8] = [
     "ice-melt-mon",
     "ice-melt-object",
     "ice-walk",
+    "lava-flood",
+    "lava-resist",
 ];
 
 const BONES: &str = "the death's can_make_bones rn2(1) (bones.c, M8)";
 const PUSH: &str = "the push of the boulder, card D2's moverock";
 const ZAP: &str = "the hero's own zap: exercise and dobuzz of a wand (M7)";
 
-/// The other traces: the commands that agree, and who owns the next one.
-const STOPS: &[(&str, usize, &str)] = &[
-    ("water-boulder", 0, PUSH),
-    ("lava-boulder", 0, PUSH),
-    ("water-drown", 3, BONES),
-    ("lava-walk-in", 0, BONES),
-    ("lava-sink", 1, "the lava pulls her down each turn: card E1"),
-    (
-        "lava-resist",
-        1,
-        "the lava pulls her down each turn: card E1",
-    ),
-    (
-        "lava-pack",
-        1,
-        "the vapors of the boiled potion, potionbreathe (M7)",
-    ),
-    (
-        "lava-drop",
-        3,
-        "the vapors of the boiled potion, potionbreathe (M7)",
-    ),
-    (
-        "lava-flood",
-        1,
-        "the pick-axe applied downwards, card D1's dig",
-    ),
-    ("water-freeze", 0, ZAP),
-    ("water-pack-burn", 0, ZAP),
-    ("ice-freeze", 0, ZAP),
-    ("ice-fire", 0, ZAP),
-    ("ice-fire-trap", 0, ZAP),
+const DRAWS_4: &str = "C made 4 draws Rust did not";
+const DRAW_1: &str = "C made 1 draws Rust did not";
+const EXERCISE: &str = "at exercise attrib.c:509";
+const DOBUZZ: &str = "at dobuzz zap.c:4824";
+const VAPORS: &str = "the vapors of the boiled potion, potionbreathe (M7)";
+
+/// The other traces: exactly the commands that agree, a word of the difference
+/// that ends the replay, and who owns it.
+#[rustfmt::skip]
+const STOPS: [(&str, usize, &str, &str); 12] = [
+    ("water-boulder", 0, DRAWS_4, PUSH),
+    ("lava-boulder", 0, DRAWS_4, PUSH),
+    ("water-drown", 3, DRAW_1, BONES),
+    ("lava-walk-in", 0, DRAW_1, BONES),
+    ("lava-sink", 13, DRAW_1, BONES),
+    ("lava-pack", 1, EXERCISE, VAPORS),
+    ("lava-drop", 3, EXERCISE, VAPORS),
+    ("water-freeze", 0, EXERCISE, ZAP),
+    ("water-pack-burn", 0, DOBUZZ, ZAP),
+    ("ice-freeze", 0, EXERCISE, ZAP),
+    ("ice-fire", 0, DOBUZZ, ZAP),
+    ("ice-fire-trap", 0, DOBUZZ, ZAP),
 ];
 
 #[test]
 fn the_traces_of_water_lava_and_ice() {
     let mut bad = Vec::new();
     let all = AGREE.iter().map(|n| (*n, None));
-    let stops = STOPS.iter().map(|(n, agreed, _)| (*n, Some(*agreed)));
+    let stops = STOPS.iter().map(|s| (s.0, Some(s)));
     for (name, stop) in all.chain(stops) {
         let r = replay_turns(&oracle::load(name));
-        let ended = r.difference.is_some() || r.stopped.is_some();
-        let good = match stop {
-            None => !ended && r.agreed == r.played,
-            // a card merged later may carry the trace further
-            Some(agreed) => !ended || r.agreed >= agreed,
+        let end = (r.difference.as_ref().map(|d| d.text.clone())).or(r.stopped.clone());
+        let good = match (stop, &end) {
+            (None, None) => r.agreed == r.played,
+            (Some(s), Some(text)) => r.agreed == s.1 && text.contains(s.2),
+            _ => false,
         };
         if !good {
-            let (d, s) = (&r.difference, &r.stopped);
-            bad.push(format!("{name}: {d:?} {s:?} {}/{}", r.agreed, r.played));
+            let owner = stop.map_or("whole", |s| s.3);
+            bad.push(format!("{name} ({owner}): {} agreed, {end:?}", r.agreed));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));

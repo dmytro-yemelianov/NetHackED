@@ -77,8 +77,7 @@ fn breathe_at_her(w: &mut SimulationWorld, dragon: ActorId, species: &str) -> Ve
 }
 
 /// Every recorded `dobuzz` of the `ray-*` traces agrees, or waits in a
-/// stub of another lane; the poison gas differs only by the line of entering
-/// a cloud.
+/// stub of another lane.
 #[test]
 fn every_dobuzz_of_the_ray_traces() {
     let stubs = [
@@ -114,14 +113,7 @@ fn every_dobuzz_of_the_ray_traces() {
             r.agreed + r.differed.len() + r.entered_calls(),
             "{name}"
         );
-        // the trace is older than `level regions`: the loaded world does not
-        // know that she is in a cloud already, and enters it again
-        let gas = |d: &oracle::CallDiff| {
-            let entered = |x: &oracle::Diff| x.text.contains("enveloped in a cloud of noxious gas");
-            name == "ray-poison" && d.diffs.iter().all(entered)
-        };
-        let odd: Vec<_> = r.differed.iter().filter(|d| !gas(d)).collect();
-        assert!(odd.is_empty(), "{name}: {}", r.summary());
+        assert!(r.differed.is_empty(), "{name}: {}", r.summary());
         assert!(
             r.entered.keys().all(|k| stubs.contains(&k.as_str())),
             "{name}: {}",

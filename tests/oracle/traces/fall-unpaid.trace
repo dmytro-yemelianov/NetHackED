@@ -93,6 +93,7 @@ level row 19 typ=20{80} flags=0O{17}08{56}0O{7} bits=000002{77}00 seenv=00{80} r
 level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
 level room 0 rtype=14 lx=19 hx=23 ly=3 hy=5 rlit=1 irregular=0 doorct=1 nsubrooms=0 fdoor=0 orig_rtype=14 resident=159
 level doors n=1 21,6
+level dest updest=[20,3,20,3,-1,-1,-1,-1] dndest=[20,3,20,3,-1,-1,-1,-1]
 level floor 181 180 179 178 177 176 174 173 172 171 157 156 154 152 150 148 146 143 140 138 134 132 131 129 127 123 120 118 117
 level regions n=0 list=[]
 level timers n=0 list=[]

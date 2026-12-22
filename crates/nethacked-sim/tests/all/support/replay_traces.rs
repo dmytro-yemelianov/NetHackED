@@ -88,31 +88,6 @@ fn squares(text: &str) -> BTreeSet<(i64, i64, i64)> {
     out
 }
 
-/// Squares with a trap of a type that the engine's `TrapType` does not have:
-/// the loader does not place it.
-pub fn unknown_traps(t: &Trace) -> BTreeSet<(i64, i64)> {
-    const KNOWN: [i64; 13] = [1, 2, 3, 8, 9, 10, 11, 12, 15, 16, 18, 21, 22];
-    let mut out = BTreeSet::new();
-    for e in &t.events {
-        let TraceEvent::State { tag, text } = e else {
-            continue;
-        };
-        if tag != "sq" {
-            continue;
-        }
-        let line = StateLine::parse(tag, text).expect("an sq line");
-        let ttyp = line.fields.get("trap").and_then(|t| t.get("ttyp"));
-        if ttyp
-            .and_then(|n| n.as_i64())
-            .is_some_and(|n| !KNOWN.contains(&n))
-        {
-            let at = |i| line.word_int(i).expect("a coordinate");
-            out.insert((at(0), at(1)));
-        }
-    }
-    out
-}
-
 /// The number `key` of the hero's lines before the event `at`.
 pub fn hero_field(t: &Trace, at: usize, key: &str) -> i64 {
     let before = t.events[..at].iter().rev();
@@ -124,29 +99,4 @@ pub fn hero_field(t: &Trace, at: usize, key: &str) -> i64 {
         _ => None,
     });
     values.next().unwrap_or(0)
-}
-
-/// Whether clouds of gas hang over the level at the event `at`.
-pub fn gas(t: &Trace, at: usize) -> bool {
-    let mut clouds = BTreeSet::new();
-    for e in &t.events[..at] {
-        let TraceEvent::State { tag, text } = e else {
-            continue;
-        };
-        if tag != "sq" || !text.contains("region=") {
-            continue;
-        }
-        let line = StateLine::parse(tag, text).expect("an sq line");
-        let at = (line.word_int(0), line.word_int(1));
-        if line
-            .fields
-            .get("region")
-            .is_some_and(|r| r.as_object().is_some_and(|o| !o.is_empty()))
-        {
-            clouds.insert(format!("{at:?}"));
-        } else {
-            clouds.remove(&format!("{at:?}"));
-        }
-    }
-    !clouds.is_empty()
 }

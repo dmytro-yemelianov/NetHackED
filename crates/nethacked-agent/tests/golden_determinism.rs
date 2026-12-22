@@ -189,8 +189,14 @@ const EXPECTED_RUNS: [u64; 4] = [
 // at a wall (hack.c, no `mention_walls`). Without the two, the old values pass.
 // M6a gate 1: runs, logs and combat all move with M1: a new level draws C's traps, victims, furniture
 // and ore (mklev.c mktrap); with the old `mklev` the old values pass (proven
-// in lane trap). W1 moves the logs alone by dodown's "You can't go down here." (do.c), R1 three of
-// combat by the clouds monsters leave.
+// in lane trap). W1 moves the logs alone by dodown's "You can't go down here." (do.c). R1 moved all
+// three combat values on the old levels, by the clouds monsters leave; on M1's levels the merge moved
+// two, and combat[0] kept its value.
+// The runs moved a second time in the merge, over lane trap's values with M1. T2 and T3 did it, with
+// E1: with `mk_trap_statue` and `mkroll_launch` (levels) and the pit, hole, web, statue, mine,
+// boulder, square and teleport arms of `trapeffect_selector` returning at once, runs 1 and 4 give
+// lane trap's values again. Runs 2 and 3 do not, and what else moves them is not found. R1's clouds
+// move none.
 const EXPECTED_LOGS: [u64; 9] = [
     13_765_137_856_242_435_972,
     7_298_216_477_439_070_551,
