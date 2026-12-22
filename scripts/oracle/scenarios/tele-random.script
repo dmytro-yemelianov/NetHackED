@@ -1,0 +1,16 @@
+; tele-random: the hero reads a scroll of teleportation
+@turns
+@nowizard
+@want ^msg [^\n]*(read|disappears)
+yn-default y
+setup
+probe
+log on
+key r
+yn a
+key s
+key r
+yn a
+key s
+log off
+probe

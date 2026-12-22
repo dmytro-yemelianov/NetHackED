@@ -1,0 +1,23 @@
+; tele-level: a hero with teleport control chooses level 2 with a cursed scroll of teleportation
+@turns
+@nowizard
+@want To what level
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+probe
+log on
+key P
+yn b
+yn l
+key r
+yn a
+line 2
+key s
+log off
+probe

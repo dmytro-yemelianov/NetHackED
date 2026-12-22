@@ -1,0 +1,17 @@
+; tele-wand-mon: the hero zaps a wand of teleportation at a hill orc and at a dagger
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key z
+yn a
+yn l
+key s
+key z
+yn a
+yn j
+key s
+log off
+probe
