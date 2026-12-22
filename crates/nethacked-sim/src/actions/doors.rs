@@ -327,8 +327,7 @@ impl SimulationWorld {
         // about to become known empty
         self.unmap_object(at);
         let label = boulder.map(|b| {
-            let shown = self.map_glyph_of(b).0;
-            self.level.remember(at, shown, None); // C map_object
+            self.map_object(at, b);
             self.ansimpleoname(b)
         });
         let seen = self.level.memory.contains_key(&at);

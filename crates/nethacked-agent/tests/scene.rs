@@ -235,12 +235,12 @@ fn all_tiles_and_traps_map_without_panicking() {
         for (i, tile) in tiles.into_iter().enumerate() {
             let c = Coord::new(1 + i, 2).unwrap();
             w.level.set_tile(c, tile);
-            w.level.memory.insert(c, ('.', 7));
+            let saw = w.sight_of(c, None, None);
+            w.level.last_seen.insert(c, saw);
         }
         for (i, trap_type) in traps.into_iter().enumerate() {
             let c = Coord::new(1 + i, 3).unwrap();
             w.level.set_tile(c, Tile::Room);
-            w.level.memory.insert(c, ('^', 1));
             w.level.traps.insert(
                 c,
                 TrapRecord {
@@ -250,6 +250,8 @@ fn all_tiles_and_traps_map_without_panicking() {
                     coord: c,
                 },
             );
+            let saw = w.sight_of(c, None, None);
+            w.level.last_seen.insert(c, saw);
         }
     }
 

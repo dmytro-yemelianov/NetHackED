@@ -3,19 +3,26 @@
 //! Only exposes what the hero sees, senses, or remembers, keeping `Scene::check`
 //! and `check_pair` invariants. Creature `track` IDs are never returned to a
 //! creature once lost from perception.
+//!
+//! A square in sight is what the engine's `sight_of` says now; one out of sight is what it said
+//! when she last saw it (`level.last_seen`), never the level as it is.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, MApType};
+use nethacked_data::symbols::cmap;
+use nethacked_data::MonsterSpeciesId;
+use nethacked_dungeon::{LastSeen, SeenGround};
 use nethacked_scene::{
     AltarAlign, Axis, Cell, Creature, Feature, Level, Objects, Pos, Scene, Sense, Terrain, Theme,
     Trap, CONTRACT,
 };
 use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
-use nethacked_types::{Alignment, BranchId, DoorState, Tile, TrapState, TrapType};
+use nethacked_types::{Alignment, BranchId, TrapType};
 
 use crate::scene_hero::{build_hero, build_hud};
-use crate::scene_look::{creature_from_actor, item_look};
+use crate::scene_look::{creature_from_actor, def_look, seen_look};
+use crate::screen::worm_tails;
 use crate::session::AgentSession;
 
 /// Stateful scene translator that assigns monotonic `seq` numbers and privacy-safe
@@ -59,8 +66,8 @@ impl SceneTracker {
             (vec![Cell::default(); COLNO * ROWNO], Vec::new())
         } else {
             let perception = world.compute_perception();
-            let mut cells = build_cells(world, &perception.0);
-            let creatures = self.build_creatures(world, &perception, hero_coord, &mut cells);
+            let cells = build_cells(world, &perception);
+            let creatures = self.build_creatures(world, &perception, hero_coord);
             (cells, creatures)
         };
         Scene {
@@ -91,7 +98,6 @@ impl SceneTracker {
         world: &SimulationWorld,
         (seen, spotted): &(HashSet<Coord>, HashSet<ActorId>),
         hero_coord: Coord,
-        cells: &mut [Cell],
     ) -> Vec<Creature> {
         let mut by_pos: BTreeMap<(usize, usize), (ActorId, Creature)> = BTreeMap::new();
         // By id: a square two share must show the same one every frame.
@@ -107,7 +113,7 @@ impl SceneTracker {
             if m.coord == hero_coord {
                 continue;
             }
-            if let Some(c) = creature_from_actor(world, id, m, seen.contains(&m.coord), cells) {
+            if let Some(c) = creature_from_actor(world, id, m) {
                 by_pos.entry((m.coord.y, m.coord.x)).or_insert((id, c));
             }
         }
@@ -125,8 +131,38 @@ impl SceneTracker {
             out.push(c);
         }
         self.tracks = next_tracks;
+        push_worm_tails(world, (seen, spotted), hero_coord, &mut occupied, &mut out);
         push_warnings_and_unseen(world, hero_coord, &mut occupied, &mut out);
         out
+    }
+}
+
+/// The tail of each long worm in sight. A segment has no track: nothing tells it from the next.
+// C: display.c display_monster (worm_tail)
+fn push_worm_tails(
+    world: &SimulationWorld,
+    (seen, spotted): (&HashSet<Coord>, &HashSet<ActorId>),
+    hero_coord: Coord,
+    occupied: &mut HashSet<Coord>,
+    out: &mut Vec<Creature>,
+) {
+    let tail = world
+        .ruleset
+        .monster_by_id(MonsterSpeciesId::LONG_WORM_TAIL);
+    let look = def_look(tail, "long worm tail");
+    let mut tails = worm_tails(world, spotted, seen);
+    tails.sort_by_key(|(c, _)| (c.y, c.x));
+    for (at, pet) in tails {
+        if at != hero_coord && occupied.insert(at) {
+            out.push(Creature {
+                at: pos(at),
+                sense: Sense::Seen,
+                look: Some(look.clone()),
+                pet,
+                ridden: false,
+                track: None,
+            });
+        }
     }
 }
 
@@ -166,141 +202,128 @@ fn push_warnings_and_unseen(
     }
 }
 
-fn build_cells(world: &SimulationWorld, seen: &HashSet<Coord>) -> Vec<Cell> {
-    let tops = floor_tops(world);
+fn build_cells(
+    world: &SimulationWorld,
+    (seen, spotted): &(HashSet<Coord>, HashSet<ActorId>),
+) -> Vec<Cell> {
+    let piles = world.floor_piles();
+    let poses: HashMap<Coord, ActorId> = spotted
+        .iter()
+        .filter(|&&id| id != world.player_id)
+        .filter(|&&id| {
+            let shown = world.disguise_shown(id);
+            matches!(shown, Some((MApType::Furniture | MApType::Object, _)))
+        })
+        .map(|&id| (world.arena.actors[id].coord, id))
+        .collect();
     let mut cells = Vec::with_capacity(COLNO * ROWNO);
     for y in 0..ROWNO {
         for x in 0..COLNO {
             let c = Coord::new_unchecked(x, y);
-            cells.push(build_cell(world, c, seen.contains(&c), tops.get(&c)));
+            cells.push(if seen.contains(&c) {
+                let now = world.sight_of(c, piles.get(&c).copied(), poses.get(&c).copied());
+                build_cell(world, &now, true)
+            } else {
+                let mut memory = world.level.last_seen.get(&c).cloned().unwrap_or_default();
+                // a trap she knows of without having seen its square
+                memory.trap = memory.trap.or_else(|| world.known_trap(c));
+                build_cell(world, &memory, false)
+            });
         }
     }
     cells
 }
 
-fn build_cell(
-    world: &SimulationWorld,
-    c: Coord,
-    is_seen: bool,
-    top: Option<&(u64, ItemId, bool)>,
-) -> Cell {
-    let trap = revealed_trap(world, c);
-    if !is_seen && !world.level.memory.contains_key(&c) {
+fn build_cell(world: &SimulationWorld, saw: &LastSeen, seen: bool) -> Cell {
+    let objects = saw.object.as_ref().map(|o| Objects {
+        top: seen_look(world, o),
+        pile: o.pile,
+    });
+    let trap = saw.trap.map(trap_kind);
+    let Some(ground) = saw.ground else {
         return Cell {
             trap,
+            objects,
             ..Cell::default()
         };
-    }
-    let (terrain, feature) = tile_view(world, c);
-    let trap = trap.or_else(|| {
-        matches!(world.level.get_tile(c), Tile::Pit { filled: false }).then_some(Trap::Pit)
-    });
-    let objects = is_seen
-        .then_some(top)
-        .flatten()
-        .map(|&(_, id, pile)| Objects {
-            top: item_look(world, &world.arena.items[id]),
-            pile,
-        });
+    };
+    let (terrain, feature) = ground_view(&ground);
+    let open_pit = ground.sym as usize == cmap::S_pit;
     Cell {
         terrain: Some(terrain),
-        seen: is_seen,
-        lit: world.level.lit_at(c),
-        feature: feature.filter(|_| terrain.takes_feature()),
-        trap,
+        seen,
+        lit: ground.lit,
+        feature,
+        trap: trap.or(open_pit.then_some(Trap::Pit)),
         objects,
-        engraving: world.level.engravings.contains_key(&c),
+        engraving: ground.engraving,
         gas: false,
     }
 }
 
-fn floor_tops(world: &SimulationWorld) -> HashMap<Coord, (u64, ItemId, bool)> {
-    let mut tops: HashMap<Coord, (u64, ItemId, bool)> = HashMap::new();
-    for (id, item) in &world.arena.items {
-        if let ItemLocation::Floor(c) = item.location {
-            match tops.get_mut(&c) {
-                Some(entry) => {
-                    entry.2 = true;
-                    if item.link >= entry.0 {
-                        entry.0 = item.link;
-                        entry.1 = id;
-                    }
-                }
-                None => {
-                    tops.insert(c, (item.link, id, false));
-                }
-            }
-        }
-    }
-    tops
-}
-
-fn tile_view(world: &SimulationWorld, c: Coord) -> (Terrain, Option<Feature>) {
-    let floor = |f| (Terrain::Floor, Some(f));
-    match world.level.get_tile(c) {
-        Tile::Stone => (Terrain::Rock, None),
-        Tile::Wall { .. } | Tile::SecretDoor { .. } => (Terrain::Wall, None),
-        Tile::Corr => (Terrain::Corridor, None),
-        Tile::Room | Tile::Pit { .. } => (Terrain::Floor, None),
-        Tile::Door { state, .. } => (door_terrain(*state, || door_axis(world, c)), None),
-        Tile::Stairs { up } => floor(Feature::Stairs {
-            up: *up,
-            branch: false,
-        }),
-        Tile::BranchStairs { up, .. } => floor(Feature::Stairs {
-            up: *up,
-            branch: true,
-        }),
-        Tile::Altar { align } => floor(Feature::Altar {
-            align: altar_align(*align),
-        }),
-        Tile::HighAltar { .. } => floor(Feature::Altar {
-            align: AltarAlign::Other,
-        }),
-        Tile::Drawbridge { open } => (
-            Terrain::Drawbridge {
-                open: *open,
-                wall: door_axis(world, c),
-            },
-            None,
-        ),
-        Tile::Moat | Tile::Pool { frozen: false } => (Terrain::Pool, None),
-        Tile::Pool { frozen: true } => (Terrain::Ice, None),
-        Tile::Lava => (Terrain::Lava, None),
-    }
-}
-
-fn door_terrain(state: DoorState, wall: impl FnOnce() -> Axis) -> Terrain {
-    match state {
-        DoorState::Open => Terrain::Door {
-            open: true,
-            wall: wall(),
-        },
-        DoorState::Closed | DoorState::Locked => Terrain::Door {
-            open: false,
-            wall: wall(),
-        },
-        DoorState::Broken | DoorState::NoDoor => Terrain::Doorway,
-    }
-}
-
-fn door_axis(world: &SimulationWorld, c: Coord) -> Axis {
-    if let Some(sq) = world.level.sq.get(&c) {
-        return if sq.horizontal {
-            Axis::EastWest
-        } else {
-            Axis::NorthSouth
-        };
-    }
-    let horiz = |x: Option<usize>| {
-        x.and_then(|x| Coord::new(x, c.y))
-            .is_some_and(|n| matches!(world.level.get_tile(n), Tile::Wall { horizontal: true }))
+/// The ground and the furniture of a map symbol, by the names the contract cites
+/// (defsym.h:90-152).
+#[allow(non_upper_case_globals)] // C's names of the symbols
+fn ground_view(ground: &SeenGround) -> (Terrain, Option<Feature>) {
+    use cmap::*;
+    use Axis::{EastWest, NorthSouth};
+    let door = |open, wall| Terrain::Door { open, wall };
+    let bridge = |open, wall| Terrain::Drawbridge { open, wall };
+    let terrain = match ground.sym as usize {
+        S_stone => Terrain::Rock,
+        S_vwall..=S_trwall => Terrain::Wall,
+        S_ndoor => Terrain::Doorway,
+        S_vodoor => door(true, NorthSouth),
+        S_hodoor => door(true, EastWest),
+        S_vcdoor => door(false, NorthSouth),
+        S_hcdoor => door(false, EastWest),
+        S_bars => Terrain::Bars,
+        S_tree => Terrain::Tree,
+        S_corr | S_litcorr | S_engrcorr => Terrain::Corridor,
+        S_pool => Terrain::Pool,
+        S_ice => Terrain::Ice,
+        S_lava => Terrain::Lava,
+        S_lavawall => Terrain::LavaWall,
+        S_vodbridge => bridge(true, NorthSouth),
+        S_hodbridge => bridge(true, EastWest),
+        S_vcdbridge => bridge(false, NorthSouth),
+        S_hcdbridge => bridge(false, EastWest),
+        S_air => Terrain::Air,
+        S_cloud => Terrain::Cloud,
+        S_water => Terrain::Water,
+        _ => return (Terrain::Floor, furniture(ground)),
     };
-    if horiz(c.x.checked_sub(1)) || horiz(c.x.checked_add(1)) {
-        Axis::EastWest
-    } else {
-        Axis::NorthSouth
-    }
+    (terrain, None)
+}
+
+/// What stands on the floor.
+#[allow(non_upper_case_globals)] // C's names of the symbols
+fn furniture(ground: &SeenGround) -> Option<Feature> {
+    use cmap::*;
+    let stairs = |up, branch| Feature::Stairs { up, branch };
+    let ladder = |up, branch| Feature::Ladder { up, branch };
+    Some(match ground.sym as usize {
+        S_upstair => stairs(true, false),
+        S_dnstair => stairs(false, false),
+        S_brupstair => stairs(true, true),
+        S_brdnstair => stairs(false, true),
+        S_upladder => ladder(true, false),
+        S_dnladder => ladder(false, false),
+        S_brupladder => ladder(true, true),
+        S_brdnladder => ladder(false, true),
+        S_altar => Feature::Altar {
+            align: match ground.altar {
+                Some((_, true)) => AltarAlign::Other,
+                Some((god, false)) => altar_align(god),
+                None => AltarAlign::Unaligned,
+            },
+        },
+        S_grave => Feature::Grave,
+        S_throne => Feature::Throne,
+        S_sink => Feature::Sink,
+        S_fountain => Feature::Fountain,
+        _ => return None,
+    })
 }
 
 fn altar_align(align: Alignment) -> AltarAlign {
@@ -310,11 +333,6 @@ fn altar_align(align: Alignment) -> AltarAlign {
         Alignment::Neutral => AltarAlign::Neutral,
         Alignment::Lawful => AltarAlign::Lawful,
     }
-}
-
-fn revealed_trap(world: &SimulationWorld, c: Coord) -> Option<Trap> {
-    let trap = world.level.traps.get(&c)?;
-    (trap.state == TrapState::Revealed).then(|| trap_kind(trap.trap_type))
 }
 
 fn trap_kind(kind: TrapType) -> Trap {

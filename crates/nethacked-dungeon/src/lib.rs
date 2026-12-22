@@ -4,6 +4,7 @@ pub mod compact;
 pub mod endgame;
 pub mod gehennom;
 pub mod generator;
+pub mod last_seen;
 pub mod level;
 pub mod mines;
 pub mod quest;
@@ -19,6 +20,7 @@ pub use gehennom::{
     generate_gehennom_maze_level, generate_moloch_sanctum_level, generate_valley_of_the_dead,
 };
 pub use generator::{carve_h_corr, carve_room, carve_v_corr, validate_stair_connectivity};
+pub use last_seen::{LastSeen, SeenGround, SeenObject, SeenShape};
 pub use level::{Damage, DungeonLevel, LevelFlags, Posed, SqRoom, Stairway, Utrack, UTSZ};
 pub use mines::{
     generate_mines_cavern_level, generate_mines_end_level, generate_minetown_level, MinetownLayout,
