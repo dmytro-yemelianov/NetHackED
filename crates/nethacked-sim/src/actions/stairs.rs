@@ -208,6 +208,8 @@ impl SimulationWorld {
     // not modelled: dungeon.c's `next_level` with its stairways: the engine
     // reads the level off the tile (M6b). C's jump through a trap door is
     // never reached: `uescaped_shaft` has sent the hero to `dotrap`
+    // not modelled: `dodown`'s question at the gate to Gehennom and
+    // `gehennom_entered`: the engine's way down is no Valley's (M6c)
     // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -379,7 +381,7 @@ impl SimulationWorld {
                             .get(iid)
                             .is_some_and(crate::actions::items::is_real_amulet)
                     });
-                    // C goes on to the Planes with the Amulet (M6 adds them);
+                    // C goes on to the Planes with the Amulet (M6c adds them);
                     // without it, `done(ESCAPED)`.
                     if has_amulet {
                         self.ascend(&mut events);

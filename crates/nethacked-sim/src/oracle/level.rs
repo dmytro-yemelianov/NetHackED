@@ -205,10 +205,10 @@ impl Loader {
             "the engine's level is {COLNO} by {ROWNO}"
         );
         // `nroom` is the count of the `room` lines. The rest has no place in the engine:
-        // ledger: save keys (M6); special: which special level (C1 C3 N1 must add it,
+        // ledger: save keys (M6b); special: which special level (C1 C3 N1 must add it,
         // do_name.c:988, makemon.c:168); flags: rndmongen (C1 makemon.c:1168) and the other
         // switches of levelflags that LevelFlags has no field for; dnum, dlevel: as the
-        // hero's (M6).
+        // hero's (M6b).
         for k in [
             "ledger",
             "flags (nommap, is_maze_lev, rndmongen, deathdrops, noautosearch, fumaroles, stormy, debug_mongen)",
@@ -285,7 +285,7 @@ impl Loader {
             self.world.level.stairs_down = c;
         }
         // a staircase has no destination in the engine: mon_arrive dog.c:512-524 (P),
-        // makemon_rnd_goodpos makemon.c:1119 (C1); ladders and `traversed`: M6
+        // makemon_rnd_goodpos makemon.c:1119 (C1); ladders and `traversed`: M6b
         for k in ["to", "traversed", "ladder"] {
             self.skip("level", &format!("stair.{k}"));
         }

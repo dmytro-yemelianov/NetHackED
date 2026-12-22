@@ -84,13 +84,13 @@ impl SimulationWorld {
     /// C `com_pager(msgid)`: `com_pager_core("common", msgid, TRUE, NULL)`;
     /// of the texts of an array, one by `rn2(nelems) + 1`.
     // not modelled: the other common texts, which no caller asks yet, and the
-    // window a text of several lines or a long one goes to (M6)
+    // window a text of several lines or a long one goes to (M7)
     // C: questpgr.c com_pager
     // C: questpgr.c com_pager_core
     pub(crate) fn com_pager(&mut self, msgid: &str, events: &mut Vec<GameEvent>) {
         // not modelled: a text's synopsis, convert_line and putmsghistory
         // (questpgr.c:597-608): only the ^P history gets it, and the common
-        // texts asked so far have none (M6, the quest texts)
+        // texts asked so far have none (M7, the quest texts)
         let texts = match msgid {
             "angel_cuss" => ANGEL_CUSS,
             "demon_cuss" => DEMON_CUSS,
@@ -115,7 +115,7 @@ impl SimulationWorld {
     /// which a following letter may change (article, capital, plural,
     /// possessive, no "the").
     // not modelled: the pronouns `%h` to `%J` of a god, a leader, a nemesis
-    // or an artifact (qtext_pronoun, M6)
+    // or an artifact (qtext_pronoun, M7)
     // C: questpgr.c convert_line
     fn convert_line(&self, line: &str) -> String {
         let c: Vec<char> = line.chars().collect();
@@ -144,7 +144,7 @@ impl SimulationWorld {
     /// C `convert_arg(c)`: the text of a code.
     // not modelled: the quest's codes, of the role, its ranks, leader,
     // nemesis, guardians, home, artifact and alignments, and the dungeon's
-    // name (`c r R l i o O n g G H a A d Z`, M6)
+    // name (`c r R l i o O n g G H a A d Z`, M7)
     // C: questpgr.c convert_arg
     fn convert_arg(&self, c: char) -> String {
         let female = self.flags_female();

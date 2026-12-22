@@ -351,8 +351,8 @@ const OURS: [&str; 22] = [
 ];
 
 /// The new level's rooms: C's game picks each through themerms.lua (nhl_rn2), the
-/// engine's makerooms makes C's rooms without themes (mklev/rooms.rs, M6).
-const THEMED: &str = "makerooms of the new level: the themed rooms of themerms.lua (M6)";
+/// engine's makerooms makes C's rooms without themes (mklev/rooms.rs, M6b).
+const THEMED: &str = "makerooms of the new level: the themed rooms of themerms.lua (M6b)";
 
 /// Where the traces of gate 2 (items-, shape-, death-, pet-) and the seven
 /// item commands stop, by trace, command, kind of difference and a word of its
@@ -363,7 +363,7 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-mindflayer", 19, DiffKind::Draw, "mhitm_ad_drin", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (F188, later M8)"),
     ("walk-squeeze", 26, DiffKind::Message, "wields", "select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)"),
     ("walk-traps-known", 14, DiffKind::Message, "oil lamp catches light", "ignite_items (trap.c:7161) is a stub: the fire vortex lights no lamp (M7)"),
-    ("walk-leprechaun", 29, DiffKind::Draw, "makemon/place.rs", "a level without random monsters, rndmongen (M6)"),
+    ("walk-leprechaun", 29, DiffKind::Draw, "makemon/place.rs", "a level without random monsters, rndmongen (M6b)"),
     ("pet-crowd", 5, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-left", 2, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-nowhere", 0, DiffKind::Draw, "nhl_rn2", THEMED),
@@ -406,7 +406,7 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 // C's makemon returns at once on a level without rndmongen
                 // (makemon.c:1168), before the regen_hp of the turn's end
                 "moveloop_core" | "regen_hp" if text.contains("makemon") => {
-                    "a level without random monsters, rndmongen (M6)"
+                    "a level without random monsters, rndmongen (M6b)"
                 }
                 _ => return None,
             })

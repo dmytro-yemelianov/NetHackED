@@ -110,7 +110,7 @@ impl Outfit<'_> {
     // C: makemon.c m_initinv, S_GIANT
     pub(super) fn giant_things(&mut self) {
         if self.is(M::MINOTAUR) {
-            // not modelled: one made on the Plane of Earth always has it (M6)
+            // not modelled: one made on the Plane of Earth always has it (M6c)
             self.get_sometimes(8, K::WAN_DIGGING);
         } else if mondata::is_giant(self.def) {
             let level = self.w.arena.actors[self.mon].level;

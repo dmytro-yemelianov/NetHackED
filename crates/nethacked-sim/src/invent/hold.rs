@@ -98,7 +98,7 @@ impl SimulationWorld {
     /// The side effects of `obj` before it joins the pack. `u.uhave` is read
     /// from the pack itself.
     // not modelled: the achievements (M8)
-    // not modelled: the prizes' `nomerge` (M6)
+    // not modelled: the prizes' `nomerge` (M6b)
     // not modelled: an artifact's `set_artifact_intrinsic`, `artitouch`'s
     // text (M7)
     // C: invent.c addinv_core1

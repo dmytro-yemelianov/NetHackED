@@ -23,7 +23,7 @@ pub(super) const MUSE_POT_EXTRA_HEALING: i32 = 4;
 pub(super) const MUSE_WAN_DIGGING: i32 = 5;
 pub(super) const MUSE_TRAPDOOR: i32 = 6;
 // MUSE_UP_LADDER (12) and MUSE_DN_LADDER (13): not modelled, the engine has
-// no ladders (M6)
+// no ladders (M6b)
 pub(super) const MUSE_TELEPORT_TRAP: i32 = 7;
 pub(super) const MUSE_UPSTAIRS: i32 = 8;
 pub(super) const MUSE_DOWNSTAIRS: i32 = 9;
@@ -53,7 +53,7 @@ impl SimulationWorld {
     /// C `use_defensive(mon)`: `mon` does what `find_defensive` chose. 0: it
     /// did something, 1: it died, 2: it did something and cannot attack
     /// again.
-    // not modelled: MUSE_UP_LADDER, MUSE_DN_LADDER (M6)
+    // not modelled: MUSE_UP_LADDER, MUSE_DN_LADDER (M6b)
     // C: muse.c use_defensive
     pub fn use_defensive(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> i32 {
         let otmp = self.attack.muse.defensive;

@@ -345,7 +345,7 @@ impl SimulationWorld {
 
         // At depth 5 in Dungeons of Doom, spawn the Amulet of Yendor
         if branch == BranchId::DungeonsOfDoom && depth == 5 {
-            // not modelled: the Amulet with Moloch's high priest only (M6); it lies in no shop,
+            // not modelled: the Amulet with Moloch's high priest only (M6c); it lies in no shop,
             // temple or vault
             let ordinary = |r: &&Room| matches!(r.rtype, OROOM | THEMEROOM);
             let rooms = &self.level.rooms;
@@ -362,7 +362,7 @@ impl SimulationWorld {
 
 /// The engine's stairs down into the Quest: the first floor square of the third room, or of
 /// the first after it, that holds nothing.
-// not modelled: the Quest's portal (C place_branch, mkportal), on a level C draws (M6)
+// not modelled: the Quest's portal (C place_branch, mkportal), on a level C draws (M6b)
 fn place_quest_stairs(level: &mut DungeonLevel) {
     let n = level.rooms.len();
     let floor = (0..n).map(|i| level.rooms[(i + 2) % n]).find_map(|room| {

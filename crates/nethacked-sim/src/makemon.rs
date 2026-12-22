@@ -91,7 +91,7 @@ impl SimulationWorld {
     /// sight when `None` (C's 0, 0), next to her when it is her own square and
     /// no level is being made. `None` when there is no good place, or the
     /// species is genocided.
-    // not modelled: a level without random monsters (sp_lev.c `nomongen`, M6)
+    // not modelled: a level without random monsters (sp_lev.c `nomongen`, M6b)
     // C: makemon.c makemon
     pub fn makemon(
         &mut self,

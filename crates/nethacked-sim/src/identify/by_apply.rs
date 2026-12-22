@@ -88,7 +88,7 @@ impl SimulationWorld {
     }
 
     /// `use_candelabrum`. Not modelled: snuffing it, a cursed one, and the
-    /// dim light of fewer than seven candles (M6).
+    /// dim light of fewer than seven candles (M7).
     // C: part of `use_candelabrum` (apply.c)
     pub(crate) fn use_candelabrum(
         &mut self,
@@ -126,7 +126,7 @@ impl SimulationWorld {
             say(events, &Messages::strange_light(&name, blind, loc));
             self.set_known(obj);
         } else {
-            // not modelled: the candles' fuel (M6)
+            // not modelled: the candles' fuel (M7)
             say(events, Messages::candles_are_consumed(loc));
         }
     }
@@ -149,7 +149,7 @@ impl SimulationWorld {
             return self.use_lamp(obj, events);
         };
         // not modelled: the question "Attach it?", a stack of candles, which
-        // the engine counts as one, and a lit candelabrum (M6)
+        // the engine counts as one, and a lit candelabrum (M7)
         let name = self.xname_observe(otmp);
         let line = Messages::you_attach_candles(1, spe > 0, &name, self.locale);
         say(events, &line);
@@ -184,7 +184,7 @@ impl SimulationWorld {
         if on && !candle {
             self.check_unpaid(obj, events);
         } else if on && self.unburnt_unpaid_candle(obj) {
-            // not modelled: "You burn %s, you bought %s!" (apply.c:1694) (M6)
+            // not modelled: "You burn %s, you bought %s!" (apply.c:1694) (M7)
             self.bill_dummy_object(obj, events);
         }
         let line = match (candle, on) {

@@ -25,7 +25,7 @@ impl SimulationWorld {
     /// that moved her wears the engravings she left and came to (`maybe_smudge_engr`);
     /// then the command's move is done (`domove_attempting`, `kickedloc`).
     // not modelled: the hero's air bubble on the Plane of Water,
-    // `maybe_adjust_hero_bubble` (M6)
+    // `maybe_adjust_hero_bubble` (M6c)
     // C: hack.c domove
     pub(crate) fn domove_u(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {
         let ux1 = self.hero_coord();

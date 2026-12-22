@@ -95,7 +95,7 @@ impl SimulationWorld {
 
     /// C `bill_dummy_object(otmp)`: a used-up copy of `otmp` takes its place
     /// on the bill; `otmp` itself is no charge.
-    // not modelled: the copy's share of otmp's contents (C copies cobj) (M6)
+    // not modelled: the copy's share of otmp's contents (C copies cobj) (M7)
     // C: mkobj.c bill_dummy_object
     pub fn bill_dummy_object(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let mut cost = 0;

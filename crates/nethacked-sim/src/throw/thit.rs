@@ -33,7 +33,7 @@ impl SimulationWorld {
     /// `obj` flies at `mon`: to-hit, then the hit or the miss; the engulfer
     /// the hero is inside is hit for sure. Returns whether the object is
     /// gone. Not modelled: the quest leader catching the quest artifact
-    /// (M7); the heavy iron ball and a boulder (M6, M7); eggs, cream pies
+    /// (M7); the heavy iron ball and a boulder (`hmon_hitmon_misc_obj`, M7); eggs, cream pies
     /// and venom (`hmon_hitmon_misc_obj` on a non-weapon: objects, M7); a potion's
     /// `potionhit` (M7); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst

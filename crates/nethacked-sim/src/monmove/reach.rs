@@ -406,7 +406,7 @@ impl SimulationWorld {
             return None;
         }
         // not modelled: fixed_tele_trap, a teleport trap with a destination
-        // that the hero has used (hastrack), which is never avoided (M6)
+        // that the hero has used (hastrack), which is never avoided (M6b)
         if let Some(trap) = self.trap_at(at) {
             if !self.m_harmless_trap(mon, trap) {
                 if flag & ALLOW_TRAPS == 0 && self.mon_knows_traps(mon, ttyp(trap)) {

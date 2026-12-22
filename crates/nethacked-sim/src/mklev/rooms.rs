@@ -11,7 +11,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `makerooms()`: rooms in the free rectangles until none is left, and once, when there
     /// are enough, a place for a vault.
-    // not modelled: the themed rooms of themerms.lua (M6)
+    // not modelled: the themed rooms of themerms.lua (M6b)
     // C: mklev.c makerooms
     pub fn makerooms(&mut self) {
         let mut tried_vault = false;
@@ -78,7 +78,7 @@ impl SimulationWorld {
 
     /// C `do_room_or_subroom(croom, lowx, lowy, hix, hiy, lit, rtype, special, is_room)`: the
     /// room `idx`, lit or not, walled with floor unless `special`.
-    // not modelled: a subroom's walls joined to its room's (wallification, M6)
+    // not modelled: a subroom's walls joined to its room's (wallification, M6b)
     // C: mklev.c do_room_or_subroom
     fn do_room_or_subroom(
         &mut self,

@@ -276,7 +276,7 @@ impl SimulationWorld {
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));
         self.arena.items[obj].location = ItemLocation::Limbo;
         self.level.billobjs.insert(0, obj);
-        // not modelled: in_use and bypass, which the engine has not (M6)
+        // not modelled: in_use and bypass, which the engine has not (M7)
     }
 
     /// C `bill_box_content(obj, ininv, dummy, shkp)`: what is in `obj`
@@ -289,7 +289,7 @@ impl SimulationWorld {
         shkp: ActorId,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: SchroedingersBox, whose cat the engine has not (M6)
+        // not modelled: SchroedingersBox, whose cat the engine has not (M7)
         for otmp in self.arena.items_in_container(obj) {
             if self.arena.items[otmp].class == ItemClass::Coin {
                 continue;

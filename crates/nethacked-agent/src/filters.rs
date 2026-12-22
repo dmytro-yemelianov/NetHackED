@@ -311,7 +311,7 @@ fn equip_ok(w: &SimulationWorld, index: usize, removing: bool, accessory: bool) 
 
 /// C `canwearobj(otmp, &mask, FALSE)`: whether the armor's slot is free
 /// for it. Not modelled: the forms that cannot wear armor (M7), a trap
-/// holding the feet (M6).
+/// holding the feet, which the engine's own refusal names (`u.utrap`, M8).
 // C: do_wear.c canwearobj
 fn canwearobj(w: &SimulationWorld, o: &Obj<'_>) -> bool {
     use ArmorSlot::*;

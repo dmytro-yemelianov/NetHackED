@@ -165,7 +165,7 @@ impl SimulationWorld {
     fn newcham_form(&mut self, mon: ActorId) -> Option<Mndx> {
         for _ in 0..20 {
             let mndx = self.select_newcham_form(mon);
-            // not modelled: the Rogue level's upper case (M6)
+            // not modelled: the Rogue level's upper case (M6b)
             if let Some(m) = self.accept_newcham_form(mon, mndx) {
                 return Some(m);
             }

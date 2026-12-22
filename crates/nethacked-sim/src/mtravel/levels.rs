@@ -159,7 +159,7 @@ impl SimulationWorld {
     /// C `migrate_to_level(mtmp, tolev, xyloc, cc)` (dog.c:887): `mon` and
     /// its pack go to `migrating_mons`, bound for `to`; `xyloc` (a `MIGR_*`
     /// code) and `cc` (else its square) say where it will arrive.
-    // not modelled: a leash (M7); the Wizard's Tower (M6)
+    // not modelled: a leash (M7); the Wizard's Tower (M6c)
     // C: dog.c migrate_to_level
     pub fn migrate_to_level(
         &mut self,

@@ -77,7 +77,7 @@ struct Placed {
 impl SimulationWorld {
     /// C `check_room(&lowx, &ddx, &lowy, &ddy, vault)`: the area, with its margins, is stone
     /// (made smaller, by chance, round what is not); `false` when it cannot be.
-    // not modelled: in_mk_themerooms, which refuses any change (M6)
+    // not modelled: in_mk_themerooms, which refuses any change (M6b)
     // C: sp_lev.c check_room
     pub(crate) fn check_room(&mut self, a: &mut RoomArea, vault: bool) -> bool {
         let (mut hix, mut hiy) = (a.lowx + a.ddx, a.lowy + a.ddy);

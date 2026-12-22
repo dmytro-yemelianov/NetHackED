@@ -172,7 +172,7 @@ impl SimulationWorld {
                     self.place_object_with(obj, at, events);
                 }
             } else {
-                // not modelled: end_burn of a lit object (light sources, M6)
+                // not modelled: end_burn of a lit object (light sources, M7)
                 oldminvent.push(obj);
             }
         }

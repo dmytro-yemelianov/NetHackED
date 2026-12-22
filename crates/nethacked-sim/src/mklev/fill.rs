@@ -57,7 +57,7 @@ impl SimulationWorld {
     /// C `mk_knox_portal(x, y)`: on a level with no branch, Fort Ludios's portal in the vault
     /// a third of the time, below depth 10 and above Medusa.
     // not modelled: the portal, insert_branch and place_branch: the engine's Dungeons end
-    // above depth 10, and its Fort Ludios is entered apart (M6)
+    // above depth 10, and its Fort Ludios is entered apart (M6b)
     // C: mklev.c mk_knox_portal
     fn mk_knox_portal(&mut self) {
         if self.Is_branchlev(self.u_uz()).is_some() {
@@ -79,7 +79,7 @@ impl SimulationWorld {
     /// `makelevel`'s special room of the level (mklev.c:1347-1375), deeper down of more kinds,
     /// each made by `do_mkroom`.
     // not modelled: wizard mode's SHOPTYPE (M8); Medusa's level, which the engine's levels
-    // are all above (M6)
+    // are all above (M6b)
     // C: mklev.c makelevel
     pub(super) fn mk_special_room(
         &mut self,
@@ -181,7 +181,7 @@ impl SimulationWorld {
                 self.vault_gold(&room);
             }
             // not modelled: fill_zoo, the monsters of a court, zoo, hive, nest, hall,
-            // morgue or barracks (M6)
+            // morgue or barracks (M6b)
         }
         let flags = &mut self.level.flags;
         match room.rtype {

@@ -80,7 +80,7 @@ impl SimulationWorld {
     }
 
     /// The breaking message. Not modelled: crackable glass armor, which
-    /// `erode_obj` cracks instead (M6).
+    /// `erode_obj` cracks instead (M7).
     // C: dothrow.c breakmsg
     pub(crate) fn breakmsg(&mut self, obj: ItemId, in_view: bool, events: &mut Vec<GameEvent>) {
         let Some(o) = self.weapon_obj(obj) else {
@@ -112,7 +112,7 @@ impl SimulationWorld {
 
     /// Break `obj` at `at`: what breaking it does, the shop's charge for it,
     /// and the object is gone; a boulder or a statue its caller disposes of.
-    // not modelled: crackable glass armor (`erode_obj`) (M6); a lit potion of
+    // not modelled: crackable glass armor (`erode_obj`) (M7); a lit potion of
     // oil (`explode_oil`), the vapours (`potionbreathe`) and the eyes a
     // breathless hero waters (`body_part`), the camera's demon
     // (`release_camera_demon`) (M7)

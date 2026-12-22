@@ -67,7 +67,7 @@ impl SimulationWorld {
     }
 
     /// C `Is_oracle_level(&u.uz)`.
-    // not modelled: the Oracle's level, which the engine does not build (M6)
+    // not modelled: the Oracle's level, which the engine does not build (M6b)
     fn is_oracle_level(&self) -> bool {
         false
     }

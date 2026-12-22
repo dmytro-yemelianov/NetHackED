@@ -124,7 +124,7 @@ impl SimulationWorld {
         let epri = self.arena.actors[priest].mon.epri.as_ref();
         let cheapskate = epri.map_or(0, |e| e.cheapskate_count) as i32;
         // not modelled: u.ulevelpeak, which the engine does not keep apart
-        // from u.ulevelmax (M6)
+        // from u.ulevelmax (M7)
         let peak = i64::from(self.progress.level_max.max(1));
         let suggested = peak * i64::from(self.rn1(101, 150 + cheapskate * 40));
         let quan = (self.money_cnt() / (suggested * 3)).max(1);
@@ -190,7 +190,7 @@ impl SimulationWorld {
     }
 
     /// C `adjalign(n)` with the turn's limit.
-    // not modelled: u.ualign.abuse and adj_abuse of a loss (M6)
+    // not modelled: u.ualign.abuse and adj_abuse of a loss (M7)
     // C: attrib.c adjalign
     pub(crate) fn adjalign_now(&mut self, n: i32) {
         let lim = alignlim(self.scheduler.turn);
@@ -256,7 +256,7 @@ impl SimulationWorld {
         say(events, Messages::priest_thanks(T::Selfless, self.locale));
         if self.money_cnt() < offer * 2 && coaligned {
             // not modelled: u.ucleansed, the turn of the last cleansing, which
-            // is 0 here as at the start (M6)
+            // is 0 here as at the start (M7)
             if strayed && self.scheduler.turn > 5000 {
                 self.alignment_record = 0; // cleanse thee
             } else {

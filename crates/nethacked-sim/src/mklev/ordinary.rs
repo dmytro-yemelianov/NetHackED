@@ -155,7 +155,7 @@ impl SimulationWorld {
             return false;
         }
         // not modelled: this game's own Oracle level, 5 to 9: the levels from its first
-        // place on count as at or below it (on_level, M6)
+        // place on count as at or below it (on_level, M6b)
         let above_oracle = self.current_branch == BranchId::DungeonsOfDoom
             && self.u_uz().dlevel < ORACLE_BASE
             && self.rn2(3) != 0;

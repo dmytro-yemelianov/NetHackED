@@ -168,7 +168,7 @@ impl SimulationWorld {
     /// How a pet that follows the hero comes: nearer when far, away when it
     /// flees; more closely if she has dog food, is on stairs or by a magic
     /// portal.
-    // not modelled: the magic portal (the engine's traps have none, M6)
+    // not modelled: the magic portal (the engine's traps have none, M6b)
     // C: dogmove.c dog_goal
     fn follows_hero(&mut self, mon: ActorId, udist: i64, whappr: bool, has_minvent: bool) -> i32 {
         let mut appr = if udist >= 9 {

@@ -34,7 +34,7 @@ impl SimulationWorld {
             self.mktemple(events);
         }
         // not modelled: mkzoo of a court, zoo, beehive, morgue, barracks, leprechaun hall,
-        // cockatrice nest or anthole, with its pick_room, and mkswamp (M6)
+        // cockatrice nest or anthole, with its pick_room, and mkswamp (M6b)
     }
 
     /// C `mkshop()`: the first room with one door and no stairs is a shop, of a type by
@@ -115,7 +115,7 @@ impl SimulationWorld {
     }
 
     /// C `mktemple()`: a room without stairs is a temple, with its altar and its priest.
-    // not modelled: AM_SHRINE of the altar, which has no altarmask (M6)
+    // not modelled: AM_SHRINE of the altar, which has no altarmask (M6b)
     // C: mkroom.c mktemple
     fn mktemple(&mut self, events: &mut Vec<GameEvent>) {
         let Some(idx) = self.pick_room(true) else {
@@ -124,7 +124,7 @@ impl SimulationWorld {
         let shrine_spot = self.shrine_pos(idx);
         // C's induced_align(80): the Dungeons of Doom are unaligned (dungeon.lua:12)
         // not modelled: induced_align of a special level's or another dungeon's own
-        // alignment, each with its rn2(100) (M6)
+        // alignment, each with its rn2(100) (M6b)
         let align = [Alignment::Chaotic, Alignment::Neutral, Alignment::Lawful];
         let align = align[self.rn2(3) as usize];
         let room = &mut self.level.rooms[idx];

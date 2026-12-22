@@ -31,7 +31,7 @@ pub(crate) struct Stairway {
 impl SimulationWorld {
     /// C `stairway_at(x, y)` (stairs.c) of the engine's stairs: those of a
     /// branch's first level lead to the level it was entered from.
-    // not modelled: ladders (M6)
+    // not modelled: ladders (M6b)
     // C: stairs.c stairway_at
     pub(crate) fn stairway_at(&self, c: Coord) -> Option<Stairway> {
         let (b, depth) = (self.current_branch, self.depth);
@@ -61,7 +61,7 @@ impl SimulationWorld {
     }
 
     /// The stairs and traps of `find_defensive` (muse.c:558-639).
-    // not modelled: ladders, MUSE_UP_LADDER and MUSE_DN_LADDER (M6)
+    // not modelled: ladders, MUSE_UP_LADDER and MUSE_DN_LADDER (M6b)
     // C: muse.c find_defensive
     pub(super) fn escape_route(&mut self, mon: ActorId, mdat: &MonsterDef, stuck: bool) {
         let m = &self.arena.actors[mon];
