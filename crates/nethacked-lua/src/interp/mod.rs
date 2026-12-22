@@ -17,8 +17,8 @@ use crate::value::Value;
 
 /// The most nesting of calls, weighted by the depth of each body, so that the
 /// walker's own recursion stays inside a small thread stack.
-const MAX_DEPTH: usize = 1000;
-/// What a host function that may call back costs against `MAX_DEPTH`.
+const MAX_CALL_WEIGHT: usize = 1000;
+/// What a host function that may call back costs against `MAX_CALL_WEIGHT`.
 const HOST_COST: usize = 6;
 const CALL_COST: usize = 4;
 
@@ -125,7 +125,7 @@ impl<H> Lua<H> {
     }
 
     fn enter(&mut self, cost: usize, chunk: Option<Arc<str>>, line: u32) -> Result<(), Error> {
-        if self.depth + cost > MAX_DEPTH {
+        if self.depth + cost > MAX_CALL_WEIGHT {
             return Err(self.error_here("stack overflow"));
         }
         self.depth += cost;

@@ -20,3 +20,6 @@ pub fn lua_files(dat: &Path) -> Vec<String> {
     files.sort();
     files
 }
+
+#[allow(dead_code)]
+pub mod fake;

@@ -4,6 +4,7 @@
 mod base;
 mod format;
 mod math;
+mod pattern;
 mod string;
 mod table;
 

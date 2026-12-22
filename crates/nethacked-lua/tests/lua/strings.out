@@ -15,3 +15,28 @@ after level two
 3 east	3	1.5 true
 nil	false	12	12.5	string
 nil	boolean	number	string	table	function
+^^([A-Z])$	X
+^M%-([A-Z])$	X
+^^([A-Z])$	nil
+o w	o w
+(%w+) (%w+)	hello	world
+(%a+)%s*=%s*(%a+)	key	value
+%d+	123
+%D+	abc
+^%s*(.-)%s*$	trim
+[%[%]]	[
+[^,]+	b
+a*b	aaab
+a-b	aaab
+a?b	ab
+%b()	(a(b)c)
+%f[%a]%a+	THE
+(%a+)%-%1	xx
+()o()	2	3
+.	c
+	nil
+%.	.
+[]a]+	]a
+3	3	2	2
+3	nil
+false	false	false	malformed pattern (ends with '%')

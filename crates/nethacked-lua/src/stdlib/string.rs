@@ -1,4 +1,5 @@
-//! `string`: what the files use (`format`) and the simple functions beside it.
+//! `string`: what the files use (`format`, `match`) and the simple functions
+//! beside them.
 
 use crate::error::Error;
 use crate::interp::MAX_STRING;
@@ -9,7 +10,7 @@ use super::{int, opt_int, string};
 
 type Ret = Result<Vec<Value>, Error>;
 
-pub(super) fn functions<H>() -> [(&'static str, HostFn<H>); 8] {
+pub(super) fn functions<H>() -> [(&'static str, HostFn<H>); 10] {
     [
         ("format", super::format::format),
         ("len", len),
@@ -19,6 +20,8 @@ pub(super) fn functions<H>() -> [(&'static str, HostFn<H>); 8] {
         ("rep", rep),
         ("byte", byte),
         ("char", char_fn),
+        ("find", super::pattern::find),
+        ("match", super::pattern::match_fn),
     ]
 }
 

@@ -20,3 +20,15 @@ print(string.format("[%10s][%-10s][%.2s][%%][%e]", "ab", "ab", "abc", 12345.678)
 print(string.format("%i %s", 3, "east"), string.format("%d", 3.0), string.format("%s %s", 1.5, true))
 print(tostring(nil), tostring(false), tostring(12), tostring(12.5), type(tostring(1)))
 print(type(nil), type(true), type(1), type(""), type({}), type(print))
+
+-- patterns
+local function m(s, p, i) print(p, string.match(s, p, i)) end
+m("^X", "^^([A-Z])$"); m("M-X", "^M%-([A-Z])$"); m("x", "^^([A-Z])$")
+m("hello world", "o w"); m("hello world", "(%w+) (%w+)"); m("key = value", "(%a+)%s*=%s*(%a+)")
+m("abc123def", "%d+"); m("abc123def", "%D+"); m("  trim  ", "^%s*(.-)%s*$")
+m("[x]", "[%[%]]"); m("a,b,c", "[^,]+", 3); m("aaab", "a*b"); m("aaab", "a-b"); m("ab", "a?b")
+m("f(a(b)c)d", "%b()"); m("THE (quick)", "%f[%a]%a+"); m("xx-xx", "(%a+)%-%1")
+m("pos", "()o()"); m("abc", ".", -1); m("abc", "", 10); m("a.b", "%."); m("]a", "[]a]+")
+print(string.find("hello", "l+"), string.find("hello", "l", 1, true), string.find("a.b", ".", 1, true))
+print(("hello"):find("(l)(l)"), ("hello"):find("z"))
+print(pcall(string.match, "a", "("), pcall(string.match, "a", "[a"), pcall(string.match, "a", "%"))
