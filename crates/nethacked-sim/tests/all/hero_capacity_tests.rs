@@ -42,7 +42,7 @@ fn assert_same_state(world: &SimulationWorld, wait: &SimulationWorld, refusal: &
             .count(),
         1
     );
-    let remaining_events: Vec<_> = world
+    let remaining_events: std::collections::VecDeque<_> = world
         .event_log
         .iter()
         .filter(|event| **event != refusal_event)

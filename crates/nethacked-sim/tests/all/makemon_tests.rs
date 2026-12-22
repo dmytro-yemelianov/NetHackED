@@ -59,7 +59,7 @@ fn replayed(name: &str) -> Replayed {
     let r = replay_calls(&t, "makemon", |w, a| {
         let mut events = Vec::new();
         if let Some(text) = before[nth].clone() {
-            w.event_log.push(GameEvent::LogMessage { text });
+            w.event_log.push_back(GameEvent::LogMessage { text });
         }
         nth += 1;
         w.vision_recalc();

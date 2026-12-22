@@ -1,3 +1,4 @@
+use std::collections::VecDeque;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId};
@@ -155,7 +156,9 @@ pub struct SimulationWorld {
     #[serde(default = "default_rng")]
     pub rng: ChaCha8Rng,
     pub seed: u64,
-    pub event_log: Vec<GameEvent>,
+    /// The newest events, `max_event_log_len` at most: the oldest leaves at
+    /// the front.
+    pub event_log: VecDeque<GameEvent>,
     #[serde(default)]
     pub max_event_log_len: Option<usize>,
     #[serde(default)]
@@ -231,6 +234,8 @@ pub struct SimulationWorld {
     /// What the hero sees for the moment; not saved, stale by default.
     #[serde(skip)]
     pub vision: crate::sight::Vision,
+    #[serde(skip)]
+    pub(crate) fresh: crate::sight::Fresh,
     /// C `struct you`: how far the hero sees, and what holds her.
     #[serde(default, skip_serializing_if = "crate::sight::HeroPlight::is_default")]
     pub plight: crate::sight::HeroPlight,

@@ -182,11 +182,13 @@ const DIRS: [Direction; 8] = [
 // wear and is no Elbereth (hack.c maybe_smudge_engr, monmove.c onscary).
 // M6a Z1: all 16 (runs, logs, combat) move with F205: a new game no longer places three items on
 // the first level; the commit before 65b12458 has the old values.
+// M6b S1: all four runs move with the bots' route (arena/route.rs), which no longer repeats a step
+// refused without taking time (a boulder, a hole); with that file of 64a6a86f the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    4_365_188_549_475_039_595,
-    1_801_084_550_693_062_655,
-    2_148_909_732_485_464_943,
-    16_228_980_687_878_745_807,
+    16_639_244_120_884_035_810,
+    9_296_660_197_866_498_387,
+    912_766_011_268_912_791,
+    15_501_259_130_584_224_106,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

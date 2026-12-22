@@ -186,8 +186,9 @@ fn literal_adjusted_levels_and_allocation_hp_sex_order() {
         assert_eq!(out.scheduler.turn, 73);
         // revive_corpse says the line of a corpse on the floor
         let n = out.event_log.len();
+        let last: Vec<_> = out.event_log.range(n - 2..).cloned().collect();
         assert!(matches!(
-            &out.event_log[n - 2..],
+            &last[..],
             [GameEvent::ObjectTimerExpired { .. }, GameEvent::LogMessage { text }]
                 if text == "The troll rises from the dead!"
         ));

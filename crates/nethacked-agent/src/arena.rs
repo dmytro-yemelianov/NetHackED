@@ -15,6 +15,7 @@ use crate::GameObservation;
 
 mod drive;
 mod policies;
+mod route;
 mod summary;
 mod tactical;
 

@@ -89,9 +89,9 @@ fn container(w: &mut SimulationWorld, kind: K, location: ItemLocation) -> ItemId
             .unwrap(),
     )
 }
-fn expired(events: &[GameEvent]) -> Vec<ObjectTimer> {
+fn expired<'a>(events: impl IntoIterator<Item = &'a GameEvent>) -> Vec<ObjectTimer> {
     events
-        .iter()
+        .into_iter()
         .filter_map(|event| {
             if let GameEvent::ObjectTimerExpired { timer } = event {
                 Some(*timer)

@@ -27,11 +27,12 @@ macro_rules! c_id {
 
             /// Look up an id by its C enum name.
             pub fn from_c_name(name: &str) -> Option<Self> {
-                static INDEX: std::sync::OnceLock<std::collections::HashMap<&'static str, u16>> =
+                static INDEX: std::sync::OnceLock<$crate::fast_hash::FastMap<&'static str, u16>> =
                     std::sync::OnceLock::new();
                 INDEX
                     .get_or_init(|| {
-                        let mut index = std::collections::HashMap::with_capacity(Self::COUNT);
+                        let mut index = $crate::fast_hash::FastMap::default();
+                        index.reserve(Self::COUNT);
                         for (i, &n) in Self::C_NAMES.iter().enumerate() {
                             index.entry(n).or_insert(i as u16);
                         }
