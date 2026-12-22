@@ -9,8 +9,8 @@ mod turn;
 #[path = "support/walk.rs"]
 mod walk;
 
-use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_core::{ActionAst, Reply};
+use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_core::{ActionAst, Reply, RitualProgress};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, RoleId, WornMask};
 use nethacked_i18n::{Locale, LockAct, LockWork, Messages};
 use nethacked_sim::carry_over::{migr, Xlock};
@@ -397,6 +397,16 @@ fn rings(
     (spe, buc, invoking): (i8, Buc, bool),
     change: impl FnOnce(&mut SimulationWorld),
 ) -> (Vec<String>, bool, bool) {
+    let (said, w, newt, bell) = rung((spe, buc, invoking), change);
+    let known = w.arena.items[bell].obj.known;
+    (said, w.arena.actors[newt].mon.msleeping, known)
+}
+
+/// The same, with the world, the newt and the bell after it.
+fn rung(
+    (spe, buc, invoking): (i8, Buc, bool),
+    change: impl FnOnce(&mut SimulationWorld),
+) -> (Vec<String>, SimulationWorld, ActorId, ItemId) {
     let mut w = on(Tile::Room);
     (w.current_branch, w.depth) = (BranchId::Gehennom, 5);
     w.vibrating_square = Some(if invoking { HERE } else { at(6, 6) });
@@ -408,8 +418,22 @@ fn rings(
     w.arena.actors[newt].mon.msleeping = true;
     change(&mut w);
     let said = act(&mut w, ActionAst::Apply(0));
-    let known = w.arena.items[bell].obj.known;
-    (said, w.arena.actors[newt].mon.msleeping, known)
+    (said, w, newt, bell)
+}
+
+// C: apply.c use_bell, `obj->age = svm.moves` of an uncursed charged one at
+// the invocation position
+#[test]
+fn a_bell_moves_the_invocation_on_only_where_it_shrills() {
+    let moved = |bell, buc, on_vs| {
+        let (_, w, _, bell) = rung((bell, buc, on_vs), |w| w.scheduler.turn = 77);
+        let rang = w.ritual_progress == RitualProgress::BellResounding;
+        assert_eq!(rang, w.arena.items[bell].obj.age == 77);
+        rang
+    };
+    assert!(moved(3, Buc::Uncursed, true) && moved(3, Buc::Blessed, true));
+    assert!(!moved(0, Buc::Uncursed, true) && !moved(3, Buc::Cursed, true));
+    assert!(!moved(3, Buc::Uncursed, false) && !moved(3, Buc::Blessed, false));
 }
 
 // C: apply.c use_bell, `if (wakem) wake_nearby(TRUE)`

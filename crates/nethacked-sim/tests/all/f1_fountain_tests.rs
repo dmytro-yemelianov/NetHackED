@@ -355,6 +355,19 @@ fn the_lady_of_the_lake_and_the_long_sword() {
     let o = &w.arena.items[sword];
     assert_eq!(o.artifact_id.as_deref(), Some("ART_EXCALIBUR"));
     assert!(o.buc == Buc::Blessed && o.proofed && tile(&w) == Tile::Room);
+    // C: do_name.c oname, artifact.c set_artifact_intrinsic: only in her hand
+    let gives = |w: &SimulationWorld, mask: WornMask| {
+        let drain = w.uprop(Prop::DrainRes).extrinsic & mask.bits();
+        drain != 0 && drain == w.uprop(Prop::Searching).extrinsic
+    };
+    assert!(!gives(&w, WornMask::W_WEP));
+    let wielded = with(lawful, |w| w.set_uwep(Some(sword)));
+    let (mut w, _) = sought(&wielded, DIP, "a hand reaches up to bless the sword.");
+    assert!(gives(&w, WornMask::W_WEP));
+    w.set_uwep(None);
+    assert!(!gives(&w, WornMask::W_WEP));
+    w.set_uwep(Some(sword));
+    assert!(gives(&w, WornMask::W_WEP));
     let chaotic = with(base, |w| aligned(w, Alignment::Chaotic));
     let mist = "A freezing mist rises from the water and envelopes the sword.";
     let (w, said) = sought(&chaotic, DIP, mist);

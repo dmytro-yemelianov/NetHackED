@@ -17,12 +17,6 @@ impl SimulationWorld {
     /// `use_bell` of the Bell of Opening; `invoking` at the vibrating square.
     // C: part of `use_bell` (apply.c)
     pub(crate) fn use_bell(&mut self, obj: ItemId, invoking: bool, events: &mut Vec<GameEvent>) {
-        self.ritual_progress = step_ritual(
-            self.ritual_progress,
-            InvocationStep::RingBell,
-            invoking,
-            &self.candelabrum_state,
-        );
         let name = self.xname_observe(obj);
         say(events, &Messages::you_ring(&name, self.locale));
         let ordinary = self.spe(obj) <= 0;
@@ -74,6 +68,13 @@ impl SimulationWorld {
         }
         if invoking {
             say(events, &Messages::issues_shrill_sound(name, self.locale));
+            self.arena.items[obj].obj.age = self.scheduler.turn as i64;
+            self.ritual_progress = step_ritual(
+                self.ritual_progress,
+                InvocationStep::RingBell,
+                invoking,
+                &self.candelabrum_state,
+            );
             self.learns_bell(obj);
         } else if buc == Buc::Blessed
             && self.plight.utrap != 0

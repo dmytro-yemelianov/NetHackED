@@ -1,5 +1,5 @@
 //! C existing-object artifact generation; divine gifts and hack_artifacts excluded.
-use crate::{ItemKindId, Ruleset};
+use crate::{ItemKindId, Prop, Ruleset};
 use nethacked_arena::ItemRecord;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -31,6 +31,13 @@ type ArtifactRow = (
 include!("generated/artifacts.rs");
 pub fn canonical_artifact_id(item: ItemKindId) -> Option<&'static str> {
     ARTIFACT_ROWS.iter().find(|a| a.1 == item).map(|a| a.0)
+}
+/// What the artifact `id` confers in its slot, all but hallucination
+/// resistance and X-ray sight, which C sets by other means.
+// C: part of `set_artifact_intrinsic` (artifact.c)
+pub fn artifact_worn_props(id: &str) -> &'static [Prop] {
+    let row = ARTIFACT_WORN_PROPS.iter().find(|a| a.0 == id);
+    row.map_or(&[], |a| a.1)
 }
 pub fn vanilla_artifacts() -> Vec<ArtifactDef> {
     ARTIFACT_ROWS
