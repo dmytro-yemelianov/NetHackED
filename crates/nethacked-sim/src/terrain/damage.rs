@@ -244,7 +244,7 @@ impl SimulationWorld {
         say(events, &line);
         self.setnotworn(obj);
         self.delobj(obj, events);
-        // not modelled: update_inventory, the frontends draw every step (interface)
+        // C calls update_inventory() here; the frontends draw every step
     }
 
     /// C `water_damage(obj, ostr, force)`: `obj` gets wet, `force` without the

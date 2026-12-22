@@ -149,7 +149,7 @@ impl SimulationWorld {
     /// C `obj_timer_checks(otmp, x, y, 0)`: a corpse that came onto ice rots
     /// and revives half as fast, one that left it as fast as before. C's
     /// `on_ice` is `recharged` (obj.h:103).
-    // not modelled: `force`, which no caller of 5.0 sets
+    // C's argument `force` is left out: every caller of 5.0 passes 0
     // C: mkobj.c obj_timer_checks
     pub(crate) fn obj_timer_checks(&mut self, otmp: ItemId) {
         if self.otyp(otmp) != Some(K::CORPSE) {

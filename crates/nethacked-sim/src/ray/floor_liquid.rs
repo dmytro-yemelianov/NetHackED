@@ -184,7 +184,7 @@ impl SimulationWorld {
     }
 
     /// A wall of lava that solidifies: of the wall it stands in.
-    // not modelled: fix_wall_spines, the engine's walls have no spines
+    // not modelled: fix_wall_spines, the engine's walls have no spines (M8)
     // C: zap.c zap_over_floor
     fn lava_wall_solid(&self, at: Coord) -> Tile {
         let wall = |dy: i32| {
@@ -202,7 +202,7 @@ impl SimulationWorld {
             // leave the no longer existent water
             self.set_uinwater(false, events);
             self.plight.uundetected = false;
-            // not modelled: docrt (interface)
+            // C calls docrt() here; the frontends draw every step
             self.vision.full_recalc = true;
         } else if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Lava {
             let pw = self.uprop(Prop::PassesWalls);
