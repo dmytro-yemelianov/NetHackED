@@ -11,6 +11,7 @@ use pyo3::types::{PyDict, PyList};
 mod inventory;
 mod settle;
 mod underfoot;
+mod untrap;
 pub use underfoot::ACTION_NAMES;
 
 /// (observation, reward, terminated, truncated, info) as returned by `step`.
@@ -283,13 +284,8 @@ impl NetHackEDEnv {
             11 => ActionAst::PickUp,
             12 => ActionAst::Search,
             13 => {
-                // Untrap adjacent trap if found, otherwise self tile
-                let trap_coord = player_coord
-                    .neighbors()
-                    .into_iter()
-                    .find(|c| self.session.world().level.traps.contains_key(c))
-                    .unwrap_or(player_coord);
-                ActionAst::Untrap(trap_coord)
+                let target = untrap::untrap_target(self.session.world());
+                ActionAst::Untrap(target.unwrap_or(player_coord))
             }
             14 => ActionAst::Fire(Direction::North),
             15 => ActionAst::Fire(Direction::East),
@@ -402,13 +398,8 @@ impl NetHackEDEnv {
             .any(|(_, it)| it.location == nethacked_arena::ItemLocation::Floor(player_coord));
         mask[11] = floor_has_items;
 
-        // Untrap: only valid if adjacent or current tile has a revealed trap
-        let near_trap = world
-            .level
-            .traps
-            .iter()
-            .any(|(&coord, _)| coord == player_coord || player_coord.is_adjacent(coord));
-        mask[13] = near_trap;
+        // Untrap: only what the hero can see
+        mask[13] = untrap::untrap_target(world).is_some();
 
         // Quiver & Fire
         let has_quiverable = carried.iter().any(|&id| {
