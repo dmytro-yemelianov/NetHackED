@@ -314,7 +314,7 @@ Pass **D2** is also merged. It replaced monster, item and pantheon table values 
 
 ### 7.2 Known divergences
 
-The [formal mechanics spec](formal-mechanics-spec.md#known-divergences-from-nethack-c) lists 23 divergences that remain. They fall into five groups: combat (simplified attack side effects, the missing `abon()`, `dmgval` extras), economy and religion (priest donations, shop pricing, the cheapskate counter), the Mysterious Force in Gehennom, items and data (Bag of Holding scatter, name-based kind and species lookup, catalog simplifications), and the character and monsters (starting inventories and alignment record, untracked attributes, fainting, peacefulness rules not yet ported, old saves loading monsters hostile). The spec states that its formulas should not be treated as authoritative descriptions of NetHack C behaviour.
+The [formal mechanics spec](formal-mechanics-spec.md#known-divergences-from-nethack-c) lists 22 divergences that remain. They fall into five groups: combat (simplified attack side effects, the missing `abon()`, `dmgval` extras), economy and religion (the priest's record of the hero, luck), the Mysterious Force in Gehennom, items and data (Bag of Holding scatter, name-based kind and species lookup, catalog simplifications), and the character and monsters (starting inventories and alignment record, untracked attributes, fainting, peacefulness rules not yet ported, old saves loading monsters hostile). The spec states that its formulas should not be treated as authoritative descriptions of NetHack C behaviour.
 
 ### 7.3 Structural simplifications
 
