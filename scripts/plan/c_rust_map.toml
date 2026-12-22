@@ -273,6 +273,13 @@ SCORR = { rust = "Tile::SecretCorr", seen = "crates/nethacked-types/src/tile.rs 
 IRONBARS = { rust = "Tile::IronBars", seen = "crates/nethacked-types/src/tile.rs Tile" }
 IS_STWALL = { rust = "Tile::is_stwall", seen = "crates/nethacked-types/src/tile.rs is_stwall" }
 TAINT_AGE = { rust = "TAINT_AGE", seen = "crates/nethacked-sim/src/mkobj/species.rs TAINT_AGE" }
+# From the `map:` lines of report map-fix
+"u.uinwater" = { rust = "self.plight.uinwater", seen = "crates/nethacked-sim/src/sight/plight.rs uinwater" }
+"ga.acid_ctx" = { rust = "AcidCtx", seen = "crates/nethacked-sim/src/terrain/damage.rs AcidCtx" }
+"svd.dndest" = { rust = "self.level.dndest", seen = "crates/nethacked-dungeon/src/level.rs DungeonLevel" }
+"svu.updest" = { rust = "self.level.updest", seen = "crates/nethacked-dungeon/src/level.rs DungeonLevel" }
+sokoban_rules = { rust = "self.level.flags.sokoban_rules", seen = "crates/nethacked-dungeon/src/level.rs LevelFlags" }
+within_bounded_area = { rust = "Rect::within", seen = "crates/nethacked-dungeon/src/room.rs Rect" }
 
 [call]
 # M4 object state (X1)
@@ -638,6 +645,11 @@ dealloc_killer = { rust = "self.dealloc_killer({0})", seen = "crates/nethacked-s
 stairway_find_forwiz = { rust = "self.stairway_find_forwiz({1})", seen = "crates/nethacked-sim/src/mtravel/teleport.rs stairway_find_forwiz" }
 # From the `map:` lines of report Y1
 cvt_sdoor_to_door = { rust = "self.cvt_sdoor_to_door({0})", seen = "crates/nethacked-sim/src/mturn/dig.rs cvt_sdoor_to_door" }
+# From the `map:` lines of report map-fix
+waterbody_name = { rust = "self.waterbody_name({0})", seen = "crates/nethacked-sim/src/terrain/enter.rs waterbody_name" }
+peek_at_iced_corpse_age = { rust = "self.iced_corpse_turns({0})", seen = "crates/nethacked-sim/src/terrain/ice.rs iced_corpse_turns" }
+pickup_checks = { rust = "self.out_of_reach_in_liquid()", seen = "crates/nethacked-sim/src/pickup.rs out_of_reach_in_liquid" }
+obj_extract_self = { rust = "self.obj_extract_self({0})", seen = "crates/nethacked-sim/src/mkobj/contents.rs obj_extract_self" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

@@ -530,3 +530,21 @@ At list prices, by `pipeline_metrics.py`; the orchestrator is not measured here.
 - **No row of the review was a stub called at the wrong place**, the main fault of M5c's waves 0 and 1: the port of the callee now makes the call.
 - **A branch that climbs was the one fault with several faces** (Sokoban, Vlad's Tower): the engine counts its levels from the entry, C from the top. A helper that compares level numbers needs a test there.
 - **Three script tests failed on the merged tree.** Two were old faults that no CI step ran until K0; the third was a table that a recording run overwrote. A tool that writes a shared table keeps the rows it does not own.
+
+## Gate 1 of M6a (2026-12-22)
+
+At list prices, by `pipeline_metrics.py`, from the tag of gate 0 to the run of `check-all.sh`.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Ports of wave 1 (Opus) | 5 | 73.8 | 695 | 8,981 C lines, 42 to 152 active minutes each |
+| Review of the gate | 8 | 13.0 | 91 | 30 findings, 27 rows, one refuted |
+| Repairs: Y2, Y3 (Opus), I1 (Sonnet) | 3 | 14.0 | 212 | 27 rows, one of them in part, and the gate's shared tests |
+| Rows and pages (Haiku) | 1 | 0.1 | 54 | 25 rows, 44 script checks |
+| The orchestrator | 1 | 12.7 | 138 | |
+
+- **A thousand C lines cost 8.2 dollars; in wave 1 of M5c they cost 18.9** (164 dollars, 8.7 thousand lines).
+- **A stop table that cannot fail proves nothing.** 8 of the 14 rows of the water replays passed whatever the engine did. A row now names the exact count and a word of the difference, and an unused row fails.
+- **`feeltrap` was missing at eight places and no card owned it**; `dosinkfall` had no owner either. Before a wave starts, each function its cards call needs a port or an owner.
+- **The `map:` lines of two reports were refused whole**: short paths, and local names for arguments. The tool wants the path from the root and `{0}`.
+- **One cause is still open** (GR19-26): what moved seeds 2 and 3 a second time in the merge. Four builds did not find it.
