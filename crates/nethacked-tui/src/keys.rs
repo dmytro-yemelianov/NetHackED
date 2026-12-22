@@ -225,6 +225,23 @@ mod tests {
     }
 
     #[test]
+    fn the_shop_talk_and_travel_keys_are_listed_in_both_languages() {
+        let en = help_lines(Locale::En);
+        let uk = help_lines(Locale::Uk);
+        for key in ['p', '\u{e3}', 'G', 'g', 'H', '_', '\x1f', 'I'] {
+            let row = |lines: &[String]| {
+                let label = format!("{:<9}", key_label(key));
+                lines.iter().find(|l| l.starts_with(&label)).cloned()
+            };
+            let (en, uk) = (row(&en), row(&uk));
+            assert!(
+                en.is_some() && uk.is_some() && en != uk,
+                "{key:?}: {en:?} {uk:?}"
+            );
+        }
+    }
+
+    #[test]
     fn key_labels() {
         assert_eq!(key_label('\x04'), "^D");
         assert_eq!(key_label('\u{f0}'), "M-p");

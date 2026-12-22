@@ -13,12 +13,14 @@ use crate::session::AgentSession;
 
 impl AgentSession {
     // C: cmd.c do_run, dotravel, doretravel; sounds.c dotalk; invent.c dotypeinv
-    pub(crate) fn talk_or_travel(&self, cmd: Command, answers: &mut Answers) -> Arm {
+    pub(crate) fn talk_or_travel(&mut self, cmd: Command, answers: &mut Answers) -> Arm {
         let loc = self.world().locale;
         let act = |action| Ok(Plan::Act(action));
         match cmd {
-            // not modelled: C asks no direction on goods in a shop or when the hero cannot
-            // speak, which the engine decides after it (M8)
+            // C: a refusal or a price quote comes before `getdir`; `dochat` ignores `dir`
+            Command::Chat if !self.world_mut().chat_needs_direction() => {
+                act(ActionAst::Chat(Direction::None))
+            }
             Command::Chat => {
                 match ask_direction_of("chat", Messages::talk_to_whom(loc), answers)? {
                     Some(dir) => act(ActionAst::Chat(dir)),

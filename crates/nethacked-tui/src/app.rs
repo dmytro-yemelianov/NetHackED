@@ -74,6 +74,10 @@ pub(crate) fn run(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
         }
         // C is blocked inside a question: ask it before the next key.
         if app.session.pending_question().is_some() {
+            if let Some(top) = more_before_question(app) {
+                draw(stdout, app, &top)?;
+                read_key(stdout)?;
+            }
             run_command(stdout, app, Command::Answer)?;
             continue;
         }
@@ -82,6 +86,13 @@ pub(crate) fn run(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
         handle_key(stdout, app, key)?;
     }
     Ok(())
+}
+
+/// C tty `yn_function` and `select_menu`: a line still unread on the top line is
+/// shown with `--More--` before the question takes its place.
+fn more_before_question(app: &mut App) -> Option<String> {
+    let line = std::mem::take(&mut app.message);
+    (!line.is_empty()).then(|| format!("{line} {}", app.session.more_label()))
 }
 
 /// Key to local key or command. `Esc` at the top level does nothing.

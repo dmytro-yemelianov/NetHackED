@@ -195,7 +195,7 @@ impl SimulationWorld {
         let loc = self.locale;
         if seeit {
             if is_wall(typ) {
-                // not modelled: levl[x][y].seenv = SVALL (N1)
+                // not modelled: levl[x][y].seenv = SVALL: no `seenv` (M8)
                 say(events, Messages::shk_wall_closes_up(loc));
             } else if typ == DOOR {
                 say(events, Messages::shk_door_reappears(loc));

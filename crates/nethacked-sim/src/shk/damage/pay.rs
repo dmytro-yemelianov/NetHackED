@@ -151,7 +151,8 @@ impl SimulationWorld {
 
     /// The hero is outside: the shopkeeper shows up at the damage, and yanks whoever stands
     /// there out of his way.
-    // not modelled: SetVoice (M8); wait_synch and sleep(1), the pause after his cry (N1)
+    // not modelled: SetVoice (M8); wait_synch and sleep(1), the pause after his cry: no
+    // frontend pauses inside a command (M8)
     // C: shk.c pay_for_damage
     fn shk_shows_up(
         &mut self,

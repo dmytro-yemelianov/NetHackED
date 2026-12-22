@@ -154,3 +154,15 @@ fn the_first_escape_empties_a_line_with_text_and_the_second_cancels() {
     assert_eq!(typed(&mut line, &keys), [None, Some(Some("c".to_string()))]);
     assert_eq!(typed(&mut line, &[KeyCode::Esc]), [Some(None)]);
 }
+
+// C: win/tty/topl.c tty_yn_function: `more()` of an unread top line first
+#[test]
+fn an_unread_line_is_paged_before_a_question() {
+    let mut app = app_saving_to(PathBuf::new());
+    app.message = "You drop an apple.".into();
+    assert_eq!(
+        more_before_question(&mut app).as_deref(),
+        Some("You drop an apple. --More--")
+    );
+    assert_eq!(more_before_question(&mut app), None);
+}

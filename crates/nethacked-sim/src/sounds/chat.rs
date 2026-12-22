@@ -15,6 +15,12 @@ use crate::monmove::isok;
 use crate::wear::Ecmd;
 use crate::world::{say, SimulationWorld};
 
+/// How `dochat` ends before it asks a direction.
+enum NoDirection {
+    Refused(String),
+    Quoted(ItemId),
+}
+
 impl SimulationWorld {
     /// C `dotalk()`: `#chat` in `dir`; a chat that takes time spends the move.
     // C: sounds.c dotalk
@@ -24,23 +30,43 @@ impl SimulationWorld {
         }
     }
 
-    /// C `dochat()`: the hero speaks, if she can; on goods in a shop the shopkeeper quotes
-    /// them; else to the steed below, or to what is in `dir`. C's `ECMD_CANCEL` is `Ecmd::Ok`.
-    // not modelled: Underwater (M6); the direction comes with the command (getdir, the
-    // interface, N1)
+    /// Does `#chat` need a direction: false when `dochat` refuses, or quotes the goods the
+    /// hero stands on, before C's `getdir`. A frontend asks only when true.
     // C: sounds.c dochat
-    fn dochat(&mut self, dir: Direction, events: &mut Vec<GameEvent>) -> Ecmd {
+    pub fn chat_needs_direction(&mut self) -> bool {
+        self.before_getdir().is_none()
+    }
+
+    /// What `dochat` does without a direction.
+    // not modelled: Underwater (M6)
+    // C: sounds.c dochat
+    fn before_getdir(&mut self) -> Option<NoDirection> {
         if let Some(line) = self.cannot_speak() {
-            say(events, &line);
-            return Ecmd::Ok;
+            return Some(NoDirection::Refused(line));
+        }
+        if self.deaf() || self.blind() {
+            return None;
         }
         let here = self.hero_coord();
-        if !self.deaf() && !self.blind() {
-            if let Some(otmp) = self.shop_object(here) {
+        self.shop_object(here).map(NoDirection::Quoted)
+    }
+
+    /// C `dochat()`: the hero speaks, if she can; on goods in a shop the shopkeeper quotes
+    /// them; else to the steed below, or to what is in `dir`. C's `ECMD_CANCEL` is `Ecmd::Ok`.
+    // C: sounds.c dochat
+    fn dochat(&mut self, dir: Direction, events: &mut Vec<GameEvent>) -> Ecmd {
+        match self.before_getdir() {
+            Some(NoDirection::Refused(line)) => {
+                say(events, &line);
+                return Ecmd::Ok;
+            }
+            Some(NoDirection::Quoted(otmp)) => {
                 self.price_quote(otmp, events);
                 return Ecmd::Time;
             }
+            None => {}
         }
+        let here = self.hero_coord();
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id);
         if let (Some(steed), Direction::Down) = (steed, dir) {
             if self.mon_helpless(steed) {
