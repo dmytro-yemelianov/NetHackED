@@ -25,7 +25,7 @@ const REPLAYS: [(&str, usize, Option<&str>, &str); 9] = [
     ("gas-resist", 6, None, ""),
     ("gas-scroll", 0, Some("exercise"), "M7: seffect_stinking_cloud"),
     ("gas-walk-in", 6, None, ""),
-    ("boom-gas", 0, Some("hero ux0"), "card T2: her square before a fight"),
+    ("boom-gas", 10, None, ""),
     ("trap-slp-gas-hero", 7, None, ""),
     ("trap-slp-gas-mon", 10, None, ""),
 ];
