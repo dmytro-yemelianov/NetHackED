@@ -25,7 +25,7 @@
 //! stage leaves the world as it was. Items are never merged into a carried
 //! stack; gold goes into the purse. The effects go through the engine's own
 //! functions (`setworn`, the `_on` functions, `find_ac`, `set_intrinsic`, the
-//! monster records).
+//! monster records). `terrain` (`stage_terrain.rs`) lays squares around her.
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::skills::{next_level, practice_needed_to_advance};
@@ -42,6 +42,7 @@ use crate::stage_hero::{apply_hero, check_hero, StageHero};
 use crate::stage_monster::{add_monster, check_monster, set_tail, tail_squares, StageMonster};
 use crate::stage_question::add_floor_dagger;
 use crate::stage_rooms::{build_room, check_room, StageRoom};
+use crate::stage_terrain::{apply_terrain, check_terrain, StageTerrain};
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -58,6 +59,8 @@ pub(crate) struct Stage {
     level: Option<u32>,
     question: Option<StageQuestion>,
     pub(crate) room: Option<StageRoom>,
+    #[serde(default)]
+    terrain: Vec<StageTerrain>,
 }
 
 /// A staged pending question. `kind` picks the engine's variant, so the
@@ -241,6 +244,7 @@ impl AgentSession {
         self.check_monsters(st)?;
         check_hero(st.hero.as_ref(), &st.monsters)?;
         check_room(w, st)?;
+        check_terrain(w, &st.terrain)?;
         if let Some(sk) = &st.skills {
             for (k, v) in sk {
                 if k == "slots" {
@@ -284,6 +288,7 @@ impl AgentSession {
         if let Some(room) = &st.room {
             build_room(w, room, &mut events)?;
         }
+        apply_terrain(w, &st.terrain, &mut events)?;
         for it in &st.items {
             add_item(w, it)?;
         }
