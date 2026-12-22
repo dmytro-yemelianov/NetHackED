@@ -356,8 +356,8 @@ impl Loader {
                 &mut self.skipped,
             );
         }
-        if f.contains_key("region") {
-            self.skip("sq", "region");
+        if let Some(region) = f.get("region") {
+            self.sq_region(c, region);
         }
     }
 }

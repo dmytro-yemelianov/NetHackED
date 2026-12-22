@@ -254,6 +254,39 @@ impl Loader {
         self.world.level.regions = list.into_iter().flatten().map(region_of).collect();
     }
 
+    /// A `sq` line's `region`, the cloud over one square. A trace older than the
+    /// `level regions` lines (none has `level timers` either) holds the clouds
+    /// nowhere else, so each such square is a region of its own; `{}` takes it
+    /// away. A newer trace's `level regions` lines hold them whole.
+    ///
+    /// A square newly clouded waits for the next `ret`: C has not looked round
+    /// since it made the cloud (`vision_full_recalc` waits for `vision_recalc`,
+    /// which the trace does not record), so the call runs with what she saw
+    /// before. `engulf-mm` and `death-vampire` need both halves.
+    // C: region.c add_region; mon.c movemon_singlemon
+    pub(super) fn sq_region(&mut self, at: Coord, cloud: &Value) {
+        if self.level_timers.is_some() {
+            return;
+        }
+        let rect = json!([at.x, at.y, at.x, at.y]);
+        let here = region_of(&json!({ "box": rect })).bounding_box;
+        let regions = &mut self.world.level.regions;
+        let seen = regions.iter().any(|r| r.bounding_box == here);
+        regions.retain(|r| r.bounding_box != here);
+        self.new_clouds.retain(|r| r.bounding_box != here);
+        if cloud.get("glyph").is_none() {
+            return;
+        }
+        let region = region_of(&json!({ "box": rect, "rects": [rect], "visible": 1,
+            "glyph": cloud["glyph"], "ttl": cloud["ttl"], "arg": cloud["gas"],
+            "expire_f": -1, "can_enter_f": -1, "enter_f": -1, "can_leave_f": -1,
+            "leave_f": -1, "inside_f": -1 }));
+        match seen {
+            true => regions.push(region),
+            false => self.new_clouds.push(region),
+        }
+    }
+
     /// `level timers`: the squares' timers are started (an object's own
     /// `timers` starts its timer) and the list is kept for
     /// [`Self::timers_diff`]; what the engine cannot hold is skipped.
