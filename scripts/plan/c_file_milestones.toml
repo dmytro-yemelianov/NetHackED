@@ -340,3 +340,5 @@
 "mklev.c free_luathemes" = "M6b"
 "mklev.c themerooms_post_level_generate" = "M6b"
 "mklev.c count_level_features" = "M6b"
+# reached from lspo_finalize_level (M6b), only for the wizard's `#wizmakemap`
+"cmd.c makemap_prepost" = "ui"

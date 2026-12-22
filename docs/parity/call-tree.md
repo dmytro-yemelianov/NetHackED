@@ -10,40 +10,33 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1391 | 509 | 17,613 | 45 | 437 |
-| M6a | 328 | 313 | 15 | 688 | 8 | 99 |
-| M6b | 338 | 68 | 270 | 8,772 | 32 | 29 |
-| M6c | 72 | 18 | 54 | 2,144 | 9 | 18 |
+| done | 1900 | 1391 | 509 | 17,613 | 49 | 442 |
+| M6a | 328 | 313 | 15 | 688 | 15 | 105 |
+| M6b | 338 | 68 | 270 | 8,772 | 34 | 30 |
+| M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 186 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
 | ui | 1185 | 60 | 1125 | 32,611 | 9 | 48 |
-| **all** | 5075 | 2244 | 2831 | 100,121 | 382 | 848 |
+| **all** | 5075 | 2244 | 2831 | 100,121 | 397 | 860 |
 
-## The plan's tree (M6a)
+## The plan's tree (M6b)
 
-313 functions on the cards' **Ports** lines, 305 ported; 114 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 105 unported functions they reach (5,307 C lines), 0 of them without an owner.
+389 functions on the cards' **Ports** lines, 4 ported; 5 calls their Rust does not make and no marker excuses (3 observable, the rest silent; silent ones in italics); 37 unported functions they reach (1,767 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
-| M6a card E1 | 1 | 219 |
-| M6a card F1 | 2 | 368 |
-| M6a card H0 | 5 | 606 |
-| M6a card L1 | 1 | 7 |
-| M6a card M1 | 1 | 35 |
-| M6b | 13 | 309 |
-| M7 | 68 | 3,508 |
-| M8 | 7 | 163 |
-| interface | 7 | 92 |
-
-### A0
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+| M6a | 1 | 24 |
+| M6b | 4 | 226 |
+| M6b card G1 | 4 | 599 |
+| M6b card L1 | 1 | 26 |
+| M6b card M1 | 2 | 138 |
+| M6b card M2 | 1 | 36 |
+| M6b card X1 | 1 | 13 |
+| M6c | 1 | 53 |
+| M7 | 18 | 529 |
+| interface | 4 | 123 |
 
 ### A1
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### A2
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
@@ -51,215 +44,255 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
+### C1
+
+2 ports, 0 ported, 0 missing calls, 8 unported functions reached.
+
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| mkmaze.c `wallification` | 1 | `themerooms_post_level_generate` | 5 | M6b card M1 |
+| sp_lev.c `reset_xystart_size` | 1 | `themerooms_post_level_generate` | 7 | M6b card G1 |
+| mkmaze.c `fix_wall_spines` | 2 | `wallification` | 59 | M6b card M1 |
+| mkmaze.c `wall_cleanup` | 2 | `wallification` | 28 | M6b card M1 |
+| mkmaze.c `extend_spine` | 3 | `fix_wall_spines` | 29 | M6b card M1 |
+| mkmaze.c `is_solid` | 3 | `wall_cleanup` | 4 | M6b card M1 |
+| mkmaze.c `iswall` | 3 | `fix_wall_spines` | 11 | M6b card M1 |
+| mkmaze.c `iswall_or_stone` | 3 | `fix_wall_spines` (callback) | 8 | M6b card M1 |
+
 ### D1
 
-22 ports, 22 ported, 20 missing calls, 11 unported functions reached.
+44 ports, 2 ported, 5 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| dig.c `adj_pit_checks` | *`isok`*, *`On_stairs`* |
-| dig.c `dig_check` | *`is_pool_or_lava`*, *`on_level`*, *`altarmask_at`*, *`stairway_at`* |
-| dig.c `dig_typ` | *`isok`* |
-| dig.c `dig_up_grave` | *`isok`* |
-| dig.c `digactualhole` | *`ledger_no`*, *`on_level`* |
-| dig.c `dighole` | *`isok`*, *`find_drawbridge`*, *`is_pool_or_lava`* |
-| dig.c `furniture_handled` | *`find_drawbridge`* |
-| dig.c `liquid_flow` | *`is_pool_or_lava`* |
-| dig.c `pick_can_reach` | *`t_at`* |
-| dig.c `pit_flow` | *`t_at`* |
-| dig.c `use_pick_axe` | *`dxdy_moveok`*, *`movecmd`* |
-| dig.c `use_pick_axe2` | *`is_pool_or_lava`* |
+| dungeon.c `next_level` | `goto_level`, *`stairway_at`* |
+| dungeon.c `prev_level` | `goto_level`, `done`, *`stairway_at`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| apply.c `next_to_u` | 1 | `digactualhole` | 10 | M7 |
-| cmd.c `cmd_from_dir` | 1 | `use_pick_axe` | 4 | interface |
-| cmd.c `cmdq_add_ec` | 1 | `use_pick_axe` | 17 | interface |
-| cmd.c `cmdq_add_key` | 1 | `use_pick_axe` | 17 | interface |
-| dungeon.c `assign_level` | 1 | `digactualhole` | 5 | M6b |
-| engrave.c `del_engr_at` | 1 | `dig_up_grave` | 7 | M6a card H0 |
-| pray.c `altar_wrath` | 1 | `dig` | 22 | M7 |
-| pray.c `desecrate_altar` | 1 | `digactualhole` | 23 | M7 |
-| topten.c `tt_oname` | 1 | `mk_tt_object` | 20 | M8 |
-| engrave.c `del_engr` | 2 | `del_engr_at` | 19 | M7 |
-| engrave.c `engr_at` | 2 | `del_engr_at` | 11 | M7 |
-
-### D2
-
-33 ports, 33 ported, 2 missing calls, 16 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| dokick.c `ship_object` | *`t_at`* |
-| hack.c `moverock_core` | *`on_level`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| apply.c `o_unleash` | 1 | `bury_an_obj` | 12 | M7 |
-| dungeon.c `In_mines` | 1 | `deliver_obj_to_mon` | 4 | M6b |
-| dungeon.c `Is_special` | 1 | `dissolve_bars` | 10 | M6b |
-| engrave.c `del_engr_at` | 1 | `buried_ball_to_freedom` | 7 | M6a card H0 |
-| hack.c `obj_to_any` | 1 | `bury_an_obj` | 6 | interface |
-| read.c `punish` | 1 | `buried_ball_to_punishment` | 44 | M7 |
-| read.c `unpunish` | 1 | `bury_an_obj` | 12 | M7 |
-| timeout.c `start_timer` | 1 | `bury_an_obj` | 46 | M6a card H0 |
-| timeout.c `stop_timer` | 1 | `unearth_objs` | 20 | M6a card H0 |
-| engrave.c `del_engr` | 2 | `del_engr_at` | 19 | M7 |
-| engrave.c `engr_at` | 2 | `del_engr_at` | 11 | M7 |
-| timeout.c `cleanup_burn` | 2 | `stop_timer` (table) | 17 | M6a card H0 |
-| timeout.c `insert_timer` | 2 | `start_timer` | 14 | M6a card H0 |
-| timeout.c `remove_timer` | 2 | `stop_timer` | 20 | M6a card H0 |
-| invent.c `update_inventory` | 3 | `cleanup_burn` | 29 | interface |
-| light.c `del_light_source` | 3 | `cleanup_burn` | 40 | M7 |
+| dungeon.c `dumpit` | 1 | `init_dungeons` | 54 | M6b |
+| dungeon.c `free_proto_dungeon` | 1 | `init_dungeons` | 17 | M6b |
 
 ### E1
 
-19 ports, 19 ported, 13 missing calls, 25 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| do.c `deferred_goto` | *`on_level`*, *`t_at`* |
-| do.c `hellish_smoke_mesg` | *`olfaction`* |
-| do.c `temperature_change_msg` | *`In_hell`* |
-| teleport.c `domagicportal` | *`on_level`* |
-| teleport.c `dotele` | *`t_at`* |
-| teleport.c `level_tele` | *`on_level`* |
-| teleport.c `mlevel_tele_trap` | *`ledger_no`*, *`on_level`* |
-| teleport.c `mtele_trap` | *`isok`* |
-| teleport.c `tele_jump_ok` | *`isok`* |
-| teleport.c `tele_to_rnd_pet` | *`isok`* |
-| teleport.c `tele_trap` | *`isok`* |
+55 ports, 0 ported, 0 missing calls, 15 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| apply.c `get_mleash` | 1 | `teleport_pet` | 9 | M7 |
-| apply.c `m_unleash` | 1 | `teleport_pet` | 17 | M7 |
-| apply.c `next_to_u` | 1 | `domagicportal` | 10 | M7 |
-| dungeon.c `In_mines` | 1 | `level_tele` | 4 | M6b |
-| dungeon.c `In_quest` | 1 | `level_tele` | 4 | M6b |
-| dungeon.c `On_W_tower_level` | 1 | `rloco` | 6 | M6b |
-| dungeon.c `assign_level` | 1 | `deferred_goto` | 5 | M6b |
-| dungeon.c `find_hell` | 1 | `level_tele` | 5 | M6b |
-| dungeon.c `lev_by_name` | 1 | `level_tele` | 73 | M6b |
-| dungeon.c `print_dungeon` | 1 | `level_tele` | 149 | M6b |
-| dungeon.c `single_level_branch` | 1 | `level_tele` | 8 | M6b |
-| spell.c `known_spell` | 1 | `dotele` | 13 | M7 |
-| spell.c `spelleffects` | 1 | `dotele` | 219 | M6a card E1 |
-| spell.c `tport_spell` | 1 | `dotelecmd` | 51 | M7 |
-| apply.c `jump` | 2 | `spelleffects` | 177 | M7 |
-| detect.c `do_vicinity_map` | 2 | `spelleffects` | 138 | M7 |
-| dog.c `make_familiar` | 2 | `spelleffects` | 78 | M7 |
-| invent.c `update_inventory` | 2 | `spelleffects` | 29 | interface |
-| potion.c `healup` | 2 | `spelleffects` | 31 | M7 |
-| spell.c `cast_chain_lightning` | 2 | `spelleffects` | 98 | M7 |
-| spell.c `cast_protection` | 2 | `spelleffects` | 74 | M7 |
-| spell.c `spell_idx` | 2 | `spelleffects` | 9 | M7 |
-| spell.c `spell_skilltype` | 2 | `spelleffects` | 4 | M7 |
-| spell.c `throwspell` | 2 | `spelleffects` | 48 | M7 |
-| zap.c `spell_damage_bonus` | 2 | `spelleffects` | 23 | M7 |
+| sp_lev.c `cvt_to_abscoord` | 1 | `l_selection_gradient` | 17 | M6b card G1 |
+| sp_lev.c `cvt_to_relcoord` | 1 | `l_selection_iterate` | 10 | M6b card G1 |
+| sp_lev.c `get_location_coord` | 1 | `l_selection_circle` | 17 | M6b card G1 |
+| sp_lev.c `mapfrag_free` | 1 | `l_selection_match` | 8 | M6b card L2 |
+| sp_lev.c `mapfrag_fromstr` | 1 | `l_selection_match` | 27 | M6b card L2 |
+| sp_lev.c `mapfrag_match` | 1 | `l_selection_match` | 15 | M6b card L2 |
+| sp_lev.c `match_maptyps` | 1 | `selection_filter_mapchar` | 8 | M6b card L2 |
+| sp_lev.c `random_wdir` | 1 | `selection_do_grow` | 5 | M6b card L2 |
+| sp_lev.c `set_floodfillchk_match_under` | 1 | `l_selection_flood` | 5 | M6b card L2 |
+| sp_lev.c `update_croom` | 1 | `l_selection_rndcoord` | 10 | M6b card L3 |
+| sp_lev.c `floodfillchk_match_under` | 2 | `set_floodfillchk_match_under` (callback) | 4 | M6b card L2 |
+| sp_lev.c `get_location` | 2 | `get_location_coord` | 68 | M6b card G1 |
+| sp_lev.c `get_unpacked_coord` | 2 | `get_location_coord` | 18 | M6b card G1 |
+| sp_lev.c `mapfrag_get` | 2 | `mapfrag_match` | 7 | M6b card L2 |
+| sp_lev.c `is_ok_location` | 3 | `get_location` | 29 | M6b card G1 |
 
-### F1
+### G1
 
-19 ports, 19 ported, 2 missing calls, 26 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| fountain.c `dipfountain` | *`money_cnt`* |
-| fountain.c `dryup` | *`get_iter_mons`* |
+85 ports, 0 ported, 0 missing calls, 192 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| artifact.c `discover_artifact` | 1 | `dipfountain` | 15 | M7 |
-| artifact.c `exist_artifact` | 1 | `dipfountain` | 11 | M7 |
-| artifact.c `undiscovered_artifact` | 1 | `dodip` | 13 | M7 |
-| detect.c `monster_detect` | 1 | `drinkfountain` | 65 | M7 |
-| do_wear.c `inaccessible_equipment` | 1 | `dodip` | 59 | M7 |
-| eat.c `vomit` | 1 | `drinkfountain` | 50 | M7 |
-| engrave.c `del_engr_at` | 1 | `gush` | 7 | M6a card H0 |
-| insight.c `enlightenment` | 1 | `drinkfountain` | 81 | M8 |
-| invent.c `update_inventory` | 1 | `dipfountain` | 29 | interface |
-| potion.c `dip_hands_ok` | 1 | `dodip` (callback) | 7 | M7 |
-| potion.c `dip_ok` | 1 | `dodip` (callback) | 14 | M7 |
-| potion.c `drink_ok` | 1 | `dodip` (callback) | 17 | M7 |
-| potion.c `make_glib` | 1 | `wash_hands` | 8 | M7 |
-| potion.c `mongrantswish` | 1 | `dowaterdemon` | 17 | M6a card F1 |
-| potion.c `potion_dip` | 1 | `dodip` | 351 | M6a card F1 |
-| potion.c `potionbreathe` | 1 | `dipsink` | 187 | M7 |
-| steed.c `rider_cant_reach` | 1 | `dodip` | 4 | M7 |
-| artifact.c `permapoisoned` | 2 | `potion_dip` | 4 | M7 |
-| engrave.c `del_engr` | 2 | `del_engr_at` | 19 | M7 |
-| engrave.c `engr_at` | 2 | `del_engr_at` | 11 | M7 |
-| potion.c `H2Opotion_dip` | 2 | `potion_dip` | 92 | M7 |
-| potion.c `dip_potion_explosion` | 2 | `potion_dip` | 22 | M7 |
-| potion.c `hold_potion` | 2 | `potion_dip` | 20 | M7 |
-| potion.c `poof` | 2 | `potion_dip` | 6 | M7 |
-| zap.c `obj_unpolyable` | 2 | `potion_dip` | 6 | M7 |
-| zap.c `poly_obj` | 2 | `potion_dip` | 288 | M7 |
-
-### F2
-
-6 ports, 6 ported, 4 missing calls, 6 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| sit.c `dosit` | *`on_level`*, *`money_cnt`*, *`sticks`* |
-| sit.c `lay_an_egg` | *`on_level`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| detect.c `do_mapping` | 1 | `throne_sit_effect` | 23 | M7 |
-| dungeon.c `In_V_tower` | 1 | `throne_sit_effect` | 4 | M6b |
-| dungeon.c `find_hell` | 1 | `special_throne_effect` | 5 | M6b |
-| invent.c `update_inventory` | 1 | `special_throne_effect` | 29 | interface |
-| potion.c `make_glib` | 1 | `special_throne_effect` | 8 | M7 |
-| pray.c `altar_wrath` | 1 | `dosit` | 22 | M7 |
-
-### H0
-
-55 ports, 48 ported, 18 missing calls, 22 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| dbridge.c `is_drawbridge_wall` | *`isok`* |
-| dbridge.c `is_moat` | *`isok`*, *`on_level`* |
-| dbridge.c `is_waterwall` | *`isok`* |
-| dungeon.c `Can_fall_thru` | *`on_level`* |
-| dungeon.c `has_ceiling` | *`on_level`* |
-| engrave.c `make_grave` | *`t_at`* |
-| mkmaze.c `set_levltyp` | *`isok`* |
-| mkmaze.c `set_levltyp_lit` | *`isok`* |
-| stairs.c `On_ladder` | *`stairway_at`* |
-| trap.c `adj_nonconjoined_pit` | *`t_at`* |
-| trap.c `clear_conjoined_pits` | *`t_at`* |
-| trap.c `conjoined_pits` | *`isok`* |
-| trap.c `dng_bottom` | *`In_hell`* |
-| trap.c `maketrap` | *`isok`*, *`is_pool_or_lava`*, *`spot_stop_timers`* |
-| trap.c `rescued_from_terrain` | *`on_level`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| apply.c `fig_transform` | 1 | `run_timers` (table) | 111 | M6a card H0 |
-| dungeon.c `In_quest` | 1 | `dng_bottom` | 4 | M6b |
-| dungeon.c `single_level_branch` | 1 | `maketrap` | 8 | M6b |
-| dungeon.c `update_lastseentyp` | 1 | `rescued_from_terrain` | 12 | M8 |
-| engrave.c `del_engr_at` | 1 | `make_grave` | 7 | M6a card H0 |
-| hack.c `obj_to_any` | 1 | `obj_has_timer` | 6 | interface |
-| mkobj.c `free_omonst` | 1 | `zombify_mon` | 13 | interface |
-| mkobj.c `shrink_glob` | 1 | `run_timers` (table) | 170 | M7 |
-| rumors.c `couldnt_open_file` | 1 | `get_rnd_text` | 13 | M8 |
-| rumors.c `unpadline` | 1 | `get_rnd_line` | 14 | M8 |
-| timeout.c `burn_object` | 1 | `run_timers` (table) | 298 | M6a card H0 |
-| timeout.c `cleanup_burn` | 1 | `obj_stop_timers` (table) | 17 | M6a card H0 |
-| timeout.c `hatch_egg` | 1 | `run_timers` (table) | 173 | M6a card H0 |
+| apply.c `fig_transform` | 1 | `nhl_get_timertype` (table) | 111 | M6b card G1 |
+| artifact.c `permapoisoned` | 1 | `l_obj_to_table` | 4 | M7 |
+| hack.c `long_to_any` | 1 | `nhl_timer_start_at` | 6 | interface |
+| hack.c `obj_to_any` | 1 | `l_obj_timer_peek` | 6 | interface |
+| mkobj.c `shrink_glob` | 1 | `nhl_get_timertype` (table) | 170 | M7 |
+| sp_lev.c `flip_level` | 1 | `nhl_flip_level` | 390 | M6b card L1 |
+| sp_lev.c `get_table_objclass` | 1 | `l_obj_new_readobjnam` | 10 | M6b card L3 |
+| sp_lev.c `get_table_objtype` | 1 | `l_obj_new_readobjnam` | 9 | M6b card L3 |
+| sp_lev.c `lspo_altar` | 1 | `nhl_init` (table) | 36 | M6b card L3 |
+| sp_lev.c `lspo_corridor` | 1 | `nhl_init` (table) | 26 | M6b card L3 |
+| sp_lev.c `lspo_door` | 1 | `nhl_init` (table) | 64 | M6b card L3 |
+| sp_lev.c `lspo_drawbridge` | 1 | `nhl_init` (table) | 44 | M6b card L2 |
+| sp_lev.c `lspo_engraving` | 1 | `nhl_init` (table) | 56 | M6b card L3 |
+| sp_lev.c `lspo_exclusion` | 1 | `nhl_init` (table) | 35 | M6b card L2 |
+| sp_lev.c `lspo_feature` | 1 | `nhl_init` (table) | 80 | M6b card L3 |
+| sp_lev.c `lspo_finalize_level` | 1 | `nhl_init` (table) | 51 | M6b card L1 |
+| sp_lev.c `lspo_gas_cloud` | 1 | `nhl_init` (table) | 37 | M6b card L2 |
+| sp_lev.c `lspo_gold` | 1 | `nhl_init` (table) | 43 | M6b card L3 |
+| sp_lev.c `lspo_grave` | 1 | `nhl_init` (table) | 36 | M6b card L3 |
+| sp_lev.c `lspo_ladder` | 1 | `nhl_init` (table) | 4 | M6b card L3 |
+| sp_lev.c `lspo_level_init` | 1 | `nhl_init` (table) | 39 | M6b card L1 |
+| sp_lev.c `lspo_levregion` | 1 | `nhl_init` (table) | 23 | M6b card L2 |
+| sp_lev.c `lspo_map` | 1 | `nhl_init` (table) | 245 | M6b card L2 |
+| sp_lev.c `lspo_mazewalk` | 1 | `nhl_init` (table) | 101 | M6b card L2 |
+| sp_lev.c `lspo_message` | 1 | `nhl_init` (table) | 34 | M6b card L1 |
+| sp_lev.c `lspo_mineralize` | 1 | `nhl_init` (table) | 17 | M6b card L1 |
+| sp_lev.c `lspo_monster` | 1 | `nhl_init` (table) | 187 | M6b card L3 |
+| sp_lev.c `lspo_non_diggable` | 1 | `nhl_init` (table) | 5 | M6b card L2 |
+| sp_lev.c `lspo_non_passwall` | 1 | `nhl_init` (table) | 5 | M6b card L2 |
+| sp_lev.c `lspo_object` | 1 | `nhl_init` (table) | 199 | M6b card L3 |
+| sp_lev.c `lspo_random_corridors` | 1 | `nhl_init` (table) | 17 | M6b card L3 |
+| sp_lev.c `lspo_region` | 1 | `nhl_init` (table) | 132 | M6b card L2 |
+| sp_lev.c `lspo_replace_terrain` | 1 | `nhl_init` (table) | 93 | M6b card L2 |
+| sp_lev.c `lspo_room` | 1 | `nhl_init` (table) | 89 | M6b card L3 |
+| sp_lev.c `lspo_stair` | 1 | `nhl_init` (table) | 4 | M6b card L3 |
+| sp_lev.c `lspo_teleport_region` | 1 | `nhl_init` (table) | 18 | M6b card L2 |
+| sp_lev.c `lspo_terrain` | 1 | `nhl_init` (table) | 61 | M6b card L2 |
+| sp_lev.c `lspo_trap` | 1 | `nhl_init` (table) | 74 | M6b card L3 |
+| sp_lev.c `lspo_wall_property` | 1 | `nhl_init` (table) | 33 | M6b card L2 |
+| sp_lev.c `lspo_wallify` | 1 | `nhl_init` (table) | 25 | M6b card L1 |
+| timeout.c `burn_object` | 1 | `nhl_get_timertype` (table) | 298 | M6b card G1 |
+| timeout.c `cleanup_burn` | 1 | `nhl_get_timertype` (table) | 17 | M6b card G1 |
+| timeout.c `hatch_egg` | 1 | `nhl_get_timertype` (table) | 173 | M6b card G1 |
+| timeout.c `obj_stop_timers` | 1 | `l_obj_timer_stop` | 22 | M7 |
+| timeout.c `spot_time_expires` | 1 | `nhl_timer_has_at` | 12 | M7 |
+| timeout.c `start_timer` | 1 | `l_obj_timer_start` | 46 | M7 |
+| timeout.c `stop_timer` | 1 | `l_obj_timer_start` | 20 | M7 |
 | apply.c `figurine_location_checks` | 2 | `fig_transform` | 31 | M7 |
+| ball.c `placebc` | 2 | `flip_level` | 17 | M7 |
+| ball.c `unplacebc` | 2 | `flip_level` | 8 | M7 |
+| cmd.c `makemap_prepost` | 2 | `lspo_finalize_level` | 82 | interface |
+| dbridge.c `create_drawbridge` | 2 | `lspo_drawbridge` | 49 | M6b card M2 |
+| detect.c `premap_detect` | 2 | `lspo_finalize_level` | 26 | M6b card L1 |
 | dog.c `make_familiar` | 2 | `fig_transform` | 78 | M7 |
-| engrave.c `del_engr` | 2 | `del_engr_at` | 19 | M7 |
-| engrave.c `engr_at` | 2 | `del_engr_at` | 11 | M7 |
-| invent.c `update_inventory` | 2 | `cleanup_burn` | 29 | interface |
+| dungeon.c `In_W_tower` | 2 | `lspo_finalize_level` | 16 | M6b card D1 |
+| engrave.c `engr_at` | 2 | `lspo_engraving` | 11 | M7 |
+| invent.c `update_inventory` | 2 | `burn_object` | 29 | interface |
 | light.c `del_light_source` | 2 | `cleanup_burn` | 40 | M7 |
+| mkmap.c `flood_fill_rm` | 2 | `lspo_region` | 90 | M6b card M2 |
+| mkmaze.c `fix_wall_spines` | 2 | `flip_level` | 59 | M6b card M1 |
+| mkmaze.c `fixup_special` | 2 | `lspo_finalize_level` | 135 | M6b card M1 |
+| mkmaze.c `walkfrom` | 2 | `lspo_mazewalk` | 32 | M6b card M1 |
+| mkmaze.c `wallification` | 2 | `lspo_finalize_level` | 5 | M6b card M1 |
+| region.c `create_gas_cloud_selection` | 2 | `lspo_gas_cloud` | 24 | M6a |
+| selvar.c `selection_clear` | 2 | `lspo_replace_terrain` | 15 | M6b card E1 |
+| selvar.c `selection_clone` | 2 | `lspo_region` | 9 | M6b card E1 |
+| selvar.c `selection_do_grow` | 2 | `lspo_region` | 47 | M6b card E1 |
+| selvar.c `selection_getbounds` | 2 | `lspo_replace_terrain` | 19 | M6b card E1 |
+| selvar.c `selection_iterate` | 2 | `lspo_region` | 18 | M6b card E1 |
+| sp_lev.c `add_doors_to_room` | 2 | `lspo_region` | 12 | M6b card L2 |
+| sp_lev.c `create_altar` | 2 | `lspo_altar` | 41 | M6b card L3 |
+| sp_lev.c `create_corridor` | 2 | `lspo_corridor` | 55 | M6b card L3 |
+| sp_lev.c `create_des_coder` | 2 | `lspo_altar` | 5 | M6b card L1 |
+| sp_lev.c `create_door` | 2 | `lspo_door` | 93 | M6b card L3 |
+| sp_lev.c `create_trap` | 2 | `lspo_trap` | 35 | M6b card L3 |
+| sp_lev.c `ensure_way_out` | 2 | `lspo_finalize_level` | 39 | M6b card L1 |
+| sp_lev.c `fill_empty_maze` | 2 | `lspo_mazewalk` | 54 | M6b card L1 |
+| sp_lev.c `find_montype` | 2 | `lspo_monster` | 22 | M6b card L3 |
+| sp_lev.c `find_objtype` | 2 | `get_table_objtype` | 69 | M6b card L3 |
+| sp_lev.c `flip_dbridge_horizontal` | 2 | `flip_level` | 12 | M6b card L1 |
+| sp_lev.c `flip_dbridge_vertical` | 2 | `flip_level` | 12 | M6b card L1 |
+| sp_lev.c `flip_encoded_dir_bits` | 2 | `flip_level` | 16 | M6b card L1 |
+| sp_lev.c `flip_level_rnd` | 2 | `lspo_finalize_level` | 16 | M6b card L1 |
+| sp_lev.c `flip_vault_guard` | 2 | `flip_level` | 33 | M6b card L1 |
+| sp_lev.c `flip_visuals` | 2 | `flip_level` | 38 | M6b card L1 |
+| sp_lev.c `get_table_align` | 2 | `lspo_altar` | 15 | M6b card L3 |
+| sp_lev.c `get_table_buc` | 2 | `lspo_object` | 11 | M6b card L3 |
+| sp_lev.c `get_table_int_or_random` | 2 | `lspo_object` | 31 | M6b card L3 |
+| sp_lev.c `get_table_monclass` | 2 | `lspo_monster` | 10 | M6b card L3 |
+| sp_lev.c `get_table_montype` | 2 | `lspo_monster` | 13 | M6b card L3 |
+| sp_lev.c `get_table_roomtype_opt` | 2 | `lspo_region` | 17 | M6b card L3 |
+| sp_lev.c `get_table_traptype_opt` | 2 | `lspo_trap` | 15 | M6b card L3 |
+| sp_lev.c `get_traptype_byname` | 2 | `lspo_trap` | 10 | M6b card L3 |
+| sp_lev.c `l_create_stairway` | 2 | `lspo_ladder` | 67 | M6b card L3 |
+| sp_lev.c `l_get_lregion` | 2 | `lspo_levregion` | 27 | M6b card L2 |
+| sp_lev.c `l_push_mkroom_table` | 2 | `lspo_region` | 12 | M6b card L3 |
+| sp_lev.c `l_push_wid_hei_table` | 2 | `lspo_map` | 6 | M6b card L3 |
+| sp_lev.c `l_table_getset_feature_flag` | 2 | `lspo_feature` | 17 | M6b card L3 |
+| sp_lev.c `levregion_add` | 2 | `lspo_levregion` | 32 | M6b card L2 |
+| sp_lev.c `light_region` | 2 | `lspo_region` | 24 | M6b card L1 |
+| sp_lev.c `link_doors_rooms` | 2 | `lspo_finalize_level` | 21 | M6b card L1 |
+| sp_lev.c `map_cleanup` | 2 | `lspo_finalize_level` | 29 | M6b card L1 |
+| sp_lev.c `mapfrag_free` | 2 | `lspo_map` | 8 | M6b card L2 |
+| sp_lev.c `mapfrag_fromstr` | 2 | `lspo_map` | 27 | M6b card L2 |
+| sp_lev.c `mapfrag_get` | 2 | `lspo_map` | 7 | M6b card L2 |
+| sp_lev.c `mapfrag_match` | 2 | `lspo_replace_terrain` | 15 | M6b card L2 |
+| sp_lev.c `random_wdir` | 2 | `lspo_mazewalk` | 5 | M6b card L2 |
+| sp_lev.c `remove_boundary_syms` | 2 | `lspo_finalize_level` | 23 | M6b card L1 |
+| sp_lev.c `rnddoor` | 2 | `lspo_door` | 6 | M6b card L3 |
+| sp_lev.c `sel_set_door` | 2 | `lspo_door` | 16 | M6b card L3 |
+| sp_lev.c `sel_set_feature` | 2 | `lspo_feature` | 12 | M6b card L2 |
+| sp_lev.c `sel_set_lit` | 2 | `lspo_region` (callback) | 6 | M6b card L2 |
+| sp_lev.c `sel_set_ter` | 2 | `lspo_map` | 22 | M6b card L2 |
+| sp_lev.c `set_wall_property` | 2 | `lspo_wall_property` | 13 | M6b card L2 |
+| sp_lev.c `set_wallprop_in_selection` | 2 | `lspo_non_diggable` | 22 | M6b card L2 |
+| sp_lev.c `solidify_map` | 2 | `lspo_finalize_level` | 9 | M6b card L1 |
+| sp_lev.c `splev_initlev` | 2 | `lspo_level_init` | 37 | M6b card L1 |
+| sp_lev.c `spo_end_moninvent` | 2 | `lspo_monster` | 6 | M6b card L3 |
+| sp_lev.c `spo_endroom` | 2 | `lspo_region` | 16 | M6b card L3 |
+| sp_lev.c `spo_pop_container` | 2 | `lspo_object` | 7 | M6b card L3 |
+| sp_lev.c `update_croom` | 2 | `lspo_region` | 10 | M6b card L3 |
+| sp_lev.c `wallify_map` | 2 | `lspo_wallify` | 27 | M6b card L1 |
 | timeout.c `lantern_message` | 2 | `burn_object` | 17 | M7 |
 | timeout.c `learn_egg_type` | 2 | `hatch_egg` | 8 | M7 |
 | timeout.c `see_lamp_flicker` | 2 | `burn_object` | 12 | M7 |
+| detect.c `skip_premap_detect` | 3 | `premap_detect` | 7 | M7 |
+| dungeon.c `In_quest` | 3 | `fixup_special` | 4 | M6b card D1 |
+| dungeon.c `Is_special` | 3 | `fixup_special` | 10 | M6b card D1 |
+| dungeon.c `On_W_tower_level` | 3 | `In_W_tower` | 6 | M6b card D1 |
+| dungeon.c `find_level` | 3 | `fixup_special` | 8 | M6b card D1 |
+| engrave.c `del_engr` | 3 | `map_cleanup` | 19 | M7 |
+| engrave.c `del_engr_at` | 3 | `sel_set_ter` | 7 | M7 |
+| extralev.c `makeroguerooms` | 3 | `splev_initlev` | 83 | M6b card M2 |
+| mkmap.c `mkmap` | 3 | `splev_initlev` | 36 | M6b card M2 |
+| mkmaze.c `baalz_fixup` | 3 | `fixup_special` | 92 | M6b card M1 |
+| mkmaze.c `create_maze` | 3 | `splev_initlev` | 90 | M6b card M1 |
+| mkmaze.c `extend_spine` | 3 | `fix_wall_spines` | 29 | M6b card M1 |
+| mkmaze.c `iswall` | 3 | `fix_wall_spines` | 11 | M6b card M1 |
+| mkmaze.c `iswall_or_stone` | 3 | `fix_wall_spines` (callback) | 8 | M6b card M1 |
+| mkmaze.c `okay` | 3 | `walkfrom` | 9 | M6b card M1 |
+| mkmaze.c `pick_vibrasquare_location` | 3 | `create_trap` | 52 | M6b card M1 |
+| mkmaze.c `setup_waterlevel` | 3 | `fixup_special` | 46 | M6b card M1 |
+| mkmaze.c `stolen_booty` | 3 | `fixup_special` | 91 | M6b card M1 |
+| mkmaze.c `wall_cleanup` | 3 | `wallification` | 28 | M6b card M1 |
+| selvar.c `selection_floodfill` | 3 | `ensure_way_out` | 58 | M6b card E1 |
+| selvar.c `selection_recalc_bounds` | 3 | `selection_getbounds` | 67 | M6b card E1 |
+| selvar.c `set_selection_floodfillchk` | 3 | `ensure_way_out` | 4 | M6b card E1 |
+| sp_lev.c `floodfillchk_match_accessible` | 3 | `ensure_way_out` (callback) | 6 | M6b card L2 |
+| sp_lev.c `generate_way_out_method` | 3 | `ensure_way_out` | 69 | M6b card L1 |
+| sp_lev.c `get_free_room_loc` | 3 | `create_altar` | 20 | M6b card L3 |
+| sp_lev.c `good_stair_loc` | 3 | `l_create_stairway` (callback) | 6 | M6b card L3 |
+| sp_lev.c `lvlfill_maze_grid` | 3 | `splev_initlev` | 13 | M6b card L1 |
+| sp_lev.c `lvlfill_solid` | 3 | `splev_initlev` | 15 | M6b card L1 |
+| sp_lev.c `lvlfill_swamp` | 3 | `splev_initlev` | 35 | M6b card L1 |
+| sp_lev.c `match_maptyps` | 3 | `mapfrag_match` | 8 | M6b card L2 |
+| sp_lev.c `maybe_add_door` | 3 | `link_doors_rooms` | 9 | M6b card L1 |
+| sp_lev.c `maze1xy` | 3 | `fill_empty_maze` | 17 | M6b card L1 |
+| sp_lev.c `rndtrap` | 3 | `fill_empty_maze` | 30 | M6b card L3 |
+| sp_lev.c `search_door` | 3 | `create_corridor` | 49 | M6b card L3 |
+| sp_lev.c `sel_set_wall_property` | 3 | `set_wallprop_in_selection` (callback) | 10 | M6b card L2 |
+| sp_lev.c `set_door_orientation` | 3 | `sel_set_door` | 44 | M6b card L1 |
+| sp_lev.c `sp_amask_to_amask` | 3 | `create_altar` | 15 | M6b card L3 |
+| sp_lev.c `sp_level_coder_init` | 3 | `create_des_coder` | 41 | M6b card L1 |
+| dungeon.c `In_mines` | 4 | `setup_waterlevel` | 4 | M6b card D1 |
+| dungeon.c `induced_align` | 4 | `sp_amask_to_amask` | 16 | M6b card D1 |
+| extralev.c `miniwalk` | 4 | `makeroguerooms` | 52 | M6b card M2 |
+| extralev.c `roguecorr` | 4 | `makeroguerooms` | 91 | M6b card M2 |
+| mkmap.c `finish_map` | 4 | `mkmap` | 33 | M6b card M2 |
+| mkmap.c `init_fill` | 4 | `mkmap` | 16 | M6b card M2 |
+| mkmap.c `init_map` | 4 | `mkmap` | 11 | M6b card M2 |
+| mkmap.c `join_map` | 4 | `mkmap` | 71 | M6b card M2 |
+| mkmap.c `pass_one` | 4 | `mkmap` | 29 | M6b card M2 |
+| mkmap.c `pass_three` | 4 | `mkmap` | 21 | M6b card M2 |
+| mkmap.c `pass_two` | 4 | `mkmap` | 21 | M6b card M2 |
+| mkmaze.c `is_solid` | 4 | `wall_cleanup` | 4 | M6b card M1 |
+| mkmaze.c `maze0xy` | 4 | `create_maze` | 6 | M6b card M1 |
+| mkmaze.c `maze_remove_deadends` | 4 | `create_maze` | 41 | M6b card M1 |
+| mkmaze.c `migr_booty_item` | 4 | `stolen_booty` | 17 | M6b card M1 |
+| mkmaze.c `migrate_orc` | 4 | `stolen_booty` | 29 | M6b card M1 |
+| mkmaze.c `mk_bubble` | 4 | `setup_waterlevel` | 53 | M6c |
+| mkmaze.c `shiny_orc_stuff` | 4 | `stolen_booty` | 30 | M6b card M1 |
+| selvar.c `sel_flood_havepoint` | 4 | `selection_floodfill` | 14 | M6b card E1 |
+| selvar.c `selection_rndcoord` | 4 | `generate_way_out_method` | 35 | M6b card E1 |
+| sp_lev.c `get_room_loc` | 4 | `get_free_room_loc` | 19 | M6b card L3 |
+| sp_lev.c `noncoalignment` | 4 | `sp_amask_to_amask` | 9 | M6b card L3 |
+| sp_lev.c `shared_with_room` | 4 | `maybe_add_door` | 18 | M6b card L1 |
+| extralev.c `roguejoin` | 5 | `roguecorr` | 22 | M6b card M2 |
+| mkmap.c `get_map` | 5 | `pass_one` | 6 | M6b card M2 |
+| mkmap.c `join_map_cleanup` | 5 | `join_map` | 10 | M6b card M2 |
+| mkmaze.c `maze_inbounds` | 5 | `maze_remove_deadends` | 8 | M6b card M1 |
+| mkobj.c `mksobj_migr_to_species` | 5 | `migr_booty_item` | 13 | M6b card X1 |
+| extralev.c `corr` | 6 | `roguejoin` | 8 | M6b card M2 |
 
 ### I1
 
@@ -269,55 +302,207 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
-### I3
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
 ### K0
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ### L1
 
-18 ports, 18 ported, 2 missing calls, 4 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| lock.c `doforce` | *`set_occupation`* |
-| lock.c `pick_lock` | *`set_occupation`* |
+33 ports, 1 ported, 0 missing calls, 63 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| artifact.c `touch_artifact` | 1 | `pick_lock` | 67 | M7 |
-| dungeon.c `update_mapseen_for` | 1 | `pick_lock` | 5 | M6b |
-| potion.c `bottlename` | 1 | `chest_shatter_msg` | 7 | M6a card L1 |
-| potion.c `potionbreathe` | 1 | `chest_shatter_msg` | 187 | M7 |
+| ball.c `placebc` | 1 | `flip_level` | 17 | M7 |
+| ball.c `unplacebc` | 1 | `flip_level` | 8 | M7 |
+| cmd.c `makemap_prepost` | 1 | `lspo_finalize_level` | 82 | interface |
+| detect.c `premap_detect` | 1 | `load_special` | 26 | M6b card L1 |
+| dungeon.c `In_W_tower` | 1 | `lspo_finalize_level` | 16 | M6b card D1 |
+| engrave.c `del_engr` | 1 | `map_cleanup` | 19 | M7 |
+| engrave.c `engr_at` | 1 | `map_cleanup` | 11 | M7 |
+| extralev.c `makeroguerooms` | 1 | `splev_initlev` | 83 | M6b card M2 |
+| mkmap.c `mkmap` | 1 | `splev_initlev` | 36 | M6b card M2 |
+| mkmaze.c `create_maze` | 1 | `splev_initlev` | 90 | M6b card M1 |
+| mkmaze.c `fix_wall_spines` | 1 | `flip_level` | 59 | M6b card M1 |
+| mkmaze.c `fixup_special` | 1 | `load_special` | 135 | M6b card M1 |
+| mkmaze.c `wallification` | 1 | `load_special` | 5 | M6b card M1 |
+| selvar.c `selection_clone` | 1 | `generate_way_out_method` | 9 | M6b card E1 |
+| selvar.c `selection_floodfill` | 1 | `ensure_way_out` | 58 | M6b card E1 |
+| selvar.c `selection_rndcoord` | 1 | `generate_way_out_method` | 35 | M6b card E1 |
+| selvar.c `set_selection_floodfillchk` | 1 | `ensure_way_out` | 4 | M6b card E1 |
+| sp_lev.c `floodfillchk_match_accessible` | 1 | `ensure_way_out` (callback) | 6 | M6b card L2 |
+| sp_lev.c `is_ok_location` | 1 | `maze1xy` | 29 | M6b card G1 |
+| sp_lev.c `reset_xystart_size` | 1 | `sp_level_coder_init` | 7 | M6b card G1 |
+| sp_lev.c `rndtrap` | 1 | `fill_empty_maze` | 30 | M6b card L3 |
+| sp_lev.c `update_croom` | 1 | `sp_level_coder_init` | 10 | M6b card L3 |
+| detect.c `skip_premap_detect` | 2 | `premap_detect` | 7 | M7 |
+| dungeon.c `In_quest` | 2 | `fixup_special` | 4 | M6b card D1 |
+| dungeon.c `Is_special` | 2 | `fixup_special` | 10 | M6b card D1 |
+| dungeon.c `On_W_tower_level` | 2 | `In_W_tower` | 6 | M6b card D1 |
+| dungeon.c `find_level` | 2 | `fixup_special` | 8 | M6b card D1 |
+| extralev.c `miniwalk` | 2 | `makeroguerooms` | 52 | M6b card M2 |
+| extralev.c `roguecorr` | 2 | `makeroguerooms` | 91 | M6b card M2 |
+| mkmap.c `finish_map` | 2 | `mkmap` | 33 | M6b card M2 |
+| mkmap.c `init_fill` | 2 | `mkmap` | 16 | M6b card M2 |
+| mkmap.c `init_map` | 2 | `mkmap` | 11 | M6b card M2 |
+| mkmap.c `join_map` | 2 | `mkmap` | 71 | M6b card M2 |
+| mkmap.c `pass_one` | 2 | `mkmap` | 29 | M6b card M2 |
+| mkmap.c `pass_three` | 2 | `mkmap` | 21 | M6b card M2 |
+| mkmap.c `pass_two` | 2 | `mkmap` | 21 | M6b card M2 |
+| mkmaze.c `baalz_fixup` | 2 | `fixup_special` | 92 | M6b card M1 |
+| mkmaze.c `extend_spine` | 2 | `fix_wall_spines` | 29 | M6b card M1 |
+| mkmaze.c `iswall` | 2 | `fix_wall_spines` | 11 | M6b card M1 |
+| mkmaze.c `iswall_or_stone` | 2 | `fix_wall_spines` (callback) | 8 | M6b card M1 |
+| mkmaze.c `maze0xy` | 2 | `create_maze` | 6 | M6b card M1 |
+| mkmaze.c `maze_remove_deadends` | 2 | `create_maze` | 41 | M6b card M1 |
+| mkmaze.c `setup_waterlevel` | 2 | `fixup_special` | 46 | M6b card M1 |
+| mkmaze.c `stolen_booty` | 2 | `fixup_special` | 91 | M6b card M1 |
+| mkmaze.c `walkfrom` | 2 | `create_maze` | 32 | M6b card M1 |
+| mkmaze.c `wall_cleanup` | 2 | `wallification` | 28 | M6b card M1 |
+| selvar.c `sel_flood_havepoint` | 2 | `selection_floodfill` | 14 | M6b card E1 |
+| selvar.c `selection_getbounds` | 2 | `selection_rndcoord` | 19 | M6b card E1 |
+| dungeon.c `In_mines` | 3 | `setup_waterlevel` | 4 | M6b card D1 |
+| extralev.c `roguejoin` | 3 | `roguecorr` | 22 | M6b card M2 |
+| mkmap.c `flood_fill_rm` | 3 | `join_map` | 90 | M6b card M2 |
+| mkmap.c `get_map` | 3 | `pass_one` | 6 | M6b card M2 |
+| mkmap.c `join_map_cleanup` | 3 | `join_map` | 10 | M6b card M2 |
+| mkmaze.c `is_solid` | 3 | `wall_cleanup` | 4 | M6b card M1 |
+| mkmaze.c `maze_inbounds` | 3 | `maze_remove_deadends` | 8 | M6b card M1 |
+| mkmaze.c `migr_booty_item` | 3 | `stolen_booty` | 17 | M6b card M1 |
+| mkmaze.c `migrate_orc` | 3 | `stolen_booty` | 29 | M6b card M1 |
+| mkmaze.c `mk_bubble` | 3 | `setup_waterlevel` | 53 | M6c |
+| mkmaze.c `okay` | 3 | `walkfrom` | 9 | M6b card M1 |
+| mkmaze.c `shiny_orc_stuff` | 3 | `stolen_booty` | 30 | M6b card M1 |
+| selvar.c `selection_recalc_bounds` | 3 | `selection_getbounds` | 67 | M6b card E1 |
+| extralev.c `corr` | 4 | `roguejoin` | 8 | M6b card M2 |
+| mkobj.c `mksobj_migr_to_species` | 4 | `migr_booty_item` | 13 | M6b card X1 |
+
+### L2
+
+33 ports, 0 ported, 0 missing calls, 36 unported functions reached.
+
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| dbridge.c `create_drawbridge` | 1 | `lspo_drawbridge` | 49 | M6b card M2 |
+| engrave.c `del_engr_at` | 1 | `sel_set_ter` | 7 | M7 |
+| mkmap.c `flood_fill_rm` | 1 | `lspo_region` | 90 | M6b card M2 |
+| mkmaze.c `walkfrom` | 1 | `lspo_mazewalk` | 32 | M6b card M1 |
+| region.c `create_gas_cloud_selection` | 1 | `lspo_gas_cloud` | 24 | M6a |
+| selvar.c `selection_clear` | 1 | `lspo_replace_terrain` | 15 | M6b card E1 |
+| selvar.c `selection_clone` | 1 | `lspo_region` | 9 | M6b card E1 |
+| selvar.c `selection_do_grow` | 1 | `lspo_region` | 47 | M6b card E1 |
+| selvar.c `selection_getbounds` | 1 | `lspo_replace_terrain` | 19 | M6b card E1 |
+| selvar.c `selection_iterate` | 1 | `lspo_region` | 18 | M6b card E1 |
+| selvar.c `set_selection_floodfillchk` | 1 | `set_floodfillchk_match_under` | 4 | M6b card E1 |
+| sp_lev.c `create_des_coder` | 1 | `lspo_drawbridge` | 5 | M6b card L1 |
+| sp_lev.c `fill_empty_maze` | 1 | `lspo_mazewalk` | 54 | M6b card L1 |
+| sp_lev.c `get_coord` | 1 | `lspo_terrain` | 48 | M6b card G1 |
+| sp_lev.c `get_location` | 1 | `levregion_add` | 68 | M6b card G1 |
+| sp_lev.c `get_location_coord` | 1 | `lspo_drawbridge` | 17 | M6b card G1 |
+| sp_lev.c `get_table_coords_or_region` | 1 | `lspo_region` | 17 | M6b card G1 |
+| sp_lev.c `get_table_region` | 1 | `l_get_lregion` | 35 | M6b card G1 |
+| sp_lev.c `get_table_roomtype_opt` | 1 | `lspo_region` | 17 | M6b card L3 |
+| sp_lev.c `get_table_xy_or_coord` | 1 | `lspo_drawbridge` | 17 | M6b card G1 |
+| sp_lev.c `l_push_mkroom_table` | 1 | `lspo_region` | 12 | M6b card L3 |
+| sp_lev.c `l_push_wid_hei_table` | 1 | `lspo_map` | 6 | M6b card L3 |
+| sp_lev.c `light_region` | 1 | `lspo_region` | 24 | M6b card L1 |
+| sp_lev.c `maybe_add_door` | 1 | `add_doors_to_room` | 9 | M6b card L1 |
+| sp_lev.c `reset_xystart_size` | 1 | `lspo_map` | 7 | M6b card G1 |
+| sp_lev.c `spo_endroom` | 1 | `lspo_region` | 16 | M6b card L3 |
+| sp_lev.c `update_croom` | 1 | `lspo_region` | 10 | M6b card L3 |
+| mkmaze.c `okay` | 2 | `walkfrom` | 9 | M6b card M1 |
+| selvar.c `selection_recalc_bounds` | 2 | `selection_getbounds` | 67 | M6b card E1 |
+| sp_lev.c `get_table_intarray_entry` | 2 | `get_table_region` | 20 | M6b card G1 |
+| sp_lev.c `get_unpacked_coord` | 2 | `get_location_coord` | 18 | M6b card G1 |
+| sp_lev.c `is_ok_location` | 2 | `get_location` | 29 | M6b card G1 |
+| sp_lev.c `maze1xy` | 2 | `fill_empty_maze` | 17 | M6b card L1 |
+| sp_lev.c `rndtrap` | 2 | `fill_empty_maze` | 30 | M6b card L3 |
+| sp_lev.c `shared_with_room` | 2 | `maybe_add_door` | 18 | M6b card L1 |
+| sp_lev.c `sp_level_coder_init` | 2 | `create_des_coder` | 41 | M6b card L1 |
+
+### L3
+
+53 ports, 1 ported, 0 missing calls, 20 unported functions reached.
+
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| dungeon.c `induced_align` | 1 | `sp_amask_to_amask` | 16 | M6b card D1 |
+| engrave.c `engr_at` | 1 | `lspo_engraving` | 11 | M7 |
+| mkmaze.c `pick_vibrasquare_location` | 1 | `create_trap` | 52 | M6b card M1 |
+| sp_lev.c `add_doors_to_room` | 1 | `lspo_room` | 12 | M6b card L2 |
+| sp_lev.c `create_des_coder` | 1 | `l_create_stairway` | 5 | M6b card L1 |
+| sp_lev.c `get_coord` | 1 | `lspo_engraving` | 48 | M6b card G1 |
+| sp_lev.c `get_location_coord` | 1 | `create_altar` | 17 | M6b card G1 |
+| sp_lev.c `get_table_xy_or_coord` | 1 | `l_create_stairway` | 17 | M6b card G1 |
+| sp_lev.c `reset_xystart_size` | 1 | `spo_endroom` | 7 | M6b card G1 |
+| sp_lev.c `sel_set_feature` | 1 | `lspo_feature` | 12 | M6b card L2 |
+| sp_lev.c `set_door_orientation` | 1 | `sel_set_door` | 44 | M6b card L1 |
+| sp_lev.c `set_ok_location_func` | 1 | `l_create_stairway` | 4 | M6b card G1 |
+| dungeon.c `Is_special` | 2 | `induced_align` | 10 | M6b card D1 |
+| sp_lev.c `get_location` | 2 | `get_location_coord` | 68 | M6b card G1 |
+| sp_lev.c `get_table_intarray_entry` | 2 | `get_coord` | 20 | M6b card G1 |
+| sp_lev.c `get_unpacked_coord` | 2 | `get_location_coord` | 18 | M6b card G1 |
+| sp_lev.c `maybe_add_door` | 2 | `add_doors_to_room` | 9 | M6b card L1 |
+| sp_lev.c `sp_level_coder_init` | 2 | `create_des_coder` | 41 | M6b card L1 |
+| sp_lev.c `is_ok_location` | 3 | `get_location` | 29 | M6b card G1 |
+| sp_lev.c `shared_with_room` | 3 | `maybe_add_door` | 18 | M6b card L1 |
 
 ### M1
 
-13 ports, 13 ported, 12 missing calls, 11 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| display.c `feel_location` | *`isok`*, *`is_pool_or_lava`*, *`In_hell`*, *`on_level`*, *`sobj_at`*, *`visible_region_at`*, *`t_at`* |
-| mklev.c `mineralize` | *`on_level`* |
-| mklev.c `mktrap` | *`is_pool_or_lava`*, *`on_level`* |
-| mklev.c `water_has_kelp` | *`on_level`* |
-| mkmaze.c `bound_digging` | *`on_level`* |
+25 ports, 0 ported, 0 missing calls, 43 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| dungeon.c `In_V_tower` | 1 | `mineralize` | 4 | M6b |
-| dungeon.c `In_mines` | 1 | `feel_location` | 4 | M6b |
-| dungeon.c `In_quest` | 1 | `mineralize` | 4 | M6b |
-| dungeon.c `Is_special` | 1 | `mineralize` | 10 | M6b |
-| dungeon.c `assign_level` | 1 | `mktrap` | 5 | M6b |
-| dungeon.c `single_level_branch` | 1 | `traptype_rnd` | 8 | M6b |
-| dungeon.c `update_lastseentyp` | 1 | `feel_location` | 12 | M8 |
-| engrave.c `engr_at` | 1 | `feel_location` | 11 | M7 |
-| engrave.c `engr_can_be_felt` | 1 | `feel_location` | 19 | M7 |
-| mklev.c `traptype_roguelvl` | 1 | `mktrap` | 29 | M6b |
-| mkmaze.c `mazexy` | 1 | `mktrap` | 35 | M6a card M1 |
+| dungeon.c `In_quest` | 1 | `fixup_special` | 4 | M6b card D1 |
+| dungeon.c `Is_special` | 1 | `fixup_special` | 10 | M6b card D1 |
+| dungeon.c `find_level` | 1 | `fixup_special` | 8 | M6b card D1 |
+| mkmaze.c `baalz_fixup` | 1 | `fixup_special` | 92 | M6b card M1 |
+| mkmaze.c `setup_waterlevel` | 1 | `fixup_special` | 46 | M6b card M1 |
+| mkobj.c `mksobj_migr_to_species` | 1 | `migr_booty_item` | 13 | M6b card X1 |
+| sp_lev.c `load_special` | 1 | `makemaz` | 49 | M6b card L1 |
+| detect.c `premap_detect` | 2 | `load_special` | 26 | M6b card L1 |
+| dungeon.c `In_mines` | 2 | `setup_waterlevel` | 4 | M6b card D1 |
+| mkmaze.c `mk_bubble` | 2 | `setup_waterlevel` | 53 | M6c |
+| sp_lev.c `create_des_coder` | 2 | `load_special` | 5 | M6b card L1 |
+| sp_lev.c `ensure_way_out` | 2 | `load_special` | 39 | M6b card L1 |
+| sp_lev.c `flip_level_rnd` | 2 | `load_special` | 16 | M6b card L1 |
+| sp_lev.c `link_doors_rooms` | 2 | `load_special` | 21 | M6b card L1 |
+| sp_lev.c `map_cleanup` | 2 | `load_special` | 29 | M6b card L1 |
+| sp_lev.c `remove_boundary_syms` | 2 | `load_special` | 23 | M6b card L1 |
+| sp_lev.c `solidify_map` | 2 | `load_special` | 9 | M6b card L1 |
+| detect.c `skip_premap_detect` | 3 | `premap_detect` | 7 | M7 |
+| engrave.c `del_engr` | 3 | `map_cleanup` | 19 | M7 |
+| engrave.c `engr_at` | 3 | `map_cleanup` | 11 | M7 |
+| selvar.c `selection_floodfill` | 3 | `ensure_way_out` | 58 | M6b card E1 |
+| selvar.c `set_selection_floodfillchk` | 3 | `ensure_way_out` | 4 | M6b card E1 |
+| sp_lev.c `flip_level` | 3 | `flip_level_rnd` | 390 | M6b card L1 |
+| sp_lev.c `floodfillchk_match_accessible` | 3 | `ensure_way_out` (callback) | 6 | M6b card L2 |
+| sp_lev.c `generate_way_out_method` | 3 | `ensure_way_out` | 69 | M6b card L1 |
+| sp_lev.c `maybe_add_door` | 3 | `link_doors_rooms` | 9 | M6b card L1 |
+| sp_lev.c `set_door_orientation` | 3 | `link_doors_rooms` | 44 | M6b card L1 |
+| sp_lev.c `sp_level_coder_init` | 3 | `create_des_coder` | 41 | M6b card L1 |
+| ball.c `placebc` | 4 | `flip_level` | 17 | M7 |
+| ball.c `unplacebc` | 4 | `flip_level` | 8 | M7 |
+| selvar.c `sel_flood_havepoint` | 4 | `selection_floodfill` | 14 | M6b card E1 |
+| selvar.c `selection_clone` | 4 | `generate_way_out_method` | 9 | M6b card E1 |
+| selvar.c `selection_rndcoord` | 4 | `generate_way_out_method` | 35 | M6b card E1 |
+| sp_lev.c `flip_dbridge_horizontal` | 4 | `flip_level` | 12 | M6b card L1 |
+| sp_lev.c `flip_dbridge_vertical` | 4 | `flip_level` | 12 | M6b card L1 |
+| sp_lev.c `flip_encoded_dir_bits` | 4 | `flip_level` | 16 | M6b card L1 |
+| sp_lev.c `flip_vault_guard` | 4 | `flip_level` | 33 | M6b card L1 |
+| sp_lev.c `flip_visuals` | 4 | `flip_level` | 38 | M6b card L1 |
+| sp_lev.c `reset_xystart_size` | 4 | `sp_level_coder_init` | 7 | M6b card G1 |
+| sp_lev.c `shared_with_room` | 4 | `maybe_add_door` | 18 | M6b card L1 |
+| sp_lev.c `update_croom` | 4 | `sp_level_coder_init` | 10 | M6b card L3 |
+| selvar.c `selection_getbounds` | 5 | `selection_rndcoord` | 19 | M6b card E1 |
+| selvar.c `selection_recalc_bounds` | 6 | `selection_getbounds` | 67 | M6b card E1 |
+
+### M2
+
+21 ports, 0 ported, 0 missing calls, 1 unported functions reached.
+
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| sp_lev.c `wallify_map` | 1 | `finish_map` | 27 | M6b card L1 |
 
 ### N1
 
@@ -327,186 +512,41 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
-### O2
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
 ### Q1
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ### R1
 
-30 ports, 30 ported, 8 missing calls, 2 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| region.c `add_region` | *`isok`* |
-| region.c `clear_regions` | *`free_region`* |
-| region.c `expire_gas_cloud` | *`does_block`*, *`unblock_point`* |
-| region.c `make_gas_cloud` | *`In_hell`*, *`on_level`* |
-| region.c `remove_region` | *`isok`* |
-| region.c `update_monster_region` | *`mon_in_region`* |
+7 ports, 0 ported, 0 missing calls, 1 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| dungeon.c `In_mines` | 1 | `make_gas_cloud` | 4 | M6b |
-| light.c `find_mid` | 1 | `run_regions` | 20 | M7 |
+| engrave.c `del_engr_at` | 1 | `mkswamp` | 7 | M7 |
 
-### S1
+### V1
 
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### T1
-
-17 ports, 17 ported, 5 missing calls, 8 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| trap.c `domagictrap` | *`on_level`* |
-| trap.c `dotrap` | *`isok`*, *`t_at`* |
-| trap.c `mintrap` | *`isok`* |
-| trap.c `trapeffect_fire_trap` | *`t_at`* |
+31 ports, 0 ported, 0 missing calls, 11 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| apply.c `splash_lit` | 1 | `trapeffect_rust_trap` | 55 | M7 |
-| dungeon.c `In_quest` | 1 | `domagictrap` | 4 | M6b |
-| dungeon.c `at_dgn_entrance` | 1 | `domagictrap` | 7 | M6b |
-| invent.c `update_inventory` | 1 | `trapeffect_anti_magic` | 29 | interface |
-| mon.c `shieldeff_mon` | 1 | `trapeffect_poly_trap` | 7 | M8 |
-| potion.c `self_invis_message` | 1 | `domagictrap` | 8 | M7 |
-| steed.c `dismount_steed` | 1 | `steedintrap` | 247 | M7 |
-| zap.c `poly_obj` | 1 | `trapeffect_poly_trap` | 288 | M7 |
-
-### T2
-
-18 ports, 18 ported, 10 missing calls, 12 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| hack.c `avoid_trap_andor_region` | *`t_at`* |
-| hack.c `domove_fight_web` | *`t_at`* |
-| trap.c `blow_up_landmine` | *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`* |
-| trap.c `climb_pit` | *`m_easy_escape_pit`* |
-| trap.c `fall_through` | *`depth`*, *`on_level`* |
-| trap.c `trapeffect_landmine` | *`sobj_at`* |
-| trap.c `trapeffect_pit` | *`on_level`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| apply.c `maybe_dunk_boulders` | 1 | `blow_up_landmine` | 9 | M7 |
-| apply.c `next_to_u` | 1 | `fall_through` | 10 | M7 |
-| artifact.c `attacks` | 1 | `domove_fight_web` | 8 | M7 |
-| ball.c `ballfall` | 1 | `trapeffect_pit` | 25 | M7 |
-| ball.c `placebc` | 1 | `trapeffect_pit` | 17 | M7 |
-| ball.c `unplacebc` | 1 | `trapeffect_pit` | 8 | M7 |
-| dungeon.c `In_quest` | 1 | `trapeffect_pit` | 4 | M6b |
-| dungeon.c `assign_level` | 1 | `fall_through` | 5 | M6b |
-| dungeon.c `find_hell` | 1 | `fall_through` | 5 | M6b |
-| engrave.c `del_engr_at` | 1 | `blow_up_landmine` | 7 | M6a card H0 |
-| engrave.c `del_engr` | 2 | `del_engr_at` | 19 | M7 |
-| engrave.c `engr_at` | 2 | `del_engr_at` | 11 | M7 |
-
-### T3
-
-13 ports, 13 ported, 2 missing calls, 5 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| trap.c `activate_statue_trap` | *`nxtobj`*, *`sobj_at`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| engrave.c `del_engr_at` | 1 | `launch_obj` | 7 | M6a card H0 |
-| questpgr.c `quest_info` | 1 | `animate_statue` | 16 | M8 |
-| rnd.c `rn2_on_display_rng` | 1 | `launch_obj` | 4 | M7 |
-| engrave.c `del_engr` | 2 | `del_engr_at` | 19 | M7 |
-| engrave.c `engr_at` | 2 | `del_engr_at` | 11 | M7 |
-
-### T4
-
-24 ports, 24 ported, 3 missing calls, 9 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| trap.c `could_untrap` | *`sticks`* |
-| trap.c `untrap` | *`isok`*, *`t_at`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| apply.c `check_leash` | 1 | `move_into_trap` | 62 | M7 |
-| artifact.c `attacks` | 1 | `disarm_holdingtrap` | 8 | M7 |
-| ball.c `drag_ball` | 1 | `move_into_trap` | 311 | M7 |
-| ball.c `move_bc` | 1 | `move_into_trap` | 120 | M7 |
-| invent.c `update_inventory` | 1 | `consume_obj_charge` | 29 | interface |
-| polyself.c `polymon` | 1 | `help_monster_out` | 337 | M7 |
-| read.c `unpunish` | 1 | `chest_trap` | 12 | M7 |
-| steed.c `dismount_steed` | 1 | `try_disarm` | 247 | M7 |
-| steed.c `rider_cant_reach` | 1 | `try_disarm` | 4 | M7 |
-
-### W1
-
-25 ports, 24 ported, 13 missing calls, 18 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| do.c `boulder_hits_pool` | *`is_pool_or_lava`*, *`on_level`*, *`t_at`* |
-| do.c `flooreffects` | *`t_at`* |
-| hack.c `pooleffects` | *`is_pool_or_lava`*, *`has_ceiling`*, *`on_level`* |
-| hack.c `slippery_ice_fumbling` | *`Resists_Elem`* |
-| hack.c `u_simple_floortyp` | *`is_waterwall`* |
-| trap.c `drown` | *`on_level`* |
-| trap.c `lava_effects` | *`on_level`* |
-| trap.c `water_damage` | *`isok`* |
-| zap.c `melt_ice` | *`t_at`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| apply.c `catch_lit` | 1 | `fire_damage` | 48 | M7 |
-| apply.c `number_leashed` | 1 | `drown` | 10 | M7 |
-| apply.c `splash_lit` | 1 | `water_damage` | 55 | M7 |
-| apply.c `unleash_all` | 1 | `drown` | 11 | M7 |
-| artifact.c `undiscovered_artifact` | 1 | `flooreffects` | 13 | M7 |
-| ball.c `placebc` | 1 | `drown` | 17 | M7 |
-| ball.c `unplacebc` | 1 | `drown` | 8 | M7 |
-| hack.c `long_to_any` | 1 | `start_melt_ice_timeout` | 6 | interface |
-| hack.c `obj_to_any` | 1 | `obj_timer_checks` | 6 | interface |
-| invent.c `update_inventory` | 1 | `pot_acid_damage` | 29 | interface |
-| steed.c `dismount_steed` | 1 | `pooleffects` | 247 | M7 |
-| timeout.c `start_timer` | 1 | `obj_timer_checks` | 46 | M6a card H0 |
-| timeout.c `stop_timer` | 1 | `obj_timer_checks` | 20 | M6a card H0 |
-| zap.c `blank_novel` | 1 | `water_damage` | 10 | M7 |
-| timeout.c `cleanup_burn` | 2 | `stop_timer` (table) | 17 | M6a card H0 |
-| timeout.c `insert_timer` | 2 | `start_timer` | 14 | M6a card H0 |
-| timeout.c `remove_timer` | 2 | `stop_timer` | 20 | M6a card H0 |
-| light.c `del_light_source` | 3 | `cleanup_burn` | 40 | M7 |
+| dungeon.c `In_V_tower` | 1 | `lev_by_name` | 4 | M6b card D1 |
+| dungeon.c `In_quest` | 1 | `recalc_mapseen` | 4 | M6b card D1 |
+| dungeon.c `at_dgn_entrance` | 1 | `print_dungeon` | 7 | M6b card D1 |
+| dungeon.c `find_branch` | 1 | `lev_by_name` | 27 | M6b card D1 |
+| dungeon.c `find_level` | 1 | `lev_by_name` | 8 | M6b card D1 |
+| dungeon.c `ledger_to_dlev` | 1 | `lev_by_name` | 5 | M6b card D1 |
+| dungeon.c `ledger_to_dnum` | 1 | `lev_by_name` | 15 | M6b card D1 |
+| dungeon.c `show_overview` | 1 | `dooverview` | 36 | M6b |
+| mkroom.c `cmap_to_type` | 1 | `update_lastseentyp` | 119 | M6b |
+| dungeon.c `dungeon_branch` | 2 | `at_dgn_entrance` | 17 | M6b card D1 |
+| dungeon.c `dname_to_dnum` | 3 | `dungeon_branch` | 12 | M6b card D1 |
 
 ### X1
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ### X2
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### Y1
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### Y2
-
-1 ports, 1 ported, 0 missing calls, 0 unported functions reached.
-
-### Y3
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### Y4
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### Y5
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
@@ -552,7 +592,7 @@ Silent calls are in italics.
 | cmd.c `movecmd` | `dodown` (table), `doup` (table) |
 | cmd.c `rhack` | *`set_occupation`* |
 | cmd.c `set_occupation` | *`timed_occupation` (callback)* |
-| dbridge.c `destroy_drawbridge` | *`does_block`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`unblock_point`*, `minliquid`, `mksobj_at`, `spoteffects`, `vision_recalc`, `wake_nearto` |
+| dbridge.c `destroy_drawbridge` | *`does_block`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`unblock_point`*, `deltrap`, `minliquid`, `mksobj_at`, `scatter`, `spoteffects`, `vision_recalc`, `wake_nearto` |
 | dbridge.c `is_drawbridge_wall` | *`isok`* |
 | dbridge.c `is_ice` | *`isok`* |
 | dbridge.c `is_lava` | *`isok`* |
@@ -570,8 +610,8 @@ Silent calls are in italics.
 | dig.c `dig_typ` | *`isok`* |
 | dig.c `dig_up_grave` | *`isok`* |
 | dig.c `digactualhole` | *`ledger_no`*, *`on_level`* |
-| dig.c `dighole` | *`find_drawbridge`*, *`is_pool_or_lava`*, *`isok`* |
-| dig.c `furniture_handled` | *`find_drawbridge`* |
+| dig.c `dighole` | *`find_drawbridge`*, *`is_pool_or_lava`*, *`isok`*, `destroy_drawbridge` |
+| dig.c `furniture_handled` | *`find_drawbridge`*, `destroy_drawbridge` |
 | dig.c `liquid_flow` | *`is_pool_or_lava`* |
 | dig.c `mdig_tunnel` | *`closed_door`* |
 | dig.c `pick_can_reach` | *`t_at`* |
@@ -595,8 +635,8 @@ Silent calls are in italics.
 | display.c `unmap_object` | *`In_hell`*, *`on_level`*, *`t_at`* |
 | do.c `boulder_hits_pool` | *`is_pool_or_lava`*, *`on_level`*, *`t_at`* |
 | do.c `deferred_goto` | *`on_level`*, *`t_at`* |
-| do.c `dodown` | *`is_pool_or_lava`*, *`on_level`*, *`stairway_at`*, *`t_at`*, `losehp` |
-| do.c `doup` | *`stairway_at`* |
+| do.c `dodown` | *`is_pool_or_lava`*, *`on_level`*, *`stairway_at`*, *`t_at`*, `losehp`, `next_level` |
+| do.c `doup` | *`stairway_at`*, `prev_level` |
 | do.c `drop` | *`dmgtype_fromattack`* |
 | do.c `engulfer_digests_food` | *`dmgtype_fromattack`* |
 | do.c `flooreffects` | *`t_at`* |
@@ -655,6 +695,7 @@ Silent calls are in italics.
 | dungeon.c `Can_fall_thru` | *`on_level`* |
 | dungeon.c `Can_rise_up` | *`ledger_no`*, *`on_level`* |
 | dungeon.c `Invocation_lev` | *`In_hell`* |
+| dungeon.c `Is_branchlev` | *`on_level`* |
 | dungeon.c `builds_up` | *`on_level`* |
 | dungeon.c `ceiling` | *`on_level`* |
 | dungeon.c `has_ceiling` | *`on_level`* |
@@ -729,7 +770,7 @@ Silent calls are in italics.
 | invent.c `freeinv_core` | *`is_quest_artifact`* |
 | invent.c `getobj` | *`compactify`* |
 | invent.c `hold_another_object` | `obj_extract_self` |
-| invent.c `look_here` | *`can_reach_floor`*, *`on_level`*, *`t_at`*, `trapname` |
+| invent.c `look_here` | *`can_reach_floor`*, *`db_under_typ`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
 | invent.c `merged` | `obj_extract_self` |
 | light.c `do_light_sources` | *`get_obj_location`* |
@@ -763,9 +804,14 @@ Silent calls are in italics.
 | mhitu.c `hitmu` | *`is_quest_artifact`*, *`minuhpmax`* |
 | mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`is_art`*, *`on_level`*, *`sticks`* |
 | minion.c `newemin` | *`newmextra`* |
+| mklev.c `clear_level_structures` | *`In_hell`* |
+| mklev.c `dosdoor` | *`on_level`* |
+| mklev.c `fill_ordinary_room` | *`on_level`* |
+| mklev.c `makelevel` | *`In_hell`*, *`on_level`* |
 | mklev.c `mineralize` | *`on_level`* |
-| mklev.c `mk_knox_portal` | *`depth`*, *`on_level`* |
+| mklev.c `mk_knox_portal` | *`depth`*, *`on_level`*, `place_branch` |
 | mklev.c `mktrap` | *`is_pool_or_lava`*, *`on_level`* |
+| mklev.c `place_branch` | *`on_level`* |
 | mklev.c `water_has_kelp` | *`on_level`* |
 | mkmaze.c `bound_digging` | *`on_level`* |
 | mkmaze.c `place_lregion` | *`Is_branchlev`*, `place_branch` |
@@ -840,6 +886,7 @@ Silent calls are in italics.
 | mondata.c `resists_magm` | *`defends_when_carried`*, *`defends`* |
 | mondata.c `same_race` | *`big_to_little`*, *`little_to_big`* |
 | mondata.c `sticks` | *`dmgtype`* |
+| monmove.c `accessible` | *`db_under_typ`* |
 | monmove.c `distfleeck` | *`artifact_light`* |
 | monmove.c `dochug` | *`monnear`*, *`sobj_at`* |
 | monmove.c `holds_up_web` | *`stairway_at`* |
@@ -961,6 +1008,7 @@ Silent calls are in italics.
 | shk.c `shk_chat` | *`money_cnt`* |
 | shk.c `update_bill` | `obj_extract_self` |
 | shknam.c `neweshk` | *`newmextra`* |
+| shknam.c `stock_room` | *`on_level`*, *`shop_keeper`*, `mongone` |
 | sit.c `dosit` | *`money_cnt`*, *`on_level`*, *`sticks`* |
 | sit.c `lay_an_egg` | *`on_level`* |
 | sit.c `take_gold` | `delobj`, `remove_worn_item` |
@@ -969,15 +1017,15 @@ Silent calls are in italics.
 | sounds.c `growl` | *`nomul`* |
 | sounds.c `whimper` | *`nomul`* |
 | sounds.c `yelp` | *`nomul`* |
-| sp_lev.c `create_monster` | *`block_point`*, *`christen_monst`*, *`does_block`*, *`inside_room`*, *`name_to_mon`*, *`place_monster`*, *`set_mon_data`*, *`validvamp`*, `discard_minvent`, `mdrop_special_objs`, `mgender_from_permonst`, `mkclass`, `newcham`, `select_newcham_form`, `set_mimic_sym` |
-| sp_lev.c `create_object` | *`Resists_Elem`*, *`can_saddle`*, *`on_level`*, *`poly_when_stoned`*, `add_to_container`, `begin_burn`, `bless`, `blessorcurse`, `curse`, `delete_contents`, `makemon`, `mkgold`, `mkobj_at`, `mksobj_at`, `mongone`, `mpickobj`, `obfree`, `obj_extract_self`, `oname`, `propagate`, `put_saddle_on_mon`, `remove_object`, `rndmonnum`, `set_corpsenm`, `stackobj`, `unbless` |
+| sp_lev.c `create_monster` | *`block_point`*, *`christen_monst`*, *`does_block`*, *`inside_room`*, *`name_to_mon`*, *`place_monster`*, *`set_mon_data`*, *`validvamp`*, `discard_minvent`, `mdrop_special_objs`, `mgender_from_permonst`, `mk_roamer`, `mkclass`, `newcham`, `select_newcham_form`, `set_mimic_sym` |
+| sp_lev.c `create_object` | *`Resists_Elem`*, *`can_saddle`*, *`on_level`*, *`poly_when_stoned`*, `add_to_container`, `begin_burn`, `bless`, `blessorcurse`, `bury_an_obj`, `curse`, `delete_contents`, `makemon`, `mkgold`, `mkobj_at`, `mksobj_at`, `mongone`, `mpickobj`, `obfree`, `obj_extract_self`, `oname`, `propagate`, `put_saddle_on_mon`, `remove_object`, `rndmonnum`, `set_corpsenm`, `stackobj`, `unbless` |
 | spell.c `cursed_book` | `make_confused`, `rndcurse` |
 | spell.c `deadbook` | *`On_stairs`*, *`iter_mons`*, *`set_malign`*, `makemon` |
 | spell.c `learn` | *`nomul`*, `cursed_book`, `deadbook`, `useup` |
 | spell.c `spelleffects_check` | *`acurr`*, `morehungry` |
 | spell.c `study_book` | *`objdescr_is`*, *`set_occupation`*, `fall_asleep`, `noveltitle` |
 | stairs.c `On_ladder` | *`stairway_at`* |
-| stairs.c `stairs_description` | *`depth`*, *`on_level`* |
+| stairs.c `stairs_description` | *`depth`*, *`dunlev`*, *`on_level`* |
 | steal.c `maybe_absorb_item` | *`shop_keeper`* |
 | steal.c `mpickobj` | *`Mgender`*, *`attacktype`* |
 | steal.c `relobj` | `obj_extract_self` |
@@ -996,6 +1044,7 @@ Silent calls are in italics.
 | teleport.c `rloc` | `tele` |
 | teleport.c `rloc_to_core` | *`place_monster`*, `discover_object` |
 | teleport.c `safe_teleds` | *`t_at`* |
+| teleport.c `scrolltele` | `make_blinded` |
 | teleport.c `tele_jump_ok` | *`isok`* |
 | teleport.c `tele_to_rnd_pet` | *`isok`* |
 | teleport.c `tele_trap` | *`isok`* |
@@ -1010,7 +1059,7 @@ Silent calls are in italics.
 | topten.c `tt_doppel` | *`christen_monst`* |
 | trap.c `activate_statue_trap` | *`nxtobj`*, *`sobj_at`* |
 | trap.c `adj_nonconjoined_pit` | *`t_at`* |
-| trap.c `blow_up_landmine` | *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`* |
+| trap.c `blow_up_landmine` | *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`*, `deltrap`, `destroy_drawbridge` |
 | trap.c `clear_conjoined_pits` | *`t_at`* |
 | trap.c `climb_pit` | *`m_easy_escape_pit`* |
 | trap.c `conjoined_pits` | *`isok`* |
@@ -1024,7 +1073,7 @@ Silent calls are in italics.
 | trap.c `float_up` | *`on_level`*, `trapname` |
 | trap.c `lava_effects` | *`on_level`* |
 | trap.c `m_harmless_trap` | *`check_in_air`* |
-| trap.c `maketrap` | *`is_pool_or_lava`*, *`isok`*, *`spot_stop_timers`* |
+| trap.c `maketrap` | *`is_pool_or_lava`*, *`isok`*, *`spot_stop_timers`*, `obj_ice_effects` |
 | trap.c `mintrap` | *`isok`* |
 | trap.c `rescued_from_terrain` | *`on_level`* |
 | trap.c `trapeffect_fire_trap` | *`t_at`* |
@@ -1075,6 +1124,7 @@ Silent calls are in italics.
 | wield.c `doquiver_core` | *`inv_cnt`*, *`reset_remarm`*, *`splittable`*, `Shk_Your` |
 | wield.c `dowield` | *`inv_cnt`*, *`reset_remarm`*, *`splittable`* |
 | wield.c `setuwep` | *`is_art`* |
+| wizard.c `amulet` | `Tobjnam` |
 | wizard.c `intervene` | *`on_level`* |
 | wizard.c `pick_nasty` | *`big_to_little`*, *`on_level`* |
 | worn.c `extract_from_minvent` | `obj_extract_self` |

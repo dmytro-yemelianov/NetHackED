@@ -179,8 +179,8 @@ three releases, as M5 was:
 | Release | Part | What it holds | C lines |
 |---|---|---|---:|
 | v0.11.0 | [M6a](superpowers/specs/2026-12-22-m6a-terrain-design.md) | traps and terrain on the levels the engine has: every trap type, water, lava and ice, fountains, sinks, thrones and graves, digging, teleport and falling, locks, `#force` and `#untrap`, gas regions | 14,548 |
-| v0.12.0 | M6b | C's level language (`dat/*.lua` read as they are) and the dungeon: special rooms (zoos, barracks, beehives, throne rooms), themed rooms, the real Sokoban, the Mines with every Minetown and Mines' End, the Oracle, the Big Room, a quest per role, Medusa | measured by its plan |
-| v0.13.0 | M6c | the drawbridge and the Castle, Fort Ludios, the Valley, the Gehennom mazes and lairs, the towers, the invocation, the Elemental and Astral Planes with the guardian angel | measured by its plan |
+| v0.12.0 | [M6b](superpowers/specs/2026-12-23-m6b-levels-design.md) | C's dungeon from `dungeon.lua` and every level file read as it is, Gehennom, the Castle, Fort Ludios, the towers and the planes among them; special rooms, themed rooms, mazes and caves, the dungeon overview | 11,590 |
+| v0.13.0 | M6c | what happens on those levels: the drawbridge that opens and breaks, the passtune, Baalzebub's lair, fumaroles, bubbles and clouds, the invocation, the way into the planes, the guardian angel | measured by its plan |
 
 M6a comes first: the levels of M6b and M6c are full of the traps, doors and
 furniture that it brings.
