@@ -1,4 +1,5 @@
-//! JSON-RPC 2.0 message parser and dispatcher for Model Context Protocol (MCP).
+//! JSON-RPC 2.0 message parser and dispatcher for Model Context Protocol (MCP):
+//! the stdio server here, the HTTP one in [`http`].
 
 use nethacked_sim::SimulationWorld;
 use serde_json::{json, Value};
@@ -9,6 +10,9 @@ use crate::rpc::{
     self, error_response, result_response, RpcRequest, INVALID_PARAMS, METHOD_NOT_FOUND,
 };
 use crate::session::AgentSession;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub mod http;
 
 /// Every action string `nethacked_step` accepts; also used as the schema enum.
 pub const STEP_ACTIONS: &[&str] = &[
@@ -89,6 +93,27 @@ pub const M4_STEP_ACTIONS: &[&str] = &[
 /// `text` "index:here" for the feature underfoot.
 pub const M6A_STEP_ACTIONS: &[&str] = &["sit", "force", "quaff", "dip", "teleport"];
 
+/// The protocol versions `initialize` agrees to, the latest first; the last
+/// one is served over stdio only.
+pub const PROTOCOL_VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+
+/// The versions of [`PROTOCOL_VERSIONS`] that the Streamable HTTP transport has.
+pub const HTTP_PROTOCOL_VERSIONS: &[&str] = PROTOCOL_VERSIONS.split_at(3).0;
+
+/// The version the client asks for when the server knows it, else the latest.
+fn initialize_result(params: &Value) -> Value {
+    let asked = params.get("protocolVersion").and_then(Value::as_str);
+    let version = PROTOCOL_VERSIONS
+        .iter()
+        .find(|v| Some(**v) == asked)
+        .unwrap_or(&PROTOCOL_VERSIONS[0]);
+    json!({
+        "protocolVersion": version,
+        "capabilities": { "tools": {} },
+        "serverInfo": { "name": "nethacked-mcp", "version": env!("CARGO_PKG_VERSION") }
+    })
+}
+
 pub fn handle_mcp_request(session: &mut AgentSession, line: &str) -> Option<Value> {
     handle_mcp_line(session, Ok(line))
 }
@@ -114,11 +139,7 @@ fn dispatch(
     params: &Value,
 ) -> Result<Value, (i64, String)> {
     match method {
-        "initialize" => Ok(json!({
-            "protocolVersion": "2024-11-05",
-            "capabilities": { "tools": {} },
-            "serverInfo": { "name": "nethacked-mcp", "version": env!("CARGO_PKG_VERSION") }
-        })),
+        "initialize" => Ok(initialize_result(params)),
         "notifications/initialized" => Ok(Value::Null),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(with_list_tools(tools_list())),
