@@ -144,5 +144,15 @@ class RuntimeTests(unittest.TestCase):
                     runtime.usage_values(dict(good, **{key: value}))
 
 
+class TerminateGroupTests(unittest.TestCase):
+    def test_a_group_that_refuses_the_signal_is_still_reaped(self):
+        process = subprocess.Popen([sys.executable, "-c", "pass"], start_new_session=True)
+        process.wait()
+        with patch.object(runtime.os, "killpg", side_effect=PermissionError), \
+                patch.object(runtime.time, "monotonic", side_effect=[0, 0, 2]):
+            runtime.terminate_group(process)
+        self.assertEqual(process.returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
