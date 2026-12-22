@@ -12,7 +12,7 @@ import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
 import { fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
 import { mapFrame } from './minimap.js';
-import { helpOpen, helpStart, helpToggle } from './help.js';
+import { helpKey, helpOpen, helpStart, helpToggle } from './help.js';
 const { WasmGameSession, WasmPack } = wasm;
 
 async function newGame(roleIdx) {
@@ -172,10 +172,15 @@ function onKey(e) {
   if (e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
   if (e.key === 'F1') {
     e.preventDefault();
-    if (!e.repeat) helpToggle();
+    if (!e.repeat) helpToggle(draw);
     return;
   }
-  if (helpOpen()) return; // its keys are the browser's: Esc closes, the arrows scroll
+  if (helpOpen() && !/^F\d+$/.test(e.key)) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    helpKey(latinKey(e), draw);
+    return;
+  }
   if (onDisplayKey(e.key)) {
     e.preventDefault();
     return;
@@ -230,5 +235,5 @@ const packParam = params.get('pack');
 if (packParam) state.packLabel = packParam;
 draw();
 fpStart(draw);
-helpStart();
+helpStart(draw);
 term.focus();

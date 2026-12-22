@@ -6,6 +6,7 @@ import { menuLines, menuHeadings } from './prompt.js';
 import { saves } from './saves.js';
 import { touchSync } from './touch.js';
 import { fitTerm } from './fit-math.js';
+import { helpWindow } from './help.js';
 import { fpSync } from './fp.js';
 
 // C colour index (include/color.h CLR_*) to the CSS class .k<n>; remembered
@@ -67,11 +68,26 @@ export function statusLines() {
 // Menu rows drawn as headings: row index -> first column of the window.
 let headings = new Map();
 
+// Lays a window over the screen's lines, right-aligned like NetHack's menus.
+function overlay(lines, win, heads) {
+  // A window that reaches the status lines takes the whole screen (C clears it).
+  const full = win.length > 21;
+  const width = full ? COLS : Math.min(COLS, Math.max(...win.map((l) => l.length)) + 2);
+  const left = COLS - width;
+  heads.forEach((i) => headings.set(i + 1, left));
+  win.slice(0, 22).forEach((l, i) => {
+    const row = i + 1;
+    lines[row] = (lines[row] ?? pad('')).slice(0, left) + pad(' ' + l).slice(0, width);
+  });
+}
+
 export function draw() {
   const lines = [];
   headings = new Map();
+  const help = helpWindow(21);
   if (state.mode === 'pick') {
     lines.push(...pickScreen());
+    if (help) overlay(lines, help.lines, help.heads);
   } else {
     const msg = state.messages.length ? state.messages[0] : state.message;
     lines.push(pad(msg));
@@ -79,22 +95,11 @@ export function draw() {
     for (const row of state.screen) lines.push(pad(row.map((c) => c[0]).join('')));
     lines.push(...statusLines().map(pad));
     // a window waits for the --More-- of the lines before it (C tty_display_nhwindow)
-    const win = state.messages.length ? null : state.overlay || menuLines();
-    if (win) {
-      // Right-aligned overlay window, like NetHack's menus.
-      // A window that reaches the status lines takes the whole screen (C clears it).
-      const full = win.length > 21;
-      const width = full ? COLS : Math.min(COLS, Math.max(...win.map((l) => l.length)) + 2);
-      const left = COLS - width;
-      menuHeadings().forEach((i) => headings.set(i + 1, left));
-      win.slice(0, 22).forEach((l, i) => {
-        const row = i + 1;
-        lines[row] = lines[row].slice(0, left) + pad(' ' + l).slice(0, width);
-      });
-    }
+    const win = help?.lines ?? (state.messages.length ? null : state.overlay || menuLines());
+    if (win) overlay(lines, win, help?.heads ?? menuHeadings());
   }
   while (lines.length < ROWS) lines.push(pad(''));
-  const mapShown = state.mode !== 'pick' && (state.messages.length > 0 || (!state.overlay && !menuLines()));
+  const mapShown = !help && state.mode !== 'pick' && (state.messages.length > 0 || (!state.overlay && !menuLines()));
   if (pixel) drawPixel(lines.slice(0, ROWS), mapShown);
   term.innerHTML = lines
     .slice(0, ROWS)
@@ -135,12 +140,12 @@ export function drawPixel(lines, mapShown) {
   lines.forEach((line, row) => {
     for (let col = 0; col < Math.min(COLS, line.length); col++) {
       let r = ROLE.text;
-      if (state.mode === 'pick') {
+      if (headings.has(row) && col >= headings.get(row)) {
+        r = ROLE.accent;
+      } else if (state.mode === 'pick') {
         r = row === 1 ? ROLE.message : row === 2 ? ROLE.accent : ROLE.text;
       } else if (row === 0) {
         r = ROLE.message;
-      } else if (headings.has(row) && col >= headings.get(row)) {
-        r = ROLE.accent;
       } else if (row <= 21 && mapShown) {
         r = cellRole(state.screen[row - 1][col]);
       } else if (row === 22 && state.packLabel && line.indexOf(`[${state.packLabel}]`) >= 0 && col >= line.indexOf(`[${state.packLabel}]`)) {

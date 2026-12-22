@@ -1,47 +1,48 @@
 // The keys' window: F1 or the `?` button. The commands come from the engine's own table, in its
-// words; the keys that are the page's are here. `?` in a game keeps C's pages in the terminal.
-import { wasm, LANG, term } from './env.js';
+// words; the keys that are the page's are here. It is a window like the game's others: in the
+// terminal's grid (draw.js), or on the first-person view's sheet (fp.js), of their own pixels.
+// `?` in a game keeps C's pages.
+import { wasm, LANG } from './env.js';
 import { STR } from './strings.js';
 import { keyLabel } from './prompt.js';
+import { keyRows, helpPage, scrolled } from './help-text.js';
 
-const el = (tag, props = {}, ...kids) => {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
-};
+let open = false, top = 0, all = null, page = 1;
 
-function section(title, rows) {
-  return el('section', {}, el('h2', { textContent: title }),
-    el('dl', {}, ...rows.map(([k, t]) => el('div', {}, el('dt', {}, el('kbd', { textContent: k })), el('dd', { textContent: t })))));
-}
-
-const dialog = el('dialog', { id: 'help' });
-document.body.append(dialog);
-dialog.addEventListener('close', () => term.focus());
-// A click beside the window closes it.
-dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-
-function fill() {
+function rows() {
   const h = STR.help;
   const commands = JSON.parse(wasm.help_json(LANG)).map(([k, t]) => [keyLabel(k), t]);
-  const close = el('button', { type: 'button', textContent: h.close });
-  close.addEventListener('click', () => dialog.close());
-  dialog.replaceChildren(el('div', { className: 'help-body' },
-    el('header', {}, el('h1', { textContent: h.title }), close),
-    section(h.windows, h.windowKeys), section(h.fp, h.fpKeys), section(h.map, h.mapKeys), section(h.commands, commands)));
-  dialog.setAttribute('aria-label', h.title);
+  return keyRows([[h.windows, h.windowKeys], [h.fp, h.fpKeys], [h.map, h.mapKeys], [h.commands, commands]]);
 }
 
-export const helpOpen = () => dialog.open;
+export const helpOpen = () => open;
 
-export function helpToggle() {
-  if (dialog.open) return dialog.close();
-  if (!dialog.firstChild) fill();
-  dialog.showModal();
+// What the window shows in `room` lines: { lines, heads }, or null when it is closed.
+export function helpWindow(room) {
+  if (!open) return null;
+  all ??= rows();
+  const shown = helpPage(all, top, room, `${STR.help.title}   ${STR.help.close}`);
+  ({ top, page } = shown);
+  return shown;
 }
 
-export function helpStart() {
+export function helpToggle(redraw) {
+  open = !open;
+  top = 0;
+  redraw();
+}
+
+// A key while the window is open: it scrolls or closes, and never reaches the game.
+export function helpKey(key, redraw) {
+  const to = scrolled(key, top, page, all?.length ?? 0);
+  if (to === null) open = false;
+  else top = to;
+  redraw();
+}
+
+export function helpStart(redraw) {
   const b = document.getElementById('help-open');
   b.title = b.ariaLabel = STR.help.title;
-  b.addEventListener('click', () => { b.blur(); helpToggle(); });
+  b.addEventListener('click', () => { b.blur(); helpToggle(redraw); });
+  window.addEventListener('wheel', (e) => { if (open && e.deltaY) helpKey(e.deltaY > 0 ? 'ArrowDown' : 'ArrowUp', redraw); }, { passive: true });
 }

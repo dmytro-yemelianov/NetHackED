@@ -34,6 +34,7 @@ mod rip;
 pub mod rpc;
 pub mod save;
 pub mod scene;
+mod scene_effects;
 mod scene_hero;
 mod scene_look;
 pub mod screen;
