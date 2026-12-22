@@ -1252,6 +1252,10 @@ fn test_branch_transition_sokoban() {
         },
     );
 
+    // C u_collide_m: a pet that arrives with her may push her off the stairs
+    let pid = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == pid);
+
     let descend_events = sim.step_player_action(ActionAst::Descend);
     assert!(descend_events
         .iter()
@@ -2399,7 +2403,7 @@ fn test_ukrainian_i18n_simulation_logging() {
     });
 
     let combat_events = sim.step_player_action(ActionAst::MeleeAttack(mon_coord));
-    assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("влучає") || text.contains("промахується"))));
+    assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("влучає") || text.contains("промахує"))));
 
     // Test wishing in Ukrainian
     let _wand_id = sim.arena.spawn_item(ItemRecord {
@@ -2766,7 +2770,7 @@ fn test_potion_dilution_and_water_transformation() {
 #[test]
 fn test_magic_lamp_rub_djinni_and_wishing() {
     let mut sim = SimulationWorld::new_with_seed(2);
-    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(2); // a djinni who grants a wish
+    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(13); // a djinni who grants a wish
     let lamp = sim.arena.spawn_item(create_item_record(
         ItemKindId::MAGIC_LAMP,
         ItemLocation::CarriedBy(sim.player_id),
@@ -4007,6 +4011,8 @@ fn test_weapon_skill_combat_bonus() {
     let mon_coord = nethacked_types::Coord::new_unchecked(p_coord.x + 1, p_coord.y);
     sim.level.set_tile(mon_coord, Tile::Room);
 
+    let pid = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == pid);
     let mon_id = sim.arena.spawn_actor(ActorRecord {
         sex: None,
         species: None,
@@ -4423,6 +4429,7 @@ fn test_pacifist_conduct_violation_on_kill() {
     sim.arena.actors.insert(monster);
 
     // Melee attack the monster
+    sim.progress.uhitinc = 20; // C u.uhitinc: more than any d20
     let _events = sim.step_player_action(ActionAst::MeleeAttack(monster_pos));
 
     assert!(

@@ -245,6 +245,9 @@ fn a_rogue_strikes_a_fleeing_monster_from_behind() {
     w.arena.actors[ogre].speed = 0;
     let mut said = Vec::new();
     for _ in 0..40 {
+        // a miss lets it run: both are put back
+        w.arena.actors[pid].coord = HERE;
+        w.arena.actors[ogre].coord = EAST;
         w.arena.actors[ogre].hp = 200;
         w.arena.actors[ogre].is_fleeing = true;
         said = act(&mut w, ActionAst::Move(Direction::East));

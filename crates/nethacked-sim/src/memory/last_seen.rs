@@ -99,7 +99,7 @@ impl SimulationWorld {
 
     /// The ground at `c` as it is.
     // C: display.c back_to_glyph
-    fn ground_at(&self, c: Coord) -> SeenGround {
+    pub(crate) fn ground_at(&self, c: Coord) -> SeenGround {
         let altar = match self.level.get_tile(c) {
             Tile::Altar { align } => Some((*align, false)),
             Tile::HighAltar { align } => Some((*align, true)),

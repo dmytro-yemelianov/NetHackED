@@ -91,7 +91,7 @@ fn clear_level(w: &mut SimulationWorld) {
         .arena
         .items
         .iter()
-        .filter(|(_, i)| matches!(i.location, ItemLocation::Floor(_)))
+        .filter(|(_, i)| matches!(i.location, ItemLocation::Floor(_) | ItemLocation::Buried(_)))
         .map(|(id, _)| id)
         .collect();
     for id in floor {

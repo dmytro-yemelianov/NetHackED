@@ -35,11 +35,18 @@ impl SimulationWorld {
             }
         }
         let tile = self.level.get_tile(at).clone();
+        if tile == Tile::SecretCorr {
+            self.level.set_tile(at, Tile::Corr);
+            self.unblock_point(at);
+            self.draft_message(false, events);
+            return false;
+        }
         if !matches!(tile, Tile::Stone | Tile::Wall { .. }) {
             return false; // no dig
         }
-        // not modelled: W_NONDIGGABLE, "mdig_tunnel: wall is undiggable";
-        // may_dig lets every wall be dug (M6)
+        if self.level.sq(at).nondiggable {
+            return false; // C's impossible("mdig_tunnel: %s is undiggable")
+        }
         if matches!(tile, Tile::Wall { .. }) {
             self.digs_a_wall(at, events);
         } else {

@@ -209,7 +209,9 @@ impl SimulationWorld {
                 let Some(c) = Coord::new(x, y).filter(|c| c.x >= 1 && *c != here) else {
                     continue;
                 };
-                // not modelled: feel_location when blind and !aflag (display)
+                if !aflag && (self.blind() || self.visible_region_at(c).is_some()) {
+                    self.feel_location(c, events);
+                }
                 if self.search_spot(c, fund, aflag, events) {
                     return;
                 }
@@ -232,14 +234,25 @@ impl SimulationWorld {
             if self.rnl(7 - fund) != 0 {
                 return false;
             }
-            self.level.get_tile_mut(c).reveal_secret_door();
-            // not modelled: recalc_block_point, feel_location (display)
+            self.cvt_sdoor_to_door(c);
+            self.recalc_block_point(c);
             self.exercise(Attr::Wis, true, events);
             self.nomul();
+            self.feel_location(c, events); // make sure it shows up
             say(events, Messages::find_hidden_door(self.locale));
             return false;
         }
-        // not modelled: SCORR (the engine has no hidden corridors, M6)
+        if *self.level.get_tile(c) == Tile::SecretCorr {
+            if self.rnl(7 - fund) == 0 {
+                self.level.set_tile(c, Tile::Corr);
+                self.unblock_point(c);
+                self.exercise(Attr::Wis, true, events);
+                self.nomul();
+                self.feel_newsym(c, events);
+                say(events, Messages::find_hidden_passage(self.locale));
+            }
+            return false;
+        }
         let mtmp = self.m_at(c);
         if let Some(mon) = mtmp.filter(|_| !aflag) {
             match self.mfind0(mon, false, events) {
@@ -248,19 +261,32 @@ impl SimulationWorld {
                 _ => return true,
             }
         }
-        // an invisible monster may have moved (a blind hero's feel_location
-        // is not modelled)
+        // an invisible monster may have moved (a blind hero has felt it)
         if !aflag && mtmp.is_none() && !self.blind() {
             self.unmap_invisible(c);
         }
+        self.search_trap(c, events)
+    }
+
+    /// `dosearch0`'s hidden trap: found on `!rnl(8)`, and a statue trap comes
+    /// to life. Whether the search ends here.
+    // C: detect.c dosearch0
+    fn search_trap(&mut self, c: Coord, events: &mut Vec<GameEvent>) -> bool {
         let Some(trap) = self.level.traps.get(&c).filter(|t| !t.tseen) else {
             return false;
         };
         let kind = trap.trap_type;
         if self.rnl(8) == 0 {
             self.nomul();
-            // not modelled: a statue trap's activate_statue_trap, which ends
-            // the search (M6)
+            if kind == TrapType::Statue {
+                if self
+                    .activate_statue_trap(Some(c), c, false, events)
+                    .is_some()
+                {
+                    self.exercise(Attr::Wis, true, events);
+                }
+                return true;
+            }
             self.find_trap(c, kind, events);
         }
         false
@@ -274,7 +300,8 @@ impl SimulationWorld {
             trap.tseen = true;
         }
         self.exercise(Attr::Wis, true, events);
-        // not modelled: feel_newsym and the map redraw (display)
+        self.feel_newsym(c, events);
+        // not modelled: the map redrawn without what lies on the trap (M8)
         let name = crate::memory::trapname(kind);
         say(events, &Messages::find_trap(name, self.locale));
     }

@@ -107,7 +107,8 @@ fn a_mind_blast_kills_a_monster_of_the_other_side_with_its_line() {
 
 /// A hill orc three squares east of the hero throws its tethered aklys for
 /// `turns` turns; how many times it threw, and how many times it was told
-/// that the aklys came back to its hand.
+/// that the aklys came back to its hand. One throw in a hundred loses the aklys
+/// (mthrowu.c:858), so `turns` is small.
 fn aklys_volleys(
     w: &mut SimulationWorld,
     orc: nethacked_arena::ActorId,
@@ -152,12 +153,12 @@ fn a_returning_aklys_is_told_once_in_five_hundred_moves() {
     let aklys = walk::give(&mut w, orc, K::AKLYS);
     w.arena.actors[orc].mon.mw = Some(aklys);
     w.arena.items[aklys].obj.owornmask = WornMask::W_WEP.bits();
-    let (thrown, told) = aklys_volleys(&mut w, orc, 200);
+    let (thrown, told) = aklys_volleys(&mut w, orc, 20);
     assert!(thrown >= 3, "it threw {thrown} times");
     assert_eq!(told, 1);
     // 501 moves after the line it is said again
     w.scheduler.turn += 501;
-    let (_, told) = aklys_volleys(&mut w, orc, 200);
+    let (_, told) = aklys_volleys(&mut w, orc, 20);
     assert_eq!(told, 1);
 }
 
@@ -179,13 +180,13 @@ fn a_restore_forgets_when_the_aklys_line_was_said() {
     let aklys = walk::give(&mut w, orc, K::AKLYS);
     w.arena.actors[orc].mon.mw = Some(aklys);
     w.arena.items[aklys].obj.owornmask = WornMask::W_WEP.bits();
-    let (_, told) = aklys_volleys(&mut w, orc, 200);
+    let (_, told) = aklys_volleys(&mut w, orc, 20);
     assert_eq!(told, 1);
     assert_ne!(w.attack.do_not_annoy, 0);
     let json = w.to_save_json().unwrap();
     let mut w = SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap();
     assert_eq!(w.attack.do_not_annoy, 0);
     // within 500 moves of the last line, yet said again after the restore
-    let (_, told) = aklys_volleys(&mut w, orc, 200);
+    let (_, told) = aklys_volleys(&mut w, orc, 20);
     assert_eq!(told, 1);
 }

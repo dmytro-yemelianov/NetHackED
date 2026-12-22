@@ -313,7 +313,7 @@ fn a_monster_zaps_speed_on_itself() {
         // mzapwand's line (muse.c:182-185), or mquaffmsg's
         let used = match kind == K::POT_SPEED {
             true => drinks(&lines[0]),
-            false => lines[0].starts_with("The gnome zaps himself with a "),
+            false => lines[0].starts_with("The gnome zaps himself with a"), // or "an"
         };
         assert!(used, "{lines:?}");
         assert_eq!(lines[1..], ["The gnome is suddenly moving faster."]);

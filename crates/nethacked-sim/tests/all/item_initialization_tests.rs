@@ -76,10 +76,7 @@ fn ordinary_room_containers_attach_contents_and_roundtrip_rng() {
         assert_eq!(world.rng.next_u64(), loaded.rng.next_u64());
         world.unpack_or_generate_level(BranchId::DungeonsOfDoom, 5);
         loaded.unpack_or_generate_level(BranchId::DungeonsOfDoom, 5);
-        assert_eq!(
-            serde_json::from_str::<serde_json::Value>(&world.to_save_json().unwrap()).unwrap(),
-            serde_json::from_str::<serde_json::Value>(&loaded.to_save_json().unwrap()).unwrap()
-        );
+        assert_eq!(saved_value(&world), saved_value(&loaded));
     }
     assert!(
         populated > 0,
@@ -300,4 +297,13 @@ fn public_room_generation_artifact_hook_and_save_continuation() {
         serde_json::from_str::<serde_json::Value>(&loaded.to_save_json().unwrap()).unwrap()
     );
     assert_eq!(world.rng.next_u64(), loaded.rng.next_u64());
+}
+
+/// The save, but its timers that fall due on the same turn stand in a fixed order: a restore
+/// turns those of another level round (restore.c:811-898).
+fn saved_value(world: &SimulationWorld) -> serde_json::Value {
+    let mut save: serde_json::Value = serde_json::from_str(&world.to_save_json().unwrap()).unwrap();
+    let timers = save["object_timers"]["entries"].as_array_mut().unwrap();
+    timers.sort_by_key(|t| (t["due"].as_u64(), t["serial"].as_u64()));
+    save
 }

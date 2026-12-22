@@ -182,7 +182,7 @@ impl SimulationWorld {
     /// C `chk_okdoor(x, y)`: a door at `x, y` does not stand between solid rock and a way
     /// through (the check `mklev_sanity_check` makes).
     // C: mklev.c chk_okdoor
-    pub fn chk_okdoor(&self, x: i32, y: i32, scorr: &super::Scorr) -> bool {
+    pub fn chk_okdoor(&self, x: i32, y: i32) -> bool {
         if !matches!(self.tile_xy(x, y), Some(Tile::Door { .. })) {
             return true;
         }
@@ -190,7 +190,7 @@ impl SimulationWorld {
         let solid = |x: i32, y: i32| match self.tile_xy(x, y) {
             None => None,
             Some(Tile::Wall { .. }) => Some(true),
-            Some(_) => Some(self.is_stone(x, y, scorr)),
+            Some(_) => Some(self.is_stone(x, y)),
         };
         let (a, b) = if self.level.sq(at(x, y)).horizontal {
             (solid(x, y - 1), solid(x, y + 1))

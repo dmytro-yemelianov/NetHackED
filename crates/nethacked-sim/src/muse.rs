@@ -289,10 +289,11 @@ impl SimulationWorld {
         };
         let vlad = mdat.id == Some(Pm::VLAD_THE_IMPALER) || cham == Some(Pm::VLAD_THE_IMPALER);
         let endgame = self.current_branch == BranchId::AstralPlane;
-        // not modelled: W_NONDIGGABLE, the walls nobody digs (M6)
+        // digging wouldn't be effective; assume they know that
         !keeper
             && !is_floater(mdat)
             && !self.sokoban_rules()
+            && !self.level.sq(at).nondiggable
             && !self.is_botlevel()
             && !endgame
             && !wet

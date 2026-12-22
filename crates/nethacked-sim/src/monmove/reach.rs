@@ -98,17 +98,17 @@ impl SimulationWorld {
     }
 
     /// C `may_dig(x, y)`.
-    // not modelled: W_NONDIGGABLE, the walls nobody digs (M6)
     // C: hack.c may_dig
-    pub fn may_dig(&self, _c: Coord) -> bool {
-        true
+    pub fn may_dig(&self, c: Coord) -> bool {
+        let tile = self.level.get_tile(c);
+        let rock = tile.is_stwall() || matches!(tile, Tile::Tree { .. });
+        !(rock && self.level.sq(c).nondiggable)
     }
 
     /// C `may_passwall(x, y)`.
-    // not modelled: W_NONPASSWALL, the walls nobody passes (M6)
     // C: hack.c may_passwall
-    pub fn may_passwall(&self, _c: Coord) -> bool {
-        true
+    pub fn may_passwall(&self, c: Coord) -> bool {
+        !(self.level.get_tile(c).is_stwall() && self.level.sq(c).nonpasswall)
     }
 
     /// C `bad_rock(mdat, x, y)`: rock or wall that stops `mdat`; a boulder in
@@ -124,7 +124,7 @@ impl SimulationWorld {
     }
 
     // not modelled: dissolve_bars, what is left of iron bars that were eaten
-    // or corroded; the engine has no iron bars (M6)
+    // or corroded (M6c)
 
     /// C `mfndpos(mon, data, flag)`: the squares `mon` may step to, in C's
     /// order (x outside, y inside), each with its `info` bits. A monster next

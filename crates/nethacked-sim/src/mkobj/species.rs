@@ -30,7 +30,7 @@ pub(crate) const MAX_EGG_HATCH_TIME: u32 = 200;
 /// C `ROT_AGE` (hack.h): a corpse rots away after this many turns.
 const ROT_AGE: i64 = 250;
 /// C `TAINT_AGE` (hack.h).
-pub(super) const TAINT_AGE: i64 = 50;
+pub(crate) const TAINT_AGE: i64 = 50;
 /// C `TROLL_REVIVE_CHANCE` (hack.h).
 const TROLL_REVIVE_CHANCE: u32 = 37;
 /// C `SPINACH_TIN` (hack.h).

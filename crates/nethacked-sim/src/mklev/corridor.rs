@@ -6,7 +6,6 @@ use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_types::{Coord, Direction, Tile, COLNO, ROWNO};
 
 use super::topology::{is_any_door, is_obstructed};
-use super::Scorr;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -34,17 +33,17 @@ impl SimulationWorld {
     /// C `makecorridors()`: each room joined to the next, to the one after when they are
     /// apart, to any it still cannot reach, and a few corridors more that may lead nowhere.
     // C: mklev.c makecorridors
-    pub fn makecorridors(&mut self, scorr: &mut Scorr, events: &mut Vec<GameEvent>) {
+    pub fn makecorridors(&mut self, events: &mut Vec<GameEvent>) {
         let nroom = self.level.rooms.len();
         for a in 0..nroom.saturating_sub(1) {
-            self.join(a, a + 1, false, scorr, events);
+            self.join(a, a + 1, false, events);
             if self.rn2(50) == 0 {
                 break;
             }
         }
         for a in 0..nroom.saturating_sub(2) {
             if self.mklev_globals.smeq[a] != self.mklev_globals.smeq[a + 2] {
-                self.join(a, a + 2, false, scorr, events);
+                self.join(a, a + 2, false, events);
             }
         }
         let mut any = true;
@@ -53,7 +52,7 @@ impl SimulationWorld {
             any = false;
             for b in 0..nroom {
                 if self.mklev_globals.smeq[a] != self.mklev_globals.smeq[b] {
-                    self.join(a, b, false, scorr, events);
+                    self.join(a, b, false, events);
                     any = true;
                 }
             }
@@ -66,7 +65,7 @@ impl SimulationWorld {
                 if b >= a {
                     b += 2;
                 }
-                self.join(a, b, true, scorr, events);
+                self.join(a, b, true, events);
             }
         }
     }
@@ -75,14 +74,7 @@ impl SimulationWorld {
     /// `nxcor`, one of the extra ones, may stop short.
     // not modelled: an arboreal level's corridors of floor (M6)
     // C: mklev.c join
-    fn join(
-        &mut self,
-        a: usize,
-        b: usize,
-        nxcor: bool,
-        scorr: &mut Scorr,
-        events: &mut Vec<GameEvent>,
-    ) {
+    fn join(&mut self, a: usize, b: usize, nxcor: bool, events: &mut Vec<GameEvent>) {
         let (croom, troom) = (self.level.rooms[a], self.level.rooms[b]);
         if !croom.needjoining || !troom.needjoining {
             return;
@@ -97,26 +89,20 @@ impl SimulationWorld {
         } else {
             (Direction::South, Direction::North)
         };
-        let Some((xx, yy)) = self.finddpos(cdir, a, scorr) else {
+        let Some((xx, yy)) = self.finddpos(cdir, a) else {
             return;
         };
-        let Some(tt) = self.finddpos(tdir, b, scorr) else {
+        let Some(tt) = self.finddpos(tdir, b) else {
             return;
         };
         let (dx, dy) = cdir.delta();
         let (dx, dy) = (dx as i32, dy as i32);
-        if nxcor && !self.is_stone(xx + dx, yy + dy, scorr) {
+        if nxcor && !self.is_stone(xx + dx, yy + dy) {
             return;
         }
         let dest = (tt.0 - dx, tt.1 - dy);
-        let (dug, npoints) = self.dig_corridor(
-            (xx + dx, yy + dy),
-            dest,
-            nxcor,
-            &Tile::Corr,
-            &Tile::Stone,
-            scorr,
-        );
+        let (dug, npoints) =
+            self.dig_corridor((xx + dx, yy + dy), dest, nxcor, &Tile::Corr, &Tile::Stone);
         if npoints > 0 && (self.okdoor(xx, yy) || !nxcor) {
             self.dodoor(at(xx, yy), a, events);
         }
@@ -137,12 +123,7 @@ impl SimulationWorld {
     /// C `finddpos(&cc, dir, aroom)`: a place for a door in the wall of room `aroom` that
     /// faces `dir`, by chance in twenty tries, else the first.
     // C: mklev.c finddpos
-    pub(super) fn finddpos(
-        &mut self,
-        dir: Direction,
-        aroom: usize,
-        scorr: &Scorr,
-    ) -> Option<(i32, i32)> {
+    pub(super) fn finddpos(&mut self, dir: Direction, aroom: usize) -> Option<(i32, i32)> {
         let r = self.interior(aroom);
         let (x1, x2, y1, y2) = match dir {
             Direction::North => (r.lx, r.hx, r.ly - 1, r.ly - 1),
@@ -161,13 +142,13 @@ impl SimulationWorld {
             } else {
                 y1
             };
-            if let Some(found) = self.finddpos_shift((x, y), dir, aroom, scorr) {
+            if let Some(found) = self.finddpos_shift((x, y), dir, aroom) {
                 return Some(found);
             }
         }
         let all = (x1..=x2).flat_map(|x| (y1..=y2).map(move |y| (x, y)));
         all.into_iter()
-            .find_map(|xy| self.finddpos_shift(xy, dir, aroom, scorr))
+            .find_map(|xy| self.finddpos_shift(xy, dir, aroom))
     }
 
     /// C `finddpos_shift(&x, &y, dir, aroom)`: `x, y` takes a door into the room, or, for a
@@ -178,7 +159,6 @@ impl SimulationWorld {
         (x, y): (i32, i32),
         dir: Direction,
         aroom: usize,
-        scorr: &Scorr,
     ) -> Option<(i32, i32)> {
         let (dx, dy) = dir.delta();
         // C's DIR_180(dir): into the room
@@ -192,7 +172,7 @@ impl SimulationWorld {
         let r = self.interior(aroom);
         let open = |x: i32, y: i32| {
             self.tile_xy(x, y).is_some()
-                && (self.is_stone(x, y, scorr) || self.tile_xy(x, y) == Some(&Tile::Corr))
+                && (self.is_stone(x, y) || self.tile_xy(x, y) == Some(&Tile::Corr))
         };
         let (mut rx, mut ry) = (x, y);
         while open(rx, ry) {
@@ -241,7 +221,6 @@ impl SimulationWorld {
         nxcor: bool,
         ftyp: &Tile,
         btyp: &Tile,
-        scorr: &mut Scorr,
     ) -> (bool, i32) {
         let (cols, rows) = (COLNO as i32, ROWNO as i32);
         let (mut xx, mut yy) = org;
@@ -278,13 +257,13 @@ impl SimulationWorld {
             if xx >= cols - 1 || xx <= 0 || yy <= 0 || yy >= rows - 1 {
                 return (false, npoints);
             }
-            if self.typ_is(xx, yy, btyp, scorr) {
+            if self.typ_is(xx, yy, btyp) {
                 npoints += 1;
-                self.dig_square(at(xx, yy), nxcor, ftyp, scorr);
-            } else if !self.typ_is(xx, yy, ftyp, scorr) && !scorr.contains(&at(xx, yy)) {
+                self.dig_square(at(xx, yy), nxcor, ftyp);
+            } else if !self.typ_is(xx, yy, ftyp) && !self.typ_is(xx, yy, &Tile::SecretCorr) {
                 return (false, npoints);
             }
-            (dx, dy) = self.corridor_turn((xx, yy), (tx, ty), (dx, dy), (ftyp, btyp), scorr);
+            (dx, dy) = self.corridor_turn((xx, yy), (tx, ty), (dx, dy), (ftyp, btyp));
         }
         (true, npoints)
     }
@@ -292,10 +271,9 @@ impl SimulationWorld {
     /// `dig_corridor`'s square: a secret corridor now and then, else `ftyp` and, in an extra
     /// corridor, one time in fifty a boulder.
     // C: sp_lev.c dig_corridor
-    fn dig_square(&mut self, at: Coord, nxcor: bool, ftyp: &Tile, scorr: &mut Scorr) {
+    fn dig_square(&mut self, at: Coord, nxcor: bool, ftyp: &Tile) {
         if *ftyp == Tile::Corr && self.maybe_sdoor(100) {
-            self.level.set_tile(at, Tile::Stone);
-            scorr.insert(at);
+            self.level.set_tile(at, Tile::SecretCorr);
             return;
         }
         self.level.set_tile(at, ftyp.clone());
@@ -313,7 +291,6 @@ impl SimulationWorld {
         (tx, ty): (i32, i32),
         (mut dx, mut dy): (i32, i32),
         (ftyp, btyp): (&Tile, &Tile),
-        scorr: &Scorr,
     ) -> (i32, i32) {
         let (mut dix, mut diy) = ((xx - tx).abs(), (yy - ty).abs());
         if dix > diy && diy != 0 && self.rn2_i(dix - diy + 1) == 0 {
@@ -322,7 +299,9 @@ impl SimulationWorld {
             diy = 0;
         }
         let open = |w: &Self, x: i32, y: i32| {
-            w.typ_is(x, y, btyp, scorr) || w.typ_is(x, y, ftyp, scorr) || scorr.contains(&at(x, y))
+            [btyp, ftyp, &Tile::SecretCorr]
+                .iter()
+                .any(|t| w.typ_is(x, y, t))
         };
         if dy != 0 && dix > diy {
             let ddx = if xx > tx { -1 } else { 1 };
@@ -349,11 +328,8 @@ impl SimulationWorld {
         (-dx, -dy)
     }
 
-    /// C `levl[x][y].typ == typ` for the `Tile` of a C `typ`: stone is not a secret corridor.
-    fn typ_is(&self, x: i32, y: i32, typ: &Tile, scorr: &Scorr) -> bool {
-        if *typ == Tile::Stone {
-            return self.is_stone(x, y, scorr);
-        }
+    /// C `levl[x][y].typ == typ` for the `Tile` of a C `typ`.
+    fn typ_is(&self, x: i32, y: i32, typ: &Tile) -> bool {
         self.tile_xy(x, y) == Some(typ)
     }
 }

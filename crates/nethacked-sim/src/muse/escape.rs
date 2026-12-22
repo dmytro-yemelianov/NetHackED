@@ -120,9 +120,12 @@ impl SimulationWorld {
     }
 
     /// C `reveal_trap(t, seeit)`: a trap a monster enters on purpose is seen.
-    // not modelled: SCORR, the secret corridors of the niches (M6)
     // C: muse.c reveal_trap
     pub(super) fn reveal_trap(&mut self, at: Coord, seeit: bool) {
+        if *self.level.get_tile(at) == Tile::SecretCorr {
+            self.level.set_tile(at, Tile::Corr);
+            self.unblock_point(at);
+        }
         if seeit {
             self.seetrap(at);
         }

@@ -3,8 +3,6 @@
 #[path = "support/isaac64.rs"]
 mod isaac64;
 
-use std::collections::HashSet;
-
 use isaac64::Isaac64;
 use nethacked_arena::ItemLocation;
 use nethacked_dungeon::DungeonLevel;
@@ -60,7 +58,7 @@ fn seed_of(name: &str) -> u64 {
 }
 
 /// Each level the trace dumps, as the loader reads it.
-fn c_levels(name: &str) -> Vec<SimulationWorld> {
+pub fn c_levels(name: &str) -> Vec<SimulationWorld> {
     let t = oracle::load(name);
     let mut l = Loader::new(&t);
     let (mut out, mut fresh) = (Vec::new(), false);
@@ -83,7 +81,7 @@ fn c_levels(name: &str) -> Vec<SimulationWorld> {
 
 /// C's level `c` made again: its world with no monster but the hero and nothing on the
 /// floor, a level of stone, and the draws of `mklev`.
-fn bare(c: &SimulationWorld, draws: Vec<u64>) -> SimulationWorld {
+pub fn bare(c: &SimulationWorld, draws: Vec<u64>) -> SimulationWorld {
     let mut w = c.clone();
     w.level = DungeonLevel::new_solid(Tile::Stone);
     let floor = w.arena.items.iter();
@@ -111,7 +109,7 @@ fn bare(c: &SimulationWorld, draws: Vec<u64>) -> SimulationWorld {
 
 /// The rooms but the vault, by their place: C's `qsort` orders rooms of one `lx` as the C
 /// library does, the port as they were made.
-fn room_lines(w: &SimulationWorld) -> Vec<String> {
+pub fn room_lines(w: &SimulationWorld) -> Vec<String> {
     let rooms = w.level.rooms.iter().filter(|r| r.rtype != VAULT);
     let line = |r: &nethacked_dungeon::Room| {
         let (lx, hx, ly, hy) = (r.x1 + 1, r.x2 - 1, r.y1 + 1, r.y2 - 1);
@@ -130,7 +128,7 @@ fn the_rooms_of_each_trace_level_are_c_rooms() {
         for (n, c) in c_levels(name).iter().enumerate() {
             let mut w = bare(c, mklev_draws(seed_of(name), n).split_off(2));
             w.init_rect();
-            w.makerooms(&HashSet::new());
+            w.makerooms();
             w.sort_rooms();
             assert_eq!(room_lines(&w), room_lines(c), "{name} level {}", c.depth);
         }
@@ -160,14 +158,15 @@ fn stop(name: &str, depth: usize) -> Stop {
     }
 }
 
-/// A square's kind as the trace's rows tell it (the loader's `Tile` of C's `typ`); an altar
-/// is `fill_ordinary_room`'s, after the loop.
+/// A square's kind as the trace's rows tell it (the loader's `Tile` of C's `typ`); the
+/// furniture is `fill_ordinary_room`'s, after the loop.
 fn kind(t: &Tile) -> char {
     match t {
-        // mklev still leaves C's SCORR as stone (M1)
-        Tile::Stone | Tile::SecretCorr => ' ',
+        Tile::Stone => ' ',
+        Tile::SecretCorr => 's',
         Tile::Wall { .. } => '-',
-        Tile::Room | Tile::Altar { .. } => '.',
+        Tile::Room | Tile::Altar { .. } | Tile::Fountain { .. } => '.',
+        Tile::Sink { .. } | Tile::Grave { .. } => '.',
         Tile::Corr => '#',
         Tile::Door { .. } => '+',
         Tile::SecretDoor { .. } => 'S',
@@ -226,7 +225,8 @@ fn map_diffs(
         for x in 1..80 {
             let at = nethacked_types::Coord::new_unchecked(x, y);
             let (g, e) = (kind(w.level.get_tile(at)), kind(c.level.get_tile(at)));
-            let door = |k: char| k == '+' || k == 'S';
+            // a niche has its door and its secret corridor
+            let door = |k: char| "+Ss".contains(k);
             let skipped = skip.iter().any(|s| s.starts_with(&format!("{x},{y} ")));
             if g != e && !skipped && !(doors && (door(g) || door(e))) {
                 out.push(format!("{x},{y} got '{g}' C '{e}'"));

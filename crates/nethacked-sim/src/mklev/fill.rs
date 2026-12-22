@@ -8,7 +8,6 @@ use nethacked_dungeon::Room;
 use nethacked_types::Coord;
 
 use super::create::{RoomArea, RoomSpec};
-use super::Scorr;
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::world::SimulationWorld;
@@ -22,7 +21,7 @@ impl SimulationWorld {
     /// `makelevel`'s vault (mklev.c:1316-1342), where `makerooms` kept a place for one, or
     /// else in a rectangle still free; true when it made one.
     // C: mklev.c makelevel
-    pub(super) fn make_vault(&mut self, scorr: &mut Scorr, events: &mut Vec<GameEvent>) -> bool {
+    pub(super) fn make_vault(&mut self, events: &mut Vec<GameEvent>) -> bool {
         if self.move_ctx.vault_x == -1 {
             return false; // C do_vault()
         }
@@ -32,13 +31,13 @@ impl SimulationWorld {
             lowy: i32::from(self.move_ctx.vault_y),
             ddy: 1,
         };
-        if !self.check_vault(&mut a, scorr) {
-            if self.rnd_rect().is_none() || !self.create_room(RoomSpec::VAULT, scorr) {
+        if !self.check_vault(&mut a) {
+            if self.rnd_rect().is_none() || !self.create_room(RoomSpec::VAULT) {
                 return false;
             }
             a.lowx = i32::from(self.move_ctx.vault_x);
             a.lowy = i32::from(self.move_ctx.vault_y);
-            if !self.check_vault(&mut a, scorr) {
+            if !self.check_vault(&mut a) {
                 return false;
             }
         }
@@ -50,7 +49,7 @@ impl SimulationWorld {
         self.fill_special_room(idx, events);
         self.mk_knox_portal();
         if !self.level.no_teleport && self.rn2(3) == 0 {
-            self.makevtele(scorr, events);
+            self.makevtele(events);
         }
         true
     }
@@ -70,8 +69,8 @@ impl SimulationWorld {
 
     /// C `check_room(&gv.vault_x, &w, &gv.vault_y, &h, TRUE)`, which moves the vault's corner.
     // C: sp_lev.c check_room
-    fn check_vault(&mut self, a: &mut RoomArea, scorr: &Scorr) -> bool {
-        let ok = self.check_room(a, true, scorr);
+    fn check_vault(&mut self, a: &mut RoomArea) -> bool {
+        let ok = self.check_room(a, true);
         self.move_ctx.vault_x = a.lowx as i16;
         self.move_ctx.vault_y = a.lowy as i16;
         ok
