@@ -36,10 +36,10 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | L3 | level | Opus | done | 291e7f9d, merge 538ec087 | shops and temples on ordinary levels with goods, keepers and priests, `fill_ordinary_room`; the 12 shop traces and `level-door`, `level-plain` compared; all 16 goldens moved, proved by the old crates; four tests of the pack and the terminal reseeded at the merge |
 | F2 | fix | Sonnet | done | | cross-lane tests of gate 2, and the trace of F202 |
 | Y6 | bill | Opus | done | | gate 2's review (GR16): `currency` drawn for a hallucinating seller, the Amulet out of a shop, the tests' gaps |
-| Q4 | fix | Opus | runs | | the M5c markers left, F138, F160, F197; after F2's merge |
+| Q4 | fix | Opus | runs | | the M5c markers left, F138, F160, F197; then the guard's and the priest's questions, which the engine answers as Escape, and the price list of a pile (found by N1 and W1) |
 | A1 | agent | Sonnet | done | | the shops' questions, commands and staging in the four APIs |
-| N1 | terminal | Sonnet | runs | | the terminal's keys, the bill's menu; after A1 |
-| W1 | browser | Sonnet | runs | | the page and its headless smoke test; after A1 |
+| N1 | terminal | Sonnet | done | | the terminal's keys, the bill's menu; after A1 |
+| W1 | browser | Sonnet | done | | the page and its headless smoke test; after A1 |
 | Z1 | sim | Sonnet | waits | | cleanup after Q4 |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
 | View | view | Opus, then Sonnet | moved out | 10b18ed5 → 779b4245 | the owner's request 2026-12-20: the contract `nethacked-scene` (version 1), the engine and the page, built (W1 → W3) and reviewed (Workflow `wf_c00c60ee-5e9`: 31 findings confirmed, all fixed); then moved with its history into its own public repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (the owner, 2026-12-20). `feat/view` stays unmerged, as an archive. The translator T1 stays here, after v0.10.0, and pins the contract by a tag |
