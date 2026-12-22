@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, EntityArena, ItemId};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
@@ -310,17 +310,6 @@ impl SimulationWorld {
 
     /// Default maximum length of the sliding window for `event_log` (prevents unbounded memory growth).
     pub const DEFAULT_MAX_EVENT_LOG_LEN: usize = DEFAULT_MAX_EVENT_LOG_LEN;
-
-    /// Remove an actor, leaving anything it carried on the floor where it stood.
-    pub(crate) fn remove_actor_dropping_items(&mut self, id: ActorId) {
-        let Some(coord) = self.arena.actors.get(id).map(|a| a.coord) else {
-            return;
-        };
-        for item_id in self.arena.items_carried_by(id) {
-            self.arena.set_location(item_id, ItemLocation::Floor(coord));
-        }
-        self.arena.actors.remove(id);
-    }
 
     pub(crate) fn actor_is_genocided(&self, name: &str) -> bool {
         let lower = name.to_lowercase();

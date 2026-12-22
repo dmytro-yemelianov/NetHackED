@@ -63,6 +63,35 @@ fn a_staged_room_checks_its_names_first() {
     assert_eq!(keepers(&s), 0);
 }
 
+/// A room staged over a level where a mimic holds the hero: the mimic is gone, so nothing
+/// holds her and she can walk.
+#[test]
+fn a_staged_room_frees_a_held_hero() {
+    let mut s = AgentSession::new(5).unwrap();
+    s.set_dev(true);
+    let held = json!({"monsters": [{"name": "giant mimic", "dx": 1, "dy": 0}]});
+    let near = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        .into_iter()
+        .any(|(dx, dy)| {
+            let mut held = held.clone();
+            held["monsters"][0]["dx"] = json!(dx);
+            held["monsters"][0]["dy"] = json!(dy);
+            s.stage(&held.to_string()).is_ok()
+        });
+    assert!(near);
+    let w = s.world_mut();
+    let mimic = w.arena.actors.iter().find(|(_, a)| a.name == "giant mimic");
+    let mimic = mimic.unwrap().0;
+    w.set_ustuck(Some(mimic));
+    s.stage(&json!({"room": {"temple": {}}}).to_string())
+        .unwrap();
+    assert_eq!(s.world().plight.ustuck, None);
+    let from = s.world().arena.actors[s.world().player_id].coord;
+    s.step(ActionAst::Move(Direction::North)).unwrap();
+    let to = s.world().arena.actors[s.world().player_id].coord;
+    assert_ne!(from, to);
+}
+
 // C: shk.c dopay, menu_pick_pay_items; sellobj
 #[test]
 fn pay_is_a_menu_in_the_engines_order_and_a_drop_asks_the_offer() {

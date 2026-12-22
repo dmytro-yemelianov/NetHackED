@@ -1,5 +1,6 @@
 use super::*;
 use crate::progress::{A_CON, A_STR};
+use nethacked_arena::ItemLocation;
 use nethacked_core::inventory::EncumbranceTier::{self, *};
 use nethacked_data::MonsterSpeciesId;
 use nethacked_data::Prop;

@@ -205,7 +205,7 @@ impl SimulationWorld {
                                     &mut self.genocide_registry,
                                     target.clone(),
                                 );
-                                self.wipe_genocided_from_floor();
+                                self.wipe_genocided_from_floor(&mut events);
                                 events.push(GameEvent::LogMessage {
                                     text:
                                         "You read the scroll of genocide. A species is wiped out!"
@@ -218,7 +218,7 @@ impl SimulationWorld {
                                     &mut self.genocide_registry,
                                     target.clone(),
                                 );
-                                self.wipe_genocided_from_floor();
+                                self.wipe_genocided_from_floor(&mut events);
                                 events.push(GameEvent::LogMessage { text: "You read the blessed scroll of genocide. A whole class of monsters is wiped out!".into() });
                             }
                         }

@@ -117,6 +117,23 @@ fn blessed_genocide_spares_non_lich_actors_and_drops_items() {
     );
 }
 
+// C: mon.c kill_genocided_monsters -> mondead -> m_detach -> unstuck
+#[test]
+fn a_hero_held_by_a_genocided_monster_is_free() {
+    let mut sim = SimulationWorld::new_with_seed(77);
+    let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
+    let lich = sim.arena.spawn_actor(create_monster_record(
+        MonsterSpeciesId::LICH,
+        Coord::new(p.x + 1, p.y).unwrap(),
+        &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
+    ));
+    sim.set_ustuck(Some(lich));
+    let idx = genocide_scroll(&mut sim, Buc::Blessed);
+    sim.step_player_action(ActionAst::Read(idx));
+    assert!(!sim.arena.actors.contains_key(lich));
+    assert_eq!(sim.plight.ustuck, None);
+}
+
 #[test]
 fn uncursed_genocide_hits_bestiary_goblins() {
     let mut sim = SimulationWorld::new_with_seed(78);

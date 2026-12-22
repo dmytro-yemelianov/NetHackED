@@ -150,16 +150,16 @@ impl SimulationWorld {
         events
     }
 
-    /// The genocided monsters leave the current floor.
-    fn wipe_genocided_from_floor(&mut self) {
-        let mut to_remove = Vec::new();
+    /// The genocided monsters of the level die, as C's `mondead` has it: what
+    /// they carried falls, and a hero held by one is free.
+    // not modelled: the shape changers and the eggs of the species (M7)
+    // C: part of kill_genocided_monsters (mon.c)
+    fn wipe_genocided_from_floor(&mut self, events: &mut Vec<GameEvent>) {
         for aid in self.fmon() {
-            if self.actor_is_genocided(&self.arena.actors[aid].name) {
-                to_remove.push(aid);
+            let m = &self.arena.actors[aid];
+            if !m.is_dead && self.actor_is_genocided(&m.name) {
+                self.mondead(aid, events);
             }
-        }
-        for aid in to_remove {
-            self.remove_actor_dropping_items(aid);
         }
     }
 
