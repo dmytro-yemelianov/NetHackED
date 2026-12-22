@@ -8,20 +8,15 @@ import { canvas, term, pixel } from './env.js';
 import { COLS, ROWS, STR } from './strings.js';
 import { cellBox } from './cells.js';
 import { barFor } from './bar.js';
+import { button } from './buttons.js';
+import { panelSync } from './panel.js';
+import { fpShows } from './fp.js';
+import { hallBarData } from './hall.js';
+import { helpOpen } from './help.js';
+import { splashOpen } from './splash.js';
 
 const press = (key) => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 const send = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
-
-function button(spec) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = spec.label;
-  b.dataset[spec.cmd ? 'cmd' : 'key'] = spec.cmd ?? spec.key;
-  // a button must not take the focus: the page reads the keyboard itself
-  b.addEventListener('pointerdown', (e) => e.preventDefault());
-  b.addEventListener('click', () => (spec.cmd ? send('nh-command', spec.cmd) : press(spec.key)));
-  return b;
-}
 
 // The line of a text question: what is typed here is the question's line.
 const line = document.createElement('input');
@@ -78,18 +73,29 @@ term.addEventListener('pointerup', tap);
 // finger's touch to its click.
 let drawn = '';
 
+let panel = [null, false, false];
+
+// The panel, once the view or the map has its place.
+export const panelDraw = () => panelSync(...panel);
+
 export function touchSync() {
-  const spec = state.session ? barFor(state, STR.bar) : null;
+  const at = splashOpen() ? null : fpShows(), hall = at === 'hall' ? hallBarData() : null;
+  const spec = splashOpen() || !(state.session || hall) ? null : barFor(state, STR.bar, { hall, fp: at === 'game', help: helpOpen() });
   root.hidden = !spec;
   document.body.classList.toggle('touch', Boolean(spec)); // the screen makes room for the bar
   document.body.classList.toggle('touch-menu', spec?.kind === 'menu');
+  panel = [spec, at === 'game', Boolean(state.messages.length)];
   if (!spec) return;
-  const next = JSON.stringify(spec);
+  // Whole pixels of the screen to a letter's pixel.
+  const dpr = window.devicePixelRatio || 1, size = at ? Math.max(1, Math.round(1.25 * dpr)) / dpr : 0;
+  const next = JSON.stringify([spec, size]);
   if (next !== drawn) {
     drawn = next;
     const text = spec.kind === 'text';
-    keys.replaceChildren(...(text ? [line] : []), ...spec.keys.map(button));
-    pad.replaceChildren(...spec.pad.map(button));
+    keys.replaceChildren(...(text ? [line] : []), ...spec.keys.map((s) => button(s, size)));
+    pad.replaceChildren(...spec.pad.map((s) => button(s, size)));
+    pad.className = `touch-pad ${spec.kind}`;
+    pad.scrollLeft = 0;
     pad.hidden = !spec.pad.length;
   }
   const typed = state.pending?.text ?? '';

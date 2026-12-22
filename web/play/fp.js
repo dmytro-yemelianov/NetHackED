@@ -16,6 +16,7 @@ import { hallKey, hallReady, hallShow, hallTap } from './hall.js';
 
 const stage = document.getElementById('fp');
 const button = document.getElementById('fp-toggle');
+let ink = null; // the engine's letters
 let on = false, small = false, view = null, loading = null, acted = -Infinity;
 let shown = null; // null, 'full' or 'small'
 let place = null; // the small window's corner
@@ -25,10 +26,11 @@ const keep = (name, value) => { try { localStorage.setItem(name, value); } catch
 const kept = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
 
 async function load() {
-  const { firstPerson } = await import(`${BASE}view/embed.js?v=${BUILD}`);
+  const { firstPerson, letters } = await import(`${BASE}view/embed.js?v=${BUILD}`);
   view = await firstPerson(document.getElementById('fp-screen'), stage, (_, unit) => {
-    stage.style.setProperty('--u', `${unit}px`);
+    document.documentElement.style.setProperty('--u', `${unit}px`);
   });
+  ink = letters;
   await hallReady();
   view.setMap(false);
   view.onFrame(mapEye);
@@ -69,6 +71,12 @@ function placeSmall() {
 
 // The hall is shown: the large view, before a game.
 const inHall = () => on && view && state.mode === 'pick';
+
+// What the large view is to show: 'hall', 'game', or null for the terminal.
+export const fpShows = () => (inHall() ? 'hall' : on && view && !terminal() ? 'game' : null);
+
+// `text` in the engine's letters as a canvas; null before the view is there or without a glyph.
+export const fpLetters = (text, color) => ink?.(text, color) ?? null;
 
 // Shows the view or the terminal, as the state says. draw() calls it last, with the message line
 // and `rowHtml(y, from, to)`, a part of a map row for the page without the pixel screen.

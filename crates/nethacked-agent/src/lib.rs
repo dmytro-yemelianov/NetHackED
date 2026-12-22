@@ -3,6 +3,7 @@
 //! Provides structured observations, ASCII viewport rendering, JSON-RPC streaming,
 //! Model Context Protocol (MCP) server support, and automated evaluation arena.
 
+mod actions;
 pub mod arena;
 mod arms;
 pub mod ascii;

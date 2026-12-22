@@ -18,6 +18,13 @@ impl WasmGameSession {
         let scene = self.scenes.translate_session(&self.session, &[], &status);
         serde_json::to_string(&scene).unwrap_or_default()
     }
+
+    /// The names of the commands that fit now (`command_for_name_json` takes
+    /// them), as a JSON list: the page's panel of buttons.
+    #[wasm_bindgen(js_name = actionsJson)]
+    pub fn actions_json(&self) -> String {
+        serde_json::to_string(&self.session.actions()).unwrap_or_default()
+    }
 }
 
 #[cfg(test)]

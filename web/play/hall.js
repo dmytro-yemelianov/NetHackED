@@ -6,6 +6,7 @@ import { STR, ROLES, PETS } from './strings.js';
 import { saves } from './saves.js';
 import { makeSession, packBytes, seedNow } from './start.js';
 import { hallAct, hallHero, hallHints } from './hall-text.js';
+import { MOUSE } from './env.js';
 
 let at = 0, taking = false, made = null, bytes;
 
@@ -31,9 +32,13 @@ function heroes() {
 
 // Shows the hall in the view.
 export function hallShow(view) {
-  const hints = hallHints(STR, STR.pets[PETS[state.pet]], saves(), state.pickMessage);
+  // On a phone the bar's buttons say the rest.
+  const hints = MOUSE.matches ? hallHints(STR, STR.pets[PETS[state.pet]], saves(), state.pickMessage) : [state.pickMessage].filter(Boolean);
   view.hall({ title: 'NetHackED', heroes: heroes(), hints }, at);
 }
+
+// What the bar's buttons say in the hall.
+export const hallBarData = () => ({ pet: `${STR.pet}: ${STR.pets[PETS[state.pet]]}`, saved: saves() });
 
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 

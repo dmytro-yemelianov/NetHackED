@@ -4,7 +4,7 @@ import { COLS, ROWS, STR, ROLES, ROLE, PETS } from './strings.js';
 import { esc, pad } from './util.js';
 import { menuLines, menuHeadings } from './prompt.js';
 import { saves } from './saves.js';
-import { touchSync } from './touch.js';
+import { panelDraw, touchSync } from './touch.js';
 import { fitTerm } from './fit-math.js';
 import { helpWindow } from './help.js';
 import { fpSync } from './fp.js';
@@ -118,6 +118,7 @@ export function draw() {
   touchSync(); // the bar's class first: fit() needs the room it leaves
   fit();
   fpSync(lines[0], (y, from, to) => cellLine(state.screen[y].slice(from, to), y));
+  panelDraw();
 }
 
 export function pickScreen() {

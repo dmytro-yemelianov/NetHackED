@@ -9,6 +9,7 @@
   <meta name="description" content="NetHackED: classic NetHack reimplemented in Rust, running as WebAssembly in your browser.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='14' font-family='monospace' fill='%23fff'>@</text></svg>">
   <style>
+    :root { --u: 2px; }
     :root { color-scheme: dark; --bg: #05070a; --fg: #c0c0c0; }
     * { box-sizing: border-box; }
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
@@ -77,6 +78,7 @@
        flow, never over the screen: under it, or, on a wide phone, beside it,
        so no line of the window, its page footer or the status lines is covered. */
     #touch {
+      position: relative; z-index: 2;
       display: flex; flex-direction: column; gap: 0.3rem; flex: none;
       width: 100%; height: var(--bar-h);
       padding: 0.4rem 0.4rem max(0.4rem, env(safe-area-inset-bottom));
@@ -87,6 +89,9 @@
     body.touch { --bar-h: calc(6.7rem + env(safe-area-inset-bottom)); }
     body.touch-menu .project-links { display: none; }
     .touch-keys, .touch-pad { display: flex; gap: 0.3rem; }
+    /* What fits now may be more than a row holds. */
+    .touch-pad.play, .touch-pad.hall { overflow-x: auto; scrollbar-width: none; }
+    .touch-pad.play button, .touch-pad.hall button { flex-shrink: 0 !important; flex-basis: auto !important; padding: 0 0.6rem !important; }
     #touch button {
       flex: 1; min-height: 2.75rem; min-width: 0; padding: 0;
       font: 1rem ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -101,7 +106,7 @@
     /* wide screens (a phone on its side): the bar stands to the right of the screen */
     @media (min-aspect-ratio: 3 / 2) {
       body.touch { flex-direction: row; --bar-h: 0px; --bar-w: 13rem; }
-      #touch { width: var(--bar-w); height: auto; justify-content: center; border-top: 0; border-left: 1px solid #596273; padding: 0.4rem max(0.4rem, env(safe-area-inset-right)) 0.4rem 0.4rem; }
+      #touch { width: var(--bar-w); height: auto; max-height: 100dvh; overflow-y: auto; justify-content: safe center; border-top: 0; border-left: 1px solid #596273; padding: 0.4rem max(0.4rem, env(safe-area-inset-right)) 0.4rem 0.4rem; }
       .touch-keys, .touch-pad { flex-wrap: wrap; }
       #touch button { flex: 1 0 calc(25% - 0.3rem); }
     }
@@ -111,9 +116,31 @@
       body.touch { display: grid; --bar-w: 0px; --bar-h: 0px; }
       body.touch-menu .project-links { display: flex; }
     }
+    /* The panel for a mouse (panel.js): the commands that fit now, with their keys. */
+    #panel { display: none; }
+    @media (hover: hover) and (pointer: fine) and (min-width: 701px) {
+      #panel:not([hidden]) {
+        position: fixed; left: 0.5rem; top: 50%; transform: translateY(-50%); z-index: 1;
+        display: flex; flex-direction: column; gap: 4px;
+      }
+      #panel.fp { left: calc(3 * var(--u)); top: 45%; gap: var(--u); }
+      #panel button {
+        display: flex; justify-content: space-between; align-items: center; gap: 0.9em; cursor: pointer;
+        font: 0.85rem ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; color: #c0c0c0;
+        padding: 0.3rem 0.5rem; background: rgba(5, 7, 10, 0.8); border: 1px solid #596273; border-radius: 0;
+      }
+      #panel.fp button { padding: calc(1.5 * var(--u)) calc(2 * var(--u)); border: calc(var(--u) / 2) solid #4a3a22; opacity: 0.85; }
+      #panel button:hover { background: #1c222c; border-color: #c08a3e; opacity: 1; }
+      #panel button span + span { color: #ffd75f; }
+      #panel.direction { display: grid; grid-template-columns: repeat(3, auto); }
+      #panel.direction button { justify-content: center; }
+    }
     /* The first-person view (fp.js) takes the whole window; --u is one unit of its HUD. */
-    #fp { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000; --u: 2px; }
+    #fp { position: fixed; inset: 0 var(--bar-w, 0px) var(--bar-h, 0px) 0; display: none; align-items: center; justify-content: center; background: #000; }
     body.fp #fp, body.fp-small #fp { display: flex; }
+    /* The terminal under the view gives the bar no place: it stands at the window's edge. */
+    body.fp #touch { position: fixed; right: 0; bottom: 0; }
+    @media (min-aspect-ratio: 3 / 2) { body.fp #touch { top: 0; } }
     /* Small, over a corner of the terminal; fp.js gives its place and size. */
     body.fp-small #fp { inset: auto; cursor: pointer; outline: 2px solid #596273; box-shadow: 0 0 12px #000; }
     /* The game's own map over the picture (minimap.js). */
