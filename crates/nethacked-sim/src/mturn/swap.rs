@@ -186,17 +186,14 @@ impl SimulationWorld {
     }
 
     /// "that bear trap", or "a web" for one the hero had not seen, which she
-    /// sees now (C `feeltrap`).
+    /// sees now.
     // C: hack.c domove_swap_with_pet
     fn which_trap(&mut self, at: Coord, trap: TrapType) -> String {
         let what = trapname(trap);
-        let Some(rec) = self.level.traps.get_mut(&at) else {
-            return format!("that {what}");
-        };
-        if rec.tseen {
+        if self.level.traps.get(&at).is_none_or(|rec| rec.tseen) {
             return format!("that {what}");
         }
-        rec.tseen = true;
+        self.feeltrap(at); // show on map once mtmp is out of the way
         nethacked_i18n::an(what)
     }
 

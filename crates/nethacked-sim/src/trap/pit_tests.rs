@@ -7,6 +7,7 @@ use nethacked_types::{BranchId, Coord, PolymorphForm, TrapType, TrapVl};
 
 use super::effects::{TRAP_CAUGHT_MON, TRAP_EFFECT_FINISHED};
 use super::tests::{monster, said, tape, world};
+use crate::dig::check::DigBy;
 use crate::events::GameEvent;
 use crate::mtrap::mintrapflags::{FORCETRAP, NO_TRAP_FLAGS, TOOKPLUNGE, VIASITTING};
 use crate::sight::UTrapType;
@@ -368,4 +369,25 @@ fn a_trap_without_its_boulder_releases_nothing() {
         lines,
         [click, "Fortunately for you, no boulder was released."]
     );
+}
+
+// C: trap.c:3588 feeltrap, from trap.c:1852 and dig.c:699
+#[test]
+fn a_blind_hero_keeps_the_pit_she_falls_into_and_the_one_she_digs() {
+    let (mut w, here) = on_trap(TrapType::Pit);
+    let east = Coord::new_unchecked(here.x + 1, here.y);
+    w.hero.afflictions.transient.blinded = 50;
+    let map = |w: &SimulationWorld, at| w.level.last_seen.get(&at).and_then(|s| s.trap);
+    assert!(!w.cansee(here) && map(&w, here).is_none());
+    let mut e = Vec::new();
+    w.trapeffect_pit(w.player_id, here, NO_TRAP_FLAGS, &mut e);
+    let pit = Some(TrapType::Pit);
+    assert_eq!(map(&w, here), pit);
+    // nobody else's pit is seen
+    let gnome = monster(&mut w, M::GNOME, Coord::new_unchecked(here.x - 1, here.y));
+    w.digactualhole(east, DigBy::Monster(gnome), TrapType::Pit, &mut e);
+    assert_eq!((map(&w, east), w.level.traps[&east].tseen), (None, false));
+    w.digactualhole(east, DigBy::You, TrapType::Pit, &mut e);
+    assert_eq!((map(&w, east), w.level.traps[&east].tseen), (pit, true));
+    assert_eq!(w.remembered_glyph(east), w.trap_glyph(east));
 }

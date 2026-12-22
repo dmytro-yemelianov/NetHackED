@@ -215,7 +215,7 @@ impl SimulationWorld {
         }
         let dmg = self.d(2, 6) as i32; // should be std ROCK dmg?
         self.trap_goes_off(trap);
-        self.seetrap(trap); // feeltrap
+        self.feeltrap(trap);
         let otmp = self.t_missile(K::ROCK, trap);
         self.place_object_with(otmp, self.hero_coord(), events);
         let head = self.body_part(self.player_id, Part::Head);

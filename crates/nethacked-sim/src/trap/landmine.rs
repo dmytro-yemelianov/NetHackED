@@ -54,7 +54,7 @@ impl SimulationWorld {
         } else {
             // not modelled: recursive_mine, the mine that throws her off a
             // steed onto the same mine (dismount_steed, M7)
-            self.seetrap(trap); // feeltrap
+            self.feeltrap(trap);
             let yours = self.made_by_hero(trap);
             say(events, &Messages::you_trigger_a_mine(yours, self.locale));
             let steed = self.usteed().and_then(|s| self.arena.actors.get(s));
@@ -109,7 +109,7 @@ impl SimulationWorld {
         if !already_seen && self.rn2(3) != 0 {
             return false;
         }
-        self.seetrap(trap); // feeltrap
+        self.feeltrap(trap);
         let (yours, locale) = (self.made_by_hero(trap), self.locale);
         say(
             events,

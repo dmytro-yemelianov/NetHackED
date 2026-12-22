@@ -116,8 +116,10 @@ impl SimulationWorld {
             trap.madeby_u = dug.heros_fault();
             trap.tseen = false;
         }
-        if self.cansee(at) || madeby == DigBy::You {
-            self.seetrap(at); // or feeltrap
+        if self.cansee(at) {
+            self.seetrap(at);
+        } else if madeby == DigBy::You {
+            self.feeltrap(at);
         }
         self.hole_lines(&dug, events);
         match (dug.hole, at == self.hero_coord()) {

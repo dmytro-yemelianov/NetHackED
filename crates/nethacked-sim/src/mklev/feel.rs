@@ -52,6 +52,26 @@ impl SimulationWorld {
         }
     }
 
+    /// C `feeltrap(trap)`: like `seetrap`, but a hero who cannot see the trap at
+    /// `at` knows of it too, and her map keeps it.
+    // C: trap.c feeltrap; display.c map_trap
+    pub(crate) fn feeltrap(&mut self, at: Coord) {
+        self.seetrap(at);
+        if let Some(glyph) = self.trap_glyph(at) {
+            let trap = self.known_trap(at);
+            self.level.remembered_unseen.remove(&at);
+            self.level.remember(at, glyph, None);
+            let saw = self.level.last_seen.entry(at).or_default();
+            (saw.trap, saw.object) = (trap, None);
+        }
+        // newsym: in case it's beneath something; a square in sight is drawn
+        // after her move
+        let feels = !self.plight.uswallow && !self.plight.uinwater;
+        if at == self.hero_coord() && !self.cansee(at) && feels {
+            self.feel_location(at, &mut Vec::new());
+        }
+    }
+
     /// `feel_location` over open floor or water, out of reach: only what she
     /// remembers there wrongly changes.
     // C: display.c feel_location

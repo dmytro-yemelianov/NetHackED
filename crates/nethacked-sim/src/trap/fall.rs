@@ -94,7 +94,7 @@ impl SimulationWorld {
         let trap = self.trap_at(here).filter(|_| td);
         let trapdoor = trap == Some(TrapType::TrapDoor);
         if td {
-            self.seetrap(here); // feeltrap
+            self.feeltrap(here);
             if !sokoban && !plunge {
                 say(events, Messages::hole_under_you(trapdoor, locale));
             }

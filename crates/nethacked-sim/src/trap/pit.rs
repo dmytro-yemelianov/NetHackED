@@ -81,7 +81,7 @@ impl SimulationWorld {
         if !sokoban && (self.levitation() || flies) {
             return TRAP_EFFECT_FINISHED;
         }
-        self.seetrap(trap); // feeltrap
+        self.feeltrap(trap);
         if !sokoban && !fall.plunged && self.youmonst_data().is_some_and(is_clinger) {
             self.clings_above_pit(fall, events);
             return TRAP_EFFECT_FINISHED;
