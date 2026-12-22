@@ -12,21 +12,21 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---:|---:|---:|---:|---:|
 | done | 1698 | 1120 | 578 | 20,597 | 10 | 422 |
 | M5c | 202 | 201 | 1 | 8 | 0 | 20 |
-| M6 | 738 | 160 | 578 | 23,566 | 62 | 88 |
+| M6 | 738 | 160 | 578 | 23,566 | 61 | 88 |
 | M7 | 990 | 341 | 649 | 29,058 | 244 | 183 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 55 | 1130 | 32,828 | 7 | 42 |
-| **all** | 5075 | 1902 | 3173 | 116,331 | 341 | 781 |
+| **all** | 5075 | 1902 | 3173 | 116,331 | 340 | 781 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 460 ported; 196 calls their Rust does not make and no marker excuses (1 observable, the rest silent; silent ones in italics); 327 unported functions they reach (13,666 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 460 ported; 195 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 327 unported functions they reach (13,666 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
-| M6 | 111 | 4,024 |
+| M6 | 110 | 4,013 |
 | M7 | 113 | 5,680 |
-| M8 | 42 | 1,861 |
+| M8 | 43 | 1,872 |
 | interface | 61 | 2,101 |
 
 ### A0
@@ -143,11 +143,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L3
 
-17 ports, 17 ported, 1 missing calls, 12 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| mkroom.c `mkshop` | `mktemple` |
+17 ports, 17 ported, 0 missing calls, 12 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -162,7 +158,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mklev.c `mksink` | 1 | `fill_ordinary_room` | 13 | M6 |
 | mklev.c `mktrap` | 1 | `fill_ordinary_room` | 119 | M6 |
 | mkroom.c `mkswamp` | 1 | `do_mkroom` | 45 | M6 |
-| mkroom.c `mkzoo` | 1 | `do_mkroom` | 11 | M6 |
+| mkroom.c `mkzoo` | 1 | `do_mkroom` | 11 | M8 |
 
 ### O1
 
@@ -980,7 +976,6 @@ Silent calls are in italics.
 | mkobj.c `splitobj` | *`free_omid`*, `copy_oextra` |
 | mkobj.c `unbless` | *`arti_light_radius`*, *`weight`* |
 | mkobj.c `uncurse` | *`arti_light_radius`*, *`weight`* |
-| mkroom.c `mkshop` | `mktemple` |
 | mon.c `can_be_hatched` | *`little_to_big`* |
 | mon.c `copy_mextra` | *`new_mgivenname`*, *`newedog`*, *`newegd`*, *`newemin`*, *`newepri`*, *`neweshk`*, *`newmextra`* |
 | mon.c `corpse_chance` | *`Mgender`*, *`on_level`* |

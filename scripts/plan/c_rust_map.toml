@@ -264,6 +264,8 @@ moves = { rust = "self.scheduler.turn", seen = "crates/nethacked-sim/src/priest/
 "u.uundetected" = { rust = "self.plight.uundetected", seen = "crates/nethacked-sim/src/vault/arrive.rs guard_stays" }
 # From the `map:` lines of report Y3
 priestname = { rust = "priestname", seen = "crates/nethacked-i18n/src/monnam/priest.rs priestname" }
+# From the `map:` lines of report S2
+damagelist = { rust = "self.level.damagelist", seen = "crates/nethacked-sim/src/shk/damage.rs add_damage" }
 
 [call]
 # M4 object state (X1)
@@ -618,6 +620,10 @@ mon_in_room = { rust = "self.mon_in_room({0}, {1})", seen = "crates/nethacked-si
 doclose = { rust = "self.handle_close_door({0})", seen = "crates/nethacked-sim/src/actions/doors.rs handle_close_door" }
 xy_set_wall_state = { rust = "self.xy_set_wall_state({0}, {1})", seen = "crates/nethacked-sim/src/vault/wall.rs xy_set_wall_state" }
 pick_obj = { rust = "self.pick_obj({0}, events)", seen = "crates/nethacked-sim/src/pickup.rs pick_obj" }
+# From the `map:` lines of report L3
+priestini = { rust = "self.priestini(..)", seen = "crates/nethacked-sim/src/priest/make.rs priestini" }
+shkinit = { rust = "self.shkinit(..)", seen = "crates/nethacked-sim/src/shknam/keeper.rs shkinit" }
+nameshk = { rust = "self.nameshk(..)", seen = "crates/nethacked-sim/src/shknam/names.rs nameshk" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
