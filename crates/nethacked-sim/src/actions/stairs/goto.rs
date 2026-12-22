@@ -171,6 +171,8 @@ impl SimulationWorld {
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_punishment(events); // before the old level is saved
         }
+        // a box on the floor stays behind, one that is carried goes along
+        self.maybe_reset_pick(None);
         self.move_ctx.travelcc = (0, 0); // travel destination cache
         let here = self.hero_coord();
         if falling {

@@ -190,8 +190,8 @@ impl SimulationWorld {
     // C: hack.c moverock_core
     fn mon_stops_boulder(&self, mon: ActorId, at: Coord) -> bool {
         let trapped = self.arena.actors.get(mon).is_some_and(|m| m.mon.mtrapped);
-        !self.mdat(mon).is_some_and(noncorporeal)
-            && !(trapped && self.trap_at(at).is_some_and(is_pit))
+        let in_pit = trapped && self.trap_at(at).is_some_and(is_pit);
+        !in_pit && !self.mdat(mon).is_some_and(noncorporeal)
     }
 
     /// `moverock_core`'s lines of the monster beyond the boulder.
@@ -247,10 +247,8 @@ impl SimulationWorld {
             && (self.inv_cnt(false) < INVLET_BASIC || self.carrying(K::BOULDER).is_none());
         // not modelled: the option `pickup`, off (M8)
         let pickup = false;
-        let willpickup = canpickup
-            && pickup
-            && !self.move_ctx.nopick
-            && self.autopick_testobj(p.obj, true, events);
+        let willpickup =
+            canpickup && pickup && !self.move_ctx.nopick && self.autopick_testobj(p.obj, true);
         let unskilled = self.hero.skills.level(Skill::Riding) < SkillLevel::Basic;
         if let Some(steed) = self.steed_who_pushes().filter(|_| unskilled) {
             let what = self.pushed_name(p);
@@ -324,12 +322,7 @@ impl SimulationWorld {
     // not modelled: the options `pickup_types`, empty, `pickup_thrown`,
     // `pickup_stolen` and `nopick_dropped`, on (M8)
     // C: pickup.c autopick_testobj
-    pub(crate) fn autopick_testobj(
-        &mut self,
-        obj: ItemId,
-        calc_costly: bool,
-        _events: &mut Vec<GameEvent>,
-    ) -> bool {
+    pub(crate) fn autopick_testobj(&mut self, obj: ItemId, calc_costly: bool) -> bool {
         let costly = match self.arena.items[obj].location {
             ItemLocation::Floor(at) => calc_costly && self.costly_spot(at),
             _ => false,

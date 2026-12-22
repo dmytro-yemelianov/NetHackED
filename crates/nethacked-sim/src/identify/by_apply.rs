@@ -7,8 +7,10 @@ use nethacked_arena::ItemId;
 use nethacked_core::{step_ritual, InvocationStep};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
+use nethacked_types::Buc;
 
 use crate::events::GameEvent;
+use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -23,10 +25,38 @@ impl SimulationWorld {
         );
         let name = self.xname_observe(obj);
         say(events, &Messages::you_ring(&name, self.locale));
-        // not modelled: the bell's charges, what it opens or finds away from
-        // the invocation position, the undead of a cursed one (M6)
+        // not modelled: a bell without charges, which lures nymphs (M7)
+        if self.spe(obj) > 0 {
+            self.charged_bell(obj, invoking, &name, events);
+        }
+    }
+
+    /// `use_bell`'s charged Bell of Opening.
+    // not modelled: openit, what it opens around her, with `unpunish` of a
+    // hero on a chain; mkundead of a cursed one (M7)
+    // C: apply.c use_bell
+    fn charged_bell(
+        &mut self,
+        obj: ItemId,
+        invoking: bool,
+        name: &str,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.consume_obj_charge(obj, true, events);
+        let buc = self.arena.items[obj].buc;
+        if self.plight.uswallow || buc == Buc::Cursed {
+            return;
+        }
         if invoking {
-            say(events, &Messages::issues_shrill_sound(&name, self.locale));
+            say(events, &Messages::issues_shrill_sound(name, self.locale));
+            self.makeknown(K::BELL_OF_OPENING);
+            self.set_known(obj);
+        } else if buc == Buc::Blessed
+            && self.plight.utrap != 0
+            && self.plight.utraptype == UTrapType::BuriedBall
+        {
+            self.buried_ball_to_freedom(events);
+            say(events, Messages::something_opens(self.locale));
             self.makeknown(K::BELL_OF_OPENING);
             self.set_known(obj);
         }

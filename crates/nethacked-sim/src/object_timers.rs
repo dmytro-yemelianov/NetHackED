@@ -367,7 +367,7 @@ impl SimulationWorld {
                     self.rot_corpse(id, &mut events);
                 }
                 (ObjectTimerKind::RotOrganic, ObjectTimerTarget::Active(id)) => {
-                    self.rot_organic(id, &mut events);
+                    self.rot_organic(id);
                 }
                 (ObjectTimerKind::ReviveMonster, ObjectTimerTarget::Active(id)) => {
                     self.revive_mon(id, &mut events);

@@ -38,10 +38,6 @@ const DEFENSIVE: [&str; 5] = [
     "muse-slime",
 ];
 
-/// What other lanes fill: what was buried where a wand of digging makes a
-/// hole (D2).
-const STUBS: [&str; 1] = ["unearth_objs"];
-
 thread_local! {
     /// The `has_defense=` of the `find_defensive` before each call of
     /// `use_defensive` of the trace replayed, in order.
@@ -107,7 +103,7 @@ fn use_defensive(w: &mut SimulationWorld, args: &CallArgs) -> CallOutcome {
 #[test]
 fn every_recorded_find_defensive_agrees() {
     let r = replay::replay_with("find_defensive", &DEFENSIVE, find_defensive);
-    r.agrees_but_for(&STUBS);
+    r.agrees_but_for(&[]);
 }
 
 #[test]
@@ -116,7 +112,7 @@ fn every_recorded_use_defensive_agrees() {
     for trace in traces {
         CHOSEN.with(|c| *c.borrow_mut() = chosen_before_use(trace));
         let r = replay::replay_with("use_defensive", &[trace], use_defensive);
-        r.agrees_but_for(&STUBS);
+        r.agrees_but_for(&[]);
     }
 }
 

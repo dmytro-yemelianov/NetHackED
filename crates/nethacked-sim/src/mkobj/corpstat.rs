@@ -193,7 +193,7 @@ impl SimulationWorld {
                 let obj = self.kill_corpse(&mtmp, def);
                 if burythem && self.undead_to_corpse(mndx) == mndx {
                     let obj = obj?;
-                    let (_, dealloc) = self.bury_an_obj(obj, events);
+                    let (_, dealloc) = self.bury_an_obj(obj);
                     return (!dealloc).then_some(obj);
                 }
                 (obj, true)

@@ -648,15 +648,10 @@ fn test_boh_explosion_scatters_inserted_boh_contents_per_item() {
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("blasted by a magical explosion"))));
-    let survivors = daggers
-        .iter()
-        .filter(|&&d| {
-            matches!(
-                sim.arena.items.get(d).map(|r| r.location.clone()),
-                Some(ItemLocation::Floor(_))
-            )
-        })
-        .count();
+    // two that land on one square are one stack (C stackobj)
+    let on_floor = |i: &&ItemRecord| matches!(i.location, ItemLocation::Floor(_));
+    let left = daggers.iter().filter_map(|&d| sim.arena.items.get(d));
+    let survivors: u32 = left.filter(on_floor).map(|i| i.quantity).sum();
     assert!(
         survivors >= 10,
         "most inner contents scatter, got {survivors}"

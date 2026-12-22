@@ -23,14 +23,14 @@ use nethacked_core::{
     tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit,
     zap_wand, Alignment, ArtifactLocation, AscensionOutcome, BagCheckItem, BagCheckKind, BeamRay,
     BranchCoord, BranchId, BreathType, Buc, CandelabrumState, Combatant, Coord, DilutionState,
-    Direction, DivineState, DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition,
-    DungeonDepth, EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats,
-    GazeEffect, GazeType, HeroInteraction, HeroQuestEligibility, Intrinsics, InvocationStep,
-    LightSource, MetricState, MysteriousForceOutcome, PeaceMindedInput, PetFamily, PetGoal,
-    PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult, RitualProgress,
-    SchedulerState, SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction,
-    TacticalContext, Tile, Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED,
-    QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL, REQUIRED_CANDLES,
+    DivineState, DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth,
+    EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType,
+    HeroInteraction, HeroQuestEligibility, Intrinsics, InvocationStep, LightSource, MetricState,
+    MysteriousForceOutcome, PeaceMindedInput, PetFamily, PetGoal, PetSpeciesTier, PolyEntity,
+    QuestProgress, QuestState, RechargeResult, RitualProgress, SchedulerState, SpellKind,
+    StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile, Velocity,
+    WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
+    QUEST_MIN_LEVEL, REQUIRED_CANDLES,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;

@@ -296,7 +296,7 @@ impl SimulationWorld {
         if let Some(gold) = self.findgold(mon) {
             self.mdrop_obj(mon, gold, false, events);
             if let Some(gold) = self.sobj_here(K::GOLD_PIECE, at) {
-                let _ = self.bury_an_obj(gold, events); // g_at
+                let _ = self.bury_an_obj(gold); // g_at
             }
         }
     }

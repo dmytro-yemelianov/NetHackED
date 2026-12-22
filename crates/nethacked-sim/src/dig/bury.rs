@@ -97,23 +97,14 @@ impl SimulationWorld {
     /// C `bury_an_obj(otmp, &dealloced)`: `obj` goes under the ground where it
     /// lies. The next object of its pile, and whether `obj` is gone.
     // C: dig.c bury_an_obj
-    pub(crate) fn bury_an_obj(
-        &mut self,
-        obj: ItemId,
-        events: &mut Vec<GameEvent>,
-    ) -> (Option<ItemId>, bool) {
+    pub(crate) fn bury_an_obj(&mut self, obj: ItemId) -> (Option<ItemId>, bool) {
         let at = self.get_obj_location(obj).unwrap_or(self.hero_coord());
-        self.bury_from(obj, at, events)
+        self.bury_from(obj, at)
     }
 
     /// `bury_an_obj` with C's `otmp->ox`, `otmp->oy`, which the contents of
     /// a rotten box do not have here.
-    fn bury_from(
-        &mut self,
-        obj: ItemId,
-        at: Coord,
-        _events: &mut Vec<GameEvent>,
-    ) -> (Option<ItemId>, bool) {
+    fn bury_from(&mut self, obj: ItemId, at: Coord) -> (Option<ItemId>, bool) {
         // not modelled: the hero's own ball and chain, `unpunish`, "The iron
         // ball gets buried!" and her `set_utrap` (M7)
         let pile = self.arena.items_at_floor(at);
@@ -167,7 +158,7 @@ impl SimulationWorld {
                     self.arena.items[otmp].obj.no_charge = true;
                 }
             }
-            next = self.bury_an_obj(otmp, events).0;
+            next = self.bury_an_obj(otmp).0;
         }
         // don't expect any engravings here, but just in case
         let _ = self.level.remove_engraving(at); // del_engr_at
@@ -202,14 +193,14 @@ impl SimulationWorld {
     /// C `rot_organic`: a buried object has rotted away; what it held is
     /// buried in its place.
     // C: dig.c rot_organic
-    pub(crate) fn rot_organic(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn rot_organic(&mut self, obj: ItemId) {
         let at = match self.arena.items[obj].location {
             ItemLocation::Floor(at) | ItemLocation::Buried(at) => at,
             _ => self.hero_coord(),
         };
         // everything which can be held in a container can also be buried
         for held in self.arena.items_in_container(obj) {
-            let _ = self.bury_from(held, at, events);
+            let _ = self.bury_from(held, at);
         }
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));
         self.forget_rot_corpse_references(obj);
@@ -234,7 +225,7 @@ impl SimulationWorld {
             // its owornmask, which C clears here
             _ => {}
         }
-        self.rot_organic(obj, events);
+        self.rot_organic(obj);
         if let ItemLocation::Floor(at) = place {
             // a hiding monster may be exposed
             let mon = self.m_at(at).filter(|m| *m != self.player_id);

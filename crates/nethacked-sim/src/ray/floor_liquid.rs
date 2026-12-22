@@ -78,7 +78,7 @@ impl SimulationWorld {
             if see_it {
                 say(events, ZapLine::SteamBillows.text(self.locale));
             }
-            // not modelled: dryup(x, y, type > 0) (F1)
+            self.dryup(at, kind > 0, events);
             return -1;
         }
         0

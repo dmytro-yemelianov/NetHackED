@@ -112,6 +112,14 @@ impl Messages {
         }
     }
 
+    /// C `use_bell` (apply.c:1292), of the ball she was chained to.
+    pub fn something_opens(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Something opens...",
+            Locale::Uk => "Щось відкривається...",
+        }
+    }
+
     /// C `otransit_msg` (dokick.c:1936): `obj` hits `num` other objects and,
     /// with a `gate`, falls.
     pub fn object_in_transit(

@@ -46,7 +46,7 @@ impl SimulationWorld {
             // C's test of one bit of the code 9: true of the stairs' codes too
             let noscatter = entry.flags & migr::WITH_HERO != 0;
             let where_ = entry.flags & 0x7fff & !(migr::NOBREAK | migr::NOSCATTER);
-            if !near_hero != (where_ == migr::WITH_HERO) {
+            if near_hero == (where_ == migr::WITH_HERO) {
                 continue;
             }
             self.obj_extract_self(entry.item);
