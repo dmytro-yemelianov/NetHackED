@@ -75,6 +75,7 @@ fn ray_at_the_door(w: &mut SimulationWorld, kind: i32, after: &[(&str, i64, i64)
     let mut events = Vec::new();
     tape(w, &[&[("rn2", 7, 3)], after].concat());
     w.buzz(kind, 6, OUTSIDE, 0, -1, &mut events);
+    assert_eq!(w.tape_left(), 0);
     said(&events)
 }
 
@@ -139,6 +140,7 @@ fn a_door_that_is_no_shops_is_only_broken() {
     tape(&mut w, &[("rn2", 7, 3)]);
     let from = Coord::new_unchecked(39, 10);
     w.buzz(FIRE, 6, from, 1, 0, &mut Vec::new());
+    assert_eq!(w.tape_left(), 0);
     assert_eq!(*w.level.get_tile(far), door(DoorState::NoDoor, false));
     assert!(w.level.damagelist.is_empty() && asked(&w).is_none());
 }
@@ -151,6 +153,7 @@ fn the_hero_pays_for_the_door_her_blast_breaks() {
         tape(&mut w, if billed { &[HE_ASKS] } else { &[] });
         let mut events = Vec::new();
         w.explode(Coord::new_unchecked(22, 7), kind, 10, 0, 1, &mut events);
+        assert_eq!(w.tape_left(), 0);
         let burnt = "The door is consumed in flames!".to_string();
         assert!(said(&events).contains(&burnt), "{:?}", said(&events));
         assert_eq!(door_cost(&w), cost);
@@ -174,6 +177,7 @@ fn orc_strikes(w: &mut SimulationWorld, shk: ActorId, after: &[(&str, i64, i64)]
     tape(w, &[&[("rn2", 8, 0)], after].concat());
     let mut events = Vec::new();
     w.use_offensive(orc, &mut events);
+    assert_eq!(w.tape_left(), 0);
     said(&events)
 }
 

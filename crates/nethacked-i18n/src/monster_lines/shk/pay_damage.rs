@@ -150,7 +150,7 @@ impl Messages {
     pub fn shk_lunges(shk: &str, his: &str, hand: MonHand, locale: Locale) -> String {
         match locale {
             Locale::En => format!("{shk} lunges {his} {} toward your neck!", hand.en()),
-            Locale::Uk => format!("{shk} тягнеться до вашої шиї!"),
+            Locale::Uk => format!("{shk} тягнеться {} до вашої шиї!", hand.with_uk()),
         }
     }
 
@@ -179,18 +179,22 @@ impl Messages {
                 format!("{which} adjacent {what} down the stairs.")
             }
             Locale::Uk => {
+                if missile {
+                    let what = match (all, one) {
+                        (true, true) => "інший предмет падає",
+                        (true, false) => "усі інші предмети падають",
+                        (false, true) => "один з інших предметів падає",
+                        (false, false) => "деякі інші предмети падають",
+                    };
+                    return format!("Від удару {what}.");
+                }
                 let what = match (all, one) {
                     (true, true) => "предмет поруч падає",
                     (true, false) => "усі предмети поруч падають",
                     (false, true) => "один із предметів поруч падає",
                     (false, false) => "деякі з предметів поруч падають",
                 };
-                let hit = if missile {
-                    "Від удару "
-                } else {
-                    "Униз сходами: "
-                };
-                format!("{hit}{what}.")
+                format!("Униз сходами: {what}.")
             }
         }
     }
@@ -233,6 +237,30 @@ impl Messages {
         match locale {
             Locale::En => format!("You owe {shk} {amt} {unit} for goods lost."),
             Locale::Uk => format!("Ви винні {shk} {amt} {unit} за втрачений товар."),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // C: shk.c pay_for_damage; dokick.c impact_drop
+    #[test]
+    fn the_ukrainian_lines_say_what_the_english_ones_do() {
+        let lunges = |hand, loc| Messages::shk_lunges("Izchak", "his", hand, loc);
+        let en = "Izchak lunges his paw toward your neck!";
+        assert_eq!(lunges(MonHand::Paw, Locale::En), en);
+        for (hand, word) in [(MonHand::Hand, "рукою"), (MonHand::Paw, "лапою")] {
+            assert!(lunges(hand, Locale::Uk).contains(word));
+        }
+        for (dct, oct) in [(1, 1), (2, 2), (1, 3), (2, 3)] {
+            let falls = |missile, loc| Messages::impact_objects_fall(missile, dct, oct, loc);
+            assert!(falls(true, Locale::En).contains("other "));
+            // "other" of a missile, "adjacent" of the hero
+            let (other, adjacent) = (falls(true, Locale::Uk), falls(false, Locale::Uk));
+            assert!(other.contains("інш") && !other.contains("поруч"), "{other}");
+            assert!(adjacent.contains("поруч") && !adjacent.contains("інш"));
         }
     }
 }

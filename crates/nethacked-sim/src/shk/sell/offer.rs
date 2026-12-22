@@ -23,8 +23,9 @@ impl SimulationWorld {
         }
         let shk = self.shknam_cap(sale.shkp);
         say(events, &Messages::cannot_pay_you(&shk, self.locale));
+        let unit = self.currency(sale.offer);
         self.quote_sale(&sale);
-        let (prefix, suffix) = Messages::accept_credit(sale.offer, self.locale);
+        let (prefix, suffix) = Messages::accept_credit(sale.offer, &unit, self.locale);
         let prompt = self.safe_qbuf_observe(
             &prefix,
             suffix,

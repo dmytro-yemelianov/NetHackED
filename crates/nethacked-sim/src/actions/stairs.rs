@@ -472,6 +472,8 @@ mod goto;
 mod room_loot;
 
 #[cfg(all(test, feature = "oracle"))]
+mod room_bonus_tests;
+#[cfg(all(test, feature = "oracle"))]
 mod room_item_tests;
 
 #[cfg(all(test, feature = "oracle"))]

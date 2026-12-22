@@ -1,7 +1,9 @@
 //! Card S2: the damage to a shop, its repair and who pays (C shk.c `add_damage`,
 //! `shk_fixes_damage`, `repair_damage`, `fix_shop_damage`, `pay_for_damage`, `shopdig`;
-//! dig.c `watch_dig`; dokick.c `impact_drop`). No trace reaches a repair or a caller of the
-//! last four, so they are called here with the arguments of C's callers, in the store of
+//! dig.c `watch_dig`; dokick.c `impact_drop`). The traces shop-dwarf, shop-giant and
+//! shop-striking reach a repair, and shop-striking pays for a door, but their replays stop
+//! before it (`oracle_shops` STOPS): that payment is called here on the trace's world with its
+//! draws. The rest is called with the arguments of C's callers, in the store of
 //! `shk_keeper_tests` (x 19-23, y 3-5, its door at (21,6)).
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
@@ -9,6 +11,8 @@ use nethacked_core::Reply;
 use nethacked_data::{create_item_record, create_monster_record, ItemKindId as K};
 use nethacked_data::{MonsterSpeciesId as M, RoleId, WornMask};
 use nethacked_sim::mon_types::{DoorTools, MMove};
+use nethacked_sim::oracle::{self, Loader, TraceEvent};
+use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{ActionAst, DoorState, SimulationWorld, Tile};
 use nethacked_types::{Alignment, BranchId, Buc, Coord, Direction, TrapState, TrapType};
@@ -276,6 +280,70 @@ fn a_hero_who_will_not_pay_is_pursued() {
     assert_eq!(lines, ["\"Oh, yes!  You'll pay!\""]);
     assert!(eshk(&mut w, shk).following && !w.arena.actors[shk].is_peaceful);
     assert_eq!((w.alignment_record, w.player_gold), (record - 1, 1000));
+}
+
+/// The trace shop-striking up to the zap that breaks the door, and what C records from
+/// `pay_for_damage`'s first draw to the end of the turn.
+fn before_the_zap() -> (SimulationWorld, Vec<TraceEvent>) {
+    let t = oracle::load("shop-striking");
+    let first = |e: &TraceEvent| matches!(e, TraceEvent::Rng(d) if d.site.contains("shk.c:5297"));
+    let first = t.events.iter().position(first).expect("C's roll");
+    let is_zap = |e: &TraceEvent| matches!(e, TraceEvent::Cmd(c) if c == "key z");
+    let zap = t.events[..first].iter().rposition(is_zap).expect("the zap");
+    let mut l = Loader::new(&t);
+    t.events[..zap].iter().for_each(|e| {
+        l.apply_event(e);
+    });
+    l.end_group();
+    let turn = t.events[first..].iter();
+    let turn = turn.take_while(|e| !matches!(e, TraceEvent::State { .. }));
+    (l.world, turn.cloned().collect())
+}
+
+// C: shk.c pay_for_damage, against the trace shop-striking
+#[test]
+fn c_records_the_payment_for_a_door_and_the_keepers_way_home() {
+    let (mut w, c) = before_the_zap();
+    let shk = w.fmon().into_iter().find(|&m| w.arena.actors[m].mon.isshk);
+    let shk = shk.expect("Asidonhopo");
+    let (gold, his) = (w.player_gold, shk_money(&w, shk));
+    let draws = c.iter().filter_map(|e| match e {
+        TraceEvent::Rng(d) => Some(d.clone()),
+        _ => None,
+    });
+    w.level.set_tile(DOOR, door(DoorState::Broken));
+    w.vision_recalc();
+    w.add_damage(DOOR, 400); // SHOP_DOOR_COST, shk.h
+    w.attach_tape(draws.collect());
+    let mut events = Vec::new();
+    w.pay_for_damage("break", false, &mut events);
+    assert!(events.is_empty());
+    let asks = c.iter().find_map(|e| match e {
+        TraceEvent::Ask(a) => Some(a.clone()),
+        _ => None,
+    });
+    assert_eq!(w.pending_question().map(|q| q.text), asks);
+    if let Some(PendingQuestion::PayDamage(q)) = &mut w.pending {
+        q.spent = 12; // the zap's move, for the monsters' after her answer
+    }
+    let lines = answer(&mut w, Reply::Yes);
+    let said = c.iter().filter_map(|e| match e {
+        TraceEvent::Msg(m) => Some(m.clone()),
+        _ => None,
+    });
+    assert_eq!(lines, said.collect::<Vec<_>>());
+    assert_eq!(w.tape_left(), 0);
+    // C's lines after the turn: `mon 54 x=21 y=4`, his gold 1430, hers 100
+    assert_eq!(w.arena.actors[shk].coord, at(21, 4));
+    assert_eq!((gold, w.player_gold), (500, 100));
+    assert_eq!((his, shk_money(&w, shk)), (1030, 1430));
+}
+
+fn shk_money(w: &SimulationWorld, shk: ActorId) -> u32 {
+    let gold = w.minvent(shk).into_iter().map(|o| &w.arena.items[o]);
+    gold.filter(|i| i.name == "gold piece")
+        .map(|i| i.quantity)
+        .sum()
 }
 
 // C: shk.c pay_for_damage

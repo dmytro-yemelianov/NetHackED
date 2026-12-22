@@ -15,6 +15,9 @@ use crate::world::SimulationWorld;
 use crate::worm::segs::C_DIRS;
 use crate::WornMask;
 
+#[cfg(all(test, feature = "oracle"))]
+mod tests;
+
 impl SimulationWorld {
     /// C `priestini(lvl, sroom, sx, sy, sanctum)`: the priest of the temple in room `sroom`,
     /// next to its altar at `shrine`, with his spellbooks. With `sanctum`, the high priest.

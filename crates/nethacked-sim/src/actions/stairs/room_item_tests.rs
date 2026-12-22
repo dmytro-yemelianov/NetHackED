@@ -44,7 +44,22 @@ pub(super) fn one_square(tile: Tile) -> SimulationWorld {
 pub(super) fn fill(w: &mut SimulationWorld, branch: BranchId, draws: &[(&str, i64, i64)]) {
     (w.current_branch, w.depth, w.in_mklev) = (branch, 1, true);
     let depth = i64::from(w.cur_depth());
-    let mut all = vec![
+    let mut all = bare_room(depth).to_vec();
+    all.extend([
+        ("rn2", 2, 1),              // no box: 5 / 2 of one room
+        ("rn2", 27 + 3 * depth, 1), // no graffiti
+        ("rn2", 3, 0),              // the room has an object
+    ]);
+    all.extend(SQUARE);
+    all.extend(draws);
+    w.attach_tape(tape(&all));
+    w.fill_ordinary_room(0, false, &mut Vec::new());
+    assert_eq!(w.tape_left(), 0);
+}
+
+/// The draws of a room that gets nothing before its bonus item (mklev.c:973-1006).
+pub(super) fn bare_room(depth: i64) -> [(&'static str, i64, i64); 8] {
+    [
         ("rn2", 3, 1),              // no sleeper
         ("rn2", 8, 1),              // no trap
         ("rn2", 3, 1),              // no gold
@@ -53,22 +68,14 @@ pub(super) fn fill(w: &mut SimulationWorld, branch: BranchId, draws: &[(&str, i6
         ("rn2", 60, 1),             // no altar
         ("rn2", 80 - 2 * depth, 1), // no grave
         ("rn2", 20, 1),             // no statue
-        ("rn2", 2, 1),              // no box: 5 / 2 of one room
-        ("rn2", 27 + 3 * depth, 1), // no graffiti
-        ("rn2", 3, 0),              // the room has an object
-    ];
-    all.extend(SQUARE);
-    all.extend(draws);
-    w.attach_tape(tape(&all));
-    w.fill_ordinary_room(0, false, &mut Vec::new());
-    assert_eq!(w.tape_left(), 0);
+    ]
 }
 
 /// `somexyspace` of the one square.
-const SQUARE: [(&str, i64, i64); 2] = [("rn2", 1, 0), ("rn2", 1, 0)];
+pub(super) const SQUARE: [(&str, i64, i64); 2] = [("rn2", 1, 0), ("rn2", 1, 0)];
 
 /// The world's objects by number: in the order they were made.
-fn objects(w: &SimulationWorld) -> Vec<(ItemId, ItemRecord)> {
+pub(super) fn objects(w: &SimulationWorld) -> Vec<(ItemId, ItemRecord)> {
     let items = w.arena.items.iter().map(|(id, i)| (id, i.clone()));
     let mut items: Vec<_> = items.collect();
     items.sort_by_key(|(_, i)| i.obj.o_id);

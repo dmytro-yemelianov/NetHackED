@@ -3,11 +3,12 @@
 
 use nethacked_core::branch::branch_entrance_depth;
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
-use nethacked_dungeon::DungeonLevel;
+use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::{
     generate_gehennom_maze_level, generate_moloch_sanctum_level, generate_sokoban_level,
     generate_valley_of_the_dead,
 };
+use nethacked_dungeon::{DungeonLevel, Room};
 use nethacked_types::{BranchId, Coord, Tile};
 
 use nethacked_dungeon::MINETOWN_TEMPLE;
@@ -325,8 +326,12 @@ impl SimulationWorld {
 
         // At depth 5 in Dungeons of Doom, spawn the Amulet of Yendor
         if branch == BranchId::DungeonsOfDoom && depth == 5 {
-            if let Some(deepest_room) = self.level.rooms.last() {
-                let at = deepest_room.center();
+            // not modelled: the Amulet with Moloch's high priest only (M6); it lies in no shop,
+            // temple or vault
+            let ordinary = |r: &&Room| matches!(r.rtype, OROOM | THEMEROOM);
+            let rooms = &self.level.rooms;
+            if let Some(room) = rooms.iter().rfind(ordinary).or(rooms.last()) {
+                let at = room.center();
                 self.mongets_on_floor(ItemKindId::AMULET_OF_YENDOR, at, place);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::amulet_cosmic_radiance(self.locale).into(),

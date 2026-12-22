@@ -103,6 +103,16 @@ impl MonHand {
             _ => "у кінцівці",
         }
     }
+
+    /// "with the hand", in Ukrainian.
+    pub(crate) fn with_uk(self) -> &'static str {
+        match self {
+            Self::Hand => "рукою",
+            Self::Paw => "лапою",
+            Self::Claw | Self::Foreclaw => "пазурами",
+            _ => "кінцівкою",
+        }
+    }
 }
 
 /// C `pronoun_gender` (mondata.c): which of `genders[]` a monster is.

@@ -81,6 +81,75 @@ fn gold_given_pays_the_debt_and_the_rest_is_credit() {
     }
 }
 
+/// The draws of a call in C's order: function, argument, result.
+fn tape(w: &mut SimulationWorld, draws: &[(&str, i64, i64)]) {
+    let draw = |(func, arg, result): &(&str, i64, i64)| nethacked_sim::oracle::Draw {
+        func: (*func).into(),
+        args: vec![*arg],
+        result: *result,
+        site: String::new(),
+    };
+    w.attach_tape(draws.iter().map(draw).collect());
+}
+
+/// `store` with a hero who hallucinates.
+fn hallucinating(gold: u32) -> (SimulationWorld, ActorId) {
+    let (mut w, shk) = store(gold);
+    w.hero.afflictions.transient.hallucinating = 50;
+    (w, shk)
+}
+
+/// `ROLL_FROM(currencies)`: 5 is "credit chit", 13 "quatloo" (invent.c:1521).
+const CHIT: (&str, i64, i64) = ("rn2", 21, 5);
+const QUATLOO: (&str, i64, i64) = ("rn2", 21, 13);
+
+// C: invent.c currency; shk.c donate_gold
+#[test]
+fn a_hallucinating_hero_is_credited_in_a_currency_of_each_draw() {
+    type Draws<'a> = &'a [(&'a str, i64, i64)];
+    #[rustfmt::skip]
+    let cases: [(i64, i64, Draws, &str); 3] = [
+        (0, 0, &[CHIT], "You have established 10 credit chits credit."),
+        // the amount that is added, then the total
+        (2, 0, &[CHIT, QUATLOO], "10 credit chits added to your credit; total is now 12 quatloos."),
+        (0, 25, &[], "Your debt is partially paid off."),
+    ];
+    for (credit, debit, draws, line) in cases {
+        let (mut w, shk) = hallucinating(0);
+        (eshk(&mut w, shk).credit, eshk(&mut w, shk).debit) = (credit, debit);
+        tape(&mut w, draws);
+        let mut events = Vec::new();
+        w.donate_gold(10, shk, true, &mut events);
+        assert_eq!(said(&events), [line]);
+        assert_eq!(w.tape_left(), 0);
+    }
+}
+
+// C: invent.c currency; shk.c sellobj
+#[test]
+fn a_hallucinating_hero_is_offered_credit_in_a_currency_of_one_draw() {
+    // SELL_DELIBERATE is asked about; SELL_NORMAL is not, and has no draw
+    for (how, draws) in [(1, &[QUATLOO][..]), (0, &[])] {
+        let (mut w, shk) = hallucinating(0);
+        shk_gold(&mut w, shk, 0);
+        let here = w.hero_coord();
+        let axe = floor(&mut w, K::PICK_AXE, 1, here);
+        w.observe_object(axe);
+        w.sellobj_state(how);
+        tape(&mut w, draws);
+        let mut events = Vec::new();
+        w.sellobj(axe, here, &mut events);
+        assert_eq!(w.tape_left(), 0);
+        let ask = w.pending_question().map(|q| q.text);
+        assert_eq!(ask.is_some(), how == 1);
+        let ask = ask.unwrap_or("Will you accept 22 quatloos in credit for ".into());
+        assert!(
+            ask.starts_with("Will you accept 22 quatloos in credit for "),
+            "{ask}"
+        );
+    }
+}
+
 // C: shk.c sellobj; do.c dropz
 #[test]
 fn the_answer_to_an_offer_ends_the_drop() {
@@ -229,17 +298,19 @@ fn what_no_shopkeeper_buys_stays_hers() {
 // C: shk.c sellobj (the query of a container)
 #[test]
 fn the_offer_for_a_container_says_whose_things_it_holds() {
-    // whether the bag is the shop's; her things in it, and the shop's; the question; the sale
+    // whether the bag is the shop's; her things in it, and the shop's; the question; what
+    // stands before `paydoname` in the sale; half of 2 for the bag, 50 for the pick-axe, 4 for
+    // the dagger
     #[rustfmt::skip]
     let cases = [
-        (false, 1, 0, "your bag and its contents.  Sell them?", "sold the contents of your bag for"),
-        (false, 1, 1, "your bag and item inside.  Sell them?", ""),
-        (false, 2, 1, "your bag and items inside.  Sell them?", ""),
-        (true, 1, 0, "your item in the bag.  Sell it?", ""),
-        (true, 2, 0, "your items in the bag.  Sell them?", ""),
-        (true, 1, 1, "your item in the bag.  Sell it?", "sold some items inside"),
+        (false, 1, 0, "your bag and its contents.  Sell them?", "", 26),
+        (false, 1, 1, "your bag and item inside.  Sell them?", "", 26),
+        (false, 2, 1, "your bag and items inside.  Sell them?", "", 28),
+        (true, 1, 0, "your item in the bag.  Sell it?", "", 25),
+        (true, 2, 0, "your items in the bag.  Sell them?", "", 27),
+        (true, 1, 1, "your item in the bag.  Sell it?", "some items inside ", 25),
     ];
-    for (shops, hers, his, ask, sale) in cases {
+    for (shops, hers, his, ask, some, offer) in cases {
         let (mut w, shk) = store(0);
         let bag = carry(&mut w, K::SACK, 1);
         if shops {
@@ -255,7 +326,9 @@ fn the_offer_for_a_container_says_whose_things_it_holds() {
         drop_it(&mut w, bag);
         assert!(asked(&w).ends_with(&format!("for {ask}")), "{}", asked(&w));
         let lines = answer(&mut w, Reply::Yes);
-        assert!(lines.iter().any(|l| l.contains(sale)), "{lines:?}");
+        let sale = format!("You sold {some}the contents of your bag for {offer} gold pieces.");
+        assert!(lines.contains(&sale), "{lines:?}");
+        assert_eq!(w.player_gold, offer, "{ask}");
         assert!(bill::bill(&w, shk).is_empty(), "{ask}");
     }
 }
@@ -329,6 +402,25 @@ fn a_dead_hero_leaves_her_things_to_the_shopkeeper() {
     eshk(&mut w, shk).debit = 5;
     assert_eq!(paybill(&mut w, inside, -1), (false, Vec::new()));
     assert_eq!(eshk(&mut w, shk).debit, 5);
+}
+
+// C: invent.c currency; shk.c inherits
+#[test]
+fn a_hallucinating_hero_owed_in_a_currency_of_one_draw() {
+    let (mut w, shk) = hallucinating(30);
+    w.arena
+        .items
+        .retain(|_, i| i.location != ItemLocation::CarriedBy(w.player_id));
+    eshk(&mut w, shk).robbed = 20;
+    // the id of the gold he takes; the draw of noit_mhim after the currency's, rn2(4), is not
+    // modelled (M8)
+    tape(&mut w, &[("rnd", 2, 1), CHIT]);
+    let (taken, lines) = paybill(&mut w, Coord::new_unchecked(21, 8), 1);
+    assert_eq!((taken, w.player_gold, w.tape_left()), (false, 10, 0));
+    assert!(
+        lines[0].contains("takes the 20 credit chits you owed "),
+        "{lines:?}"
+    );
 }
 
 // C: shk.c paybill, inherits

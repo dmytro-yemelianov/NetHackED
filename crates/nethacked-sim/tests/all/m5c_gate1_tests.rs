@@ -123,10 +123,12 @@ fn guard_asks(name: &str) -> Answered {
 }
 
 /// She drops her gold and walks after the guard until he is gone; what was
-/// said on the way, and his last square.
-fn follow(w: &mut SimulationWorld, guard: ActorId) -> (Vec<String>, Coord) {
+/// said on the way, C `look_here`'s line of each gold she stepped on in their
+/// order, and his last square.
+fn follow(w: &mut SimulationWorld, guard: ActorId) -> (Vec<String>, Vec<String>, Coord) {
     let drop = ActionAst::Gold(GoldUse::Drop { count: None });
     let mut lines = said(&w.step_player_action(drop));
+    let mut looks = Vec::new();
     let mut last = w.arena.actors[guard].coord;
     for _ in 0..80 {
         let at = w.arena.actors[guard].coord;
@@ -136,10 +138,17 @@ fn follow(w: &mut SimulationWorld, guard: ActorId) -> (Vec<String>, Coord) {
         }
         last = at;
         let step = step_toward(w, at);
+        let from = w.hero_coord();
         lines.extend(said(&w.step_player_action(step)));
+        let here = w.hero_coord();
+        if let (true, [gold]) = (here != from, &w.arena.items_at_floor(here)[..]) {
+            let gold = &w.arena.items[*gold];
+            assert_eq!(gold.name, "gold piece");
+            looks.push(format!("You see here {} gold pieces.", gold.quantity));
+        }
     }
     assert_eq!(w.arena.actors[guard].coord.x, 0, "{lines:?}");
-    (lines, last)
+    (lines, looks, last)
 }
 
 // C: vault.c invault, gd_move
@@ -159,18 +168,13 @@ fn a_guard_of_a_generated_level_leads_the_hero_out_of_its_vault() {
             "\"Please drop that gold and follow me.\"",
         ]
     );
-    let (mut lines, end) = follow(&mut w, guard);
-    // she may cross the gold of the vault on her way
-    lines.retain(|l| !l.starts_with("You see here"));
+    let (lines, looks, end) = follow(&mut w, guard);
     assert_eq!(w.player_gold, 0);
     // her gold lies in the vault: no incantation moves it there
-    assert_eq!(
-        lines,
-        [
-            "You drop 100 gold pieces.",
-            "Suddenly, the guard disappears."
-        ]
-    );
+    let first = "You drop 100 gold pieces.".to_string();
+    let last = "Suddenly, the guard disappears.".to_string();
+    // she may cross the gold of the vault on her way
+    assert_eq!(lines, [vec![first], looks, vec![last]].concat());
     leave_corridor(&mut w, guard, end, &before);
     assert!(w.arena.actors.get(guard).is_none_or(|g| !g.mon.isgd));
     assert!(w.findgd().is_none());
