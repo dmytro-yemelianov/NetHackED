@@ -3,7 +3,7 @@
 
 use nethacked_data::MonsterSpeciesId as Pm;
 use nethacked_dungeon::room::rtype::*;
-use nethacked_dungeon::room::{FILL_NONE, FILL_NORMAL};
+use nethacked_dungeon::room::{FILL_NONE, FILL_NORMAL, MAXNROFROOMS};
 use nethacked_dungeon::Room;
 use nethacked_types::Coord;
 
@@ -167,7 +167,7 @@ impl SimulationWorld {
             return;
         };
         for &sub in &room.sbrooms[..room.nsubrooms.max(0) as usize] {
-            self.fill_special_room(sub as usize, events);
+            self.fill_special_room(MAXNROFROOMS + 1 + sub as usize, events);
         }
         if room.rtype == OROOM || room.rtype == THEMEROOM || room.needfill == FILL_NONE {
             return;

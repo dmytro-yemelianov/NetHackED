@@ -73,10 +73,7 @@ impl SimulationWorld {
                     }
                     return 0;
                 }
-                // not modelled: a priest's shrine (EPRI shralign, M5c)
-                let m = &self.arena.actors[mon].mon;
-                let own = m.emin.as_ref().filter(|_| m.isminion).map(|e| e.min_align);
-                (ptr, own.unwrap_or_else(|| align_sign(ptr.maligntyp)))
+                (ptr, self.mon_aligntyp(&self.arena.actors[mon]))
             }
             None => {
                 let Some(ptr) = wizard.map(|w| &rules.monsters[w]) else {

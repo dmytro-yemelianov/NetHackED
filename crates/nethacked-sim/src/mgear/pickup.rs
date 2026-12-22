@@ -38,9 +38,7 @@ impl SimulationWorld {
         let (at, tame) = (m.coord, m.is_tame);
         let in_shop = !self.in_rooms(at, SHOPBASE).is_empty();
         // prevent shopkeepers from leaving the door of their shop
-        // not modelled: C's inhishop, which shop is his: the makers do not
-        // fill ESHK's shoproom and shoplevel yet (L3)
-        if m.mon.isshk && in_shop {
+        if m.mon.isshk && self.inhishop(mon) {
             return false;
         }
         // non-tame monsters normally don't go shopping

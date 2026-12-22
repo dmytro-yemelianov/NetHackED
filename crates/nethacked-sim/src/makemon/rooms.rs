@@ -68,37 +68,4 @@ impl SimulationWorld {
         let species = self.species_index(species)?;
         self.create_monster(species, at, MmFlags::NONE, events)
     }
-
-    /// The peaceful shopkeeper of a shop (C shknam.c `shkinit`).
-    // not modelled: C `eshk`, the shopkeeper's name and gold (M5c)
-    pub(crate) fn create_shopkeeper(
-        &mut self,
-        at: Coord,
-        events: &mut Vec<GameEvent>,
-    ) -> Option<ActorId> {
-        let species = self.species_index(M::SHOPKEEPER)?;
-        let shk = self.create_monster(species, at, MmFlags::ESHK, events)?;
-        let m = &mut self.arena.actors[shk];
-        (m.mon.isshk, m.is_peaceful, m.mon.msleeping) = (true, true, false);
-        m.mon.eshk = Some(nethacked_arena::Eshk::neweshk(m.mon.m_id)); // C: shknam.c neweshk
-        self.set_malign(shk);
-        Some(shk)
-    }
-
-    /// The peaceful priest of a temple (C priest.c `priestini`).
-    // not modelled: C `epri`, the god and the temple of a priest (M5c), and
-    // the high priest in the sanctum, whom the engine makes an ordinary one
-    pub(crate) fn create_priest(
-        &mut self,
-        at: Coord,
-        events: &mut Vec<GameEvent>,
-    ) -> Option<ActorId> {
-        let species = self.species_index(M::ALIGNED_CLERIC)?;
-        let priest = self.create_monster(species, at, MmFlags::EPRI, events)?;
-        let m = &mut self.arena.actors[priest];
-        (m.mon.ispriest, m.is_peaceful, m.mon.msleeping) = (true, true, false);
-        m.mon.epri = Some(nethacked_arena::Epri::newepri(m.mon.m_id)); // C: priest.c newepri
-        self.set_malign(priest);
-        Some(priest)
-    }
 }

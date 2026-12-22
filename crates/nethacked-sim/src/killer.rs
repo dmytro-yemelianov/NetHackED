@@ -1,14 +1,12 @@
 //! C end.c `done_in_by`'s killer: how a monster that killed the hero is
 //! named. The forms the engine can mark are the unique monster, the
 //! temple priest and the minion (C `ispriest`, `isminion`, by
-//! `priestname`), the ghost of a bones file (its name "ghost of
+//! `priestname`), the shopkeeper by his name, the ghost of a bones file (its name "ghost of
 //! `<hero>`"), an invisible, a hallucinogen-distorted and a named monster.
-//! Not modelled: the shopkeeper (his name, which the makers do not give
-//! yet, L3), the imitators ("imitating",
-//! "disguised as", "in bat form", text, M8) and the bones file's "of"
+//! Not modelled: the imitators ("imitating", "disguised as", "in bat form", text, M8) and the bones file's "of"
 //! (`has_ebones`, M8).
 
-use nethacked_arena::ActorRecord;
+use nethacked_arena::{ActorId, ActorRecord, ActorSex};
 use nethacked_core::peace::A_NONE;
 use nethacked_data::mondata::type_is_pname;
 use nethacked_data::{get_pantheon_for_role, MonsterDef, MonsterSpeciesId as M};
@@ -40,7 +38,7 @@ impl SimulationWorld {
         if unique.is_some_and(|d| !type_is_pname(d)) || (ghost && given.is_some()) {
             buf.push_str("the ");
         }
-        let by = unique.is_some() || (ghost && given.is_some());
+        let mut by = unique.is_some() || (ghost && given.is_some());
         if mon.mon.minvis {
             buf.push_str("invisible ");
         }
@@ -50,8 +48,15 @@ impl SimulationWorld {
         if ghost {
             buf.push_str("ghost");
             given.inspect(|n| buf.push_str(&format!(" of {n}")));
-        // not modelled: "Mr. Izchak, the shopkeeper" of an `isshk`: the
-        // makers do not give the keeper his name yet (L3)
+        } else if let Some(shk) = self.shkp_of(mon) {
+            let honorific = match mon.sex {
+                _ if self.shkname_is_pname(shk) => "",
+                Some(ActorSex::Female) => "Ms. ",
+                _ => "Mr. ",
+            };
+            let shknm = self.shkname(shk);
+            buf.push_str(&format!("{honorific}{shknm}, the shopkeeper"));
+            by = true;
         } else if priest {
             // m_monnam suppresses "the" plus "invisible", and it overrides
             // the effect of Hallucination on priestname
@@ -65,6 +70,15 @@ impl SimulationWorld {
         } else {
             Killer::an(buf)
         }
+    }
+
+    /// The shopkeeper this record is of; `None` for any other monster.
+    fn shkp_of(&self, mon: &ActorRecord) -> Option<ActorId> {
+        let same = |a: &ActorRecord| a.mon.isshk && a.mon.m_id == mon.mon.m_id;
+        let mut actors = self.arena.actors.iter();
+        actors
+            .find(|(_, a)| mon.mon.isshk && same(a))
+            .map(|(id, _)| id)
     }
 
     /// What `priestname` reads of `mon`, a priest or a minion; `None` for any

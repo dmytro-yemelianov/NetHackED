@@ -2,7 +2,7 @@
 //! `x_monnam`'s branch of priests and minions), his worth (makemon.c
 //! `set_malign` of a priest) and the floor of a room (C `struct mkroom`).
 
-use nethacked_arena::{ActorId, ActorRecord};
+use nethacked_arena::ActorRecord;
 use nethacked_i18n::monnam;
 
 use crate::world::SimulationWorld;
@@ -25,17 +25,6 @@ impl SimulationWorld {
         match cap {
             true => monnam::monnam_cap(&view, self.locale),
             false => monnam::mon_nam(&view, self.locale),
-        }
-    }
-
-    /// C `set_malign(mon)` of a priest, whose shrine's god counts (EPRI
-    /// `shralign`), or of any other monster.
-    // C: makemon.c set_malign
-    pub(crate) fn set_malign_priest(&mut self, mon: ActorId) {
-        let m = &self.arena.actors[mon].mon;
-        match m.epri.as_ref().filter(|_| m.ispriest).map(|e| e.shralign) {
-            Some(own) => self.set_malign_as(mon, Some(own)),
-            None => self.set_malign(mon),
         }
     }
 

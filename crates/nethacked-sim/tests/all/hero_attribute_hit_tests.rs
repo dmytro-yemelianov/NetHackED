@@ -15,7 +15,7 @@ const HERO: Coord = Coord::new_unchecked(10, 10);
 const TARGET: Coord = Coord::new_unchecked(11, 10);
 
 fn world(custom: bool) -> (SimulationWorld, ActorId) {
-    let mut world = one_hero::new(413);
+    let mut world = one_hero::new(10);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.set_uwep(None);

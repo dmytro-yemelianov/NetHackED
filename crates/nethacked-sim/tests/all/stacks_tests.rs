@@ -76,6 +76,7 @@ fn merging_keeps_the_total() {
     for seed in 0..30 {
         let mut rng = ChaCha8Rng::seed_from_u64(seed);
         let mut w = hero();
+        w.rng = rand::SeedableRng::seed_from_u64(10);
         for _ in 0..8 {
             let at = Coord::new_unchecked(rng.random_range(9..=11), 5);
             let id = floor(&mut w, K::DAGGER, rng.random_range(1..=4), at);

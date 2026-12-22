@@ -30,22 +30,26 @@ pub(crate) fn sgn(a: i8) -> i8 {
     a.signum()
 }
 
+/// The alignment of a priest's shrine (EPRI) or a minion's god (EMIN); `None` for others.
+pub(crate) fn own_align(mon: &ActorRecord) -> Option<i8> {
+    let m = &mon.mon;
+    if m.ispriest {
+        m.epri.as_ref().map(|e| e.shralign)
+    } else if m.isminion {
+        m.emin.as_ref().map(|e| e.min_align)
+    } else {
+        None
+    }
+}
+
 impl SimulationWorld {
     /// C `mon_aligntyp(mon)`: a temple priest's shrine's alignment, a
     /// minion's god's, else its species'; `A_NONE` stays, the rest are their
     /// sign.
     // C: priest.c mon_aligntyp
     pub(crate) fn mon_aligntyp(&self, mon: &ActorRecord) -> i8 {
-        let m = &mon.mon;
-        let algn = if m.ispriest {
-            m.epri.as_ref().map(|e| e.shralign)
-        } else if m.isminion {
-            m.emin.as_ref().map(|e| e.min_align)
-        } else {
-            None
-        };
         let species = || self.ruleset.monster_for_actor(mon).map(|d| d.maligntyp);
-        let algn = algn.or_else(species).unwrap_or(0);
+        let algn = own_align(mon).or_else(species).unwrap_or(0);
         if algn == A_NONE {
             return A_NONE; // negative but differs from chaotic
         }

@@ -43,6 +43,7 @@ fn blind(w: &mut SimulationWorld) {
 #[test]
 fn a_burdened_hero_falls_down_the_stairs() {
     let mut w = hero();
+    w.rng = rand::SeedableRng::seed_from_u64(10);
     w.level.set_tile(HERE, Tile::Stairs { up: false });
     let rocks = carry(&mut w, K::ROCK, 1);
     let cap = w.hero_weight_capacity();

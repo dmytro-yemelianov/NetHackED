@@ -256,6 +256,14 @@ fn a_monster_leaves_the_goods_of_a_shop_mostly_alone() {
         shop(&mut w);
         let keeper = monster(&mut w, shape, 11);
         w.arena.actors[keeper].mon.isshk = true;
+        w.arena.actors[keeper].mon.eshk = Some(Box::new(nethacked_arena::Eshk {
+            shoproom: 3, // C ROOMOFFSET: the first room
+            shoplevel: nethacked_arena::DLevel {
+                dnum: w.current_branch as i16,
+                dlevel: w.depth as i16,
+            },
+            ..Default::default()
+        }));
         lay(&mut w, keeper, K::DAGGER);
         tape(&mut w, &[]);
         assert!(!w.mpickstuff(keeper, &mut Vec::new()), "{shape}");

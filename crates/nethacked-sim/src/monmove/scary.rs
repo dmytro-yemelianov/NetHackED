@@ -3,7 +3,6 @@
 use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::mondata::*;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE};
 use nethacked_types::{BranchId, Coord, Tile};
 
 use crate::world::SimulationWorld;
@@ -27,7 +26,8 @@ impl SimulationWorld {
         if !auditory_scare && (mdat.glyph == '@' || unique_corpstat(mdat)) {
             return false;
         }
-        if self.keeps_its_room(m) {
+        // the shopkeeper in his shop, the priest in his temple
+        if (m.mon.isshk && self.inhishop(mon)) || self.inhistemple(Some(mon)) {
             return false;
         }
         if auditory_scare {
@@ -40,17 +40,6 @@ impl SimulationWorld {
         (altar && (mdat.glyph == 'V' || self.is_vampshifter(mon)))
             || self.sobj_at(K::SCR_SCARE_MONSTER, c)
             || (self.elbereth_guards(c, m) && mdat.id != Some(M::MINOTAUR))
-    }
-
-    /// A shopkeeper in a shop, a priest in a temple (C `inhishop`,
-    /// `inhistemple`), by the rooms of his square.
-    // not modelled: which shop or temple is his, and the altar that must
-    // still be there: the makers do not fill ESHK's shoproom and shoplevel
-    // nor EPRI's shroom, shrlevel and shrpos yet (L3)
-    // C: monmove.c onscary
-    fn keeps_its_room(&self, m: &ActorRecord) -> bool {
-        (m.mon.isshk && !self.in_rooms(m.coord, SHOPBASE).is_empty())
-            || (m.mon.ispriest && !self.in_rooms(m.coord, TEMPLE).is_empty())
     }
 
     /// The Elbereth part of `onscary`: it is engraved at `c`, the hero or her

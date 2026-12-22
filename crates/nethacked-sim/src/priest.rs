@@ -1,6 +1,7 @@
 //! Temples and priests (priest.c): cards T1 and L3's `make`.
 
 mod enter;
+mod make;
 mod name;
 mod query;
 mod talk;

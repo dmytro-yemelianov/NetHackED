@@ -12,6 +12,7 @@ use nethacked_data::{mondata, ItemKindId as K, MonsterSound, MonsterSpeciesId as
 
 use super::Birth;
 use crate::events::GameEvent;
+use crate::minion::own_align;
 use crate::mon_types::MmFlags;
 use crate::peace::alignment_type;
 use crate::world::SimulationWorld;
@@ -214,13 +215,10 @@ impl SimulationWorld {
     }
 
     /// C `set_malign(mon)`: what killing it is worth to the hero's alignment;
-    /// a minion's god's alignment counts, not its species'.
-    // not modelled: the shrine of a priest (EPRI shralign), which the
-    // callers pass to set_malign_as (M5c)
+    /// a priest's or a minion's god's alignment counts, not its species'.
     // C: makemon.c set_malign
     pub(crate) fn set_malign(&mut self, mon: ActorId) {
-        let m = &self.arena.actors[mon].mon;
-        let own = m.emin.as_ref().filter(|_| m.isminion).map(|e| e.min_align);
+        let own = own_align(&self.arena.actors[mon]);
         self.set_malign_as(mon, own);
     }
 

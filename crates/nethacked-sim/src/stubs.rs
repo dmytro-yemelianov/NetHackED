@@ -89,11 +89,9 @@ impl SimulationWorld {
 pub const M5C_STUBS: &[&str] = &[
     "add_damage",
     "discard_damage_owned_by",
-    "do_mkroom",
     "doinvbill",
     "donate_gold",
     "dopay",
-    "fill_ordinary_room",
     "finish_paybill",
     "fix_shop_damage",
     "impact_drop",
@@ -105,6 +103,5 @@ pub const M5C_STUBS: &[&str] = &[
     "shk_fixes_damage",
     "shk_names_obj",
     "shkcatch",
-    "stock_room",
     "watch_dig",
 ];

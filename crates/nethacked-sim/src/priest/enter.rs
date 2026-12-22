@@ -105,7 +105,7 @@ impl SimulationWorld {
                 msg2 = Some(Messages::sanctum_be_gone(loc));
                 self.arena.actors[priest].is_peaceful = false;
                 // became angry voluntarily; no penalty for attacking him
-                self.set_malign_priest(priest);
+                self.set_malign(priest);
             } else {
                 // repeat visit, or attacked priest before entering
                 msg1 = Some(Messages::desecrate_by_presence(loc));

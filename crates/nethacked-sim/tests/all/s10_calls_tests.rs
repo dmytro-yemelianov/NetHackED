@@ -140,6 +140,7 @@ fn a_returning_aklys_is_told_once_in_five_hundred_moves() {
     use nethacked_data::{ItemKindId as K, WornMask};
     use nethacked_types::Tile;
     let mut w = room();
+    w.rng = rand::SeedableRng::seed_from_u64(10);
     w.vision_recalc();
     let here = w.hero_coord();
     // a corridor: the orc stays lined up with the hero
@@ -167,6 +168,7 @@ fn a_restore_forgets_when_the_aklys_line_was_said() {
     use nethacked_data::{ItemKindId as K, WornMask};
     use nethacked_types::Tile;
     let mut w = room();
+    w.rng = rand::SeedableRng::seed_from_u64(10);
     w.vision_recalc();
     let here = w.hero_coord();
     for x in here.x - 1..=here.x + 4 {

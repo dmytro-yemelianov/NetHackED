@@ -32,7 +32,7 @@ fn valkyrie(extra: &[I]) -> SimulationWorld {
         alignment: Alignment::Neutral,
         pettype: Default::default(),
     };
-    let mut w = SimulationWorld::new_with_character(7, config);
+    let mut w = SimulationWorld::new_with_character(1, config);
     w.set_locale(Locale::En);
     // the commands are the subject, not the names: every type is known
     w.discover_all();

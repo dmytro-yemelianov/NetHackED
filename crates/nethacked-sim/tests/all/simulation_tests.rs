@@ -99,6 +99,7 @@ fn test_door_open_close_kick_lifecycle() {
             trapped: false,
         },
     );
+    sim.rng = rand::SeedableRng::seed_from_u64(10);
 
     // 2. Open door action
     let events = sim.step_player_action(ActionAst::OpenDoor(door_coord));
@@ -2345,6 +2346,7 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
     // `find_mac` reads the vampire's own armor class: move the sum to AC 14 (F1)
     let own = sim.find_mac(monster_id);
     sim.progress.uhitinc += 14 - own;
+    sim.rng = rand::SeedableRng::seed_from_u64(10);
 
     let events = sim.step_player_action(ActionAst::MeleeAttack(mon_coord));
     // Vampire is undead -> Excalibur deals +10 bonus damage!
@@ -4040,6 +4042,9 @@ fn test_weapon_skill_combat_bonus() {
 #[test]
 fn test_ranged_fire_arrow_hits_monster() {
     let mut sim = SimulationWorld::new_with_seed(201);
+    // no pet in the arrow's way
+    let hero = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == hero);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     // Place target monster to the East
@@ -5150,6 +5155,7 @@ fn test_kill_quest_guardian_penalties() {
     let guardian_id = sim.arena.spawn_actor(guardian_rec);
 
     let mut events = Vec::new();
+    sim.rng = rand::SeedableRng::seed_from_u64(10);
     sim.on_actor_killed(sim.player_id, guardian_id, &mut events);
 
     // lim = 10. penalty = -(10 / 8) = -1.

@@ -13,7 +13,7 @@ use std::collections::HashSet;
 /// A giant mimic two squares east of the hero (`dx` of `extra` overrides),
 /// and its square.
 fn mimic(extra: serde_json::Value) -> (AgentSession, Coord) {
-    let mut s = AgentSession::new(7).unwrap();
+    let mut s = AgentSession::new(4).unwrap();
     s.set_dev(true);
     let mut m = json!({"name": "giant mimic", "dx": 2, "dy": 0});
     m.as_object_mut()
@@ -81,7 +81,7 @@ fn a_mimic_the_hero_senses_is_drawn_as_the_monster() {
 
 #[test]
 fn name_refuses_at_once_while_hallucinating() {
-    let mut s = AgentSession::new(7).unwrap();
+    let mut s = AgentSession::new(4).unwrap();
     s.world_mut().hero.afflictions.transient.hallucinating = 100;
     let Reply::Ask(_) = s.command(Command::Call, &[]) else {
         panic!("the menu comes first");
@@ -112,7 +112,7 @@ fn an_undiscovered_mimic_is_not_a_visible_actor() {
 /// GR8-18. C: display.c:599 `mtame && !Hallucination`.
 #[test]
 fn a_hallucinating_hero_sees_no_pet_mark() {
-    let mut s = AgentSession::new(7).unwrap();
+    let mut s = AgentSession::new(4).unwrap();
     s.set_dev(true);
     s.stage(&json!({"monsters": [{"name": "kitten", "dx": 2, "dy": 0, "tame": true}]}).to_string())
         .unwrap();

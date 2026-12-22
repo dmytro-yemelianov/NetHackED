@@ -118,7 +118,7 @@ impl SimulationWorld {
     }
 
     /// C `do_room_or_subroom`'s `lit` loop: the room and its walls are lit.
-    fn light_area(&mut self, r: &Rect) {
+    pub(super) fn light_area(&mut self, r: &Rect) {
         let grid = self
             .level
             .lit

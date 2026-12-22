@@ -10,6 +10,8 @@ use nethacked_dungeon::{
 };
 use nethacked_types::{BranchId, Coord, Tile};
 
+use nethacked_dungeon::MINETOWN_TEMPLE;
+
 use super::room_loot::Script;
 use super::SANCTUM_DEPTH;
 use crate::events::GameEvent;
@@ -70,14 +72,17 @@ impl SimulationWorld {
         let layout = nethacked_dungeon::generate_minetown_level(&mut self.rng);
         self.level = layout.level;
 
-        self.create_priest(layout.priest_coord, events);
+        // The town's temple and shops, which sp_lev.c makes with its rooms (create_altar,
+        // fill_special_room)
+        let (uz, shrine) = (self.u_uz(), layout.altar_coord);
+        self.priestini(uz, MINETOWN_TEMPLE, shrine, false, events);
 
         for wc in layout.watchmen_coords {
             self.create_species(MonsterSpeciesId::WATCHMAN, wc, events);
         }
 
-        for sc in layout.shopkeeper_coords {
-            self.create_shopkeeper(sc, events);
+        for idx in 0..self.level.rooms.len() {
+            self.fill_special_room(idx, events);
         }
 
         events.push(GameEvent::LogMessage {
@@ -189,7 +194,7 @@ impl SimulationWorld {
         // C `priestini` makes the high priest peaceful; `intemple` (priest.c:449-456)
         // turns him hostile when the hero enters, with no alignment penalty
         // (`set_malign`). No temple-entry hook: applied on arrival (divergence).
-        let priest = self.create_priest(self.level.stairs_down, events);
+        let priest = self.create_sanctum_priest(self.level.stairs_down, events);
         // `set_malign` (priest.c:456) reads the shrine alignment
         // `EPRI->shralign`, which is A_NONE here, not the species'.
         if let Some(id) = priest {
@@ -303,8 +308,8 @@ impl SimulationWorld {
         });
     }
 
-    /// An ordinary level (C `mklev`), with the engine's stairs into the Quest, the objects of
-    /// its rooms and the Amulet at the bottom.
+    /// An ordinary level (C `mklev`), with the engine's stairs into the Quest
+    /// and the Amulet at the bottom.
     // C: do.c goto_level (mklev.c mklev)
     fn gen_dungeon(
         &mut self,
@@ -317,9 +322,6 @@ impl SimulationWorld {
         if branch == BranchId::DungeonsOfDoom && depth == branch_entrance_depth(BranchId::Quest) {
             place_quest_stairs(&mut self.level);
         }
-
-        // C mklev.c fill_ordinary_room: the rooms' random objects.
-        self.fill_rooms_with_objects(place);
 
         // At depth 5 in Dungeons of Doom, spawn the Amulet of Yendor
         if branch == BranchId::DungeonsOfDoom && depth == 5 {
