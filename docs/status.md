@@ -34,9 +34,9 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | S2 | shk | Opus | done | 6bf103c4, 70dbad9d, merge d60ed996 | the damage list, its repair, `pay_for_damage`; doors broken by rays, blasts and a monster's striking; 27 new tests; goldens unmoved; F201 (the hero's own zap does not reach `buzz`); `check-lane.sh`: only the two generated files stale |
 | P1, P2 | bill | Opus | done | 2aee6cd2, da448e75, merge 4847397c | `dopay` with the itemized bill, credit and debt; `sellobj`, `paybill`, `inherits`; `shop-sell` and the new `shop-credit` replay whole; 22 new tests; goldens unmoved; `check-lane.sh`: two generated files stale and S2's Calls line |
 | L3 | level | Opus | done | 291e7f9d, merge 538ec087 | shops and temples on ordinary levels with goods, keepers and priests, `fill_ordinary_room`; the 12 shop traces and `level-door`, `level-plain` compared; all 16 goldens moved, proved by the old crates; four tests of the pack and the terminal reseeded at the merge |
-| F2 | fix | Sonnet | runs | | cross-lane tests of gate 2, and the trace of F202 |
+| F2 | fix | Sonnet | done | | cross-lane tests of gate 2, and the trace of F202 |
 | Y6 | bill | Opus | runs | | gate 2's review (GR16): `currency` drawn for a hallucinating seller, the Amulet out of a shop, the tests' gaps |
-| Q4 | fix | Opus | waits | | the M5c markers left, F138, F160, F197; after F2's merge |
+| Q4 | fix | Opus | runs | | the M5c markers left, F138, F160, F197; after F2's merge |
 | A1 | agent | Sonnet | runs | | the shops' questions, commands and staging in the four APIs |
 | N1 | terminal | Sonnet | waits | | the terminal's keys, the bill's menu; after A1 |
 | W1 | browser | Sonnet | waits | | the page and its headless smoke test; after A1 |
