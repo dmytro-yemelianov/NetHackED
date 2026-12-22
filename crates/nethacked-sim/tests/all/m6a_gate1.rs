@@ -3,9 +3,10 @@
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::{ActionAst, Reply};
-use nethacked_data::{create_item_record, ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_data::{create_item_record, ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_dungeon::region::NhRect;
 use nethacked_sim::oracle::{self, replay_turns, world_from_trace};
+use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{Buc, GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 use nethacked_types::{BranchId, Coord, Direction, Tile, TrapType, TrapVl};
 use rand::SeedableRng;
@@ -17,7 +18,7 @@ mod one_hero;
 #[path = "support/walk.rs"]
 mod walk;
 
-use walk::{at, drop_at, room, set_trap, spawn, HERO};
+use walk::{at, drop_at, grant, room, set_trap, spawn, HERO};
 
 /// The traces that agree with C to the end.
 const WHOLE: [&str; 24] = [
@@ -312,6 +313,26 @@ fn a_game_saved_in_a_trap_goes_on_the_same() {
             assert_eq!(a, b, "{typ:?}");
             assert_eq!(w.plight.utrap, again.plight.utrap, "{typ:?}");
             assert_eq!(w.hero_coord(), again.hero_coord(), "{typ:?}");
+        }
+    }
+}
+
+// C: trap.c:1061 floor_trigger names no web: flying keeps her off an arrow
+// trap's plate, not out of a web
+#[test]
+fn a_flying_hero_is_caught_by_a_web_and_not_by_an_arrow_trap() {
+    for (typ, held) in [(TrapType::Web, true), (TrapType::Arrow, false)] {
+        let mut w = room();
+        grant(&mut w, Prop::Flying);
+        let c = at(HERO.0 + 1, HERO.1);
+        set_trap(&mut w, c, typ);
+        let lines = said(&w.step_player_action(ActionAst::Move(Direction::East)));
+        assert_eq!(w.hero_coord(), c);
+        assert_eq!(w.plight.utrap > 0, held, "{typ:?}: {lines:?}");
+        if held {
+            assert_eq!(w.plight.utraptype, UTrapType::Web);
+        } else {
+            assert!(w.arena.items_at_floor(c).is_empty(), "{lines:?}");
         }
     }
 }
