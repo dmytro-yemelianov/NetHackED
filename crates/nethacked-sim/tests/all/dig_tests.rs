@@ -524,3 +524,72 @@ fn the_keeper_warns_and_then_grabs_the_pack() {
     // what she wields stays
     assert_eq!(w.arena.items_carried_by(hero), [pick]);
 }
+
+// C: dig.c:347-354 a cursed pick is welded to her hands
+#[test]
+fn a_welded_pick_bounces() {
+    let said = over_seeds("l", |w| {
+        w.level.set_tile(east(), WALL);
+        grant(w, Prop::Fumbling);
+        let pick = w.uwep().unwrap();
+        w.arena.items[pick].buc = Buc::Cursed;
+    });
+    let ouch = "Ouch!  Your pick-axe bounces and hits you!";
+    assert!(has(&said, ouch));
+    assert!(!has(&said, "You fumble and drop your pick-axe."));
+}
+
+// C: dig.c:1174 Underwater; :273 a ladder
+#[test]
+fn water_and_a_ladder_resist() {
+    let (mut w, _) = digger(K::PICK_AXE);
+    w.level.set_tile(here(), Tile::Ladder { up: false });
+    let said = apply(&mut w, ">");
+    assert!(has(&said, "The ladder resists your effort."), "{said:?}");
+    w.plight.uinwater = true;
+    let said = apply(&mut w, "l");
+    let line = "Turbulence torpedoes your digging attempts.";
+    assert!(has(&said, line), "{said:?}");
+}
+
+// C: dig.c:919-925 a magical trap explodes under the pick
+#[test]
+fn a_magic_trap_explodes() {
+    let (mut w, _) = digger(K::PICK_AXE);
+    let hero = w.player_id;
+    (w.arena.actors[hero].hp, w.arena.actors[hero].max_hp) = (200, 200);
+    set_trap(&mut w, here(), TrapType::Magic);
+    dug_before(&mut w, here(), 49);
+    apply(&mut w, ">");
+    assert!(w.level.traps.is_empty());
+    // 20 + d(3, 6)
+    assert!((23..=38).contains(&(200 - w.arena.actors[hero].hp)));
+}
+
+// C: dig.c:1049 a Samurai, :1066-1071 hallucination and blindness
+#[test]
+fn a_grave_opened_by_a_samurai_who_sees_things() {
+    let grave = |w: &mut SimulationWorld| {
+        let (disturbed, empty) = (false, false);
+        w.level.set_tile(here(), Tile::Grave { disturbed, empty });
+        dug_before(w, here(), 49);
+        w.role_name = "Samurai".into();
+    };
+    let owners = [
+        "Dude!  The living dead!",
+        "I want my mummy!",
+        "The grave's owner is very upset!",
+        "You've disturbed a tomb!",
+    ];
+    let said = over_seeds(">", |w| {
+        grave(w);
+        w.hero.afflictions.transient.hallucinating = 500;
+    });
+    assert!(has(&said, "You disturb the honorable dead!"));
+    assert_eq!(owners.map(|o| has(&said, o)), [true, true, false, false]);
+    let said = over_seeds(">", |w| {
+        grave(w);
+        grant(w, Prop::Blinded);
+    });
+    assert_eq!(owners.map(|o| has(&said, o)), [false; 4]);
+}
