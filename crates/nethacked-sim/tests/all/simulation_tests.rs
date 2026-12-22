@@ -145,7 +145,7 @@ fn test_door_open_close_kick_lifecycle() {
 
 #[test]
 fn test_melee_attack_action() {
-    let mut sim = SimulationWorld::new_with_seed(1);
+    let mut sim = SimulationWorld::new_with_seed(2);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let mon_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
 
@@ -1303,7 +1303,7 @@ fn test_branch_transition_sokoban() {
 
 #[test]
 fn test_companion_pet_displacement() {
-    let mut sim = SimulationWorld::new_with_seed(42);
+    let mut sim = SimulationWorld::new_with_seed(43);
     let p_coord = Coord::new_unchecked(10, 10);
     let pet_coord = Coord::new_unchecked(11, 10);
 
@@ -1406,7 +1406,7 @@ fn test_companion_pet_attacks_hostile() {
 
 #[test]
 fn test_companion_pet_buc_reluctance() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     let p_coord = Coord::new_unchecked(10, 15);
     let pet_coord = Coord::new_unchecked(10, 10);
     let cursed_tile = Coord::new_unchecked(10, 11);
@@ -1994,7 +1994,7 @@ fn test_wand_of_wishing_spawns_item() {
 
 #[test]
 fn test_wand_of_striking_destroys_drawbridge() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     let p_coord = Coord::new_unchecked(10, 10);
     let bridge_coord = Coord::new_unchecked(12, 10);
 
@@ -3123,7 +3123,20 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
     }
     assert_eq!(sim.candelabrum_state.candle_count, 7);
 
-    // Step 1: Ring Bell
+    // Off the vibrating square the bell opens and finds, and no more (C
+    // apply.c:1270-1274: the ritual moves on only where it shrills)
+    sim.arena.items[bell].enchantment = 3;
+    let carried = sim.arena.items_carried_by(sim.player_id);
+    let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
+    sim.step_player_action(ActionAst::Apply(bell_idx));
+    assert_eq!(
+        sim.ritual_progress,
+        nethacked_core::RitualProgress::default()
+    );
+
+    // Step 1: Ring Bell on the vibrating square
+    sim.level.set_tile(vs_coord, Tile::Room);
+    sim.arena.actors.get_mut(sim.player_id).unwrap().coord = vs_coord;
     let carried = sim.arena.items_carried_by(sim.player_id);
     let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
     let events = sim.step_player_action(ActionAst::Apply(bell_idx));
@@ -3134,6 +3147,9 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
         sim.ritual_progress,
         nethacked_core::RitualProgress::BellResounding
     );
+
+    // back to her first square
+    sim.arena.actors.get_mut(sim.player_id).unwrap().coord = p_coord;
 
     // Step 2: Light Candelabrum
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -3158,7 +3174,6 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
     );
 
     // Move onto Vibrating Square
-    sim.level.set_tile(vs_coord, Tile::Room);
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = vs_coord;
     }
@@ -3526,7 +3541,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
 #[test]
 fn test_wand_of_polymorph_unique_monster_invariant() {
     // 1. Zap unique boss (Vlad)
-    let mut sim1 = SimulationWorld::new_with_seed(1025);
+    let mut sim1 = SimulationWorld::new_with_seed(1026);
     let p_coord1 = sim1.arena.actors.get(sim1.player_id).unwrap().coord;
     for dx in 1..=4 {
         sim1.level.set_tile(
@@ -3599,7 +3614,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
     );
 
     // 2. Zap regular monster (Orc)
-    let mut sim2 = SimulationWorld::new_with_seed(1026);
+    let mut sim2 = SimulationWorld::new_with_seed(1027);
     let p_coord2 = sim2.arena.actors.get(sim2.player_id).unwrap().coord;
     for dx in 1..=4 {
         sim2.level.set_tile(

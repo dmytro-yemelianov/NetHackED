@@ -183,7 +183,7 @@ fn test_hero_long_sword_damage_vs_small_and_large_monsters() {
     }
 
     // Large target: Red Dragon (size Large)
-    for seed in 0..100u64 {
+    for seed in 0..400u64 {
         let mut sim = SimulationWorld::new_with_seed(seed + 4000);
         sim.hero
             .skills

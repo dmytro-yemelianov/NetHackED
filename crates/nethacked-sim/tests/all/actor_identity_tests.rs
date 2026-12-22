@@ -12,7 +12,7 @@ const HERO: Coord = Coord::new_unchecked(10, 10);
 const MON: Coord = Coord::new_unchecked(11, 10);
 
 fn world(custom: bool) -> (SimulationWorld, nethacked_arena::ActorId) {
-    let mut world = one_hero::new(413);
+    let mut world = one_hero::new(414);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.setworn(None, nethacked_sim::ALL_WORN);

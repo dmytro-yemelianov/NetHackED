@@ -526,6 +526,7 @@ fn the_watch_stops_a_digger_and_arrests_one_with_a_wand() {
 fn an_impact_on_the_stairs_drops_the_goods_and_the_hero_owes_for_them() {
     let (mut w, shk) = keeper_at_post();
     let c = empty_spot(&w);
+    w.hero_rooms.urooms = [eshk(&mut w, shk).shoproom as u8, 0, 0, 0, 0];
     let depth = w.depth;
     let below = (BranchId::DungeonsOfDoom, depth + 1);
     assert_eq!(w.drop_to(3, c), Some(below)); // MIGR_STAIRS_UP

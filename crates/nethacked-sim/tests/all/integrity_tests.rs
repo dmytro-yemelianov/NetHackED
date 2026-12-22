@@ -17,7 +17,7 @@ fn open_east(sim: &mut SimulationWorld) -> Coord {
 
 #[test]
 fn arrow_trap_at_one_hp_kills_without_wrapping() {
-    let mut sim = SimulationWorld::new_with_seed(5);
+    let mut sim = SimulationWorld::new_with_seed(6);
     let east = open_east(&mut sim);
     sim.level
         .traps
@@ -41,7 +41,7 @@ fn arrow_and_dart_traps_kill_by_their_missile() {
             "убитий: маленький дротик",
         ),
     ] {
-        let mut sim = SimulationWorld::new_with_seed(5);
+        let mut sim = SimulationWorld::new_with_seed(6);
         let east = open_east(&mut sim);
         let trap = TrapRecord::new(trap_type, east);
         sim.level.traps.insert(east, trap);
