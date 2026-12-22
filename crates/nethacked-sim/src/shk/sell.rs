@@ -330,8 +330,7 @@ impl SimulationWorld {
     }
 
     /// `I` with a bill, `mode` 0: how many used-up objects it lists, a debt being one more.
-    // not modelled: mode 1, the window of those objects (`Ix`), its `xprname` rows and total
-    // (the interface, M8)
+    /// Mode 1, the window of those objects (`Ix`), is [`Self::used_up_window`].
     // C: shk.c doinvbill
     pub fn doinvbill(&mut self, mode: i32) -> i32 {
         let shkp = self.shop_keeper(self.hero_rooms.ushops[0]);

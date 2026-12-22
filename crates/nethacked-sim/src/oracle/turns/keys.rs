@@ -4,7 +4,7 @@
 use nethacked_core::{ActionAst, GoldUse, Reply, RunMode};
 use nethacked_types::{Coord, Direction};
 
-use crate::question::{PendingQuestion, QuestionRow};
+use crate::question::{MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow};
 use crate::world::SimulationWorld;
 
 /// The step of the hero's key in C's direction letters.
@@ -55,7 +55,7 @@ pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
     let object = usize::from(group.iter().any(|g| g == "key d"));
     let answers = group
         .iter()
-        .filter(|g| g.starts_with("yn ") || g.starts_with("pick "));
+        .filter(|g| ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p)));
     answers.skip(object).cloned().collect()
 }
 
@@ -73,6 +73,15 @@ pub(super) fn shop_reply<'a>(
                 Some("yn n") => Reply::No,
                 _ => Reply::Quit,
             });
+        }
+        Some(PendingQuestion::Monster(MonsterQuestion {
+            kind: QuestionKind::Text,
+            ..
+        }))
+        | Some(PendingQuestion::Priest(_)) => {
+            // C's getlin, after the direction of a #chat
+            let typed = answers.find_map(|a| a.strip_prefix("line "));
+            return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
         }
         _ => return None,
     };

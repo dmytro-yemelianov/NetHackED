@@ -1,5 +1,5 @@
 //! A monster's question to the hero (C2): minion.c `bribe`'s `getlin`,
-//! mhitu.c `doseduce`'s and `mayberem`'s `y_n`.
+//! mhitu.c `doseduce`'s and `mayberem`'s `y_n`, vault.c `invault`'s `getlin`.
 //!
 //! C asks in the middle of the monster's move and waits there. The engine
 //! cannot wait inside a call, so the function that asks stores its stage
@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
 use crate::events::GameEvent;
+use crate::vault::GuardAsk;
 use crate::world::{say, SimulationWorld};
 
 /// The question a monster asks, and where its turn stopped.
@@ -47,6 +48,9 @@ pub enum MonsterStage {
     },
     /// mhitu.c `doseduce`'s `mayberem` of the piece worn in `slot`.
     SeduceArmor { slot: Undress, seduction: Seduction },
+    /// vault.c `invault`: the guard asks her name, `tries` more times (C
+    /// `trycount`). No monster moves: the turn's own things wait.
+    Guard { ask: GuardAsk, tries: u8 },
 }
 
 /// The locals of mhitu.c `doseduce` that outlive a question.
@@ -179,6 +183,10 @@ impl SimulationWorld {
         }
         let ret = match q.stage {
             MonsterStage::Bribe { demand } => self.bribe_answered(q.mon, demand, &reply, events),
+            MonsterStage::Guard { ask, tries } => {
+                self.guard_named(ask, tries, &reply, events);
+                0
+            }
             stage => {
                 let yes = reply == Reply::Yes;
                 i64::from(self.seduce_answered(q.mon, stage, yes, events))
@@ -195,6 +203,15 @@ impl SimulationWorld {
         let Some(PendingQuestion::Monster(q)) = self.pending.clone() else {
             return events;
         };
+        if matches!(q.stage, MonsterStage::Guard { .. }) {
+            if self.finish_monster_question(reply, &mut events).is_some() {
+                self.turn_after_invault(q.resume.umoved, &mut events);
+                self.update_memory();
+            } else if let Some(r) = self.monster_resume() {
+                *r = q.resume; // he asks again
+            }
+            return events;
+        }
         let rest = self.movemon_rest_of_pass(q.mon);
         self.attack.mon_moving = true;
         let Some(ret) = self.finish_monster_question(reply, &mut events) else {

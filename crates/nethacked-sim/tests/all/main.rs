@@ -145,6 +145,7 @@ mod q2_ports_tests;
 mod q3_calls_tests;
 mod q4_left_tests;
 mod q4_pose_tests;
+mod q4_questions_tests;
 mod ray_tests;
 mod reach_tests;
 mod reachability_tests;

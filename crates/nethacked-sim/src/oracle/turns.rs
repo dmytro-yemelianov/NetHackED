@@ -136,7 +136,6 @@ impl Turns {
             std::mem::take(&mut self.draws),
             std::mem::take(&mut self.msgs),
         );
-        actual.replay.answers = typed_lines(&group).into();
         let replies = asked_replies(&group);
         let found = play(
             actual,
@@ -166,18 +165,12 @@ impl Turns {
     }
 }
 
-/// The lines typed at C's `getlin` in the group.
-fn typed_lines(group: &[String]) -> Vec<String> {
-    let lines = group.iter().filter_map(|g| g.strip_prefix("line "));
-    lines.map(str::to_string).collect()
-}
-
 type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
 
 /// The hero's command, after C's `m` prefix when `forced`. C reads no
 /// command while the hero is helpless (allmain.c:379-387, 532-536): the turns
 /// she cannot act are the command's she lost them in.
-/// The questions of the shop take `replies`, as C was answered.
+/// The questions of a shop, a priest and a guard take `replies`, as C was answered.
 fn step(
     actual: &mut SimulationWorld,
     command: Command,

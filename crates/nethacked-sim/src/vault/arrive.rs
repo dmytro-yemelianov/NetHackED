@@ -9,6 +9,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_i18n::{an, makeplural, GuardSays, Messages, VaultLine};
 use nethacked_types::{Alignment, Coord, DoorState, Tile, COLNO, ROWNO};
+use serde::{Deserialize, Serialize};
 
 use super::typ::{self, is_wall, tile_of, CORR, DOOR, HWALL, ROOM, STONE, VWALL};
 use super::VAULT_GUARD_TIME;
@@ -20,7 +21,7 @@ use crate::world::{say, SimulationWorld};
 
 /// What the vault's guard asks the hero, and what `invault` keeps for her
 /// answer (C's `guard`, `x`, `y`, `gdx`, `gdy` across its `getlin`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GuardAsk {
     pub guard: ActorId,
     /// "\"Hello stranger, who are you?\" -"
@@ -326,8 +327,6 @@ impl SimulationWorld {
     /// The rest of `invault` once the hero answers the guard's question
     /// with `buf`: a liar's alignment, Croesus, and the guard's demands;
     /// then his door and the first square of his corridor.
-    // not modelled: the four more questions of an empty answer (the
-    // interface, M8)
     // C: vault.c invault
     pub fn guard_answer(&mut self, ask: &GuardAsk, buf: &str, events: &mut Vec<GameEvent>) {
         let guard = ask.guard;

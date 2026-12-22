@@ -18,16 +18,6 @@ impl Clone for StubLog {
 }
 
 impl SimulationWorld {
-    /// What the hero typed at a `getlin` the engine cannot ask: the next answer of
-    /// the trace a replay plays, else C's Escape.
-    pub(crate) fn getlin_answer(&mut self) -> String {
-        #[cfg(feature = "oracle")]
-        if let Some(line) = self.replay.answers.pop_front() {
-            return line;
-        }
-        "\u{1b}".into()
-    }
-
     /// The first line of every stub's body. `name` is the C function.
     #[cfg(feature = "oracle")]
     #[inline]

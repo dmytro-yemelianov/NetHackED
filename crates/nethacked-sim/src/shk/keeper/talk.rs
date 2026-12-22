@@ -108,47 +108,43 @@ impl SimulationWorld {
     }
 
     /// C `price_quote(first_obj)`: the keeper quotes the price of the goods the hero
-    /// looks at, from `first_obj` on along its square.
-    // not modelled: the window "Fine goods for sale:" of more than one (interface); the
-    // ball and chain, at no charge (M6); SetVoice (M8)
+    /// looks at, from `first_obj` on along its square: one aloud, more in a list (C's
+    /// window, here lines of the log).
+    // not modelled: the ball and chain, at no charge (M6); SetVoice (M8)
     // C: shk.c price_quote
     pub fn price_quote(&mut self, first_obj: ItemId, events: &mut Vec<GameEvent>) {
         let rmno = self.inside_shop(self.hero_coord());
         let Some(shkp) = self.shop_keeper(rmno).filter(|&s| self.inhishop(s)) else {
             return;
         };
-        let (mut cost, mut contentsonly, mut cnt, mut free_line) = (0, false, 0, String::new());
-        for otmp in self.objects_from(first_obj) {
-            if self.arena.items[otmp].class == ItemClass::Coin {
-                continue;
-            }
-            cost = if self.arena.items[otmp].obj.no_charge {
-                0
-            } else {
-                self.get_cost(otmp, shkp)
-            };
-            contentsonly = cost == 0;
-            if self.has_contents(otmp) {
-                cost += self.contained_cost(otmp, shkp, 0, false, false);
-            }
-            if is_pudding(self.otyp(otmp)) {
-                cost *= self.get_pricing_units(otmp); // always quan 1, vary by wt
-            }
-            if cost == 0 {
-                contentsonly = false;
-                free_line = Messages::shk_quote_no_charge(&self.doname(otmp), self.locale);
-            } else {
-                self.currency(cost); // the window's line
-            }
-            cnt += 1;
+        let mut goods = self.objects_from(first_obj);
+        goods.retain(|&o| self.arena.items[o].class != ItemClass::Coin);
+        let (mut cost, mut contentsonly, mut rows) = (0, false, Vec::new());
+        for &otmp in &goods {
+            (cost, contentsonly) = self.quoted_cost(otmp, shkp);
+            let cur = self.currency_of_price(cost);
+            let each = self.arena.items[otmp].quantity > 1;
+            let price = cur.as_deref().map(|cur| (cost, cur, each));
+            let name = self.doname(otmp);
+            rows.push(Messages::shk_quote_row(
+                &name,
+                contentsonly,
+                price,
+                self.locale,
+            ));
         }
-        if cnt != 1 {
+        if rows.len() != 1 {
+            if !rows.is_empty() {
+                say(events, Messages::shk_fine_goods(self.locale));
+            }
+            rows.iter().for_each(|row| say(events, row));
             return;
         }
+        let name = self.doname(first_obj);
         let line = if cost == 0 {
-            free_line
+            Messages::shk_quote_no_charge(&name, self.locale)
         } else {
-            let (name, cur) = (self.doname(first_obj), self.currency(cost));
+            let cur = self.currency(cost);
             let each = self.arena.items[first_obj].quantity > 1;
             let tail = if contentsonly {
                 "."
@@ -158,6 +154,29 @@ impl SimulationWorld {
             Messages::shk_quote_price(&name, contentsonly, cost, &cur, each, tail, self.locale)
         };
         say(events, &line);
+    }
+
+    /// `price_quote`: what `otmp` costs with its contents, and whether only they cost.
+    // C: shk.c price_quote
+    fn quoted_cost(&mut self, otmp: ItemId, shkp: ActorId) -> (i64, bool) {
+        let mut cost = if self.arena.items[otmp].obj.no_charge {
+            0
+        } else {
+            self.get_cost(otmp, shkp)
+        };
+        let own = cost;
+        if self.has_contents(otmp) {
+            cost += self.contained_cost(otmp, shkp, 0, false, false);
+        }
+        if is_pudding(self.otyp(otmp)) {
+            cost *= self.get_pricing_units(otmp); // always quan 1, vary by wt
+        }
+        (cost, own == 0 && cost != 0)
+    }
+
+    /// `currency(cost)` of a price; none at no charge.
+    fn currency_of_price(&mut self, cost: i64) -> Option<String> {
+        (cost != 0).then(|| self.currency(cost).to_string())
     }
 
     /// C's `otmp = first_obj; otmp; otmp = otmp->nexthere`: the objects of the square of

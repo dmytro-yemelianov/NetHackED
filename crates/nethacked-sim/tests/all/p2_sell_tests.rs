@@ -390,6 +390,18 @@ fn the_count_of_the_used_up_objects_of_the_bill() {
     bill::on_bill(&mut w, shk, part, 4);
     w.arena.items[part].quantity = 3;
     assert_eq!(w.doinvbill(0), 1);
+    let price = eshk(&mut w, shk).bill[1].price;
     eshk(&mut w, shk).debit = 7;
     assert_eq!(w.doinvbill(0), 2);
+    // C: doinvbill(1), xprname: two of the daggers, the debt, the total
+    let lines = w.used_up_window();
+    assert_eq!(lines[..2], ["Unpaid articles already used up:", ""]);
+    assert!(lines[2].starts_with("x - 2 "), "{lines:?}");
+    assert!(!lines[2].contains("unpaid"), "{lines:?}");
+    let row = |letter, name: &str, cost: i64| format!("{letter} - {name:<45} {cost:6} zorkmids");
+    assert!(lines[2].ends_with(&format!("{:6} zorkmids", 2 * price)));
+    let fees = row('$', "usage charges and/or other fees", 7);
+    let total = row('*', "Total:", 2 * price + 7);
+    assert_eq!(lines[3..], ["", &fees, "", &total]);
+    assert_eq!(w.arena.items[part].quantity, 3);
 }

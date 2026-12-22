@@ -125,6 +125,14 @@ impl SimulationWorld {
         }
         events.extend(self.exerchk());
         self.invault(events); // allmain.c:357
+        if !self.monster_asks() {
+            self.hero_turn_after_invault(events);
+        }
+    }
+
+    /// The rest of `hero_turn`, once the vault's guard has his answer.
+    // C: allmain.c moveloop_core
+    pub(crate) fn hero_turn_after_invault(&mut self, events: &mut Vec<GameEvent>) {
         if self.hero_has_amulet() {
             self.amulet(events); // allmain.c:358
         }
