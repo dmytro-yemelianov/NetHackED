@@ -8,6 +8,7 @@ use nethacked_i18n::{Inside, Messages};
 use nethacked_types::Tile;
 
 use crate::events::GameEvent;
+use crate::question::PendingQuestion;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -162,6 +163,9 @@ impl SimulationWorld {
                 actor: self.player_id,
                 item: obj,
             });
+            if matches!(self.pending, Some(PendingQuestion::Sell(_))) {
+                return; // C is in `sellobj`: the answer does what is left
+            }
             self.stackobj(obj, events);
         }
         self.encumber_msg(events);

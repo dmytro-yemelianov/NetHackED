@@ -123,6 +123,8 @@ mod oracle_experience;
 mod oracle_loader;
 mod oracle_shops;
 mod oracle_turns;
+mod p1_pay_tests;
+mod p2_sell_tests;
 mod pager_tests;
 mod passive_gaze_tests;
 mod peacefulness_tests;

@@ -147,11 +147,8 @@ fn the_new_commands_reach_their_stubs() {
             .any(|e| matches!(e, GameEvent::LogMessage { text } if text == said)),
         "{events:?}"
     );
-    // C invent.c:3838: `billx = *u.ushops && doinvbill(0)`
-    for (shop, asked) in [(0, false), (3, true)] {
-        w.hero_rooms.ushops[0] = shop;
-        w.take_entered_stubs();
-        w.step_player_action(ActionAst::InventoryBill);
-        assert_eq!(w.take_entered_stubs().contains(&"doinvbill"), asked);
-    }
+    // C invent.c:3838: `billx = *u.ushops && doinvbill(0)`: a count, no time
+    let turn = w.scheduler.turn;
+    assert!(w.step_player_action(ActionAst::InventoryBill).is_empty());
+    assert_eq!((w.doinvbill(0), w.scheduler.turn), (0, turn));
 }

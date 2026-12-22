@@ -2,7 +2,9 @@
 //! shop, temple, vault and travel cards read (X1). Every default is C's value at the start of a
 //! game, so a default is not written to a save.
 
+use nethacked_arena::ActorId;
 use nethacked_dungeon::room::{Room, MAXNROFROOMS};
+use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
 /// C's `u.urooms` family (you.h:384-390), `u.uinvault` (you.h:490) and the travel goal
@@ -32,6 +34,18 @@ pub struct HeroRooms {
     /// saw her pick up a pick. A static: not saved.
     #[serde(skip)]
     pub pickmovetime: u64,
+    /// `credit_snap`, `credit_report`'s static (shk.c:632): the credit, the debit and the loan
+    /// before (`[0]`) and now (`[1]`). A static: not saved.
+    #[serde(skip)]
+    pub credit_snap: [[i64; 3]; 2],
+    /// `ga.auto_credit` (decl.h): she takes credit for the rest of what she drops. Set and
+    /// cleared inside one command: not saved.
+    #[serde(skip)]
+    pub auto_credit: bool,
+    /// `gr.repo` (decl.h): the shopkeeper who takes a dead hero's things and where they go. Used
+    /// at the end of a game: not saved.
+    #[serde(skip)]
+    pub repo: Option<(ActorId, Coord)>,
     /// `u.uinvault`: the moves spent in a vault.
     pub uinvault: i32,
     /// `u.tx`, `u.ty`: the destination of travel.

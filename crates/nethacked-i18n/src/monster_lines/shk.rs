@@ -13,7 +13,7 @@ use nethacked_types::Locale;
 use crate::Messages;
 
 /// C `plur(n)`.
-fn plur(n: i64) -> &'static str {
+pub(super) fn plur(n: i64) -> &'static str {
     if n == 1 {
         ""
     } else {

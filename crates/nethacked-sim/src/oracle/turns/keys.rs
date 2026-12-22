@@ -1,9 +1,10 @@
 //! The table of keys of [`super::replay_turns`]: a trace's keys and the
 //! answers C was given, as the engine's action.
 
-use nethacked_core::{ActionAst, GoldUse, RunMode};
+use nethacked_core::{ActionAst, GoldUse, Reply, RunMode};
 use nethacked_types::{Coord, Direction};
 
+use crate::question::{PendingQuestion, QuestionRow};
 use crate::world::SimulationWorld;
 
 /// The step of the hero's key in C's direction letters.
@@ -45,6 +46,42 @@ pub(super) enum Command {
     Act(ActionAst),
     /// `:` (C `dolook`), which takes no time and so has no action.
     Look,
+    /// `i` (C `ddoinv`): a window and no time.
+    Inventory,
+}
+
+/// The answers C was given in the group beside the first `yn`, which picks a command's object.
+pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
+    let object = usize::from(group.iter().any(|g| g == "key d"));
+    let answers = group
+        .iter()
+        .filter(|g| g.starts_with("yn ") || g.starts_with("pick "));
+    answers.skip(object).cloned().collect()
+}
+
+/// The next of C's `answers` as the reply to a pending question of a shop; `None` when none is
+/// pending. C read Escape where it was given no more.
+pub(super) fn shop_reply<'a>(
+    world: &SimulationWorld,
+    answers: &mut impl Iterator<Item = &'a String>,
+) -> Option<Reply> {
+    let q = match &world.pending {
+        Some(PendingQuestion::Pay(q)) => q,
+        Some(PendingQuestion::Sell(_)) => {
+            return Some(match answers.next().map(String::as_str) {
+                Some("yn y" | "yn a") => Reply::Yes,
+                Some("yn n") => Reply::No,
+                _ => Reply::Quit,
+            });
+        }
+        _ => return None,
+    };
+    let Some(letters) = answers.next().and_then(|a| a.strip_prefix("pick ")) else {
+        return Some(Reply::Quit);
+    };
+    let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
+    let rows = q.rows.iter().enumerate().filter(picked);
+    Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
 }
 
 /// The recorded keys of one command as the engine's action; the count (digits) is returned too.
@@ -88,6 +125,7 @@ fn action_of(
     }
     let action = match key {
         ":" => return Ok((Command::Look, count)),
+        "i" => return Ok((Command::Inventory, count)),
         "s" => ActionAst::Search,
         "." => ActionAst::Wait,
         ">" => ActionAst::Descend,
@@ -176,6 +214,9 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
         "q" => ActionAst::Quaff(item(letter(answers.first()))?),
         "r" => ActionAst::Read(item(letter(answers.first()))?),
         "e" => ActionAst::Eat(item(letter(answers.first()))?),
+        "d" if letter(answers.first()) == Some('$') => {
+            ActionAst::Gold(GoldUse::Drop { count: None })
+        }
         "d" => ActionAst::Drop(item(letter(answers.first()))?),
         // C `getdir`'s up and down have no action
         "z" => ActionAst::ZapSelectedWand {

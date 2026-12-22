@@ -108,6 +108,7 @@ impl MonsterQuestion {
             text: self.prompt.clone(),
             kind: self.kind,
             rows: Vec::new(),
+            heads: Vec::new(),
         }
     }
 }

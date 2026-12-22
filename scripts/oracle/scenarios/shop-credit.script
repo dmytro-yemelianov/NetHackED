@@ -1,0 +1,28 @@
+; shop-credit: gold dropped in a general store is credit (sellobj, donate_gold). The
+; hero drops a sack that holds 30 gold pieces and an apple (credit, then an offer for
+; the rest: `y`), then her purse (more credit); she picks up her gold and the shop's
+; 200 (the credit goes, a debt comes) and drops it all again (the debt is paid off,
+; the rest is credit); then `p`
+@turns
+@want ^msg .* added to your credit; .*^msg Your debt is paid off
+@timeout 60
+setup
+probe
+log on
+key ,
+keys kkk
+keys ss
+key k
+key u
+key d
+yn a
+yn y
+key d
+yn $
+key ,
+pick $
+key d
+yn $
+key p
+log off
+probe

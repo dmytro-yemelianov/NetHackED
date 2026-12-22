@@ -23,7 +23,10 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 mod keys;
-use keys::{group_action, is_answer, is_prefix, is_setup, travel_action, travel_picking, Command};
+use keys::{
+    asked_replies, group_action, is_answer, is_prefix, is_setup, travel_action, travel_picking,
+    Command,
+};
 
 /// The first difference of a replay.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -134,9 +137,10 @@ impl Turns {
             std::mem::take(&mut self.msgs),
         );
         actual.replay.answers = typed_lines(&group).into();
+        let replies = asked_replies(&group);
         let found = play(
             actual,
-            action,
+            (action, &replies),
             (count, forced),
             draws,
             &msgs,
@@ -173,17 +177,31 @@ type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
 /// The hero's command, after C's `m` prefix when `forced`. C reads no
 /// command while the hero is helpless (allmain.c:379-387, 532-536): the turns
 /// she cannot act are the command's she lost them in.
-fn step(actual: &mut SimulationWorld, command: Command, forced: bool) -> Vec<GameEvent> {
+/// The questions of the shop take `replies`, as C was answered.
+fn step(
+    actual: &mut SimulationWorld,
+    command: Command,
+    replies: &[String],
+    forced: bool,
+) -> Vec<GameEvent> {
     let mut events = Vec::new();
-    let Command::Act(action) = command else {
-        actual.look_here(0, false, &mut events); // C: invent.c dolook
-        return events;
+    let action = match command {
+        Command::Act(action) => action,
+        Command::Look => {
+            actual.look_here(0, false, &mut events); // C: invent.c dolook
+            return events;
+        }
+        Command::Inventory => return events, // its window is the frontend's
     };
     events.extend(if forced {
         actual.step_menu_requested(action)
     } else {
         actual.step_player_action(action)
     });
+    let mut replies = replies.iter();
+    while let Some(reply) = keys::shop_reply(actual, &mut replies) {
+        events.extend(actual.step_player_action(ActionAst::Answer(reply)));
+    }
     while actual.hero_helpless() && actual.hero_in_play() {
         events.extend(actual.step_player_action(ActionAst::Wait));
     }
@@ -203,7 +221,7 @@ fn without_debug(msg: &str) -> String {
 /// compares it with the expected world.
 fn play(
     actual: &mut SimulationWorld,
-    action: Command,
+    (action, replies): (Command, &[String]),
     (count, forced): (u32, bool),
     draws: Vec<Draw>,
     msgs: &[String],
@@ -214,7 +232,7 @@ fn play(
     actual.take_entered_stubs();
     let m5c = actual.m5c_level();
     actual.moveloop.multi = count;
-    let run = catch_unwind(AssertUnwindSafe(|| step(actual, action, forced)));
+    let run = catch_unwind(AssertUnwindSafe(|| step(actual, action, replies, forced)));
     let stub = |w: &mut SimulationWorld| w.take_entered_stubs_but_m5c(m5c).first().map(|s| s.0);
     let events = match run {
         Ok(e) => e,
@@ -259,7 +277,7 @@ fn play(
 /// The world follows C's lines for the driver's own commands (`mkmon`,
 /// `monset`, `hungry`). The table of keys has the moves, `F`, `m`, `G` and `g` with a
 /// direction, the shifted directions, `_` with its cursor's keys, `s`, `.`, `<`, `>`, `,`,
-/// `:`, `#` with `chat`, `c`, `p`, `D` with the coins alone and the item commands of
+/// `:`, `i`, `#` with `chat`, `c`, `p`, `D` with the coins alone and the item commands of
 /// `item_action`; another key stops the replay (`stopped`).
 ///
 /// # Panics

@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1119 | 579 | 20,640 | 10 | 426 |
-| M5c | 202 | 167 | 35 | 2,127 | 7 | 21 |
+| done | 1698 | 1120 | 578 | 20,597 | 10 | 426 |
+| M5c | 202 | 193 | 9 | 358 | 9 | 24 |
 | M6 | 738 | 152 | 586 | 23,851 | 67 | 93 |
-| M7 | 990 | 341 | 649 | 29,058 | 246 | 183 |
+| M7 | 990 | 341 | 649 | 29,058 | 245 | 183 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 55 | 1130 | 32,828 | 7 | 42 |
-| **all** | 5075 | 1859 | 3216 | 118,778 | 355 | 791 |
+| **all** | 5075 | 1886 | 3189 | 116,966 | 356 | 794 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 418 ported; 214 calls their Rust does not make and no marker excuses (13 observable, the rest silent; silent ones in italics); 328 unported functions they reach (13,670 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 445 ported; 219 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 328 unported functions they reach (13,670 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -35,7 +35,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### B1
 
-52 ports, 52 ported, 5 missing calls, 14 unported functions reached.
+52 ports, 52 ported, 5 missing calls, 8 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -52,15 +52,9 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | invent.c `update_inventory` | 1 | `alter_cost` | 29 | interface |
 | lock.c `maybe_reset_pick` | 1 | `obfree` | 17 | M7 |
 | mkobj.c `obj_extract_self` | 1 | `delete_contents` | 36 | interface |
-| shk.c `donate_gold` | 1 | `check_shop_obj` | 34 | M5c card P2 |
-| shk.c `sellobj` | 1 | `check_shop_obj` | 268 | M5c card P2 |
 | sounds.c `set_voice` | 1 | `addtobill` | 22 | M7 |
 | spell.c `book_disappears` | 1 | `obfree` | 7 | M7 |
 | timeout.c `obj_stop_timers` | 1 | `add_to_billobjs` | 22 | M7 |
-| shk.c `pay` | 2 | `sellobj` | 17 | M5c card P1 |
-| shk.c `shk_names_obj` | 2 | `sellobj` | 33 | M5c card P2 |
-| objnam.c `paydoname` | 3 | `shk_names_obj` | 43 | M5c card P1 |
-| shk.c `money2u` | 3 | `pay` | 27 | M5c card P1 |
 
 ### C1
 
@@ -197,33 +191,36 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### P1
 
-18 ports, 1 ported, 1 missing calls, 3 unported functions reached.
+18 ports, 18 ported, 4 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
+| shk.c `dopay` | `make_itemized_bill` |
+| shk.c `make_itemized_bill` | *`sortbill_cmp` (callback)* |
 | shk.c `money2mon` | *`findgold`* |
+| shk.c `money2u` | `a_monnam` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | invent.c `update_inventory` | 1 | `dopay` | 29 | interface |
 | mkobj.c `obj_extract_self` | 1 | `money2u` | 36 | interface |
-| shk.c `shk_names_obj` | 1 | `buy_container` | 33 | M5c card P2 |
 
 ### P2
 
-10 ports, 0 ported, 0 missing calls, 5 unported functions reached.
+10 ports, 10 ported, 2 missing calls, 1 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| shk.c `finish_paybill` | *`isok`* |
+| shk.c `sellobj` | *`money_cnt`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | apply.c `unleash_all` | 1 | `finish_paybill` | 11 | M7 |
-| objnam.c `paydoname` | 1 | `shk_names_obj` | 43 | M5c card P1 |
-| shk.c `pay` | 1 | `sellobj` | 17 | M5c card P1 |
-| shk.c `money2u` | 2 | `pay` | 27 | M5c card P1 |
-| mkobj.c `obj_extract_self` | 3 | `money2u` | 36 | interface |
 
 ### Q1
 
-40 ports, 40 ported, 39 missing calls, 130 unported functions reached.
+40 ports, 40 ported, 39 missing calls, 123 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -354,8 +351,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | region.c `in_out_region` | 1 | `goto_level` | 48 | M6 |
 | rnd.c `reseed_random` | 1 | `goto_level` | 7 | interface |
 | rnd.c `rn2_on_display_rng` | 1 | `goto_level` (callback) | 4 | M7 |
-| shk.c `sellobj` | 1 | `in_container` | 268 | M5c card P2 |
-| shk.c `sellobj_state` | 1 | `in_container` | 12 | M5c card P2 |
 | spell.c `book_cursed` | 1 | `curse` | 9 | M7 |
 | stairs.c `stairway_find_from` | 1 | `goto_level` | 13 | M8 |
 | steed.c `dismount_steed` | 1 | `goto_level` | 247 | M7 |
@@ -374,15 +369,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | trap.c `selftouch` | 1 | `goto_level` | 28 | M8 |
 | trap.c `uescaped_shaft` | 1 | `dodown` | 5 | M6 |
 | trap.c `uteetering_at_seen_pit` | 1 | `dodown` | 6 | M6 |
-| shk.c `donate_gold` | 2 | `sellobj` | 34 | M5c card P2 |
-| shk.c `pay` | 2 | `sellobj` | 17 | M5c card P1 |
-| shk.c `shk_names_obj` | 2 | `sellobj` | 33 | M5c card P2 |
-| objnam.c `paydoname` | 3 | `shk_names_obj` | 43 | M5c card P1 |
-| shk.c `money2u` | 3 | `pay` | 27 | M5c card P1 |
 
 ### Q2
 
-35 ports, 35 ported, 55 missing calls, 115 unported functions reached.
+35 ports, 35 ported, 55 missing calls, 97 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -490,8 +480,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | quest.c `finish_quest` | 1 | `thitmonst` | 54 | M8 |
 | region.c `in_out_region` | 1 | `domove_core` | 48 | M6 |
 | rnd.c `rn2_on_display_rng` | 1 | `throwit` | 4 | M7 |
-| shk.c `dopay` | 1 | `do_attack` | 293 | M5c card P1 |
-| shk.c `sellobj` | 1 | `throw_gold` | 268 | M5c card P2 |
 | steed.c `can_ride` | 1 | `mon_break_armor` | 6 | M7 |
 | steed.c `dismount_steed` | 1 | `mon_break_armor` | 247 | M7 |
 | steed.c `exercise_steed` | 1 | `domove_core` | 12 | M7 |
@@ -515,26 +503,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | uhitm.c `shade_miss` | 1 | `hmon_hitmon` | 36 | M7 |
 | weapon.c `dry_a_towel` | 1 | `throw_obj` | 22 | M7 |
 | wield.c `wield_ok` | 1 | `dowield` (callback) | 13 | interface |
-| shk.c `donate_gold` | 2 | `sellobj` | 34 | M5c card P2 |
-| shk.c `make_itemized_bill` | 2 | `dopay` | 119 | M5c card P1 |
-| shk.c `pay` | 2 | `sellobj` | 17 | M5c card P1 |
-| shk.c `pay_billed_items` | 2 | `dopay` | 123 | M5c card P1 |
-| shk.c `shk_names_obj` | 2 | `sellobj` | 33 | M5c card P2 |
-| objnam.c `paydoname` | 3 | `shk_names_obj` | 43 | M5c card P1 |
-| shk.c `buy_container` | 3 | `pay_billed_items` | 103 | M5c card P1 |
-| shk.c `cheapest_item` | 3 | `pay_billed_items` | 18 | M5c card P1 |
-| shk.c `dopayobj` | 3 | `pay_billed_items` | 83 | M5c card P1 |
-| shk.c `menu_pick_pay_items` | 3 | `pay_billed_items` | 72 | M5c card P1 |
-| shk.c `money2u` | 3 | `pay` | 27 | M5c card P1 |
-| shk.c `sortbill_cmp` | 3 | `make_itemized_bill` (callback) | 20 | M5c card P1 |
-| shk.c `update_bill` | 3 | `pay_billed_items` | 41 | M5c card P1 |
-| mkobj.c `obj_extract_self` | 4 | `money2u` | 36 | interface |
-| shk.c `insufficient_funds` | 4 | `buy_container` | 27 | M5c card P1 |
-| shk.c `reject_purchase` | 4 | `buy_container` | 33 | M5c card P1 |
 
 ### Q3
 
-34 ports, 34 ported, 47 missing calls, 99 unported functions reached.
+34 ports, 34 ported, 47 missing calls, 94 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -639,8 +611,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | region.c `m_in_out_region` | 1 | `dog_move` | 44 | M6 |
 | region.c `run_regions` | 1 | `moveloop_core` | 61 | M6 |
 | role.c `role_init` | 1 | `newgame` | 138 | M7 |
-| shk.c `finish_paybill` | 1 | `really_done` | 33 | M5c card P2 |
-| shk.c `paybill` | 1 | `really_done` | 86 | M5c card P2 |
 | spell.c `age_spells` | 1 | `moveloop_core` | 14 | M7 |
 | stairs.c `stairway_find_from` | 1 | `mon_arrive` | 13 | M8 |
 | steed.c `dismount_steed` | 1 | `dog_move` | 247 | M7 |
@@ -654,9 +624,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | vision.c `rogue_vision` | 1 | `vision_recalc` | 51 | M6 |
 | were.c `you_were` | 1 | `moveloop_core` | 19 | M7 |
 | worn.c `clear_bypasses` | 1 | `moveloop_core` | 47 | interface |
-| apply.c `unleash_all` | 2 | `finish_paybill` | 11 | M7 |
-| shk.c `inherits` | 2 | `paybill` | 103 | M5c card P2 |
-| shk.c `set_repo_loc` | 3 | `inherits` | 37 | M5c card P2 |
 
 ### Q4
 
@@ -722,7 +689,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T1
 
-10 ports, 10 ported, 1 missing calls, 5 unported functions reached.
+10 ports, 10 ported, 1 missing calls, 3 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -733,8 +700,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | dungeon.c `assign_level` | 1 | `restpriest` | 5 | M6 |
 | dungeon.c `mapseen_temple` | 1 | `intemple` | 12 | M8 |
 | insight.c `record_achievement` | 1 | `intemple` | 66 | M8 |
-| shk.c `money2u` | 1 | `priest_talk` | 27 | M5c card P1 |
-| mkobj.c `obj_extract_self` | 2 | `money2u` | 36 | interface |
 
 ### V1
 
@@ -1182,9 +1147,14 @@ Silent calls are in italics.
 | shk.c `call_kops` | *`isok`* |
 | shk.c `clear_no_charge_obj` | *`isok`* |
 | shk.c `costly_adjacent` | *`isok`* |
+| shk.c `dopay` | `make_itemized_bill` |
+| shk.c `finish_paybill` | *`isok`* |
 | shk.c `globby_bill_fixup` | *`next_shkp`* |
+| shk.c `make_itemized_bill` | *`sortbill_cmp` (callback)* |
 | shk.c `money2mon` | *`findgold`* |
+| shk.c `money2u` | `a_monnam` |
 | shk.c `repair_damage` | *`closed_door`*, `mksobj`, `stop_occupation` |
+| shk.c `sellobj` | *`money_cnt`* |
 | shk.c `shk_chat` | *`money_cnt`* |
 | shknam.c `neweshk` | *`newmextra`* |
 | sit.c `take_gold` | `delobj`, `remove_worn_item` |
@@ -1218,7 +1188,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`artifact_light`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`is_fainted`*, *`name_to_mon`*, *`on_level`*, `restartcham`, `spoteffects`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`is_fainted`*, *`name_to_mon`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |

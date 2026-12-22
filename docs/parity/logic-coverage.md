@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 842 | 528 |
+| all | 5081 | 1664 | 849 | 533 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 143 | 93 |
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 64 | 33 |
-| items | 1303 | 541 | 305 | 175 |
+| items | 1303 | 541 | 312 | 180 |
 | levelgen | 572 | 125 | 28 | 6 |
 | monsters | 462 | 184 | 159 | 132 |
 | world | 648 | 322 | 113 | 69 |
@@ -124,7 +124,7 @@ Referenced is not the same as ported exactly.
 | selvar.c | interface | 26 | 5 | 0 | 0 |
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
-| shk.c | items | 137 | 47 | 40 | 21 |
+| shk.c | items | 137 | 47 | 47 | 26 |
 | shknam.c | items | 17 | 7 | 3 | 1 |
 | sit.c | items | 7 | 7 | 3 | 2 |
 | sounds.c | interface | 28 | 15 | 14 | 5 |

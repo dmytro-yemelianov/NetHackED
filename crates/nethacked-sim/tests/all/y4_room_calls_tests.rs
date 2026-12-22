@@ -271,9 +271,10 @@ fn a_drop_offers_the_object_for_sale_only_in_a_shop() {
         let axe = item(&mut w, K::AXE, ItemLocation::CarriedBy(hero));
         let carried = w.arena.items_carried_by(hero);
         let i = carried.iter().position(|o| *o == axe).unwrap();
-        w.take_entered_stubs();
-        act(&mut w, ActionAst::Drop(i));
-        assert_eq!(w.take_entered_stubs().contains(&"sellobj_state"), asked);
+        let lines = act(&mut w, ActionAst::Drop(i));
+        // sellobj: this keeper does not trade in axes
+        let looks = lines.contains(&"Asidonhopo seems uninterested.".to_string());
+        assert_eq!(looks, asked, "{lines:?}");
     }
 }
 

@@ -250,14 +250,11 @@ fn a_bill_has_one_entry_then_none_then_one_and_the_keeper_stands_in_the_door() {
     entry(&w, gloves);
     let idx = w.invent().iter().position(|&i| i == gloves).unwrap();
     w.step_player_action(ActionAst::Drop(idx));
-    // the drop's `sellobj` is P2's stub: its step for an unpaid object,
-    // `sub_one_frombill`, is made here
-    w.subfrombill(gloves, shk, &mut Vec::new());
     assert!(bill(&w).is_empty() && !w.arena.items[gloves].obj.unpaid);
     w.step_player_action(ActionAst::PickUp);
     entry(&w, gloves);
     // her way to the door is the post, inside it: she steps up beside it
-    // and stays, without bumping him (which is `dopay`, P1's)
+    // and stays, without bumping him (which is `dopay`)
     w.step_player_action(ActionAst::Move(Direction::South));
     for _ in 0..6 {
         w.step_player_action(ActionAst::Wait);
@@ -343,10 +340,10 @@ fn chatting_to_a_priest_without_gold_is_alms_or_no_interest() {
     let (w, lines) = priest_chat("temple-cross", 0);
     assert_eq!(lines, ["The priestess of Tyr is not interested."]);
     assert_eq!(w.player_gold, 0);
-    // the trace's priest carries gold; the coins' way to her is `money2u`,
-    // P1's stub
-    let (_, lines) = priest_chat("temple-coaligned", 0);
+    // the trace's priest carries gold, and `money2u` brings it to her
+    let (w, lines) = priest_chat("temple-coaligned", 0);
     assert_eq!(lines, ["The priest of Odin gives you two bits for an ale."]);
+    assert_eq!(w.player_gold, 2);
 }
 
 /// Three shifted runs north: where the first ends, and every line of all.

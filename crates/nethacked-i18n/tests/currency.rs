@@ -10,8 +10,8 @@ fn lines(n: u32, locale: Locale) -> Vec<String> {
         Messages::unpaid_cost(n, currency(n, locale), locale),
         Messages::cost_line('a', "a fedora", n, currency(n, locale)),
         Messages::total_cost(n, currency(n, locale), locale),
-        Messages::not_enough_gold(n, 0, currency(n, locale), locale),
-        Messages::pay_shopkeeper(n, currency(n, locale), locale),
+        Messages::credit_change(true, n.into(), currency(n, locale), locale),
+        Messages::shop_debt(Some(("Asidonhopo", n.into(), currency(n, locale))), locale),
         wallet,
     ];
     if locale == Locale::Uk {
