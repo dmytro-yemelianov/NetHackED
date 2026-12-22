@@ -187,16 +187,18 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M5c C1: all nine move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. M5c R1: and all nine with test_move's silent refusal
 // at a wall (hack.c, no `mention_walls`). Without the two, the old values pass.
+// M6a W1: all nine move with dodown's "You can't go down here." (do.c) for `>`
+// off the stairs, three times in each log; the old line of i18n alone restores them.
 const EXPECTED_LOGS: [u64; 9] = [
-    16_201_835_699_444_522_203,
-    6_903_475_636_564_586_399,
-    9_130_873_741_476_759_839,
-    5_692_462_439_580_092_052,
-    3_321_289_024_734_807_764,
-    4_484_640_254_561_530_735,
-    17_186_856_049_026_296_612,
-    9_158_684_074_260_836_382,
-    1_190_400_095_416_493_350,
+    8_113_915_464_785_815_425,
+    7_534_473_951_004_716_047,
+    15_658_973_648_318_981_473,
+    1_124_917_042_919_782_688,
+    4_549_178_522_750_790_504,
+    1_324_613_058_640_035_423,
+    9_683_323_045_106_701_632,
+    16_551_392_678_131_331_862,
+    1_504_688_711_153_319_436,
 ];
 
 #[test]
