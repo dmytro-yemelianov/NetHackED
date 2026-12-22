@@ -41,8 +41,8 @@ impl SimulationWorld {
     /// 0: no time passes. It returns 0 also where it asks: the answer goes on,
     /// and spends the time.
     // not modelled: the option autounlock, which is apply-key alone: its
-    // untrap, kick and force (`could_untrap` and `untrap` of the box and of the
-    // door), and the call without a tool that untrap needs (M8)
+    // untrap, kick and force (`could_untrap` and `untrap` of the box, which
+    // `ysimple_name` names, and of the door), and the call without a tool that untrap needs (M8)
     // C: lock.c pick_lock
     pub(crate) fn pick_lock(
         &mut self,

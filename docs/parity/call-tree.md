@@ -10,18 +10,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1390 | 510 | 17,619 | 55 | 441 |
-| M6a | 328 | 313 | 15 | 688 | 20 | 99 |
+| done | 1900 | 1390 | 510 | 17,619 | 45 | 441 |
+| M6a | 328 | 313 | 15 | 688 | 8 | 99 |
 | M6b | 338 | 68 | 270 | 8,772 | 32 | 29 |
 | M6c | 72 | 18 | 54 | 2,144 | 9 | 18 |
-| M7 | 990 | 366 | 624 | 28,171 | 265 | 184 |
+| M7 | 990 | 366 | 624 | 28,171 | 264 | 184 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
 | ui | 1185 | 60 | 1125 | 32,611 | 9 | 51 |
-| **all** | 5075 | 2243 | 2832 | 100,125 | 409 | 853 |
+| **all** | 5075 | 2243 | 2832 | 100,125 | 386 | 853 |
 
 ## The plan's tree (M6a)
 
-313 functions on the cards' **Ports** lines, 306 ported; 136 calls their Rust does not make and no marker excuses (22 observable, the rest silent; silent ones in italics); 105 unported functions they reach (5,307 C lines), 0 of them without an owner.
+313 functions on the cards' **Ports** lines, 306 ported; 114 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 105 unported functions they reach (5,307 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -83,18 +83,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### D2
 
-33 ports, 33 ported, 12 missing calls, 16 unported functions reached.
+33 ports, 33 ported, 2 missing calls, 16 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | dokick.c `ship_object` | *`t_at`* |
-| explode.c `scatter` | `hideunder` |
-| hack.c `cannot_push` | `y_monnam`, `xname` |
-| hack.c `cannot_push_msg` | `YMonnam`, `xname` |
-| hack.c `dopush` | `YMonnam`, `xname` |
 | hack.c `moverock_core` | *`on_level`* |
-| hack.c `rock_disappear_msg` | `YMonnam`, `xname` |
-| pickup.c `check_autopickup_exceptions` | `doname` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -163,11 +157,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### F1
 
-19 ports, 19 ported, 4 missing calls, 26 unported functions reached.
+19 ports, 19 ported, 2 missing calls, 26 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| fountain.c `dipfountain` | `oname`, `delobj`, *`money_cnt`* |
+| fountain.c `dipfountain` | *`money_cnt`* |
 | fountain.c `dryup` | *`get_iter_mons`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -201,14 +195,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### F2
 
-6 ports, 6 ported, 9 missing calls, 6 unported functions reached.
+6 ports, 6 ported, 4 missing calls, 6 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| sit.c `dosit` | `dryup`, `split_mon`, *`on_level`*, *`money_cnt`*, *`sticks`* |
+| sit.c `dosit` | *`on_level`*, *`money_cnt`*, *`sticks`* |
 | sit.c `lay_an_egg` | *`on_level`* |
-| sit.c `special_throne_effect` | `seffects` |
-| sit.c `throne_sit_effect` | `do_genocide`, `tele` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -280,15 +272,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L1
 
-18 ports, 18 ported, 7 missing calls, 4 unported functions reached.
+18 ports, 18 ported, 2 missing calls, 4 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| lock.c `breakchestlock` | `obj_extract_self`, `start_corpse_timeout` |
 | lock.c `doforce` | *`set_occupation`* |
-| lock.c `pick_lock` | `ysimple_name` (callback), *`set_occupation`* |
-| lock.c `picking_at` | `picklock` (callback) |
-| lock.c `picking_lock` | `picklock` (callback) |
+| lock.c `pick_lock` | *`set_occupation`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -535,7 +524,7 @@ Silent calls are in italics.
 | artifact.c `artifact_light` | *`is_art`* |
 | artifact.c `has_magic_key` | *`nxtobj`* |
 | artifact.c `is_magic_key` | *`is_art`* |
-| artifact.c `mk_artifact` | `mksobj`, `oname` |
+| artifact.c `mk_artifact` | `mksobj` |
 | artifact.c `set_artifact_intrinsic` | *`is_art`*, *`recalc_telepat_range`*, `make_hallucinated` |
 | attrib.c `acurr` | *`is_art`* |
 | attrib.c `extremeattr` | *`is_art`* |
@@ -694,13 +683,10 @@ Silent calls are in italics.
 | exper.c `losexp` | *`minuhpmax`*, *`resists_drli`* |
 | explode.c `explode` | *`In_hell`*, *`on_level`* |
 | explode.c `mon_explodes` | *`Mgender`* |
-| explode.c `scatter` | `hideunder` |
-| fountain.c `dipfountain` | *`money_cnt`*, `delobj`, `oname` |
+| fountain.c `dipfountain` | *`money_cnt`* |
 | fountain.c `dryup` | *`get_iter_mons`* |
 | hack.c `avoid_moving_on_liquid` | *`is_pool_or_lava`* |
 | hack.c `avoid_trap_andor_region` | *`t_at`* |
-| hack.c `cannot_push` | `xname`, `y_monnam` |
-| hack.c `cannot_push_msg` | `YMonnam`, `xname` |
 | hack.c `carrying_too_much` | *`on_level`* |
 | hack.c `check_special_room` | *`furniture_present`*, *`in_town`*, *`isok`* |
 | hack.c `domove_attackmon_at` | *`bad_rock`* |
@@ -709,7 +695,6 @@ Silent calls are in italics.
 | hack.c `domove_fight_web` | *`t_at`* |
 | hack.c `domove_swap_with_pet` | *`experience`*, *`more_experienced`*, *`place_monster`* |
 | hack.c `doorless_door` | *`on_level`* |
-| hack.c `dopush` | `YMonnam`, `xname` |
 | hack.c `escape_from_sticky_mon` | *`sticks`* |
 | hack.c `is_valid_travelpt` | *`isok`* |
 | hack.c `lookaround` | *`is_pool_or_lava`* |
@@ -718,7 +703,6 @@ Silent calls are in italics.
 | hack.c `moverock_core` | *`on_level`* |
 | hack.c `pickup_checks` | *`dmgtype_fromattack`*, *`on_level`* |
 | hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`* |
-| hack.c `rock_disappear_msg` | `YMonnam`, `xname` |
 | hack.c `slippery_ice_fumbling` | *`Resists_Elem`* |
 | hack.c `spoteffects` | *`t_at`* |
 | hack.c `test_move` | *`dmgtype`*, *`is_pool_or_lava`*, *`passes_bars`* |
@@ -740,13 +724,10 @@ Silent calls are in italics.
 | invent.c `loot_classify` | *`is_art`* |
 | invent.c `merged` | `obj_extract_self` |
 | light.c `do_light_sources` | *`get_obj_location`* |
-| lock.c `breakchestlock` | `obj_extract_self`, `start_corpse_timeout` |
 | lock.c `doforce` | *`set_occupation`* |
 | lock.c `doopen_indir` | *`recalc_block_point`* |
 | lock.c `doorlock` | *`block_point`*, *`on_level`*, *`t_at`*, *`unblock_point`* |
-| lock.c `pick_lock` | *`set_occupation`*, `ysimple_name` (callback) |
-| lock.c `picking_at` | `picklock` (callback) |
-| lock.c `picking_lock` | `picklock` (callback) |
+| lock.c `pick_lock` | *`set_occupation`* |
 | makemon.c `clone_mon` | *`isok`*, *`place_monster`* |
 | makemon.c `grow_up` | *`Mgender`*, *`little_to_big`* |
 | makemon.c `is_home_elemental` | *`on_level`* |
@@ -896,7 +877,6 @@ Silent calls are in italics.
 | pager.c `trap_description` | `trapname` |
 | pager.c `waterbody_name` | *`db_under_typ`*, *`isok`*, *`on_level`* |
 | pickup.c `carry_count` | *`money_cnt`* |
-| pickup.c `check_autopickup_exceptions` | `doname` |
 | pickup.c `do_boh_explosion` | `obj_extract_self` |
 | pickup.c `lift_object` | *`carrying`* |
 | pickup.c `out_container` | `obj_extract_self` |
@@ -973,11 +953,9 @@ Silent calls are in italics.
 | shk.c `shk_chat` | *`money_cnt`* |
 | shk.c `update_bill` | `obj_extract_self` |
 | shknam.c `neweshk` | *`newmextra`* |
-| sit.c `dosit` | *`money_cnt`*, *`on_level`*, *`sticks`*, `dryup`, `split_mon` |
+| sit.c `dosit` | *`money_cnt`*, *`on_level`*, *`sticks`* |
 | sit.c `lay_an_egg` | *`on_level`* |
-| sit.c `special_throne_effect` | `seffects` |
 | sit.c `take_gold` | `delobj`, `remove_worn_item` |
-| sit.c `throne_sit_effect` | `do_genocide`, `tele` |
 | sounds.c `domonnoise` | *`genus`*, *`t_at`* |
 | sounds.c `dosounds` | *`on_level`* |
 | sounds.c `growl` | *`nomul`* |

@@ -49,6 +49,10 @@ ERROR_PATHS = {"panic", "impossible", "NH_abort", "nh_terminate", "raw_printf", 
 # calls whose callee draws only on a branch the caller never takes: erode_obj_text seeds
 # wipeout_text with o_id ^ ubirthday (read.c:94), and a seed draws nothing (engrave.c:133)
 SEEDED = {("erode_obj_text", "wipeout_text")}
+# what is no call in the engine, whatever a marker says: `picking_lock` compares go.occupation with
+# picklock and never calls it (lock.c:19, 32); the gold a fountain takes is a number here, not an
+# object that `delobj` removes (fountain.c:521)
+NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj")}
 LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS) | ERROR_PATHS  # how C draws, prints and asks: the engine has its own
 from marker_defs import MARKER_RE, marker_owner  # one definition with check-markers-owned.py (GR12-20)
 TAG_LIST = re.compile(r"(?:,\s*|\s+and\s+)([A-Za-z_]\w*)")  # the next name of a tag's list
@@ -619,7 +623,7 @@ class Tree:
         starts = self.r.ports.get(k, set())
         out = []
         for g, how in self.c.edges(f):
-            if g == k or g[0] in ("pline.c",) or self.ms.get(g[0]) == "ui":
+            if g == k or g[0] in ("pline.c",) or self.ms.get(g[0]) == "ui" or (k[1], g[1]) in NO_CALL:
                 continue
             targets = self.r.ports.get(g)
             if not targets:

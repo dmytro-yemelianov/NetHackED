@@ -40,7 +40,7 @@ impl SimulationWorld {
     // redraws (interface)
     // not modelled: On_W_tower_level, the Wizard's Tower (M6b)
     // not modelled: " and %s" of the steed in the question (M7)
-    // C: teleport.c scrolltele
+    // C: teleport.c scrolltele, tele
     pub(crate) fn scrolltele(
         &mut self,
         scroll: Option<&ItemRecord>,

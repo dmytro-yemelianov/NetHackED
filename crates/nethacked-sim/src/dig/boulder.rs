@@ -341,7 +341,8 @@ impl SimulationWorld {
 
     /// C `check_autopickup_exceptions(obj)`: whether the exception that
     /// matches `obj` grabs it; `None` when none does.
-    // not modelled: the option `autopickup_exception`, whose list is empty (M8)
+    // not modelled: the option `autopickup_exception`, whose list is empty, so
+    // no `doname` to match (M8)
     // C: pickup.c check_autopickup_exceptions
     fn check_autopickup_exceptions(&self, _obj: ItemId) -> Option<bool> {
         None
@@ -361,14 +362,14 @@ impl SimulationWorld {
     }
 
     /// `y_monnam(u.usteed)`, `None` on foot.
-    // C: hack.c moverock_core
+    // C: do_name.c y_monnam, YMonnam
     pub(super) fn steed_who_pushes(&self) -> Option<String> {
         let steed = self.usteed()?;
         Some(y_monnam(&self.monster_view(steed), self.locale))
     }
 
     /// C `the(xname(otmp))` with its `next_boulder`.
-    // C: hack.c moverock_core
+    // C: objnam.c xname
     pub(super) fn pushed_name(&mut self, p: &Push) -> String {
         self.named_next(p, Self::the_xname_observe)
     }

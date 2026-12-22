@@ -218,7 +218,7 @@ impl SimulationWorld {
         say(events, &Messages::box_destroyed(&name, loc));
         for otmp in self.arena.items_in_container(b) {
             let frozen = self.corpse_freeze_snapshot(otmp);
-            self.arena.items[otmp].location = ItemLocation::Limbo;
+            self.obj_extract_self(otmp);
             if self.rn2(3) == 0 || self.arena.items[otmp].class == ItemClass::Potion {
                 self.chest_shatter_msg(otmp, events);
                 if let Some(peaceful) = bill {

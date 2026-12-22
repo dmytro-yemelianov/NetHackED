@@ -65,7 +65,7 @@ impl SimulationWorld {
 
     /// The thirteen effects of an ordinary throne. False when the hero is
     /// asked for a wish or a place.
-    // C: part of `throne_sit_effect` (sit.c)
+    // C: sit.c throne_sit_effect
     fn throne_effect(&mut self, effect: u32, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         let loc = self.locale;
         match effect {
@@ -97,7 +97,7 @@ impl SimulationWorld {
                 say(events, Line::VoiceEchoes.text(loc));
                 let female = self.hero_female();
                 say(events, Messages::imperious_order(female, loc));
-                // not modelled: do_genocide(5), REALLY|ONTHRONE (M7)
+                // not modelled: `do_genocide`(5), REALLY|ONTHRONE (M7)
             }
             9 => self.throne_curse(events),
             10 => self.throne_vision(events),

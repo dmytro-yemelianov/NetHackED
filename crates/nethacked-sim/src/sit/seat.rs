@@ -196,13 +196,13 @@ impl SimulationWorld {
         }
     }
 
-    // C: part of `dosit` (sit.c), `in_water`
+    // C: sit.c dosit (in_water)
     fn sit_in_water(&mut self, gremlin: bool, events: &mut Vec<GameEvent>) {
         say(events, Line::InWater.text(self.locale));
         if gremlin {
             // splitting--or failing to do so--protects gear from the water
-            // not modelled: split_mon(&gy.youmonst) of the hero as a gremlin,
-            // which dries up the fountain (M7)
+            // not modelled: `split_mon` of the hero as a gremlin, and the
+            // `dryup` of the fountain it leaves (M7)
             return;
         }
         let (uarm, uarmf) = (self.worn.uarm, self.worn.uarmf);

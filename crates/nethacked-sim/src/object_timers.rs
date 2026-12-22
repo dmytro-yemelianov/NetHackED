@@ -124,6 +124,7 @@ impl SimulationWorld {
 
     /// C `removed_from_icebox`, and the freezing of an ice box's `in_container`:
     /// only the direct-parent transition; age stays, recipes use the game clock.
+    // C: part of `start_corpse_timeout` (mkobj.c)
     pub(crate) fn apply_corpse_freeze_transitions(&mut self, before: Vec<(ItemId, bool)>) {
         use nethacked_data::corpses::{
             CorpseDefinition as Definition, CorpseTimeoutRecipe as Recipe,

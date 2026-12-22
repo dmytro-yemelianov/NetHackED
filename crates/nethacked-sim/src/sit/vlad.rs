@@ -120,7 +120,7 @@ impl SimulationWorld {
     }
 
     /// The effect of a blessed spell of remove curse on a confused hero.
-    // C: part of `special_throne_effect` (sit.c), case 10; read.c seffects
+    // C: read.c seffects
     fn confused_remove_curse(&mut self, events: &mut Vec<GameEvent>) {
         let (book, limbo) = (K::SPE_REMOVE_CURSE, ItemLocation::Limbo);
         let fake = (self.ruleset).create_item_record_by_id(book, limbo, Buc::Blessed);
