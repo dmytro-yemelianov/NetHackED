@@ -1,6 +1,6 @@
 //! Owned game definition types, vanilla ruleset generator, and indexed accessors.
 
-use std::collections::HashMap;
+use crate::fast_hash::FastMap;
 use std::sync::{Arc, OnceLock};
 
 use crate::monsters::{compute_monster_hp, monster_spawn_level, MonsterSpawnContext};
@@ -343,12 +343,12 @@ impl Default for RulesetRef {
 
 #[derive(Debug, Clone, Default)]
 struct RulesetIndex {
-    monsters_by_name: HashMap<String, usize>,
-    monsters_by_id: HashMap<MonsterSpeciesId, usize>,
-    items_by_name: HashMap<String, usize>,
-    items_by_id: HashMap<ItemKindId, usize>,
-    roles_by_id: HashMap<RoleId, usize>,
-    races_by_id: HashMap<RaceId, usize>,
+    monsters_by_name: FastMap<String, usize>,
+    monsters_by_id: FastMap<MonsterSpeciesId, usize>,
+    items_by_name: FastMap<String, usize>,
+    items_by_id: FastMap<ItemKindId, usize>,
+    roles_by_id: FastMap<RoleId, usize>,
+    races_by_id: FastMap<RaceId, usize>,
 }
 
 /// Complete, self-contained game ruleset containing all entities, tables, and roles.
