@@ -1,7 +1,7 @@
 // The first-person view (nethacked-view's module, built into web/view/ by scripts/build-view.sh).
 // F6 or the button turns it on and off. On, it takes the window, with the game's own map small
-// over it (minimap.js); a menu, a text window, the square picker and the screens around a game
-// stay in the terminal. Off, it can stand small in a corner of the terminal. F7 is for the small
+// over it (minimap.js), and a game begins in the hall of heroes (hall.js); the square picker and
+// a game's end stay in the terminal. Off, it can stand small in a corner of the terminal. F7 is for the small
 // window: near or whole for the map, there or not for the picture.
 import { BASE, BUILD, params, canvas, term, pixel } from './env.js';
 import { state } from './state.js';
@@ -12,6 +12,7 @@ import { facingKey, REPEAT_MS } from './fp-keys.js';
 import { corner, heroAt, stepKey } from './mini.js';
 import { mapDraw, mapEye, mapWhole } from './minimap.js';
 import { cellBox } from './cells.js';
+import { hallKey, hallReady, hallShow, hallTap } from './hall.js';
 
 const stage = document.getElementById('fp');
 const button = document.getElementById('fp-toggle');
@@ -28,6 +29,7 @@ async function load() {
   view = await firstPerson(document.getElementById('fp-screen'), stage, (_, unit) => {
     stage.style.setProperty('--u', `${unit}px`);
   });
+  await hallReady();
   view.setMap(false);
   view.onFrame(mapEye);
 }
@@ -65,13 +67,23 @@ function placeSmall() {
   Object.assign(stage.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px`, width: `${w}px`, height: `${h}px` });
 }
 
+// The hall is shown: the large view, before a game.
+const inHall = () => on && view && state.mode === 'pick';
+
 // Shows the view or the terminal, as the state says. draw() calls it last, with the message line
 // and `rowHtml(y, from, to)`, a part of a map row for the page without the pixel screen.
 export function fpSync(line, rowHtml) {
   shown = null;
   const at = state.session ? heroAt(state.screen) : null, step = stepKey(hero, at);
   hero = at;
-  if ((on || small) && view && !terminal()) {
+  if (inHall()) {
+    try {
+      hallShow(view);
+      shown = 'full';
+    } catch (e) {
+      console.error('the hall:', e); // the list shows instead
+    }
+  } else if ((on || small) && view && !terminal()) {
     try {
       view.take(state.session.sceneJson(state.showTime, state.showExp));
       shown = on ? 'full' : 'small';
@@ -81,17 +93,19 @@ export function fpSync(line, rowHtml) {
   }
   // The terminal's keys go by the compass: the small picture looks where the hero went.
   if (shown === 'small' && step) view.face(step);
-  const full = shown === 'full';
+  const full = shown === 'full', hall = full && inHall();
+  if (!hall) view?.hall(null);
   const over = full ? sheet(line) : null;
-  if (full) view.words(line.trimEnd(), over?.lines, over?.heads);
+  if (full) view.words(hall ? '' : line.trimEnd(), over?.lines, over?.heads);
   document.body.classList.toggle('fp-sheet', Boolean(over));
+  document.body.classList.toggle('fp-hall', hall);
   document.body.classList.toggle('fp', full);
   document.body.classList.toggle('fp-small', shown === 'small');
   if (shown === 'small') placeSmall();
   else for (const k of ['left', 'top', 'width', 'height']) stage.style[k] = '';
   view?.bare(shown === 'small');
   view?.show(Boolean(shown));
-  if (full) mapDraw(at, rowHtml);
+  if (full && !hall) mapDraw(at, rowHtml);
   button.textContent = on ? STR.fpMap : STR.fp;
 }
 
@@ -138,12 +152,13 @@ function tapSheet(e, redraw) {
 }
 
 // The start: as the player left it, or as `?view=fp` asks.
-export function fpStart(redraw) {
+export function fpStart(redraw, begin) {
   button.addEventListener('click', () => { button.blur(); fpToggle(redraw); });
   // A click on a small window makes it the large one, on the map near or whole.
   stage.addEventListener('click', (e) => {
     if (shown === 'small') fpToggle(redraw);
     else if (document.body.classList.contains('fp-sheet')) tapSheet(e, redraw);
+    else if (inHall()) hallTap(view, e, begin, redraw);
     else if (e.target.closest('.fp-map')) fpSmall(redraw);
   });
   window.addEventListener('resize', redraw);
@@ -151,10 +166,13 @@ export function fpStart(redraw) {
   if (params.get('view') === 'fp' || kept('nethacked.fp') === '1') fpToggle(redraw);
 }
 
+// A key before the hall's portraits; false when the hall is not shown or the key is not its own.
+export const fpHallKey = (key, begin, redraw) => Boolean(shown === 'full' && inHall()) && hallKey(view, key, begin, redraw);
+
 // A key that goes by the facing: the command key it stands for, '' when it is done with (a turn,
 // a repeat that came too soon), null when it is not one.
 export function fpKey(e) {
-  if (shown !== 'full' || state.messages.length || state.overlay || menuLines()) return null;
+  if (shown !== 'full' || state.mode === 'pick' || state.messages.length || state.overlay || menuLines()) return null;
   const asked = state.mode === 'prompt';
   if (asked ? state.pending.kind !== 'Direction' : state.mode === 'over') return null;
   const act = facingKey(e, asked);

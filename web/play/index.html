@@ -122,7 +122,7 @@
     body.fp.pixel canvas#screen { display: none; }
     #fp-screen { display: block; image-rendering: pixelated; }
     /* A sheet of the view (a menu, a text, the keys) takes the map's place. */
-    body.fp-sheet .mapped .fp-map { display: none !important; }
+    body.fp-sheet .mapped .fp-map, body.fp-hall .mapped .fp-map { display: none !important; }
     body.fp .project-links { right: auto; left: max(0.5rem, env(safe-area-inset-left)); opacity: 0.6; }
     body.fp .project-links:hover { opacity: 1; }
     body.fp .project-links a { display: none; }
