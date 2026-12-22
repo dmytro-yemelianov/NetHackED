@@ -9,6 +9,7 @@ use nethacked_types::{Buc, Coord};
 
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
+use crate::question::{PendingQuestion, PositionPurpose};
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 use crate::worm::segs::C_DIRS;
 
@@ -30,13 +31,24 @@ impl SimulationWorld {
         say(events, line.text(self.locale));
     }
 
+    /// Whether `drown` waits for the square of the drowning hero's teleport
+    /// ([`PositionPurpose::TeleportDrowning`]): C is inside `getpos`.
+    pub(crate) fn drown_waits(&self) -> bool {
+        use PositionPurpose::TeleportDrowning;
+        matches!(&self.pending, Some(PendingQuestion::Position(q)) if q.purpose == TeleportDrowning)
+    }
+
     /// C `drown()`: the hero is in the water of her square. True when she is
-    /// elsewhere after it, and when she died.
+    /// elsewhere after it, and when she died; also when it waits for the
+    /// answer where to teleport, as nothing after that question returns false.
     // not modelled: feel_newsym, the water a blind hero feels (M7); the
     // Plane of Water (M6c); a leash that slips loose, the ball and chain and
     // the steed that throws her (M7)
     // C: trap.c drown
     pub(crate) fn drown(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if self.drown_waits() {
+            return true;
+        }
         let here = self.hero_coord();
         let is_solid = self.level.get_tile(here).is_waterwall();
         let mut inpool_ok = false;
@@ -73,9 +85,13 @@ impl SimulationWorld {
             self.goes_under(events);
             return false;
         }
-        if self.teleports_out(events) {
-            return true;
-        }
+        self.teleports_out(events) || self.drown_after_teleport(events)
+    }
+
+    /// `drown` after the spell, of a hero still in the water: always true.
+    // C: trap.c drown
+    pub(crate) fn drown_after_teleport(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let here = self.hero_coord();
         // if sleeping, wake up now so that we don't crawl out of water while
         // still asleep
         if self.moveloop.usleep != 0 {
@@ -128,7 +144,8 @@ impl SimulationWorld {
     }
 
     /// `drown`: the spell of a hero who can teleport. True when it took her
-    /// out of the water.
+    /// out of the water, or asks where to: the answer goes on with
+    /// [`Self::drown_after_teleport`].
     // C: trap.c drown
     fn teleports_out(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let can = self.teleportation() || self.youmonst_data().is_some_and(can_teleport);
@@ -143,7 +160,12 @@ impl SimulationWorld {
             self.liquid_line(LiquidLine::TeleportFails, events);
             return false;
         }
+        let asked = self.pending.is_some(); // by someone else
         self.dotele(false, events);
+        if let (false, Some(PendingQuestion::Position(q))) = (asked, &mut self.pending) {
+            q.purpose = PositionPurpose::TeleportDrowning;
+            return true;
+        }
         !self.is_pool(self.hero_coord())
     }
 

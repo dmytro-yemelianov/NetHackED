@@ -17,6 +17,9 @@ pub enum PositionPurpose {
     Teleport,
     /// teleport.c `dotele` without a trap: hunger follows the teleport.
     TeleportAtWill,
+    /// `dotele` of a drowning hero (trap.c `drown`): if she is still in the
+    /// water after it, the rest of `drown` follows.
+    TeleportDrowning,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -59,8 +62,12 @@ impl SimulationWorld {
                 return events;
             }
         }
-        if q.purpose == PositionPurpose::TeleportAtWill && self.ending.game.is_none() {
+        if q.purpose != PositionPurpose::Teleport && self.ending.game.is_none() {
             self.more_hungry(100, &mut events);
+        }
+        let drowning = q.purpose == PositionPurpose::TeleportDrowning;
+        if drowning && self.ending.game.is_none() && self.is_pool(self.hero_coord()) {
+            self.drown_after_teleport(&mut events);
         }
         self.scheduler.hero_act(q.spent);
         events
