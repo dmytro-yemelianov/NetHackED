@@ -171,7 +171,7 @@ impl SimulationWorld {
     }
 
     /// C `Glib`: slippery fingers.
-    fn glib(&self) -> bool {
+    pub(crate) fn glib(&self) -> bool {
         self.uprop(Prop::Glib).intrinsic & TIMEOUT != 0
     }
 

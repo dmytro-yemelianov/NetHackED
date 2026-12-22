@@ -7,35 +7,89 @@ use nethacked_data::MonsterSpeciesId as M;
 
 use crate::world::SimulationWorld;
 
-/// The columns of C's `enum body_part_types` that a trap speaks of.
+/// The columns of C's `enum body_part_types` that a line speaks of.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Part {
     Arm,
     Foot,
     Head,
     Spine,
+    Face,
+    Finger,
 }
 
-/// `ARM`, `FOOT`, `HEAD` and `SPINE` of one of `mbodypart`'s tables.
-type Parts = [&'static str; 4];
+/// `ARM`, `FOOT`, `HEAD`, `SPINE`, `FACE` and `FINGER` of one of
+/// `mbodypart`'s tables.
+type Parts = [&'static str; 6];
 
-const HUMANOID: Parts = ["arm", "foot", "head", "spine"];
-const JELLY: Parts = ["pseudopod", "pseudopod root", "cerebral area", "surface"];
-const ANIMAL: Parts = ["forelimb", "rear claw", "head", "spine"];
-const BIRD: Parts = ["wing", "foot", "head", "spine"];
-const HORSE: Parts = ["foreleg", "rear hoof", "head", "backbone"];
-const SPHERE: Parts = ["appendage", "lower appendage", "body", "body"];
-const FUNGUS: Parts = ["mycelium", "root", "cap area", "root"];
-const VORTEX: Parts = ["region", "lower current", "central core", "currents"];
-const SNAKE: Parts = ["vestigial limb", "rear region", "head", "length"];
+const HUMANOID: Parts = ["arm", "foot", "head", "spine", "face", "finger"];
+const JELLY: Parts = [
+    "pseudopod",
+    "pseudopod root",
+    "cerebral area",
+    "surface",
+    "front",
+    "pseudopod extension",
+];
+const ANIMAL: Parts = ["forelimb", "rear claw", "head", "spine", "face", "foreclaw"];
+const BIRD: Parts = ["wing", "foot", "head", "spine", "face", "wing"];
+const HORSE: Parts = [
+    "foreleg",
+    "rear hoof",
+    "head",
+    "backbone",
+    "face",
+    "forehoof",
+];
+const SPHERE: Parts = [
+    "appendage",
+    "lower appendage",
+    "body",
+    "body",
+    "body",
+    "tentacle",
+];
+const FUNGUS: Parts = ["mycelium", "root", "cap area", "root", "front", "hypha"];
+const VORTEX: Parts = [
+    "region",
+    "lower current",
+    "central core",
+    "currents",
+    "front",
+    "minor current",
+];
+const SNAKE: Parts = [
+    "vestigial limb",
+    "rear region",
+    "head",
+    "length",
+    "face",
+    "large scale",
+];
 const WORM: Parts = [
     "anterior segment",
     "posterior segment",
     "anterior segment",
     "length",
+    "clitellum",
+    "setae",
 ];
-const SPIDER: Parts = ["pedipalp", "claw", "cephalothorax", "abdomen"];
-const FISH: Parts = ["fin", "anal fin", "head", "dorsal fin"];
+const SPIDER: Parts = [
+    "pedipalp",
+    "claw",
+    "cephalothorax",
+    "abdomen",
+    "face",
+    "pedipalp",
+];
+const FISH: Parts = [
+    "fin",
+    "anal fin",
+    "head",
+    "dorsal fin",
+    "premaxillary",
+    "pelvic axillary",
+];
 
 /// The table of `ptr`'s kind of body.
 // C: polyself.c mbodypart
@@ -60,7 +114,7 @@ fn parts_of(ptr: &MonsterDef) -> &'static Parts {
     }
 }
 
-/// C `mbodypart(mon, part)` of the species `ptr`.
+/// C `mbodypart(mon, part)` of the species `ptr`; `mon_hand` is its HAND.
 // C: polyself.c mbodypart
 pub(crate) fn mbodypart(ptr: &MonsterDef, part: Part) -> &'static str {
     let is = |id: M| ptr.id == Some(id);
@@ -72,15 +126,16 @@ pub(crate) fn mbodypart(ptr: &MonsterDef, part: Part) -> &'static str {
             _ => {}
         }
     }
-    let limb = matches!(part, Part::Arm | Part::Foot);
+    let limb = matches!(part, Part::Arm | Part::Foot | Part::Finger);
     if limb && (is(M::JELLYFISH) || is(M::KRAKEN)) {
         return "tentacle";
     }
-    if part == Part::Arm && ptr.glyph != 'Y' && humanoid(ptr) {
-        return HUMANOID[Part::Arm as usize];
+    let upper = matches!(part, Part::Arm | Part::Finger);
+    if upper && ptr.glyph != 'Y' && humanoid(ptr) {
+        return HUMANOID[part as usize];
     }
     match (ptr.glyph, part) {
-        ('y', Part::Arm) => "ray", // S_LIGHT
+        ('y', Part::Arm | Part::Finger) => "ray", // S_LIGHT
         ('y', _) => "beam",
         (_, Part::Head) if is(M::STALKER) => "head",
         _ => parts_of(ptr)[part as usize],

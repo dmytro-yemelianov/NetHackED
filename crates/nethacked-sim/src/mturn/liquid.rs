@@ -61,8 +61,9 @@ impl SimulationWorld {
         };
         let wet = here.inpool || here.infountain;
         if ptr.id == Some(M::GREMLIN) && wet && self.rn2(3) != 0 {
-            // not modelled: dryup of the fountain it split in (F1)
-            self.split_mon(mon, dying.mon_moving, events);
+            if self.split_mon(mon, dying.mon_moving, events).is_some() {
+                self.dryup(at, false, events);
+            }
             if here.inpool {
                 self.pack_in_water(mon, events);
             }

@@ -7,11 +7,15 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// The commands of magic and of the gods.
-    pub(super) fn dispatch_magic(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
+    pub(super) fn dispatch_magic(
+        &mut self,
+        action: ActionAst,
+        menu: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         match action {
             ActionAst::Quaff(Some(idx)) => events.extend(self.handle_quaff(idx)),
-            // not modelled: drinking from a fountain or a sink (F1)
-            ActionAst::Quaff(None) => {}
+            ActionAst::Quaff(None) => self.dodrink_here(menu, events),
             ActionAst::Read(idx) => self.doread(idx, events),
             ActionAst::Cast { spell_index, dir } => {
                 events.extend(self.handle_cast(spell_index, dir))
@@ -39,10 +43,10 @@ impl SimulationWorld {
                 item_index,
                 into_water: Some(water),
             } => events.extend(self.handle_dip(item_index, water)),
-            // not modelled: C's question about the fountain, the sink or the pool (F1)
             ActionAst::Dip {
-                into_water: None, ..
-            } => {}
+                item_index,
+                into_water: None,
+            } => self.dodip_here(item_index, menu, events),
             other => debug_assert!(false, "{other:?} is not a magic command"),
         }
     }

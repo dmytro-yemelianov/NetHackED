@@ -2,7 +2,7 @@
 //! answers C was given, as the engine's action.
 
 use nethacked_core::{ActionAst, GoldUse, Reply, RunMode};
-use nethacked_types::{Coord, Direction, RingHand};
+use nethacked_types::{Coord, Direction, RingHand, Tile};
 
 use crate::question::{
     MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage,
@@ -54,7 +54,8 @@ pub(super) enum Command {
 
 /// The answers C was given in the group beside the first `yn`, which picks a command's object.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    let object = usize::from(group.iter().any(|g| g == "key d" || g == "key a"));
+    let picks = |g: &String| ["key d", "key a", "ext dip"].contains(&g.as_str());
+    let object = usize::from(group.iter().any(picks));
     let answers = group
         .iter()
         .filter(|g| ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p)));
@@ -69,7 +70,7 @@ pub(super) fn shop_reply<'a>(
 ) -> Option<Reply> {
     let q = match &world.pending {
         Some(PendingQuestion::Pay(q)) => q,
-        Some(PendingQuestion::Trap(_)) => {
+        Some(PendingQuestion::Trap(_) | PendingQuestion::Feature(_)) => {
             return Some(match answers.next().map(String::as_str) {
                 Some("yn y") => Reply::Yes,
                 _ => Reply::No,
@@ -86,7 +87,7 @@ pub(super) fn shop_reply<'a>(
             kind: QuestionKind::Text,
             ..
         }))
-        | Some(PendingQuestion::Priest(_))
+        | Some(PendingQuestion::Priest(_) | PendingQuestion::Call(_))
         | Some(PendingQuestion::Teleport(TeleportQuestion {
             stage: TeleportStage::Level { .. },
             ..
@@ -169,7 +170,9 @@ fn action_of(
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
         "^T" => ActionAst::Teleport,
-        "c" | "#" => at_direction(key, answers, hero)?,
+        "#" if answers.first() != Some(&"ext chat") => extended(answers, world)?,
+        "c" | "#" | "^D" => at_direction(key, answers, hero)?,
+        "q" if drinks_here(answers, world) => ActionAst::Quaff(None),
         "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" => {
             item_action(key, answers, world)?
         }
@@ -178,17 +181,43 @@ fn action_of(
     Ok((Command::Act(action), count))
 }
 
-/// The commands that ask for a direction: `c`, and `#` with `ext chat`.
-// C: lock.c doclose; sounds.c dochat
+/// `q` of a hero who was asked for no potion: she drank from where she stood, or has none.
+// C: potion.c dodrink
+fn drinks_here(answers: &[&str], world: &SimulationWorld) -> bool {
+    let here = world.level.get_tile(world.hero_coord());
+    let feature = matches!(here, Tile::Fountain { .. } | Tile::Sink { .. });
+    answers.is_empty() || (feature && answers[0] == "yn y")
+}
+
+/// The commands of `#` that ask for no direction.
+// C: sit.c dosit; potion.c dodip
+fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
+    match answers {
+        ["ext sit", ..] => Ok(ActionAst::Sit),
+        // her hands, `-`, have no index
+        ["ext dip", object, ..] if *object != "yn -" => {
+            let of =
+                |id: &_| object.strip_prefix("yn ") == Some(&world.inv_letter(*id).to_string());
+            let item_index = world.invent().iter().position(of);
+            Ok(ActionAst::Dip {
+                item_index: item_index.ok_or(format!("no item {object:?}"))?,
+                into_water: None,
+            })
+        }
+        other => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
+    }
+}
+
+/// The commands that ask for a direction: `c`, `^D`, and `#` with `ext chat`.
+// C: lock.c doclose; dokick.c dokick; sounds.c dochat
 fn at_direction(key: &str, answers: &[&str], hero: Coord) -> Result<ActionAst, String> {
     let asked = answers.iter().find_map(|a| a.strip_prefix("yn "));
     let (dir, (dx, dy)) = asked.and_then(direction).ok_or("no direction")?;
+    let at = Coord::new_unchecked((hero.x as i64 + dx) as usize, (hero.y as i64 + dy) as usize);
     match answers.first() {
         Some(&"ext chat") if key == "#" => Ok(ActionAst::Chat(dir)),
-        _ if key == "c" => Ok(ActionAst::CloseDoor(Coord::new_unchecked(
-            (hero.x as i64 + dx) as usize,
-            (hero.y as i64 + dy) as usize,
-        ))),
+        _ if key == "c" => Ok(ActionAst::CloseDoor(at)),
+        _ if key == "^D" => Ok(ActionAst::Kick(at)),
         other => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
     }
 }

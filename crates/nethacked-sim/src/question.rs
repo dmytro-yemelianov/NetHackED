@@ -30,6 +30,7 @@ mod attack;
 mod call;
 mod climb;
 mod direction;
+mod feature;
 mod identify;
 mod lift;
 mod monster;
@@ -46,6 +47,7 @@ pub use attack::AttackQuestion;
 pub use call::CallQuestion;
 pub use climb::ClimbQuestion;
 pub use direction::DirectionQuestion;
+pub use feature::{FeatureAsked, FeatureQuestion};
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
@@ -107,6 +109,8 @@ pub enum PendingQuestion {
     Trap(TrapQuestion),
     /// teleport.c `dotele`, `level_tele` (E1).
     Teleport(TeleportQuestion),
+    /// potion.c `dodrink`, `dodip` at a fountain, a sink or water (F1).
+    Feature(FeatureQuestion),
 }
 
 /// How a question is answered.
@@ -156,6 +160,7 @@ impl SimulationWorld {
             PendingQuestion::Direction(q) => q.view(),
             PendingQuestion::Trap(q) => q.view(),
             PendingQuestion::Teleport(q) => q.view(),
+            PendingQuestion::Feature(q) => q.view(),
         })
     }
 
@@ -225,6 +230,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Direction(_)) => self.answer_direction(reply),
             Some(PendingQuestion::Trap(_)) => self.answer_trap(reply),
             Some(PendingQuestion::Teleport(_)) => self.answer_teleport(reply),
+            Some(PendingQuestion::Feature(_)) => self.answer_feature(reply),
         }
     }
 }

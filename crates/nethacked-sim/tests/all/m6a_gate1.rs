@@ -55,7 +55,7 @@ const WHOLE: [&str; 26] = [
 /// makemon/place.rs where C drew `u_wipe_engr`'s (allmain.c:360).
 const NO_RNDMONGEN: &str = "a level without random monsters, rndmongen (M6c)";
 const UNTRAP: &str = "#untrap has no action in the replay: card T4";
-const SIT: &str = "#sit has no action in the replay: card F2";
+const SIT: &str = "#sit: card F2";
 const D2: &str = "card D2's scatter, ship_object and hits_bars";
 
 /// The other traces: exactly the commands that agree, a word of what ends the
@@ -68,8 +68,8 @@ const STOPS: [(&str, usize, &str, &str); 12] = [
     ("untrap-pit-mon", 3, "untrap", UNTRAP),
     ("untrap-web", 3, "untrap", UNTRAP),
     ("dig-flow", 9, "untrap", UNTRAP),
-    ("sit-trap", 1, "no direction", SIT),
-    ("sit-bear", 1, "no direction", SIT),
+    ("sit-trap", 1, "C made", SIT),
+    ("sit-bear", 1, "C made", SIT),
     ("rb-bars", 0, "obj_resists", D2),
     ("rb-hole", 0, "ship_object", D2),
     ("rb-landmine", 0, "scatter", D2),

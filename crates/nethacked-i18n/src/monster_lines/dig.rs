@@ -14,7 +14,7 @@ pub(crate) use pick::dig_killer_uk;
 pub use pick::{DigDone, DigTarget, Fumble, Swing};
 
 /// The nominative of a name of C's `surface()`.
-fn surface_nom_uk(surface: &str) -> &'static str {
+pub(super) fn surface_nom_uk(surface: &str) -> &'static str {
     match surface {
         "water" => "вода",
         "ice" => "лід",

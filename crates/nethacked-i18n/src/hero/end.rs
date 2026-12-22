@@ -232,4 +232,11 @@ const KILLERS: &[(&str, &str)] = &[
     ("moat", "рів"),
     ("wall of water", "стіна води"),
     ("wall of lava", "стіна лави"),
+    (
+        "unrefrigerated sip of juice",
+        "ковток соку не з холодильника",
+    ),
+    ("contaminated water", "отруєна вода"),
+    ("sipping boiling water", "ковток окропу"),
+    ("fell onto a sink", "падіння на раковину"),
 ];

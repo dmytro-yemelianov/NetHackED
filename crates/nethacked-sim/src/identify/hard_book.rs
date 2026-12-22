@@ -131,8 +131,7 @@ impl SimulationWorld {
             (self.rn1(4, 3), self.rnd(10))
         };
         let killer = Killer::an("contact-poisoned spellbook");
-        events.extend(self.losestr(strloss, killer.clone()));
-        self.losehp(dmg as i32, killer, events);
+        self.poison_strdmg(strloss, dmg as i32, killer, events);
     }
 
     /// The sixth case of `cursed_book`, after which the book is gone.
