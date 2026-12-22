@@ -235,7 +235,7 @@ impl SimulationWorld {
             };
             killed = self.thitm(mon, None, hit, events);
         }
-        self.trap_result(mon, killed)
+        self.mtrap_result(mon, killed)
     }
 
     /// `!resists_sleep(mtmp) && !breathless(mtmp->data) && !helpless(mtmp)`,

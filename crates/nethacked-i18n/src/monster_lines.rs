@@ -8,9 +8,11 @@ mod chat; // the hero's running and travel, #chat and the level's sounds (R1, C1
 mod create; // a monster that comes into being
 mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
+mod dig; // digging (M6a D1)
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
+mod gas; // gas clouds (M6a R1)
 mod gear; // what monsters wear and wield
 mod grab; // thieves
 mod hit; // the helpers of the monsters' attacks
@@ -21,16 +23,19 @@ mod minion; // demons and minions
 mod misc; // a monster's other items and its cures
 mod muse; // the items monsters use
 mod pets; // pets
+mod pit; // pits, holes, webs, mines and boulders, and what holds the hero (M6a T2)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
+mod tele; // teleports and changes of level (M6a E1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
 mod trap; // traps and terrain, for every lane (M6a H0)
 mod trapfx; // what a trap says when it goes off (M6a T1)
 mod travel; // how monsters travel
 mod turn; // a monster's turn
+mod water; // water, lava and ice (M6a W1)
 mod wizard; // the Wizard of Yendor and those who curse the hero
 
 pub use bill::pay::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
@@ -40,6 +45,8 @@ pub use chat::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
+pub(crate) use dig::dig_killer_uk;
+pub use dig::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
 pub(crate) use fix::named_killer_uk;
@@ -50,11 +57,16 @@ pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
 pub use muse::{Escape, Healed, MuseSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
+pub use pit::{
+    Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
+};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
+pub use tele::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use trap::{MonSelfTouch, SelfTouch};
 pub use trapfx::burn::{Gush, Homesick, Lethargy};
 pub use trapfx::BearMisses;
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};
+pub use water::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};

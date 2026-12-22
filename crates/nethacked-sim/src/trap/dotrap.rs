@@ -21,7 +21,7 @@ use crate::world::{say, SimulationWorld};
 
 /// The result of a `trapeffect_*` that returns C's number (hack.h
 /// `Trap_Effect_Finished`..`Trap_Moved_Mon`).
-fn mtrap_of(result: i32) -> MTrap {
+pub(super) fn mtrap_of(result: i32) -> MTrap {
     match result {
         1 => MTrap::Caught,
         2 => MTrap::Killed,
@@ -162,7 +162,7 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.mtrapped {
             // is currently in the trap
             self.mon_struggles(mon, tt, events);
-            return self.trap_result(mon, false);
+            return self.mtrap_result(mon, false);
         }
         if self.mon_escapes_trap(mon, tt, mintrapflags) {
             return MTrap::NotCaught;

@@ -2,9 +2,11 @@
 //! answers C was given, as the engine's action.
 
 use nethacked_core::{ActionAst, GoldUse, Reply, RunMode};
-use nethacked_types::{Coord, Direction};
+use nethacked_types::{Coord, Direction, RingHand};
 
-use crate::question::{MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow};
+use crate::question::{
+    MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage,
+};
 use crate::world::SimulationWorld;
 
 /// The step of the hero's key in C's direction letters.
@@ -52,14 +54,14 @@ pub(super) enum Command {
 
 /// The answers C was given in the group beside the first `yn`, which picks a command's object.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    let object = usize::from(group.iter().any(|g| g == "key d"));
+    let object = usize::from(group.iter().any(|g| g == "key d" || g == "key a"));
     let answers = group
         .iter()
         .filter(|g| ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p)));
     answers.skip(object).cloned().collect()
 }
 
-/// The next of C's `answers` as the reply to a pending question of a shop; `None` when none is
+/// The next of C's `answers` as the reply to a pending question of a shop or of a dig; `None` when none is
 /// pending. C read Escape where it was given no more.
 pub(super) fn shop_reply<'a>(
     world: &SimulationWorld,
@@ -67,6 +69,12 @@ pub(super) fn shop_reply<'a>(
 ) -> Option<Reply> {
     let q = match &world.pending {
         Some(PendingQuestion::Pay(q)) => q,
+        Some(PendingQuestion::Trap(_)) => {
+            return Some(match answers.next().map(String::as_str) {
+                Some("yn y") => Reply::Yes,
+                _ => Reply::No,
+            });
+        }
         Some(PendingQuestion::Sell(_)) => {
             return Some(match answers.next().map(String::as_str) {
                 Some("yn y" | "yn a") => Reply::Yes,
@@ -78,10 +86,27 @@ pub(super) fn shop_reply<'a>(
             kind: QuestionKind::Text,
             ..
         }))
-        | Some(PendingQuestion::Priest(_)) => {
+        | Some(PendingQuestion::Priest(_))
+        | Some(PendingQuestion::Teleport(TeleportQuestion {
+            stage: TeleportStage::Level { .. },
+            ..
+        })) => {
             // C's getlin, after the direction of a #chat
             let typed = answers.find_map(|a| a.strip_prefix("line "));
             return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
+        }
+        Some(PendingQuestion::Direction(_)) => {
+            let key = answers.next().and_then(|a| a.strip_prefix("yn "));
+            return Some(key.map_or(Reply::Quit, |k| Reply::Text(k.into())));
+        }
+        Some(PendingQuestion::Teleport(_)) => {
+            let yes = answers.next().is_some_and(|a| a == "yn y");
+            return Some(if yes { Reply::Yes } else { Reply::No });
+        }
+        Some(PendingQuestion::Position(_)) => {
+            let at = answers.find_map(|a| a.strip_prefix("at ")?.split_once(' '));
+            let at = at.and_then(|(x, y)| Coord::new(x.parse().ok()?, y.parse().ok()?));
+            return Some(at.map_or(Reply::Quit, Reply::Position));
         }
         _ => return None,
     };
@@ -143,8 +168,11 @@ fn action_of(
         // C `doddrop`: her coins alone from its menu are `d` and `$`
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
+        "^T" => ActionAst::Teleport,
         "c" | "#" => at_direction(key, answers, hero)?,
-        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" => item_action(key, answers, world)?,
+        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" => {
+            item_action(key, answers, world)?
+        }
         other => return Err(format!("key {other:?} has no action in replay_turns")),
     };
     Ok((Command::Act(action), count))
@@ -171,8 +199,19 @@ const PICK_KEYS: [&str; 4] = ["key .", "key ,", "key ;", "key :"];
 /// A group of `_` (travel) whose cursor has not picked its square yet: the keys that move the
 /// cursor are the command's.
 pub(super) fn travel_picking(group: &[String]) -> bool {
-    group.first().is_some_and(|g| g == "key _")
-        && !group[1..].iter().any(|g| PICK_KEYS.contains(&g.as_str()))
+    group.first().is_some_and(|g| g == "key _") && !picked(&group[1..])
+}
+
+/// One of the cursor's keys in `group` picked its square.
+pub(super) fn picked(group: &[String]) -> bool {
+    group.iter().any(|g| PICK_KEYS.contains(&g.as_str()))
+}
+
+/// The square C's cursor picked to teleport to, as an answer: the hero's after the command (the
+/// cursor's keys are the frontend's).
+pub(super) fn cursor_reply(exp: &SimulationWorld) -> String {
+    let at = exp.hero_coord();
+    format!("at {} {}", at.x, at.y)
 }
 
 /// The action of a group of `_`: travel to the square C's cursor picked, the hero's `u.tx`,
@@ -203,7 +242,29 @@ pub(super) fn group_action(
     action_of(&keys, &answers, world)
 }
 
-/// The item commands (`E`, `w`, `t`, `a`, `q`, `r`, `e`, `d`, `z`) with the answers C was given.
+/// The answer to "Which ring-finger, Right or Left?".
+// C: do_wear.c accessory_or_armor_on
+fn ring_finger(answer: Option<char>) -> Option<RingHand> {
+    match answer {
+        Some('l') => Some(RingHand::Left),
+        Some('r') => Some(RingHand::Right),
+        _ => None,
+    }
+}
+
+/// `E-`: the text C was given, written with the fingers.
+// C: engrave.c doengrave
+fn engrave_in_dust(answers: &[&str]) -> Result<ActionAst, String> {
+    let text = (answers.iter())
+        .find_map(|a| a.strip_prefix("line "))
+        .ok_or("no text")?;
+    Ok(ActionAst::Engrave {
+        text: text.to_string(),
+        medium: nethacked_core::EngravingMedium::Dust(1),
+    })
+}
+
+/// The item commands (`E`, `w`, `t`, `a`, `q`, `r`, `e`, `d`, `z`, `P`) with the answers C was given.
 // C: engrave.c doengrave; wield.c dowield; dothrow.c dothrow; apply.c doapply; potion.c dodrink; zap.c dozap
 fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
     let letter = |a: Option<&&str>| {
@@ -226,6 +287,10 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
         "d" if letter(answers.first()) == Some('$') => {
             ActionAst::Gold(GoldUse::Drop { count: None })
         }
+        "P" => ActionAst::PutOn {
+            item: item(letter(answers.first()))?,
+            hand: ring_finger(letter(answers.get(1))),
+        },
         "d" => ActionAst::Drop(item(letter(answers.first()))?),
         // C `getdir`'s up and down have no action
         "z" => ActionAst::ZapSelectedWand {
@@ -241,21 +306,11 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
             item: item(letter(answers.first()))?,
             count: None,
             shotlimit: None,
-            dir: answers
-                .get(1)
-                .and_then(|a| a.strip_prefix("yn "))
+            dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
                 .and_then(direction)
                 .map(|d| d.0),
         },
-        "E" if letter(answers.first()) == Some('-') => {
-            let text = (answers.iter())
-                .find_map(|a| a.strip_prefix("line "))
-                .ok_or("no text")?;
-            ActionAst::Engrave {
-                text: text.to_string(),
-                medium: nethacked_core::EngravingMedium::Dust(1),
-            }
-        }
+        "E" if letter(answers.first()) == Some('-') => engrave_in_dust(answers)?,
         other => {
             return Err(format!(
                 "key {other:?} with these answers has no action in replay_turns"

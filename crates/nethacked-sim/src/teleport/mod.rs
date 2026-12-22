@@ -1,3 +1,12 @@
-//! The lane of E1.
+//! Teleports of the hero, of monsters and of objects, within a level and
+//! between levels (C teleport.c, do.c `deferred_goto`), card E1.
 
+mod command;
 mod goto;
+mod level;
+mod monster;
+mod object;
+mod traps;
+
+#[cfg(test)]
+mod tests;

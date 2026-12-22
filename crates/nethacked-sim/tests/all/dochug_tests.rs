@@ -365,15 +365,16 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-squeeze", 26, DiffKind::Message, "wields", "select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)"),
     ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
-    ("walk-traps-known", 3, DiffKind::Message, "spider web", "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
+    ("walk-traps-known", 14, DiffKind::Message, "oil lamp catches light", "ignite_items (trap.c:7161) is a stub: the fire vortex lights no lamp (M7)"),
     ("pet-crowd", 5, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-left", 2, DiffKind::Draw, "nhl_rn2", THEMED),
-    ("pet-nowhere", 0, DiffKind::Draw, "C made", "a hole under the pet: the engine has no such trap (M6)"),
+    ("pet-nowhere", 0, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-stairs", 2, DiffKind::Draw, "nhl_rn2", THEMED),
     ("walk-aggress", 28, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, regurgitated by the purple worm (mon.c:3465 unstuck), the engine's game ends (F188, later M8)"),
     ("walk-pudding", 10, DiffKind::Draw, "C made", "the slimed hero turns into a green slime: slimed_to_death's polymon(PM_GREEN_SLIME) (timeout.c:493, M7), then the wizard mode's `Die?` answered no (F188, later M8)"),
     ("items-meat-cube", 47, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("pet-abuse", 2, DiffKind::Message, "begin bashing", "do_attack's \"You begin bashing monsters with your bare hands.\" (uhitm.c:539-548) reads gu.unweapon, a hero flag the engine does not keep (F53: a field of state, lane sim)"),
+    ("death-vampire", 3, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("pet-dog", 144, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
     ("sleep-noise", 0, DiffKind::Draw, "C made", "`a` of a tooled horn or whistle: C's apply draws are not drawn (M7, music.c: M7-43)"),
@@ -400,7 +401,7 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
+                "trapeffect_pit" => "the traps of monsters (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns
                 "water_damage" => "water_damage_chain of a drowned monster's pack (F194, M6)",

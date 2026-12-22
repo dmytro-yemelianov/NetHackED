@@ -5,13 +5,15 @@
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::inventory::EncumbranceTier;
+use nethacked_data::mondata::ceiling_hider;
 use nethacked_data::MonsterSize;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{LiquidLine, Messages};
 use nethacked_types::{AttackType, Tile, TrapType};
 
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
 use crate::mgear::species::attacktype;
+use crate::mtrap::mintrapflags::TOOKPLUNGE;
 use crate::mtravel::is_pit;
 use crate::world::{say, SimulationWorld};
 
@@ -26,7 +28,7 @@ impl SimulationWorld {
             tile,
             Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. }
         );
-        // not modelled: u_rooted (forms, M7), climbing out of a pit (M6),
+        // not modelled: u_rooted (forms, M7), climbing out of a pit (T2),
         // stucksteed (M7)
         if !up {
             return false;
@@ -54,13 +56,57 @@ impl SimulationWorld {
         if self.dodown_levitation(events) {
             return true;
         }
-        // not modelled: a hidden ceiling hider drops out of hiding, onto
-        // the floor's `pickup` and `dotrap` (M7)
+        if self.dodown_out_of_hiding(events) {
+            self.scheduler.hero_act(NORMAL_SPEED); // need '>' again to go down
+            return true;
+        }
         if self.u_stuck_cannot_go(false, events) {
             self.scheduler.hero_act(NORMAL_SPEED);
             return true;
         }
         false
+    }
+
+    /// `dodown` of a hidden ceiling hider: she comes down on the water, the
+    /// objects and the trap there. Whether she was one.
+    // C: do.c dodown
+    fn dodown_out_of_hiding(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if !self.plight.uundetected || !self.youmonst_data().is_some_and(ceiling_hider) {
+            return false;
+        }
+        self.plight.uundetected = false;
+        let here = self.hero_coord();
+        if self.flying() {
+            say(events, LiquidLine::OutOfHiding.text(self.locale)); // lurker above
+            return true;
+        }
+        let surface = self.surface(here);
+        say(events, &Messages::drops_to_the(surface, self.locale)); // piercer
+        let tile = self.level.get_tile(here);
+        if tile.is_pool() || tile.is_lava() {
+            self.pooleffects(false, events);
+        } else {
+            self.autopickup(events);
+            if self.level.traps.contains_key(&here) {
+                self.dotrap(here, TOOKPLUNGE, events);
+            }
+        }
+        true
+    }
+
+    /// `dodown` where no stairs lead down: into the pit or the hole she
+    /// stands beside.
+    // not modelled: flags.autodig, off (M8): use_pick_axe2(uwep) at (0,0,1);
+    // " yet" on the vibrating square (M6c)
+    // C: do.c dodown
+    pub(crate) fn dodown_no_stairs(&mut self, events: &mut Vec<GameEvent>) {
+        let here = self.hero_coord();
+        if self.uteetering_at_seen_pit(here) || self.uescaped_shaft(here) {
+            self.dotrap(here, TOOKPLUNGE, events);
+            self.scheduler.hero_act(NORMAL_SPEED);
+        } else {
+            say(events, Messages::no_stairs_down(self.locale));
+        }
     }
 
     /// The object `,` lifts next from [`Self::pickup_pile`]: the Amulet, an

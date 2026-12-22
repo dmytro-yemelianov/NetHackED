@@ -6,6 +6,7 @@ mod breaks;
 pub(crate) mod flight;
 mod gold;
 mod hurtle;
+mod liquid;
 mod skip;
 mod thit;
 mod unicorn;

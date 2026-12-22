@@ -29,6 +29,7 @@ use crate::world::SimulationWorld;
 mod attack;
 mod call;
 mod climb;
+mod direction;
 mod identify;
 mod lift;
 mod monster;
@@ -37,11 +38,14 @@ mod pay_damage;
 mod position;
 mod priest;
 mod sell;
+mod teleport;
+mod trap;
 mod wish;
 
 pub use attack::AttackQuestion;
 pub use call::CallQuestion;
 pub use climb::ClimbQuestion;
+pub use direction::DirectionQuestion;
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
@@ -53,6 +57,8 @@ pub use position::{PositionPurpose, PositionQuestion};
 pub use priest::PriestQuestion;
 pub(crate) use sell::Sale;
 pub use sell::SellQuestion;
+pub use teleport::{TeleportAfter, TeleportQuestion, TeleportStage};
+pub use trap::{TrapQuestion, TrapStage};
 pub use wish::{WishGiver, WishQuestion};
 
 /// One offered object of a menu question.
@@ -95,6 +101,12 @@ pub enum PendingQuestion {
     Priest(PriestQuestion),
     /// getpos.c `getpos`: a square.
     Position(PositionQuestion),
+    /// cmd.c `getdir` for dig.c `use_pick_axe`: a movement key.
+    Direction(DirectionQuestion),
+    /// hack.c `avoid_trap_andor_region` before a known trap or a cloud.
+    Trap(TrapQuestion),
+    /// teleport.c `dotele`, `level_tele` (E1).
+    Teleport(TeleportQuestion),
 }
 
 /// How a question is answered.
@@ -141,6 +153,9 @@ impl SimulationWorld {
             PendingQuestion::Sell(q) => q.view(),
             PendingQuestion::Priest(q) => q.view(),
             PendingQuestion::Position(q) => q.view(),
+            PendingQuestion::Direction(q) => q.view(),
+            PendingQuestion::Trap(q) => q.view(),
+            PendingQuestion::Teleport(q) => q.view(),
         })
     }
 
@@ -178,6 +193,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::Pay(PayQuestion { spent, .. }))
         | Some(PendingQuestion::Priest(PriestQuestion { spent, .. }))
         | Some(PendingQuestion::Position(PositionQuestion { spent, .. }))
+        | Some(PendingQuestion::Teleport(TeleportQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -206,6 +222,9 @@ impl SimulationWorld {
             Some(PendingQuestion::Sell(_)) => self.answer_sell(reply),
             Some(PendingQuestion::Priest(_)) => self.answer_priest(reply),
             Some(PendingQuestion::Position(_)) => self.answer_position(reply),
+            Some(PendingQuestion::Direction(_)) => self.answer_direction(reply),
+            Some(PendingQuestion::Trap(_)) => self.answer_trap(reply),
+            Some(PendingQuestion::Teleport(_)) => self.answer_teleport(reply),
         }
     }
 }

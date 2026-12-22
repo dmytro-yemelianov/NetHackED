@@ -16,6 +16,7 @@ use crate::mkobj::species::Mndx;
 use crate::mon_types::{DoorTools, MMove, MTrap};
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::props::effects::dist2;
+use crate::throw::closed_door;
 use crate::world::{say, SimulationWorld};
 
 /// Bit 1 of C's `seenflgs` (monmove.c:1757): `canseemon` before the step.
@@ -332,15 +333,42 @@ impl SimulationWorld {
     }
 
     /// C `m_postmove_effect(mon)` (monmove.c): what a step leaves behind on
-    /// the square it leaves.
-    // not modelled: the cloud of stench of a hezrou and the vapor of a steam
-    // vortex, create_gas_cloud (M6)
+    /// the square it leaves: a hezrou's stench, a steam vortex's vapor.
     // C: monmove.c m_postmove_effect
-    pub fn m_postmove_effect(&mut self, _mon: ActorId) {}
+    pub fn m_postmove_effect(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let is_u = mon == self.player_id;
+        let at = match is_u {
+            true => self.plight.u0(),
+            false => self.arena.actors[mon].coord,
+        };
+        // the stench does not cost a move; the vapor is harmless
+        let cancelled = !is_u && self.arena.actors[mon].is_cancelled;
+        match self.mon_or_you(mon) {
+            Some(M::HEZROU) => self.create_gas_cloud(at, 1, 8, events),
+            Some(M::STEAM_VORTEX) if !cancelled => self.create_gas_cloud(at, 1, 0, events),
+            _ => None,
+        };
+    }
 
     /// C `m_everyturn_effect(mon)` (monmove.c): what a living monster does
-    /// every turn wherever it is.
-    // not modelled: the vapor that a fog cloud leaves, create_gas_cloud (M6)
+    /// every turn wherever it is: a fog cloud leaves harmless vapor, but not
+    /// under a closed door or in a cloud that is there.
     // C: monmove.c m_everyturn_effect
-    pub fn m_everyturn_effect(&mut self, _mon: ActorId) {}
+    pub fn m_everyturn_effect(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if self.mon_or_you(mon) == Some(M::FOG_CLOUD) {
+            let at = self.arena.actors[mon].coord;
+            if !closed_door(self.level.get_tile(at)) && self.visible_region_at(at).is_none() {
+                self.create_gas_cloud(at, 1, 0, events);
+            }
+        }
+    }
+
+    /// The species of C's `mtmp->data`, also for `&gy.youmonst`.
+    fn mon_or_you(&self, mon: ActorId) -> Option<M> {
+        let mdat = match mon == self.player_id {
+            true => self.youmonst_data(),
+            false => self.mdat(mon),
+        };
+        mdat.and_then(|d| d.id)
+    }
 }

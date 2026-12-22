@@ -941,15 +941,20 @@ fn a_monster_next_to_a_teleportation_trap_jumps_onto_it() {
     draws(&mut w, false, &[]);
     assert_eq!(chosen(&mut w, orc, false), (TELEPORT_TRAP, None));
     assert_eq!((w.attack.trapx, w.attack.trapy), (12, 4));
+    // mintrap: the trap takes it to another square
+    draws(&mut w, false, &[("rnd", &[79], 10), ("rn2", &[21], 4)]);
     let (r, lines) = use_it(&mut w, orc, TELEPORT_TRAP, None);
     assert_eq!(
         (r, lines),
         (
             2,
-            vec!["The hill orc jumps onto a teleportation trap!".to_string()]
+            vec![
+                "The hill orc jumps onto a teleportation trap!".to_string(),
+                "The hill orc seems disoriented.".to_string(),
+            ]
         )
     );
-    assert_eq!(w.arena.actors[orc].coord, at);
+    assert_eq!(w.arena.actors[orc].coord, Coord::new_unchecked(10, 4));
     assert!(w.level.traps[&at].tseen);
 }
 

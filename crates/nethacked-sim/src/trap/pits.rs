@@ -8,7 +8,7 @@ use crate::mtravel::is_pit;
 use crate::world::SimulationWorld;
 
 /// C `xdir`, `ydir` (decl.c:77) of the eight ways, from the west clockwise.
-const DIRS: [(i32, i32); 8] = [
+pub(crate) const DIRS: [(i32, i32); 8] = [
     (-1, 0),
     (-1, -1),
     (0, -1),
@@ -21,12 +21,12 @@ const DIRS: [(i32, i32); 8] = [
 
 /// C `xytodir(dx, dy)`: the way's number, `None` for `DIR_ERR`.
 // C: cmd.c xytodir
-fn xytodir(dx: i32, dy: i32) -> Option<usize> {
+pub(crate) fn xytodir(dx: i32, dy: i32) -> Option<usize> {
     DIRS.iter().position(|d| *d == (dx, dy))
 }
 
 /// C `DIR_180(dir)`: the way back.
-const fn dir_180(dir: usize) -> usize {
+pub(crate) const fn dir_180(dir: usize) -> usize {
     (dir + 4) % 8
 }
 
@@ -89,6 +89,12 @@ impl SimulationWorld {
             }
         }
         self.set_pit_joins(at, 0);
+    }
+
+    /// C `trap->conjoined |= 1 << dir`.
+    pub(crate) fn join_pit(&mut self, at: Coord, dir: usize) {
+        let sides = self.pit_joins(at).unwrap_or(0);
+        self.set_pit_joins(at, sides | 1 << dir);
     }
 
     fn set_pit_joins(&mut self, at: Coord, sides: u8) {

@@ -8,13 +8,15 @@ use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 /// Who asked for the square.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PositionPurpose {
     /// teleport.c `tele` with teleport control.
     Teleport,
+    /// teleport.c `dotele` without a trap: hunger follows the teleport.
+    TeleportAtWill,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,13 +44,25 @@ impl PositionQuestion {
 
 impl SimulationWorld {
     /// A square, or Escape, ends the question.
-    // not modelled: the check of the square and what follows it (E1)
+    // C: teleport.c scrolltele, dotele
     pub(super) fn answer_position(&mut self, reply: Reply) -> Vec<GameEvent> {
-        if matches!(reply, Reply::Position(_) | Reply::Quit) {
-            if let Some(PendingQuestion::Position(_)) = self.pending {
-                self.pending = None;
+        let mut events = Vec::new();
+        let Some(PendingQuestion::Position(q)) = self.pending.take() else {
+            return events;
+        };
+        match reply {
+            Reply::Position(c) => self.scrolltele_to(c, &mut events),
+            Reply::Quit => {} // abort
+            _ => {
+                say(&mut events, &q.prompt);
+                self.pending = Some(PendingQuestion::Position(q));
+                return events;
             }
         }
-        Vec::new()
+        if q.purpose == PositionPurpose::TeleportAtWill && self.ending.game.is_none() {
+            self.more_hungry(100, &mut events);
+        }
+        self.scheduler.hero_act(q.spent);
+        events
     }
 }

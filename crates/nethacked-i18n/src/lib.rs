@@ -36,13 +36,18 @@ pub use gait::Gait;
 pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
 pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd};
+pub use monster_lines::{
+    Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
+};
 pub use monster_lines::{BearMisses, Gush, Homesick, Lethargy}; // the traps (T1)
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
+pub use monster_lines::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
@@ -56,6 +61,7 @@ pub use monster_lines::{
 };
 pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
+pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use monster_lines::{MonSelfTouch, SelfTouch};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};
@@ -699,13 +705,6 @@ impl Messages {
         }
     }
 
-    pub fn pool_frozen(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The ray of frost freezes the water into a sheet of solid ice!",
-            Locale::Uk => "Промінь холоду перетворює воду на шар міцного льоду!",
-        }
-    }
-
     pub fn secret_doors_found(count: usize, locale: Locale) -> String {
         match locale {
             Locale::En => format!("The wand tingles! {count} hidden door(s) are revealed!"),
@@ -958,7 +957,7 @@ impl Messages {
 
     pub fn no_stairs_down(locale: Locale) -> &'static str {
         match locale {
-            Locale::En => "There are no stairs leading down here.",
+            Locale::En => "You can't go down here.",
             Locale::Uk => "Тут немає сходів, що ведуть вниз.",
         }
     }

@@ -2097,9 +2097,9 @@ fn test_wand_of_cold_freezes_pool() {
         dir: Direction::East,
         energy: 5,
     });
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("solid ice"))));
+    assert!(events.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("You hear a crackling sound."))
+    ));
     assert_eq!(
         *sim.level.get_tile(pool_coord),
         Tile::Ice { was_moat: false }

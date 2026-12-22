@@ -126,7 +126,6 @@ impl SimulationWorld {
 
     /// C `shk_move`'s goal: the hero to follow or to watch, else his post, from which
     /// he stands aside for a customer at the door. `Err` ends the move.
-    // not modelled: holetime(), a hero digging through the shop's floor (M6)
     // C: shk.c shk_move
     fn shk_goal(&mut self, shkp: ActorId, om: Coord, udist: i64) -> Result<Goal, i32> {
         let e = self.eshk(shkp).ok_or(0)?;
@@ -141,7 +140,7 @@ impl SimulationWorld {
             avoid: false,
         };
         let satdoor = post == om;
-        let z: i64 = -1; // holetime()
+        let z = i64::from(self.holetime());
         if following || (z >= 0 && z * z <= udist) {
             if udist > 4 && following && billct == 0 {
                 return Err(-1); // leave it to m_move

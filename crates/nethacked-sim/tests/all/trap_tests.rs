@@ -38,13 +38,11 @@ const NO_RNDMONGEN: &str = "a level without random monsters, rndmongen (M6c)";
 
 /// Where a replay ends: the trace, its command, a word of the difference and
 /// what owns it.
-const STOPS: [(&str, usize, &str, &str); 6] = [
+const STOPS: [(&str, usize, &str, &str); 5] = [
     ("trap-arrow-mon", 3, "makemon", NO_RNDMONGEN),
     ("trap-bear-mon", 0, "makemon", NO_RNDMONGEN),
     ("trap-dart-mon", 2, "makemon", NO_RNDMONGEN),
     ("trap-mon-unseen", 2, "makemon", NO_RNDMONGEN),
-    // she pulls at the jaws
-    ("trap-bear-hero", 1, "trapmove", "T2's trapmove"),
     ("trap-polymorph-hero", 0, "polyself", "polyself (M7)"),
 ];
 

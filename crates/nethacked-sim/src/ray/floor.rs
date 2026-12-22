@@ -36,11 +36,6 @@ impl SimulationWorld {
     /// exploding_wand_typ)` (zap.c:5141): the ray of `kind` over `at`; the
     /// change to its range (-1000 at a closed door, which takes it). `shopdamage`
     /// is set when the hero's ray breaks the door of a shop.
-    // not modelled: what the ray does to the terrain: a web that burns, ice
-    // that melts (melt_ice), a pool that boils into a pit (maketrap(), then
-    // dotrap() or mintrap()), water or lava that freezes (bury_objs, then
-    // start_melt_ice_timeout), a fountain, iron bars with their add_damage and
-    // shopdamage, the clouds of steam and of poison gas (create_gas_cloud) (M6)
     // C: zap.c zap_over_floor
     pub(crate) fn zap_over_floor(
         &mut self,
@@ -52,12 +47,12 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         let see_it = self.cansee(at);
-        let mut rangemod = 0;
         let damgtype = zaptype(kind) % 10;
         if kind == PHYS_EXPL_TYPE {
             // this won't have any effect on the floor
             return -1000;
         }
+        let mut rangemod = self.ray_over_terrain(at, (kind, damgtype), shopdamage, events);
         let yourzap = kind >= 0 && exploding_wand_typ.is_none();
         let mut zapverb = "blast"; // breath attack or wand explosion
         let mut exploding = exploding_wand_typ;
@@ -138,7 +133,7 @@ impl SimulationWorld {
     /// `zap_over_floor`'s closed door that is destroyed (zap.c:5463-5488). True
     /// when it is a shop's and the hero, not a monster, broke it.
     // not modelled: picking_at, stop_occupation and reset_pick of a hero who
-    // picks its lock (M6)
+    // picks its lock (D2)
     // C: zap.c zap_over_floor
     fn ray_breaks_door(
         &mut self,

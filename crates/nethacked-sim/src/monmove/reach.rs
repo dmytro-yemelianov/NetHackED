@@ -36,6 +36,8 @@ struct Walk<'a> {
     lavaok: bool,
     rockok: bool,
     thrudoor: bool,
+    /// It avoids poison gas: gas would trouble it, and it is in none.
+    shuns_gas: bool,
     /// The running `flag`: `ALLOW_MDISP` leaves it at the first monster that
     /// `mon` does not attack.
     flag: u32,
@@ -151,6 +153,8 @@ impl SimulationWorld {
             thrudoor: flag & (ALLOW_WALL | BUSTDOOR) != 0
                 || rockok
                 || (flag & ALLOW_DIG != 0 && self.digs_trees(mon, mdat)),
+            shuns_gas: self.m_poisongas_ok(mon) != PoisonGas::Ok
+                && self.cloud_at(self.arena.actors[mon].coord) != Some(true),
             flag,
         };
         let m = &self.arena.actors[mon].mon;
@@ -263,7 +267,9 @@ impl SimulationWorld {
         if shut && !walk.thrudoor && !oozes {
             return false;
         }
-        // not modelled: poison gas, which m_poisongas_ok is for (M6)
+        if walk.shuns_gas && self.cloud_at(at) == Some(true) {
+            return false;
+        }
         if at.x != walk.from.x && at.y != walk.from.y {
             let is_door = |t: &Tile| matches!(t, Tile::Door { .. });
             let nowtyp = self.level.get_tile(walk.from);

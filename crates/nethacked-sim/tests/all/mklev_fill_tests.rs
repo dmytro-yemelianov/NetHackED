@@ -216,11 +216,6 @@ fn random_traps_are_c_traps() {
             let more = last.is_some_and(|l| l.site == d.site);
             let hole = d.site.starts_with("hole_destination");
             let deep = hole && (depth > 4 || (depth == 4 && more));
-            // mkroll_launch and its boulder (T3)
-            let roll = d.site.starts_with("find_random_launch") || d.site.starts_with("next_ident");
-            if roll {
-                continue;
-            }
             if d.site.starts_with("get_location") {
                 place.push(d.result as usize);
             } else if !deep && !d.site.starts_with("nhl_rn2") {

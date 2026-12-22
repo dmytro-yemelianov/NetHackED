@@ -136,7 +136,15 @@ type Num = (
 
 const NUMS: [Num; 8] = [
     ("quan", |i| i.quantity as i64, |i, v| i.quantity = v as u32),
-    ("oeroded", |i| i.erosion as i64, |i, v| i.erosion = v as u8),
+    // obj.h:119: `odiluted` of a potion is the same bits
+    (
+        "oeroded",
+        |i| i.erosion as i64 | i64::from(i.obj.odiluted),
+        |i, v| match i.class {
+            ItemClass::Potion => i.obj.odiluted = v != 0,
+            _ => i.erosion = v as u8,
+        },
+    ),
     (
         "oeroded2",
         |i| i.obj.oeroded2 as i64,

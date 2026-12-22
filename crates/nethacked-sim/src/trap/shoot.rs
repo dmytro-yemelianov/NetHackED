@@ -16,6 +16,8 @@ use crate::mon_types::MTrap;
 use crate::progress::A_CON;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
+use super::dotrap::mtrap_of;
+
 impl SimulationWorld {
     /// `trap->once && trap->tseen && !rn2(15)`: a trap that went off before
     /// and is known has nothing left.
@@ -31,20 +33,9 @@ impl SimulationWorld {
         }
     }
 
-    /// C `canseemon(mtmp) || (mtmp == u.usteed)`.
-    pub(super) fn trap_in_sight(&self, mon: ActorId) -> bool {
-        self.is_usteed(mon) || self.canseemon(&self.arena.actors[mon])
-    }
-
-    /// What `trapeffect_*` returns for a monster: `killed`, else whether the
-    /// trap holds it.
-    pub(super) fn trap_result(&self, mon: ActorId, killed: bool) -> MTrap {
-        let held = |m: &nethacked_arena::ActorRecord| m.mon.mtrapped;
-        match self.arena.actors.get(mon) {
-            _ if killed => MTrap::Killed,
-            Some(m) if held(m) => MTrap::Caught,
-            _ => MTrap::NotCaught,
-        }
+    /// [`Self::trap_result`] as `mintrap` returns it.
+    pub(super) fn mtrap_result(&self, mon: ActorId, killed: bool) -> MTrap {
+        mtrap_of(self.trap_result(mon, killed))
     }
 
     /// C `trapeffect_arrow_trap(mtmp, trap, trflags)`.
@@ -202,7 +193,7 @@ impl SimulationWorld {
             _ => hit.d_override = self.d(2, 6) as i32,
         }
         let killed = self.thitm(mon, Some(otmp), hit, events);
-        self.trap_result(mon, killed)
+        self.mtrap_result(mon, killed)
     }
 
     /// C `trapeffect_rocktrap(mtmp, trap, trflags)`.

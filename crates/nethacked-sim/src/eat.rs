@@ -79,7 +79,7 @@ impl SimulationWorld {
         let (delay, base) = self.food_delay_and_nutrition(item);
         let already_partly_eaten = item.obj.oeaten != 0;
         let id = self.touchfood(id, base, events);
-        self.corpse_prefix(item, events);
+        self.corpse_prefix(id, item, events);
         // not modelled: rottenfood (M7)
         if self.is_corpse(item) {
             // C eatcorpse has its own lines
@@ -425,16 +425,17 @@ impl SimulationWorld {
     }
 
     /// The meat conducts and a corpse's first lines (the old Rust law).
-    fn corpse_prefix(&mut self, item: &ItemRecord, events: &mut Vec<GameEvent>) {
+    fn corpse_prefix(&mut self, id: ItemId, item: &ItemRecord, events: &mut Vec<GameEvent>) {
         if !self.is_meat(item) {
             return;
         }
         nethacked_core::conducts::record_eat_meat(&mut self.conducts);
+        let lay = self.iced_corpse_turns(id);
         let race = item.corpse_race.as_deref().unwrap_or("unknown");
         if nethacked_core::nutrition::is_cannibalism(race, "human") {
             say(events, "You cannibal! You feel deeply ashamed.");
         }
-        if nethacked_core::nutrition::is_corpse_tainted(item.corpse_age, item.rot_threshold) {
+        if nethacked_core::nutrition::is_corpse_tainted(lay, item.rot_threshold) {
             say(events, "Ugh, this corpse is tainted!");
         }
         if self.corpse_def(item).and_then(|m| m.id) == Some(MonsterSpeciesId::LIZARD) {

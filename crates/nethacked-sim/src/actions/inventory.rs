@@ -203,6 +203,11 @@ impl SimulationWorld {
                 self.use_candle(item_id, &mut events);
             } else if matches!(kind, Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN)) {
                 self.use_lamp(item_id, &mut events);
+            } else if self.is_pick(item_id) || self.is_axe(item_id) {
+                // the question's answer spends the time
+                if !self.use_pick_axe(item_id, &mut events) {
+                    return events;
+                }
             } else {
                 // C: the last line of `doapply` (apply.c); not modelled:
                 // the other tools (M7)

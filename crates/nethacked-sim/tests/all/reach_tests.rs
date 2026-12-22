@@ -715,6 +715,8 @@ fn which_traps_are_harmless() {
         assert_eq!(harmless(species, trap), safe, "{species:?} {trap:?}");
     }
     w.current_branch = BranchId::Sokoban;
+    // the pit that is left keeps Sokoban's rules (trap.c maybe_finish_sokoban)
+    assert!(w.maketrap(at(5, 5), TrapType::Pit, &mut Vec::new()));
     let bat = spawn(&mut w, M::BAT, at(10, 10));
     let piercer = spawn(&mut w, M::ROCK_PIERCER, at(10, 10));
     assert!(!w.m_harmless_trap(bat, Pit) && !w.m_harmless_trap(piercer, Pit));

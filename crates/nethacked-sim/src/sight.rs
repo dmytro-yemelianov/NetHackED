@@ -94,6 +94,11 @@ impl SimulationWorld {
         let monsters = self.arena.actors.iter();
         let spotted = monsters
             .filter(|(_, m)| !m.is_dead && (self.seen_in(&view, m) || self.sensemon(m)))
+            .filter(|(id, m)| {
+                // a cloud hides who is in it (C newsym)
+                let hidden = view.cansee.contains(m.coord) && self.shown_region(m.coord).is_some();
+                *id == self.player_id || !hidden
+            })
             .map(|(id, _)| id)
             .collect();
         let mut squares = HashSet::with_capacity(view.cansee.len());

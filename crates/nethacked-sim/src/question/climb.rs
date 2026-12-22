@@ -1,6 +1,7 @@
 //! The question on the first level's up stairs (do.c `doup`): its state, its
 //! prompt and its answer.
 
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::Reply;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
@@ -9,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
 use crate::events::GameEvent;
+use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
 /// do.c `doup` on the first level: climb out of the dungeon? She asked for it
@@ -51,7 +53,16 @@ impl SimulationWorld {
     // C: do.c doup
     pub(crate) fn doup(&mut self, events: &mut Vec<GameEvent>) {
         self.set_move_cmd(b'<' as i32, 0);
-        let _ = self.u_rooted(events);
+        if self.u_rooted(events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+            return;
+        }
+        // "up" to get out of a pit...
+        if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Pit {
+            self.climb_pit(events);
+            self.scheduler.hero_act(NORMAL_SPEED);
+            return;
+        }
         let tile = self.level.get_tile(self.hero_coord()).clone();
         let out = self.on_first_level() && matches!(tile, Tile::Stairs { up: true });
         if !out {

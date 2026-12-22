@@ -391,6 +391,9 @@ fn a_hero_who_teleports_out_of_the_vault_sets_its_guard_loose() {
         w.teleds(to, &mut Vec::new());
         assert_eq!(w.hero_coord(), to);
         assert_eq!(w.arena.actors[grd].is_peaceful, !out, "out: {out}");
-        assert_eq!(w.hero_rooms.urooms, urooms, "put back for spoteffects");
+        // put back for spoteffects, which enters her new rooms
+        assert_eq!(w.hero_rooms.urooms0, urooms);
+        let rooms = w.in_rooms(to, 0);
+        assert_eq!(w.hero_rooms.urooms[..rooms.len()], rooms);
     }
 }

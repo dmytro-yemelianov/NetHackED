@@ -333,17 +333,19 @@ impl SimulationWorld {
     /// C `watch_on_duty(mon)`: a peaceful watchman in town who sees the hero
     /// (and `!rn2(3)`) catches her picking a lock or digging.
     // not modelled: the hero's last direction, `u.dx` and `u.dy`, which the
-    // engine does not keep: the town is that of her own square (M7); the
-    // occupations of lock picking and digging (M7), `picking_lock` and
-    // `is_digging`, with the watch's `mon_yells`, `angry_guards`,
-    // `stop_occupation` and `watch_dig`, and the door's `D_WARNED`
+    // engine does not keep: the town is that of her own square (M7);
+    // the occupation of lock picking (L1), `picking_lock`, with the watch's
+    // `mon_yells`, `angry_guards` and `stop_occupation`, and the door's
+    // `D_WARNED`
     // C: monmove.c watch_on_duty
-    pub(crate) fn watch_on_duty(&mut self, mon: ActorId, _events: &mut Vec<GameEvent>) {
+    pub(crate) fn watch_on_duty(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let m = &self.arena.actors[mon];
         let (peaceful, sees) = (m.is_peaceful, m.mon.mcansee);
         let town = self.in_town(self.hero_coord());
         if peaceful && town && sees && self.m_canseeu(mon) && self.rn2(3) == 0 {
-            // no occupation of the engine picks a lock or digs
+            if let Some(at) = self.carry.digging.pos.filter(|_| self.is_digging()) {
+                self.watch_dig(Some(mon), at, false, events);
+            }
         }
     }
 

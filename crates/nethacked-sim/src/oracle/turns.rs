@@ -24,8 +24,8 @@ use crate::world::SimulationWorld;
 
 mod keys;
 use keys::{
-    asked_replies, group_action, is_answer, is_prefix, is_setup, travel_action, travel_picking,
-    Command,
+    asked_replies, cursor_reply, group_action, is_answer, is_prefix, is_setup, picked,
+    travel_action, travel_picking, Command,
 };
 
 /// The first difference of a replay.
@@ -89,6 +89,8 @@ struct Turns {
     draws: Vec<Draw>,
     msgs: Vec<String>,
     touched: Touched,
+    /// Where in the group the cursor's keys begin, after C asked where to teleport.
+    cursor: Option<usize>,
     /// The game turn (`moves`) the group began in.
     start_turn: i64,
     report: TurnReport,
@@ -103,6 +105,11 @@ impl Turns {
             .unwrap_or(0)
     }
 
+    /// C's cursor asks where to teleport and has not picked its square yet.
+    fn cursor_moves(&self) -> bool {
+        self.cursor.is_some_and(|from| !picked(&self.group[from..]))
+    }
+
     /// The group is over: play it and compare.
     fn close(&mut self) -> bool {
         if self.group.is_empty() {
@@ -110,13 +117,21 @@ impl Turns {
         }
         let command = self.report.commands;
         self.report.commands += 1;
-        let group = std::mem::take(&mut self.group);
+        let mut group = std::mem::take(&mut self.group);
+        let mut replies = asked_replies(&group);
+        if let Some(from) = self.cursor.take() {
+            group.truncate(from);
+            replies.push(cursor_reply(&self.exp.world));
+        }
         let turn = self.start_turn;
-        let actual = self.actual.get_or_insert_with(|| self.exp.world.clone());
+        let actual = self.actual.get_or_insert_with(|| looked(&self.exp.world));
+        let (draws, msgs) = (
+            std::mem::take(&mut self.draws),
+            std::mem::take(&mut self.msgs),
+        );
         if group.iter().any(|g| is_setup(g)) {
             // C's own lines make the world; its draws and messages are not a command's
-            *actual = self.exp.world.clone();
-            (self.draws, self.msgs) = (Vec::new(), Vec::new());
+            *actual = looked(&self.exp.world);
             self.touched = Touched::default();
             return true;
         }
@@ -132,11 +147,6 @@ impl Turns {
         self.report.played += 1;
         // C's `m` prefix forces a search or a rest (iflags.menu_requested)
         let forced = !travels && group.iter().any(|g| g == "key m");
-        let (draws, msgs) = (
-            std::mem::take(&mut self.draws),
-            std::mem::take(&mut self.msgs),
-        );
-        let replies = asked_replies(&group);
         let found = play(
             actual,
             (action, &replies),
@@ -147,22 +157,28 @@ impl Turns {
             &self.touched,
         );
         self.touched = Touched::default();
-        match found {
-            None => self.report.agreed += 1,
-            Some((monster, kind, text, stub)) => {
-                self.report.difference = Some(TurnDiff {
-                    command,
-                    turn,
-                    monster,
-                    kind,
-                    text,
-                    stub,
-                });
-                return false;
-            }
-        }
-        true
+        let Some((monster, kind, text, stub)) = found else {
+            self.report.agreed += 1;
+            return true;
+        };
+        self.report.difference = Some(TurnDiff {
+            command,
+            turn,
+            monster,
+            kind,
+            text,
+            stub,
+        });
+        false
     }
+}
+
+/// The world where C's hero has looked round (its `vision_recalc` before the
+/// first command): what she sees then stays until the next one.
+fn looked(world: &SimulationWorld) -> SimulationWorld {
+    let mut w = world.clone();
+    w.vision = w.view_from_here();
+    w
 }
 
 type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
@@ -284,6 +300,7 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
         draws: Vec::new(),
         msgs: Vec::new(),
         touched: Touched::default(),
+        cursor: None,
         start_turn: 0,
         report: TurnReport::default(),
     };
@@ -293,7 +310,7 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
                 .group
                 .last()
                 .is_some_and(|g| g.strip_prefix("key ").is_some_and(is_prefix));
-            let picking = travel_picking(&s.group);
+            let picking = travel_picking(&s.group) || s.cursor_moves();
             if !is_answer(c) && !last_is_prefix && !picking && !s.close() {
                 break;
             }
@@ -301,7 +318,11 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
                 // the lines of the block so far are the world before the
                 // command: its new monsters are on the map now (T2)
                 s.exp.end_group();
-                s.actual.get_or_insert_with(|| s.exp.world.clone());
+                if s.actual.is_none() {
+                    // the trace does not name `u.urooms`: they are those of her square
+                    s.exp.world.hero_stands_in_rooms();
+                    s.actual = Some(s.exp.world.clone());
+                }
                 s.start_turn = s.turn();
                 s.touched = Touched::default();
             }
@@ -314,7 +335,13 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
                 TraceEvent::Rng(d) if !s.group.is_empty() => s.draws.push(d.clone()),
                 // the cursor's own lines after travel's prompt are the frontend's
                 TraceEvent::Msg(_) if travel_picking(&s.group) && !s.msgs.is_empty() => {}
-                TraceEvent::Msg(m) if !s.group.is_empty() => s.msgs.push(m.clone()),
+                TraceEvent::Msg(_) if s.cursor_moves() => {}
+                TraceEvent::Msg(m) if !s.group.is_empty() => {
+                    if m == Messages::where_teleported(Locale::En) {
+                        s.cursor = Some(s.group.len());
+                    }
+                    s.msgs.push(m.clone());
+                }
                 _ => {}
             },
         }

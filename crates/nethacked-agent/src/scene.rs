@@ -222,7 +222,9 @@ fn build_cells(
             let c = Coord::new_unchecked(x, y);
             cells.push(if seen.contains(&c) {
                 let now = world.sight_of(c, piles.get(&c).copied(), poses.get(&c).copied());
-                build_cell(world, &now, true)
+                let gas = world.shown_region(c).is_some();
+                let cell = build_cell(world, &now, true);
+                Cell { gas, ..cell }
             } else {
                 let mut memory = world.level.last_seen.get(&c).cloned().unwrap_or_default();
                 // a trap she knows of without having seen its square

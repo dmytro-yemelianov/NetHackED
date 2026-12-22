@@ -82,6 +82,9 @@ impl SimulationWorld {
         self.specify_near_generics(&seen);
         let piles = self.floor_piles();
         for c in seen {
+            if self.shown_region(c).is_some() {
+                continue; // a cloud is drawn, not what is under it
+            }
             let (pile, disguise) = (piles.get(&c).copied(), disguises.get(&c));
             let saw = self.sight_of(c, pile, disguise.map(|(mon, _)| *mon));
             self.level.last_seen.insert(c, saw);
@@ -94,6 +97,11 @@ impl SimulationWorld {
                 .or_else(|| self.trap_glyph(c))
                 .unwrap_or_else(|| self.terrain_glyph(c));
             self.level.remember(c, glyph, None);
+        }
+        // she feels her own square when she does not see it (C newsym)
+        let here = self.hero_coord();
+        if !self.cansee(here) && !self.plight.uswallow && !self.plight.uinwater {
+            self.feel_location(here, &mut Vec::new());
         }
     }
 
@@ -359,7 +367,13 @@ fn door_sym(state: DoorState, horizontal: bool) -> usize {
 
 /// C `trapname(ttyp, FALSE)`: the trap's `defsyms[]` explanation.
 pub(crate) fn trapname(kind: TrapType) -> &'static str {
-    nethacked_data::symbols::MAP_SYMS[trap_sym(kind)].explain
+    ttypname(kind.ttyp())
+}
+
+/// C `defsyms[trap_to_defsym(ttyp)].explanation`, with the types of a trapped
+/// door and chest, which no square of the map has.
+pub(crate) fn ttypname(ttyp: i32) -> &'static str {
+    nethacked_data::symbols::MAP_SYMS[S_arrow_trap + ttyp as usize - 1].explain
 }
 
 /// C `trap_to_defsym` (rm.h).

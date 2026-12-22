@@ -12,7 +12,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Objects: wands | 25 | 22 | 88% |
 | Objects: potions | 26 | 26 | 100% |
 | Objects: scrolls | 23 | 15 | 65% |
-| Objects: spellbooks | 44 | 10 | 22% |
+| Objects: spellbooks | 44 | 11 | 25% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
 | Objects: tools | 50 | 50 | 100% |
@@ -218,7 +218,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_IDENTIFY` | spellbook of identify | ❌ |
 | `SPE_TURN_UNDEAD` | spellbook of turn undead | ❌ |
 | `SPE_POLYMORPH` | spellbook of polymorph | ✅ |
-| `SPE_TELEPORT_AWAY` | spellbook of teleport away | ❌ |
+| `SPE_TELEPORT_AWAY` | spellbook of teleport away | ✅ |
 | `SPE_CREATE_FAMILIAR` | spellbook of create familiar | ❌ |
 | `SPE_CANCELLATION` | spellbook of cancellation | ❌ |
 | `SPE_PROTECTION` | spellbook of protection | ❌ |

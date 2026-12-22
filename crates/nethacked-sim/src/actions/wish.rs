@@ -144,7 +144,7 @@ impl SimulationWorld {
         events
     }
 
-    /// The rub that waits for the wield before it, once the hero can act: her next command.
+    /// The rub, or the pick or the axe she applies, that waits for the wield before it, once the hero can act: her next command.
     // C: cmd.c rhack, cmdq_pop; invent.c getobj, the object from the queue
     pub(super) fn run_canned(&mut self, events: &mut Vec<GameEvent>) {
         if !self.hero_in_play() || self.hero_helpless() || self.pending.is_some() {
@@ -154,7 +154,12 @@ impl SimulationWorld {
             return;
         };
         if let Some(idx) = self.invent().iter().position(|&id| id == obj) {
-            events.extend(self.step_player_action(ActionAst::Rub(idx)));
+            let action = if self.is_pick(obj) || self.is_axe(obj) {
+                ActionAst::Apply(idx)
+            } else {
+                ActionAst::Rub(idx)
+            };
+            events.extend(self.step_player_action(action));
         }
     }
 

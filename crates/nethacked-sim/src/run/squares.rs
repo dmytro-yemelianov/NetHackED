@@ -27,7 +27,7 @@ impl SimulationWorld {
     /// the like (C `levl[x][y].typ` the same), or shift-runs or travels onto all but lava
     /// she would fall in, and knows she will not fall in (she levitates or flies, or wears
     /// water walking boots she knows).
-    // not modelled: the walls of water and lava (M6); "You stop at the edge of the %s." of
+    // not modelled: "You stop at the edge of the %s." of
     // the option `mention_walls` (M8)
     // C: hack.c avoid_moving_on_liquid
     pub(crate) fn avoid_moving_on_liquid(&self, at: Coord, _msg: bool) -> bool {
@@ -39,7 +39,7 @@ impl SimulationWorld {
         let (run, travel) = (self.move_ctx.run, self.move_ctx.travel);
         let no_edge = here == there || (run < 2 && (!there.is_lava() || in_air)) || travel;
         let safe = in_air || self.known_lwalking() || (there.is_pool() && self.known_wwalking());
-        if no_edge && safe {
+        if no_edge && safe && !there.is_waterwall() && *there != Tile::LavaWall {
             return false;
         }
         // C `levl[x][y].seenv`: the hero remembers the square

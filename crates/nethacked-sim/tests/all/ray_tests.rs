@@ -88,6 +88,7 @@ fn every_dobuzz_of_the_ray_traces() {
         "inventory_resistance_check",
         "death_inflicted_by",
         "sleep_monst",
+        "create_gas_cloud", // R1's
     ];
     let mut agreed = 0;
     for name in [

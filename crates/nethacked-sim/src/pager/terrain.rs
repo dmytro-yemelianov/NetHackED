@@ -54,7 +54,9 @@ impl SimulationWorld {
         let hero = self.arena.actors.get(self.player_id);
         let name = hero.map_or("", |h| h.name.as_str());
         let form = self.youmonst_data().map_or(name, |d| d.name.as_str());
-        Messages::called(form, name, self.locale)
+        let cloud = hero.and_then(|h| self.cloud_at(h.coord));
+        let cloud = cloud.map_or("", |poison| Messages::in_a_cloud(poison, self.locale));
+        Messages::called(form, name, self.locale) + cloud
     }
 }
 

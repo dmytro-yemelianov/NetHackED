@@ -26,7 +26,7 @@ impl SimulationWorld {
             && !self.uslinging()
     }
 
-    fn material_of(&self, obj: ItemId) -> Option<Material> {
+    pub(crate) fn material_of(&self, obj: ItemId) -> Option<Material> {
         self.obj_idx(obj).map(|idx| self.oc_material_at(idx))
     }
 

@@ -74,7 +74,7 @@ impl SimulationWorld {
         if see_it {
             self.seetrap(trap);
         }
-        self.trap_result(mon, killed)
+        self.mtrap_result(mon, killed)
     }
 
     /// The flame hits the monster, and lowers the most hit points it can

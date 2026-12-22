@@ -134,7 +134,7 @@ impl SimulationWorld {
                     say(events, &Messages::mon_seems_lethargic(&who, self.locale));
                 }
             }
-            return self.trap_result(mon, false);
+            return self.mtrap_result(mon, false);
         }
         // take some damage
         let mut dmg = self.rnd(4);
@@ -158,7 +158,7 @@ impl SimulationWorld {
             let how = KilledHow::Attack(DamageType::MagicMissile);
             self.monkilled(mon, line, how, events);
         }
-        self.trap_result(mon, self.deadmonster(mon))
+        self.mtrap_result(mon, self.deadmonster(mon))
     }
 
     /// C `trapeffect_poly_trap(mtmp, trap, trflags)`.

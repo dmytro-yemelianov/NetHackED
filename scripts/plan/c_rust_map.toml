@@ -266,6 +266,8 @@ moves = { rust = "self.scheduler.turn", seen = "crates/nethacked-sim/src/priest/
 priestname = { rust = "priestname", seen = "crates/nethacked-i18n/src/monnam/priest.rs priestname" }
 # From the `map:` lines of report S2
 damagelist = { rust = "self.level.damagelist", seen = "crates/nethacked-sim/src/shk/damage.rs add_damage" }
+# From the `map:` lines of report Y1
+IS_AIR = { rust = "Tile::is_air", seen = "crates/nethacked-types/src/tile.rs is_air" }
 
 [call]
 # M4 object state (X1)
@@ -629,6 +631,8 @@ delayed_killer = { rust = "self.delayed_killer({0}, {1}, {2})", seen = "crates/n
 find_delayed_killer = { rust = "self.find_delayed_killer({0})", seen = "crates/nethacked-sim/src/end/delayed.rs find_delayed_killer" }
 dealloc_killer = { rust = "self.dealloc_killer({0})", seen = "crates/nethacked-sim/src/end/delayed.rs dealloc_killer" }
 stairway_find_forwiz = { rust = "self.stairway_find_forwiz({1})", seen = "crates/nethacked-sim/src/mtravel/teleport.rs stairway_find_forwiz" }
+# From the `map:` lines of report Y1
+cvt_sdoor_to_door = { rust = "self.cvt_sdoor_to_door({0})", seen = "crates/nethacked-sim/src/mturn/dig.rs cvt_sdoor_to_door" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

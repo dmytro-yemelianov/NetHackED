@@ -58,6 +58,7 @@ impl SimulationWorld {
         }
         let how_lost = std::mem::replace(&mut item.obj.how_lost, HowLost::None);
         let obj_was_thrown = how_lost == HowLost::Thrown;
+        self.obj_timer_checks(obj); // C: mkobj.c remove_object, off the ice
         self.addinv_core1(obj, events);
         // merge with quiver in preference to any other inventory slot
         let pack = self.uquiver().into_iter().chain(self.invent());

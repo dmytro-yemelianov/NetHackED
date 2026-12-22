@@ -77,9 +77,11 @@ impl SimulationWorld {
                     return true; // caught
                 }
             }
-            // not modelled: ship_object, a hole or stairs on the way (M6)
+            // not modelled: ship_object, a hole or stairs on the way (D2)
         }
-        // not modelled: flooreffects, "fall" (M6)
+        if self.flooreffects(obj, shot.bhitpos, "fall", events) {
+            return true;
+        }
         if shot.dz > 0 {
             let surface = self.surface(shot.bhitpos);
             say(events, &Messages::gold_hits(surface, self.locale));

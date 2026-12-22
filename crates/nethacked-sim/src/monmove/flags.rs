@@ -196,19 +196,24 @@ impl SimulationWorld {
         })
     }
 
-    /// C `m_poisongas_ok(mon)` for a monster: whether poison gas would
-    /// trouble it. The square is not asked for gas.
+    /// C `m_poisongas_ok(mon)`: whether poison gas would trouble a monster
+    /// or the hero. The square is not asked for gas.
+    // not modelled: u.uinvulnerable (M7)
     // C: mon.c m_poisongas_ok
     pub fn m_poisongas_ok(&self, mon: ActorId) -> PoisonGas {
-        let Some(mdat) = self.mdat(mon) else {
+        let is_you = mon == self.player_id;
+        let mdat = match is_you {
+            true => self.youmonst_data(),
+            false => self.mdat(mon),
+        };
+        let Some(mdat) = mdat else {
             return PoisonGas::Bad;
         };
         if nonliving(mdat) || self.is_vampshifter(mon) || breathless(mdat) || immune_poisongas(mdat)
         {
             return PoisonGas::Ok;
         }
-        // not modelled: the Plane of Water, where all are under water (M6),
-        // and the hero as the monster (M7)
+        // not modelled: the Plane of Water, where all are under water (M6b)
         if mdat.glyph == ';' && self.is_pool(self.arena.actors[mon].coord) {
             return PoisonGas::Ok;
         }
@@ -217,9 +222,13 @@ impl SimulationWorld {
             a.at == AttackType::Breath
                 && matches!(a.ad, DamageType::DrainStr | DamageType::RandomBreath)
         });
-        if breathes_gas {
+        let resists = match is_you {
+            true => self.poison_resistance(),
+            false => self.resists_elem(mon, Prop::PoisonRes),
+        };
+        if breathes_gas || (is_you && (self.breathless() || self.plight.uinwater)) {
             PoisonGas::Ok
-        } else if self.resists_elem(mon, Prop::PoisonRes) {
+        } else if resists {
             PoisonGas::Minor
         } else {
             PoisonGas::Bad

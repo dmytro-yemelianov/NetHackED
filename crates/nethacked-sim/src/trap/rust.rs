@@ -52,7 +52,7 @@ impl SimulationWorld {
             return MTrap::NotCaught;
         }
         let killed = self.rusting_mon(mon, in_sight, events);
-        self.trap_result(mon, killed)
+        self.mtrap_result(mon, killed)
     }
 
     /// What the gush of water spoils of `who`'s.

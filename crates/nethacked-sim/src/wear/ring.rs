@@ -84,7 +84,9 @@ impl SimulationWorld {
         if oldprop == 0 && w.intrinsic == 0 && w.blocked & FROMOUTSIDE == 0 {
             self.float_up(events);
             self.learnring(obj, true);
-            // not modelled: spoteffects for a sink below (M6)
+            if self.levitation() {
+                self.spoteffects_here(false, events); // for sinks
+            }
         } else {
             self.float_vs_flight();
         }

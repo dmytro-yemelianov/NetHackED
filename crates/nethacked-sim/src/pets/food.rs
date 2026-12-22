@@ -260,7 +260,7 @@ impl SimulationWorld {
     /// which an ice box stops.
     // C: mkobj.c peek_at_iced_corpse_age
     pub(crate) fn corpse_is_old(&self, obj: ItemId) -> bool {
-        i64::from(self.arena.items[obj].corpse_age) >= 50
+        self.iced_corpse_turns(obj) >= 50
     }
 
     /// C `stale_egg(egg)` (obj.h:316).

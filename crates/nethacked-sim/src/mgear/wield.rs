@@ -126,10 +126,11 @@ impl SimulationWorld {
                 say(events, &Messages::mon_drops(&view, &name, self.locale));
             }
             self.arena.set_location(mw_tmp, ItemLocation::Limbo);
-            // not modelled: flooreffects, water or lava under it (M6);
-            // bypass_obj of a polymorph that should leave it (M7)
-            self.place_object_with(mw_tmp, at, events);
-            self.stackobj(mw_tmp, events);
+            // not modelled: bypass_obj of a polymorph that should leave it (M7)
+            if !self.flooreffects(mw_tmp, at, "drop", events) {
+                self.place_object_with(mw_tmp, at, events);
+                self.stackobj(mw_tmp, events);
+            }
             return;
         }
         // The remaining case where there is a change is where a monster is

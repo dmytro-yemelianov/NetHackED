@@ -81,8 +81,8 @@ const NUMS: [(&str, Get, Set); 18] = [
     ("ident", |w| w.ident as i64, |w, v| w.ident = v as u32),
     (
         "umovement",
-        |w| w.arena.actors[w.player_id].movement as i64,
-        |w, v| w.arena.actors[w.player_id].movement = v as i32,
+        |w| i64::from(w.scheduler.hero_energy),
+        |w, v| w.scheduler.hero_energy = v as u32,
     ),
     (
         "uhunger",

@@ -111,6 +111,14 @@ impl SimulationWorld {
     /// it has none. The Wizard's Tower case is not modelled.
     // C: dungeon.c u_on_rndspot
     pub(crate) fn u_on_rndspot(&mut self, up: bool, events: &mut Vec<GameEvent>) {
+        self.place_lregion_hero(up, events);
+        // might have just left solid rock and unblocked levitation
+        self.switch_terrain(events);
+    }
+
+    /// C `place_lregion(.., LR_UPTELE or LR_DOWNTELE, (d_level *) 0)`.
+    // C: mkmaze.c place_lregion
+    fn place_lregion_hero(&mut self, up: bool, events: &mut Vec<GameEvent>) {
         let region = self.level.updest.filter(|_| up);
         let (lx, ly, hx, hy) = region.map_or((1, 0, COLNO - 1, ROWNO - 1), |r| {
             (r.x1.max(1), r.y1, r.x2.min(COLNO - 1), r.y2.min(ROWNO - 1))
@@ -120,13 +128,13 @@ impl SimulationWorld {
             let x = self.rn1((hx - lx + 1) as u32, lx as i32) as usize;
             let y = self.rn1((hy - ly + 1) as u32, ly as i32) as usize;
             if self.put_lregion_here(Coord::new_unchecked(x, y), oneshot, events) {
-                return;
+                return self.switch_terrain(events);
             }
         }
         for x in lx..=hx {
             for y in ly..=hy {
                 if self.put_lregion_here(Coord::new_unchecked(x, y), true, events) {
-                    return;
+                    return self.switch_terrain(events);
                 }
             }
         }

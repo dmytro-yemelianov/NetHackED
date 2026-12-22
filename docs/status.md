@@ -1,6 +1,6 @@
 # Status
 
-**M6a — Traps and terrain** (v0.11.0): the spec and the plan are written on `feat/m6a` (2026-12-22); reviewed the same day; wave 0 runs.
+**M6a — Traps and terrain** (v0.11.0): the spec and the plan are written on `feat/m6a` (2026-12-22); reviewed the same day; wave 0 is merged and reviewed (gate 0, tag `m6a-gate-0` on `a7eb545b`), wave 1 runs.
 Latest release: [v0.10.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.10.0) (M5c, [PR #40](https://github.com/dmytro-yemelianov/NetHackED/pull/40), merge `8387d6fe`).
 The board of M5c is in the git history (`58394458`); its reports are in `~/.cache/nethacked-m5c/reports/`.
 
@@ -15,11 +15,11 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | O1 → X2 | oracle | Sonnet | done | 1f808ac5 | 265 terrain traces, 6,855 of 12,104 C lines reached, and their loader |
 | Y1 | sim | Opus | done | c6a9693d | gate 0's review, the engine: GR18-1..10 |
 | O2 | oracle | Sonnet | done | 73103dc0 | gate 0's review, the loader and the scenes: GR18-11..17 |
-| T1 → M1 | trap | Opus | waits | | wave 1: the traps that hurt, then `mktrap` and the furniture |
-| T2 → T3 | pit | Opus | waits | | wave 1: the traps that hold and move, then boulders and statues |
-| W1 | water | Opus | waits | | wave 1 |
-| E1 → R1 | tele | Opus | waits | | wave 1: teleport, then gas regions |
-| D1 | dig | Opus | waits | | wave 1 |
+| T1 → M1 | trap | Opus | running | | wave 1: the traps that hurt, then `mktrap` and the furniture |
+| T2 → T3 | pit | Opus | done | a0a88ec3 | wave 1: the traps that hold and move, then boulders and statues |
+| W1 | water | Opus | done | 9a9a033e | wave 1 |
+| E1 → R1 | tele | Opus | done | 274b7c4d | wave 1: teleport, then gas regions |
+| D1 | dig | Opus | done | b87f5535 | wave 1 |
 | I1 | fix | Sonnet | waits | | gate 1's shared tests |
 | L1 → T4 | lock | Opus | waits | | wave 2 |
 | F1 → F2 | feature | Opus | waits | | wave 2 |
