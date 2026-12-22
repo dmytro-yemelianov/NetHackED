@@ -15,7 +15,7 @@ use nethacked_sim::oracle::{self, Loader, TraceEvent};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{ActionAst, DoorState, SimulationWorld, Tile};
-use nethacked_types::{Alignment, BranchId, Buc, Coord, Direction, TrapState, TrapType};
+use nethacked_types::{Alignment, BranchId, Buc, Coord, Direction, TrapType};
 
 use super::shk_keeper_tests::{empty_spot, eshk, keeper_at_post, said, DOOR, POST};
 
@@ -175,10 +175,8 @@ fn a_seen_web_vanishes_and_its_floor_needs_no_repair() {
     let c = empty_spot(&w);
     old_damage(&mut w, c, Tile::Room);
     let web = nethacked_types::TrapRecord {
-        id: Default::default(),
-        trap_type: TrapType::Web,
-        state: TrapState::Revealed,
-        coord: c,
+        tseen: true,
+        ..nethacked_types::TrapRecord::new(TrapType::Web, c)
     };
     w.level.traps.insert(c, web);
     let lines = fixes(&mut w, shk);

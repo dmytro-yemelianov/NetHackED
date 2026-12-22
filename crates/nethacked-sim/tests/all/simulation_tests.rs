@@ -1178,7 +1178,9 @@ fn test_boulder_push_pit_fill() {
 
     sim.level.set_tile(p_coord, Tile::Room);
     sim.level.set_tile(b_coord, Tile::Room);
-    sim.level.set_tile(pit_coord, Tile::Pit { filled: false });
+    sim.level.set_tile(pit_coord, Tile::Room);
+    let pit = nethacked_types::TrapRecord::new(nethacked_types::TrapType::Pit, pit_coord);
+    sim.level.traps.insert(pit_coord, pit);
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
@@ -1194,7 +1196,8 @@ fn test_boulder_push_pit_fill() {
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("fills it"))));
-    assert_eq!(sim.level.get_tile(pit_coord), &Tile::Pit { filled: true });
+    assert_eq!(sim.level.get_tile(pit_coord), &Tile::Room);
+    assert!(!sim.level.traps.contains_key(&pit_coord), "pit filled");
     assert!(
         sim.arena.items.get(boulder_id).is_none(),
         "Boulder must be consumed by filling pit"
@@ -2050,7 +2053,7 @@ fn test_wand_of_cold_freezes_pool() {
 
     sim.level.set_tile(p_coord, Tile::Room);
     sim.level.set_tile(Coord::new_unchecked(11, 10), Tile::Room);
-    sim.level.set_tile(pool_coord, Tile::Pool { frozen: false });
+    sim.level.set_tile(pool_coord, Tile::Pool);
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
@@ -2093,7 +2096,10 @@ fn test_wand_of_cold_freezes_pool() {
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("solid ice"))));
-    assert_eq!(*sim.level.get_tile(pool_coord), Tile::Pool { frozen: true });
+    assert_eq!(
+        *sim.level.get_tile(pool_coord),
+        Tile::Ice { was_moat: false }
+    );
 }
 
 #[test]
@@ -4217,36 +4223,18 @@ fn test_trap_trigger_and_search_reveal() {
     }
     let trap_coord = trap_coord.unwrap();
 
-    let trap = nethacked_types::TrapRecord {
-        id: sim.level.traps.len(),
-        trap_type: nethacked_types::TrapType::Arrow,
-        state: nethacked_types::TrapState::Hidden,
-        coord: trap_coord,
-    };
+    let trap = nethacked_types::TrapRecord::new(nethacked_types::TrapType::Arrow, trap_coord);
     sim.level.traps.insert(trap_coord, trap);
 
-    // Search -> Trap Revealed (C dosearch0 finds it on !rnl(8))
+    // Search -> trap seen (C dosearch0 finds it on !rnl(8))
     for _ in 0..100 {
         sim.step_menu_requested(ActionAst::Search);
-        if sim.level.traps[&trap_coord].state != nethacked_types::TrapState::Hidden {
+        if sim.level.traps[&trap_coord].tseen {
             break;
         }
     }
 
-    // We check that the trap state updated to Revealed
-    let trap_after_search = sim.level.traps.get(&trap_coord).unwrap();
-    assert_eq!(
-        trap_after_search.state,
-        nethacked_types::TrapState::Revealed
-    );
-
-    // Perform Untrap -> Trap Disarmed
-    let _untrap_events = sim.step_player_action(ActionAst::Untrap(trap_coord));
-    let trap_after_untrap = sim.level.traps.get(&trap_coord).unwrap();
-    assert_eq!(
-        trap_after_untrap.state,
-        nethacked_types::TrapState::Disarmed
-    );
+    assert!(sim.level.traps[&trap_coord].tseen);
 }
 
 #[test]
@@ -4267,12 +4255,7 @@ fn test_flying_bypasses_pit_trap() {
     let step_dir = step_dir.unwrap();
     let trap_coord = p_coord.step(step_dir).unwrap();
 
-    let trap = nethacked_types::TrapRecord {
-        id: sim.level.traps.len(),
-        trap_type: nethacked_types::TrapType::Pit,
-        state: nethacked_types::TrapState::Hidden,
-        coord: trap_coord,
-    };
+    let trap = nethacked_types::TrapRecord::new(nethacked_types::TrapType::Pit, trap_coord);
     sim.level.traps.insert(trap_coord, trap);
 
     sim.set_intrinsic(Prop::Levitation, FROMOUTSIDE);
@@ -4284,9 +4267,8 @@ fn test_flying_bypasses_pit_trap() {
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("pit"))));
 
-    // Trap state should remain Hidden since it wasn't triggered
-    let trap_after = sim.level.traps.get(&trap_coord).unwrap();
-    assert_eq!(trap_after.state, nethacked_types::TrapState::Hidden);
+    // Unsprung, the trap stays unseen
+    assert!(!sim.level.traps[&trap_coord].tseen);
 }
 
 // -------------------------------------------------------------------------------------------------

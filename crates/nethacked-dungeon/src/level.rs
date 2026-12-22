@@ -114,8 +114,9 @@ pub struct DungeonLevel {
     pub stairs_down: Coord,
     #[serde(with = "coord_map")]
     pub engravings: HashMap<Coord, Engraving>,
-    #[serde(default, with = "coord_map")]
-    pub traps: HashMap<Coord, nethacked_types::TrapRecord>,
+    /// C `gf.ftrap`: in C's order, one to a square.
+    #[serde(default)]
+    pub traps: nethacked_types::Traps,
     #[serde(default)]
     pub is_dark: bool,
     /// C `level.flags.noteleport`; ordinary teleport restrictions are owned by the level.
@@ -204,7 +205,7 @@ impl DungeonLevel {
             stairs_up: Coord::new_unchecked(1, 1),
             stairs_down: Coord::new_unchecked(1, 1),
             engravings: HashMap::new(),
-            traps: HashMap::new(),
+            traps: Default::default(),
             is_dark: false,
             no_teleport: false,
             shortsighted: false,

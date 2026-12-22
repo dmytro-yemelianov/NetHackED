@@ -261,7 +261,7 @@ fn death_ends_the_volley() {
 fn a_rock_skips_over_water() {
     let mut w = hero(RoleId::Valkyrie);
     let pool = Coord::new_unchecked(11, 5);
-    w.level.set_tile(pool, Tile::Pool { frozen: false });
+    w.level.set_tile(pool, Tile::Pool);
     let rock = carry(&mut w, K::ROCK, Buc::Uncursed, 0, 1);
     // range 5: the rock skips at (11,5), 4 left, and flies on to (15,5)
     let said = throw(&mut w, rock, Direction::East, vec![0; 4096]);
@@ -289,7 +289,7 @@ fn a_skipping_rock_passes_over_an_eel() {
     let mut w = hero(RoleId::Valkyrie);
     for x in 11..=13 {
         let at = Coord::new_unchecked(x, 5);
-        w.level.set_tile(at, Tile::Pool { frozen: false });
+        w.level.set_tile(at, Tile::Pool);
     }
     let at = Coord::new_unchecked(12, 5);
     let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0);

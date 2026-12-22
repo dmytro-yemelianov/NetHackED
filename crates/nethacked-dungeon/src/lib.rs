@@ -1,6 +1,7 @@
 //! Dungeon Grid, Field of View (FOV), and Procedural Generation for NetHackED.
 
 pub mod compact;
+mod compact_tile;
 pub mod endgame;
 pub mod gehennom;
 pub mod generator;

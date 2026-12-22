@@ -27,17 +27,16 @@ impl SimulationWorld {
     /// The terrain part of `does_block`.
     // C: part of `does_block` (vision.c)
     pub(super) fn terrain_blocks(&self, c: Coord) -> bool {
-        // not modelled: clouds, walls of water and lava, the moat seen from
-        // underwater (M6)
+        // not modelled: the moat seen from underwater (M7)
         match self.viewed_tile(c) {
-            // IS_OBSTRUCTED
-            Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. } => true,
             Tile::Door { state, trapped } => {
                 *trapped || matches!(state, DoorState::Closed | DoorState::Locked)
             }
             // a raised bridge leaves the moat open to view (DRAWBRIDGE_UP is
             // not obstructed); its portcullis is a square of its own
-            _ => false,
+            tile => {
+                tile.is_obstructed() || matches!(tile, Tile::Cloud | Tile::Water | Tile::LavaWall)
+            }
         }
     }
 

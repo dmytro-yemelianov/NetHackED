@@ -127,7 +127,7 @@ impl SimulationWorld {
         let hero = self.hero_coord();
         let (ux, uy, x, y) = (hero.x as i32, hero.y as i32, c.x as i32, c.y as i32);
         let (run, travel) = (self.move_ctx.run, self.move_ctx.travel);
-        if !zap_pos(tile) || matches!(tile, Tile::Room) || tile.is_ice() {
+        if !zap_pos(tile) || matches!(tile, Tile::Room | Tile::Air) || tile.is_ice() {
             Look::Pass
         } else if closed_door(tile) || self.m_at(c).is_some_and(|m| self.is_door_mappear(m)) {
             if x != ux && y != uy {

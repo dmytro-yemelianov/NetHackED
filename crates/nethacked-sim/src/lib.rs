@@ -89,6 +89,7 @@ mod travel;
 pub mod turns;
 mod u_init;
 mod uhitm;
+mod untrap;
 mod vault;
 mod weapon;
 mod wear;

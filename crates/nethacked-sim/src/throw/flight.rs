@@ -24,10 +24,7 @@ pub(crate) fn isok(x: isize, y: isize) -> Option<Coord> {
 
 /// C `ZAP_POS(typ)` (rm.h): `typ >= POOL`, what a zap or a missile passes.
 pub(crate) fn zap_pos(tile: &Tile) -> bool {
-    !matches!(
-        tile,
-        Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-    )
+    tile.zap_pos()
 }
 
 /// C `closed_door(x, y)`.
@@ -46,7 +43,7 @@ pub(crate) fn closed_door(tile: &Tile) -> bool {
 pub(crate) fn is_soft(tile: &Tile) -> bool {
     matches!(
         tile,
-        Tile::Moat | Tile::Pool { frozen: false } | Tile::Drawbridge { open: false }
+        Tile::Moat | Tile::Pool | Tile::Water | Tile::Drawbridge { open: false }
     )
 }
 

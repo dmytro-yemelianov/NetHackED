@@ -250,13 +250,10 @@ impl SimulationWorld {
             self.makeknown(K::WAN_DIGGING);
         }
         let at = self.arena.actors[mon].coord;
-        // not modelled: thrones, sinks, fountains and graves; the walls of a
-        // drawbridge, is_drawbridge_wall (M6)
-        let furniture = matches!(
-            self.level.get_tile(at),
-            Tile::Altar { .. } | Tile::HighAltar { .. } | Tile::Drawbridge { .. }
-        );
-        if furniture || self.stairway_at(at).is_some() {
+        // not modelled: the walls of a drawbridge, is_drawbridge_wall (M7)
+        let tile = self.level.get_tile(at);
+        let fixed = tile.is_furniture() || matches!(tile, Tile::Drawbridge { .. });
+        if fixed || self.stairway_at(at).is_some() {
             say(events, Messages::digging_ray_ineffective(self.locale));
             return 2;
         }

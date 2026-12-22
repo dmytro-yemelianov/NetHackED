@@ -4,6 +4,7 @@
 //! and Quest Goal (Nemesis Boss Lair).
 
 use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile, COLNO, ROWNO};
+use nethacked_types::{TrapRecord, TrapType};
 use rand::Rng;
 
 use crate::generator::{carve_h_corr, carve_room, carve_v_corr};
@@ -149,11 +150,9 @@ pub fn generate_quest_locate_level<R: Rng>(rng: &mut R, _depth: usize) -> Dungeo
         let px = rng.random_range(10..COLNO - 10);
         let py = rng.random_range(3..ROWNO - 3);
         let c = Coord::new_unchecked(px, py);
-        if *level.get_tile(c) == Tile::Corr {
-            level.set_tile(c, Tile::Pit { filled: false });
-            if !crate::reach::reachable_from(&level, level.stairs_up).contains(&level.stairs_down) {
-                level.set_tile(c, Tile::Corr);
-            }
+        // a pit is a trap, which bars no way
+        if *level.get_tile(c) == Tile::Corr && !level.traps.contains_key(&c) {
+            level.traps.insert(c, TrapRecord::new(TrapType::Pit, c));
         }
     }
 

@@ -358,7 +358,7 @@ fn f_eq03_09_polymorphed_rehumanize_under_s5_guard() {
     let coord = w.hero_coord();
     assert!(!matches!(
         w.level.get_tile(coord),
-        Tile::Pit { .. } | Tile::Pool { .. } | Tile::Moat | Tile::Lava
+        Tile::Pool | Tile::Moat | Tile::Lava
     ));
     assert!(!w.level.traps.contains_key(&coord));
     assert!(w.genocide_registry.genocided_species.is_empty());

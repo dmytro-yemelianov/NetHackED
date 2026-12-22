@@ -7,7 +7,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm, WornMask};
 use nethacked_sim::helpless::NoMoveMsg;
 use nethacked_sim::oracle::{self, CallArgs, CallOutcome, CallRet, DiffKind, Draw};
 use nethacked_sim::{Buc, Coord, SimulationWorld};
-use nethacked_types::{TrapRecord, TrapState, TrapType};
+use nethacked_types::{TrapRecord, TrapType};
 
 #[path = "support/gear.rs"]
 mod gear;
@@ -362,12 +362,7 @@ fn a_monster_polymorphs_by_wand_potion_and_trap() {
     let mut w = hero();
     let gnome = neighbour(&mut w, "gnome", 11);
     let at = Coord::new_unchecked(11, 4);
-    let trap = TrapRecord {
-        id: 1,
-        trap_type: TrapType::Polymorph,
-        state: TrapState::Hidden,
-        coord: at,
-    };
+    let trap = TrapRecord::new(TrapType::Polymorph, at);
     w.level.traps.insert(at, trap);
     assert!(w.find_misc(gnome));
     let has = w.attack.muse.has_misc;
@@ -654,12 +649,7 @@ fn munslime_shuffles_the_squares_as_c_does() {
         let mut w = hero();
         let lord = neighbour(&mut w, "gnome lord", 11);
         let at = Coord::new_unchecked(12, 6);
-        let trap = TrapRecord {
-            id: 1,
-            trap_type: TrapType::Fire,
-            state: TrapState::Hidden,
-            coord: at,
-        };
+        let trap = TrapRecord::new(TrapType::Fire, at);
         w.level.traps.insert(at, trap);
         tape(&mut w, &draws);
         let lines = said(&mut w, |w, ev| assert!(w.munslime(lord, false, ev)));

@@ -164,7 +164,8 @@ fn stop(name: &str, depth: usize) -> Stop {
 /// is `fill_ordinary_room`'s, after the loop.
 fn kind(t: &Tile) -> char {
     match t {
-        Tile::Stone => ' ',
+        // mklev still leaves C's SCORR as stone (M1)
+        Tile::Stone | Tile::SecretCorr => ' ',
         Tile::Wall { .. } => '-',
         Tile::Room | Tile::Altar { .. } => '.',
         Tile::Corr => '#',

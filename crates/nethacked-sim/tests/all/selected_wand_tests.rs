@@ -671,8 +671,7 @@ fn range_token_class_and_identity_refusals_are_ordered_and_no_time() {
             .unwrap()
             .create_record_with_hp(Coord::new_unchecked(21, 10), 77, 77, 1);
         w.arena.spawn_actor(witness);
-        w.level
-            .set_tile(Coord::new_unchecked(22, 10), Tile::Pool { frozen: false });
+        w.level.set_tile(Coord::new_unchecked(22, 10), Tile::Pool);
         let action = selected(&w, chosen, true);
         no_time(
             &mut w,

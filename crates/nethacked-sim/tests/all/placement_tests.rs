@@ -210,7 +210,7 @@ fn a_place_is_good_for_the_monsters_that_can_stand_there() {
             &[M::DJINNI, M::SALAMANDER, M::FIRE_ELEMENTAL],
             &[M::JACKAL, M::FLOATING_EYE],
         ),
-        (Tile::Pool { frozen: true }, &[M::JACKAL], &[]),
+        (Tile::Ice { was_moat: false }, &[M::JACKAL], &[]),
         (
             closed,
             &[M::ACID_BLOB, M::YELLOW_LIGHT],

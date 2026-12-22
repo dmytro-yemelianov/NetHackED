@@ -994,18 +994,17 @@ proptest! {
 
         // Wall strictly blocks
         let wall = Tile::Wall { horizontal: true };
-        prop_assert_eq!(push_boulder(pos, dir, &wall, false), PushOutcome::Blocked);
+        prop_assert_eq!(push_boulder(pos, dir, &wall, false, false), PushOutcome::Blocked);
 
         // Pit push fills
-        let pit = Tile::Pit { filled: false };
-        prop_assert_eq!(push_boulder(pos, dir, &pit, false), PushOutcome::FilledPit(next_pos));
+        let room = Tile::Room;
+        prop_assert_eq!(push_boulder(pos, dir, &room, true, false), PushOutcome::FilledPit(next_pos));
 
         // Floor push advances
-        let room = Tile::Room;
-        prop_assert_eq!(push_boulder(pos, dir, &room, false), PushOutcome::Moved(next_pos));
+        prop_assert_eq!(push_boulder(pos, dir, &room, false, false), PushOutcome::Moved(next_pos));
 
         // Occupied target strictly blocks
-        prop_assert_eq!(push_boulder(pos, dir, &room, true), PushOutcome::Blocked);
+        prop_assert_eq!(push_boulder(pos, dir, &room, false, true), PushOutcome::Blocked);
     }
 
     // -------------------------------------------------------------
@@ -1017,8 +1016,8 @@ proptest! {
         let wall = Tile::Wall { horizontal: true };
 
         // Pushing North or East into corner walls
-        let res_n = push_boulder(pos, Direction::North, &wall, false);
-        let res_e = push_boulder(pos, Direction::East, &wall, false);
+        let res_n = push_boulder(pos, Direction::North, &wall, false, false);
+        let res_e = push_boulder(pos, Direction::East, &wall, false, false);
         prop_assert_eq!(res_n, PushOutcome::Blocked);
         prop_assert_eq!(res_e, PushOutcome::Blocked);
     }
@@ -2218,97 +2217,44 @@ proptest! {
 }
 
 prop_compose! {
-    fn arb_trap_type()(idx in 0..13) -> nethacked_types::TrapType {
-        match idx {
-            0 => nethacked_types::TrapType::Arrow,
-            1 => nethacked_types::TrapType::Dart,
-            2 => nethacked_types::TrapType::RockFall,
-            3 => nethacked_types::TrapType::Pit,
-            4 => nethacked_types::TrapType::SpikedPit,
-            5 => nethacked_types::TrapType::Teleport,
-            6 => nethacked_types::TrapType::Fire,
-            7 => nethacked_types::TrapType::LevelTeleport,
-            8 => nethacked_types::TrapType::Polymorph,
-            9 => nethacked_types::TrapType::AntiMagic,
-            10 => nethacked_types::TrapType::SleepingGas,
-            11 => nethacked_types::TrapType::Rust,
-            _ => nethacked_types::TrapType::Web,
-        }
+    fn arb_trap_type()(idx in 0..23usize) -> nethacked_types::TrapType {
+        nethacked_types::TrapType::ALL[idx]
     }
 }
 
 prop_compose! {
-    fn arb_trap_state()(idx in 0..3) -> nethacked_types::TrapState {
-        match idx {
-            0 => nethacked_types::TrapState::Hidden,
-            1 => nethacked_types::TrapState::Revealed,
-            _ => nethacked_types::TrapState::Disarmed,
-        }
-    }
-}
-
-prop_compose! {
-    fn arb_trap_record()(trap_type in arb_trap_type(), state in arb_trap_state()) -> nethacked_types::TrapRecord {
-        nethacked_types::TrapRecord {
-            id: 0,
-            trap_type,
-            state,
-            coord: nethacked_core::Coord::new_unchecked(0, 0),
-        }
+    fn arb_trap_record()(trap_type in arb_trap_type(), tseen in proptest::bool::ANY) -> nethacked_types::TrapRecord {
+        let at = nethacked_core::Coord::new_unchecked(0, 0);
+        let mut trap = nethacked_types::TrapRecord::new(trap_type, at);
+        trap.tseen = tseen;
+        trap
     }
 }
 
 proptest! {
-    // Reference written directly from NetHack 3.7 C: trap.c:1061 floor_trigger,
-    // dotrap trap.c:2996-3046 (check_in_air; already_seen && !rn2(5) escape).
+    // Reference written directly from NetHack C: trap.c:1061 floor_trigger,
+    // dotrap (check_in_air; already_seen && !rn2(5) escape).
     #[test]
     fn prop_can_trigger_trap_matches_c_reference(
         trap in arb_trap_record(),
         flying in proptest::bool::ANY,
         roll in 0u32..100,
     ) {
-        use nethacked_types::{TrapState, TrapType};
-        let floor_trigger = matches!(
-            trap.trap_type,
-            TrapType::Arrow | TrapType::Dart | TrapType::RockFall | TrapType::Pit
-                | TrapType::SpikedPit | TrapType::Fire | TrapType::SleepingGas | TrapType::Rust
-        );
-        let disarmed = trap.state == TrapState::Disarmed;
+        // arrow to rolling boulder, gas, rust, fire, pits, hole, trap door
+        let floor_trigger = matches!(trap.trap_type.ttyp(), 1..=14);
         let avoided_in_air = floor_trigger && flying;
-        let escaped_seen = trap.state == TrapState::Revealed && roll % 5 == 0;
-        let expected = !(disarmed || avoided_in_air || escaped_seen);
-        prop_assert_eq!(nethacked_core::traps::is_floor_trap(trap.trap_type), floor_trigger);
+        let escaped_seen = trap.tseen && roll % 5 == 0;
+        let expected = !(avoided_in_air || escaped_seen);
+        prop_assert_eq!(trap.trap_type.floor_trigger(), floor_trigger);
         prop_assert_eq!(nethacked_core::traps::can_trigger_trap(&trap, flying, roll), expected);
     }
 
     #[test]
-    fn prop_disarmed_trap_never_triggers(
-        mut trap in arb_trap_record(),
-        is_flying in proptest::bool::ANY,
-        roll in 0u32..100,
-    ) {
-        trap.state = nethacked_types::TrapState::Disarmed;
-        prop_assert!(!nethacked_core::traps::can_trigger_trap(&trap, is_flying, roll));
-    }
-
-    #[test]
     fn prop_trigger_trap_reveals_hidden(mut trap in arb_trap_record(), roll in 0u32..100) {
-        trap.state = nethacked_types::TrapState::Hidden;
+        trap.tseen = false;
         let triggered = nethacked_core::traps::trigger_trap(&mut trap, false, roll);
         prop_assert!(triggered.is_some());
-        prop_assert_eq!(trap.state, nethacked_types::TrapState::Revealed);
-    }
-
-    #[test]
-    fn prop_disarm_trap_transitions_to_disarmed(mut trap in arb_trap_record()) {
-        let is_already_disarmed = trap.state == nethacked_types::TrapState::Disarmed;
-        let res = nethacked_core::traps::disarm_trap(&mut trap);
-        if is_already_disarmed {
-            prop_assert!(!res);
-        } else {
-            prop_assert!(res);
-        }
-        prop_assert_eq!(trap.state, nethacked_types::TrapState::Disarmed);
+        prop_assert!(trap.tseen);
     }
 }
 

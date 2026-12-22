@@ -253,7 +253,9 @@ impl SimulationWorld {
             return true;
         }
         // C: the glyph of unexplored stone (`S_stone` and no `seenv`)
-        if !self.level.memory.contains_key(&at) && matches!(self.level.get_tile(at), Tile::Stone) {
+        if !self.level.memory.contains_key(&at)
+            && matches!(self.level.get_tile(at), Tile::Stone | Tile::SecretCorr)
+        {
             return false;
         }
         (self.hero_rooms.tx, self.hero_rooms.ty) = (at.x as i16, at.y as i16);

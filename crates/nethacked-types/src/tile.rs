@@ -40,9 +40,6 @@ pub enum Tile {
         level: usize,
         up: bool,
     },
-    Pit {
-        filled: bool,
-    },
     Altar {
         align: Alignment,
     },
@@ -53,51 +50,149 @@ pub enum Tile {
         open: bool,
     },
     Moat,
-    Pool {
-        frozen: bool,
-    },
+    Pool,
     Lava,
+    /// C `SCORR`: a corridor not yet found.
+    SecretCorr,
+    /// C `WATER`: a wall of water.
+    Water,
+    LavaWall,
+    IronBars,
+    Ladder {
+        up: bool,
+    },
+    /// C `F_LOOTED`, `F_WARNED`, `blessedftn`.
+    Fountain {
+        looted: bool,
+        warned: bool,
+        blessed: bool,
+    },
+    /// C `T_LOOTED`.
+    Throne {
+        looted: bool,
+    },
+    /// C `S_LPUDDING`, `S_LDWASHER`, `S_LRING`.
+    Sink {
+        pudding: bool,
+        dishwasher: bool,
+        ring: bool,
+    },
+    /// C `TREE_LOOTED`, `TREE_SWARM`.
+    Tree {
+        looted: bool,
+        swarm: bool,
+    },
+    /// C `disturbed`, `emptygrave`.
+    Grave {
+        disturbed: bool,
+        empty: bool,
+    },
+    /// C `ICE`; `was_moat` is `ICED_MOAT`, else `ICED_POOL`.
+    Ice {
+        was_moat: bool,
+    },
+    Air,
+    Cloud,
 }
 
 impl Tile {
-    pub fn is_passable(&self) -> bool {
+    /// C `levl[x][y].typ` of this tile (rm.h `enum levl_typ_types`). The
+    /// engine's one wall is `VWALL` or `HWALL`, and its raised drawbridge is
+    /// `DRAWBRIDGE_UP`.
+    pub fn typ(&self) -> u8 {
         match self {
-            Tile::Corr
-            | Tile::Room
-            | Tile::Stairs { .. }
-            | Tile::BranchStairs { .. }
-            | Tile::Altar { .. }
-            | Tile::HighAltar { .. } => true,
-            Tile::Drawbridge { open } => *open,
-            Tile::Pit { filled } => *filled,
-            Tile::Door { state, .. } => matches!(
-                state,
-                DoorState::Open | DoorState::Broken | DoorState::NoDoor
-            ),
-            Tile::Pool { frozen } => *frozen,
-            _ => false,
+            Tile::Stone => 0,
+            Tile::Wall { horizontal } => 1 + u8::from(*horizontal),
+            Tile::Tree { .. } => 13,
+            Tile::SecretDoor { .. } => 14,
+            Tile::SecretCorr => 15,
+            Tile::Pool => 16,
+            Tile::Moat => 17,
+            Tile::Water => 18,
+            Tile::Drawbridge { open: false } => 19,
+            Tile::Lava => 20,
+            Tile::LavaWall => 21,
+            Tile::IronBars => 22,
+            Tile::Door { .. } => 23,
+            Tile::Corr => 24,
+            Tile::Room => 25,
+            Tile::Stairs { .. } | Tile::BranchStairs { .. } => 26,
+            Tile::Ladder { .. } => 27,
+            Tile::Fountain { .. } => 28,
+            Tile::Throne { .. } => 29,
+            Tile::Sink { .. } => 30,
+            Tile::Grave { .. } => 31,
+            Tile::Altar { .. } | Tile::HighAltar { .. } => 32,
+            Tile::Ice { .. } => 33,
+            Tile::Drawbridge { open: true } => 34,
+            Tile::Air => 35,
+            Tile::Cloud => 36,
         }
     }
 
+    /// C `IS_WALL(typ)`.
+    pub fn is_wall(&self) -> bool {
+        (1..=12).contains(&self.typ())
+    }
+
+    /// C `IS_OBSTRUCTED(typ)`: absolutely nonaccessible.
+    pub fn is_obstructed(&self) -> bool {
+        self.typ() < 16
+    }
+
+    /// C `ZAP_POS(typ)`.
+    pub fn zap_pos(&self) -> bool {
+        self.typ() >= 16
+    }
+
+    /// C `ACCESSIBLE(typ)`: a good position, closed doors among them.
+    pub fn accessible(&self) -> bool {
+        self.typ() >= 23
+    }
+
+    /// C `IS_ROOM(typ)`: rooms, stairs, furniture and what follows them.
+    pub fn is_room(&self) -> bool {
+        self.typ() >= 25
+    }
+
+    /// C `IS_FURNITURE(typ)`.
+    pub fn is_furniture(&self) -> bool {
+        (26..=32).contains(&self.typ())
+    }
+
+    /// C `IS_AIR(typ)`.
+    pub fn is_air(&self) -> bool {
+        matches!(self, Tile::Air | Tile::Cloud)
+    }
+
+    /// C `closed_door(x, y)`: a closed or locked door.
+    pub fn is_closed_door(&self) -> bool {
+        matches!(
+            self,
+            Tile::Door {
+                state: DoorState::Closed | DoorState::Locked,
+                ..
+            }
+        )
+    }
+
+    /// Where the hero or a walking monster may stand: C `ACCESSIBLE` and not
+    /// a closed door.
+    pub fn is_passable(&self) -> bool {
+        self.accessible() && !self.is_closed_door()
+    }
+
+    /// C `does_block` of the terrain alone (vision.c): rock, walls, trees,
+    /// closed doors, clouds and the walls of water and lava block sight. The
+    /// engine's one raised drawbridge stands for its gate wall (`DBWALL`)
+    /// too, and blocks.
     pub fn is_transparent(&self) -> bool {
-        match self {
-            Tile::Room
-            | Tile::Corr
-            | Tile::Stairs { .. }
-            | Tile::BranchStairs { .. }
-            | Tile::Pit { .. }
-            | Tile::Altar { .. }
-            | Tile::HighAltar { .. }
-            | Tile::Pool { .. }
-            | Tile::Lava
-            | Tile::Moat => true,
-            Tile::Drawbridge { open } => *open,
-            Tile::Door { state, .. } => matches!(
-                state,
-                DoorState::Open | DoorState::Broken | DoorState::NoDoor
-            ),
-            _ => false,
-        }
+        !(self.is_obstructed()
+            || self.is_closed_door()
+            || matches!(
+                self,
+                Tile::Cloud | Tile::Water | Tile::LavaWall | Tile::Drawbridge { open: false }
+            ))
     }
 
     /// True for a door that still has its door: open, closed or locked.

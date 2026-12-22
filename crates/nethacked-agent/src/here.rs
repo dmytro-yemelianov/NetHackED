@@ -124,7 +124,7 @@ fn look_here(
     // C lists nothing in lava or in water the hero is not under.
     let sunk = matches!(
         w.level.get_tile(here),
-        Tile::Lava | Tile::Moat | Tile::Pool { frozen: false }
+        Tile::Lava | Tile::LavaWall | Tile::Moat | Tile::Pool | Tile::Water
     );
     let count = w.arena.items_at_floor(here).len();
     if count == 0 || sunk {
@@ -234,7 +234,7 @@ fn feel_floor(
         // C: dfeature starts "altar "; a high altar's does not.
         Tile::Altar { .. } => lines.push(Messages::try_to_feel_here(loc).into()),
         // C `force_decor` names the ice first.
-        Tile::Pool { frozen: true } => {
+        Tile::Ice { .. } => {
             lines.extend(feature.take().map(|f| Messages::there_is_here(&f, loc)));
             lines.push(Messages::try_to_feel_on_it(loc).into());
         }
@@ -281,12 +281,7 @@ fn dfeature_at(w: &SimulationWorld, c: Coord) -> Option<String> {
         Tile::Altar { align } => Some(altar_to(w, c, *align, false)),
         Tile::HighAltar { align } => Some(altar_to(w, c, *align, true)),
         Tile::Stairs { up } | Tile::BranchStairs { up, .. } => Some(stairs_description(w, *up)),
-        // C `is_pool` names a moat "pool of water" too.
-        Tile::Moat => Some(t_explain("pool of water", w.locale)),
-        Tile::Door { .. } | Tile::Drawbridge { .. } | Tile::Pool { .. } | Tile::Lava => {
-            Some(w.terrain_lookat(c))
-        }
-        _ => None,
+        _ => w.dfeature_at(c),
     }
 }
 
@@ -328,7 +323,7 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
     if blind && !(felt && w.can_reach_floor()) {
         return Vec::new();
     }
-    let ice = matches!(w.level.get_tile(c), Tile::Pool { frozen: true });
+    let ice = matches!(w.level.get_tile(c), Tile::Ice { .. });
     let loc = w.locale;
     let words = match blind {
         true => Messages::you_feel_the_words(&e.text, loc),

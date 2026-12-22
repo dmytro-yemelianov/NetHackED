@@ -12,10 +12,13 @@ mod skill_tree;
 pub use skill_tree::SkillTree;
 mod coord_iter;
 mod tile;
+mod tile_flags;
 pub use tile::{DoorState, Tile};
 mod tile_water;
 mod trap;
-pub use trap::{TrapRecord, TrapState, TrapType};
+pub use trap::{TrapRecord, TrapType, TrapVl};
+mod traps_list;
+pub use traps_list::Traps;
 
 new_key_type! {
     /// Safe, generational handle for an Item.

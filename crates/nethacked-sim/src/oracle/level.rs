@@ -30,15 +30,6 @@ const SQ_KEYS: [&str; 10] = [
     "horizontal",
 ];
 
-fn align_mask(a: Alignment) -> i64 {
-    match a {
-        Alignment::Chaotic => 1,
-        Alignment::Neutral => 2,
-        Alignment::Lawful => 4,
-        Alignment::Unaligned => 0,
-    }
-}
-
 fn mask_align(m: i64) -> Alignment {
     match m & 7 {
         1 => Alignment::Chaotic,
@@ -52,15 +43,23 @@ fn mask_align(m: i64) -> Alignment {
 /// `up` says which way a staircase goes.
 pub(super) fn tile_of(typ: i64, flags: i64, up: bool) -> Tile {
     match typ {
-        1 | 3..=13 | 22 => Tile::Wall { horizontal: false },
+        1 | 3..=12 => Tile::Wall { horizontal: false },
         2 => Tile::Wall { horizontal: true },
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,
         },
-        16 => Tile::Pool { frozen: false },
-        17 | 18 => Tile::Moat,
+        13 => Tile::Tree {
+            looted: flags & 0x1 != 0,
+            swarm: flags & 0x2 != 0,
+        },
+        15 => Tile::SecretCorr,
+        16 => Tile::Pool,
+        17 => Tile::Moat,
+        18 => Tile::Water,
         19 => Tile::Drawbridge { open: false },
-        20 | 21 => Tile::Lava,
+        20 => Tile::Lava,
+        21 => Tile::LavaWall,
+        22 => Tile::IronBars,
         23 => Tile::Door {
             state: match flags & 0xf {
                 1 => DoorState::Broken,
@@ -72,43 +71,50 @@ pub(super) fn tile_of(typ: i64, flags: i64, up: bool) -> Tile {
             trapped: flags & 0x10 != 0,
         },
         24 => Tile::Corr,
-        26 | 27 => Tile::Stairs { up },
-        28..=31 | 25 | 35 | 36 => Tile::Room,
+        25 => Tile::Room,
+        26 => Tile::Stairs { up },
+        27 => Tile::Ladder { up },
+        28..=31 => furniture_of(typ, flags),
         32 => Tile::Altar {
             align: mask_align(flags),
         },
-        33 => Tile::Pool { frozen: true },
+        33 => Tile::Ice {
+            was_moat: flags & 0x10 != 0,
+        },
         34 => Tile::Drawbridge { open: true },
+        35 => Tile::Air,
+        36 => Tile::Cloud,
         _ => Tile::Stone,
+    }
+}
+
+/// A fountain, throne, sink or grave of C's `flags`; `blessedftn` and
+/// `disturbed` are C's `horizontal`, which the engine does not read back.
+fn furniture_of(typ: i64, flags: i64) -> Tile {
+    let on = |bit: i64| flags & bit != 0;
+    match typ {
+        28 => Tile::Fountain {
+            looted: on(1),
+            warned: on(2),
+            blessed: false,
+        },
+        29 => Tile::Throne { looted: on(1) },
+        30 => Tile::Sink {
+            pudding: on(1),
+            dishwasher: on(2),
+            ring: on(4),
+        },
+        _ => Tile::Grave {
+            disturbed: false,
+            empty: on(1),
+        },
     }
 }
 
 /// C's `typ` and `flags` of a `Tile` (the inverse of [`tile_of`], for the
 /// tiles that have one).
 pub(super) fn typ_of(t: &Tile) -> (i64, i64) {
-    match t {
-        Tile::Stone => (0, 0),
-        Tile::Wall { horizontal } => (if *horizontal { 2 } else { 1 }, 0),
-        Tile::Corr => (24, 0),
-        Tile::Door { state, trapped } => {
-            let m = match state {
-                DoorState::Broken => 1,
-                DoorState::Open => 2,
-                DoorState::Closed => 4,
-                DoorState::Locked => 8,
-                DoorState::NoDoor => 0,
-            };
-            (23, m | if *trapped { 0x10 } else { 0 })
-        }
-        Tile::SecretDoor { locked } => (14, if *locked { 8 } else { 0 }),
-        Tile::Stairs { .. } | Tile::BranchStairs { .. } => (26, 0),
-        Tile::Altar { align } | Tile::HighAltar { align } => (32, align_mask(*align)),
-        Tile::Drawbridge { open } => (if *open { 34 } else { 19 }, 0),
-        Tile::Moat => (17, 0),
-        Tile::Pool { frozen } => (if *frozen { 33 } else { 16 }, 0),
-        Tile::Lava => (20, 0),
-        Tile::Room | Tile::Pit { .. } => (25, 0),
-    }
+    (i64::from(t.typ()), i64::from(t.flags()))
 }
 
 /// The keys of a `sq` line that are in [`SqRoom`] (its `doormask` is `flags`, read as the `Tile`).

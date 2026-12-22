@@ -18,7 +18,7 @@ use nethacked_data::{
     map_glyph, monster_color, ItemKindId as K, MonsterSpeciesId, ObjIdx, NO_COLOR,
 };
 use nethacked_dungeon::Posed;
-use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapState, TrapType};
+use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
 use crate::SimulationWorld;
@@ -280,7 +280,7 @@ impl SimulationWorld {
     /// The C map symbol (`cmap::S_*`) of a seen trap at `c`.
     pub fn seen_trap_sym(&self, c: Coord) -> Option<usize> {
         let trap = self.level.traps.get(&c)?;
-        (trap.state == TrapState::Revealed).then(|| trap_sym(trap.trap_type))
+        (trap.tseen).then(|| trap_sym(trap.trap_type))
     }
 
     /// The symbol and colour of the terrain at `c`.
@@ -296,7 +296,7 @@ impl SimulationWorld {
             Tile::Stone => S_stone,
             Tile::Wall { horizontal: true } => S_hwall,
             Tile::Wall { horizontal: false } => S_vwall,
-            Tile::Room | Tile::Pit { filled: true } => S_room,
+            Tile::Room => S_room,
             Tile::Corr => S_corr,
             Tile::Door { state, .. } => door_sym(*state, horizontal),
             Tile::SecretDoor { .. } if horizontal => S_hwall,
@@ -305,13 +305,10 @@ impl SimulationWorld {
             Tile::Stairs { up: false } => S_dnstair,
             Tile::BranchStairs { up: true, .. } => S_brupstair,
             Tile::BranchStairs { up: false, .. } => S_brdnstair,
-            Tile::Pit { filled: false } => S_pit,
             Tile::Altar { .. } | Tile::HighAltar { .. } => S_altar,
             Tile::Drawbridge { open: true } => S_vodbridge,
             Tile::Drawbridge { open: false } => S_vcdbridge,
-            Tile::Moat | Tile::Pool { frozen: false } => S_pool,
-            Tile::Pool { frozen: true } => S_ice,
-            Tile::Lava => S_lava,
+            tile => water_or_furniture_sym(tile),
         }
     }
 
@@ -322,6 +319,30 @@ impl SimulationWorld {
                 .is_some_and(|n| matches!(self.level.get_tile(n), Tile::Wall { horizontal: true }))
         };
         wall(c.x.checked_sub(1)) || wall(c.x.checked_add(1))
+    }
+}
+
+/// The rest of C `back_to_glyph`: liquids, furniture and the open sky.
+// C: display.c back_to_glyph
+fn water_or_furniture_sym(tile: &Tile) -> usize {
+    match tile {
+        Tile::Moat | Tile::Pool => S_pool,
+        Tile::Water => S_water,
+        Tile::Ice { .. } => S_ice,
+        Tile::Lava => S_lava,
+        Tile::LavaWall => S_lavawall,
+        Tile::IronBars => S_bars,
+        Tile::Tree { .. } => S_tree,
+        Tile::Ladder { up: true } => S_upladder,
+        Tile::Ladder { up: false } => S_dnladder,
+        Tile::Fountain { .. } => S_fountain,
+        Tile::Throne { .. } => S_throne,
+        Tile::Sink { .. } => S_sink,
+        Tile::Grave { .. } => S_grave,
+        Tile::Air => S_air,
+        Tile::Cloud => S_cloud,
+        // SCORR looks like the rock
+        _ => S_stone,
     }
 }
 
@@ -341,21 +362,7 @@ pub(crate) fn trapname(kind: TrapType) -> &'static str {
     nethacked_data::symbols::MAP_SYMS[trap_sym(kind)].explain
 }
 
-/// C `trap_to_defsym`.
+/// C `trap_to_defsym` (rm.h).
 fn trap_sym(kind: TrapType) -> usize {
-    match kind {
-        TrapType::Arrow => S_arrow_trap,
-        TrapType::Dart => S_dart_trap,
-        TrapType::RockFall => S_falling_rock_trap,
-        TrapType::Pit => S_pit,
-        TrapType::SpikedPit => S_spiked_pit,
-        TrapType::Teleport => S_teleportation_trap,
-        TrapType::Fire => S_fire_trap,
-        TrapType::LevelTeleport => S_level_teleporter,
-        TrapType::Polymorph => S_polymorph_trap,
-        TrapType::AntiMagic => S_anti_magic_trap,
-        TrapType::SleepingGas => S_sleeping_gas_trap,
-        TrapType::Rust => S_rust_trap,
-        TrapType::Web => S_web,
-    }
+    S_arrow_trap + kind.ttyp() as usize - 1
 }

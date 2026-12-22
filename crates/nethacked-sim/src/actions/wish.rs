@@ -8,7 +8,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, Direction, ItemClass, Tile};
+use nethacked_types::{Buc, Direction, ItemClass};
 
 use super::{wand::Selection, wand_legacy};
 use crate::events::GameEvent;
@@ -93,16 +93,9 @@ impl SimulationWorld {
     /// ice or a drawbridge, where what falls does not stay with the hero.
     // C: zap.c makewish
     fn no_floor_here(&self) -> bool {
-        matches!(
-            self.level.get_tile(self.hero_coord()),
-            Tile::Stone
-                | Tile::Wall { .. }
-                | Tile::SecretDoor { .. }
-                | Tile::Drawbridge { .. }
-                | Tile::Moat
-                | Tile::Pool { .. }
-                | Tile::Lava
-        )
+        let tile = self.level.get_tile(self.hero_coord());
+        // IRONBARS is 22, ICE 33
+        tile.typ() < 22 || tile.typ() >= 33
     }
 
     /// What C does after `makewish` returns, and the time of the command.

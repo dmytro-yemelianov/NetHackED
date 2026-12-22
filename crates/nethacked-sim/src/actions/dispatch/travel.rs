@@ -20,7 +20,9 @@ impl SimulationWorld {
             ActionAst::Mount(actor_id) => events.extend(self.handle_mount(actor_id)),
             ActionAst::Dismount => events.extend(self.handle_dismount()),
             ActionAst::Search => events.extend(self.handle_search()),
-            ActionAst::Untrap(coord) => self.handle_untrap(coord, events),
+            ActionAst::Untrap(coord) => {
+                self.dountrap(coord, events);
+            }
             ActionAst::Wait => {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }

@@ -2,7 +2,7 @@
 
 use crate::level::DungeonLevel;
 use crate::room::{Rect, Room, RoomType};
-use nethacked_types::{BranchId, Coord, Tile};
+use nethacked_types::{BranchId, Coord, Tile, TrapRecord, TrapType};
 
 /// Generates a Sokoban puzzle level with stairs up, puzzle corridors, pits, and boulder positions.
 ///
@@ -43,7 +43,12 @@ pub fn generate_sokoban_level(_floor: usize) -> (DungeonLevel, Vec<Coord>) {
 
     // 4. Place Pit Chasm blocking the exit to the prize room (at x = 50, y = 9..12)
     for y in 9..=12 {
-        level.set_tile(Coord::new_unchecked(50, y), Tile::Pit { filled: false });
+        // a Sokoban pit is seen from the start (C sp_lev.c)
+        let at = Coord::new_unchecked(50, y);
+        level.set_tile(at, Tile::Room);
+        let mut pit = TrapRecord::new(TrapType::Pit, at);
+        pit.tseen = true;
+        level.traps.insert(at, pit);
     }
 
     // 5. Initial boulder positions in the puzzle hallway

@@ -128,7 +128,7 @@ fn a_grid_bug_has_four_squares() {
 #[test]
 fn a_jackal_does_not_enter_water() {
     let mut w = room();
-    w.level.set_tile(at(11, 10), Tile::Pool { frozen: false });
+    w.level.set_tile(at(11, 10), Tile::Pool);
     w.level.set_tile(at(9, 10), Tile::Lava);
     let jackal = spawn(&mut w, M::JACKAL, at(10, 10));
     let squares = reach(&mut w, jackal);

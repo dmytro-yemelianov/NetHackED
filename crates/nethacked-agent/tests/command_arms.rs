@@ -89,6 +89,8 @@ fn assert_done_like(w: SimulationWorld, cmd: Command, answers: &[Answer], action
     let mut twin = w.clone();
     let mut s = session(w);
     let expected = twin.step_player_action(action);
+    // the session draws the map after every command, one that took no time too
+    twin.update_memory();
     match s.command(cmd, answers) {
         Reply::Done { events, .. } => assert_eq!(events, expected),
         other => panic!("expected Done, got {other:?}"),
