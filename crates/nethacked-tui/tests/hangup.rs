@@ -329,7 +329,8 @@ fn in_the_wish_line(hup: Hup) {
     c.wait_for("Valkyrie");
     c.send("v");
     c.wait_for("--More--");
-    c.send(" ");
+    // the welcome's pages, then `--More--` before the question (C `hooked_tty_getlin`)
+    c.send("  ");
     c.wait_for("For what do you wish?");
     c.send("blessed +2 ax");
     let (code, err) = c.hang_up();
@@ -339,7 +340,7 @@ fn in_the_wish_line(hup: Hup) {
     // The question stays in the save: the next start asks it first.
     let mut again = Client::start(&dir, hup, &BASE).expect("pty");
     again.wait_for("Valkyrie");
-    again.send("v");
+    again.send("v ");
     again.wait_for("For what do you wish?");
     again.send("blessed +2 axe\r");
     again.wait_for("axe");

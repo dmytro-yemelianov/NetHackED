@@ -27,7 +27,7 @@ impl SimulationWorld {
     /// C `add_damage(x, y, cost)`: the square `at` waits for its shopkeeper's repair, and
     /// the hero may be asked for `cost`. A door counts only if it is a shop's entrance.
     // not modelled: levl[x][y].seenv = SVALL of a square the hero sees, the sides of a wall
-    // she has seen (N1)
+    // she has seen: the engine holds no `seenv` (M8)
     // C: shk.c add_damage
     pub fn add_damage(&mut self, at: Coord, cost: i64) {
         if matches!(self.level.get_tile(at), Tile::Door { .. }) {
