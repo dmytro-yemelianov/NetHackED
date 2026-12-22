@@ -17,7 +17,7 @@ use crate::world::{say, SimulationWorld};
 /// C `is_blade(obj)` (obj.h): the skills from `P_DAGGER` to `P_SABER`, those
 /// of the axe and the pick-axe between them; no polearms.
 // C: obj.h is_blade
-fn is_blade(obj: &WeaponObj) -> bool {
+pub(crate) fn is_blade(obj: &WeaponObj) -> bool {
     let blades = Skill::Dagger as u8..=Skill::Saber as u8;
     let of_blades = |s: Skill| blades.contains(&(s as u8));
     obj.class == ItemClass::Weapon && obj.skill.is_some_and(|(s, ammo)| !ammo && of_blades(s))

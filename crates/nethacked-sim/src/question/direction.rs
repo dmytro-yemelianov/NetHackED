@@ -1,8 +1,9 @@
-//! The question where to dig (cmd.c `getdir` for dig.c `use_pick_axe`): its
-//! state, its prompt and its answer, a movement key as text.
+//! The question where to dig or to pick a lock (cmd.c `getdir` for dig.c
+//! `use_pick_axe` and lock.c `pick_lock`): its state, its prompt and its answer, a movement key as text.
 
 use nethacked_arena::ItemId;
 use nethacked_core::{energy::NORMAL_SPEED, Reply};
+use nethacked_i18n::Messages;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
@@ -10,15 +11,27 @@ use crate::dig::DIR_KEYS;
 use crate::events::GameEvent;
 use crate::monmove::flags::nodiag;
 use crate::trap::pits::DIRS;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
-/// dig.c `use_pick_axe`: in what direction does the hero dig?
+/// What the hero wants a direction for.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Aim {
+    /// dig.c `use_pick_axe`.
+    #[default]
+    Dig,
+    /// lock.c `pick_lock`.
+    PickLock,
+}
+
+/// In what direction does the hero dig, or pick a lock?
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DirectionQuestion {
     /// C's `qbuf`, with the keys of the likely directions.
     pub prompt: String,
-    /// The pick or the axe.
+    /// The pick or the axe; the key, the lock pick or the card.
     pub obj: ItemId,
+    #[serde(default)]
+    pub aim: Aim,
 }
 
 impl DirectionQuestion {
@@ -47,31 +60,57 @@ fn direction_of(key: &str) -> Option<(i32, i32, i32)> {
 }
 
 impl SimulationWorld {
-    /// The answer to where she digs: a key that is no direction, or no
-    /// answer, ends the command and takes no time.
-    // not modelled: getdir's help window for a wrong key, and its mouse (M8)
-    // C: cmd.c getdir; dig.c use_pick_axe
+    /// Asks for a direction; [`Self::answer_direction`] goes on.
+    pub(crate) fn ask_direction(&mut self, prompt: String, obj: ItemId, aim: Aim) {
+        let q = DirectionQuestion { prompt, obj, aim };
+        self.pending = Some(PendingQuestion::Direction(q));
+    }
+
+    /// C `getdir(prompt)` once a key is read: `u.dx`, `u.dy` and `u.dz`.
+    // not modelled: its help window for a wrong key, and its mouse (M8)
+    // C: cmd.c getdir
+    fn getdir_reply(
+        &mut self,
+        reply: Reply,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<(i32, i32, i32)> {
+        let Reply::Text(key) = reply else {
+            return None;
+        };
+        let (dx, dy, dz) = direction_of(&key)?;
+        if dx != 0 && dy != 0 && self.youmonst_data().is_some_and(nodiag) {
+            say(events, Messages::cant_orient_yourself(self.locale));
+            return None;
+        }
+        if dz == 0 && self.hero_moves_at_random() {
+            let (x, y) = self.confdir().delta();
+            return Some((x as i32, y as i32, 0));
+        }
+        Some((dx, dy, dz))
+    }
+
+    /// The answer to where she digs or picks a lock: a key that is no
+    /// direction, or no answer, ends the command and takes no time.
+    // C: dig.c use_pick_axe; lock.c pick_lock
     pub(crate) fn answer_direction(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Direction(q)) = self.pending.take() else {
             return events;
         };
-        let Reply::Text(key) = reply else {
-            return events;
+        let dir = self.getdir_reply(reply, &mut events);
+        let took = match (q.aim, dir) {
+            (Aim::Dig, None) => false,
+            (Aim::Dig, Some(dir)) => {
+                self.uwep() == Some(q.obj) && self.use_pick_axe2(q.obj, dir, &mut events)
+            }
+            (Aim::PickLock, dir) => {
+                let (to, here) = (dir.map(|d| (d.0, d.1)), self.hero_coord());
+                let dz = dir.map_or(0, |d| d.2);
+                self.get_adjacent_loc(to, None, here, &mut events)
+                    .is_some_and(|at| self.pick_lock_at(q.obj, (at, dz), None, &mut events) != 0)
+            }
         };
-        let Some((mut dx, mut dy, dz)) = direction_of(&key) else {
-            return events;
-        };
-        if dx != 0 && dy != 0 && self.youmonst_data().is_some_and(nodiag) {
-            let line = nethacked_i18n::Messages::cant_orient_yourself(self.locale);
-            crate::world::say(&mut events, line);
-            return events;
-        }
-        if dz == 0 && self.hero_moves_at_random() {
-            let (x, y) = self.confdir().delta();
-            (dx, dy) = (x as i32, y as i32);
-        }
-        if self.uwep() == Some(q.obj) && self.use_pick_axe2(q.obj, (dx, dy, dz), &mut events) {
+        if took {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events

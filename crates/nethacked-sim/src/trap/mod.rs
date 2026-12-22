@@ -23,7 +23,7 @@ mod rust;
 mod shoot;
 mod statue;
 mod web;
-mod web_fight;
+pub(crate) mod web_fight;
 
 pub(crate) use make::undestroyable_trap;
 

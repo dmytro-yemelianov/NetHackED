@@ -36,7 +36,7 @@ impl SimulationWorld {
     /// C's result: -1 the thief died, 0 she stays (also while armor comes off
     /// over turns), 1 she flees.
     // not modelled: Punished, the ball and chain and a buried ball, whose
-    // chain openholdingtrap() lets go and whose draws need them (M6); uskin,
+    // chain openholdingtrap() lets go and whose draws need them (M7); uskin,
     // a polymorphed hero's scales (M7)
     // C: steal.c steal
     pub fn steal(

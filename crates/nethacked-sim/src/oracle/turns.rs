@@ -285,7 +285,7 @@ fn play(
 /// The world follows C's lines for the driver's own commands (`mkmon`,
 /// `monset`, `hungry`). The table of keys has the moves, `F`, `m`, `G` and `g` with a
 /// direction, the shifted directions, `_` with its cursor's keys, `s`, `.`, `<`, `>`, `,`,
-/// `:`, `i`, `#` with `chat`, `c`, `p`, `D` with the coins alone and the item commands of
+/// `:`, `i`, `#` with `chat`, `force` and `untrap`, `o`, `c`, `p`, `D` with the coins alone and the item commands of
 /// `item_action`; another key stops the replay (`stopped`).
 ///
 /// # Panics

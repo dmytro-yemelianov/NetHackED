@@ -169,8 +169,10 @@ const DIRS: [Direction; 8] = [
 // M5c C1: all four move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. M5c R1: seeds 1 and 3 move with the `rnd(5)` of
 // maybe_smudge_engr (hack.c) too. Without the two, the old values pass.
+// M6a L1: seed 1 moves with the pit of doopen_indir (lock.c:816): from a pit she reaches no door.
+// Taking that test out restores the old value.
 const EXPECTED_RUNS: [u64; 4] = [
-    16_072_947_202_556_136_005,
+    7_966_490_151_694_630_284,
     13_890_911_648_137_334_091,
     62_103_091_563_387_006,
     6_061_569_011_460_165_376,

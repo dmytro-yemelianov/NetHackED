@@ -11,6 +11,7 @@ use nethacked_types::{Coord, DoorState, Tile, TrapType};
 use crate::events::GameEvent;
 use crate::memory::trapname;
 use crate::monmove::isok;
+use crate::throw::flight::closed_door;
 use crate::throw::zap_pos;
 use crate::vault::typ::{is_room, is_wall, tile_of, typ_of, DOOR};
 use crate::world::{say, SimulationWorld};
@@ -134,8 +135,6 @@ impl SimulationWorld {
 
     /// C `repair_damage(shkp, tmp_dam, catchup)`: 0 the repair is postponed, 1 a silent
     /// repair, 2 a normal one, 3 a trap is gone.
-    // not modelled: picking_at, which stops (`stop_occupation`) the hero who picks the lock of
-    // the door that is repaired (M6)
     // C: shk.c repair_damage
     pub(super) fn repair_damage(
         &mut self,
@@ -163,6 +162,7 @@ impl SimulationWorld {
             // no terrain fix necessary (trap removal or manually repaired)
             return disposition;
         }
+        let stop_picking = closed_door(tile) && self.picking_at(at);
         // door or wall repair; restore original terrain type and move any items away
         let mended = if dam.typ == DOOR {
             Tile::Door {
@@ -182,6 +182,9 @@ impl SimulationWorld {
             return 1; // repair occurred while off level so no messages
         }
         self.repair_lines(shkp, dam.typ, seeit, events);
+        if stop_picking {
+            self.stop_occupation(events);
+        }
         disposition.max(2)
     }
 

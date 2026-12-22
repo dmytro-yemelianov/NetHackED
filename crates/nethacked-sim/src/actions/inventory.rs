@@ -207,6 +207,12 @@ impl SimulationWorld {
                 if !self.use_pick_axe(item_id, &mut events) {
                     return events;
                 }
+            } else if let Some(K::SKELETON_KEY | K::LOCK_PICK | K::CREDIT_CARD) = kind {
+                // she is asked for a direction
+                let at = nethacked_types::Coord::new_unchecked(0, 0);
+                if self.pick_lock(item_id, at, None, &mut events) == 0 {
+                    return events;
+                }
             } else {
                 // C: the last line of `doapply` (apply.c); not modelled:
                 // the other tools (M7)

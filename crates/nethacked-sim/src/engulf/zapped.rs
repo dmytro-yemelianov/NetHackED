@@ -108,6 +108,8 @@ impl SimulationWorld {
             wake = false; // don't want immediate counterattack
             self.release_hold(events);
             learn_it = true;
+        } else if otyp == K::WAN_LOCKING {
+            wake = self.closeholdingtrap(mon, &mut learn_it, events);
         } else if otyp == K::WAN_NOTHING {
             wake = false;
         }

@@ -33,6 +33,7 @@ mod direction;
 mod feature;
 mod identify;
 mod lift;
+mod lock;
 mod monster;
 mod pay;
 mod pay_damage;
@@ -41,16 +42,18 @@ mod priest;
 mod sell;
 mod teleport;
 mod trap;
+pub(crate) mod untrap;
 mod wish;
 
 pub use attack::AttackQuestion;
 pub use call::CallQuestion;
 pub use climb::ClimbQuestion;
-pub use direction::DirectionQuestion;
+pub use direction::{Aim, DirectionQuestion};
 pub use feature::{FeatureAsked, FeatureQuestion};
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
+pub use lock::{LockQuestion, LockStage};
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use pay::PayQuestion;
 pub(crate) use pay::{BillStatus, SortBillItem};
@@ -61,6 +64,7 @@ pub(crate) use sell::Sale;
 pub use sell::SellQuestion;
 pub use teleport::{TeleportAfter, TeleportQuestion, TeleportStage};
 pub use trap::{TrapQuestion, TrapStage};
+pub use untrap::{UntrapQuestion, UntrapStage};
 pub use wish::{WishGiver, WishQuestion};
 
 /// One offered object of a menu question.
@@ -103,7 +107,7 @@ pub enum PendingQuestion {
     Priest(PriestQuestion),
     /// getpos.c `getpos`: a square.
     Position(PositionQuestion),
-    /// cmd.c `getdir` for dig.c `use_pick_axe`: a movement key.
+    /// cmd.c `getdir` for dig.c `use_pick_axe` and lock.c `pick_lock`: a movement key.
     Direction(DirectionQuestion),
     /// hack.c `avoid_trap_andor_region` before a known trap or a cloud.
     Trap(TrapQuestion),
@@ -111,6 +115,10 @@ pub enum PendingQuestion {
     Teleport(TeleportQuestion),
     /// potion.c `dodrink`, `dodip` at a fountain, a sink or water (F1).
     Feature(FeatureQuestion),
+    /// lock.c `pick_lock`, `picklock`, `doforce` (L1).
+    Lock(LockQuestion),
+    /// trap.c `untrap`, `untrap_box`, `disarm_squeaky_board`.
+    Untrap(UntrapQuestion),
 }
 
 /// How a question is answered.
@@ -161,6 +169,8 @@ impl SimulationWorld {
             PendingQuestion::Trap(q) => q.view(),
             PendingQuestion::Teleport(q) => q.view(),
             PendingQuestion::Feature(q) => q.view(),
+            PendingQuestion::Lock(q) => q.view(),
+            PendingQuestion::Untrap(q) => q.view(),
         })
     }
 
@@ -199,6 +209,8 @@ impl SimulationWorld {
         | Some(PendingQuestion::Priest(PriestQuestion { spent, .. }))
         | Some(PendingQuestion::Position(PositionQuestion { spent, .. }))
         | Some(PendingQuestion::Teleport(TeleportQuestion { spent, .. }))
+        | Some(PendingQuestion::Lock(LockQuestion { spent, .. }))
+        | Some(PendingQuestion::Untrap(UntrapQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -231,6 +243,8 @@ impl SimulationWorld {
             Some(PendingQuestion::Trap(_)) => self.answer_trap(reply),
             Some(PendingQuestion::Teleport(_)) => self.answer_teleport(reply),
             Some(PendingQuestion::Feature(_)) => self.answer_feature(reply),
+            Some(PendingQuestion::Lock(_)) => self.answer_lock(reply),
+            Some(PendingQuestion::Untrap(_)) => self.answer_untrap(reply),
         }
     }
 }

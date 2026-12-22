@@ -224,7 +224,7 @@ impl SimulationWorld {
 
     /// C `is_door_mappear(mon)`: a mimic that looks like a closed door.
     // C: monst.h is_door_mappear
-    fn is_door_mappear(&self, mon: nethacked_arena::ActorId) -> bool {
+    pub(crate) fn is_door_mappear(&self, mon: nethacked_arena::ActorId) -> bool {
         let m = &self.arena.actors[mon].mon;
         m.m_ap_type == MApType::Furniture && [S_vcdoor, S_hcdoor].contains(&(m.mappearance as _))
     }

@@ -108,7 +108,20 @@ impl SimulationWorld {
     pub(crate) fn spoteffects_from(
         &mut self,
         from: Coord,
+        pick: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.spoteffects_flagged(from, pick, NO_TRAP_FLAGS, events);
+    }
+
+    /// `spoteffects`, whose trap springs with `trapflag`: `FAILEDUNTRAP` for
+    /// C's `iflags.failing_untrap`.
+    // C: hack.c spoteffects
+    pub(crate) fn spoteffects_flagged(
+        &mut self,
+        from: Coord,
         mut pick: bool,
+        trapflag: u32,
         events: &mut Vec<GameEvent>,
     ) {
         if self.move_ctx.in_lava_effects {
@@ -142,7 +155,7 @@ impl SimulationWorld {
             let _ = self.autopickup(events);
         }
         if trap.is_some() {
-            self.dotrap(to, NO_TRAP_FLAGS, events);
+            self.dotrap(to, trapflag, events);
         }
         if pick && pit {
             let _ = self.autopickup(events);

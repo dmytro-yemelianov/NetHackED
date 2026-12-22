@@ -2,7 +2,7 @@
 //! Authorities expose bounded domain facts and legal wand operations separately.
 //! Not modelled (M7): `learnwand` for the effects the engine lacks: `zap_dig`,
 //! `zapyourself`, `zap_updown`, `zap_steed`, `bhito`, `bhitpile`, and the other
-//! wands of `zapnodir`, `bhitm` and `zap_map`.
+//! wands of `zapnodir`, `bhitm` and `zap_map`; the range rn1(8, 6) of `bhit`.
 pub(super) mod creation;
 mod effects;
 mod engulfed;
@@ -13,7 +13,7 @@ pub mod ports;
 mod usage_fee;
 use crate::GameEvent;
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::{ItemKindId, WandDir};
+use nethacked_data::{ItemKindId, ItemKindId as K, WandDir};
 use nethacked_types::{Buc, Coord, Direction, DoorState, ItemClass, Tile, COLNO, ROWNO};
 use ports::*;
 use rand::Rng;
@@ -334,6 +334,10 @@ pub fn try_zap_with_survivor<E>(
             }
             if let Some(target_id) = actors.at(coord)? {
                 if target_id != player_id {
+                    if matches!(resolved_id, Some(K::WAN_OPENING | K::WAN_LOCKING)) {
+                        geography.disclose(Disclosure::OpensOrLocks(coord))?;
+                        break;
+                    }
                     let damage = if resolved_id == Some(ItemKindId::WAN_DEATH) {
                         100
                     } else if resolved_id == Some(ItemKindId::WAN_COLD) {

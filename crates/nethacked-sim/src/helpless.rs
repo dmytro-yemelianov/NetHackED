@@ -95,7 +95,7 @@ pub enum MultiReason {
     ParalyzedByAMonster,
     /// potion.c peffect_paralysis and potionbreathe, a potion of paralysis.
     FrozenByAPotion,
-    /// trap.c chest_trap, a trapped box's paralysis (M6).
+    /// trap.c chest_trap, a trapped box's paralysis.
     FrozenByATrap,
     /// dothrow.c hurtle.
     MovingThroughTheAir,

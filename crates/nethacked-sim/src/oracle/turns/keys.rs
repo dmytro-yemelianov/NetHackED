@@ -6,6 +6,7 @@ use nethacked_types::{Coord, Direction, RingHand, Tile};
 
 use crate::question::{
     MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage,
+    UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -52,17 +53,18 @@ pub(super) enum Command {
     Inventory,
 }
 
-/// The answers C was given in the group beside the first `yn`, which picks a command's object.
+/// The answers C was given in the group beside the first `yn`, which picks a command's object
+/// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    let picks = |g: &String| ["key d", "key a", "ext dip"].contains(&g.as_str());
-    let object = usize::from(group.iter().any(picks));
+    const TAKES_ONE: [&str; 6] = ["key d", "key a", "key o", "key c", "ext dip", "ext untrap"];
+    let object = usize::from(group.iter().any(|g| TAKES_ONE.contains(&g.as_str())));
     let answers = group
         .iter()
         .filter(|g| ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p)));
     answers.skip(object).cloned().collect()
 }
 
-/// The next of C's `answers` as the reply to a pending question of a shop or of a dig; `None` when none is
+/// The next of C's `answers` as the reply to a pending question of a shop, a dig or a lock; `None` when none is
 /// pending. C read Escape where it was given no more.
 pub(super) fn shop_reply<'a>(
     world: &SimulationWorld,
@@ -76,12 +78,10 @@ pub(super) fn shop_reply<'a>(
                 _ => Reply::No,
             });
         }
-        Some(PendingQuestion::Sell(_)) => {
-            return Some(match answers.next().map(String::as_str) {
-                Some("yn y" | "yn a") => Reply::Yes,
-                Some("yn n") => Reply::No,
-                _ => Reply::Quit,
-            });
+        // C takes `a` only where it offers "all"
+        Some(PendingQuestion::Lock(_) | PendingQuestion::Sell(_)) => return yes_no_quit(answers),
+        Some(PendingQuestion::Untrap(q)) if !matches!(q.stage, UntrapStage::Tool { .. }) => {
+            return yes_no_quit(answers)
         }
         Some(PendingQuestion::Monster(MonsterQuestion {
             kind: QuestionKind::Text,
@@ -96,7 +96,7 @@ pub(super) fn shop_reply<'a>(
             let typed = answers.find_map(|a| a.strip_prefix("line "));
             return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
         }
-        Some(PendingQuestion::Direction(_)) => {
+        Some(PendingQuestion::Direction(_) | PendingQuestion::Untrap(_)) => {
             let key = answers.next().and_then(|a| a.strip_prefix("yn "));
             return Some(key.map_or(Reply::Quit, |k| Reply::Text(k.into())));
         }
@@ -117,6 +117,15 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// C `ynq`'s answer, where `a` is "all".
+fn yes_no_quit<'a>(answers: &mut impl Iterator<Item = &'a String>) -> Option<Reply> {
+    Some(match answers.next().map(String::as_str) {
+        Some("yn y" | "yn a") => Reply::Yes,
+        Some("yn n") => Reply::No,
+        _ => Reply::Quit,
+    })
 }
 
 /// The recorded keys of one command as the engine's action; the count (digits) is returned too.
@@ -170,8 +179,8 @@ fn action_of(
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
         "^T" => ActionAst::Teleport,
-        "#" if answers.first() != Some(&"ext chat") => extended(answers, world)?,
-        "c" | "#" | "^D" => at_direction(key, answers, hero)?,
+        "#" if !aimed(answers) => extended(answers, world)?,
+        "o" | "c" | "#" | "^D" => at_direction(key, answers, hero)?,
         "q" if drinks_here(answers, world) => ActionAst::Quaff(None),
         "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" => {
             item_action(key, answers, world)?
@@ -189,11 +198,17 @@ fn drinks_here(answers: &[&str], world: &SimulationWorld) -> bool {
     answers.is_empty() || (feature && answers[0] == "yn y")
 }
 
+/// The commands of `#` that ask for a direction.
+fn aimed(answers: &[&str]) -> bool {
+    matches!(answers.first(), Some(&"ext chat" | &"ext untrap"))
+}
+
 /// The commands of `#` that ask for no direction.
-// C: sit.c dosit; potion.c dodip
+// C: sit.c dosit; potion.c dodip; lock.c doforce
 fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
     match answers {
         ["ext sit", ..] => Ok(ActionAst::Sit),
+        ["ext force", ..] => Ok(ActionAst::Force),
         // her hands, `-`, have no index
         ["ext dip", object, ..] if *object != "yn -" => {
             let of =
@@ -208,17 +223,27 @@ fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, Stri
     }
 }
 
-/// The commands that ask for a direction: `c`, `^D`, and `#` with `ext chat`.
-// C: lock.c doclose; dokick.c dokick; sounds.c dochat
+/// The commands that ask for a direction: `o`, `c`, `^D`, and `#` with `ext chat` or
+/// `ext untrap`.
+// C: lock.c doopen, doclose; dokick.c dokick; sounds.c dochat; trap.c dountrap
 fn at_direction(key: &str, answers: &[&str], hero: Coord) -> Result<ActionAst, String> {
     let asked = answers.iter().find_map(|a| a.strip_prefix("yn "));
-    let (dir, (dx, dy)) = asked.and_then(direction).ok_or("no direction")?;
+    let toward = asked.and_then(direction);
+    if let (Some(&"ext chat"), "#", Some((dir, _))) = (answers.first(), key, toward) {
+        return Ok(ActionAst::Chat(dir));
+    }
+    let (dx, dy) = match toward {
+        Some((_, step)) => step,
+        None if asked == Some(".") => (0, 0),
+        None => return Err("no direction".into()),
+    };
     let at = Coord::new_unchecked((hero.x as i64 + dx) as usize, (hero.y as i64 + dy) as usize);
-    match answers.first() {
-        Some(&"ext chat") if key == "#" => Ok(ActionAst::Chat(dir)),
-        _ if key == "c" => Ok(ActionAst::CloseDoor(at)),
-        _ if key == "^D" => Ok(ActionAst::Kick(at)),
-        other => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
+    match (key, answers.first()) {
+        ("o", _) => Ok(ActionAst::OpenDoor(at)),
+        ("^D", _) => Ok(ActionAst::Kick(at)),
+        ("c", _) => Ok(ActionAst::CloseDoor(at)),
+        (_, Some(&"ext untrap")) => Ok(ActionAst::Untrap(at)),
+        (_, other) => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
     }
 }
 
@@ -326,9 +351,11 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
             item_index: item(letter(answers.first()))? as u32,
             expected_item: None,
             dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
-                .and_then(direction)
-                .ok_or("key \"z\" up or down has no action in replay_turns")?
-                .0,
+                .and_then(|key| match key {
+                    "." => Some(Direction::None), // at herself
+                    key => direction(key).map(|(dir, _)| dir),
+                })
+                .ok_or("key \"z\" up or down has no action in replay_turns")?,
             energy: nethacked_core::energy::NORMAL_SPEED,
         },
         "t" => ActionAst::Throw {

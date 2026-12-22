@@ -631,7 +631,7 @@ responsive_mon_at = { rust = "self.responsive_mon_at({0}, {1})", seen = "crates/
 u_have_novel = { rust = "self.u_have_novel()", seen = "crates/nethacked-sim/src/sounds/chat.rs u_have_novel" }
 mon_in_room = { rust = "self.mon_in_room({0}, {1})", seen = "crates/nethacked-sim/src/sounds/rooms.rs mon_in_room" }
 # From the `map:` lines of report Y3
-doclose = { rust = "self.handle_close_door({0})", seen = "crates/nethacked-sim/src/actions/doors.rs handle_close_door" }
+doclose = { rust = "self.handle_close_door({0})", seen = "crates/nethacked-sim/src/lock/door.rs handle_close_door" }
 xy_set_wall_state = { rust = "self.xy_set_wall_state({0}, {1})", seen = "crates/nethacked-sim/src/vault/wall.rs xy_set_wall_state" }
 pick_obj = { rust = "self.pick_obj({0}, events)", seen = "crates/nethacked-sim/src/pickup.rs pick_obj" }
 # From the `map:` lines of report L3
