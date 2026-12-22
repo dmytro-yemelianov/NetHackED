@@ -12,6 +12,7 @@ import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
 import { forgetSeed, makeSession, packBytes } from './start.js';
 import { fpHallKey, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
+import { splashKey, splashStart } from './splash.js';
 import { mapFrame } from './minimap.js';
 import { helpKey, helpOpen, helpStart, helpToggle } from './help.js';
 
@@ -158,6 +159,7 @@ function endGame() {
 function onKey(e) {
   // the touch bar's line types for itself
   if (e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
+  if (splashKey(e, draw)) return;
   if (e.key === 'F1') {
     e.preventDefault();
     if (!e.repeat) helpToggle(draw);
@@ -225,6 +227,7 @@ if (pixel) {
 try { state.showTime = localStorage.getItem('nethacked.time') !== '0'; state.showExp = localStorage.getItem('nethacked.exp') === '1'; } catch { /* storage unavailable */ }
 const packParam = params.get('pack');
 if (packParam) state.packLabel = packParam;
+splashStart(draw);
 draw();
 fpStart(draw, newGame);
 helpStart(draw);

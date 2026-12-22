@@ -153,6 +153,7 @@ function tapSheet(e, redraw) {
 
 // The start: as the player left it, or as `?view=fp` asks.
 export function fpStart(redraw, begin) {
+  button.textContent = STR.fp; // the title shows before the first fpSync
   button.addEventListener('click', () => { button.blur(); fpToggle(redraw); });
   // A click on a small window makes it the large one, on the map near or whole.
   stage.addEventListener('click', (e) => {
