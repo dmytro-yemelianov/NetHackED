@@ -63,6 +63,8 @@ The game itself is the Rust engine compiled to WebAssembly, so nothing runs on a
 | `M-c` | Chat: to a shopkeeper, a priest or anyone else. You are prompted for a direction |
 | `x` | Swap the wielded and the second weapon |
 | `E` | Engrave. Type the text and press Enter |
+| `o` `c` | Open or close a door |
+| `M-d` `M-f` `M-u` `M-s` `Ctrl+T` | Dip, force a lock, untrap, sit, teleport |
 | `p` `M-p` | Pay, pray |
 | `S` | Save and quit |
 | `?` | Help |
