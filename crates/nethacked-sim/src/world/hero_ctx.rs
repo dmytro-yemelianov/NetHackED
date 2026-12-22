@@ -97,6 +97,10 @@ pub struct MoveContext {
     /// (hack.c:1629).
     #[serde(skip)]
     pub pulled_in_lava: bool,
+    /// C's `u.umoved` of a step whose energy waits in a question it came to
+    /// (a trap that asks where to go), until the answer pays that energy.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub umoved_held: bool,
 }
 
 impl MoveContext {

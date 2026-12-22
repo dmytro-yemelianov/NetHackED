@@ -213,7 +213,7 @@ impl SimulationWorld {
             (None, _) if self.plight.uinwater && !tile.is_pool() => {
                 match self.is_waterlevel() && tile == Tile::Air {
                     true => Futile::AirBubble,
-                    false => Futile::Nothing,
+                    false => Futile::Nothing { solid },
                 }
             }
             (None, true) if seen || tile.is_obstructed() => {
