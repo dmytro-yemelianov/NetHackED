@@ -6,7 +6,7 @@ use wasm_bindgen::prelude::*;
 use crate::WasmGameSession;
 
 /// C `COLNO`: the width the status lines are fitted to.
-const WIDTH: usize = 80;
+pub(crate) const WIDTH: usize = 80;
 
 impl WasmGameSession {
     /// `{"lines": [l1, l2], "status": <Status>, "name", "depth", "nutrition"}`.
