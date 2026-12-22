@@ -28,11 +28,11 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | D2 | dig | Opus | done | b243d098 | wave 2 |
 | Y4 | sim | Opus | done | | gate 2's review, the engine: GR20 |
 | I2 | fix | Sonnet | done | | gate 2's shared tests |
-| Q1 | fix | Opus | running | | wave 3: the markers left |
+| Q1 | fix | Opus | done | c6e88ce6 | wave 3: the markers left |
 | A1 | agent | Sonnet | done | | wave 3 |
 | N1 · B1 | terminal, browser | Sonnet | done | | wave 3, after A1 |
-| Z1 | sim | Sonnet | waits | | wave 3, after Q1 |
-| A0 | agent | Sonnet | running | | MCP over a port; the owner said to start, 2026-12-22 |
+| Z1 | sim | Sonnet | running | | wave 3, after Q1 |
+| A0 | agent | Sonnet | done | 4a7478e6 | MCP over a port; the owner said to start, 2026-12-22 |
 | LU1 | lua | Sonnet | running | | M6b ahead of its plan: the Lua interpreter, on `lane/lua`; merged after v0.11.0 |
 | A2 | agent | Sonnet | waits | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
 | S1 | sim | Sonnet | waits | | after A2: a faster turn (the view cache halves the CPU time in a trial); added by the owner 2026-12-22 |
