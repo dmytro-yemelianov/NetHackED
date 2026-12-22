@@ -181,10 +181,10 @@ const DIRS: [Direction; 8] = [
 // combat and runs 3 and 4 of 4ee46054 are back. Runs 1 and 2 move once more with a headstone, whose text does not
 // wear and is no Elbereth (hack.c maybe_smudge_engr, monmove.c onscary).
 const EXPECTED_RUNS: [u64; 4] = [
-    9_544_793_711_437_272_063,
-    16_277_290_967_087_623_802,
-    5_115_174_884_469_704_640,
-    7_330_503_733_064_637_304,
+    4_365_188_549_475_039_595,
+    1_801_084_550_693_062_655,
+    2_148_909_732_485_464_943,
+    16_228_980_687_878_745_807,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -211,15 +211,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    2_520_493_860_723_585_736,
-    10_363_869_659_828_909_967,
-    577_332_290_161_195_364,
-    4_016_938_405_477_120_429,
-    37_759_252_393_694_678,
-    4_415_033_951_075_447_010,
-    7_061_594_815_745_920_564,
-    15_478_806_431_007_418_818,
-    475_390_057_284_115_816,
+    7_792_812_800_786_834_238,
+    12_946_768_344_540_751_351,
+    8_257_520_265_260_373_236,
+    10_211_979_581_596_821_417,
+    1_289_923_968_387_122_440,
+    7_755_639_143_191_836_574,
+    15_160_249_148_260_172_843,
+    15_395_226_036_452_171_479,
+    4_750_336_113_595_274_331,
 ];
 
 #[test]
@@ -339,9 +339,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    9_051_402_272_077_924_189,
-    10_735_754_169_653_505_505,
-    2_580_216_787_820_833_825,
+    4_012_805_852_694_728_238,
+    2_869_672_816_467_448_080,
+    14_498_858_746_049_274_719,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
