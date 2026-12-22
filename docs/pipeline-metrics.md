@@ -514,3 +514,19 @@ From `scripts/plan/pipeline_metrics.py --since 2026-12-22T02:35:36Z` over this s
 - **The engine had no finding; the clients and the records had all 16.** Four of them were one gap: the first-person scene read the live level where C shows the hero's memory.
 - **An edit by the orchestrator passed its tests and failed clippy** (`dogmove.rs`), and a card's agent found it on its own base. A hand edit of the engine needs `cargo clippy` before its commit, as a card's does.
 - **A `check-all.sh` started before the last two merges was stopped after 2 failures.** Both were real and cheap to find early; its remaining steps would have had to run again on the final tree.
+
+## Gate 0 of M6a (2026-12-22)
+
+At list prices, by `pipeline_metrics.py`; the orchestrator is not measured here.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Review of the plan and spec (Opus) | 8 | 8.9 | 65 | 42 findings before any code |
+| K0, X1, O1, X2 (Sonnet) | 4 | 13.8 | 425 | tiles and stubs, 265 traces, their loader |
+| H0 (Opus) | 1 | 11.1 | 97 | 55 helpers and C's timer queue |
+| Review of the gate | 8 | 9.5 | 75 | 19 findings, 17 rows, none refuted |
+| Repairs: Y1 (Opus), O2 (Sonnet) | 2 | 3.4 | 63 | 17 rows, 20 active minutes at most |
+
+- **No row of the review was a stub called at the wrong place**, the main fault of M5c's waves 0 and 1: the port of the callee now makes the call.
+- **A branch that climbs was the one fault with several faces** (Sokoban, Vlad's Tower): the engine counts its levels from the entry, C from the top. A helper that compares level numbers needs a test there.
+- **Three script tests failed on the merged tree.** Two were old faults that no CI step ran until K0; the third was a table that a recording run overwrote. A tool that writes a shared table keeps the rows it does not own.
