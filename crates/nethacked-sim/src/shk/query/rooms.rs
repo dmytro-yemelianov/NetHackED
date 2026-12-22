@@ -239,7 +239,7 @@ impl SimulationWorld {
     }
 
     /// C `search_special(type)`: the first room, then subroom, of `type`
-    /// ([`ANY_TYPE`] a special one, [`ANY_SHOP`] a shop), as its index of
+    /// (`ANY_TYPE` a special one, `ANY_SHOP` a shop), as its index of
     /// C's `svr.rooms`.
     // C: mkroom.c search_special
     pub fn search_special(&self, typ: i8) -> Option<usize> {

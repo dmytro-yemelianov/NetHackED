@@ -195,7 +195,7 @@ impl Messages {
         }
     }
 
-    /// C `price_quote` (shk.c:5452): "%s!" of `upstart(buf)`, "<doname>, no charge".
+    /// C `price_quote` (shk.c:5452): "%s!" of `upstart(buf)`, `"<doname>, no charge"`.
     pub fn shk_quote_no_charge(name: &str, locale: Locale) -> String {
         let name = crate::capitalize_first(name);
         match locale {
