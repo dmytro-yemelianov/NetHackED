@@ -1,0 +1,22 @@
+; bars-chew: a hero in the form of a rock mole chews through iron bars
+@turns
+@timeout 6
+@retry 1
+@nowizard
+@want (?i)chew|bars
+yn-default y
+setup
+probe
+key #
+ext polyself
+line rock mole
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
