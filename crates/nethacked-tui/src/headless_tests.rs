@@ -157,7 +157,7 @@ const SHOP_WORDS: [ShopWords; 2] = [
         locale: Locale::En,
         ration: "food ration",
         unpaid: "unpaid, 6 zorkmids",
-        quote: "\"A food ration, price 68 zorkmids.",
+        quote: "\"A food ration, price 68 zorkmids",
         unpaid_row: "a +0 dagger",
         pay_menu: "Pay for which items?",
         bought: "You bought a +0 dagger for 6 gold pieces.",
@@ -168,7 +168,7 @@ const SHOP_WORDS: [ShopWords; 2] = [
         locale: Locale::Uk,
         ration: "пайок",
         unpaid: "не сплачено, 6 зоркмідів",
-        quote: "«Пайок, ціна 68 зоркмідів.",
+        quote: "«Пайок, ціна 68 зоркмідів",
         unpaid_row: "кинджал +0",
         pay_menu: "За що заплатити?",
         bought: "Ви купили кинджал +0 за 6 зоркмідів.",
@@ -271,7 +271,7 @@ fn next_to_the_priest(locale: Locale, stage: &str) -> (AgentSession, String) {
     (s, key)
 }
 
-// C: sounds.c dochat, priest.c priest_talk. The hero's offer is not asked (M8).
+// C: sounds.c dochat, priest.c priest_talk
 #[test]
 fn a_chat_with_the_priest_is_asked_and_answered() {
     let words = [
@@ -301,7 +301,33 @@ fn a_chat_with_the_priest_is_asked_and_answered() {
     }
 }
 
-// C: vault.c invault, gd_move. The guard's question is not asked (M8).
+// C: priest.c priest_talk, minion.c bribe: the offer is a line, Escape none
+#[test]
+fn the_priest_takes_the_offer_the_terminal_types() {
+    let rich = r#"{"room":{"temple":{}},"items":[{"name":"gold piece","qty":5000}]}"#;
+    for locale in [Locale::En, Locale::Uk] {
+        for give in [true, false] {
+            let (mut s, key) = next_to_the_priest(locale, rich);
+            play(&mut s, "\u{e3}", &[&key]).finished();
+            let asked = s.pending_question().expect("the offer").text;
+            let sums = asked.split(|c: char| !c.is_ascii_digit());
+            let high: u32 = sums.filter_map(|n| n.parse().ok()).max().unwrap();
+            let typed = if give {
+                high.to_string()
+            } else {
+                "\x1b".into()
+            };
+            let p = play_question(&mut s, &[&typed]);
+            p.finished();
+            assert!(p.screen("question:answer").contains(&asked));
+            assert!(!p.messages.is_empty() && s.pending_question().is_none());
+            let kept = if give { 5000 - high } else { 5000 };
+            assert_eq!(s.world().player_gold, kept);
+        }
+    }
+}
+
+// C: vault.c invault, gd_move: an empty name is asked again
 #[test]
 fn the_vault_guard_comes_and_leads_the_hero_out() {
     let words = [
@@ -312,14 +338,18 @@ fn the_vault_guard_comes_and_leads_the_hero_out() {
         ),
         (
             Locale::Uk,
-            ["сторожів Сховища", "«Я тебе не знаю.»", "йти за мною"],
+            ["сторожів Сховища!", "«Я тебе не знаю.»", "йти за мною"],
             "вартовий зникає",
         ),
     ];
     for (locale, comes, gone) in words {
         let mut s = session(locale, r#"{"room":{"vault":{}}}"#);
-        let p = play(&mut s, ".", &[]);
-        comes.iter().for_each(|line| said(&p, line));
+        let came = play(&mut s, ".", &[]);
+        said(&came, comes[0]);
+        let p = play_question(&mut s, &["", "Fred"]);
+        p.finished();
+        assert_eq!(p.screens.len(), 2, "asked again: {:?}", p.screens);
+        comes[1..].iter().for_each(|line| said(&p, line));
         let left = (0..12).any(|_| {
             let guard = s.world().arena.actors.values().find(|a| a.mon.isgd);
             let Some(to) = guard.map(|g| g.coord) else {
@@ -330,6 +360,19 @@ fn the_vault_guard_comes_and_leads_the_hero_out() {
             p.messages.iter().any(|m| m.contains(gone))
         });
         assert!(left, "the guard leads and goes: {:?}", s.messages());
+    }
+}
+
+// C: vault.c invault: the one name he knows
+#[test]
+fn the_vault_guard_lets_croesus_be() {
+    for locale in [Locale::En, Locale::Uk] {
+        let mut s = session(locale, r#"{"room":{"vault":{}}}"#);
+        play(&mut s, ".", &[]).finished();
+        let p = play_question(&mut s, &["Croesus"]);
+        p.finished();
+        assert!(!p.messages.is_empty() && s.pending_question().is_none());
+        assert!(!s.world().arena.actors.values().any(|a| a.mon.isgd));
     }
 }
 

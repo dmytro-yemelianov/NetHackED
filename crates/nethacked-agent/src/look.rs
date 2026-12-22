@@ -13,9 +13,10 @@
 use nethacked_arena::MApType;
 use nethacked_data::symbols::cmap::*;
 use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
+use nethacked_dungeon::Posed;
 use nethacked_i18n::{an, t_explain, Messages};
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{Alignment, Coord, DoorState, ItemClass, Locale, Tile};
+use nethacked_types::{Alignment, Coord, ItemClass, Locale};
 
 use crate::command::{refuse, Answer, MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::getobj::Answers;
@@ -137,7 +138,7 @@ fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> (String, String) {
         CellKind::Monster | CellKind::Warning | CellKind::Swallow | CellKind::Zap => String::new(),
         CellKind::Object => w.look_at_object(c).unwrap_or_default(),
         CellKind::Trap => trap_lookat(w, c),
-        CellKind::Terrain => mimic_terrain(w, c).unwrap_or_else(|| terrain_lookat(w, c)),
+        CellKind::Terrain => mimic_terrain(w, c).unwrap_or_else(|| w.terrain_lookat(c)),
         CellKind::Remembered => remembered_lookat(w, c, cell),
         CellKind::Blank => t_explain("unexplored area", loc),
     };
@@ -174,20 +175,6 @@ pub(crate) fn trap_lookat(w: &SimulationWorld, c: Coord) -> String {
         .map_or_else(String::new, |s| t_explain(MAP_SYMS[s].explain, w.locale))
 }
 
-/// C `pager.c lookat` for a map symbol.
-pub(crate) fn terrain_lookat(w: &SimulationWorld, c: Coord) -> String {
-    let sym = w.terrain_sym(c);
-    let en = match (sym, w.level.get_tile(c)) {
-        (_, Tile::Altar { align }) => altar(*align, false),
-        (_, Tile::HighAltar { align }) => altar(*align, true),
-        (S_ndoor, Tile::Door { state, .. }) if *state == DoorState::Broken => "broken door",
-        (S_pool, Tile::Moat) => "moat",
-        (S_pool, _) => "pool of water",
-        _ => MAP_SYMS[sym].explain,
-    };
-    t_explain(en, w.locale)
-}
-
 /// C `lookat` "%s %saltar" with `align_str`.
 fn altar(align: Alignment, high: bool) -> &'static str {
     match (align, high) {
@@ -209,10 +196,12 @@ fn remembered_lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
         object
     } else if let Some(furniture) = mimic_terrain(w, c) {
         furniture
+    } else if matches!(w.level.posed.get(&c), Some(Posed::Furniture(_))) {
+        w.terrain_lookat(c) // furniture that a mimic left
     } else if w.trap_glyph(c) == glyph {
         trap_lookat(w, c)
     } else if Some(w.terrain_glyph(c)) == glyph {
-        terrain_lookat(w, c)
+        w.terrain_lookat(c)
     } else {
         String::new()
     }

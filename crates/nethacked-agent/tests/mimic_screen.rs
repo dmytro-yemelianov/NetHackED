@@ -216,3 +216,20 @@ fn the_screen_draws_a_disguise_as_the_engine_says() {
         assert_eq!((c.ch, c.color), (ch, color), "{disguise}");
     }
 }
+
+// C: pager.c lookat, display.c display_monster: furniture a mimic left stays remembered
+#[test]
+fn furniture_that_a_mimic_left_is_still_named() {
+    let (mut s, at) = mimic(json!({"disguise": "closed door"}));
+    let named = glance(&mut s, at);
+    assert!(named.contains("closed door"), "{named}");
+    let w = s.world_mut();
+    w.update_memory();
+    w.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
+    let mimic = w.actor_at(at).unwrap();
+    w.arena.actors.remove(mimic);
+    w.update_memory();
+    assert_eq!(cell(&s, at).kind, CellKind::Remembered);
+    let said = glance(&mut s, at);
+    assert!(said.contains("closed door"), "{said}");
+}

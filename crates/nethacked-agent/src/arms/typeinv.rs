@@ -45,9 +45,7 @@ impl AgentSession {
             return dounpaid(w, &carried_ids(w), answers);
         }
         if kind == Pick::UsedUp {
-            // not modelled: the window of the used-up objects, `doinvbill(1)` (M8)
-            let _ = w.doinvbill(1);
-            return nothing();
+            return used_up(w, answers);
         }
         let flags = ObjlistFlags {
             use_invlet: true,
@@ -67,6 +65,15 @@ impl AgentSession {
             Objlist::Picked(_) | Objlist::Nothing | Objlist::Cockatrice => nothing(),
         }
     }
+}
+
+/// The used-up objects and debt still on the bill (`doinvbill(1)`), in a window.
+// C: shk.c doinvbill
+fn used_up(w: &mut SimulationWorld, answers: &mut Answers) -> Arm {
+    if answers.take().is_some() {
+        return nothing(); // the window is closed
+    }
+    Err(menus::window("typeinv", w.used_up_window()))
 }
 
 /// The line over a list that goes by what the hero knows of the curse, or by
