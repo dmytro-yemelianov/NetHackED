@@ -88,9 +88,10 @@ impl Parser<'_> {
 
     fn loop_body(&mut self) -> Result<Block, Error> {
         self.funcs.last_mut().expect("in a function").loops += 1;
-        let body = self.statements();
+        // after an error the functions left open stay, and the parse is over
+        let body = self.statements()?;
         self.funcs.last_mut().expect("in a function").loops -= 1;
-        body
+        Ok(body)
     }
 
     fn do_loop_body(&mut self) -> Result<Block, Error> {

@@ -17,7 +17,7 @@ use crate::value::Value;
 
 /// The most nesting of calls, weighted by the depth of each body, so that the
 /// walker's own recursion stays inside a small thread stack.
-const MAX_CALL_WEIGHT: usize = 1000;
+const MAX_CALL_WEIGHT: usize = 1200;
 /// What a host function that may call back costs against `MAX_CALL_WEIGHT`.
 const HOST_COST: usize = 6;
 const CALL_COST: usize = 4;
