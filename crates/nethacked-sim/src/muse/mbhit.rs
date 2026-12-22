@@ -101,7 +101,10 @@ impl SimulationWorld {
     }
 
     /// C `bhito(obj, otmp)` (zap.c): the wand `otmp` hits the object `obj`.
-    /// Stub (M7): nothing happens.
+    /// A stub: nothing happens.
+    // not modelled: `bhito`, and what only it reaches: `breaks` of a struck object,
+    // `corpse_revive_type`, `display_cinventory` of a probed box with its `cinv_doname`
+    // and `invdisp_nothing` (M7)
     // C: zap.c bhito
     pub fn bhito(&mut self, _obj: ItemId, _otmp: ItemId) -> i32 {
         self.entered_stub("bhito");

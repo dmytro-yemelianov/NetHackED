@@ -46,7 +46,6 @@ impl SimulationWorld {
     /// C `dog_move(mon, after)`: a pet's step: hunger, what it carries and
     /// what lies here, the goal, the squares, the choice, the ranged attack,
     /// the step, the meal. `after` is the extra move of a fast pet.
-    // not modelled: mon_offmap after dog_invent (V1)
     // C: dogmove.c dog_move
     pub fn dog_move(&mut self, mon: ActorId, after: bool, events: &mut Vec<GameEvent>) -> MMove {
         // not modelled: the leash (M7): the `whimper` of a leashed pet at a
@@ -119,9 +118,12 @@ impl SimulationWorld {
         if !has_edog {
             return Ok((false, udist, false));
         }
-        match self.dog_invent(mon, udist, events) {
-            2 if self.arena.actors[mon].hp == 0 => return Err(MMove::Died),
-            2 => return Err(MMove::Done),
+        let ate = self.dog_invent(mon, udist, events);
+        // dead, or off the map (C mon_offmap, monst.h:255: `mstate != MON_FLOOR`)
+        let m = self.arena.actors.get(mon);
+        match ate {
+            _ if m.is_none_or(|m| m.hp <= 0) => return Err(MMove::Died),
+            _ if ate == 2 || m.is_some_and(|m| m.mon.mstate != 0) => return Err(MMove::Done),
             1 => return Err(MMove::Moved), // eating something
             _ => {}
         }

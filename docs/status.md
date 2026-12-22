@@ -42,7 +42,7 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | W1 | browser | Sonnet | done | | the page and its headless smoke test; after A1 |
 | Z1 | sim | Sonnet | runs | | cleanup after Q4 |
 | Z2 | browser | Sonnet | runs | | the priest's and the guard's questions, `I x` and the used-up window in every client; after Q4 |
-| Z3 | tools | Sonnet | runs | | the 28 parity rows that still name M5c, checked against the code |
+| Z3 | tools | Sonnet | done | f9bb848b | the 28 parity rows that still name M5c, checked against the code |
 | Y7 | fix | Opus | runs | | GR17: the scene shows the hero's memory, a mimic's furniture and a worm's tail |
 | Y8 | browser | Sonnet | todo | | GR17: the page's lines before a question, the travel cursor's start; after Z2 |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
