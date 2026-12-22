@@ -4,9 +4,10 @@
 @state
 @lua -
 @splevtype minetn-2
-@want ^level mark leave file=minetn-2\.lua 
+@want ^level mark leave file=minetn\-2\.lua
+@retry 60
+@cap 170
 @reseed
-@retry 20
 @timeout 60
 probe
 log on

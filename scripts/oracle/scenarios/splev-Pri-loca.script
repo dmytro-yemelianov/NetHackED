@@ -1,0 +1,16 @@
+; splev-Pri-loca: Pri-loca.lua made at its place by mklev (mklv Pri-loca)
+@levels
+@nodebug
+@state
+@lua -
+@role Priest
+@align neutral
+@gender female
+@want ^level mark leave file=Pri\-loca\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Pri-loca

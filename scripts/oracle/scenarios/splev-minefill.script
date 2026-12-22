@@ -3,9 +3,10 @@
 @nodebug
 @state
 @lua -
-@want ^level mark leave file=minefill\.lua 
+@want ^level mark leave file=minefill\.lua
+@retry 60
+@cap 170
 @reseed
-@retry 20
 @timeout 60
 probe
 log on

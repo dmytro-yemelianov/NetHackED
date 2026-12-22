@@ -1,0 +1,14 @@
+; splev-soko4-2: soko4-2.lua made at its place by mklev (mklv soko4)
+@levels
+@nodebug
+@state
+@lua -
+@splevtype soko4-2
+@want ^level mark leave file=soko4\-2\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv soko4

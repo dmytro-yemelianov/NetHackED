@@ -1,0 +1,14 @@
+; splev-minend-1: minend-1.lua made at its place by mklev (mklv minend)
+@levels
+@nodebug
+@state
+@lua -
+@splevtype minend-1
+@want ^level mark leave file=minend\-1\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv minend

@@ -1,0 +1,13 @@
+; splev-knox: knox.lua made at its place by mklev (mklv knox)
+@levels
+@nodebug
+@state
+@lua -
+@want ^level mark leave file=knox\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv knox

@@ -1,0 +1,13 @@
+; splev-castle: castle.lua made at its place by mklev (mklv castle), not flipped
+@levels
+@nodebug
+@state
+@lua -
+@want \A(?=.*^level mark leave file=castle\.lua )(?=.*rng rn2\(2\)=0 @flip_level_rnd \S+\n)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv castle

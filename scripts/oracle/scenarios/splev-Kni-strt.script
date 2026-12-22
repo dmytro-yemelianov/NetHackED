@@ -1,0 +1,16 @@
+; splev-Kni-strt: Kni-strt.lua made at its place by mklev (mklv Kni-strt)
+@levels
+@nodebug
+@state
+@lua -
+@role Knight
+@align lawful
+@gender female
+@want ^level mark leave file=Kni\-strt\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Kni-strt

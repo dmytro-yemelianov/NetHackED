@@ -27,10 +27,15 @@ def fnv(text):
     return h
 
 
+# draws a scenario's `@want` reads, kept as lines in a compacted trace
+KEPT = ("@flip_level_rnd ", "@create_maze ")
+
+
 def compact(text, cap):
     """A trace over `cap` bytes keeps, for each hundred draws in a run, one
     `level drawhash` line over their `fn(args)=result` lines. A run ends at
-    any other line, so messages and marks keep their places."""
+    any other line, so messages and marks keep their places, and at a draw of
+    flip_level_rnd or create_maze (`KEPT`), which stays."""
     if len(text.encode()) <= cap:
         return text
     out, run = [], []
@@ -41,7 +46,7 @@ def compact(text, cap):
             run.clear()
 
     for ln in text.splitlines():
-        if ln.startswith("rng "):
+        if ln.startswith("rng ") and not any(k in ln for k in KEPT):
             run.append(ln.split()[1] + "\n")
             if len(run) == 100:
                 flush()

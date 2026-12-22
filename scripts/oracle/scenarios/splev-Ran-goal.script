@@ -1,0 +1,16 @@
+; splev-Ran-goal: Ran-goal.lua made at its place by mklev (mklv Ran-goal)
+@levels
+@nodebug
+@state
+@lua -
+@role Ranger
+@align neutral
+@gender female
+@want ^level mark leave file=Ran\-goal\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Ran-goal

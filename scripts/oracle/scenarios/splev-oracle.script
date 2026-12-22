@@ -1,0 +1,13 @@
+; splev-oracle: oracle.lua made at its place by mklev (mklv oracle)
+@levels
+@nodebug
+@state
+@lua -
+@want ^level mark leave file=oracle\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv oracle
