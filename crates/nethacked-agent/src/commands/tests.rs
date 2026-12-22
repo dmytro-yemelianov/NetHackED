@@ -116,10 +116,9 @@ fn indexed_actions_default_to_zero() {
         parse_action("drop", &with_idx(3)).unwrap(),
         ActionAst::Drop(3)
     );
-    assert_eq!(
-        parse_action("quaff", &a()).unwrap(),
-        ActionAst::Quaff(Some(0))
-    );
+    assert_eq!(parse_action("eat", &a()).unwrap(), ActionAst::Eat(0));
+    // without an item `quaff` is the fountain or the sink underfoot
+    assert_eq!(parse_action("quaff", &a()).unwrap(), ActionAst::Quaff(None));
     for (n, v) in [
         ("wield", ActionAst::Wield(2)),
         ("read", ActionAst::Read(2)),

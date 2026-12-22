@@ -44,7 +44,6 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "takeoff" => TakeOff,
         "takeoffall" => TakeOffAll,
         "remove" => Remove,
-        "quaff" => Quaff,
         "read" => Read,
         "eat" => Eat,
         "apply" => Apply,
@@ -85,8 +84,25 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "seetools" => SeeTools,
         "save" => Save,
         "quit" => Quit,
-        _ => return talk_or_travel_name(name).or_else(|| dir_command(name)),
+        _ => return underfoot_name(name).or_else(|| other_name(name)),
     })
+}
+
+/// [`command_for_name`] of what is done to or at the square underfoot.
+fn underfoot_name(name: &str) -> Option<Command> {
+    // typed: a command name a player or a client gives
+    Some(match name {
+        "quaff" => Command::Quaff,
+        "dip" => Command::Dip,
+        "sit" => Command::Sit,
+        "force" => Command::Force,
+        _ => return None,
+    })
+}
+
+/// [`command_for_name`] of the rest.
+fn other_name(name: &str) -> Option<Command> {
+    talk_or_travel_name(name).or_else(|| dir_command(name))
 }
 
 /// [`command_for_name`] of talk, rush, travel and the bill.

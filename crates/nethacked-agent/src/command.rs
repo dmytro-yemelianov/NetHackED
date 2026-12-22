@@ -41,6 +41,12 @@ pub enum Command {
     TakeOffAll,
     Remove,
     Quaff,
+    /// C `dodip`.
+    Dip,
+    /// C `dosit` (`#sit`, M-s).
+    Sit,
+    /// C `doforce` (`#force`, M-f).
+    Force,
     Read,
     Eat,
     Apply,

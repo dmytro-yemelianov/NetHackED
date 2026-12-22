@@ -91,25 +91,29 @@ fn parse_dip(text: Option<&str>) -> Result<ActionAst, String> {
         .parse::<usize>()
         .map_err(|_| format!("invalid dip item index '{idx}'"))?;
     let into_water = match water.trim().to_lowercase().as_str() {
-        "holy" | "blessed" => WaterType::Holy,
-        "unholy" | "cursed" => WaterType::Unholy,
-        "plain" | "uncursed" => WaterType::Plain,
+        "holy" | "blessed" => Some(WaterType::Holy),
+        "unholy" | "cursed" => Some(WaterType::Unholy),
+        "plain" | "uncursed" => Some(WaterType::Plain),
+        // C: potion.c dodip, the fountain, sink or pool underfoot
+        "here" => None,
         other => return Err(format!("invalid water type '{other}'")),
     };
     Ok(ActionAst::Dip {
         item_index,
-        into_water: Some(into_water),
+        into_water,
     })
 }
 
 /// The actions of one carried item, `idx`.
-fn item_action(n: &str, idx: usize) -> Option<ActionAst> {
+fn item_action(n: &str, index: Option<usize>) -> Option<ActionAst> {
+    let idx = index.unwrap_or(0);
     Some(match n {
         "drop" => ActionAst::Drop(idx),
         "wield" => ActionAst::Wield(idx),
         "wear" => ActionAst::Wear(idx),
         "remove" => ActionAst::Remove(idx),
-        "quaff" => ActionAst::Quaff(Some(idx)),
+        // no item: the fountain or the sink underfoot
+        "quaff" => ActionAst::Quaff(index),
         "read" => ActionAst::Read(idx),
         "eat" => ActionAst::Eat(idx),
         "sacrifice" => ActionAst::Sacrifice(idx),
@@ -132,7 +136,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
     if let Some(d) = parse_direction(&n) {
         return Ok(ActionAst::Move(d));
     }
-    if let Some(action) = item_action(&n, idx) {
+    if let Some(action) = item_action(&n, args.index) {
         return Ok(action);
     }
     match n.as_str() {
@@ -187,6 +191,8 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "search" => Ok(ActionAst::Search),
         "pay" => Ok(ActionAst::Pay),
         "pray" => Ok(ActionAst::Pray),
+        "sit" => Ok(ActionAst::Sit),
+        "force" => Ok(ActionAst::Force),
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),

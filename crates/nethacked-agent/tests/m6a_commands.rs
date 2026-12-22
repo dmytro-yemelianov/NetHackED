@@ -1,0 +1,116 @@
+//! M6A A1: `q`, `#dip`, `#sit` and `#force` by the command API, and by their
+//! text actions.
+
+use nethacked_agent::{command_for_name, parse_action, ActionArgs, AgentSession};
+use nethacked_agent::{Answer, Command, Prompt, PromptKind, Reply};
+use nethacked_i18n::Messages;
+use nethacked_sim::ActionAst;
+use serde_json::json;
+
+fn staged(stage: serde_json::Value) -> AgentSession {
+    let mut s = AgentSession::new(42).unwrap();
+    s.set_dev(true);
+    s.stage(&stage.to_string()).unwrap();
+    s
+}
+
+fn asked(r: Reply) -> Prompt {
+    match r {
+        Reply::Ask(p) => p,
+        other => panic!("expected a prompt, got {other:?}"),
+    }
+}
+
+fn turn(s: &AgentSession) -> u64 {
+    s.world().scheduler.turn
+}
+
+/// The hero with a potion over a `kind` of square.
+fn with_potion(kind: &str) -> (AgentSession, char) {
+    let potion = json!({"name": "potion of water"});
+    let s = staged(json!({"items": [potion], "terrain": [{"kind": kind}]}));
+    let letter = s.inventory().last().unwrap().letter;
+    (s, letter)
+}
+
+// C: potion.c dodrink
+#[test]
+fn quaff_asks_about_the_fountain_before_the_potion() {
+    let (mut s, letter) = with_potion("fountain");
+    let p = asked(s.command(Command::Quaff, &[]));
+    assert_eq!(p.text, "Drink from the fountain?");
+    assert!(matches!(p.kind, PromptKind::YesNo { .. }));
+    assert!(s.pending_question().is_none(), "nothing has happened");
+    let p = asked(s.command(Command::Quaff, &[Answer::YesNo('n')]));
+    assert!(matches!(p.kind, PromptKind::Item { .. }), "{p:?}");
+    let answers = [Answer::YesNo('n'), Answer::Item(letter)];
+    let r = s.command(Command::Quaff, &answers);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+    assert!(s.inventory().iter().all(|i| i.letter != letter), "drunk");
+}
+
+#[test]
+fn a_yes_drinks_from_the_sink() {
+    let (mut s, letter) = with_potion("sink");
+    let before = turn(&s);
+    let r = s.command(Command::Quaff, &[Answer::YesNo('y')]);
+    let Reply::Done { messages, .. } = r else {
+        panic!("{r:?}");
+    };
+    assert!(!messages.is_empty());
+    assert!(s.pending_question().is_none() && turn(&s) > before);
+    assert!(s.inventory().iter().any(|i| i.letter == letter), "kept");
+}
+
+#[test]
+fn no_fountain_and_no_potion_refuses_in_the_engines_words() {
+    let mut s = staged(json!({"terrain": [{"kind": "fountain"}]}));
+    let r = s.command(Command::Quaff, &[Answer::YesNo('n')]);
+    let want = Messages::nothing_else_to("drink", s.world().locale);
+    assert!(matches!(r, Reply::Refused { message } if message == want));
+}
+
+// C: potion.c dodip
+#[test]
+fn dip_picks_the_object_then_asks_about_the_fountain() {
+    let (mut s, letter) = with_potion("fountain");
+    let p = asked(s.command(Command::Dip, &[]));
+    assert!(matches!(p.kind, PromptKind::Item { .. }), "{p:?}");
+    let p = asked(s.command(Command::Dip, &[Answer::Item(letter)]));
+    assert!(p.text.contains("into the fountain?"), "{}", p.text);
+    let r = s.command(Command::Dip, &[Answer::Item(letter), Answer::YesNo('y')]);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+}
+
+#[test]
+fn sit_and_force_are_commands() {
+    assert_eq!(command_for_name("sit"), Some(Command::Sit));
+    assert_eq!(command_for_name("force"), Some(Command::Force));
+    assert_eq!(command_for_name("dip"), Some(Command::Dip));
+    let mut s = staged(json!({"terrain": [{"kind": "throne"}]}));
+    let r = s.command(Command::Sit, &[]);
+    assert!(matches!(&r, Reply::Done { messages, .. } if !messages.is_empty()));
+    let dagger = json!({"name": "dagger", "worn": "wield"});
+    let mut s = staged(json!({"items": [dagger], "terrain": [{"kind": "box"}]}));
+    let r = s.command(Command::Force, &[]);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+    assert!(s.pending_question().is_some());
+}
+
+#[test]
+fn the_text_actions() {
+    let parse = |name: &str, args: ActionArgs| parse_action(name, &args).unwrap();
+    let none = ActionArgs::default;
+    assert_eq!(parse("quaff", none()), ActionAst::Quaff(None));
+    assert_eq!(parse("sit", none()), ActionAst::Sit);
+    assert_eq!(parse("force", none()), ActionAst::Force);
+    let here = ActionArgs {
+        text: Some("2:here".into()),
+        ..none()
+    };
+    let want = ActionAst::Dip {
+        item_index: 2,
+        into_water: None,
+    };
+    assert_eq!(parse("dip", here), want);
+}

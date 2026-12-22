@@ -13,9 +13,11 @@ fn staged(terrain: serde_json::Value) -> (AgentSession, Coord) {
     (s, here)
 }
 
+type Is = fn(&Tile) -> bool;
+
 #[test]
 fn each_square_is_laid_under_the_hero() {
-    let kinds: [(&str, fn(&Tile) -> bool); 7] = [
+    let kinds: [(&str, Is); 7] = [
         ("fountain", |t| matches!(t, Tile::Fountain { .. })),
         ("sink", |t| matches!(t, Tile::Sink { .. })),
         ("throne", |t| matches!(t, Tile::Throne { .. })),
@@ -41,7 +43,7 @@ fn each_square_is_laid_under_the_hero() {
 #[test]
 fn a_hole_and_the_boxes_are_laid() {
     let (s, here) = staged(json!([{ "kind": "hole", "dx": 1, "seen": true }]));
-    let at = Coord::new(here.x as usize + 1, here.y as usize).unwrap();
+    let at = Coord::new(here.x + 1, here.y).unwrap();
     let trap = s.world().level.traps.get(&at).unwrap();
     assert!(trap.trap_type == TrapType::Hole && trap.tseen);
     let (s, here) = staged(json!([{ "kind": "box" }]));
