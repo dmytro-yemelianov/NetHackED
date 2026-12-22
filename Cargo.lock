@@ -937,7 +937,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
 name = "nethacked-agent"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-graphql",
  "async-graphql-axum",
@@ -962,7 +962,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-arena"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "nethacked-types",
  "proptest",
@@ -973,7 +973,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-core"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "nethacked-types",
  "proptest",
@@ -984,7 +984,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-data"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "nethacked-arena",
  "nethacked-core",
@@ -997,7 +997,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-dungeon"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "nethacked-core",
  "nethacked-types",
@@ -1009,7 +1009,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-i18n"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "nethacked-data",
  "nethacked-types",
@@ -1019,7 +1019,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-pack"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "clap",
  "nethacked-agent",
@@ -1037,7 +1037,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-py"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "nethacked-agent",
  "nethacked-arena",
@@ -1059,7 +1059,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-sim"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "nethacked-arena",
  "nethacked-core",
@@ -1078,7 +1078,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-tui"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "crossterm",
  "libc",
@@ -1097,7 +1097,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-types"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "proptest",
  "schemars",
@@ -1108,7 +1108,7 @@ dependencies = [
 
 [[package]]
 name = "nethacked-wasm"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "console_error_panic_hook",
  "getrandom 0.2.17",
