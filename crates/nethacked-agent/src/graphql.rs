@@ -100,6 +100,7 @@ impl SessionActor {
 }
 
 fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionRequest>) {
+    session.set_dev(crate::stage::dev_from_env()); // `stage`, as in MCP
     while let Ok(request) = rx.recv() {
         match request {
             SessionRequest::Observation(respond) => {
@@ -127,8 +128,7 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             } => {
                 args.player = session.player_coord();
                 let result = session
-                    .parse_named(&name, &args)
-                    .and_then(|action| session.step(action))
+                    .step_named(&name, &args)
                     .map(|obs| (obs, render_ascii_map(session.world())));
                 let _ = respond.send(result);
             }
