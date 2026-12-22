@@ -291,19 +291,4 @@ impl Messages {
             Locale::Uk => format!("Вона краде: {doname}."),
         }
     }
-
-    /// C `mcast_spell` (mcastu.c, `MCAST_CURSE_ITEMS`), then `rndcurse`
-    /// (sit.c).
-    pub fn pack_is_cursed(locale: Locale) -> [&'static str; 2] {
-        match locale {
-            Locale::En => [
-                "You feel as if you need some help.",
-                "You feel a malignant aura surround you.",
-            ],
-            Locale::Uk => [
-                "Вам здається, ніби вам потрібна допомога.",
-                "Ви відчуваєте, як вас огортає зла аура.",
-            ],
-        }
-    }
 }

@@ -38,33 +38,6 @@ impl SimulationWorld {
         log.into_iter().map(|(name, _)| name).collect()
     }
 
-    /// Whether one of this level's rooms is a shop, a temple or a vault, where a replay names the stubs
-    /// of [`M5C_STUBS`] it entered. Elsewhere they are not named, so the suites from
-    /// before the shops keep their attribution. Not all of them are idle there: `dosounds` draws on a level
-    /// with a fountain, and `domove`, `mklev`, `somexy`, `lookaround`, the stairway functions and
-    /// `u_on_*` act on every level; a difference after one of them there is the replaying card's
-    /// (feature `oracle`).
-    #[cfg(feature = "oracle")]
-    pub fn m5c_level(&self) -> bool {
-        use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT};
-        let rooms = self.level.rooms.iter();
-        rooms
-            .map(|r| r.rtype)
-            .any(|t| t == VAULT || t == TEMPLE || t >= SHOPBASE)
-    }
-
-    /// [`Self::take_entered_stubs_at`], without the stubs of [`M5C_STUBS`] unless `m5c_level`
-    /// ([`Self::m5c_level`] of the world before the call): a difference after one of them is excused
-    /// as its card's only on a level with a shop, a temple or a vault (feature `oracle`).
-    #[cfg(feature = "oracle")]
-    pub fn take_entered_stubs_but_m5c(&mut self, m5c_level: bool) -> Vec<(&'static str, usize)> {
-        let mut log = self.take_entered_stubs_at();
-        if !m5c_level {
-            log.retain(|(name, _)| M5C_STUBS.binary_search(name).is_err());
-        }
-        log
-    }
-
     /// [`Self::take_entered_stubs`], each with the draws the tape had given
     /// when the stub was entered (feature `oracle`).
     #[cfg(feature = "oracle")]
@@ -72,8 +45,3 @@ impl SimulationWorld {
         std::mem::take(&mut *self.replay.entered.0.lock().unwrap())
     }
 }
-
-/// The stubs X1 wrote for the shops' cards: a replay that reaches one is compared up to it and the
-/// rest is replayed by the card (F1, F2).
-#[cfg(feature = "oracle")]
-pub const M5C_STUBS: &[&str] = &[];

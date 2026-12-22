@@ -1,0 +1,128 @@
+//! A new world: the hero, her things and the first level.
+
+use super::*;
+
+impl SimulationWorld {
+    /// Initialize a new deterministic simulation world with a custom character configuration and ruleset.
+    pub fn new_with_character_and_ruleset(
+        seed: u64,
+        config: CharacterConfig,
+        ruleset: Arc<Ruleset>,
+        ruleset_ref: RulesetRef,
+    ) -> Self {
+        let rng = ChaCha8Rng::seed_from_u64(seed);
+        let level = DungeonLevel::default(); // `mklev` below makes the first one
+        let mut arena = EntityArena::new();
+        let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
+
+        let init_align = ruleset
+            .role(config.role)
+            .map(|r| r.initial_alignment_record)
+            .unwrap_or(INITIAL_ALIGNMENT_RECORD);
+
+        let objects = crate::obj_classes::ObjClasses::new(&ruleset);
+        let mut sim = Self {
+            ruleset,
+            ruleset_ref,
+            levels: Vec::new(),
+            current_branch: nethacked_types::BranchId::DungeonsOfDoom,
+            stored_levels: Vec::new(),
+            depth: 1,
+            level,
+            player_id,
+            worn: Default::default(),
+            scheduler: SchedulerState::new(12, 0),
+            object_timers: crate::object_timers::ObjectTimerQueue::default(),
+            player_gold: 0,
+            player_nutrition: 900,
+            player_pw: 0,
+            player_max_pw: 0,
+            known_spells: Vec::new(),
+            divine_state: nethacked_types::DivineState::default(),
+            divine_protection: 0,
+            priest_cheapskate: 0,
+            player_luck: 0,
+            hero: starting::starting_hero(&arena.actors[player_id]),
+            locale: nethacked_types::Locale::En,
+            arena,
+            bones_storage: Vec::new(),
+            candelabrum_state: nethacked_core::CandelabrumState::empty(),
+            ritual_progress: nethacked_core::RitualProgress::Uninitiated,
+            vibrating_square: None,
+            quest_state: nethacked_core::QuestState::default(),
+            alignment_record: init_align,
+            hero_race: config.race,
+            mysterious_force_count: 0,
+            role_name: format!("{:?}", config.role),
+            role_id: Some(config.role),
+            rng,
+            seed,
+            event_log: Vec::new(),
+            max_event_log_len: Some(DEFAULT_MAX_EVENT_LOG_LEN),
+            genocide_registry: nethacked_types::GenocideRegistry::default(),
+            conducts: nethacked_types::ConductTracker::default(),
+            progress: crate::progress::HeroProgress::default(),
+            ending: crate::end::EndState::new(0),
+            moveloop: Default::default(),
+            hero_props: Default::default(),
+            objects,
+            ident: default_ident(),
+            lastinvnr: default_lastinvnr(),
+            pickup_encumbrance: 0,
+            pending: None,
+            discosort: default_discosort(),
+            births: Default::default(),
+            extinct: Default::default(),
+            migrating: Vec::new(),
+            kickedloc: None,
+            startingpet_mid: 0,
+            in_mklev: false,
+            hero_rooms: HeroRooms::default(),
+            move_ctx: MoveContext::default(),
+            mklev_globals: MklevGlobals::default(),
+            vision: Default::default(),
+            plight: Default::default(),
+            attack: Default::default(),
+            worms: Default::default(),
+            stored_worms: Vec::new(),
+            #[cfg(feature = "oracle")]
+            replay: Default::default(),
+        };
+        sim.newgame_level(player_id);
+        sim.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
+        sim.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
+        sim.scheduler.turn = 1;
+        sim.u_init_inventory();
+        sim.skill_init();
+        sim.u_init();
+        sim.newgame_end();
+        sim
+    }
+
+    /// The first level: `mklev` with the hero nowhere, then her on the stairs, their monster beside.
+    // C: allmain.c newgame
+    fn newgame_level(&mut self, player_id: ActorId) {
+        self.arena.actors[player_id].coord = Coord::new_unchecked(0, 0);
+        self.mklev(&mut Vec::new());
+        self.levels = vec![self.level.clone()];
+        let ruleset = self.ruleset.clone();
+        starting::spawn_starting_floor_items(&ruleset, &self.level, &mut self.arena);
+        self.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
+        self.u_on_upstairs();
+        let mut events = self.check_special_room(false, self.hero_coord(), self.hero_coord());
+        if let Some(mon) = self.mon_at(self.hero_coord()) {
+            self.mnexto(mon, crate::mtravel::RLOC_NOMSG, &mut events);
+        }
+        self.record_events(&events);
+    }
+
+    /// Initialize a new deterministic simulation world with a custom character configuration.
+    pub fn new_with_character(seed: u64, config: CharacterConfig) -> Self {
+        Self::new_with_character_and_ruleset(
+            seed,
+            config,
+            Ruleset::vanilla(),
+            RulesetRef::vanilla(),
+        )
+    }
+}

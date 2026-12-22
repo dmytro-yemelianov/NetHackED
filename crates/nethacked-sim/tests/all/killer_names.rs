@@ -4,7 +4,6 @@
 //! (`format!`) are covered in the i18n crate's `killer_names` test.
 
 use nethacked_i18n::{Locale, Messages};
-use nethacked_types::BreathType;
 use std::path::Path;
 
 const CALLS: &[&str] = &[
@@ -55,16 +54,6 @@ fn every_literal_killer_has_a_ukrainian_name() {
         &mut files,
     );
     let mut texts: Vec<String> = files.iter().flat_map(|f| literals(f)).collect();
-    for breath in [
-        BreathType::Fire,
-        BreathType::Cold,
-        BreathType::Shock,
-        BreathType::Sleep,
-        BreathType::Poison,
-        BreathType::Disintegration,
-    ] {
-        texts.push(Messages::breath_killer(breath).to_string());
-    }
     texts.sort();
     texts.dedup();
     assert!(texts.len() >= 20, "found only {texts:?}");

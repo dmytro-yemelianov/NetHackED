@@ -40,7 +40,7 @@ pub struct TurnDiff {
     pub kind: DiffKind,
     pub text: String,
     /// The first stub of another card the command entered before the difference (as
-    /// `replay_calls` reads it with `take_entered_stubs_but_m5c`): the card that owns it owns
+    /// `replay_calls` reads it with `take_entered_stubs_at`): the card that owns it owns
     /// the stop. `None`: no stub was entered, so the difference is the engine's own.
     pub stub: Option<&'static str>,
 }
@@ -223,10 +223,9 @@ fn play(
 ) -> Found {
     actual.attach_soft_tape(draws);
     actual.take_entered_stubs();
-    let m5c = actual.m5c_level();
     actual.moveloop.multi = count;
     let run = catch_unwind(AssertUnwindSafe(|| step(actual, action, replies, forced)));
-    let stub = |w: &mut SimulationWorld| w.take_entered_stubs_but_m5c(m5c).first().map(|s| s.0);
+    let stub = |w: &mut SimulationWorld| w.take_entered_stubs().first().copied();
     let events = match run {
         Ok(e) => e,
         Err(p) => {

@@ -238,13 +238,12 @@ pub fn replay(
     call: impl FnOnce(&mut SimulationWorld, &mut Vec<GameEvent>),
 ) -> Result<Replayed, String> {
     let mut w = death.world.clone();
-    let m5c = w.m5c_level();
     w.attach_soft_tape(death.draws.clone());
     w.take_entered_stubs();
     let mut ev = Vec::new();
     let r = catch_unwind(AssertUnwindSafe(|| call(&mut w, &mut ev)));
     // a draw refused after a stub of another lane: compared up to the stub
-    let stub = w.take_entered_stubs_but_m5c(m5c).first().map(|s| s.0);
+    let stub = w.take_entered_stubs().first().copied();
     if let (Err(e), None) = (&r, stub) {
         let why = e
             .downcast_ref::<String>()
