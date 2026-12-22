@@ -10,14 +10,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1324 | 576 | 20,557 | 9 | 437 |
+| done | 1900 | 1324 | 576 | 20,557 | 7 | 437 |
 | M6a | 328 | 93 | 235 | 12,464 | 17 | 29 |
-| M6b | 338 | 59 | 279 | 8,915 | 30 | 28 |
+| M6b | 338 | 59 | 279 | 8,915 | 30 | 26 |
 | M6c | 72 | 7 | 65 | 2,450 | 9 | 12 |
-| M7 | 990 | 342 | 648 | 28,999 | 244 | 185 |
+| M7 | 990 | 342 | 648 | 28,999 | 241 | 185 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 55 | 1130 | 32,828 | 7 | 42 |
-| **all** | 5075 | 1905 | 3170 | 116,487 | 334 | 759 |
+| **all** | 5075 | 1905 | 3170 | 116,487 | 329 | 757 |
 
 ## The plan's tree (M6a)
 
@@ -2287,7 +2287,7 @@ Silent calls are in italics.
 | do.c `drop` | *`dmgtype_fromattack`* |
 | do.c `engulfer_digests_food` | *`dmgtype_fromattack`* |
 | do.c `goto_level` | *`In_hell`*, *`builds_up`*, *`depth`*, *`ledger_no`*, *`on_level`*, *`welded`* |
-| do.c `revive_corpse` | *`get_obj_location`*, `maketrap` |
+| do.c `revive_corpse` | *`get_obj_location`* |
 | do.c `revive_mon` | *`get_obj_location`* |
 | do.c `u_stuck_cannot_go` | *`dmgtype_fromattack`*, *`sticks`* |
 | do_name.c `distant_monnam` | *`on_level`* |
@@ -2300,7 +2300,7 @@ Silent calls are in italics.
 | do_name.c `oname` | *`new_oname`* |
 | do_wear.c `Amulet_off` | *`is_pool_or_lava`*, *`on_level`*, `spoteffects` |
 | do_wear.c `Amulet_on` | *`poly_gender`*, `useup` |
-| do_wear.c `Armor_off` | *`artifact_light`*, `Tobjnam`, `end_burn` |
+| do_wear.c `Armor_off` | *`artifact_light`*, `end_burn` |
 | do_wear.c `Armor_on` | *`artifact_light`*, `Yname2` |
 | do_wear.c `Helmet_on` | `curse` |
 | do_wear.c `Ring_on` | `spoteffects` |
@@ -2340,7 +2340,7 @@ Silent calls are in italics.
 | dungeon.c `next_level` | *`stairway_at`*, `goto_level` |
 | dungeon.c `prev_level` | *`stairway_at`*, `done`, `goto_level` |
 | dungeon.c `print_mapseen` | *`builds_up`*, *`formatkiller`*, *`ledger_no`*, *`on_level`* |
-| dungeon.c `surface` | *`On_stairs`*, *`is_lava`*, *`is_pool`*, *`on_level`* |
+| dungeon.c `surface` | *`On_stairs`*, *`on_level`* |
 | dungeon.c `u_on_newpos` | *`isok`*, *`on_level`* |
 | eat.c `consume_oeaten` | *`obj_nutrition`* |
 | eat.c `cpostfx` | *`attacktype`*, *`dmgtype`*, *`incr_itimeout`*, *`nomul`*, *`set_itimeout`*, *`set_ulycn`*, `adjattrib`, `attrcurse`, `corpse_intrinsic`, `gainstr`, `lesshungry`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `polyself`, `toggle_displacement` |
@@ -2522,7 +2522,7 @@ Silent calls are in italics.
 | muse.c `rnd_defensive_item` | *`attacktype`* |
 | muse.c `rnd_misc_item` | *`attacktype`* |
 | muse.c `rnd_offensive_item` | *`attacktype`* |
-| muse.c `use_defensive` | *`recalc_block_point`*, `maketrap` |
+| muse.c `use_defensive` | *`recalc_block_point`* |
 | muse.c `use_misc` | *`ledger_no`*, *`on_level`* |
 | muse.c `you_aggravate` | *`In_hell`*, *`on_level`* |
 | o_init.c `setgemprobs` | *`ledger_no`* |
@@ -2577,7 +2577,7 @@ Silent calls are in italics.
 | read.c `seffect_enchant_weapon` | *`erosion_matters`* |
 | read.c `seffect_genocide` | `do_class_genocide`, `do_genocide` |
 | read.c `seffect_identify` | `useup` |
-| read.c `seffect_remove_curse` | *`which_armor`*, `Yobjnam2` |
+| read.c `seffect_remove_curse` | *`which_armor`* |
 | read.c `seffects` | `seffect_blank_paper`, `seffect_enchant_armor`, `seffect_enchant_weapon`, `seffect_genocide`, `seffect_remove_curse` |
 | read.c `wand_explode` | `exercise`, `losehp`, `useup` |
 | restore.c `dorecover` | *`init_oclass_probs`*, *`ledger_no`*, *`on_level`*, `check_special_room`, `setworn` |
@@ -2693,4 +2693,4 @@ Silent calls are in italics.
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
 | zap.c `revive` | *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, `Monnam`, `add_to_minv`, `mon_adjust_speed`, `mongone`, `newcham`, `seemimic`, `tamedog`, `wary_dog` |
 | zap.c `zap_map` | *`cvt_sdoor_to_door`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `destroy_drawbridge`, `draft_message`, `force_decor`, `make_engr_at`, `trapname`, `wipe_engr_at` |
-| zap.c `zap_over_floor` | *`is_ice`*, *`is_lava`*, *`is_pool`*, *`isok`*, *`on_level`*, *`t_at`*, `maketrap` |
+| zap.c `zap_over_floor` | *`is_ice`*, *`is_lava`*, *`is_pool`*, *`isok`*, *`on_level`*, *`t_at`* |
