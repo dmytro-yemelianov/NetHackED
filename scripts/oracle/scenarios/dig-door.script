@@ -1,0 +1,25 @@
+; dig-door: the hero breaks a closed door with a pick-axe
+@turns
+@nowizard
+@want door|succeed
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe
