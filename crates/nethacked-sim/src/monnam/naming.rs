@@ -3,7 +3,7 @@
 //! [`SimulationWorld::do_mgivenname`], which also says why C refuses.
 
 use nethacked_arena::{ActorId, MApType};
-use nethacked_data::{mondata, MonsterSpeciesId};
+use nethacked_data::{mondata, MonsterDef, MonsterSpeciesId};
 use nethacked_i18n::monnam::{distant_monnam, pronoun_gender, Article, Sex};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Locale};
@@ -91,11 +91,21 @@ impl SimulationWorld {
         let who = distant_monnam(&self.monster_view(id), Article::The, self.locale);
         let refusal = || match unique {
             true => Messages::dislikes_being_called_names(&who, self.locale),
-            // not modelled: "I'm Asidonhopo, not Fido." of a shopkeeper who
-            // can speak (shkname, M5c)
+            false if self.keeper_can_answer(id) => {
+                Messages::shk_im_not(&self.shkname(id), name, self.locale)
+            }
             false => Messages::will_not_accept_the_name(&who, name, self.locale),
         };
         Some(self.alreadynamed(id, &who, name).unwrap_or_else(refusal))
+    }
+
+    /// Whether `id` is a shopkeeper who can tell the hero his name.
+    // C: do_name.c do_mgivenname
+    fn keeper_can_answer(&self, id: ActorId) -> bool {
+        let m = &self.arena.actors[id].mon;
+        let helpless = m.msleeping || !m.mcanmove;
+        let speaks = |d: &MonsterDef| !d.msound.is_animal_noise();
+        m.isshk && !(self.deaf() || helpless) && self.mdat(id).is_some_and(speaks)
     }
 
     /// What C says to a `name` that takes away the one the monster has, or is

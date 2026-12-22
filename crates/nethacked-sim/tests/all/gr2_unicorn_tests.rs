@@ -159,7 +159,7 @@ fn an_unseen_unicorn_is_it() {
     let caught = "It catches the ruby.";
     assert_eq!(said(blind, Locale::En), [caught]);
     // she sees no farther than the next square in the dark
-    let dark = |w: &mut SimulationWorld| w.level.is_dark = true;
+    let dark = |w: &mut SimulationWorld| (w.level.is_dark, w.level.lit) = (true, None);
     let thanks = "It gratefully accepts your gift.";
     assert_eq!(said(dark, Locale::En), [caught, thanks]);
     let named = "The gray unicorn catches the ruby.";

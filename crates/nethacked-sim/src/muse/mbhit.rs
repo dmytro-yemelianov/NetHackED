@@ -4,9 +4,9 @@
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::is_undead;
 use nethacked_data::{ItemClass, ItemKindId as K};
-use nethacked_dungeon::RoomType;
+use nethacked_dungeon::room::rtype::TEMPLE;
 use nethacked_i18n::Messages;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::afflict::{NOTELL, TELL};
 use crate::end::Killer;
@@ -29,9 +29,7 @@ impl SimulationWorld {
     /// C `mbhit(mon, range, fhitm, fhito, obj)`: the wand `obj` flies from
     /// `mon` toward where it takes the hero to be, `fhitm` on whom it meets
     /// and `fhito` on the objects it passes.
-    // not modelled: `find_drawbridge` and `destroy_drawbridge`; `doorlock`
-    // of a wand of striking, its `makeknown` (`discover_object`) and
-    // `add_damage` (M6)
+    // not modelled: `find_drawbridge` and `destroy_drawbridge` (M6)
     // C: muse.c mbhit
     pub(super) fn mbhit(
         &mut self,
@@ -68,8 +66,19 @@ impl SimulationWorld {
             if self.fhito_loc(obj, c, fhito) {
                 range -= 1;
             }
-            let tile = self.level.get_tile(c);
-            if !zap_pos(tile) || closed_door(tile) {
+            // C's ltyp, from before the wand changes the door
+            let passes = zap_pos(self.level.get_tile(c));
+            if self.otyp(obj) == Some(K::WAN_STRIKING) && self.doorlock(obj, c, events) {
+                if self.attack.zap_oseen {
+                    self.makeknown(K::WAN_STRIKING);
+                }
+                // the shopkeeper mends it, at no cost to the hero
+                let state = DoorState::Broken;
+                if matches!(self.level.get_tile(c), Tile::Door { state: s, .. } if *s == state) {
+                    self.add_shop_damage(c, 0);
+                }
+            }
+            if !passes || closed_door(self.level.get_tile(c)) {
                 self.attack.bhitpos = Some(Coord::new_unchecked(
                     (c.x as i32 - ddx) as usize,
                     (c.y as i32 - ddy) as usize,
@@ -92,7 +101,10 @@ impl SimulationWorld {
     }
 
     /// C `bhito(obj, otmp)` (zap.c): the wand `otmp` hits the object `obj`.
-    /// Stub (M7): nothing happens.
+    /// A stub: nothing happens.
+    // not modelled: `bhito`, and what only it reaches: `breaks` of a struck object,
+    // `corpse_revive_type`, `display_cinventory` of a probed box with its `cinv_doname`
+    // and `invdisp_nothing` (M7)
     // C: zap.c bhito
     pub fn bhito(&mut self, _obj: ItemId, _otmp: ItemId) -> i32 {
         self.entered_stub("bhito");
@@ -213,8 +225,8 @@ impl SimulationWorld {
         };
         // for consistency with zap.c, don't identify
         let at = self.arena.actors[m].coord;
-        let temple = |r: RoomType| matches!(r, RoomType::Temple { .. });
-        if self.arena.actors[m].mon.ispriest && self.in_rooms(at, temple) {
+        let temple = !self.in_rooms(at, TEMPLE).is_empty();
+        if self.arena.actors[m].mon.ispriest && temple {
             if self.cansee(at) {
                 let view = self.monster_view(m);
                 say(events, &Messages::resists_the_magic(&view, self.locale));

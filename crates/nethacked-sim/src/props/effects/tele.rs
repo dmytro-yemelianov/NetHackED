@@ -2,13 +2,20 @@
 //! hero lands on a random good spot, or, with teleport control, is asked
 //! where and stays put (owner decision 3: the position question is M6's).
 
-use nethacked_data::ItemKindId as K;
+use nethacked_arena::ActorId;
+use nethacked_data::mondata::{
+    amorphous, amphibious, breathless, is_swimmer, likes_lava, passes_walls, throws_rocks,
+};
+use nethacked_data::{ItemKindId as K, MonsterDef};
+use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile, TrapType, COLNO, ROWNO};
 
 use crate::events::GameEvent;
 use crate::placement::Collect;
 use crate::props::accessible_at;
+use crate::shk::cstr;
+use crate::throw::closed_door;
 use crate::world::{say, SimulationWorld};
 
 /// C `isok(x, y)`: column 0 is never on the map.
@@ -94,7 +101,7 @@ impl SimulationWorld {
     /// C `teleok(x, y, trapok)`: no trap there unless `trapok` (a pit
     /// while levitating or flying is fine), and `goodpos` for the hero.
     // C: teleport.c teleok
-    fn teleok(&self, c: Coord, trapok: bool) -> bool {
+    fn teleok(&mut self, c: Coord, trapok: bool) -> bool {
         if !trapok {
             if let Some(trap) = self.level.traps.get(&c) {
                 // not modelled: holes and the vibrating square (M6)
@@ -111,35 +118,47 @@ impl SimulationWorld {
 
     /// C `goodpos(x, y, &gy.youmonst, 0)`: on the map, no monster there,
     /// water only for a hero who levitates, flies or walks on water, lava
-    /// only for one who levitates or flies, accessible, no boulder.
+    /// only for one who levitates or flies, accessible, no boulder; and what
+    /// the form she took bears, passes or throws.
     // C: teleport.c goodpos
-    fn goodpos_hero(&self, c: Coord) -> bool {
+    pub(crate) fn goodpos_hero(&mut self, c: Coord) -> bool {
+        if isok(c.x as i64, c.y as i64).is_none() {
+            return false;
+        }
         if self.actor_at(c).is_some_and(|id| id != self.player_id) {
             return false;
         }
-        let tile = self.level.get_tile(c);
-        // not modelled: Swimming and Amphibious (forms, M7), the Plane of
-        // Water (M6); an eel form's rn2(13), passes_walls and amorphous
-        // forms (M7)
+        let tile = self.level.get_tile(c).clone();
+        let form = self.youmonst_data().cloned();
+        let is = |test: fn(&MonsterDef) -> bool| form.as_ref().is_some_and(test);
+        // not modelled: the Plane of Water (M6)
         if matches!(tile, Tile::Moat | Tile::Pool { frozen: false }) {
-            return self.levitation() || self.flying() || self.wwalking();
+            let swims = is(is_swimmer) || is(amphibious) || is(breathless);
+            return swims || self.levitation() || self.flying() || self.wwalking();
+        }
+        if is(|d| d.glyph == ';') && self.rn2(13) != 0 {
+            return false; // S_EEL
         }
         if matches!(tile, Tile::Lava) {
             // not modelled: fire resistance with fireproof water walking boots (M6)
-            return self.levitation() || self.flying();
+            return self.levitation() || self.flying() || is(likes_lava);
         }
-        // not modelled: a form that throws rocks past the boulder (M7)
-        if !accessible_at(tile) {
+        if (is(passes_walls) && self.may_passwall(c)) || (is(amorphous) && closed_door(&tile)) {
+            return true;
+        }
+        if !accessible_at(&tile) {
             return false;
         }
-        !self.sobj_at(K::BOULDER, c)
+        is(throws_rocks) || !self.sobj_at(K::BOULDER, c)
     }
 
     /// C `teleds(nux, nuy, TELEDS_TELEPORT)`: the hero lands at `c` and,
     /// C's `flags.verbose` being on, "You materialize in a different
     /// location!".
     // C: teleport.c teleds
-    fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
+    pub fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
+        let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
+        let vault_guard = if in_vault { self.findgd() } else { None };
         // not modelled: the buried ball, the ball and chain (M7),
         // reset_utrap (traps, M6)
         self.set_ustuck(None); // clears uswallow
@@ -153,8 +172,31 @@ impl SimulationWorld {
         self.nomul();
         let same = c == old;
         say(events, Messages::materialize(same, self.locale));
-        // not modelled: switch_terrain (M6), the vault guard (M5c),
-        // spoteffects (traps, pools and pickup where she lands, M6) and
-        // invocation_message (M7)
+        // not modelled: switch_terrain (M6)
+        if let Some(grd) = vault_guard {
+            self.teleds_left_vault(grd, events);
+        }
+        // not modelled: spoteffects (traps, pools and pickup where she
+        // lands, M6) and invocation_message (M7)
+    }
+
+    /// teleport.c:553-565: the guard's alarm, if any, comes before the
+    /// room's entry message, so the vault exit is checked before
+    /// `spoteffects`, with `u.urooms` faked as the vault rooms of the new
+    /// spot and put back after.
+    // C: teleport.c teleds
+    fn teleds_left_vault(&mut self, grd: ActorId, events: &mut Vec<GameEvent>) {
+        let save_urooms = self.hero_rooms.urooms;
+        let vaults = self.in_rooms(self.hero_coord(), VAULT);
+        let mut urooms = [0; 5]; // Strcpy(u.urooms, in_rooms(..., VAULT))
+        for (to, r) in urooms.iter_mut().zip(vaults.into_iter().take(4)) {
+            *to = r;
+        }
+        self.hero_rooms.urooms = urooms;
+        // if hero has left vault, make guard notice
+        if self.vault_occupied(cstr(&self.hero_rooms.urooms)) == 0 {
+            self.uleftvault(Some(grd), events);
+        }
+        self.hero_rooms.urooms = save_urooms; // reset prior to spoteffects()
     }
 }

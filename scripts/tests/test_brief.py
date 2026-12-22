@@ -103,6 +103,38 @@ class BriefTests(unittest.TestCase):
         self.assertNotIn("lines of the map:", r.stdout)
 
 
+class FindingsRowsTests(unittest.TestCase):
+    def test_a_status_with_a_plan_label_belongs_to_that_plans_card(self):
+        spec = importlib.util.spec_from_file_location("brief_mod", BRIEF)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        rows = [
+            "| F1 | a | b | c | open; M5b Q3 (old) |",
+            "| F2 | a | b | c | open; M5c Q3 (new) |",
+            "| F3 | a | b | c | open; M5c Q1 (other card) |",
+            "| F4 | a | b | c | fixed (M5c Q3, abc) |",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "findings.md"
+            path.write_text("\n".join(rows) + "\n")
+            got = mod.findings_rows(["Q3"], "Fixes", "M5c", path)
+            self.assertEqual([r.split()[1] for r in got], ["F2"])
+            got = mod.findings_rows(["Q3"], "Fixes", "M5b", path)
+            self.assertEqual([r.split()[1] for r in got], ["F1"])
+
+    def test_a_row_tagged_with_another_milestone_is_not_this_ones(self):
+        spec = importlib.util.spec_from_file_location("brief_mod", BRIEF)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        rows = ["| O6 | `table mhitm` (M5b) | H0 tests the cancelled attacker (report O7) |",
+                "| O8 | `shop-01` (M5c) | H0 tests the keeper from C |"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "findings.md"
+            path.write_text("\n".join(rows) + "\n")
+            self.assertEqual([r.split()[1] for r in mod.findings_rows(["H0"], "Sim", "M5c", path)], ["O8"])
+            self.assertEqual([r.split()[1] for r in mod.findings_rows(["H0"], "Sim", "M5b", path)], ["O6"])
+
+
 class RhythmTests(unittest.TestCase):
     """The batch ends with the commit and the report; the report is in the worktree, git-ignored."""
 

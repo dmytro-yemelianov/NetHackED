@@ -61,7 +61,8 @@ export function run(command, answers = []) {
   if (reply.Saved) return saved(reply.Saved.bytes);
   if (reply.Ended) return ended(reply.Ended);
   if (reply.Refused) {
-    state.message = pages[0] || '';
+    // a command refused for a pending question only says the question again
+    state.message = command !== 'answer' && JSON.parse(state.session.pendingQuestionJson()) ? '' : pages[0] || '';
     // an answer the engine refuses is not asked again at once
     if (command === 'answer') return;
   } else showPages(pages, reply.Done.observation.is_game_over);
@@ -71,7 +72,16 @@ export function run(command, answers = []) {
 // C is blocked inside a question (yn_function, getlin, a menu): the engine
 // gives its words and kind, and the page asks it with the prompt of that kind.
 export function askPending() {
-  if (state.mode === 'play' && JSON.parse(state.session.pendingQuestionJson())) run('answer');
+  const q = state.mode === 'play' && JSON.parse(state.session.pendingQuestionJson());
+  if (!q) return;
+  // C tty_yn_function, hooked_tty_getlin, tty_display_nhwindow (a menu): a line
+  // still unread is shown behind --More-- before the question. Every kind the
+  // engine leaves pending takes the top line or covers it.
+  if (state.message) {
+    state.messages = [...state.messages, `${state.message} ${state.session.moreLabel()}`];
+    state.message = '';
+  }
+  run('answer');
 }
 
 export function showPages(pages, over) {
@@ -124,7 +134,7 @@ function saved(bytes) {
 
 function ask(command, answers, prompt) {
   const kind = kindName(prompt.kind);
-  if (kind === 'Position') cursorStart();
+  if (kind === 'Position') cursorStart(prompt.id);
   if (kind === 'Page') openPages(pagesOf(prompt.kind.Page.lines, prompt.text ? [prompt.text, ''] : []));
   state.mode = 'prompt';
   state.pending = { command, answers, prompt, kind, text: '', count: '' };
@@ -153,7 +163,7 @@ function fitPrompt() {
   const cut = full.lastIndexOf('  ');
   const lines = cut > 0 ? [full.slice(0, cut), full.slice(cut + 2)] : [full];
   const pages = JSON.parse(state.session.packJson(JSON.stringify(lines), COLS));
-  state.messages = pages.slice(0, -1);
+  state.messages = [...state.messages, ...pages.slice(0, -1)];
   p.question = pages.at(-1) ?? '';
   state.message = p.question;
 }
@@ -357,6 +367,34 @@ function showLine() {
 // C hooked_tty_getlin: Escape on a line with text empties it and asks on.
 function clearLine() {
   state.pending.text = '';
+  showLine();
+}
+
+// A command by its C name, from a button.
+export function runNamed(name) {
+  runCommand(JSON.parse(wasm.command_for_name_json(name, LANG)));
+}
+
+// A tap on a map square answers a position question; in play it travels
+// there through the travel command. False when the tap is not taken.
+// not modelled: C's mouse click, cmd.c domouseaction: only a far click travels
+// (dotravel_target, no question); the hero's and adjacent squares pick their
+// own command, up, down, pickup, rest, kick, open, search or a step (M8)
+export function tapMap(x, y) {
+  if (!state.session || state.overlay) return false;
+  const at = { Position: { x, y } };
+  if (state.mode === 'prompt' && state.pending.kind === 'Position') answer(at);
+  else if (state.mode === 'play' || state.mode === 'prev') {
+    state.message = '';
+    run(JSON.parse(wasm.command_for_name_json('travel', LANG)), [at]);
+  } else return false;
+  return true;
+}
+
+// The line of a text question or of `#`, typed into a field.
+export function setLine(text) {
+  if (state.mode !== 'prompt' || state.pending.kind !== 'Text') return;
+  state.pending.text = text.slice(0, 255); // C BUFSZ
   showLine();
 }
 

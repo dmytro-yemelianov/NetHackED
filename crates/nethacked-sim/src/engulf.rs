@@ -70,7 +70,7 @@ pub(crate) fn engulfer_kind(ptr: &MonsterDef) -> Engulfer {
 /// C `um_dist(x, y, n)` (apply.c:692): `c` is more than `n` squares from
 /// the hero in either direction.
 // C: apply.c um_dist
-fn um_dist(hero: Coord, c: Coord, n: i32) -> bool {
+pub(crate) fn um_dist(hero: Coord, c: Coord, n: i32) -> bool {
     (hero.x as i32 - c.x as i32).abs() > n || (hero.y as i32 - c.y as i32).abs() > n
 }
 

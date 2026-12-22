@@ -31,7 +31,6 @@ pub(crate) use births::{mbirth_limit, MAXMONNO};
 mod choice;
 mod clone;
 mod company;
-mod first_level;
 mod hp;
 mod mimic;
 mod nature;

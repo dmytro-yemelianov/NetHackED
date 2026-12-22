@@ -20,7 +20,7 @@ pub fn hero() -> SimulationWorld {
         alignment: Alignment::Neutral,
         pettype: nethacked_data::PetType::None, // she is alone
     };
-    let mut w = super::one_hero::with(5, config);
+    let mut w = super::one_hero::with(23, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
@@ -29,13 +29,12 @@ pub fn hero() -> SimulationWorld {
     for id in w.arena.items_carried_by(pid) {
         w.arena.items[id].location = ItemLocation::Limbo;
     }
+    // stone but for her floor, x 8 to 12 and y 3 to 7; without rooms or a
+    // grid of light the whole level is lit, unless it `is_dark`
+    w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Stone);
     for (x, y) in (8..=12).flat_map(|x| (3..=7).map(move |y| (x, y))) {
         w.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
     }
-    // without rooms the whole level is lit, unless it `is_dark`
-    w.level.rooms.clear();
-    w.level.traps.clear();
-    w.level.engravings.clear();
     w.arena.actors.get_mut(pid).unwrap().coord = Coord::new_unchecked(10, 5);
     w.objects = ObjClasses::new(&w.ruleset);
     w.init_objects();

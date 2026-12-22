@@ -19,8 +19,6 @@ fn fixture(wand: &str, target: Option<&str>) -> (SimulationWorld, ItemId, Option
     let mut world = one_hero::new(53);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
-    world.unpaid_items.clear();
-    world.billing = Default::default();
     world.setworn(None, nethacked_sim::ALL_WORN);
     world.set_dressing(None);
     world.set_uwep(None);

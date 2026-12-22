@@ -2,7 +2,7 @@
 //! the number `player_gold`, the purse. It becomes an object when it leaves
 //! the pack. The commands whose object it is come here as `ActionAst::Gold`.
 
-use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
+use nethacked_arena::{ItemId, ItemLocation, ItemRecord, ObjState};
 use nethacked_core::conducts::record_read;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::GoldUse;
@@ -14,6 +14,17 @@ use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
 impl SimulationWorld {
+    /// C `currency(amount)`: "zorkmid(s)", or for a hallucinating hero one
+    /// of C's `currencies[]`, a `rn2(21)` (invent.c:1546-1553).
+    // C: invent.c currency
+    pub fn currency(&mut self, amount: i64) -> String {
+        if self.hallucination() {
+            let roll = self.rn2(nethacked_i18n::CURRENCIES.len() as u32) as usize;
+            return nethacked_i18n::hallucinated_currency(roll, amount);
+        }
+        nethacked_i18n::currency(amount, self.locale).to_string()
+    }
+
     /// Whether the hero carries nothing (C `!gi.invent`): her gold is a stack
     /// of the pack.
     pub fn pack_is_empty(&self) -> bool {
@@ -57,21 +68,43 @@ impl SimulationWorld {
         let Some(coins) = self.arena.items.get(obj) else {
             return;
         };
+        // the stack's o_id, or the dearer one of what joins it (C obfree)
+        let dear = |oid| self.oid_price_adjustment(coins, oid);
+        let oid = coins.obj.o_id;
+        let keeps = |stack| dear(stack) || !dear(oid);
+        let stack = self.ending.gold_oid.filter(|_| self.player_gold > 0);
+        if self.player_gold == 0 || stack.is_some_and(|stack| !keeps(stack)) {
+            self.ending.gold_oid = Some(oid);
+        }
         self.progress.purse_picked |= coins.obj.pickup_prev;
         self.player_gold = self.player_gold.saturating_add(coins.quantity);
         self.arena.destroy_item(obj);
     }
 
+    /// C `unsplitobj(obj)` of gold split off the purse: a throw that did
+    /// not happen puts it back.
+    // C: mkobj.c unsplitobj
+    pub(crate) fn unsplit_purse(&mut self, obj: ItemId) {
+        self.fill_purse(obj);
+    }
+
     /// `coins` of the purse as an object that no one holds. If gold is left
     /// there, C splits them off its stack: a new object, with one draw for its
-    /// `o_id`.
+    /// `o_id`, as dear as the stack's.
     // C: part of `splitobj` (mkobj.c)
     pub(super) fn out_of_purse(&mut self, mut coins: ItemRecord) -> ItemId {
         self.player_gold -= coins.quantity;
         coins.obj.pickup_prev = self.progress.purse_picked;
         if self.player_gold > 0 {
-            coins.obj.o_id = self.next_ident();
+            coins.obj.o_id = match self.ending.gold_oid {
+                Some(stack) => {
+                    let dear = self.oid_price_adjustment(&coins, stack);
+                    self.nextoid(dear, &coins)
+                }
+                None => self.next_ident(),
+            };
         } else {
+            coins.obj.o_id = self.ending.gold_oid.take().unwrap_or(coins.obj.o_id);
             self.progress.purse_picked = false;
         }
         coins.location = ItemLocation::Limbo;
@@ -97,7 +130,18 @@ impl SimulationWorld {
     pub(crate) fn purse_coins(&mut self, quantity: u32) -> ItemId {
         let mut coins = self.plain_record(K::GOLD_PIECE);
         coins.quantity = quantity;
-        (coins.obj.known, coins.obj.dknown) = (true, true);
+        // C's gold is of the hero's start (u_init.c, `unknow_object`)
+        coins.obj = ObjState {
+            known: true,
+            age: 1,
+            invlet: super::letters::GOLD_SYM,
+            dknown: false,
+            bknown: false,
+            rknown: false,
+            cknown: false,
+            lknown: false,
+            ..ObjState::default()
+        };
         self.out_of_purse(coins)
     }
 

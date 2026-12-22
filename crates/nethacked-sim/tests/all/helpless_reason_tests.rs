@@ -25,6 +25,9 @@ fn paralysed() -> (SimulationWorld, ActorId) {
         DamageType::Paralyze,
     );
     let mut said = Vec::new();
+    // a stream where the touch leaves her helpless past the step: C's
+    // rndencode draw (allmain.c:72) moved the old one
+    w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(4);
     for _ in 0..50 {
         said.extend(wait(&mut w));
         if w.multi_reason().is_some() {

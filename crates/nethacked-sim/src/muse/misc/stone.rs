@@ -160,7 +160,7 @@ impl SimulationWorld {
             a.mon.mconf = false;
         }
         // its next move is used up
-        a.movement = a.movement.saturating_sub(NORMAL_SPEED);
+        a.movement -= NORMAL_SPEED as i32;
         a.mon.mlstmv = moves;
     }
 }

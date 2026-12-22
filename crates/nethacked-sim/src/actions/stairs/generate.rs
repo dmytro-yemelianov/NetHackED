@@ -1,13 +1,17 @@
 //! The levels the engine makes, by dungeon and depth (the arms of
 //! `unpack_or_generate_level`).
 
+use nethacked_core::branch::branch_entrance_depth;
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
-use nethacked_dungeon::DungeonLevel;
+use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::{
-    generate_dungeon_level, generate_gehennom_maze_level, generate_moloch_sanctum_level,
-    generate_sokoban_level, generate_valley_of_the_dead,
+    generate_gehennom_maze_level, generate_moloch_sanctum_level, generate_sokoban_level,
+    generate_valley_of_the_dead,
 };
+use nethacked_dungeon::{DungeonLevel, Room};
 use nethacked_types::{BranchId, Coord, Tile};
+
+use nethacked_dungeon::MINETOWN_TEMPLE;
 
 use super::room_loot::Script;
 use super::SANCTUM_DEPTH;
@@ -69,14 +73,17 @@ impl SimulationWorld {
         let layout = nethacked_dungeon::generate_minetown_level(&mut self.rng);
         self.level = layout.level;
 
-        self.create_priest(layout.priest_coord, events);
+        // The town's temple and shops, which sp_lev.c makes with its rooms (create_altar,
+        // fill_special_room)
+        let (uz, shrine) = (self.u_uz(), layout.altar_coord);
+        self.priestini(uz, MINETOWN_TEMPLE, shrine, false, events);
 
         for wc in layout.watchmen_coords {
             self.create_species(MonsterSpeciesId::WATCHMAN, wc, events);
         }
 
-        for sc in layout.shopkeeper_coords {
-            self.create_shopkeeper(sc, events);
+        for idx in 0..self.level.rooms.len() {
+            self.fill_special_room(idx, events);
         }
 
         events.push(GameEvent::LogMessage {
@@ -188,7 +195,7 @@ impl SimulationWorld {
         // C `priestini` makes the high priest peaceful; `intemple` (priest.c:449-456)
         // turns him hostile when the hero enters, with no alignment penalty
         // (`set_malign`). No temple-entry hook: applied on arrival (divergence).
-        let priest = self.create_priest(self.level.stairs_down, events);
+        let priest = self.create_sanctum_priest(self.level.stairs_down, events);
         // `set_malign` (priest.c:456) reads the shrine alignment
         // `EPRI->shralign`, which is A_NONE here, not the species'.
         if let Some(id) = priest {
@@ -302,6 +309,9 @@ impl SimulationWorld {
         });
     }
 
+    /// An ordinary level (C `mklev`), with the engine's stairs into the Quest
+    /// and the Amulet at the bottom.
+    // C: do.c goto_level (mklev.c mklev)
     fn gen_dungeon(
         &mut self,
         branch: BranchId,
@@ -309,19 +319,19 @@ impl SimulationWorld {
         place: Birthplace,
         events: &mut Vec<GameEvent>,
     ) {
-        let mut new_level = generate_dungeon_level(&mut self.rng);
-        place_branch_stairs(&mut new_level, branch, depth);
-        self.level = new_level;
-
-        self.fill_rooms_with_monsters(events);
-
-        // C mklev.c fill_ordinary_room: the rooms' random objects.
-        self.fill_rooms_with_objects(place);
+        self.mklev(events);
+        if branch == BranchId::DungeonsOfDoom && depth == branch_entrance_depth(BranchId::Quest) {
+            place_quest_stairs(&mut self.level);
+        }
 
         // At depth 5 in Dungeons of Doom, spawn the Amulet of Yendor
         if branch == BranchId::DungeonsOfDoom && depth == 5 {
-            if let Some(deepest_room) = self.level.rooms.last() {
-                let at = deepest_room.center();
+            // not modelled: the Amulet with Moloch's high priest only (M6); it lies in no shop,
+            // temple or vault
+            let ordinary = |r: &&Room| matches!(r.rtype, OROOM | THEMEROOM);
+            let rooms = &self.level.rooms;
+            if let Some(room) = rooms.iter().rfind(ordinary).or(rooms.last()) {
+                let at = room.center();
                 self.mongets_on_floor(ItemKindId::AMULET_OF_YENDOR, at, place);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::amulet_cosmic_radiance(self.locale).into(),
@@ -331,56 +341,24 @@ impl SimulationWorld {
     }
 }
 
-/// The stairs into the branches of the Dungeons of Doom.
-fn place_branch_stairs(new_level: &mut DungeonLevel, branch: BranchId, depth: usize) {
-    if branch == BranchId::DungeonsOfDoom && depth == 3 {
-        if let Some(room) = new_level.rooms.get(1) {
-            let branch_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-            new_level.set_tile(
-                branch_coord,
-                Tile::BranchStairs {
-                    branch: BranchId::GnomishMines,
-                    level: 1,
-                    up: false,
-                },
-            );
-        }
-    }
-    if branch == BranchId::DungeonsOfDoom && depth == 4 {
-        if let Some(room) = new_level.rooms.get(1) {
-            let branch_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-            new_level.set_tile(
-                branch_coord,
-                Tile::BranchStairs {
-                    branch: BranchId::Sokoban,
-                    level: 1,
-                    up: false,
-                },
-            );
-        }
-        if let Some(room) = new_level.rooms.get(2) {
-            let quest_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-            new_level.set_tile(
-                quest_coord,
-                Tile::BranchStairs {
-                    branch: BranchId::Quest,
-                    level: 1,
-                    up: false,
-                },
-            );
-        }
-    }
-    if branch == BranchId::DungeonsOfDoom && depth == 5 {
-        if let Some(room) = new_level.rooms.first() {
-            let branch_coord = Coord::new_unchecked(room.x1 + 1, room.y1 + 1);
-            new_level.set_tile(
-                branch_coord,
-                Tile::BranchStairs {
-                    branch: BranchId::Gehennom,
-                    level: 1,
-                    up: false,
-                },
-            );
-        }
+/// The engine's stairs down into the Quest: the first floor square of the third room, or of
+/// the first after it, that holds nothing.
+// not modelled: the Quest's portal (C place_branch, mkportal), on a level C draws (M6)
+fn place_quest_stairs(level: &mut DungeonLevel) {
+    let n = level.rooms.len();
+    let floor = (0..n).map(|i| level.rooms[(i + 2) % n]).find_map(|room| {
+        let squares = (room.y1 + 1..room.y2)
+            .flat_map(|y| (room.x1 + 1..room.x2).map(move |x| Coord::new_unchecked(x, y)));
+        squares
+            .into_iter()
+            .find(|c| *level.get_tile(*c) == Tile::Room && !level.traps.contains_key(c))
+    });
+    if let Some(at) = floor {
+        let quest = Tile::BranchStairs {
+            branch: BranchId::Quest,
+            level: 1,
+            up: false,
+        };
+        level.set_tile(at, quest);
     }
 }

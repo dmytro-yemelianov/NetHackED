@@ -155,6 +155,9 @@ impl SimulationWorld {
         if !self.hero_in_play() {
             return;
         }
+        // C rhack: autopickup back on, and travel off until a command sets it
+        let ctx = &mut self.move_ctx;
+        (ctx.nopick, ctx.travel, ctx.travel1) = (false, false, false);
         let ml = &mut self.moveloop;
         ml.interrupted = false;
         ml.multi = ml.multi.saturating_sub(1);
@@ -244,17 +247,25 @@ impl SimulationWorld {
             }
         }
         self.nomul();
+        self.moveloop.canned_rub = None; // cmdq_clear, also of a helpless hero
     }
 
-    /// C `nomul(0)`: a count stops; a helpless hero (C `multi < 0`) is
-    /// left as she is.
+    /// C `nomul(0)`: a count or a run stops (`end_running`), and the hero wakes; a
+    /// helpless hero (C `multi < 0`) is left as she is. The engine's `nomul(-n)` is the
+    /// hero's helplessness, set where C calls it.
+    // not modelled: `u.uinvulnerable` (M7); `cmdq_clear` of C's queue of repeated commands, which
+    // the engine does not hold (the interface, M8)
     // C: hack.c nomul
     pub(crate) fn nomul(&mut self) {
         if self.hero_helpless() {
             return;
         }
+        self.moveloop.usleep = 0;
         self.moveloop.multi = 0;
+        self.moveloop.multi_reason = None;
         self.moveloop.interrupted = true;
+        self.end_running(true);
+        self.moveloop.canned_rub = None; // cmdq_clear
     }
 
     /// C `steal`: `stop_donning(otmp)`, then "you're going to notice the

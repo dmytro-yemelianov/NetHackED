@@ -32,6 +32,7 @@ impl ClimbQuestion {
             text: self.prompt.clone(),
             kind: QuestionKind::YesNo,
             rows: Vec::new(),
+            heads: Vec::new(),
         }
     }
 }
@@ -45,8 +46,12 @@ impl SimulationWorld {
 
     /// The command `<`. On the first level C asks before she leaves for good,
     /// once the load lets her climb.
+    // not modelled: dungeon.c's `prev_level` with its stairways (the
+    // engine's handle_ascend reads the level off the tile) (M6)
     // C: do.c doup
     pub(crate) fn doup(&mut self, events: &mut Vec<GameEvent>) {
+        self.set_move_cmd(b'<' as i32, 0);
+        let _ = self.u_rooted(events);
         let tile = self.level.get_tile(self.hero_coord()).clone();
         let out = self.on_first_level() && matches!(tile, Tile::Stairs { up: true });
         if !out {

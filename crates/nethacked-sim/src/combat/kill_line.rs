@@ -2,7 +2,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::{mondata, ruleset::MonsterDef};
-use nethacked_i18n::monnam::{victim_nam, MonsterView};
+use nethacked_i18n::monnam::{victim_nam, Holy, MonsterView};
 use nethacked_i18n::Messages;
 use nethacked_types::Locale;
 
@@ -25,5 +25,11 @@ impl SimulationWorld {
             !m.is_dead && !self.canspotmon(m)
         };
         mons.into_iter().filter(spot).collect()
+    }
+
+    /// The priests and minions of the level, for their names in a zap.
+    pub(crate) fn holy_monsters(&self) -> Vec<(ActorId, Holy)> {
+        let holy = |id: ActorId| Some((id, self.holy_of(&self.arena.actors[id])?));
+        self.fmon().into_iter().filter_map(holy).collect()
     }
 }

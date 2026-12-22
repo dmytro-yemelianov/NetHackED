@@ -2,7 +2,9 @@
 //! `hero_breaks` and `obj_resists`.
 
 use nethacked_arena::ItemId;
+use nethacked_data::attack_tables::EXPL_FIERY;
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId};
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{BreakLine, Messages};
 use nethacked_types::{Coord, ItemClass};
 
@@ -108,22 +110,26 @@ impl SimulationWorld {
         say(events, &Messages::breakmsg(line, self.locale));
     }
 
-    /// Break `obj` at `at`. Not modelled: crackable glass armor (`erode_obj`,
-    /// M6); potion vapours (`potionbreathe`, M7); the camera's
-    /// demon (M7); a pyrolisk egg's explosion (M7); shop charges (M5c).
+    /// Break `obj` at `at`: what breaking it does, the shop's charge for it,
+    /// and the object is gone; a boulder or a statue its caller disposes of.
+    // not modelled: crackable glass armor (`erode_obj`) (M6); a lit potion of
+    // oil (`explode_oil`), the vapours (`potionbreathe`) and the eyes a
+    // breathless hero waters (`body_part`), the camera's demon
+    // (`release_camera_demon`) (M7)
     // C: dothrow.c breakobj
     pub(crate) fn breakobj(
         &mut self,
         obj: ItemId,
         at: Coord,
         hero_caused: bool,
-        _from_invent: bool,
+        from_invent: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let Some(o) = self.weapon_obj(obj) else {
             return false;
         };
-        if o.class == ItemClass::Potion && self.hero_coord().chebyshev_distance(at) <= 1 {
+        let potion = o.class == ItemClass::Potion;
+        if potion && self.hero_coord().chebyshev_distance(at) <= 1 {
             let breathless = self
                 .youmonst_data()
                 .is_some_and(nethacked_data::mondata::breathless);
@@ -134,8 +140,61 @@ impl SimulationWorld {
         if hero_caused {
             self.breaking_luck(obj, o.otyp);
         }
-        self.arena.destroy_item(obj);
+        let mndx = self.corpsenm(obj).and_then(|m| self.ruleset.monsters[m].id);
+        let explosion =
+            !potion && o.otyp == Some(K::EGG) && mndx == Some(MonsterSpeciesId::PYROLISK);
+        let fracture = !potion && matches!(o.otyp, Some(K::BOULDER | K::STATUE));
+        if hero_caused {
+            self.broken_in_shop(obj, at, from_invent, events);
+        }
+        if !fracture {
+            self.delobj(obj, events);
+        }
+        if explosion {
+            let dam = self.d(3, 6) as i32;
+            self.explode(at, -11, dam, 0, EXPL_FIERY, events);
+        }
         true
+    }
+
+    /// `breakobj`'s charge: what the hero broke of a shop's.
+    // not modelled: `gh.hero_seq`, which the engine does not count: every
+    // breakage is the first of her move (M8)
+    // C: dothrow.c breakobj
+    fn broken_in_shop(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        from_invent: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let (unpaid, no_charge) = {
+            let o = &self.arena.items[obj].obj;
+            (o.unpaid, o.no_charge)
+        };
+        if from_invent || unpaid {
+            if self.hero_rooms.ushops[0] != 0 || unpaid {
+                self.check_shop_obj(obj, at, true, events);
+            }
+            return;
+        }
+        if no_charge || !self.costly_spot(at) {
+            return;
+        }
+        let o_shop = self.in_rooms(at, SHOPBASE).first().copied().unwrap_or(0);
+        let Some(shkp) = self.shop_keeper(o_shop) else {
+            return;
+        };
+        let peaceful = self.arena.actors[shkp].is_peaceful;
+        if let Some(e) = self.arena.actors[shkp].mon.eshk.as_deref_mut() {
+            e.seq_peaceful = peaceful;
+        }
+        let here = self.hero_coord();
+        if self.stolen_value(obj, at, peaceful, false, events) > 0
+            && (o_shop != self.hero_rooms.ushops[0] || self.inside_shop(here) == 0)
+        {
+            self.make_angry_shk(shkp, at, events);
+        }
     }
 
     /// `breakobj`'s mirror, and the hero's own egg: breaking it is bad luck.

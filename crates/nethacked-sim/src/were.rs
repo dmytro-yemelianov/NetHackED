@@ -4,6 +4,8 @@
 
 mod smell;
 
+pub(crate) use smell::class_is;
+
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{is_human, is_were};
 use nethacked_data::props::intrinsic::FROMFORM;

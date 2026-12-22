@@ -49,7 +49,9 @@ impl SimulationWorld {
         sobj: &ItemRecord,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: a confused reading, which proofs the weapon (M7)
+        // not modelled: a confused reading, which proofs the weapon, with its
+        // costly_alteration(uwep, COST_DEGRD) when a cursed one unproofs it
+        // (read.c:1659-1662) (M7)
         let spe = |w: &Self, id| w.arena.items.get(id).map_or(0, |i| i.enchantment);
         let uwep = self.uwep().map(|id| (id, spe(self, id)));
         let gain_roll = match uwep {
@@ -111,8 +113,8 @@ impl SimulationWorld {
         outcome: EnchantOutcome,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: a worm tooth or a crysknife, an artifact that resists
-        // the change of its name (M7)
+        // not modelled: a worm tooth or a crysknife (`simpleonames`), a stack fused with its
+        // `encumber_msg`; an artifact that resists the change of its name (M7)
         let (blind, loc) = (self.blind(), self.locale);
         let raised = otmp.buc != Buc::Cursed; // C amount >= 0
         let who = self.yobjnam2_observe(uwep, None);
@@ -120,14 +122,12 @@ impl SimulationWorld {
         let EnchantOutcome::Changed(spe) = outcome else {
             let line = Messages::weapon_evaporates(&who, plural, raised, blind, loc);
             say(events, &line);
-            self.setnotworn(uwep); // useupall
-            self.arena.destroy_item(uwep);
+            self.useupall(uwep); // let all of them disappear
             return;
         };
-        let item = &mut self.arena.items[uwep];
+        let item = &self.arena.items[uwep];
         let amount = i32::from(spe) - i32::from(item.enchantment);
         let known = item.obj.known;
-        item.enchantment = spe;
         if !blind {
             let line = Messages::weapon_glows(&who, plural, raised, amount, loc);
             say(events, &line);
@@ -135,8 +135,15 @@ impl SimulationWorld {
                 self.makeknown(K::SCR_ENCHANT_WEAPON);
             }
         }
+        if amount < 0 {
+            self.costly_alteration(uwep, crate::shk::COST_DECHNT, events);
+        }
+        self.arena.items[uwep].enchantment = spe;
         if amount > 0 {
             self.uncurse(uwep);
+            if self.arena.items[uwep].obj.unpaid {
+                self.alter_cost(uwep, 0);
+            }
         }
         // not modelled: Magicbane's clue and the warning vibration of a
         // weapon above +5, with its rn2(7) (M7)
@@ -168,8 +175,15 @@ impl SimulationWorld {
                     events,
                     &Messages::armor_glows(&who, plural, glow, gain, loc),
                 );
+                if gain < 0 {
+                    // the bill keeps what it was
+                    self.costly_alteration(otmp, crate::shk::COST_DECHNT, events);
+                }
                 self.arena.items[otmp].enchantment = spe;
                 self.adj_abon(otmp, gain);
+                if gain > 0 && self.arena.items[otmp].obj.unpaid {
+                    self.alter_cost(otmp, 0);
+                }
             }
         }
     }
@@ -223,6 +237,10 @@ impl SimulationWorld {
                 say(events, Messages::nothing_happens(loc));
             } else {
                 say(events, &Messages::vibrates_briefly(&who, plural, loc));
+                // the bill keeps the wand as it was charged
+                let left = std::mem::replace(&mut self.arena.items[obj].enchantment, spe as i8);
+                self.costly_alteration(obj, crate::shk::COST_UNCHRG, events);
+                self.arena.items[obj].enchantment = left;
             }
             return;
         }

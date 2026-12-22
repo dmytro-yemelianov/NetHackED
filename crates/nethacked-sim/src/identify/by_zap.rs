@@ -3,6 +3,7 @@
 //! them.
 
 use nethacked_arena::ItemId;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 
 use crate::actions::wand::ports::Disclosure;
 use crate::end::more_experienced;
@@ -13,7 +14,12 @@ impl SimulationWorld {
     /// whole zap: the engine's zap ends at the first monster and at a closed
     /// door, so C draws nothing between its `learnwand` and this one.
     // C: zap.c weffects, zapnodir, bhitm, bhit, zap_map
-    pub(crate) fn zap_discloses(&mut self, obj: ItemId, shown: &[Disclosure]) {
+    pub(crate) fn zap_discloses(
+        &mut self,
+        obj: ItemId,
+        shown: &[Disclosure],
+        events: &mut Vec<crate::GameEvent>,
+    ) {
         if shown.is_empty() {
             return;
         }
@@ -45,6 +51,19 @@ impl SimulationWorld {
         });
         if learn_it {
             self.learnwand(obj);
+        }
+        // zap.c bhit: a broken door of a shop is damage the hero pays for once the bolt has flown
+        let mut shopdoor = false;
+        for effect in shown {
+            if let Disclosure::DoorBroken(at) = effect {
+                if !self.in_rooms(*at, SHOPBASE).is_empty() {
+                    shopdoor = true;
+                    self.add_damage(*at, crate::shk::SHOP_DOOR_COST);
+                }
+            }
+        }
+        if shopdoor {
+            self.pay_for_damage("destroy", false, events);
         }
     }
 

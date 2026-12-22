@@ -10,7 +10,7 @@ use nethacked_types::ItemClass;
 
 mod lookup;
 mod make;
-mod names;
+pub(crate) mod names;
 mod parse;
 mod prefix;
 mod state;

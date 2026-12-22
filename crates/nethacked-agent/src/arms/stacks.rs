@@ -67,8 +67,8 @@ impl AgentSession {
         Ok(Plan::Act(ActionAst::PickUpSome { picks }))
     }
 
-    /// `d`: the count typed at the prompt drops a part of the stack. Not
-    /// modelled: the sale in a shop (`sellobj_state`, M5c).
+    /// `d`: the count typed at the prompt drops a part of the stack. In a shop the engine
+    /// then asks the offer (`sellobj`).
     // C: do.c dodrop
     pub(super) fn drop_item(&self, answers: &mut Answers) -> Arm {
         Ok(Plan::Act(

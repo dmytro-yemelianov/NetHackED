@@ -1,17 +1,14 @@
 //! Action execution and dispatch across modular domain handlers.
 
 mod burden;
-#[cfg(feature = "owner-runtime")]
-pub mod command_frame;
 mod dispatch;
 pub mod doors;
 mod drop;
-pub mod economy;
 pub mod engrave;
 pub mod equipment;
 mod hero_step;
+pub(crate) mod impaired;
 pub mod inventory;
-pub(crate) mod item_lifetime_legacy;
 pub mod items;
 pub mod movement;
 pub mod ranged;
@@ -29,6 +26,7 @@ use nethacked_types::{Coord, Tile, TrapState, TrapType};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::run::UDir;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -60,16 +58,24 @@ impl SimulationWorld {
             events.append(&mut refused);
             return events;
         }
-        events.extend(self.act(action));
+        let mut u = UDir {
+            menu_requested,
+            ..UDir::default()
+        };
+        events.extend(self.act_toward(action, &mut u));
+        self.domove_turns(&mut u, &mut events);
         self.run_occupation(&mut events);
+        self.run_canned(&mut events);
         events
     }
 
     /// One command of the hero and the turns it takes.
     pub(crate) fn act(&mut self, action: ActionAst) -> Vec<GameEvent> {
-        if matches!(action, ActionAst::Pay) && self.billing_settlement_deferred() {
-            return Vec::new();
-        }
+        self.act_toward(action, &mut UDir::default())
+    }
+
+    /// One command of the hero, a move's way kept in `u` for the moves that follow it.
+    fn act_toward(&mut self, action: ActionAst, u: &mut UDir) -> Vec<GameEvent> {
         let mut events = Vec::new();
 
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
@@ -82,9 +88,12 @@ impl SimulationWorld {
 
         let mut start = self.begin_hero_action();
         let action = self.redirect_action(action);
-        let movement_action = matches!(action, ActionAst::Move(_));
+        let movement_action = matches!(
+            action,
+            ActionAst::Move(_) | ActionAst::Run(..) | ActionAst::Travel(_) | ActionAst::Retravel
+        );
         let monster_asked = self.monster_asks() && matches!(action, ActionAst::Answer(_));
-        self.dispatch(action, &mut events);
+        self.dispatch(action, u, &mut events);
         self.hold_time_while_asked(start.0);
         if monster_asked {
             // the answer ran the rest of the monsters' loop, which C was in
@@ -94,39 +103,15 @@ impl SimulationWorld {
         events
     }
 
-    /// C multi < 0 turns the command into waiting; a confused or stunned
-    /// hero's move picks a random direction.
+    /// C multi < 0 turns the command into waiting.
     fn redirect_action(&mut self, action: ActionAst) -> ActionAst {
         // C multi < 0 (fall_asleep, paralysis): the hero cannot act this turn.
         // An answer is no command: the player gives it, not the hero.
         let answer = matches!(action, ActionAst::Answer(_));
-        let action = if self.hero_helpless() && !answer {
+        if self.hero_helpless() && !answer {
             ActionAst::Wait
         } else {
             action
-        };
-        // Released C domove refuses overload before impaired_movement
-        // (hack.c:2730,2747); a refused move must not draw a direction.
-        match action {
-            ActionAst::Move(_)
-                if self.hero_encumbrance()
-                    != nethacked_core::inventory::EncumbranceTier::Overloaded
-                    && self.hero_moves_at_random() =>
-            {
-                use nethacked_types::Direction as D;
-                const DIRS: [D; 8] = [
-                    D::North,
-                    D::NorthEast,
-                    D::East,
-                    D::SouthEast,
-                    D::South,
-                    D::SouthWest,
-                    D::West,
-                    D::NorthWest,
-                ];
-                ActionAst::Move(DIRS[self.rn2(DIRS.len() as u32) as usize])
-            }
-            other => other,
         }
     }
 
@@ -195,10 +180,10 @@ impl SimulationWorld {
             self.vision_recalc(); // C hack.c:2972
             self.newsym_monsters_in_view();
         }
-        // C hack.c:2708 after the hero's step, cmd.c:3824 after any other command
-        // that takes time and is not a kick
+        // C cmd.c:3824 after a command that takes time and is not a kick; `domove`
+        // after the hero's step
         let kicked = std::mem::take(&mut self.moveloop.kicked_now);
-        if movement_action || (spent_time && !kicked) {
+        if spent_time && !kicked {
             self.kickedloc = None;
         }
         events.extend(self.process_turn_ticks(spent_time, moved));

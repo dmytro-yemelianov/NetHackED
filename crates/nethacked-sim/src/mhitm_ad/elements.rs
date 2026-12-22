@@ -349,7 +349,7 @@ impl SimulationWorld {
                 _ => self.worn.ublindf,
             };
         }
-        if let Some(obj) = obj.filter(|o| self.drain_item(Some(*o), false)) {
+        if let Some(obj) = obj.filter(|o| self.drain_item(Some(*o), false, events)) {
             let seem = self.yobjnam2_observe(obj, Some(Messages::verb_seem(self.locale)));
             say(events, &Messages::seems_less_effective(&seem, self.locale));
         }

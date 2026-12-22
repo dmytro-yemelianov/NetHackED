@@ -1,34 +1,52 @@
 //! C zap.c `zap_over_floor` and `burn_floor_objects`: what a ray does to
 //! the square it passes.
 
-use nethacked_arena::ItemId;
-use nethacked_data::attack_tables::{zaptype, ZT_FIRE};
+use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_data::attack_tables::{zaptype, ZT_COLD, ZT_DEATH, ZT_FIRE, ZT_LIGHTNING};
 use nethacked_data::ItemKindId as K;
-use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, Coord, ItemClass, Tile};
+use nethacked_dungeon::room::rtype::SHOPBASE;
+use nethacked_i18n::{DoorLoss, Messages};
+use nethacked_types::{BranchId, Coord, DoorState, ItemClass, Tile};
 
 use super::{zt_breath, zt_spell};
 use crate::events::GameEvent;
+use crate::shk::SHOP_DOOR_COST;
 use crate::throw::closed_door;
 use crate::world::{say, SimulationWorld};
 
 /// C `PHYS_EXPL_TYPE` (hack.h:1471): an explosion of no element.
 pub(crate) const PHYS_EXPL_TYPE: i32 = -1;
 
+/// How the ray destroys a closed door (zap.c:5414-5449); `None` when the door
+/// takes it.
+// C: zap.c zap_over_floor
+fn door_loss(kind: i32, damgtype: i32, exploding: Option<K>) -> Option<DoorLoss> {
+    match damgtype {
+        ZT_FIRE => Some(DoorLoss::Burns),
+        ZT_COLD => Some(DoorLoss::Freezes),
+        // death spells/wands don't disintegrate
+        ZT_DEATH if kind.abs() == zt_breath(ZT_DEATH) => Some(DoorLoss::Disintegrates),
+        ZT_LIGHTNING => Some(DoorLoss::Splinters),
+        _ => (exploding == Some(K::WAN_STRIKING)).then_some(DoorLoss::CrashesOpen),
+    }
+}
+
 impl SimulationWorld {
     /// C `zap_over_floor(x, y, type, shopdamage, ignoremon,
     /// exploding_wand_typ)` (zap.c:5141): the ray of `kind` over `at`; the
-    /// change to its range (-1000 at a closed door, which takes it).
+    /// change to its range (-1000 at a closed door, which takes it). `shopdamage`
+    /// is set when the hero's ray breaks the door of a shop.
     // not modelled: what the ray does to the terrain: a web that burns, ice
     // that melts (melt_ice), a pool that boils into a pit (maketrap(), then
     // dotrap() or mintrap()), water or lava that freezes (bury_objs, then
-    // start_melt_ice_timeout), a fountain, iron bars, the clouds of steam
-    // and of poison gas (create_gas_cloud); a door that it breaks (M6)
+    // start_melt_ice_timeout), a fountain, iron bars with their add_damage and
+    // shopdamage, the clouds of steam and of poison gas (create_gas_cloud) (M6)
     // C: zap.c zap_over_floor
     pub(crate) fn zap_over_floor(
         &mut self,
         at: Coord,
         kind: i32,
+        shopdamage: &mut bool,
         ignoremon: bool,
         exploding_wand_typ: Option<K>,
         events: &mut Vec<GameEvent>,
@@ -52,13 +70,15 @@ impl SimulationWorld {
         self.ray_meets_sdoor(at, (see_it, yourzap, zapverb), events);
         if closed_door(self.level.get_tile(at)) {
             rangemod = -1000;
-            self.ray_meets_door(
-                kind,
-                damgtype,
-                (see_it, yourzap, zapverb),
-                exploding,
-                events,
-            );
+            match door_loss(kind, damgtype, exploding) {
+                Some(loss) => {
+                    *shopdamage |= self.ray_breaks_door(at, kind >= 0, loss, see_it, events);
+                }
+                None => {
+                    let ray = (see_it, yourzap, zapverb);
+                    self.door_takes_ray(ray, exploding.is_some(), events);
+                }
+            }
         }
         let objects_here = !self.arena.items_at_floor(at).is_empty();
         if objects_here
@@ -99,38 +119,57 @@ impl SimulationWorld {
         }
     }
 
-    /// `zap_over_floor`'s closed door (zap.c:5409-5476): fire, frost,
-    /// lightning and disintegration break it (M6); it absorbs the rest.
+    /// `zap_over_floor`'s closed door that stays (zap.c:5451-5462).
     // C: zap.c zap_over_floor
-    fn ray_meets_door(
-        &mut self,
-        kind: i32,
-        damgtype: i32,
+    fn door_takes_ray(
+        &self,
         (see_it, yourzap, zapverb): (bool, bool, &str),
-        exploding: Option<K>,
+        exploding: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        use nethacked_data::attack_tables::{ZT_COLD, ZT_DEATH, ZT_LIGHTNING};
-        let breaks = match damgtype {
-            ZT_FIRE | ZT_COLD | ZT_LIGHTNING => true,
-            // death spells/wands don't disintegrate
-            ZT_DEATH => kind.abs() == zt_breath(ZT_DEATH),
-            _ => exploding == Some(K::WAN_STRIKING),
-        };
-        if breaks {
-            // not modelled: the door that the ray destroys, its line, the
-            // shop's bill and stop_occupation() of a hero picking its lock
-            // (M6, M5c)
-            return;
-        }
-        let line = if !see_it {
-            Messages::door_absorbs(yourzap, zapverb, false, self.locale)
-        } else if exploding.is_some() {
-            Messages::door_remains_intact(self.locale).to_string()
+        if see_it && exploding {
+            say(events, Messages::door_remains_intact(self.locale));
         } else {
-            Messages::door_absorbs(yourzap, zapverb, true, self.locale)
+            let line = Messages::door_absorbs(yourzap, zapverb, see_it, self.locale);
+            say(events, &line);
+        }
+    }
+
+    /// `zap_over_floor`'s closed door that is destroyed (zap.c:5463-5488). True
+    /// when it is a shop's and the hero, not a monster, broke it.
+    // not modelled: picking_at, stop_occupation and reset_pick of a hero who
+    // picks its lock (M6)
+    // C: zap.c zap_over_floor
+    fn ray_breaks_door(
+        &mut self,
+        at: Coord,
+        by_hero: bool,
+        loss: DoorLoss,
+        see_it: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let in_shop = !self.in_rooms(at, SHOPBASE).is_empty();
+        if in_shop {
+            self.add_damage(at, if by_hero { SHOP_DOOR_COST } else { 0 });
+        }
+        let state = match loss {
+            DoorLoss::Splinters | DoorLoss::CrashesOpen => DoorState::Broken,
+            _ => DoorState::NoDoor,
         };
-        say(events, &line);
+        let trapped = false;
+        self.level.set_tile(at, Tile::Door { state, trapped });
+        self.recalc_block_point(at);
+        if see_it {
+            say(events, Messages::door_seen_to_break(loss, self.locale));
+        } else if let Some(line) = Messages::door_sensed_to_break(loss, self.locale) {
+            say(events, line);
+        } else if let Some(you) = self.you_hear() {
+            say(
+                events,
+                &Messages::door_heard_to_break(you, loss, self.locale),
+            );
+        }
+        in_shop && by_hero
     }
 
     /// C `burn_floor_objects(x, y, give_feedback, u_caused)` (zap.c:4598):
@@ -188,8 +227,6 @@ impl SimulationWorld {
 
     /// C `useupf(obj, numused)`: `numused` of a floor stack are used up; a
     /// stack with more is split first, so the rest keeps its object.
-    // not modelled: the shop's bill for its goods (addtobill, stolen_value,
-    // M5c); a polymorphed hero hidden under the stack hides again (M7)
     // C: invent.c useupf
     pub(crate) fn useupf(&mut self, obj: ItemId, numused: u32, events: &mut Vec<GameEvent>) {
         let otmp = if self.arena.items[obj].quantity > numused {
@@ -197,7 +234,22 @@ impl SimulationWorld {
         } else {
             obj
         };
+        let at = match self.arena.items[otmp].location {
+            ItemLocation::Floor(c) => Some(c),
+            _ => None,
+        };
+        if let Some(at) = at.filter(|&c| !self.attack.mon_moving && self.costly_spot(c)) {
+            // C `strchr(u.urooms, *in_rooms(x, y, 0))`, true for no room
+            let room = self.in_rooms(at, 0).first().copied().unwrap_or(0);
+            if room == 0 || crate::shk::cstr(&self.hero_rooms.urooms).contains(&room) {
+                self.addtobill(otmp, false, false, false, events);
+            } else {
+                let _ = self.stolen_value(otmp, at, false, false, events);
+            }
+        }
         self.delobj(otmp, events);
+        // not modelled: a hero hidden under the stack, in the form of a hider,
+        // hides again (`hideunder`, M7)
     }
 
     /// `burn_floor_objects`'s names of one and of two of `obj` (zap.c:4625-4632).

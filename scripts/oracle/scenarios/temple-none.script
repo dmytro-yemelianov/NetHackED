@@ -1,0 +1,19 @@
+; temple-none: the hero walks into the temple of temple-coaligned (same lua, same seed)
+; and gives the priest nothing (`Thou shalt regret thine action!`)
+@turns
+@lua temple-coaligned
+@seed 3355795840
+@want ^msg .*asks you for a contribution
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+repeat 2 key k
+key #
+ext chat
+yn k
+line 0
+log off
+probe

@@ -1,14 +1,7 @@
 //! Borrowed compatibility adapters. No adapter retains the legacy host.
-use super::item_lifetime_legacy::CachedBilling;
 use super::wand::{self, ports::*};
 use crate::StoredLevel;
-use crate::{
-    billing::{BillCreditor, BillError, BillingState, WholeDisposal},
-    object_timers::*,
-    progress::HeroProgress,
-    world::{LoseHpOutcome, SimulationWorld, StrExerciseOutcome},
-    GameEvent,
-};
+use crate::{object_timers::*, progress::HeroProgress, world::SimulationWorld, GameEvent};
 use nethacked_arena::{
     ActorId, ActorRecord, ActorStorage, ItemId, ItemLocation, ItemRecord, ItemStorage,
 };
@@ -18,8 +11,7 @@ use nethacked_core::{
 };
 use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_data::WandDir;
-use nethacked_dungeon::DungeonLevel;
-use nethacked_types::{BranchId, ConductTracker, Coord, Direction, GenocideRegistry, Locale};
+use nethacked_types::{BranchId, ConductTracker, Coord, Direction, GenocideRegistry};
 use rand_chacha::ChaCha8Rng;
 use std::collections::BTreeSet;
 
@@ -30,15 +22,10 @@ struct LegacyObjects<'a> {
     artifact_history: &'a mut BTreeSet<String>,
     next_link: &'a mut u64,
     cached: Vec<CachedItems<'a>>,
-    // Read-only backfire retirement preflight facts.
-    player: ActorId,
-    ruleset: &'a Ruleset,
-    // Read by the backfire preflight; written only by the usage debit.
-    billing: &'a mut BillingState,
-    unpaid: &'a [(ItemId, u32)],
-    cached_billing: Vec<CachedBilling<'a>>,
-    // [`ZapPreflight::shop`].
-    shop: Option<(ActorId, bool)>,
+    /// The usage fee of each unpaid wand ([`SimulationWorld::wand_usages`]).
+    usage: Vec<(ItemId, UnpaidUsage)>,
+    /// The fees charged, for the shopkeepers' `debit` after the zap.
+    debits: Vec<(ActorId, i64)>,
     /// What the zap's kills leave, for the world to make; `None` makes them
     /// in the effect.
     kill_drops: Option<&'a mut Vec<KillDrop>>,
@@ -107,37 +94,11 @@ impl Objects for LegacyObjects<'_> {
     fn backfire_policy(&self) -> bool {
         true
     }
-    fn backfire_preflight(&self, id: ItemId) -> Result<(), BillError> {
-        super::item_lifetime_legacy::retire_preflight(
-            self.player,
-            self.ruleset,
-            self.items,
-            self.billing,
-            self.unpaid,
-            &self.cached_billing,
-            id,
-        )
-    }
     fn unpaid_usage(&self, id: ItemId) -> Option<UnpaidUsage> {
-        let (shopkeeper, dunce_or_tourist) = self.shop?;
-        // world.rs `get_unpaid_cost`: the active ledger's base priced through
-        // C `get_cost` (shk.c:2877) for the current hero (economy.rs
-        // `shop_buy_price`).
-        let (_, base) = self.unpaid.iter().find(|(i, _)| *i == id)?;
-        Some(UnpaidUsage {
-            shopkeeper,
-            cost: nethacked_core::buy_price(
-                *base,
-                super::economy::DEFAULT_CHARISMA,
-                dunce_or_tourist,
-                false,
-                false,
-                false,
-            ),
-        })
+        self.usage.iter().find(|(i, _)| *i == id).map(|(_, u)| *u)
     }
-    fn record_usage_debit(&mut self, creditor: BillCreditor, amount: u32) {
-        crate::billing::add_usage_debit(self.billing, creditor, amount);
+    fn record_usage_debit(&mut self, shopkeeper: ActorId, amount: i64) {
+        self.debits.push((shopkeeper, amount));
     }
     /// Both production routes (the legacy World and the item-effects facade)
     /// apply the source signed charge law (zap.c:2514-2522) to every valid
@@ -236,100 +197,8 @@ impl Clock for LegacyClock<'_> {
         self.timers.cancel(target);
     }
 }
-struct LegacyHero<'a> {
-    polymorphed: bool,
-    preflight: ZapPreflight,
-    role_name: &'a str,
-    alignment: &'a mut i32,
-    conducts: &'a mut ConductTracker,
-    quest: &'a mut QuestState,
-    favor: &'a mut i32,
-    luck: &'a mut i32,
-    protection: &'a mut u32,
-    progress: &'a mut HeroProgress,
-    power: &'a mut u32,
-    max_power: &'a mut u32,
-}
-impl HeroFacts for LegacyHero<'_> {
-    fn role_name(&self) -> &str {
-        self.role_name
-    }
-    fn alignment_record(&self) -> i32 {
-        *self.alignment
-    }
-}
-impl Hero for LegacyHero<'_> {
-    fn polymorphed(&self) -> bool {
-        self.polymorphed
-    }
-    fn adjust_alignment(&mut self, delta: i32, limit: i32) {
-        *self.alignment = nethacked_core::adjalign(*self.alignment, delta, limit);
-    }
-    fn record_kill(&mut self) {
-        nethacked_core::conducts::record_kill(self.conducts);
-    }
-    fn quest_leader_killed(&self) -> bool {
-        self.quest.killed_leader
-    }
-    fn quest_progress(&self) -> QuestProgress {
-        self.quest.progress
-    }
-    fn mark_quest_leader_killed(&mut self) {
-        self.quest.killed_leader = true;
-    }
-    fn defeat_quest_nemesis(&mut self) {
-        nethacked_core::attack_nemesis(self.quest, 9999);
-    }
-    fn adjust_favor(&mut self, delta: i32) {
-        *self.favor = nethacked_core::religion::clamp_favor(*self.favor + delta);
-    }
-    fn adjust_luck(&mut self, delta: i32) {
-        *self.luck = nethacked_core::mines::clamp_luck(*self.luck + delta);
-    }
-    fn clear_divine_protection(&mut self) {
-        *self.protection = 0;
-    }
-    fn credit_experience(&mut self, experience: u64) {
-        crate::end::more_experienced(self.progress, experience, 0);
-    }
-    fn experience(&self) -> u64 {
-        self.progress.exp
-    }
-    fn level_max(&self) -> u32 {
-        self.progress.level_max
-    }
-    fn constitution(&self) -> i32 {
-        self.progress.attr_base[crate::progress::A_CON]
-    }
-    fn record_level_gain(&mut self, from: u32, hp: i32, energy: i32, experience: u64) {
-        let idx = from as usize;
-        if self.progress.hp_increments.len() <= idx {
-            self.progress.hp_increments.resize(idx + 1, 0);
-            self.progress.en_increments.resize(idx + 1, 0);
-        }
-        self.progress.hp_increments[idx] = hp;
-        self.progress.en_increments[idx] = energy;
-        *self.max_power = self.max_power.saturating_add(energy as u32);
-        *self.power = self.power.saturating_add(energy as u32);
-        self.progress.exp = experience;
-        self.progress.level_max = self.progress.level_max.max(from + 1);
-    }
-    fn overtaxed(&self) -> bool {
-        self.preflight.overtaxed
-    }
-    fn wisdom_exercise(&self) -> Option<i32> {
-        can_exercise_wisdom(self.progress).then_some(self.preflight.wisdom)
-    }
-    fn exercise_wisdom(&mut self, gained: bool) {
-        usage_fee_wisdom_gain(self.progress, gained);
-    }
-    fn hallucinating(&self) -> bool {
-        self.preflight.hallucinating
-    }
-    fn wand_of_nothing_dir(&self) -> Option<WandDir> {
-        self.preflight.nothing_dir
-    }
-}
+mod hero_port;
+use hero_port::LegacyHero;
 
 use crate::exercise::AVAL;
 
@@ -351,15 +220,12 @@ fn usage_fee_wisdom_gain(progress: &mut HeroProgress, gained: bool) {
 }
 
 /// Facts read before the zap algorithm runs, shared by both production
-/// routes: the capacity guard (zap.c:2636-2637), the hero's shop for the
-/// usage fee (shk.c:5695-5700) and the fee's currency (invent.c:1550).
+/// routes: the capacity guard (zap.c:2636-2637) and the fee's currency
+/// (invent.c:1550).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct ZapPreflight {
     /// `near_capacity() >= EXT_ENCUMBER` (hack.c:4401, hack.h:462).
     pub(crate) overtaxed: bool,
-    /// The live shopkeeper of the shop whose interior the hero stands in,
-    /// with the dunce/tourist price surcharge (shk.c:2947-2951).
-    pub(crate) shop: Option<(ActorId, bool)>,
     /// C `Hallucination` (youprop.h:120, [`SimulationWorld::hallucination`]).
     pub(crate) hallucinating: bool,
     /// C `Blind` ([`SimulationWorld::blind`]), for [`Session::hero_blind`].
@@ -373,68 +239,23 @@ pub(crate) struct ZapPreflight {
 
 /// Computes [`ZapPreflight`] from the split borrows both routes hold.
 /// The tier is [`crate::world::hero_encumbrance_parts`] (identical to
-/// `hero_encumbrance`, inventory.rs:38-43). The shop predicate restates
-/// movement.rs `bump_peaceful`: a `Shop` room under the hero (interior only)
-/// and the first live `shopkeeper` actor inside it. The surcharge restates
-/// economy.rs `hero_dunce_or_tourist`. The hero's C `Levitation`, `Blind`
-/// and `Hallucination` come from the World's predicates.
+/// `hero_encumbrance`, inventory.rs:38-43). The hero's C `Levitation`,
+/// `Blind` and `Hallucination` come from the World's predicates.
 pub(crate) fn zap_preflight(
     player: ActorId,
     items: &ItemStorage,
-    actors: &ActorStorage,
     (load, blind, hallucinating): (crate::exercise::Load, bool, bool),
     progress: &HeroProgress,
-    level: &DungeonLevel,
-    role_name: &str,
 ) -> ZapPreflight {
-    let hero = actors.get(player);
     let overtaxed = crate::world::hero_encumbrance_parts(items, player, load, progress)
         >= nethacked_core::inventory::EncumbranceTier::Overtaxed;
-    let shop = hero.and_then(|hero| {
-        let room = level
-            .room_at(hero.coord)
-            .filter(|room| room.room_type == nethacked_dungeon::RoomType::Shop)?;
-        let (shopkeeper, _) = actors.iter().find(|(_, actor)| {
-            !actor.is_dead && actor.name == "shopkeeper" && room.contains_inner(actor.coord)
-        })?;
-        let dunce_cap = items.iter().any(|(_, item)| {
-            item.location == ItemLocation::CarriedBy(player)
-                && item.name.eq_ignore_ascii_case("dunce cap")
-        });
-        let dunce_or_tourist = nethacked_core::dunce_or_tourist_surcharge(
-            dunce_cap,
-            role_name == "Tourist",
-            hero.level,
-            false,
-        );
-        Some((shopkeeper, dunce_or_tourist))
-    });
     ZapPreflight {
         overtaxed,
-        shop,
         hallucinating,
         blind,
         // without bonuses and temporary changes; `zap_world` has them
         wisdom: progress.attr_base[crate::progress::A_WIS].clamp(3, 25),
         nothing_dir: None,
-    }
-}
-
-/// The [`Session`] of a zap: its level, and what the hero sees as it starts.
-fn zap_session<'a>(
-    ruleset: &'a Ruleset,
-    locale: Locale,
-    (branch, depth, level_difficulty): (BranchId, usize, i32),
-    (hero_blind, unspotted): (bool, &'a [ActorId]),
-) -> Session<'a> {
-    Session {
-        ruleset,
-        locale,
-        branch,
-        depth,
-        level_difficulty,
-        hero_blind,
-        unspotted,
     }
 }
 
@@ -450,9 +271,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
     artifact_history: &mut BTreeSet<String>,
     next_link: &mut u64,
     cached: Vec<CachedItems<'a>>,
-    billing: &mut BillingState,
-    unpaid: &[(ItemId, u32)],
-    cached_billing: Vec<CachedBilling<'a>>,
+    usage: Vec<(ItemId, UnpaidUsage)>,
     actors: &mut ActorStorage,
     genocide: &GenocideRegistry,
     geography: &mut G,
@@ -474,18 +293,13 @@ pub(crate) fn zap_working<'a, G: Geography>(
     session: Session<'_>,
     kill_drops: Option<&mut Vec<KillDrop>>,
 ) -> wand::WandOutcome {
-    let ruleset = session.ruleset;
     let mut objects = LegacyObjects {
         items,
         artifact_history,
         next_link,
         cached,
-        player: player_id,
-        ruleset,
-        billing,
-        unpaid,
-        cached_billing,
-        shop: preflight.shop,
+        usage,
+        debits: Vec::new(),
         kill_drops,
     };
     let mut actors = LegacyActors { actors, genocide };
@@ -504,7 +318,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
         power,
         max_power,
     };
-    wand::zap_with_survivor(
+    let outcome = wand::zap_with_survivor(
         selection,
         player_id,
         dir,
@@ -516,135 +330,19 @@ pub(crate) fn zap_working<'a, G: Geography>(
         &mut clock,
         rng,
         &session,
-    )
-}
-
-/// Typed failure of [`backfire_working`]; never silently swallowed (R-B1-2).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum BackfireError {
-    /// No player record: refused before any tail edit.
-    MissingPlayer,
-    /// The wand cannot be retired consistently. Pre-edit shapes (`StaleItem`
-    /// for a missing wand record, `InvalidDefinition` for an unresolvable
-    /// name) return before any text or draw. The post-damage shape (the
-    /// retirement refused before publication) leaves the explosion text and
-    /// damage applied, with no retirement, exercise or time.
-    RetirementInconsistent(BillError),
-}
-
-/// The name of `object` by its definition, for the owner route, which has no
-/// discoveries to name a look by: C makeplural on the leading noun of an
-/// " of " compound. English only.
-pub(super) fn definition_noun(ruleset: &Ruleset, object: &ItemRecord) -> Option<String> {
-    let def = match &object.definition {
-        Some(identity) => ruleset.item_for_definition(identity),
-        None => ruleset.item(&object.name),
-    };
-    let name = &def?.name;
-    Some(match name.split_once(" of ") {
-        _ if object.quantity == 1 => name.clone(),
-        Some((head, tail)) => format!("{head}s of {tail}"),
-        None => format!("{name}s"),
-    })
-}
-
-/// How a [`backfire_working`] tail ended.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum BackfireEnd {
-    /// `Died` / `HeldUnhealthyForm`: no retirement, exercise or time.
-    Terminal(LoseHpOutcome),
-    /// The hero lived: the wand was retired, STR abused, time spent.
-    Returned {
-        outcome: LoseHpOutcome,
-        disposal: WholeDisposal,
-        exercise: StrExerciseOutcome,
-    },
-}
-
-/// The body of C `backfire()` and its `dozap` continuation (zap.c:2604-2614,
-/// 2647-2652) after the algorithm's successful cursed roll: explosion text,
-/// `d(spe + 2, 6)`, `losehp(Maybe_Half_Phys(dmg))`, whole retirement without
-/// dust, `exercise(A_STR, FALSE)`, then one action's time. `in_use`
-/// (zap.c:2609) is not represented. Shared by both production callers.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn backfire_working<'a>(
-    backfire: wand::Backfire,
-    explodes: Option<String>,
-    player: ActorId,
-    (load, half): (crate::exercise::Load, bool),
-    ruleset: &Ruleset,
-    locale: Locale,
-    items: &mut ItemStorage,
-    worn: &mut dyn crate::item_lifetime::Unwear,
-    timers: &mut ObjectTimerQueue,
-    billing: &mut BillingState,
-    unpaid: &mut Vec<(ItemId, u32)>,
-    cached_billing: Vec<CachedBilling<'a>>,
-    actors: &mut ActorStorage,
-    hero: &mut nethacked_types::Hero,
-    progress: &mut HeroProgress,
-    scheduler: &mut SchedulerState,
-    rng: &mut ChaCha8Rng,
-    events: &mut Vec<GameEvent>,
-) -> Result<BackfireEnd, BackfireError> {
-    // Unreachable after the algorithm's player read; refused before any edit.
-    if !actors.contains_key(player) {
-        return Err(BackfireError::MissingPlayer);
-    }
-    // zap.c:2610 `The(xname(otmp))`: the line of a caller that knows the look
-    let object = items
-        .get(backfire.wand)
-        .ok_or(BackfireError::RetirementInconsistent(BillError::StaleItem))?;
-    let noun = definition_noun(ruleset, object).ok_or(BackfireError::RetirementInconsistent(
-        BillError::InvalidDefinition,
-    ))?;
-    let text = explodes.unwrap_or_else(|| format!("The {noun} suddenly explodes!"));
-    events.push(GameEvent::LogMessage { text });
-    // zap.c:2611 `d(otmp->spe + 2, 6)` over the post-charge spe.
-    let mut sum = 0u32;
-    for _ in 0..i32::from(backfire.post_charge) + 2 {
-        sum += WandDraw::SignedDie(6).sample(rng);
-    }
-    let raw = sum as i32;
-    // zap.c:2612 `Maybe_Half_Phys`: `half` is C `Half_physical_damage`.
-    let actor = actors.get_mut(player).ok_or(BackfireError::MissingPlayer)?;
-    let outcome = crate::world::exploding_wand_losehp(hero, actor, raw, half, locale, events);
-    if matches!(
-        outcome,
-        LoseHpOutcome::Died { .. } | LoseHpOutcome::HeldUnhealthyForm
-    ) {
-        return Ok(BackfireEnd::Terminal(outcome));
-    }
-    // zap.c:2613 `useupall(otmp)`: whole generation, no dust.
-    let disposal = super::item_lifetime_legacy::retire_working(
-        player,
-        ruleset,
-        items,
-        worn,
-        timers,
-        billing,
-        unpaid,
-        cached_billing,
-        backfire.wand,
-    )
-    .map_err(BackfireError::RetirementInconsistent)?;
-    // zap.c:2649: live form after the damage, tier after the retirement.
-    let tier = crate::world::hero_encumbrance_parts(items, player, load, progress);
-    let exercise = crate::world::exercise_str_abuse_parts(
-        hero.polymorph.is_some(),
-        progress,
-        rng,
-        tier,
-        locale,
-        events,
     );
-    // zap.c:2652 ECMD_TIME.
-    scheduler.hero_act(NORMAL_SPEED);
-    Ok(BackfireEnd::Returned {
-        outcome,
-        disposal,
-        exercise,
-    })
+    add_debits(actors.actors, objects.debits);
+    outcome
+}
+
+/// The usage fees of a zap on the shopkeepers' debits, once it is over.
+// C: shk.c check_unpaid_usage `ESHK(shkp)->debit += tmp`
+fn add_debits(actors: &mut ActorStorage, debits: Vec<(ActorId, i64)>) {
+    for (shkp, fee) in debits {
+        if let Some(e) = actors.get_mut(shkp).and_then(|m| m.mon.eshk.as_mut()) {
+            e.debit += fee;
+        }
+    }
 }
 
 /// [`zap_preflight`] over the World, with the hero's real `ACURR(A_WIS)`.
@@ -655,11 +353,8 @@ fn world_preflight(world: &SimulationWorld) -> ZapPreflight {
         ..zap_preflight(
             world.player_id,
             &world.arena.items,
-            &world.arena.actors,
             (world.load(), world.blind(), world.hallucination()),
             &world.progress,
-            &world.level,
-            &world.role_name,
         )
     }
 }
@@ -672,14 +367,6 @@ fn stored_items(levels: &[((BranchId, usize), StoredLevel)]) -> Vec<CachedItems<
         .collect()
 }
 
-/// The items and unpaid lists of every stored level, for a zap's billing.
-fn stored_billing(levels: &[((BranchId, usize), StoredLevel)]) -> Vec<CachedBilling<'_>> {
-    levels
-        .iter()
-        .map(|(_, l)| (l.items.as_slice(), l.unpaid_items.as_slice()))
-        .collect()
-}
-
 /// [`zap_working`] over the World's disjoint fields (the legacy caller).
 /// `shown` collects what may tell the hero her wand.
 fn zap_world(
@@ -689,12 +376,17 @@ fn zap_world(
     energy: u32,
     shown: &mut Vec<Disclosure>,
 ) -> wand::WandOutcome {
+    let usage = world.wand_usages();
     let preflight = world_preflight(world);
     let difficulty = world.level_difficulty(world.current_branch, world.depth);
     let mut kill_drops = Vec::new();
     let level = (world.current_branch, world.depth, difficulty);
-    let sight = (preflight.blind, &world.unspotted_monsters()[..]);
-    let session = zap_session(&world.ruleset, world.locale, level, sight);
+    let sight = (
+        preflight.blind,
+        &world.unspotted_monsters()[..],
+        &world.holy_monsters()[..],
+    );
+    let session = wand::ports::zap_session(&world.ruleset, world.locale, level, sight);
     let mut outcome = zap_working(
         world.player_id,
         selection,
@@ -704,9 +396,7 @@ fn zap_world(
         &mut world.arena.artifact_history,
         &mut world.arena.next_link,
         stored_items(&world.stored_levels),
-        &mut world.billing,
-        &world.unpaid_items,
-        stored_billing(&world.stored_levels),
+        usage,
         &mut world.arena.actors,
         &world.genocide_registry,
         &mut LegacyGeography::new(&mut world.level, shown, world.plight.uswallow),
@@ -749,19 +439,9 @@ pub(super) fn zap(
         mut events,
         survivor,
         backfire,
-        refusal,
     } = zap_world(world, selection, dir, energy, &mut shown);
-    if refusal.is_some() {
-        // The refusal line is already in `events`; nothing was charged.
-        return events;
-    }
     if let Some(backfire) = backfire {
-        // Unreachable while the EQ03 S5 guard holds: nothing edits items or
-        // billing between the preflight and the retirement. A line-and-stop
-        // would retain the wand (excluded by R-B1-2) and diverge from the
-        // facade, which discards the whole action, so this is fatal.
-        let end = backfire_world(world, backfire, &mut events)
-            .unwrap_or_else(|error| panic!("wand backfire tail failed: {error:?}"));
+        let end = backfire_world(world, backfire, &mut events);
         world.end_after_backfire(&end, &mut events);
         return events;
     }
@@ -776,7 +456,7 @@ pub(super) fn zap(
             world.zap_create_monster(wand, &mut events);
             return events;
         }
-        world.zap_discloses(wand, &shown);
+        world.zap_discloses(wand, &shown, &mut events);
         turn_to_dust(world, wand, &mut events);
     }
     events
@@ -789,9 +469,4 @@ pub(super) use after_zap::turn_to_dust;
 use geography::LegacyGeography;
 mod backfire_tail;
 use backfire_tail::backfire_world;
-
-#[cfg(test)]
-mod b1_pre_tests;
-
-#[cfg(test)]
-mod p1_pre_tests;
+pub(crate) use backfire_tail::BackfireEnd;

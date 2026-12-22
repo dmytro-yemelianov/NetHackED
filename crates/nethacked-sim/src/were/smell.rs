@@ -13,7 +13,7 @@ use crate::mkobj::species::Mndx;
 use crate::world::{say, SimulationWorld};
 
 /// The symbol of C's monster class `S_<name>` (`def_monsyms`).
-fn class_is(def: &MonsterDef, name: &str) -> bool {
+pub(crate) fn class_is(def: &MonsterDef, name: &str) -> bool {
     MONSTER_CLASS_SYMS
         .iter()
         .any(|s| s.class == name && s.symbol == def.glyph)

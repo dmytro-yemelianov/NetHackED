@@ -117,6 +117,7 @@ fn distant_name_observes_a_near_visible_object_and_not_a_far_one() {
         }
     }
     sim.level.rooms.clear();
+    sim.level.lit = None; // no grid of light: the rooms answer
     sim.level.is_dark = false;
     let here = Coord::new(10, 10).unwrap();
     sim.arena.actors.get_mut(sim.player_id).unwrap().coord = here;

@@ -550,21 +550,6 @@ impl AgentPolicy for PetTesterTacticalPolicy {
             }
         }
 
-        // 5. Minetown Temple Donation: if near priest and have 400+ gold and protection < 9
-        // Beyond the soft cap each purchase only succeeds with chance 1/protection.
-        if world.player_gold >= 400 && world.divine_protection < nethacked_core::PROTECTION_SOFT_CAP
-        {
-            let priest_near = world.arena.actors.values().any(|a| {
-                !a.is_dead
-                    && a.name.to_lowercase().contains("priest")
-                    && a.coord.chebyshev_distance(player.coord) <= 6
-            });
-            if priest_near {
-                // 0 = the priest's suggested protection amount (priest.c:645).
-                return ActionAst::Donate(0);
-            }
-        }
-
         // 6. BUC Pet-Testing on Floor Items:
         let floor_items = world.arena.items_at_floor(player.coord);
         if !floor_items.is_empty() {

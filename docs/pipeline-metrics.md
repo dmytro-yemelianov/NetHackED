@@ -446,3 +446,71 @@ From `scripts/plan/pipeline_metrics.py` over this session's agents, at list pric
 - **A gate review row cost 2.98 dollars**, against 3.79 at gate 1: one finder per card or pair, not per two or three cards. Each of the six finders still peaked at 215 to 217 thousand tokens, the ceiling.
 - **8 of the 12 rows are of four kinds a script finds:** a `not modelled` marker that names no owner or a stale one (GR11-2, -3), a replay filter that excuses differences and names no owner (GR11-5 to -7), a line C says through `You_hear` said without it (GR11-8, -9), a field the kit writes that no replay compares (GR11-4). 240 of the repo's `not modelled` and `not ported` markers name no owner (197 in plain comments, K2's count; a first grep that counted any text line gave 405). Card K2 makes the four kinds checks of the lane check, so a porter meets them in its lane, for cents, and the review's finders spend their window on the other kind: GR11-1, -10, -11, -12, read against C.
 - **The merges after K1.** K1's merge: 2 files both sides changed. A1's merge (2a01f652): no conflict. No file recurs in more than half of the 10 merges since gate 1, where 9 of wave 1's and wave 2's 10 port merges shared the goldens and two module lists.
+
+## The M5c spec and plan (2026-12-20)
+
+From `scripts/plan/pipeline_metrics.py --since 2026-12-20T08:48` over this session, at list prices: the spec, the plan, its review and the fixes, 08:48 to 10:45 UTC. `--since` now cuts a transcript at that time; before, it dropped the orchestrator's row, whose session began a day earlier.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| The orchestrator | 1 | 26.11 | 309 | 118 minutes, 71 active; 6 compactions, 7 full rewrites (4.38); cache writes 10.29 of the 26.11 |
+| Review of the plan, Opus: four finders, four refuters (`wf_6329c2fc-f11`) | 8 | 26.20 | 538 | 47 findings, 34 confirmed, 13 partly, none refuted: 0.56 dollars a finding; the finders 17.62, the refuters 8.58 |
+| The plan and spec fixes, Sonnet (`worker`) | 1 | 2.36 | 92 | 19 decisions applied in 28 minutes |
+| Together | 10 | 54.68 | 939 | M5b's spec, plan and review took 83 minutes |
+
+- **16 of the 47 findings were of two kinds the call graph answers:** a call into another lane that no card's line named or no stub stood for (10), and a call into a function of a later milestone that draws, where the card's trace parts from C (6). `call_tree.py --seams` now writes the lines, the stub table and the done ports' calls, `--seams-check` fails while the plan disagrees with them, and `docs/workflow.md` runs it before the review. The next plan review's finders need not look for them.
+- **Writing the seams from the graph found what the hand had not:** markers naming M6 at `block_door`, `crawl_destination`, `sellobj` and `subfrombill` outranked the cards whose Ports lines name them, so the tool took the four for M6's. A card's Ports line now owns a function before any older marker. X1's hand-written table of the done ports' calls had 8 rows; the graph has 81 callees.
+- **The orchestrator's cost is its context, not its output:** a mean of 158 thousand tokens a request and six compactions in two hours; writes were 39% of its dollars, output 24%. Plan prose went to a Sonnet worker at 2.36 dollars; wave 0 starts from a fresh session.
+- **Making M5c's plan the latest exposed stale owners in tests:** four markers named M5b's cards (`G1`, `O7`, `S7`) or M5c with no card, and `check-exception-owners` failed. They were given live owners (F108, F179, the new F197 on Q3); a check that runs against the newest plan should run when a plan is added, not first at its gate.
+
+## Gates 0 and 1 of M5c (2026-12-20 to 2026-12-22)
+
+From `scripts/plan/pipeline_metrics.py --since 2026-12-20T10:45` over this session, at list prices, and `scripts/plan/gate_metrics.py m5c-gate-0 HEAD`, just before gate 1's `check-all.sh`. The whole is 436 dollars, 37 of them the first-person view's.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Wave 0: K0, X0, X1, D0, O1, X2 (Sonnet), H0, Q1 to Q3 (Opus) | 8 | 89.42 | 2224 | Q1 to Q3 59.21 in one agent with 9 compactions |
+| Gate 0 review, four finders and four refuters | 8 | 28.10 | 681 | 46 of 47 findings confirmed: 0.61 dollars a finding |
+| Gate 0 repairs: Y1 (Opus), Y2 (Sonnet) | 2 | 15.53 | 398 | 38 rows |
+| Wave 1 ports: L1 L2, B1, S1, T1 V1, R1 C1 (Opus) | 5 | 164.21 | 3231 | 8,714 C lines: 18.8 dollars a thousand; 121 to 285 active minutes each |
+| X3 (Sonnet) | 1 | 0.91 | 56 | |
+| Gate 1 review, same form | 8 | 11.66 | 71 | 43 findings, none refuted, 40 rows: 0.29 dollars a row |
+| Gate 1 repairs: Y3, Y4 Y5 (Opus), F1 (Sonnet) | 3 | 18.84 | 238 | 84 active minutes by Opus |
+| Gate 1 chores (Haiku) | 2 | 0.07 | 62 | lane checks; rows, statuses, board and 12 checks |
+| The orchestrator | 1 | 70.04 | 931 | 13 compactions, a mean of 155 thousand tokens a request |
+
+- **One Sonnet card cost two Opus repairs.** X1 put the stub calls at the head of done ports, without C's conditions. Most rows of both reviews and Y1, Y4 (23 dollars with Y5) come from it. A stub call is part of the port: it goes where C has it, by a porter, or it is not written.
+- **`--seams-check` passed while the calls were wrong:** it asks whether a port calls the stub, not under which condition. When Y4 took the false calls away it failed on `zap_dig` and `zap_over_floor`, whose branches with those calls are not ported.
+- **Haiku does the gate's routine for cents,** and stopped where the brief told it to. `apply_rows.py` let the last report overwrite the statuses of an earlier one (GR15-2, -15, -16); that is the tool's gap, not the agent's.
+
+## Gate 2 of M5c (2026-12-22)
+
+From `scripts/plan/pipeline_metrics.py --since 2026-12-21T23:20:30Z` over this session, at list prices, just before gate 2's `check-all.sh`; A1 and Q4 had only started.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Wave 2 ports: L3, P1 P2, S2 (Opus) | 3 | 23.88 | 242 | 3,625 C lines: 6.6 dollars a thousand; 37 to 59 active minutes each, side by side |
+| Gate 2 review, four finders and four refuters | 8 | 7.97 | 62 | 13 findings, none refuted, 11 rows |
+| Gate 2 repairs: Y6 (Opus), F2 (Sonnet) | 2 | 4.83 | 94 | 9 rows and the cross-lane tests |
+| Gate 2 chores (Haiku) | 1 | 0.02 | 20 | rows, map, findings |
+| The orchestrator | 1 | 10.09 | 127 | 3 compactions |
+
+- **A thousand C lines cost a third of wave 1's 18.8 dollars.** Part of it is the wave: smaller cards on helpers that wave 1 had made. The rest was not measured; the model changed within wave 1, so the two waves are no clean comparison.
+- **11 rows against gate 1's 40.** Each brief of the wave said that a stub's call goes where C has it, under C's conditions, and no row of this review is of that kind.
+- **The review's finders overlapped twice** (the credit lines' currency, the sale of a bag): two of four read the same card from two sides.
+
+## Wave 3 and the final review of M5c (2026-12-22)
+
+From `scripts/plan/pipeline_metrics.py --since 2026-12-22T02:35:36Z` over this session, at list prices, just before the release's `check-all.sh`. A1 started before gate 2 closed and is not in the table. The whole is 30 dollars.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Q4 (Opus) | 1 | 6.3 | 79 | 44 active minutes |
+| N1, W1, Z1, Z2, Z3 (Sonnet) | 5 | 6.5 | 266 | 7 to 17 active minutes each |
+| Final review, three finders and two refuters | 5 | 6.2 | 144 | 16 findings, none refuted, none in the engine |
+| Final repairs: Y7 (Opus), Y8 (Sonnet) | 2 | 3.2 | 73 | 8 rows |
+| The orchestrator | 1 | 7.9 | 91 | 3 compactions |
+
+- **The engine had no finding; the clients and the records had all 16.** Four of them were one gap: the first-person scene read the live level where C shows the hero's memory.
+- **An edit by the orchestrator passed its tests and failed clippy** (`dogmove.rs`), and a card's agent found it on its own base. A hand edit of the engine needs `cargo clippy` before its commit, as a card's does.
+- **A `check-all.sh` started before the last two merges was stopped after 2 failures.** Both were real and cheap to find early; its remaining steps would have had to run again on the final tree.

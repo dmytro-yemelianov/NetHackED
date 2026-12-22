@@ -1,7 +1,7 @@
 //! A missile's flight: C `throwit`, its path (`bhit` for `THROWN_WEAPON`)
 //! and the landing.
 
-use nethacked_arena::{ActorId, HowLost, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, HowLost, ItemId};
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile, BOLT_LIM};
@@ -64,10 +64,8 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
-    /// the hero is inside. Not modelled: a steed's potion (M7), levitation's
-    /// `hurtle` (M6), iron bars and webs on the path (M6), shade_miss (M7),
-    /// `flooreffects` (M6), a shopkeeper's catch and shop costs (M5c),
-    /// `container_impact_dmg` and light sources (M7).
+    /// the hero is inside. Not modelled: a steed's potion, shade_miss, light sources
+    /// (M7), levitation's `hurtle`, iron bars, webs, `flooreffects` (M6).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -89,10 +87,7 @@ impl SimulationWorld {
             impaired |= self.throw_slips(&wobj, greased, shot, events);
         }
         self.little_stamina(&wobj, shot, events);
-        shot.thrown = Some(obj);
-        if let Some(item) = self.arena.items.get_mut(obj) {
-            item.obj.how_lost = HowLost::Thrown;
-        }
+        self.mark_thrown(obj, shot);
         shot.returning = tethered || wobj.otyp == Some(K::BOOMERANG);
         let mut mon = None;
         if let Some(m) = self.engulfer() {
@@ -108,6 +103,7 @@ impl SimulationWorld {
                 Some(None) => {
                     self.exercise(Attr::Dex, true, events);
                     self.return_throw_to_inv(obj, wep_mask, twoweap, shot, events);
+                    shot.throwit_return(true);
                     return;
                 }
                 Some(Some(m)) => mon = Some(m),
@@ -120,12 +116,24 @@ impl SimulationWorld {
         }
         self.throwit_mon_hit(mon, obj, shot, events);
         if shot.thrown.is_none() {
+            shot.throwit_return(true); // alert shk caught it
             return;
         } else if self.plight.uswallow && !shot.returning {
             self.swallowit(obj, shot, events);
             return;
         }
-        self.missile_lands(obj, twoweap, impaired, shot, events);
+        self.missile_lands(obj, mon, twoweap, impaired, shot, events);
+        shot.throwit_return(false);
+    }
+
+    /// dothrow.c:1562-1563: `gt.thrownobj = obj`, lost by throwing
+    /// (`LOST_THROWN`).
+    // C: part of `throwit` (dothrow.c)
+    fn mark_thrown(&mut self, obj: ItemId, shot: &mut Shot) {
+        shot.thrown = Some(obj);
+        if let Some(item) = self.arena.items.get_mut(obj) {
+            item.obj.how_lost = HowLost::Thrown;
+        }
     }
 
     /// C `throwit_mon_hit(obj, mon)`: the missile hits `mon`. One that kills
@@ -139,7 +147,7 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        let Some(m) = mon else {
+        let Some(m) = mon.filter(|_| shot.thrown.is_some()) else {
             return;
         };
         let inside = self.plight.uswallow && !shot.returning;
@@ -147,6 +155,7 @@ impl SimulationWorld {
         if self.thitmonst(m, obj, shot, events) {
             shot.thrown = None;
         }
+        self.shk_struck_outside(shot.bhitpos, events);
         if inside && self.attack.thrownobj.take().is_none() {
             shot.thrown = None; // xkilled gave it to the engulfer
         }
@@ -222,16 +231,7 @@ impl SimulationWorld {
         if !(weak && (shot.dx != 0 || shot.dy != 0 || shot.dz < 1)) {
             return;
         }
-        // C calc_capacity(obj->owt): the load with the missile still held
-        // a moment only: the number stays, as the object stays where it is
-        let at = self.arena.items.get(wobj.id).map(|i| i.location.clone());
-        if let Some(item) = self.arena.items.get_mut(wobj.id) {
-            item.location = ItemLocation::CarriedBy(self.player_id);
-        }
-        let tier = self.hero_encumbrance();
-        if let (Some(item), Some(at)) = (self.arena.items.get_mut(wobj.id), at) {
-            item.location = at;
-        }
+        let tier = self.calc_capacity(i64::from(wobj.owt));
         if tier > nethacked_core::inventory::EncumbranceTier::Burdened {
             let name = self.obj_name_observe(wobj.id);
             say(events, &Messages::little_stamina(name.obj(), self.locale));
@@ -241,8 +241,7 @@ impl SimulationWorld {
     }
 
     /// Up or down (dothrow.c throwit): a returning missile comes back
-    /// from the ceiling, anything else goes up and falls, or hits the
-    /// floor.
+    /// from the ceiling, anything else goes up and falls, or hits the floor.
     fn throw_vertical(
         &mut self,
         obj: ItemId,
@@ -324,6 +323,10 @@ impl SimulationWorld {
                 break;
             };
             shot.bhitpos = next;
+            if let Some(m) = self.shkcatch_pick(obj, next, events) {
+                shot.thrown = None; // alert shk caught it
+                return Some(m);
+            }
             let mon = self.actor_at(next).filter(|m| *m != self.player_id);
             let mon = self.skip_rock(&mut skip, (obj, next, range), mon, events);
             if let Some(m) = mon {
@@ -339,11 +342,11 @@ impl SimulationWorld {
         None
     }
 
-    /// The end of `throwit`: a returning missile's catch, breaking, then
-    /// the floor.
+    /// The end of `throwit`: a returning missile's catch, breaking, the floor.
     fn missile_lands(
         &mut self,
         obj: ItemId,
+        mon: Option<ActorId>,
         twoweap: bool,
         impaired: bool,
         shot: &mut Shot,
@@ -364,10 +367,8 @@ impl SimulationWorld {
                 return;
             }
             let name = self.obj_name_observe(obj);
-            say(
-                events,
-                &Messages::missile_returns(name.obj(), name.whose(), false, self.locale),
-            );
+            let line = Messages::missile_returns(name.obj(), name.whose(), false, self.locale);
+            say(events, &line);
             if self.plight.uswallow {
                 self.swallowit(obj, shot, events);
                 return;
@@ -384,8 +385,17 @@ impl SimulationWorld {
             let heavy = self.arena.items.get(obj).is_some_and(|i| i.weight > 9);
             say(events, Messages::splash_or_plop(heavy, self.locale));
         }
+        self.obj_no_longer_held(obj, events);
+        if mon.is_some_and(|m| self.shk_snatches_pick(m, obj, at, events)) {
+            shot.thrown = None;
+            return;
+        }
         shot.thrown = None;
-        self.place_object(obj, at);
+        self.place_object_with(obj, at, events);
+        // not modelled: container_impact_dmg, impact_disturbs_zombies (M7)
+        if self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid {
+            self.check_shop_obj(obj, at, false, events);
+        }
         self.stackobj(obj, events);
     }
 
@@ -397,7 +407,7 @@ impl SimulationWorld {
         if self.uquiver() == Some(obj) {
             self.set_uquiver(None);
         }
-        self.setuwep(Some(obj));
+        self.setuwep(Some(obj), events);
         self.set_twoweap(twoweap);
     }
 
@@ -461,7 +471,7 @@ impl SimulationWorld {
             self.set_uquiver(None);
         }
         if wep_mask.intersects(WornMask::W_WEP) && self.uwep().is_none() {
-            self.setuwep(Some(obj));
+            self.setuwep(Some(obj), events);
         } else if wep_mask.intersects(WornMask::W_SWAPWEP) && self.uswapwep().is_none() {
             self.set_uswapwep(Some(obj));
         } else if wep_mask.intersects(WornMask::W_QUIVER) && self.uquiver().is_none() {
@@ -474,8 +484,7 @@ impl SimulationWorld {
     }
 
     /// Undoes the volley's last split if `obj` is a half of it and the pack
-    /// has the other, so that it cannot merge with some other stack. Whether
-    /// it did.
+    /// has the other, so that it cannot merge with some other stack. Whether it did.
     // C: dothrow.c return_throw_to_inv
     fn undo_split(&mut self, obj: ItemId, shot: &Shot, events: &mut Vec<GameEvent>) -> bool {
         let Some((child, parent)) = shot.split else {
@@ -485,10 +494,5 @@ impl SimulationWorld {
         (obj == child || obj == parent)
             && self.invent().contains(&other)
             && self.unsplitobj(child, parent, events)
-    }
-
-    /// C `place_object(obj, x, y)`.
-    pub(crate) fn place_object(&mut self, obj: ItemId, at: Coord) {
-        self.arena.set_location(obj, ItemLocation::Floor(at));
     }
 }

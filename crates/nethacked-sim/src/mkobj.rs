@@ -176,7 +176,7 @@ impl SimulationWorld {
             Some(K::POT_OIL) => self.arena.items[id].obj.age = MAX_OIL_IN_FLASK,
             Some(K::SPE_NOVEL) => {
                 let title = self.noveltitle(None).1;
-                self.arena.items[id].obj.oname = Some(title.to_owned());
+                self.oname(id, title);
             }
             _ => {}
         }
@@ -206,13 +206,11 @@ impl SimulationWorld {
         res
     }
 
-    /// C `nextoid(oldobj, newobj)`: a number for a part split off `oldobj`
-    /// that keeps its price (`newobj` is not in the arena yet). `next_ident`
-    /// draws once.
+    /// C `nextoid(oldobj, newobj)`: a number for a part split off an object
+    /// whose `oid_price_adjustment` is `olddif`, that keeps its price
+    /// (`newobj` is not in the arena yet). `next_ident` draws once.
     // C: mkobj.c nextoid
-    pub(crate) fn nextoid(&mut self, oldobj: ItemId, newobj: &ItemRecord) -> u32 {
-        let old = &self.arena.items[oldobj];
-        let olddif = self.oid_price_adjustment(old, old.obj.o_id);
+    pub(crate) fn nextoid(&mut self, olddif: bool, newobj: &ItemRecord) -> u32 {
         let mut oid = self.ident.wrapping_sub(1);
         for _ in 0..=256 {
             oid = oid.wrapping_add(1);

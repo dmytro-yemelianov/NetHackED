@@ -76,6 +76,18 @@ fn hero(t: &Trace) -> SimulationWorld {
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
+    // the new floor holds nothing (her kit has no container)
+    let hers = ItemLocation::CarriedBy(pid);
+    let in_pack = |w: &SimulationWorld, id| w.arena.items[id].location == hers;
+    let others: Vec<_> = w
+        .arena
+        .items
+        .keys()
+        .filter(|id| !in_pack(&w, *id))
+        .collect();
+    for id in others {
+        w.arena.destroy_item(id);
+    }
     w.arena.actors[pid].coord = Coord::new_unchecked(10, 5);
     // C's numbers: the next object's, and the dagger's a wish adds to
     w.ident = 48;
@@ -813,6 +825,7 @@ fn the_wish_action_zaps_the_wand_and_answers() {
 /// The hero who rubbed a magic lamp until the djinni came.
 fn rubbed(buc: Buc, seed: u64) -> (SimulationWorld, ItemId, Vec<String>) {
     let (mut w, lamp) = with(K::MAGIC_LAMP, buc, 1);
+    w.set_uwep(Some(lamp)); // `dorub` wields it first
     w.moveloop.debug_mongen = false; // the trace's hero lets no djinni come
     w.rng = ChaCha8Rng::seed_from_u64(seed);
     loop {

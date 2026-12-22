@@ -43,7 +43,11 @@ impl SimulationWorld {
                 _ => "grab",
             };
             let agr = (magr != you).then(|| self.monster_view(magr));
-            let def = (mdef != you).then(|| self.monster_view(mdef));
+            let def = match (mdef != you, tailmiss) {
+                (false, _) => None,
+                (true, false) => Some(self.monster_view(mdef)), // mon_nam
+                (true, true) => Some(self.augmented_view(mdef)), // some_mon_nam
+            };
             let target = match &def {
                 // hero poly'd into long worm can't grow tail
                 Some(v) if tailmiss => GrabTarget::Tail(v),

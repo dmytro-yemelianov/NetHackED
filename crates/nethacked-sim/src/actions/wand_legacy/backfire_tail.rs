@@ -1,65 +1,67 @@
-//! The legacy caller's wand backfire tail over the World's disjoint fields.
+//! The legacy caller's wand backfire tail over the World.
 
-use super::{backfire_working, stored_billing, wand, BackfireEnd, BackfireError};
-use crate::item_lifetime::WornRefs;
+use super::wand::{self, ports::WandDraw};
+use crate::world::{LoseHpOutcome, StrExerciseOutcome};
 use crate::{GameEvent, SimulationWorld};
+use nethacked_core::energy::NORMAL_SPEED;
 
-/// [`backfire_working`] over the World's disjoint fields (the legacy
-/// caller). The properties a destroyed worn item gave leave the monsters'
-/// memory once the world is whole again, as C setnotworn's
-/// `monstunseesu_prop` (F149).
-// C: zap.c backfire; worn.c setnotworn
+/// How a [`backfire_world`] tail ended.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum BackfireEnd {
+    /// `Died` / `HeldUnhealthyForm`: no retirement, exercise or time.
+    Terminal(LoseHpOutcome),
+    /// The hero lived: the wand was used up, STR abused, time spent.
+    Returned {
+        outcome: LoseHpOutcome,
+        exercise: StrExerciseOutcome,
+    },
+}
+
+/// The body of C `backfire()` and its `dozap` continuation (zap.c:2604-2614,
+/// 2647-2652) after the algorithm's successful cursed roll: explosion text,
+/// `d(spe + 2, 6)`, `losehp(Maybe_Half_Phys(dmg))`, `useupall` (on the bill
+/// if the wand is unpaid), `exercise(A_STR, FALSE)`, then one action's time.
+// C: zap.c backfire
 pub(super) fn backfire_world(
     world: &mut SimulationWorld,
     backfire: wand::Backfire,
     events: &mut Vec<GameEvent>,
-) -> Result<BackfireEnd, BackfireError> {
-    let explodes = world.suddenly_explodes(backfire.wand);
-    let hero = (world.load(), world.half_physical_damage());
-    let wizard = world.role_id == Some(nethacked_data::RoleId::Wizard);
-    let mut worn = WornRefs::new(&mut world.worn, &mut world.hero_props, wizard);
-    let end = backfire_working(
-        backfire,
-        Some(explodes),
-        world.player_id,
-        hero,
-        &world.ruleset,
-        world.locale,
-        &mut world.arena.items,
-        &mut worn,
-        &mut world.object_timers,
-        &mut world.billing,
-        &mut world.unpaid_items,
-        stored_billing(&world.stored_levels),
-        &mut world.arena.actors,
-        &mut world.hero,
+) -> BackfireEnd {
+    // not modelled: `otmp->in_use = TRUE` (no in_use flag) (M6)
+    let text = world.suddenly_explodes(backfire.wand);
+    events.push(GameEvent::LogMessage { text });
+    // zap.c:2611 `d(otmp->spe + 2, 6)` over the post-charge spe.
+    let mut sum = 0u32;
+    for _ in 0..i32::from(backfire.post_charge) + 2 {
+        sum += WandDraw::SignedDie(6).sample(&mut world.rng);
+    }
+    let half = world.half_physical_damage();
+    let (player, locale) = (world.player_id, world.locale);
+    let Some(actor) = world.arena.actors.get_mut(player) else {
+        return BackfireEnd::Terminal(LoseHpOutcome::HeldUnhealthyForm);
+    };
+    let hero = &mut world.hero;
+    let outcome =
+        crate::world::exploding_wand_losehp(hero, actor, sum as i32, half, locale, events);
+    if matches!(
+        outcome,
+        LoseHpOutcome::Died { .. } | LoseHpOutcome::HeldUnhealthyForm
+    ) {
+        return BackfireEnd::Terminal(outcome);
+    }
+    world.useupall(backfire.wand);
+    let load = world.load();
+    let items = &world.arena.items;
+    let tier = crate::world::hero_encumbrance_parts(items, player, load, &world.progress);
+    let exercise = crate::world::exercise_str_abuse_parts(
+        world.hero.polymorph.is_some(),
         &mut world.progress,
-        &mut world.scheduler,
         &mut world.rng,
+        tier,
+        locale,
         events,
     );
-    for prop in worn.lost {
-        world.monstunseesu_prop(prop);
-    }
-    end
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::item_lifetime::Unwear;
-    use nethacked_data::{CharacterConfig, ItemKindId as K, Prop, WornMask};
-
-    /// worn.c setnotworn: a ring that goes takes its property along, for
-    /// the caller's `monstunseesu_prop` (F149). No action disposes of a
-    /// worn ring this way yet (a backfire takes the wand alone).
-    #[test]
-    fn an_unworn_ring_gives_up_its_property() {
-        let mut w = SimulationWorld::new_with_character(33, CharacterConfig::default());
-        let ring = w.mksobj(K::RIN_POISON_RESISTANCE, false, false);
-        w.setworn(Some(ring), WornMask::W_RINGL);
-        let mut worn = WornRefs::new(&mut w.worn, &mut w.hero_props, false);
-        worn.setnotworn(&w.arena.items, &w.ruleset, ring);
-        assert_eq!(worn.lost, vec![Prop::PoisonRes]);
-    }
+    // zap.c:2652 ECMD_TIME.
+    world.scheduler.hero_act(NORMAL_SPEED);
+    BackfireEnd::Returned { outcome, exercise }
 }

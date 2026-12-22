@@ -44,9 +44,9 @@ fn lit_room() -> SimulationWorld {
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.set_uquiver(None);
-    w.unpaid_items.clear();
     w.level.traps.clear();
     w.level.rooms.clear();
+    w.level.lit = None; // no grid of light: the rooms answer
     w.level.is_dark = false;
     for x in 0..COLNO {
         for y in 0..ROWNO {

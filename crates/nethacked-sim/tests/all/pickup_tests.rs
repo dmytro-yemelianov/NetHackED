@@ -88,20 +88,6 @@ fn pickup_partial_replays() {
     assert_eq!(pack(&w)[1], ('b', 282));
 }
 
-// C: invent.c currency (not C's line: addtobill is M5c)
-#[test]
-fn the_shopkeeper_asks_for_one_zorkmid() {
-    for (base, cost, sum) in [(1, 1, "1 zorkmid"), (3, 4, "4 zorkmids")] {
-        let mut w = hero();
-        let fedora = floor(&mut w, K::FEDORA, 1, HERE);
-        w.unpaid_items.push((fedora, base));
-        assert_eq!(w.get_unpaid_cost(fedora), Some(cost));
-        let said = act(&mut w, ActionAst::PickUp);
-        let want = format!("The shopkeeper says: 'That will be {sum}.'");
-        assert_eq!(said.last(), Some(&want));
-    }
-}
-
 // C: pickup.c lift_object
 #[test]
 fn a_refused_lift_leaves_the_stack_whole() {

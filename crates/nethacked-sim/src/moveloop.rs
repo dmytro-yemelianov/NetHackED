@@ -51,6 +51,10 @@ pub struct MoveLoop {
     /// when she was not, until `unmul`. A save of a flag reads as turn 1.
     #[serde(deserialize_with = "turn_or_flag")]
     pub usleep: u64,
+    /// C's `CQ_CANNED` queue, as far as `dorub` fills it: the object to rub once it is
+    /// wielded (C queues its letter). C clears the queue when it saves the game (save.c:1132).
+    #[serde(skip)]
+    pub canned_rub: Option<nethacked_arena::ItemId>,
     /// `handle_kick` set `kickedloc` during this command (never saved).
     #[serde(skip)]
     pub kicked_now: bool,
@@ -72,11 +76,20 @@ fn turn_or_flag<'de, D: serde::Deserializer<'de>>(d: D) -> Result<u64, D::Error>
 }
 
 impl SimulationWorld {
-    /// C `moveloop_preamble` for a new game, after its `set_wear`: the kit
-    /// was not just picked up, and the first random clairvoyance is due on
-    /// turn `rnd(30)`.
+    /// C `moveloop_preamble` for a new game: the window port's `rndencode`,
+    /// the starting gear worn (`set_wear`), the kit not just picked up, and
+    /// the first random clairvoyance due on turn `rnd(30)`.
+    // not modelled: `pickup` (1), the look at the starting square, and the
+    // `encumber_msg` after it (allmain.c:75, 91): the engine's preamble
+    // comes before C's welcome, whose lines would follow (M8); a restored
+    // game's `read_engr_at` (allmain.c:87) and `fix_shop_damage`
+    // (allmain.c:88) (M8)
     // C: allmain.c moveloop_preamble
     pub(crate) fn moveloop_preamble(&mut self) {
+        // svc.context.rndencode: the escape of the window port's glyphs
+        // (windows.c:1432), of no use to the engine
+        let _ = self.rnd(9000);
+        self.set_wear(&mut Vec::new()); // for the side effects of the kit
         self.reset_justpicked();
         self.moveloop.seer_turn = u64::from(self.rnd(30));
     }
@@ -104,13 +117,22 @@ impl SimulationWorld {
         if self.warning() {
             self.warnreveal(events);
         }
-        // not modelled: set_uasmon for were_changes (M7), mkot_trap_warn,
-        // dosounds and do_storms (M5c, M6)
+        // not modelled: set_uasmon for were_changes (M7), mkot_trap_warn and do_storms (M6)
+        self.dosounds(events); // allmain.c:352
         self.gethungry(events);
         if self.ending.game.is_some() {
             return;
         }
         events.extend(self.exerchk());
+        self.invault(events); // allmain.c:357
+        if !self.monster_asks() {
+            self.hero_turn_after_invault(events);
+        }
+    }
+
+    /// The rest of `hero_turn`, once the vault's guard has his answer.
+    // C: allmain.c moveloop_core
+    pub(crate) fn hero_turn_after_invault(&mut self, events: &mut Vec<GameEvent>) {
         if self.hero_has_amulet() {
             self.amulet(events); // allmain.c:358
         }
@@ -138,14 +160,20 @@ impl SimulationWorld {
     }
 
     /// C `moveloop_core` once per hero action, after the turns it took: the
-    /// burden report, then the timer of random clairvoyance (its vicinity
-    /// map needs Clairvoyant or the Amulet, which Rust does not have yet).
+    /// burden report, the timer of random clairvoyance (its vicinity map
+    /// needs Clairvoyant or the Amulet, which Rust does not have yet), the
+    /// kinds next to her seen close up and her own every-turn effect.
+    // not modelled: `done` of ESCAPED at a billion turns (allmain.c:253-256,
+    // M8); the Amulet's `makewish` when first picked up (allmain.c:446-451,
+    // M8)
     // C: allmain.c moveloop_core
     pub(crate) fn after_hero_turns(&mut self, events: &mut Vec<GameEvent>) {
         self.encumber_msg(events);
         if self.scheduler.turn >= self.moveloop.seer_turn {
             self.moveloop.seer_turn = self.scheduler.turn + self.rn1(31, 15) as u64;
         }
+        self.see_nearby_monsters(); // allmain.c:436
+        self.m_everyturn_effect(self.player_id); // allmain.c:481
     }
 
     /// C `regen_hp`: below full HP, unless the hero moved while Stressed or

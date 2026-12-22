@@ -55,17 +55,19 @@ DIMS = ("functions", "lines", "draws", "messages")
 CAPPED = ("functions", "lines")
 ENGINE_LANES = {"sim", "weapons", "ident", "names", "grammar", "mkobj", "stacks", "wish", "invent",
                 "sight", "walk", "create", "gear", "turn", "death", "pets", "travel", "hit", "damage", "grab",
-                "ray", "throw", "engulf", "muse", "misc", "cast", "wizard", "fix", "integ", "repair", "calls"}
+                "ray", "throw", "engulf", "muse", "misc", "cast", "wizard", "fix", "integ", "repair", "calls",
+                "level", "bill", "shk", "temple", "hero"}
 # Lanes whose tasks are no engine slices (frontends, tools, the agent API, the oracle). A lane in neither
 # set that names C functions makes `check_lanes` stop: add the lane to one of the two sets.
-OTHER_LANES = {"oracle", "agent", "terminal", "browser", "tools"}
+OTHER_LANES = {"oracle", "agent", "terminal", "browser", "tools", "crates"}
 # Tasks that port no mechanics measure no slice, per plan (task ids repeat between plans: M3's X1 is an
 # Opus C port, M4's X1 is a seam). M3 X0 cards five commands to extract tables and move seams, "behaviour,
 # tests and goldens unchanged"; M4 X0 to X3 extract and move seams. A plan not listed excludes nothing,
 # but `check_lanes` stops at a plan that is not listed and has an X-task naming functions: list the plan
 # (an empty set says "no seams here").
 NOT_A_SLICE = {"2026-12-11-m3": {"X0"}, "2026-12-11-m4": {"X0", "X1", "X2", "X3"},
-               "2026-12-13-m5a": {"X0", "X1", "X2"}, "2026-12-19-m5b": {"X0", "X1", "X2"}}
+               "2026-12-13-m5a": {"X0", "X1", "X2"}, "2026-12-19-m5b": {"X0", "X1", "X2"},
+               "2026-12-20-m5c": {"X0", "X1", "X2"}}
 
 
 def source_line(marker):

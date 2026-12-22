@@ -9,7 +9,6 @@ use nethacked_types::ItemClass;
 
 use super::letters::INVLET_BASIC;
 use crate::events::GameEvent;
-use crate::object_timers::ObjectTimerTarget;
 use crate::throw::throwing_weapon;
 use crate::weapon::is_ammo;
 use crate::world::{say, SimulationWorld};
@@ -33,20 +32,23 @@ impl SimulationWorld {
     // C: invent.c addinv_nomerge
     pub fn addinv_nomerge(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
         let save_nomerge = std::mem::replace(&mut self.arena.items[obj].obj.nomerge, true);
-        let result = self.addinv_core0(obj, events);
+        let result = self.addinv(obj, events);
         if let Some(item) = self.arena.items.get_mut(obj) {
             item.obj.nomerge = save_nomerge;
         }
         result
     }
 
-    /// Not modelled: `no_charge` and `picked_container` (M5c), `other_obj`
-    /// (`!fixinv`, an option), `loot_reset_justpicked` (only `#loot` sets it,
-    /// which the engine does not have: M7), an object that exploded (none has
-    /// `LOST_EXPLODING`) and `carry_obj_effects` (a cursed figurine's timer,
-    /// M7).
+    /// `obj` joins the pack: [`Self::addinv`] without its own name. An object
+    /// that exploded has `LOST_EXPLODING`, which none has.
+    // not modelled: `other_obj` and `addinv_before`, for the option fixinv
+    // turned off (M8)
+    // not modelled: loot_reset_justpicked's `reset_justpicked`: only `#loot`
+    // sets it, which the engine does not have (M7)
     // C: invent.c addinv_core0
-    fn addinv_core0(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
+    pub(crate) fn addinv_core0(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
+        self.arena.items[obj].obj.no_charge = false;
+        self.picked_container(obj);
         let item = &mut self.arena.items[obj];
         item.location = ItemLocation::Limbo;
         if item.class == ItemClass::Coin {
@@ -76,7 +78,8 @@ impl SimulationWorld {
             }
         };
         self.arena.items[held].obj.pickup_prev = true;
-        self.addinv_core2(held);
+        self.addinv_core2(held, events);
+        self.carry_obj_effects(held); // carrying affects the obj
         held
     }
 
@@ -92,8 +95,11 @@ impl SimulationWorld {
     }
 
     /// The side effects of `obj` before it joins the pack. `u.uhave` is read
-    /// from the pack itself. Not modelled: the achievements (M8), the prizes'
-    /// `nomerge` (M6), an artifact's intrinsics and `artitouch`'s text (M7).
+    /// from the pack itself.
+    // not modelled: the achievements (M8)
+    // not modelled: the prizes' `nomerge` (M6)
+    // not modelled: an artifact's `set_artifact_intrinsic`, `artitouch`'s
+    // text (M7)
     // C: invent.c addinv_core1
     fn addinv_core1(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let name = &self.arena.items[obj].name;
@@ -109,10 +115,32 @@ impl SimulationWorld {
 
     /// The side effects of `obj` once it is in the pack.
     // C: invent.c addinv_core2
-    pub(crate) fn addinv_core2(&mut self, _obj: ItemId) {
+    pub(crate) fn addinv_core2(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         // not modelled: confers_luck, set_moreluck (M7)
-        // not modelled: an Archeologist deciphers a scroll's label, "You
-        // decipher the label on %s." (the plan's open owner question A)
+        // Archeologists can decipher the writing on a scroll label to work
+        // out what they are (exception: unlabeled scrolls don't have a label
+        // to decipher)
+        let otyp = self.otyp(obj);
+        let scroll = self.arena.items[obj].class == ItemClass::Scroll;
+        let known = self
+            .obj_idx(obj)
+            .is_some_and(|idx| self.oc_name_known_at(idx));
+        if self.role_is(nethacked_data::RoleId::Archaeologist)
+            && scroll
+            && otyp != Some(K::SCR_BLANK_PAPER)
+            && !self.blind()
+            && !known
+        {
+            self.observe_object(obj);
+            let name = self.yname_observe(obj);
+            say(events, &Messages::decipher_the_label(&name, self.locale));
+            if let Some(otyp) = otyp {
+                self.makeknown(otyp);
+            }
+            // conduct: this is avoidable via not picking up / wishing for
+            // scrolls
+            nethacked_core::conducts::record_read(&mut self.conducts);
+        }
     }
 
     /// C `reset_justpicked(olist)`: nothing in the pack was just picked up.
@@ -140,7 +168,8 @@ impl SimulationWorld {
         if !self.blind() {
             self.observe_object(obj); // maximize mergeability
         }
-        // not modelled: touch_artifact (M7)
+        // not modelled: touch_artifact, and the `dropy` of what it refuses or
+        // of a hero who reverts to her form (M7)
         let fumbling = self.uprop(Prop::Fumbling);
         let fumbling = fumbling.intrinsic != 0 || fumbling.extrinsic != 0;
         if self.arena.items[obj].class == ItemClass::Coin {
@@ -148,20 +177,20 @@ impl SimulationWorld {
         }
         if fumbling {
             self.arena.items[obj].obj.nomerge = true;
-            let obj = self.addinv(obj, events);
+            let obj = self.addinv_core0(obj, events);
             self.drop_held(obj, drop_line, events);
             return None;
         }
         let fatal = !self.u_safe_from_fatal_corpse(obj);
         if fatal && std::mem::take(&mut self.arena.items[obj].obj.wishedfor) {
-            let obj = self.addinv(obj, events);
+            let obj = self.addinv_core0(obj, events);
             self.drop_held(obj, drop_line, events);
             return None;
         }
         let oquan = self.arena.items[obj].quantity;
         // encumbrance limit is max( current_state, pickup_burden )
         let prev_encumbr = self.hero_encumbrance().max(PICKUP_BURDEN);
-        let obj = self.addinv(obj, events);
+        let obj = self.addinv_core0(obj, events);
         let cursed = self.arena.items[obj].buc == nethacked_types::Buc::Cursed;
         let stuck = cursed && self.otyp(obj) == Some(K::LOADSTONE);
         let too_much = !stuck && self.hero_encumbrance() > prev_encumbr;
@@ -176,7 +205,8 @@ impl SimulationWorld {
             self.drop_held(obj, drop_line, events);
             return None;
         }
-        // not modelled: flags.autoquiver (off by default)
+        // not modelled: flags.autoquiver's `setuqwep`, an option off by
+        // default (M8)
         if hold_msg.is_some() || drop_line.is_some() {
             let line = self.prinv(hold_msg, obj, None, oquan);
             say(events, &line);
@@ -291,9 +321,9 @@ impl SimulationWorld {
         self.freeinv_core(obj);
     }
 
-    /// What the hero loses with `obj`. `u.uhave` is read from the pack. Not
-    /// modelled: an artifact's intrinsics (M7), `confers_luck` (M7), the
-    /// figurine's timer and the tin being opened (M7).
+    /// What the hero loses with `obj`. `u.uhave` is read from the pack.
+    // not modelled: an artifact's `set_artifact_intrinsic`, `confers_luck`,
+    // the figurine's timer and the tin being opened (M7)
     // C: invent.c freeinv_core
     fn freeinv_core(&mut self, obj: ItemId) {
         if self.otyp(obj) == Some(K::LOADSTONE) {
@@ -317,8 +347,8 @@ impl SimulationWorld {
     /// Uses up the whole stack.
     // C: invent.c useupall
     pub(crate) fn useupall(&mut self, obj: ItemId) {
-        self.cancel_object_timers(ObjectTimerTarget::Active(obj));
-        self.arena.destroy_item(obj);
-        self.forget_rot_corpse_references(obj);
+        self.setnotworn(obj);
+        self.freeinv(obj);
+        self.obfree(obj); // deletes contents also
     }
 }

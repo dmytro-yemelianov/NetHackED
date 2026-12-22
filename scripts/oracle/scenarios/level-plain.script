@@ -1,0 +1,22 @@
+; level-plain: three ordinary levels of the Dungeons of Doom made by C without themed
+; rooms (@plainlevel: scripts/oracle/README.md): level 1 at process start, then
+; levels 3 and 4 by the debug-mode level teleport (^V). The kit's state lines
+; hold each level's rooms, stairs, objects and monsters. Three seeds. C's path
+; without themed rooms sets roomno only in level_finalize_topology (mklev.c:1561),
+; after makecorridors, so finddpos (mklev.c:78, 100) finds no door: these levels
+; have no corridor and no door (README).
+@want ^level begin dnum=0 dlevel=4 
+@runs 3
+@log start
+@lua -
+@turns
+@plainlevel
+@cap 800
+@timeout 60
+probe
+key ^V
+line 3
+key ^V
+line 4
+log off
+probe

@@ -23,7 +23,6 @@ impl SimulationWorld {
 
     /// C `target_on(mask, mtmp)`: where what `mon` wants for `mask` is, the
     /// hero, the floor or another monster, its square in `mgoal`.
-    // not modelled: `inhistemple` of the priest who has the Amulet (M5c)
     // C: wizard.c target_on
     fn target_on(&mut self, mask: u32, mon: ActorId) -> u32 {
         let wants = self.mdat(mon).is_some_and(|d| d.flags3 & mask != 0);
@@ -42,8 +41,8 @@ impl SimulationWorld {
                 // when seeking the Amulet, avoid targeting the Wizard
                 // or temple priests (to protect Moloch's high priest)
                 let other = &self.arena.actors[mtmp2];
-                if otyp != which_arti(M3_WANTSAMUL) || !other.mon.iswiz {
-                    let at = other.coord;
+                let (at, iswiz) = (other.coord, other.mon.iswiz);
+                if otyp != which_arti(M3_WANTSAMUL) || (!iswiz && !self.inhistemple(Some(mtmp2))) {
                     self.set_mgoal(mon, Some(at));
                     return STRAT_MONSTR | mask;
                 }
@@ -55,8 +54,6 @@ impl SimulationWorld {
 
     /// C `strategy(mtmp)`: what a covetous `mon` does now; to heal by its
     /// hit points, else the first thing it wants that it can find.
-    // not modelled: a shopkeeper in its shop and a priest in its temple, who
-    // keep none (M5c)
     // C: wizard.c strategy
     pub fn strategy(&mut self, mon: ActorId) -> u32 {
         let Some(d) = self.mdat(mon) else {
@@ -67,6 +64,11 @@ impl SimulationWorld {
         }
         let wiz = d.id == Some(M::WIZARD_OF_YENDOR);
         let m = &self.arena.actors[mon];
+        // a shopkeeper polymorphed into a master lich does not leave his shop
+        // untended, nor a priest his temple
+        if (m.mon.isshk && self.inhishop(mon)) || (m.mon.ispriest && self.inhistemple(Some(mon))) {
+            return STRAT_NONE;
+        }
         let dstrat = match (m.hp * 3) / m.max_hp.max(1) {
             // the wiz is less cautious
             1 if wiz => STRAT_HEAL,
@@ -101,7 +103,7 @@ impl SimulationWorld {
     /// builds, else a branch's, else those the other way.
     // not modelled: ladders, which the engine's levels have none of (M6)
     // C: wizard.c choose_stairs
-    pub(super) fn choose_stairs(&self, dir: bool) -> Option<Coord> {
+    pub(crate) fn choose_stairs(&self, dir: bool) -> Option<Coord> {
         let stdir = if builds_up(self.current_branch) {
             dir
         } else {

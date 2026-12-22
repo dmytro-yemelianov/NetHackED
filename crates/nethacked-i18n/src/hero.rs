@@ -6,9 +6,12 @@ mod end;
 mod helpless;
 mod killers;
 mod occupation;
+mod stairs;
+
+pub use stairs::StairPassage;
 
 /// C's `ceiling()` text in Ukrainian, accusative.
-fn ceiling_uk(what: &str) -> &'static str {
+pub(crate) fn ceiling_uk(what: &str) -> &'static str {
     match what {
         "vault's ceiling" => "стелю сховища",
         "temple's ceiling" => "стелю храму",
@@ -24,6 +27,17 @@ fn ceiling_uk(what: &str) -> &'static str {
 }
 
 impl Messages {
+    /// C `test_move` (hack.c:1119, 1132): a closed door straight ahead,
+    /// bumped into by an `impaired` hero, or named.
+    pub fn closed_door_ahead(impaired: bool, locale: Locale) -> &'static str {
+        match (locale, impaired) {
+            (Locale::En, true) => "Ouch!  You bump into a door.",
+            (Locale::En, false) => "That door is closed.",
+            (Locale::Uk, true) => "Ой!  Ви врізаєтесь у двері.",
+            (Locale::Uk, false) => "Ці двері зачинені.",
+        }
+    }
+
     /// C `lock.c doopen_indir`: the door did not give way.
     pub fn door_resists(locale: Locale) -> &'static str {
         match locale {
@@ -44,6 +58,14 @@ impl Messages {
             (DoorState::Open, Locale::Uk) => "Ці двері вже відчинені.",
             (DoorState::Closed | DoorState::Locked, Locale::En) => "This door is locked.",
             (DoorState::Closed | DoorState::Locked, Locale::Uk) => "Ці двері замкнені.",
+        }
+    }
+
+    /// C `lock.c doclose`: a door that needs no push.
+    pub fn door_already_closed(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "This door is already closed.",
+            Locale::Uk => "Ці двері вже зачинені.",
         }
     }
 
@@ -308,6 +330,30 @@ impl Messages {
         }
     }
 
+    /// C `escape_from_sticky_mon` (hack.c:2653, 2675, 2686): the hero lets
+    /// go of `who`, cannot escape it, or pulls free; `who` is `y_monnam`.
+    pub fn sticky_escape(how: StickyEscape, who: &str, locale: Locale) -> String {
+        match (how, locale) {
+            (StickyEscape::Release, Locale::En) => format!("You release {who}."),
+            (StickyEscape::Held, Locale::En) => format!("You cannot escape from {who}!"),
+            (StickyEscape::PullFree, Locale::En) => format!("You pull free from {who}."),
+            (StickyEscape::Release, Locale::Uk) => format!("Ви відпускаєте {who}."),
+            (StickyEscape::Held, Locale::Uk) => format!("Ви не можете вирватися від {who}!"),
+            (StickyEscape::PullFree, Locale::Uk) => format!("Ви вириваєтеся від {who}."),
+        }
+    }
+
+    /// C `carrying_too_much` (hack.c:2626, 2629): the step refused under
+    /// the load, `overloaded` or too weak.
+    pub fn too_much_to_move(overloaded: bool, locale: Locale) -> &'static str {
+        match (locale, overloaded) {
+            (Locale::En, false) => "You don't have enough stamina to move.",
+            (Locale::En, true) => "You collapse under your load.",
+            (Locale::Uk, false) => "У вас забракло сил, щоб рушити з місця.",
+            (Locale::Uk, true) => "Ви падаєте під своєю ношею.",
+        }
+    }
+
     /// C `encumber_msg`: the report of a new burden `newcap` (0
     /// unencumbered .. 5 overloaded), `heavier` than the last one or not;
     /// `None` when C says nothing. `stagger()` is the plain "stagger".
@@ -385,3 +431,13 @@ const ABILITY_WORDS: &[(&str, &str)] = &[
     ("awake", "бадьорими"),
     ("tired", "втомленими"),
 ];
+
+/// How `escape_from_sticky_mon` ends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StickyEscape {
+    /// A sticking hero lets go of what she holds.
+    Release,
+    /// The holder keeps her.
+    Held,
+    PullFree,
+}

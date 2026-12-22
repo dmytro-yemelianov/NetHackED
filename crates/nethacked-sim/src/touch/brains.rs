@@ -8,16 +8,13 @@ use nethacked_i18n::grammar::s_suffix;
 use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::Messages;
 
-use crate::end::{EndHow, Killer};
+use crate::end::{delayed::KILLED_BY_AN, EndHow, Killer};
 use crate::events::GameEvent;
 use crate::mon_types::MAttk;
 use crate::progress::A_INT;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 use nethacked_data::roles::race_stats;
-
-/// C `KILLED_BY_AN` (hack.h:602), `make_stoned`'s killer format.
-const KILLED_BY_AN: i32 = 0;
 
 impl SimulationWorld {
     /// C `eat_brains(magr, mdef, visflag, dmg_p)`: the brain of `mdef` is

@@ -10,7 +10,6 @@ use nethacked_types::DamageType;
 use super::props::res_to_mr;
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
-use crate::object_timers::ObjectTimerTarget;
 use crate::world::{say, SimulationWorld};
 
 use crate::mdeath::{NC_SHOW_MSG, NO_NC_FLAGS};
@@ -57,11 +56,17 @@ impl SimulationWorld {
 
     /// C `delobj(obj)`: the object and what is in it are gone, unless it
     /// resists everything.
-    // C: invent.c delobj, delobj_core
+    // C: invent.c delobj
     pub(crate) fn delobj(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.delobj_core(obj, false, events);
+    }
+
+    /// C `delobj_core(obj, force)`: with `force` also what resists.
+    // C: invent.c delobj_core
+    pub(crate) fn delobj_core(&mut self, obj: ItemId, force: bool, events: &mut Vec<GameEvent>) {
         // obj_resists(obj,0,0) protects the Amulet, the invocation tools, and
         // Rider corpses
-        if self.obj_resists(obj, 0, 0) {
+        if !force && self.obj_resists(obj, 0, 0) {
             return;
         }
         if let ItemLocation::Floor(at) = self.arena.items[obj].location {
@@ -69,16 +74,6 @@ impl SimulationWorld {
             self.maybe_unhide_at(at, events);
         }
         self.obfree(obj);
-    }
-
-    // C: shk.c obfree (its part for a thing that merged with nothing)
-    pub(crate) fn obfree(&mut self, obj: ItemId) {
-        for inner in self.arena.items_in_container(obj) {
-            self.obfree(inner);
-        }
-        self.cancel_object_timers(ObjectTimerTarget::Active(obj));
-        self.arena.destroy_item(obj);
-        self.forget_rot_corpse_references(obj);
     }
 
     /// C `m_consume_obj(mon, otmp)`: `mon` consumes an object; it may heal,
@@ -135,8 +130,9 @@ impl SimulationWorld {
         if ispet && mimics.contains(&species) {
             self.quickmimic(mon, events);
         }
-        // C explodes an egg of a pyrolisk here, but it asks for the `corpsenm`
-        // of a corpse (mon.c:1448), which an egg never has
+        // not modelled: the `explode` of a pyrolisk's egg (mon.c:1447-1448),
+        // which asks for the `corpsenm` of a corpse (mon.c:1410), which an
+        // egg never has: C never reaches it (M8)
         if let Some(corpse) = meal.corpse {
             self.mon_givit(mon, corpse, events);
         }
@@ -310,7 +306,7 @@ impl SimulationWorld {
 
 /// C `intrinsic_possible(type, ptr)`: the corpse of `ptr` can give `prop`.
 // C: eat.c intrinsic_possible
-fn intrinsic_possible(prop: Prop, ptr: &MonsterDef) -> bool {
+pub(crate) fn intrinsic_possible(prop: Prop, ptr: &MonsterDef) -> bool {
     match prop {
         Prop::Teleport => can_teleport(ptr),
         Prop::TeleportControl => control_teleport(ptr),

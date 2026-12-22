@@ -1,8 +1,10 @@
 //! A hit with a weapon (C `uhitm.c` `hmon_hitmon_weapon` and its ranged
 //! and melee halves).
 
-use nethacked_data::{ItemKindId as K, Material, RaceId};
-use nethacked_types::Coord;
+use nethacked_arena::ActorId;
+use nethacked_data::{ItemKindId as K, Material, RaceId, RoleId};
+use nethacked_i18n::Messages;
+use nethacked_types::{Coord, ItemClass, Skill};
 
 use super::{HitData, Hmon};
 use crate::events::GameEvent;
@@ -34,7 +36,7 @@ impl SimulationWorld {
         {
             self.hmon_hitmon_weapon_ranged(hmd, obj, mon, events);
         } else {
-            self.hmon_hitmon_weapon_melee(hmd, obj, mon, uwep.as_ref());
+            self.hmon_hitmon_weapon_melee(hmd, obj, mon, uwep.as_ref(), events);
         }
     }
 
@@ -85,14 +87,17 @@ impl SimulationWorld {
         );
         crate::world::say(events, &line);
         if !more_than_1 {
-            self.uwepgone();
+            self.uwepgone(events);
         }
         self.useup(obj.id);
     }
 
-    /// Not modelled: the Healer's anatomy bonus with a knife, the Rogue's
-    /// backstab and a two-hander shattering the target's weapon (M7);
-    /// poison (U-61). The Samurai's ya from a yumi is not an engine role.
+    /// The Samurai's ya from a yumi is not an engine role.
+    // not modelled: a two-hander shattering the target's weapon on a
+    // dieroll of 2, with `obj_resists`, `setmnotwielded`, `Yobjnam2`,
+    // `Monnam`, `mon_nam`, `m_useupall` and `monflee` (M7); poison (M7);
+    // a lit artifact light on a monster that hates it, `mon_hates_light`
+    // and its line (M7)
     // C: uhitm.c hmon_hitmon_weapon_melee
     fn hmon_hitmon_weapon_melee(
         &mut self,
@@ -100,11 +105,20 @@ impl SimulationWorld {
         obj: &WeaponObj,
         mon: &Target,
         uwep: Option<&WeaponObj>,
+        events: &mut Vec<GameEvent>,
     ) {
         hmd.use_weapon_skill = true;
         hmd.dmg = self.dmgval(obj, mon);
         // a minimal hit doesn't exercise proficiency
         hmd.train_weapon_skill = hmd.dmg > 1;
+        let hand_to_hand = hmd.thrown == Hmon::Melee;
+        // Healer with anatomy knowledge
+        let knife = obj.class == ItemClass::Weapon && obj.skill == Some((Skill::Knife, false));
+        if self.role_is(RoleId::Healer) && hand_to_hand && knife {
+            let died = mon.species.and_then(|s| self.ending.died.get(&s).copied());
+            hmd.dmg += i32::from(died.unwrap_or(0) / 6).min(3);
+        }
+        self.backstab(hmd, obj, mon, events);
         let ammo = is_ammo(obj.class, obj.skill);
         if hmd.thrown == Hmon::Thrown && (ammo || is_missile(obj.class, obj.skill)) {
             if let Some(u) = uwep.filter(|u| ammo_and_launcher(obj, Some(u))) {
@@ -115,5 +129,52 @@ impl SimulationWorld {
                 hmd.train_weapon_skill = hmd.dmg > 0;
             }
         }
+    }
+
+    /// The special attack of `hmon_hitmon_weapon_melee`: a Rogue strikes a
+    /// fleeing or helpless monster from behind, for `rnd(u.ulevel)` more.
+    // C: uhitm.c hmon_hitmon_weapon_melee
+    fn backstab(
+        &mut self,
+        hmd: &mut HitData,
+        obj: &WeaponObj,
+        mon: &Target,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let hand_to_hand = hmd.thrown == Hmon::Melee;
+        let mid = self.m_at(mon.at);
+        // Cleaver can hit up to three targets at once
+        let cleaver = hand_to_hand && obj.artifact.as_deref() == Some("ART_CLEAVER");
+        let stuck = mid.is_some() && mid == self.plight.ustuck;
+        if !hmd.train_weapon_skill || stuck || self.worn().twoweap() || cleaver {
+            return; // no special bonuses
+        }
+        let Some(mid) = mid.filter(|m| self.backstabbable(*m)) else {
+            return;
+        };
+        if self.role_is(RoleId::Rogue) && self.hero.polymorph.is_none() && hand_to_hand {
+            let line =
+                Messages::strike_from_behind(&self.mon_nam(&self.arena.actors[mid]), self.locale);
+            crate::world::say(events, &line);
+            hmd.dmg += self.rnd(self.hero_level()) as i32;
+            hmd.hittxt = true;
+        }
+    }
+
+    /// C `backstabbable(mon)`: a solid monster the hero sees, fleeing or
+    /// helpless.
+    // C: uhitm.c backstabbable
+    fn backstabbable(&self, mon: ActorId) -> bool {
+        use nethacked_data::mondata::{amorphous, is_whirly, noncorporeal};
+        let Some(d) = self.mdat(mon) else {
+            return false;
+        };
+        let m = &self.arena.actors[mon];
+        !amorphous(d)
+            && !is_whirly(d)
+            && !noncorporeal(d)
+            && !matches!(d.glyph, 'b' | 'e' | 'F')
+            && self.canseemon(m)
+            && (m.is_fleeing || self.mon_helpless(mon))
     }
 }

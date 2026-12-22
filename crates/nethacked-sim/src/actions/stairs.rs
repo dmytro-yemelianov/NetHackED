@@ -7,6 +7,7 @@ use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::mkobj::Birthplace;
+use crate::priest::forget_temple_times;
 use crate::world::{SimulationWorld, StoredLevel};
 #[cfg(test)]
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
@@ -77,8 +78,7 @@ impl SimulationWorld {
             .collect();
 
         let monster_set: std::collections::HashSet<ActorId> = monster_ids.iter().copied().collect();
-        // Items belonging to the level: floor items, items carried by packed monsters, and
-        // everything transitively inside those.
+        // the level's items: on the floor, carried by packed monsters, and all inside those
         let mut item_ids: Vec<ItemId> = self
             .arena
             .items
@@ -103,7 +103,8 @@ impl SimulationWorld {
 
         let mut monsters = Vec::with_capacity(monster_ids.len());
         for mid in monster_ids {
-            if let Some(actor) = self.arena.destroy_actor(mid) {
+            if let Some(mut actor) = self.arena.destroy_actor(mid) {
+                forget_temple_times(&mut actor); // C savemonchn
                 monsters.push((mid, actor));
             }
         }
@@ -115,16 +116,10 @@ impl SimulationWorld {
             }
         }
 
-        let (level_unpaid, hero_unpaid): (Vec<_>, Vec<_>) = std::mem::take(&mut self.unpaid_items)
-            .into_iter()
-            .partition(|(iid, _)| item_set.contains(iid));
-        self.unpaid_items = hero_unpaid;
-
         let stored_current = StoredLevel {
             level: self.level.clone(),
             monsters,
             items,
-            unpaid_items: level_unpaid,
         };
 
         self.store_worms(from_key); // C savelev's save_worm
@@ -150,7 +145,8 @@ impl SimulationWorld {
     }
 
     /// Puts a cached level back: its monsters and objects get new handles, and
-    /// every reference, bill and object timer follows them.
+    /// every reference and object timer follows them. A bill names its
+    /// objects by C's `o_id`, which they keep.
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
 
@@ -182,18 +178,6 @@ impl SimulationWorld {
             }
         }
         self.restore_wielded_by_monsters(actor_map.values().copied());
-        for (old, cost) in stored.unpaid_items {
-            if let Some(new) = item_map.get(&old) {
-                self.unpaid_items.push((*new, cost));
-            }
-        }
-        // Only restored live handles move. Detached origins and creditor
-        // identities remain immutable historical traces, in Vec order.
-        for (id, _) in &mut self.billing.live_terms {
-            if let Some(new) = item_map.get(id) {
-                *id = *new;
-            }
-        }
         self.restore_object_timers(branch, depth, |old| item_map.get(&old).copied());
         self.catch_up_restored(actor_map.into_values());
     }
@@ -214,9 +198,9 @@ impl SimulationWorld {
 
     /// The level `branch`, `depth`, restored or made; the hero is not there yet.
     pub(crate) fn unpack_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
+        self.clear_level_structures();
         self.register_existing_artifacts();
-        // C oinit() (mklev.c:1264, sp_lev.c:6007, do.c:1713): on every arrival, before the fill.
-        self.oinit();
+        self.oinit(); // C (mklev.c:1264, sp_lev.c:6007, do.c:1713): on every arrival, before the fill
         let mut events = Vec::new();
         let target_key = (branch, depth);
         self.restore_worms(target_key); // C getlev's rest_worm; a new level has none
@@ -244,6 +228,11 @@ impl SimulationWorld {
         events
     }
 
+    /// The command `>`: down the stairs, or a branch's.
+    // not modelled: a trap door or a hole (`dotrap` at a seen pit, a huge
+    // form's squeeze and its `losehp`), and dungeon.c's `next_level` with
+    // its stairways (the engine reads the level off the tile) (M6)
+    // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
@@ -311,9 +300,6 @@ impl SimulationWorld {
                 }
 
                 self.goto_level(self.current_branch, self.depth + 1, true, &mut events);
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::descend_deeper(self.shown_level(), self.locale),
-                });
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             Tile::BranchStairs {
@@ -322,13 +308,6 @@ impl SimulationWorld {
                 up: false,
             } => {
                 self.goto_level(branch, level, true, &mut events);
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::enter_branch(
-                        &format!("{branch:?}"),
-                        level,
-                        self.locale,
-                    ),
-                });
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             _ => {
@@ -405,7 +384,7 @@ impl SimulationWorld {
                             _ => None,
                         };
                         if let Some(pushed_depth) = pushed.filter(|&p| p != self.depth) {
-                            self.goto_level(BranchId::Gehennom, pushed_depth, true, &mut events);
+                            self.goto_level_pushed(pushed_depth, &mut events);
                             events.push(GameEvent::LogMessage {
                                 text: nethacked_i18n::Messages::mysterious_force_pushes(
                                     pushed_depth,
@@ -418,12 +397,6 @@ impl SimulationWorld {
                     }
 
                     self.goto_level(self.current_branch, self.depth - 1, false, &mut events);
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::ascend_to_level(
-                            self.shown_level(),
-                            self.locale,
-                        ),
-                    });
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if self.current_branch == BranchId::DungeonsOfDoom {
                     // Surface check for Victory with Amulet of Yendor
@@ -452,13 +425,6 @@ impl SimulationWorld {
                         depth: self.depth,
                     }) {
                         self.goto_level(parent.branch, parent.depth, false, &mut events);
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::return_to_branch_level(
-                                &format!("{:?}", parent.branch),
-                                parent.depth,
-                                self.locale,
-                            ),
-                        });
                         self.scheduler.hero_act(NORMAL_SPEED);
                     }
                 }
@@ -487,13 +453,6 @@ impl SimulationWorld {
                 }
 
                 self.goto_level(branch, level, false, &mut events);
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::return_to_branch_level(
-                        &format!("{branch:?}"),
-                        level,
-                        self.locale,
-                    ),
-                });
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             _ => {
@@ -512,6 +471,8 @@ mod generate;
 mod goto;
 mod room_loot;
 
+#[cfg(all(test, feature = "oracle"))]
+mod room_bonus_tests;
 #[cfg(all(test, feature = "oracle"))]
 mod room_item_tests;
 

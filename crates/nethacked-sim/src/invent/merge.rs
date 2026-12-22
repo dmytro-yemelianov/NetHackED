@@ -82,9 +82,9 @@ impl SimulationWorld {
     // C: invent.c mergable
     fn same_state(&self, otmp: ItemId, obj: ItemId, otyp: Option<K>) -> bool {
         let (a, b) = (&self.arena.items[otmp], &self.arena.items[obj]);
-        // not modelled: no_charge (the engine has no such goods, M5c)
-        if self.is_unpaid(obj) != self.is_unpaid(otmp)
+        if a.obj.unpaid != b.obj.unpaid
             || a.enchantment != b.enchantment
+            || a.obj.no_charge != b.obj.no_charge
             || a.obj.obroken != b.obj.obroken
             // C otrapped, whose other name is opoisoned
             || (a.trapped, a.poisoned) != (b.trapped, b.poisoned)
@@ -135,7 +135,7 @@ impl SimulationWorld {
             return false;
         }
         // don't merge surcharged item with base-cost item
-        if self.is_unpaid(obj) && !self.same_price(obj, otmp) {
+        if b.obj.unpaid && !self.same_price(obj, otmp) {
             return false;
         }
         // some additional information is always incompatible
@@ -163,31 +163,29 @@ impl SimulationWorld {
         def.glyph == 'T' || def.corpse_timeout_policy == CorpseTimeoutPolicy::Rider
     }
 
-    /// C `same_price(obj1, obj2)`: one unit of each costs the same. The ledger
-    /// holds the base price of a whole object.
-    // C: shk.c same_price
-    fn same_price(&self, obj1: ItemId, obj2: ItemId) -> bool {
-        let bill = |id| self.unpaid_items.iter().find(|(i, _)| *i == id);
-        let quan = |id: ItemId| u64::from(self.arena.items[id].quantity);
-        match (bill(obj1), bill(obj2)) {
-            (Some((_, p1)), Some((_, p2))) => {
-                u64::from(*p1) * quan(obj2) == u64::from(*p2) * quan(obj1)
-            }
-            _ => false,
-        }
-    }
-
-    /// The carried object `obj` would merge with, for a full pack. Not
-    /// modelled: goods on a shop's floor, which the bill would change (M5c);
-    /// they are unpaid in the engine's ledger already.
+    /// The carried object `obj` would merge with, for a full pack.
     // C: invent.c merge_choice
-    pub fn merge_choice(&self, obj: ItemId) -> Option<ItemId> {
+    pub fn merge_choice(&mut self, obj: ItemId) -> Option<ItemId> {
         // punt on these
         if self.otyp(obj) == Some(K::SCR_SCARE_MONSTER) {
             return None;
         }
+        // an item on the shop floor has other attributes once carried
+        let save_nocharge = self.arena.items[obj].obj.no_charge;
+        if let ItemLocation::Floor(at) = self.arena.items[obj].location {
+            if let Some(shkp) = self.shop_keeper(self.inside_shop(at)) {
+                if save_nocharge {
+                    self.arena.items[obj].obj.no_charge = false;
+                } else if self.inhishop(shkp) {
+                    // a billable object won't merge once really picked up
+                    return None;
+                }
+            }
+        }
         let pack = self.invent();
-        pack.into_iter().find(|&otmp| self.mergable(otmp, obj))
+        let found = pack.into_iter().find(|&otmp| self.mergable(otmp, obj));
+        self.arena.items[obj].obj.no_charge = save_nocharge;
+        found
     }
 
     /// Merges `obj` into the stack `otmp` if they agree: `true` when `obj` is
@@ -211,12 +209,15 @@ impl SimulationWorld {
         if stack.class == ItemClass::Coin {
             stack.obj.bknown = false;
         }
-        if stack.obj.oname.is_none() {
-            stack.obj.oname.clone_from(&part.obj.oname);
+        self.set_own_weight(otmp);
+        if let Some(name) = part.obj.oname.as_deref() {
+            if self.arena.items[otmp].obj.oname.is_none() {
+                self.oname(otmp, name);
+            }
         }
+        let stack = &mut self.arena.items[otmp];
         let carried = stack.location == invent;
         stack.obj.pickup_prev |= part.obj.pickup_prev && carried;
-        self.set_own_weight(otmp);
         // not modelled: obj_merge_light_sources, the bypass bit (M7)
         // really should merge the timeouts
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));
@@ -233,7 +234,7 @@ impl SimulationWorld {
         {
             say(events, Messages::learn_by_comparing(self.locale));
         }
-        self.obfree_merged(obj, otmp);
+        self.obfree_into(obj, Some(otmp));
         true
     }
 
@@ -278,38 +279,6 @@ impl SimulationWorld {
         }
         self.setworn(Some(otmp), wmask);
         self.setnotworn(obj);
-    }
-
-    /// C `obfree(obj, merge)`: `obj` is gone into `merge`, which takes its
-    /// place on the bill, or the number of the dearer of the two.
-    // C: shk.c obfree
-    fn obfree_merged(&mut self, obj: ItemId, merge: ItemId) {
-        // not modelled: book_disappears (M7); no spellbook merges
-        if !self.merge_bill(obj, merge) {
-            let adjusted = |id: ItemId| {
-                let item = &self.arena.items[id];
-                self.oid_price_adjustment(item, item.obj.o_id)
-            };
-            if adjusted(obj) && !adjusted(merge) {
-                self.arena.items[merge].obj.o_id = self.arena.items[obj].obj.o_id;
-            }
-        }
-        self.arena.destroy_item(obj);
-    }
-
-    /// The bill of a merger: the ledger holds the price of a whole object, so
-    /// the prices add up. Whether `obj` was on it.
-    // C: shk.c obfree (bpm->bquan += bp->bquan)
-    fn merge_bill(&mut self, obj: ItemId, merge: ItemId) -> bool {
-        let Some(at) = self.unpaid_items.iter().position(|(i, _)| *i == obj) else {
-            return false;
-        };
-        let (_, price) = self.unpaid_items.remove(at);
-        let bill = self.unpaid_items.iter_mut().find(|(i, _)| *i == merge);
-        if let Some((_, total)) = bill {
-            *total = total.saturating_add(price);
-        }
-        true
     }
 
     /// `obj` was just placed on the floor: it takes in an object there that it

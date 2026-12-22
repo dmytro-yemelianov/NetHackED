@@ -228,6 +228,23 @@ class Metrics(unittest.TestCase):
             self.assertEqual(rows["gate2-review: find:gear"]["cache_write_tokens"], 40)
             self.assertEqual(len(pm.collect(str(sess / "subagents"), main=False)), 2)
 
+    def test_since_cuts_a_transcript_and_keeps_the_orchestrator(self):
+        with tempfile.TemporaryDirectory() as d:
+            sess = Path(d) / "sess"
+            (sess / "subagents").mkdir(parents=True)
+            a = Transcript()
+            a.msg(0, "a1", cw=10)
+            a.write(sess / "subagents" / "agent-aa.jsonl")
+            m = Transcript()
+            m.msg(0, "o1", cw=30)
+            m.msg(60, "o2", cw=7)
+            m.write(Path(d) / "sess.jsonl")
+            since = m.at(30)
+            rows = {r["desc"]: r for r in pm.collect(str(sess / "subagents"), since=since)}
+            self.assertEqual(sorted(rows), ["orchestrator"])  # the agent ended before the window
+            self.assertEqual(rows["orchestrator"]["cache_write_tokens"], 7)
+            self.assertGreaterEqual(rows["orchestrator"]["start"], since[:16])
+
 
 class ByDayTests(unittest.TestCase):
     def setUp(self):

@@ -4,7 +4,7 @@
 use nethacked_arena::ActorId;
 use nethacked_core::Reply;
 use nethacked_data::mondata::is_dprince;
-use nethacked_i18n::monnam::{a_monnam_cap, mon_nam};
+use nethacked_i18n::monnam::a_monnam_cap;
 use nethacked_i18n::Messages;
 
 use super::sgn;
@@ -18,7 +18,7 @@ use crate::world::{say, SimulationWorld};
 
 /// C `sscanf(buf, "%ld", &offer) != 1 ? 0 : offer`: leading blanks, a sign
 /// and digits; anything else is 0.
-fn scan_long(buf: &str) -> i64 {
+pub(crate) fn scan_long(buf: &str) -> i64 {
     let s = buf.trim_start();
     let (neg, digits) = match s.as_bytes().first() {
         Some(b'-') => (true, &s[1..]),
@@ -43,7 +43,6 @@ impl SimulationWorld {
     /// question is set ([`Self::monster_asks`]).
     // C: minion.c demon_talk
     pub fn demon_talk(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) -> i64 {
-        // not modelled: currency()'s hallucinated names, ROLL_FROM(currencies) (invent.c:1546) (M5c, F193)
         if self.u_wield_art("ART_EXCALIBUR") || self.u_wield_art("ART_DEMONBANE") {
             let seen = self.canspotmon(&self.arena.actors[mtmp]);
             let who = seen.then(|| a_monnam_cap(&self.monster_view(mtmp), self.locale));
@@ -145,10 +144,9 @@ impl SimulationWorld {
         }
         let who = a_monnam_cap(&self.monster_view(mtmp), self.locale);
         if !self.deaf() {
-            say(
-                events,
-                &Messages::demands_for_passage(&who, demand, self.locale),
-            );
+            let cur = self.currency(demand);
+            let line = Messages::demands_for_passage(&who, demand, &cur, self.locale);
+            say(events, &line);
         } else if self.canseemon(&self.arena.actors[mtmp]) {
             say(events, &Messages::seems_demanding(&who, self.locale));
         }
@@ -192,7 +190,6 @@ impl SimulationWorld {
         reply: &Reply,
         events: &mut Vec<GameEvent>,
     ) -> i64 {
-        // not modelled: currency()'s hallucinated names, ROLL_FROM(currencies) (invent.c:1546) (M5c, F193)
         let offer = match reply {
             Reply::Text(buf) => scan_long(buf),
             _ => 0, // Escape
@@ -203,9 +200,14 @@ impl SimulationWorld {
 
     /// C `bribe(mtmp, prompt)` after its `getlin`: what the hero gives.
     // C: minion.c bribe
-    fn bribe(&mut self, mtmp: ActorId, mut offer: i64, events: &mut Vec<GameEvent>) -> i64 {
+    pub(crate) fn bribe(
+        &mut self,
+        mtmp: ActorId,
+        mut offer: i64,
+        events: &mut Vec<GameEvent>,
+    ) -> i64 {
         let umoney = self.money_cnt();
-        let who = mon_nam(&self.monster_view(mtmp), self.locale);
+        let who = self.priest_monnam(&self.arena.actors[mtmp], false);
         if offer < 0 {
             say(events, &Messages::shortchange(&who, self.locale));
             return 0;
@@ -216,30 +218,12 @@ impl SimulationWorld {
             say(events, &Messages::give_gold(&who, None, self.locale));
             offer = umoney;
         } else {
-            say(events, &Messages::give_gold(&who, Some(offer), self.locale));
+            let cur = self.currency(offer);
+            let line = Messages::give_gold(&who, Some((offer, &cur)), self.locale);
+            say(events, &line);
         }
         self.money2mon(mtmp, offer, events);
         offer
-    }
-
-    /// C `money2mon(mon, amount)`: `amount` of the hero's gold goes to
-    /// `mon`. What it paid.
-    // C: shk.c money2mon
-    pub(crate) fn money2mon(
-        &mut self,
-        mon: ActorId,
-        amount: i64,
-        events: &mut Vec<GameEvent>,
-    ) -> i64 {
-        // C: impossible() for no payment, or more than she has
-        if amount <= 0 || self.money_cnt() < amount {
-            return 0;
-        }
-        // not modelled: `remove_worn_item` of quivered gold, as the purse is
-        // no object that a slot can hold (M7)
-        let ygold = self.purse_coins(amount as u32);
-        self.add_to_minv(mon, ygold, events);
-        amount
     }
 
     /// C `reset_faint()`: a fainted hero comes round now.

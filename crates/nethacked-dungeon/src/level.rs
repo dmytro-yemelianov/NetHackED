@@ -5,7 +5,9 @@ use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap};
 
-use crate::room::Room;
+use crate::last_seen::LastSeen;
+use crate::room::{Room, NO_ROOM, ROOMOFFSET, SHARED};
+use nethacked_types::ItemId;
 
 /// C `UTSZ` (track.c:9): the squares of the hero's track.
 pub const UTSZ: usize = 100;
@@ -33,6 +35,76 @@ impl Utrack {
     }
 }
 
+/// What C keeps per square about rooms (`struct rm`: `roomno` rm.h:168, `edge` :169, `horizontal`
+/// :164). The grid is sparse: a square with none of these is the default. A door's `doormask`
+/// (rm.h:213, C's `flags`) is its `Tile`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SqRoom {
+    /// `roomno`: [`NO_ROOM`], [`SHARED`], `SHARED_PLUS` or the room's index plus [`ROOMOFFSET`].
+    pub roomno: u8,
+    /// `edge`: a boundary of a special room.
+    pub edge: bool,
+    /// `horizontal`: the wall or door is horizontal.
+    pub horizontal: bool,
+}
+
+/// C `struct levelflags` (rm.h:430): the hints about what is on the level. `noteleport` and
+/// `shortsighted` are the level's own `no_teleport` and `shortsighted`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LevelFlags {
+    pub has_shop: bool,
+    pub has_vault: bool,
+    pub has_zoo: bool,
+    pub has_court: bool,
+    pub has_morgue: bool,
+    pub has_beehive: bool,
+    pub has_barracks: bool,
+    pub has_temple: bool,
+    pub has_swamp: bool,
+    /// `has_town` (rm.h:456): the level contains a town.
+    pub has_town: bool,
+}
+
+impl LevelFlags {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+/// C `struct damage` (rm.h:408): a piece of shop damage waiting for repair.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Damage {
+    pub when: i64,
+    pub cost: i64,
+    pub place: Coord,
+    /// `typ`: from `struct rm`.
+    pub typ: i8,
+    pub flags: u8,
+}
+
+/// C `struct stairway` (stairs.h:8): one stair, ladder or branch of the level.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Stairway {
+    pub sx: i16,
+    pub sy: i16,
+    /// `tolev`: where it goes, as `(dnum, dlevel)`.
+    pub tolev: (i16, i16),
+    pub up: bool,
+    pub isladder: bool,
+    pub u_traversed: bool,
+}
+
+/// What a mimic in sight posed as, in the hero's memory of its square: the part of C's glyph
+/// that a symbol and a colour do not tell.
+// C: display.c display_monster
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Posed {
+    /// The map symbol (C `cmap::S_*`).
+    Furniture(u32),
+    /// The C `otyp`, and the species of a corpse or a statue.
+    Object { otyp: u32, corpsenm: Option<i32> },
+}
+
 /// Complete $80 \times 21$ Dungeon Level.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DungeonLevel {
@@ -57,6 +129,13 @@ pub struct DungeonLevel {
     /// (C `levl[x][y].glyph`). It travels with the level.
     #[serde(default, with = "coord_map")]
     pub memory: HashMap<Coord, (char, u8)>,
+    /// The squares of `memory` that remember what a mimic posed as; [`DungeonLevel::remember`]
+    /// writes both.
+    #[serde(default, with = "coord_map", skip_serializing_if = "HashMap::is_empty")]
+    pub posed: HashMap<Coord, Posed>,
+    /// What the hero last saw of each square of `memory`: written and forgotten with its glyph.
+    #[serde(default, with = "coord_map", skip_serializing_if = "HashMap::is_empty")]
+    pub last_seen: HashMap<Coord, LastSeen>,
     /// C `svu.updest`: where a hero arriving from below by other means than
     /// stairs lands (inclusive bounds); `None` (C `lx == 0`) is anywhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -76,6 +155,31 @@ pub struct DungeonLevel {
     /// a view computed for another number is stale. Not saved.
     #[serde(skip)]
     pub revision: u64,
+    /// C `svd.doors`: the doors of the level, grouped by room (`Room::fdoor`, `doorct`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub doors: Vec<Coord>,
+    /// C `svn.nroom`: the number of ordinary rooms (the vault is after them).
+    #[serde(default, skip_serializing_if = "is_zero_usize")]
+    pub nroom: usize,
+    /// C `levl[x][y].roomno`, `.edge`, `.horizontal` of the squares that have any.
+    #[serde(default, with = "coord_map", skip_serializing_if = "HashMap::is_empty")]
+    pub sq: HashMap<Coord, SqRoom>,
+    /// C `level.flags` of `struct levelflags` that tell what the level holds.
+    #[serde(default, skip_serializing_if = "LevelFlags::is_default")]
+    pub flags: LevelFlags,
+    /// C `level.damagelist` (rm.h:480): shop damage not yet repaired.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub damagelist: Vec<Damage>,
+    /// C `gb.billobjs`: the used-up objects still on a shopkeeper's bill.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub billobjs: Vec<ItemId>,
+    /// C `gs.stairs` (decl.h:848): the stairways of the level.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub stairs: Vec<Stairway>,
+}
+
+fn is_zero_usize(n: &usize) -> bool {
+    *n == 0
 }
 
 impl Default for DungeonLevel {
@@ -105,11 +209,94 @@ impl DungeonLevel {
             no_teleport: false,
             shortsighted: false,
             memory: HashMap::new(),
+            posed: HashMap::new(),
+            last_seen: HashMap::new(),
             updest: None,
             utrack: Utrack::default(),
             lit: None,
             remembered_unseen: BTreeSet::new(),
             revision: 0,
+            doors: Vec::new(),
+            nroom: 0,
+            sq: HashMap::new(),
+            flags: LevelFlags::default(),
+            damagelist: Vec::new(),
+            billobjs: Vec::new(),
+            stairs: Vec::new(),
+        }
+    }
+
+    /// The hero remembers `glyph` at `at` (C `levl[x][y].glyph = glyph`), `posed` if a mimic
+    /// showed it: what she remembered there before is gone.
+    pub fn remember(&mut self, at: Coord, glyph: (char, u8), posed: Option<Posed>) {
+        self.memory.insert(at, glyph);
+        match posed {
+            Some(posed) => self.posed.insert(at, posed),
+            None => self.posed.remove(&at),
+        };
+    }
+
+    /// What C keeps about rooms at a square (`levl[x][y]`): the default where nothing is set.
+    pub fn sq(&self, c: Coord) -> SqRoom {
+        self.sq.get(&c).copied().unwrap_or_default()
+    }
+
+    /// C `levl[x][y].roomno`.
+    pub fn roomno(&self, c: Coord) -> u8 {
+        self.sq(c).roomno
+    }
+
+    fn sq_mut(&mut self, c: Coord) -> &mut SqRoom {
+        self.sq.entry(c).or_default()
+    }
+
+    /// C `topologize` (mklev.c:1597) of room `idx`: the room's squares know their room. The
+    /// engine's `Rect` holds the walls, so C's `lx, ly, hx, hy` are one inside it.
+    // C: mklev.c topologize
+    pub fn topologize(&mut self, idx: usize) {
+        let Some(room) = self.rooms.get(idx).copied() else {
+            return;
+        };
+        let roomno = idx as u8 + ROOMOFFSET;
+        let (lowx, lowy, hix, hiy) = (room.x1 + 1, room.y1 + 1, room.x2 - 1, room.y2 - 1);
+        if hix < lowx || hiy < lowy {
+            return;
+        }
+        if self.roomno(Coord::new_unchecked(lowx, lowy)) == roomno || room.irregular {
+            return;
+        }
+        for x in lowx..=hix {
+            for y in lowy..=hiy {
+                self.sq_mut(Coord::new_unchecked(x, y)).roomno = roomno;
+            }
+        }
+        let edge = |level: &mut Self, x: usize, y: usize| {
+            let sq = level.sq_mut(Coord::new_unchecked(x, y));
+            sq.edge = true;
+            sq.roomno = if sq.roomno != NO_ROOM { SHARED } else { roomno };
+        };
+        for x in lowx - 1..=hix + 1 {
+            for y in [lowy - 1, hiy + 1] {
+                edge(self, x, y);
+            }
+        }
+        for x in [lowx - 1, hix + 1] {
+            for y in lowy..=hiy {
+                edge(self, x, y);
+            }
+        }
+    }
+
+    /// `topologize` of every room, in order (what `makelevel` does as it makes them).
+    /// Replace the rooms and give each square its room (C `makerooms` then `topologize`).
+    pub fn set_rooms(&mut self, rooms: Vec<Room>) {
+        self.rooms = rooms;
+        self.topologize_all();
+    }
+
+    pub fn topologize_all(&mut self) {
+        for idx in 0..self.rooms.len() {
+            self.topologize(idx);
         }
     }
 

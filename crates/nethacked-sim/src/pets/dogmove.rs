@@ -1,10 +1,11 @@
 //! A pet's turn (P2; C dogmove.c `dog_move`, `finish_meating`).
 //!
 //! Not modelled: the leash and the steed (M7), a guardian angel and what
-//! conflict does to it (M5c), regions (`m_in_out_region`, M6).
+//! conflict does to it (M6), regions (`m_in_out_region`, M6).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;
+use nethacked_dungeon::Posed;
 use nethacked_i18n::{objnam, Messages};
 use nethacked_types::{Buc, Coord};
 
@@ -45,9 +46,12 @@ impl SimulationWorld {
     /// C `dog_move(mon, after)`: a pet's step: hunger, what it carries and
     /// what lies here, the goal, the squares, the choice, the ranged attack,
     /// the step, the meal. `after` is the extra move of a fast pet.
-    // not modelled: mon_offmap after dog_invent (V1)
     // C: dogmove.c dog_move
     pub fn dog_move(&mut self, mon: ActorId, after: bool, events: &mut Vec<GameEvent>) -> MMove {
+        // not modelled: the leash (M7): the `whimper` of a leashed pet at a
+        // trap (dogmove.c:1199-1201), the "breaks loose of %s leash" line
+        // with its `pronoun_gender` (dogmove.c:1282), and the `goodpos` and
+        // `set_apparxy` of the pet the leash drags back (dogmove.c:1322-1354)
         let (has_edog, udist, whappr) = match self.dog_move_head(mon, events) {
             Ok(head) => head,
             Err(done) => return done,
@@ -57,7 +61,7 @@ impl SimulationWorld {
             return MMove::Nothing;
         };
         if self.conflict() && !self.resist_conflict(mon) && !has_edog {
-            // not modelled: lose_guardian_angel (M5c); the angel stays
+            // not modelled: lose_guardian_angel (M6); the angel stays
             return MMove::Nothing;
         }
         let allowflags = self.mon_allowflags(mon);
@@ -114,9 +118,12 @@ impl SimulationWorld {
         if !has_edog {
             return Ok((false, udist, false));
         }
-        match self.dog_invent(mon, udist, events) {
-            2 if self.arena.actors[mon].hp == 0 => return Err(MMove::Died),
-            2 => return Err(MMove::Done),
+        let ate = self.dog_invent(mon, udist, events);
+        // dead, or off the map (C mon_offmap, monst.h:255: `mstate != MON_FLOOR`)
+        let m = self.arena.actors.get(mon);
+        match ate {
+            _ if m.is_none_or(|m| m.hp == 0) => return Err(MMove::Died),
+            _ if ate == 2 || m.is_some_and(|m| m.mon.mstate != 0) => return Err(MMove::Done),
             1 => return Err(MMove::Moved), // eating something
             _ => {}
         }
@@ -226,7 +233,7 @@ impl SimulationWorld {
 
     /// A seen trap at `n` (C `t_at(nx, ny)->tseen`); an open pit of the map
     /// is in sight.
-    fn trap_seen_at(&self, n: Coord) -> bool {
+    pub(crate) fn trap_seen_at(&self, n: Coord) -> bool {
         match self.level.traps.get(&n) {
             Some(t) => t.state == nethacked_types::TrapState::Revealed,
             None => self.trap_at(n).is_some(),
@@ -332,9 +339,14 @@ impl SimulationWorld {
     // C: dogmove.c dog_move
     fn steps_reluctantly(&mut self, mon: ActorId, at: Coord, events: &mut Vec<GameEvent>) {
         let remembered = self.remembered_glyph(at);
-        let object_glyph = remembered.is_some()
-            && remembered != self.trap_glyph(at)
-            && remembered != Some(self.terrain_glyph(at));
+        let object_glyph = match self.level.posed.get(&at) {
+            Some(posed) => matches!(posed, Posed::Object { .. }),
+            None => {
+                remembered.is_some()
+                    && remembered != self.trap_glyph(at)
+                    && remembered != Some(self.terrain_glyph(at))
+            }
+        };
         let top = self.arena.items_at_floor(at).first().copied();
         let what = top
             .filter(|_| !self.hallucination() && object_glyph)
@@ -362,8 +374,7 @@ impl SimulationWorld {
         };
         m.mon.meating = 0;
         if m.mon.m_ap_type != MApType::Nothing && !mimic {
-            m.mon.m_ap_type = MApType::Nothing;
-            m.mon.mappearance = 0;
+            m.mon.pose(MApType::Nothing, 0);
         }
     }
 }

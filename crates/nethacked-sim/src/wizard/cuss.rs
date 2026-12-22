@@ -188,7 +188,7 @@ fn cvt_modifier(buf: String, modifier: Option<char>) -> (String, bool) {
 }
 
 /// C `buf[0] = highc(buf[0])`.
-fn highc(buf: &str) -> String {
+pub(crate) fn highc(buf: &str) -> String {
     let mut rest = buf.chars();
     rest.next().map_or_else(String::new, |c| {
         c.to_ascii_uppercase().to_string() + rest.as_str()

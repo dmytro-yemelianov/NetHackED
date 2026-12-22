@@ -1,0 +1,777 @@
+# scenario: shop-dwarf
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 12
+# Co: 18
+# In: 10
+# Wi: 9
+# Ch: 8
+# hp: 400
+# hpmax: 400
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: shop-dwarf.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1722522029
+# now: 1797163200
+# end-St: 18
+# end-Dx: 12
+# end-Co: 18
+# end-In: 10
+# end-Wi: 9
+# end-Ch: 8
+# end-hp: 267
+# end-hpmax: 400
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 41
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=1 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":1,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 100:98 146:147 147:146 159:161 161:159 166:169 167:170 168:166 169:171 170:167 171:172 172:168 173:177 174:190 175:183 176:181 177:185 178:179 179:200 180:187 181:192 182:178 183:196 185:182 186:198 187:186 188:199 189:176 190:173 192:189 193:188 196:197 197:174 198:193 199:180 200:175 201:203 202:204 203:208 204:211 207:201 208:210 209:202 210:209 211:207 297:319 298:303 299:310 300:321 301:316 302:318 303:314 304:317 305:320 306:302 307:298 308:304 309:299 310:300 311:305 312:307 313:308 314:313 315:312 316:301 317:306 318:311 319:315 320:309 321:297 323:340 324:344 325:323 326:329 327:331 328:351 329:346 330:362 331:358 332:337 333:355 334:361 335:327 336:338 337:339 338:353 339:341 340:354 341:336 342:324 343:345 344:347 345:363 346:330 347:325 348:335 349:348 350:356 351:360 352:343 353:333 354:334 355:359 356:328 357:349 358:342 359:357 360:350 361:352 362:332 363:326 366:372 367:368 368:384 369:377 370:383 371:375 372:399 373:396 374:402 375:397 376:387 377:378 378:404 379:371 380:376 381:400 382:380 383:366 384:369 385:390 386:391 387:405 388:367 389:403 390:379 391:393 392:373 393:395 394:406 395:382 396:385 397:381 398:386 399:389 400:370 401:388 402:401 403:398 404:394 405:374 406:392 410:415 411:421 412:434 413:420 414:423 415:417 416:418 417:422 418:419 419:437 420:425 421:412 422:435 423:431 424:410 425:414 426:433 427:428 428:424 429:413 430:436 431:429 432:411 433:416 434:426 435:430 436:427 437:432 448:443 457:443
+level row 0 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{17}08{9}0O{54} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 2 typ=20{18}2322{5}2420{55} flags=0O{17}0801{7}080O{54} bits=000002{16}0F{7}02{54}00 seenv=00{18}0G0W10{5}00{55} roomno=00{18}03{7}00{55}
+level row 3 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0E06{5}0E02{54}00 seenv=00{18}083/20{5}00{55} roomno=00{18}03{7}00{55}
+level row 4 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0E06{5}0E02{54}00 seenv=00{18}040201{5}00{55} roomno=00{18}03{7}00{55}
+level row 5 typ=20{18}212P{5}2120{55} flags=0O{17}080100{5}02080O{54} bits=000002{16}0E06{5}0E02{54}00 seenv=00{18}040201{5}00{55} roomno=00{18}03{7}00{55}
+level row 6 typ=20{18}2522222N22222620{55} flags=0O{17}0800{3}0400{3}080O{54} bits=000002{16}0F{7}02{54}00 seenv=00{18}040201{5}00{55} roomno=00{18}03{7}00{55}
+level row 7 typ=20{18}2P{7}20{55} flags=0O{17}0800{7}080O{54} bits=000002{16}00{7}02{54}00 seenv=00{80} roomno=00{80}
+level row 8 typ=20{18}2P{7}20{55} flags=0O{17}0800{7}080O{54} bits=000002{16}00{7}02{54}00 seenv=00{80} roomno=00{80}
+level row 9 typ=20{18}2P{6}2Q20{55} flags=0O{17}0800{6}01080O{54} bits=000002{16}00{7}02{54}00 seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{17}08{9}0O{54} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level room 0 rtype=14 lx=19 hx=23 ly=3 hy=5 rlit=1 irregular=0 doorct=1 nsubrooms=0 fdoor=0 orig_rtype=14 resident=51
+level doors n=1 21,6
+level stair 24,9 up=1 ladder=0 to=7,5 traversed=0
+level floor 75 73 72 70 68 66 65 63 62 61
+sq 19 3 typ=25 flags=0 lit=1 pile=[{"o_id":61,"otyp":296,"quan":1,"spe":-6,"corpsenm":88,"owt":10,"age":1}]
+sq 20 3 typ=25 flags=0 lit=1 pile=[{"o_id":63,"otyp":220,"quan":1,"spe":19,"corpsenm":-1,"owt":15,"age":1}]
+sq 21 3 typ=25 flags=0 lit=1 pile=[{"o_id":66,"otyp":366,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"dknown":1,"age":1}]
+sq 22 3 typ=25 flags=0 lit=1 pile=[{"o_id":70,"otyp":130,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"blessed":1,"dknown":1,"age":1}]
+sq 23 3 typ=25 flags=0 lit=1 pile=[{"o_id":73,"otyp":296,"quan":1,"spe":-3,"corpsenm":158,"owt":10,"age":1}]
+sq 19 4 typ=25 flags=0 lit=1 pile=[{"o_id":62,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1}]
+sq 20 4 typ=25 flags=0 lit=1 pile=[{"o_id":65,"otyp":395,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"dknown":1,"age":1}]
+sq 21 4 typ=25 flags=0 lit=1 pile=[{"o_id":68,"otyp":301,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
+sq 22 4 typ=25 flags=0 lit=1 pile=[{"o_id":72,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":1}]
+sq 23 4 typ=25 flags=0 lit=1 pile=[{"o_id":75,"otyp":163,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
+mon 51 mnum=271 species=271 cham=-1 x=21 y=5 mux=0 muy=0 mhp=38 mhpmax=38 m_lev=11 movement=0 mtame=0 mpeaceful=1 malign=-15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 isshk=1 meverseen=1 mtrapseen=-1 mcorpsenm=-1 eshk={"following":0,"shk":[21,5],"shd":[21,6],"shoptype":14,"shoproom":3,"billct":0,"robbed":0,"credit":0,"debit":0,"loan":0,"surcharge":0,"dismiss_kops":0,"shdnum":0,"shdlevel":1,"break_seq":0,"seq_peaceful":0,"visitct":1,"customer":"wizard","shknam":"Holmavik","bill":[]} minvent=[{"o_id":60,"otyp":342,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":58,"otyp":438,"quan":1630,"spe":0,"corpsenm":-1,"owt":16,"known":1,"age":1},{"o_id":57,"otyp":420,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"age":1},{"o_id":56,"otyp":417,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":54,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":52,"otyp":221,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+mon 43 mnum=44 species=44 cham=-1 x=19 y=7 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=536870912 minvent=[{"o_id":49,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"age":1}]
+hero x=19 y=3 dnum=0 dlevel=1 hp=400 hpmax=400 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=76 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=63 uy0=12 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=10 wis=9 dex=12 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[3] ushops0=[] multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[]
+vitals 44 born=1 died=0 flags=0
+vitals 271 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=4 @dosounds sounds.c:313
+rng rn2(76)=66 @moveloop_core allmain.c:360
+mon 51 movement=12
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg Holmavik zaps herself with a zinc wand!
+msg Holmavik is suddenly moving faster.
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=137 @dosounds sounds.c:313
+rng rn2(76)=34 @moveloop_core allmain.c:360
+mon 51 mux=19 muy=3 movement=24 mspeed=2 permspeed=2 minvent=[{"o_id":60,"otyp":342,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":58,"otyp":438,"quan":1630,"spe":0,"corpsenm":-1,"owt":16,"known":1,"age":1},{"o_id":57,"otyp":420,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"dknown":1,"age":1},{"o_id":56,"otyp":417,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"age":1},{"o_id":54,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":52,"otyp":221,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+mon 43 movement=12
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(1)=0 @move_special priest.c:85
+rng rn2(2)=0 @move_special priest.c:85
+rng rn2(3)=2 @move_special priest.c:85
+rng rn2(4)=1 @move_special priest.c:85
+rng rn2(5)=1 @move_special priest.c:85
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=141 @dosounds sounds.c:313
+rng rn2(76)=9 @moveloop_core allmain.c:360
+mon 51 x=20
+mon 43 mux=19 muy=3 movement=0 weapon_check=1 mw=49 minvent=[{"o_id":49,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"age":1,"owornmask":256}] misc_worn_check=0
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=20 @dosounds sounds.c:313
+rng rn2(76)=62 @moveloop_core allmain.c:360
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=148 @dosounds sounds.c:313
+rng rn2(76)=58 @moveloop_core allmain.c:360
+mon 43 movement=12
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(12)=9 @mdig_tunnel dig.c:1418
+rng rn2(5)=0 @mdig_tunnel dig.c:1468
+msg You hear crashing rock.
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=130 @dosounds sounds.c:313
+rng rn2(76)=24 @moveloop_core allmain.c:360
+sq 19 6 typ=23 doormask=0
+mon 43 y=6 movement=0 mtrack=[[19,7],[0,0],[0,0],[0,0]] meverseen=1
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=27 @dosounds sounds.c:313
+rng rn2(76)=53 @moveloop_core allmain.c:360
+mon 51 movement=12
+mon 43 movement=12
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(28)=11 @m_move monmove.c:1963
+rng rnd(12)=5 @mdig_tunnel dig.c:1418
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=141 @dosounds sounds.c:313
+rng rn2(76)=32 @moveloop_core allmain.c:360
+mon 51 movement=24
+mon 43 y=5 mtrack=[[19,6],[19,7],[0,0],[0,0]]
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=1 @m_move monmove.c:1963
+rng rn2(25)=19 @mpickstuff mon.c:1857
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=174 @dosounds sounds.c:313
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(76)=29 @moveloop_core allmain.c:360
+mon 43 y=4 movement=0 mtrack=[[19,5],[19,6],[19,7],[0,0]]
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=10 @dosounds sounds.c:313
+rng rn2(76)=9 @moveloop_core allmain.c:360
+hero moves=11 track={"cnt":10,"pnt":10,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg Holmavik whispers an incantation.
+msg Suddenly, a section of the wall closes up!
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(200)=109 @dosounds sounds.c:313
+rng rn2(76)=16 @moveloop_core allmain.c:360
+sq 19 6 typ=2 doormask=0
+mon 43 movement=12
+hero moves=12 track={"cnt":11,"pnt":11,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
+rng rnd(6)=1 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=65 @regen_hp allmain.c:662
+rng rn2(200)=34 @dosounds sounds.c:313
+rng rn2(76)=11 @moveloop_core allmain.c:360
+mon 51 movement=12
+mon 43 movement=0 minvent=[{"o_id":49,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"dknown":1,"age":1,"owornmask":256}]
+hero hp=398 moves=13 track={"cnt":12,"pnt":12,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(200)=106 @dosounds sounds.c:313
+rng rn2(76)=13 @moveloop_core allmain.c:360
+mon 43 movement=12
+hero moves=14 track={"cnt":13,"pnt":13,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=19 @mattacku mhitu.c:916
+rng d(1,8)=4 @hitmu mhitu.c:1191
+rng rnd(6)=3 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=69 @regen_hp allmain.c:662
+rng rn2(200)=108 @dosounds sounds.c:313
+rng rn2(76)=18 @moveloop_core allmain.c:360
+mon 51 movement=24
+mon 43 movement=0
+hero hp=391 moves=15 track={"cnt":14,"pnt":14,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(200)=160 @dosounds sounds.c:313
+rng rn2(76)=51 @moveloop_core allmain.c:360
+mon 51 movement=12
+mon 43 movement=12
+hero moves=16 track={"cnt":15,"pnt":15,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=9 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
+rng rnd(6)=5 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(200)=99 @dosounds sounds.c:313
+rng rn2(76)=38 @moveloop_core allmain.c:360
+mon 51 movement=24
+hero hp=385 moves=17 track={"cnt":16,"pnt":16,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(1,8)=3 @hitmu mhitu.c:1191
+rng rnd(6)=6 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(200)=118 @dosounds sounds.c:313
+rng rn2(76)=8 @moveloop_core allmain.c:360
+hero hp=376 moves=18 track={"cnt":17,"pnt":17,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=20 @mattacku mhitu.c:916
+rng d(1,8)=2 @hitmu mhitu.c:1191
+rng rnd(6)=1 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(200)=182 @dosounds sounds.c:313
+rng rn2(76)=52 @moveloop_core allmain.c:360
+mon 43 movement=0
+hero hp=373 moves=19 track={"cnt":18,"pnt":18,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(200)=27 @dosounds sounds.c:313
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(76)=17 @moveloop_core allmain.c:360
+rng rn2(31)=6 @moveloop_core allmain.c:415
+hero hp=374 moves=20 track={"cnt":19,"pnt":19,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(200)=45 @dosounds sounds.c:313
+rng rn2(76)=51 @moveloop_core allmain.c:360
+mon 43 movement=12
+hero hp=375 moves=21 track={"cnt":20,"pnt":20,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=15 @mattacku mhitu.c:916
+rng d(1,8)=3 @hitmu mhitu.c:1191
+rng rnd(6)=5 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(200)=149 @dosounds sounds.c:313
+rng rn2(76)=59 @moveloop_core allmain.c:360
+hero hp=367 moves=22 track={"cnt":21,"pnt":21,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=4 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
+rng rnd(6)=4 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(200)=44 @dosounds sounds.c:313
+rng rn2(76)=17 @moveloop_core allmain.c:360
+mon 51 movement=12
+hero hp=363 moves=23 track={"cnt":22,"pnt":22,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=4 @mattacku mhitu.c:916
+rng d(1,8)=6 @hitmu mhitu.c:1191
+rng rnd(6)=1 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=53 @regen_hp allmain.c:662
+rng rn2(200)=185 @dosounds sounds.c:313
+rng rn2(76)=42 @moveloop_core allmain.c:360
+mon 43 movement=0
+hero hp=356 moves=24 track={"cnt":23,"pnt":23,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=53 @regen_hp allmain.c:662
+rng rn2(200)=121 @dosounds sounds.c:313
+rng rn2(76)=54 @moveloop_core allmain.c:360
+hero moves=25 track={"cnt":24,"pnt":24,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(200)=101 @dosounds sounds.c:313
+rng rn2(76)=40 @moveloop_core allmain.c:360
+mon 51 movement=24
+hero moves=26 track={"cnt":25,"pnt":25,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(200)=145 @dosounds sounds.c:313
+rng rn2(76)=40 @moveloop_core allmain.c:360
+hero moves=27 track={"cnt":26,"pnt":26,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(200)=156 @dosounds sounds.c:313
+rng rn2(76)=45 @moveloop_core allmain.c:360
+mon 43 movement=12
+hero moves=28 track={"cnt":27,"pnt":27,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=8 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
+rng rnd(6)=4 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=55 @regen_hp allmain.c:662
+rng rn2(200)=193 @dosounds sounds.c:313
+rng rn2(76)=60 @moveloop_core allmain.c:360
+mon 43 movement=0
+hero hp=344 moves=29 track={"cnt":28,"pnt":28,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(200)=112 @dosounds sounds.c:313
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(76)=36 @moveloop_core allmain.c:360
+hero moves=30 track={"cnt":29,"pnt":29,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(200)=100 @dosounds sounds.c:313
+rng rn2(76)=17 @moveloop_core allmain.c:360
+hero moves=31 track={"cnt":30,"pnt":30,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(200)=100 @dosounds sounds.c:313
+rng rn2(76)=30 @moveloop_core allmain.c:360
+mon 51 movement=12
+mon 43 movement=12
+hero moves=32 track={"cnt":31,"pnt":31,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=15 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
+rng rnd(6)=6 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:662
+rng rn2(200)=112 @dosounds sounds.c:313
+rng rn2(76)=52 @moveloop_core allmain.c:360
+hero hp=330 moves=33 track={"cnt":32,"pnt":32,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=12 @mattacku mhitu.c:916
+rng d(1,8)=5 @hitmu mhitu.c:1191
+rng rnd(6)=1 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(200)=192 @dosounds sounds.c:313
+rng rn2(76)=36 @moveloop_core allmain.c:360
+hero hp=324 moves=34 track={"cnt":33,"pnt":33,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=4 @mattacku mhitu.c:916
+rng d(1,8)=6 @hitmu mhitu.c:1191
+rng rnd(6)=6 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=69 @regen_hp allmain.c:662
+rng rn2(200)=36 @dosounds sounds.c:313
+rng rn2(76)=72 @moveloop_core allmain.c:360
+mon 51 movement=24
+hero hp=312 moves=35 track={"cnt":34,"pnt":34,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,8)=3 @hitmu mhitu.c:1191
+rng rnd(6)=2 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(200)=159 @dosounds sounds.c:313
+rng rn2(76)=37 @moveloop_core allmain.c:360
+hero hp=308 moves=36 track={"cnt":35,"pnt":35,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(1,8)=3 @hitmu mhitu.c:1191
+rng rnd(6)=4 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(200)=2 @dosounds sounds.c:313
+rng rn2(76)=64 @moveloop_core allmain.c:360
+mon 51 movement=12
+hero hp=301 moves=37 track={"cnt":36,"pnt":36,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=14 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
+rng rnd(6)=1 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:662
+rng rn2(200)=118 @dosounds sounds.c:313
+rng rn2(76)=61 @moveloop_core allmain.c:360
+mon 51 movement=24
+hero hp=292 moves=38 track={"cnt":37,"pnt":37,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=1 @mattacku mhitu.c:916
+rng d(1,8)=5 @hitmu mhitu.c:1191
+rng rnd(6)=1 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(200)=116 @dosounds sounds.c:313
+rng rn2(76)=3 @moveloop_core allmain.c:360
+hero hp=286 moves=39 track={"cnt":38,"pnt":38,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=12 @mattacku mhitu.c:916
+rng d(1,8)=2 @hitmu mhitu.c:1191
+rng rnd(6)=5 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=31 @regen_hp allmain.c:662
+rng rn2(200)=87 @dosounds sounds.c:313
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(76)=48 @moveloop_core allmain.c:360
+hero hp=279 moves=40 track={"cnt":39,"pnt":39,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The dwarf swings his pick-axe.
+rng rnd(20)=9 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
+rng rnd(6)=4 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(200)=98 @dosounds sounds.c:313
+rng rn2(76)=15 @moveloop_core allmain.c:360
+rng rn2(31)=23 @moveloop_core allmain.c:415
+mon 51 movement=12
+mon 43 movement=0
+hero hp=267 moves=41 track={"cnt":40,"pnt":40,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3]]}

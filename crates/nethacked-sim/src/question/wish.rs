@@ -41,6 +41,7 @@ impl WishQuestion {
             text: self.prompt.clone(),
             kind: QuestionKind::Text,
             rows: Vec::new(),
+            heads: Vec::new(),
         }
     }
 }

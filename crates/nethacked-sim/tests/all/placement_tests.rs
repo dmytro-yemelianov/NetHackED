@@ -71,6 +71,7 @@ fn with_lamp(buc: Buc) -> (SimulationWorld, usize) {
     let lamp = pack::carry(&mut w, K::MAGIC_LAMP, 1);
     let item = &mut w.arena.items[lamp];
     (item.buc, item.enchantment) = (buc, 1);
+    w.set_uwep(Some(lamp)); // `dorub` wields it first
     let index = w.invent().iter().position(|id| *id == lamp).unwrap();
     (w, index)
 }

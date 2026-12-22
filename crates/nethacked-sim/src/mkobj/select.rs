@@ -1,11 +1,12 @@
 //! The random choice of a type (C `mkobj`, `rnd_class`).
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::items::{HELLPROBS, MKOBJPROBS, ROGUEPROBS};
 use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_types::{BranchId, Coord, ItemClass};
 
 use super::Birthplace;
+use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 /// The class a roll of `rnd(100)` falls on in one of C's `icp` tables.
@@ -49,7 +50,7 @@ impl SimulationWorld {
     /// C `mkobj(SPBOOK_no_NOVEL, artif)`: a spellbook, blank paper included,
     /// never a novel.
     // C: mkobj.c mkobj
-    pub(super) fn mkobj_no_novel(&mut self, artif: bool, place: Birthplace) -> ItemId {
+    pub(crate) fn mkobj_no_novel(&mut self, artif: bool, place: Birthplace) -> ItemId {
         let first = self.first_of_class(ItemClass::Spellbook);
         let first = first.kind().unwrap_or(K::SPE_BLANK_PAPER);
         let otyp = self.rnd_class(first, K::SPE_BLANK_PAPER);
@@ -156,5 +157,34 @@ impl SimulationWorld {
         let id = self.mksobj(otyp, init, artif);
         self.place_object(id, at);
         id
+    }
+
+    /// [`Self::place_object_with`] of an object that no shop can charge for,
+    /// as while a level is made.
+    pub(crate) fn place_object(&mut self, obj: ItemId, at: Coord) {
+        self.place_object_with(obj, at, &mut Vec::new());
+    }
+
+    /// C `place_object(obj, x, y)`: `obj` goes on top of the pile at `at`; a
+    /// crysknife that turns into a worm tooth may be charged for.
+    // C: mkobj.c place_object
+    pub(crate) fn place_object_with(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.obj_no_longer_held(obj, events);
+        // not modelled: a boulder's `block_point`, which the engine's vision
+        // reads off the map, and the pile's order under a boulder (M6)
+        self.arena.set_location(obj, ItemLocation::Floor(at));
+        // if placed outside of shop, no_charge is no longer applicable
+        if self.arena.items[obj].obj.no_charge && !self.costly_spot(at) {
+            let owner = self.find_objowner(obj, at);
+            if !self.costly_adjacent(owner, at) {
+                self.arena.items[obj].obj.no_charge = false;
+            }
+        }
+        // not modelled: obj_timer_checks (M7)
     }
 }

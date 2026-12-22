@@ -8,12 +8,13 @@ use nethacked_i18n::{Inside, Messages};
 use nethacked_types::Tile;
 
 use crate::events::GameEvent;
+use crate::question::PendingQuestion;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// `d`: drops the object at `idx` of the pack, or `count` of it: getobj
     /// splits that many off the stack first. A count of 0 cancels. Not
-    /// modelled: `sellobj_state` (M5c) and `reset_occupations` (M7).
+    /// modelled: `reset_occupations` (M7).
     // C: do.c dodrop
     pub(crate) fn dodrop(&mut self, idx: usize, count: Option<u32>) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -21,23 +22,40 @@ impl SimulationWorld {
             say(&mut events, "You don't have that item in your pack.");
             return events;
         };
-        let Some((obj, _)) = self.getobj_split(obj, count) else {
-            return events;
-        };
-        if self.drop(obj, &mut events) {
+        let dropped = self.dropping_to_sell(|w| {
+            let Some((obj, _)) = w.getobj_split(obj, count) else {
+                return false;
+            };
+            w.drop(obj, &mut events)
+        });
+        if dropped {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events
+    }
+
+    /// `dodrop`'s frame round getobj and drop: in a shop the hero offers
+    /// what she drops for sale.
+    // C: do.c dodrop
+    fn dropping_to_sell(&mut self, drop: impl FnOnce(&mut Self) -> bool) -> bool {
+        if self.hero_rooms.ushops[0] != 0 {
+            self.sellobj_state(crate::shk::SELL_DELIBERATE);
+        }
+        let result = drop(self);
+        if self.hero_rooms.ushops[0] != 0 {
+            self.sellobj_state(crate::shk::SELL_NORMAL);
+        }
+        result
     }
 
     /// `d$`: drops the gold of the purse, or `count` of it; whether time
     /// passes.
     // C: do.c dodrop
     pub(crate) fn drop_gold(&mut self, count: Option<u32>, events: &mut Vec<GameEvent>) -> bool {
-        match self.getobj_gold(count) {
-            Some(gold) => self.drop(gold, events),
+        self.dropping_to_sell(|w| match w.getobj_gold(count) {
+            Some(gold) => w.drop(gold, events),
             None => false,
-        }
+        })
     }
 
     /// Drops `obj` out of the pack; whether time passes.
@@ -49,12 +67,17 @@ impl SimulationWorld {
         }
         // not modelled: better_not_try_to_drop_that's question about a
         // cockatrice corpse (M7)
-        self.leave_slots(obj);
+        if Some(obj) == self.uwep() && self.welded_learn(Some(obj)) {
+            self.weldmsg(Some(obj), events);
+            return false;
+        }
+        self.leave_slots(obj, events);
         if let Some(mon) = self.engulfer() {
             // barrier between you and the floor; flags.verbose is on
             self.say_drop_into(mon, obj, events);
         } else {
-            // not modelled: dosinkring (M7) and finesse_ahriman (M7)
+            // not modelled: dosinkring (M7) and finesse_ahriman, with the
+            // `float_down` of the Heart of Ahriman's levitation (M7)
             if !self.can_reach_floor() {
                 self.say_drop(obj, events);
                 self.freeinv(obj);
@@ -98,9 +121,9 @@ impl SimulationWorld {
     }
 
     /// `drop`'s and `dropz`'s `setuwep`, `setuqwep` and `setuswapwep`.
-    fn leave_slots(&mut self, obj: ItemId) {
+    fn leave_slots(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         if Some(obj) == self.uwep() {
-            self.setuwep(None);
+            self.setuwep(None, events);
         }
         if Some(obj) == self.uquiver() {
             self.set_uquiver(None);
@@ -125,18 +148,24 @@ impl SimulationWorld {
     /// joins a stack, or into the engulfer she is inside.
     // C: do.c dropy, dropz
     pub(crate) fn dropy(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        self.leave_slots(obj);
+        self.leave_slots(obj, events);
         if let Some(mon) = self.engulfer() {
             self.dropz_inside(mon, obj, events);
         } else {
             // not modelled: flooreffects (M6), container_impact_dmg,
-            // impact_disturbs_zombies and sellobj (M5c)
+            // impact_disturbs_zombies (M6)
             let here = self.hero_coord();
-            self.place_object(obj, here);
+            self.place_object_with(obj, here, events);
+            if self.level.flags.has_shop {
+                self.sellobj(obj, here, events);
+            }
             events.push(GameEvent::ItemDropped {
                 actor: self.player_id,
                 item: obj,
             });
+            if matches!(self.pending, Some(PendingQuestion::Sell(_))) {
+                return; // C is in `sellobj`: the answer does what is left
+            }
             self.stackobj(obj, events);
         }
         self.encumber_msg(events);

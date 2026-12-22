@@ -96,7 +96,9 @@ impl SimulationWorld {
         };
         let taken = gift != GemGift::Junk;
         if taken {
-            // not modelled: check_shop_obj, a gift of a shop's goods (M5c)
+            if self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid {
+                self.check_shop_obj(obj, self.arena.actors[mon].coord, true, events);
+            }
             self.mpickobj(mon, obj, events);
         }
         if !self.blind() {

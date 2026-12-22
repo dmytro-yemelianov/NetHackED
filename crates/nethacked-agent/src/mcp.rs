@@ -60,6 +60,16 @@ pub const M3_STEP_ACTIONS: &[&str] = &[
     "enhance",
 ];
 
+/// The talk, rush, travel and bill actions `nethacked_step` accepts besides `pay`, also in
+/// the schema enum: `chat`, `run` and `rush` take `direction`, `travel` takes `x` and `y`;
+/// `run<dir>` is the shifted walk key.
+#[rustfmt::skip]
+pub const M5C_STEP_ACTIONS: &[&str] = &[
+    "chat", "run", "rush", "travel", "retravel", "inventorybill",
+    "runwest", "runnorthwest", "runnorth", "runnortheast",
+    "runeast", "runsoutheast", "runsouth", "runsouthwest",
+];
+
 /// The naming, dropping and picking actions `nethacked_step` accepts besides
 /// [`STEP_ACTIONS`] and [`M3_STEP_ACTIONS`], also in the schema enum.
 /// `text` carries what `index` cannot (`commands/m4.rs`): the count, the
@@ -196,13 +206,13 @@ fn tools_list() -> Value {
 fn step_tool() -> Value {
     json!({
         "name": "nethacked_step",
-        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x and y together, the map square, else the hero's own), 'rename_discovery' (text 'row name': 'row' is the 'number' a row of nethacked_get_discoveries carries (the `\\` command's list), the type's place in C's disco[]: its class's base and the order in which you met it), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. When the observation carries a 'question' (text, kind YesNo|YesNoQuit|Text|Menu, rows), nothing else is accepted: 'answer' takes 'text' (yesno: y or n, and q for YesNoQuit; text: the line; menu: row numbers from 0, each 'row' or 'row:count', empty for none) and 'answer_quit' leaves it (Escape). Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x and y together, the map square, else the hero's own), 'rename_discovery' (text 'row name': 'row' is the 'number' a row of nethacked_get_discoveries carries (the `\\` command's list), the type's place in C's disco[]: its class's base and the order in which you met it), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. When the observation carries a 'question' (text, kind YesNo|YesNoQuit|Text|Menu, rows, and heads: titles that stand before the row of their number, shown and never chosen; rows keep their order), nothing else is accepted: 'answer' takes 'text' (yesno: y or n, and q for YesNoQuit; text: the line; menu: row numbers from 0, each 'row' or 'row:count', empty for none) and 'answer_quit' leaves it (Escape). Dropping a thing in a shop asks the shopkeeper's offer (YesNoQuit): y sells it. The shop, travel and talk actions: 'chat' (direction), 'run' (direction), 'rush' (direction), 'runwest' and the other 'run<dir>' (shifted walk), 'travel' (x and y, the goal), 'retravel' (the last goal), 'inventorybill', and 'pay'. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
                 },
                 "index": { "type": "integer" },
                 "direction": { "type": "string" },

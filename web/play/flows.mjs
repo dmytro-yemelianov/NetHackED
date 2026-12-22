@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runShopFlows } from './shop-flows.mjs';
 
 export async function setup(lang) {
   const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,9 +31,10 @@ export async function setup(lang) {
 }
 
 function harness({ wasm, state, commandOf, runCommand, promptKey, extKey, startExt, nextPage, menuLines, askPending }, lang) {
-  // A new hero; `stage` JSON puts items and questions in place.
+  // A new hero; `stage` JSON puts items and questions in place. Seed 9 (7 since M5c L2's mklev
+  // put the kitten beside the hero, where its pickup line takes the key of `,`).
   function hero(stage = {}, role = 'valkyrie') {
-    const s = wasm.WasmGameSession.new_with_character(7n, role, 'human', 'Tester');
+    const s = wasm.WasmGameSession.new_with_character(9n, role, 'human', 'Tester');
     if (lang === 'uk') s.set_locale('uk');
     s.setDev(true);
     const out = JSON.parse(s.step('stage', JSON.stringify(stage)));
@@ -66,7 +68,11 @@ function harness({ wasm, state, commandOf, runCommand, promptKey, extKey, startE
     const menu = state.mode === 'prompt' && state.pending?.kind === 'Menu' ? menuLines() : null;
     return [state.message, ...state.messages, ...(win || []), ...(menu || [])].join('\n');
   }
-  return { hero, press, keys, id, seen };
+  // Read every --More-- that waits.
+  const through = () => {
+    while (state.messages.length) press(' ');
+  };
+  return { hero, press, keys, id, seen, through };
 }
 
 // ---- the flows ------------------------------------------------------------
@@ -84,7 +90,8 @@ const STACK = {
 
 export async function runFlows(lang) {
   const t = await setup(lang);
-  const { wasm, state, hero, keys, id, seen, menuLines, menuHeadings } = t;
+  runShopFlows(t, lang);
+  const { wasm, state, hero, keys, id, seen, menuLines, menuHeadings, through } = t;
   const carried = () => JSON.parse(state.session.get_inventory_json());
   const names = () => carried().map((r) => r.name || r.display_name || '').join('\n');
   const done = () => assert.equal(state.mode, 'play', `still asking ${id()}`);
@@ -237,6 +244,7 @@ export async function runFlows(lang) {
   test(tag('the scroll of identify asks a menu and ends'), () => {
     hero(STACK);
     keys('r', 'f');
+    through();
     assert.equal(state.pending.kind, 'Menu');
     const rows = state.pending.prompt.kind.Menu.items.filter((it) => it.keys);
     assert.ok(rows.length >= 1);
@@ -265,6 +273,7 @@ export async function runFlows(lang) {
   test(tag('Escape in a real menu sends Cancel and ends it'), () => {
     hero(STACK);
     keys('r', 'f');
+    through();
     assert.equal(state.pending.kind, 'Menu', 'the identify menu is open');
     keys('a'); // a tick that Escape must drop
     const sent = spy();
@@ -276,6 +285,7 @@ export async function runFlows(lang) {
   test(tag('Enter on a menu with nothing ticked sends an empty pick'), () => {
     hero(STACK);
     keys('r', 'f');
+    through();
     assert.equal(state.pending.kind, 'Menu', 'the identify menu is open');
     const sent = spy();
     keys('<Enter>');
@@ -286,6 +296,7 @@ export async function runFlows(lang) {
   test(tag('the : search line of a menu: Escape empties text, then cancels the line, not the menu'), () => {
     hero(STACK);
     keys('r', 'f');
+    through();
     keys(':', 'ab');
     assert.equal(state.pending.search, 'ab');
     keys('<Escape>');
@@ -326,6 +337,7 @@ export async function runFlows(lang) {
     // the scroll of identify asks a paged menu of everything unknown
     hero({ items: [{ name: 'scroll of identify', type_known: true, buc: 'cursed' }, ...many.map((name) => ({ name, ...UNKNOWN }))] });
     keys('r', carried().find((r) => r.class === 'Scroll').letter);
+    through();
     assert.equal(state.pending.kind, 'Menu');
     assert.ok(state.pending.view.label, 'a paged menu');
     const last = state.pending.prompt.kind.Menu.items.filter((it) => it.keys).at(-1).text;

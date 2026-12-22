@@ -83,7 +83,7 @@ impl SimulationWorld {
     // C: monst.h is_lminion
     pub fn is_lminion(&self, mon: ActorId) -> bool {
         let minion = self.mdat(mon).is_some_and(is_minion);
-        minion && self.mon_aligntyp(mon) == A_LAWFUL
+        minion && self.mon_aligntyp(&self.arena.actors[mon]) == A_LAWFUL
     }
 
     /// C `Resists_Elem(mon, propindx)` for a monster and the eight elements

@@ -6,7 +6,7 @@ use std::sync::Arc;
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::passes_walls;
 use nethacked_i18n::{Messages, Reappears};
-use nethacked_types::{Coord, BOLT_LIM, COLNO, ROWNO};
+use nethacked_types::{Coord, Tile, BOLT_LIM, COLNO, ROWNO};
 
 use super::{RLOC_MSG, RLOC_NOMSG};
 use crate::events::GameEvent;
@@ -24,7 +24,7 @@ impl SimulationWorld {
     /// shuffled here, and last a square that only `goodpos` takes. False
     /// when there is none. A monster in column 0 is arriving from elsewhere.
     // not modelled: the steed, whose teleport takes the hero along (M7); the
-    // Wizard, who goes to the stairs of his tower (M5c); the debug choice of
+    // ladders of the Wizard's tower, which no level has (M6); the debug choice of
     // a place, `control_mon_tele`, which keeps C's `false`
     // C: teleport.c rloc
     pub fn rloc(&mut self, mon: ActorId, flags: u32, events: &mut Vec<GameEvent>) -> bool {
@@ -41,6 +41,15 @@ impl SimulationWorld {
     /// The place `rloc` finds for `mon`.
     // C: teleport.c rloc
     fn rloc_spot(&mut self, mon: ActorId) -> Option<Coord> {
+        let m = &self.arena.actors[mon];
+        if m.mon.iswiz && m.coord.x != 0 {
+            // Wizard, not just arriving: if he teleports away to heal, try the up
+            // staircase, to block the player's escaping before he's healed
+            let stway = self.stairway_find_forwiz(true);
+            if let Some(at) = stway.filter(|&at| self.goodpos_mon(at, mon, MmFlags::NONE)) {
+                return Some(at);
+            }
+        }
         for _ in 0..50 {
             let x = self.rnd((COLNO - 1) as u32) as usize;
             let y = self.rn2(ROWNO as u32) as usize;
@@ -77,14 +86,37 @@ impl SimulationWorld {
         backup
     }
 
+    /// C `stairway_find_forwiz(FALSE, up)`: the stairs that go `up` in this dungeon, not
+    /// a branch's.
+    // C: teleport.c stairway_find_forwiz
+    fn stairway_find_forwiz(&self, up: bool) -> Option<Coord> {
+        let at = match up {
+            true => self.level.stairs_up,
+            false => self.level.stairs_down,
+        };
+        matches!(self.level.get_tile(at), Tile::Stairs { up: u } if *u == up).then_some(at)
+    }
+
     /// C `rloc_pos_ok(x, y, mtmp)`: whether `mon` may come to `c` by a
     /// teleport or a fall: `goodpos` with `onscary`.
     // not modelled: the regions where a level is entered from above or below
-    // and the Wizard's Tower (M6), the shopkeeper's shop and the priest's
-    // temple (M5c), the no-teleport regions of `tele_jump_ok` (M6)
+    // and the Wizard's Tower, the no-teleport regions of `tele_jump_ok` (M6)
     // C: teleport.c rloc_pos_ok
     pub(crate) fn rloc_pos_ok(&mut self, c: Coord, mon: ActorId) -> bool {
-        self.goodpos_mon(c, mon, MmFlags::GP_CHECKSCARY)
+        if !self.goodpos_mon(c, mon, MmFlags::GP_CHECKSCARY) {
+            return false;
+        }
+        // [try to] prevent a shopkeeper or temple priest from being sent out
+        // of his room
+        let m = &self.arena.actors[mon].mon;
+        let room = if m.isshk && self.inhishop(mon) {
+            m.eshk.as_ref().map(|e| e.shoproom)
+        } else if self.inhistemple(Some(mon)) {
+            m.epri.as_ref().map(|e| e.shroom)
+        } else {
+            None
+        };
+        room.is_none_or(|r| i32::from(self.level.roomno(c)) == r as i32)
     }
 
     /// C `rloc_to(mtmp, x, y)`: `mon` goes to `c` without a line.
@@ -109,12 +141,11 @@ impl SimulationWorld {
     /// (none in column 0) and put on `c`; its track is cleared, it aims again,
     /// one who holds the hero lets go or takes her along, and the hero is
     /// told what she sees of it. A trapped one is tried by its new trap.
-    // not modelled: a shopkeeper who leaves his shop, and the shop's goods
-    // it carries (M5c); a monster's light region (M6); `check_special_room`
-    // of a hero taken along (M5c)
+    // not modelled: a monster's light region (M6)
     // C: teleport.c rloc_to_core
     fn rloc_to_core(&mut self, mon: ActorId, c: Coord, flags: u32, events: &mut Vec<GameEvent>) {
         let from = self.arena.actors[mon].coord;
+        let resident_shk = self.arena.actors[mon].mon.isshk && self.inhishop(mon);
         let appearmsg = self.arena.actors[mon].mon.mstrategy & STRAT_APPEARMSG != 0;
         let vanishmsg = flags & RLOC_MSG != 0;
         let domsg = !self.in_mklev && (vanishmsg || appearmsg) && flags & RLOC_NOMSG == 0;
@@ -160,6 +191,7 @@ impl SimulationWorld {
             // not modelled: gc.current_wand, a wand of teleportation that is
             // then known: no zap of the engine teleports a monster (M6)
         }
+        self.rloc_shop_goods(mon, resident_shk, (from, c), events);
         if self.moveloop.occupation.is_some() {
             self.dochugw(mon, false, events);
         }
@@ -176,9 +208,41 @@ impl SimulationWorld {
             return;
         }
         if self.plight.uswallow {
+            let at = self.hero_coord();
             self.u_on_newpos(c);
+            events.extend(self.check_special_room(false, at, c));
         } else if dist2(c, self.hero_coord()) >= 3 {
             self.unstuck(mon, events);
+        }
+    }
+
+    /// The shop of `rloc_to_core`: a shopkeeper teleported out of his shop
+    /// is angry, and the goods a monster carries out of a shop are the hero's
+    /// theft (`no_charge` ones are only ordinary now). `(from, to)`: its
+    /// squares.
+    // C: teleport.c rloc_to_core
+    fn rloc_shop_goods(
+        &mut self,
+        mon: ActorId,
+        resident_shk: bool,
+        (from, to): (Coord, Coord),
+        events: &mut Vec<GameEvent>,
+    ) {
+        if resident_shk && !self.inhishop(mon) {
+            self.make_angry_shk(mon, from, events);
+        }
+        let minvent = self.arena.items_carried_by(mon);
+        if minvent.is_empty() || self.costly_spot(to) {
+            return;
+        }
+        let shkp = self.find_objowner(minvent[0], from);
+        let peaceful = shkp.is_none_or(|k| self.arena.actors[k].is_peaceful);
+        for otmp in minvent {
+            if self.arena.items[otmp].obj.no_charge {
+                self.arena.items[otmp].obj.no_charge = false;
+            } else if shkp.is_some() && self.onshopbill(otmp, shkp, true) {
+                let _ = self.stolen_value(otmp, from, peaceful, false, events);
+            }
         }
     }
 

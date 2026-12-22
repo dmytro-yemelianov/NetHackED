@@ -29,6 +29,7 @@ impl AttackQuestion {
             text: self.prompt.clone(),
             kind: QuestionKind::YesNo,
             rows: Vec::new(),
+            heads: Vec::new(),
         }
     }
 }
@@ -49,7 +50,7 @@ impl SimulationWorld {
             return events;
         }
         if reply == Reply::Yes {
-            self.attack_blow(q.target, false, &mut events);
+            let _ = self.attack_blow(q.target, false, &mut events);
             self.scheduler.hero_act(q.spent);
         }
         events

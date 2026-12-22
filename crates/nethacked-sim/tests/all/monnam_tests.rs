@@ -96,7 +96,7 @@ fn at(x: usize, y: usize) -> Coord {
 fn hall() -> SimulationWorld {
     // no pet: its draws at the start would change the fights' rolls
     let mut w = one_hero::with(
-        11,
+        12,
         nethacked_data::CharacterConfig {
             pettype: nethacked_data::PetType::None,
             ..Default::default()
@@ -486,7 +486,7 @@ fn some_monsters_keep_their_names() {
     assert_eq!(refusal(Pm::JUIBLEX, "jubilex"), jubilex);
     let ghost = "The ghost will not accept the name Boo.";
     assert_eq!(refusal(Pm::GHOST, "Boo"), ghost);
-    let priest = "The priestess will not accept the name Eve.";
+    let priest = "The priestess of Odin will not accept the name Eve.";
     assert_eq!(refusal(Pm::ALIGNED_CLERIC, "Eve"), priest);
 }
 

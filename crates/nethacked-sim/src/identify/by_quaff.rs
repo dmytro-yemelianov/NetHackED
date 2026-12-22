@@ -192,8 +192,8 @@ impl SimulationWorld {
         if self.hero.afflictions.petrification.is_some() {
             // C: eat.c fix_petrification
             let fine = self.acurr(Attr::Cha) > 15;
-            nethacked_core::afflictions::cure_petrification(&mut self.hero);
-            say(events, Messages::no_longer_stoned(halluc, fine, loc));
+            let line = Messages::no_longer_stoned(halluc, fine, loc);
+            self.make_stoned(0, Some(line), 0, None, events);
         }
     }
 }

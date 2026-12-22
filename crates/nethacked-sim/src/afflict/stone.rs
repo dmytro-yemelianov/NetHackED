@@ -147,8 +147,9 @@ impl SimulationWorld {
         let wasinside = self.engulfing_u(mdef);
         self.mondead(mdef, events);
         if wasinside && nethacked_data::mondata::digests(&pd) {
-            // not modelled: "You jump through an opening in the new statue."
-            // (the hero swallowed by a digester, lane grab; M5c)
+            let (jump, name) = (self.u_locomotion("jump"), self.obj_name_observe(otmp));
+            let line = Messages::through_an_opening(&jump, name.obj(), self.locale);
+            say(events, &line);
         }
     }
 
@@ -168,7 +169,7 @@ impl SimulationWorld {
             self.extract_from_minvent(mdef, obj, true, true, events);
             if self.otyp(obj) == Some(K::BOULDER) || self.obj_resists(obj, 0, 0) {
                 // not modelled: flooreffects, a boulder that fills a pool (M6)
-                self.place_object(obj, at);
+                self.place_object_with(obj, at, events);
             } else {
                 // not modelled: end_burn of a lit object (light sources, M6)
                 oldminvent.push(obj);

@@ -2,7 +2,9 @@
 //! module, each with what it holds, so that two lanes that add a module merge without a conflict
 //! (`.gitattributes`: `merge=union`); no prose here names the modules.
 
+mod bill; // the shop bill and its prices (B1)
 mod cast; // a monster's spells
+mod chat; // the hero's running and travel, #chat and the level's sounds (R1, C1)
 mod create; // a monster that comes into being
 mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
@@ -12,19 +14,27 @@ mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
 mod gear; // what monsters wear and wield
 mod grab; // thieves
 mod hit; // the helpers of the monsters' attacks
+mod left; // the lines the last card of the shops found missing (Q4)
+mod level; // the words a new level is made with (L3)
 mod meal; // what monsters pick up and eat
 mod minion; // demons and minions
 mod misc; // a monster's other items and its cures
 mod muse; // the items monsters use
 mod pets; // pets
+mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
+mod shk; // the shopkeeper (S1)
+mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
 mod travel; // how monsters travel
 mod turn; // a monster's turn
 mod wizard; // the Wizard of Yendor and those who curse the hero
 
+pub use bill::pay::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
+pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
 pub use cast::{CastLine, InsectsSeen, SpellAim};
+pub use chat::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
@@ -38,6 +48,8 @@ pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
 pub use muse::{Escape, Healed, MuseSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
+pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
+pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

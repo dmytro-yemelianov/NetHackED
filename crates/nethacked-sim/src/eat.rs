@@ -84,7 +84,7 @@ impl SimulationWorld {
         if self.is_corpse(item) {
             // C eatcorpse has its own lines
         } else if already_partly_eaten {
-            let food = self.doname(id);
+            let food = self.doname_drawn(id);
             say(
                 events,
                 &Messages::begin_eating(delay == 1, &food, self.locale),
@@ -115,20 +115,22 @@ impl SimulationWorld {
     /// C `touchfood`: one of a stack is split off, and untouched food gets
     /// its whole nutrition, `full`, as what is left of it. The piece goes back
     /// into the pack under a letter of its own, or to the floor when every
-    /// letter is taken. Not modelled: `costly_alteration` (M5c).
+    /// letter is taken.
     // C: eat.c touchfood
     fn touchfood(&mut self, otmp: ItemId, full: u32, events: &mut Vec<GameEvent>) -> ItemId {
         let stack = self.arena.items[otmp].quantity > 1;
         let piece = if stack { self.splitobj(otmp, 1) } else { otmp };
-        let oeaten = &mut self.arena.items[piece].obj.oeaten;
-        if *oeaten == 0 {
-            *oeaten = full;
+        if self.arena.items[piece].obj.oeaten == 0 {
+            self.costly_alteration(piece, crate::shk::COST_BITE, events);
+            self.arena.items[piece].obj.oeaten = full;
         }
         // food that was no stack would only leave its place and take it again
         if stack {
             self.freeinv(piece);
             if self.inv_cnt(false) >= INVLET_BASIC {
+                self.sellobj_state(crate::shk::SELL_DONTSELL);
                 self.dropy(piece, events);
+                self.sellobj_state(crate::shk::SELL_NORMAL);
             } else {
                 self.addinv_nomerge(piece, events);
             }
@@ -436,7 +438,7 @@ impl SimulationWorld {
             say(events, "Ugh, this corpse is tainted!");
         }
         if self.corpse_def(item).and_then(|m| m.id) == Some(MonsterSpeciesId::LIZARD) {
-            nethacked_core::afflictions::cure_petrification(&mut self.hero);
+            self.make_stoned(0, None, 0, None, events);
             say(events, "You eat the lizard corpse. You feel limber!");
         }
     }

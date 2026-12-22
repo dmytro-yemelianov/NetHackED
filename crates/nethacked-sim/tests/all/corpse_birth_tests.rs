@@ -187,7 +187,6 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
                 level: sim.level.clone(),
                 monsters: vec![],
                 items: vec![],
-                unpaid_items: vec![],
             },
         ));
         sim.level

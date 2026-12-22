@@ -66,14 +66,13 @@ impl SimulationWorld {
             if tmp >= dieroll {
                 let wasthrown = shot.thrown.is_some();
                 let chopper = wobj.skill.is_some_and(|(s, _)| s == Skill::Axe);
-                self.hmon_thrown(mon, &defender, &wobj, &target, shot, events);
+                self.hmon_thrown(mon, &wobj, &target, shot, events);
                 self.cut_thrown_worm(mon, shot.bhitpos, chopper, events); // dothrow.c:2207
                 self.exercise(Attr::Dex, true, events);
                 if wasthrown && shot.thrown.is_none() {
                     return true;
                 }
-                if self.should_mulch_missile(&wobj) {
-                    self.arena.destroy_item(obj);
+                if self.mulch_missile(obj, &wobj, shot, events) {
                     return true;
                 }
             } else {
@@ -85,7 +84,7 @@ impl SimulationWorld {
         ) && (guaranteed_hit || dex > self.rnd(25) as i32)
         {
             // not modelled: hmon_hitmon_misc_obj's effects (M7); hmon uses it up
-            self.hmon_thrown(mon, &defender, &wobj, &target, shot, events);
+            self.hmon_thrown(mon, &wobj, &target, shot, events);
             self.arena.destroy_item(obj);
             return true;
         } else if wobj.class == ItemClass::Potion && (guaranteed_hit || dex > self.rnd(25) as i32) {
@@ -96,6 +95,25 @@ impl SimulationWorld {
             return self.thrown_treat(mon, &wobj, &defender, guaranteed_hit, shot, events);
         }
         false
+    }
+
+    /// dothrow.c:2219-2224: a broken missile is gone, billed first in a shop.
+    // C: part of `thitmonst` (dothrow.c)
+    fn mulch_missile(
+        &mut self,
+        obj: ItemId,
+        wobj: &WeaponObj,
+        shot: &Shot,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if !self.should_mulch_missile(wobj) {
+            return false;
+        }
+        if self.hero_rooms.ushops[0] != 0 || self.is_unpaid(obj) {
+            self.check_shop_obj(obj, shot.bhitpos, true, events);
+        }
+        self.obfree(obj);
+        true
     }
 
     /// The end of `thitmonst`: food that a domestic animal, or a pet that
@@ -129,8 +147,7 @@ impl SimulationWorld {
         false
     }
 
-    /// The missile thrown inside an engulfer vanishes into it (dothrow.c:
-    /// 2276-2299).
+    /// The missile thrown inside an engulfer vanishes into it (dothrow.c: 2276-2299).
     // C: dothrow.c thitmonst
     fn vanishes_inside(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         // this assumes that guaranteed_hit is due to swallowing
@@ -144,7 +161,7 @@ impl SimulationWorld {
             self.minstapetrify(mon, true, events);
             // Don't leave a cockatrice corpse available in a statue
             if !self.plight.uswallow {
-                self.arena.destroy_item(obj);
+                self.delobj(obj, events);
                 return true;
             }
         }
@@ -408,16 +425,18 @@ impl SimulationWorld {
     }
 
     /// C `hmon(mon, obj, HMON_THROWN, dieroll)` for a thrown weapon: the
-    /// damage, C's hit line, then the kill or the waking.
+    /// damage, C's hit line (`hit(mshot_xname(obj), mon, exclam(dmg))`),
+    /// then the kill or the waking.
+    // C: uhitm.c hmon_hitmon_msg_hit
     fn hmon_thrown(
         &mut self,
         mon: ActorId,
-        defender: &nethacked_arena::ActorRecord,
         wobj: &WeaponObj,
         target: &Target,
         shot: &Shot,
         events: &mut Vec<GameEvent>,
     ) {
+        let anger_guards = self.anger_guards(mon);
         // hittxt: thitmonst says the missile's line
         let (damage, _) = self.hmon_hitmon(Some(wobj), target, Hmon::Thrown, 0, events);
         let lethal = match self.arena.actors.get_mut(mon) {
@@ -438,8 +457,10 @@ impl SimulationWorld {
         let ordinal = shot.ordinal(wobj.otyp);
         if !lethal || ordinal.is_some() {
             let name = self.obj_name_observe(wobj.id);
-            let who = self.mon_nam(defender);
-            let force = if damage <= 4 { "." } else { "!" };
+            self.attack.bhitpos = Some(shot.bhitpos); // C gb.bhitpos
+            let who = self.hit_target(mon);
+            let it = who == Messages::ray_it(self.locale);
+            let force = if damage <= 4 || it { "." } else { "!" };
             let line = Messages::missile_hits(name.obj(), ordinal, &who, force, self.locale);
             say(events, &line);
         }
@@ -448,5 +469,31 @@ impl SimulationWorld {
         } else {
             self.wakeup(mon, true, events);
         }
+        self.hmon_after(mon, anger_guards, events);
+    }
+
+    /// C `throwit`: a shopkeeper snatches up a pick-axe thrown at him.
+    // C: dothrow.c throwit
+    pub(super) fn shk_snatches_pick(
+        &mut self,
+        mon: ActorId,
+        obj: ItemId,
+        at: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let isshk = self.arena.actors.get(mon).is_some_and(|a| a.mon.isshk);
+        if !isshk || !self.is_tool_of(obj, Skill::PickAxe) {
+            return false;
+        }
+        if self.cansee(at) {
+            let name = self.obj_name_observe(obj);
+            let line = Messages::snatches_up(&self.monster_view(mon), name.obj(), self.locale);
+            say(events, &line);
+        }
+        if self.hero_rooms.ushops[0] != 0 || self.is_unpaid(obj) {
+            self.check_shop_obj(obj, at, false, events);
+        }
+        self.mpickobj(mon, obj, events);
+        true
     }
 }

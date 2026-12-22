@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use nethacked_arena::ActorId;
 use nethacked_data::{mondata, Prop};
-use nethacked_dungeon::room::RoomType;
+use nethacked_dungeon::room::rtype::TEMPLE;
 use nethacked_i18n::monnam::{
     monnam_cap, x_monnam, Article, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
 };
@@ -203,8 +203,7 @@ impl SimulationWorld {
             return false;
         };
         let m = &self.arena.actors[mon];
-        let temple = |t: RoomType| matches!(t, RoomType::Temple { .. });
-        if m.mon.ispriest && self.in_rooms(m.coord, temple) {
+        if m.mon.ispriest && !self.in_rooms(m.coord, TEMPLE).is_empty() {
             if give_feedback {
                 let who = monnam_cap(&self.monster_view(mon), loc);
                 say(events, &Messages::teleport_mon_fails(1, &who, loc));

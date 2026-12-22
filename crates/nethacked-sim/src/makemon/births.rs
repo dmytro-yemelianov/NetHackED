@@ -81,18 +81,15 @@ impl SimulationWorld {
     /// with `uncreate`, an artifact among it may be made again.
     // C: mkobj.c discard_minvent
     pub(crate) fn discard_minvent(&mut self, mon: ActorId, uncreate: bool) {
-        let mut worn = 0;
         for obj in self.arena.items_carried_by(mon) {
-            worn |= self.arena.items[obj].obj.owornmask;
+            // this has now become very similar to m_useupall()...
+            self.extract_from_minvent(mon, obj, true, true, &mut Vec::new());
             let artifact = self.arena.items[obj].artifact_id.clone();
             // the arena records an artifact it frees as made: unmake it after
-            self.dealloc_obj(obj);
+            self.obfree(obj); // dealloc_obj() isn't sufficient
             if let Some(id) = artifact.filter(|_| uncreate) {
                 self.arena.artifact_history.remove(&id);
             }
         }
-        // C extract_from_minvent clears each object's slots, not I_SPECIAL
-        let m = &mut self.arena.actors[mon].mon;
-        (m.mw, m.misc_worn_check) = (None, m.misc_worn_check & !worn);
     }
 }

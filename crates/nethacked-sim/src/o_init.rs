@@ -282,7 +282,12 @@ impl SimulationWorld {
                 // Wisdom has no line to say
                 self.exercise(Attr::Wis, true, &mut Vec::new());
             }
-            // not modelled: gem_learned, the price of unpaid gems (M5c)
+            // could affect price of unpaid gems; the starting kit is known
+            // before C's moveloop, the final disclosure after gameover
+            // not modelled: program_state.in_moveloop (M8)
+            if class == ItemClass::Gem && self.game_end().is_none() {
+                self.gem_learned(i32::from(idx.0), &mut Vec::new());
+            }
         }
     }
 
@@ -303,7 +308,10 @@ impl SimulationWorld {
         let mut disco = self.disco(class).to_vec();
         disco.retain(|i| *i != idx);
         self.set_disco(class, disco);
-        // not modelled: gem_learned (M7)
+        if class == ItemClass::Gem {
+            // ok, it's actually been unlearned
+            self.gem_learned(i32::from(idx.0), &mut Vec::new());
+        }
     }
 
     /// C `interesting_to_discover` (o_init.c:526): whether the discoveries

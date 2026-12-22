@@ -86,7 +86,6 @@ fn full_save_cache_restore_preserves_known_sex_and_continuation_without_draws() 
             level: world.level.clone(),
             monsters: vec![(id, actor)],
             items: vec![],
-            unpaid_items: vec![],
         },
     ));
     let save = world.to_save_json().unwrap();
@@ -157,7 +156,6 @@ fn legacy_full_load_preserves_unknown_fixed_variable_player_and_cached_actors() 
             level: world.level.clone(),
             monsters: vec![(variable, cached)],
             items: vec![],
-            unpaid_items: vec![],
         },
     ));
     let mut old =

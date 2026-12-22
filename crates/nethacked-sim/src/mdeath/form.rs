@@ -37,7 +37,7 @@ impl SimulationWorld {
         // prorate unused movement if new form is slower
         let new_speed = def.speed;
         if a.movement != 0 && new_speed < old_speed {
-            a.movement = a.movement * new_speed / old_speed;
+            a.movement = a.movement * new_speed as i32 / old_speed as i32;
         }
     }
 

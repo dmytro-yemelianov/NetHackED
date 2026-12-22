@@ -303,6 +303,7 @@ fn surface_to_uk(surface: &str) -> &'static str {
 // ---- Wear batch (M3 S3, S4): wearing and taking off, C do_wear.c ----
 mod accessories;
 mod stacks;
+mod stash;
 mod theft;
 mod wear;
 pub(crate) use wear::wear_word_uk;

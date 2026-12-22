@@ -1,0 +1,279 @@
+# scenario: run-travel
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 15
+# Co: 18
+# In: 7
+# Wi: 9
+# Ch: 7
+# hp: 400
+# hpmax: 400
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: run-rooms.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1056574525
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 15
+# end-Co: 18
+# end-In: 7
+# end-Wi: 9
+# end-Ch: 7
+# end-hp: 400
+# end-hpmax: 400
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 28
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 99:97 100:99 147:148 148:149 149:147 160:161 161:162 162:160 166:169 167:168 168:170 169:172 170:166 171:167 172:171 173:174 174:188 176:184 177:185 178:179 179:180 180:197 181:183 182:173 183:186 184:187 185:190 186:195 187:181 188:191 189:198 190:194 191:193 192:196 193:177 194:199 195:192 196:200 197:182 198:178 199:189 200:176 201:208 202:207 203:202 204:203 205:204 206:211 207:210 208:205 209:201 210:206 211:209 297:312 298:309 299:315 301:317 302:313 303:314 304:319 305:304 306:311 307:318 308:307 309:310 310:305 311:301 312:302 313:320 314:298 315:299 316:306 317:316 318:303 319:308 320:321 321:297 323:359 324:345 325:337 326:330 327:340 328:358 329:356 330:334 331:324 332:341 333:342 334:363 335:333 336:344 337:360 338:362 339:354 340:352 341:346 342:335 343:349 344:328 345:338 346:339 347:350 348:361 349:351 350:353 351:331 352:327 353:323 354:355 355:325 356:336 357:343 358:348 359:329 360:326 361:347 362:332 363:357 366:384 367:375 368:374 369:376 370:380 371:373 372:406 373:389 374:367 375:395 376:377 377:404 378:372 379:383 380:371 381:392 382:368 383:400 384:391 385:382 386:393 387:366 388:399 389:388 390:369 391:385 392:370 393:379 394:386 395:381 396:401 397:390 399:403 400:405 401:378 403:396 404:397 405:394 406:387 410:418 411:430 412:419 413:422 414:417 415:424 416:411 417:415 418:423 419:437 420:425 421:410 422:432 423:428 424:436 425:420 427:416 428:421 429:427 430:413 431:414 432:412 433:435 435:431 436:429 437:433 457:443 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O08{44}0O{35} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 2 typ=20202322{7}2420{24}2322{7}2420{36} flags=0O0801{9}00{24}01{9}080O{35} bits=000007{9}00{24}03{9}02{35}00 seenv=00000G0G0W10{6}00{69} roomno=00{80}
+level row 3 typ=2020212P{7}2120{24}212P{7}2120{36} flags=0O080100{7}0200{24}0100{7}02080O{35} bits=000006{9}00{24}02{44}00 seenv=00000G0G0W10{6}00{69} roomno=00{80}
+level row 4 typ=2020212P{7}2120{24}212P{7}2120{36} flags=0O080100{7}0200{24}0100{7}02080O{35} bits=000006{9}00{24}02{8}0602{35}00 seenv=00000G0G0W10{6}00{32}1000{36} roomno=00{80}
+level row 5 typ=2020212P{7}2N2O{24}2N2P{7}2120{36} flags=0O080100{7}0200{24}0100{7}02080O{35} bits=000006{9}00{24}06{9}02{35}00 seenv=000008083/20{6}00{24}20{9}00{36} roomno=00{80}
+level row 6 typ=2020212P{7}2120{19}2O20{4}212P{7}2120{36} flags=0O080100{7}0200{24}0100{7}02080O{35} bits=000006{9}00{24}02{8}0602{35}00 seenv=000004040201{6}00{32}0100{36} roomno=00{80}
+level row 7 typ=2020212P{7}2120{19}2O20{4}212P{6}2Q2120{36} flags=0O080100{7}0200{24}0100{6}0102080O{35} bits=000006{9}00{24}02{44}00 seenv=000004040201{6}00{69} roomno=00{80}
+level row 8 typ=20202522{7}2620{19}2O20{4}2522{7}2620{36} flags=0O080102{7}0100{24}0102{7}01080O{35} bits=000007{9}00{24}03{9}02{35}00 seenv=000004040201{6}00{69} roomno=00{80}
+level row 9 typ=20{30}2O20{49} flags=0O0800{42}080O{35} bits=00{44}02{35}00 seenv=00{80} roomno=00{80}
+level row 10 typ=20{30}2O20{49} flags=0O0800{42}080O{35} bits=00{44}02{35}00 seenv=00{80} roomno=00{80}
+level row 11 typ=20{30}2O20{49} flags=0O0800{42}080O{35} bits=00{44}02{35}00 seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O08{44}0O{35} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level doors n=0
+level stair 42,7 up=1 ladder=0 to=7,5 traversed=0
+level floor 61 60 56 54 52 48 47 46
+sq 15 2 typ=0 flags=0 lit=0 pile=[{"o_id":52,"otyp":438,"quan":55,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 33 3 typ=0 flags=0 lit=0 pile=[{"o_id":60,"otyp":438,"quan":60,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 8 4 typ=25 flags=0 lit=1 pile=[{"o_id":46,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
+sq 22 5 typ=24 flags=0 lit=0 pile=[{"o_id":47,"otyp":438,"quan":20,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 17 8 typ=0 flags=0 lit=0 pile=[{"o_id":54,"otyp":438,"quan":2,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 23 8 typ=0 flags=0 lit=0 pile=[{"o_id":56,"otyp":463,"quan":2,"spe":0,"corpsenm":0,"owt":2,"known":1,"age":1}]
+sq 30 10 typ=24 flags=0 lit=0 pile=[{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
+sq 41 10 typ=0 flags=0 lit=0 pile=[{"o_id":61,"otyp":438,"quan":15,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+mon 50 mnum=322 species=322 cham=-1 x=38 y=5 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mgenmklev=1
+hero x=4 y=5 dnum=0 dlevel=1 hp=400 hpmax=400 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=62 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=41 uy0=18 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=9 dex=15 con=18 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":39,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":41,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":43,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":45,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 322 born=1 died=0 flags=0
+cmd key L
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=9 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=55 @moveloop_core allmain.c:360
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=16 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=4 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=31 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(24)=22 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=70 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(16)=12 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=35 @moveloop_core allmain.c:360
+sq 8 4 pile=[{"o_id":46,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
+mon 50 x=34 mux=10 muy=5 movement=12 mtrack=[[35,5],[36,5],[37,5],[38,5]]
+hero x=10 moves=7 ux0=9 uy0=5 track={"cnt":6,"pnt":6,"sq":[[5,5],[6,5],[7,5],[8,5],[9,5],[10,5]]}
+cmd key L
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(8)=0 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=20 @moveloop_core allmain.c:360
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=79 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(8)=2 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(85)=56 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(8)=7 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=57 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=69 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=47 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=1 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=56 @moveloop_core allmain.c:360
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=35 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=0 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=28 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=15 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=15 @moveloop_core allmain.c:360
+msg You see here 20 gold pieces.
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=51 @moveloop_core allmain.c:360
+sq 22 5 pile=[{"o_id":47,"otyp":438,"quan":20,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1}]
+mon 50 x=29 mux=19 mtrack=[[30,5],[31,5],[32,5],[33,5]]
+hero x=22 moves=19 ux0=21 track={"cnt":18,"pnt":18,"sq":[[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5]]}
+cmd key L
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=3 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(85)=28 @moveloop_core allmain.c:360
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=78 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=60 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(8)=7 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=19 @moveloop_core allmain.c:360
+mon 50 x=27 mux=26 mtrack=[[28,5],[29,5],[30,5],[31,5]]
+hero x=26 moves=23 ux0=25 track={"cnt":22,"pnt":22,"sq":[[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5]]}
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key L
+cmd key _
+msg Where do you want to travel to?
+menu Tip: Farlooking or selecting a map location
+menu
+menu You are now in a "farlook" mode - the movement keys move the cursor,
+menu not your character.  Game time does not advance.  This mode is used
+menu to look around the map, or to select a location on it.
+menu
+menu When in this mode, you can press ESC to return to normal game mode,
+menu and pressing ? will show the key help.
+msg (For instructions type a '?')
+msg Move cursor to the desired destination:
+cmd key <
+msg Can't find dungeon feature '<'.
+cmd key .
+msg You are already here.
+hero tx=26 ty=5
+cmd key _
+msg Where do you want to travel to?
+msg (For instructions type a '?')
+cmd key o
+msg 20 gold pieces
+cmd key .
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(8)=6 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=6 @moveloop_core allmain.c:360
+rng rn2(31)=2 @moveloop_core allmain.c:415
+mon 50 x=26 mux=25 movement=0 mtrack=[[27,5],[28,5],[29,5],[30,5]]
+hero x=25 moves=24 ux0=26 tx=22 track={"cnt":23,"pnt":23,"sq":[[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[25,5]]}
+cmd key _
+msg Where do you want to travel to?
+msg (For instructions type a '?')
+cmd key o
+msg 20 gold pieces
+cmd key .
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=39 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(8)=0 @m_move monmove.c:1963
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=40 @moveloop_core allmain.c:360
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=28 @moveloop_core allmain.c:360
+mon 50 x=25 mux=23 movement=12 mtrack=[[26,5],[27,5],[28,5],[29,5]]
+hero x=22 moves=27 ux0=23 run=8 track={"cnt":26,"pnt":26,"sq":[[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[25,5],[24,5],[23,5],[22,5]]}
+cmd key _
+msg Where do you want to travel to?
+msg (For instructions type a '?')
+cmd key m
+msg human valkyrie called wizard
+cmd key .
+msg You are already here.
+hero run=0
+cmd key _
+msg Where do you want to travel to?
+msg (For instructions type a '?')
+cmd key .
+msg You are already here.
+cmd key .
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(8)=4 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=12 @moveloop_core allmain.c:360
+mon 50 x=24 mux=22 mtrack=[[25,5],[26,5],[27,5],[28,5]]
+hero moves=28 track={"cnt":27,"pnt":27,"sq":[[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[12,5],[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[20,5],[21,5],[22,5],[23,5],[24,5],[25,5],[26,5],[25,5],[24,5],[23,5],[22,5],[22,5]]}

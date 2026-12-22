@@ -6,9 +6,9 @@ pub use corpse::{
     Cxn, NameFn,
 };
 pub use forms::{
-    actualoname, ansimpleoname, aobjnam, bare_artifactname, is_plural, safe_qbuf, simpleonames,
-    singular, thesimpleoname, tobjnam, yname, yname2, yobjnam, yobjnam2, ysimple_name,
-    ysimple_name2, Whose,
+    actualoname, ansimpleoname, aobjnam, bare_artifactname, is_plural, safe_qbuf, shk_your,
+    simpleonames, singular, thesimpleoname, tobjnam, yname, yname2, yobjnam, yobjnam2,
+    ysimple_name, ysimple_name2, Whose,
 };
 
 mod corpse;

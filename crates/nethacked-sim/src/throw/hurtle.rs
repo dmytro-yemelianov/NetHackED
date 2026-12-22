@@ -158,8 +158,11 @@ impl SimulationWorld {
         self.u_on_newpos(at);
         self.place_steed_with_hero();
         self.vision_recalc();
-        // not modelled: switch_terrain (M7), check_special_room (M5c); water
-        // and lava on the path, drown and "You move over %s." (M6)
+        // not modelled: switch_terrain (M7)
+        // might be entering a special room, or leaving shop with unpaid goods
+        events.extend(self.check_special_room(false, u, at));
+        // not modelled: water and lava on the path, drown and "You move over
+        // %s." (M6)
         if let Some(ret) = self.hurtle_trap(at, range, events) {
             return ret;
         }
@@ -263,7 +266,7 @@ impl SimulationWorld {
     fn hurtle_bump(&mut self, mon: ActorId, at: Coord, events: &mut Vec<GameEvent>) {
         let glyph = self.glyph_at(at);
         self.arena.actors[mon].mon.mundetected = false; // wakeup() will handle mimic
-        let view = self.monster_view(mon);
+        let view = self.augmented_view(mon);
         let named = self.arena.actors[mon].mon.mgivenname.is_some();
         let suppress = if named { SUPPRESS_SADDLE } else { 0 } | AUGMENT_IT;
         let mnam = x_monnam(&view, Article::A, None, suppress, false, self.locale);
@@ -456,7 +459,7 @@ impl SimulationWorld {
     /// `mhurtle_step`).
     // C: dothrow.c mhurtle_step
     fn mhurtle_into_hero(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        let view = self.monster_view(mon);
+        let view = self.augmented_view(mon); // Some_Monnam
         say(events, &Messages::mon_bumps_into_you(&view, self.locale));
         self.stop_occupation(events);
         // check whether 'mon' is turned to stone by touching poly'd hero

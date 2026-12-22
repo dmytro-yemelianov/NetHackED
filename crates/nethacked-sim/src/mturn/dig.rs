@@ -20,7 +20,7 @@ impl SimulationWorld {
     /// stepped on. It draws `rnd(12)` first, also when there is nothing to
     /// dig. True when it died (of a trapped door).
     // not modelled: a tree, which gives fruit (no Tile; M6); a secret
-    // corridor (no Tile; M6); add_damage of a shop's wall or door (M5c)
+    // corridor (no Tile; M6)
     // C: dig.c mdig_tunnel
     pub(crate) fn mdig_tunnel(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         let pile = self.rnd(12);
@@ -64,6 +64,7 @@ impl SimulationWorld {
         trapped: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        self.add_shop_damage(at, 0);
         // sawit: closed door location is more visible than an open one
         let sawit = self.canseemon(&self.arena.actors[mon]);
         let state = if trapped {
@@ -100,6 +101,7 @@ impl SimulationWorld {
                 say(events, &Messages::crashing_rock(you, self.locale));
             }
         }
+        self.add_shop_damage(at, 0);
         let tile = if self.is_maze_lev() {
             Tile::Room
         } else {
@@ -192,14 +194,20 @@ impl SimulationWorld {
         if self.cansee(at) {
             say(events, Messages::boulder_falls_apart(self.locale));
         }
-        // not modelled: bill_dummy_object of an unpaid boulder (M5c)
+        // boulders pushed onto shop's boundary or free spot are cases where an
+        // item not in hero's inventory can have its unpaid flag set; if the
+        // boulder isn't already on the bill, don't charge for it
+        if self.arena.items[otmp].obj.unpaid {
+            // remove original from bill + add cloned copy to used-up bill
+            self.bill_dummy_object(otmp, events);
+        }
         self.fracture_rock(otmp);
     }
 
     /// C `fracture_rock(obj)` (zap.c) as a monster does it: the boulder
     /// becomes `rn1(60, 7)` rocks on top of its pile.
     // not modelled: the hero's fracture in a shop and Sokoban's guilt, which
-    // a monster never causes (M5c, M6)
+    // a monster never causes (M6)
     // C: zap.c fracture_rock
     pub(crate) fn fracture_rock(&mut self, obj: ItemId) {
         self.set_otyp(obj, K::ROCK);

@@ -42,9 +42,7 @@ impl SimulationWorld {
         if sorted.len() < 2 {
             return sorted;
         }
-        if !self.blind() {
-            ids.iter().for_each(|&id| self.observe_object(id)); // loot_classify
-        }
+        ids.iter().for_each(|&id| self.loot_observe(id));
         match by {
             SortLoot::Invlet => sorted.sort_by_key(|&id| {
                 let class = self.loot_class(id).map(|c| c.orderclass);
@@ -56,6 +54,15 @@ impl SimulationWorld {
             }),
         }
         sorted
+    }
+
+    /// `loot_classify`'s first step: the hero who can see observes the
+    /// object, as `xname` would, sooner.
+    // C: invent.c loot_classify
+    fn loot_observe(&mut self, id: ItemId) {
+        if !self.blind() {
+            self.observe_object(id);
+        }
     }
 
     fn loot_class(&self, id: ItemId) -> Option<crate::discoveries::LootClass> {

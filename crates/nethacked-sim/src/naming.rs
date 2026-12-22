@@ -16,7 +16,7 @@ use nethacked_i18n::objnam::ObjView;
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
-use crate::discoveries::{disco_append_typename, DiscoLine};
+use crate::discoveries::DiscoLine;
 use crate::events::GameEvent;
 use crate::question::{CallQuestion, PendingQuestion};
 use crate::world::{say, SimulationWorld};
@@ -204,7 +204,7 @@ impl SimulationWorld {
             let heading = Messages::class_name(class, self.locale);
             lines.push(DiscoLine::Heading(heading.into()));
             lines.extend(types.into_iter().map(|idx| DiscoLine::Row {
-                text: disco_append_typename(&self.disco_typename(idx), BUFSZ - 1),
+                text: self.disco_priced_typename(idx, BUFSZ - 1),
                 idx,
                 number: self.disco_number(idx),
             }));

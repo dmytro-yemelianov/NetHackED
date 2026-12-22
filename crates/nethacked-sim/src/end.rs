@@ -17,6 +17,7 @@ use crate::progress::HeroProgress;
 use crate::world::{KillerFormat, LoseHpOutcome, SimulationWorld};
 use crate::GameEvent;
 
+pub(crate) mod delayed;
 mod savelife;
 
 /// C `pickup.c` killer of a bag of holding's explosion.
@@ -104,6 +105,17 @@ impl Killer {
     }
 }
 
+/// One link of C's chain of delayed killers (`struct kinfo`, hack.h:598,
+/// the links after `svk.killer`): the cause of a death that comes later
+/// (stoning, sliming, sickness), kept by the property that will kill.
+/// Saved with the game as C's `save_killers` (end.c:1760) saves the chain.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DelayedKiller {
+    /// C `kinfo.id`: the `uprops` key (`STONED`, `SLIMED`, `SICK`, ...).
+    pub id: i32,
+    pub killer: Killer,
+}
+
 /// How and when the game ended (C `really_done`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GameEnd {
@@ -135,6 +147,14 @@ pub struct EndState {
     /// C `svm.mvitals[].died` by species (C's `uchar`, so at most 255).
     #[serde(default)]
     pub died: BTreeMap<MonsterSpeciesId, u8>,
+    /// C `svk.killer.next`: the chain of delayed killers, in C's order.
+    #[serde(default)]
+    pub delayed_killers: Vec<DelayedKiller>,
+    /// C's `o_id` of the hero's coins (`splitobj` numbers the thief's part
+    /// from it, steal.c:105); `None` while the hero has none, or the coins of
+    /// her start, which the engine does not number.
+    #[serde(default)]
+    pub gold_oid: Option<u32>,
     /// Set when the game has ended.
     #[serde(default)]
     pub game: Option<GameEnd>,
@@ -223,7 +243,7 @@ impl SimulationWorld {
         if self.scheduler.turn <= 1 && how < EndHow::Panicked {
             say(&mut events, Messages::do_not_pass_go(self.locale));
         }
-        self.really_done(how, killer);
+        self.really_done(how, killer, &mut events);
         events
     }
 
@@ -290,6 +310,7 @@ impl SimulationWorld {
     /// C `losehp(n, knam, k_format)` (hack.c) through `damage_hero`: at
     /// death "You die..." and `done(DIED)`. Returns whether the game ended.
     pub(crate) fn losehp(&mut self, n: i32, killer: Killer, events: &mut Vec<GameEvent>) -> bool {
+        self.end_running(true);
         if self.ending.game.is_none() && self.damage_hero(n, events) {
             say(events, Messages::you_die(self.locale));
             events.extend(self.end_game(EndHow::Died, killer));
@@ -364,7 +385,14 @@ impl SimulationWorld {
 
     /// C `really_done` (end.c): the quit and escape killer formats, the
     /// score and the end record.
-    fn really_done(&mut self, mut how: EndHow, mut killer: Killer) {
+    // not modelled: bones (M8): the pets kept by `keepdogs` (end.c:1298),
+    // the hero's grave and corpse of `mk_named_object` (end.c:1313) and
+    // `savebones` (end.c:1365), and the call of `finish_paybill` for what
+    // `paybill` took (end.c:1302, only before bones); the end pages (M8): the pets with their `mon_nam`
+    // (end.c:1456) and the valuables, each a `mksobj` named with its
+    // `currency` and freed by `obfree` (end.c:1501-1512)
+    // C: end.c really_done
+    fn really_done(&mut self, mut how: EndHow, mut killer: Killer, ev: &mut Vec<GameEvent>) {
         if how == EndHow::Quit {
             killer.format = KillerFormat::NoKillerPrefix;
             if self
@@ -382,6 +410,20 @@ impl SimulationWorld {
             killer.format = KillerFormat::NoKillerPrefix;
         }
         self.fixup_death(how);
+        if how != EndHow::Panicked {
+            // not modelled: done_stopprint, the player's escape from the
+            // end's lines (M8): `silently` is FALSE
+            let silently = false;
+            // these affect score and/or bones, but avoid them during panic
+            let croaked = if how == EndHow::Escaped {
+                -1
+            } else {
+                i32::from(how != EndHow::Quit)
+            };
+            let _taken = self.paybill(croaked, silently, ev);
+            self.paygd(silently, ev);
+            self.clearpriests();
+        }
         let deepest = self.deepest_level();
         let gain = i64::from(self.player_gold) - i64::from(self.ending.umoney0);
         let score = final_score(self.progress.urexp, gain, how, deepest);

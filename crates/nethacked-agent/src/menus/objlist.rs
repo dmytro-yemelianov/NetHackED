@@ -44,8 +44,7 @@ pub(crate) enum Objlist {
 /// Asks which of the objects `objs` that `allow` lets through the hero means.
 /// They stand under the headings of their classes, by letter or as `sortloot`
 /// has them; one worn by the engulfer the hero is inside is not picked
-/// alone. Not modelled: what `doname_with_price` adds on a shop's floor
-/// (M5c).
+/// alone.
 // C: pickup.c query_objlist
 pub(crate) fn query_objlist(
     w: &mut SimulationWorld,
@@ -111,10 +110,7 @@ fn objlist_rows(w: &mut SimulationWorld, allowed: &[Obj], flags: ObjlistFlags) -
             heading(Messages::let_to_name(Some(c), false, w.locale)),
         ));
         for obj in of_class {
-            let mut text = obj.doname(w);
-            if let Some(cost) = obj.item().and_then(|id| w.get_unpaid_cost(id)) {
-                text.push_str(&Messages::unpaid_cost(cost, w.locale));
-            }
+            let text = obj.priced_name(w); // with doname's " (unpaid, ..)"
             let item = match flags.use_invlet {
                 true => line(text, keys(obj.letter(w), c)),
                 false if first && c == ItemClass::Coin => line(text, keys('$', c)),

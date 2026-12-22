@@ -23,7 +23,6 @@ fn names_events_world(carried: bool) -> SimulationWorld {
     w.set_uquiver(None);
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
-    w.unpaid_items.clear();
     let kinds = [
         K::DAGGER,
         K::FUMBLE_BOOTS,

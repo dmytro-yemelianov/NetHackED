@@ -49,6 +49,7 @@ impl IdentifyQuestion {
             text: self.prompt.clone(),
             kind: QuestionKind::Menu,
             rows: self.rows.clone(),
+            heads: Vec::new(),
         }
     }
 }

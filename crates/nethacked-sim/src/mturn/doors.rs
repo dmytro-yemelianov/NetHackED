@@ -68,10 +68,16 @@ impl SimulationWorld {
         let new = self.new_doormask(change, state, btrapped);
         let canseeit = self.unblock_door(mon, new, canseeit);
         if btrapped {
-            return self.mb_trapped(mon, canseeit, events);
+            if self.mb_trapped(mon, canseeit, events) {
+                return true;
+            }
+        } else {
+            self.door_line(mon, change, canseeit, events);
         }
-        self.door_line(mon, change, canseeit, events);
-        // not modelled: add_damage, the shopkeeper mends a smashed door (M5c)
+        // if it's a shop door, schedule repair
+        if change == DoorChange::Smashes {
+            self.add_shop_damage(self.arena.actors[mon].coord, 0);
+        }
         false
     }
 

@@ -17,7 +17,7 @@ const DOOM_AND_GEHENNOM_LEVELS: usize = 45;
 /// the dungeons' sizes of this game, so also `maxledgerno` (M6); past level
 /// 26, where the numbers differ, every gem has its chance.
 // C: dungeon.c ledger_no
-fn ledger_no((branch, depth): (BranchId, usize)) -> usize {
+pub(crate) fn ledger_no((branch, depth): (BranchId, usize)) -> usize {
     let start = match branch {
         BranchId::DungeonsOfDoom | BranchId::RogueLevel => 0,
         BranchId::Gehennom | BranchId::WizardsTower => DOOM_LEVELS,

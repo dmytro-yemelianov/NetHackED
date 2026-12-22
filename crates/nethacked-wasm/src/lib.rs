@@ -2,6 +2,7 @@
 //!
 //! Enables zero-install in-browser NetHack gameplay and remote agent control.
 
+use nethacked_agent::scene::SceneTracker;
 use nethacked_agent::{render_ascii_map, run_seed_games, summarize, AgentSession, RunResult};
 use nethacked_data::roles::{CharacterConfig, RoleId};
 use wasm_bindgen::prelude::*;
@@ -14,6 +15,7 @@ mod newgame;
 mod packs;
 pub mod pixel;
 mod save;
+mod scene;
 mod status;
 use command::{action_args_for, INDEX_ACTIONS};
 pub use menu::WasmMenu;
@@ -32,6 +34,17 @@ pub fn wasm_start() {
 #[wasm_bindgen]
 pub struct WasmGameSession {
     session: AgentSession,
+    /// What the first-person view has been told so far.
+    scenes: SceneTracker,
+}
+
+impl From<AgentSession> for WasmGameSession {
+    fn from(session: AgentSession) -> Self {
+        Self {
+            session,
+            scenes: SceneTracker::new(),
+        }
+    }
 }
 
 #[wasm_bindgen]
@@ -39,9 +52,8 @@ impl WasmGameSession {
     /// Create a new session with seed and default character.
     #[wasm_bindgen(constructor)]
     pub fn new(seed: u64) -> Result<Self, JsValue> {
-        Ok(Self {
-            session: AgentSession::new(seed).map_err(|e| JsValue::from_str(&e))?,
-        })
+        let session = AgentSession::new(seed).map_err(|e| JsValue::from_str(&e))?;
+        Ok(session.into())
     }
 
     /// Create a new session with a custom character configuration.
@@ -69,10 +81,9 @@ impl WasmGameSession {
         let mut config = new_game_config(role, race, name, pet)?;
         // The web UI keeps each role's natural alignment.
         config.alignment = nethacked_data::roles::get_role(config.role).default_alignment;
-        Ok(Self {
-            session: AgentSession::new_with_character(seed, config)
-                .map_err(|e| JsValue::from_str(&e))?,
-        })
+        let session =
+            AgentSession::new_with_character(seed, config).map_err(|e| JsValue::from_str(&e))?;
+        Ok(session.into())
     }
 
     /// Dev mode (the page URL has `?dev=1`): allows the `stage` action.
@@ -460,15 +471,12 @@ mod tests {
         assert!(inv_json.contains("name"));
         assert!(inv_json.contains("buc"));
 
-        // Test dip, engrave, price_check actions
+        // Test dip and engrave actions
         let res_dip = wasm_sess.step("dip", Some("0:holy".into()), None, None);
         assert!(res_dip.contains("turn"));
 
         let res_engrave = wasm_sess.step("engrave", Some("Elbereth".into()), None, None);
         assert!(res_engrave.contains("turn"));
-
-        let res_price = wasm_sess.step("price_check", Some("0".into()), None, None);
-        assert!(res_price.contains("turn"));
     }
 
     #[test]

@@ -207,10 +207,14 @@ def report_handoffs(reports, cards, lane, before=()):
     return found
 
 
-def findings_rows(cards, batch):
-    path = REPO / "docs" / "findings.md"
+def findings_rows(cards, batch, label=None, path=None):
+    """The open rows of docs/findings.md for the cards. A status that names `<plan label> <card>` (`M5c Q3`)
+    belongs to that plan's card only, so a card id that a later plan reuses does not pick up the earlier one's rows.
+    So does a row tagged `(M5b)` in any cell, as the oracle limits are."""
+    path = path or REPO / "docs" / "findings.md"
     if not path.exists():
         return []
+    labelled = [re.compile(r"\b(M\d+[a-z]?) " + re.escape(c) + r"\b") for c in cards if c != "R"]
     pats = [re.compile(r"\b" + re.escape(c) + r"\b") for c in cards if c != "R"]
     pats.append(re.compile(r"\b" + re.escape(batch) + r"\b"))
     rows = []
@@ -222,6 +226,14 @@ def findings_rows(cards, batch):
             continue
         last = cells[-1]
         if last.lower().startswith("fixed"):
+            continue
+        tagged = re.findall(r"\((M\d+[a-z]?)\)", line)
+        if label and tagged and label not in tagged:
+            continue
+        named = [m.group(1) for p in labelled for m in p.finditer(last)]
+        if named:
+            if label in named:
+                rows.append(line)
             continue
         if ("R" in cards and re.search(r"\btask R\b", last)) or any(p.search(last) for p in pats):
             rows.append(line)
@@ -376,7 +388,7 @@ def main():
             w(f"(cut at {HANDOFF_CAP} lines; the rest is in the file)")
         w("")
     w(f"## Open findings for {', '.join(cards)}\n")
-    rows = findings_rows(cards, name)
+    rows = findings_rows(cards, name, "M" + milestone[1:])
     w("\n".join(rows) if rows else "None open.")
     w("")
     w("## Rules\n")

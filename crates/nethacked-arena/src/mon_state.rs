@@ -9,6 +9,10 @@
 //! monster is one more than the highest of the level ([`spawn_newest`]), so
 //! no counter is saved.
 
+#[path = "mon_ext.rs"]
+mod mon_ext;
+pub use mon_ext::*; // the shopkeeper's, priest's and guard's extensions
+
 use nethacked_types::{ActorId, ItemId, MResist};
 use serde::{Deserialize, Serialize};
 
@@ -110,6 +114,10 @@ pub struct MonState {
     pub mappearance: u32,
     /// C `m_ap_type` (without the flag bits).
     pub m_ap_type: MApType,
+    /// C `M_AP_F_DKNOWN` of `m_ap_type` (monst.h:70): the hero has seen the object it poses as
+    /// up close.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub m_ap_dknown: bool,
     /// C `mintrinsics`: resistances it has gained.
     pub mintrinsics: MResist,
     /// C `mextrinsics`: resistances its worn items give.
@@ -200,69 +208,138 @@ pub struct MonState {
     pub wormno: u8,
     /// C `EMIN`: a minion's extension.
     pub emin: Option<Emin>,
+    /// C `ESHK`: a shopkeeper's extension (`MmFlags::ESHK` and `neweshk` set it).
+    pub eshk: Option<Box<Eshk>>,
+    /// C `EPRI`: a temple priest's extension.
+    pub epri: Option<Epri>,
+    /// C `EGD`: a vault guard's extension.
+    pub egd: Option<Box<Egd>>,
 }
+
+/// A monster of which nothing is set: it sees and it can move.
+const BLANK: MonState = MonState {
+    birth: 0,
+    m_id: 0,
+    cham: None,
+    mux: 0,
+    muy: 0,
+    mtrack: [MCoord { x: 0, y: 0 }; 4],
+    mappearance: 0,
+    m_ap_type: MApType::Nothing,
+    m_ap_dknown: false,
+    mintrinsics: MResist(0),
+    mextrinsics: MResist(0),
+    seen_resistance: 0,
+    minvis: false,
+    invis_blkd: false,
+    perminvis: false,
+    mundetected: false,
+    mcansee: true,
+    mblinded: 0,
+    mspeed: MSpeed::Normal,
+    permspeed: MSpeed::Normal,
+    mrevived: false,
+    mcloned: false,
+    mavenge: false,
+    mfleetim: 0,
+    msleeping: false,
+    mstun: false,
+    mfrozen: 0,
+    mcanmove: true,
+    mconf: false,
+    mtrapped: false,
+    isshk: false,
+    isminion: false,
+    isgd: false,
+    ispriest: false,
+    iswiz: false,
+    meverseen: false,
+    mspotted: false,
+    mwandexp: false,
+    mgenmklev: false,
+    mstrategy: 0,
+    mgoal: MCoord { x: 0, y: 0 },
+    mtrapseen: 0,
+    mlstmv: 0,
+    mstate: 0,
+    migflags: 0,
+    mw: None,
+    misc_worn_check: 0,
+    weapon_check: 0,
+    meating: 0,
+    mgivenname: None,
+    mcorpsenm: None,
+    edog: None,
+    wormno: 0,
+    emin: None,
+    eshk: None,
+    epri: None,
+    egd: None,
+};
 
 impl Default for MonState {
     fn default() -> Self {
-        Self {
-            birth: 0,
-            m_id: 0,
-            cham: None,
-            mux: 0,
-            muy: 0,
-            mtrack: [MCoord::default(); 4],
-            mappearance: 0,
-            m_ap_type: MApType::Nothing,
-            mintrinsics: MResist::default(),
-            mextrinsics: MResist::default(),
-            seen_resistance: 0,
-            minvis: false,
-            invis_blkd: false,
-            perminvis: false,
-            mundetected: false,
-            mcansee: true,
-            mblinded: 0,
-            mspeed: MSpeed::Normal,
-            permspeed: MSpeed::Normal,
-            mrevived: false,
-            mcloned: false,
-            mavenge: false,
-            mfleetim: 0,
-            msleeping: false,
-            mstun: false,
-            mfrozen: 0,
-            mcanmove: true,
-            mconf: false,
-            mtrapped: false,
-            isshk: false,
-            isminion: false,
-            isgd: false,
-            ispriest: false,
-            iswiz: false,
-            meverseen: false,
-            mspotted: false,
-            mwandexp: false,
-            mgenmklev: false,
-            mstrategy: 0,
-            mgoal: MCoord::default(),
-            mtrapseen: 0,
-            mlstmv: 0,
-            mstate: 0,
-            migflags: 0,
-            mw: None,
-            misc_worn_check: 0,
-            weapon_check: 0,
-            meating: 0,
-            mgivenname: None,
-            mcorpsenm: None,
-            edog: None,
-            wormno: 0,
-            emin: None,
-        }
+        BLANK
     }
 }
 
 impl MonState {
+    // C: makemon.c newmextra (no extension is held: every `Option` is `None`)
+    pub fn newmextra() -> Self {
+        Self::default()
+    }
+
+    /// It poses as `look` of the kind `shape`; what C's assignment of `m_ap_type` does, the
+    /// flag `M_AP_F_DKNOWN` goes with the old pose.
+    pub fn pose(&mut self, shape: MApType, look: u32) {
+        (self.m_ap_type, self.mappearance, self.m_ap_dknown) = (shape, look, false);
+    }
+
+    // C: makemon.c init_mextra
+    pub fn init_mextra(&mut self) {
+        self.mgivenname = None;
+        self.egd = None;
+        self.epri = None;
+        self.eshk = None;
+        self.emin = None;
+        self.edog = None;
+        self.mcorpsenm = None; // NON_PM
+    }
+
+    // C: mon.c copy_mextra (the name, then egd, epri, eshk, emin, edog and mcorpsenm)
+    pub fn copy_mextra(&mut self, src: &MonState) {
+        self.mgivenname = src.mgivenname.clone();
+        self.egd = src.egd.clone();
+        self.epri = src.epri.clone();
+        self.eshk = src.eshk.clone();
+        self.emin = src.emin.clone();
+        self.edog = src.edog.clone();
+        self.mcorpsenm = src.mcorpsenm;
+    }
+
+    // C: makemon.c newmcorpsenm
+    pub fn newmcorpsenm(&mut self) {
+        self.mcorpsenm = None; // NON_PM
+    }
+
+    // C: shknam.c free_eshk
+    pub fn free_eshk(&mut self) {
+        self.eshk = None;
+    }
+
+    // C: priest.c free_epri
+    pub fn free_epri(&mut self) {
+        self.epri = None;
+    }
+
+    // C: vault.c free_egd
+    pub fn free_egd(&mut self) {
+        self.egd = None;
+    }
+
+    // C: mon.c dealloc_monst (the extension goes with the value)
+    pub fn dealloc_monst(self) {}
+
     /// Whether this is the default state (the wire omits it).
     pub fn is_default(&self) -> bool {
         *self == Self::default()

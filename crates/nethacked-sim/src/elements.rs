@@ -3,6 +3,7 @@
 //! handlers of the elements share in `effects`.
 
 use crate::events::GameEvent;
+use crate::shk::{COST_BURN, COST_CORRODE, COST_ROT, COST_RUST};
 use crate::world::SimulationWorld;
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::WornMask;
@@ -21,7 +22,8 @@ pub const EF_GREASE: u32 = 0x1;
 pub const EF_DESTROY: u32 = 0x2;
 /// C `EF_VERBOSE` (obj.h:465): say more.
 pub const EF_VERBOSE: u32 = 0x4;
-// not modelled: EF_PAY 0x8, the bill of a shop's object (M5c)
+/// C `EF_PAY` (obj.h:466): what happens to a shop's object is on the bill.
+pub const EF_PAY: u32 = 0x8;
 /// C `MAX_ERODE` (obj.h:129).
 pub const MAX_ERODE: u8 = 3;
 
@@ -47,6 +49,16 @@ impl ErodeType {
             ErodeType::Rust => Erosion::Rust,
             ErodeType::Rot => Erosion::Rot,
             ErodeType::Corrode => Erosion::Corrode,
+        }
+    }
+
+    /// C `erode_obj`'s `cost_type`, how a shop's object is altered.
+    pub(crate) fn cost_type(self) -> i32 {
+        match self {
+            ErodeType::Burn => COST_BURN,
+            ErodeType::Rust => COST_RUST,
+            ErodeType::Rot => COST_ROT,
+            ErodeType::Corrode => COST_CORRODE,
         }
     }
 }

@@ -117,8 +117,12 @@ impl SimulationWorld {
             let _ = self.rn2(10); // + 5
                                   // not modelled: create_gas_cloud, a harmless cloud (M6)
         }
-        // not modelled: a dead vault guard kept until his corridor is gone
-        // (grddead, M5c)
+        // dead vault guard is actually kept at coordinate <0,0> until his
+        // temporary corridor to/from the vault has been removed; need to do
+        // this after life-saving and before m_detach()
+        if self.arena.actors[mon].mon.isgd && !self.grddead(mon, events) {
+            return false;
+        }
         let mptr = self.monsndx(mon); // save this for m_detach()
         self.true_form_at_death(mon);
         let mndx = self.monsndx(mon);
@@ -320,7 +324,11 @@ impl SimulationWorld {
     // C: mon.c mongone
     pub fn mongone(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         self.arena.actors[mon].hp = 0; // can skip some inventory bookkeeping
-                                       // not modelled: a vault guard kept at <0,0> (grddead, M5c)
+                                       // dead vault guard is actually kept at coordinate <0,0> until his
+                                       // temporary corridor to/from the vault has been removed
+        if self.arena.actors[mon].mon.isgd && !self.grddead(mon, events) {
+            return;
+        }
         self.unstuck(mon, events);
         self.mdrop_special_objs(mon, events);
         self.discard_minvent(mon, false);

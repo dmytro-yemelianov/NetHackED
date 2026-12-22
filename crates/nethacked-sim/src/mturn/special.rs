@@ -216,7 +216,11 @@ impl SimulationWorld {
             obj
         };
         if self.canseemon(&self.arena.actors[mon]) {
-            let what = self.an_xname(obj);
+            let name = self.xname_observe(obj);
+            let what = match self.locale {
+                nethacked_types::Locale::En => nethacked_i18n::grammar::an(&name),
+                nethacked_types::Locale::Uk => name,
+            };
             say(
                 events,
                 &Messages::bee_eats(&self.monster_view(mon), &what, self.locale),
@@ -273,8 +277,8 @@ impl SimulationWorld {
 
     /// C `leppie_stash(mon)`: an unseen leprechaun with gold on a room's floor
     /// may bury it (`rn2(4)`).
-    // not modelled: mdrop_obj and bury_an_obj, the gold dropped and buried
-    // (D1, M6); the draw stays
+    // not modelled: the gold dropped and buried, `mdrop_obj` and
+    // `bury_an_obj`: the engine keeps no buried objects (M6); the draw stays
     // C: monmove.c leppie_stash
     pub(crate) fn leppie_stash(&mut self, mon: ActorId, _events: &mut Vec<GameEvent>) {
         let Some(m) = self.arena.actors.get(mon) else {
@@ -295,12 +299,15 @@ impl SimulationWorld {
 
     /// Whether `c` is in a shop.
     fn in_shop_square(&self, c: Coord) -> bool {
-        self.in_rooms(c, |r| r == nethacked_dungeon::RoomType::Shop)
+        !self
+            .in_rooms(c, nethacked_dungeon::room::rtype::SHOPBASE)
+            .is_empty()
     }
 
     /// C `mon_yells(mon, shout)`: a deaf hero sees an angry gesture, one who
     /// hears is told who yells, then the shout.
-    // not modelled: mbodypart of a monster without arms (M5c)
+    // not modelled: `mbodypart`, the arms and the head of the monster's own
+    // body (M7)
     // C: monmove.c mon_yells
     pub fn mon_yells(&mut self, mon: ActorId, shout: &str, events: &mut Vec<GameEvent>) {
         let m = &self.arena.actors[mon];
@@ -308,14 +315,11 @@ impl SimulationWorld {
         let view = spotted.then(|| self.monster_view(mon));
         if self.deaf() {
             if let Some(view) = view {
-                let gesture = match self.locale {
-                    nethacked_types::Locale::En => "waves its arms",
-                    nethacked_types::Locale::Uk => "махає руками",
-                };
-                say(
-                    events,
-                    &Messages::mon_yells(Some(&view), Some(gesture), self.locale),
-                );
+                let nolimbs = self.mdat(mon).is_some_and(nethacked_data::mondata::nolimbs);
+                let his = crate::seduce::sex_of(self.mon_gender(mon));
+                let gesture = Messages::angry_gesture(nolimbs, his, self.locale);
+                let line = Messages::mon_yells(Some(&view), Some(&gesture), self.locale);
+                say(events, &line);
             }
             return;
         }
@@ -327,16 +331,26 @@ impl SimulationWorld {
     }
 
     /// C `watch_on_duty(mon)`: a peaceful watchman in town who sees the hero
-    /// pick a lock or dig.
-    // not modelled: the watch, towns and their doors (in_town, picking_lock,
-    // watch_dig; M5c)
+    /// (and `!rn2(3)`) catches her picking a lock or digging.
+    // not modelled: the hero's last direction, `u.dx` and `u.dy`, which the
+    // engine does not keep: the town is that of her own square (M7); the
+    // occupations of lock picking and digging (M7), `picking_lock` and
+    // `is_digging`, with the watch's `mon_yells`, `angry_guards`,
+    // `stop_occupation` and `watch_dig`, and the door's `D_WARNED`
     // C: monmove.c watch_on_duty
-    pub(crate) fn watch_on_duty(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {}
+    pub(crate) fn watch_on_duty(&mut self, mon: ActorId, _events: &mut Vec<GameEvent>) {
+        let m = &self.arena.actors[mon];
+        let (peaceful, sees) = (m.is_peaceful, m.mon.mcansee);
+        let town = self.in_town(self.hero_coord());
+        if peaceful && town && sees && self.m_canseeu(mon) && self.rn2(3) == 0 {
+            // no occupation of the engine picks a lock or digs
+        }
+    }
 
     /// C `msg_mon_movement(mon, from)` (monmove.c): the line for a monster
     /// seen to move.
     // not modelled: the option mon_movement (a11y), off by default, which the
-    // engine does not have
+    // engine does not have, with its line's `Monnam` (M8)
     // C: monmove.c msg_mon_movement
     pub fn msg_mon_movement(&mut self, _mon: ActorId, _from: Coord, _events: &mut Vec<GameEvent>) {}
 }

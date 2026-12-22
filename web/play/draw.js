@@ -6,6 +6,7 @@ import { menuLines, menuHeadings } from './prompt.js';
 import { saves } from './saves.js';
 import { touchSync } from './touch.js';
 import { fitTerm } from './fit-math.js';
+import { fpSync } from './fp.js';
 
 // C colour index (include/color.h CLR_*) to the CSS class .k<n>; remembered
 // cells are dimmed, the hero is bold, the getpos cursor is reversed.
@@ -77,7 +78,8 @@ export function draw() {
     loadScreen();
     for (const row of state.screen) lines.push(pad(row.map((c) => c[0]).join('')));
     lines.push(...statusLines().map(pad));
-    const win = state.overlay || menuLines();
+    // a window waits for the --More-- of the lines before it (C tty_display_nhwindow)
+    const win = state.messages.length ? null : state.overlay || menuLines();
     if (win) {
       // Right-aligned overlay window, like NetHack's menus.
       // A window that reaches the status lines takes the whole screen (C clears it).
@@ -92,7 +94,7 @@ export function draw() {
     }
   }
   while (lines.length < ROWS) lines.push(pad(''));
-  const mapShown = state.mode !== 'pick' && !state.overlay && !menuLines();
+  const mapShown = state.mode !== 'pick' && (state.messages.length > 0 || (!state.overlay && !menuLines()));
   if (pixel) drawPixel(lines.slice(0, ROWS), mapShown);
   term.innerHTML = lines
     .slice(0, ROWS)
@@ -104,6 +106,7 @@ export function draw() {
     .join('\n');
   touchSync(); // the bar's class first: fit() needs the room it leaves
   fit();
+  fpSync(lines[0]);
 }
 
 export function pickScreen() {

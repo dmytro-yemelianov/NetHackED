@@ -44,7 +44,7 @@ impl SimulationWorld {
             ItemKindId::AMULET_OF_MAGICAL_BREATHING => false,
             ItemKindId::AMULET_OF_UNCHANGING => {
                 // C make_slimed(0L, NULL): no message
-                self.hero.afflictions.sliming = None;
+                self.make_slimed(0, None, events);
                 false
             }
             ItemKindId::AMULET_OF_CHANGE => {

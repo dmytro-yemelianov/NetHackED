@@ -87,7 +87,7 @@ fn ends_at_first<'a>(s: &'a [u8], word: &str) -> Option<&'a [u8]> {
 
 /// C `name_to_mon(in_str, gender_name_var)`: the species a text starts with.
 // C: mondata.c name_to_mon
-pub(super) fn name_to_mon(
+pub(crate) fn name_to_mon(
     in_str: &[u8],
     gender_name_var: &mut Option<MonGender>,
 ) -> Option<MonsterSpeciesId> {

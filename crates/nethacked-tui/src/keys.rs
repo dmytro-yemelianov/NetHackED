@@ -21,7 +21,7 @@ pub enum LocalKey {
 pub fn local_key(c: char) -> Option<LocalKey> {
     match c {
         '?' => Some(LocalKey::Help),
-        'L' => Some(LocalKey::Language),
+        '{' => Some(LocalKey::Language),
         '#' => Some(LocalKey::Extended),
         'O' => Some(LocalKey::ToggleTime),
         '~' => Some(LocalKey::ToggleExp),
@@ -35,7 +35,7 @@ pub const LOCAL_HELP: &[(&str, &str)] = &[
     ("#", "help.ext"),
     ("#enhance", "help.enhance"),
     ("#conduct", "help.conducts"),
-    ("L", "help.lang"),
+    ("{", "help.lang"),
     ("O", "help.time"),
     ("~", "help.exp"),
 ];
@@ -190,7 +190,7 @@ mod tests {
     #[test]
     fn local_keys_never_take_a_bound_key() {
         let bound: Vec<char> = default_keymap().into_iter().map(|(c, _)| c).collect();
-        for c in ['?', 'L', '#', '~', 'O'] {
+        for c in ['?', '{', '#', '~', 'O'] {
             assert!(local_key(c).is_some(), "'{c}' is not a local key");
             assert!(
                 !bound.contains(&c),
@@ -221,6 +221,23 @@ mod tests {
                     "no row for {label}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn the_shop_talk_and_travel_keys_are_listed_in_both_languages() {
+        let en = help_lines(Locale::En);
+        let uk = help_lines(Locale::Uk);
+        for key in ['p', '\u{e3}', 'G', 'g', 'H', '_', '\x1f', 'I'] {
+            let row = |lines: &[String]| {
+                let label = format!("{:<9}", key_label(key));
+                lines.iter().find(|l| l.starts_with(&label)).cloned()
+            };
+            let (en, uk) = (row(&en), row(&uk));
+            assert!(
+                en.is_some() && uk.is_some() && en != uk,
+                "{key:?}: {en:?} {uk:?}"
+            );
         }
     }
 

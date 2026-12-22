@@ -70,7 +70,7 @@ impl SimulationWorld {
             return;
         }
         if self.is_unpaid(otmp) {
-            self.off_the_bill(otmp); // subfrombill(otmp, shop_keeper(*u.ushops))
+            self.subfrombill_ushops(otmp, events);
         }
         self.freeinv(otmp);
         let who = monnam_cap(&self.monster_view(mtmp), self.locale);

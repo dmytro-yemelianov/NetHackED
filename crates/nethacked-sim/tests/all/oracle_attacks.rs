@@ -42,10 +42,7 @@ fn the_hero_fields_of_the_attacks_are_written_back_and_a_plant_is_found() {
         "{:?}",
         hero_diff(&w, &want)
     );
-    assert!(
-        skipped.contains("hero.ublessed"),
-        "u.ublessed is a skipped field: {skipped:?}"
-    );
+    assert!(!skipped.contains("hero.ublessed"), "u.ublessed is read");
     assert!(!skipped.contains("hero.uhppeak"));
     for (name, plant) in [
         (
@@ -54,6 +51,7 @@ fn the_hero_fields_of_the_attacks_are_written_back_and_a_plant_is_found() {
         ),
         ("usick_type", |w| w.plight.usick_type = 2),
         ("uhppeak", |w| w.plight.uhppeak = 99),
+        ("ublessed", |w| w.divine_protection = 3),
     ] {
         let mut planted = w.clone();
         plant(&mut planted);
@@ -391,7 +389,7 @@ fn a_timer_only_the_engine_has_is_reported_in_a_trace_of_o7s_kind() {
     let older = oracle::Loader::new(&oracle::load("altar-drop"));
     assert!(
         timers(&o7),
-        "hit-phys is of O7's kind: the engine's timer is not C's"
+        "hit-phys records the timers: the engine's timer is not C's"
     );
     assert!(!timers(&older), "an older trace is not compared");
     assert!(timers(&o7), "and the first is compared as before");

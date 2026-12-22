@@ -6,7 +6,6 @@ mod afflict;
 mod altar;
 pub mod attack_state;
 pub mod attributes;
-pub mod billing;
 pub mod bones;
 pub mod combat;
 mod corpse_revival;
@@ -25,7 +24,6 @@ pub mod helpless;
 mod hunger;
 mod identify;
 mod invent;
-mod item_lifetime;
 #[cfg(all(test, feature = "oracle"))]
 mod k1_closeout_tests;
 mod killer;
@@ -35,12 +33,14 @@ mod mattack;
 mod mcastu;
 pub mod mdeath;
 mod memory;
+pub use memory::CLR_GRAY;
 pub mod mgear;
 mod mhitm;
 pub mod mhitm_ad;
 mod mhitu;
 mod minion;
 mod missile;
+mod mklev;
 mod mkobj;
 pub mod mon_types;
 pub mod monmove;
@@ -61,29 +61,35 @@ mod objnam;
 pub mod occupation;
 #[cfg(feature = "oracle")]
 pub mod oracle;
-#[cfg(feature = "owner-runtime")]
-pub mod owner_persistence;
 mod pager;
 pub mod peace;
 mod pets;
 mod pickup;
 mod placement;
 mod pline;
+mod priest;
 pub mod progress;
 pub mod props;
 pub mod question;
 mod ray;
 mod rng;
+mod run;
 mod seduce;
+mod shk;
+pub use shk::{COST_CONTENTS, COST_NOCONTENTS, COST_SINGLEOBJ};
+mod shknam;
 pub mod sight;
 mod skills;
+mod sounds;
 mod steal;
 mod stubs;
 mod throw;
 mod touch;
+mod travel;
 pub mod turns;
 mod u_init;
 mod uhitm;
+mod vault;
 mod weapon;
 mod wear;
 mod were;
@@ -94,13 +100,13 @@ pub mod world;
 pub mod worm;
 pub mod worn;
 
-pub use actions::economy::EconomyLedger;
 pub use actions::items::{is_fake_amulet, is_real_amulet, normalize_wish_name};
 pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
 pub use attributes::{attr_text, Attr};
 pub use discoveries::{DiscoClass, DiscoLine};
 pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
+pub use invent::here::PILE_LIMIT;
 pub use invent::{
     compactify, invletter_value, AdjustSlot, InvRow, InvView, SortLoot, SplitAmount, INVLET_BASIC,
 };
@@ -116,7 +122,7 @@ pub use worn::{Worn, ALL_WORN};
 
 // Re-exports from related crates for convenient downstream consumption
 pub use nethacked_core::nutrition::hunger_of_nutrition;
-pub use nethacked_core::{ActionAst, GoldUse, HungerState, SpellKind};
+pub use nethacked_core::{ActionAst, GoldUse, HungerState, RunMode, SpellKind};
 pub use nethacked_data::ruleset::{Ruleset, RulesetRef};
 pub use nethacked_data::{
     CharacterConfig, Gender, ItemKindId, MonsterSpeciesId, RaceId, RoleId, WornMask,
@@ -125,11 +131,4 @@ pub use nethacked_types::{
     Alignment, Buc, Coord, Direction, DoorState, Intrinsics, ItemClass, Tile, COLNO, ROWNO,
 };
 
-mod passive_afflictions;
-
-#[cfg(feature = "owner-runtime")]
-mod passive_metabolism;
 mod passive_regeneration;
-
-#[cfg(feature = "owner-runtime")]
-pub(crate) mod passive_dressing;

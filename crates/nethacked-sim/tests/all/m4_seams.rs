@@ -138,11 +138,12 @@ fn state_round_trips_through_save() {
     assert_eq!(back.ident, 17);
     assert_eq!(back.oc_uname(K::SCR_IDENTIFY), Some("papers"));
     assert_eq!(back.oc_descr(K::POT_SLEEPING), item_descr(K::POT_WATER));
-    // C newgame: svc.context.ident = 2, the number of the first monster of
-    // the level, or of the first thing of the kit
+    // C newgame: svc.context.ident = 2, the number of the first thing mklev
+    // makes (allmain.c newgame: mklev before makedog and the kit)
     let first = world();
-    let pack = first.arena.items_carried_by(first.player_id);
-    let ids = pack.iter().map(|id| first.arena.items[*id].obj.o_id);
+    // the engine's starting floor objects, not C's, have no number
+    let ids = first.arena.items.values().map(|item| item.obj.o_id);
+    let ids = ids.filter(|id| *id != 0);
     let others = first.arena.actors.iter();
     let others = others.filter(|(id, _)| *id != first.player_id);
     let ids = ids.chain(others.map(|(_, a)| a.mon.m_id));

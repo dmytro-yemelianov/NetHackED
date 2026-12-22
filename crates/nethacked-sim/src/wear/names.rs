@@ -233,6 +233,8 @@ impl SimulationWorld {
 
     /// C `doname(obj)`: the whole name, with what the hero knows of its
     /// blessing, enchantment and state, and the phrase of its slot.
+    // not modelled: the `currency()` draw of an unpaid price, which a name
+    // made behind `&self` cannot make: the clients' lists (M8)
     pub fn doname(&self, id: ItemId) -> String {
         objnam::doname(&self.obj_view(id), self.locale)
     }
@@ -241,7 +243,7 @@ impl SimulationWorld {
     /// "(being doffed)", "(being donned)" or "(being worn)" (C tests
     /// `doffing` first, as `donning` holds for both); an amulet's or
     /// eyewear's "(being worn)"; else the weapon slots' phrase.
-    // C: objnam.c doname
+    // C: objnam.c doname_base
     pub(crate) fn slot_phrase(&self, id: ItemId) -> WornPhrase {
         let mask = self.worn.owornmask(id);
         if mask.intersects(WornMask::W_RING) {
@@ -258,6 +260,38 @@ impl SimulationWorld {
         } else {
             WornPhrase::BeingWorn
         }
+    }
+
+    /// `doname_base`'s quote of an unpaid object, in inventory or in a
+    /// container in inventory (objnam.c:1654): C `is_unpaid(obj)`, the
+    /// object's own `unpaid` or that of something inside it, and
+    /// `unpaid_cost(obj, COST_CONTENTS)`; none while `iflags.suppress_price`
+    /// is set (objnam.c:1652).
+    // C: objnam.c doname_base
+    pub(crate) fn unpaid_quote(&self, id: ItemId) -> Option<(bool, i64, String)> {
+        // C also tests program_state.restoring: no object is named here
+        // while a save is read
+        if self.move_ctx.suppress_price != 0 {
+            return None;
+        }
+        fn count_unpaid(w: &SimulationWorld, id: ItemId) -> bool {
+            let inside = w.arena.items_in_container(id);
+            inside
+                .into_iter()
+                .any(|o| w.arena.items[o].obj.unpaid || count_unpaid(w, o))
+        }
+        let own = self.arena.items[id].obj.unpaid;
+        if !own && !count_unpaid(self, id) {
+            return None;
+        }
+        // not modelled: record_price_quote of the price shown, which doname
+        // cannot do as it reads the world (M6)
+        let price = self.unpaid_cost(id, crate::shk::COST_CONTENTS);
+        Some((
+            own,
+            price,
+            nethacked_i18n::currency(price, self.locale).into(),
+        ))
     }
 
     /// C `doffing(obj)`: worn armor or an accessory is being taken off, by

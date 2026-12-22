@@ -189,16 +189,23 @@ fn diagonal_bump_into_closed_door_opens_it_like_c_autoopen() {
     let mut w = arena(4);
     let d = at(Direction::NorthEast);
     w.level.set_tile(d, door(DoorState::Closed));
-    let before = clock(&w);
-    let events = w.step_player_action(ActionAst::Move(Direction::NorthEast));
-    // hack.c:1074-1100: the closed door is auto-opened before the diagonal test.
-    assert!(events.contains(&GameEvent::DoorToggled {
+    // hack.c:1074-1100: the closed door is auto-opened before the diagonal
+    // test; the hero stays, so C `context.move` is 0 (hack.c:1111).
+    let opened = GameEvent::DoorToggled {
         coord: d,
         new_state: DoorState::Open,
-    }));
+    };
+    for _ in 0..20 {
+        let before = clock(&w);
+        let events = w.step_player_action(ActionAst::Move(Direction::NorthEast));
+        assert_eq!(hero(&w), c(HERO.0, HERO.1));
+        assert_eq!(clock(&w), before, "opening the door takes no move");
+        if events.contains(&opened) {
+            break;
+        }
+        assert_eq!(texts(&events), ["The door resists!"]);
+    }
     assert_eq!(*w.level.get_tile(d), door(DoorState::Open));
-    assert_eq!(hero(&w), c(HERO.0, HERO.1));
-    assert_ne!(clock(&w), before, "opening the door takes a move");
 
     // The next diagonal attempt is refused (the door is now intact and open).
     let before = clock(&w);
@@ -215,11 +222,9 @@ fn locked_door_diagonal_keeps_existing_behaviour() {
     w.level.set_tile(d, door(DoorState::Locked));
     let before = clock(&w);
     let events = w.step_player_action(ActionAst::Move(Direction::NorthEast));
-    // Same as an orthogonal bump: the solid-door bump text, no time, no move.
-    assert_eq!(
-        texts(&events),
-        vec![Messages::bump_wall(Locale::En).to_string()]
-    );
+    // lock.c doopen_indir (lock.c:870-875): autoopen finds it locked; no
+    // time, no move.
+    assert_eq!(texts(&events), ["This door is locked."]);
     assert_eq!(*w.level.get_tile(d), door(DoorState::Locked));
     assert_eq!(hero(&w), c(HERO.0, HERO.1));
     assert_eq!(clock(&w), before);
@@ -256,7 +261,7 @@ fn hero_can_attack_monster_standing_in_doorway_diagonally() {
 fn pet_swap_diagonal_through_doorway_is_refused_and_takes_no_time() {
     let d = at(Direction::NorthEast);
     // Pet in the doorway, hero diagonal to it: refused (into).
-    let mut w = arena(7);
+    let mut w = arena(8);
     w.level.set_tile(d, door(DoorState::Open));
     let pet = w.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::KITTEN,
@@ -272,7 +277,7 @@ fn pet_swap_diagonal_through_doorway_is_refused_and_takes_no_time() {
     assert_eq!(clock(&w), before);
 
     // Hero in the doorway, pet diagonal to it: refused (out of).
-    let mut w = arena(7);
+    let mut w = arena(8);
     w.level.set_tile(c(HERO.0, HERO.1), door(DoorState::Open));
     let pet = w.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::KITTEN,
@@ -287,7 +292,7 @@ fn pet_swap_diagonal_through_doorway_is_refused_and_takes_no_time() {
     assert_eq!(clock(&w), before);
 
     // Controls: a broken door and an orthogonal swap still swap and take time.
-    let mut w = arena(7);
+    let mut w = arena(8);
     w.level.set_tile(d, door(DoorState::Broken));
     let pet = w.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::KITTEN,
@@ -300,7 +305,7 @@ fn pet_swap_diagonal_through_doorway_is_refused_and_takes_no_time() {
     assert_eq!(w.arena.actors.get(pet).unwrap().coord, c(HERO.0, HERO.1));
     assert_ne!(clock(&w), before);
 
-    let mut w = arena(7);
+    let mut w = arena(8);
     w.level.set_tile(c(41, 10), door(DoorState::Open));
     let pet = w.arena.spawn_actor(create_monster_record(
         MonsterSpeciesId::KITTEN,

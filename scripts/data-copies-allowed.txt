@@ -2,5 +2,3 @@
 #   <rule> <file> <name>  # <reason>
 # The reason is required. `find-data-copies.py --check` is a step of the CI workflow, and so of
 # scripts/check-all.sh, right after the shape check.
-dup-const crates/nethacked-types/src/c_defines.rs MAXULEV  # crates/nethacked-sim/src/owner_persistence/ (feature owner-runtime) does not build and keeps its own copy; it goes with that module
-table-copy crates/nethacked-i18n/src/hero/end.rs match@141  # the i18n crate depends on types only and cannot read FLASH_TYPES of nethacked-data; the killer names of a breath go through zap.c flash_types at R1

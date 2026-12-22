@@ -23,6 +23,12 @@ pub enum GoldThanks {
     ThatShouldDo,
     /// A peaceful soldier, to a `lady` or a buddy.
     Tip { lady: bool },
+    /// The vault's guard: she has more gold in the open.
+    DropTheRest,
+    /// The guard: she has more in a container.
+    HiddenGold,
+    /// The guard: it was all she had.
+    MoveAlong { peaceful: bool },
 }
 
 impl Messages {
@@ -83,6 +89,28 @@ impl Messages {
         }
     }
 
+    /// C `ghitm` (dokick.c:333): "The amount partially covers his recent
+    /// losses."; `his` is `mhis`.
+    pub fn amount_covers_losses(partially: bool, his: &str, locale: Locale) -> String {
+        match (locale, partially) {
+            (Locale::En, p) => {
+                let part = if p { "partially " } else { "" };
+                format!("The amount {part}covers {his} recent losses.")
+            }
+            (Locale::Uk, true) => format!("Сума частково покриває {his} недавні втрати."),
+            (Locale::Uk, false) => format!("Сума покриває {his} недавні втрати."),
+        }
+    }
+
+    /// C `ghitm` (dokick.c:341-342): "You have 30 zorkmids in credit.",
+    /// `unit` the caller's `currency(credit)`.
+    pub fn gold_in_credit(credit: i64, unit: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You have {credit} {unit} in credit."),
+            Locale::Uk => format!("У вас {credit} {unit} кредиту."),
+        }
+    }
+
     /// C `ghitm` (dokick.c:344-397), with the quotes of `verbalize`.
     pub fn gold_thanks(said: GoldThanks, locale: Locale) -> &'static str {
         use GoldThanks as G;
@@ -94,6 +122,18 @@ impl Messages {
             (Locale::En, G::ThatShouldDo) => "\"That should do.  Now beat it!\"",
             (Locale::En, G::Tip { lady: true }) => "\"Thanks for the tip, lady.\"",
             (Locale::En, G::Tip { lady: false }) => "\"Thanks for the tip, buddy.\"",
+            (Locale::En, G::DropTheRest) => "\"Drop the rest and follow me.\"",
+            (Locale::En, G::HiddenGold) => "\"You still have hidden gold.  Drop it now.\"",
+            (Locale::En, G::MoveAlong { peaceful: true }) => {
+                "\"I'll take care of that; please move along.\""
+            }
+            (Locale::En, G::MoveAlong { peaceful: false }) => "\"I'll take that; now get moving.\"",
+            (Locale::Uk, G::DropTheRest) => "«Киньте решту й ідіть за мною.»",
+            (Locale::Uk, G::HiddenGold) => "«У вас іще є сховане золото. Негайно киньте його.»",
+            (Locale::Uk, G::MoveAlong { peaceful: true }) => {
+                "«Я про це подбаю; будь ласка, проходьте.»"
+            }
+            (Locale::Uk, G::MoveAlong { peaceful: false }) => "«Це я заберу; а тепер ворушіться.»",
             (Locale::Uk, G::Contribution) => "«Дякую за пожертву.»",
             (Locale::Uk, G::Scum) => "«Дякую, мерзото!»",
             (Locale::Uk, G::NotEnough) => "«Цього замало, боягузе!»",

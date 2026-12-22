@@ -55,6 +55,8 @@ impl SimulationWorld {
     /// The sortloot order marks the types it lists as encountered, so their
     /// "* " is gone the next time (`sortloot_descr` is only meant to ask
     /// `loot_classify` for numbers, but that observes the object it is given).
+    // not modelled here: the `m` prefix's menu of the orders
+    // (`choose_disco_sort`): the interface sets it (`set_discosort`) (M8)
     // C: o_init.c dodiscovered
     pub fn dodiscovered(&mut self) -> Vec<DiscoLine> {
         let order = self.disco_order();
@@ -118,6 +120,8 @@ impl SimulationWorld {
 
     /// `` ` ``: the discoveries of one class. Empty when there is none: C then
     /// says [`Messages::havent_discovered_any`].
+    // not modelled here: the `m` prefix's menu of the orders
+    // (`choose_disco_sort`): the interface sets it (`set_discosort`) (M8)
     // C: o_init.c doclassdisco
     pub fn doclassdisco(&mut self, class: DiscoClass) -> Vec<DiscoLine> {
         let order = self.disco_order();
@@ -211,7 +215,7 @@ impl SimulationWorld {
                 false => String::new(),
             };
             let room = BUFSZ - 1 - mark.len() - code.len();
-            let name = disco_append_typename(&self.disco_typename(idx), room);
+            let name = self.disco_priced_typename(idx, room);
             rows.push(SortedLine {
                 key: (code + &name).to_lowercase(),
                 line: DiscoLine::Row {
@@ -275,8 +279,17 @@ fn disco_output(mut rows: Vec<SortedLine>, order: char) -> Vec<DiscoLine> {
 /// `typename` cut to `room` characters: the hero's name for the type goes
 /// short, not the look in parentheses behind it.
 // C: o_init.c disco_append_typename
+impl SimulationWorld {
+    /// The line's name of the type `idx`, cut to `room` and with its price quote (o_init.c:720).
+    pub(crate) fn disco_priced_typename(&self, idx: ObjIdx, room: usize) -> String {
+        let mut name = disco_append_typename(&self.disco_typename(idx), room);
+        self.append_price_quote(&mut name, idx.c_otyp() as i32);
+        name
+    }
+}
+
+// C: o_init.c disco_append_typename
 pub(crate) fn disco_append_typename(typename: &str, room: usize) -> String {
-    // not modelled: append_price_quote, the prices shopkeepers named (M5c)
     let len = typename.chars().count();
     if len <= room {
         return typename.to_string();

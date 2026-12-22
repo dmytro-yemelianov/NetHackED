@@ -85,10 +85,13 @@ impl SimulationWorld {
     }
 
     /// C `dropz` of a hero inside an engulfer: what she drops goes into it,
-    /// unless it digests the food at once. Not modelled: `stolen_value` of
-    /// an unpaid object (M5c).
+    /// unless it digests the food at once.
     // C: do.c dropz
     pub(crate) fn dropz_inside(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+        // moving shop item into engulfer's inventory treated as theft
+        if self.is_unpaid(obj) {
+            self.stolen_value(obj, self.hero_coord(), true, false, events);
+        }
         // not modelled: uball, which the engulfer does not take (M7)
         if !self.engulfer_digests_food(mon, obj, events) {
             self.mpickobj(mon, obj, events);
@@ -138,9 +141,8 @@ impl SimulationWorld {
         } else if pm == Some(Pm::NURSE) {
             let max = self.arena.actors[mon].max_hp;
             self.healmon(mon, max as i32, 0);
-            // C mcureblindness(u.ustuck, FALSE): not seen from inside
-            let m = &mut self.arena.actors[mon].mon;
-            (m.mcansee, m.mblinded) = (true, 0);
+            // FALSE: don't realize that sight is cured from inside
+            self.mcureblindness(mon, &mut Vec::new());
         }
         self.delobj(obj, events); // always used up
         true
@@ -163,7 +165,7 @@ impl SimulationWorld {
     /// "You can't pick <it> up.": what the engulfer the hero is inside
     /// wears stays on it (pickup.c:1184-1188, 1822-1825).
     // C: pickup.c pickup_object
-    pub(crate) fn worn_by_engulfer(&self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn worn_by_engulfer(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let item = &self.arena.items[obj];
         let ItemLocation::CarriedBy(mon) = item.location else {
             return false;

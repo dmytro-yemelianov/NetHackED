@@ -6,12 +6,14 @@
 mod magic;
 mod names;
 mod pack;
+mod shops;
 mod travel;
 mod worn;
 
 use nethacked_core::ActionAst as A;
 
 use crate::events::GameEvent;
+use crate::run::UDir;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -19,14 +21,16 @@ impl SimulationWorld {
     /// doors, the pack and the shops, names and the answer, magic and prayer,
     /// worn and thrown things), each with its own `match`.
     #[rustfmt::skip]
-    pub(super) fn dispatch(&mut self, action: A, events: &mut Vec<GameEvent>) {
+    pub(super) fn dispatch(&mut self, action: A, u: &mut UDir, events: &mut Vec<GameEvent>) {
         match action {
-            A::Move(_) | A::MeleeAttack(_) | A::OpenDoor(_) | A::CloseDoor(_) | A::Kick(_)
+            A::Move(_) | A::Run(..) | A::Travel(_) | A::Retravel => self.move_command(action, u, events),
+            A::MeleeAttack(_) | A::OpenDoor(_) | A::CloseDoor(_) | A::Kick(_)
             | A::Descend | A::Ascend | A::Search | A::Untrap(_) | A::Wait | A::Mount(_)
             | A::Dismount => self.dispatch_travel(action, events),
+            A::Chat(_) | A::InventoryBill => self.dispatch_shops(action, events),
             A::PickUp | A::PickUpSome { .. } | A::Drop(_) | A::DropCount { .. }
             | A::Gold(_) | A::PutInContainer { .. } | A::TakeFromContainer { .. } | A::Eat(_) | A::Pay
-            | A::PriceCheck(_) | A::Donate(_) => self.dispatch_pack(action, events),
+            => self.dispatch_pack(action, events),
             A::CallType { .. } | A::NameItem { .. } | A::CallFloor { .. }
             | A::RenameDiscovery { .. } | A::Adjust { .. } | A::Engrave { .. }
             | A::Answer(_) => self.dispatch_names(action, events),

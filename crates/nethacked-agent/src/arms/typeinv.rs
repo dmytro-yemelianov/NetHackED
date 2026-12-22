@@ -16,18 +16,19 @@ use crate::session::AgentSession;
 const CONTAINED_SYM: char = '>';
 
 impl AgentSession {
-    /// Not modelled: what was used up and is still on a shop's bill
-    /// (`doinvbill`, M5c), and unpaid things left on the floor (M5c).
+    /// `x`, what was used up and is still on the bill, is offered in a shop.
     // C: invent.c dotypeinv
     pub(crate) fn type_inventory(&mut self, answers: &mut Answers) -> Arm {
         let w = self.world_mut();
         let pack = menus::pack(w);
-        if pack.is_empty() {
+        let billed = w.hero_rooms.ushops[0] != 0 && w.doinvbill(0) != 0;
+        if pack.is_empty() && !billed {
             let line = Messages::arent_carrying_anything(w.locale);
             return Ok(Plan::Tell(vec![line.into()]));
         }
         let flags = CategoryFlags {
             justpicked: true,
+            billed,
             venom: true,
             ..CategoryFlags::default()
         };
@@ -42,6 +43,9 @@ impl AgentSession {
         };
         if kind == Pick::Unpaid {
             return dounpaid(w, &carried_ids(w), answers);
+        }
+        if kind == Pick::UsedUp {
+            return used_up(w, answers);
         }
         let flags = ObjlistFlags {
             use_invlet: true,
@@ -63,6 +67,15 @@ impl AgentSession {
     }
 }
 
+/// The used-up objects and debt still on the bill (`doinvbill(1)`), in a window.
+// C: shk.c doinvbill
+fn used_up(w: &mut SimulationWorld, answers: &mut Answers) -> Arm {
+    if answers.take().is_some() {
+        return nothing(); // the window is closed
+    }
+    Err(menus::window("typeinv", w.used_up_window()))
+}
+
 /// The line over a list that goes by what the hero knows of the curse, or by
 /// what she just picked up.
 // C: part of `dotypeinv` (invent.c)
@@ -76,15 +89,17 @@ fn this_title(w: &SimulationWorld, kind: Pick) -> Option<&'static str> {
 }
 
 /// What the hero carries and has not paid for, with the prices: a line for
-/// one object, else a window with their sum. Prices are the engine's
-/// (`get_unpaid_cost`). Not modelled: what lies on or under the floor (M5c).
+/// one object, else a window with their sum, at their prices on the bill
+/// (`unpaid_cost`).
+// not modelled: C's line on unpaid things on or under the floor, which no i18n line has
+// (M8)
 // C: invent.c dounpaid
 fn dounpaid(w: &mut SimulationWorld, pack: &[ItemId], answers: &mut Answers) -> Arm {
     if answers.take().is_some() {
         return nothing(); // the window is closed
     }
     let mut carried = pack.to_vec();
-    carried.retain(|id| w.is_unpaid(*id));
+    carried.retain(|id| w.arena.items[*id].obj.unpaid); // C otmp->unpaid
     let mut contained = Vec::new();
     pack.iter()
         .for_each(|id| find_unpaid(w, *id, &mut contained));
@@ -116,7 +131,8 @@ fn dounpaid(w: &mut SimulationWorld, pack: &[ItemId], answers: &mut Answers) -> 
         return Ok(Plan::Tell(lines.split_off(lines.len() - 1)));
     }
     lines.push(String::new());
-    lines.push(Messages::total_cost(total, w.locale));
+    let unit = w.currency(total.into());
+    lines.push(Messages::total_cost(total, &unit, w.locale));
     Err(menus::window("typeinv", lines))
 }
 
@@ -135,10 +151,14 @@ fn in_unknown_container(w: &SimulationWorld, mut id: ItemId) -> bool {
 
 /// The line of an unpaid object, whose price is added to `total`.
 fn unpaid_line(w: &mut SimulationWorld, id: ItemId, letter: char, total: &mut u32) -> String {
-    let cost = w.get_unpaid_cost(id).unwrap_or(0);
+    let cost = w.unpaid_cost(id, nethacked_sim::COST_NOCONTENTS);
+    let cost = u32::try_from(cost).unwrap_or(0);
     *total += cost;
+    w.move_ctx.suppress_price += 1; // suppress "(unpaid)" suffix
     let name = w.distant_name(id, objnam::doname);
-    Messages::cost_line(letter, &name, cost, w.locale)
+    w.move_ctx.suppress_price -= 1;
+    let unit = w.currency(cost.into());
+    Messages::cost_line(letter, &name, cost, &unit)
 }
 
 /// The lines of what is unpaid inside `holder`: each object, or only their
@@ -155,14 +175,15 @@ fn unpaid_contents(w: &mut SimulationWorld, holder: ItemId, total: &mut u32) -> 
     }
     let contents = Messages::contents_of(&w.xname_observe(holder), w.locale);
     let sum = *total - before;
-    vec![Messages::cost_line(CONTAINED_SYM, &contents, sum, w.locale)]
+    let unit = w.currency(sum.into());
+    vec![Messages::cost_line(CONTAINED_SYM, &contents, sum, &unit)]
 }
 
 /// The unpaid objects inside `holder`, in their order, at any depth.
 // C: invent.c find_unpaid
 fn find_unpaid(w: &SimulationWorld, holder: ItemId, found: &mut Vec<ItemId>) {
     for id in w.arena.items_in_container(holder) {
-        found.extend(w.is_unpaid(id).then_some(id));
+        found.extend(w.arena.items[id].obj.unpaid.then_some(id));
         find_unpaid(w, id, found);
     }
 }

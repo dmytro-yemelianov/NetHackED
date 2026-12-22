@@ -5,10 +5,10 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::Reply;
+use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, Direction, Tile};
+use nethacked_types::{Buc, Direction, ItemClass, Tile};
 
 use super::{wand::Selection, wand_legacy};
 use crate::events::GameEvent;
@@ -151,15 +151,61 @@ impl SimulationWorld {
         events
     }
 
+    /// The rub that waits for the wield before it, once the hero can act: her next command.
+    // C: cmd.c rhack, cmdq_pop; invent.c getobj, the object from the queue
+    pub(super) fn run_canned(&mut self, events: &mut Vec<GameEvent>) {
+        if !self.hero_in_play() || self.hero_helpless() || self.pending.is_some() {
+            return;
+        }
+        let Some(obj) = self.moveloop.canned_rub.take() else {
+            return;
+        };
+        if let Some(idx) = self.invent().iter().position(|&id| id == obj) {
+            events.extend(self.step_player_action(ActionAst::Rub(idx)));
+        }
+    }
+
+    /// `#rub` of the object at `item_index` of the pack.
+    // C: apply.c dorub
+    pub fn handle_rub(&mut self, item_index: usize) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        let Some(&obj) = self.invent().get(item_index) else {
+            events.push(GameEvent::LogMessage {
+                text: "You don't have that item to rub.".into(),
+            });
+            return events;
+        };
+        let class = self.arena.items[obj].class;
+        if matches!(class, ItemClass::Gem | ItemClass::Food) {
+            self.rub_in_vain(obj, &mut events);
+            return events;
+        }
+        if self.uwep() != Some(obj) {
+            if self.wield_tool(obj, Some("rub"), &mut events) {
+                self.moveloop.canned_rub = Some(obj); // cmdq_add_ec
+                self.scheduler.hero_act(NORMAL_SPEED);
+            }
+            return events;
+        }
+        if self.otyp(obj) == Some(K::MAGIC_LAMP) {
+            let buc = self.arena.items[obj].buc;
+            events.extend(self.rub_magic_lamp(obj, buc));
+        } else {
+            self.rub_in_vain(obj, &mut events);
+            self.scheduler.hero_act(NORMAL_SPEED); // ECMD_TIME
+        }
+        events
+    }
+
     /// The magic lamp's part of C's `dorub`: one time in three the djinni
-    /// comes out, else smoke or nothing. `_buc` is the lamp's, which the
-    /// djinni reads himself. Not modelled: wielding the lamp first and a
-    /// shop's fee (`wield_tool`, `check_unpaid_usage`, M5c), and a lit lamp
-    /// that burns on as oil (`begin_burn`, M7).
+    /// comes out, and an unpaid lamp costs its fee, else smoke or nothing.
+    /// `_buc` is the lamp's, which the djinni reads himself. Not modelled: a
+    /// lit lamp that burns on as oil (`begin_burn`, M7).
     pub(super) fn rub_magic_lamp(&mut self, lamp: ItemId, _buc: Buc) -> Vec<GameEvent> {
         let mut events = Vec::new();
         if self.arena.items[lamp].enchantment > 0 && self.rn2(3) == 0 {
-            // the lamp changes first: the djinni may be the end of the hero
+            self.check_unpaid_usage(lamp, true, &mut events); // unusual item use
+                                                              // the lamp changes first: the djinni may be the end of the hero
             self.set_otyp(lamp, K::OIL_LAMP);
             let fuel = self.rn1(500, 1000);
             let item = &mut self.arena.items[lamp];

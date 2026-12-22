@@ -190,13 +190,6 @@ impl Loader {
         {
             self.skip("mon", key);
         }
-        self.note_flag_bits(f);
-    }
-
-    fn note_flag_bits(&mut self, f: &Fields) {
-        if int(f, "m_ap_type") & !7 != 0 {
-            self.skip("mon", "m_ap_type (flag bits)");
-        }
     }
 
     fn apply_special(&mut self, aid: ActorId, f: &Fields, full: bool) {
@@ -249,6 +242,7 @@ impl Loader {
             a.mon.edog = f.get("edog").and_then(edog);
         }
         apply_emin(a, f, full);
+        super::shop_state::apply_exts(&mut a.mon, f, full);
         apply_wtail(&mut self.world, aid, f);
         self.apply_pack(aid, f, full);
     }
@@ -373,6 +367,7 @@ fn write_rest(w: &SimulationWorld, id: ActorId, f: &mut Fields) {
             "mhpmax_penalty": e.mhpmax_penalty, "killed_by_u": e.killed_by_u as i64}),
         );
     }
+    super::shop_state::ext_fields(&a.mon, f);
     if let Some(e) = emin_json(a) {
         f.insert("emin".into(), e);
     }
@@ -440,7 +435,6 @@ pub(super) fn compare_mon(got: &Fields, want: &Fields) -> Vec<String> {
         }
         let (g, w) = (got.get(k).unwrap_or(&zero), want.get(k).unwrap_or(&zero));
         let masked = |v: &Value| match k.as_str() {
-            "m_ap_type" => Value::from(v.as_i64().unwrap_or(0) & 7),
             // C's NON_PM (-1) is the same as no value
             "mcorpsenm" => Value::from(v.as_i64().unwrap_or(0).max(0)),
             _ => v.clone(),

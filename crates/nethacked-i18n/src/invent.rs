@@ -3,7 +3,6 @@
 
 use nethacked_types::Locale;
 
-use crate::currency;
 use crate::grammar::s_suffix;
 use crate::Messages;
 
@@ -67,20 +66,35 @@ impl Messages {
     }
 
     /// A line of a list with prices: the letter, the name in 45 columns, the
-    /// price.
+    /// price in `currency`, the caller's C `currency(cost)`.
     // C: part of `xprname` (invent.c)
-    pub fn cost_line(letter: char, name: &str, cost: u32, locale: Locale) -> String {
-        let currency = currency(cost, locale);
+    pub fn cost_line(letter: char, name: &str, cost: u32, currency: &str) -> String {
         format!("{letter} - {name:<45} {cost:6} {currency}")
     }
 
-    /// The sum under the unpaid objects (invent.c:3753).
-    pub fn total_cost(cost: u32, locale: Locale) -> String {
+    /// The title of `I x` (shk.c:4230).
+    pub fn used_up_title(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Unpaid articles already used up:",
+            Locale::Uk => "Неоплачене, що вже використано:",
+        }
+    }
+
+    /// The debt without a list (shk.c:4260).
+    pub fn usage_fees(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "usage charges and/or other fees",
+            Locale::Uk => "плата за користування та інші збори",
+        }
+    }
+
+    /// The sum under the unpaid objects (invent.c:3753), in `currency`.
+    pub fn total_cost(cost: u32, currency: &str, locale: Locale) -> String {
         let total = match locale {
             Locale::En => "Total:",
             Locale::Uk => "Разом:",
         };
-        Self::cost_line('*', total, cost, locale)
+        Self::cost_line('*', total, cost, currency)
     }
 
     /// The unpaid things in a container the hero has not looked into

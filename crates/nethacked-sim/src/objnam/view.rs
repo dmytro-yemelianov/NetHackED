@@ -56,6 +56,7 @@ impl SimulationWorld {
             // C count_contents(obj, FALSE, FALSE, TRUE, FALSE)
             contents: self.arena.items_in_container(id).len() as u32,
             identified: !self.not_fully_identified(id),
+            unpaid: self.unpaid_quote(id),
             ..self.record_view(item)
         }
     }
@@ -302,13 +303,15 @@ impl SimulationWorld {
     }
 
     /// C `is_rustprone`, `is_crackable`, `is_corrodeable`, `is_flammable` and
-    /// `is_rottable` of an object.
+    /// `is_rottable` of an object: `add_erosion_words` says no word of an
+    /// object none of them damages (its `is_damageable`).
     /// A pack's item has no material: nothing damages it.
     // C: mkobj.c is_flammable
     // C: mkobj.c is_rottable
     // C: objclass.h is_rustprone
     // C: objclass.h is_crackable
     // C: objclass.h is_corrodeable
+    // C: objnam.c add_erosion_words
     pub(crate) fn damageable(&self, class: ItemClass, otyp: Option<K>) -> Damageable {
         use Material as M;
         let Some(otyp) = otyp else {

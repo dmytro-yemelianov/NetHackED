@@ -50,6 +50,8 @@ impl SimulationWorld {
     // C: restore.c restmonchn
     pub(crate) fn restore_wielded_by_monsters(&mut self, monsters: impl Iterator<Item = ActorId>) {
         for mon in monsters {
+            self.restshk(mon, false);
+            self.restpriest(mon, false);
             let wielded = self.arena.items.iter().find_map(|(id, item)| {
                 (item.location == ItemLocation::CarriedBy(mon)
                     && item.obj.owornmask & WornMask::W_WEP.0 != 0)

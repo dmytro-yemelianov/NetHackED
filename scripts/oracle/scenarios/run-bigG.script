@@ -1,0 +1,30 @@
+; run-bigG: G-run (context.run 3): `G` then a direction, along the corridor of
+; run-rooms. The recorded hero stops at x=27 because a newt stands at x=28: the
+; last four `G l` pairs do not move her, so the trace covers neither the fork nor
+; room B
+@turns
+@want ^msg You see here 20 gold
+@lua run-rooms
+@cap 400
+@timeout 60
+setup
+probe
+log on
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+key G
+key l
+log off
+probe

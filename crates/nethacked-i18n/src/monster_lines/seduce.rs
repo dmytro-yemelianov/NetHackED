@@ -3,7 +3,7 @@
 
 use nethacked_types::Locale;
 
-use crate::{capitalize_first, currency, Messages};
+use crate::{capitalize_first, Messages};
 
 /// The English or the Ukrainian line.
 fn tr(locale: Locale, en: String, uk: String) -> String {
@@ -350,8 +350,8 @@ impl Messages {
     }
 
     /// C `doseduce` (mhitu.c:2291): "%s takes %ld %s for services rendered!"
-    pub fn takes_for_services(who: &str, cost: i64, locale: Locale) -> String {
-        let (who, cur) = (capitalize_first(who), currency(cost, locale));
+    pub fn takes_for_services(who: &str, cost: i64, cur: &str, locale: Locale) -> String {
+        let who = capitalize_first(who);
         tr(
             locale,
             format!("{who} takes {cost} {cur} for services rendered!"),

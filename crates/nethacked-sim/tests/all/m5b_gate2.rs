@@ -43,7 +43,6 @@ fn gap(name: &str, d: &CallDiff) -> Option<&'static str> {
             || x.text.contains(" again!")
             // ignite_items lights the lamp a fiery gaze reaches (M7)
             || x.text.starts_with("hero pack[")
-            || super::muse_misc_tests::unsigned_movement(x)
             // the fog cloud's vapor on <9,4> (the trace's `sq region`) hides
             // the pyrolisk from the hero; the engine has no regions to block
             // sight (create_gas_cloud, M6; F182)

@@ -122,14 +122,6 @@ fn peace_messages_are_translated() {
             Messages::engraving_fades(Locale::Uk).to_string(),
         ),
         (
-            Messages::peaceful_in_the_way(&named("gnome", Locale::En), Locale::En),
-            Messages::peaceful_in_the_way(&named("gnome", Locale::Uk), Locale::Uk),
-        ),
-        (
-            Messages::peaceful_wont_swap(&named("priest", Locale::En), Locale::En),
-            Messages::peaceful_wont_swap(&named("priest", Locale::Uk), Locale::Uk),
-        ),
-        (
             Messages::swap_places_with(&named("gnome", Locale::En), Locale::En),
             Messages::swap_places_with(&named("gnome", Locale::Uk), Locale::Uk),
         ),
@@ -199,7 +191,7 @@ fn command_api_texts_follow_c_and_are_translated() {
         pairs(|l| Messages::in_what_direction(l).into()),
         pairs(|l| Messages::not_implemented(l).into()),
         pairs(|l| Messages::being_worn(l).into()),
-        pairs(|l| Messages::unpaid_cost(10, l)),
+        pairs(|l| Messages::unpaid_cost(10, nethacked_i18n::currency(10, l), l)),
         pairs(|l| Messages::you_kill(true, &named("little dog", l), l)),
         pairs(|l| Messages::is_killed(false, &named("little dog", l), l)),
         pairs(|l| Messages::is_killed(true, "", l)),

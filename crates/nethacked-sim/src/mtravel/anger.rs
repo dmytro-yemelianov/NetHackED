@@ -4,14 +4,13 @@
 use crate::attack_state::PlnMsg;
 use nethacked_arena::ActorId;
 use nethacked_core::{adjalign, alignlim};
-use nethacked_data::mondata::{humanoid, mindless};
+use nethacked_data::mondata::{humanoid, is_watch, mindless};
 use nethacked_data::{MonsterSpeciesId as M, Prop};
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
 use crate::mkobj::species::little_to_big;
-use crate::peace::is_temple_priest;
 use crate::world::{say, SimulationWorld};
 
 /// C `big_little_match(montyp1, montyp2)` (mondata.c:1331): the same species,
@@ -60,9 +59,8 @@ impl SimulationWorld {
         m.is_peaceful = false;
         let target = m.clone();
         let lim = alignlim(self.scheduler.turn);
-        let delta = if target.mon.ispriest || is_temple_priest(&self.ruleset, &target) {
-            // priest.c p_coaligned
-            if target.alignment == self.hero_alignment() {
+        let delta = if target.mon.ispriest {
+            if self.p_coaligned(&target) {
                 -5
             } else {
                 2
@@ -142,8 +140,7 @@ impl SimulationWorld {
     /// flees when `rn2(10)` beats its level (`rn2(50)` turns), else is
     /// angry; an animal of `mon`'s family growls (`rn2(4)`) and flees
     /// (`rn2(6)`, `rn2(25)` turns), one time in three.
-    // not modelled: the watch, "Halt! You're under arrest!" (M5c); the quest
-    // leader and guardians who do not flee (M5c); `flags.verbose` is on
+    // not modelled: the option `verbose`, on (the interface, M8)
     // C: mon.c peacefuls_respond
     pub fn peacefuls_respond(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let Some(species) = self.mdat(mon).and_then(|d| d.id.map(|id| (id, d.glyph))) else {
@@ -162,7 +159,7 @@ impl SimulationWorld {
                 continue;
             }
             if humanoid(&odat) || o.mon.isshk || o.mon.ispriest {
-                self.humanoid_responds(other, odat.level, events);
+                self.humanoid_responds(other, mon, odat.level, events);
             } else if odat.glyph == species.1
                 && odat
                     .id
@@ -176,28 +173,33 @@ impl SimulationWorld {
 
     /// A humanoid of `peacefuls_respond` (mon.c:4183): a gasp, flight, anger.
     // C: mon.c peacefuls_respond
-    fn humanoid_responds(&mut self, mon: ActorId, mlevel: u32, events: &mut Vec<GameEvent>) {
-        let mut buf = String::new();
-        let (mut exclaimed, mut needpunct) = (false, false);
-        if !self.h_or_e(Prop::Deaf) && self.rn2(5) == 0 {
-            if let Some(gasp) = self.maybe_gasp(mon) {
-                let who = self.mon_nam(&self.arena.actors[mon]);
-                let gasps = gasp
-                    .get(..4)
-                    .is_some_and(|g| g.eq_ignore_ascii_case("gasp"));
-                buf =
-                    Messages::peaceful_gasps(&who, (!gasps).then_some(gasp.as_str()), self.locale);
-                (exclaimed, needpunct) = (true, gasps);
-            }
+    fn humanoid_responds(
+        &mut self,
+        mon: ActorId,
+        struck: ActorId,
+        mlevel: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.mdat(mon).is_some_and(is_watch) {
+            say(events, Messages::watch_halt(self.locale));
+            self.angry_guards(self.h_or_e(Prop::Deaf), events);
+            return;
         }
+        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let guardian = quest.guardian_name;
+        // the quest leader is angry only for his own guardians
+        let leader = self.is_named(mon, quest.leader_name) && !self.is_named(struck, guardian);
+        let (mut buf, mut needpunct) = self.bystander_gasps(mon).unwrap_or_default();
+        let mut exclaimed = !buf.is_empty();
         let m = &self.arena.actors[mon];
-        if m.mon.isshk || m.mon.ispriest {
+        if m.mon.isshk || m.mon.ispriest || leader {
             if exclaimed {
                 say(events, &Messages::then_shrugs(&buf, self.locale));
             }
             return;
         }
-        if mlevel < self.rn2(10) {
+        // quest guardians do not turn to flee
+        if mlevel < self.rn2(10) && !self.is_named(mon, guardian) {
             let m = &self.arena.actors[mon];
             let alreadyfleeing = m.is_fleeing || m.mon.mfleetim != 0;
             let fleetime = self.rn2(50) as i32 + 25;
@@ -220,6 +222,28 @@ impl SimulationWorld {
         if self.arena.actors[mon].tameness == 0 {
             self.angry_bystander(mon, exclaimed, events);
         }
+    }
+
+    /// One time in five `mon` gasps or exclaims: the start of its line, and whether the line
+    /// still wants its full stop.
+    // C: mon.c peacefuls_respond
+    fn bystander_gasps(&mut self, mon: ActorId) -> Option<(String, bool)> {
+        if self.h_or_e(Prop::Deaf) || self.rn2(5) != 0 {
+            return None;
+        }
+        let gasp = self.maybe_gasp(mon)?;
+        let who = self.mon_nam(&self.arena.actors[mon]);
+        let start = gasp.get(..4);
+        let gasps = start.is_some_and(|g| g.eq_ignore_ascii_case("gasp"));
+        let said = (!gasps).then_some(gasp.as_str());
+        Some((Messages::peaceful_gasps(&who, said, self.locale), gasps))
+    }
+
+    /// Whether `mon` is of the species `name` (C `mon->data == &mons[..]`).
+    // C: mon.c peacefuls_respond
+    fn is_named(&self, mon: ActorId, name: &str) -> bool {
+        let id = self.ruleset.monster(name).and_then(|d| d.id);
+        id.is_some() && self.mdat(mon).and_then(|d| d.id) == id
     }
 
     /// One who saw it and is no pet turns hostile (mon.c:4232).

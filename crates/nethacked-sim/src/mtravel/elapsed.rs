@@ -34,6 +34,7 @@ impl SimulationWorld {
         let now = self.scheduler.turn as i64;
         let mut events = Vec::new();
         for mon in self.fmon().into_iter().filter(|m| restored.contains(m)) {
+            self.set_residency(mon, false);
             let m = &self.arena.actors[mon];
             if m.mon.mundetected && self.mdat(mon).is_some_and(hides_under) {
                 self.hideunder_seen(mon, false, &mut events);

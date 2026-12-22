@@ -146,10 +146,9 @@ impl SimulationWorld {
                 });
             }
         }
-        let m = &self.arena.actors[mon];
-        if m.mon.isshk || m.mon.isgd || m.mon.ispriest {
-            // not modelled: shk_move, gd_move, pri_move; they stay (M5c)
-            return Some(self.after_step(step, MMove::Nothing, events));
+        // likewise for shopkeeper, guard, or priest
+        if let Some(moved) = self.keeper_step(step, events) {
+            return Some(moved);
         }
         if ptr.id == Some(M::MAIL_DAEMON) {
             if !self.deaf() && self.canseemon(&self.arena.actors[mon]) {
@@ -170,6 +169,36 @@ impl SimulationWorld {
             self.mnexto(mon, RLOC_MSG, events);
         }
         Some(self.after_step(step, MMove::Moved, events))
+    }
+
+    /// `m_move`'s shopkeeper, guard or priest, who moves by its own mover:
+    /// `None` for any other monster and for a shopkeeper who follows the
+    /// hero out of his shop (`-1`).
+    // C: monmove.c m_move
+    fn keeper_step(&mut self, step: Step, events: &mut Vec<GameEvent>) -> Option<MMove> {
+        let (mon, m) = (step.mon, &self.arena.actors[step.mon].mon);
+        let xm = if m.isshk {
+            self.shk_move(mon, events)
+        } else if m.isgd {
+            self.gd_move(mon, events)
+        } else if m.ispriest {
+            self.pri_move(mon, events)
+        } else {
+            return None;
+        };
+        match xm {
+            -2 => Some(MMove::Died),
+            -1 => None, // shk follow hero outside shop
+            // C's impossible() of another value falls through to 0
+            xm => {
+                let mmoved = if xm != 1 {
+                    MMove::Nothing
+                } else {
+                    MMove::Moved
+                };
+                Some(self.after_step(step, mmoved, events))
+            }
+        }
     }
 
     /// The monster on the object that `mon` covets, or with it, if it is
@@ -439,9 +468,12 @@ impl SimulationWorld {
             return MMove::Died;
         }
         let hit = mstatus.contains(MAttk::HIT) && !mstatus.contains(MAttk::DEF_DIED);
-        if hit && self.rn2(4) != 0 && self.arena.actors[mtmp2].movement > self.rn2(NORMAL_SPEED) {
+        if hit
+            && self.rn2(4) != 0
+            && self.arena.actors[mtmp2].movement > self.rn2(NORMAL_SPEED) as i32
+        {
             let movement = &mut self.arena.actors[mtmp2].movement;
-            *movement = movement.saturating_sub(NORMAL_SPEED);
+            *movement -= NORMAL_SPEED as i32;
             // the return attack: here mon is the defender
             self.attack.bhitpos = Some(self.arena.actors[mon].coord);
             self.attack.notonhead = false;

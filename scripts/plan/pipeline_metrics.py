@@ -325,7 +325,20 @@ def by_day_table(rows):
     return "\n".join(out)
 
 
-def analyse(path, name=None, workflow="", run=None):
+def after(lines, since):
+    """The lines stamped at or after `since` (ISO, UTC, any precision): a window of a transcript."""
+    out = []
+    for line in lines:
+        try:
+            when = json.loads(line).get("timestamp", "")
+        except ValueError:
+            continue
+        if when and when >= since:
+            out.append(line)
+    return out
+
+
+def analyse(path, name=None, workflow="", run=None, since=""):
     meta_path = path[: -len(".jsonl")] + ".meta.json"
     meta = {}
     if os.path.exists(meta_path):
@@ -338,6 +351,8 @@ def analyse(path, name=None, workflow="", run=None):
     usage_by_id = {}
     with open(path) as f:
         lines = f.readlines()
+    if since:  # 2026-12-20: the orchestrator's row, begun a day earlier, was dropped whole by --since
+        lines = after(lines, since)
     rq, dropped = requests_of(lines, run or Run())
     for line in lines:  # one message is several lines with the same id: its usage is counted once
         try:
@@ -577,20 +592,20 @@ def workflow_name(sessiondir, run):
     return run
 
 
-def collect(subdir, main=True, run=None):
+def collect(subdir, main=True, run=None, since=""):
     """Every agent under a `subagents/` directory: the agents of the session, the agents of workflows
     (`workflows/<run>/agent-*.jsonl`) and, beside the directory, the session's own transcript."""
     run = run or Run()
     rows = []
     for p in sorted(glob.glob(os.path.join(subdir, "agent-*.jsonl"))):
-        rows.append(analyse(p, run=run))
+        rows.append(analyse(p, run=run, since=since))
     sessiondir = os.path.dirname(os.path.abspath(subdir.rstrip("/")))
     for p in sorted(glob.glob(os.path.join(subdir, "workflows", "*", "agent-*.jsonl"))):
         wf = os.path.basename(os.path.dirname(p))
-        rows.append(analyse(p, workflow=workflow_name(sessiondir, wf), run=run))
+        rows.append(analyse(p, workflow=workflow_name(sessiondir, wf), run=run, since=since))
     session = sessiondir + ".jsonl"
     if main and os.path.exists(session):
-        r = analyse(session, name="orchestrator", run=run)
+        r = analyse(session, name="orchestrator", run=run, since=since)
         if r:
             r["agent"] = "orchestrator"
             rows.append(r)
@@ -626,7 +641,8 @@ def totals(rows, run, by_model):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("dir", nargs="+", help="session directories; an earlier one keeps a message that a later one repeats")
-    ap.add_argument("--since", default="")
+    ap.add_argument("--since", default="", help="count only what happened from this UTC time on (2026-12-20T08:48): "
+                    "a transcript that began earlier is cut there, the orchestrator's too")
     ap.add_argument("--match", default="")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--by-model", action="store_true", help="print the total per model")
@@ -635,8 +651,8 @@ def main():
     ap.add_argument("--no-main", action="store_true", help="leave out the main session's transcript")
     a = ap.parse_args()
     run = Run()
-    rows = [r for d in a.dir for r in collect(d, main=not a.no_main, run=run)
-            if not ((a.since and r["start"] < a.since) or (a.match and a.match not in r["desc"]))]
+    rows = [r for d in a.dir for r in collect(d, main=not a.no_main, run=run, since=a.since)
+            if not (a.match and a.match not in r["desc"])]
     rows.sort(key=lambda r: r["start"])
     if a.by_day:
         print(by_day_table(rows))

@@ -118,6 +118,48 @@ from the trace's name does not depend on the platform or on Python's hash
 randomisation. `coverage.sh` records with the same seeds, so its table is about the
 stored traces. Test: `python3 -m unittest scripts/tests/test_oracle_record.py`.
 
+## Plain levels (O1)
+
+`NH_ORACLE_PLAINLEVEL` is set by `record.py` only for a scenario with
+`@plainlevel` (the `level-*` family); any other trace runs as before. Around
+`mklev` (`oracle_mklev_begin`/`oracle_mklev_end`, hooks in `mklev()`) it:
+
+- empties `svd.dungeons[dnum].themerms` and frees `gl.luathemes[dnum]` with
+  `nhl_done`, so `makerooms` finds no themed room and takes C's plain path;
+- clears `flags.debug` (wizard mode makes `makelevel` and `mkroom` behave
+  differently, e.g. the `SHOPTYPE` and `mkroom` checks) and puts it back after.
+
+No scenario sets `SHOPTYPE`. Reason: the Rust level generator is compared with
+C's ordinary level, not with a themed one (themes are a Lua feature of their
+own), and in a wizard-mode game C changes what it makes.
+
+C's plain path has a quirk: `create_room` only sets `roomno` in
+`level_finalize_topology` (mklev.c:1561), after `makecorridors`, so `finddpos`
+(`good_rm_wall_doorpos`, mklev.c:78) finds no door position and the level has
+no doors, no corridors and (the vault needs a corridor) no shops or vault.
+`level-plain` records exactly that (three seeds). `@plainlevel topologize`
+(`NH_ORACLE_PLAINLEVEL=topologize`) is a **named deviation from C**: the hook
+`oracle_room_made`, after each successful `create_room(-1,...)` in
+`makerooms`, calls `topologize` on the room. Doors, corridors, vaults and shops
+then come out (`level-door`, three seeds; seeds 2 and 3 have a shop). Use
+`level-plain` for what C does and `level-door` for the corridor and door code.
+
+The state lines O1 added: the `level doors n=<doorindex> x,y ...` line
+(`svd.doors`; in the level block and, when it changes, in a turn's diff), `sq`
+keys `doormask=`, `edge=`, `horizontal=` (only when nonzero), `level room`
+keys `fdoor=`, `orig_rtype=`, `resident=<m_id>`, the `hero` keys `uinvault`,
+`tx`, `ty`, `run`, `travel`, `ushops=[..]`, `ushops0=[..]`, and in the `mon`
+line the JSON of `epri`, `eshk` and `egd` in full (formats:
+`tests/oracle/README.md`).
+
+What C could not stage, and what O1 records instead: the Rust-side shop
+check wants twelve shops in a level from `mklev`; with `@plainlevel` there is
+none, so each of C's twelve shop types is staged by Lua (`shop-*`, a 5 x 3 room
+with `des.region type="X shop"`). `shop-leave` does not leave the shop (the
+shopkeeper blocks the door while the hero owes); the robbery is
+`shop-teleport`. In `vault-*` the guard's fake corridor is shown, and C itself
+prints a `newsym` impossible when the guard goes (finding of C, kept).
+
 ## Adding a scenario
 
 A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
@@ -143,7 +185,7 @@ The script, one line each (`;` starts a comment):
 | `ext NAME` | an extended command; send `key #` first |
 | `line TEXT` | the answer to a `getlin` prompt |
 | `yn X` | the answer to a yes/no, `getobj` or direction prompt |
-| `yn $` | the last letter the prompt offers, i.e. the item added last (starting kits vary, so letters do) |
+| `yn $` | the last letter the prompt offers, i.e. the item added last (starting kits vary, so letters do); the gold where only `$` is offered |
 | `yn-default X` | the answer to every later prompt the script does not answer |
 | `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
 | `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
@@ -161,6 +203,7 @@ A script may start with `@key value` lines. Besides the character keys:
 |---|---|
 | `@log start` | log from process start: the driver turns logging on before the first draw (`NH_RNGLOG_ON`), the `step` marks and the whole of `newgame()` are in the trace, and the first `probe` is the header's |
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
+| `@plainlevel [topologize]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, or to `topologize` |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |
 | `@from N` | number the traces from N and do not delete the files of that name (a lane may pin them; a re-record rolls a new hero). With `@until`, keep `@min` traces (default 1): the first `@min`-1 that do not match, then the first that does |
 | `@want REGEX` | the trace must match (the regex is searched with `re.M|re.S`): the scenario's **subject**, which C's chance may leave out. Every monster scenario has one (a trace can show what it is about: a message, a state line, a call), and `record.py --check` fails for a stored trace that lacks it (`scripts/tests/test_oracle_record.py` runs it over every stored trace). A run without it is tried again with the next seed |

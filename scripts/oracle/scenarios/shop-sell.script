@@ -1,0 +1,30 @@
+; shop-sell: the hero picks up a sack of two objects, walks into the general store
+; and drops things: a dagger (sold: `y`), a scroll (offer refused: `n`), the sack
+; with its contents (sold) and a clear potion (sold); then `p`. She never drops
+; gold: the credit that sellobj gives for gold dropped in a shop is not recorded
+@turns
+@want ^msg .*offers? .*\n(?:.*\n)*?msg You sold
+@timeout 60
+setup
+probe
+log on
+key ,
+keys kkk
+keys ss
+key k
+key u
+key d
+yn a
+yn y
+key d
+yn b
+yn n
+key d
+yn c
+yn y
+key d
+yn d
+yn y
+key p
+log off
+probe

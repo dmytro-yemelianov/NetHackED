@@ -28,14 +28,14 @@ mod weapons;
 mod wish;
 mod worn_menus;
 
-pub use counts::currency;
+pub use counts::{currency, hallucinated_currency, CURRENCIES};
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
 pub(crate) use equipment::surface_uk;
 pub use equipment::Fixture;
 pub use gait::Gait;
+pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
-pub use monster_lines::ZhituLine;
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
@@ -43,15 +43,20 @@ pub use monster_lines::{
 pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd};
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
+pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
+pub use monster_lines::{DoorLoss, ZhituLine};
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
 pub use monster_lines::{Escape, Healed, MuseSound};
+pub use monster_lines::{ForYou, Honorific, PriceFor, UsageFee};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
+pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
+pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use nethacked_types::Locale;
-use nethacked_types::{Alignment, BranchId, Buc};
+use nethacked_types::{Alignment, BranchId};
 pub use objnam::WornPhrase;
 pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
@@ -469,18 +474,6 @@ pub fn t_align(align: Alignment, locale: Locale) -> &'static str {
     }
 }
 
-/// Translates BUC lattice status.
-pub fn t_buc(buc: Buc, locale: Locale) -> &'static str {
-    match (buc, locale) {
-        (Buc::Blessed, Locale::En) => "blessed",
-        (Buc::Blessed, Locale::Uk) => "благословенний",
-        (Buc::Uncursed, Locale::En) => "uncursed",
-        (Buc::Uncursed, Locale::Uk) => "непроклятий",
-        (Buc::Cursed, Locale::En) => "cursed",
-        (Buc::Cursed, Locale::Uk) => "проклятий",
-    }
-}
-
 /// Translates Dungeon Branch.
 pub fn t_branch(branch: BranchId, locale: Locale) -> &'static str {
     match (branch, locale) {
@@ -504,30 +497,6 @@ pub fn t_branch(branch: BranchId, locale: Locale) -> &'static str {
         (BranchId::FortLudios, Locale::Uk) => "Форт Лудіос",
         (BranchId::RogueLevel, Locale::En) => "Rogue Level",
         (BranchId::RogueLevel, Locale::Uk) => "Рівень Rogue",
-    }
-}
-
-/// Translates Hunger state strings.
-pub fn t_hunger_str(state_str: &str, locale: Locale) -> &'static str {
-    match locale {
-        Locale::En => match state_str.to_lowercase().as_str() {
-            "satiated" => "Satiated",
-            "normal" => "Normal",
-            "hungry" => "Hungry",
-            "weak" => "Weak",
-            "fainting" => "Fainting",
-            "starved" => "Starved",
-            _ => "Normal",
-        },
-        Locale::Uk => match state_str.to_lowercase().as_str() {
-            "satiated" => "Пересичений",
-            "normal" => "Ситий",
-            "hungry" => "Голодний",
-            "weak" => "Слабкість",
-            "fainting" => "Непритомність",
-            "starved" => "Виснажений",
-            _ => "Ситий",
-        },
     }
 }
 
@@ -561,17 +530,6 @@ impl Messages {
         match locale {
             Locale::En => "Welcome to NetHackED! Core mechanics modeled in Lean 4.",
             Locale::Uk => "Ласкаво просимо до NetHackED! Ключові механіки змодельовано в Lean 4.",
-        }
-    }
-
-    pub fn tui_welcome(name: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => {
-                format!("Welcome to NetHackED, {name}! NetHack in Rust, a work in progress.")
-            }
-            Locale::Uk => {
-                format!("Ласкаво просимо до NetHackED, {name}! NetHack на Rust, у розробці.")
-            }
         }
     }
 
@@ -615,13 +573,6 @@ impl Messages {
         match locale {
             Locale::En => format!("The door is now {state}."),
             Locale::Uk => format!("Стан дверей: {state}."),
-        }
-    }
-
-    pub fn level_enter(depth: impl std::fmt::Display, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You enter dungeon level {depth}."),
-            Locale::Uk => format!("Ви переходите на рівень {depth}."),
         }
     }
 
@@ -695,15 +646,6 @@ impl Messages {
         }
     }
 
-    /// C `do_attack` (uhitm.c:500): "You stop.  %s is in the way!" (`y_monnam`).
-    pub fn peaceful_in_the_way(who: &str, locale: Locale) -> String {
-        let target = capitalize_first(who);
-        match locale {
-            Locale::En => format!("You stop. {target} is in the way!"),
-            Locale::Uk => format!("Ви зупиняєтеся. {target} заважає пройти!"),
-        }
-    }
-
     /// C `mon.c:3681,3692`: killing quest leader or guardian.
     pub fn bad_idea(probably: bool, locale: Locale) -> &'static str {
         match (probably, locale) {
@@ -721,16 +663,6 @@ impl Messages {
         match locale {
             Locale::En => format!("{you} the rumble of distant thunder..."),
             Locale::Uk => format!("{you} гуркіт далекого грому..."),
-        }
-    }
-
-    /// C `domove_swap_with_pet` (hack.c:2160): "You stop.  %s doesn't want to
-    /// swap places." (`YMonnam`).
-    pub fn peaceful_wont_swap(who: &str, locale: Locale) -> String {
-        let target = capitalize_first(who);
-        match locale {
-            Locale::En => format!("You stop. {target} doesn't want to swap places."),
-            Locale::Uk => format!("Ви зупиняєтеся. {target} не хоче мінятися місцями."),
         }
     }
 
@@ -783,28 +715,6 @@ impl Messages {
         match locale {
             Locale::En => "Nothing happens. The wand is empty!",
             Locale::Uk => "Нічого не відбувається. Жезл порожній!",
-        }
-    }
-
-    pub fn wand_recharged(name: &str, charges: u32, recharges: u32, locale: Locale) -> String {
-        let name = tn(name, locale);
-        match locale {
-            Locale::En => format!(
-                "Your {name} glows with bright light! Recharged to ({charges}:{recharges})!"
-            ),
-            Locale::Uk => format!(
-                "Ваш {name} сяє яскравим світлом! Перезаряджено до ({charges}:{recharges})!"
-            ),
-        }
-    }
-
-    pub fn wand_exploded(name: &str, locale: Locale) -> String {
-        let name = tn(name, locale);
-        match locale {
-            Locale::En => {
-                format!("Your {name} vibrates violently and explodes in a blast of shards!")
-            }
-            Locale::Uk => format!("Ваш {name} шалено вібрує й вибухає смертоносними уламками!"),
         }
     }
 
@@ -948,49 +858,6 @@ impl Messages {
         }
     }
 
-    pub fn elbereth_repels(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The monster gazes upon the Elbereth engraving and flees in terror!",
-            Locale::Uk => "Чудовисько бачить напис Елберет і в жаху втікає!",
-        }
-    }
-
-    pub fn dragon_breath(monster: &str, breath_name: &str, damage: u32, locale: Locale) -> String {
-        let monster = capitalize_first(monster);
-        match locale {
-            Locale::En => format!(
-                "{monster} breathes a fiery blast of {breath_name}! You take {damage} damage!"
-            ),
-            Locale::Uk => format!(
-                "{monster} вивергає нищівний подих ({breath_name})! Ви отримуєте {damage} шкоди!"
-            ),
-        }
-    }
-
-    pub fn breath_reflected(monster: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => {
-                format!("Your reflection bounces the deadly breath back at {monster}!")
-            }
-            Locale::Uk => format!("Ваше відбиття повертає смертоносний подих назад у {monster}!"),
-        }
-    }
-
-    /// C `buzz` (zap.c:4984): the breath beam missed the hero (`zap_hit` failed).
-    pub fn breath_misses(breath_name: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("The blast of {breath_name} whizzes by you!"),
-            Locale::Uk => format!("Подих ({breath_name}) пролітає повз вас!"),
-        }
-    }
-
-    pub fn breath_absorbed(breath_name: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You are engulfed in the blast of {breath_name}, but your innate resistance absorbs it completely!"),
-            Locale::Uk => format!("Вас охоплює полум'яний подих ({breath_name}), але ваш вроджений опір повністю поглинає його!"),
-        }
-    }
-
     pub fn gaze_reflected(monster: &str, locale: Locale) -> String {
         let monster = capitalize_first(monster);
         match locale {
@@ -1004,114 +871,10 @@ impl Messages {
         }
     }
 
-    pub fn gaze_afflicted(monster: &str, gaze_name: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => {
-                format!("You meet the gaze of {monster}! You are struck by {gaze_name}!")
-            }
-            Locale::Uk => {
-                format!("Ви зустрічаєтеся поглядом із {monster}! Вас охоплює {gaze_name}!")
-            }
-        }
-    }
-
-    pub fn monster_summon_incantation(monster: &str, count: usize, locale: Locale) -> String {
-        let monster = tn(monster, locale);
-        match locale {
-            Locale::En => format!("The {monster} chants an unholy incantation! {count} creature(s) rise from the shadows!"),
-            Locale::Uk => format!("{monster} вигукує темне заклинання! З тіні повстають {count} істот!"),
-        }
-    }
-
-    pub fn monster_curse_item(item_name: &str, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        match locale {
-            Locale::En => {
-                format!("A malevolent aura sweeps over your pack! Your {item_name} is now cursed!")
-            }
-            Locale::Uk => format!(
-                "Зловісна аура торкається вашого наплічника! Ваш {item_name} тепер проклятий!"
-            ),
-        }
-    }
-
     pub fn ghost_encounter(hero_name: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You feel an icy chill down your spine... The vengeful ghost of {hero_name} haunts this graveyard!"),
             Locale::Uk => format!("Крижаний холод сковує ваш подих... Мстивий привид героя {hero_name} блукає цим могильником!"),
-        }
-    }
-
-    pub fn potion_diluted(old_name: &str, new_name: &str, locale: Locale) -> String {
-        let old_name = tn(old_name, locale);
-        let new_name = tn(new_name, locale);
-        match locale {
-            Locale::En => {
-                format!("You dip the {old_name} into the water. It becomes a {new_name}!")
-            }
-            Locale::Uk => {
-                format!("Ви занурюєте {old_name} у воду. Зілля розбавляється і стає {new_name}!")
-            }
-        }
-    }
-
-    pub fn lamp_smoke(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "A small puff of smoke curls up from the lamp, but nothing happens.",
-            Locale::Uk => "Легкий струмок диму здіймається з лампи, але нічого не відбувається.",
-        }
-    }
-
-    pub fn price_appraisal(
-        item_name: &str,
-        sell_price: u32,
-        buy_price: u32,
-        locale: Locale,
-    ) -> String {
-        let item_name = tn(item_name, locale);
-        match locale {
-            Locale::En => format!(
-                "The shopkeeper appraises your {item_name}: 'I'll give you {sell_price} zm for it, or sell it for {buy_price} zm.'"
-            ),
-            Locale::Uk => format!(
-                "Крамар оцінює ваш {item_name}: 'Я можу дати вам {sell_price} зм, або продати за {buy_price} зм.'"
-            ),
-        }
-    }
-
-    pub fn pet_whimpers_at_cursed(pet_name: &str, locale: Locale) -> String {
-        let pet_name = tn(pet_name, locale);
-        match locale {
-            Locale::En => {
-                format!("Your {pet_name} sniffs the ground and cautiously backs away, whimpering.")
-            }
-            Locale::Uk => format!(
-                "Ваш {pet_name} обнюхує землю та обережно сахається назад, жалібно скавулячи."
-            ),
-        }
-    }
-
-    pub fn pet_grows(pet_name: &str, new_species: &str, locale: Locale) -> String {
-        let pet_name = tn(pet_name, locale);
-        let new_species = tn(new_species, locale);
-        match locale {
-            Locale::En => {
-                format!("Your {pet_name} shimmers with vitality and grows into a {new_species}!")
-            }
-            Locale::Uk => {
-                format!("Ваш {pet_name} сповнюється дикою силою та виростає у {new_species}!")
-            }
-        }
-    }
-
-    pub fn pet_defends_hero(pet_name: &str, hostile_name: &str, locale: Locale) -> String {
-        let pet_name = tn(pet_name, locale);
-        let hostile_name = tn(hostile_name, locale);
-        match locale {
-            Locale::En => {
-                format!("Your {pet_name} fiercely attacks {hostile_name} to protect you!")
-            }
-            Locale::Uk => format!("Ваш {pet_name} люто атакує {hostile_name}, захищаючи вас!"),
         }
     }
 
@@ -1156,33 +919,10 @@ impl Messages {
         }
     }
 
-    pub fn bump_wall(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "Ouch! You bump into a solid wall.",
-            Locale::Uk => "Ой! Ви врізаєтесь у глуху стіну.",
-        }
-    }
-
-    pub fn shopkeeper_shout(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => {
-                "You hear the shopkeeper shout: 'Stop, thief! You haven't paid for that!'"
-            }
-            Locale::Uk => "Ви чуєте крик крамаря: 'Стій, злодію! Ти не заплатив за це!'",
-        }
-    }
-
     pub fn nothing_to_pickup(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "There is nothing here to pick up.",
             Locale::Uk => "Тут немає нічого, що можна підібрати.",
-        }
-    }
-
-    pub fn search_nothing(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You search the area but find nothing.",
-            Locale::Uk => "Ви оглядаєтеся навколо, але нічого не знаходите.",
         }
     }
 
@@ -1200,57 +940,6 @@ impl Messages {
         }
     }
 
-    pub fn no_unpaid_items(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You have no unpaid items to pay for.",
-            Locale::Uk => "У вас немає неоплачених речей для розрахунку.",
-        }
-    }
-
-    pub fn not_enough_gold(due: u32, gold: u32, locale: Locale) -> String {
-        let zm = currency(due, locale);
-        match locale {
-            Locale::En => {
-                format!("You don't have enough gold! You owe {due} {zm} but only have {gold}.")
-            }
-            Locale::Uk => {
-                format!("У вас недостатньо золота! Ви винні {due} {zm}, а маєте лише {gold}.")
-            }
-        }
-    }
-
-    pub fn pay_shopkeeper(paid: u32, locale: Locale) -> String {
-        let zm = currency(paid, locale);
-        match locale {
-            Locale::En => {
-                format!("You pay the shopkeeper {paid} {zm}. 'Thank you for your business!'")
-            }
-            Locale::Uk => format!("Ви платите крамарю {paid} {zm}. 'Дякую за покупку!'"),
-        }
-    }
-
-    pub fn no_item_to_appraise(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You don't have that item to appraise.",
-            Locale::Uk => "У вас немає цього предмета для оцінки.",
-        }
-    }
-
-    pub fn no_shopkeeper_to_appraise(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "There is no shopkeeper here to appraise your goods.",
-            Locale::Uk => "Тут немає крамаря, щоб оцінити ваші товари.",
-        }
-    }
-
-    pub fn quiver_success(item_name: &str, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        match locale {
-            Locale::En => format!("You ready {item_name} in your quiver."),
-            Locale::Uk => format!("Ви вклали {item_name} у сагайдак."),
-        }
-    }
-
     pub fn quiver_empty(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You have nothing quivered.",
@@ -1262,20 +951,6 @@ impl Messages {
         match locale {
             Locale::En => "You turn to stone...",
             Locale::Uk => "Ви перетворюєтесь на холодний камінь...",
-        }
-    }
-
-    pub fn sliming_death(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You turn into green slime...",
-            Locale::Uk => "Ви перетворюєтесь на зеленого слимака...",
-        }
-    }
-
-    pub fn pickup_item(name: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You pick up a {name}."),
-            Locale::Uk => format!("Ви підбираєте {}.", tn(name, locale)),
         }
     }
 
@@ -1328,31 +1003,10 @@ impl Messages {
         }
     }
 
-    pub fn hit_monster(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You hit a monster!",
-            Locale::Uk => "Ви влучили у монстра!",
-        }
-    }
-
     pub fn projectile_breaks(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "The projectile breaks!",
             Locale::Uk => "Снаряд розбивається вщент!",
-        }
-    }
-
-    pub fn projectile_misses(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The projectile misses and lands on the floor.",
-            Locale::Uk => "Снаряд пролітає повз та падає на підлогу.",
-        }
-    }
-
-    pub fn slime_burned(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The fire burns away the slime!",
-            Locale::Uk => "Вогонь випалює слиз!",
         }
     }
 
@@ -1381,22 +1035,6 @@ impl Messages {
         match locale {
             Locale::En => "You lower the drawbridge over the moat. The portcullis creaks open.",
             Locale::Uk => "Ви опускаєте розвідний міст через рів. Грати з рипінням відчиняються.",
-        }
-    }
-
-    pub fn engraving_wiped_by_footsteps(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => {
-                "The engraving in the dust has been completely wiped away by your footsteps."
-            }
-            Locale::Uk => "Напис у пилу повністю стерто вашими кроками.",
-        }
-    }
-
-    pub fn floor_engraving_text(text: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("There is something written on the floor here: \"{text}\"."),
-            Locale::Uk => format!("Тут на підлозі щось написано: \"{text}\"."),
         }
     }
 
@@ -1547,13 +1185,6 @@ impl Messages {
         }
     }
 
-    pub fn descend_deeper(depth: i32, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You descend deeper into dungeon level {depth}."),
-            Locale::Uk => format!("Ви спускаєтеся глибше на рівень підземелля {depth}."),
-        }
-    }
-
     pub fn enter_branch(branch: &str, level: usize, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You enter the {branch} branch (level {level})."),
@@ -1577,38 +1208,10 @@ impl Messages {
         }
     }
 
-    pub fn ascend_to_level(depth: i32, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You ascend to dungeon level {depth}."),
-            Locale::Uk => format!("Ви піднімаєтеся на рівень підземелля {depth}."),
-        }
-    }
-
     pub fn victory_ascend_amulet(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You ascend from the dungeon carrying the Amulet of Yendor! An astral chorus welcomes you into immortality! You have won NetHackED!",
             Locale::Uk => "Ви виходите з підземелля з Амулетом Єндора! Астральний хор вітає вас у безсмерті! Ви перемогли в NetHackED!",
-        }
-    }
-
-    pub fn celestial_force_bars_escape(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "An unseen celestial force bars your escape from the dungeon without the Amulet of Yendor!",
-            Locale::Uk => "Невидима небесна сила блокує вашу втечу з підземелля без Амулета Єндора!",
-        }
-    }
-
-    pub fn return_to_level(depth: usize, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You return to dungeon level {depth}."),
-            Locale::Uk => format!("Ви повертаєтеся на рівень підземелля {depth}."),
-        }
-    }
-
-    pub fn return_to_branch_level(branch: &str, level: usize, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You return to {branch} level {level}."),
-            Locale::Uk => format!("Ви повертаєтеся до {branch} на рівень {level}."),
         }
     }
 
@@ -1738,9 +1341,9 @@ impl Messages {
         }
     }
 
-    /// C `objnam.c doname` suffix of unpaid shop goods.
-    pub fn unpaid_cost(cost: u32, locale: Locale) -> String {
-        let zm = currency(cost, locale);
+    /// C `objnam.c doname` suffix of unpaid shop goods, `zm` the caller's
+    /// C `currency(cost)`.
+    pub fn unpaid_cost(cost: u32, zm: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!(" (unpaid, {cost} {zm})"),
             Locale::Uk => format!(" (не оплачено, {cost} {zm})"),
@@ -1929,17 +1532,6 @@ impl Messages {
         match locale {
             Locale::En => format!("{what} called {name}"),
             Locale::Uk => format!("{} на ім'я {name}", tn(what, locale)),
-        }
-    }
-
-    /// C `doname` of a floor object, as far as the look commands know it:
-    /// quantity and name.
-    pub fn floor_object(name: &str, quantity: u32, locale: Locale) -> String {
-        match (locale, quantity) {
-            (Locale::En, 0 | 1) => an(name),
-            (Locale::En, q) => format!("{q} {}", makeplural(name)),
-            (Locale::Uk, 0 | 1) => t_item(name, locale),
-            (Locale::Uk, q) => format!("{} ({q} шт.)", t_item(name, locale)),
         }
     }
 
@@ -2226,11 +1818,9 @@ mod tests {
     }
 
     #[test]
-    fn test_i18n_align_and_buc() {
+    fn test_i18n_align_and_branch() {
         assert_eq!(t_align(Alignment::Lawful, Locale::En), "Lawful");
         assert_eq!(t_align(Alignment::Lawful, Locale::Uk), "Законний");
-        assert_eq!(t_buc(Buc::Blessed, Locale::En), "blessed");
-        assert_eq!(t_buc(Buc::Blessed, Locale::Uk), "благословенний");
         assert_eq!(
             t_branch(BranchId::AstralPlane, Locale::Uk),
             "Астральний План"
@@ -2246,10 +1836,6 @@ mod tests {
         assert!(Messages::ascension_victory(Alignment::Neutral, Locale::Uk).contains("безсмертя"));
         assert!(Messages::prayer_timeout(Locale::Uk).contains("блискавка"));
         assert!(Messages::prayer_coaligned(Locale::Uk).contains("примирення"));
-        assert_eq!(
-            Messages::bump_wall(Locale::Uk),
-            "Ой! Ви врізаєтесь у глуху стіну."
-        );
         assert_eq!(
             Messages::nothing_to_pickup(Locale::Uk),
             "Тут немає нічого, що можна підібрати."

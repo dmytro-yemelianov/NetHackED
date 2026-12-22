@@ -2,12 +2,18 @@
 //! its first block, with C's draws of each command on a tape, and compares
 //! the world, when `step_player_action` returns, with the lines C wrote
 //! before the next `cmd` (README, *Monster state lines*).
+//!
+//! The replay stops at the first difference of any kind: it does not excuse one that follows a
+//! function of another card (an X1 stub). It records the first stub the failing command entered
+//! (`TurnDiff::stub`), so the difference names the card that owns it; `replay_calls` is the
+//! replay that excuses a difference by the stub entered before it.
 
 use std::collections::BTreeSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use nethacked_core::ActionAst;
-use nethacked_types::{Coord, Direction};
+use nethacked_i18n::{Locale, Messages};
+use nethacked_types::DoorState;
 
 use super::calls::{DiffKind, Touched};
 use super::compare::compare_state;
@@ -15,6 +21,12 @@ use super::loader::Loader;
 use super::{Draw, Trace, TraceEvent};
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
+
+mod keys;
+use keys::{
+    asked_replies, group_action, is_answer, is_prefix, is_setup, travel_action, travel_picking,
+    Command,
+};
 
 /// The first difference of a replay.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,6 +39,10 @@ pub struct TurnDiff {
     pub monster: Option<u32>,
     pub kind: DiffKind,
     pub text: String,
+    /// The first stub of another card the command entered before the difference (as
+    /// `replay_calls` reads it with `take_entered_stubs_at`): the card that owns it owns
+    /// the stop. `None`: no stub was entered, so the difference is the engine's own.
+    pub stub: Option<&'static str>,
 }
 
 /// The result of [`replay_turns`].
@@ -64,145 +80,6 @@ impl TurnReport {
         }
         s + &format!("  skipped fields: {:?}\n", self.skipped)
     }
-}
-
-/// The step of the hero's key in C's direction letters.
-fn direction(key: &str) -> Option<(Direction, (i64, i64))> {
-    Some(match key {
-        "h" => (Direction::West, (-1, 0)),
-        "j" => (Direction::South, (0, 1)),
-        "k" => (Direction::North, (0, -1)),
-        "l" => (Direction::East, (1, 0)),
-        "y" => (Direction::NorthWest, (-1, -1)),
-        "u" => (Direction::NorthEast, (1, -1)),
-        "b" => (Direction::SouthWest, (-1, 1)),
-        "n" => (Direction::SouthEast, (1, 1)),
-        _ => return None,
-    })
-}
-
-/// The prefix keys: `m` (move without fighting), `F` (fight) and the digits of a count.
-fn is_prefix(key: &str) -> bool {
-    key == "m" || key == "F" || key.len() == 1 && key.as_bytes()[0].is_ascii_digit()
-}
-
-/// The commands of the driver, not of the hero: the world takes the lines.
-fn is_setup(cmd: &str) -> bool {
-    ["mkmon ", "monset ", "hungry "]
-        .iter()
-        .any(|p| cmd.starts_with(p))
-}
-
-fn is_answer(cmd: &str) -> bool {
-    ["yn ", "pick ", "line ", "ext "]
-        .iter()
-        .any(|p| cmd.starts_with(p))
-}
-
-/// The recorded keys of one command as the engine's action; the count (digits) is returned too.
-fn action_of(
-    keys: &[&str],
-    answers: &[&str],
-    world: &SimulationWorld,
-) -> Result<(ActionAst, u32), String> {
-    let hero = world.hero_coord();
-    let count: String = keys
-        .iter()
-        .take_while(|k| is_prefix(k) && **k != "m" && **k != "F")
-        .copied()
-        .collect();
-    let rest: Vec<&str> = keys
-        .iter()
-        .copied()
-        .skip_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
-        .collect();
-    let count = count.parse().unwrap_or(0);
-    let (fight, rest) = match rest.split_first() {
-        Some((&"F", r)) => (true, r),
-        Some((&"m", r)) => (false, r),
-        _ => (false, &rest[..]),
-    };
-    let Some(&key) = rest.last() else {
-        return Err("no key".into());
-    };
-    if let Some((dir, (dx, dy))) = direction(key) {
-        let at = Coord::new_unchecked((hero.x as i64 + dx) as usize, (hero.y as i64 + dy) as usize);
-        return Ok((
-            if fight {
-                ActionAst::MeleeAttack(at)
-            } else {
-                ActionAst::Move(dir)
-            },
-            count,
-        ));
-    }
-    let action = match key {
-        "s" => ActionAst::Search,
-        "." => ActionAst::Wait,
-        ">" => ActionAst::Descend,
-        "<" => ActionAst::Ascend,
-        "," => ActionAst::PickUp,
-        "E" | "w" | "t" | "a" | "q" => item_action(key, answers, world)?,
-        other => return Err(format!("key {other:?} has no action in replay_turns")),
-    };
-    Ok((action, count))
-}
-
-/// The action of a group of recorded lines: its keys and the answers C was given.
-fn group_action(group: &[String], world: &SimulationWorld) -> Result<(ActionAst, u32), String> {
-    let keys: Vec<&str> = (group.iter())
-        .filter_map(|g| g.strip_prefix("key "))
-        .collect();
-    let answers: Vec<&str> = (group.iter())
-        .filter(|g| is_answer(g))
-        .map(String::as_str)
-        .collect();
-    action_of(&keys, &answers, world)
-}
-
-/// The item commands (`E`, `w`, `t`, `a`, `q`) with the answers C was given.
-// C: engrave.c doengrave; wield.c dowield; dothrow.c dothrow; apply.c doapply; potion.c dodrink
-fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
-    let letter = |a: Option<&&str>| {
-        a.and_then(|a| a.strip_prefix("yn "))
-            .and_then(|l| l.chars().next())
-    };
-    let item = |l: Option<char>| {
-        let l = l.ok_or("the item has no letter")?;
-        (world.invent().iter())
-            .position(|id| world.inv_letter(*id) == l)
-            .ok_or(format!("no item {l:?}"))
-    };
-    Ok(match key {
-        "w" if letter(answers.first()) == Some('-') => ActionAst::WieldHands,
-        "w" => ActionAst::Wield(item(letter(answers.first()))?),
-        "a" => ActionAst::Apply(item(letter(answers.first()))?),
-        "q" => ActionAst::Quaff(item(letter(answers.first()))?),
-        "t" => ActionAst::Throw {
-            item: item(letter(answers.first()))?,
-            count: None,
-            shotlimit: None,
-            dir: answers
-                .get(1)
-                .and_then(|a| a.strip_prefix("yn "))
-                .and_then(direction)
-                .map(|d| d.0),
-        },
-        "E" if letter(answers.first()) == Some('-') => {
-            let text = (answers.iter())
-                .find_map(|a| a.strip_prefix("line "))
-                .ok_or("no text")?;
-            ActionAst::Engrave {
-                text: text.to_string(),
-                medium: nethacked_core::EngravingMedium::Dust(1),
-            }
-        }
-        other => {
-            return Err(format!(
-                "key {other:?} with these answers has no action in replay_turns"
-            ))
-        }
-    })
 }
 
 struct Turns {
@@ -243,7 +120,9 @@ impl Turns {
             self.touched = Touched::default();
             return true;
         }
-        let (action, count) = match group_action(&group, actual) {
+        let travel = travel_action(&group, &self.exp.world).map(|a| (Command::Act(a), 0));
+        let travels = travel.is_some();
+        let (action, count) = match travel.map_or_else(|| group_action(&group, actual), Ok) {
             Ok(a) => a,
             Err(e) => {
                 self.report.stopped = Some(format!("command {command}: {e}"));
@@ -252,14 +131,15 @@ impl Turns {
         };
         self.report.played += 1;
         // C's `m` prefix forces a search or a rest (iflags.menu_requested)
-        let forced = group.iter().any(|g| g == "key m");
+        let forced = !travels && group.iter().any(|g| g == "key m");
         let (draws, msgs) = (
             std::mem::take(&mut self.draws),
             std::mem::take(&mut self.msgs),
         );
+        let replies = asked_replies(&group);
         let found = play(
             actual,
-            action,
+            (action, &replies),
             (count, forced),
             draws,
             &msgs,
@@ -269,13 +149,14 @@ impl Turns {
         self.touched = Touched::default();
         match found {
             None => self.report.agreed += 1,
-            Some((monster, kind, text)) => {
+            Some((monster, kind, text, stub)) => {
                 self.report.difference = Some(TurnDiff {
                     command,
                     turn,
                     monster,
                     kind,
                     text,
+                    stub,
                 });
                 return false;
             }
@@ -284,28 +165,56 @@ impl Turns {
     }
 }
 
-type Found = Option<(Option<u32>, DiffKind, String)>;
+type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
 
 /// The hero's command, after C's `m` prefix when `forced`. C reads no
 /// command while the hero is helpless (allmain.c:379-387, 532-536): the turns
 /// she cannot act are the command's she lost them in.
-fn step(actual: &mut SimulationWorld, action: ActionAst, forced: bool) -> Vec<GameEvent> {
-    let mut events = if forced {
+/// The questions of a shop, a priest and a guard take `replies`, as C was answered.
+fn step(
+    actual: &mut SimulationWorld,
+    command: Command,
+    replies: &[String],
+    forced: bool,
+) -> Vec<GameEvent> {
+    let mut events = Vec::new();
+    let action = match command {
+        Command::Act(action) => action,
+        Command::Look => {
+            actual.look_here(0, false, &mut events); // C: invent.c dolook
+            return events;
+        }
+        Command::Inventory => return events, // its window is the frontend's
+    };
+    events.extend(if forced {
         actual.step_menu_requested(action)
     } else {
         actual.step_player_action(action)
-    };
+    });
+    let mut replies = replies.iter();
+    while let Some(reply) = keys::shop_reply(actual, &mut replies) {
+        events.extend(actual.step_player_action(ActionAst::Answer(reply)));
+    }
     while actual.hero_helpless() && actual.hero_in_play() {
         events.extend(actual.step_player_action(ActionAst::Wait));
     }
     events
 }
 
+/// C's line without what its debug mode adds to it (the kit runs in debug mode, the
+/// engine has none): priest.c:649's " (base %ld)" in the priest's request.
+fn without_debug(msg: &str) -> String {
+    match msg.split_once(" (base ") {
+        Some((line, _)) if msg.ends_with(").") => format!("{line}."),
+        _ => msg.to_string(),
+    }
+}
+
 /// Plays one action on `actual` (after C's `m` prefix when `forced`) and
 /// compares it with the expected world.
 fn play(
     actual: &mut SimulationWorld,
-    action: ActionAst,
+    (action, replies): (Command, &[String]),
     (count, forced): (u32, bool),
     draws: Vec<Draw>,
     msgs: &[String],
@@ -315,32 +224,32 @@ fn play(
     actual.attach_soft_tape(draws);
     actual.take_entered_stubs();
     actual.moveloop.multi = count;
-    let run = catch_unwind(AssertUnwindSafe(|| step(actual, action, forced)));
+    let run = catch_unwind(AssertUnwindSafe(|| step(actual, action, replies, forced)));
+    let stub = |w: &mut SimulationWorld| w.take_entered_stubs().first().copied();
     let events = match run {
         Ok(e) => e,
         Err(p) => {
             let d = super::compare::unwound(p);
-            return Some((None, d.kind, d.text));
+            return Some((None, d.kind, d.text, stub(actual)));
         }
     };
+    let stub = stub(actual);
     if actual.tape_left() > 0 {
         return Some((
             None,
             DiffKind::Draw,
             format!("C made {} draws Rust did not", actual.tape_left()),
+            stub,
         ));
     }
-    let rust: Vec<&str> = (events.iter())
-        .filter_map(|e| match e {
-            GameEvent::LogMessage { text } => Some(text.as_str()),
-            _ => None,
-        })
-        .collect();
-    if rust != msgs.iter().map(String::as_str).collect::<Vec<_>>() {
+    let loc = actual.locale;
+    let rust: Vec<&str> = events.iter().filter_map(|e| line_of(e, loc)).collect();
+    if rust != msgs.iter().map(|m| without_debug(m)).collect::<Vec<_>>() {
         return Some((
             None,
             DiffKind::Message,
             format!("C {msgs:?}, Rust {rust:?}"),
+            stub,
         ));
     }
     let diffs = compare_state(actual, exp, touched);
@@ -349,7 +258,7 @@ fn play(
             .text
             .strip_prefix("mon ")
             .and_then(|t| t.split(' ').next());
-        (id.and_then(|i| i.parse().ok()), d.kind, d.text)
+        (id.and_then(|i| i.parse().ok()), d.kind, d.text, stub)
     })
 }
 
@@ -358,8 +267,10 @@ fn play(
 /// difference, which it reports with its command, turn and monster.
 ///
 /// The world follows C's lines for the driver's own commands (`mkmon`,
-/// `monset`, `hungry`). The table of keys has the moves, `F` and `m` with a
-/// direction, `s`, `.`, `<`, `>` and `,`; another key stops the replay (`stopped`).
+/// `monset`, `hungry`). The table of keys has the moves, `F`, `m`, `G` and `g` with a
+/// direction, the shifted directions, `_` with its cursor's keys, `s`, `.`, `<`, `>`, `,`,
+/// `:`, `i`, `#` with `chat`, `c`, `p`, `D` with the coins alone and the item commands of
+/// `item_action`; another key stops the replay (`stopped`).
 ///
 /// # Panics
 ///
@@ -382,7 +293,8 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
                 .group
                 .last()
                 .is_some_and(|g| g.strip_prefix("key ").is_some_and(is_prefix));
-            if !is_answer(c) && !last_is_prefix && !s.close() {
+            let picking = travel_picking(&s.group);
+            if !is_answer(c) && !last_is_prefix && !picking && !s.close() {
                 break;
             }
             if s.group.is_empty() {
@@ -400,6 +312,8 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
             Some(line) => s.touched.note(&line),
             None => match e {
                 TraceEvent::Rng(d) if !s.group.is_empty() => s.draws.push(d.clone()),
+                // the cursor's own lines after travel's prompt are the frontend's
+                TraceEvent::Msg(_) if travel_picking(&s.group) && !s.msgs.is_empty() => {}
                 TraceEvent::Msg(m) if !s.group.is_empty() => s.msgs.push(m.clone()),
                 _ => {}
             },
@@ -410,4 +324,17 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
     }
     s.report.skipped = s.exp.skipped.clone();
     s.report
+}
+
+/// The line of the screen an event is: the frontends word a door's own event.
+fn line_of(event: &GameEvent, locale: Locale) -> Option<&str> {
+    match event {
+        GameEvent::LogMessage { text } => Some(text),
+        GameEvent::DoorToggled { new_state, .. } => match new_state {
+            DoorState::Open => Some(Messages::door_opens(locale)),
+            DoorState::Closed => Some(Messages::door_closes(locale)),
+            _ => None,
+        },
+        _ => None,
+    }
 }

@@ -141,9 +141,12 @@ impl SimulationWorld {
     pub(crate) fn teleportitis_and_polymorph(&mut self, events: &mut Vec<GameEvent>) {
         // not modelled: u.uinvulnerable (prayer, M7)
         if self.teleportation() && self.rn2(85) == 0 {
+            let old = self.hero_coord();
             self.tele(events);
-            // not modelled: check_leash when the hero moved (leashes, M7);
-            // cmdq_clear (the agent keeps no command queue)
+            // not modelled: check_leash when the hero moved (leashes, M7)
+            if self.hero_coord() != old {
+                self.moveloop.canned_rub = None; // cmdq_clear
+            }
         }
         // not modelled: the delayed mvl_change, lycanthropy's rn2(80 - 20 *
         // night()), and on a change stop_occupation and polyself or

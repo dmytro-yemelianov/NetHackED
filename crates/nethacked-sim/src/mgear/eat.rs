@@ -186,6 +186,8 @@ impl SimulationWorld {
 
     /// C `meatobj(mon)`: a gelatinous cube eats the organic objects under it
     /// and engulfs the others.
+    // not modelled: the `revive_corpse` of a Rider's corpse it touches
+    // (mon.c:1560, M7), which it leaves
     // C: mon.c meatobj
     pub fn meatobj(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> EatResult {
         let m = &self.arena.actors[mon];
@@ -324,7 +326,7 @@ impl SimulationWorld {
                 self.mpickobj(mon, cobj, events);
             } else {
                 // not modelled: flooreffects, water or lava under it (M6)
-                self.place_object(cobj, at);
+                self.place_object_with(cobj, at, events);
             }
         }
     }

@@ -47,10 +47,13 @@ impl SimulationWorld {
     /// passes.
     // C: do.c dodown
     pub(crate) fn dodown_checks(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        self.set_move_cmd(b'>' as i32, 0);
+        let _ = self.u_rooted(events);
         if self.dodown_levitation(events) {
             return true;
         }
-        // not modelled: a hidden ceiling hider drops out of hiding (M7)
+        // not modelled: a hidden ceiling hider drops out of hiding, onto
+        // the floor's `pickup` and `dotrap` (M7)
         if self.u_stuck_cannot_go(false, events) {
             self.scheduler.hero_act(NORMAL_SPEED);
             return true;

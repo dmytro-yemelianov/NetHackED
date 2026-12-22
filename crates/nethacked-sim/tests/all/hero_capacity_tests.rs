@@ -392,6 +392,9 @@ fn overloaded_impaired_move_matches_wait_without_direction_rng() {
         wait.step_player_action(ActionAst::Wait);
         let events = world.step_player_action(ActionAst::Move(Direction::East));
         assert!(events.iter().any(|event| matches!(event, GameEvent::LogMessage {text} if text == "You collapse under your load.")));
+        // C carrying_too_much's nomul(0) (hack.c:2631) stops what the hero does
+        assert!(world.moveloop.interrupted);
+        wait.moveloop.interrupted = true;
         assert_eq!(world.arena.actors.get(hero).unwrap().coord, HERE);
         assert_eq!(world.scheduler.turn, wait.scheduler.turn);
         assert_eq!(world.scheduler.hero_energy, wait.scheduler.hero_energy);

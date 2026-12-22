@@ -115,7 +115,7 @@ impl SimulationWorld {
     /// shakes off confusion (`rn2(50)`) and stun (`rn2(10)`), teleports away
     /// in flight (`rn2(40)`), responds, regains courage (`rn2(25)`) or lets
     /// the hero go. `Some` ends the turn (true: it died).
-    // not modelled: quest_stat_check, quest_talk of the leaders (M5c)
+    // not modelled: quest_stat_check, quest_talk of the leaders (the quest, M7)
     // C: monmove.c dochug
     fn before_moving(
         &mut self,
@@ -367,8 +367,7 @@ impl SimulationWorld {
     /// strikes; one that moved lets go of the hero when it wandered off, and
     /// strikes from afar only with a ranged attack or a weapon when it was
     /// not next to her. `Err` ends the turn (true: it died).
-    // not modelled: a vault guard that vanished (M5c); disturb_buried_zombies
-    // (M6)
+    // not modelled: disturb_buried_zombies (M6)
     // C: monmove.c dochug
     fn after_m_move(
         &mut self,
@@ -379,6 +378,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Result<Moved, bool> {
         match moved.status {
+            _ if moved.status != MMove::Moved && self.guard_vanished(mon) => return Err(true),
             MMove::NoMoves => moved.panicattk = reach.scared,
             MMove::Nothing | MMove::Done => {}
             MMove::Died => return Err(true),
@@ -414,7 +414,7 @@ impl SimulationWorld {
     /// Phase four: it attacks the hero if it can, one attack set per
     /// monster, unless it is done moving; then a vile one may insult her.
     /// True when it died.
-    // not modelled: quest_talk (M5c)
+    // not modelled: quest_talk (the quest, M7)
     // C: monmove.c dochug
     fn standard_attacks(
         &mut self,

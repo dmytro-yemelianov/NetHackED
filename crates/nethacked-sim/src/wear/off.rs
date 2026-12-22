@@ -161,9 +161,12 @@ impl SimulationWorld {
             return Some(Messages::gloves_while_wielding(what, self.locale));
         }
         if self.uprop(Prop::Glib).intrinsic != 0 {
-            // not modelled: unpaid gloves, "The" (shops, M5c)
             let gloves = self.gloves_simple_name(Some(otmp));
-            return Some(Messages::gloves_too_slippery(gloves, self.locale));
+            return Some(Messages::gloves_too_slippery(
+                gloves,
+                self.is_unpaid(otmp),
+                self.locale,
+            ));
         }
         // not modelled: better_not_take_that_off's question with a cockatrice corpse carried; the agent asks (A1)
         None
@@ -269,7 +272,7 @@ impl SimulationWorld {
         self.observe_for_name(otmp);
         say(
             events,
-            &Messages::were_wearing(&self.doname(otmp), self.locale),
+            &Messages::were_wearing(&self.doname_drawn(otmp), self.locale),
         );
     }
 }

@@ -1,7 +1,6 @@
 //! The globs of the puddings run together (C `mkobj.c` `obj_nexto`,
 //! `obj_nexto_xy`, `obj_absorb`, `obj_meld`, `pudding_merge_message`).
-// not modelled: globby_bill_fixup, a shop's bill for the two globs (M5c);
-// the SHRINK_GLOB timers that obj_absorb averages, and the merging of globs
+// not modelled: the SHRINK_GLOB timers that obj_absorb averages, and the merging of globs
 // picked up or dropped (M7); orotten, which the object does not keep (M7)
 
 use nethacked_arena::{HowLost, ItemId, ItemLocation};
@@ -79,10 +78,16 @@ impl SimulationWorld {
     /// its age (weighted by the weights); what one knows and the other does
     /// not is known of neither. `obj2` is gone; `obj1` is returned.
     // C: mkobj.c obj_absorb
-    pub(crate) fn obj_absorb(&mut self, obj1: ItemId, obj2: ItemId) -> ItemId {
+    pub(crate) fn obj_absorb(
+        &mut self,
+        obj1: ItemId,
+        obj2: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> ItemId {
         if obj1 == obj2 {
             return obj1; // C impossible(): not two objects
         }
+        self.globby_bill_fixup(obj1, obj2, events);
         let moves = self.scheduler.turn as i64;
         let b = self.arena.items[obj2].obj.clone();
         let b_wt = self.arena.items[obj2].weight;
@@ -139,7 +144,7 @@ impl SimulationWorld {
             ItemLocation::Floor(c) => Some(c),
             _ => None,
         };
-        let result = self.obj_absorb(keep, gone);
+        let result = self.obj_absorb(keep, gone, events);
         // newsym; a hides-under monster might be hiding under the glob that
         // went away; if there's nothing else there to hide under, force it
         // out of hiding

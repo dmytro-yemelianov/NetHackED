@@ -7,14 +7,9 @@ use crate::grammar::vtense;
 use crate::monnam::{monnam_cap, noit_monnam_cap, MonsterView};
 use crate::Messages;
 
-/// C `h_sounds[]` (sounds.c:340): what a hallucinating hero hears; the
+/// C `h_sounds[]` (sounds.c:341): what a hallucinating hero hears; the
 /// callers draw `rn2` of its length.
-pub const HALLU_SOUNDS: [&str; 35] = [
-    "beep", "boing", "sing", "belche", "creak", "cough", "rattle", "ululate", "pop", "jingle",
-    "sniffle", "tinkle", "eep", "clatter", "hum", "sizzle", "twitter", "wheeze", "rustle", "honk",
-    "lisp", "yodel", "coo", "burp", "moo", "boom", "murmur", "oink", "quack", "rumble", "twang",
-    "toot", "gargle", "hoot", "warble",
-];
+pub use nethacked_data::shop_tables::H_SOUNDS as HALLU_SOUNDS;
 
 /// C `Exclam[]` of `maybe_gasp` (sounds.c:549): English, then Ukrainian.
 const GASPS: [(&str, &str); 5] = [
@@ -358,6 +353,15 @@ impl Messages {
             (Locale::Uk, false) => "їсть",
         };
         format!("{who} {verb} {obj}.")
+    }
+
+    /// C `dog_eat` (dogmove.c:336): "That %s will cost you %ld %s.", the
+    /// price with its `currency()`.
+    pub fn pet_food_costs(obj: &str, price: i64, cur: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("That {obj} will cost you {price} {cur}."),
+            Locale::Uk => format!("Це {obj} коштуватиме вам {price} {cur}."),
+        }
     }
 
     /// C `dog_starve` (dogmove.c:353).

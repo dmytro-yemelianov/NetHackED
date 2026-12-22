@@ -110,12 +110,21 @@ fn rubbing_tells_nothing() {
     for (kind, want) in [
         (K::WAN_SLEEP, &["Nothing happens."][..]),
         (K::RUBY, &["Sorry, I don't know how to use that."]),
+        (K::OIL_LAMP, &["Nothing happens."]),
         (K::BRASS_LANTERN, &electric),
     ] {
         let mut w = hero();
         let id = carry(&mut w, kind, Buc::Uncursed);
         let item = index(&w, id);
-        assert_eq!(act(&mut w, ActionAst::Rub(item)), want);
+        let (turn, stone) = (w.scheduler.turn, kind == K::RUBY);
+        let mut said = act(&mut w, ActionAst::Rub(item));
+        if !stone {
+            // C wields what it rubs, a turn of its own, and then rubs
+            assert!(said.remove(0).starts_with("You now wield "));
+            assert_eq!(w.uwep(), Some(id));
+        }
+        assert_eq!(said, want);
+        assert_eq!(w.scheduler.turn, turn + if stone { 0 } else { 2 });
     }
 }
 
@@ -240,16 +249,22 @@ fn the_bell_shows_itself_only_where_it_works() {
 fn a_curse_on_the_pack_names_no_object() {
     // C mcastu.c MCAST_CURSE_ITEMS, sit.c rndcurse
     let mut w = hero();
+    // a stream where the titan curses the pack: C's
+    // rndencode draw (allmain.c:72) moved the old one
+    w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(15);
     let ring = carry(&mut w, K::RIN_CONFLICT, Buc::Uncursed);
     let at = Coord::new_unchecked(12, 5);
     let titan = w.spawn_monster_by_name("titan", at).unwrap();
     w.arena.actors[titan].is_peaceful = false;
+    // a stream where the titan curses before its summons kill her
+    w.rng = ChaCha8Rng::seed_from_u64(2);
     let mut got = Vec::new();
     while w.arena.items[ring].buc != Buc::Cursed {
         let pid = w.player_id;
         w.arena.actors[pid].hp = 1000;
-        got.extend(act(&mut w, ActionAst::Wait));
-        assert!(got.len() < 1000, "{got:?}");
+        // the `m` prefix: a rest by a hostile monster is not refused (do.c donull)
+        got.extend(lines(&w.step_menu_requested(ActionAst::Wait)));
+        assert!(w.scheduler.turn < 1000 && w.game_end().is_none(), "{got:?}");
     }
     let at = got
         .iter()

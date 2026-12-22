@@ -12,7 +12,6 @@ use nethacked_data::{MonsterSound as Ms, MonsterSpeciesId as M};
 use nethacked_i18n::{AnimalNoise, Messages, HALLU_SOUNDS};
 
 use crate::events::GameEvent;
-use crate::peace::alignment_type;
 use crate::world::{say, SimulationWorld};
 
 /// C `growl_sound(mtmp)` of a species' sound (sounds.c:351): the verb of a
@@ -176,20 +175,22 @@ impl SimulationWorld {
 
     /// C `maybe_gasp(mon)`: the hero attacked a peaceful in the sight of
     /// `mon`, a humanoid; the exclamation it makes, if any.
-    // not modelled: a renegade or co-aligned angel (EMIN, M5c); a priest's
-    // own god (EPRI, M5c), the species' alignment stands for it
     // C: sounds.c maybe_gasp
     pub fn maybe_gasp(&mut self, mon: ActorId) -> Option<String> {
         let ptr = self.mdat(mon)?;
         let mut msound = ptr.msound;
-        let (species, mlet, maligntyp) = (ptr.id, ptr.glyph, ptr.maligntyp);
+        let (species, mlet) = (ptr.id, ptr.glyph);
         // C `urole.guardnum`
         let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
         let guardnum = self.ruleset.monster(quest.guardian_name).and_then(|d| d.id);
-        let coaligned = alignment_type(self.hero_alignment()) == i32::from(maligntyp.signum());
+        let m = &self.arena.actors[mon];
+        let coaligned = self.p_coaligned(m);
+        let renegade = m.mon.emin.as_ref().map(|e| e.renegade);
         // other roles' guardians and cross-aligned priests don't gasp
         if (msound == Ms::Guardian && species != guardnum) || (msound == Ms::Priest && !coaligned) {
             msound = Ms::Silent;
+        } else if msound == Ms::Cuss && renegade.is_some_and(|r| r != coaligned) {
+            msound = Ms::Humanoid; // co-aligned angels do gasp
         }
         let dogasp = match msound {
             Ms::Humanoid | Ms::Arrest | Ms::Soldier | Ms::Guard | Ms::Nurse | Ms::Seduce => true,
@@ -211,47 +212,10 @@ impl SimulationWorld {
         Some(Messages::gasp(i, self.locale).to_string())
     }
 
-    /// C `domonnoise(mtmp)`: the sound `mon` makes. True when it took time
-    /// (C `ECMD_TIME`).
-    // not modelled: speech (the leader, a guardian of another role, a
-    // shopkeeper, an orc that speaks to its kin, a hallucinated gecko that
-    // sells, and every sound beyond MS_ANIMAL; M5c)
-    // C: sounds.c domonnoise
-    pub fn domonnoise(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        let Some(ptr) = self.mdat(mon) else {
-            return false;
-        };
-        let (mut msound, silent) = (ptr.msound, is_silent(ptr));
-        // presumably nearness and sleep checks have already been made
-        if self.deaf() || (silent && !self.arena.actors[mon].mon.isshk) {
-            return false;
-        }
-        if msound == Ms::Moo && self.arena.actors[mon].tameness == 0 {
-            msound = Ms::Bellow;
-        }
-        // before it talks: it may teleport away
-        if !self.canspotmon(&self.arena.actors[mon]) {
-            self.map_invisible(self.arena.actors[mon].coord);
-        }
-        if !msound.is_animal_noise() {
-            return true;
-        }
-        let Some(noise) = self.animal_noise(mon, msound) else {
-            return msound != Ms::Hiss; // a peaceful hiss is no sound
-        };
-        let view = self.monster_view(mon);
-        say(events, &Messages::animal_noise(&view, noise, self.locale));
-        if noise == AnimalNoise::Trumpets {
-            let at = self.arena.actors[mon].coord;
-            self.wake_nearto(at, 11 * 11, events);
-        }
-        true
-    }
-
     /// The animal sounds of `domonnoise` (sounds.c:837-955).
-    // not modelled: the full moon at night, when a dog howls (no clock)
+    // not modelled: the full moon at night, when a dog howls (`flags.moonphase`, M7)
     // C: sounds.c domonnoise
-    fn animal_noise(&mut self, mon: ActorId, msound: Ms) -> Option<AnimalNoise> {
+    pub(crate) fn animal_noise(&mut self, mon: ActorId, msound: Ms) -> Option<AnimalNoise> {
         use AnimalNoise as N;
         let m = &self.arena.actors[mon];
         let (tame, peaceful) = (m.tameness, m.is_peaceful);

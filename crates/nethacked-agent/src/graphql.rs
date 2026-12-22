@@ -100,6 +100,7 @@ impl SessionActor {
 }
 
 fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionRequest>) {
+    session.set_dev(crate::stage::dev_from_env()); // `stage`, as in MCP
     while let Ok(request) = rx.recv() {
         match request {
             SessionRequest::Observation(respond) => {
@@ -127,15 +128,14 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             } => {
                 args.player = session.player_coord();
                 let result = session
-                    .parse_named(&name, &args)
-                    .and_then(|action| session.step(action))
+                    .step_named(&name, &args)
                     .map(|obs| (obs, render_ascii_map(session.world())));
                 let _ = respond.send(result);
             }
             SessionRequest::Reset { seed, respond } => {
                 let result = match AgentSession::new(seed) {
                     Ok(fresh) => {
-                        session = fresh;
+                        session = fresh.with_dev(session.dev());
                         Ok(())
                     }
                     Err(e) => Err(e),
@@ -149,7 +149,7 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             } => {
                 let result = match AgentSession::new_with_character(seed, config) {
                     Ok(fresh) => {
-                        session = fresh;
+                        session = fresh.with_dev(session.dev());
                         Ok((session.get_observation(), render_ascii_map(session.world())))
                     }
                     Err(e) => Err(e),
@@ -197,7 +197,7 @@ pub struct StepResultGql {
     pub max_hp: u32,
     pub turn: u64,
     pub is_game_over: bool,
-    /// The question the engine waits on (JSON: text, kind, rows), if any;
+    /// The question the engine waits on (JSON: text, kind, rows, heads), if any;
     /// answer it with the `answer` action.
     pub question_json: Option<String>,
 }

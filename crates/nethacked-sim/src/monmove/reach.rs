@@ -7,7 +7,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Skill, WornMask};
-use nethacked_dungeon::RoomType;
+use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE};
 use nethacked_types::{BranchId, Buc, Coord, DoorState, Tile, COLNO, ROWNO};
 
 use super::flags::*;
@@ -242,7 +242,8 @@ impl SimulationWorld {
                 return false;
             }
             // intelligent peacefuls avoid digging shop and temple walls
-            let special = |c| self.in_rooms(c, |t| t != RoomType::Normal);
+            let special =
+                |c| !self.in_rooms(c, TEMPLE).is_empty() || !self.in_rooms(c, SHOPBASE).is_empty();
             let m = &self.arena.actors[walk.mon];
             let polite = !mindless(mdat) && (m.is_peaceful || m.tameness > 0);
             if walk.rockok && polite && special(at) && !special(walk.from) {
@@ -306,9 +307,8 @@ impl SimulationWorld {
         if at == here || image {
             return (walk.flag & ALLOW_U != 0).then_some(info | ALLOW_U);
         }
-        // not modelled: the sanctuary of a temple (ALLOW_SANCT, M5c)
         let Some(mtmp2) = self.m_at(at) else {
-            return Some(info);
+            return self.sanctuary_lets(walk, at, info);
         };
         let mmflag = walk.flag | self.mm_aggression(mon, mtmp2);
         if mmflag & ALLOW_M != 0 {
@@ -319,10 +319,27 @@ impl SimulationWorld {
                 }
                 info |= ALLOW_TM;
             }
-            return Some(info);
+            return self.sanctuary_lets(walk, at, info);
         }
         walk.flag &= !ALLOW_MDISP; // depends upon the defender
-        (self.mm_displacement(mon, mtmp2) != 0).then_some(info | ALLOW_MDISP)
+        if self.mm_displacement(mon, mtmp2) == 0 {
+            return None;
+        }
+        self.sanctuary_lets(walk, at, info | ALLOW_MDISP)
+    }
+
+    /// `mfndpos`'s temple: from outside of it, only one that enters temples
+    /// (`ALLOW_SANCT`) steps to `at` in the hero's sanctuary.
+    // C: mon.c mfndpos
+    fn sanctuary_lets(&self, walk: &Walk, at: Coord, info: u32) -> Option<u32> {
+        // the level's has_temple flag only spares C the look at the rooms
+        if self.in_rooms(at, TEMPLE).is_empty()
+            || !self.in_rooms(walk.from, TEMPLE).is_empty()
+            || !self.in_your_sanctuary(None, at)
+        {
+            return Some(info);
+        }
+        (walk.flag & ALLOW_SANCT != 0).then_some(info | ALLOW_SANCT)
     }
 
     /// `monseeu` of `mfndpos`: the monster sees, and can see the hero.

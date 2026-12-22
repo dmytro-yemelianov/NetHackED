@@ -3,9 +3,9 @@
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::{acidic, touch_petrifies};
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId as Pm};
-use nethacked_dungeon::RoomType;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{objnam, Messages};
-use nethacked_types::{Coord, ItemClass};
+use nethacked_types::ItemClass;
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -30,27 +30,15 @@ impl SimulationWorld {
         }
     }
 
-    /// `*in_rooms(x, y, SHOPBASE)`: `c` is in a shop, its walls and its door
-    /// included.
-    // C: hack.c in_rooms
-    fn in_shop(&self, c: Coord) -> bool {
-        self.level.rooms.iter().any(|r| {
-            r.room_type == RoomType::Shop
-                && (r.x1..=r.x2).contains(&c.x)
-                && (r.y1..=r.y2).contains(&c.y)
-        })
-    }
-
     /// C `mpickstuff(mon)`: `mon` picks up the first stack it likes where it
     /// stands, or the part of it that it can carry. True when it did.
     // C: mon.c mpickstuff
     pub fn mpickstuff(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         let m = &self.arena.actors[mon];
         let (at, tame) = (m.coord, m.is_tame);
-        let in_shop = self.in_shop(at);
+        let in_shop = !self.in_rooms(at, SHOPBASE).is_empty();
         // prevent shopkeepers from leaving the door of their shop
-        // not modelled: which shop is his, ESHK's shoproom and shoplevel (M5c)
-        if m.mon.isshk && in_shop {
+        if m.mon.isshk && self.inhishop(mon) {
             return false;
         }
         // non-tame monsters normally don't go shopping

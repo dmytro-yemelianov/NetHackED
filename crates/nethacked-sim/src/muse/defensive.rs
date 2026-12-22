@@ -192,8 +192,7 @@ impl SimulationWorld {
     // C: muse.c use_defensive
     fn use_tele_self(&mut self, u: DefUse, obj: ItemId, events: &mut Vec<GameEvent>) -> i32 {
         let m = &self.arena.actors[u.mon].mon;
-        // not modelled: inhishop, a shopkeeper is in his shop (M5c)
-        if m.isshk || m.isgd || m.ispriest {
+        if (m.isshk && self.inhishop(u.mon)) || m.isgd || m.ispriest {
             return 2;
         }
         self.m_flee(u, events);

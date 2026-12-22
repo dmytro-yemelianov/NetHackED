@@ -77,7 +77,8 @@ impl SimulationWorld {
     /// hero, of `species` or at random. True when she knows that monsters
     /// were made.
     // not modelled: the wizard's question (`create_particular`), and a wet
-    // place for a hero who is in the water (`u.uinwater`, M6)
+    // place, an `enexto` for a giant eel, for a hero who is in the water
+    // (`u.uinwater`, M6)
     // C: makemon.c create_critters
     pub fn create_critters(
         &mut self,

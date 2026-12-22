@@ -1,7 +1,7 @@
 //! The end of the game (C end.c done, done_in_by, really_done; topten.c
 //! formatkiller): its lines and the killer names. Owned by the sim lane (M2).
 use crate::Messages;
-use nethacked_types::{BreathType, Locale};
+use nethacked_types::Locale;
 
 impl Messages {
     /// C `losehp` and `done_in_by` (end.c): `You("die...")`.
@@ -52,14 +52,6 @@ impl Messages {
         match locale {
             Locale::En => "Do not pass Go.  Do not collect 200 zorkmids.",
             Locale::Uk => "Не проходьте «Старт».  Не отримуйте 200 зоркмідів.",
-        }
-    }
-
-    /// C `stoned_dialogue` (timeout.c) at its last turn, `stoned_texts[4]`.
-    pub fn you_are_a_statue(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You are a statue.",
-            Locale::Uk => "Ви — статуя.",
         }
     }
 
@@ -136,18 +128,6 @@ impl Messages {
         }
     }
 
-    /// C `zap.c flash_types[]`: the killer name of a dragon's breath.
-    pub fn breath_killer(breath: BreathType) -> &'static str {
-        match breath {
-            BreathType::Fire => "blast of fire",
-            BreathType::Cold => "blast of frost",
-            BreathType::Shock => "blast of lightning",
-            BreathType::Sleep => "blast of sleep gas",
-            BreathType::Poison => "blast of poison gas",
-            BreathType::Disintegration => "blast of disintegration",
-        }
-    }
-
     /// C `savelife` (end.c:753): the monster that held the life-saved hero
     /// lets her go.
     pub fn savelife_releases_you(mon: &crate::monnam::MonsterView, locale: Locale) -> String {
@@ -188,6 +168,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("turned into green slime", "обернувся на зелений слиз"),
     ("exhaustion", "виснаження"),
     ("overexertion", "перенапруження"),
+    ("tumbling down a flight of stairs", "падіння сходами вниз"),
     (
         "quit while already on Charon's boat",
         "вийшов із гри вже в човні Харона",

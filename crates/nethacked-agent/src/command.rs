@@ -54,6 +54,15 @@ pub enum Command {
     Engrave,
     Pray,
     Pay,
+    /// C `dotalk` (M-c), `do_run` (`G`), `do_rush` (`g`), `do_run_<dir>` (a shifted walk key),
+    /// `dotravel` (`_`), `doretravel` (`^_`) and `dotypeinv` with `u` (the shop's bill).
+    Chat,
+    Run,
+    Rush,
+    ShiftMove(Direction),
+    Travel,
+    Retravel,
+    InventoryBill,
     Offer,
     Up,
     Down,
@@ -383,6 +392,13 @@ impl AgentSession {
             Command::Up => Ok(Plan::Act(ActionAst::Ascend)),
             Command::Down => act(ActionAst::Descend),
             Command::Pay => act(ActionAst::Pay),
+            Command::Chat
+            | Command::Run
+            | Command::Rush
+            | Command::ShiftMove(_)
+            | Command::Travel
+            | Command::Retravel
+            | Command::InventoryBill => self.talk_or_travel(cmd, answers),
             Command::Zap => self.zap(answers),
             Command::Inventory => self.inventory_menu(answers),
             Command::Discoveries => self.discoveries(answers),
@@ -459,10 +475,20 @@ pub(crate) fn ask_direction(
     locale: Locale,
     answers: &mut Answers,
 ) -> Result<Option<Direction>, Reply> {
+    ask_direction_of(cmd, Messages::in_what_direction(locale), answers)
+}
+
+/// [`ask_direction`] with C's own question.
+#[allow(clippy::result_large_err)]
+pub(crate) fn ask_direction_of(
+    cmd: &str,
+    text: &str,
+    answers: &mut Answers,
+) -> Result<Option<Direction>, Reply> {
     match answers.take() {
         None => Err(Reply::Ask(Prompt {
             id: format!("getdir:{cmd}"),
-            text: Messages::in_what_direction(locale).into(),
+            text: text.into(),
             kind: PromptKind::Direction,
         })),
         Some(Answer::Direction(dir)) => Ok(Some(*dir)),

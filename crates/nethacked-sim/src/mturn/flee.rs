@@ -93,11 +93,20 @@ impl SimulationWorld {
         }
     }
 
+    /// `dochug`'s vault guard who might have vanished in his move.
+    // C: monmove.c dochug
+    pub(super) fn guard_vanished(&self, mon: ActorId) -> bool {
+        let gone = |m: &nethacked_arena::ActorRecord| {
+            m.mon.isgd && (self.deadmonster(mon) || m.coord.x == 0)
+        };
+        self.arena.actors.get(mon).is_some_and(gone)
+    }
+
     /// C `distfleeck(mon, &inrange, &nearby, &scared)`: whether the hero, as
     /// `mon` takes her to be, is in a bolt's reach and next to it, and whether
     /// her square scares it. `rn2(5)` comes always and first; a scared one
     /// flees `rnd(10)` turns, `rnd(100)` in one case of seven.
-    // not modelled: flees_light (M7), in_your_sanctuary (M5c)
+    // not modelled: flees_light (M7)
     // C: monmove.c distfleeck
     pub fn distfleeck(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Reach {
         let _bravegremlin = self.rn2(5) == 0;
@@ -110,7 +119,10 @@ impl SimulationWorld {
             !m.mon.mcansee || (self.invis() && !self.mdat(mon).is_some_and(perceives));
         let seescary = if blind_to_her { mux } else { self.hero_coord() };
         let sawscary = self.onscary(seescary, mon);
-        let scared = nearby && sawscary;
+        let at = self.arena.actors[mon].coord;
+        let scared = nearby
+            && (sawscary
+                || (!self.arena.actors[mon].is_peaceful && self.in_your_sanctuary(Some(mon), at)));
         if scared {
             let long = self.rn2(7) == 0;
             let fleetime = self.rnd(if long { 100 } else { 10 }) as i32;
@@ -141,6 +153,8 @@ impl SimulationWorld {
 
     /// C `set_ustuck(mon)`: who holds the hero; nobody also ends being
     /// engulfed.
+    // not modelled: the sanity check's `impossible` with its `mon_nam`, a
+    // debug option (M8)
     // C: mon.c set_ustuck
     pub fn set_ustuck(&mut self, mon: Option<ActorId>) {
         self.plight.ustuck = mon;

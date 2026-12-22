@@ -1,0 +1,384 @@
+//! Translator from `SimulationWorld` to a `nethacked-scene` `Scene`.
+//!
+//! Only exposes what the hero sees, senses, or remembers, keeping `Scene::check`
+//! and `check_pair` invariants. Creature `track` IDs are never returned to a
+//! creature once lost from perception.
+//!
+//! A square in sight is what the engine's `sight_of` says now; one out of sight is what it said
+//! when she last saw it (`level.last_seen`), never the level as it is.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+use nethacked_arena::{ActorId, MApType};
+use nethacked_data::symbols::cmap;
+use nethacked_data::MonsterSpeciesId;
+use nethacked_dungeon::{LastSeen, SeenGround};
+use nethacked_scene::{
+    AltarAlign, Axis, Cell, Creature, Feature, Level, Objects, Pos, Scene, Sense, Terrain, Theme,
+    Trap, CONTRACT,
+};
+use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
+use nethacked_types::{Alignment, BranchId, TrapType};
+
+use crate::scene_hero::{build_hero, build_hud};
+use crate::scene_look::{creature_from_actor, def_look, seen_look};
+use crate::screen::worm_tails;
+use crate::session::AgentSession;
+
+/// Stateful scene translator that assigns monotonic `seq` numbers and privacy-safe
+/// creature `track` IDs across consecutive frames of one game.
+#[derive(Debug, Default)]
+pub struct SceneTracker {
+    seq: u64,
+    level_key: Option<u64>,
+    next_track: u32,
+    tracks: HashMap<ActorId, u32>,
+}
+
+impl SceneTracker {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Translate `world` into a [`Scene`] with the supplied HUD lines.
+    pub fn translate(
+        &mut self,
+        world: &SimulationWorld,
+        messages: &[String],
+        status: &[String],
+    ) -> Scene {
+        self.seq = self.seq.saturating_add(1);
+        let key = level_key(world.current_branch, world.depth);
+        if self.level_key != Some(key) {
+            self.level_key = Some(key);
+            self.tracks.clear();
+        }
+        let level = Level {
+            key,
+            width: COLNO as u16,
+            height: ROWNO as u16,
+            theme: theme_of(world.current_branch),
+        };
+        let hero_coord = world.hero_coord();
+        let hero = build_hero(world, hero_coord);
+        let (cells, creatures) = if world.plight.uswallow {
+            self.tracks.clear();
+            (vec![Cell::default(); COLNO * ROWNO], Vec::new())
+        } else {
+            let perception = world.compute_perception();
+            let cells = build_cells(world, &perception);
+            let creatures = self.build_creatures(world, &perception, hero_coord);
+            (cells, creatures)
+        };
+        Scene {
+            contract: CONTRACT,
+            seq: self.seq,
+            turn: world.scheduler.turn,
+            level,
+            cells,
+            hero,
+            creatures,
+            effects: Vec::new(),
+            hud: build_hud(world, messages, status),
+        }
+    }
+
+    /// Convenience wrapper over an [`AgentSession`].
+    pub fn translate_session(
+        &mut self,
+        session: &AgentSession,
+        messages: &[String],
+        status: &[String],
+    ) -> Scene {
+        self.translate(session.world(), messages, status)
+    }
+
+    fn build_creatures(
+        &mut self,
+        world: &SimulationWorld,
+        (seen, spotted): &(HashSet<Coord>, HashSet<ActorId>),
+        hero_coord: Coord,
+    ) -> Vec<Creature> {
+        let mut by_pos: BTreeMap<(usize, usize), (ActorId, Creature)> = BTreeMap::new();
+        // By id: a square two share must show the same one every frame.
+        let mut ids: Vec<ActorId> = spotted.iter().copied().collect();
+        ids.sort_unstable();
+        for id in ids {
+            if id == world.player_id {
+                continue;
+            }
+            let Some(m) = world.arena.actors.get(id).filter(|m| !m.is_dead) else {
+                continue;
+            };
+            if m.coord == hero_coord {
+                continue;
+            }
+            if let Some(c) = creature_from_actor(world, id, m) {
+                by_pos.entry((m.coord.y, m.coord.x)).or_insert((id, c));
+            }
+        }
+        let mut next_tracks = HashMap::new();
+        let mut out = Vec::with_capacity(by_pos.len());
+        let mut occupied: HashSet<Coord> = HashSet::with_capacity(by_pos.len());
+        for (_, (id, mut c)) in by_pos {
+            let track = self.tracks.get(&id).copied().unwrap_or_else(|| {
+                self.next_track = self.next_track.wrapping_add(1).max(1);
+                self.next_track
+            });
+            next_tracks.insert(id, track);
+            c.track = Some(track);
+            occupied.insert(Coord::new_unchecked(c.at.x as usize, c.at.y as usize));
+            out.push(c);
+        }
+        self.tracks = next_tracks;
+        push_worm_tails(world, (seen, spotted), hero_coord, &mut occupied, &mut out);
+        push_warnings_and_unseen(world, hero_coord, &mut occupied, &mut out);
+        out
+    }
+}
+
+/// The tail of each long worm in sight. A segment has no track: nothing tells it from the next.
+// C: display.c display_monster (worm_tail)
+fn push_worm_tails(
+    world: &SimulationWorld,
+    (seen, spotted): (&HashSet<Coord>, &HashSet<ActorId>),
+    hero_coord: Coord,
+    occupied: &mut HashSet<Coord>,
+    out: &mut Vec<Creature>,
+) {
+    let tail = world
+        .ruleset
+        .monster_by_id(MonsterSpeciesId::LONG_WORM_TAIL);
+    let look = def_look(tail, "long worm tail");
+    let mut tails = worm_tails(world, spotted, seen);
+    tails.sort_by_key(|(c, _)| (c.y, c.x));
+    for (at, pet) in tails {
+        if at != hero_coord && occupied.insert(at) {
+            out.push(Creature {
+                at: pos(at),
+                sense: Sense::Seen,
+                look: Some(look.clone()),
+                pet,
+                ridden: false,
+                track: None,
+            });
+        }
+    }
+}
+
+fn push_warnings_and_unseen(
+    world: &SimulationWorld,
+    hero_coord: Coord,
+    occupied: &mut HashSet<Coord>,
+    out: &mut Vec<Creature>,
+) {
+    let mut warnings = world.warnings();
+    warnings.sort_by_key(|(c, _)| (c.y, c.x));
+    for (at, level) in warnings {
+        if at != hero_coord && occupied.insert(at) {
+            out.push(Creature {
+                at: pos(at),
+                sense: Sense::Warning {
+                    level: level.min(5) as u8,
+                },
+                look: None,
+                pet: false,
+                ridden: false,
+                track: None,
+            });
+        }
+    }
+    for &at in &world.level.remembered_unseen {
+        if at != hero_coord && occupied.insert(at) {
+            out.push(Creature {
+                at: pos(at),
+                sense: Sense::Unseen,
+                look: None,
+                pet: false,
+                ridden: false,
+                track: None,
+            });
+        }
+    }
+}
+
+fn build_cells(
+    world: &SimulationWorld,
+    (seen, spotted): &(HashSet<Coord>, HashSet<ActorId>),
+) -> Vec<Cell> {
+    let piles = world.floor_piles();
+    let poses: HashMap<Coord, ActorId> = spotted
+        .iter()
+        .filter(|&&id| id != world.player_id)
+        .filter(|&&id| {
+            let shown = world.disguise_shown(id);
+            matches!(shown, Some((MApType::Furniture | MApType::Object, _)))
+        })
+        .map(|&id| (world.arena.actors[id].coord, id))
+        .collect();
+    let mut cells = Vec::with_capacity(COLNO * ROWNO);
+    for y in 0..ROWNO {
+        for x in 0..COLNO {
+            let c = Coord::new_unchecked(x, y);
+            cells.push(if seen.contains(&c) {
+                let now = world.sight_of(c, piles.get(&c).copied(), poses.get(&c).copied());
+                build_cell(world, &now, true)
+            } else {
+                let mut memory = world.level.last_seen.get(&c).cloned().unwrap_or_default();
+                // a trap she knows of without having seen its square
+                memory.trap = memory.trap.or_else(|| world.known_trap(c));
+                build_cell(world, &memory, false)
+            });
+        }
+    }
+    cells
+}
+
+fn build_cell(world: &SimulationWorld, saw: &LastSeen, seen: bool) -> Cell {
+    let objects = saw.object.as_ref().map(|o| Objects {
+        top: seen_look(world, o),
+        pile: o.pile,
+    });
+    let trap = saw.trap.map(trap_kind);
+    let Some(ground) = saw.ground else {
+        return Cell {
+            trap,
+            objects,
+            ..Cell::default()
+        };
+    };
+    let (terrain, feature) = ground_view(&ground);
+    let open_pit = ground.sym as usize == cmap::S_pit;
+    Cell {
+        terrain: Some(terrain),
+        seen,
+        lit: ground.lit,
+        feature,
+        trap: trap.or(open_pit.then_some(Trap::Pit)),
+        objects,
+        engraving: ground.engraving,
+        gas: false,
+    }
+}
+
+/// The ground and the furniture of a map symbol, by the names the contract cites
+/// (defsym.h:90-152).
+#[allow(non_upper_case_globals)] // C's names of the symbols
+fn ground_view(ground: &SeenGround) -> (Terrain, Option<Feature>) {
+    use cmap::*;
+    use Axis::{EastWest, NorthSouth};
+    let door = |open, wall| Terrain::Door { open, wall };
+    let bridge = |open, wall| Terrain::Drawbridge { open, wall };
+    let terrain = match ground.sym as usize {
+        S_stone => Terrain::Rock,
+        S_vwall..=S_trwall => Terrain::Wall,
+        S_ndoor => Terrain::Doorway,
+        S_vodoor => door(true, NorthSouth),
+        S_hodoor => door(true, EastWest),
+        S_vcdoor => door(false, NorthSouth),
+        S_hcdoor => door(false, EastWest),
+        S_bars => Terrain::Bars,
+        S_tree => Terrain::Tree,
+        S_corr | S_litcorr | S_engrcorr => Terrain::Corridor,
+        S_pool => Terrain::Pool,
+        S_ice => Terrain::Ice,
+        S_lava => Terrain::Lava,
+        S_lavawall => Terrain::LavaWall,
+        S_vodbridge => bridge(true, NorthSouth),
+        S_hodbridge => bridge(true, EastWest),
+        S_vcdbridge => bridge(false, NorthSouth),
+        S_hcdbridge => bridge(false, EastWest),
+        S_air => Terrain::Air,
+        S_cloud => Terrain::Cloud,
+        S_water => Terrain::Water,
+        _ => return (Terrain::Floor, furniture(ground)),
+    };
+    (terrain, None)
+}
+
+/// What stands on the floor.
+#[allow(non_upper_case_globals)] // C's names of the symbols
+fn furniture(ground: &SeenGround) -> Option<Feature> {
+    use cmap::*;
+    let stairs = |up, branch| Feature::Stairs { up, branch };
+    let ladder = |up, branch| Feature::Ladder { up, branch };
+    Some(match ground.sym as usize {
+        S_upstair => stairs(true, false),
+        S_dnstair => stairs(false, false),
+        S_brupstair => stairs(true, true),
+        S_brdnstair => stairs(false, true),
+        S_upladder => ladder(true, false),
+        S_dnladder => ladder(false, false),
+        S_brupladder => ladder(true, true),
+        S_brdnladder => ladder(false, true),
+        S_altar => Feature::Altar {
+            align: match ground.altar {
+                Some((_, true)) => AltarAlign::Other,
+                Some((god, false)) => altar_align(god),
+                None => AltarAlign::Unaligned,
+            },
+        },
+        S_grave => Feature::Grave,
+        S_throne => Feature::Throne,
+        S_sink => Feature::Sink,
+        S_fountain => Feature::Fountain,
+        _ => return None,
+    })
+}
+
+fn altar_align(align: Alignment) -> AltarAlign {
+    match align {
+        Alignment::Unaligned => AltarAlign::Unaligned,
+        Alignment::Chaotic => AltarAlign::Chaotic,
+        Alignment::Neutral => AltarAlign::Neutral,
+        Alignment::Lawful => AltarAlign::Lawful,
+    }
+}
+
+fn trap_kind(kind: TrapType) -> Trap {
+    match kind {
+        TrapType::Arrow => Trap::ArrowTrap,
+        TrapType::Dart => Trap::DartTrap,
+        TrapType::RockFall => Trap::FallingRockTrap,
+        TrapType::Pit => Trap::Pit,
+        TrapType::SpikedPit => Trap::SpikedPit,
+        TrapType::Teleport => Trap::TeleportationTrap,
+        TrapType::Fire => Trap::FireTrap,
+        TrapType::LevelTeleport => Trap::LevelTeleporter,
+        TrapType::Polymorph => Trap::PolymorphTrap,
+        TrapType::AntiMagic => Trap::AntiMagicTrap,
+        TrapType::SleepingGas => Trap::SleepingGasTrap,
+        TrapType::Rust => Trap::RustTrap,
+        TrapType::Web => Trap::Web,
+    }
+}
+
+fn theme_of(branch: BranchId) -> Theme {
+    match branch {
+        BranchId::GnomishMines => Theme::Mines,
+        BranchId::Gehennom | BranchId::VladsTower | BranchId::WizardsTower => Theme::Gehennom,
+        BranchId::Sokoban => Theme::Sokoban,
+        BranchId::FortLudios => Theme::Knox,
+        _ => Theme::Main,
+    }
+}
+
+fn level_key(branch: BranchId, depth: usize) -> u64 {
+    let code: u64 = match branch {
+        BranchId::DungeonsOfDoom => 1,
+        BranchId::GnomishMines => 2,
+        BranchId::Sokoban => 3,
+        BranchId::Gehennom => 4,
+        BranchId::AstralPlane => 5,
+        BranchId::Quest => 6,
+        BranchId::WizardsTower => 7,
+        BranchId::VladsTower => 8,
+        BranchId::FortLudios => 9,
+        BranchId::RogueLevel => 10,
+    };
+    (code << 32) | (depth as u64 & 0xffff_ffff)
+}
+
+pub(crate) fn pos(c: Coord) -> Pos {
+    Pos::new(c.x as u16, c.y as u16)
+}

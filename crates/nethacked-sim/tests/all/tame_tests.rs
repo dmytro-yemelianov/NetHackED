@@ -486,6 +486,7 @@ fn a_pet_the_hero_strikes_is_abused_and_flees() {
     let next_to = at(HERO.0 + 1, HERO.1);
     let m = &mut w.arena.actors[dog];
     (m.coord, m.hp, m.max_hp) = (next_to, 500, 500);
+    w.progress.uhitinc = 10; // C u.uhitinc: her to-hit is more than any d20
     let said = act(&mut w, ActionAst::MeleeAttack(next_to));
     let hit = said.iter().position(|l| l.starts_with("You hit"));
     let hit = hit.expect("the blow lands in this world");

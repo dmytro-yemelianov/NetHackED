@@ -22,19 +22,18 @@ const HEAVY_LOAD: i64 = 600;
 impl SimulationWorld {
     /// The hero walks from `from` into `mon` at `to`, which she will not
     /// attack. C `do_attack`'s block for a safe monster (uhitm.c:462): one
-    /// step in seven she stops and a pet flees `rnd(6)`; a frozen or sleeping
-    /// one "doesn't seem to move!"; then `test_move`'s door (`door_blocked`,
-    /// no time) and `domove_swap_with_pet`. The events, and whether the move
+    /// step in seven she stops (a shopkeeper she sees is paid instead) and a
+    /// pet flees `rnd(6)`; a frozen or sleeping one "doesn't seem to move!";
+    /// then `u_rooted` (the move takes its time), `test_move`'s door (no
+    /// time) and `domove_swap_with_pet`. The events, and whether the move
     /// took time.
-    // not modelled: Punished, the hero in a wall (M7);
-    // dopay of a shopkeeper in the way (M5c)
+    // not modelled: Punished, the hero in a wall (M7)
     // C: uhitm.c do_attack
     pub(crate) fn bump_safemon(
         &mut self,
         mon: ActorId,
         from: Coord,
         to: Coord,
-        door_blocked: bool,
     ) -> (Vec<GameEvent>, bool) {
         let mut events = Vec::new();
         // C's foo: a pet with a tail does not change places
@@ -42,6 +41,15 @@ impl SimulationWorld {
             self.mdat(mon).is_some_and(is_longworm) && self.arena.actors[mon].mon.wormno != 0;
         let stop = self.rn2(7) == 0 || tail;
         if stop || self.in_tended_shop(to) {
+            if !self.move_ctx.travel
+                && self.move_ctx.run == 0
+                && self.canspotmon(&self.arena.actors[mon])
+                && self.arena.actors[mon].mon.isshk
+            {
+                self.dopay_core(&mut events); // the move takes the time, whatever it returns
+                return (events, true);
+            }
+            self.end_running(true); // uhitm.c:501
             if tame(&self.arena.actors[mon]) {
                 let fleetime = self.rnd(6) as i32;
                 self.monflee(mon, fleetime, false, false, &mut events);
@@ -59,11 +67,15 @@ impl SimulationWorld {
             say(&mut events, &line);
             return (events, true);
         }
+        if self.u_rooted(&mut events) {
+            return (events, true); // hack.c:2820
+        }
         // test_move refuses a diagonal through a doorway, silently and in no time
-        if door_blocked {
+        if self.hero_door_blocked(from, to, &mut events) {
             return (events, false);
         }
         self.domove_swap_with_pet(mon, from, to, &mut events);
+        self.run_stops_on(to); // hack.c:2958
         (events, true)
     }
 
@@ -140,7 +152,7 @@ impl SimulationWorld {
     /// C's refusals in their order: a pit with a boulder (no line), the
     /// diagonal of a grid bug, a boulder under the hero, a narrow gap, a
     /// trap, a square it may not have. `Some(None)`: refused silently.
-    // not modelled: handle_tip of a trapped pet (no tips)
+    // not modelled: `handle_tip` of a trapped pet, a tip window (M8)
     // C: hack.c domove_swap_with_pet
     fn refuses_to_swap(
         &mut self,

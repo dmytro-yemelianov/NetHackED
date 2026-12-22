@@ -74,8 +74,6 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         },
         A::Wish("2 blessed +3 daggers".into()),
         A::Rub(10),
-        A::PriceCheck(11),
-        A::Donate(400),
         A::Apply(12),
         A::Quiver(item),
         A::Fire(D::SouthWest),
@@ -166,6 +164,12 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         A::Gold(GoldUse::Ready { count: None }),
         A::Gold(GoldUse::Read),
         A::Gold(GoldUse::Flip),
+        // card X1
+        A::Chat(D::North),
+        A::Run(D::East, nethacked_core::RunMode::Run),
+        A::Travel(at),
+        A::Retravel,
+        A::InventoryBill,
     ]
 }
 
@@ -202,36 +206,39 @@ fn variant(action: &A) -> usize {
         A::Cast { .. } => 26,
         A::Wish(_) => 27,
         A::Rub(_) => 28,
-        A::PriceCheck(_) => 29,
-        A::Donate(_) => 30,
-        A::Apply(_) => 31,
-        A::Quiver(_) => 32,
-        A::Fire(_) => 33,
-        A::Mount(_) => 34,
-        A::Dismount => 35,
-        A::Search => 36,
-        A::Untrap(_) => 37,
-        A::PutOn { .. } => 38,
-        A::TakeOff(_) => 39,
-        A::TakeOffAll(_) => 40,
-        A::WieldHands => 41,
-        A::WieldCount { .. } => 42,
-        A::QuiverEmpty => 43,
-        A::QuiverCount { .. } => 44,
-        A::Swap => 45,
-        A::TwoWeapon => 46,
-        A::Throw { .. } => 47,
-        A::FireRefill { .. } => 48,
-        A::Enhance(_) => 49,
-        A::DropCount { .. } => 50,
-        A::PickUpSome { .. } => 51,
-        A::CallType { .. } => 52,
-        A::NameItem { .. } => 53,
-        A::CallFloor { .. } => 54,
-        A::RenameDiscovery { .. } => 55,
-        A::Adjust { .. } => 56,
-        A::Answer(_) => 57,
-        A::Gold(_) => 58,
+        A::Apply(_) => 29,
+        A::Quiver(_) => 30,
+        A::Fire(_) => 31,
+        A::Mount(_) => 32,
+        A::Dismount => 33,
+        A::Search => 34,
+        A::Untrap(_) => 35,
+        A::PutOn { .. } => 36,
+        A::TakeOff(_) => 37,
+        A::TakeOffAll(_) => 38,
+        A::WieldHands => 39,
+        A::WieldCount { .. } => 40,
+        A::QuiverEmpty => 41,
+        A::QuiverCount { .. } => 42,
+        A::Swap => 43,
+        A::TwoWeapon => 44,
+        A::Throw { .. } => 45,
+        A::FireRefill { .. } => 46,
+        A::Enhance(_) => 47,
+        A::DropCount { .. } => 48,
+        A::PickUpSome { .. } => 49,
+        A::CallType { .. } => 50,
+        A::NameItem { .. } => 51,
+        A::CallFloor { .. } => 52,
+        A::RenameDiscovery { .. } => 53,
+        A::Adjust { .. } => 54,
+        A::Answer(_) => 55,
+        A::Gold(_) => 56,
+        A::Chat(_) => 57,
+        A::Run(..) => 58,
+        A::Travel(_) => 59,
+        A::Retravel => 60,
+        A::InventoryBill => 61,
     }
 }
 
@@ -246,6 +253,10 @@ fn question(q: &PendingQuestion) -> usize {
         PendingQuestion::Climb(_) => 4,
         PendingQuestion::Attack(_) => 5,
         PendingQuestion::Monster(_) => 6,
+        PendingQuestion::PayDamage(_) => 7,
+        PendingQuestion::Pay(_) => 8,
+        PendingQuestion::Sell(_) => 9,
+        PendingQuestion::Priest(_) => 10,
     }
 }
 
@@ -268,8 +279,8 @@ fn the_json_of_every_action_is_what_it_was() {
     let item = serde_json::from_str(r#"{"idx":10,"version":1}"#).unwrap();
     let actions = every_action(&world, item);
     let seen: std::collections::BTreeSet<_> = actions.iter().map(variant).collect();
-    assert_eq!(seen.len(), 59, "an action is missing from the list");
-    assert_eq!(seen.last(), Some(&58));
+    assert_eq!(seen.len(), 62, "an action is missing from the list");
+    assert_eq!(seen.last(), Some(&61));
     let want: Vec<&str> = ACTIONS.lines().collect();
     assert_eq!(actions.len(), want.len());
     for (action, line) in actions.iter().zip(&want) {
@@ -285,8 +296,9 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
     let lines: Vec<&str> = QUESTIONS.lines().collect();
     assert_eq!(
         lines.len(),
-        11,
-        "lift, identify (two), wish (two), call (two), climb, attack, monster (two)"
+        16,
+        "lift, identify (two), wish (two), call (two), climb, attack, monster (three), \
+         pay for damage, pay, sell, priest"
     );
     let mut seen = std::collections::BTreeSet::new();
     for line in lines {
@@ -302,7 +314,7 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
         let back: SimulationWorld = serde_json::from_str(&save).unwrap();
         assert_eq!(back.pending, world.pending);
     }
-    assert_eq!(seen.len(), 7, "a question is missing from the fixture");
+    assert_eq!(seen.len(), 11, "a question is missing from the fixture");
     world.pending = None;
     assert!(serde_json::to_string(&world)
         .unwrap()

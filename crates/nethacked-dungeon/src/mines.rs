@@ -3,12 +3,16 @@
 //! Provides distinct cavern topology, Minetown commercial and temple structures,
 //! and Mines' End deepest sanctuary with guaranteed Luckstone placement.
 
-use nethacked_types::{Alignment, BranchId, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile, COLNO, ROWNO};
 use rand::Rng;
 
 use crate::generator::{carve_h_corr, carve_room, carve_v_corr};
 use crate::level::DungeonLevel;
+use crate::room::rtype::CANDLESHOP;
 use crate::room::{Rect, Room, RoomType};
+
+/// The place of Minetown's temple among its rooms.
+pub const MINETOWN_TEMPLE: usize = 1;
 
 /// Result payload of generating a Minetown level.
 #[derive(Debug, Clone)]
@@ -18,6 +22,15 @@ pub struct MinetownLayout {
     pub watchmen_coords: Vec<Coord>,
     pub shopkeeper_coords: Vec<Coord>,
     pub altar_coord: Coord,
+}
+
+/// A general store with one door, the level's `fdoor`th.
+fn shop_room(rect: Rect, fdoor: i32) -> Room {
+    Room {
+        doorct: 1,
+        fdoor,
+        ..Room::new(rect, RoomType::Shop)
+    }
 }
 
 /// Generates a standard Gnomish Mines cavern floor (Mines 1, 2, 4).
@@ -75,8 +88,37 @@ pub fn generate_mines_cavern_level<R: Rng>(rng: &mut R, sub_depth: usize) -> Dun
     level.set_tile(down_c, Tile::Stairs { up: false });
     level.stairs_down = down_c;
 
-    level.rooms = rooms;
+    level.set_rooms(rooms);
     level
+}
+
+/// The town's rooms: the plaza, the temple, the general store and the lighting store.
+fn town_rooms([plaza, temple, shop1, shop2]: [Rect; 4]) -> Vec<Room> {
+    vec![
+        Room::new(plaza, RoomType::Normal),
+        Room::new(
+            temple,
+            RoomType::Temple {
+                alignment: Alignment::Lawful,
+            },
+        ),
+        shop_room(shop1, 0),
+        Room {
+            rtype: CANDLESHOP,
+            orig_rtype: CANDLESHOP,
+            ..shop_room(shop2, 1)
+        },
+    ]
+}
+
+/// Opens the doors of the town's two shops, and returns them.
+fn town_shop_doors(level: &mut DungeonLevel) -> [Coord; 2] {
+    let doors = [Coord::new_unchecked(22, 8), Coord::new_unchecked(22, 13)];
+    for door in doors {
+        let (state, trapped) = (DoorState::Open, false);
+        level.set_tile(door, Tile::Door { state, trapped });
+    }
+    doors
 }
 
 /// Generates Minetown (Mines level 3) complete with shops, temple, priest, and watchmen.
@@ -107,20 +149,19 @@ pub fn generate_minetown_level<R: Rng>(_rng: &mut R) -> MinetownLayout {
     let shop1_rect = Rect::new(6, 3, 16, 7);
     carve_room(&mut level, &shop1_rect);
 
-    // 4. Lighting & Delicatessen Store (south-west)
+    // 4. Lighting Store (south-west)
     let shop2_rect = Rect::new(6, 12, 16, 7);
     carve_room(&mut level, &shop2_rect);
 
-    // General Store door (east wall) -> corridor -> plaza west wall
-    level.set_tile(Coord::new_unchecked(22, 8), Tile::Room);
-    // Delicatessen door (east wall) -> corridor -> plaza west wall
-    level.set_tile(Coord::new_unchecked(22, 13), Tile::Room);
     // Temple door (west wall) -> corridor -> plaza east wall
     level.set_tile(Coord::new_unchecked(56, 9), Tile::Room);
 
     carve_h_corr(&mut level, 22, 28, 8);
     carve_h_corr(&mut level, 22, 28, 13);
     carve_h_corr(&mut level, 52, 56, 9);
+
+    // The shops' doors (east walls) -> corridors -> plaza west wall
+    let shop_doors = town_shop_doors(&mut level);
 
     // Stairs Up (to Mines 2) inside Plaza
     let up_c = Coord::new_unchecked(32, 10);
@@ -132,7 +173,8 @@ pub fn generate_minetown_level<R: Rng>(_rng: &mut R) -> MinetownLayout {
     level.set_tile(down_c, Tile::Stairs { up: false });
     level.stairs_down = down_c;
 
-    let shopkeeper_coords = vec![Coord::new_unchecked(14, 6), Coord::new_unchecked(14, 15)];
+    // Just inside the doors, where C's good_shopdoor puts them
+    let shopkeeper_coords = vec![Coord::new_unchecked(21, 8), Coord::new_unchecked(21, 13)];
 
     let watchmen_coords = vec![
         Coord::new_unchecked(35, 11),
@@ -140,17 +182,15 @@ pub fn generate_minetown_level<R: Rng>(_rng: &mut R) -> MinetownLayout {
         Coord::new_unchecked(54, 9),
     ];
 
-    level.rooms = vec![
-        Room::new(plaza_rect, RoomType::Normal),
-        Room::new(
-            temple_rect,
-            RoomType::Temple {
-                alignment: Alignment::Lawful,
-            },
-        ),
-        Room::new(shop1_rect, RoomType::Shop),
-        Room::new(shop2_rect, RoomType::Shop),
-    ];
+    level.set_rooms(town_rooms([
+        plaza_rect,
+        temple_rect,
+        shop1_rect,
+        shop2_rect,
+    ]));
+    level.nroom = level.rooms.len();
+    level.doors = shop_doors.to_vec();
+    level.flags.has_town = true;
 
     MinetownLayout {
         level,
@@ -195,7 +235,7 @@ pub fn generate_mines_end_level<R: Rng>(rng: &mut R) -> (DungeonLevel, Coord) {
     // Sanctuary chamber at the far end (Luckstone spawn location)
     let sanctuary_coord = rooms.last().unwrap().center();
 
-    level.rooms = rooms;
+    level.set_rooms(rooms);
     (level, sanctuary_coord)
 }
 

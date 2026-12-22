@@ -37,6 +37,7 @@ impl SimulationWorld {
     // C: objnam.c yobjnam
     pub fn yobjnam_observe(&mut self, id: ItemId, verb: Option<&str>) -> String {
         let view = self.cxname_view(id);
+        let view = self.owned_view(view, id);
         objnam::yobjnam(&view, self.whose(id), verb, self.locale)
     }
 
@@ -44,6 +45,7 @@ impl SimulationWorld {
     // C: objnam.c Yobjnam2
     pub fn yobjnam2_observe(&mut self, id: ItemId, verb: Option<&str>) -> String {
         let view = self.cxname_view(id);
+        let view = self.owned_view(view, id);
         objnam::yobjnam2(&view, self.whose(id), verb, self.locale)
     }
 
@@ -58,6 +60,7 @@ impl SimulationWorld {
     // C: objnam.c yname
     pub fn yname_observe(&mut self, id: ItemId) -> String {
         let view = self.cxname_view(id);
+        let view = self.owned_view(view, id);
         objnam::yname(&view, self.whose(id), self.locale)
     }
 
@@ -65,19 +68,24 @@ impl SimulationWorld {
     // C: objnam.c Yname2
     pub fn yname2_observe(&mut self, id: ItemId) -> String {
         let view = self.cxname_view(id);
+        let view = self.owned_view(view, id);
         objnam::yname2(&view, self.whose(id), self.locale)
     }
 
     /// C `ysimple_name(obj)`: "your potion".
     // C: objnam.c ysimple_name
-    pub fn ysimple_name(&self, id: ItemId) -> String {
-        objnam::ysimple_name(&self.obj_view_unobserved(id), self.whose(id), self.locale)
+    pub fn ysimple_name(&mut self, id: ItemId) -> String {
+        let view = self.obj_view_unobserved(id);
+        let view = self.with_owner(view, id);
+        objnam::ysimple_name(&view, self.whose(id), self.locale)
     }
 
     /// C `Ysimple_name2(obj)`: "Your potion".
     // C: objnam.c Ysimple_name2
-    pub fn ysimple_name2(&self, id: ItemId) -> String {
-        objnam::ysimple_name2(&self.obj_view_unobserved(id), self.whose(id), self.locale)
+    pub fn ysimple_name2(&mut self, id: ItemId) -> String {
+        let view = self.obj_view_unobserved(id);
+        let view = self.with_owner(view, id);
+        objnam::ysimple_name2(&view, self.whose(id), self.locale)
     }
 
     /// C `simpleonames(obj)`: "scroll" or "scrolls".
@@ -119,7 +127,8 @@ impl SimulationWorld {
     /// where C passes `xname`, pass `&objnam::cxname`.
     // C: objnam.c singular
     pub fn singular_observe(&mut self, id: ItemId, func: NameFn<'_>) -> String {
-        objnam::singular(&self.cxname_view(id), func, self.locale)
+        let (view, locale) = (self.cxname_view(id), self.locale);
+        self.priced(view, |v| objnam::singular(v, func, locale))
     }
 
     /// C `safe_qbuf(qbuf, qprefix, qsuffix, obj, func, altfunc, lastR)`: a
@@ -139,6 +148,8 @@ impl SimulationWorld {
     ) -> String {
         let view = self.observed_view(id);
         let locale = self.locale;
-        objnam::safe_qbuf(qprefix, qsuffix, &view, func, altfunc, last_r, locale)
+        self.priced(view, |v| {
+            objnam::safe_qbuf(qprefix, qsuffix, v, func, altfunc, last_r, locale)
+        })
     }
 }

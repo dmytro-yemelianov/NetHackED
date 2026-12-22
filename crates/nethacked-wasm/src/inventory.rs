@@ -24,8 +24,9 @@ pub(crate) fn inventory_value(session: &AgentSession) -> Vec<Value> {
             let (index, unpaid) = match row.index {
                 Some(index) => {
                     let id = *pack.get(index)?;
-                    w.arena.items.get(id)?;
-                    (Some(index), w.get_unpaid_cost(id))
+                    let item = w.arena.items.get(id)?;
+                    let cost = || w.unpaid_cost(id, nethacked_sim::COST_CONTENTS);
+                    (Some(index), item.obj.unpaid.then(cost))
                 }
                 None => (None, None),
             };

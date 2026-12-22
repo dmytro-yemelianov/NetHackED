@@ -25,7 +25,6 @@ fn world_with(kinds: &[I]) -> SimulationWorld {
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.set_uquiver(None);
-    w.unpaid_items.clear();
     for &kind in kinds {
         let loc = ItemLocation::CarriedBy(w.player_id);
         let item = w
@@ -363,7 +362,7 @@ fn monster(id: MonsterSpeciesId, at: Coord) -> nethacked_arena::ActorRecord {
 
 #[test]
 fn messages_for_skips_attack_event_paired_with_log_message() {
-    let mut w = arena(11);
+    let mut w = arena(0);
     let east = c(41, 10);
     let mut jackal = monster(MonsterSpeciesId::JACKAL, east);
     jackal.hp = 1000;

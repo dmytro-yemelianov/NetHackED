@@ -7,9 +7,10 @@
 //! `hero.afflictions` (`petrification`, `sliming`), as it keeps the other
 //! affliction timers. `Sick` is `u.uprops[SICK]`, with `plight.usick_type`.
 
-use nethacked_data::mondata::nolimbs;
+use nethacked_data::mondata::{nolimbs, type_is_pname};
 use nethacked_data::props::intrinsic::TIMEOUT;
 use nethacked_data::Prop;
+use nethacked_i18n::grammar::the;
 use nethacked_i18n::Messages;
 use nethacked_types::{PetrificationState, SlimingState};
 
@@ -17,6 +18,7 @@ use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::helpless::MultiReason;
+use crate::wish::names::name_to_mon;
 use crate::world::{say, SimulationWorld};
 
 /// C `SICK_NONVOMITABLE` (you.h:400): illness.
@@ -166,9 +168,11 @@ impl SimulationWorld {
     /// nh_timeout's STONED case: the hero is a statue.
     // C: timeout.c nh_timeout (STONED)
     pub(crate) fn stoned_timed_out(&mut self, events: &mut Vec<GameEvent>) {
-        // C's default killer, NO_KILLER_PREFIX (no delayed killer is kept)
+        let kptr = self.dealloc_killer(Prop::Stoned);
+        let killer = kptr.filter(|k| !k.name.is_empty());
+        let killer = killer.unwrap_or_else(|| Killer::bare("killed by petrification"));
         // not modelled: done_timeout's I_SPECIAL, read by the final disclosure (M8)
-        events.extend(self.end_game(EndHow::Stoning, Killer::bare("killed by petrification")));
+        events.extend(self.end_game(EndHow::Stoning, killer));
     }
 
     /// C `slimed_to_death(kptr)`: the hero is a green slime.
@@ -176,7 +180,10 @@ impl SimulationWorld {
     pub(crate) fn slimed_to_death(&mut self, events: &mut Vec<GameEvent>) {
         // not modelled: an Upolyd green slime is spared, polymon(PM_GREEN_SLIME)
         // and its light, and the "slimicide" of genocided slimes (M7)
-        events.extend(self.end_game(EndHow::TurnedSlime, Killer::bare("turned into green slime")));
+        let kptr = self.dealloc_killer(Prop::Slimed);
+        let killer = kptr.filter(|k| !k.name.is_empty());
+        let killer = killer.unwrap_or_else(|| Killer::bare("turned into green slime"));
+        events.extend(self.end_game(EndHow::TurnedSlime, killer));
     }
 
     /// nh_timeout's SICK case: food poisoning may pass, illness kills.
@@ -192,10 +199,28 @@ impl SimulationWorld {
             return;
         }
         say(events, Messages::illness_ends(true, self.locale));
-        // C: KILLED_BY_AN with the default name (no delayed killer is kept);
-        // name_to_mon of an empty name finds no monster
+        let kptr = self.dealloc_killer(Prop::Sick);
+        // done() takes deaths[POISONING] for an empty name
+        let kptr = kptr.filter(|k| !k.name.is_empty()).unwrap_or_default();
+        let killer = self.illness_killer(kptr);
+        events.extend(self.end_game(EndHow::Poisoning, killer));
         self.plight.usick_type = 0;
-        // done() takes deaths[POISONING] for the empty name
-        events.extend(self.end_game(EndHow::Poisoning, Killer::an(String::new())));
+    }
+
+    /// The name of the illness's killer: a unique monster is `KILLED_BY`,
+    /// with "the" unless its name is a proper one.
+    // C: part of `nh_timeout` (timeout.c, SICK)
+    fn illness_killer(&self, killer: Killer) -> Killer {
+        let species = name_to_mon(killer.name.as_bytes(), &mut None);
+        let Some(d) = species.and_then(|m| self.ruleset.monster_by_id(m)) else {
+            return killer;
+        };
+        if type_is_pname(d) {
+            Killer::by(killer.name)
+        } else if d.is_unique {
+            Killer::by(the(&killer.name))
+        } else {
+            killer
+        }
     }
 }

@@ -11,7 +11,6 @@ use nethacked_types::Direction;
 use super::flight::{closed_door, isok, zap_pos};
 use super::Shot;
 use crate::events::GameEvent;
-use crate::peace::{is_shopkeeper, is_temple_priest};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
@@ -44,32 +43,28 @@ impl SimulationWorld {
         let Some(gold) = self.getobj_gold(count) else {
             return false;
         };
-        match dir {
-            Some(dir) if dir != Direction::None => {
-                self.throw_gold(gold, dir, events);
-                true
-            }
-            at_herself => {
-                if at_herself.is_some() {
-                    let line = Messages::cannot_throw_gold_at_yourself(self.locale);
-                    say(events, line);
-                }
-                self.fill_purse(gold);
-                false
-            }
-        }
+        let Some(dir) = dir else {
+            self.unsplit_purse(gold); // dothrow.c:239, a cancelled direction
+            return false;
+        };
+        self.throw_gold(gold, dir, events)
     }
 
     /// The gold `obj`, out of the purse, flies toward `dir`. Its range has no
     /// least value, unlike a missile's: too much gold falls at her feet.
     // C: dothrow.c throw_gold
-    fn throw_gold(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) {
+    fn throw_gold(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) -> bool {
+        if dir == Direction::None {
+            say(events, Messages::cannot_throw_gold_at_yourself(self.locale));
+            self.unsplit_purse(obj);
+            return false;
+        }
         self.freeinv(obj);
         if let Some(mon) = self.engulfer() {
             let into = self.engulfer_entrails(mon);
             say(events, &Messages::gold_disappears_into(&into, self.locale));
             self.add_to_minv(mon, obj, events);
-            return;
+            return true;
         }
         let mut shot = Shot::new(dir, self.hero_coord());
         if shot.dz < 0 {
@@ -79,7 +74,7 @@ impl SimulationWorld {
             let range = self.acurrstr() / 2 - owt / 40;
             if let Some(mon) = self.bhit(obj, &mut shot, range, events) {
                 if self.ghitm(mon, obj, events) {
-                    return; // caught
+                    return true; // caught
                 }
             }
             // not modelled: ship_object, a hole or stairs on the way (M6)
@@ -89,9 +84,12 @@ impl SimulationWorld {
             let surface = self.surface(shot.bhitpos);
             say(events, &Messages::gold_hits(surface, self.locale));
         }
-        self.place_object(obj, shot.bhitpos);
-        // not modelled: sellobj, a shopkeeper's credit for it (M5c)
+        self.place_object_with(obj, shot.bhitpos, events);
+        if self.hero_rooms.ushops[0] != 0 {
+            self.sellobj(obj, shot.bhitpos, events);
+        }
         self.stackobj(obj, events);
+        true
     }
 
     /// The gold thrown up comes down on the hero's head.
@@ -125,12 +123,8 @@ impl SimulationWorld {
         };
         let data = self.ruleset.monster_for_actor(&mon).cloned();
         let flag = |flag| data.as_ref().is_some_and(|d| d.has_flag(flag));
-        let (shk, priest) = (
-            is_shopkeeper(&self.ruleset, &mon),
-            is_temple_priest(&self.ruleset, &mon),
-        );
-        // not modelled: a vault's guard (M5c)
-        if !flag("greedy") && !shk && !priest && !flag("merc") {
+        let (shk, priest, guard) = (mon.mon.isshk, mon.mon.ispriest, mon.mon.isgd);
+        if !flag("greedy") && !shk && !priest && !guard && !flag("merc") {
             self.wakeup(mtmp, true, events);
             let name = self.obj_name_observe(gold);
             let who = self.mon_nam(&mon);
@@ -148,7 +142,7 @@ impl SimulationWorld {
         self.arena.actors[mtmp].mon.msleeping = false; // indeterminate sleep
         self.finish_meating(mtmp);
         let value = i64::from(self.arena.items[gold].quantity);
-        if self.rn2(4) == 0 {
+        if !guard && self.rn2(4) == 0 {
             self.setmangry(mtmp, true, events); // not always pleasing
         }
         if self.compute_perception().0.contains(&mon.coord) {
@@ -162,11 +156,14 @@ impl SimulationWorld {
         }
         self.mpickobj(mtmp, gold, events);
         let peaceful = self.arena.actors[mtmp].is_peaceful;
+        if shk {
+            self.gold_pays_shk(mtmp, value, events);
+            return true;
+        }
         let thanks = match (data, peaceful) {
-            // not modelled: what she robbed, and her credit (M5c)
-            (_, true) if shk => return true,
             (_, true) if priest => GoldThanks::Contribution,
-            (_, false) if shk || priest => GoldThanks::Scum,
+            (_, false) if priest => GoldThanks::Scum,
+            _ if guard => self.guard_takes_gold(peaceful),
             (Some(data), _) if nethacked_data::mondata::is_mercenary(&data) => {
                 self.bribe_soldier(mtmp, &data, value)
             }
@@ -174,6 +171,19 @@ impl SimulationWorld {
         };
         say(events, Messages::gold_thanks(thanks, self.locale));
         true
+    }
+
+    /// What the vault's guard says to gold thrown at him, by what the hero
+    /// still has (dokick.c:352).
+    // C: dokick.c ghitm
+    fn guard_takes_gold(&self, peaceful: bool) -> GoldThanks {
+        if self.money_cnt() != 0 {
+            GoldThanks::DropTheRest
+        } else if self.hidden_gold(true) != 0 {
+            GoldThanks::HiddenGold
+        } else {
+            GoldThanks::MoveAlong { peaceful }
+        }
     }
 
     /// `gold` hits `mon`, who cannot move, too light to do real damage.
@@ -189,6 +199,43 @@ impl SimulationWorld {
             let who = self.mon_nam(mon);
             let line = Messages::gold_hits_harmlessly(name.obj(), &who, self.locale);
             say(events, &line);
+        }
+    }
+
+    /// The shopkeeper `shkp` has caught gold of `value`: it pays what was
+    /// robbed from him, and the rest of a peaceful one is the hero's credit.
+    // C: dokick.c ghitm
+    fn gold_pays_shk(&mut self, shkp: ActorId, value: i64, events: &mut Vec<GameEvent>) {
+        let Some(robbed) = self.eshk(shkp).map(|e| e.robbed) else {
+            return;
+        };
+        let peaceful = self.arena.actors[shkp].is_peaceful;
+        if robbed != 0 {
+            let robbed = (robbed - value).max(0);
+            let his = self.mhis(shkp);
+            say(
+                events,
+                &Messages::amount_covers_losses(robbed != 0, his, self.locale),
+            );
+            if let Some(e) = self.arena.actors[shkp].mon.eshk.as_deref_mut() {
+                e.robbed = robbed;
+            }
+            if robbed == 0 {
+                self.make_happy_shk(shkp, false, events);
+            }
+        } else if peaceful {
+            let Some(e) = self.arena.actors[shkp].mon.eshk.as_deref_mut() else {
+                return;
+            };
+            e.credit += value;
+            let credit = e.credit;
+            let unit = self.currency(credit);
+            say(
+                events,
+                &Messages::gold_in_credit(credit, &unit, self.locale),
+            );
+        } else {
+            say(events, Messages::gold_thanks(GoldThanks::Scum, self.locale));
         }
     }
 

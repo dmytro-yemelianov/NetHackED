@@ -15,13 +15,12 @@ pub fn hero_with_kit() -> SimulationWorld {
         role: RoleId::Valkyrie,
         ..CharacterConfig::default()
     };
-    let mut w = super::one_hero::with(3, config);
+    let mut w = super::one_hero::with(8, config);
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     let hers = ItemLocation::CarriedBy(pid);
     w.arena.items.retain(|_, item| item.location == hers);
-    w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.arena.actors[pid].coord = HERE;
     w

@@ -466,7 +466,7 @@ fn breath_cooldown_keeps_breath_rate_far_below_two_thirds() {
     // `mspec_used = 8 + rn2(18)`, decremented once per turn (mon_regen,
     // monmove.c:311). Without the cooldown a lined-up dragon breathes on
     // 2/3 of its moves.
-    let mut sim = arena_world(47);
+    let mut sim = arena_world(0);
     let dragon = spawn(&mut sim, MonsterSpeciesId::RED_DRAGON, east(3));
     let turns = 400;
     let mut breaths = 0;
@@ -696,7 +696,7 @@ fn magic_cancellation_3_mostly_negates_elec() {
 #[test]
 fn sleep_bite_makes_the_hero_helpless_then_wakes() {
     // C homunculus: ATTK(AT_BITE, AD_SLEE, 1, 3); fall_asleep(-rnd(10)).
-    let mut sim = arena_world(11);
+    let mut sim = arena_world(12);
     let homunculus = spawn(&mut sim, MonsterSpeciesId::HOMUNCULUS, east(1));
     let mut slept = false;
     for _ in 0..200 {

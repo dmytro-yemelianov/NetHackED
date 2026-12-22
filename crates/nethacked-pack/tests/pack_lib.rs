@@ -252,6 +252,11 @@ gen_flags = {flags}
                     .iter()
                     .filter(|(id, _)| *id != world.player_id)
                     .map(|(_, actor)| actor)
+                    // C's shkinit, priestini and mkshobj_at ask for these: no frequency chooses them
+                    .filter(|a| {
+                        !["shopkeeper", "aligned cleric"].contains(&a.name.as_str())
+                            && !a.name.ends_with("mimic")
+                    })
                     .collect();
                 if exclusion != "none" {
                     assert!(actors.is_empty(), "{exclusion}, seed {seed}: {actors:?}");
@@ -880,10 +885,10 @@ generation_weight = {weight}
             .generation_weight_missing
     );
     assert_eq!(ruleset_hash(&rules), pack.hash);
-    // A seed whose depth 4 holds the custom item (31 since M5a C1's births draw as C's),
-    // with no pet, whose draws at the start would move it.
+    // A seed whose depth 4 holds the custom item, with no pet, whose draws at the start would
+    // move it.
     let mut world = SimulationWorld::new_with_character_and_ruleset(
-        31,
+        4,
         CharacterConfig {
             pettype: nethacked_data::PetType::None,
             ..CharacterConfig::default()
@@ -927,13 +932,14 @@ generation_weight = {weight}
                 .is_some()
                 .then_some(i)
         })
+        // the level's own objects lie there too: gold, a statue, a niche's scroll
+        .filter(|i| i.name == "owned camera")
         .collect();
     assert!(
         !floor.is_empty(),
         "pinned seed must select a positive custom item"
     );
     for item in floor {
-        assert_eq!(item.name, "owned camera");
         assert_eq!((item.class, item.weight), (ItemClass::Tool, 19));
         let def = world.ruleset.item(&item.name).unwrap();
         assert_eq!(

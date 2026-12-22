@@ -1,0 +1,20 @@
+; shop-ring: the hero walks through the open door of a jewelers and goes in: the shopkeeper's
+; greeting with the shop's name, the floor of the first squares, one object
+; picked up (its price), paid for with `p`, and the pack
+@turns
+@want [Ww]elcome to .*^msg You bought
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+key k
+key u
+key :
+key ,
+key p
+pick a
+key i
+log off
+probe

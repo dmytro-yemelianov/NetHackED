@@ -2,6 +2,9 @@
 //! part, and the object the hero may not be able to hold. Replays
 //! `stack-merge` up to its `#adjust` (V2 replays the rest).
 
+#[allow(dead_code)]
+#[path = "support/bill.rs"]
+mod bill;
 #[path = "support/stacks.rs"]
 mod stacks;
 
@@ -20,12 +23,7 @@ mod one_hero;
 
 const LEARN: &str = "You learn more about your items by comparing them.";
 
-/// Lines of `stack-merge` that the engine does not say: stepping on an object
-/// looks at it (hack.c spoteffects, pickup, look_here), which the agent's `:`
-/// does (nethacked-agent/src/here.rs).
-const NOT_SAID: [&str; 1] = ["You see here a dagger."];
-
-// C: invent.c addinv_core0, merged, prinv; dothrow.c hitfloor
+// C: invent.c addinv_core0, merged, prinv, look_here; dothrow.c hitfloor
 #[test]
 fn stack_merge_replays_up_to_its_adjust() {
     let t = oracle::load("stack-merge");
@@ -62,7 +60,7 @@ fn stack_merge_replays_up_to_its_adjust() {
             _ => None,
         };
         let said = step.iter().filter_map(|e| match e {
-            TraceEvent::Msg(m) if !NOT_SAID.contains(&m.as_str()) => Some(m.clone()),
+            TraceEvent::Msg(m) => Some(m.clone()),
             _ => None,
         });
         w.attach_tape(step.iter().filter_map(draw).collect::<Vec<Draw>>());
@@ -78,6 +76,7 @@ fn merging_keeps_the_total() {
     for seed in 0..30 {
         let mut rng = ChaCha8Rng::seed_from_u64(seed);
         let mut w = hero();
+        w.rng = rand::SeedableRng::seed_from_u64(10);
         for _ in 0..8 {
             let at = Coord::new_unchecked(rng.random_range(9..=11), 5);
             let id = floor(&mut w, K::DAGGER, rng.random_range(1..=4), at);
@@ -339,13 +338,15 @@ fn different_buc_age_or_name_does_not_merge() {
     assert!(w.merged(dagger, other, &mut Vec::new()));
     let name = w.arena.items[dagger].obj.oname.as_deref();
     assert_eq!(name, Some("Bodkin"));
-    // goods of two prices
-    let goods = [(30, 30), (30, 40)].map(|(p, q)| {
+    // goods of two prices a unit (shk.c same_price)
+    let shk = bill::shopkeeper(&mut w, Coord::new_unchecked(2, 2));
+    let goods = [(15, 15), (15, 20)].map(|(p, q)| {
         let (a, b) = (
             floor(&mut w, K::DART, 2, HERE),
             floor(&mut w, K::DART, 2, HERE),
         );
-        w.unpaid_items.extend([(a, p), (b, q)]);
+        bill::on_bill(&mut w, shk, a, p);
+        bill::on_bill(&mut w, shk, b, q);
         let paid = floor(&mut w, K::DART, 1, HERE);
         assert!(!w.mergable(a, paid));
         w.mergable(a, b)
@@ -362,11 +363,22 @@ fn a_merged_stack_keeps_both_halves_facts() {
         floor(&mut w, K::FOOD_RATION, 1, HERE),
     );
     (w.arena.items[a].obj.age, w.arena.items[b].obj.age) = (100, 200);
-    w.unpaid_items.extend([(a, 135), (b, 45)]);
+    let shk = bill::shopkeeper(&mut w, Coord::new_unchecked(2, 2));
+    bill::on_bill(&mut w, shk, a, 45);
+    bill::on_bill(&mut w, shk, b, 45);
     assert!(w.merged(a, b, &mut Vec::new()));
     let item = &w.arena.items[a];
     assert_eq!((item.quantity, item.obj.age, item.weight), (4, 125, 80));
-    assert_eq!(w.unpaid_items, [(a, 180)]);
+    // shk.c obfree: the merger's entry takes the merged one's quantity
+    let entries = bill::bill(&w, shk);
+    let o_id = w.arena.items[a].obj.o_id;
+    assert_eq!(
+        entries
+            .iter()
+            .map(|e| (e.bo_id, e.bquan))
+            .collect::<Vec<_>>(),
+        [(o_id, 4)]
+    );
 
     // the hand wins over the quiver
     let mut w = hero();

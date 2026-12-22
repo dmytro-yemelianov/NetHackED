@@ -6,26 +6,24 @@
 use std::collections::HashSet;
 
 use nethacked_data::mondata::{digests, enfolds, is_animal};
-use nethacked_dungeon::room::RoomType;
+use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT};
 use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
 
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `ceiling(x, y)`: what the hero at `c` would rise through. The
-    /// engine has no vaults, Planes of Water, Fire or Air, air or being
-    /// underwater, so those forms never come up.
+    /// engine has no Planes of Water, Fire or Air, air or being underwater,
+    /// so those forms never come up.
     // C: dungeon.c ceiling
     pub(crate) fn ceiling(&self, c: Coord) -> &'static str {
-        let room = self
-            .level
-            .rooms
-            .iter()
-            .find(|r| (r.x1..=r.x2).contains(&c.x) && (r.y1..=r.y2).contains(&c.y));
-        match room.map(|r| r.room_type) {
-            Some(RoomType::Temple { .. }) => return "temple's ceiling",
-            Some(RoomType::Shop) => return "shop's ceiling",
-            _ => {}
+        let of = [
+            (VAULT, "vault's ceiling"),
+            (TEMPLE, "temple's ceiling"),
+            (SHOPBASE, "shop's ceiling"),
+        ];
+        if let Some((_, what)) = of.iter().find(|(t, _)| !self.in_rooms(c, *t).is_empty()) {
+            return what;
         }
         if self.current_branch == BranchId::Quest {
             return "expanse above";
@@ -160,6 +158,7 @@ impl SimulationWorld {
     /// air do not occur in the engine).
     // C: mkmaze.c bad_location, mklev.c occupied
     fn bad_location(&self, c: Coord) -> bool {
+        let _ = self.occupied(c);
         self.level.traps.contains_key(&c) || !matches!(self.level.get_tile(c), Tile::Room)
     }
 }

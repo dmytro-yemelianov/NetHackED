@@ -1,8 +1,6 @@
 # Findings of scripts/check-hear-lines.py that stay, one per line:
 #   <file> | <function> | <i18n function>  # <owner>
 # The comment is required. An entry that no longer matches fails the check, so a fixed site is deleted from here.
-crates/nethacked-sim/src/actions/hero_step.rs | leave_shop_unpaid | shopkeeper_shout  # M5c (shops): the line is in no C file; C's shopkeeper (shk.c u_left_shop) replaces it
 crates/nethacked-sim/src/actions/wand/effects.rs | kill_alignment | distant_thunder  # T16 (the session path of no hero world, F125); the hero world's is mdeath/xkilled.rs kill_alignment
 crates/nethacked-sim/src/music.rs | ready_for_battle | you_hear_battle_gear  # C: music.c:182-184 tests !Deaf and says a Norep of a literal "You hear", no You_hear and no dream form
-crates/nethacked-sim/src/owner_persistence/runtime/movement_actions.rs | execute_move | shopkeeper_shout  # T16 (owner runtime); M5c (shops): the line is in no C file
-crates/nethacked-sim/src/owner_persistence/runtime/services.rs | on_actor_killed | distant_thunder  # T16 (owner runtime); the hero world's is mdeath/xkilled.rs kill_alignment
+crates/nethacked-sim/src/shk/bill/stolen.rs | stolen_value | thief_scream  # C: shk.c:3864-3865 tests !Deaf and says a Norep of a literal "You hear", no You_hear and no dream form

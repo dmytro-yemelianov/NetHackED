@@ -8,8 +8,12 @@
 //!  "intrinsics":[{"prop":"Strangled","timeout":0}],
 //!  "monsters":[{"name":"owlbear","dx":3,"dy":0,"peaceful":false}],
 //!  "skills":{"dagger":"Basic","slots":3},
+//!  "room":{"shop":{"type":"delicatessen","unpaid":"dagger"}},
 //!  "hp":5, "level":3}
 //! ```
+//!
+//! `room` (`stage_rooms.rs`) is a new level with a shop, a temple or a vault; it takes no
+//! `monsters`.
 //!
 //! A monster may also be `sleeping`, `tame`, `hidden`, `fleeing` (turns), have a
 //! `disguise` or a `weapon` (`stage_monster.rs`). An item may also set C's knowledge bits, each default true (the staged
@@ -23,33 +27,37 @@
 //! functions (`setworn`, the `_on` functions, `find_ac`, `set_intrinsic`, the
 //! monster records).
 
-use nethacked_arena::ItemLocation;
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::skills::{next_level, practice_needed_to_advance};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::Prop;
-use nethacked_sim::{normalize_wish_name, Coord, SimulationWorld};
+use nethacked_sim::{normalize_wish_name, Coord, GameEvent, SimulationWorld};
 use nethacked_types::{Buc, ItemClass, RingHand, Skill, SkillLevel};
 use serde::Deserialize;
 
+use crate::messages::step_messages;
 use crate::observation::GameObservation;
 use crate::session::AgentSession;
 use crate::stage_hero::{apply_hero, check_hero, StageHero};
 use crate::stage_monster::{add_monster, check_monster, set_tail, tail_squares, StageMonster};
+use crate::stage_question::add_floor_dagger;
+use crate::stage_rooms::{build_room, check_room, StageRoom};
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Stage {
+pub(crate) struct Stage {
     #[serde(default)]
     items: Vec<StageItem>,
     #[serde(default)]
     intrinsics: Vec<StageProp>,
     #[serde(default)]
-    monsters: Vec<StageMonster>,
+    pub(crate) monsters: Vec<StageMonster>,
     hero: Option<StageHero>,
     skills: Option<serde_json::Map<String, serde_json::Value>>,
     hp: Option<u32>,
     level: Option<u32>,
     question: Option<StageQuestion>,
+    pub(crate) room: Option<StageRoom>,
 }
 
 /// A staged pending question. `kind` picks the engine's variant, so the
@@ -60,16 +68,16 @@ struct Stage {
 /// engine's.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct StageQuestion {
-    kind: String,
-    prompt: String,
+pub(crate) struct StageQuestion {
+    pub(crate) kind: String,
+    pub(crate) prompt: String,
     #[serde(default)]
-    items: Vec<usize>,
+    pub(crate) items: Vec<usize>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct StageItem {
+pub(crate) struct StageItem {
     name: String,
     qty: Option<u32>,
     buc: Option<String>,
@@ -194,7 +202,10 @@ impl AgentSession {
         }
         let st: Stage = serde_json::from_str(json).map_err(|e| format!("bad stage JSON: {e}"))?;
         self.check_stage(&st)?;
-        self.apply_stage(st)?;
+        let events = self.apply_stage(st)?;
+        let lines = step_messages(&events, self.world().player_id, self.world().locale);
+        self.remember_lines(&lines);
+        self.set_last_events(events);
         Ok(self.get_observation())
     }
 
@@ -244,6 +255,7 @@ impl AgentSession {
             tail_squares(w, m, here, &mut taken)?;
         }
         check_hero(st.hero.as_ref(), &st.monsters)?;
+        check_room(w, st)?;
         if let Some(sk) = &st.skills {
             for (k, v) in sk {
                 if k == "slots" {
@@ -259,10 +271,21 @@ impl AgentSession {
         Ok(())
     }
 
-    fn apply_stage(&mut self, st: Stage) -> Result<(), String> {
+    fn apply_stage(&mut self, st: Stage) -> Result<Vec<GameEvent>, String> {
         let w = self.world_mut();
+        let mut events = Vec::new();
+        if let Some(room) = &st.room {
+            build_room(w, room, &mut events)?;
+        }
         for it in &st.items {
             add_item(w, it)?;
+        }
+        if let Some(StageRoom::Shop {
+            unpaid: Some(name), ..
+        }) = &st.room
+        {
+            let id = add_item(w, &StageItem::named(name))?;
+            w.addtobill(id, true, false, false, &mut events);
         }
         w.find_ac();
         for p in &st.intrinsics {
@@ -292,86 +315,22 @@ impl AgentSession {
                 .transpose()?;
             self.world_mut().pending = Some(self.question_of(q, lifted)?);
         }
-        self.last_events.clear();
-        Ok(())
-    }
-
-    /// The pending question a staged one stands for, built once the staged
-    /// items are carried: `items` index the pack as it then is. `lifted` is the
-    /// floor object a `lift` question asks about.
-    fn question_of(
-        &self,
-        q: &StageQuestion,
-        lifted: Option<nethacked_arena::ItemId>,
-    ) -> Result<nethacked_sim::question::PendingQuestion, String> {
-        use nethacked_sim::question::{
-            CallQuestion, IdentifyQuestion, LiftQuestion, PendingQuestion, QuestionRow,
-            WishQuestion,
-        };
-        let w = self.world();
-        let pack = crate::getobj::carried_ids(w);
-        let prompt = q.prompt.clone();
-        let first = |pack: &[nethacked_arena::ItemId]| {
-            pack.first()
-                .copied()
-                .ok_or_else(|| "a staged question needs a carried item".to_string())
-        };
-        Ok(match q.kind.as_str() {
-            "lift" => PendingQuestion::Lift(LiftQuestion {
-                item: lifted.ok_or("a staged lift needs its floor object")?,
-                count: 1,
-                prompt,
-                rest: Vec::new(),
-            }),
-            "wish" => PendingQuestion::Wish(WishQuestion {
-                tries: 0,
-                prompt,
-                giver: Default::default(),
-            }),
-            "call" => PendingQuestion::Call(CallQuestion {
-                otyp: crate::filters::otyp(w, first(&pack)?)
-                    .ok_or("the item has no type")?
-                    .obj_index(),
-                prompt,
-                spent: 0,
-                rest: None,
-            }),
-            "identify" => {
-                let mut rows = Vec::new();
-                for i in &q.items {
-                    let id = *pack.get(*i).ok_or_else(|| format!("no carried item {i}"))?;
-                    rows.push(QuestionRow {
-                        item: id,
-                        letter: w.inv_letter(id),
-                        text: w.doname(id),
-                    });
-                }
-                PendingQuestion::Identify(IdentifyQuestion {
-                    remaining: rows.len() as u32,
-                    rows,
-                    prompt,
-                    next: false,
-                    tries: 0,
-                    spent: 0,
-                })
-            }
-            other => return Err(format!("unknown question kind '{other}'")),
-        })
+        Ok(events)
     }
 }
 
-/// The object a staged `lift` question asks about: a dagger under the hero.
-fn add_floor_dagger(w: &mut SimulationWorld) -> Result<nethacked_arena::ItemId, String> {
-    let here = w.arena.actors.get(w.player_id).ok_or("no hero")?.coord;
-    let rec = w
-        .ruleset
-        .create_item_record("dagger", ItemLocation::Floor(here), parse_buc(None)?)
-        .ok_or("unknown item 'dagger'")?;
-    Ok(w.arena.spawn_item(rec))
+impl StageItem {
+    /// An item with nothing but its name.
+    fn named(name: &str) -> Self {
+        Self {
+            name: name.into(),
+            ..Self::default()
+        }
+    }
 }
 
 /// One staged item: carried, then worn or wielded through the engine.
-fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
+fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<ItemId, String> {
     let name = normalize_wish_name(&it.name);
     let buc = parse_buc(it.buc.as_deref())?;
     let loc = ItemLocation::CarriedBy(w.player_id);
@@ -387,6 +346,7 @@ fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
     if let Some(spe) = it.spe {
         rec.enchantment = spe;
     }
+    rec.obj.o_id = w.next_ident(); // C: mkobj.c mksobj; a bill finds its object by it
     let flags = [
         (it.known, &mut rec.obj.known),
         (it.dknown, &mut rec.obj.dknown),
@@ -403,7 +363,7 @@ fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
     let id = w.arena.spawn_item(rec);
     if coins {
         w.addinv(id, &mut Vec::new());
-        return Ok(());
+        return Ok(id);
     }
     w.assigninvlet(id);
     let don = |w: &mut SimulationWorld, hand| {
@@ -417,7 +377,7 @@ fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
         Some(Worn::Armor | Worn::Amulet) => don(w, None)?,
         Some(Worn::Ring(h)) => don(w, Some(h))?,
     }
-    Ok(())
+    Ok(id)
 }
 
 /// `skills.slots`, or one skill's level with room and practice to advance.

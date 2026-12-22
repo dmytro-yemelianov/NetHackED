@@ -47,7 +47,8 @@ impl SimulationWorld {
     /// C `zap_dig` (dig.c:1568-1582) of a swallowed hero: the engulfer's
     /// wall pierced, all but its last hit point (half of a unique one's)
     /// lost, and the hero out.
-    // not modelled: zap_dig outside an engulfer (M7)
+    // not modelled: zap_dig outside an engulfer, with the shop's add_damage and
+    // pay_for_damage and the watch's watch_dig (M7)
     // C: part of dig.c zap_dig
     fn zap_dig_engulfed(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
         let Some(ptr) = self.mdat(mtmp) else {
@@ -73,7 +74,7 @@ impl SimulationWorld {
     /// C `bhitm(u.ustuck, obj)` (zap.c:160): the hero's wand strikes the
     /// engulfer around her.
     // not modelled: bhitm of the other wands (M7); the Knight's dbldam (M7);
-    // map_invisible of a revealed engulfer (display, M8); hot_pursuit (M5c)
+    // map_invisible of a revealed engulfer (display, M8)
     // C: part of zap.c bhitm
     fn bhitm_engulfer(&mut self, mon: ActorId, obj: ItemId, otyp: K, events: &mut Vec<GameEvent>) {
         let wand = c_oclass(ItemClass::Wand);
@@ -111,6 +112,9 @@ impl SimulationWorld {
         if wake && !self.deadmonster(mon) {
             self.wakeup(mon, true, events);
             self.m_respond(mon, events);
+            if self.hero_rooms.ushops[0] == 0 {
+                self.hot_pursuit(mon, events); // only a shopkeeper pursues
+            }
         }
         if learn_it {
             self.learnwand(obj);

@@ -12,6 +12,7 @@
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, ObjIdx};
+use nethacked_dungeon::Posed;
 use nethacked_i18n::objnam::{self, ObjKind, ObjView, TypeView};
 use nethacked_i18n::StuckIn;
 use nethacked_types::{Coord, ItemClass, Locale, Tile};
@@ -19,9 +20,11 @@ use rand::Rng;
 
 use crate::mkobj::species::Mndx;
 use crate::throw::closed_door;
+use crate::uhitm::Shown;
 use crate::world::SimulationWorld;
 
 mod monster;
+mod terrain;
 
 /// What the map shows at a square that an object lies on.
 #[derive(Debug, Clone, Copy)]
@@ -30,8 +33,9 @@ pub(crate) enum ObjGlyph {
     Of(ItemId),
     /// "Some potion" (C `glyph_is_generic_object`).
     Generic(ItemClass),
-    /// The type a hallucinating hero sees, and the monster of a corpse.
-    Random(ObjIdx, Option<Mndx>),
+    /// A type that need not lie there, and the monster of a corpse or a statue: what a
+    /// hallucinating hero sees, or what a mimic posed as.
+    Type(ObjIdx, Option<Mndx>),
 }
 
 /// The object that a glyph stands for.
@@ -64,9 +68,11 @@ impl SimulationWorld {
     // C: levl[x][y].glyph, where glyph_is_object
     pub(crate) fn remembered_object(&self, at: Coord) -> Option<ObjGlyph> {
         let shown = self.remembered_glyph(at)?;
+        if let Some(posed) = self.remembered_pose(at) {
+            return self.posed_object(posed);
+        }
         // not modelled: an object the map still shows and that is gone: the
-        // memory has its symbol, not its type (M6); buried objects (M7); the
-        // object a mimic plays, which the memory does not keep (display, M8)
+        // memory has its symbol, not its type (M6); buried objects (M7)
         let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == shown;
         let id = self.arena.items_at_floor(at).into_iter().find(is_shown)?;
         if self.hallucination() {
@@ -82,6 +88,20 @@ impl SimulationWorld {
         })
     }
 
+    /// The type of the object a mimic posed as; `None` for furniture and the strange object.
+    // C: display.h glyph_to_obj, glyph_to_body_corpsenm
+    fn posed_object(&self, posed: Posed) -> Option<ObjGlyph> {
+        let Posed::Object { otyp, corpsenm } = posed else {
+            return None;
+        };
+        if self.hallucination() {
+            return Some(self.random_obj_to_glyph());
+        }
+        let otyp = ObjIdx::from_c_otyp(u16::try_from(otyp).ok()?)?;
+        let body = corpsenm.and_then(|m| self.species_index(MonsterSpeciesId(m as u16)));
+        Some(ObjGlyph::Type(otyp, body))
+    }
+
     /// The symbol the map has for the object it shows at `at`. A hero who
     /// hallucinates sees that of a random type, the one that
     /// [`Self::look_at_object`] names until the next draw.
@@ -90,7 +110,7 @@ impl SimulationWorld {
         let class = match self.object_glyph_at(at)? {
             ObjGlyph::Of(id) => self.arena.items[id].class,
             ObjGlyph::Generic(class) => class,
-            ObjGlyph::Random(otyp, _) => self.objects.row(otyp).class,
+            ObjGlyph::Type(otyp, _) => self.objects.row(otyp).class,
         };
         Some(class.symbol())
     }
@@ -105,7 +125,7 @@ impl SimulationWorld {
         let otyp = ObjIdx(display.random_range(0..ObjIdx::COUNT as u16));
         let corpse = otyp == K::CORPSE.obj_index();
         let species = self.ruleset.monsters.len();
-        ObjGlyph::Random(otyp, corpse.then(|| display.random_range(0..species)))
+        ObjGlyph::Type(otyp, corpse.then(|| display.random_range(0..species)))
     }
 
     /// The object at `at` that the map shows as `glyph`, or one like it, which
@@ -124,7 +144,7 @@ impl SimulationWorld {
                 self.next_ident(); // all that `mksobj` draws for it
                 made_up(generic_object(class))
             }
-            ObjGlyph::Random(otyp, body) => {
+            ObjGlyph::Type(otyp, body) => {
                 let pile = self.arena.items_at_floor(at);
                 let there = pile.into_iter().find(|id| self.obj_idx(*id) == Some(otyp));
                 match there {
@@ -170,17 +190,30 @@ impl SimulationWorld {
     /// "a potion", "an ebony wand", "a dagger embedded in a wall". `None` if it
     /// shows none. A look at what is not itself on the map draws.
     pub fn look_at_object(&mut self, at: Coord) -> Option<String> {
-        let Some(glyph) = self.object_glyph_at(at) else {
-            return self.look_at_mimic_object(at);
-        };
-        Some(self.describe_object(glyph, at))
+        // a mimic there comes before an object of the type it plays
+        if let Some(said) = self.look_at_mimic_object(at) {
+            return Some(said);
+        }
+        if let Some(glyph) = self.object_glyph_at(at) {
+            return Some(self.describe_object(glyph, at));
+        }
+        // a strange object that has left, no type an ObjGlyph can have
+        match self.glyph_at(at) {
+            Shown::Posed(Posed::Object { .. }) => Some(self.strange_object()),
+            _ => None,
+        }
+    }
+
+    /// `STRANGE_OBJECT`, which C makes for its name as any other type.
+    // C: part of `look_at_object` (pager.c)
+    pub(crate) fn strange_object(&mut self) -> String {
+        self.next_ident(); // all that `mksobj` draws for it
+        nethacked_i18n::t_explain("strange object", self.locale)
     }
 
     /// The object a mimic poses as at `at`: a made-up one of its type, seen
     /// up close next to a hero who sees, or "strange object" for
     /// `STRANGE_OBJECT`. To a hallucinating hero, a random object.
-    // not modelled: that she saw it up close, for a later look
-    // (M_AP_F_DKNOWN, M5c)
     // C: pager.c look_at_object, object_from_map (`mimic_obj`); display.h
     // obj_to_glyph
     fn look_at_mimic_object(&mut self, at: Coord) -> Option<String> {
@@ -194,7 +227,7 @@ impl SimulationWorld {
             return Some(self.describe_object(self.random_obj_to_glyph(), at));
         }
         let Some(otyp) = u16::try_from(otyp).ok().and_then(ObjIdx::from_c_otyp) else {
-            return Some(nethacked_i18n::t_explain("strange object", self.locale));
+            return Some(self.strange_object());
         };
         // C: "if located at adjacent spot, mark it as having been seen up close"
         let near = at.is_adjacent(self.hero_coord()) && self.observes();
@@ -203,7 +236,9 @@ impl SimulationWorld {
         let body = self.arena.actors[mon].mon.mcorpsenm;
         let body = body.filter(|_| otyp.kind() != Some(K::SLIME_MOLD));
         let body = body.and_then(|m| self.species_index(MonsterSpeciesId(m as u16)));
-        let obj = made_up(self.view_of_type(otyp, body, near));
+        let known = near || self.arena.actors[mon].mon.m_ap_dknown;
+        let obj = made_up(self.view_of_type(otyp, body, known));
+        self.arena.actors[mon].mon.m_ap_dknown |= obj.view.dknown; // M_AP_F_DKNOWN
         Some(self.name_on_map(obj, at))
     }
 
@@ -217,12 +252,16 @@ impl SimulationWorld {
     /// The name of `obj`, which the map shows at `at`.
     // C: part of `look_at_object` (pager.c)
     fn name_on_map(&mut self, obj: MapObject, at: Coord) -> String {
-        // not modelled: doname_with_price, what a shop asks (M5c)
         let func: fn(&ObjView, Locale) -> String = match obj.view.dknown {
             true => objnam::doname,
             false => objnam::doname_vague_quan,
         };
         let name = match obj.real {
+            Some(id) if obj.view.dknown => {
+                // doname_with_price
+                let name = self.distant_name(id, func);
+                name + &self.asked_price(id)
+            }
             Some(id) => self.distant_name(id, func),
             None => func(&obj.view, self.locale),
         };

@@ -26,7 +26,6 @@ fn world(seed: u64) -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.arena.items.clear();
-    w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.arena.actors[pid].coord = HERO;
     w.scheduler.turn = 73;
@@ -165,7 +164,7 @@ fn good_luck_gives_more_of_a_gold_golems_gold() {
 
 #[test]
 fn a_wands_kill_leaves_the_same_corpse() {
-    let mut w = world(15);
+    let mut w = world(10);
     w.ident = 700;
     let at = ItemLocation::CarriedBy(w.player_id);
     let mut wand = w

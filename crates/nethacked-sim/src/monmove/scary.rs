@@ -3,23 +3,11 @@
 use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::mondata::*;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_dungeon::RoomType;
 use nethacked_types::{BranchId, Coord, Tile};
 
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `*in_rooms(x, y, typewanted)`: whether `c` is in a room of a wanted
-    /// type, its walls included. Two rooms may share a wall.
-    // not modelled: levl[][].roomno of an irregular room, whose squares are
-    // not its rectangle (M6)
-    // C: hack.c in_rooms
-    pub(crate) fn in_rooms(&self, c: Coord, wanted: impl Fn(RoomType) -> bool) -> bool {
-        self.level.rooms.iter().any(|r| {
-            (r.x1..=r.x2).contains(&c.x) && (r.y1..=r.y2).contains(&c.y) && wanted(r.room_type)
-        })
-    }
-
     /// C `onscary(x, y, mon)`: the square scares `mon`: a vampire an altar,
     /// most the scroll of scare monster, fewer an engraved Elbereth under the
     /// hero or her image. The square (0, 0) is a frightening sound.
@@ -38,7 +26,8 @@ impl SimulationWorld {
         if !auditory_scare && (mdat.glyph == '@' || unique_corpstat(mdat)) {
             return false;
         }
-        if self.keeps_its_room(m) {
+        // the shopkeeper in his shop, the priest in his temple
+        if (m.mon.isshk && self.inhishop(mon)) || self.inhistemple(Some(mon)) {
             return false;
         }
         if auditory_scare {
@@ -53,26 +42,13 @@ impl SimulationWorld {
             || (self.elbereth_guards(c, m) && mdat.id != Some(M::MINOTAUR))
     }
 
-    /// A shopkeeper in his shop, a priest in his temple (C `inhishop`,
-    /// `inhistemple`).
-    // not modelled: which shop or temple is his, and the altar that must
-    // still be there (ESHK, EPRI, has_shrine; M5c)
-    // C: monmove.c onscary
-    fn keeps_its_room(&self, m: &ActorRecord) -> bool {
-        self.in_rooms(m.coord, |t| match t {
-            RoomType::Shop => m.mon.isshk,
-            RoomType::Temple { .. } => m.mon.ispriest,
-            RoomType::Normal => false,
-        })
-    }
-
     /// The Elbereth part of `onscary`: it is engraved at `c`, the hero or her
     /// image stands on it, and `m` is none of those who do not care.
     // C: monmove.c onscary
     fn elbereth_guards(&self, c: Coord, m: &ActorRecord) -> bool {
         // sengr_at is strict here: the whole text, in any letter case
-        // not modelled: a headstone (M5c), and an engraving not finished yet
-        // (engr_time)
+        // not modelled: a headstone (make_grave, M7; mkgrave, M6), and an
+        // engraving not finished yet (engr_time, M7)
         let written =
             (self.level.get_engraving(c)).is_some_and(|e| e.text.eq_ignore_ascii_case("Elbereth"));
         // not modelled: ep->guardobjects, the Elbereth that guards what lies

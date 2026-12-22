@@ -192,9 +192,7 @@ pub(super) fn killed<E>(
         return Ok(());
     };
     let def = session.ruleset.monster_for_actor(&defender);
-    let spotted = !session.unspotted.contains(&defender_id);
-    // not modelled: Hallucination, which the wand's session does not carry
-    let view = crate::monnam::view_of(session.ruleset, &defender, spotted, !session.hero_blind);
+    let view = session.view(defender_id, &defender);
     if objects.defers_kill_drops() && defender_id != player {
         // the hero's world: C's xkilled, after the zap and without this line
         crate::world::say(events, &crate::combat::you_kill(&view, def, session.locale));
@@ -363,10 +361,7 @@ pub(super) fn anger<E>(
         -1
     };
     hero.adjust_alignment(delta, limit)?;
-    let spotted = !session.unspotted.contains(&target_id);
-    let sees = !session.hero_blind; // not modelled: Hallucination (session)
-    let who = crate::monnam::view_of(session.ruleset, &target, spotted, sees);
-    let who = nethacked_i18n::monnam::mon_nam(&who, session.locale);
+    let who = nethacked_i18n::monnam::mon_nam(&session.view(target_id, &target), session.locale);
     events.push(GameEvent::LogMessage {
         text: nethacked_i18n::Messages::gets_angry(&who, session.locale),
     });

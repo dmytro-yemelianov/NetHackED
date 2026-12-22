@@ -647,7 +647,6 @@ fn overview_heading_and_mark_as_c() {
             level,
             monsters: Vec::new(),
             items: Vec::new(),
-            unpaid_items: Vec::new(),
         };
         w.stored_levels
             .push(((BranchId::DungeonsOfDoom, 1), stored));
@@ -680,7 +679,6 @@ fn a_branch_is_told_by_its_depth() {
                     level: w.level.clone(),
                     monsters: Vec::new(),
                     items: Vec::new(),
-                    unpaid_items: Vec::new(),
                 };
                 w.stored_levels.push((*at, stored));
             }

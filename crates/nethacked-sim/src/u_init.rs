@@ -63,7 +63,7 @@ fn is_graystone(otyp: Option<K>) -> bool {
 
 /// C `objects[].oc_level` of a spellbook: C's `SPELL` macro sets its cost to
 /// `level * 100` (objects.h:1280).
-fn spell_level(def: &ItemDef) -> u32 {
+pub(crate) fn spell_level(def: &ItemDef) -> u32 {
     def.cost / 100
 }
 
@@ -79,6 +79,17 @@ pub(crate) fn book_spell(otyp: K) -> Option<SpellKind> {
 }
 
 impl SimulationWorld {
+    /// The end of C `newgame` (allmain.c:827-850), after the kit: the armor
+    /// class it gives, then the monsters the hero notices.
+    // not modelled: `com_pager` of the legacy text, an option off in the
+    // engine (M8); `welcome` (allmain.c:843), the greeting, which the agent
+    // gives (nethacked-agent session.rs `welcome`)
+    // C: allmain.c newgame
+    pub(crate) fn newgame_end(&mut self) {
+        self.recompute_hero_ac();
+        self.notice_all_mons(true, &mut Vec::new());
+    }
+
     /// The starting inventory: C `u_init_inventory_attrs`' kits and gold,
     /// then `u_init_skills_discoveries`' `ini_inv_use_obj` over the pack.
     // C: u_init.c u_init_inventory_attrs

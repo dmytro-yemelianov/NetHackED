@@ -25,14 +25,6 @@ fn assert_reach(level: &DungeonLevel, targets: &[Coord], ctx: &str) {
 }
 
 #[test]
-fn regular_dungeon_levels_connected() {
-    for s in 0..SEEDS {
-        let l = generate_dungeon_level(&mut rng(s));
-        assert_reach(&l, &[l.stairs_down], &format!("dungeon seed {s}"));
-    }
-}
-
-#[test]
 fn sokoban_prize_reachable_once_pits_are_filled() {
     let (l, boulders) = generate_sokoban_level(1);
     let reach = reachable_from_with(&l, l.stairs_up, |t| {
@@ -113,8 +105,14 @@ fn sanctum_has_up_stairs_and_reachable_altar() {
 
 #[test]
 fn find_free_floor_skips_stairs_and_avoid() {
-    let l = generate_dungeon_level(&mut rng(3));
-    let room = l.rooms[0];
+    let mut l = DungeonLevel::new_solid(Tile::Stone);
+    let room = Room::new(Rect::new(10, 5, 10, 5), RoomType::Normal);
+    carve_room(&mut l, &room.rect);
+    l.rooms.push(room);
+    l.stairs_up = Coord::new_unchecked(11, 6);
+    l.stairs_down = Coord::new_unchecked(19, 9);
+    l.set_tile(l.stairs_up, Tile::Stairs { up: true });
+    l.set_tile(l.stairs_down, Tile::Stairs { up: false });
     let avoid = [room.center()];
     let free = find_free_floor(&l, &room.rect, &avoid);
     assert!(!free.is_empty());

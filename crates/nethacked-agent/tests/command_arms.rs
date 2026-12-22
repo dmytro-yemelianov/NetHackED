@@ -37,7 +37,6 @@ fn world_with(kinds: &[I]) -> SimulationWorld {
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.set_uquiver(None);
-    w.unpaid_items.clear();
     w.level.traps.clear();
     for x in 30..=50 {
         for y in 5..=15 {
@@ -124,7 +123,8 @@ fn keymap_matches_c() {
         assert_eq!(command_for_key(key), Some(cmd.clone()), "{key:?}");
         assert!(map.contains(&(key, cmd)), "{key:?} not in default_keymap");
     }
-    assert_eq!(command_for_key('H'), None); // run west: no Command
+    // C `do_run_west`: the capital of a walk key.
+    assert_eq!(command_for_key('H'), Some(ShiftMove(Direction::West)));
     assert_eq!(command_for_name("pray"), Some(Pray));
     assert_eq!(command_for_name("untrap"), Some(Untrap));
     assert_eq!(command_for_name("movewest"), Some(Move(Direction::West)));

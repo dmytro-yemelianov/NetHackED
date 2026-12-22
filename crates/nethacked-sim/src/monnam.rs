@@ -5,7 +5,7 @@
 use nethacked_arena::{ActorId, ActorRecord, ActorSex, MApType};
 use nethacked_data::role_tables::{rank_of, role_stats};
 use nethacked_data::{mondata, pmname, MonGender, MonsterDef, MonsterSpeciesId, Ruleset, WornMask};
-use nethacked_i18n::monnam::{self, MonsterView, Sex};
+use nethacked_i18n::monnam::{Keeper, MonsterView, Sex};
 
 use crate::world::SimulationWorld;
 
@@ -31,9 +31,19 @@ pub(crate) fn mon_pmname(def: Option<&MonsterDef>, mon: &ActorRecord) -> String 
     }
 }
 
+/// x_monnam's shopkeeper (do_name.c:919-936): his name, shkname's without its mark
+/// (shknam.c), and whether he has a shopkeeper's shape (`usual`).
+// C: part of `x_monnam` (do_name.c)
+fn keeper_of(mon: &ActorRecord, usual: bool) -> Option<Keeper> {
+    let eshk = mon.mon.eshk.as_deref().filter(|_| mon.mon.isshk)?;
+    let name = crate::shk::without_prefix(&eshk.shknam).to_string();
+    Some(Keeper { name, usual })
+}
+
 /// What C's naming functions read of `mon` itself, without the world around
 /// it; `spotted` is C's `canspotmon`, `sees` C's `!Blind && !Hallucination`,
-/// without which no saddle is told (do_name.c:943).
+/// without which no saddle is told (do_name.c:943). A priest or a minion is
+/// one by `SimulationWorld::holy_of`, which knows the gods.
 // C: part of `x_monnam` (do_name.c)
 pub(crate) fn view_of(
     ruleset: &Ruleset,
@@ -61,8 +71,8 @@ pub(crate) fn view_of(
             pmname(look, mgender(mon)).into()
         }),
         given_name: mon.mon.mgivenname.clone(),
-        // not modelled: shkname, a shopkeeper's own name (shknam.c, M5c)
-        keeper: None,
+        keeper: keeper_of(mon, pm(MonsterSpeciesId::SHOPKEEPER)),
+        hallucinating: false,
         rank,
         spotted,
         tame: mon.is_tame,
@@ -71,7 +81,7 @@ pub(crate) fn view_of(
         steed: false,
         engulfer: false,
         game_over: false,
-        priest: mon.mon.ispriest || mon.mon.isminion,
+        holy: None,
         player_monster,
         proper_name: is(mondata::type_is_pname),
         unique,
@@ -98,6 +108,19 @@ impl SimulationWorld {
         self.view_of_record(&self.arena.actors[id])
     }
 
+    /// [`Self::monster_view`] for C's `AUGMENT_IT` names (`some_mon_nam`,
+    /// `Some_Monnam`): a hallucinating hero's "someone" or "something" for an
+    /// unseen monster is `!rn2(2)` (do_name.c:879-881).
+    // C: part of `x_monnam` (do_name.c)
+    pub(crate) fn augmented_view(&mut self, id: ActorId) -> MonsterView {
+        let mut view = self.monster_view(id);
+        let known = view.spotted || view.steed || view.engulfer || view.game_over;
+        if !known && self.hallucination() {
+            view.someone = self.rn2(2) == 0;
+        }
+        view
+    }
+
     /// [`Self::monster_view`] of a monster whose record the caller holds: one
     /// that is dead or not in the arena.
     // C: part of `x_monnam` (do_name.c)
@@ -109,6 +132,8 @@ impl SimulationWorld {
         view.steed = steed.is_some_and(|steed| steed.mon.birth == mon.mon.birth);
         view.engulfer = self.plight.uswallow && self.is_stuck_to(mon);
         view.game_over = self.game_end().is_some();
+        view.hallucinating = self.hallucination();
+        view.holy = self.holy_of(mon);
         let astral = self.current_branch == nethacked_types::BranchId::AstralPlane;
         if astral {
             // In_endgame: a player monster goes by its role
@@ -121,10 +146,11 @@ impl SimulationWorld {
         view
     }
 
-    /// C `mon_nam(mon)` for the texts of the engine: "the newt", "it", "Fido".
+    /// C `mon_nam(mon)` for the texts of the engine: "the newt", "it", "Fido",
+    /// and `x_monnam`'s branch of priests and minions, "the priest of Odin".
     // C: do_name.c mon_nam
     pub(crate) fn mon_nam(&self, mon: &ActorRecord) -> String {
-        monnam::mon_nam(&self.view_of_record(mon), self.locale)
+        nethacked_i18n::monnam::mon_nam(&self.view_of_record(mon), self.locale)
     }
 
     /// C `minimal_monnam(mon, ckloc)`: "tame kitten <5,7>", for a debugging

@@ -9,7 +9,6 @@ crates/nethacked-data/src/mondata.rs
 # String tables
 crates/nethacked-i18n/src/lib.rs
 # Parked
-crates/nethacked-sim/src/owner_persistence/
 # Test code
 */tests/*
 *_tests.rs

@@ -9,6 +9,8 @@ use nethacked_types::Locale;
 use crate::grammar::{cap_an, cap_the, s_suffix, vtense};
 use crate::{capitalize_first, Messages};
 
+pub mod door;
+
 /// The Ukrainian name of a text of C's `flash_types[]` or `breathwep[]`;
 /// a hallucinatory "blast of <thing>" keeps its thing in English.
 fn zap_uk(zap: &str) -> String {

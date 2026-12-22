@@ -88,7 +88,6 @@ pub fn try_zap_with_survivor<E>(
     let mut events = Vec::new();
     let mut survivor = None;
     let mut backfire = None;
-    let mut refusal = None;
     let result = (|| -> Result<(), WandError<E>> {
         // C zap.c:2636-2637 `check_capacity` (hack.c:4399-4409), ahead of
         // the selection: one line, no charge, draw, time or billing.
@@ -166,33 +165,8 @@ pub fn try_zap_with_survivor<E>(
         // valid wand only on the production routes, where the algorithm
         // samples the wrest draw itself; false on every other port.
         let prescribed = objects.source_charge_policy() && objects.prescribes_charge_draw();
-        // Rust-only backfire preflight, before any charge, draw or time: a
-        // backfire-eligible wand must be retirable before it can explode.
-        // C reaches the backfire roll (zap.c:2647) after a positive charge
-        // or, where the signed law applies, after a zero-charge wrest
-        // (zap.c:2516-2520); a negative wand never reaches it.
-        if objects.backfire_policy()
-            && wand.buc == Buc::Cursed
-            && (wand.enchantment > 0 || (wand.enchantment == 0 && prescribed))
-        {
-            if let Err(error) = objects.backfire_preflight(wid)? {
-                refusal = Some(WandRefusal::BackfireRetirement(error));
-                events.extend(message(
-                    "You cannot zap that wand: its accounting is inconsistent.",
-                ));
-                return Ok(());
-            }
-        }
         if wand.enchantment > 0 {
-            usage_fee::check_unpaid_usage(
-                wid,
-                wand.enchantment,
-                objects,
-                hero,
-                rng,
-                session,
-                &mut events,
-            )?;
+            usage_fee::check_unpaid_usage(wid, objects, hero, rng, session, &mut events)?;
         }
         let charge = if prescribed {
             // C `zappable` (zap.c:2514-2522): `rn2(WAND_WREST_CHANCE)` is
@@ -341,7 +315,7 @@ pub fn try_zap_with_survivor<E>(
                     )));
                     break;
                 } else if let Tile::Door { state, .. } = tile {
-                    // lock.c doorlock: only a closed door breaks
+                    // lock.c doorlock: only a closed door breaks; the shop door's add_damage and pay_for_damage are `zap_discloses`'s
                     if matches!(state, DoorState::Closed | DoorState::Locked) {
                         geography.disclose(Disclosure::DoorBroken(coord))?;
                     }
@@ -445,7 +419,6 @@ pub fn try_zap_with_survivor<E>(
             events,
             survivor,
             backfire,
-            refusal,
         }),
         Err(error) => Err(WandFailure { error, events }),
     }

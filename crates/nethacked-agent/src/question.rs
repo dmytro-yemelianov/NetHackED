@@ -34,15 +34,17 @@ fn prompt_of(q: &QuestionView) -> Option<Prompt> {
     })
 }
 
-/// The rows of a menu question under the headings of their classes, each with
-/// its number in the question.
+/// The rows of a menu question in the engine's order, each with its number in the
+/// question, under the question's own headings (`heads`), else those of their classes.
 // C: the headings of `query_objlist` (pickup.c) with INVORDER_SORT
 fn menu_rows(w: &SimulationWorld, q: &QuestionView) -> Vec<Row<usize>> {
     let mut rows = Vec::new();
     let mut shown = None;
     for (i, row) in q.rows.iter().enumerate() {
         let class = w.arena.items.get(row.item).map(|item| item.class);
-        if class != shown {
+        let own = q.heads.iter().filter(|(at, _)| *at == i);
+        rows.extend(own.map(|(_, text)| (None, heading(text.clone()))));
+        if q.heads.is_empty() && class != shown {
             rows.push((None, heading(Messages::let_to_name(class, false, w.locale))));
             shown = class;
         }

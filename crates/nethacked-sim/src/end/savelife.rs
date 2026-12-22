@@ -26,8 +26,7 @@ impl SimulationWorld {
             say(events, line);
         }
         if let Some(id) = self.uamul() {
-            self.setnotworn(id);
-            self.arena.destroy_item(id);
+            self.useup(id);
         }
         self.adjattrib_into(crate::attributes::Attr::Con, -1, 1, events);
         self.savelife(how, events);

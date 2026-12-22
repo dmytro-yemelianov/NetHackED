@@ -20,9 +20,11 @@ impl SimulationWorld {
     /// `migrating_mons` that never left this level, the hero's companions
     /// (`mydogs`, as `keepdogs` gave them), the others bound for this level;
     /// those that find no room wait in limbo to come back.
-    // not modelled: shopkeepers who dismiss their Kops (M5c)
     // C: dog.c losedogs
     pub fn losedogs(&mut self, mydogs: Vec<ActorId>, events: &mut Vec<GameEvent>) {
+        if self.kops_dismissed(&mydogs) {
+            self.make_happy_shoppers(true, events);
+        }
         let mut failed = Vec::new();
         self.arrive_migrants(true, &mut failed, events);
         for mon in mydogs {
@@ -33,6 +35,39 @@ impl SimulationWorld {
         for mon in failed.into_iter().rev() {
             self.m_into_limbo(mon, events);
         }
+    }
+
+    /// Whether a shopkeeper who comes back to this level, paid off elsewhere,
+    /// dismisses his Kops: not while one who is not pacified comes too.
+    // C: dog.c losedogs
+    fn kops_dismissed(&mut self, mydogs: &[ActorId]) -> bool {
+        let here = (self.current_branch, self.depth);
+        let (mut dismiss, mut hostile) = (false, false);
+        // check for returning shk(s)
+        for m in self.migrating.iter_mut().filter(|m| (m.mux, m.muy) == here) {
+            let peaceful = m.actor.is_peaceful;
+            if let Some(eshk) = m
+                .actor
+                .mon
+                .eshk
+                .as_deref_mut()
+                .filter(|_| m.actor.mon.isshk)
+            {
+                if std::mem::take(&mut eshk.dismiss_kops) {
+                    dismiss = true;
+                } else if !peaceful {
+                    // an unpacified shk is returning; don't dismiss kops even
+                    // if another pacified one is willing to do so
+                    hostile = true;
+                }
+            }
+        }
+        // hostile shk might accompany hero
+        hostile |= mydogs.iter().any(|&mon| {
+            let m = &self.arena.actors[mon];
+            m.mon.isshk && !m.is_peaceful
+        });
+        dismiss && !hostile
     }
 
     /// The migrants of this level whose code is (`exact`) or is not
@@ -108,7 +143,6 @@ impl SimulationWorld {
     /// map. Another catches up with the time it was away and comes by its
     /// code (`from`: the level it left, C `mtrack[2]`). False when it found
     /// no room; the Wizard then waits in limbo.
-    // not modelled: a shopkeeper's residency (M5c)
     // C: dog.c mon_arrive
     pub fn mon_arrive_from(
         &mut self,
@@ -118,6 +152,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         self.arrives_newest(mon);
+        self.set_residency(mon, false); // a shopkeeper's
         self.worm_arrives(mon);
         let hero = self.hero_coord();
         let m = &mut self.arena.actors[mon];
@@ -148,6 +183,8 @@ impl SimulationWorld {
             code.x
         };
         let placed = self.arrive_by_code(mon, (xyloc, code.y), locale, from, events);
+        // not modelled: the `relmon` of one with no room onto C's
+        // `failed_arrivals`: the caller's list (`losedogs`, M6)
         if !placed && when == Arrival::WizArrive {
             // not being called by losedogs(), which deals with the others
             self.m_into_limbo(mon, events);
@@ -161,7 +198,7 @@ impl SimulationWorld {
     }
 
     /// C `mtmp->nmon = fmon; fmon = mtmp`: `mon` walks first.
-    fn arrives_newest(&mut self, mon: ActorId) {
+    pub(crate) fn arrives_newest(&mut self, mon: ActorId) {
         let others = self.arena.actors.iter().filter(|(id, _)| *id != mon);
         let newest = others.map(|(_, a)| a.mon.birth).max().unwrap_or(0);
         self.arena.actors[mon].mon.birth = newest + 1;
@@ -245,15 +282,14 @@ impl SimulationWorld {
 
     /// dog.c:571: a migrant away longer than a turn wanders `wander` squares
     /// from its mark: inside a room to any square of it, else by two draws.
-    // not modelled: rooms that are not rectangles, and rooms in rooms (M6)
+    // not modelled: rooms that are not rectangles, and rooms in rooms (M6),
+    // C's `somexy` of them, whose stand-in is the engine's until card L2
     // C: dog.c mon_arrive
     fn wander_from(&mut self, (x, y): (i32, i32), wander: i32) -> (i32, i32) {
         let c = Coord::new_unchecked(x as usize, y as usize);
-        if let Some(room) = self.level.room_at(c).cloned() {
-            // C's lx..hx is the floor; the engine's room has its walls
-            let rx = self.rn1((room.x2 - room.x1 - 1) as u32, room.x1 as i32 + 1);
-            let ry = self.rn1((room.y2 - room.y1 - 1) as u32, room.y1 as i32 + 1);
-            return (rx, ry);
+        let croom = self.level.rooms.iter().position(|r| r.contains_inner(c));
+        if let Some(at) = croom.and_then(|room| self.somexy(room)) {
+            return (at.x as i32, at.y as i32); // dog.c:591
         }
         let (i, j) = (1.max(x - wander), (COLNO as i32 - 1).min(x + wander));
         let nx = self.rn1((j - i) as u32, i);

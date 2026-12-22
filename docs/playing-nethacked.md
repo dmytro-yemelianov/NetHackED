@@ -30,6 +30,7 @@ Without WebGL2 the page falls back to a plain text terminal.
 | `F2` | Display system: VGA 640×400, EGA 640×350, SGA 640×480 or SVGA 800×600 (the systems with at least 80 columns) |
 | `F3` | Palette |
 | `F4` | Visual effects: Default, Clean, CRT, Arcade, Bloom, Glitch |
+| `F6` | First-person view, on and off (also the button at the top, or `?view=fp`). Up and down walk forward and back, left and right turn at no cost of time, the number pad walks eight ways by the facing; the letters stay NetHack's commands. Menus, text windows and the square picker open in the terminal |
 
 The choice is remembered in the browser.
 
@@ -54,12 +55,20 @@ The game itself is the Rust engine compiled to WebAssembly, so nothing runs on a
 | `,` | Pick up |
 | `<` `>` | Go up or down stairs |
 | `i` | Inventory |
-| `e` `q` `r` `w` `d` `a` `R` `S` | Eat, quaff, read, wield, drop, apply, rub, sacrifice. You are prompted for an item letter: `What do you want to eat? [a-c or ?*]` |
-| `x` `z` `f` `F` | Cast, zap, fire, kick. You are prompted for a direction |
+| `H J K L Y U B N` | Run that way |
+| `G` `g`, then a direction | Run or rush that way |
+| `_` | Travel to a square you choose |
+| `e` `q` `r` `w` `d` `a` `P` `R` `M-r` `M-o` | Eat, quaff, read, wield, drop, apply, put on, remove (a ring or an amulet), rub, sacrifice. You are prompted for an item letter: `What do you want to eat? [a-c or ?*]` |
+| `Z` `z` `f` `F` `Ctrl+D` | Cast, zap, fire, fight, kick. You are prompted for a direction |
+| `M-c` | Chat: to a shopkeeper, a priest or anyone else. You are prompted for a direction |
+| `x` | Swap the wielded and the second weapon |
 | `E` | Engrave. Type the text and press Enter |
-| `p` `P` | Pay, pray |
+| `p` `M-p` | Pay, pray |
+| `S` | Save and quit |
 | `?` | Help |
 | `Esc` | Cancel a prompt |
+
+`M-` is Alt: `M-p` is Alt and `p`.
 
 When several messages arrive in one turn, they are shown one line at a time with `--More--`. Press any key to see the next one.
 

@@ -175,7 +175,7 @@ fn test_quest_leader_and_guardians_are_peaceful_not_tame() {
 
 #[test]
 fn test_elbereth_exemptions_and_repulsion() {
-    let mut sim = SimulationWorld::new_with_seed(55);
+    let mut sim = one_hero::new(55);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     // Engrave Elbereth on hero tile
@@ -531,14 +531,14 @@ fn test_attacking_priest_alignment_effects() {
     let mut sim = sim_with(RaceId::Human, Alignment::Neutral, RoleId::Valkyrie, 13);
     sim.alignment_record = 8;
     let c = hero_coord(&sim).step(Direction::East).unwrap();
-    place_east(
-        &mut sim,
-        create_monster_record(
-            MonsterSpeciesId::ALIGNED_CLERIC,
-            c,
-            &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
-        ),
+    let mut priest = create_monster_record(
+        MonsterSpeciesId::ALIGNED_CLERIC,
+        c,
+        &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     );
+    priest.mon.ispriest = true; // C priestini
+    priest.mon.epri = Some(Default::default()); // his shrine is neutral
+    place_east(&mut sim, priest);
     sim.step_player_action(ActionAst::MeleeAttack(c));
     assert_eq!(sim.alignment_record, 3, "co-aligned priest: adjalign(-5)");
 
@@ -549,7 +549,11 @@ fn test_attacking_priest_alignment_effects() {
         c,
         &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
     );
-    priest.alignment = Alignment::Lawful;
+    priest.mon.ispriest = true; // C priestini
+    priest.mon.epri = Some(nethacked_arena::Epri {
+        shralign: 1, // A_LAWFUL
+        ..Default::default()
+    });
     let c = hero_coord(&sim).step(Direction::East).unwrap();
     priest.coord = c;
     place_east(&mut sim, priest);

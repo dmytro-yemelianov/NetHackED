@@ -1,0 +1,31 @@
+; shop-leave: in the general store (the staging and the seed of shop-general) the
+; hero picks up the object at (22,4) (a pair of leather gloves, unpaid), walks back
+; towards the door and drops the gloves again, so she pays nothing; the last two
+; steps bump into the shopkeeper, who stands in front of the door, and her answer
+; is "You do not owe Holmavik anything." She never leaves the shop: no trace of the
+; kit records shk.c's u_left_shop "Please pay before leaving." (shk.c:610), so a
+; card that ports it stages that scene itself
+@turns
+@lua shop-general
+@seed 3673196322
+@want ^ask Pay for which items
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+key k
+key u
+key ,
+key b
+key j
+key j
+key d
+yn a
+key j
+key h
+key j
+key j
+log off
+probe

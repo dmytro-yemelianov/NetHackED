@@ -10,8 +10,9 @@
 //!
 //! The questions: `Lift` (K2, pickup.c `lift_object`), `Identify` (D3,
 //! invent.c `identify_pack`), `Wish` (Q2, zap.c `makewish`), `Call` (D2,
-//! do_name.c `docall`), `Climb` (do.c `doup`) and `Attack` (V3, uhitm.c
-//! `attack_checks`). Each card builds its own
+//! do_name.c `docall`), `Climb` (do.c `doup`), `Attack` (V3, uhitm.c
+//! `attack_checks`), `PayDamage` (S2, shk.c `pay_for_damage`), `Pay` (P1, shk.c
+//! `menu_pick_pay_items`) and `Sell` (P2, shk.c `sellobj`), with `Priest` (Q4, minion.c `bribe`). Each card builds its own
 //! variant with the text of its own i18n line and answers it.
 //!
 //! A question may come after the command spent its energy. C asks before the
@@ -31,6 +32,10 @@ mod climb;
 mod identify;
 mod lift;
 mod monster;
+mod pay;
+mod pay_damage;
+mod priest;
+mod sell;
 mod wish;
 
 pub use attack::AttackQuestion;
@@ -40,6 +45,12 @@ pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
+pub use pay::PayQuestion;
+pub(crate) use pay::{BillStatus, SortBillItem};
+pub use pay_damage::PayDamageQuestion;
+pub use priest::PriestQuestion;
+pub(crate) use sell::Sale;
+pub use sell::SellQuestion;
 pub use wish::{WishGiver, WishQuestion};
 
 /// One offered object of a menu question.
@@ -69,9 +80,17 @@ pub enum PendingQuestion {
     Climb(ClimbQuestion),
     /// uhitm.c `attack_checks` before a peaceful monster.
     Attack(AttackQuestion),
-    /// A monster's question in its move: minion.c `bribe`, mhitu.c
-    /// `doseduce` and `mayberem`.
+    /// A question in the monsters' part of a turn: minion.c `bribe`, mhitu.c
+    /// `doseduce` and `mayberem`, vault.c `invault`.
     Monster(MonsterQuestion),
+    /// shk.c `pay_for_damage`.
+    PayDamage(PayDamageQuestion),
+    /// shk.c `menu_pick_pay_items`.
+    Pay(PayQuestion),
+    /// shk.c `sellobj`.
+    Sell(SellQuestion),
+    /// minion.c `bribe` of a priest.
+    Priest(PriestQuestion),
 }
 
 /// How a question is answered.
@@ -94,6 +113,10 @@ pub struct QuestionView {
     pub kind: QuestionKind,
     /// The rows of a menu; empty for the other kinds.
     pub rows: Vec<QuestionRow>,
+    /// The headings of a menu that groups its rows itself (C `add_menu_heading`), each with the
+    /// row it stands before; empty where the frontend groups them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub heads: Vec<(usize, String)>,
 }
 
 impl SimulationWorld {
@@ -107,6 +130,10 @@ impl SimulationWorld {
             PendingQuestion::Climb(q) => q.view(),
             PendingQuestion::Attack(q) => q.view(),
             PendingQuestion::Monster(q) => q.view(),
+            PendingQuestion::PayDamage(q) => q.view(),
+            PendingQuestion::Pay(q) => q.view(),
+            PendingQuestion::Sell(q) => q.view(),
+            PendingQuestion::Priest(q) => q.view(),
         })
     }
 
@@ -139,7 +166,11 @@ impl SimulationWorld {
         let (Some(PendingQuestion::Call(CallQuestion { spent, .. }))
         | Some(PendingQuestion::Identify(IdentifyQuestion { spent, .. }))
         | Some(PendingQuestion::Climb(ClimbQuestion { spent, .. }))
-        | Some(PendingQuestion::Attack(AttackQuestion { spent, .. }))) = &mut self.pending
+        | Some(PendingQuestion::Attack(AttackQuestion { spent, .. }))
+        | Some(PendingQuestion::PayDamage(PayDamageQuestion { spent, .. }))
+        | Some(PendingQuestion::Pay(PayQuestion { spent, .. }))
+        | Some(PendingQuestion::Priest(PriestQuestion { spent, .. }))
+        | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
         };
@@ -162,6 +193,10 @@ impl SimulationWorld {
             Some(PendingQuestion::Climb(_)) => self.answer_climb(reply),
             Some(PendingQuestion::Attack(_)) => self.answer_attack(reply),
             Some(PendingQuestion::Monster(_)) => self.answer_monster(reply),
+            Some(PendingQuestion::PayDamage(_)) => self.answer_pay_damage(reply),
+            Some(PendingQuestion::Pay(_)) => self.answer_pay(reply),
+            Some(PendingQuestion::Sell(_)) => self.answer_sell(reply),
+            Some(PendingQuestion::Priest(_)) => self.answer_priest(reply),
         }
     }
 }

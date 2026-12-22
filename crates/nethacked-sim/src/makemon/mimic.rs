@@ -6,7 +6,8 @@ use nethacked_data::monster_tables::{
 };
 use nethacked_data::symbols::cmap;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, ObjIdx};
-use nethacked_dungeon::RoomType;
+use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT, ZOO};
+use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_types::{BranchId, Coord, ItemClass, Tile};
 
 use crate::mkobj::species::Mndx;
@@ -44,10 +45,10 @@ impl SimulationWorld {
         let shape = self.mimic_shape(at);
         let body = self.mimicked_body(shape);
         let m = &mut self.arena.actors[mon].mon;
-        (m.m_ap_type, m.mappearance) = match shape {
-            Shape::Furniture(sym) => (MApType::Furniture, sym as u32),
-            Shape::Object(otyp) => (MApType::Object, otyp),
-        };
+        match shape {
+            Shape::Furniture(sym) => m.pose(MApType::Furniture, sym as u32),
+            Shape::Object(otyp) => m.pose(MApType::Object, otyp),
+        }
         m.mcorpsenm = body;
         if self.does_block(at) {
             self.block_point(at);
@@ -57,8 +58,8 @@ impl SimulationWorld {
     /// The shape for the square `at`: an object that lies there, a door in a
     /// wall, a boulder in a corridor, something by the kind of the room, or
     /// anything.
-    // not modelled: the walls of the Rogue level; the gold of a zoo or a
-    // vault, the statue and fountain of Delphi: no such rooms (M6)
+    // not modelled: the walls of the Rogue level; the statue and fountain of
+    // Delphi: no such room (M6)
     // C: makemon.c set_mimic_sym
     fn mimic_shape(&mut self, at: Coord) -> Shape {
         if let Some(top) = self.arena.items_at_floor(at).first() {
@@ -75,11 +76,14 @@ impl SimulationWorld {
         if self.is_maze_lev() && self.rn2(2) != 0 {
             return Shape::of(K::STATUE);
         }
-        let room = self.level.room_at(at).map(|r| r.room_type);
-        match room {
+        // C reads the room of the square's `roomno` alone
+        let rno = self.level.roomno(at).checked_sub(ROOMOFFSET);
+        let rt = rno.and_then(|i| Some(self.svr_room(usize::from(i))?.rtype));
+        match rt {
             None if !self.level.traps.contains_key(&at) => Shape::of(K::BOULDER),
-            Some(RoomType::Temple { .. }) => Shape::Furniture(cmap::S_altar),
-            Some(RoomType::Shop) => self.shop_mimic_shape(),
+            Some(ZOO | VAULT) => Shape::of(K::GOLD_PIECE),
+            Some(TEMPLE) => Shape::Furniture(cmap::S_altar),
+            Some(rt) if rt >= SHOPBASE => self.shop_mimic_shape((rt - SHOPBASE) as usize),
             _ => {
                 let sym = MIMIC_SYMS[self.rn2(MIMIC_SYMS.len() as u32) as usize];
                 self.assign_sym(sym)
@@ -104,14 +108,13 @@ impl SimulationWorld {
 
     /// The shape in a shop: no definite thing near the surface, deeper one of
     /// its goods.
-    // not modelled: any shop but the general store, `shtypes[0]` (M5c)
     // C: makemon.c set_mimic_sym
-    fn shop_mimic_shape(&mut self) -> Shape {
+    fn shop_mimic_shape(&mut self, shop: usize) -> Shape {
         let depth = nethacked_core::level_depth(self.current_branch, self.depth);
         if self.rn2(10) as i32 >= depth {
             return Shape::Object(STRANGE_OBJECT);
         }
-        match self.get_shop_item(0) {
+        match self.get_shop_item(shop) {
             ShopItem::Object(kind) => Shape::of(kind),
             ShopItem::Class(ShopClass::Vegetarian) => {
                 let jelly = self.rn2(2) != 0;
@@ -158,7 +161,8 @@ impl SimulationWorld {
             MimicSym::Class(class) => {
                 let otmp = self.mkobj(Some(class), false);
                 let shape = self.shape_of(otmp);
-                self.dealloc_obj(otmp);
+                // make sure container contents are free'ed
+                self.obfree(otmp);
                 shape
             }
         }

@@ -69,7 +69,7 @@ impl SimulationWorld {
             let shot = self.mshot_ordinal(id);
             let view = self.observed_view(id);
             let name = match view.quan > 1 {
-                true => objnam::doname(&view, locale),
+                true => self.priced(view.clone(), |v| objnam::doname(v, locale)),
                 false => objnam::mshot_xname(&view, shot, locale),
             };
             let knm = Killer::by(self.killer_xname_observe(id));
@@ -163,7 +163,7 @@ impl SimulationWorld {
             // not modelled: a hole or a trap door below (down_gate,
             // ship_object, M6); flooreffects, water and lava (M6)
             let mut mtmp = self.m_at(at);
-            self.place_object(obj, at);
+            self.place_object_with(obj, at, events);
             if mtmp.is_none() && at == self.hero_coord() {
                 mtmp = Some(self.player_id);
             }

@@ -13,7 +13,7 @@ use crate::world::SimulationWorld;
 pub(super) const OFF_MAP: Coord = Coord::new_unchecked(0, 0);
 
 /// C `xdir[]`, `ydir[]` (decl.c:77-78): the eight directions in C's order.
-const C_DIRS: [Direction; 8] = [
+pub(crate) const C_DIRS: [Direction; 8] = [
     Direction::West,
     Direction::NorthWest,
     Direction::North,

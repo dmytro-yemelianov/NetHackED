@@ -61,12 +61,32 @@ impl SimulationWorld {
             }
             // both hero and monsters are out of steam this round
             self.new_turn(moved, events);
+            if let Some(r) = self.monster_resume() {
+                r.umoved = moved; // the vault's guard asks
+                return;
+            }
             if self.scheduler.hero_can_act() {
                 break;
             }
         }
         if !self.hero_gone() {
             self.after_hero_turns(events);
+        }
+    }
+
+    /// The rest of the turn that the question of a vault's guard cut short,
+    /// then the loop goes on.
+    // C: allmain.c moveloop_core
+    pub(crate) fn turn_after_invault(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
+        self.hero_turn_after_invault(events);
+        self.end_new_turn(events);
+        if self.hero_gone() {
+            return;
+        }
+        if self.scheduler.hero_can_act() {
+            self.after_hero_turns(events);
+        } else {
+            self.turn_loop(None, moved, events);
         }
     }
 
@@ -99,6 +119,14 @@ impl SimulationWorld {
         // (timeout.c:947-948); then the hero's steps up to the wipe.
         events.extend(self.run_object_timers());
         self.hero_turn(wtcap, moved, events);
+        if !self.monster_asks() {
+            self.end_new_turn(events);
+        }
+    }
+
+    /// The last of the once-per-turn things.
+    // C: allmain.c moveloop_core
+    fn end_new_turn(&mut self, events: &mut Vec<GameEvent>) {
         if self.hero_gone() {
             return;
         }
@@ -122,7 +150,7 @@ impl SimulationWorld {
         for id in self.fmon() {
             let gain = self.mcalcmove(id, true);
             let actor = &mut self.arena.actors[id];
-            actor.movement = actor.movement.saturating_add(gain);
+            actor.movement += gain as i32;
         }
         self.maybe_generate_rnd_mon(events);
         let (fast, very_fast) = (self.fast(), self.very_fast());
@@ -204,21 +232,6 @@ impl SimulationWorld {
         }
         self.player_nutrition = uhunger;
         self.newuhs(old, true, events);
-    }
-
-    /// The legacy owner runtime's hunger step: one point, no draw.
-    #[cfg(all(test, feature = "owner-runtime"))]
-    pub(crate) fn tick_passive_metabolism(&mut self, events: &mut Vec<GameEvent>) {
-        let n = self.player_nutrition;
-        self.player_nutrition = n.saturating_sub(1);
-        self.newuhs(n, true, events);
-    }
-
-    /// The legacy owner runtime's HP step.
-    #[cfg(all(test, feature = "owner-runtime"))]
-    pub(crate) fn regenerate_natural_hero_hp(&mut self, moved: bool) {
-        let wtcap = self.hero_encumbrance();
-        self.regen_hp(wtcap, moved, &mut Vec::new());
     }
 }
 

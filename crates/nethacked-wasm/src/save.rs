@@ -30,7 +30,7 @@ impl WasmRestore {
 impl WasmRestore {
     fn take_session(&mut self) -> Result<WasmGameSession, String> {
         let session = self.session.take().ok_or("already taken")?;
-        Ok(WasmGameSession { session })
+        Ok(session.into())
     }
 }
 
@@ -73,6 +73,12 @@ impl WasmGameSession {
     #[wasm_bindgen(js_name = moreLabel)]
     pub fn more_label(&self) -> String {
         self.session.more_label()
+    }
+
+    /// Where the cursor of a position prompt starts, as `{x, y}` JSON.
+    #[wasm_bindgen(js_name = cursorStartJson)]
+    pub fn cursor_start_json(&self, prompt_id: &str) -> String {
+        serde_json::to_string(&self.session.cursor_start(prompt_id)).unwrap_or_default()
     }
 
     /// C's text for an empty inventory, localized.

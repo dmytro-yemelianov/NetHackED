@@ -191,6 +191,17 @@ class CallTreeTest(unittest.TestCase):
         self.r.marked_by[next(iter(self.r.ports[("a.c", "attack")]))]["sting"].add("M7")
         self.assertEqual(self.t.open_calls(), [])           # a live owner excuses it
 
+    def test_open_calls_read_the_cards_the_board_marks_done(self):
+        self.t.card_ports = {"A1": {"attack"}}
+        self.assertEqual(self.t.open_calls(done=set()), [])  # A1 not done: its calls are its work
+        self.assertEqual(len(self.t.open_calls(done={"A1"})), 1)
+        board = Path(self.tmp.name) / "status.md"
+        board.write_text("# Status\n\n**M5b — x** (v0): y\n\n| Task | Lane | Model | State | Commit | Note |\n"
+                         "|---|---|---|---|---|---|\n| X0 → X1 | sim | Sonnet | done | a | b |\n"
+                         "| A1 | sim | Opus | in flight | | done soon |\n| Q1 | fix | Opus | Done | c | |\n")
+        self.assertEqual(ct.board_done("M5b", board), {"X0", "X1", "Q1"})
+        self.assertIsNone(ct.board_done("M5c", board))      # a board of another plan: every card counts
+
     def test_part_of_makes_the_call(self):
         names = lambda: {g[1] for g, *_ in self.t.missing_calls(("a.c", "attack"))}
         self.assertIn("sting", names())  # ported, never reached
@@ -315,6 +326,143 @@ class K4Test(unittest.TestCase):
         self.assertFalse(r.ports.get(("a.c", "dismount")))       # the steed's logic is not ported by its line
         self.assertEqual(len(r.parts[("a.c", "dismount")]), 1)   # a share of it
         self.assertIn("y_name", r.by_name)                       # the message crate's fns are hops
+
+
+class PlanMilestone(unittest.TestCase):
+    def test_label_from_the_plan_file(self):
+        self.assertEqual(ct.milestone_of(Path("docs/superpowers/plans/2026-12-20-m5c-shops.md")), "M5c")
+        self.assertEqual(ct.milestone_of(Path("2026-12-21-m6-dungeon.md")), "M6")
+        self.assertEqual(ct.milestone_of(None), "M5b")
+
+    def test_the_plans_own_milestone_excuses_nothing(self):
+        self.assertEqual(ct.later_owners("M5b"), ("M5c", "M6", "M7", "M8", "interface"))
+        self.assertEqual(ct.later_owners("M5c"), ("M6", "M7", "M8", "interface"))
+        self.assertEqual(ct.later_owners("M8"), ("interface",))
+
+    def test_a_card_of_another_plan_owns_nothing(self):
+        t = ct.Tree.__new__(ct.Tree)
+        t.plan_label, t.later = "M5c", ct.later_owners("M5c")
+        t.card_ports, t.named = {"H0": {"inhishop"}, "A1": set()}, {}
+        self.assertEqual(t.norm_owner("M5c card H0"), "M5c card H0")
+        self.assertEqual(t.norm_owner("M5b card H0"), "M5b card H0")  # M5b's H0, not this plan's
+        self.assertEqual(t.norm_owner("A1"), "A1")                    # a bare id: an older plan's card
+        self.assertFalse(t.live("M5b card H0"))
+        self.assertTrue(t.live("M6"))
+        self.assertEqual(ct.marker_owner("not modelled: x (M5b card H0)"), "M5b card H0")
+
+
+
+class StubsAndSeams(unittest.TestCase):
+    """A stub is no port; the plan's lanes need a stub where a card calls one that has not landed."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        d = Path(self.tmp.name)
+        (d / "src").mkdir()
+        (d / "src" / "a.c").write_text(C_SRC)
+        (d / "crates" / "x" / "src" / "oracle").mkdir(parents=True)
+        (d / "crates" / "x" / "src" / "lib.rs").write_text(
+            "// C: a.c grab\npub fn grab(&self) {\n    self.entered_stub(\"grab\");\n}\n")
+        (d / "crates" / "nethacked-sim" / "src" / "oracle").mkdir(parents=True)
+        (d / "crates" / "nethacked-sim" / "src" / "oracle" / "rooms.rs").write_text("// C: a.c sting\nfn sting() {}\n")
+        fns = [
+            {"file": "x/src/lib.rs", "name": "grab", "owner": None, "start": 2, "sig": 2, "end": 4, "test": False,
+             "calls": ["entered_stub"]},
+            {"file": "nethacked-sim/src/oracle/rooms.rs", "name": "sting", "owner": None, "start": 2, "sig": 2,
+             "end": 2, "test": False, "calls": []},
+        ]
+        self.c = ct.C(GRAPH, d)
+        self.r = ct.Rust(fns, d / "crates", self.c)
+        self.plan = d / "plan.md"
+        self.plan.write_text(
+            "## Wave 0\n\n### Task H0: helpers (Opus, lane `sim`)\n\n**Ports** `hit`\n\n"
+            "## Wave 1\n\n### Task A1: the attack (Opus, lane `fight`)\n\n**Ports** `attack`\n\n"
+            "### Task G1: the grab (Opus, lane `grab`)\n\n**Ports** `grab`, `hide`\n\n"
+            "## Wave 2\n\n### Task S1: the sting (Opus, lane `fight`)\n\n**Ports** `sting`\n\n"
+            "### Task F1: fixtures (Sonnet, main checkout)\n")
+        self.t = ct.Tree(self.c, self.r, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, self.plan, "M5c")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_stub_is_no_port(self):
+        self.assertEqual(self.t.status(("a.c", "grab")), "unported")
+        self.assertTrue(self.r.stubs[("a.c", "grab")])
+
+    def test_the_trace_loader_ports_nothing(self):
+        self.assertEqual(self.t.status(("a.c", "sting")), "unported")
+
+    def test_wave_and_lane_from_the_card_heads(self):
+        meta = ct.card_meta(self.plan)
+        self.assertEqual(meta["H0"][:2], (0, "sim"))
+        self.assertEqual(meta["G1"][:2], (1, "grab"))
+        self.assertEqual(meta["S1"][:2], (2, "fight"))
+        self.assertEqual(meta["F1"][:2], (2, None))
+
+    def test_a_call_needs_a_stub_until_its_card_lands(self):
+        calls, stubs, done = ct.seams(self.t, ct.card_meta(self.plan))
+        how = {(g[1], y): h for g, y, h in calls["A1"]}
+        self.assertEqual(how[("hit", "H0")], "landed")    # wave 0: merged before A1 starts
+        self.assertEqual(how[("hide", "G1")], "stub")     # the same wave, another lane
+        self.assertEqual(how[("grab", "G1")], "engine")   # a function (here G1's stub) of C's name stands
+        self.assertEqual(how[("sting", "S1")], "stub")    # a later wave, A1's own lane
+        self.assertEqual(stubs[("a.c", "hide")], ("G1", {"A1"}))
+        self.assertNotIn(("a.c", "hit"), stubs)
+
+    def test_a_ports_line_beats_an_older_marker(self):
+        self.r.markers[("a.c", "hide")] = [(1, "M6", "x/src/lib.rs:1")]
+        self.assertEqual(self.t.owner(("a.c", "hide")), "M5c card G1")
+
+    def test_a_call_into_a_later_milestone_that_draws(self):
+        self.assertEqual(ct.later_draws(self.t)["G1"], [(("a.c", "grab"), ("b.c", "deep"), "M7")])
+
+    def test_the_calls_lines_and_the_stub_table_are_checked(self):
+        self.plan.write_text(self.plan.read_text().replace(
+            "**Ports** `attack`\n", "**Ports** `attack`\n\n**Calls into other lanes:** `hide` (G1); `bite` (G1).\n")
+            + "\n| Stub | Card | Body until then |\n|---|---|---|\n| `sting` | S1 | nothing |\n")
+        t = ct.Tree(self.c, self.r, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, self.plan, "M5c")
+        bad = ct.check_seams(t, ct.card_meta(self.plan), self.plan)
+        self.assertIn("card A1: calls `sting` of another lane, and its Calls line does not name it", bad)
+        self.assertIn("card A1: its Calls line names `bite`, which its ports do not call", bad)
+        self.assertTrue(any(b.startswith("stub `hide` (G1, called by A1)") for b in bad))
+        self.assertFalse(any("`sting`" in b and b.startswith("stub") for b in bad))
+        self.assertIn("card A1: calls `grab` of another lane, and its Calls line does not name it", bad)  # (engine)
+        self.assertFalse(any("`hit`" in b for b in bad))  # H0's landed: named only as a card
+
+    def done_caller(self, body, marker="", caller=False, check=False):
+        d = Path(self.tmp.name)
+        extra = "// C: a.c hide\npub fn upper() {\n    attack();\n    grab();\n}\n" if caller else ""
+        (d / "crates" / "x" / "src" / "done.rs").write_text(
+            f"{marker}// C: a.c attack\npub fn attack() {{\n{body}\n}}\n{extra}")
+        fns = [{"file": "x/src/lib.rs", "name": "grab", "owner": None, "start": 2, "sig": 2, "end": 4, "test": False,
+                "calls": ["entered_stub"]},
+               {"file": "x/src/done.rs", "name": "attack", "owner": None, "start": 2, "sig": 2, "end": 4,
+                "test": False, "calls": ["grab"] if body else []}]
+        if caller:
+            fns.append({"file": "x/src/done.rs", "name": "upper", "owner": None, "start": 6, "sig": 6, "end": 9,
+                        "test": False, "calls": ["attack", "grab"]})
+        r = ct.Rust(fns, d / "crates", self.c)
+        plan = d / "done.md"
+        plan.write_text("## Wave 1\n\n### Task G1: the grab (Opus, lane `grab`)\n\n**Ports** `grab`\n")
+        t = ct.Tree(self.c, r, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, plan, "M5c")
+        if check:
+            return [b for b in ct.check_seams(t, ct.card_meta(plan), plan) if b.startswith("done port")]
+        return ct.seams(t, ct.card_meta(plan))[2]
+
+    def test_a_done_call_counts_once_it_reaches_the_stub(self):
+        self.assertIn(("a.c", "grab"), self.done_caller(""))
+        self.assertNotIn(("a.c", "grab"), self.done_caller("    grab();"))
+
+    def test_a_later_owners_marker_or_a_caller_that_makes_the_call_drops_the_row(self):
+        self.assertNotIn(("a.c", "grab"), self.done_caller("", marker="// not modelled: grab (M7)\n"))
+        self.assertIn(("a.c", "grab"), self.done_caller("", marker="// not modelled: grab (M5c)\n"))
+        self.assertNotIn(("a.c", "grab"), self.done_caller("", caller=True))
+
+    def test_the_seams_check_fails_on_a_row_left(self):
+        left = self.done_caller("", check=True)
+        self.assertEqual(len(left), 1)
+        self.assertIn("`grab`", left[0])
+        self.assertEqual(self.done_caller("    grab();", check=True), [])
 
 
 if __name__ == "__main__":

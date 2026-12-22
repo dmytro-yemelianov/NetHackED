@@ -56,6 +56,16 @@ impl Obj {
         }
     }
 
+    /// C `doname_with_price`: [`Self::doname`], and the price a shop's goods show.
+    // C: objnam.c doname_with_price
+    pub(super) fn priced_name(self, w: &mut SimulationWorld) -> String {
+        let name = self.doname(w);
+        match self.item() {
+            Some(id) if !w.is_unpaid(id) => w.doname_with_price(id),
+            _ => name,
+        }
+    }
+
     /// C `is_worn`: worn, wielded or readied.
     // C: invent.c is_worn
     pub(crate) fn is_worn(self, w: &SimulationWorld) -> bool {
@@ -73,7 +83,8 @@ impl Obj {
     /// How many unpaid objects it is and holds. Gold is never unpaid.
     // C: invent.c count_unpaid
     pub(super) fn count_unpaid(self, w: &SimulationWorld) -> usize {
-        self.item().map_or(0, |id| count_unpaid(w, id))
+        let count = |id| usize::try_from(w.count_unpaid(&[id])).unwrap_or(0);
+        self.item().map_or(0, count)
     }
 
     /// The letter of what the hero knows of its curse: `X` for nothing. Coins
@@ -89,10 +100,4 @@ impl Obj {
             _ => 'U',
         }
     }
-}
-
-fn count_unpaid(w: &SimulationWorld, id: ItemId) -> usize {
-    let inside = w.arena.items_in_container(id).into_iter();
-    let inside: usize = inside.map(|id| count_unpaid(w, id)).sum();
-    usize::from(w.is_unpaid(id)) + inside
 }

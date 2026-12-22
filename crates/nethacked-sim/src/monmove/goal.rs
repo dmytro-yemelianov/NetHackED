@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::*;
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId as M};
-use nethacked_dungeon::RoomType;
+use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_types::{Buc, Coord, ItemClass};
 
 use super::traps::ttyp;
@@ -165,7 +165,7 @@ impl SimulationWorld {
             minr = 1;
         }
         // in a shop it mostly does not look
-        let shop = self.in_rooms(om, |t| t == RoomType::Shop);
+        let shop = !self.in_rooms(om, SHOPBASE).is_empty();
         if !(shop && (self.rn2(25) != 0 || isshk)) {
             for c in self.squares_with_objects(om, minr) {
                 let near = om.chebyshev_distance(c);
@@ -246,11 +246,14 @@ impl SimulationWorld {
     /// Whether the pile at `c` has something that `mon` takes or eats.
     // C: monmove.c m_search_items
     fn wants_of_pile(&mut self, mon: ActorId, c: Coord) -> bool {
-        // not modelled: costly_spot, the goods of a shop (M5c); the prizes of
-        // the Mines and of Sokoban, which are left alone (M6)
+        // not modelled: the prizes of the Mines and of Sokoban, which are left
+        // alone (M6)
+        let costly = self.costly_spot(c);
         self.arena.items_at_floor(c).into_iter().any(|otmp| {
             // it may pick up rocks, but does not go out of its way for them
             self.otyp(otmp) != Some(K::ROCK)
+                // skip shop merchandise
+                && (!costly || self.arena.items[otmp].obj.no_charge)
                 && ((self.mon_would_take_item(mon, otmp) && self.can_carry(mon, otmp) > 0)
                     || self.mon_would_consume_item(mon, otmp))
                 && self.can_touch_safely(mon, otmp)

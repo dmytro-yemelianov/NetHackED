@@ -55,7 +55,6 @@ fn world(rules: Ruleset) -> SimulationWorld {
     world.set_dressing(None);
     world.recompute_hero_ac();
     world.set_uwep(None);
-    world.unpaid_items.clear();
     world.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     world.arena.actors[world.player_id].coord = HERO;
     world.arena.actors[world.player_id].level = 2;
@@ -259,7 +258,6 @@ fn active_cached_and_legacy_saves_keep_identity_omission_and_native_continuation
             level: w.level.clone(),
             monsters: vec![],
             items: vec![(id, custom)],
-            unpaid_items: vec![],
         },
     ));
     let mut restored = load(&w);

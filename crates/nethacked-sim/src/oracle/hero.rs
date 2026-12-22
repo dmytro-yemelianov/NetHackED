@@ -2,13 +2,13 @@
 //! counts of births and deaths of each species.
 
 use nethacked_arena::ItemLocation;
-use nethacked_data::MonsterSpeciesId;
+use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_types::Coord;
 use serde_json::{json, Value};
 
 use super::hero_state::{apply_held, compare_held, held_fields, rebuild_worn};
 use super::loader::{int, merge, Loader};
-use super::objects::{chain_fields, compare_chain, spawn_chain, sync_corpse_ages};
+use super::objects::{compare_chain, kind_of, object_fields, spawn_chain, sync_corpse_ages};
 use super::state::{Fields, StateLine};
 use crate::progress::{A_CHA, A_CON, A_DEX, A_INT, A_STR, A_WIS};
 use crate::world::SimulationWorld;
@@ -17,7 +17,12 @@ type Get = fn(&SimulationWorld) -> i64;
 type Set = fn(&mut SimulationWorld, i64);
 
 /// The numbers of the `hero` line that the engine holds: (name, get, set).
-const NUMS: [(&str, Get, Set); 16] = [
+const NUMS: [(&str, Get, Set); 18] = [
+    (
+        "ublessed",
+        |w| w.divine_protection.into(),
+        |w, v| w.divine_protection = v as u32,
+    ),
     (
         "x",
         |w| w.hero_coord().x as i64,
@@ -77,7 +82,7 @@ const NUMS: [(&str, Get, Set); 16] = [
     (
         "umovement",
         |w| w.arena.actors[w.player_id].movement as i64,
-        |w, v| w.arena.actors[w.player_id].movement = v.max(0) as u32,
+        |w, v| w.arena.actors[w.player_id].movement = v as i32,
     ),
     (
         "uhunger",
@@ -88,6 +93,12 @@ const NUMS: [(&str, Get, Set); 16] = [
         "gold",
         |w| w.player_gold as i64,
         |w, v| w.player_gold = v as u32,
+    ),
+    // F197: the o_id of the hero's coins, 0 for none (C: the gold object in the pack)
+    (
+        "goldoid",
+        |w| w.ending.gold_oid.map_or(0, i64::from),
+        |w, v| w.ending.gold_oid = (v != 0).then_some(v as u32),
     ),
     (
         "uexp",
@@ -179,7 +190,7 @@ const NUMS2: [(&str, Get, Set); 13] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 12] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 11] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
@@ -207,9 +218,6 @@ pub const SKIPPED_HERO_FIELDS: [&str; 12] = [
     // u.mfemale: the sex of a polymorphed hero (not flags.female); Mgender
     // do_name.c:1294, namefloorobj :724 (N1 reads it only when Upolyd, M7)
     "mfemale",
-    // u.ublessed (divine protection from a priest): no place; the engine's protection
-    // is M5c (priests); read by mhitu.c mattacku, find_roll_to_hit
-    "ublessed",
 ];
 
 /// More of them: C's flags that are not the hero's.
@@ -227,13 +235,16 @@ fn set_xy(w: &mut SimulationWorld, x: Option<i64>, y: Option<i64>) {
 }
 
 fn all_nums() -> impl Iterator<Item = &'static (&'static str, Get, Set)> {
-    NUMS.iter().chain(NUMS2.iter())
+    NUMS.iter()
+        .chain(NUMS2.iter())
+        .chain(super::shop_state::NUMS3.iter())
 }
 
 fn is_known(key: &str) -> bool {
     all_nums().any(|n| n.0 == key)
         || SKIPPED_HERO_FIELDS.contains(&key)
         || SKIPPED_HERO_FLAGS.contains(&key)
+        || super::shop_state::ROOM_LISTS.contains(&key)
         || super::hero_state::HELD.contains(&key)
         || ["track", "pack"].contains(&key)
 }
@@ -250,6 +261,7 @@ impl Loader {
                 set(&mut self.world, v);
             }
         }
+        super::shop_state::apply_room_lists(&mut self.world, &line.fields);
         if line.fields.contains_key("moves") {
             sync_corpse_ages(&mut self.world);
         }
@@ -268,7 +280,11 @@ impl Loader {
                 self.destroy_with_contents(old);
             }
             let place = ItemLocation::CarriedBy(pid);
-            spawn_chain(&mut self.world, list, &place, &mut self.skipped);
+            // the hero's coins are her purse (`gold`), which keeps their o_id
+            let (coins, list) = coins_and_rest(list);
+            let oid = coins.first().and_then(|c| c["o_id"].as_u64());
+            self.world.ending.gold_oid = oid.map(|o| o as u32);
+            spawn_chain(&mut self.world, &list, &place, &mut self.skipped);
             rebuild_worn(&mut self.world);
         }
         if let Some(t) = line.fields.get("track") {
@@ -350,8 +366,12 @@ pub fn hero_fields(w: &SimulationWorld) -> Fields {
     for (name, get, _) in all_nums() {
         f.insert((*name).into(), get(w).into());
     }
+    super::shop_state::room_list_fields(w, &mut f);
     f.extend(held_fields(w));
-    let pack = chain_fields(w, &ItemLocation::CarriedBy(w.player_id));
+    // C keeps its chain in the order of the letters (invent.c `reorder_invent`)
+    let pack: Vec<Value> = (w.invent().into_iter())
+        .map(|id| object_fields(w, id))
+        .collect();
     f.insert("pack".into(), pack.into());
     let u = &w.level.utrack;
     let sq: Vec<Value> = (0..u.ring.len())
@@ -365,6 +385,12 @@ pub fn hero_fields(w: &SimulationWorld) -> Fields {
         json!({"cnt": u.ring.len(), "pnt": u.pnt, "sq": sq}),
     );
     f
+}
+
+/// The coins of C's pack, which the engine holds as a purse, and the rest.
+fn coins_and_rest(pack: &[Value]) -> (Vec<Value>, Vec<Value>) {
+    let otyp = |o: &Value| o["otyp"].as_i64().unwrap_or(0);
+    (pack.iter().cloned()).partition(|o| kind_of(otyp(o)) == ItemKindId::GOLD_PIECE)
 }
 
 /// The names of the fields of the hero's line that differ (the pack as
@@ -385,6 +411,12 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             "dex",
             "con",
             "cha",
+            "uinvault",
+            "tx",
+            "ty",
+            "run",
+            "travel",
+            "goldoid",
         ]
         .contains(field);
         if new && !want.contains_key(*field) {
@@ -392,6 +424,11 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
         }
         if int(got, field) != int(want, field) {
             out.push(key);
+        }
+    }
+    for key in super::shop_state::ROOM_LISTS {
+        if want.contains_key(key) && got.get(key) != want.get(key) {
+            out.push(key.into());
         }
     }
     out.extend(compare_held(got, want));
@@ -405,7 +442,9 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             .unwrap_or_default()
     };
     if want.contains_key("pack") {
-        out.extend(compare_chain(&list(got), &list(want), "pack"));
+        // C's coins are compared as `gold`, their sum
+        let (_, want_pack) = coins_and_rest(&list(want));
+        out.extend(compare_chain(&list(got), &want_pack, "pack"));
     }
     out
 }

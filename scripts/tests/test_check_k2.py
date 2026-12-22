@@ -56,6 +56,19 @@ class Markers(Tree):
         self.assertEqual(new, [("crates/a/src/lib.rs", 3)])
         self.assertEqual(total, 2)  # and the count grew past the baseline of 1
 
+    def test_base_is_the_release_after_the_last_gate(self):
+        cmo = load("check-markers-owned")
+        self.assertIsNone(cmo.last_base_tag(self.root))  # no tag: rule (1) is skipped
+        self.git("tag", "m5-gate-3")
+        self.put("crates/a/src/lib.rs", "// not modelled: old (no owner)\nfn a() {}\n// not ported: released\n")
+        self.git("commit", "-qam", "close")
+        self.git("tag", "v0.9.0")
+        self.git("checkout", "-qb", "side", "HEAD~1")
+        self.git("commit", "-q", "--allow-empty", "-m", "side")
+        self.git("tag", "m9-gate-0")  # a tag HEAD of the main line does not reach
+        self.git("checkout", "-q", "-")
+        self.assertEqual(cmo.last_base_tag(self.root), "v0.9.0")
+
 
 class Hear(Tree):
     I18N = 'pub fn faint(l: Locale) -> &\'static str { match l { Locale::En => "You hear a faint noise.", _ => "x" } }\n'

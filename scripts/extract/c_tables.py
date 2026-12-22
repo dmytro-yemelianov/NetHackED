@@ -500,26 +500,40 @@ def class_probs():
 
 # ------------------------------------------------------------ roles / races
 
-def c_array(path, decl):
-    """The `{ ... }` initializer body of `decl` (e.g. `roles[NUM_ROLES+1]`)."""
+def c_array(path, decl, line=None):
+    """The `{ ... }` initializer body of `decl` (e.g. `roles[NUM_ROLES+1]`).
+
+    With `line`, `decl` must stand on that line (1-based): a `static` array inside a function body
+    is found by its name and line, so a later use of the same name is never taken for it.
+    """
     text = path.read_text()
-    start = text.index("{", text.index(decl))
+    if line is None:
+        at = text.index(decl)
+    else:
+        at = sum(len(l) + 1 for l in text.split("\n")[:line - 1])
+        at = text.find(decl, at)
+        if at < 0 or text.count("\n", 0, at) + 1 != line:
+            die(f"{path.name}:{line}: no `{decl}` on that line")
+    start = text.index("{", at)
     depth = 0
     for i in range(start, len(text)):
         depth += {"{": 1, "}": -1}.get(text[i], 0)
         if depth == 0:
-            return text[start:i + 1], text.count("\n", 0, start) + 1
+            body = text[start:i + 1]
+            if re.search(r"^\s*#", body, re.M):  # `#ifdef OS2` names of other ports: not ours
+                body = cpp(body)
+            return body, text.count("\n", 0, start) + 1
     die(f"{path.name}: unterminated {decl}")
 
 
 # ------------------------------------------- M4: naming, grammar and o_init tables
 
-def c_rows(path, decl):
+def c_rows(path, decl, line=None):
     """Top-level elements of the C initializer of `decl`: token lists, or nested rows for `{ .. }`.
 
     A trailing comma and the C terminator row (`0`, `{ 0, .. }`) are the caller's to drop.
     """
-    body, line = c_array(path, decl)
+    body, line = c_array(path, decl, line)
     node, _ = brace(TOKEN.findall(blank_comments(body)), 0)
     while node and node[-1] == []:
         node.pop()
@@ -543,10 +557,10 @@ def c_ident(toks, where):
     return t[0]
 
 
-def table_rows(path, decl, cols, kinds, terminator=True):
+def table_rows(path, decl, cols, kinds, terminator=True, line=None):
     """Rows of a C table as dicts: `cols` names the cells, `kinds` (str, obj, class, int) reads each."""
     rel = f"src/{path.name}"
-    rows, line = c_rows(path, decl)
+    rows, line = c_rows(path, decl, line)
     where = f"{rel}:{line} {decl}"
     read = {"str": c_str, "obj": c_ident, "class": c_ident}
     out = []
@@ -1538,6 +1552,35 @@ def quest_texts():
     return out
 
 
+# (table, file, C name, declaration line): the shopkeepers' names (shknam.c) and the texts of the
+# level's sounds (sounds.c, priest.c). A `static` inside a function is found by its name and line.
+SHOP_SOUND_ARRAYS = [
+    *[(n, "shknam.c", n.lower(), l) for n, l in [
+        ("SHKLIQUORS", 32), ("SHKBOOKS", 47), ("SHKARMORS", 58), ("SHKWANDS", 69), ("SHKRINGS", 80),
+        ("SHKFOODS", 92), ("SHKWEAPONS", 105), ("SHKTOOLS", 116), ("SHKLIGHT", 151), ("SHKGENERAL", 162),
+        ("SHKHEALTHFOODS", 178)]],
+    ("THRONE_MSG", "sounds.c", "throne_msg", 35), ("ZOO_MSG", "sounds.c", "zoo_msg", 120),
+    ("TEMPLE_MSG", "sounds.c", "temple_msg", 146), ("ORA_MSG", "sounds.c", "ora_msg", 189),
+    ("FOUNTAIN_MSG", "sounds.c", "fountain_msg", 214), ("SINK_MSG", "sounds.c", "sink_msg", 221),
+    ("SWAMP_MSG", "sounds.c", "swamp_msg", 231), ("BARRACKS_MSG", "sounds.c", "barracks_msg", 287),
+    ("SHOP_MSG", "sounds.c", "shop_msg", 321), ("H_SOUNDS", "sounds.c", "h_sounds", 341),
+    ("VAMPMSG", "sounds.c", "vampmsg", 786), ("LAUGH_MSG", "sounds.c", "laugh_msg", 977),
+    ("ARREST_MSG", "sounds.c", "arrest_msg", 1134), ("WALLTALK", "sounds.c", "walltalk", 1354),
+    ("CRANKY_MSG", "priest.c", "cranky_msg", 585),
+]
+
+
+def shop_tables():
+    """The name and sound arrays of SHOP_SOUND_ARRAYS, each read from C by name and line, sentinel dropped."""
+    out = {}
+    for rust, file, name, line in SHOP_SOUND_ARRAYS:
+        rows = table_rows(C / "src" / file, f"const char *const {name}[", ["value"], ["str"], line=line)
+        if not rows:
+            die(f"{file}:{line}: {name} is empty")
+        out[name] = rows
+    return out
+
+
 def lua_escape(ch, line):
     if ch in '"\\\'':
         return ch
@@ -1638,6 +1681,8 @@ def main():
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
         "wizard_tables.toml": to_toml_tables("tables of wizard.c (wizapp)", *wizard_tables(mons).items()),
         "quest_texts.toml": to_toml_tables("cuss lines of dat/quest.lua common (wizard.c cuss)", *quest_texts().items()),
+        "shop_tables.toml": to_toml_tables("shopkeeper names and sound texts (shknam.c, sounds.c, priest.c)",
+                                           *shop_tables().items()),
         **u_init_files(objs, mons, arts),
     }
     check = "--check" in sys.argv

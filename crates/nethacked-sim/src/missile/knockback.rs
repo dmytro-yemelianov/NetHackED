@@ -5,7 +5,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::items::objclass_of;
 use nethacked_data::mondata::{is_floater, is_flyer, unsolid};
-use nethacked_data::{ItemKindId as K, MonsterDef, Prop};
+use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_i18n::monnam::{monnam_cap, y_monnam};
 use nethacked_i18n::Messages;
 use nethacked_types::{Attack, AttackType, Coord, DamageType, ItemClass, Tile};
@@ -14,7 +14,8 @@ use crate::events::GameEvent;
 use crate::mdeath::sticks;
 use crate::mgear::species::attacktype;
 use crate::mon_types::MAttk;
-use crate::throw::{closed_door, isok, zap_pos};
+use crate::throw::isok;
+use crate::travel::TEST_MOVE;
 use crate::weapon::is_weptool;
 use crate::world::{say, SimulationWorld};
 
@@ -107,7 +108,7 @@ impl SimulationWorld {
             (def.x as isize - agr.x as isize).signum(),
             (def.y as isize - agr.y as isize).signum(),
         );
-        if !self.knockback_can_move((u_agr, u_def), def, agr, (dx, dy)) {
+        if !self.knockback_can_move((u_agr, u_def), def, agr, (dx, dy), events) {
             return false;
         }
         if !self.knockback_qualifies((magr, mdef), wep, *hitflags) {
@@ -162,15 +163,16 @@ impl SimulationWorld {
     /// never knocks a monster out of an intact doorway.
     // C: uhitm.c mhitm_knockback
     fn knockback_can_move(
-        &self,
+        &mut self,
         (u_agr, u_def): (bool, bool),
         def: Coord,
         agr: Coord,
         (dx, dy): (isize, isize),
+        events: &mut Vec<GameEvent>,
     ) -> bool {
         // can't move most targets into or out of a doorway diagonally
         if u_def {
-            return self.test_move_hero(def, dx, dy);
+            return self.test_move(def, (dx as i32, dy as i32), TEST_MOVE, events);
         }
         let Some(_) = isok(def.x as isize + dx, def.y as isize + dy) else {
             return false;
@@ -187,7 +189,7 @@ impl SimulationWorld {
 
     /// C `doorless_door(x, y)`: a broken door or an empty doorway.
     // C: hack.c doorless_door
-    fn doorless_door(&self, at: Coord) -> bool {
+    pub(crate) fn doorless_door(&self, at: Coord) -> bool {
         use nethacked_types::DoorState;
         matches!(
             self.level.get_tile(at),
@@ -198,70 +200,18 @@ impl SimulationWorld {
         )
     }
 
-    /// C `test_move(ux, uy, dx, dy, TEST_MOVE)`: whether the hero at `u` may
-    /// step by `(dx, dy)`; a test that says nothing.
-    // not modelled: Underwater (M6), the autodig, travel's traps and pools
-    // (`context.run == 8`), the shopkeeper's door (`block_door`,
-    // `block_entry`, M5c), a running hero's boulder (`context.run >= 2`)
-    // C: hack.c test_move
-    fn test_move_hero(&self, u: Coord, dx: isize, dy: isize) -> bool {
-        let Some(at) = isok(u.x as isize + dx, u.y as isize + dy) else {
-            return false;
-        };
-        let Some(you) = self.youmonst_data() else {
-            return false;
-        };
-        let pw = self.uprop(Prop::PassesWalls);
-        let passes = pw.intrinsic != 0 || pw.extrinsic != 0;
-        let chews =
-            nethacked_data::mondata::tunnels(you) && !nethacked_data::mondata::needspick(you);
-        let tile = self.level.get_tile(at);
-        if !zap_pos(tile) {
-            if !(chews || (passes && self.may_passwall(at))) {
-                return false;
-            }
-        } else if closed_door(tile) {
-            let oozes = self.can_ooze(self.player_id);
-            if !passes && !oozes && !chews {
-                return false;
-            }
-        } else if dx != 0
-            && dy != 0
-            && !passes
-            && matches!(tile, Tile::Door { .. })
-            && !self.doorless_door(at)
-        {
-            return false;
-        }
-        let (c1, c2) = (
-            Coord::new_unchecked(u.x, at.y),
-            Coord::new_unchecked(at.x, u.y),
-        );
-        if dx != 0 && dy != 0 && self.bad_rock(you, c1) && self.bad_rock(you, c2) {
-            // Move at a diagonal.
-            if self.hero_cant_squeeze_thru(you, passes) {
-                return false;
-            }
-        } else if dx != 0 && dy != 0 {
-            let (ux, uy) = (u.x as i32, u.y as i32);
-            if self.worm_cross(ux, uy, at.x as i32, at.y as i32) {
-                return false; // consecutive long worm segments in the way
-            }
-        }
-        let leaves_door = matches!(self.level.get_tile(u), Tile::Door { .. });
-        !(dx != 0 && dy != 0 && !passes && leaves_door && !self.doorless_door(u))
-    }
-
     /// C `cant_squeeze_thru(&youmonst)`, nonzero.
     // not modelled: can_fog, the hero as fog (M7)
     // C: hack.c cant_squeeze_thru
-    fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> bool {
+    pub(crate) fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> bool {
         use nethacked_data::mondata::{amorphous, bigmonst, is_whirly, noncorporeal, slithy};
         if passes {
             return false;
         }
         let soft = amorphous(you) || is_whirly(you) || noncorporeal(you) || slithy(you);
-        (bigmonst(you) && !soft) || self.hero_carried_weight() > 600 || self.sokoban_rules()
+        // lugging too much junk? (WT_TOOMUCH_DIAGONAL)
+        let amt = self.inv_weight() + i64::from(self.hero_weight_capacity());
+        (bigmonst(you) && !soft) || amt > 600 || self.sokoban_rules()
     }
 
     /// The tests of C `mhitm_knockback` between the step and the steadfast
@@ -353,7 +303,7 @@ impl SimulationWorld {
             say(events, &line);
         } else if u_agr {
             // hero knocks unseen foe back; noticed by touch
-            let view = self.monster_view(mdef);
+            let view = self.augmented_view(mdef); // some_mon_nam
             say(events, &Messages::feel_knocked(&view, how, self.locale));
         }
     }

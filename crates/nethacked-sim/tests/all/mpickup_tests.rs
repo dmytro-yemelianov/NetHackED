@@ -225,11 +225,12 @@ fn only_a_nymph_takes_every_corpse() {
 /// The floor around the hero is a shop.
 fn shop(w: &mut SimulationWorld) {
     let rect = nethacked_dungeon::Rect::new(8, 3, 5, 5);
-    w.level.rooms = vec![nethacked_dungeon::Room {
+    // C topologize: the shop's squares know their room
+    w.level.sq.clear();
+    w.level.set_rooms(vec![nethacked_dungeon::Room::new(
         rect,
-        room_type: nethacked_dungeon::RoomType::Shop,
-        is_dark: false,
-    }];
+        nethacked_dungeon::RoomType::Shop,
+    )]);
 }
 
 // C: mon.c:1852-1858
@@ -255,6 +256,14 @@ fn a_monster_leaves_the_goods_of_a_shop_mostly_alone() {
         shop(&mut w);
         let keeper = monster(&mut w, shape, 11);
         w.arena.actors[keeper].mon.isshk = true;
+        w.arena.actors[keeper].mon.eshk = Some(Box::new(nethacked_arena::Eshk {
+            shoproom: 3, // C ROOMOFFSET: the first room
+            shoplevel: nethacked_arena::DLevel {
+                dnum: w.current_branch as i16,
+                dlevel: w.depth as i16,
+            },
+            ..Default::default()
+        }));
         lay(&mut w, keeper, K::DAGGER);
         tape(&mut w, &[]);
         assert!(!w.mpickstuff(keeper, &mut Vec::new()), "{shape}");
@@ -539,11 +548,15 @@ fn a_scroll_labeled_yum_yum_tastes_good() {
     for (buc, yum) in [(Buc::Blessed, "Yum!"), (Buc::Uncursed, "Yum.")] {
         let mut w = hero();
         let cube = monster(&mut w, "gelatinous cube", 11);
-        let all = w.objects.indices();
-        let yum_yum = all
-            .filter_map(|idx| idx.kind())
-            .find(|k| w.oc_descr(*k) == Some("YUM YUM"))
-            .expect("a scroll has this label");
+        // C's extra labels are shuffled into use (objects.h:1229): shuffle
+        // again until a scroll has this one
+        let yum_yum = loop {
+            let mut all = w.objects.indices().filter_map(|idx| idx.kind());
+            if let Some(k) = all.find(|k| w.oc_descr(*k) == Some("YUM YUM")) {
+                break k;
+            }
+            w.init_objects();
+        };
         let at = w.arena.actors[cube].coord;
         new_object(&mut w, yum_yum, ItemLocation::Floor(at), buc, 0);
         if yum_yum == K::SCR_SCARE_MONSTER {

@@ -44,8 +44,6 @@ impl SimulationWorld {
     /// web and hides. Each of them may end the move. `from` is where the step
     /// began, `mmoved` what `m_move` found, `seenflgs` C's two bits [`SEEN`]
     /// and [`SPOTTED`], `can` its tools as they are at the call.
-    // not modelled: notice_mon, the line of the option mon_notices, which is
-    // off by default (V2)
     // C: monmove.c postmov
     pub fn postmov(
         &mut self,
@@ -58,6 +56,7 @@ impl SimulationWorld {
     ) -> MMove {
         let at = self.arena.actors[mon].coord;
         let canseeit = self.cansee(at);
+        self.notice_mon(mon, events);
         if mmoved == MMove::Moved {
             // the engine's word of the step, for its frontends (not C's)
             if at != from {
@@ -83,7 +82,9 @@ impl SimulationWorld {
             if kind.hider {
                 self.hides_after_moving(mon, events);
             }
-            // not modelled: after_shk_move, a shopkeeper's bill (M5c)
+            if self.arena.actors[mon].mon.isshk {
+                self.after_shk_move(mon, events);
+            }
         }
         mmoved
     }

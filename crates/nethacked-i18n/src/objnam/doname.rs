@@ -19,8 +19,6 @@ pub fn doname(o: &ObjView, locale: Locale) -> String {
     }
 }
 
-// not modelled: doname_with_price, what a shop asks (M5c)
-
 /// C `doname_vague_quan(obj)`: "some" for a stack seen only from afar.
 // C: objnam.c doname_vague_quan
 pub fn doname_vague_quan(o: &ObjView, locale: Locale) -> String {
@@ -66,7 +64,7 @@ fn doname_base(o: &ObjView, vague: bool) -> String {
     class_words(o, poisoned, &mut prefix, &mut bp);
     // not modelled: wizard mode's gender and weight of an object
     bp.push_str(&worn_suffix(o));
-    // not modelled: the unpaid mark and the price in a shop, objnam.c:1654 (M5c)
+    bp.push_str(&unpaid_suffix(o, Locale::En));
     match prefix.strip_prefix("a ") {
         Some(rest) => an(&format!("{rest}{bp}")),
         None => format!("{prefix}{bp}"),
@@ -360,4 +358,22 @@ pub(super) fn slot_words(o: &ObjView, locale: Locale) -> String {
 fn worn_suffix(o: &ObjView) -> String {
     // not modelled: the glow of a warning artifact and an artifact's light (M7)
     slot_words(o, Locale::En)
+}
+
+/// doname_base's price of an unpaid object or of a container with unpaid
+/// contents (objnam.c:1654-1662): " (unpaid, 10 zorkmids)".
+// C: objnam.c doname_base
+pub(super) fn unpaid_suffix(o: &ObjView, locale: Locale) -> String {
+    let Some((own, price, unit)) = &o.unpaid else {
+        return String::new();
+    };
+    // separately formatted suffix avoids need for ConcatF3()
+    let pricebuf = format!("{price} {unit}");
+    let what = match (locale, own) {
+        (Locale::En, true) => "unpaid",
+        (Locale::En, false) => "contents",
+        (Locale::Uk, true) => "не сплачено",
+        (Locale::Uk, false) => "вміст",
+    };
+    format!(" ({what}, {pricebuf})")
 }

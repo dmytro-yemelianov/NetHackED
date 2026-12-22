@@ -10,6 +10,7 @@ use std::sync::Arc;
 use nethacked_arena::{CorpseSpecies, ItemId, ItemRecord};
 use nethacked_core::genocide::is_genocided;
 use nethacked_data::corpses::{undead_to_corpse, CorpseTimeoutRecipe, CorpseTimerOperation};
+use nethacked_data::mondata::vegetarian;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
 use nethacked_data::object_tables::GROWNUPS;
 use nethacked_data::ruleset::role_monster;
@@ -44,7 +45,8 @@ pub enum TinForce {
     Random,
     /// An index of `tintxts[]`.
     Variety(i8),
-    // not modelled: HEALTHY_TIN, a health food shop's tin (M5c)
+    /// `HEALTHY_TIN`: a health food shop's tin.
+    Healthy,
 }
 
 /// C `little_to_big(m)`: what `m` grows up to, one step; itself if it is
@@ -260,8 +262,7 @@ impl SimulationWorld {
     }
 
     /// C `set_corpsenm(obj, id)`: the species, the weight it gives, and the
-    /// timer of a corpse or an egg. Not modelled: the transformation timer of
-    /// a carried figurine (`FIG_TRANSFORM`, M7).
+    /// timer of a corpse, an egg or a carried figurine.
     // C: mkobj.c set_corpsenm
     pub(crate) fn set_corpsenm(&mut self, id: ItemId, m: Option<Mndx>, place: Birthplace) {
         self.cancel_object_timers(ObjectTimerTarget::Active(id));
@@ -280,6 +281,7 @@ impl SimulationWorld {
             (Some(K::EGG), Some(m)) if !self.dead_species(m, true) => {
                 self.attach_egg_hatch_timeout(id);
             }
+            (Some(K::FIGURINE), Some(_)) => self.held_figurine_transforms(id),
             _ => {}
         }
         if otyp != Some(K::EGG) {
@@ -356,12 +358,19 @@ impl SimulationWorld {
     // C: eat.c set_tin_variety
     pub fn set_tin_variety(&mut self, id: ItemId, forcetype: TinForce) {
         let last = TINTXTS.len() as u32 - 1;
+        let mnum = self.corpsenm(id);
+        let meat = |w: &Self, m: Mndx| !vegetarian(&w.ruleset.monsters[m]);
+        let forcetype = match forcetype {
+            TinForce::Healthy if mnum.is_none_or(|m| meat(self, m)) => TinForce::Spinach,
+            other => other,
+        };
         let r = match forcetype {
             TinForce::Spinach => {
                 self.put_corpsenm(id, None);
                 self.arena.items[id].enchantment = 1;
                 return;
             }
+            TinForce::Healthy => self.healthy_variety(id),
             TinForce::Variety(r) if (0..last as i8).contains(&r) => r,
             TinForce::Variety(_) | TinForce::Random => match self.rn2(last) as i8 {
                 // lizards don't rot
@@ -372,6 +381,22 @@ impl SimulationWorld {
             },
         };
         self.arena.items[id].enchantment = -(r + 1); // index 0 is -1
+    }
+
+    /// `set_tin_variety`'s way of a healthy tin: its own, or while that is rotten or without
+    /// nourishment another.
+    // C: eat.c set_tin_variety
+    fn healthy_variety(&mut self, id: ItemId) -> i8 {
+        let last = TINTXTS.len() as u32 - 1;
+        let mut r = self.tin_variety(id, false);
+        if !(0..=last as i8).contains(&r) {
+            r = ROTTEN_TIN; // shouldn't happen
+        }
+        let cursed = self.arena.items[id].buc == Buc::Cursed;
+        while (r == ROTTEN_TIN && !cursed) || !TINTXTS[r as usize].fodder {
+            r = self.rn2(last) as i8;
+        }
+        r
     }
 
     /// C `tin_variety(obj, displ)`: the variety the tin opens as, an index of

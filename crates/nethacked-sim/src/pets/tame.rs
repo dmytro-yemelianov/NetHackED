@@ -21,7 +21,7 @@ impl SimulationWorld {
     /// is tame now, or caught and ate its food; a monster that is not tamed
     /// is still made peaceful and stops fleeing.
     // not modelled: the full moon at night, when a dog refuses food (the
-    // engine has no clock); make_happy_shk (M5c); the quest leader (M7)
+    // engine has no clock); the quest leader (M7)
     // C: dog.c tamedog
     pub fn tamedog(
         &mut self,
@@ -63,7 +63,7 @@ impl SimulationWorld {
             self.set_mtame(mon, tame);
             return false; // didn't just get tamed
         }
-        if self.refuses_to_be_tamed(mon, obj) {
+        if self.refuses_to_be_tamed(mon, obj, events) {
             return false;
         }
         self.becomes_pet(mon, obj, givemsg, events)
@@ -145,7 +145,7 @@ impl SimulationWorld {
             say(events, &Messages::obj_stops(&stops));
         }
         // dog_eat expects a floor object
-        self.place_object(obj, at);
+        self.place_object_with(obj, at, events);
         // eating might have killed it, which does not matter here: the object
         // is gone
         self.dog_eat(mon, obj, at, false, false, events); // the hero's food
@@ -156,11 +156,18 @@ impl SimulationWorld {
     /// helpless, the guards, priests and minions, those that covet, humans,
     /// demons for a hero who is none, and one that does not eat what it got.
     // C: dog.c tamedog
-    fn refuses_to_be_tamed(&mut self, mon: ActorId, obj: Option<ItemId>) -> bool {
-        let m = &self.arena.actors[mon];
-        if m.mon.isshk {
-            return true; // not modelled: make_happy_shk (M5c)
+    fn refuses_to_be_tamed(
+        &mut self,
+        mon: ActorId,
+        obj: Option<ItemId>,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        // pacify angry shopkeeper but don't tame him/her/it/them
+        if self.arena.actors[mon].mon.isshk {
+            self.make_happy_shk(mon, false, events);
+            return true;
         }
+        let m = &self.arena.actors[mon];
         let Some(ptr) = self.mdat(mon) else {
             return true;
         };
@@ -193,7 +200,7 @@ impl SimulationWorld {
         if let Some(food) = obj {
             // thrown food, eaten once the extension is set up
             let at = self.arena.actors[mon].coord;
-            self.place_object(food, at);
+            self.place_object_with(food, at, events);
             // it might grow into a larger, genocided monster
             if self.dog_eat(mon, food, at, true, false, events) == 2 {
                 return true; // oops, it died

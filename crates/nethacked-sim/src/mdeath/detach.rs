@@ -72,7 +72,9 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.m_id == self.attack.stealmid {
             self.thiefdead(); // mon.c:2783
         }
-        // not modelled: shkgone (M5c)
+        if self.arena.actors[mon].mon.isshk {
+            self.shkgone(mon); // mon.c:2784
+        }
         if self.arena.actors[mon].mon.wormno != 0 {
             self.wormgone(mon); // C: mon.c m_detach
         }

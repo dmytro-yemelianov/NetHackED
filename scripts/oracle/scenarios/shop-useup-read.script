@@ -1,0 +1,23 @@
+; shop-useup-read: the hero walks into the second-hand bookstore (the staging of shop-scroll), picks up
+; the object on the square at (22,4) and reads it. The bill gets C's usage
+; fee or the price; then `p` pays what is left. Same seed as shop-scroll, so the
+; shopkeeper steps aside as there.
+@turns
+@lua shop-scroll
+@seed 2011175418
+@want ^msg .*[Ww]elcome to .*^msg .*unpaid
+@timeout 60
+setup
+probe
+log on
+keys kkk
+keys ss
+key k
+key u
+key ,
+key r
+yn a
+key p
+pick a
+log off
+probe

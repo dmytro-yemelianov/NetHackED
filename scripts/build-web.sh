@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the static site into web/: wasm package, bundled rule packs, schemas.
+# Build the static site into web/: wasm package, first-person view, bundled rule packs, schemas.
 # Usage: scripts/build-web.sh [--release]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -9,6 +9,7 @@ profile=(--dev)
 
 wasm-pack build crates/nethacked-wasm --target web "${profile[@]}" --out-dir ../../web/pkg
 rm -f web/pkg/.gitignore
+bash scripts/build-view.sh
 
 out=web/packs
 rm -rf "$out"

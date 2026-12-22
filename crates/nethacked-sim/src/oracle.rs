@@ -23,6 +23,8 @@ mod monsters;
 mod objects;
 mod risings;
 mod rooms;
+mod shop_state;
+mod sq_things;
 mod state;
 mod tables;
 mod turns;
@@ -33,6 +35,7 @@ pub use block::block_of;
 pub use calls::{
     replay_calls, CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Diff, DiffKind,
 };
+pub use compare::level_diff;
 pub use hero::{hero_diff, hero_fields, SKIPPED_HERO_FIELDS};
 pub use level::{sq_diff, sq_fields};
 pub use loader::{mon_by_id, world_from_trace, world_with_skipped, Loader};
@@ -272,6 +275,9 @@ pub fn hero_from_header(world: &mut SimulationWorld, t: &Trace) {
             .map(String::as_str)
             .unwrap_or_else(|| panic!("no {k}"))
     };
+    // the caller's generated level stands in for C's, whose flags the header does not tell
+    // (a vault of its own would draw in dosounds)
+    world.level.flags = Default::default();
     let (hp, hpmax): (u32, u32) = (num(h("hp")), num(h("hpmax")));
     let level: u32 = num(h("xl"));
     let player = world.arena.actors.get_mut(world.player_id).expect("player");

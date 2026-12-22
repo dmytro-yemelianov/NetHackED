@@ -13,17 +13,14 @@ use nethacked_core::engraving::EngravingMedium;
 use nethacked_data::get_patron_deity;
 use nethacked_data::mondata::digests;
 use nethacked_i18n::{an, t_explain, Messages};
-use nethacked_sim::{GameEvent, SimulationWorld};
+use nethacked_sim::{GameEvent, SimulationWorld, PILE_LIMIT};
 use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile};
 
 use crate::command::Plan;
 use crate::ending::game_over;
-use crate::look::{floor_names, self_lookat, terrain_lookat, trap_lookat};
+use crate::look::{floor_names, self_lookat, trap_lookat};
 use crate::messages::step_messages;
 use crate::session::AgentSession;
-
-/// C `flags.pile_limit` default: from this many objects on, a step names none.
-const PILE_LIMIT: usize = 5;
 
 impl AgentSession {
     /// What lies under the hero (C `invent.c look_here`, as `:` calls it).
@@ -56,7 +53,8 @@ impl AgentSession {
         (lines, events)
     }
 
-    /// C `pickup.c check_here` after a step that moved the hero off `from`.
+    /// The window of the pile C `pickup.c check_here` shows after a step
+    /// that moved the hero off `from`; the look's lines are the step's.
     pub(crate) fn check_here(&mut self, from: Option<Coord>) -> Vec<String> {
         let Some(here) = self
             .player_coord()
@@ -65,13 +63,8 @@ impl AgentSession {
             return Vec::new();
         };
         let w = self.world_mut();
-        let mut events = Vec::new();
-        let lines = match w.arena.items_at_floor(here).len() {
-            0 => read_engr_at(w, here),
-            count => look_here(w, here, count, &mut events),
-        };
-        self.last_events.append(&mut events);
-        lines
+        let count = w.arena.items_at_floor(here).len();
+        w.here_window(count)
     }
 }
 
@@ -291,7 +284,7 @@ fn dfeature_at(w: &SimulationWorld, c: Coord) -> Option<String> {
         // C `is_pool` names a moat "pool of water" too.
         Tile::Moat => Some(t_explain("pool of water", w.locale)),
         Tile::Door { .. } | Tile::Drawbridge { .. } | Tile::Pool { .. } | Tile::Lava => {
-            Some(terrain_lookat(w, c))
+            Some(w.terrain_lookat(c))
         }
         _ => None,
     }
@@ -303,7 +296,7 @@ fn altar_to(w: &SimulationWorld, c: Coord, align: Alignment, high: bool) -> Stri
         (Alignment::Unaligned, _) => "Moloch".to_string(),
         (_, Some(role)) => get_patron_deity(role, align).name,
         // A save that lost its role: the farlook name.
-        (_, None) => return terrain_lookat(w, c),
+        (_, None) => return w.terrain_lookat(c),
     };
     Messages::altar_to(&god, align, high, w.locale)
 }

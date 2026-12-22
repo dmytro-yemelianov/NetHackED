@@ -8,13 +8,16 @@
 //! What the hero sees up close, on the map or as she walks past it, she has
 //! observed (`map_object`, `see_nearby_objects`).
 
+mod last_seen;
+
 use std::collections::{HashMap, HashSet};
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MApType};
+use nethacked_arena::{ActorId, ItemId, ItemRecord, MApType, MonState};
 use nethacked_data::symbols::{cmap::*, MAP_SYMS};
 use nethacked_data::{
     map_glyph, monster_color, ItemKindId as K, MonsterSpeciesId, ObjIdx, NO_COLOR,
 };
+use nethacked_dungeon::Posed;
 use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapState, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
@@ -22,7 +25,7 @@ use crate::SimulationWorld;
 
 /// C `CLR_GRAY` (color.h), the colour of every generic object (objects.h
 /// `GENERIC`).
-const CLR_GRAY: u8 = 7;
+pub const CLR_GRAY: u8 = 7;
 
 /// Whether what lies at `at` is seen up close from `here`: a small square
 /// with rounded corners.
@@ -34,6 +37,23 @@ pub(crate) fn is_near(here: Coord, at: Coord) -> bool {
     const NEARDIST: usize = R * R * 2 - R;
     let (dx, dy) = (at.x.abs_diff(here.x), at.y.abs_diff(here.y));
     dx * dx + dy * dy <= NEARDIST
+}
+
+/// The glyph of what `m` poses as: a corpse's and a statue's tell the species, a tengu's when
+/// it has none.
+// C: display.c display_monster; display.h obj_to_glyph
+pub(crate) fn posed_as(m: &MonState) -> Option<Posed> {
+    let otyp = m.mappearance;
+    match m.m_ap_type {
+        MApType::Furniture => Some(Posed::Furniture(otyp)),
+        MApType::Object => {
+            let of = |kind: K| otyp == u32::from(kind.obj_index().c_otyp());
+            let body = of(K::CORPSE) || of(K::STATUE);
+            let corpsenm = body.then(|| m.mcorpsenm.unwrap_or(MonsterSpeciesId::TENGU.0.into()));
+            Some(Posed::Object { otyp, corpsenm })
+        }
+        MApType::Monster | MApType::Nothing => None,
+    }
 }
 
 impl SimulationWorld {
@@ -56,19 +76,24 @@ impl SimulationWorld {
             let at = self.arena.actors[id].coord;
             if seen.contains(&at) {
                 self.level.remembered_unseen.remove(&at);
-                disguises.extend(self.disguise_in_sight(id).map(|glyph| (at, glyph)));
+                disguises.extend(self.disguise_in_sight(id).map(|shown| (at, (id, shown))));
             }
         }
         self.specify_near_generics(&seen);
-        let objects = self.floor_object_glyphs();
+        let piles = self.floor_piles();
         for c in seen {
-            let glyph = disguises
-                .get(&c)
-                .or_else(|| objects.get(&c))
-                .copied()
+            let (pile, disguise) = (piles.get(&c).copied(), disguises.get(&c));
+            let saw = self.sight_of(c, pile, disguise.map(|(mon, _)| *mon));
+            self.level.last_seen.insert(c, saw);
+            if let Some(&(_, (glyph, posed))) = disguise {
+                self.level.remember(c, glyph, posed);
+                continue;
+            }
+            let glyph = pile
+                .map(|(id, _)| self.map_glyph_of(id).0)
                 .or_else(|| self.trap_glyph(c))
                 .unwrap_or_else(|| self.terrain_glyph(c));
-            self.level.memory.insert(c, glyph);
+            self.level.remember(c, glyph, None);
         }
     }
 
@@ -78,10 +103,19 @@ impl SimulationWorld {
     // not modelled: Warn_of_mon (M7); while she hallucinates, a random
     // object (M7, as for the objects she remembers)
     // C: display.c display_monster (`PHYSICALLY_SEEN`)
-    fn disguise_in_sight(&self, mon: ActorId) -> Option<(char, u8)> {
+    fn disguise_in_sight(&self, mon: ActorId) -> Option<((char, u8), Option<Posed>)> {
         let m = &self.arena.actors[mon];
         let see_it = self.canseemon(m) || self.tp_sensemon(m);
-        see_it.then(|| self.disguise_glyph(mon)).flatten()
+        let glyph = see_it.then(|| self.disguise_glyph(mon)).flatten()?;
+        Some((glyph, posed_as(&m.mon)))
+    }
+
+    /// What a mimic posed as at `at`, which the map still shows out of sight, whether it is
+    /// there or has left. In sight C draws what lies there.
+    // C: display.c display_monster, the hero's memory of a mimic
+    pub(crate) fn remembered_pose(&self, at: Coord) -> Option<Posed> {
+        let posed = self.level.posed.get(&at).copied()?;
+        (!self.cansee(at)).then_some(posed)
     }
 
     /// The symbol and colour of what a mimic poses as on the map: a map
@@ -128,22 +162,9 @@ impl SimulationWorld {
     /// The class symbol and colour of the top object of every floor pile.
     // C: display.c map_object
     pub fn floor_object_glyphs(&self) -> HashMap<Coord, (char, u8)> {
-        let tops = self.floor_tops().into_iter();
-        tops.map(|(c, id)| (c, self.map_glyph_of(id).0)).collect()
-    }
-
-    /// The top object of every floor pile (C `vobj_at`): the highest chain
-    /// number, the later slot among equals.
-    fn floor_tops(&self) -> HashMap<Coord, ItemId> {
-        let mut tops: HashMap<Coord, (u64, ItemId)> = HashMap::new();
-        for (id, item) in &self.arena.items {
-            if let ItemLocation::Floor(c) = item.location {
-                if tops.get(&c).is_none_or(|(link, _)| item.link >= *link) {
-                    tops.insert(c, (item.link, id));
-                }
-            }
-        }
-        tops.into_iter().map(|(c, (_, id))| (c, id)).collect()
+        let tops = self.floor_piles().into_iter();
+        tops.map(|(c, (id, _))| (c, self.map_glyph_of(id).0))
+            .collect()
     }
 
     /// The class symbol and colour of an object, by this game's looks. A corpse
@@ -210,7 +231,7 @@ impl SimulationWorld {
     /// seen, in C's order: rows, then columns.
     pub(crate) fn unseen_objects_near(&self, here: Coord) -> Vec<(Coord, ItemId)> {
         let unseen = |id: ItemId| !self.arena.items[id].obj.dknown;
-        let tops = self.floor_tops().into_iter();
+        let tops = self.floor_piles().into_iter().map(|(c, (id, _))| (c, id));
         let mut near: Vec<_> = tops
             .filter(|(c, id)| is_near(here, *c) && unseen(*id))
             .collect();
@@ -230,8 +251,7 @@ impl SimulationWorld {
             let (glyph, generic) = self.map_glyph_of(id);
             self.observe_object(id);
             if generic && self.remembered_glyph(c) == Some(glyph) {
-                let glyph = self.map_glyph_of(id).0;
-                self.level.memory.insert(c, glyph); // C newsym_force
+                self.map_object(c, id); // C newsym_force
             }
         }
     }

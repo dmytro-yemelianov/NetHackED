@@ -51,7 +51,7 @@ but the old creation would be released for nobody.
 - **The pet.** `spawn_starting_pet` (`crates/nethacked-data/src/roles.rs:293`) exists and nothing calls it.
 - **Sight.** The engine's field of view (`fov.rs` of the dungeon crate, replaced by S1 with `vision.rs`) casts its own rays with a radius of 8. C's `vision_recalc` has no radius, and `couldsee` decides in `m_move`, `disturb`, `set_apparxy` and `m_canseeu` whether a monster draws at all. With another field of view no recorded trace of a moving monster can be replayed.
 - **What is already C's:** `mcalcmove`'s rounding and the split of movement (`crates/nethacked-sim/src/turns.rs`), `maybe_generate_rnd_mon`, `rndmonst_adj` by difficulty, `goodpos`, `enexto_core`, `collect_coords`, `peace_minded`, `set_malign`, `setmangry`, `make_corpse`, object creation (`mksobj`) and names.
-- **Parked.** `crates/nethacked-sim/src/owner_persistence/` holds its own copy of a monster turn. The feature is off and does not build with `--all-features` (finding T16). M5a leaves it alone, as M3 and M4 did.
+- **Parked.** crates/nethacked-sim/src/owner_persistence/ (removed by M5c D0) holds its own copy of a monster turn. The feature is off and does not build with `--all-features` (finding T16). M5a leaves it alone, as M3 and M4 did.
 
 **Data.** `data/nethack-5.0/monsters.toml` has C's `mr`, `resists`, `conveys`, the three flag words, generation flags, sound and color of all 383 species. `MonsterDef` (`crates/nethacked-data/src/ruleset.rs:33`) carries flags as strings and has no `mr`, `resists`, `conveys` or color. C asks a species questions through about 110 macros of `include/mondata.h` (`nohands`, `is_flyer`, `can_teleport`, ...); the engine writes each test by hand.
 

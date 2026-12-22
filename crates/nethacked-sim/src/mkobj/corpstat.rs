@@ -12,6 +12,7 @@ use super::species::{Mndx, TAINT_AGE};
 use super::MAX_OIL_IN_FLASK;
 use crate::events::GameEvent;
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
+use crate::priest::forget_temple_times;
 use crate::world::SimulationWorld;
 
 /// C `mkcorpstat`'s `corpstatflags`.
@@ -103,7 +104,7 @@ impl SimulationWorld {
     /// statue of species `ptr` (an index into the ruleset's monsters) or of
     /// the monster `mtmp`, whose traits it keeps. Not modelled: `rloco`, the
     /// random spot of `at` `None`, which leaves it at `Limbo` (M6).
-    // C: mkobj.c mkcorpstat
+    // C: mkobj.c mkcorpstat, save_mtraits
     pub fn mkcorpstat(
         &mut self,
         objtype: K,
@@ -112,10 +113,10 @@ impl SimulationWorld {
         at: Option<Coord>,
         flags: CorpstatFlags,
     ) -> ItemId {
-        let id = self.mksobj(objtype, flags.init, false);
-        if let Some(at) = at {
-            self.place_object(id, at);
-        }
+        let id = match at {
+            Some(at) => self.mksobj_at(objtype, at, flags.init, false),
+            None => self.mksobj(objtype, flags.init, false),
+        };
         // the gender and the historic statue replace what mksobj drew
         self.arena.items[id].enchantment = flags.spe;
         // via envrmt rather than flags
@@ -124,7 +125,8 @@ impl SimulationWorld {
         if let Some(mtmp) = mtmp {
             let rules = std::sync::Arc::clone(&self.ruleset);
             if let Some(def) = rules.monster_for_actor(mtmp) {
-                let traits = SavedMonsterTraits::from_actor(mtmp, def.level);
+                let mut traits = SavedMonsterTraits::from_actor(mtmp, def.level);
+                forget_temple_times(&mut traits.actor); // mkobj.c:2160
                 self.arena.items[id].saved_monster_traits = Some(Box::new(traits));
                 let same = |d: &nethacked_data::MonsterDef| std::ptr::eq(d, def);
                 ptr = ptr.or_else(|| rules.monsters.iter().position(same));
@@ -304,7 +306,7 @@ impl SimulationWorld {
         };
         let id = self.mkcorpstat(objtype, None, ptr, at, flags);
         if let Some(name) = name {
-            self.arena.items[id].obj.oname = Some(name.to_owned());
+            self.oname(id, name);
         }
         id
     }

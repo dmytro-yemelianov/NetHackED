@@ -1,6 +1,6 @@
 // The engine's pending question, as the developer page answers it. Pure
 // decisions only: the dialog and the session calls live in game.js.
-// A question is `{ text, kind: 'YesNo'|'YesNoQuit'|'Text'|'Menu', rows }`
+// A question is `{ text, kind: 'YesNo'|'YesNoQuit'|'Text'|'Menu', rows, heads }`
 // (session.pendingQuestionJson()); an answer is `{ act, arg }` for doAction.
 
 export const QUIT = { act: 'answer_quit', arg: null };
@@ -22,6 +22,16 @@ export function keyAnswer(q, key) {
 export function rowOfKey(q, key) {
   if (q.kind !== 'Menu') return -1;
   return q.rows.findIndex((r) => r.letter === key);
+}
+
+// A menu's lines in order: its rows, each under the titles the engine puts
+// before it (`heads`, `[row, title]`: the bill's "Unpaid comestibles..."). A
+// title is not a row: it cannot be ticked and takes no number.
+export function menuEntries(q) {
+  return q.rows.flatMap((row, i) => [
+    ...(q.heads ?? []).filter(([at]) => at === i).map(([, title]) => ({ title })),
+    { row, i },
+  ]);
 }
 
 // Ticked rows (positions, from 0) to the `answer` text. None ticked: quit.

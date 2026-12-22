@@ -244,7 +244,7 @@ impl SimulationWorld {
         if !self.protection_from_shape_changers() {
             let pm = WIZAPP[self.rn2(WIZAPP.len() as u32) as usize];
             let m = &mut self.arena.actors[mtmp2].mon;
-            (m.m_ap_type, m.mappearance) = (MApType::Monster, u32::from(pm.0));
+            m.pose(MApType::Monster, u32::from(pm.0));
         }
         self.shows_up(mtmp2); // newsym
     }

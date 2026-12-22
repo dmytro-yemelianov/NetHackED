@@ -7,6 +7,8 @@ use crate::world::SimulationWorld;
 
 mod blnd;
 mod deth;
+#[cfg(all(test, feature = "oracle"))]
+mod deth_tests;
 mod drain_en;
 mod poison;
 

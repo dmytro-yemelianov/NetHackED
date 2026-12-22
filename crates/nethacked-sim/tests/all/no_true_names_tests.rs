@@ -313,12 +313,6 @@ const HANDLING: &[Action] = &[
         let rows = t.w.callable_discoveries();
         t.hear(|_| rows.iter().map(|row| row.text().to_string()).collect());
     }),
-    ("price", |t| {
-        let at = Coord::new_unchecked(12, 5);
-        let keeper = t.w.spawn_monster_by_name("newt", at).unwrap();
-        t.w.arena.actors[keeper].name = "shopkeeper".into();
-        t.on(ActionAst::PriceCheck);
-    }),
 ];
 
 const CHANGING: &[Action] = &[

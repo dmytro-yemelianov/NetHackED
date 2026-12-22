@@ -169,7 +169,6 @@ fn store_level_above(w: &mut SimulationWorld) {
         level,
         monsters: Vec::new(),
         items: Vec::new(),
-        unpaid_items: Vec::new(),
     };
     w.stored_levels
         .push(((BranchId::DungeonsOfDoom, 1), stored));
@@ -214,10 +213,9 @@ fn a_cursed_rise_lands_in_the_region_and_names_the_ceiling() {
         let mut w = world(&t);
         w.depth = 2;
         w.level.set_tile(HERE, tile);
-        w.level.rooms = room
-            .map(|r| Room::new(Rect::new(8, 3, 4, 4), r))
-            .into_iter()
-            .collect();
+        let rooms = room.map(|r| Room::new(Rect::new(8, 3, 4, 4), r));
+        w.level.sq.clear();
+        w.level.set_rooms(rooms.into_iter().collect()); // `ceiling` asks in_rooms
         store_level_above(&mut w);
         let idx = carry(
             &mut w,
@@ -294,6 +292,9 @@ fn starting_hp_valkyrie_is_c() {
 fn ranged_kill_gives_experience_once() {
     let t = oracle::load("quaff-gain-level-uncursed");
     let mut w = world(&t);
+    // a stream where the dagger hits: C's
+    // rndencode draw (allmain.c:72) moved the old one
+    w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(2);
     let idx = carry(&mut w, "dagger", ItemClass::Weapon, Buc::Uncursed);
     let worn_id = w.arena.items_carried_by(w.player_id)[idx];
     w.set_uquiver(Some(worn_id));
@@ -322,6 +323,7 @@ fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
     for breathing in [false, true] {
         let t = oracle::load("quaff-gain-level-uncursed");
         let mut w = world(&t);
+        w.rng = rand::SeedableRng::seed_from_u64(10);
         if breathing {
             let amulet = "amulet of magical breathing";
             let idx = carry(&mut w, amulet, ItemClass::Amulet, Buc::Uncursed);

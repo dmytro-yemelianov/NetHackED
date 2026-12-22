@@ -159,7 +159,7 @@ impl SimulationWorld {
                 return Err(weld_res);
             }
             // C's "Ready all of them instead?" was answered yes (A2)
-            self.setuwep(None);
+            self.setuwep(None, events);
             self.untwoweapon(events);
             return Ok(true);
         } else if Some(obj) == self.uswapwep() {

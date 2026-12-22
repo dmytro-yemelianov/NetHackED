@@ -18,7 +18,7 @@ pub fn at(x: usize, y: usize) -> Coord {
 /// Columns 5 to 30 and rows 5 to 15 are floor, all else is stone; the hero
 /// stands at [`HERO`] and carries nothing.
 pub fn room() -> SimulationWorld {
-    let mut w = super::one_hero::new(11);
+    let mut w = super::one_hero::new(30);
     let pid = w.player_id;
     for worn in w.arena.items_carried_by(pid) {
         w.setnotworn(worn);
