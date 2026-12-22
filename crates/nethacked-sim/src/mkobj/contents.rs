@@ -129,6 +129,9 @@ impl SimulationWorld {
     /// no box has it.
     // C: mkobj.c obj_extract_self
     pub(crate) fn obj_extract_self(&mut self, obj: ItemId) {
+        if self.arena.items[obj].location == ItemLocation::Migrating {
+            self.carry.migrating_objs.retain(|m| m.item != obj);
+        }
         self.arena.set_location(obj, ItemLocation::Limbo);
     }
 

@@ -15,7 +15,7 @@ use crate::were::counter_were;
 use crate::world::SimulationWorld;
 
 /// C `WT_IRON_BALL_INCR` (weight.h).
-const WT_IRON_BALL_INCR: u32 = 160;
+pub(crate) const WT_IRON_BALL_INCR: u32 = 160;
 
 impl SimulationWorld {
     /// All that follows the species.

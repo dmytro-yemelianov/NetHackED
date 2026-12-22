@@ -6,12 +6,16 @@ use nethacked_types::Locale;
 use crate::monnam::{monnam_cap, MonsterView};
 use crate::{t_explain, Messages};
 
+mod fall;
 mod hole;
 mod pick;
+mod push;
 
+pub use fall::{BarSound, GateStr, Muffled};
 pub use hole::{AdjPit, DigFail, GraveFind};
 pub(crate) use pick::dig_killer_uk;
 pub use pick::{DigDone, DigTarget, Fumble, Swing};
+pub use push::{next_boulder, BoulderPlug, PastBoulder};
 
 /// The nominative of a name of C's `surface()`.
 fn surface_nom_uk(surface: &str) -> &'static str {

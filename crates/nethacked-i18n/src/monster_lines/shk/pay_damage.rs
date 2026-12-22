@@ -3,7 +3,7 @@
 
 use nethacked_types::Locale;
 
-use crate::{makeplural, Gait, Messages, MonHand};
+use crate::{capitalize_first, makeplural, Gait, GateStr, Messages, MonHand};
 
 impl Messages {
     /// C `shopdig` (shk.c:5029, 5058).
@@ -156,7 +156,14 @@ impl Messages {
 
     /// C `impact_drop` (dokick.c:1598-1608): how many of the objects of a pile fall down the
     /// stairs, `dct` of `oct`, from the impact of a missile or of the hero.
-    pub fn impact_objects_fall(missile: bool, dct: i64, oct: i64, locale: Locale) -> String {
+    pub fn impact_objects_fall(
+        missile: bool,
+        dct: i64,
+        oct: i64,
+        gate: GateStr,
+        locale: Locale,
+    ) -> String {
+        let gate = gate.text(locale);
         let (one, all) = (dct == 1, dct == oct);
         match locale {
             Locale::En => {
@@ -176,7 +183,7 @@ impl Messages {
                     (false, false) => "Some of the",
                 };
                 let what = if one && !all { "objects falls" } else { what };
-                format!("{which} adjacent {what} down the stairs.")
+                format!("{which} adjacent {what} {gate}.")
             }
             Locale::Uk => {
                 if missile {
@@ -194,7 +201,7 @@ impl Messages {
                     (false, true) => "один із предметів поруч падає",
                     (false, false) => "деякі з предметів поруч падають",
                 };
-                format!("Униз сходами: {what}.")
+                format!("{}: {what}.", capitalize_first(gate))
             }
         }
     }
@@ -255,7 +262,9 @@ mod tests {
             assert!(lunges(hand, Locale::Uk).contains(word));
         }
         for (dct, oct) in [(1, 1), (2, 2), (1, 3), (2, 3)] {
-            let falls = |missile, loc| Messages::impact_objects_fall(missile, dct, oct, loc);
+            let falls = |missile, loc| {
+                Messages::impact_objects_fall(missile, dct, oct, GateStr::Stairs, loc)
+            };
             assert!(falls(true, Locale::En).contains("other "));
             // "other" of a missile, "adjacent" of the hero
             let (other, adjacent) = (falls(true, Locale::Uk), falls(false, Locale::Uk));

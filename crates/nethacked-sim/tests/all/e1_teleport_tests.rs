@@ -45,7 +45,7 @@ const REPLAYS: [(&str, usize, Option<&str>, &str); 20] = [
     ("trap-level-teleport-mon", 10, None, ""),
     ("push-teleport", 0, Some("at rloco"), "card D2: moverock, a boulder pushed onto a trap"),
     ("push-level-teleport", 0, Some("random_teleport_level"), "card D2: moverock, a boulder pushed onto a trap"),
-    ("rb-levtele", 0, Some("add_to_migration"), "card D2: the boulder that leaves the level"),
+    ("rb-levtele", 3, None, ""),
 ];
 
 #[test]

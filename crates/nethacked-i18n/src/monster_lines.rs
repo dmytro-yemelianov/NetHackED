@@ -46,6 +46,7 @@ pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub(crate) use dig::dig_killer_uk;
+pub use dig::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use dig::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};

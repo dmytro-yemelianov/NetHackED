@@ -6,8 +6,8 @@ use nethacked_data::{mondata, ItemKindId as K};
 use nethacked_i18n::{Crash, Messages, Rumbling};
 use nethacked_types::{Coord, DoorState, Tile, TrapType};
 
-use super::landmine::{MAY_DESTROY, MAY_FRACTURE, MAY_HIT, VIS_EFFECTS};
 use crate::carry_over::{migr, DigInfo, LaunchPlace};
+use crate::dig::{MAY_DESTROY, MAY_FRACTURE, MAY_HIT, VIS_EFFECTS};
 use crate::events::GameEvent;
 use crate::monmove::isok;
 use crate::props::effects::dist2;

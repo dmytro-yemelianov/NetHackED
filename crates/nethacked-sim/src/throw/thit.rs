@@ -474,7 +474,7 @@ impl SimulationWorld {
 
     /// C `throwit`: a shopkeeper snatches up a pick-axe thrown at him.
     // C: dothrow.c throwit
-    pub(super) fn shk_snatches_pick(
+    pub(crate) fn shk_snatches_pick(
         &mut self,
         mon: ActorId,
         obj: ItemId,

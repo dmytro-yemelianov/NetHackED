@@ -135,6 +135,7 @@ impl SimulationWorld {
         }];
         self.m_postmove_effect(self.player_id, &mut events);
         self.run_stops_on(to);
+        self.tread_disturbs_zombies();
         self.spoteffects(from, to, &mut events);
         self.scheduler.hero_act(move_cost);
         events

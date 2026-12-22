@@ -1,6 +1,6 @@
 //! The hero kills a monster (D1; C mon.c `killed`, `xkilled`).
 
-use nethacked_arena::{ActorId, ActorRecord};
+use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation};
 use nethacked_core::mines::clamp_luck;
 use nethacked_core::peace::{adjalign, alignlim, A_NONE};
 use nethacked_core::religion::clamp_favor;
@@ -18,6 +18,7 @@ use nethacked_types::{Alignment, Coord, ItemClass};
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::monmove::aggress::zombie_form;
+use crate::mtravel::is_pit;
 use crate::world::{say, SimulationWorld};
 
 /// C `XKILL_GIVEMSG` (hack.h:1368): `xkilled` says "You kill it!".
@@ -59,7 +60,6 @@ impl SimulationWorld {
     ) {
         let at = self.arena.actors[mon].coord;
         let wasinside = self.plight.uswallow && self.is_stuck_to(&self.arena.actors[mon]);
-        let nocorpse = flags & XKILL_NOCORPSE != 0;
         self.arena.actors[mon].hp = 0; // caller will usually have already done this
         if flags & XKILL_NOCONDUCT == 0 {
             nethacked_core::conducts::record_kill(&mut self.conducts);
@@ -70,7 +70,8 @@ impl SimulationWorld {
             let line = crate::combat::you_kill(&view, self.mon_data(mon), self.locale);
             say(events, &line);
         }
-        // not modelled: a monster trapped in a pit under a boulder (M6)
+        let (fills, buried) = self.boulder_in_the_pit(mon, at);
+        let nocorpse = fills || flags & XKILL_NOCORPSE != 0;
         // your pet knows who just killed it...watch out
         let m = &mut self.arena.actors[mon];
         if let (true, false, Some(edog)) = (m.is_tame, m.mon.isminion, m.mon.edog.as_mut()) {
@@ -100,7 +101,8 @@ impl SimulationWorld {
         if std::mem::take(&mut self.attack.stoned) {
             // goto cleanup
         } else if !nocorpse {
-            self.xkilled_leaves(mon, (mndx, at, flags & XKILL_NOMSG != 0), wasinside, events);
+            let how = (flags & XKILL_NOMSG != 0, buried);
+            self.xkilled_leaves(mon, (mndx, at), how, wasinside, events);
         }
         let rec = self.arena.actors[mon].clone();
         self.punish_the_kill(&rec, mndx, events);
@@ -137,7 +139,8 @@ impl SimulationWorld {
     fn xkilled_leaves(
         &mut self,
         mon: ActorId,
-        (mndx, at, nomsg): (Option<Mndx>, Coord, bool),
+        (mndx, at): (Option<Mndx>, Coord),
+        (nomsg, burycorpse): (bool, bool),
         wasinside: bool,
         events: &mut Vec<GameEvent>,
     ) {
@@ -151,9 +154,11 @@ impl SimulationWorld {
                     && self.uwep().is_none()
                     && self.zombie_maker(self.player_id)
                     && zombie.is_some();
-                // not modelled: the buried corpse (M6)
-                self.make_corpse(mon, events);
+                let cadaver = self.make_corpse_as(mon, burycorpse, events);
                 self.attack.zombify = false;
+                if let Some(cadaver) = cadaver.filter(|_| burycorpse && !nomsg) {
+                    self.corpse_ends_up_buried(mon, cadaver, at, events);
+                }
             }
         }
         if wasinside {
@@ -161,6 +166,39 @@ impl SimulationWorld {
             let here = self.hero_coord();
             self.plight.set_u0(here);
             self.spoteffects_here(true, events);
+        }
+    }
+
+    /// `xkilled` of a monster trapped in a pit: whether a boulder at the pit
+    /// is about to fill it, so that no corpse lies "on top", and whether the
+    /// monster's own boulder will bury the corpse.
+    // C: mon.c xkilled
+    fn boulder_in_the_pit(&self, mon: ActorId, at: Coord) -> (bool, bool) {
+        let trapped = self.arena.actors[mon].mon.mtrapped;
+        if !trapped || !self.trap_at(at).is_some_and(is_pit) {
+            return (false, false);
+        }
+        let carried = self.m_carrying(mon, K::BOULDER).is_some();
+        (self.sobj_here(K::BOULDER, at).is_some(), carried)
+    }
+
+    /// `xkilled`: the corpse went into the pit with the monster's boulder.
+    // C: mon.c xkilled
+    fn corpse_ends_up_buried(
+        &mut self,
+        mon: ActorId,
+        cadaver: ItemId,
+        at: Coord,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let buried = matches!(self.arena.items[cadaver].location, ItemLocation::Buried(_));
+        let mtmp = self.arena.actors[mon].clone();
+        if buried && self.cansee(at) && !mtmp.mon.minvis {
+            let whose = self.view_of_record(&mtmp);
+            say(
+                events,
+                &Messages::corpse_ends_up_buried(&whose, self.locale),
+            );
         }
     }
 

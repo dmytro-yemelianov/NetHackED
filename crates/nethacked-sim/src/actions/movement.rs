@@ -184,6 +184,7 @@ impl SimulationWorld {
             {
                 self.domove_swap_with_pet(pet, from, to, &mut events);
                 self.run_stops_on(to); // hack.c:2958
+                self.tread_disturbs_zombies();
                 self.scheduler.hero_act(move_cost);
             }
             return events;

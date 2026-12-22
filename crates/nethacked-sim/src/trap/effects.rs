@@ -35,7 +35,7 @@ impl SimulationWorld {
 
     /// C `grounded(mptr)` (mondata.h:23).
     // C: mondata.h grounded
-    pub(super) fn grounded(&self, ptr: &MonsterDef) -> bool {
+    pub(crate) fn grounded(&self, ptr: &MonsterDef) -> bool {
         !is_flyer(ptr) && !is_floater(ptr) && (!is_clinger(ptr) || !self.has_ceiling())
     }
 

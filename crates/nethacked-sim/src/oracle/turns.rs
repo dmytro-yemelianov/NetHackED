@@ -293,6 +293,13 @@ fn play(
 /// Never for a panic of the engine: that is a difference. It panics if a state
 /// line of the trace does not parse.
 pub fn replay_turns(t: &Trace) -> TurnReport {
+    replay_turns_from(t, |_| {})
+}
+
+/// [`replay_turns`] of a world that `prepare` completes before the first
+/// command, with what the trace's scenario made and no line of it tells: the
+/// buried objects of the level.
+pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> TurnReport {
     let mut s = Turns {
         exp: Loader::new(t),
         actual: None,
@@ -321,7 +328,7 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
                 if s.actual.is_none() {
                     // the trace does not name `u.urooms`: they are those of her square
                     s.exp.world.hero_stands_in_rooms();
-                    s.actual = Some(s.exp.world.clone());
+                    prepare(s.actual.insert(s.exp.world.clone()));
                 }
                 s.start_turn = s.turn();
                 s.touched = Touched::default();

@@ -92,7 +92,7 @@ impl SimulationWorld {
     }
 
     /// C `is_organic(otmp)` (objclass.h).
-    fn is_organic(&self, obj: ItemId) -> bool {
+    pub(crate) fn is_organic(&self, obj: ItemId) -> bool {
         self.material_of(obj).is_some_and(|m| m <= Material::Wood)
     }
 

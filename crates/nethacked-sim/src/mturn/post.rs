@@ -158,7 +158,7 @@ impl SimulationWorld {
                 let line = Messages::mon_eats_bars(&self.monster_view(mon), self.locale);
                 say(events, &line);
             }
-            self.dissolve_bars(at);
+            self.dissolve_bars(at, events);
             return true;
         }
         if seen {

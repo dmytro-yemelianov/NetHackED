@@ -238,7 +238,7 @@ impl SimulationWorld {
         if intact {
             return 0; // but nothing actually happens...
         }
-        self.dissolve_bars(at);
+        self.dissolve_bars(at, events);
         if !self.in_rooms(at, SHOPBASE).is_empty() {
             self.add_damage(at, if kind >= 0 { SHOP_BARS_COST } else { 0 });
             *shopdamage |= kind >= 0;

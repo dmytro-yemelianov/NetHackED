@@ -1,12 +1,13 @@
 //! Inventory manipulation: PickUp, Container Put & Take.
 
-use nethacked_arena::ItemLocation;
+use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
 
 use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
+use crate::dig::{MAY_DESTROY, MAY_HIT};
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -89,20 +90,18 @@ impl SimulationWorld {
         }
     }
 
-    /// C `do_boh_explosion` (`pickup.c:2517-2532`): each content item is
-    /// destroyed with probability 1/13 (`is_boh_item_gone`, `pickup.c:2509`),
-    /// otherwise scattered. Scatter is approximated by dropping the item at the
-    /// hero's square (no `scatter()` flight/damage model in the sim).
-    pub(crate) fn do_boh_explosion(&mut self, bag: nethacked_arena::ItemId) {
-        let hero_coord = self.arena.actors.get(self.player_id).map(|p| p.coord);
-        for content in self.arena.items_in_container(bag) {
-            if self.rn2(13) != 0 {
-                if let Some(c) = hero_coord {
-                    self.arena.set_location(content, ItemLocation::Floor(c));
-                    continue;
-                }
+    /// C `do_boh_explosion(boh, on_floor)` of a carried bag: what was in it is
+    /// gone or flies about.
+    // not modelled: mbag_item_gone's price of a shop's things (M8)
+    // C: pickup.c do_boh_explosion
+    pub(crate) fn do_boh_explosion(&mut self, bag: ItemId, events: &mut Vec<GameEvent>) {
+        let here = self.hero_coord();
+        for otmp in self.arena.items_in_container(bag) {
+            if self.rn2(13) == 0 {
+                self.obfree(otmp); // is_boh_item_gone
+            } else {
+                let _ = self.scatter(here, 4, MAY_HIT | MAY_DESTROY, Some(otmp), events);
             }
-            self.obfree(content);
         }
     }
 

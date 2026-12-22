@@ -19,6 +19,7 @@ use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{mflags, WornMask};
 use nethacked_types::{BranchId, Coord, TrapType};
 
+use crate::dig::DF_NONE;
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
@@ -127,7 +128,9 @@ impl SimulationWorld {
         self.bring_company(&birth, def, events);
         self.equip(&birth, def, events);
         self.set_strategy(&birth, def);
-        // not modelled: deliver_obj_to_mon, objects on their way to a monster (M6)
+        if birth.allow_minvent && !self.carry.migrating_objs.is_empty() {
+            self.deliver_obj_to_mon(birth.mon, 1, DF_NONE); // waiting items
+        }
         self.appears(&birth, events);
         Some(birth.mon)
     }

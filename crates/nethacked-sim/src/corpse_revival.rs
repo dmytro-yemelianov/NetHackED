@@ -78,7 +78,7 @@ impl SimulationWorld {
             self.species_index(zmon)
         });
         let Some(zmon) = form.filter(|&m| !self.is_genod(m)) else {
-            self.rot_corpse(id);
+            self.rot_corpse(id, events);
             return;
         };
         let item = &mut self.arena.items[id];

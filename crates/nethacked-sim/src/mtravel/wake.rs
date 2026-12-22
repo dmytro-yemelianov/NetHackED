@@ -81,8 +81,7 @@ impl SimulationWorld {
     /// C `wake_nearto_core(x, y, distance, petcall)` (mon.c:4374): a sleeper
     /// wakes, and one that waits stops; the paralysed (`mfrozen`) stay. A pet
     /// called hears its master's whistle and forgets its track.
-    // not modelled: `context.mon_moving`: only the hero calls her pets; buried
-    // zombies that the noise disturbs (M6)
+    // not modelled: `context.mon_moving`: only the hero calls her pets
     // C: mon.c wake_nearto_core
     fn wake_nearto_core(
         &mut self,
@@ -113,6 +112,7 @@ impl SimulationWorld {
             }
             self.mon_track_clear(mon);
         }
+        self.disturb_buried_zombies(c);
     }
 
     /// C `seemimic(mtmp)` (mon.c:4409): a mimic stops looking like what it

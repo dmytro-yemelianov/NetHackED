@@ -353,10 +353,9 @@ impl SimulationWorld {
             if self.rn2(100) != 0 {
                 if !impaired && self.rn2(100) != 0 {
                     let name = self.obj_name_observe(obj);
-                    say(
-                        events,
-                        &Messages::missile_returns(name.obj(), name.whose(), true, self.locale),
-                    );
+                    let line =
+                        Messages::missile_returns(name.obj(), name.whose(), true, self.locale);
+                    say(events, &line);
                     self.catch_missile(obj, twoweap, events);
                 } else {
                     self.missed_catch(obj, shot, events);
@@ -384,13 +383,16 @@ impl SimulationWorld {
             return;
         }
         self.obj_no_longer_held(obj, events);
-        if mon.is_some_and(|m| self.shk_snatches_pick(m, obj, at, events)) {
-            shot.thrown = None;
+        shot.thrown = None;
+        if self.snatched_or_shipped(mon, obj, at, events) {
             return;
         }
-        shot.thrown = None;
         self.place_object_with(obj, at, events);
-        // not modelled: container_impact_dmg, impact_disturbs_zombies (M7)
+        if !soft {
+            // where the throw began, not where it lands
+            self.container_impact_dmg(obj, self.hero_coord(), events);
+            self.impact_disturbs_zombies(obj, true);
+        }
         if self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid {
             self.check_shop_obj(obj, at, false, events);
         }
@@ -417,20 +419,14 @@ impl SimulationWorld {
         if !(self.blind() && dmg == 0) {
             self.observe_for_name(obj);
         }
-        let name = self.obj_name(obj);
-        if dmg == 0 {
-            let lev = self.levitation();
-            say(
-                events,
-                &Messages::missed_catch(name.obj(), name.whose(), false, lev, self.locale),
-            );
-        } else {
+        let hits = dmg != 0;
+        if hits {
             dmg += self.rnd(3) as i32;
-            let lev = self.levitation();
-            say(
-                events,
-                &Messages::missed_catch(name.obj(), name.whose(), true, lev, self.locale),
-            );
+        }
+        let (name, lev) = (self.obj_name(obj), self.levitation());
+        let line = Messages::missed_catch(name.obj(), name.whose(), hits, lev, self.locale);
+        say(events, &line);
+        if hits {
             if self.half_physical_damage() {
                 dmg = (dmg + 1) / 2;
             }
@@ -442,7 +438,9 @@ impl SimulationWorld {
             self.swallowit(obj, shot, events);
             return;
         }
-        self.dropy(obj, events);
+        if !self.ship_object(obj, self.hero_coord(), false, events) {
+            self.dropy(obj, events);
+        }
     }
 
     /// C `return_throw_to_inv`: the missile back in the pack, in the slot it

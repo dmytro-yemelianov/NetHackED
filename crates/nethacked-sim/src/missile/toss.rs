@@ -62,13 +62,14 @@ impl SimulationWorld {
             }
         }
         if notcaught {
-            // not modelled: snuff_candle (no returning candle, M7); ship_object
-            // down a hole (D2)
-            if self.flooreffects(otmp, at, "drop", events) {
-                return;
+            // not modelled: snuff_candle (no returning candle, M7)
+            if !self.ship_object(otmp, at, false, events) {
+                if self.flooreffects(otmp, at, "drop", events) {
+                    return;
+                }
+                self.place_object_with(otmp, at, events);
+                self.stackobj(otmp, events);
             }
-            self.place_object_with(otmp, at, events);
-            self.stackobj(otmp, events);
             self.mtoss_splashes(otmp, at, events);
             // not modelled: a light it sheds (M7)
         }
