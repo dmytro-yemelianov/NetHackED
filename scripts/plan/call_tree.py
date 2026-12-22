@@ -457,7 +457,7 @@ def card_meta(plan):
     return out
 
 
-MILESTONES_AHEAD = ("M6a", "M6b", "M6c", "M7", "M8")  # the milestones not shipped, in order
+MILESTONES_AHEAD = ("M6b", "M6c", "M7", "M8")  # the milestones not shipped, in order
 # A marker of before M6 was cut in three says only `M6`: it stands for the last part, and it excuses
 # no call of a function a card of the plan ports (`excuses`).
 WHOLE = {"M6": "M6c"}
