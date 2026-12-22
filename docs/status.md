@@ -42,6 +42,7 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | W1 | browser | Sonnet | done | | the page and its headless smoke test; after A1 |
 | Z1 | sim | Sonnet | runs | | cleanup after Q4 |
 | Z2 | browser | Sonnet | runs | | the priest's and the guard's questions, `I x` and the used-up window in every client; after Q4 |
+| Z3 | tools | Sonnet | runs | | the 28 parity rows that still name M5c, checked against the code |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
 | View | view | Opus, then Sonnet | moved out | 10b18ed5 → 779b4245 | the owner's request 2026-12-20: the contract `nethacked-scene` (version 1), the engine and the page, built (W1 → W3) and reviewed (Workflow `wf_c00c60ee-5e9`: 31 findings confirmed, all fixed); then moved with its history into its own public repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (the owner, 2026-12-20). `feat/view` stays unmerged, as an archive. The translator T1 stays here, after v0.10.0, and pins the contract by a tag |
 
