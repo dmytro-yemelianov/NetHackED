@@ -1,15 +1,16 @@
 //! The pieces of the hero's step (C `domove`): its cost, swapping places,
 //! pushing a boulder, and what happens on the square the hero arrives on.
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::sokoban::PushOutcome;
-use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Direction, Tile, TrapType};
+use nethacked_i18n::LiquidLine;
+use nethacked_types::Coord;
 
 use crate::events::GameEvent;
+use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::mtravel::is_pit;
-use crate::world::SimulationWorld;
+use crate::object_timers::ObjectTimerKind;
+use crate::world::{say, SimulationWorld};
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::Prop;
 
@@ -52,53 +53,9 @@ impl SimulationWorld {
         ]
     }
 
-    /// A boulder lying on the floor at `c`.
+    /// The first boulder of the pile at `c` (C `sobj_at(BOULDER, x, y)`).
     pub(crate) fn floor_boulder_at(&self, c: Coord) -> Option<ItemId> {
-        self.arena.items.iter().find_map(|(id, item)| {
-            (item.location == ItemLocation::Floor(c)
-                && self.otyp_of(item) == Some(nethacked_data::ItemKindId::BOULDER))
-            .then_some(id)
-        })
-    }
-
-    /// The hero pushes the boulder at `at` one square towards `dir`
-    /// (C `moverock`). A boulder that will not budge costs no time.
-    pub(crate) fn push_boulder(
-        &mut self,
-        boulder_id: ItemId,
-        at: Coord,
-        dir: Direction,
-        move_cost: u32,
-    ) -> Vec<GameEvent> {
-        let wont_budge = |w: &Self| GameEvent::LogMessage {
-            text: Messages::boulder_wont_budge(w.locale).into(),
-        };
-        let Some(next_c) = at.step(dir) else {
-            return vec![wont_budge(self)];
-        };
-        let is_occupied =
-            self.actor_at(next_c).is_some() || self.floor_boulder_at(next_c).is_some();
-        let outcome = nethacked_core::sokoban::push_boulder(
-            at,
-            dir,
-            self.level.get_tile(next_c),
-            is_occupied,
-        );
-        let text = match outcome {
-            PushOutcome::Moved(new_pos) => {
-                self.arena
-                    .set_location(boulder_id, ItemLocation::Floor(new_pos));
-                Messages::push_boulder(self.locale)
-            }
-            PushOutcome::FilledPit(pit_pos) => {
-                self.arena.destroy_item(boulder_id);
-                self.level.set_tile(pit_pos, Tile::Pit { filled: true });
-                Messages::boulder_falls_into_pit(self.locale)
-            }
-            PushOutcome::Blocked => return vec![wont_budge(self)],
-        };
-        self.scheduler.hero_act(move_cost);
-        vec![GameEvent::LogMessage { text: text.into() }]
+        self.sobj_here(nethacked_data::ItemKindId::BOULDER, c)
     }
 
     /// The hero steps from `from` onto the free square `to` (C `domove`
@@ -115,13 +72,15 @@ impl SimulationWorld {
         move_cost: u32,
     ) -> Vec<GameEvent> {
         self.u_on_newpos(to);
-        self.m_postmove_effect(self.player_id);
         let mut events = vec![GameEvent::ActorMoved {
             actor: self.player_id,
             from,
             to,
         }];
+        self.m_postmove_effect(self.player_id, &mut events);
+        self.reset_occupations();
         self.run_stops_on(to);
+        self.tread_disturbs_zombies();
         self.spoteffects(from, to, &mut events);
         self.scheduler.hero_act(move_cost);
         events
@@ -130,13 +89,62 @@ impl SimulationWorld {
     /// C `spoteffects(TRUE)` after a step from `from` to `to`: the room is
     /// entered, then what lies here is picked up before a trap springs, or
     /// after it for a pit; then a monster here is met.
-    // not modelled: switch_terrain and pooleffects (M6), `dosinkfall` (M6),
-    // the Warning of thin ice (M6)
     // C: hack.c spoteffects
-    pub(crate) fn spoteffects(&mut self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) {
+    pub(crate) fn spoteffects(&mut self, from: Coord, _to: Coord, events: &mut Vec<GameEvent>) {
+        self.spoteffects_from(from, true, events);
+    }
+
+    /// C `spoteffects(pick)`: what the hero's square does to her. The water
+    /// and the lava come first.
+    // C: hack.c spoteffects
+    pub(crate) fn spoteffects_here(&mut self, pick: bool, events: &mut Vec<GameEvent>) {
+        self.spoteffects_from(self.plight.u0(), pick, events);
+    }
+
+    // not modelled: `inspoteffects`, which a hero who
+    // turns human again on the way needs (M7); `in_steed_dismounting` (M7);
+    // `iflags.terrain_typ`, which classify_terrain of the option
+    // `terrainstatus`, off by default, keeps (M8)
+    // C: hack.c spoteffects
+    pub(crate) fn spoteffects_from(
+        &mut self,
+        from: Coord,
+        pick: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.spoteffects_flagged(from, pick, NO_TRAP_FLAGS, events);
+    }
+
+    /// `spoteffects`, whose trap springs with `trapflag`: `FAILEDUNTRAP` for
+    /// C's `iflags.failing_untrap`.
+    // C: hack.c spoteffects
+    pub(crate) fn spoteffects_flagged(
+        &mut self,
+        from: Coord,
+        mut pick: bool,
+        trapflag: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.move_ctx.in_lava_effects {
+            return;
+        }
+        let to = self.hero_coord();
+        let typ = |w: &Self, c| std::mem::discriminant(w.level.get_tile(c));
+        // moving onto different terrain might cause Lev or Fly to toggle
+        if typ(self, from) != typ(self, to) {
+            self.switch_terrain(events);
+        }
+        if self.pooleffects(true, events) {
+            return;
+        }
         events.extend(self.check_special_room(false, from, to));
+        if matches!(self.level.get_tile(to), crate::Tile::Sink { .. }) && self.levitation() {
+            self.dosinkfall(events);
+            if self.ending.game.is_some() {
+                return; // C: done() does not come back
+            }
+        }
         let mut trap = self.level.traps.get(&to).map(|t| t.trap_type);
-        let mut pick = true;
         // a levitation that runs out on this move: no trap twice
         if trap.is_some() && self.levitation_ends_now() {
             if self.rn2(2) != 0 {
@@ -151,12 +159,29 @@ impl SimulationWorld {
             let _ = self.autopickup(events);
         }
         if trap.is_some() {
-            events.extend(self.spring_trap_on_hero(to));
+            self.dotrap(to, trapflag, events);
         }
         if pick && pit {
             let _ = self.autopickup(events);
         }
+        self.warns_of_thin_ice(events);
         self.monster_at_hero_spot(events);
+    }
+
+    /// `spoteffects`: Warning alerts the hero to ice danger.
+    // C: hack.c spoteffects
+    fn warns_of_thin_ice(&self, events: &mut Vec<GameEvent>) {
+        let here = self.hero_coord();
+        if !self.warning() || !self.level.get_tile(here).is_ice() {
+            return;
+        }
+        let line = match self.spot_time_left(here, ObjectTimerKind::MeltIceAway) {
+            1..5 => LiquidLine::IceBreaks,
+            5..10 => LiquidLine::IceShifts,
+            10..15 => LiquidLine::IceSlushy,
+            _ => return,
+        };
+        say(events, line.text(self.locale));
     }
 
     /// C `(HLevitation & TIMEOUT) == 1L && !(ELevitation || (HLevitation &
@@ -164,56 +189,5 @@ impl SimulationWorld {
     fn levitation_ends_now(&self) -> bool {
         let w = self.uprop(Prop::Levitation);
         w.intrinsic & TIMEOUT == 1 && w.extrinsic == 0 && w.intrinsic & !(I_SPECIAL | TIMEOUT) == 0
-    }
-
-    /// A trap at `at` springs on the hero (C `dotrap`).
-    fn spring_trap_on_hero(&mut self, at: Coord) -> Vec<GameEvent> {
-        // C trap.c check_in_air: Levitation, or Flying && !plunged (a hero
-        // stepping on a trap has not plunged)
-        let is_flying = self.levitation() || self.flying();
-        // C `rn2(5)` seen-trap escape draw, once per encounter (trap.c:3040).
-        let rn2_5: u32 = if self.level.traps.contains_key(&at) {
-            self.rn2(5) as _
-        } else {
-            1
-        };
-        let triggered = self
-            .level
-            .traps
-            .get_mut(&at)
-            .and_then(|trap| nethacked_core::traps::trigger_trap(trap, is_flying, rn2_5));
-        match triggered {
-            Some(kind) => self.trap_springs(kind),
-            None => vec![],
-        }
-    }
-
-    /// What a sprung trap of `kind` does to the hero.
-    fn trap_springs(&mut self, kind: TrapType) -> Vec<GameEvent> {
-        let locale = self.locale;
-        let say = |text: String| GameEvent::LogMessage { text };
-        match kind {
-            TrapType::Arrow | TrapType::Dart => {
-                let mut events = vec![say(Messages::trap_shoots(&format!("{kind:?}"), locale))];
-                // C trap.c: thitu(8, .., "arrow"), thitu(7, .., "little dart").
-                let missile = if kind == TrapType::Arrow {
-                    "arrow"
-                } else {
-                    "little dart"
-                };
-                events.extend(self.damage_player(2, missile));
-                events
-            }
-            // Teleport logic omitted for brevity, just send event
-            TrapType::Teleport => vec![say(Messages::trap_teleport(locale).into())],
-            TrapType::LevelTeleport => vec![say(Messages::trap_level_teleport(locale).into())],
-            TrapType::Pit | TrapType::SpikedPit => {
-                vec![say(Messages::trap_fall_into_pit(locale).into())]
-            }
-            _ => vec![say(Messages::trap_trigger_generic(
-                &format!("{kind:?}"),
-                locale,
-            ))],
-        }
     }
 }

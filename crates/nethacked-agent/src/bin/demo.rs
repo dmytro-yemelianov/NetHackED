@@ -455,7 +455,7 @@ fn main() {
     ));
     let carried = sim.invent();
     let poly_idx = carried.iter().position(|&id| id == poly_pot).unwrap();
-    let ev_poly = sim.step_player_action(ActionAst::Quaff(poly_idx));
+    let ev_poly = sim.step_player_action(ActionAst::Quaff(Some(poly_idx)));
     print_events(&ev_poly);
     println!("  Hero Form: {:?}", sim.hero.polymorph);
 
@@ -520,42 +520,29 @@ fn main() {
     );
 
     // =========================================================================
-    // PHASE 9: Canonical 12 Traps, Searching & Disarming
+    // PHASE 9: Traps & Active Searching
     // =========================================================================
-    print_separator("PHASE 9: Canonical Dungeon Traps, Active Searching (s) & Disarming");
+    print_separator("PHASE 9: Dungeon Traps & Active Searching (s)");
     let trap_c = Coord::new_unchecked(12, 10);
     sim.level.traps.insert(
         trap_c,
-        nethacked_types::TrapRecord {
-            id: 1,
-            trap_type: nethacked_types::TrapType::Arrow,
-            state: nethacked_types::TrapState::Hidden,
-            coord: trap_c,
-        },
+        nethacked_types::TrapRecord::new(nethacked_types::TrapType::Arrow, trap_c),
     );
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = Coord::new_unchecked(11, 10);
     }
     println!("Hidden arrow trap placed at coordinate {trap_c:?}");
     println!(
-        "Trap state before search: {:?}",
-        sim.level.traps.get(&trap_c).map(|t| t.state)
+        "Trap seen before search: {:?}",
+        sim.level.traps.get(&trap_c).map(|t| t.tseen)
     );
 
     println!("\nExecuting ActionAst::Search ('s') to detect hidden hazards:");
     let ev_search = sim.step_player_action(ActionAst::Search);
     print_events(&ev_search);
     println!(
-        "Trap state after search: {:?}",
-        sim.level.traps.get(&trap_c).map(|t| t.state)
-    );
-
-    println!("\nDisarming trap via ActionAst::Untrap:");
-    let ev_untrap = sim.step_player_action(ActionAst::Untrap(trap_c));
-    print_events(&ev_untrap);
-    println!(
-        "Trap state after untrap: {:?}",
-        sim.level.traps.get(&trap_c).map(|t| t.state)
+        "Trap seen after search: {:?}",
+        sim.level.traps.get(&trap_c).map(|t| t.tseen)
     );
 
     // =========================================================================

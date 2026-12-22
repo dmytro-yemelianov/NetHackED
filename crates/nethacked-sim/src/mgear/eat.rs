@@ -42,10 +42,9 @@ impl SimulationWorld {
         if self.h_or_e(Prop::Deaf) && !unaware {
             return;
         }
-        // not modelled: "You barely hear" under water (M6)
         say(
             events,
-            &Messages::you_hear_a_meal(sound, unaware, self.locale),
+            &Messages::you_hear_a_meal(sound, self.hearing(), self.locale),
         );
     }
 
@@ -148,7 +147,7 @@ impl SimulationWorld {
     // C: part of meatobj (mon.c)
     fn fate_under_cube(&mut self, mon: ActorId, otmp: ItemId) -> Fate {
         // not modelled: is_mines_prize, is_soko_prize, the prizes of the Mines
-        // and of Sokoban, which it leaves (M6)
+        // and of Sokoban, which it leaves (M6b)
         let (otyp, class) = (self.otyp(otmp), self.oclass(otmp));
         let resists_ston = self.mon_resists_elem(mon, Prop::StoneRes);
         let of = self.corpsenm(otmp).map(|m| &self.ruleset.monsters[m]);
@@ -324,8 +323,7 @@ impl SimulationWorld {
             self.apply_corpse_freeze_transitions(frozen);
             if engulf_contents {
                 self.mpickobj(mon, cobj, events);
-            } else {
-                // not modelled: flooreffects, water or lava under it (M6)
+            } else if !self.flooreffects(cobj, at, "", events) {
                 self.place_object_with(cobj, at, events);
             }
         }

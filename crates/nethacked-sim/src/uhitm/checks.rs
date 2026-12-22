@@ -200,7 +200,6 @@ impl SimulationWorld {
     }
 
     /// "Wait!  There's a snake hiding under a dagger!", and its kin.
-    // not modelled: Underwater (M6)
     // C: uhitm.c attack_checks
     fn hider_line(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
         let view = self.monster_view(mtmp);
@@ -211,7 +210,7 @@ impl SimulationWorld {
         let at = m.coord;
         let line = if !self.blind() && self.hallucination() {
             Messages::hallu_hider_appears(tame(m), name.as_deref(), self.locale)
-        } else if self.blind() || self.is_pool(at) {
+        } else if self.blind() || (self.is_pool(at) && !self.plight.uinwater) {
             Messages::wait_hidden_monster(self.locale).into()
         } else if let Some(&obj) = self.arena.items_at_floor(at).first() {
             Messages::wait_hiding_under(name.as_deref(), &self.doname_drawn(obj), self.locale)
@@ -270,14 +269,21 @@ impl SimulationWorld {
         true
     }
 
+    /// C `covers_traps(x, y)`: water seen from above, or lava, hides what lies in it.
+    // C: display.h covers_traps
+    fn covers_traps(&self, at: Coord) -> bool {
+        let tile = self.level.get_tile(at);
+        (tile.is_pool() && !self.plight.uinwater) || tile.is_lava()
+    }
+
     /// C `unmap_object(x, y)`: the memory of `at` forgets its object or 'I'
     /// and keeps a seen trap, else the terrain of a square seen before.
-    // not modelled: a remembered engraving, a dark room square remembered
-    // dark, a trap under a boulder (`covers_traps`) (M6)
+    // not modelled: a remembered engraving (`map_engraving`), a dark room
+    // square remembered dark (M8)
     // C: display.c unmap_object
     pub(crate) fn unmap_object(&mut self, at: Coord) {
         self.level.remembered_unseen.remove(&at);
-        let glyph = match self.trap_glyph(at) {
+        let glyph = match self.trap_glyph(at).filter(|_| !self.covers_traps(at)) {
             Some(trap) => trap,
             None if self.level.memory.contains_key(&at) => self.terrain_glyph(at),
             None => return,

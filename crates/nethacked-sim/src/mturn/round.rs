@@ -45,8 +45,9 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         for mon in mons {
-            // end monster movement early if the hero is gone
-            if !self.hero_in_play() {
+            // end monster movement early if the hero is gone, or about to
+            // leave the level
+            if !self.hero_in_play() || self.carry.goto.utotype != 0 {
                 somebody_can_move = false;
                 break;
             }
@@ -62,6 +63,10 @@ impl SimulationWorld {
         // remove dead monsters; a dead vault guard stays until his corridor
         // is gone
         self.dmonsfree();
+        // a monster may have levelported the hero
+        if self.goto_if_scheduled(events) {
+            somebody_can_move = false; // the monsters of a new level wait
+        }
         somebody_can_move
     }
 
@@ -93,7 +98,7 @@ impl SimulationWorld {
         if m.hp == 0 || m.is_dead || m.mon.mstate != MON_FLOOR {
             return;
         }
-        self.m_everyturn_effect(mon);
+        self.m_everyturn_effect(mon, events);
         let m = &mut self.arena.actors[mon];
         let speed = NORMAL_SPEED as i32;
         if m.movement < speed {

@@ -29,12 +29,29 @@ NetHackED decouples the game engine into pure state transitions and presentation
 
 ## 2. Model Context Protocol (MCP) Server (`nethacked-mcp`)
 
-The `nethacked-mcp` binary implements the open [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) over standard input/output (stdio JSON-RPC 2.0).
+The `nethacked-mcp` binary implements the open [Model Context Protocol (MCP)](https://modelcontextprotocol.io/): JSON-RPC 2.0 over standard input/output (the default) or, with `--http`, over MCP's Streamable HTTP transport.
 
 ### Launching the MCP Server
 ```bash
 cargo run --bin nethacked-mcp
 ```
+`--seed <n>` or `NETHACKED_SEED` sets the first game's seed (default 42).
+
+### Over HTTP
+```bash
+cargo run --bin nethacked-mcp -- --http
+```
+The server answers at `http://127.0.0.1:4001/mcp`. Add it to Claude Code while it runs:
+```bash
+claude mcp add --transport http nethacked http://127.0.0.1:4001/mcp
+# if the server was started with NETHACKED_TOKEN set (Claude Code stores the header in its configuration):
+claude mcp add --transport http nethacked http://127.0.0.1:4001/mcp --header "Authorization: Bearer $NETHACKED_TOKEN"
+```
+* One process holds one game: every client plays it, and `initialize` does not reset it. No session id is given out.
+* A POST takes one JSON-RPC message of at most 64 KiB. A request is answered with JSON (no SSE), a notification or a response with 202; GET and DELETE are 405.
+* Protocol versions `2025-11-25`, `2025-06-18` and `2025-03-26` (stdio also `2024-11-05`).
+* `--bind <addr>` or `NETHACKED_BIND` changes the address (the flag wins). With `NETHACKED_TOKEN` set, every request needs `Authorization: Bearer <token>`; without it, the server refuses to start on an address that is not loopback.
+* A request whose `Origin` header names neither a loopback host nor the host of the bind address is refused (403), against DNS rebinding. The server speaks plain HTTP: beyond localhost, put it behind a TLS proxy or a tunnel. None of the servers limits the time of a request or the number of connections: beyond loopback put a reverse proxy with time limits in front.
 
 ### Supported MCP Tools
 
@@ -58,6 +75,7 @@ cargo run --bin nethacked-mcp
 * **Equipment and throwing** (`M3_STEP_ACTIONS`): `wield`, `wear`, `remove`, `takeoff`, `puton`, `takeoffall`, `wieldhands`, `wieldcount`, `quiver`, `quiverempty`, `quivercount`, `swap`, `twoweapon`, `throw`, `fire`, `enhance`. The item is `index`. `text` carries the rest: the hand of `puton` (`left` or `right`), the item indices of `takeoffall`, the count of `wieldcount` and `quivercount`, the shot limit of `throw`, and the skill of `enhance` (C's name, for example `long sword`). `throw` and `fire` take a `direction`. `quiver` and `quivercount` take `index` or the `expected_item` token.
 * **Dropping, picking, naming** (`M4_STEP_ACTIONS`): `drop_count` (`index`; `text` is the count), `pickup_some` (`text` is `index:count ...`), `call_type` and `name_item` (`index`; `text` is the name, empty takes it away), `call_floor` (`text` is the name; `x` and `y` together name the map square, else it is the hero's own), `rename_discovery` (`text` is `number name`, the number from `nethacked_get_discoveries`), `adjust` (`text` is `from to [count]`, the inventory letters).
 * **Talking and running** (`M5C_STEP_ACTIONS`): `chat`, `run` and `rush` take a `direction`; `travel` takes `x` and `y`; `retravel`, `inventorybill` (the used-up goods you owe for) and `run<dir>` (`runnorth`, `runsouthwest`, ...) take nothing.
+* **Terrain** (`M6A_STEP_ACTIONS`): `sit`, `force` and `teleport` take nothing; `quaff` takes an optional `index`, and without it drinks from the fountain or sink underfoot; `dip` takes `index`, or `text` as `index:here` (the `:here` may be left out), and dips that item into the feature underfoot. No client names a water.
 * **Answers** (`QUESTION_STEP_ACTIONS`): `answer` and `answer_quit`, see below.
 
 With `NETHACKED_DEV=1` the server also accepts `stage`, which sets up a game state from a JSON object in `stage` (see `docs/workflow.md`). It is not in the schema.
@@ -71,6 +89,7 @@ Some commands ask the hero something (C's `yn_function`, `getlin`, a menu). The 
 | `YesNo` | `y` or `n` |
 | `YesNoQuit` | `y`, `n` or `q` |
 | `Text` | the line to send (an empty line is allowed) |
+| `Position` | a map square, `x,y` (a controlled teleport) |
 | `Menu` | the numbers of the rows to pick, counting from 0, each `row` or `row:count`; empty for none |
 
 `answer_quit` leaves the question (Escape). A step with any other action while a question waits asks it again as a log message and spends no time; an answer that does not fit the question is a tool error (`answer y or n, not 'maybe'`).

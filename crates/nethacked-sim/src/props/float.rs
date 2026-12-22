@@ -1,5 +1,5 @@
 //! Levitation's start and end, C trap.c `float_up` and `float_down` (the
-//! hero's part; traps, water and lava below move on with M6), and the
+//! hero's part, with what is below her), and the
 //! levitating hero's `>` (C do.c `dodown`).
 
 use nethacked_arena::ActorId;
@@ -8,11 +8,16 @@ use nethacked_data::mondata::is_animal;
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::symbols::cmap::S_dnstair;
 use nethacked_data::{map_glyph, Prop};
-use nethacked_i18n::Messages;
-use nethacked_types::Tile;
+use nethacked_i18n::{LiquidLine, Messages, SelfTouch};
+use nethacked_types::{Tile, TrapType};
 
+use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
+use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
+use crate::pets::is_room;
+use crate::sight::UTrapType;
+use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -20,10 +25,12 @@ impl SimulationWorld {
     // C: trap.c float_up
     pub(crate) fn float_up(&mut self, events: &mut Vec<GameEvent>) {
         // not modelled: disp.botl (the frontends draw each step)
-        // not modelled: u.utrap, the pit, lava, floor, buried ball, web and
-        // bear trap lines (M6); u.uinwater's spoteffects (M6); the Plane of
-        // Air's "You gain control over your movements." (M6)
-        if let Some(mon) = self.engulfer() {
+        // not modelled: the Plane of Air's "You gain control over your movements." (M6c)
+        if self.plight.utrap != 0 {
+            self.float_up_held(events);
+        } else if self.plight.uinwater {
+            self.spoteffects_here(true, events);
+        } else if let Some(mon) = self.engulfer() {
             self.float_up_inside(mon, events);
         } else {
             let text = Messages::start_to_float(self.hallucination(), self.locale);
@@ -37,9 +44,38 @@ impl SimulationWorld {
         self.encumber_msg(events);
     }
 
+    /// `float_up` of a hero in a trap: she leaves a pit, any other holds her
+    /// (C's `float_vs_flight` blocks the levitation then). C compares
+    /// `utraptype` with the trap type `WEB`, not with `TT_WEB`: a web has the
+    /// line of the bear trap.
+    // not modelled: body_part(LEG) of a changed hero (M7)
+    // C: trap.c float_up
+    fn float_up_held(&mut self, events: &mut Vec<GameEvent>) {
+        let (here, locale) = (self.hero_coord(), self.locale);
+        match self.plight.utraptype {
+            UTrapType::Pit => {
+                self.reset_utrap(false, events);
+                say(events, Messages::float_out_of_the_pit(locale));
+                self.vision.full_recalc = true; // vision limits change
+                self.fill_pit(here, events);
+            }
+            UTrapType::Lava | UTrapType::InFloor => {
+                say(events, Messages::body_pulls_upward(locale));
+            }
+            UTrapType::BuriedBall => {
+                let cc = self.buried_ball(here).map_or(here, |(_, cc)| cc);
+                let floor = is_room(self.level.get_tile(cc));
+                say(events, Messages::lighter_but_chained(floor, locale));
+            }
+            _ => say(events, Messages::float_up_slightly(locale)),
+        }
+    }
+
     /// C `float_down(hmask, emask)`: the levitation from those sources ends
     /// and, unless the hero still levitates, she comes down. Returns C's 1
     /// when she did.
+    // not modelled: a punished hero follows her ball into the water or the
+    // hole under it, with `movobj` of the chain (M7)
     // C: trap.c float_down
     pub(crate) fn float_down(
         &mut self,
@@ -53,10 +89,19 @@ impl SimulationWorld {
         if self.levitation() {
             return false;
         }
-        if self.uprop(Prop::Levitation).blocked != 0 {
+        let blocked = self.uprop(Prop::Levitation).blocked;
+        if blocked != 0 {
             self.float_vs_flight();
-            // not modelled: u.utrap, "You are no longer trying to float up
-            // from the %s." (M6)
+            if blocked == I_SPECIAL && self.plight.utrap != 0 {
+                let floor = match self.plight.utraptype {
+                    UTrapType::BearTrap => "trap's jaws",
+                    UTrapType::Web => "web",
+                    UTrapType::BuriedBall => "chain",
+                    UTrapType::Lava => "lava",
+                    _ => "ground",
+                };
+                say(events, &Messages::no_longer_floats_up(floor, self.locale));
+            }
             self.encumber_msg(events);
             return false;
         }
@@ -75,13 +120,16 @@ impl SimulationWorld {
             return true;
         }
         // not modelled: Punished, the ball's pool or pit (M7)
+        let mut no_msg = false;
         if !self.flying() {
             self.float_down_lets_go(events);
+            no_msg = self.float_down_into_liquid(events);
         }
-        // not modelled: drown() and lava_effects() below (M6)
-        self.float_down_landing(emask, events);
+        if !self.plight.uinwater && !no_msg {
+            self.float_down_landing(emask, events);
+        }
         self.encumber_msg(events);
-        // not modelled: the trap below (dotrap) and pickup(1) (M6)
+        self.float_down_meets(events);
         true
     }
 
@@ -96,6 +144,46 @@ impl SimulationWorld {
         } else {
             let view = self.monster_view(mon);
             say(events, &Messages::spiral_up_into(&view, self.locale));
+        }
+    }
+
+    /// `float_down` over water or lava: she falls in. C's `no_msg`: the line
+    /// of the landing would come too late.
+    // C: trap.c float_down
+    fn float_down_into_liquid(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let mut no_msg = false;
+        let dry = self.wwalking() || self.swimming() || self.plight.uinwater;
+        if self.is_pool(self.hero_coord()) && !dry {
+            no_msg = self.drown(events);
+        }
+        if self.level.get_tile(self.hero_coord()).is_lava() {
+            self.lava_effects(events);
+            no_msg = true;
+        }
+        no_msg
+    }
+
+    /// `float_down`'s end: the trap below takes her, and what lies there is
+    /// picked up unless she left the level.
+    // C: trap.c float_down
+    fn float_down_meets(&mut self, events: &mut Vec<GameEvent>) {
+        if self.drown_waits() {
+            // not modelled: the second `pickup(1)` of trap.c:4177 after her answer (M8)
+            return; // she looks around where the teleport puts her
+        }
+        let level = (self.current_branch, self.depth);
+        let here = self.hero_coord();
+        let springs = match self.level.traps.get(&here).map(|t| t.trap_type) {
+            None | Some(TrapType::Statue) => false,
+            Some(t) if is_hole(t) => self.can_fall_thru() && self.plight.ustuck.is_none(),
+            Some(_) => true,
+        };
+        if springs && self.plight.utrap == 0 {
+            self.dotrap(here, NO_TRAP_FLAGS, events);
+        }
+        // not modelled: the Planes of Air and Water (M6c)
+        if !self.plight.uswallow && level == (self.current_branch, self.depth) {
+            self.autopickup(events);
         }
     }
 
@@ -116,14 +204,23 @@ impl SimulationWorld {
 
     /// `float_down`'s landing line.
     fn float_down_landing(&mut self, emask: u32, events: &mut Vec<GameEvent>) {
-        // not modelled: the Planes of Air and Water (M6)
+        // not modelled: the Planes of Air and Water (M6c)
         if emask & nethacked_data::WornMask::W_SADDLE.bits() != 0 {
             return;
         }
         let here = self.hero_coord();
-        // not modelled: a Sokoban trap's fall, "You fall over." and
-        // losehp(rnd(2), "dangerous winds") (M6); a flying steed (M7)
-        if self.hallucination() {
+        // not modelled: a flying steed (M7)
+        if self.sokoban_rules() && self.level.traps.contains_key(&here) {
+            // the air currents of Sokoban knock her off her feet
+            let line = match self.hallucination() {
+                true => LiquidLine::Crashed,
+                false => LiquidLine::FallOver,
+            };
+            say(events, line.text(self.locale));
+            let n = self.rnd(2) as i32;
+            self.losehp(n, Killer::by("dangerous winds"), events);
+            self.selftouch(SelfTouch::AsYouFall, events);
+        } else if self.hallucination() {
             let pool = self.level.get_tile(here).is_pool();
             say(events, Messages::bummer_landed(pool, self.locale));
         } else {
@@ -137,7 +234,7 @@ impl SimulationWorld {
     /// stops here (C's `ECMD_TIME` spends the move).
     // C: do.c dodown
     pub(crate) fn dodown_levitation(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        // not modelled: u_rooted, forms that cannot move (M7); stucksteed (M7)
+        // not modelled: stucksteed (M7)
         let w = self.uprop(Prop::Levitation);
         if w.intrinsic == 0 && w.extrinsic == 0 {
             return false;
@@ -161,19 +258,19 @@ impl SimulationWorld {
             tile,
             Tile::Stairs { up: false } | Tile::BranchStairs { up: false, .. }
         );
-        // not modelled: ladders (M6)
+        // not modelled: ladders (M6b)
         if self.uprop(Prop::Levitation).blocked == 0 && self.blind() {
             let remembered = self.remembered_glyph(here);
             stairs_down = stairs_down && remembered == Some(map_glyph(S_dnstair));
         }
         // not modelled: the Planes of Air and Water, "You are floating in
-        // the %s." (M6); floating_above's "trapped in the %s" (M6)
+        // the %s." (M6c)
         let what = if stairs_down {
             "stairs"
         } else {
             self.surface(here)
         };
-        say(events, &Messages::floating_above(what, self.locale));
+        self.floating_above(what, events);
         true
     }
 }

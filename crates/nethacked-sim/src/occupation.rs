@@ -7,7 +7,7 @@ use nethacked_arena::{ActorId, ActorRecord, MApType};
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
 use nethacked_data::mondata::is_hider;
 use nethacked_data::Prop;
-use nethacked_i18n::{Messages, SafeCmd};
+use nethacked_i18n::{Forcing, Locale, LockAct, LockWork, Messages, SafeCmd};
 use nethacked_types::AttackType;
 use serde::{Deserialize, Serialize};
 
@@ -26,6 +26,13 @@ pub enum Occupation {
     /// C do_wear.c `take_off`, "disrobing" (or "disarming" when only
     /// weapons were listed).
     TakingOff { disarming: bool },
+    /// C `dig`, "digging" ("chopping" with an axe), and C `gd.did_dig_msg`:
+    /// she has said how hard she hits.
+    Digging { chopping: bool, did_dig_msg: bool },
+    /// C `picklock`: C reads `lock_action()` for its text.
+    PickingLock(LockAct),
+    /// C `forcelock`, "forcing the lock".
+    ForcingLock,
 }
 
 impl Occupation {
@@ -37,6 +44,10 @@ impl Occupation {
             Occupation::Waiting => "waiting",
             Occupation::TakingOff { disarming: false } => "disrobing",
             Occupation::TakingOff { disarming: true } => "disarming",
+            Occupation::Digging { chopping, .. } if *chopping => "chopping",
+            Occupation::Digging { .. } => "digging",
+            Occupation::PickingLock(act) => act.text(Locale::En),
+            Occupation::ForcingLock => "forcing the lock",
         }
     }
 }
@@ -175,8 +186,8 @@ impl SimulationWorld {
     /// game goes on, each hero's move runs it (or, helpless, waits).
     // C: allmain.c moveloop_core
     pub(crate) fn run_occupation(&mut self, events: &mut Vec<GameEvent>) {
-        // a monster's question stops the loop where C waits for the answer
-        while self.moveloop.occupation.is_some() && self.hero_in_play() && !self.monster_asks() {
+        // a question stops the loop where C waits for the answer
+        while self.moveloop.occupation.is_some() && self.hero_in_play() && self.pending.is_none() {
             let turn = if self.hero_helpless() {
                 self.act(ActionAst::Wait)
             } else {
@@ -206,6 +217,9 @@ impl SimulationWorld {
             }
             Some(Occupation::Waiting) => self.timed_occupation(),
             Some(Occupation::TakingOff { .. }) => self.take_off_step(&mut events),
+            Some(Occupation::Digging { .. }) => self.dig(&mut events),
+            Some(Occupation::PickingLock(_)) => self.picklock(&mut events),
+            Some(Occupation::ForcingLock) => self.forcelock(&mut events),
             None => false,
         };
         if !going {
@@ -216,6 +230,7 @@ impl SimulationWorld {
             self.reset_eat();
         }
         self.scheduler.hero_act(NORMAL_SPEED);
+        self.hold_time_while_asked(start.0);
         self.end_hero_action(start, false, &mut events);
         events
     }
@@ -241,6 +256,15 @@ impl SimulationWorld {
                     Occupation::Waiting => Messages::stop_searching(true, self.locale).into(),
                     Occupation::TakingOff { disarming } => {
                         Messages::taking_off_all("stop", *disarming, self.locale)
+                    }
+                    Occupation::Digging { chopping, .. } => {
+                        Messages::stop_digging(*chopping, self.locale).into()
+                    }
+                    Occupation::PickingLock(act) => {
+                        Messages::lock_work(LockWork::Stop, *act, self.locale)
+                    }
+                    Occupation::ForcingLock => {
+                        Messages::forcing_lock(Forcing::Stop, self.locale).into()
                     }
                 };
                 say(events, &line);

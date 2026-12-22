@@ -64,10 +64,13 @@ level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level doors n=0
 level stair 24,6 up=1 ladder=0 to=7,5 traversed=0
 level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
 mon 52 mnum=151 species=151 cham=-1 x=14 y=5 mux=0 muy=0 mhp=89 mhpmax=89 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=6 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
-hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=54 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=61 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":47,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":50,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=54 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=61 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=9 dex=17 con=15 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":47,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":48,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":50,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 151 born=1 died=0 flags=0
 cmd key m
 cmd key s
@@ -81,7 +84,7 @@ rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(3)=2 @breamm mthrowu.c:1117
 msg The green dragon breathes poison gas!
 mon 52 x=13 mux=8 muy=5 mtrack=[[14,5],[0,0],[0,0],[0,0]]
-hero moves=2 umovement=0 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+hero moves=2 umovement=0 mon_moving=1 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 call dobuzz - type=-26 nd=4 sx=13 sy=5 dx=-1 dy=0 sayhit=1 saymiss=1 forcemiss=0
 rng rn2(7)=1 @dobuzz zap.c:4824
 rng rn2(3)=0 @create_gas_cloud region.c:1303
@@ -94,6 +97,7 @@ sq 9 5 region={"gas":1,"glyph":4091,"ttl":4}
 sq 10 5 region={"gas":1,"glyph":4091,"ttl":4}
 sq 11 5 region={"gas":1,"glyph":4091,"ttl":6}
 sq 12 5 region={"gas":1,"glyph":4091,"ttl":4}
+level regions n=4 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=8 @poisoned attrib.c:362
 rng rn2(10)=3 @poisoned attrib.c:388
@@ -104,6 +108,7 @@ msg You are enveloped in a cloud of noxious gas!
 rng rn2(3)=1 @create_gas_cloud region.c:1303
 sq 7 5 region={"gas":1,"glyph":4091,"ttl":5}
 sq 8 5 region={"gas":1,"glyph":4091,"ttl":4}
+level regions n=6 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 ret dobuzz -
 rng rn2(3)=2 @breamm mthrowu.c:1131
 rng rn2(12)=6 @mcalcmove mon.c:1164
@@ -128,6 +133,7 @@ sq 9 5 region={"gas":1,"glyph":4091,"ttl":3}
 sq 10 5 region={"gas":1,"glyph":4091,"ttl":3}
 sq 11 5 region={"gas":1,"glyph":4091,"ttl":5}
 sq 12 5 region={"gas":1,"glyph":4091,"ttl":3}
+level regions n=6 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 mon 52 x=12 mtrack=[[13,5],[14,5],[0,0],[0,0]]
 hero hp=1986 moves=3 props=[[2,0,0,352321536],[15,0,0,1]] track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
 call dobuzz - type=-26 nd=4 sx=12 sy=5 dx=-1 dy=0 sayhit=1 saymiss=1 forcemiss=0
@@ -137,6 +143,7 @@ rng rn2(3)=1 @create_gas_cloud region.c:1303
 rng rn2(3)=0 @create_gas_cloud region.c:1303
 rng rn2(20)=13 @zap_hit zap.c:4710
 msg The blast of poison gas hits you!
+level regions n=9 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=7 @poisoned attrib.c:362
 rng rn2(10)=0 @poisoned attrib.c:388
@@ -150,12 +157,14 @@ rng rn2(3)=0 @create_gas_cloud region.c:1303
 rng rn2(20)=16 @zap_hit zap.c:4710
 msg The blast of poison gas hits you!
 sq 6 5 region={"gas":1,"glyph":4091,"ttl":5}
+level regions n=14 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=7 @poisoned attrib.c:362
 rng rn2(10)=0 @poisoned attrib.c:388
 hero hp=1974
 ret zhitu -
 rng rn2(3)=1 @create_gas_cloud region.c:1303
+level regions n=15 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 ret dobuzz -
 rng rn2(3)=2 @breamm mthrowu.c:1131
 rng rn2(12)=5 @mcalcmove mon.c:1164
@@ -188,6 +197,7 @@ sq 9 5 region={"gas":1,"glyph":4091,"ttl":2}
 sq 10 5 region={"gas":1,"glyph":4091,"ttl":2}
 sq 11 5 region={"gas":1,"glyph":4091,"ttl":4}
 sq 12 5 region={"gas":1,"glyph":4091,"ttl":2}
+level regions n=15 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 mon 52 x=11 mtrack=[[12,5],[13,5],[14,5],[0,0]]
 hero hp=1946 moves=4 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
 call dobuzz - type=-26 nd=4 sx=11 sy=5 dx=-1 dy=0 sayhit=1 saymiss=1 forcemiss=0
@@ -196,6 +206,7 @@ rng rn2(3)=2 @create_gas_cloud region.c:1303
 rng rn2(3)=0 @create_gas_cloud region.c:1303
 rng rn2(20)=1 @zap_hit zap.c:4710
 msg The blast of poison gas hits you!
+level regions n=17 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=7 @poisoned attrib.c:362
 rng rn2(10)=5 @poisoned attrib.c:388
@@ -208,12 +219,15 @@ rng rn2(3)=1 @create_gas_cloud region.c:1303
 rng rn2(3)=2 @create_gas_cloud region.c:1303
 rng rn2(20)=2 @zap_hit zap.c:4710
 msg The blast of poison gas hits you!
+level regions n=22 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 call zhitu - type=-26 nd=4 fltxt="blast of poison gas" sx=8 sy=5
 rng rn2(15)=2 @poisoned attrib.c:362
 rng d(2,2)=2 @poisoned attrib.c:395
 msg Your muscles won't obey you!
+hero dex=15
 ret zhitu -
 rng rn2(3)=1 @create_gas_cloud region.c:1303
+level regions n=23 list=[{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[11,5,11,5],"rects":[[11,5,11,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[52]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[9,5,9,5],"rects":[[9,5,9,5]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[6,5,6,5],"rects":[[6,5,6,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[7,5,7,5],"rects":[[7,5,7,5]],"attach_2_u":0,"attach_2_m":0,"ttl":6,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":2,"visible":1,"glyph":4091,"arg":8,"monsters":[]},{"box":[8,5,8,5],"rects":[[8,5,8,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":3,"visible":1,"glyph":4091,"arg":8,"monsters":[]}]
 ret dobuzz -
 rng rn2(3)=0 @breamm mthrowu.c:1131
 rng rn2(18)=12 @breamm mthrowu.c:1132
@@ -342,13 +356,13 @@ cmd key s
 rng rn2(19)=15 @exercise attrib.c:509
 msg You feel an unseen monster!
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(21)=15 @mattacku mhitu.c:807
-rng d(3,8)=12 @hitmu mhitu.c:1188
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(3,8)=12 @hitmu mhitu.c:1191
 msg It bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=9 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(22)=9 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg It hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -397,18 +411,18 @@ cmd key s
 rng rn2(19)=3 @exercise attrib.c:509
 msg You feel an unseen monster!
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(21)=18 @mattacku mhitu.c:807
-rng d(3,8)=16 @hitmu mhitu.c:1188
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(3,8)=16 @hitmu mhitu.c:1191
 msg It bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=8 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(22)=8 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg It hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=17 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(23)=17 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg It hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -440,18 +454,18 @@ rng rn2(31)=24 @moveloop_core allmain.c:415
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(21)=8 @mattacku mhitu.c:807
-rng d(3,8)=13 @hitmu mhitu.c:1188
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(3,8)=13 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=14 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(22)=14 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=5 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(23)=5 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -481,18 +495,18 @@ rng rn2(85)=40 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(21)=15 @mattacku mhitu.c:807
-rng d(3,8)=14 @hitmu mhitu.c:1188
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(3,8)=14 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=3 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(22)=3 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=17 @mattacku mhitu.c:807
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rnd(23)=17 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -503,18 +517,18 @@ rng rn2(85)=45 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(21)=16 @mattacku mhitu.c:807
-rng d(3,8)=12 @hitmu mhitu.c:1188
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(3,8)=12 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=1 @mattacku mhitu.c:807
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rnd(22)=1 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=23 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(23)=23 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -525,18 +539,18 @@ rng rn2(85)=52 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(21)=15 @mattacku mhitu.c:807
-rng d(3,8)=17 @hitmu mhitu.c:1188
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(3,8)=17 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=13 @mattacku mhitu.c:807
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rnd(22)=13 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=21 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(23)=21 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -547,18 +561,18 @@ rng rn2(85)=46 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(21)=19 @mattacku mhitu.c:807
-rng d(3,8)=15 @hitmu mhitu.c:1188
+rng rnd(21)=19 @mattacku mhitu.c:810
+rng d(3,8)=15 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=8 @mattacku mhitu.c:807
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng rnd(22)=8 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=10 @mattacku mhitu.c:807
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rnd(23)=10 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -576,18 +590,18 @@ rng rn2(85)=78 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(21)=18 @mattacku mhitu.c:807
-rng d(3,8)=17 @hitmu mhitu.c:1188
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(3,8)=17 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=15 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(22)=15 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=1 @mattacku mhitu.c:807
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng rnd(23)=1 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -610,18 +624,18 @@ rng rn2(85)=74 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(21)=11 @mattacku mhitu.c:807
-rng d(3,8)=9 @hitmu mhitu.c:1188
+rng rnd(21)=11 @mattacku mhitu.c:810
+rng d(3,8)=9 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=6 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(22)=6 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=2 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(23)=2 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -632,18 +646,18 @@ rng rn2(85)=33 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(21)=2 @mattacku mhitu.c:807
-rng d(3,8)=21 @hitmu mhitu.c:1188
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(3,8)=21 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=14 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(22)=14 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=1 @mattacku mhitu.c:807
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng rnd(23)=1 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -654,18 +668,18 @@ rng rn2(85)=36 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(21)=4 @mattacku mhitu.c:807
-rng d(3,8)=18 @hitmu mhitu.c:1188
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(3,8)=18 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=14 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(22)=14 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=13 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(23)=13 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -676,18 +690,18 @@ rng rn2(85)=70 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(21)=13 @mattacku mhitu.c:807
-rng d(3,8)=15 @hitmu mhitu.c:1188
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(3,8)=15 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=1 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(22)=1 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=10 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(23)=10 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -711,18 +725,18 @@ rng rn2(85)=77 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(21)=15 @mattacku mhitu.c:807
-rng d(3,8)=14 @hitmu mhitu.c:1188
+rng rnd(21)=15 @mattacku mhitu.c:810
+rng d(3,8)=14 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=18 @mattacku mhitu.c:807
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rnd(22)=18 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=13 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(23)=13 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -733,18 +747,18 @@ rng rn2(85)=44 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(21)=14 @mattacku mhitu.c:807
-rng d(3,8)=13 @hitmu mhitu.c:1188
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(3,8)=13 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=18 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(22)=18 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=15 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(23)=15 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -755,18 +769,18 @@ rng rn2(85)=3 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(21)=11 @mattacku mhitu.c:807
-rng d(3,8)=13 @hitmu mhitu.c:1188
+rng rnd(21)=11 @mattacku mhitu.c:810
+rng d(3,8)=13 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=9 @mattacku mhitu.c:807
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng rnd(22)=9 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=3 @mattacku mhitu.c:807
-rng d(1,4)=3 @hitmu mhitu.c:1188
+rng rnd(23)=3 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -789,18 +803,18 @@ rng rn2(85)=29 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(21)=21 @mattacku mhitu.c:807
-rng d(3,8)=14 @hitmu mhitu.c:1188
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(3,8)=14 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=12 @mattacku mhitu.c:807
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rnd(22)=12 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=12 @mattacku mhitu.c:807
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rnd(23)=12 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -811,18 +825,18 @@ rng rn2(85)=54 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(21)=12 @mattacku mhitu.c:807
-rng d(3,8)=7 @hitmu mhitu.c:1188
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(3,8)=7 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=8 @mattacku mhitu.c:807
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng rnd(22)=8 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=11 @mattacku mhitu.c:807
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng rnd(23)=11 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -839,18 +853,18 @@ rng rn2(85)=73 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(21)=6 @mattacku mhitu.c:807
-rng d(3,8)=11 @hitmu mhitu.c:1188
+rng rnd(21)=6 @mattacku mhitu.c:810
+rng d(3,8)=11 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=17 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(22)=17 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=16 @mattacku mhitu.c:807
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng rnd(23)=16 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -861,18 +875,18 @@ rng rn2(85)=40 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(21)=8 @mattacku mhitu.c:807
-rng d(3,8)=16 @hitmu mhitu.c:1188
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(3,8)=16 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=21 @mattacku mhitu.c:807
-rng d(1,4)=2 @hitmu mhitu.c:1188
+rng rnd(22)=21 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=21 @mattacku mhitu.c:807
-rng d(1,4)=4 @hitmu mhitu.c:1188
+rng rnd(23)=21 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -890,18 +904,18 @@ rng rn2(85)=76 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(21)=17 @mattacku mhitu.c:807
-rng d(3,8)=9 @hitmu mhitu.c:1188
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(3,8)=9 @hitmu mhitu.c:1191
 msg The green dragon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(22)=16 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(22)=16 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(23)=5 @mattacku mhitu.c:807
-rng d(1,4)=1 @hitmu mhitu.c:1188
+rng rnd(23)=5 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
 msg The green dragon hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269

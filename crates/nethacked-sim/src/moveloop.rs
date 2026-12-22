@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 use nethacked_types::MAXULEV;
 
@@ -117,7 +118,7 @@ impl SimulationWorld {
         if self.warning() {
             self.warnreveal(events);
         }
-        // not modelled: set_uasmon for were_changes (M7), mkot_trap_warn and do_storms (M6)
+        // not modelled: set_uasmon for were_changes (M7), `mkot_trap_warn` (M7) and `do_storms` (M6c)
         self.dosounds(events); // allmain.c:352
         self.gethungry(events);
         if self.ending.game.is_some() {
@@ -167,13 +168,25 @@ impl SimulationWorld {
     // M8); the Amulet's `makewish` when first picked up (allmain.c:446-451,
     // M8)
     // C: allmain.c moveloop_core
-    pub(crate) fn after_hero_turns(&mut self, events: &mut Vec<GameEvent>) {
+    pub(crate) fn after_hero_turns(&mut self, umoved: bool, events: &mut Vec<GameEvent>) {
         self.encumber_msg(events);
         if self.scheduler.turn >= self.moveloop.seer_turn {
             self.moveloop.seer_turn = self.scheduler.turn + self.rn1(31, 15) as u64;
         }
+        if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Lava {
+            self.sink_into_lava(umoved, events);
+        } else if !umoved {
+            // when she escapes from lava, she can't just stay there
+            self.pooleffects(false, events);
+        }
+        if self.hero_gone() {
+            return;
+        }
         self.see_nearby_monsters(); // allmain.c:436
-        self.m_everyturn_effect(self.player_id); // allmain.c:481
+        if self.any_visible_region() {
+            self.newsym_monsters_in_view(); // allmain.c:467, see_monsters
+        }
+        self.m_everyturn_effect(self.player_id, events); // allmain.c:481
     }
 
     /// C `regen_hp`: below full HP, unless the hero moved while Stressed or

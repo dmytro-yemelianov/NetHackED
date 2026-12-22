@@ -1,15 +1,14 @@
 //! Level making (mklev.c, mkroom.c, stairs.c): cards L1, L2 and L3. X1 holds the stubs the other
 //! lanes call; each card replaces its own file.
 
-use std::collections::HashSet;
-
-use nethacked_types::Coord;
-
 mod corridor;
 mod create;
 mod door;
+mod feel;
 mod fill;
+mod furnish;
 mod make;
+mod minerals;
 mod niche;
 mod ordinary;
 mod rect;
@@ -18,8 +17,5 @@ mod somexy;
 mod special;
 mod stairs;
 mod topology;
+mod traps;
 pub(crate) use make::DUST;
-
-/// C's secret corridors (`SCORR`) of the level being made: stone to the engine.
-// not modelled: a secret corridor, which searching finds (M6)
-pub type Scorr = HashSet<Coord>;

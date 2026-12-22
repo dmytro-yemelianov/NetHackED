@@ -162,10 +162,7 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                         world.arena.actors.get(target).unwrap().hp,
                         51 - expected_damage.unwrap_or(0)
                     );
-                    assert_eq!(
-                        serde_json::to_value(&world).unwrap(),
-                        serde_json::to_value(&loaded).unwrap()
-                    );
+                    assert_eq!(saved_value(&world), saved_value(&loaded));
                     // C exercise: AEXE gains `rn2(19) > ACURR(i)`.
                     let aexe = world.progress.attr_exercise;
                     assert_eq!(aexe[0], i8::from(str_roll > strength.min(125)));
@@ -206,4 +203,9 @@ fn an_attack_rubs_the_engraving_under_the_hero() {
         let now = world.level.engravings.get(&HERO).map(|e| e.medium);
         assert_eq!(now, after, "{medium:?}");
     }
+}
+
+/// The save, without the timers of the objects this test took away.
+fn saved_value(world: &SimulationWorld) -> serde_json::Value {
+    serde_json::from_str(&world.to_save_json().unwrap()).unwrap()
 }

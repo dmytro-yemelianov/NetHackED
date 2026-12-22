@@ -36,15 +36,28 @@ pub use gait::Gait;
 pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
+pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
-pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd};
+pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd, Squeeze};
+pub use monster_lines::{
+    Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
+};
+pub use monster_lines::{BackUp, DipInto, DrinkFrom, SinkLine, Tap}; // sinks (F1)
+pub use monster_lines::{BearMisses, Gush, Homesick, Lethargy}; // the traps (T1)
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
+pub use monster_lines::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
+pub use monster_lines::{
+    BoxVerb, CantUntrap, ChestLine, Disarmed, DoorHands, Forcing, GasLook, LetGoBy, LockAct,
+    LockWork, LuckyTrap, NoForce, NoLock, NoLonger, UntrapLine, WebCut,
+};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
-pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
+pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
+pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
 pub use monster_lines::{DoorLoss, ZhituLine};
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
@@ -55,6 +68,9 @@ pub use monster_lines::{
 };
 pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
+pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
+pub use monster_lines::{MonSelfTouch, SelfTouch};
+pub use monster_lines::{SitLine, ThroneLine}; // sitting (F2)
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};
 pub use objnam::WornPhrase;
@@ -501,7 +517,7 @@ pub fn t_branch(branch: BranchId, locale: Locale) -> &'static str {
 }
 
 /// C `upstart`/`Monnam`: upper-case the first character.
-fn capitalize_first(s: &str) -> String {
+pub fn capitalize_first(s: &str) -> String {
     let mut c = s.chars();
     match c.next() {
         Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
@@ -657,9 +673,9 @@ impl Messages {
     }
 
     /// C `mon.c:3710`: killing a tame pet.
-    /// `dreams` is C `Unaware`, the dream form of `You_hear`.
-    pub fn distant_thunder(dreams: bool, locale: Locale) -> String {
-        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
+    /// `how` is the form of C `You_hear`.
+    pub fn distant_thunder(how: Hearing, locale: Locale) -> String {
+        let you = Messages::you_hear(how, locale);
         match locale {
             Locale::En => format!("{you} the rumble of distant thunder..."),
             Locale::Uk => format!("{you} гуркіт далекого грому..."),
@@ -694,13 +710,6 @@ impl Messages {
         match locale {
             Locale::En => "The door splinters apart violently!",
             Locale::Uk => "Двері розлітаються на друзки!",
-        }
-    }
-
-    pub fn pool_frozen(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The ray of frost freezes the water into a sheet of solid ice!",
-            Locale::Uk => "Промінь холоду перетворює воду на шар міцного льоду!",
         }
     }
 
@@ -956,7 +965,7 @@ impl Messages {
 
     pub fn no_stairs_down(locale: Locale) -> &'static str {
         match locale {
-            Locale::En => "There are no stairs leading down here.",
+            Locale::En => "You can't go down here.",
             Locale::Uk => "Тут немає сходів, що ведуть вниз.",
         }
     }
@@ -1010,66 +1019,10 @@ impl Messages {
         }
     }
 
-    pub fn push_boulder(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You push the boulder.",
-            Locale::Uk => "Ви штовхаєте валун.",
-        }
-    }
-
-    pub fn boulder_falls_into_pit(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The boulder falls into the pit and fills it!",
-            Locale::Uk => "Валун падає в яму і заповнює її!",
-        }
-    }
-
-    pub fn boulder_wont_budge(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You try to move the boulder, but it won't budge.",
-            Locale::Uk => "Ви намагаєтеся зрушити валун, але він не піддається.",
-        }
-    }
-
     pub fn drawbridge_lower(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You lower the drawbridge over the moat. The portcullis creaks open.",
             Locale::Uk => "Ви опускаєте розвідний міст через рів. Грати з рипінням відчиняються.",
-        }
-    }
-
-    pub fn trap_shoots(trap_name: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("A {trap_name} trap shoots you!"),
-            Locale::Uk => format!("Пастка ({trap_name}) стріляє у вас!"),
-        }
-    }
-
-    pub fn trap_teleport(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You trigger a teleport trap!",
-            Locale::Uk => "Ви активуєте пастку телепортації!",
-        }
-    }
-
-    pub fn trap_level_teleport(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You trigger a level teleport trap!",
-            Locale::Uk => "Ви активуєте пастку міжрівневої телепортації!",
-        }
-    }
-
-    pub fn trap_fall_into_pit(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You fall into a pit!",
-            Locale::Uk => "Ви падаєте в яму!",
-        }
-    }
-
-    pub fn trap_trigger_generic(trap_name: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You trigger a {trap_name} trap!"),
-            Locale::Uk => format!("Ви активуєте пастку: {trap_name}!"),
         }
     }
 
@@ -1536,7 +1489,7 @@ impl Messages {
     }
 
     /// C `test_move` (hack.c:1147): "You can't move diagonally into an intact
-    /// doorway." Not shown yet: C needs `mention_walls`, which the engine lacks.
+    /// doorway." Shown under water; elsewhere C needs `mention_walls`, off.
     pub fn no_diagonal_into_doorway(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You can't move diagonally into an intact doorway.",
@@ -1861,7 +1814,7 @@ mod tests {
             "Це була погана ідея..."
         );
         assert_eq!(
-            Messages::distant_thunder(false, Locale::Uk),
+            Messages::distant_thunder(Hearing::Plainly, Locale::Uk),
             "Ви чуєте гуркіт далекого грому..."
         );
     }

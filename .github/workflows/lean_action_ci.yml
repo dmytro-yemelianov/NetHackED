@@ -105,6 +105,7 @@ jobs:
             /include/
             /sys/
             /dat/
+            /util/
           sparse-checkout-cone-mode: false
       - run: python3 scripts/upstream.py check
       - run: python3 scripts/extract/c_tables.py --check
@@ -139,6 +140,8 @@ jobs:
       - run: python3 scripts/tests/test_hooks.py
       - run: python3 scripts/tests/test_gate_metrics.py
       - run: python3 scripts/tests/test_check_test_weakening.py
+      - run: python3 scripts/tests/test_check_k2.py
+      - run: python3 scripts/tests/test_check_exception_owners.py
       - run: python3 scripts/tests/test_find_data_copies.py
       - run: python3 scripts/tests/test_find_name_tests.py
       - run: python3 scripts/tests/test_check_parity_evidence.py
@@ -146,3 +149,14 @@ jobs:
       - run: python3 scripts/tests/test_gen_mondata.py
       - run: python3 scripts/tests/test_check_lane.py
       - run: python3 scripts/tests/test_milestones.py
+      - run: python3 scripts/tests/test_c_tables_attack.py
+      - run: python3 scripts/tests/test_c_tables_materials.py
+      - run: python3 scripts/tests/test_quest_texts.py
+      - run: python3 scripts/tests/test_wizard_tables.py
+      - run: python3 scripts/tests/test_check_page.py
+      - run: python3 scripts/tests/test_merge_attributes.py
+      - run: python3 scripts/tests/test_oracle_record.py
+      - run: python3 scripts/tests/test_trial_merge.py
+      - run: python3 scripts/tests/test_ci_steps.py
+      - run: python3 scripts/tests/test_parity_agent_guard.py
+      - run: python3 scripts/tests/test_parity_agent_runtime.py

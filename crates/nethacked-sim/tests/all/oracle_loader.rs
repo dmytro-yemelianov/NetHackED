@@ -1001,11 +1001,7 @@ fn every_field_of_a_trap_and_an_engraving_is_compared_or_skipped() {
     let trap = serde_json::json!({"ttyp": 11, "seen": 0, "once": 0, "madeby_u": 0, "dnum": 0, "dlevel": 1, "launch": [0, 0]});
     let engr = serde_json::json!({"text": "Elbereth", "type": 1, "guardobjects": 0, "nowipeout": 0, "time": 5});
     for (key, whole, skipped) in [
-        (
-            "trap",
-            &trap,
-            ["once", "madeby_u", "dnum", "dlevel", "launch"].as_slice(),
-        ),
+        ("trap", &trap, [].as_slice()),
         (
             "engr",
             &engr,

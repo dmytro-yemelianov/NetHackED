@@ -1,0 +1,17 @@
+; trap-spiked-pit-hero: the hero walks onto a spiked pit trap
+@turns
+@nowizard
+@want ^msg You land on a set of sharp iron spikes!
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key h
+key h
+key h
+key s
+key s
+log off
+probe

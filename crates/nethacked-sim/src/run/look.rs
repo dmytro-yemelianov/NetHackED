@@ -120,14 +120,12 @@ impl SimulationWorld {
     }
 
     /// `lookaround`'s terrain of the square `c` (C `levl[x][y].typ`).
-    // not modelled: the furniture (fountains, thrones, sinks, graves), iron bars, air and
-    // clouds, which the engine's map makes room or wall (M6)
     // C: hack.c lookaround
     fn look_at_terrain(&self, u: &UDir, c: Coord, tile: &Tile, mon: bool, infront: bool) -> Look {
         let hero = self.hero_coord();
         let (ux, uy, x, y) = (hero.x as i32, hero.y as i32, c.x as i32, c.y as i32);
         let (run, travel) = (self.move_ctx.run, self.move_ctx.travel);
-        if !zap_pos(tile) || matches!(tile, Tile::Room) || tile.is_ice() {
+        if !zap_pos(tile) || matches!(tile, Tile::Room) || tile.is_air() || tile.is_ice() {
             Look::Pass
         } else if closed_door(tile) || self.m_at(c).is_some_and(|m| self.is_door_mappear(m)) {
             if x != ux && y != uy {
@@ -226,7 +224,7 @@ impl SimulationWorld {
 
     /// C `is_door_mappear(mon)`: a mimic that looks like a closed door.
     // C: monst.h is_door_mappear
-    fn is_door_mappear(&self, mon: nethacked_arena::ActorId) -> bool {
+    pub(crate) fn is_door_mappear(&self, mon: nethacked_arena::ActorId) -> bool {
         let m = &self.arena.actors[mon].mon;
         m.m_ap_type == MApType::Furniture && [S_vcdoor, S_hcdoor].contains(&(m.mappearance as _))
     }
@@ -250,13 +248,12 @@ impl SimulationWorld {
 
     /// A hero in a form that does not move (C `!youmonst.data->mmove`): "You are rooted
     /// in place." while she levitates, else "to the ground."; she stops.
-    // not modelled: the Planes of Air and Water (M6)
     // C: hack.c u_rooted
     pub fn u_rooted(&mut self, events: &mut Vec<GameEvent>) -> bool {
         if self.youmonst_data().is_none_or(|d| d.speed != 0) {
             return false;
         }
-        let in_place = self.levitation();
+        let in_place = self.levitation() || self.is_airlevel() || self.is_waterlevel();
         say(events, Messages::rooted(in_place, self.locale));
         self.nomul();
         true

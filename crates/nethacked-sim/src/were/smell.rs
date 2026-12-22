@@ -23,7 +23,7 @@ pub(crate) fn class_is(def: &MonsterDef, name: &str) -> bool {
 /// a sphere, a jelly, a pudding, a blob, a vortex, an elemental, a fungus
 /// or a light.
 // C: mondata.c olfaction
-fn olfaction(def: &MonsterDef) -> bool {
+pub(crate) fn olfaction(def: &MonsterDef) -> bool {
     let none = [
         "eye",
         "jelly",

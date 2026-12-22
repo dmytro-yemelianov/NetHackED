@@ -102,8 +102,8 @@ impl SimulationWorld {
 
     /// C `mkcorpstat(objtype, mtmp, ptr, x, y, corpstatflags)`: a corpse or a
     /// statue of species `ptr` (an index into the ruleset's monsters) or of
-    /// the monster `mtmp`, whose traits it keeps. Not modelled: `rloco`, the
-    /// random spot of `at` `None`, which leaves it at `Limbo` (M6).
+    /// the monster `mtmp`, whose traits it keeps. `at` `None` is C's <0,0>, a
+    /// random square; only level making asks for it, and nobody hears it.
     // C: mkobj.c mkcorpstat, save_mtraits
     pub fn mkcorpstat(
         &mut self,
@@ -115,7 +115,11 @@ impl SimulationWorld {
     ) -> ItemId {
         let id = match at {
             Some(at) => self.mksobj_at(objtype, at, flags.init, false),
-            None => self.mksobj(objtype, flags.init, false),
+            None => {
+                let id = self.mksobj(objtype, flags.init, false);
+                self.rloco(id, &mut Vec::new());
+                id
+            }
         };
         // the gender and the historic statue replace what mksobj drew
         self.arena.items[id].enchantment = flags.spe;
@@ -151,10 +155,21 @@ impl SimulationWorld {
     /// vampire's old corpse of its living kind; a golem's remains; a
     /// pudding's glob, which runs into the globs around it; else its corpse.
     /// `None` for a species that leaves nothing.
-    // not modelled: burying (CORPSTAT_BURIED, bury_an_obj, M6); bypass_obj
-    // of context.bypasses (M7)
     // C: mon.c make_corpse
     pub fn make_corpse(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Option<ItemId> {
+        self.make_corpse_as(mon, false, events)
+    }
+
+    /// [`Self::make_corpse`] with C's `CORPSTAT_BURIED`: a plain corpse goes
+    /// under the ground.
+    // not modelled: bypass_obj of context.bypasses (M7)
+    // C: mon.c make_corpse
+    pub(crate) fn make_corpse_as(
+        &mut self,
+        mon: ActorId,
+        burythem: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ItemId> {
         let mtmp = self.arena.actors.get(mon)?.clone();
         let rules = std::sync::Arc::clone(&self.ruleset);
         let def = rules.monster_for_actor(&mtmp)?;
@@ -175,7 +190,13 @@ impl SimulationWorld {
             }
             None => {
                 self.corpse_extras(mon, &mtmp, pm, events);
-                (self.kill_corpse(&mtmp, def), true)
+                let obj = self.kill_corpse(&mtmp, def);
+                if burythem && self.undead_to_corpse(mndx) == mndx {
+                    let obj = obj?;
+                    let (_, dealloc) = self.bury_an_obj(obj);
+                    return (!dealloc).then_some(obj);
+                }
+                (obj, true)
             }
         };
         // All special cases should precede the G_NOCORPSE check

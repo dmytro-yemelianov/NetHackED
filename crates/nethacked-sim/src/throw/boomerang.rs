@@ -4,6 +4,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::Prop;
 use nethacked_i18n::Messages;
+use nethacked_types::{Coord, Tile};
 
 use super::flight::{closed_door, isok, zap_pos};
 use super::Shot;
@@ -14,8 +15,7 @@ use crate::Attr;
 impl SimulationWorld {
     /// The boomerang's curved path: `Some(None)` when the hero catches it,
     /// `Some(Some(mon))` for the monster it stops at, `None` when it falls.
-    /// Not modelled: the left-handed hero's clockwise path (handedness),
-    /// sinks.
+    /// Not modelled: the left-handed hero's clockwise path (handedness).
     // C: zap.c boomhit
     pub(super) fn boomhit(
         &mut self,
@@ -64,10 +64,11 @@ impl SimulationWorld {
                 shot.bhitpos = isok(x - dx, y - dy).unwrap_or(next);
                 break;
             }
-            if next == self.hero_coord() {
-                if self.boomerang_caught(obj, spe, shot, events) {
-                    return Some(None);
-                }
+            let back = next == self.hero_coord();
+            if back && self.boomerang_caught(obj, spe, shot, events) {
+                return Some(None);
+            }
+            if back || self.boomerang_klonks(next, events) {
                 break;
             }
             if ct % 5 != 0 {
@@ -75,6 +76,19 @@ impl SimulationWorld {
             }
         }
         None
+    }
+
+    /// The boomerang falls on a sink, if one is at `at`.
+    // C: zap.c boomhit
+    fn boomerang_klonks(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+        let sink = matches!(self.level.get_tile(at), Tile::Sink { .. });
+        if sink {
+            if !self.deaf() {
+                say(events, Messages::boomerang_klonk(self.locale));
+            }
+            self.wake_nearto(at, 20, events);
+        }
+        sink
     }
 
     /// The boomerang is back at the hero (zap.c boomhit): caught, or it

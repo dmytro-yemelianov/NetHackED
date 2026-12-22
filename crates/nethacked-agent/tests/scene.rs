@@ -4,7 +4,7 @@ use nethacked_arena::{ActorRecord, ActorSex, ActorSpecies};
 use nethacked_scene::{check_pair, Feature, Pos, Sense, Terrain, Theme, Trap};
 use nethacked_sim::ActionAst;
 use nethacked_types::{
-    Alignment, BranchId, Coord, DoorState, Intrinsics, Tile, TrapRecord, TrapState, TrapType,
+    Alignment, BranchId, Coord, DoorState, Intrinsics, Tile, TrapRecord, TrapType,
 };
 
 #[test]
@@ -192,7 +192,10 @@ fn all_tiles_and_traps_map_without_panicking() {
             state: DoorState::NoDoor,
             trapped: false,
         },
-        Tile::SecretDoor { locked: false },
+        Tile::SecretDoor {
+            locked: false,
+            trapped: false,
+        },
         Tile::Stairs { up: true },
         Tile::Stairs { up: false },
         Tile::BranchStairs {
@@ -200,8 +203,7 @@ fn all_tiles_and_traps_map_without_panicking() {
             level: 1,
             up: false,
         },
-        Tile::Pit { filled: true },
-        Tile::Pit { filled: false },
+        Tile::Room,
         Tile::Altar {
             align: Alignment::Lawful,
         },
@@ -211,25 +213,11 @@ fn all_tiles_and_traps_map_without_panicking() {
         Tile::Drawbridge { open: true },
         Tile::Drawbridge { open: false },
         Tile::Moat,
-        Tile::Pool { frozen: false },
-        Tile::Pool { frozen: true },
+        Tile::Pool,
+        Tile::Ice { was_moat: false },
         Tile::Lava,
     ];
-    let traps = [
-        TrapType::Arrow,
-        TrapType::Dart,
-        TrapType::RockFall,
-        TrapType::Pit,
-        TrapType::SpikedPit,
-        TrapType::Teleport,
-        TrapType::Fire,
-        TrapType::LevelTeleport,
-        TrapType::Polymorph,
-        TrapType::AntiMagic,
-        TrapType::SleepingGas,
-        TrapType::Rust,
-        TrapType::Web,
-    ];
+    let traps = TrapType::ALL;
     {
         let w = session.world_mut();
         for (i, tile) in tiles.into_iter().enumerate() {
@@ -244,10 +232,8 @@ fn all_tiles_and_traps_map_without_panicking() {
             w.level.traps.insert(
                 c,
                 TrapRecord {
-                    id: i,
-                    trap_type,
-                    state: TrapState::Revealed,
-                    coord: c,
+                    tseen: true,
+                    ..TrapRecord::new(trap_type, c)
                 },
             );
             let saw = w.sight_of(c, None, None);
@@ -278,5 +264,5 @@ fn all_tiles_and_traps_map_without_panicking() {
         scene.cell(Pos::new(1, 3)).unwrap().trap,
         Some(Trap::ArrowTrap)
     );
-    assert_eq!(scene.cell(Pos::new(13, 3)).unwrap().trap, Some(Trap::Web));
+    assert_eq!(scene.cell(Pos::new(18, 3)).unwrap().trap, Some(Trap::Web));
 }

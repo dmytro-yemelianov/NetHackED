@@ -3,13 +3,15 @@
 //! container.
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_data::mondata::is_reviver;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::objnam::Cxn;
 use nethacked_i18n::{Messages, RiderRise};
-use nethacked_types::Coord;
+use nethacked_types::{Coord, TrapType};
 
 use crate::events::GameEvent;
 use crate::monmove::gait::gait;
+use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 
 /// What C's `revive_corpse` knows of the corpse before `revive` takes it.
@@ -18,6 +20,9 @@ struct Corpse {
     is_uwep: bool,
     chewed: bool,
     cname: String,
+    /// C `is_zomb` of a buried one: a zombie's corpse or a reviver's, which
+    /// digs itself out of the ground.
+    zombie: bool,
     mcarry: Option<ActorId>,
     at: Option<Coord>,
     container: Option<(ItemId, ItemLocation)>,
@@ -26,8 +31,6 @@ struct Corpse {
 impl SimulationWorld {
     /// C `revive_corpse(corpse)`: the corpse `id` revives, with the line of
     /// where it lay. True when it did.
-    // not modelled: a buried corpse, whose zombie claws its way out of a pit
-    // (OBJ_BURIED, M6)
     // C: do.c revive_corpse
     pub(crate) fn revive_corpse(&mut self, corpse: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let c = self.corpse_before_revival(corpse);
@@ -45,7 +48,8 @@ impl SimulationWorld {
             ItemLocation::Floor(_) => self.revived_from_floor(mtmp, &c, events),
             ItemLocation::CarriedBy(_) => self.revived_from_minvent(mtmp, &c, events),
             ItemLocation::InContainer(_) => self.revived_from_container(mtmp, &c, events),
-            ItemLocation::Limbo => {} // C: impossible("revive_corpse: lost corpse")
+            ItemLocation::Limbo | ItemLocation::Migrating => {} // C: impossible("revive_corpse: lost corpse")
+            ItemLocation::Buried(_) => self.revived_from_the_ground(mtmp, c.zombie, events),
         }
         true
     }
@@ -65,6 +69,9 @@ impl SimulationWorld {
             ..Cxn::default()
         };
         let cname = self.corpse_xname(corpse, adjective, singular);
+        // corpsenm is always a valid species for a corpse
+        let ptr = self.corpsenm(corpse).map(|m| &self.ruleset.monsters[m]);
+        let zombie = ptr.is_some_and(|p| p.glyph == 'Z' || is_reviver(p));
         let not_hero = |who: ActorId| (who != self.player_id).then_some(who);
         let mut mcarry = match location {
             ItemLocation::CarriedBy(who) => not_hero(who),
@@ -88,6 +95,7 @@ impl SimulationWorld {
             is_uwep: self.uwep() == Some(corpse),
             chewed,
             cname,
+            zombie,
             mcarry,
             at,
             container,
@@ -128,6 +136,38 @@ impl SimulationWorld {
             Messages::corpse_disappears(&c.cname, rider, self.locale)
         };
         say(events, &line);
+    }
+
+    /// C `revive_corpse`'s `OBJ_BURIED`: a zombie digs a pit from below; C
+    /// calls the others `impossible`.
+    // not modelled: Soundeffect (M8)
+    // C: do.c revive_corpse
+    fn revived_from_the_ground(
+        &mut self,
+        mtmp: ActorId,
+        zombie: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if !zombie {
+            return;
+        }
+        let rec = self.arena.actors[mtmp].clone();
+        self.maketrap(rec.coord, TrapType::Pit, events);
+        if self.cansee(rec.coord) {
+            if let Some(ttmp) = self.level.traps.get_mut(&rec.coord) {
+                ttmp.tseen = true;
+            }
+            let view = self.canspotmon(&rec).then(|| self.monster_view(mtmp));
+            say(
+                events,
+                &Messages::claws_out_of_the_ground(view.as_ref(), self.locale),
+            );
+        } else if dist2(rec.coord, self.hero_coord()) < 5 * 5 {
+            if let Some(hear) = self.you_hear() {
+                say(events, &Messages::scratching_noises(hear, self.locale));
+            }
+        }
+        self.fill_pit(rec.coord, events);
     }
 
     /// C `revive_corpse`'s `OBJ_MINVENT`: the one that carried it drops it.

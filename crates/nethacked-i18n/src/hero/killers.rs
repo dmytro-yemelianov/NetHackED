@@ -48,6 +48,9 @@ pub(super) fn composite_uk(name: &str) -> Option<String> {
     if let Some(uk) = crate::monster_lines::named_killer_uk(name) {
         return Some(uk);
     }
+    if let Some(uk) = crate::monster_lines::dig_killer_uk(name) {
+        return Some(uk);
+    }
     // C dothrow.c:146, wield.c:150, invent.c:4357
     for (verb, uk) in [
         ("throwing ", "кидання"),
@@ -65,6 +68,17 @@ pub(super) fn composite_uk(name: &str) -> Option<String> {
     if let Some(rider) = name.strip_prefix("unwisely ate the brain of ") {
         let rider = t_monster(&rider.to_lowercase(), Locale::Uk);
         return Some(format!("необачно з'їдений мозок: {rider}"));
+    }
+    // C trap.c:5744 help_monster_out
+    let helped =
+        (name.strip_prefix("trying to help ")).and_then(|n| n.strip_suffix(" out of a pit"));
+    if let Some(mon) = helped {
+        let mon = t_monster(&bare(mon).to_lowercase(), Locale::Uk);
+        return Some(format!("спроба витягти з ями: {mon}"));
+    }
+    // C trap.c:6365 chest_trap: a box
+    if let Some(boxed) = name.strip_prefix("exploding ") {
+        return Some(format!("вибух: {}", object_uk(boxed)));
     }
     // C timeout.c:1258
     if let Some(corpse) = name.strip_prefix("tripping over ") {

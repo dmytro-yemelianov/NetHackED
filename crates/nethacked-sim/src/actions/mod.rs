@@ -22,7 +22,7 @@ mod wish;
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
 use nethacked_data::ItemKindId;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Tile, TrapState, TrapType};
+use nethacked_types::{Coord, Tile, TrapType};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
@@ -51,7 +51,10 @@ impl SimulationWorld {
             return events;
         }
         let mut events = self.finish_armor_delay(&action);
-        self.begin_command(&action);
+        let asked = self.asked_way();
+        if asked.is_none() {
+            self.begin_command(&action); // else C is still in the step that asks
+        }
         let mut refused = Vec::new();
         if self.refuses_unsafe(&action, menu_requested, &mut refused) {
             self.record_events(&refused);
@@ -60,7 +63,7 @@ impl SimulationWorld {
         }
         let mut u = UDir {
             menu_requested,
-            ..UDir::default()
+            ..asked.unwrap_or_default()
         };
         events.extend(self.act_toward(action, &mut u));
         self.domove_turns(&mut u, &mut events);
@@ -91,13 +94,16 @@ impl SimulationWorld {
         let movement_action = matches!(
             action,
             ActionAst::Move(_) | ActionAst::Run(..) | ActionAst::Travel(_) | ActionAst::Retravel
-        );
+        ) || self.step_asks();
         let monster_asked = self.monster_asks() && matches!(action, ActionAst::Answer(_));
         self.dispatch(action, u, &mut events);
         self.hold_time_while_asked(start.0);
         if monster_asked {
             // the answer ran the rest of the monsters' loop, which C was in
             start.0 = self.scheduler.hero_energy;
+        }
+        if self.pending.is_none() {
+            self.goto_if_scheduled(&mut events); // C allmain.c:539, after rhack
         }
         self.end_hero_action(start, movement_action, &mut events);
         events
@@ -113,29 +119,6 @@ impl SimulationWorld {
         } else {
             action
         }
-    }
-
-    /// `#untrap` on a known trap.
-    pub(super) fn handle_untrap(&mut self, coord: Coord, events: &mut Vec<GameEvent>) {
-        if let Some(trap) = self.level.traps.get_mut(&coord) {
-            if nethacked_core::traps::disarm_trap(trap) {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::trap_disarmed(self.locale).into(),
-                });
-            } else {
-                let text = if self.locale == nethacked_i18n::Locale::Uk {
-                    "Пастку вже знешкоджено."
-                } else {
-                    "The trap is already disarmed."
-                };
-                events.push(GameEvent::LogMessage { text: text.into() });
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::no_trap(self.locale).into(),
-            });
-        }
-        self.scheduler.hero_act(NORMAL_SPEED);
     }
 
     /// The hero's state before an action: equipment reconciled, then her
@@ -186,7 +169,8 @@ impl SimulationWorld {
         if spent_time && !kicked {
             self.kickedloc = None;
         }
-        events.extend(self.process_turn_ticks(spent_time, moved));
+        let umoved = self.umoved_now(moved, spent_time);
+        events.extend(self.process_turn_ticks(spent_time, umoved));
 
         if spent_time {
             self.update_memory(); // the map as the hero sees it after the monsters move
@@ -204,6 +188,16 @@ impl SimulationWorld {
         self.find_ac();
 
         self.record_events(events);
+    }
+
+    /// C `u.umoved` for the turn's ticks after an action that `moved` her or
+    /// not. While a question holds the action's time, the flag waits with it;
+    /// the action that settles the question takes it, once.
+    // C: allmain.c moveloop_core
+    fn umoved_now(&mut self, moved: bool, spent_time: bool) -> bool {
+        let umoved = std::mem::take(&mut self.move_ctx.umoved) || moved;
+        self.move_ctx.umoved = umoved && !spent_time && self.pending.is_some();
+        umoved
     }
 
     pub(super) fn handle_search(&mut self) -> Vec<GameEvent> {
@@ -232,7 +226,9 @@ impl SimulationWorld {
                 let Some(c) = Coord::new(x, y).filter(|c| c.x >= 1 && *c != here) else {
                     continue;
                 };
-                // not modelled: feel_location when blind and !aflag (display)
+                if !aflag && (self.blind() || self.visible_region_at(c).is_some()) {
+                    self.feel_location(c, events);
+                }
                 if self.search_spot(c, fund, aflag, events) {
                     return;
                 }
@@ -255,14 +251,25 @@ impl SimulationWorld {
             if self.rnl(7 - fund) != 0 {
                 return false;
             }
-            self.level.get_tile_mut(c).reveal_secret_door();
-            // not modelled: recalc_block_point, feel_location (display)
+            self.cvt_sdoor_to_door(c);
+            self.recalc_block_point(c);
             self.exercise(Attr::Wis, true, events);
             self.nomul();
+            self.feel_location(c, events); // make sure it shows up
             say(events, Messages::find_hidden_door(self.locale));
             return false;
         }
-        // not modelled: SCORR (the engine has no hidden corridors, M6)
+        if *self.level.get_tile(c) == Tile::SecretCorr {
+            if self.rnl(7 - fund) == 0 {
+                self.level.set_tile(c, Tile::Corr);
+                self.unblock_point(c);
+                self.exercise(Attr::Wis, true, events);
+                self.nomul();
+                self.feel_newsym(c, events);
+                say(events, Messages::find_hidden_passage(self.locale));
+            }
+            return false;
+        }
         let mtmp = self.m_at(c);
         if let Some(mon) = mtmp.filter(|_| !aflag) {
             match self.mfind0(mon, false, events) {
@@ -271,24 +278,32 @@ impl SimulationWorld {
                 _ => return true,
             }
         }
-        // an invisible monster may have moved (a blind hero's feel_location
-        // is not modelled)
+        // an invisible monster may have moved (a blind hero has felt it)
         if !aflag && mtmp.is_none() && !self.blind() {
             self.unmap_invisible(c);
         }
-        let Some(trap) = self
-            .level
-            .traps
-            .get(&c)
-            .filter(|t| t.state == TrapState::Hidden)
-        else {
+        self.search_trap(c, events)
+    }
+
+    /// `dosearch0`'s hidden trap: found on `!rnl(8)`, and a statue trap comes
+    /// to life. Whether the search ends here.
+    // C: detect.c dosearch0
+    fn search_trap(&mut self, c: Coord, events: &mut Vec<GameEvent>) -> bool {
+        let Some(trap) = self.level.traps.get(&c).filter(|t| !t.tseen) else {
             return false;
         };
         let kind = trap.trap_type;
         if self.rnl(8) == 0 {
             self.nomul();
-            // not modelled: a statue trap's activate_statue_trap, which ends
-            // the search (M6)
+            if kind == TrapType::Statue {
+                if self
+                    .activate_statue_trap(Some(c), c, false, events)
+                    .is_some()
+                {
+                    self.exercise(Attr::Wis, true, events);
+                }
+                return true;
+            }
             self.find_trap(c, kind, events);
         }
         false
@@ -299,10 +314,11 @@ impl SimulationWorld {
     // C: detect.c find_trap
     fn find_trap(&mut self, c: Coord, kind: TrapType, events: &mut Vec<GameEvent>) {
         if let Some(trap) = self.level.traps.get_mut(&c) {
-            trap.state = TrapState::Revealed;
+            trap.tseen = true;
         }
         self.exercise(Attr::Wis, true, events);
-        // not modelled: feel_newsym and the map redraw (display)
+        self.feel_newsym(c, events);
+        // not modelled: the map redrawn without what lies on the trap (M8)
         let name = crate::memory::trapname(kind);
         say(events, &Messages::find_trap(name, self.locale));
     }

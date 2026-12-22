@@ -13,7 +13,7 @@ use nethacked_data::{
 use nethacked_sim::{ActionAst, Buc, Coord, GameEvent, Ruleset, SimulationWorld, Tile};
 use nethacked_sim::{Gender, ALL_WORN};
 use nethacked_types::{Attack, AttackType, DamageType, Direction, DoorState, Locale, RingHand};
-use nethacked_types::{TrapRecord, TrapState, TrapType};
+use nethacked_types::{TrapRecord, TrapType};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -111,20 +111,26 @@ fn flying_hero_passes_over_a_floor_trap() {
     assert!(w.flying() && !w.levitation());
     let east = Coord::new(w.hero_coord().x + 1, w.hero_coord().y).unwrap();
     w.level.set_tile(east, Tile::Room);
-    let trap = TrapRecord {
-        id: 1,
-        trap_type: TrapType::Arrow,
-        state: TrapState::Hidden,
-        coord: east,
-    };
+    let trap = TrapRecord::new(TrapType::Arrow, east);
     w.level.traps.insert(east, trap);
+    let mut again = w.clone();
     let events = w.step_player_action(ActionAst::Move(Direction::East));
     assert_eq!(w.hero_coord(), east);
     assert!(
         lines(&events).iter().all(|l| !l.contains("trap")),
         "{events:?}"
     );
-    assert_eq!(w.level.traps[&east].state, TrapState::Hidden);
+    assert!(!w.level.traps[&east].tseen);
+    // one she has seen: "You %s over %s %s." (F61)
+    again.level.traps.get_mut(&east).unwrap().tseen = true;
+    again.step_player_action(ActionAst::Move(Direction::East)); // she is asked
+    let yes = ActionAst::Answer(nethacked_core::Reply::Yes);
+    let events = again.step_player_action(yes);
+    let said = lines(&events);
+    assert!(
+        said.iter().any(|l| l == "You fly over an arrow trap."),
+        "{said:?}"
+    );
 }
 
 /// A raven next to the hero whose one attack is a sure blinding claw.

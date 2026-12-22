@@ -202,8 +202,8 @@ fn a_hallucinated_object_leaves_nothing_behind() {
     let (mut w, _) = afar(K::RIN_ADORNMENT, 1);
     w.hero.afflictions.transient.hallucinating = 1000;
     let left = |w: &SimulationWorld| {
-        let timers = serde_json::to_string(&w.object_timers).unwrap();
-        (w.arena.items.len(), timers)
+        // the number of its timer stays taken, as C's svt.timer_id does
+        (w.arena.items.len(), w.object_timers.entries().len())
     };
     let before = left(&w);
     for _ in 0..200 {

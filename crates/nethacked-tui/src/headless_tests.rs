@@ -3,7 +3,7 @@
 //! and off `;`. The page is played by `scripts/web-smoke.sh`. Shops, temples
 //! and vaults (N1) are played through their keys in both languages.
 
-use crate::flow_tests::{play, play_question, session, Played};
+use crate::flow_tests::{play, play_question, session, session_of, Played};
 use crate::prompts::key_char;
 use crate::render::{screen_lines, style_for};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
@@ -27,7 +27,7 @@ fn glance(s: &mut AgentSession, c: Coord) -> String {
 #[test]
 fn a_game_with_a_pet_a_closed_door_and_a_sleeper_is_drawn_and_told() {
     // a seed whose hero starts on bare floor with nothing beside her
-    let mut s = AgentSession::new(4).unwrap();
+    let mut s = AgentSession::new(1).unwrap();
     s.set_dev(true);
     let sleeper = r#"{"monsters":[{"name":"newt","dx":3,"dy":0,"sleeping":true,"peaceful":true}]}"#;
     s.stage(sleeper).unwrap();
@@ -60,7 +60,7 @@ fn a_game_with_a_pet_a_closed_door_and_a_sleeper_is_drawn_and_told() {
 }
 
 fn staged(json: &str) -> AgentSession {
-    let mut s = AgentSession::new(7).unwrap();
+    let mut s = AgentSession::new(1).unwrap();
     s.set_dev(true);
     s.stage(json).unwrap();
     s
@@ -133,7 +133,8 @@ fn said(p: &Played, part: &str) {
 
 /// The staged shop, then what the hero carries: a ration to sell and gold.
 fn shop(locale: Locale) -> AgentSession {
-    let mut s = session(locale, SHOP);
+    // a seed whose object numbers give the prices of SHOP_WORDS
+    let mut s = session_of(9, locale, SHOP);
     s.stage(r#"{"items":[{"name":"food ration"},{"name":"gold piece","qty":500}]}"#)
         .unwrap();
     s

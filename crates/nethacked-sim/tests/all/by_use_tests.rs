@@ -73,7 +73,7 @@ fn put_on(w: &mut SimulationWorld, id: ItemId, hand: RingHand) -> Vec<GameEvent>
 
 fn quaff(w: &mut SimulationWorld, id: ItemId) -> Vec<GameEvent> {
     let item = index(w, id);
-    w.step_player_action(ActionAst::Quaff(item))
+    w.step_player_action(ActionAst::Quaff(Some(item)))
 }
 
 fn read(w: &mut SimulationWorld, id: ItemId) -> Vec<GameEvent> {
@@ -421,7 +421,7 @@ fn a_silly_thing_is_refused_in_the_language_of_the_hero() {
         let turn = w.scheduler.turn;
         assert_eq!(lines(&quaff(&mut w, dagger)), [drink]);
         assert_eq!(lines(&read(&mut w, dagger)), [reads]);
-        for action in [ActionAst::Quaff(9), ActionAst::Read(9)] {
+        for action in [ActionAst::Quaff(Some(9)), ActionAst::Read(9)] {
             assert_eq!(lines(&w.step_player_action(action)), [none]);
         }
         // C: ECMD_OK, the refusal takes no move

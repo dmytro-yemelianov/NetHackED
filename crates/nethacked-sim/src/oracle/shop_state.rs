@@ -4,6 +4,7 @@
 
 use nethacked_arena::{BillX, DLevel, FCSIZ};
 use nethacked_arena::{Egd, Epri, Eshk, FakeCorridor, MCoord, MonState};
+use nethacked_dungeon::{DestArea, Rect};
 use nethacked_types::Coord;
 use serde_json::{json, Value};
 
@@ -276,6 +277,22 @@ pub(super) fn ext_fields(mon: &MonState, f: &mut Fields) {
     if let Some(e) = &mon.egd {
         f.insert("egd".into(), egd_json(e));
     }
+}
+
+/// One `dest_area` of `level dest`: none without a region (`lx` 0), nor a part left
+/// out where C has -1 or 0 for its `nlx`.
+// C: dungeon.h dest_area
+pub(super) fn dest_of(v: Option<&Value>) -> Option<DestArea> {
+    let n: Vec<i64> = v?.as_array()?.iter().filter_map(Value::as_i64).collect();
+    let rect = |r: &[i64]| {
+        let at = |i: usize| r.get(i).map_or(0, |n| (*n).max(0) as usize);
+        let (x1, y1, x2, y2) = (at(0), at(1), at(2), at(3));
+        (x1 > 0).then_some(Rect { x1, y1, x2, y2 })
+    };
+    Some(DestArea {
+        area: rect(n.get(..4)?)?,
+        exclude: rect(n.get(4..)?),
+    })
 }
 
 /// `level doors n=<doorindex> x,y ...`: the words after `doors`, and `n`.

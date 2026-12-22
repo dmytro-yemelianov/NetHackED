@@ -6,23 +6,22 @@ use nethacked_dungeon::{Rect, Room, RoomType};
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
 use super::create::RoomSpec;
-use super::Scorr;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `makerooms()`: rooms in the free rectangles until none is left, and once, when there
     /// are enough, a place for a vault.
-    // not modelled: the themed rooms of themerms.lua (M6)
+    // not modelled: the themed rooms of themerms.lua (M6b)
     // C: mklev.c makerooms
-    pub fn makerooms(&mut self, scorr: &Scorr) {
+    pub fn makerooms(&mut self) {
         let mut tried_vault = false;
         while self.level.rooms.len() < MAXNROFROOMS - 1 && self.rnd_rect().is_some() {
             if self.level.rooms.len() >= MAXNROFROOMS / 6 && self.rn2(2) != 0 && !tried_vault {
                 tried_vault = true;
                 // C's create_vault leaves the vault's corner in gv.vault_x, gv.vault_y
-                self.create_room(RoomSpec::VAULT, scorr);
+                self.create_room(RoomSpec::VAULT);
             } else {
-                if !self.create_room(RoomSpec::ORDINARY, scorr) {
+                if !self.create_room(RoomSpec::ORDINARY) {
                     break;
                 }
                 // F198: C's own game makes this room through themerms.lua's des.room, whose
@@ -79,7 +78,7 @@ impl SimulationWorld {
 
     /// C `do_room_or_subroom(croom, lowx, lowy, hix, hiy, lit, rtype, special, is_room)`: the
     /// room `idx`, lit or not, walled with floor unless `special`.
-    // not modelled: a subroom's walls joined to its room's (wallification, M6)
+    // not modelled: a subroom's walls joined to its room's (wallification, M6b)
     // C: mklev.c do_room_or_subroom
     fn do_room_or_subroom(
         &mut self,

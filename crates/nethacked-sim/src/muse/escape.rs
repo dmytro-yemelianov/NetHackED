@@ -1,25 +1,25 @@
 //! A monster's escapes (C muse.c): the stairs, a teleportation trap and the
 //! hole it digs, found by `find_defensive` and taken by `use_defensive`.
 
-use nethacked_arena::{ActorId, ItemId};
+use nethacked_arena::ActorId;
 use nethacked_core::branch::exit_branch;
 use nethacked_data::mondata::{is_floater, passes_walls, throws_rocks, verysmall};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_i18n::{Escape, Messages};
-use nethacked_types::{BranchCoord, BranchId, Coord, Locale, Tile, TrapType};
+use nethacked_types::{BranchCoord, BranchId, Coord, Tile, TrapType};
 
 use super::defensive::*;
 use crate::events::GameEvent;
-use crate::memory::trapname;
 use crate::monmove::flags::nodiag;
-use crate::monmove::gait::gait;
 use crate::monmove::isok;
 use crate::mtravel::migr;
 use crate::seduce::sex_of;
+use crate::terrain::dunlevs_in_dungeon;
+use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
 
 /// C `MIGR_RANDOM` (dungeon.h:150): it arrives anywhere.
-pub(super) const MIGR_RANDOM: i16 = 0;
+pub(crate) const MIGR_RANDOM: i16 = 0;
 
 /// C `stairway`: where a stair leads. `to` is `None` for the up stairs of
 /// the first level, out of the dungeon.
@@ -31,7 +31,7 @@ pub(crate) struct Stairway {
 impl SimulationWorld {
     /// C `stairway_at(x, y)` (stairs.c) of the engine's stairs: those of a
     /// branch's first level lead to the level it was entered from.
-    // not modelled: ladders (M6)
+    // not modelled: ladders (M6b)
     // C: stairs.c stairway_at
     pub(crate) fn stairway_at(&self, c: Coord) -> Option<Stairway> {
         let (b, depth) = (self.current_branch, self.depth);
@@ -61,7 +61,7 @@ impl SimulationWorld {
     }
 
     /// The stairs and traps of `find_defensive` (muse.c:558-639).
-    // not modelled: ladders, MUSE_UP_LADDER and MUSE_DN_LADDER (M6)
+    // not modelled: ladders, MUSE_UP_LADDER and MUSE_DN_LADDER (M6b)
     // C: muse.c find_defensive
     pub(super) fn escape_route(&mut self, mon: ActorId, mdat: &MonsterDef, stuck: bool) {
         let m = &self.arena.actors[mon];
@@ -105,8 +105,14 @@ impl SimulationWorld {
             if (!ignore_boulders && self.sobj_at(K::BOULDER, c)) || self.onscary(c, mon) {
                 continue;
             }
-            // not modelled: trap doors and holes, MUSE_TRAPDOOR, which come
-            // first, on a level `Can_fall_thru` (M6)
+            let keeper = self.arena.actors[mon].mon.isshk
+                || self.arena.actors[mon].mon.isgd
+                || self.arena.actors[mon].mon.ispriest;
+            if is_hole(t) && !is_floater(mdat) && !keeper && self.can_fall_thru() {
+                (self.attack.trapx, self.attack.trapy) = (c.x as i16, c.y as i16);
+                self.attack.muse.has_defense = MUSE_TRAPDOOR;
+                break; // no need to look at any other spots
+            }
             if t == TrapType::Teleport {
                 (self.attack.trapx, self.attack.trapy) = (c.x as i16, c.y as i16);
                 self.attack.muse.has_defense = MUSE_TELEPORT_TRAP;
@@ -115,9 +121,12 @@ impl SimulationWorld {
     }
 
     /// C `reveal_trap(t, seeit)`: a trap a monster enters on purpose is seen.
-    // not modelled: SCORR, the secret corridors of the niches (M6)
     // C: muse.c reveal_trap
-    fn reveal_trap(&mut self, at: Coord, seeit: bool) {
+    pub(super) fn reveal_trap(&mut self, at: Coord, seeit: bool) {
+        if *self.level.get_tile(at) == Tile::SecretCorr {
+            self.level.set_tile(at, Tile::Corr);
+            self.unblock_point(at);
+        }
         if seeit {
             self.seetrap(at);
         }
@@ -168,11 +177,10 @@ impl SimulationWorld {
         let line = |way| Messages::mon_escapes(&view, way, locale);
         let (line, xyloc) = match how {
             MUSE_UPSTAIRS => {
-                let bottom = nethacked_core::branch::branch_max_depth(b) as i32;
                 if self.inhell()
                     && self.mon_has_amulet(mon)
                     && self.rn2(4) == 0
-                    && (depth as i32) < bottom - 3
+                    && self.dunlev() + 3 < dunlevs_in_dungeon(b)
                 {
                     if u.vismon {
                         let him = sex_of(self.mon_gender(mon)); // mhim
@@ -199,95 +207,10 @@ impl SimulationWorld {
     pub(super) fn use_teleport_trap(&mut self, u: DefUse, events: &mut Vec<GameEvent>) -> i32 {
         let mon = u.mon;
         self.m_flee(u, events);
-        let to = Coord::new_unchecked(self.attack.trapx as usize, self.attack.trapy as usize);
-        if u.vis {
-            let def = match self.locale {
-                Locale::En => "jump",
-                Locale::Uk => "стрибає",
-            };
-            let mdat = self.mdat(mon).map(gait);
-            let verb = mdat.map_or(def.to_string(), |g| {
-                Messages::locomotion(g, def, self.locale)
-            });
-            // C fakename[0] (decl.c:51)
-            let verb = match self.locale {
-                Locale::En => nethacked_i18n::grammar::vtense(Some("mon"), &verb),
-                Locale::Uk => verb,
-            };
-            // not modelled: trapname's names for a hallucinating hero (M8)
-            let trap = trapname(TrapType::Teleport);
-            let view = self.monster_view(mon);
-            say(
-                events,
-                &Messages::moves_onto_trap(&view, &verb, trap, self.locale),
-            );
-        }
-        // if trap was in a concealed niche, it's no longer concealed
-        self.reveal_trap(to, u.vis);
-        // don't use rloc_to() because worm tails must "move"
-        self.place_monster(mon, to); // remove_monster
-        if self.arena.actors[mon].mon.wormno != 0 {
-            self.worm_move(mon);
-        }
+        let to = self.jump_to_trap(u, events);
         self.maybe_unhide_at(to, events);
         // 0: 'no object' rather than STRANGE_OBJECT; FALSE: obj not seen
         self.m_tele(mon, u.vismon, false, None, events);
         2
-    }
-
-    /// `use_defensive`'s wand of digging (muse.c:916-967).
-    // C: muse.c use_defensive
-    pub(super) fn use_digging(
-        &mut self,
-        u: DefUse,
-        otmp: ItemId,
-        events: &mut Vec<GameEvent>,
-    ) -> i32 {
-        let mon = u.mon;
-        self.m_flee(u, events);
-        self.mzapwand(mon, otmp, false, events);
-        if u.oseen {
-            self.makeknown(K::WAN_DIGGING);
-        }
-        let at = self.arena.actors[mon].coord;
-        // not modelled: thrones, sinks, fountains and graves; the walls of a
-        // drawbridge, is_drawbridge_wall (M6)
-        let furniture = matches!(
-            self.level.get_tile(at),
-            Tile::Altar { .. } | Tile::HighAltar { .. } | Tile::Drawbridge { .. }
-        );
-        if furniture || self.stairway_at(at).is_some() {
-            say(events, Messages::digging_ray_ineffective(self.locale));
-            return 2;
-        }
-        // not modelled: hardfloor, Invocation_lev and levl[][].candig (M6)
-        if self.is_botlevel() {
-            // can't dig further if there's already a pit (or other trap)
-            // here, or if pit creation fails for some reason
-            if self.trap_at(at).is_some() || !self.maketrap(at) {
-                if u.vismon {
-                    let surface = self.surface(at);
-                    say(events, &Messages::too_hard_to_dig(surface, self.locale));
-                }
-                return 2;
-            }
-            // not modelled: the pit made, `seetrap`, fill_pit and
-            // mintrap(FORCEBUNGLE) (M6)
-            return 2;
-        }
-        if !self.maketrap(at) {
-            return 2;
-        }
-        // not modelled: the hole made, `seetrap`, its lines, fill_pit and the
-        // fall to ledger_no + 1 (M6)
-        2
-    }
-
-    /// C `maketrap(x, y, PIT)` or `maketrap(x, y, HOLE)` of a monster's wand
-    /// of digging. Stub (M6): no trap is made, as when C's fails.
-    // C: trap.c maketrap
-    pub fn maketrap(&mut self, _at: Coord) -> bool {
-        self.entered_stub("maketrap");
-        false
     }
 }

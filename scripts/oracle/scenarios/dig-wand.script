@@ -1,0 +1,25 @@
+; dig-wand: the hero zaps digging along a corridor, through a wall, and downward to level 2
+@turns
+@want dig a hole
+@nowizard
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+probe
+log on
+key z
+yn a
+yn l
+key s
+key z
+yn a
+yn >
+key s
+key s
+log off
+probe

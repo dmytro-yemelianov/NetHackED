@@ -1,0 +1,20 @@
+; trap-seen-escape: the hero walks over and over a seen arrow trap until she escapes it
+@turns
+@nowizard
+@want ^msg You escape 
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+key l
+key h
+log off
+probe

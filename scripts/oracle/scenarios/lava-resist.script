@@ -1,0 +1,16 @@
+; lava-resist: a fire resistant hero steps into lava and sinks slowly, then pulls herself out
+@turns
+@nowizard
+@want (sink|stuck|free|lava)
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+yn l
+key m
+key l
+repeat 12 key h
+log off
+probe

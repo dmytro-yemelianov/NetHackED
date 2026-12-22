@@ -272,7 +272,7 @@ fn tin_details(o: &ObjView, buf: &str) -> String {
 }
 
 fn rock(o: &ObjView, actual: &str) -> String {
-    // not modelled: "next boulder", a pile being pushed (M6)
+    // C's "next boulder" of a pile being pushed is `next_boulder`'s
     match &o.monster {
         Some(m) if o.typ.kind == ObjKind::Statue => {
             let historic = if o.historic { "historic " } else { "" };

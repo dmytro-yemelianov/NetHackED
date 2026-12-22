@@ -1,0 +1,17 @@
+; untrap-web-ok: the hero removes an empty web
+@turns
+@timeout 6
+@retry 80
+@want You succeed in removing the web|You cut through the web
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn l
+key s
+key s
+key s
+log off
+probe

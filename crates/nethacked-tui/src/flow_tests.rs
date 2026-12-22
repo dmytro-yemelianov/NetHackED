@@ -53,10 +53,10 @@ impl Played {
 }
 
 pub(crate) fn session(locale: Locale, stage: &str) -> AgentSession {
-    session_of(42, locale, stage)
+    session_of(47, locale, stage)
 }
 
-fn session_of(seed: u64, locale: Locale, stage: &str) -> AgentSession {
+pub(crate) fn session_of(seed: u64, locale: Locale, stage: &str) -> AgentSession {
     // no pet: its draws at the start would change the kit of this seed
     let config = nethacked_data::CharacterConfig {
         pettype: nethacked_data::PetType::None,

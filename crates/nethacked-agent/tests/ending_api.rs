@@ -644,6 +644,7 @@ fn overview_heading_and_mark_as_c() {
     let mut s = died_with(|w| {
         let level = w.level.clone();
         let stored = StoredLevel {
+            tmstamp: 0,
             level,
             monsters: Vec::new(),
             items: Vec::new(),
@@ -676,6 +677,7 @@ fn a_branch_is_told_by_its_depth() {
         died_with(|w| {
             for at in before {
                 let stored = StoredLevel {
+                    tmstamp: 0,
                     level: w.level.clone(),
                     monsters: Vec::new(),
                     items: Vec::new(),

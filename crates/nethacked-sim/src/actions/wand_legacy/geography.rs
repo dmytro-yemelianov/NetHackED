@@ -58,7 +58,7 @@ impl Geography for LegacyGeography<'_> {
         self.level.get_tile_mut(coord).break_door();
     }
     fn freeze_pool(&mut self, coord: Coord) {
-        self.level.set_tile(coord, Tile::Pool { frozen: true });
+        self.shown.push(Disclosure::Froze(coord));
     }
     fn erase_engraving(&mut self, coord: Coord) {
         self.level.remove_engraving(coord);

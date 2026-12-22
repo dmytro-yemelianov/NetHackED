@@ -1,0 +1,14 @@
+; level-traps-4: an ordinary level 4 of the Dungeons of Doom with its rooms filled
+@want ^level begin dnum=0 dlevel=4 [^\n]*"rogue":0[^\n]*"medusa":0,"oracle":0[^\n]*"bigroom":0[^\n]*
+@retry 60
+@log start
+@lua -
+@turns
+@plainlevel fill
+@timeout 60
+@keep newgame_end
+probe
+key ^V
+line 4
+log off
+probe

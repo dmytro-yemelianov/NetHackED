@@ -64,6 +64,7 @@ impl AgentSession {
                     next: false,
                     tries: 0,
                     spent: 0,
+                    throne: None,
                 })
             }
             other => return Err(format!("unknown question kind '{other}'")),

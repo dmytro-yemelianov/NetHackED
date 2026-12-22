@@ -57,16 +57,17 @@ pub struct SessionActor {
 impl SessionActor {
     /// Spawn the session thread with a fresh game at `seed`.
     ///
-    /// The `AgentSession` is constructed inside the thread: the owner runtime
-    /// is `!Send`, so it must never cross a thread boundary.
+    /// The `AgentSession` is made inside the thread: the owner runtime is `!Send`.
     pub fn spawn(seed: u64) -> Result<Self, String> {
         let (tx, rx) = std::sync::mpsc::channel::<SessionRequest>();
         let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<(), String>>();
+        let dev = crate::stage::dev_from_env(); // here: the thread would race with the caller
         std::thread::Builder::new()
             .name("nethacked-graphql-session".to_string())
             .spawn(move || {
                 let session = match AgentSession::new(seed) {
-                    Ok(session) => {
+                    Ok(mut session) => {
+                        session.set_dev(dev); // `stage`, as in MCP
                         let _ = ready_tx.send(Ok(()));
                         session
                     }
@@ -100,7 +101,6 @@ impl SessionActor {
 }
 
 fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionRequest>) {
-    session.set_dev(crate::stage::dev_from_env()); // `stage`, as in MCP
     while let Ok(request) = rx.recv() {
         match request {
             SessionRequest::Observation(respond) => {

@@ -1,0 +1,18 @@
+; untrap-web: the hero fails to free a hill orc from a web and is caught
+@turns
+@want caught too
+yn-default y
+setup
+probe
+log on
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+repeat 3 keys ms
+key #
+ext untrap
+yn l
+key s
+key s
+key s
+log off
+probe

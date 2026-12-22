@@ -1,0 +1,15 @@
+; water-crawl-out: a heavily laden hero steps into a moat and drops gear to crawl out
+@turns
+@nowizard
+@want ^msg Pheew!
+yn-default y
+setup
+probe
+log on
+key m
+key l
+key s
+key s
+key s
+log off
+probe

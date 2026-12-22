@@ -19,7 +19,6 @@ impl SimulationWorld {
             .role(config.role)
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
-
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
             ruleset,
@@ -85,6 +84,7 @@ impl SimulationWorld {
             attack: Default::default(),
             worms: Default::default(),
             stored_worms: Vec::new(),
+            carry: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
@@ -102,12 +102,11 @@ impl SimulationWorld {
     /// The first level: `mklev` with the hero nowhere, then her on the stairs, their monster beside.
     // C: allmain.c newgame
     fn newgame_level(&mut self, player_id: ActorId) {
+        self.init_objects(); // C allmain.c:783
+        self.u_init_misc(); // C allmain.c:794, before mklev
         self.arena.actors[player_id].coord = Coord::new_unchecked(0, 0);
         self.mklev(&mut Vec::new());
         self.levels = vec![self.level.clone()];
-        let ruleset = self.ruleset.clone();
-        starting::spawn_starting_floor_items(&ruleset, &self.level, &mut self.arena);
-        self.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
         self.u_on_upstairs();
         let mut events = self.check_special_room(false, self.hero_coord(), self.hero_coord());
         if let Some(mon) = self.mon_at(self.hero_coord()) {

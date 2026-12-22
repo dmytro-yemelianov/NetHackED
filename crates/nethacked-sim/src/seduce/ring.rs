@@ -194,8 +194,7 @@ impl SimulationWorld {
 
     /// The incubus puts `ring` on a free hand, or in place of a ring that is
     /// no ring of adornment.
-    // not modelled: body_part(HAND) of a polymorphed hero (M7); u.utotype,
-    // a trap that sent the hero away when the old ring came off (M6)
+    // not modelled: body_part(HAND) of a polymorphed hero (M7)
     fn incubus_puts_on(
         &mut self,
         mon: ActorId,
@@ -237,7 +236,7 @@ impl SimulationWorld {
             self.ring_gone(old, events);
             // ring removal might cause loss of levitation which could drop
             // hero onto trap that transports hero somewhere else
-            if !self.m_next2u(mon) {
+            if self.carry.goto.utotype != 0 || !self.m_next2u(mon) {
                 return Step::Return(1);
             }
         }

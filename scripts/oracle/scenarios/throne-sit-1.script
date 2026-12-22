@@ -1,0 +1,15 @@
+; throne-sit-1: the hero sits on a throne
+@turns
+@want genocide|Wiped out
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+line newt
+key #
+ext sit
+log off
+probe

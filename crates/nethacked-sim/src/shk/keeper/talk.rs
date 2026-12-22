@@ -110,7 +110,7 @@ impl SimulationWorld {
     /// C `price_quote(first_obj)`: the keeper quotes the price of the goods the hero
     /// looks at, from `first_obj` on along its square: one aloud, more in a list (C's
     /// window, here lines of the log).
-    // not modelled: the ball and chain, at no charge (M6); SetVoice (M8)
+    // not modelled: the ball and chain, at no charge (M7); SetVoice (M8)
     // C: shk.c price_quote
     pub fn price_quote(&mut self, first_obj: ItemId, events: &mut Vec<GameEvent>) {
         let rmno = self.inside_shop(self.hero_coord());

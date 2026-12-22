@@ -15,6 +15,7 @@ use nethacked_data::symbols::cmap::*;
 use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
 use nethacked_dungeon::Posed;
 use nethacked_i18n::{an, t_explain, Messages};
+use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, Coord, ItemClass, Locale};
 
@@ -41,6 +42,11 @@ impl AgentSession {
     /// the goal still cached (C `iflags.travelcc`), else the hero.
     // C: cmd.c dotravel
     pub fn cursor_start(&self, prompt_id: &str) -> Coord {
+        if let ("question:answer", Some(PendingQuestion::Position(q))) =
+            (prompt_id, &self.world().pending)
+        {
+            return q.from;
+        }
         let (x, y) = self.world().move_ctx.travelcc;
         let cached = prompt_id == "getpos:travel" && x > 0; // C isok: x >= 1
         let hero = || self.player_coord().unwrap_or(Coord::new_unchecked(0, 0));

@@ -20,6 +20,7 @@ use crate::world::{say, SimulationWorld};
 struct Liquid {
     inpool: bool,
     inlava: bool,
+    infountain: bool,
 }
 
 impl SimulationWorld {
@@ -42,23 +43,30 @@ impl SimulationWorld {
     /// C `minliquid_core(mon)`: a gremlin divides (`rn2(3)`), an iron golem
     /// rusts (`rn2(5)`), lava burns, water drowns or the monster teleports
     /// away, an eel on land loses points.
-    // not modelled: fountains, the Plane of Water and its walls of water
-    // (M6); the hero's steed (M7)
+    // not modelled: the Plane of Water and its walls of water (M6c); the
+    // hero's steed (M7)
     // C: mon.c minliquid_core
     fn minliquid_core(&mut self, mon: ActorId, dying: Dying, events: &mut Vec<GameEvent>) -> bool {
         let Some(ptr) = self.mdat(mon).cloned() else {
             return false;
         };
+        // not modelled: a steed's `is_waterwall` (mon.c:964) (M7)
         let at = self.arena.actors[mon].coord;
         let aloft = is_flyer(&ptr) || is_floater(&ptr);
         let tile = self.level.get_tile(at);
         let here = Liquid {
             inpool: self.is_pool(at) && !aloft,
-            inlava: *tile == Tile::Lava && !aloft,
+            inlava: tile.is_lava() && !aloft,
+            infountain: matches!(tile, Tile::Fountain { .. }),
         };
-        if ptr.id == Some(M::GREMLIN) && here.inpool && self.rn2(3) != 0 {
-            self.split_mon(mon, dying.mon_moving, events);
-            // not modelled: dryup of a fountain, water_damage_chain (M6)
+        let wet = here.inpool || here.infountain;
+        if ptr.id == Some(M::GREMLIN) && wet && self.rn2(3) != 0 {
+            if self.split_mon(mon, dying.mon_moving, events).is_some() {
+                self.dryup(at, false, events);
+            }
+            if here.inpool {
+                self.pack_in_water(mon, events);
+            }
             return false;
         }
         if ptr.id == Some(M::IRON_GOLEM) && here.inpool && self.rn2(5) == 0 {
@@ -85,7 +93,6 @@ impl SimulationWorld {
     }
 
     /// An iron golem in water rusts: `d(2, 6)` points, off its maximum too.
-    // not modelled: water_damage_chain of its pack (M6)
     // C: mon.c minliquid_core
     fn golem_rusts(&mut self, mon: ActorId, dying: Dying, events: &mut Vec<GameEvent>) -> bool {
         let dam = self.d(2, 6);
@@ -106,12 +113,18 @@ impl SimulationWorld {
                 return true;
             }
         }
+        self.pack_in_water(mon, events);
         false
+    }
+
+    /// C `water_damage_chain(mtmp->minvent, FALSE)`.
+    fn pack_in_water(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let pack = self.minvent(mon);
+        self.water_damage_chain(&pack, false, events);
     }
 
     /// Lava: one that can teleports away; else it burns up, or a fire
     /// resistant one loses a point; a survivor is moved away.
-    // not modelled: fire_damage_chain of its pack (M6)
     // C: mon.c minliquid_core
     fn in_lava(
         &mut self,
@@ -161,7 +174,6 @@ impl SimulationWorld {
 
     /// Water: one that can teleports away; else it drowns; a survivor is
     /// moved away.
-    // not modelled: water_damage_chain of its pack (M6)
     // C: mon.c minliquid_core
     fn in_water(
         &mut self,
@@ -207,7 +219,16 @@ impl SimulationWorld {
             return true;
         }
         let stays = self.m_in_air(mon) || (lava && self.mdat(mon).is_some_and(likes_lava));
-        if !stays && !self.rloc(mon, flags, events) {
+        if stays {
+            return false;
+        }
+        if lava {
+            let (pack, at) = (self.minvent(mon), self.arena.actors[mon].coord);
+            self.fire_damage_chain(&pack, false, false, at, events);
+        } else {
+            self.pack_in_water(mon, events);
+        }
+        if !self.rloc(mon, flags, events) {
             self.deal_with_overcrowding(mon, events);
         }
         false

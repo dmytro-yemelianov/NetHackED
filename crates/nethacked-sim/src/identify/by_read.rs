@@ -6,10 +6,12 @@ use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::{conducts::record_read, SpellKind};
 use nethacked_data::{objclass, ItemKindId as K, Skill, WornMask};
 use nethacked_i18n::{Messages, Unreadable};
-use nethacked_types::{Buc, Coord, ItemClass};
+use nethacked_types::{Buc, ItemClass};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::question::{PositionPurpose, TeleportAfter};
+use crate::sight::UTrapType;
 use crate::u_init::{book_spell, KEEN};
 use crate::world::{say, SimulationWorld};
 
@@ -23,7 +25,7 @@ fn spellet(spell: usize) -> char {
 impl SimulationWorld {
     /// C `Confusion`.
     // C: youprop.h Confusion
-    pub(super) fn confusion(&self) -> bool {
+    pub(crate) fn confusion(&self) -> bool {
         self.hero.afflictions.transient.confused > 0
     }
 
@@ -97,10 +99,22 @@ impl SimulationWorld {
         false
     }
 
-    /// `teleds`'s line of a hero who left `old` for `new`.
-    // C: teleport.c teleds
-    pub(crate) fn materializes(&self, old: Coord, new: Coord, events: &mut Vec<GameEvent>) {
-        say(events, Messages::you_materialize(old == new, self.locale));
+    /// A scroll of teleportation: to another level if it is cursed or she is
+    /// confused. C's `gk.known`; the answer to `level_tele`'s question makes
+    /// the type known by itself.
+    // C: read.c seffect_teleportation
+    pub(crate) fn seffect_teleportation(
+        &mut self,
+        sobj: &ItemRecord,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        self.exercise(Attr::Wis, true, events); // seffects, just for trying
+        if self.confusion() || sobj.buc == Buc::Cursed {
+            return !self.level_tele(TeleportAfter::Scroll, events);
+        }
+        // learnscroll is scrolltele's
+        self.scrolltele(Some(sobj), PositionPurpose::Teleport, events);
+        false
     }
 
     /// `seffect_remove_curse`: the curses of what the hero uses lift, or with
@@ -143,8 +157,11 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: the steed's saddle (M7), unpunish (M7), a buried
-        // ball (M6)
+        // not modelled: the steed's saddle (M7), unpunish (M7)
+        if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
+            self.buried_ball_to_freedom(events);
+            say(events, Messages::clasp_vanishes(self.locale));
+        }
     }
 
     /// Whether `seffect_remove_curse` counts `obj` as in use: worn or

@@ -224,8 +224,7 @@ fn explicit_unknown_identity_refuses_before_charge_rng_scheduler_beam_or_target(
             .unwrap()
             .create_record_with_hp(Coord::new_unchecked(21, 10), 77, 77, 1);
         w.arena.spawn_actor(witness);
-        w.level
-            .set_tile(Coord::new_unchecked(22, 10), Tile::Pool { frozen: false });
+        w.level.set_tile(Coord::new_unchecked(22, 10), Tile::Pool);
         let before = save(&w);
         let events = zap(&mut w);
         assert_eq!(
@@ -255,6 +254,7 @@ fn active_cached_and_legacy_saves_keep_identity_omission_and_native_continuation
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 8),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items: vec![(id, custom)],

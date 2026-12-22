@@ -22,6 +22,7 @@ use crate::menus::{line, MenuAsk};
 use crate::session::AgentSession;
 
 mod enhance;
+mod feature;
 mod m3;
 mod naming;
 mod remarm;
@@ -49,7 +50,11 @@ impl AgentSession {
         match cmd {
             Command::Drop => self.drop_item(answers),
             Command::Wield => self.wield(answers),
-            Command::Quaff => self.item_arm("quaff", &filters::DRINK, answers, ActionAst::Quaff),
+            Command::Quaff => self.quaff(answers),
+            Command::Dip => self.dip(answers),
+            Command::Sit => Ok(Plan::Act(ActionAst::Sit)),
+            Command::Force => Ok(Plan::Act(ActionAst::Force)),
+            Command::Teleport => Ok(Plan::Act(ActionAst::Teleport)),
             Command::Read => self.read(answers),
             Command::Apply => self.apply(answers),
             Command::Rub => self.item_arm("rub", &filters::RUB, answers, ActionAst::Rub),

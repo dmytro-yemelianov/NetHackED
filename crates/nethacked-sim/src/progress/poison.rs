@@ -4,10 +4,25 @@ use nethacked_i18n::Messages;
 
 use super::{A_CHA, A_CON, A_STR};
 use crate::attributes::{Attr, STR19_25};
+use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
+    /// C `poison_strdmg(strloss, dmg, knam, k_format)`: a loss of strength
+    /// and of life. True when the game ended.
+    // C: attrib.c poison_strdmg
+    pub(crate) fn poison_strdmg(
+        &mut self,
+        strloss: i32,
+        dmg: i32,
+        killer: Killer,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        events.extend(self.losestr(strloss, killer.clone()));
+        self.losehp(dmg, killer, events)
+    }
+
     /// C `poisoned(reason, typ, pkiller, fatal, thrown_weapon)` (attrib.c:317):
     /// `reason` is C's, in English, and `told` its line in the hero's
     /// language; `fatal` 0 limits it to the attribute. True if the poison

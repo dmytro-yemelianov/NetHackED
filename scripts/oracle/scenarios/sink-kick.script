@@ -1,0 +1,26 @@
+; sink-kick: the hero kicks a sink until something comes out
+@turns
+@want black ooze
+@nowizard
+yn-default y
+setup
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

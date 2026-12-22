@@ -77,8 +77,7 @@ fn breathe_at_her(w: &mut SimulationWorld, dragon: ActorId, species: &str) -> Ve
 }
 
 /// Every recorded `dobuzz` of the `ray-*` traces agrees, or waits in a
-/// stub of another lane; the poison gas differs where it leaves its cloud
-/// (`create_gas_cloud`, M6).
+/// stub of another lane.
 #[test]
 fn every_dobuzz_of_the_ray_traces() {
     let stubs = [
@@ -114,10 +113,7 @@ fn every_dobuzz_of_the_ray_traces() {
             r.agreed + r.differed.len() + r.entered_calls(),
             "{name}"
         );
-        let gas =
-            |d: &oracle::CallDiff| d.diffs.iter().all(|x| x.text.contains("create_gas_cloud"));
-        let odd: Vec<_> = r.differed.iter().filter(|d| !gas(d)).collect();
-        assert!(odd.is_empty(), "{name}: {}", r.summary());
+        assert!(r.differed.is_empty(), "{name}: {}", r.summary());
         assert!(
             r.entered.keys().all(|k| stubs.contains(&k.as_str())),
             "{name}: {}",

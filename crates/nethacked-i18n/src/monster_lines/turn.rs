@@ -13,7 +13,6 @@ use crate::{capitalize_first, Messages};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sense {
     See,
-    Hear,
     Feel,
 }
 
@@ -42,25 +41,45 @@ pub enum Draft {
     Reaction(usize),
 }
 
+/// How the hero hears (C `You_hear`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Hearing {
+    /// "You hear".
+    Plainly,
+    /// Under water: "You barely hear".
+    Barely,
+    /// Unconscious: "You dream that you hear".
+    Dreaming,
+}
+
 impl Messages {
-    /// The opening of C `You_see`, `You_hear` and `You_feel`: "You dream
-    /// that you hear" for an unconscious hero, "You sense" for a blind one
+    /// The opening of C `You_hear`.
+    // C: pline.c You_hear
+    pub fn you_hear(how: Hearing, locale: Locale) -> &'static str {
+        match (locale, how) {
+            (Locale::En, Hearing::Plainly) => "You hear",
+            (Locale::En, Hearing::Barely) => "You barely hear",
+            (Locale::En, Hearing::Dreaming) => "You dream that you hear",
+            (Locale::Uk, Hearing::Plainly) => "Ви чуєте",
+            (Locale::Uk, Hearing::Barely) => "Ви ледь чуєте",
+            (Locale::Uk, Hearing::Dreaming) => "Вам сниться, що ви чуєте",
+        }
+    }
+
+    /// The opening of C `You_see` and `You_feel`: "You dream
+    /// that you see" for an unconscious hero, "You sense" for a blind one
     /// who is told what she sees.
-    // C: pline.c You_see, You_hear, You_feel
+    // C: pline.c You_see, You_feel
     pub fn you_sense(sense: Sense, dreams: bool, blind: bool, locale: Locale) -> &'static str {
         match (locale, sense, dreams, blind) {
             (Locale::En, Sense::See, true, _) => "You dream that you see",
             (Locale::En, Sense::See, false, true) => "You sense",
             (Locale::En, Sense::See, false, false) => "You see",
-            (Locale::En, Sense::Hear, true, _) => "You dream that you hear",
-            (Locale::En, Sense::Hear, false, _) => "You hear",
             (Locale::En, Sense::Feel, true, _) => "You dream that you feel",
             (Locale::En, Sense::Feel, false, _) => "You feel",
             (Locale::Uk, Sense::See, true, _) => "Вам сниться, що ви бачите",
             (Locale::Uk, Sense::See, false, true) => "Ви відчуваєте",
             (Locale::Uk, Sense::See, false, false) => "Ви бачите",
-            (Locale::Uk, Sense::Hear, true, _) => "Вам сниться, що ви чуєте",
-            (Locale::Uk, Sense::Hear, false, _) => "Ви чуєте",
             (Locale::Uk, Sense::Feel, true, _) => "Вам сниться, що ви відчуваєте",
             (Locale::Uk, Sense::Feel, false, _) => "Ви відчуваєте",
         }

@@ -11,6 +11,8 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 
 **Status: work in progress.** Of 542 player-visible NetHack 5.0 features audited against the C source, 58 work as in C, 175 are partial and 306 are missing. It has all 383 NetHack monster species as data (generated from the C source) all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
+**v0.11.0 (M6a, traps and terrain).** On the dungeon's ordinary levels: C's traps of every type, sprung by the hero and by monsters; water, lava and ice; fountains, sinks, thrones and graves; digging; teleport, level teleport and falling; locks, `#force` and `#untrap`; gas clouds. MCP is also served over HTTP (`nethacked-mcp --http`). Special levels and branches (M6b, M6c) are still to come.
+
 What is and is not claimed:
 
 * The Lean 4 models of selected mechanics are machine-checked (`lake build`). They are simplified abstractions, not a transcription of NetHack 5.0.
@@ -192,6 +194,23 @@ cargo run --bin nethacked-mcp
 ```
 * Discover and call tools: `nethacked_get_observation`, `nethacked_step`, `nethacked_inspect_tile`, `nethacked_render_map`, `nethacked_reset_game`, `nethacked_get_roles`, `nethacked_reset_with_character`.
 * JSON-RPC 2.0 compliant: standard error codes, no reply to notifications, `ping` supported.
+* `--seed <n>` or `NETHACKED_SEED` sets the first game's seed (default 42).
+
+**Over HTTP.** Stdio is the default. `--http` serves MCP's Streamable HTTP transport instead, at `http://127.0.0.1:4001/mcp`:
+```bash
+cargo run --bin nethacked-mcp -- --http
+```
+Add it to Claude Code while it runs:
+```bash
+claude mcp add --transport http nethacked http://127.0.0.1:4001/mcp
+# if the server was started with NETHACKED_TOKEN set (Claude Code stores the header in its configuration):
+claude mcp add --transport http nethacked http://127.0.0.1:4001/mcp --header "Authorization: Bearer $NETHACKED_TOKEN"
+```
+* One process holds one game: every client plays it, and `initialize` does not reset it. No session id is given out.
+* A POST takes one JSON-RPC message of at most 64 KiB. A request is answered with JSON (no SSE), a notification or a response with 202; GET and DELETE are 405.
+* Protocol versions `2025-11-25`, `2025-06-18` and `2025-03-26` (stdio also `2024-11-05`).
+* `--bind <addr>` or `NETHACKED_BIND` changes the address (the flag wins). With `NETHACKED_TOKEN` set, every request needs `Authorization: Bearer <token>`; without it, the server refuses to start on an address that is not loopback.
+* A request whose `Origin` header names neither a loopback host nor the host of the bind address is refused (403), against DNS rebinding. The server speaks plain HTTP: beyond localhost, put it behind a TLS proxy or a tunnel.
 
 Run the bundled Python MCP client example:
 ```bash

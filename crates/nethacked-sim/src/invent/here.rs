@@ -5,6 +5,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::get_patron_deity;
 use nethacked_data::mondata::digests;
+use nethacked_data::symbols::{cmap::S_lava, MAP_SYMS};
 use nethacked_i18n::{an, t_explain, Messages};
 use nethacked_types::{Alignment, BranchId, Coord, DoorState, Locale, Tile};
 
@@ -18,8 +19,8 @@ impl SimulationWorld {
     /// C `look_here(obj_cnt, flags)`: `obj_cnt` is 0 for `:`, else the
     /// objects the hero stepped onto. Its lines are messages in `events`; the
     /// lines of C's window (a pile, or the engulfer's stomach) are returned.
-    /// Not modelled: a gas cloud (`visible_region_at`, M6).
     // C: invent.c look_here
+    // not modelled: `db_under_typ` under a lowered drawbridge (M6b)
     pub fn look_here(
         &mut self,
         obj_cnt: usize,
@@ -32,7 +33,11 @@ impl SimulationWorld {
         let (here, loc, blind) = (self.hero_coord(), self.locale, self.blind());
         let skip_objects = obj_cnt >= PILE_LIMIT;
         let trap = self.trap_lookat(here);
-        if !skip_objects && !trap.is_empty() {
+        let cloud = self.visible_region_at(here).filter(|_| !skip_objects);
+        if let Some(reg) = cloud {
+            let poison = self.reg_damg(reg) != 0;
+            say(events, &Messages::cloud_is_here(poison, &trap, loc));
+        } else if !skip_objects && !trap.is_empty() {
             say(events, &Messages::there_is_here(&trap, loc));
         }
         let mut feature = self.dfeature_at(here);
@@ -41,10 +46,8 @@ impl SimulationWorld {
             return Vec::new();
         }
         let fbuf = feature.map(|f| Messages::there_is_here(&f, loc));
-        let sunk = matches!(
-            self.level.get_tile(here),
-            Tile::Lava | Tile::Moat | Tile::Pool { frozen: false }
-        );
+        let tile = self.level.get_tile(here);
+        let sunk = tile.is_lava() || tile.is_pool();
         let pile = self.arena.items_at_floor(here);
         if pile.is_empty() || sunk {
             events.extend(fbuf.map(|text| GameEvent::LogMessage { text }));
@@ -85,17 +88,15 @@ impl SimulationWorld {
     pub fn here_window(&mut self, obj_cnt: usize) -> Vec<String> {
         let here = self.hero_coord();
         let n = self.arena.items_at_floor(here).len();
-        let sunk = matches!(
-            self.level.get_tile(here),
-            Tile::Lava | Tile::Moat | Tile::Pool { frozen: false }
-        );
-        let reach = !self.blind() || self.can_reach_floor();
+        let tile = self.level.get_tile(here);
+        let sunk = tile.is_lava() || tile.is_pool();
+        let reach = !self.blind() || self.can_reach_floor_here();
         if self.engulfer().is_some() || obj_cnt >= PILE_LIMIT || n < 2 || sunk || !reach {
             return Vec::new();
         }
         let mut feature = self.dfeature_at(here);
         let blind = self.blind();
-        let ice = matches!(self.level.get_tile(here), Tile::Pool { frozen: true });
+        let ice = matches!(self.level.get_tile(here), Tile::Ice { .. });
         let doorway = matches!(
             self.level.get_tile(here),
             Tile::Door {
@@ -216,19 +217,18 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let loc = self.locale;
-        let reach = self.can_reach_floor();
         match self.level.get_tile(here) {
             // C: dfeature starts "altar "; a high altar's does not
             Tile::Altar { .. } => say(events, Messages::try_to_feel_here(loc)),
             // C `force_decor` names the ice first
-            Tile::Pool { frozen: true } => {
+            Tile::Ice { .. } => {
                 if let Some(f) = feature.take() {
                     say(events, &Messages::there_is_here(&f, loc));
                 }
                 say(events, Messages::try_to_feel_on_it(loc));
             }
             tile => {
-                let on = reach.then(|| self.surface(here));
+                let on = (self.can_reach_floor(true)).then(|| self.surface(here));
                 say(events, &Messages::try_to_feel(on, loc));
                 // C: a dfeature equal to `surface`, the doorway, is not repeated
                 let doorway = DoorState::NoDoor;
@@ -237,6 +237,7 @@ impl SimulationWorld {
                 }
             }
         }
+        let reach = self.can_reach_floor_here();
         if !reach {
             say(events, Messages::cant_reach_it(loc));
         }
@@ -253,10 +254,24 @@ impl SimulationWorld {
                 Some(self.stairs_description(*up))
             }
             // C `is_pool` names a moat "pool of water" too
-            Tile::Moat => Some(t_explain("pool of water", self.locale)),
-            Tile::Door { .. } | Tile::Drawbridge { .. } | Tile::Pool { .. } | Tile::Lava => {
-                Some(self.terrain_lookat(c))
+            tile if tile.is_pool() => Some(t_explain("pool of water", self.locale)),
+            Tile::LavaWall => Some(t_explain(MAP_SYMS[S_lava].explain, self.locale)),
+            Tile::IronBars => Some(t_explain("set of iron bars", self.locale)),
+            Tile::Ladder { up: true } => Some(t_explain("ladder up", self.locale)),
+            Tile::Ladder { up: false } => Some(t_explain("ladder down", self.locale)),
+            // override the door's description for an open drawbridge
+            Tile::Door { .. } if self.is_drawbridge_wall(c).is_some() => {
+                Some(Messages::portcullis(self.locale).into())
             }
+            Tile::Door { .. }
+            | Tile::Drawbridge { .. }
+            | Tile::Lava
+            | Tile::Ice { .. }
+            | Tile::Fountain { .. }
+            | Tile::Throne { .. }
+            | Tile::Sink { .. }
+            | Tile::Grave { .. }
+            | Tile::Tree { .. } => Some(self.terrain_lookat(c)),
             _ => None,
         }
     }
@@ -276,6 +291,7 @@ impl SimulationWorld {
     /// no stairs are "to level N" or a known branch except the first level's
     /// up stairs, which C marks traversed.
     // C: stairs.c stairs_description
+    // not modelled: the level that travelled stairs lead to, `dunlev` in the Quest (M6b)
     fn stairs_description(&self, up: bool) -> String {
         let loc = self.locale;
         if up && self.depth == 1 && self.current_branch == BranchId::DungeonsOfDoom {

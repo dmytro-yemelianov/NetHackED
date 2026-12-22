@@ -1,0 +1,245 @@
+# scenario: lava-sink
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 11
+# Co: 18
+# In: 9
+# Wi: 9
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: lava-sink.lua
+# debug_flags: mongen=off hunger=off
+# seed: 2354269739
+# now: 1797163200
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":1} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:100 99:97 100:98 147:149 149:147 159:161 161:159 166:168 167:171 168:172 170:166 171:170 172:167 173:196 174:182 175:194 176:191 178:193 179:176 180:198 181:180 182:189 183:178 184:190 185:192 186:173 187:199 188:186 189:200 190:179 191:175 192:183 193:185 194:197 195:187 196:188 197:174 198:195 199:181 200:184 201:205 202:206 203:210 204:201 205:207 206:208 207:203 208:204 209:202 210:209 297:301 298:299 299:308 300:312 301:305 302:320 303:309 304:314 305:321 306:318 307:311 308:307 309:297 310:319 311:304 312:316 313:300 314:306 315:302 316:315 317:310 318:313 319:317 320:298 321:303 323:331 324:333 325:341 326:344 327:343 328:324 329:335 330:351 331:339 332:330 333:352 334:358 335:340 336:350 337:356 338:361 339:323 340:326 341:328 342:338 343:345 344:354 345:355 346:329 347:334 348:349 349:357 350:325 351:337 352:353 353:327 354:360 355:348 356:332 357:346 358:362 359:342 360:359 361:363 362:336 363:347 366:396 367:374 368:400 369:388 370:406 371:402 373:392 374:389 375:383 376:378 377:401 378:381 379:369 380:366 381:387 382:395 383:375 384:391 385:380 386:377 387:393 388:398 389:371 390:394 391:390 392:405 393:404 394:386 395:403 396:368 397:367 398:399 399:384 400:382 401:370 402:376 403:373 404:397 405:379 406:385 410:428 411:427 412:424 413:410 414:416 415:413 416:436 417:437 418:419 419:433 421:412 422:415 423:431 424:435 425:430 427:421 428:417 429:411 430:418 431:414 432:429 433:425 434:432 435:422 436:423 437:434 446:443 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{9}2K2P{67}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=117 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=28 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=1 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=9 dex=11 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":112,"otyp":189,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1,"invlet":97},{"o_id":113,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1,"invlet":98},{"o_id":115,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1,"invlet":99}]
+vitals 12 born=1 died=0 flags=0
+vitals 64 born=6 died=0 flags=0
+vitals 65 born=2 died=0 flags=0
+vitals 66 born=1 died=0 flags=0
+vitals 88 born=1 died=0 flags=0
+vitals 322 born=2 died=0 flags=0
+cmd key P
+ask What do you want to put on? [a or ?*]
+cmd yn a
+ask Which ring-finger, Right or Left?
+cmd yn l
+msg a - a shiny ring (on left hand).
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=51 @moveloop_core allmain.c:360
+hero moves=2 props=[[1,131072,0,0],[2,0,0,352321536]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":112,"otyp":189,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1,"owornmask":131072,"invlet":97},{"o_id":113,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1,"invlet":98},{"o_id":115,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1,"invlet":99}]
+cmd key m
+cmd key l
+rng d(6,6)=18 @lava_effects trap.c:6800
+rng rn2(4)=0 @lava_effects trap.c:6968
+rng rn2(4)=1 @lava_effects trap.c:6969
+msg You sink into the molten lava, but it only burns slightly!
+rng rn2(5)=2 @destroy_items zap.c:5999
+rng rn2(100)=91 @inventory_resistance_check zap.c:5718
+rng rn2(100)=68 @inventory_resistance_check zap.c:5718
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=50 @regen_hp allmain.c:662
+rng rn2(73)=52 @moveloop_core allmain.c:360
+hero x=11 hp=899 moves=3 utrap=3076 utraptype=4 ux0=10 uy0=5 track={"cnt":2,"pnt":2,"sq":[[10,5],[11,5]]}
+cmd key s
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(73)=43 @moveloop_core allmain.c:360
+msg You sink deeper into the lava.
+rng rnd(4)=3 @sink_into_lava trap.c:7031
+hero hp=900 moves=4 utrap=2823 track={"cnt":3,"pnt":3,"sq":[[10,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=2 @moveloop_core allmain.c:360
+rng rnd(4)=3 @sink_into_lava trap.c:7031
+hero moves=5 utrap=2570 track={"cnt":4,"pnt":4,"sq":[[10,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=53 @moveloop_core allmain.c:360
+rng rnd(4)=2 @sink_into_lava trap.c:7031
+hero moves=6 utrap=2316 track={"cnt":5,"pnt":5,"sq":[[10,5],[11,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=52 @moveloop_core allmain.c:360
+rng rnd(4)=4 @sink_into_lava trap.c:7031
+hero moves=7 utrap=2064 track={"cnt":6,"pnt":6,"sq":[[10,5],[11,5],[11,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=14 @moveloop_core allmain.c:360
+rng rnd(4)=1 @sink_into_lava trap.c:7031
+hero moves=8 utrap=1809 track={"cnt":7,"pnt":7,"sq":[[10,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=44 @moveloop_core allmain.c:360
+rng rnd(4)=2 @sink_into_lava trap.c:7031
+hero moves=9 utrap=1555 track={"cnt":8,"pnt":8,"sq":[[10,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(73)=5 @moveloop_core allmain.c:360
+rng rnd(4)=4 @sink_into_lava trap.c:7031
+hero moves=10 utrap=1303 track={"cnt":9,"pnt":9,"sq":[[10,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=6 @moveloop_core allmain.c:360
+rng rnd(4)=4 @sink_into_lava trap.c:7031
+hero moves=11 utrap=1051 track={"cnt":10,"pnt":10,"sq":[[10,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=51 @moveloop_core allmain.c:360
+rng rnd(4)=4 @sink_into_lava trap.c:7031
+hero moves=12 utrap=799 track={"cnt":11,"pnt":11,"sq":[[10,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=30 @moveloop_core allmain.c:360
+rng rn2(31)=6 @moveloop_core allmain.c:415
+rng rnd(4)=1 @sink_into_lava trap.c:7031
+hero moves=13 utrap=544 track={"cnt":12,"pnt":12,"sq":[[10,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=2 @moveloop_core allmain.c:360
+rng rnd(4)=3 @sink_into_lava trap.c:7031
+hero moves=14 utrap=291 track={"cnt":13,"pnt":13,"sq":[[10,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5],[11,5]]}
+cmd key s
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=71 @moveloop_core allmain.c:360
+msg You sink below the surface and die.
+rng rn2(1)=0 @can_make_bones bones.c:377
+ask Do you want your possessions identified?
+cmd yn y
+menu Scrolls
+menu an uncursed scroll of identify
+menu Potions
+menu an uncursed potion of healing
+menu Rings
+menu an uncursed ring of fire resistance (on left hand)
+ask Do you want to see your attributes?
+cmd yn y
+win Wizard the Valkyrie's attributes:
+win
+win Background:
+win  You were a Stripling, a level 1 human Valkyrie.
+win  You were neutral, on a mission for Odin
+win  who was opposed by Tyr (lawful) and Loki (chaotic).
+win  You were right-handed.
+win  You were in the Dungeons of Doom, on level 1.
+win  You entered the dungeon 15 turns ago.
+win  You had 0 experience points, 20 were needed to attain level 2.
+win
+win Basics:
+win  You had 0 out of 900 hit points.
+win  You had both energy points (spell power).
+win  Your armor class was 10.
+win  Your wallet was empty.
+win  Autopickup was off.
+win
+win Final Characteristics:
+win  Your strength was 18/02 (limit:18/100).
+win  Your dexterity was 11 (limit:18).
+win  Your constitution was 18 (limit:18).
+win  Your intelligence was 9 (limit:18).
+win  Your wisdom was 9 (limit:18).
+win  Your charisma was 8 (limit:18).
+win
+win Final Status:
+win  You were sinking into lava.
+win  You weren't hungry.
+win  You were unencumbered.
+win  You were bare handed.
+win  You were unskilled in bare handed combat.
+win  You weren't wearing any armor.
+win
+win Final Attributes:
+win  You were nominally aligned.
+win  You were fire resistant.
+win  Your items were protected from fire.
+win  You were cold resistant.
+win  You are dead.
+win
+win Miscellaneous:
+win  You didn't encounter any bones levels.
+win  Total elapsed playing time was none.
+ask Do you want to see your conduct?
+cmd yn y
+win Voluntary challenges:
+win  Character rerolling was not enabled.
+win  You went without food.
+win  You were an atheist.
+win  You never hit with a wielded weapon.
+win  You were a pacifist.
+win  You were illiterate.
+win  You never had a pet.
+win  You never genocided any monsters.
+win  You never polymorphed an object.
+win  You never changed form.
+win  You used no wishes.
+ask Do you want to see the dungeon overview?
+cmd yn y
+win
+win                        ----------
+win                       /          \
+win                      /    REST    \
+win                     /      IN      \
+win                    /     PEACE      \
+win                   /                  \
+win                   |      wizard      |
+win                   |       0 Au       |
+win                   |   dissolved in   |
+win                   |   molten lava    |
+win                   |                  |
+win                   |                  |
+win                   |       2026       |
+win                  *|     *  *  *      | *
+win         _________)/\\_//(\/(/\)/\//\/|_)_______
+win
+win
+win Farvel wizard the Valkyrie...
+win
+win You dissolved in the lava in The Dungeons of Doom on dungeon level 1 with 0 points,
+win and 0 pieces of gold, after 15 moves.
+win You were level 1 with a maximum of 900 hit points when you dissolved in the lava.
+win
+win
+win  No  Points     Name                                                   Hp [max]
+win              0  wizard-Val-Hum-Fem-Neu died in The Dungeons of Doom
+win                 on level 1.  Dissolved in molten lava.                  - [900]

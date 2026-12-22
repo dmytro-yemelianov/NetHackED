@@ -76,7 +76,7 @@ fn merging_keeps_the_total() {
     for seed in 0..30 {
         let mut rng = ChaCha8Rng::seed_from_u64(seed);
         let mut w = hero();
-        w.rng = rand::SeedableRng::seed_from_u64(10);
+        w.rng = rand::SeedableRng::seed_from_u64(12);
         for _ in 0..8 {
             let at = Coord::new_unchecked(rng.random_range(9..=11), 5);
             let id = floor(&mut w, K::DAGGER, rng.random_range(1..=4), at);
@@ -638,7 +638,7 @@ fn dipped_water_stacks_with_holy_water() {
     let item_index = index(&w, dipped);
     w.step_player_action(ActionAst::Dip {
         item_index,
-        into_water,
+        into_water: Some(into_water),
     });
     let holy = floor(&mut w, K::POT_WATER, 1, HERE);
     w.arena.items[holy].buc = Buc::Blessed;

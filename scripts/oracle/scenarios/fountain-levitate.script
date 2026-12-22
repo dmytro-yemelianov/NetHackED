@@ -1,0 +1,15 @@
+; fountain-levitate: a levitating hero tries to drink from a fountain
+@turns
+@nowizard
+@want float
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+yn l
+key q
+key s
+log off
+probe

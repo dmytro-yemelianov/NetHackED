@@ -44,12 +44,14 @@ impl SimulationWorld {
         }
     }
 
-    /// C `zap_dig` (dig.c:1568-1582) of a swallowed hero: the engulfer's
-    /// wall pierced, all but its last hit point (half of a unique one's)
+    /// The wand of digging of a swallowed hero: the engulfer's wall
+    /// pierced, all but its last hit point (half of a unique one's)
     /// lost, and the hero out.
     // not modelled: zap_dig outside an engulfer, with the shop's add_damage and
     // pay_for_damage and the watch's watch_dig (M7)
-    // C: part of dig.c zap_dig
+    // not modelled: conjoined_pits, dighole, adj_pit_checks, fillholetyp, pit_flow and
+    // rnd_treefruit_at of the zap that is not inside an engulfer (M7)
+    // C: part of `zap_dig` (dig.c)
     fn zap_dig_engulfed(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
         let Some(ptr) = self.mdat(mtmp) else {
             return;
@@ -106,10 +108,13 @@ impl SimulationWorld {
             wake = false; // don't want immediate counterattack
             self.release_hold(events);
             learn_it = true;
+        } else if otyp == K::WAN_LOCKING {
+            wake = self.closeholdingtrap(mon, &mut learn_it, events);
         } else if otyp == K::WAN_NOTHING {
             wake = false;
         }
-        if wake && !self.deadmonster(mon) {
+        // C does not come back from the death of a hero it let out
+        if wake && !self.deadmonster(mon) && self.ending.game.is_none() {
             self.wakeup(mon, true, events);
             self.m_respond(mon, events);
             if self.hero_rooms.ushops[0] == 0 {

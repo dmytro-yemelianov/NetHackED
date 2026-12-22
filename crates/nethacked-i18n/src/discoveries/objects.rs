@@ -135,6 +135,24 @@ impl Messages {
         }
     }
 
+    /// C `use_lamp`, under water: a lamp or a `candle`.
+    pub fn no_lamp_under_water(candle: bool, locale: Locale) -> &'static str {
+        match (locale, candle) {
+            (Locale::En, false) => "This is not a diving lamp.",
+            (Locale::En, true) => "Sorry, fire and water don't mix.",
+            (Locale::Uk, false) => "Це не лампа для пірнання.",
+            (Locale::Uk, true) => "На жаль, вогонь і вода не сумісні.",
+        }
+    }
+
+    /// C `use_candelabrum`, under water.
+    pub fn no_fire_under_water(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You cannot make fire under water.",
+            Locale::Uk => "Під водою вогню не розпалити.",
+        }
+    }
+
     /// C `use_lamp` of a lamp, or of a brass `lantern`: "Your lamp is now on.".
     pub fn your_lamp_is_now(lantern: bool, on: bool, locale: Locale) -> &'static str {
         match (locale, lantern, on) {
@@ -177,6 +195,22 @@ impl Messages {
         match locale {
             Locale::En => format!("You ring {}.", the(xname)),
             Locale::Uk => format!("Ви дзвоните: {xname}."),
+        }
+    }
+
+    /// C `use_bell` under water, or of an ordinary bell in an engulfer.
+    pub fn sound_is_muffled(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "But the sound is muffled.",
+            Locale::Uk => "Але звук приглушений.",
+        }
+    }
+
+    /// C `use_bell` without charges at the invocation position.
+    pub fn makes_no_sound(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "But it makes no sound.",
+            Locale::Uk => "Але звуку немає.",
         }
     }
 

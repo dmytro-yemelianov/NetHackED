@@ -290,6 +290,7 @@ fn installed_recipe_survives_public_cache_return_and_mid_cache_save_without_resa
     world.stored_levels.push((
         (BranchId::DungeonsOfDoom, 2),
         StoredLevel {
+            tmstamp: 0,
             level: world.level.clone(),
             monsters: vec![],
             items: vec![],
@@ -514,6 +515,7 @@ fn troll_revive_recipe_survives_public_cache_return_and_mid_cache_save() {
     world.stored_levels.push((
         (BranchId::DungeonsOfDoom, 2),
         StoredLevel {
+            tmstamp: 0,
             level: world.level.clone(),
             monsters: vec![],
             items: vec![],
@@ -596,8 +598,11 @@ fn public_descend_generates_troll_trial_successes_and_failures() {
         for id in corpses {
             // C mklev.c makeniche (:786): a closed niche may hold a corpse of
             // mkclass(S_HUMAN), not one of the trial's trolls
+            // and a trap's victim (:1851) is a dwarf, an elf, a gnome or a human
             let at = world.arena.items[id].location.clone();
-            if matches!(at, ItemLocation::Floor(c) if *world.level.get_tile(c) == Tile::Corr) {
+            let trapped = |c| world.level.traps.contains_key(&c);
+            if matches!(at, ItemLocation::Floor(c) if *world.level.get_tile(c) == Tile::Corr || trapped(c))
+            {
                 continue;
             }
             assert_eq!(
@@ -621,6 +626,7 @@ fn public_descend_generates_troll_trial_successes_and_failures() {
                     assert!((300..=597).contains(&timer.due));
                     rotted += 1;
                 }
+                other => panic!("a corpse has {other:?}"),
             }
         }
     }

@@ -60,23 +60,23 @@
 "vault.c" = "done"
 
 # M6: levels, traps, branches
-"dbridge.c" = "M6"
-"dig.c" = "M6"
-"dungeon.c" = "M6"
-"extralev.c" = "M6"
-"fountain.c" = "M6"
-"lock.c" = "M6"
-"mkmap.c" = "M6"
-"mklev.c" = "M6"
-"mkmaze.c" = "M6"
-"mkroom.c" = "M6"
-"region.c" = "M6"
-"rect.c" = "M6"
-"selvar.c" = "M6"
-"sit.c" = "M6"
-"sp_lev.c" = "M6"
-"teleport.c" = "M6"
-"trap.c" = "M6"
+"dbridge.c" = "M6c"
+"dig.c" = "M6a"
+"dungeon.c" = "M6b"
+"extralev.c" = "M6b"
+"fountain.c" = "M6a"
+"lock.c" = "M6a"
+"mkmap.c" = "M6b"
+"mklev.c" = "M6a"
+"mkmaze.c" = "M6c"
+"mkroom.c" = "M6b"
+"region.c" = "M6a"
+"rect.c" = "M6b"
+"selvar.c" = "M6b"
+"sit.c" = "M6a"
+"sp_lev.c" = "M6b"
+"teleport.c" = "M6a"
+"trap.c" = "M6a"
 
 # M7: object effects, roles, spells, skills, prayer, polymorph, afflictions, riding, artifacts
 "apply.c" = "M7"
@@ -155,6 +155,11 @@
 
 # Per function, over its file: owners decided one by one.
 [functions]
+# reached from dodip and moverock (M6a), used by spells and by being sick (M7)
+"dog.c make_familiar" = "M7"
+"dog.c pick_familiar_pm" = "M7"
+"minion.c free_emin" = "M7"
+"mondata.c cantvomit" = "M7"
 # C's plumbing: the engine keeps objects, timers' arguments and directions in its own types
 "hack.c obj_to_any" = "ui"
 "hack.c long_to_any" = "ui"
@@ -185,14 +190,9 @@
 "cmd.c xytodir" = "ui"
 # reached from M5b's ports (2026-12-20): Q3 ported or tagged the rest; these are its markers' owners
 "invent.c u_carried_gloves" = "M7"  # doseduce's leap-day line: the engine has no date
-"monmove.c dissolve_bars" = "M6"  # the engine's levels have no iron bars
 "end.c delayed_killer" = "M7"  # the engine keeps no list of delayed killers (a field of state)
 "end.c find_delayed_killer" = "M7"  # the same list
-"hack.c set_uinwater" = "M6"  # the engine keeps no u.uinwater
-"mkobj.c obj_ice_effects" = "M6"  # zap_over_floor's water that freezes
-"mkobj.c obj_timer_checks" = "M6"  # a corpse on ice: the engine keeps no on_ice
 "mkobj.c maybe_adjust_light" = "M7"  # a lit artifact's radius, light.c
-"do.c boulder_hits_pool" = "M6"  # a boulder that fills a pool: u.uinwater, bury_objs
 # reached from moveloop_core (exit_rows, 2026-12-20). C's memory and its object list bits: the engine's arena
 # frees what it drops and walks its lists without marks, as obj_extract_self and bypass_objlist above
 "mkobj.c dealloc_obj_real" = "ui"
@@ -207,11 +207,8 @@
 "cmd.c end_of_input" = "ui"
 "hack.c runmode_delay_output" = "ui"
 # a deferred level change (u.utotype: level teleport, trap doors, portals) and the hero in water or lava
-"do.c deferred_goto" = "M6"
-"hack.c pooleffects" = "M6"
-"hack.c avoid_moving_on_liquid" = "M6"  # paranoid_confirm:swim, the engine's levels have no pools
-"hack.c avoid_moving_on_trap" = "M6"  # paranoid_confirm:trap, with the trap types M6 adds
-"hack.c classify_terrain" = "M6"  # the two above's helper
+"hack.c avoid_moving_on_liquid" = "M6a"  # paranoid_confirm:swim, the engine's levels have no pools
+"hack.c avoid_moving_on_trap" = "M6a"  # paranoid_confirm:trap, with the trap types M6 adds
 # running (context.run): the engine's hero has no run mode (hero.md:139, flow-ui.md:77 are ❌) and no milestone of
 # the roadmap names it; hack.c is a done file, so the next plan places it (M5c, wave 0)
 "hack.c lookaround" = "M5c"
@@ -277,16 +274,9 @@
 "pickup.c autopick" = "M8"  # pickup_types and the autopickup exceptions are options
 "pickup.c describe_decor" = "M8"  # the mention_decor option
 # the levels M6 adds: their terrain, traps, regions, planes and the objects that fall between levels
-"hack.c air_turbulence" = "M6"
-"hack.c water_turbulence" = "M6"
-"hack.c slippery_ice_fumbling" = "M6"
-"hack.c swim_move_danger" = "M6"
-"hack.c invocation_pos" = "M6"
-"hack.c avoid_trap_andor_region" = "M6"
-"hack.c trapmove" = "M6"  # a hero held by a bear trap, a web, a pit, lava or a buried ball
-"do.c temperature_change_msg" = "M6"
-"do.c final_level" = "M6"
-"dokick.c obj_delivery" = "M6"
+"hack.c air_turbulence" = "M6c"
+"hack.c water_turbulence" = "M6c"
+"do.c final_level" = "M6c"
 # polymorph, riding, artifacts, the objects' effects and the god's anger
 "hack.c still_chewing" = "M7"
 "hack.c dosinkfall" = "M7"  # levitation's end over a sink
@@ -307,15 +297,46 @@
 # the kick: the engine's handle_kick (actions/doors.rs) breaks a door its own way; kicking monsters and objects
 # (cluster U-27) comes with the remaining hero systems
 "dokick.c dokick" = "M7"
-"do.c hellish_smoke_mesg" = "M6"
-"mkobj.c add_to_migration" = "M6"  # an object that falls to the level below, as obj_delivery
 "pickup.c force_decor" = "M8"
 "pickup.c count_categories" = "ui"
 "invent.c count_buc" = "ui"
 "makemon.c bagotricks" = "M7"
 "mkobj.c hornoplenty" = "M7"
 # the guardian angel comes with the Astral Plane's levels (M5c's spec, call 5)
-"minion.c gain_guardian_angel" = "M6"
-"minion.c lose_guardian_angel" = "M6"
-"mklev.c mk_knox_portal" = "M6"  # Fort Ludios (M5c's spec, call 9)
-"hack.c disturb_buried_zombies" = "M6"  # the zombies of graves, which M6's levels make
+"minion.c gain_guardian_angel" = "M6c"
+"minion.c lose_guardian_angel" = "M6c"
+"mklev.c mk_knox_portal" = "M6c"  # Fort Ludios (M5c's spec, call 9)
+# M6a (2026-12-22): the direction keys of the pick-axe's question
+"cmd.c cmd_from_dir" = "ui"
+"cmd.c do_move_east" = "ui"
+"cmd.c do_move_north" = "ui"
+"cmd.c do_move_northeast" = "ui"
+"cmd.c do_move_northwest" = "ui"
+"cmd.c do_move_south" = "ui"
+"cmd.c do_move_southeast" = "ui"
+"cmd.c do_move_southwest" = "ui"
+"cmd.c do_move_west" = "ui"
+"cmd.c do_run_east" = "ui"
+"cmd.c do_run_north" = "ui"
+"cmd.c do_run_northeast" = "ui"
+"cmd.c do_run_northwest" = "ui"
+"cmd.c do_run_south" = "ui"
+"cmd.c do_run_southeast" = "ui"
+"cmd.c do_run_southwest" = "ui"
+"cmd.c do_run_west" = "ui"
+"cmd.c do_rush_east" = "ui"
+"cmd.c do_rush_north" = "ui"
+"cmd.c do_rush_northeast" = "ui"
+"cmd.c do_rush_northwest" = "ui"
+"cmd.c do_rush_south" = "ui"
+"cmd.c do_rush_southeast" = "ui"
+"cmd.c do_rush_southwest" = "ui"
+"cmd.c do_rush_west" = "ui"
+"cmd.c movecmd" = "ui"
+"mklev.c mkinvokearea" = "M6c"
+"mklev.c mkinvpos" = "M6c"
+"mklev.c mkinvk_check_wall" = "M6c"
+"mklev.c traptype_roguelvl" = "M6b"
+"mklev.c free_luathemes" = "M6b"
+"mklev.c themerooms_post_level_generate" = "M6b"
+"mklev.c count_level_features" = "M6b"

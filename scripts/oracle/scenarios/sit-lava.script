@@ -1,0 +1,17 @@
+; sit-lava: a fire resistant hero sits in lava
+@turns
+@nowizard
+@want lava
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+yn l
+key m
+key l
+key #
+ext sit
+key s
+log off

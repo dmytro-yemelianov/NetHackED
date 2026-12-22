@@ -317,7 +317,10 @@ def main():
             parts.append("# The C call tree of these cards\n\nEach item is one C call the port's Rust does not make, "
                          "or one unported function the card owns. Clear every item: make the call, port or tag the "
                          "function, or name it in a `not modelled` marker with its owner.\n\n" + r.stdout)
-    variants = run([sys.executable, str(HERE / "api_map.py")]).stdout
+    r = run([sys.executable, str(HERE / "api_map.py")])
+    if r.returncode:
+        sys.exit(f"brief: api_map.py failed: {r.stderr.strip()}")
+    variants = r.stdout
     commands = re.findall(r"^## Command::(\w+)", variants, re.M)
     named = sorted({t for c in cards for tick in re.findall(r"`([^`]+)`", card_text[c])
                     for t in re.findall(r"\b(\w+)\b", tick.split("::")[-1]) if t in commands})
@@ -398,7 +401,7 @@ def main():
     w("- A test reaches another card's stub only through a replay up to its first stub: it does not assert what the stub returns, "
       "and a tape does not end where another card's stub draws nothing (the 10 tests of gate 2 that S7 rewrites). "
       "The reason of a test exception names the card that owns the function it excuses (`python3 scripts/check-exception-owners.py --check`; it reads the replay filters of `tests/all` too: each reason a filter returns, and each arm of a `bool` filter, names an owner). "
-      "Three more checks of the lane check: a `not modelled` or `not ported` comment you add names an owner, an F, GR or T row, a card or M5c to M8 (`python3 scripts/check-markers-owned.py --check`); "
+      "Three more checks of the lane check: a `not modelled` or `not ported` comment you add names an owner, an F, GR or T row, a card or M6a to M8 (`python3 scripts/check-markers-owned.py --check`); "
       "a line C says through `You_hear` is said only in a function that calls `you_hear` or tests `deaf` and `unaware` (`python3 scripts/check-hear-lines.py --check`); "
       "and every field `scripts/oracle/oraclestate.h` writes is compared or skipped with an owner (`python3 scripts/check-oracle-fields.py --check`).")
     w("- No save migration.")

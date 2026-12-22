@@ -2,7 +2,7 @@
 //! throwing: "The dagger", but "Mjollnir" and "The Staff of Aesculapius"
 //! (C `objnam.c` `The`, `Tobjnam`, `Yobjnam2`; `zap.c` `hit`).
 use nethacked_i18n::objnam::{ObjView, Whose};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Hearing, Messages};
 use nethacked_types::Locale::{En, Uk};
 
 /// An artifact the hero knows wholly, called by its name.
@@ -76,10 +76,13 @@ fn your_or_the_by_who_has_it() {
     assert_eq!(drops(daggers, false), want);
     // zap.c bhit: the rock in flight is nobody's
     let rock = &ObjView::plain("rock", 1);
-    let skips = |blind, dreams| Messages::rock_skips(rock, FLYING, false, blind, dreams, En);
-    assert_eq!(skips(false, false), "The rock skips.");
-    assert_eq!(skips(true, false), "You hear the rock skip.");
-    assert_eq!(skips(true, true), "You dream that you hear the rock skip.");
+    let skips = |blind, how| Messages::rock_skips(rock, FLYING, false, blind, how, En);
+    assert_eq!(skips(false, Hearing::Plainly), "The rock skips.");
+    assert_eq!(skips(true, Hearing::Plainly), "You hear the rock skip.");
+    assert_eq!(
+        skips(true, Hearing::Dreaming),
+        "You dream that you hear the rock skip."
+    );
     let over = Messages::rock_passes_over(rock, FLYING, "the eel", En);
     assert_eq!(over, "The rock passes over the eel.");
 }
@@ -96,7 +99,7 @@ fn a_ukrainian_name_takes_no_article_and_no_english_verb() {
         Messages::not_suitable_weapon(dagger, CARRIED, true, Uk),
         Messages::resists_held_second(dagger, CARRIED, Uk),
         Messages::uswapwep_drops(dagger, CARRIED, true, false, Uk),
-        Messages::rock_skips(dagger, FLYING, true, false, false, Uk),
+        Messages::rock_skips(dagger, FLYING, true, false, Hearing::Plainly, Uk),
     ];
     for line in lines {
         let english = line.contains(|c: char| c.is_ascii_alphabetic());

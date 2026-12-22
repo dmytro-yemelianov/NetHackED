@@ -38,17 +38,7 @@ pub(crate) fn gdist(c: Coord, g: MCoord) -> i64 {
 /// C `IS_ROOM(typ)` (rm.h:126): a room, stairs, furniture, ice, a lowered
 /// bridge.
 pub(crate) fn is_room(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Room
-            | Tile::Stairs { .. }
-            | Tile::BranchStairs { .. }
-            | Tile::Pit { .. }
-            | Tile::Altar { .. }
-            | Tile::HighAltar { .. }
-            | Tile::Drawbridge { open: true }
-            | Tile::Pool { frozen: true }
-    )
+    tile.is_room()
 }
 
 impl SimulationWorld {
@@ -178,7 +168,7 @@ impl SimulationWorld {
     /// How a pet that follows the hero comes: nearer when far, away when it
     /// flees; more closely if she has dog food, is on stairs or by a magic
     /// portal.
-    // not modelled: the magic portal (the engine's traps have none, M6)
+    // not modelled: the magic portal (the engine's traps have none, M6b)
     // C: dogmove.c dog_goal
     fn follows_hero(&mut self, mon: ActorId, udist: i64, whappr: bool, has_minvent: bool) -> i32 {
         let mut appr = if udist >= 9 {
@@ -293,10 +283,7 @@ impl SimulationWorld {
                     continue;
                 }
                 let tile = self.level.get_tile(c);
-                let obstructed = matches!(
-                    tile,
-                    Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-                );
+                let obstructed = tile.is_obstructed();
                 if obstructed && !passes_walls(ptr) && (!self.may_dig(c) || !digs) {
                     continue;
                 }

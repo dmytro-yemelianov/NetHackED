@@ -1,4 +1,5 @@
 use super::*;
+use nethacked_arena::ItemLocation;
 use nethacked_data::MonsterSpeciesId;
 use nethacked_types::{Locale, PolymorphForm};
 

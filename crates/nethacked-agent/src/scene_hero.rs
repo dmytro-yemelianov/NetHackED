@@ -29,7 +29,7 @@ pub(crate) fn build_hero(world: &SimulationWorld, hero_coord: Coord) -> Hero {
     Hero {
         at: pos(hero_coord),
         engulfed: engulfed.flatten(),
-        // not modelled: Underwater, the core does not track it (M6)
+        // not modelled: `Underwater`, the core's `plight.uinwater` (M8)
         underwater: false,
         blind: world.blind(),
         hallucinating: world.hallucination(),

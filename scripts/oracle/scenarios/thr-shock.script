@@ -1,0 +1,15 @@
+; thr-shock: sitting on a throne: an electric shock
+@turns
+@timeout 6
+@retry 1
+@seed 33
+@nowizard
+@want (?i)^(msg|ask) [^\n]*(electric shock)
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+log off
+probe

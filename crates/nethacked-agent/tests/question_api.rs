@@ -174,6 +174,7 @@ fn mcp_carries_each_kind_and_takes_its_answer() {
             QuestionKind::YesNo | QuestionKind::YesNoQuit => "y",
             QuestionKind::Text => "an axe",
             QuestionKind::Menu => "1:0 0",
+            QuestionKind::Position => "3,4",
         };
         let obs = mcp(&mut s, json!({"action": "answer", "text": answer}));
         assert!(obs["question"].is_null(), "{kind}: answered");

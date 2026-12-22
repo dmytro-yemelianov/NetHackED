@@ -54,7 +54,7 @@ fn role_extras(role: RoleId) -> Vec<(u32, &'static [KitItem])> {
 }
 
 /// C `is_graystone`.
-fn is_graystone(otyp: Option<K>) -> bool {
+pub(crate) fn is_graystone(otyp: Option<K>) -> bool {
     matches!(
         otyp,
         Some(K::LUCKSTONE | K::LOADSTONE | K::FLINT | K::TOUCHSTONE)
@@ -84,6 +84,8 @@ impl SimulationWorld {
     // not modelled: `com_pager` of the legacy text, an option off in the
     // engine (M8); `welcome` (allmain.c:843), the greeting, which the agent
     // gives (nethacked-agent session.rs `welcome`)
+    // not modelled: `obj_delivery` of the wizard's kit, which only the debug
+    // mode reads (M8)
     // C: allmain.c newgame
     pub(crate) fn newgame_end(&mut self) {
         self.recompute_hero_ac();
@@ -199,7 +201,7 @@ impl SimulationWorld {
         self.ini_inv_with(kit, &mut NoCreate::default());
     }
 
-    /// Not modelled: the pauper's and the nudist's conducts (M6).
+    /// Not modelled: the pauper's and the nudist's conducts (M8).
     // C: u_init.c ini_inv
     fn ini_inv_with(&mut self, kit: &[KitItem], nc: &mut NoCreate) {
         let mut got_sp1 = false;

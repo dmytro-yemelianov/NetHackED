@@ -118,7 +118,7 @@ impl SimulationWorld {
         events.push(GameEvent::AttackLanded {
             attacker: magr,
             target: mdef,
-            damage: hp.saturating_sub(self.arena.actors[mdef].hp),
+            damage: hp.saturating_sub(self.arena.actors.get(mdef).map_or(hp, |d| d.hp)),
             lethal: res.contains(MAttk::DEF_DIED),
         });
         res

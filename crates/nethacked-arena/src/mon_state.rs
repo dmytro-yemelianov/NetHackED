@@ -3,7 +3,7 @@
 //!
 //! The record already has `movement`, `tameness`, `is_peaceful`, `is_fleeing`,
 //! `is_cancelled`, `mspec_used`, `malign` and `sex`: they are not copied here.
-//! Left out on purpose: `mleashed` (M7), `mburied` (M6),
+//! Left out on purpose: `mleashed` (M7), `mburied` (`bury_monst`, which C never calls),
 //! `mtemplit` and `mspare1` (not needed); `mnum` is the species.
 //! A default `MonState` is not written to a save. The birth number of a new
 //! monster is one more than the highest of the level ([`spawn_newest`]), so

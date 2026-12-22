@@ -10,38 +10,12 @@ use pyo3::types::{PyDict, PyList};
 
 mod inventory;
 mod settle;
+mod underfoot;
+mod untrap;
+pub use underfoot::ACTION_NAMES;
 
 /// (observation, reward, terminated, truncated, info) as returned by `step`.
 type StepOutput<'py> = (Bound<'py, PyDict>, f64, bool, bool, Bound<'py, PyDict>);
-
-pub const ACTION_NAMES: [&str; 26] = [
-    "MOVE_N",
-    "MOVE_E",
-    "MOVE_S",
-    "MOVE_W",
-    "MOVE_NE",
-    "MOVE_SE",
-    "MOVE_SW",
-    "MOVE_NW",
-    "WAIT",
-    "DESCEND",
-    "ASCEND",
-    "PICKUP",
-    "SEARCH",
-    "UNTRAP",
-    "FIRE_N",
-    "FIRE_E",
-    "FIRE_S",
-    "FIRE_W",
-    "QUIVER",
-    "EAT",
-    "QUAFF",
-    "READ",
-    "ZAP_WAND",
-    "PRAY",
-    "PAY",
-    "ENGRAVE_ELBERETH",
-];
 
 /// Tracks tiles seen this episode, keyed by `(depth, Coord)`. Nothing is
 /// forgotten on a depth change (so stair-dancing cannot farm reward); only
@@ -158,12 +132,12 @@ impl NetHackEDEnv {
         self.conduct_masking = enabled;
     }
 
-    /// Get current action mask as a list of booleans (size 26).
+    /// Get current action mask as a list of booleans (size 30).
     pub fn get_action_mask(&self) -> Vec<bool> {
         self.compute_action_mask()
     }
 
-    /// Step the environment with a discrete action index (0..25).
+    /// Step the environment with a discrete action index (0..29).
     /// Returns: (observation, reward, terminated, truncated, info)
     pub fn step<'py>(&mut self, py: Python<'py>, action: usize) -> PyResult<StepOutput<'py>> {
         self.step_count += 1;
@@ -310,13 +284,8 @@ impl NetHackEDEnv {
             11 => ActionAst::PickUp,
             12 => ActionAst::Search,
             13 => {
-                // Untrap adjacent trap if found, otherwise self tile
-                let trap_coord = player_coord
-                    .neighbors()
-                    .into_iter()
-                    .find(|c| self.session.world().level.traps.contains_key(c))
-                    .unwrap_or(player_coord);
-                ActionAst::Untrap(trap_coord)
+                let target = untrap::untrap_target(self.session.world());
+                ActionAst::Untrap(target.unwrap_or(player_coord))
             }
             14 => ActionAst::Fire(Direction::North),
             15 => ActionAst::Fire(Direction::East),
@@ -374,7 +343,7 @@ impl NetHackEDEnv {
                             .unwrap_or(false)
                     })
                     .unwrap_or(0);
-                ActionAst::Quaff(pot_idx)
+                ActionAst::Quaff(Some(pot_idx))
             }
             21 => {
                 // Read first scroll
@@ -402,12 +371,12 @@ impl NetHackEDEnv {
                 text: "Elbereth".into(),
                 medium: EngravingMedium::Dust(1),
             },
-            _ => ActionAst::Wait,
+            _ => self.resolve_underfoot(action),
         }
     }
 
     fn compute_action_mask(&self) -> Vec<bool> {
-        let mut mask = vec![true; ACTION_NAMES.len()];
+        let mut mask = self.underfoot_mask();
         let world = self.session.world();
         let carried = world.invent();
         let player = world.arena.actors.get(world.player_id);
@@ -429,13 +398,8 @@ impl NetHackEDEnv {
             .any(|(_, it)| it.location == nethacked_arena::ItemLocation::Floor(player_coord));
         mask[11] = floor_has_items;
 
-        // Untrap: only valid if adjacent or current tile has a revealed trap
-        let near_trap = world
-            .level
-            .traps
-            .iter()
-            .any(|(&coord, _)| coord == player_coord || player_coord.is_adjacent(coord));
-        mask[13] = near_trap;
+        // Untrap: only what the hero can see
+        mask[13] = untrap::untrap_target(world).is_some();
 
         // Quiver & Fire
         let has_quiverable = carried.iter().any(|&id| {

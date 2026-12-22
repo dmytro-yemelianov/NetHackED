@@ -1,9 +1,9 @@
 //! A missile's flight over its squares (C mthrowu.c `m_throw`).
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{mondata, ItemKindId as K};
 use nethacked_i18n::{objnam, Messages};
-use nethacked_types::{Buc, Coord, ItemClass, Locale, Skill};
+use nethacked_types::{Buc, Coord, ItemClass, Locale, Skill, Tile};
 
 use crate::end::delayed::KILLED_BY;
 use crate::events::GameEvent;
@@ -36,9 +36,9 @@ impl SimulationWorld {
         let Some((dx, dy)) = self.mthrow_misfire(mon, single, (dx, dy), events) else {
             return;
         };
-        if self.mt_flightcheck(from, dx, dy) {
-            self.drop_throw(single, false, from, events);
-            return;
+        let mut left = Some(single); // hits_bars may destroy it
+        if self.mt_flightcheck(&mut left, from, (dx, dy), 0, events) {
+            return self.mthrow_drops(left, from, events);
         }
         self.attack.mesg_given = 0;
         // not modelled: tmp_at, the missile on the map as it flies (display)
@@ -62,9 +62,8 @@ impl SimulationWorld {
                     break;
                 }
             }
-            let _forcehit = self.rn2(5) == 0; // for iron bars, which are not modelled (M6)
-            if range == 0 || self.mt_flightcheck(at, dx, dy) {
-                back = self.mthrow_ends(single, at, range, tethered, events);
+            if self.mthrow_stops(&mut left, at, (dx, dy), range, events) {
+                back = left.is_some() && self.mthrow_ends(single, at, range, tethered, events);
                 break;
             }
         }
@@ -76,6 +75,23 @@ impl SimulationWorld {
             self.mthrow_blinds(blindinc, events);
         }
         self.attack.thrownobj = None;
+    }
+
+    /// Whether the missile of `m_throw` ends its flight at `at`.
+    // C: mthrowu.c m_throw
+    fn mthrow_stops(
+        &mut self,
+        left: &mut Option<ItemId>,
+        at: Coord,
+        delta: (i32, i32),
+        range: i32,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let forcehit = i32::from(self.rn2(5) == 0);
+        range == 0
+            || self.mt_flightcheck(left, at, delta, forcehit, events)
+            // thrown objects "sink"
+            || matches!(self.level.get_tile(at), Tile::Sink { .. })
     }
 
     /// The end of `m_throw`: the venom or the pie in the hero's eyes.
@@ -95,16 +111,36 @@ impl SimulationWorld {
         }
     }
 
+    /// `m_throw`'s missile that is stopped before it flies, unless iron bars
+    /// broke it.
+    // C: mthrowu.c m_throw
+    fn mthrow_drops(&mut self, obj: Option<ItemId>, at: Coord, events: &mut Vec<GameEvent>) {
+        if let Some(obj) = obj {
+            self.drop_throw(obj, false, at, events);
+        }
+    }
+
     /// C `MT_FLIGHTCHECK(pre, forcehit)`: the square after `at` stops the
-    /// missile: off the map, a wall or a closed door.
-    // not modelled: iron bars (hits_bars) and sinks, no such terrain (M6)
-    fn mt_flightcheck(&self, at: Coord, dx: i32, dy: i32) -> bool {
+    /// missile `obj`: off the map, a wall, a closed door or iron bars.
+    /// `forcehit` is 0 before the flight.
+    // not modelled: sinks, onto which it drops (M6c)
+    // C: mthrowu.c m_throw
+    fn mt_flightcheck(
+        &mut self,
+        obj: &mut Option<ItemId>,
+        at: Coord,
+        (dx, dy): (i32, i32),
+        forcehit: i32,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let next = isok(at.x as isize + dx as isize, at.y as isize + dy as isize);
         let Some(next) = next else {
             return true;
         };
         let tile = self.level.get_tile(next);
-        !zap_pos(tile) || closed_door(tile)
+        !zap_pos(tile)
+            || closed_door(tile)
+            || (*tile == Tile::IronBars && self.hits_bars(obj, at, next, forcehit, 0, events))
     }
 
     /// `m_throw`'s launch: one missile leaves `mon`'s pack (or its hand) and
@@ -119,7 +155,7 @@ impl SimulationWorld {
         } else {
             self.splitobj(item, 1)
         };
-        self.arena.set_location(single, ItemLocation::Limbo); // obj_extract_self
+        self.obj_extract_self(single);
         self.attack.thrownobj = Some(single);
         self.arena.items[single].obj.owornmask = 0;
         if !self.canseemon(&self.arena.actors[mon]) {
@@ -337,13 +373,17 @@ impl SimulationWorld {
         tethered: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        // not modelled: "onto the sink", no sinks (M6)
-        let _ = range;
         let shot = &self.attack.m_shot;
         let at_hero = at == self.hero_coord();
         let archer = self.attack.marcher.map(|m| &self.arena.actors[m]);
         let seen = self.cansee(at) || archer.is_some_and(|m| self.canseemon(m));
-        if shot.n > 1 && (self.attack.mesg_given == 0 || !at_hero) && seen {
+        if range > 0 && self.cansee(at) && matches!(self.level.get_tile(at), Tile::Sink { .. }) {
+            let view = self.observed_view(single);
+            let name = objnam::mshot_xname(&view, self.mshot_ordinal(single), self.locale);
+            let (many, hallu) = (self.arena.items[single].quantity != 1, self.hallucination());
+            let line = Messages::missile_onto_sink(&name, many, hallu, self.locale);
+            say(events, &line);
+        } else if shot.n > 1 && (self.attack.mesg_given == 0 || !at_hero) && seen {
             let view = self.observed_view(single);
             let name = objnam::mshot_xname(&view, self.mshot_ordinal(single), self.locale);
             say(events, &Messages::missile_misses_alone(&name, self.locale));

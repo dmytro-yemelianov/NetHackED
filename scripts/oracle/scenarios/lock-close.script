@@ -1,0 +1,13 @@
+; lock-close: the hero closes an open door with a dagger in the way, then one without
+@turns
+@nowizard
+@want in the way|obstruct
+yn-default y
+setup
+probe
+log on
+key c
+yn l
+key s
+log off
+probe

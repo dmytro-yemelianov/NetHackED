@@ -24,14 +24,20 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let flees = self.rn2(25) == 0;
-        let m = &self.arena.actors[mon];
-        if flees && m.hp < m.max_hp / 2 && !self.engulfing_u(mon) {
+        // one the blow knocked off the level leads those on their way
+        let left = self.migrating.first().map(|m| &m.actor);
+        let Some(m) = self.arena.actors.get(mon).or(left) else {
+            return;
+        };
+        let (hp, wormno) = (m.hp, m.mon.wormno);
+        if flees && hp < m.max_hp / 2 && !self.engulfing_u(mon) {
             // maybe should regurgitate if swallowed?
             let fleetime = if self.rn2(3) == 0 {
                 self.rnd(100) as i32
             } else {
                 0
             };
+            // not modelled: the flight of one that has left the level (M7)
             self.monflee(mon, fleetime, false, true, events);
             let sticky = self.youmonst_data().is_some_and(sticks);
             if self.plight.ustuck == Some(mon) && !self.plight.uswallow && !sticky {
@@ -40,10 +46,10 @@ impl SimulationWorld {
         }
         // Vorpal Blade hit converted to miss; could be headless monster or
         // worm tail
-        if self.arena.actors[mon].hp == oldhp {
+        if hp == oldhp {
             *mhit = false;
         }
-        if self.arena.actors[mon].mon.wormno != 0 && *mhit {
+        if wormno != 0 && *mhit {
             self.cutworm(mon, at, slice_or_chop, events);
         }
     }
@@ -68,7 +74,8 @@ impl SimulationWorld {
         anger_guards: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        if self.arena.actors[mon].mon.ispriest && self.rn2(2) == 0 {
+        let m = self.arena.actors.get(mon);
+        if m.is_some_and(|m| m.mon.ispriest) && self.rn2(2) == 0 {
             self.ghod_hitsu(mon, events);
         }
         if anger_guards {

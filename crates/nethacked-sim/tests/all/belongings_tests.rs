@@ -616,7 +616,7 @@ fn magic_to_leave_is_rarer_where_it_fails() {
     let held = share(&mut w, &teleports); // 2/11 + 2/11 * 4/11
     assert!((870..1110).contains(&held), "{held}");
     w.level.no_teleport = false;
-    w.current_branch = BranchId::Sokoban;
+    w.level.flags.sokoban_rules = true;
     let dig = share(&mut w, &[K::WAN_DIGGING]); // 1/41
     assert!((60..140).contains(&dig), "{dig}");
 }

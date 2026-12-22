@@ -24,13 +24,15 @@ impl SimulationWorld {
 
     /// C `obfree(obj, merge)`: `obj` is gone, into `merge` if it merged:
     /// `merge` takes its place on the bill, or its dearer `o_id`.
-    // not modelled: o_unleash, food_disappears, book_disappears,
-    // maybe_reset_pick and next_boulder, whose state the engine keeps
-    // elsewhere or not at all (M7)
+    // not modelled: o_unleash, food_disappears, book_disappears and
+    // next_boulder, whose state the engine keeps elsewhere or not at all (M7)
     // C: shk.c obfree
     pub(crate) fn obfree_into(&mut self, obj: ItemId, merge: Option<ItemId>) {
         if self.has_contents(obj) {
             self.delete_contents(obj);
+        }
+        if self.otyp(obj).is_some_and(crate::identify::is_container) {
+            self.maybe_reset_pick(Some(obj));
         }
         let mut shkp = None;
         if self.arena.items[obj].obj.unpaid {
@@ -93,7 +95,7 @@ impl SimulationWorld {
 
     /// C `bill_dummy_object(otmp)`: a used-up copy of `otmp` takes its place
     /// on the bill; `otmp` itself is no charge.
-    // not modelled: the copy's share of otmp's contents (C copies cobj) (M6)
+    // not modelled: the copy's share of otmp's contents (C copies cobj) (M7)
     // C: mkobj.c bill_dummy_object
     pub fn bill_dummy_object(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let mut cost = 0;

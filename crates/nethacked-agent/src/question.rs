@@ -4,20 +4,24 @@
 //! writes one.
 
 use nethacked_i18n::Messages;
-use nethacked_sim::question::{QuestionKind, QuestionView};
+use nethacked_sim::question::{GetobjOk, PendingQuestion, QuestionKind, QuestionView, UntrapStage};
 use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_types::{Coord, Direction};
 
 use crate::command::{Answer, MenuMode, Plan, Prompt, PromptKind, Reply as CommandReply};
-use crate::getobj::Answers;
+use crate::getobj::{carried_ids, item_prompt, Answers, Fit, ItemQuery};
 use crate::menus::{heading, line, MenuAsk, Row};
 use crate::session::AgentSession;
+use nethacked_data::commands::{DIRECTION_KEYS, SELF_DIRECTION_KEYS};
 
 /// Text actions that answer the pending question.
 pub const QUESTION_STEP_ACTIONS: &[&str] = &["answer", "answer_quit"];
 
-/// The prompt a question of a line comes to; `None` for a menu.
-fn prompt_of(q: &QuestionView) -> Option<Prompt> {
+/// The prompt a question comes to; `None` for a menu. `direction`: the line it
+/// waits for is the one key of C `getdir`.
+fn prompt_of(q: &QuestionView, direction: bool) -> Option<Prompt> {
     let kind = match q.kind {
+        _ if direction => PromptKind::Direction,
         QuestionKind::YesNo => PromptKind::YesNo {
             choices: "yn".into(),
         },
@@ -25,6 +29,7 @@ fn prompt_of(q: &QuestionView) -> Option<Prompt> {
             choices: "ynq".into(),
         },
         QuestionKind::Text => PromptKind::Text,
+        QuestionKind::Position => PromptKind::Position,
         QuestionKind::Menu => return None,
     };
     Some(Prompt {
@@ -32,6 +37,33 @@ fn prompt_of(q: &QuestionView) -> Option<Prompt> {
         text: q.text.clone(),
         kind,
     })
+}
+
+/// What quiets a squeaky board.
+const UNSQUEAK: ItemQuery = ItemQuery {
+    verb: "untrap with",
+    fit: unsqueak_ok,
+    gold: Fit::Exclude,
+    prompt_always: true,
+    hands: Fit::Exclude,
+    allow_count: false,
+};
+
+fn unsqueak_ok(w: &SimulationWorld, index: usize) -> Fit {
+    match carried_ids(w).get(index).map(|&id| w.unsqueak_ok(id)) {
+        Some(GetobjOk::Suggest) => Fit::Suggest,
+        Some(GetobjOk::Downplay) => Fit::Downplay,
+        Some(GetobjOk::Exclude) | None => Fit::Exclude,
+    }
+}
+
+/// The key of `sdir`, or of self, that names `dir`: what a direction question
+/// reads.
+// C: cmd.c getdir
+fn direction_text(dir: Direction) -> Option<Answer> {
+    let keys = SELF_DIRECTION_KEYS.iter().chain(DIRECTION_KEYS);
+    let (key, _) = keys.into_iter().find(|(_, d)| *d == dir)?;
+    Some(Answer::Text(key.to_string()))
 }
 
 /// The rows of a menu question in the engine's order, each with its number in the
@@ -63,6 +95,7 @@ pub fn reply_of(kind: QuestionKind, answer: &Answer) -> Option<nethacked_core::R
         (QuestionKind::YesNo | QuestionKind::YesNoQuit, Answer::YesNo('n')) => Some(Reply::No),
         (QuestionKind::YesNoQuit, Answer::YesNo('q')) => Some(Reply::Quit),
         (QuestionKind::Text, Answer::Text(s)) => Some(Reply::Text(s.clone())),
+        (QuestionKind::Position, Answer::Position(c)) => Some(Reply::Position(*c)),
         _ => None,
     }
 }
@@ -84,6 +117,11 @@ fn reply_from_text(kind: QuestionKind, text: &str) -> Result<nethacked_core::Rep
             }
         }
         QuestionKind::Text => Ok(Reply::Text(text.to_string())),
+        QuestionKind::Position => text
+            .split_once(',')
+            .and_then(|(x, y)| Coord::new(x.trim().parse().ok()?, y.trim().parse().ok()?))
+            .map(Reply::Position)
+            .ok_or_else(|| format!("answer x,y, not '{text}'")),
         QuestionKind::Menu => {
             let mut picks = Vec::new();
             for word in text.split_whitespace() {
@@ -98,9 +136,50 @@ fn reply_from_text(kind: QuestionKind, text: &str) -> Result<nethacked_core::Rep
 }
 
 impl AgentSession {
+    /// The prompt for the tool of a squeaky board, where that is the question:
+    /// C reads it with `getobj`. The engine checks the letter.
+    // C: trap.c disarm_squeaky_board
+    #[allow(clippy::result_large_err)]
+    fn tool_prompt(&self) -> Result<Option<Prompt>, CommandReply> {
+        let w = self.world();
+        let Some(PendingQuestion::Untrap(q)) = &w.pending else {
+            return Ok(None);
+        };
+        if !matches!(q.stage, UntrapStage::Tool { .. }) {
+            return Ok(None);
+        }
+        let all = self.pack_choices();
+        let fits: Vec<Fit> = all
+            .iter()
+            .map(|c| c.index.map_or(UNSQUEAK.gold, |i| unsqueak_ok(w, i)))
+            .collect();
+        let prompt = item_prompt("untrap", &UNSQUEAK, all, &fits, w.locale)?;
+        Ok(Some(Prompt {
+            id: "question:answer".into(),
+            ..prompt
+        }))
+    }
+
     /// The question the hero must answer before anything else, if any.
     pub fn pending_question(&self) -> Option<QuestionView> {
         self.world().pending_question()
+    }
+
+    /// The engine says some prompts as a line too (C `scrolltele`'s "Where do
+    /// you want to be teleported?"). The question shows it, so it leaves the
+    /// step's lines: a client would put it behind `--More--` and ask again.
+    /// The ring and the events keep it.
+    // C: teleport.c scrolltele
+    pub(crate) fn drop_asked_line(&self, reply: &mut CommandReply) {
+        let CommandReply::Done { messages, .. } = reply else {
+            return;
+        };
+        let Some(q) = self.pending_question() else {
+            return;
+        };
+        if let Some(at) = messages.iter().rposition(|line| *line == q.text) {
+            messages.remove(at);
+        }
     }
 
     /// The `answer` and `answer_quit` text actions. `None`: another name.
@@ -132,7 +211,12 @@ impl AgentSession {
         let Some(q) = self.pending_question() else {
             return Err(crate::command::refuse(""));
         };
-        let Some(prompt) = prompt_of(&q) else {
+        let direction = matches!(self.world().pending, Some(PendingQuestion::Direction(_)));
+        let (prompt, tool) = match self.tool_prompt()? {
+            Some(tool) => (Some(tool), true),
+            None => (prompt_of(&q, direction), false),
+        };
+        let Some(prompt) = prompt else {
             let menu = MenuAsk {
                 id: "question",
                 title: q.text.clone(),
@@ -142,12 +226,37 @@ impl AgentSession {
             let reply = picks.map_or(nethacked_core::Reply::Quit, nethacked_core::Reply::Picks);
             return Ok(Plan::Act(ActionAst::Answer(reply)));
         };
-        match answers.take() {
-            None => Err(CommandReply::Ask(prompt)),
-            Some(a) => match reply_of(q.kind, a) {
-                Some(r) => Ok(Plan::Act(ActionAst::Answer(r))),
-                None => Err(crate::command::refuse("")),
-            },
+        match self.take_answer(tool, answers) {
+            None => {
+                let said: String = answers.said().iter().map(|l| format!("{l}  ")).collect();
+                let text = format!("{said}{}", prompt.text);
+                Err(CommandReply::Ask(Prompt { text, ..prompt }))
+            }
+            Some(a) => {
+                let typed = match a {
+                    Answer::Direction(d) if direction => direction_text(*d),
+                    Answer::Item(letter) => Some(Answer::Text(letter.to_string())),
+                    _ => None,
+                };
+                match reply_of(q.kind, typed.as_ref().unwrap_or(a)) {
+                    Some(r) => Ok(Plan::Act(ActionAst::Answer(r))),
+                    None => Err(crate::command::refuse("")),
+                }
+            }
+        }
+    }
+
+    /// The next answer. At the tool's prompt, which takes no count, one typed
+    /// with a count is told so and passed over.
+    // C: invent.c getobj, `disarm_squeaky_board`'s without GETOBJ_ALLOWCNT
+    fn take_answer<'a>(&self, tool: bool, answers: &mut Answers<'a>) -> Option<&'a Answer> {
+        loop {
+            match answers.take()? {
+                Answer::ItemCount(_, count) if tool && *count > 0 => {
+                    answers.say(Messages::no_count_allowed(self.world().locale));
+                }
+                answer => return Some(answer),
+            }
         }
     }
 }

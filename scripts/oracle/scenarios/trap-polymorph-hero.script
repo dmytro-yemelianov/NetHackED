@@ -1,0 +1,16 @@
+; trap-polymorph-hero: the hero walks onto a polymorph trap
+@turns
+@nowizard
+@want You are transformed|^msg You (turn|undergo|feel a change|are no longer)
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key h
+key h
+key h
+key s
+key s
+log off

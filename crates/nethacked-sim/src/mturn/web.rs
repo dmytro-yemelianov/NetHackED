@@ -5,7 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::webmaker;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Tile, TrapRecord, TrapState, TrapType};
+use nethacked_types::{Coord, Tile, TrapType};
 
 use crate::events::GameEvent;
 use crate::monmove::isok;
@@ -39,7 +39,7 @@ impl SimulationWorld {
         };
         let webs = self.count_traps(TrapType::Web);
         let prob = per_wall * (self.count_webbing_walls(at) + 1) - 3 * webs;
-        if (self.rn2(1000) as i32) >= prob || !self.maketrap_web(at) {
+        if (self.rn2(1000) as i32) >= prob || !self.maketrap(at, TrapType::Web, events) {
             return;
         }
         self.arena.actors[mon].mspec_used = self.d(4, 4) as u8; // 4..16
@@ -48,7 +48,7 @@ impl SimulationWorld {
             let view = self.canspotmon(m).then(|| self.monster_view(mon));
             say(events, &Messages::spins_a_web(view.as_ref(), self.locale));
             if let Some(web) = self.level.traps.get_mut(&at) {
-                web.state = TrapState::Revealed; // tseen
+                web.tseen = true;
             }
         }
         self.add_shop_damage(at, 0);
@@ -61,10 +61,9 @@ impl SimulationWorld {
         let Some(c) = isok(x, y) else {
             return true;
         };
-        // IS_OBSTRUCTED; the loader gives iron bars and trees the Tile of stone
         match self.level.get_tile(c) {
-            Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. } => true,
-            Tile::Stairs { up } | Tile::BranchStairs { up, .. } => *up,
+            tile if tile.is_obstructed() || *tile == Tile::IronBars => true,
+            Tile::Stairs { up } | Tile::BranchStairs { up, .. } | Tile::Ladder { up } => *up,
             _ => false,
         }
     }
@@ -80,13 +79,15 @@ impl SimulationWorld {
             .count() as i32
     }
 
-    /// C `soko_allow_web(mon)`: no web that would spoil an unsolved Sokoban.
-    // not modelled: Sokoban's rule, a web only where the spinner sees the
-    // stairs up (sokoban_rules; M6)
+    /// C `soko_allow_web(mon)`: on a Sokoban level that is not solved, a web
+    /// only where the spinner sees the stairs up.
     // C: monmove.c soko_allow_web
-    fn soko_allow_web(&self, _mon: ActorId) -> bool {
-        let _ = self.stairway_find_dir(true);
-        true
+    fn soko_allow_web(&self, mon: ActorId) -> bool {
+        let up = || self.stairway_find_dir(true);
+        !self.sokoban_rules()
+            || up().is_some_and(|up| {
+                self.m_cansee(mon, Coord::new_unchecked(up.sx as usize, up.sy as usize))
+            })
     }
 
     /// C `count_traps(ttyp)`: the traps of a type on the level.
@@ -94,31 +95,5 @@ impl SimulationWorld {
     pub(crate) fn count_traps(&self, trap: TrapType) -> i32 {
         let webs = self.level.traps.values().filter(|t| t.trap_type == trap);
         webs.count() as i32
-    }
-
-    /// C `maketrap(x, y, WEB)` on a square without a trap: not on stairs,
-    /// water, lava, an altar or a raised bridge. True when it made one.
-    // C: trap.c maketrap
-    pub(crate) fn maketrap_web(&mut self, at: Coord) -> bool {
-        let ordinary = matches!(
-            self.level.get_tile(at),
-            Tile::Room
-                | Tile::Corr
-                | Tile::Door { .. }
-                | Tile::Pit { .. }
-                | Tile::Drawbridge { open: true }
-                | Tile::Pool { frozen: true }
-        );
-        if !ordinary {
-            return false;
-        }
-        let web = TrapRecord {
-            id: at.x * 100 + at.y,
-            trap_type: TrapType::Web,
-            state: TrapState::Hidden,
-            coord: at,
-        };
-        self.level.traps.insert(at, web);
-        true
     }
 }

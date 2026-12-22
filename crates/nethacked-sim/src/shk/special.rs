@@ -9,7 +9,7 @@ use nethacked_dungeon::room::rtype::{
 };
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_i18n::Messages;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, Tile};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -81,8 +81,7 @@ impl SimulationWorld {
     /// C `check_special_room`'s switch: the message of the special room `roomno` of type
     /// `rt`; false for the types of C's default (a temple, a shop, a vault), whose `rt`
     /// C sets to 0.
-    // not modelled: a throne of a court, which the engine's squares lack (M6); midnight()
-    // of a morgue (M7); SetVoice of the Oracle (M8)
+    // not modelled: midnight() of a morgue (M7); SetVoice of the Oracle (M8)
     // C: hack.c check_special_room
     fn special_room_message(
         &mut self,
@@ -94,7 +93,11 @@ impl SimulationWorld {
         let line: String = match rt as i8 {
             ZOO => Messages::room_zoo(loc).into(),
             SWAMP => Messages::room_swamp(self.blind(), loc).into(),
-            COURT => Messages::room_court(false, loc).into(),
+            COURT => Messages::room_court(
+                self.furniture_present(&Tile::Throne { looted: false }, roomno),
+                loc,
+            )
+            .into(),
             LEPREHALL => Messages::room_leprehall(loc).into(),
             MORGUE => Messages::room_morgue(loc).into(),
             BEEHIVE | COCKNEST | ANTHOLE => {

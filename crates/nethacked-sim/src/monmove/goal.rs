@@ -48,7 +48,7 @@ impl SimulationWorld {
         let def = resolve_item_def(otmp, &self.ruleset);
         let material = def.map(|d| d.material());
         let pctload = self.curr_mon_load(mon) * 100 / super::carry::max_mon_load(mdat);
-        // not modelled: the ball and chain (uball, uchain; M6)
+        // not modelled: the ball and chain (uball, uchain; M7)
         if self.arena.actors[mon].tameness > 0 && otmp.buc == Buc::Cursed {
             return false; // overridden if mon will eat it
         }
@@ -247,7 +247,7 @@ impl SimulationWorld {
     // C: monmove.c m_search_items
     fn wants_of_pile(&mut self, mon: ActorId, c: Coord) -> bool {
         // not modelled: the prizes of the Mines and of Sokoban, which are left
-        // alone (M6)
+        // alone (M6b)
         let costly = self.costly_spot(c);
         self.arena.items_at_floor(c).into_iter().any(|otmp| {
             // it may pick up rocks, but does not go out of its way for them

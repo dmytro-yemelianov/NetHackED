@@ -197,7 +197,7 @@ fn a_rock_skips_over_an_eel_she_does_not_see() {
         let mut w = hero();
         for x in [11, 12] {
             let at = Coord::new_unchecked(x, 5);
-            w.level.set_tile(at, Tile::Pool { frozen: false });
+            w.level.set_tile(at, Tile::Pool);
         }
         let at = Coord::new_unchecked(12, 5);
         let eel = w.spawn_monster_by_name("giant eel", at).unwrap();

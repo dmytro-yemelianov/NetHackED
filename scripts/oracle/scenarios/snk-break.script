@@ -1,0 +1,16 @@
+; snk-break: drinking from a sink: the pipes break
+@turns
+@timeout 6
+@retry 1
+@seed 4
+@nowizard
+@want ^msg [^\n]*(pipes break)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

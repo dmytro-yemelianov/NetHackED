@@ -27,6 +27,7 @@ fn alone(seed: u64, role: RoleId) -> SimulationWorld {
         w.arena.destroy_actor(id);
     }
     w.moveloop.debug_mongen = true;
+    (w.level.flags.nfountains, w.level.flags.nsinks) = (0, 0);
     w
 }
 

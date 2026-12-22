@@ -90,6 +90,15 @@ pub struct MoveContext {
     pub sell_how: i8,
     /// `iflags.suppress_price`: a price is not shown while it is set.
     pub suppress_price: i32,
+    /// `iflags.in_lava_effects`, while `safe_teleds` takes her out of the lava.
+    #[serde(skip)]
+    pub in_lava_effects: bool,
+    /// C's `u.umoved` where it is no step's own: she pulls at the lava that
+    /// holds her (hack.c:1629) or falls into the trap she disarms
+    /// (trap.c:5410); and of a step whose energy waits in a question it came
+    /// to (a trap that asks where to go), until the answer pays that energy.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub umoved: bool,
 }
 
 impl MoveContext {

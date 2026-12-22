@@ -31,7 +31,7 @@ impl SimulationWorld {
     /// "turns to flee" only for one that was not fleeing, is seen and has no
     /// disguise.
     // not modelled: a gremlin and the light of Sunsword or gold dragon scales
-    // (flees_light, M7); the cloud of a vrock (M6)
+    // (flees_light, M7)
     // C: monmove.c monflee
     pub fn monflee(
         &mut self,
@@ -46,6 +46,9 @@ impl SimulationWorld {
         }
         if self.plight.ustuck == Some(mon) {
             self.release_hero(mon, events); // expels/unstuck
+            if self.ending.game.is_some() {
+                return; // C is not back from her death where she landed
+            }
         }
         let m = &self.arena.actors[mon];
         if !first || !m.is_fleeing {
@@ -69,6 +72,8 @@ impl SimulationWorld {
             {
                 let wait = 75 + self.rn2(25);
                 self.arena.actors[mon].mspec_used = wait as u8;
+                let at = self.arena.actors[mon].coord;
+                self.create_gas_cloud(at, 5, 8, events);
             }
             self.arena.actors[mon].is_fleeing = true;
         }

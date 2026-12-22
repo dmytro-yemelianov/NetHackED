@@ -17,14 +17,7 @@ impl SimulationWorld {
                     let mut known = self.doread_scroll(item_id, &item, &mut events); // C gk.known
                     let kind = self.otyp_of(&item);
                     if kind == Some(K::SCR_TELEPORTATION) {
-                        if self.level.rooms.len() > 1 {
-                            self.learnscroll(&item);
-                            let room_idx = (self.rng.next_u32() as usize) % self.level.rooms.len();
-                            let new_c = self.level.rooms[room_idx].center();
-                            let old_c = self.hero_coord();
-                            self.u_on_newpos(new_c);
-                            self.materializes(old_c, new_c, &mut events);
-                        }
+                        known = self.seffect_teleportation(&item, &mut events);
                     } else if kind == Some(K::SCR_REMOVE_CURSE) {
                         self.seffect_remove_curse(&item, &mut events);
                     } else if kind == Some(K::SCR_ENCHANT_WEAPON) {
@@ -212,7 +205,7 @@ impl SimulationWorld {
                                     &mut self.genocide_registry,
                                     target.clone(),
                                 );
-                                self.wipe_genocided_from_floor();
+                                self.wipe_genocided_from_floor(&mut events);
                                 events.push(GameEvent::LogMessage {
                                     text:
                                         "You read the scroll of genocide. A species is wiped out!"
@@ -225,24 +218,23 @@ impl SimulationWorld {
                                     &mut self.genocide_registry,
                                     target.clone(),
                                 );
-                                self.wipe_genocided_from_floor();
+                                self.wipe_genocided_from_floor(&mut events);
                                 events.push(GameEvent::LogMessage { text: "You read the blessed scroll of genocide. A whole class of monsters is wiped out!".into() });
                             }
                         }
                     }
                     // not modelled: the seffect_* of the other scrolls (M7)
-                    self.doread_learns(&item, known);
+                    if self.pending.is_none() {
+                        // or the answer to the question makes the type known
+                        self.doread_learns(&item, known);
+                    }
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
                     if self.otyp_of(&item) == Some(K::SPE_BOOK_OF_THE_DEAD) {
                         self.deadbook_opens(item_id, &mut events);
-                        let player_coord = self
-                            .arena
-                            .actors
-                            .get(self.player_id)
-                            .map(|p| p.coord)
-                            .unwrap_or(Coord::new_unchecked(0, 0));
-                        let on_vs = self.vibrating_square == Some(player_coord);
+                        let here = self.hero_coord();
+                        // C: spell.c deadbook
+                        let on_vs = self.invocation_pos(here) && self.stairway_at(here).is_none();
                         self.ritual_progress = nethacked_core::step_ritual(
                             self.ritual_progress,
                             nethacked_core::InvocationStep::ReadBook,

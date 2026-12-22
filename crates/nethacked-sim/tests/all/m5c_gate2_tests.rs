@@ -121,14 +121,16 @@ fn coins(w: &SimulationWorld, mon: ActorId) -> u32 {
 
 /// The hero, with 5000 zorkmids, steps onto one of the goods, and what was
 /// said.
-// C's `teleds` ends in `spoteffects`, which the engine's has not (M6): she
-// is put beside the thing and walks onto it
+// C's `teleds` ends in `spoteffects`: she is put beside the thing, in the
+// shop, and walks onto it
 fn enters_shop() -> (SimulationWorld, ActorId, ItemId, Vec<String>) {
     let (mut w, shk) = shop();
     let (obj, from, step) = goods(&w, shk);
     w.player_gold = 5000;
-    w.teleds(from, &mut Vec::new());
-    let lines = said(&w.step_player_action(ActionAst::Move(step)));
+    let mut events = Vec::new();
+    w.teleds(from, &mut events);
+    let mut lines = said(&events);
+    lines.extend(said(&w.step_player_action(ActionAst::Move(step))));
     (w, shk, obj, lines)
 }
 

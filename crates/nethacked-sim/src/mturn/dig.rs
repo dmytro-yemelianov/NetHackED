@@ -19,14 +19,12 @@ impl SimulationWorld {
     /// C `mdig_tunnel(mon)` (dig.c): `mon` digs through the square it
     /// stepped on. It draws `rnd(12)` first, also when there is nothing to
     /// dig. True when it died (of a trapped door).
-    // not modelled: a tree, which gives fruit (no Tile; M6); a secret
-    // corridor (no Tile; M6)
     // C: dig.c mdig_tunnel
-    pub(crate) fn mdig_tunnel(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+    pub fn mdig_tunnel(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         let pile = self.rnd(12);
         let at = self.arena.actors[mon].coord;
-        if let Tile::SecretDoor { locked } = *self.level.get_tile(at) {
-            self.cvt_sdoor_to_door(at, locked);
+        if let Tile::SecretDoor { .. } = self.level.get_tile(at) {
+            self.cvt_sdoor_to_door(at);
         }
         // Eats away door if present & closed or locked
         if let Tile::Door { state, trapped } = *self.level.get_tile(at) {
@@ -35,13 +33,24 @@ impl SimulationWorld {
             }
         }
         let tile = self.level.get_tile(at).clone();
-        if !matches!(tile, Tile::Stone | Tile::Wall { .. }) {
+        if tile == Tile::SecretCorr {
+            self.level.set_tile(at, Tile::Corr);
+            self.unblock_point(at);
+            self.draft_message(false, events);
+            return false;
+        }
+        // Only rock, trees, and walls fall through to this point; C's
+        // impossible() of an undiggable one
+        if !tile.is_obstructed() || self.level.sq(at).nondiggable {
             return false; // no dig
         }
-        // not modelled: W_NONDIGGABLE, "mdig_tunnel: wall is undiggable";
-        // may_dig lets every wall be dug (M6)
-        if matches!(tile, Tile::Wall { .. }) {
+        if tile.is_wall() {
             self.digs_a_wall(at, events);
+        } else if matches!(tile, Tile::Tree { .. }) {
+            self.level.set_tile(at, Tile::Room);
+            if pile < 5 {
+                self.rnd_treefruit_at(at);
+            }
         } else {
             self.level.set_tile(at, Tile::Corr);
             if pile < 5 {
@@ -89,10 +98,7 @@ impl SimulationWorld {
         false
     }
 
-    /// A wall is dug: a noise one time in five; floor in a maze, a doorway
-    /// elsewhere.
-    // not modelled: is_cavernous_lev, a level of mkmap whose wall becomes
-    // corridor outside the town (M6)
+    /// A wall is dug: a noise one time in five, then [`Self::dug_wall`].
     // C: dig.c mdig_tunnel
     fn digs_a_wall(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
         // KMH -- Okay on arboreal levels (room walls are still stone)
@@ -102,31 +108,19 @@ impl SimulationWorld {
             }
         }
         self.add_shop_damage(at, 0);
-        let tile = if self.is_maze_lev() {
-            Tile::Room
-        } else {
-            Tile::Door {
-                state: DoorState::NoDoor,
-                trapped: false,
-            }
-        };
-        self.level.set_tile(at, tile);
+        self.level.set_tile(at, self.dug_wall(at));
     }
 
-    /// C `cvt_sdoor_to_door(lev)`: a secret door becomes a closed door, or a
-    /// doorway on the Rogue level.
+    /// C `cvt_sdoor_to_door(lev)`: a secret door becomes a closed or locked
+    /// door, which might be trapped, or a doorway on the Rogue level.
     // C: detect.c cvt_sdoor_to_door
-    pub(crate) fn cvt_sdoor_to_door(&mut self, at: Coord, locked: bool) {
-        let state = match (self.current_branch == BranchId::RogueLevel, locked) {
-            (true, _) => DoorState::NoDoor,
-            (false, true) => DoorState::Locked,
-            (false, false) => DoorState::Closed,
-        };
-        let door = Tile::Door {
-            state,
-            trapped: false,
-        };
-        self.level.set_tile(at, door);
+    pub(crate) fn cvt_sdoor_to_door(&mut self, at: Coord) {
+        if self.current_branch == BranchId::RogueLevel {
+            let (state, trapped) = (DoorState::NoDoor, false);
+            self.level.set_tile(at, Tile::Door { state, trapped });
+        } else {
+            self.level.get_tile_mut(at).reveal_secret_door();
+        }
     }
 
     /// C `draft_message(unexpected)` (dig.c): the hero feels the air move
@@ -204,12 +198,14 @@ impl SimulationWorld {
         self.fracture_rock(otmp);
     }
 
-    /// C `fracture_rock(obj)` (zap.c) as a monster does it: the boulder
-    /// becomes `rn1(60, 7)` rocks on top of its pile.
-    // not modelled: the hero's fracture in a shop and Sokoban's guilt, which
-    // a monster never causes (M6)
+    /// C `fracture_rock(obj)` (zap.c): the boulder becomes `rn1(60, 7)` rocks
+    /// on top of its pile.
+    // not modelled: the shop's charge for what the hero breaks (`breakobj`, M7)
     // C: zap.c fracture_rock
     pub(crate) fn fracture_rock(&mut self, obj: ItemId) {
+        if !self.attack.mon_moving && self.otyp(obj) == Some(K::BOULDER) {
+            self.sokoban_guilt(&mut Vec::new()); // it says nothing
+        }
         self.set_otyp(obj, K::ROCK);
         let quan = self.rn1(60, 7).max(1) as u32;
         let item = &mut self.arena.items[obj];

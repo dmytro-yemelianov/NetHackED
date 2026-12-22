@@ -143,6 +143,7 @@ fn cached(
     w.stored_levels.push((
         (branch, depth),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items,

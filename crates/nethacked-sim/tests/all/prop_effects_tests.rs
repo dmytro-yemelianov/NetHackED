@@ -5,6 +5,7 @@
 //! a tape of C's.
 
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{create_monster_record, CharacterConfig, ItemKindId as K};
 use nethacked_data::{MonsterSpeciesId, Prop, RaceId, RoleId};
@@ -393,12 +394,13 @@ fn teleportitis_teleports_at_random() {
 #[test]
 fn teleport_control_asks_where_and_stays() {
     // C scrolltele with Teleport_control: "Where do you want to be
-    // teleported?", then getpos, escaped (owner decision 3): she stays.
+    // teleported?", then getpos, escaped: she stays.
     let mut w = world();
     put_on(&mut w, K::RIN_TELEPORTATION, 0, WornMask::W_RINGL);
     put_on(&mut w, K::RIN_TELEPORT_CONTROL, 0, WornMask::W_RINGR);
     let log = wait(&mut w, TELEPORTITIS);
     assert_eq!(log, ["Where do you want to be teleported?"]);
+    w.step_player_action(ActionAst::Answer(Reply::Quit));
     assert_eq!(w.hero_coord(), HERE);
     // On a no-teleport level the force prevents it before any question.
     w.level.no_teleport = true;
@@ -412,7 +414,13 @@ fn searching_finds_hidden_door() {
     // the hero is found on !rnl(7), with exercise(A_WIS, TRUE).
     let mut w = world();
     let door = Coord::new_unchecked(41, 11);
-    w.level.set_tile(door, Tile::SecretDoor { locked: false });
+    w.level.set_tile(
+        door,
+        Tile::SecretDoor {
+            locked: false,
+            trapped: false,
+        },
+    );
     put_on(&mut w, K::RIN_SEARCHING, 0, WornMask::W_RINGL);
     assert!(wait(&mut w, "rng rnl(7)=3 @dosearch0 detect.c:2043\n").is_empty());
     let found = "rng rnl(7)=0 @dosearch0 detect.c:2043\n\

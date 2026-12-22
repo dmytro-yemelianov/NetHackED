@@ -1,0 +1,15 @@
+; thr-insight: sitting on a throne: an insight
+@turns
+@timeout 6
+@retry 1
+@seed 17
+@nowizard
+@want (?i)^(msg|ask) [^\n]*(granted an insight)
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+log off
+probe

@@ -72,14 +72,21 @@ impl SimulationWorld {
         } else if shot.dz == 0 && self.gold_has_a_way(&shot) {
             let owt = self.arena.items[obj].weight as i32;
             let range = self.acurrstr() / 2 - owt / 40;
-            if let Some(mon) = self.bhit(obj, &mut shot, range, events) {
-                if self.ghitm(mon, obj, events) {
-                    return true; // caught
-                }
+            let mon = self.bhit(obj, &mut shot, range, events);
+            if !self.arena.items.contains_key(obj) {
+                return true; // object is gone
             }
-            // not modelled: ship_object, a hole or stairs on the way (M6)
+            let gone = match mon {
+                Some(mon) => self.ghitm(mon, obj, events), // was it caught?
+                None => self.ship_object(obj, shot.bhitpos, false, events),
+            };
+            if gone {
+                return true;
+            }
         }
-        // not modelled: flooreffects, "fall" (M6)
+        if self.flooreffects(obj, shot.bhitpos, "fall", events) {
+            return true;
+        }
         if shot.dz > 0 {
             let surface = self.surface(shot.bhitpos);
             say(events, &Messages::gold_hits(surface, self.locale));

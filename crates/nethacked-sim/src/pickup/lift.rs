@@ -6,7 +6,7 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{grammar, objnam, Messages};
-use nethacked_types::{BranchId, ItemClass, Locale};
+use nethacked_types::{ItemClass, Locale};
 
 use crate::events::GameEvent;
 use crate::invent::hold::PICKUP_BURDEN;
@@ -262,8 +262,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Lift {
         let otyp = self.otyp(obj);
-        // not modelled: sokoban_rules end when the level is solved (M6)
-        if otyp == Some(K::BOULDER) && self.current_branch == BranchId::Sokoban {
+        if otyp == Some(K::BOULDER) && self.sokoban_rules() {
             let what = self.xname_observe(obj);
             say(
                 events,

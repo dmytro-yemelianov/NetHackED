@@ -7,10 +7,11 @@ mod stash;
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::mondata::{is_clinger, is_floater, likes_lava};
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::objnam::Cxn;
-use nethacked_i18n::{Fixture, Messages, WornPhrase};
+use nethacked_i18n::{Fixture, FloorLine, Messages, WornPhrase};
 use nethacked_types::{Buc, DoorState, ItemClass, Tile};
 
 use crate::events::GameEvent;
@@ -114,6 +115,8 @@ impl SimulationWorld {
                 return self.scheduler.hero_act(NORMAL_SPEED);
             }
             // C loot_mon; not modelled: its saddle question (M7)
+        } else if let Some(line) = self.out_of_reach_in_liquid() {
+            return say(events, line.text(self.locale));
         } else if picks.is_empty() {
             // C pickup_checks takes no time
             return say(events, self.nothing_to_lift());
@@ -125,11 +128,41 @@ impl SimulationWorld {
         self.menu_pickup(picks, events);
     }
 
-    /// What `,` says where no object lies. Not modelled: water and lava, which the hero cannot stand over yet (M6); a throne, a
-    /// sink, a grave and a fountain, which no tile is (M7).
+    /// `pickup_checks`'s water and lava, before it looks for objects: why
+    /// the hero cannot reach what lies in them.
+    // C: hack.c pickup_checks
+    fn out_of_reach_in_liquid(&self) -> Option<FloorLine> {
+        let tile = self.level.get_tile(self.hero_coord());
+        let form = self.youmonst_data();
+        let above = self.wwalking()
+            || form.is_some_and(|d| is_floater(d) || is_clinger(d))
+            || (self.flying() && !self.breathless());
+        if tile.is_pool() {
+            return match (above, self.plight.uinwater) {
+                (true, _) => Some(FloorLine::CannotDive),
+                (_, false) => Some(FloorLine::CannotSeeBottom),
+                _ => None,
+            };
+        }
+        if !tile.is_lava() {
+            return None;
+        }
+        match (above, form.is_some_and(likes_lava)) {
+            (true, _) => Some(FloorLine::CannotReachBottom),
+            (_, false) => Some(FloorLine::WouldBurn),
+            _ => None,
+        }
+    }
+
+    /// What `,` says where no object lies. C has no line of its own for a
+    /// ladder.
     // C: part of `pickup_checks` (hack.c)
     fn nothing_to_lift(&self) -> &'static str {
-        let fixture = match self.level.get_tile(self.hero_coord()) {
+        let fixture = match *self.level.get_tile(self.hero_coord()) {
+            Tile::Throne { looted } => Fixture::Throne { looted },
+            Tile::Sink { .. } => Fixture::Sink,
+            Tile::Grave { .. } => Fixture::Grave,
+            Tile::Fountain { .. } => Fixture::Fountain,
             Tile::Door {
                 state: DoorState::Open,
                 ..
@@ -178,8 +211,8 @@ impl SimulationWorld {
     }
 
     /// Picks up `count` of `obj` from the floor or the engulfer, 0 for all of
-    /// it. Not modelled: `uchain` (M6), `touch_artifact` (M7),
-    /// `rider_corpse_revival` (M7), `fix_ghostly_obj` (M6).
+    /// it. Not modelled: `uchain` (M7), `touch_artifact` (M7),
+    /// `rider_corpse_revival` (M7), `fix_ghostly_obj` (M8).
     // C: pickup.c pickup_object
     pub(crate) fn pickup_object(
         &mut self,
@@ -349,7 +382,7 @@ impl SimulationWorld {
     /// C `pick_obj(otmp)`: `otmp` leaves the floor or the engulfer for the
     /// pack, by way of the bill if it lies in a shop; one taken from outside
     /// its shop is a burglary. The object it ended up in.
-    // not modelled: uball, the ball (M6); newsym of its square, which the
+    // not modelled: uball, the ball (M7); newsym of its square, which the
     // clients draw from the world (M8)
     // C: pickup.c pick_obj
     pub(crate) fn pick_obj(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) -> ItemId {

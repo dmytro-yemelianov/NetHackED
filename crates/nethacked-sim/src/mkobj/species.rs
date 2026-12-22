@@ -19,7 +19,7 @@ use nethacked_types::generated::grammar::TINTXTS;
 use nethacked_types::{Buc, HOMEMADE_TIN, ROTTEN_TIN};
 
 use super::Birthplace;
-use crate::object_timers::ObjectTimerTarget;
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::world::SimulationWorld;
 
 /// An index into the ruleset's monsters (C `mons[]`).
@@ -30,7 +30,7 @@ pub(crate) const MAX_EGG_HATCH_TIME: u32 = 200;
 /// C `ROT_AGE` (hack.h): a corpse rots away after this many turns.
 const ROT_AGE: i64 = 250;
 /// C `TAINT_AGE` (hack.h).
-pub(super) const TAINT_AGE: i64 = 50;
+pub(crate) const TAINT_AGE: i64 = 50;
 /// C `TROLL_REVIVE_CHANCE` (hack.h).
 const TROLL_REVIVE_CHANCE: u32 = 37;
 /// C `SPINACH_TIN` (hack.h).
@@ -290,8 +290,8 @@ impl SimulationWorld {
     }
 
     /// C `start_corpse_timeout(body)`: when the corpse rots away, or a
-    /// troll's revives. Not modelled: the revival of a Rider and the rising
-    /// of a zombie's victim (`zombify`), both M7; their delays are drawn.
+    /// troll's revives. A zombie's victim rises. Not modelled: the revival
+    /// of a Rider (M7); its delay is drawn.
     // C: mkobj.c start_corpse_timeout
     pub(crate) fn start_corpse_timeout(&mut self, id: ItemId, m: Mndx, place: Birthplace) {
         let def = &self.ruleset.monsters[m];
@@ -320,8 +320,11 @@ impl SimulationWorld {
                 recipe = CorpseTimeoutRecipe::Revive { sampled_at, delay };
             }
         } else if self.attack.zombify && zombie && !self.arena.items[id].corpse_no_revive {
-            // not modelled: the ZOMBIFY_MON timer, zombify_mon (M7); it rots
-            let _when = 5 + self.rn2(15); // rn1(15, 5), 5..19
+            let when = u64::from(self.rn2(15) + 5); // rn1(15, 5), 5..19
+            let body = ObjectTimerTarget::Active(id);
+            self.start_object_timer(body, ObjectTimerKind::ZombifyMon, when)
+                .expect("a new corpse's deadline fits the world clock");
+            return;
         }
         self.install_corpse_timers(id, vec![CorpseTimerOperation::Start(recipe)])
             .expect("a new corpse's deadline fits the world clock");

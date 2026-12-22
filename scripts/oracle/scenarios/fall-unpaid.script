@@ -1,0 +1,22 @@
+; fall-unpaid: the hero takes a shop's dagger down a hole in its floor
+@turns
+@want goods lost
+@nowizard
+@lua fall-unpaid
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+probe
+log on
+key l
+key ,
+key l
+key s
+key s
+log off
+probe

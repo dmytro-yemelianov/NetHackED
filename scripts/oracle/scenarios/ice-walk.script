@@ -1,0 +1,16 @@
+; ice-walk: the hero walks to and fro over ice
+@turns
+@nowizard
+@want ^hero x=1[1-4] 
+yn-default y
+setup
+probe
+log on
+repeat 4 key l
+repeat 4 key h
+repeat 4 key l
+repeat 4 key h
+repeat 4 key l
+repeat 4 key h
+log off
+probe

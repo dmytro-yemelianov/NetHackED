@@ -1,0 +1,12 @@
+; trap-spiked-pit-mon: a hill orc walks over a spiked pit trap to the hero
+@turns
+@want The hill orc falls into a pit!
+yn-default y
+setup
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+probe
+log on
+repeat 10 keys ms
+log off
+probe

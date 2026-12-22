@@ -23,7 +23,7 @@ pub enum CellKind {
     Object,
     /// A seen trap in sight.
     Trap,
-    /// Terrain in sight.
+    /// Terrain in sight, or a cloud of gas over it.
     Terrain,
     /// Out of sight: what the hero remembers.
     Remembered,
@@ -167,7 +167,8 @@ impl<'a> View<'a> {
 
     // C: display.c newsym
     fn glyph_at(&self, c: Coord) -> Cell {
-        self.hero_layer(c)
+        self.cloud_layer(c)
+            .or_else(|| self.hero_layer(c))
             .or_else(|| self.monster_layer(c))
             .or_else(|| self.warnings.at(c).map(|g| cell(g, CellKind::Warning)))
             .or_else(|| self.unseen_layer(c))
@@ -179,6 +180,12 @@ impl<'a> View<'a> {
                 color: NO_COLOR,
                 pet: false,
             })
+    }
+
+    /// A cloud of gas in sight hides even the hero in it.
+    fn cloud_layer(&self, c: Coord) -> Option<Cell> {
+        let region = self.seen.at(c).then(|| self.world.shown_region(c))??;
+        Some(cell(self.world.show_region(region), CellKind::Terrain))
     }
 
     fn hero_layer(&self, c: Coord) -> Option<Cell> {

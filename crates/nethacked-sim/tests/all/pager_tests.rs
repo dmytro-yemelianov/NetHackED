@@ -5,7 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{create_monster_record, MonsterSpeciesId as Pm, Prop};
 use nethacked_sim::{GameEvent, SimulationWorld};
-use nethacked_types::{Coord, Locale, Tile, TrapRecord, TrapState, TrapType, COLNO, ROWNO};
+use nethacked_types::{Coord, Locale, Tile, TrapRecord, TrapType, COLNO, ROWNO};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -66,15 +66,14 @@ fn farlook_tells_a_tame_monster() {
     // she learns the web that holds the orc
     let orc = spawn(&mut w, Pm::HILL_ORC, at(3, 3));
     w.arena.actors[orc].mon.mtrapped = true;
-    let web = TrapRecord {
-        id: 1,
-        trap_type: TrapType::Web,
-        state: TrapState::Hidden,
-        coord: at(3, 3),
-    };
+    let web = TrapRecord::new(TrapType::Web, at(3, 3));
     w.level.traps.insert(at(3, 3), web);
     assert_eq!(look(&mut w, at(3, 3)), said("hill orc, trapped in a web"));
-    assert_eq!(w.level.traps[&at(3, 3)].state, TrapState::Revealed);
+    assert!(w.level.traps[&at(3, 3)].tseen);
+    let trap = TrapRecord::new(TrapType::BearTrap, at(3, 3));
+    w.level.traps.insert(at(3, 3), trap);
+    let held = said("hill orc, trapped in a bear trap");
+    assert_eq!(look(&mut w, at(3, 3)), held);
     // pager.c:703-707: every square around a hero who is swallowed
     let vortex = spawn(&mut w, Pm::ICE_VORTEX, at(5, 5));
     w.plight.ustuck = Some(vortex);

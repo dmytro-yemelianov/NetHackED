@@ -1,0 +1,19 @@
+; dig-fountain: the hero digs under a fountain
+@turns
+@want fountain dries up
+@nowizard
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

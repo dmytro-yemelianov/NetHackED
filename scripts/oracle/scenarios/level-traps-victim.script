@@ -1,0 +1,14 @@
+; level-traps-victim: level 6 with a victim
+@want @mktrap_victim 
+@retry 60
+@log start
+@lua -
+@turns
+@plainlevel fill
+@timeout 60
+@keep newgame_end
+probe
+key ^V
+line 2
+log off
+probe

@@ -5,51 +5,86 @@
 mod bill; // the shop bill and its prices (B1)
 mod cast; // a monster's spells
 mod chat; // the hero's running and travel, #chat and the level's sounds (R1, C1)
+mod chest_trap; // a trapped box (M6a T4)
 mod create; // a monster that comes into being
 mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
+mod dig; // digging (M6a D1)
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
+mod fountain; // fountains (M6a F1)
+mod gas; // gas clouds (M6a R1)
 mod gear; // what monsters wear and wield
 mod grab; // thieves
 mod hit; // the helpers of the monsters' attacks
 mod left; // the lines the last card of the shops found missing (Q4)
 mod level; // the words a new level is made with (L3)
+mod lock; // locks and boxes: picking, forcing, doors (M6a L1)
+mod lock_doors; // doors held shut or blocked (M6a L1)
 mod meal; // what monsters pick up and eat
 mod minion; // demons and minions
 mod misc; // a monster's other items and its cures
 mod muse; // the items monsters use
 mod pets; // pets
+mod pit; // pits, holes, webs, mines and boulders, and what holds the hero (M6a T2)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
+mod sink; // sinks, and what she may drink from or dip into (M6a F1)
+mod sit; // sitting, thrones and eggs (M6a F2)
+mod tele; // teleports and changes of level (M6a E1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
+mod trap; // traps and terrain, for every lane (M6a H0)
+mod trapfx; // what a trap says when it goes off (M6a T1)
 mod travel; // how monsters travel
 mod turn; // a monster's turn
+mod untrap; // #untrap (M6a T4)
+mod untrap_help; // out of a pit, let go by magic (M6a T4)
+mod water; // water, lava and ice (M6a W1)
 mod wizard; // the Wizard of Yendor and those who curse the hero
 
 pub use bill::pay::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
 pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use chat::{LevelSound, MonDoes, MonSays, VaultSound};
+pub use chest_trap::{ChestLine, GasLook, LuckyTrap};
 pub use create::Near;
 pub use damage::{Element, Erosion, Holder, OnFire};
 pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
+pub(crate) use dig::dig_killer_uk;
+pub use dig::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
+pub use dig::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
 pub(crate) use fix::named_killer_uk;
 pub use fix::{ArmorDust, Lapidify, RiderRise, SafeCmd};
+pub(crate) use fountain::below_uk;
+pub use fountain::{DipLine, FountainLine};
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};
+pub use lock::{BoxVerb, Forcing, LockAct, LockWork, NoForce, NoLock, NoLonger};
+pub use lock_doors::DoorHands;
 pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
 pub use muse::{Escape, Healed, MuseSound};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
+pub use pit::{
+    Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
+};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
+pub use sink::{BackUp, DipInto, DrinkFrom, SinkLine, Tap};
+pub use sit::{SitLine, ThroneLine};
+pub use tele::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
-pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};
+pub use trap::{MonSelfTouch, SelfTouch, Squeeze};
+pub use trapfx::burn::{Gush, Homesick, Lethargy};
+pub use trapfx::BearMisses;
+pub use turn::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
+pub use untrap::{CantUntrap, Disarmed, UntrapLine, WebCut};
+pub use untrap_help::LetGoBy;
+pub use water::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};

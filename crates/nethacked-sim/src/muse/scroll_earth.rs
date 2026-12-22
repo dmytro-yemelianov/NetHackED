@@ -88,7 +88,6 @@ impl SimulationWorld {
     /// (muse.c:1917-1928): not a closed door, rock, a wall or air, nor the
     /// hero's; the reader's own unless the scroll is blessed, the others
     /// unless it is cursed.
-    // not modelled: air and clouds, which the engine has not (M6)
     // C: muse.c use_offensive
     fn earth_squares(&self, mm: Coord, is_cursed: bool, is_blessed: bool) -> Vec<Coord> {
         let (mmx, mmy) = (mm.x as i32, mm.y as i32);
@@ -102,12 +101,7 @@ impl SimulationWorld {
                     continue;
                 };
                 let tile = self.level.get_tile(c);
-                // IS_OBSTRUCTED; the loader gives iron bars and trees the
-                // Tile of stone
-                let obstructed = matches!(
-                    tile,
-                    Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-                );
+                let obstructed = tile.is_obstructed() || matches!(tile, Tile::Air | Tile::Cloud);
                 let own = c == mm;
                 let falls = if own { !is_blessed } else { !is_cursed };
                 if !closed_door(tile) && !obstructed && falls && c != u {
@@ -150,7 +144,7 @@ impl SimulationWorld {
     /// `use_offensive`'s expensive camera (muse.c:1935-1953): the flash
     /// blinds a hero who sees it; 1, it cannot attack again.
     // C: muse.c use_offensive
-    pub(super) fn use_camera(
+    pub(super) fn flash_camera_at_hero(
         &mut self,
         mon: ActorId,
         otmp: ItemId,

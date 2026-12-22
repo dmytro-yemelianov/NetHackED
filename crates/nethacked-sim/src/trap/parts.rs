@@ -1,0 +1,199 @@
+//! The parts of a body that a trap hurts (C polyself.c `mbodypart`), card T1.
+
+use nethacked_arena::ActorId;
+use nethacked_data::mondata::{humanoid, slithy};
+use nethacked_data::ruleset::MonsterDef;
+use nethacked_data::MonsterSpeciesId as M;
+
+use crate::mgear::species::mon_hand;
+use crate::world::SimulationWorld;
+
+/// The columns of C's `enum body_part_types` that a line speaks of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Part {
+    Arm,
+    Eye,
+    Face,
+    Finger,
+    Foot,
+    Hand,
+    Head,
+    Spine,
+}
+
+/// The columns of [`Part`] of one of `mbodypart`'s tables.
+type Parts = [&'static str; 8];
+
+const HUMANOID: Parts = [
+    "arm", "eye", "face", "finger", "foot", "hand", "head", "spine",
+];
+const JELLY: Parts = [
+    "pseudopod",
+    "dark spot",
+    "front",
+    "pseudopod extension",
+    "pseudopod root",
+    "grasp",
+    "cerebral area",
+    "surface",
+];
+const ANIMAL: Parts = [
+    "forelimb",
+    "eye",
+    "face",
+    "foreclaw",
+    "rear claw",
+    "foreclaw",
+    "head",
+    "spine",
+];
+const BIRD: Parts = [
+    "wing", "eye", "face", "wing", "foot", "wing", "head", "spine",
+];
+const HORSE: Parts = [
+    "foreleg",
+    "eye",
+    "face",
+    "forehoof",
+    "rear hoof",
+    "forehoof",
+    "head",
+    "backbone",
+];
+const SPHERE: Parts = [
+    "appendage",
+    "optic nerve",
+    "body",
+    "tentacle",
+    "lower appendage",
+    "tentacle",
+    "body",
+    "body",
+];
+const FUNGUS: Parts = [
+    "mycelium",
+    "visual area",
+    "front",
+    "hypha",
+    "root",
+    "strand",
+    "cap area",
+    "root",
+];
+const VORTEX: Parts = [
+    "region",
+    "eye",
+    "front",
+    "minor current",
+    "lower current",
+    "swirl",
+    "central core",
+    "currents",
+];
+const SNAKE: Parts = [
+    "vestigial limb",
+    "eye",
+    "face",
+    "large scale",
+    "rear region",
+    "scale gap",
+    "head",
+    "length",
+];
+const WORM: Parts = [
+    "anterior segment",
+    "light sensitive cell",
+    "clitellum",
+    "setae",
+    "posterior segment",
+    "segment",
+    "anterior segment",
+    "length",
+];
+const SPIDER: Parts = [
+    "pedipalp",
+    "eye",
+    "face",
+    "pedipalp",
+    "claw",
+    "pedipalp",
+    "cephalothorax",
+    "abdomen",
+];
+const FISH: Parts = [
+    "fin",
+    "eye",
+    "premaxillary",
+    "pelvic axillary",
+    "anal fin",
+    "pectoral fin",
+    "head",
+    "dorsal fin",
+];
+
+/// The table of `ptr`'s kind of body.
+// C: polyself.c mbodypart
+fn parts_of(ptr: &MonsterDef) -> &'static Parts {
+    let is = |id: M| ptr.id == Some(id);
+    match ptr.glyph {
+        'Y' if !is(M::OWLBEAR) => &HUMANOID, // S_YETI has opposable thumbs
+        'c' => &BIRD,                        // S_COCKATRICE
+        _ if is(M::RAVEN) => &BIRD,
+        'C' | 'u' => &HORSE, // S_CENTAUR, S_UNICORN
+        _ if is(M::KI_RIN) || is(M::ROTHE) => &HORSE,
+        ';' if !is(M::JELLYFISH) => &FISH, // S_EEL
+        'w' => &WORM,                      // S_WORM
+        's' => &SPIDER,                    // S_SPIDER
+        _ if slithy(ptr) => &SNAKE,
+        'e' => &SPHERE,                  // S_EYE
+        'j' | 'P' | 'b' | ';' => &JELLY, // S_JELLY, S_PUDDING, S_BLOB
+        'v' | 'E' => &VORTEX,            // S_VORTEX, S_ELEMENTAL
+        'F' => &FUNGUS,                  // S_FUNGUS
+        _ if humanoid(ptr) => &HUMANOID,
+        _ => &ANIMAL,
+    }
+}
+
+/// C `mbodypart(mon, part)` of the species `ptr`.
+// C: polyself.c mbodypart
+pub(crate) fn mbodypart(ptr: &MonsterDef, part: Part) -> &'static str {
+    let is = |id: M| ptr.id == Some(id);
+    if part == Part::Hand {
+        return mon_hand(ptr).en();
+    }
+    // S_DOG, S_FELINE, S_RODENT
+    if matches!(ptr.glyph, 'd' | 'f' | 'r') || is(M::OWLBEAR) {
+        match part {
+            Part::Foot => return "rear paw",
+            Part::Arm => return HORSE[Part::Arm as usize],
+            _ => {}
+        }
+    }
+    let limb = matches!(part, Part::Arm | Part::Foot | Part::Finger);
+    if limb && (is(M::JELLYFISH) || is(M::KRAKEN)) {
+        return "tentacle";
+    }
+    let upper = matches!(part, Part::Arm | Part::Finger);
+    if upper && ptr.glyph != 'Y' && humanoid(ptr) {
+        return HUMANOID[part as usize];
+    }
+    match (ptr.glyph, part) {
+        ('y', Part::Arm | Part::Finger) => "ray", // S_LIGHT
+        ('y', _) => "beam",
+        (_, Part::Head) if is(M::STALKER) => "head",
+        (_, Part::Eye) if is(M::FLOATING_EYE) => "cornea",
+        _ => parts_of(ptr)[part as usize],
+    }
+}
+
+impl SimulationWorld {
+    /// C `mbodypart(who, part)`, and `body_part(part)` of the hero.
+    // C: polyself.c mbodypart, body_part
+    pub(crate) fn body_part(&self, who: ActorId, part: Part) -> &'static str {
+        let ptr = match who == self.player_id {
+            true => self.youmonst_data(),
+            false => self.mdat(who),
+        };
+        ptr.map_or(HUMANOID[part as usize], |ptr| mbodypart(ptr, part))
+    }
+}

@@ -217,7 +217,7 @@ fn drinking_one_of_a_stack_leaves_the_rest() {
         .max_by_key(|id| w.arena.items[*id].quantity)
         .unwrap();
     assert!(w.arena.items[id].quantity > 1);
-    w.step_player_action(ActionAst::Quaff(index(&w, id)));
+    w.step_player_action(ActionAst::Quaff(Some(index(&w, id))));
     assert_eq!(left(&w, "potion of healing"), 3);
 }
 

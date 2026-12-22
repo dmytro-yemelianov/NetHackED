@@ -65,6 +65,9 @@ pub struct MonsterLook {
     /// C `trapname(tt, FALSE)`.
     pub trapped_in: Option<&'static str>,
     pub hidden: Option<Hidden>,
+    /// The cloud it is in, C `mhidden_description` with `MHID_REGION`:
+    /// whether it is poison gas.
+    pub in_cloud: Option<bool>,
 }
 
 /// One way the hero perceives a monster (pager.c:489-551).
@@ -128,6 +131,9 @@ impl Messages {
         }
         if let Some(hidden) = &look.hidden {
             line.push_str(&hidden_text(hidden, locale));
+        }
+        if let Some(poison) = look.in_cloud {
+            line.push_str(Messages::in_a_cloud(poison, locale));
         }
         line
     }

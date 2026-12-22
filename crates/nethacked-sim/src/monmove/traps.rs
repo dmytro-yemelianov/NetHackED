@@ -4,9 +4,10 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::*;
-use nethacked_data::{MonsterSpeciesId as M, Prop};
-use nethacked_types::{BranchId, Coord, DamageType, Tile, TrapState, TrapType};
+use nethacked_data::{MonsterSize, MonsterSpeciesId as M, Prop};
+use nethacked_types::{Coord, DamageType, TrapType};
 
+use crate::mkobj::msize;
 use crate::props::effects::dist2;
 use crate::world::SimulationWorld;
 
@@ -15,53 +16,18 @@ pub const ALL_TRAPS: i32 = -1;
 /// C `NO_TRAP` (trap.h:59).
 pub const NO_TRAP: i32 = 0;
 
-/// C's `ttyp` (trap.h `enum trap_types`) of the engine's trap type: the bit
-/// `ttyp - 1` of `mtrapseen`.
-// not modelled: the squeaky board, bear trap, land mine, rolling boulder, hole,
-// trap door, portal, statue, magic trap and vibrating square (M6)
+/// C's `ttyp` (trap.h `enum trap_types`): the bit `ttyp - 1` of
+/// `mtrapseen`.
 // C: trap.h trap_types
 pub const fn ttyp(trap: TrapType) -> i32 {
-    match trap {
-        TrapType::Arrow => 1,
-        TrapType::Dart => 2,
-        TrapType::RockFall => 3,
-        TrapType::SleepingGas => 8,
-        TrapType::Rust => 9,
-        TrapType::Fire => 10,
-        TrapType::Pit => 11,
-        TrapType::SpikedPit => 12,
-        TrapType::Teleport => 15,
-        TrapType::LevelTeleport => 16,
-        TrapType::Web => 18,
-        TrapType::AntiMagic => 21,
-        TrapType::Polymorph => 22,
-    }
-}
-
-/// C `floor_trigger(ttyp)`: it goes off when stepped on; one in the air
-/// passes over it.
-// C: trap.c floor_trigger
-pub(crate) fn floor_trigger(trap: TrapType) -> bool {
-    !matches!(
-        trap,
-        TrapType::Teleport
-            | TrapType::LevelTeleport
-            | TrapType::Web
-            | TrapType::AntiMagic
-            | TrapType::Polymorph
-    )
+    trap.ttyp()
 }
 
 impl SimulationWorld {
-    /// C `t_at(x, y)`, its `ttyp`; an open pit of the map is a pit trap in C.
+    /// C `t_at(x, y)`, its `ttyp`.
     // C: trap.c t_at
     pub(crate) fn trap_at(&self, c: Coord) -> Option<TrapType> {
-        match self.level.traps.get(&c) {
-            Some(trap) => Some(trap.trap_type),
-            None => {
-                (*self.level.get_tile(c) == Tile::Pit { filled: false }).then_some(TrapType::Pit)
-            }
-        }
+        self.level.traps.get(&c).map(|trap| trap.trap_type)
     }
 
     /// C `seetrap(trap)`: the trap at `at` is seen from now on (the map is
@@ -69,9 +35,7 @@ impl SimulationWorld {
     // C: trap.c seetrap
     pub(crate) fn seetrap(&mut self, at: Coord) {
         if let Some(t) = self.level.traps.get_mut(&at) {
-            if t.state == TrapState::Hidden {
-                t.state = TrapState::Revealed;
-            }
+            t.tseen = true;
         }
     }
 
@@ -125,12 +89,10 @@ impl SimulationWorld {
         }
     }
 
-    /// C `Sokoban`, the level's `sokoban_rules` (rm.h:538): a level of the
-    /// Sokoban branch.
-    // not modelled: sokoban_rules end when the level is solved (trap.c:7082, M6)
+    /// C `Sokoban` (rm.h:538): the level is a puzzle that is not solved.
     // C: rm.h Sokoban
     pub(crate) fn sokoban_rules(&self) -> bool {
-        self.current_branch == BranchId::Sokoban
+        self.level.flags.sokoban_rules
     }
 
     /// C `m_harmless_trap(mon, trap)`: a trap of this type does nothing to
@@ -142,10 +104,16 @@ impl SimulationWorld {
         };
         let sokoban = self.sokoban_rules();
         // check_in_air
-        if !sokoban && floor_trigger(trap) && (is_floater(mdat) || is_flyer(mdat)) {
+        if !sokoban && trap.floor_trigger() && (is_floater(mdat) || is_flyer(mdat)) {
             return true;
         }
         match trap {
+            TrapType::BearTrap => {
+                msize(mdat.size) <= msize(MonsterSize::Small)
+                    || amorphous(mdat)
+                    || is_whirly(mdat)
+                    || unsolid(mdat)
+            }
             TrapType::SleepingGas => {
                 self.resists_elem(mon, Prop::SleepRes) || self.defended(mon, DamageType::Sleep)
             }
@@ -153,7 +121,10 @@ impl SimulationWorld {
             TrapType::Fire => {
                 self.resists_elem(mon, Prop::FireRes) || self.defended(mon, DamageType::Fire)
             }
-            TrapType::Pit | TrapType::SpikedPit => is_clinger(mdat) && !sokoban,
+            TrapType::Pit | TrapType::SpikedPit | TrapType::Hole | TrapType::TrapDoor => {
+                is_clinger(mdat) && !sokoban
+            }
+            TrapType::Statue | TrapType::Magic | TrapType::VibratingSquare => true,
             TrapType::Web => amorphous(mdat) || webmaker(mdat) || is_whirly(mdat) || unsolid(mdat),
             TrapType::AntiMagic => {
                 self.resists_magm(mon) || self.defended(mon, DamageType::MagicMissile)
@@ -161,6 +132,10 @@ impl SimulationWorld {
             TrapType::Arrow
             | TrapType::Dart
             | TrapType::RockFall
+            | TrapType::SqueakyBoard
+            | TrapType::Landmine
+            | TrapType::RollingBoulder
+            | TrapType::MagicPortal
             | TrapType::Teleport
             | TrapType::LevelTeleport
             | TrapType::Polymorph => false,

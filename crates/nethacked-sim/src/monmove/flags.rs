@@ -112,8 +112,7 @@ impl SimulationWorld {
         let can_unlock = (can_open && self.monhaskey(mon, true)) || iswiz || is_rider(mdat);
         let pushes = throws_rocks(mdat) || self.m_can_break_boulder(mon);
         // a unicorn may not be able to avoid the hero on a noteleport level
-        // not modelled: noteleport_level's demon court (M6)
-        let shy = is_unicorn(mdat) && !self.level.no_teleport;
+        let shy = is_unicorn(mdat) && !self.noteleport_level(mon);
         let garlic = (is_undead(mdat) && mdat.glyph != ' ') || self.is_vampshifter(mon);
         // one that holds the hero cannot take her through iron bars
         // not modelled: a hero whose own form passes them (M7)
@@ -187,27 +186,33 @@ impl SimulationWorld {
     /// C `m_in_air(mon)`: it flies, floats, or hides on the ceiling.
     // C: mon.c m_in_air
     pub fn m_in_air(&self, mon: ActorId) -> bool {
-        // not modelled: has_ceiling, the planes that have none (M6)
         self.mdat(mon).is_some_and(|mdat| {
             is_flyer(mdat)
                 || is_floater(mdat)
-                || (is_clinger(mdat) && self.arena.actors[mon].mon.mundetected)
+                || (is_clinger(mdat)
+                    && self.has_ceiling()
+                    && self.arena.actors[mon].mon.mundetected)
         })
     }
 
-    /// C `m_poisongas_ok(mon)` for a monster: whether poison gas would
-    /// trouble it. The square is not asked for gas.
+    /// C `m_poisongas_ok(mon)`: whether poison gas would trouble a monster
+    /// or the hero. The square is not asked for gas.
+    // not modelled: u.uinvulnerable (M7)
     // C: mon.c m_poisongas_ok
     pub fn m_poisongas_ok(&self, mon: ActorId) -> PoisonGas {
-        let Some(mdat) = self.mdat(mon) else {
+        let is_you = mon == self.player_id;
+        let mdat = match is_you {
+            true => self.youmonst_data(),
+            false => self.mdat(mon),
+        };
+        let Some(mdat) = mdat else {
             return PoisonGas::Bad;
         };
         if nonliving(mdat) || self.is_vampshifter(mon) || breathless(mdat) || immune_poisongas(mdat)
         {
             return PoisonGas::Ok;
         }
-        // not modelled: the Plane of Water, where all are under water (M6),
-        // and the hero as the monster (M7)
+        // not modelled: the Plane of Water, where all are under water (M6b)
         if mdat.glyph == ';' && self.is_pool(self.arena.actors[mon].coord) {
             return PoisonGas::Ok;
         }
@@ -216,9 +221,13 @@ impl SimulationWorld {
             a.at == AttackType::Breath
                 && matches!(a.ad, DamageType::DrainStr | DamageType::RandomBreath)
         });
-        if breathes_gas {
+        let resists = match is_you {
+            true => self.poison_resistance(),
+            false => self.resists_elem(mon, Prop::PoisonRes),
+        };
+        if breathes_gas || (is_you && (self.breathless() || self.plight.uinwater)) {
             PoisonGas::Ok
-        } else if self.resists_elem(mon, Prop::PoisonRes) {
+        } else if resists {
             PoisonGas::Minor
         } else {
             PoisonGas::Bad

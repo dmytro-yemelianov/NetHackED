@@ -80,7 +80,7 @@ impl SimulationWorld {
     }
 
     /// The breaking message. Not modelled: crackable glass armor, which
-    /// `erode_obj` cracks instead (M6).
+    /// `erode_obj` cracks instead (M7).
     // C: dothrow.c breakmsg
     pub(crate) fn breakmsg(&mut self, obj: ItemId, in_view: bool, events: &mut Vec<GameEvent>) {
         let Some(o) = self.weapon_obj(obj) else {
@@ -112,7 +112,7 @@ impl SimulationWorld {
 
     /// Break `obj` at `at`: what breaking it does, the shop's charge for it,
     /// and the object is gone; a boulder or a statue its caller disposes of.
-    // not modelled: crackable glass armor (`erode_obj`) (M6); a lit potion of
+    // not modelled: crackable glass armor (`erode_obj`) (M7); a lit potion of
     // oil (`explode_oil`), the vapours (`potionbreathe`) and the eyes a
     // breathless hero waters (`body_part`), the camera's demon
     // (`release_camera_demon`) (M7)
@@ -221,11 +221,26 @@ impl SimulationWorld {
         at: Coord,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if !self.breaktest(obj) {
-            return false;
-        }
-        let in_view = !self.blind();
+        self.breaktest(obj) && self.breaks_known(obj, at, (true, true), events)
+    }
+
+    /// C `breaks(obj, x, y)`: an object that the hero did not send may break.
+    // C: dothrow.c breaks
+    pub(crate) fn breaks(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+        self.breaktest(obj) && self.breaks_known(obj, at, (false, false), events)
+    }
+
+    /// `hero_breaks` and `breaks` of an object that is known to break.
+    // C: dothrow.c hero_breaks, breaks
+    pub(crate) fn breaks_known(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        (by_hero, from_inv): (bool, bool),
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let in_view = !self.blind() && (from_inv || self.cansee(at));
         self.breakmsg(obj, in_view, events);
-        self.breakobj(obj, at, true, true, events)
+        self.breakobj(obj, at, by_hero, from_inv, events)
     }
 }

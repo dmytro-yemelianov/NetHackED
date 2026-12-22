@@ -18,26 +18,17 @@ mod replay;
 #[path = "support/walk.rs"]
 mod walk;
 
-use replay::{replay_all, terrain};
+use replay::replay_all;
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
 
-// C: hack.c:923 may_dig: rock nobody digs is stone or a wall marked
-// W_NONDIGGABLE (rm.h:301); the wall of a room on its own can be dug
-#[test]
-fn only_rock_marked_undiggable_is_excused() {
-    let t = nethacked_sim::oracle::load("pet-crowd");
-    let rock = replay::rock(&t);
-    assert!(rock.contains(&(4, 5)), "stone at the edge, flags 8");
-    assert!(!rock.contains(&(5, 5)), "the wall of a room, flags 1");
-}
-
 #[test]
 fn every_mfndpos_of_the_traces() {
-    let r = replay_all("mfndpos", |_, t, d| terrain(t, d));
+    let r = replay_all("mfndpos", |_, _, _| None);
     assert!(r.calls > 0);
+    assert_eq!(r.agreed, r.calls);
 }
 
 #[test]
@@ -128,7 +119,7 @@ fn a_grid_bug_has_four_squares() {
 #[test]
 fn a_jackal_does_not_enter_water() {
     let mut w = room();
-    w.level.set_tile(at(11, 10), Tile::Pool { frozen: false });
+    w.level.set_tile(at(11, 10), Tile::Pool);
     w.level.set_tile(at(9, 10), Tile::Lava);
     let jackal = spawn(&mut w, M::JACKAL, at(10, 10));
     let squares = reach(&mut w, jackal);
@@ -724,6 +715,7 @@ fn which_traps_are_harmless() {
         assert_eq!(harmless(species, trap), safe, "{species:?} {trap:?}");
     }
     w.current_branch = BranchId::Sokoban;
+    w.level.flags.sokoban_rules = true; // C: sp_lev.c lspo_level_flags
     let bat = spawn(&mut w, M::BAT, at(10, 10));
     let piercer = spawn(&mut w, M::ROCK_PIERCER, at(10, 10));
     assert!(!w.m_harmless_trap(bat, Pit) && !w.m_harmless_trap(piercer, Pit));

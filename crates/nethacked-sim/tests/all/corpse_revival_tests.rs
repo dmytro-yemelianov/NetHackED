@@ -602,13 +602,15 @@ fn full_save_and_cache_arrival_remap_one_clock() {
         .actors
         .iter()
         .any(|(_, a)| a.name == "troll" && a.movement == 0));
-    let mut w = world(61);
+    let mut w = world(63);
+    w.depth = 4; // above the Dungeons' last level
     let id = corpse(&mut w, ItemLocation::Floor(ORIGIN));
     w.start_object_timer(Target::Active(id), Kind::ReviveMonster, 2)
         .unwrap();
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 11),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items: vec![],
@@ -625,7 +627,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
     ));
     let mut copy = load(&w);
     let mut r = w.rng.clone();
-    hp(&mut r, 9, true);
+    hp(&mut r, 8, true);
     draw(&mut r, 12); // P09 arrival revival precedes this action's allocation.
     turn::hero_turn(&mut r, &w, 77);
     for s in [&mut w, &mut copy] {
@@ -644,7 +646,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
     assert_eq!(save(&w), save(&copy));
     same_rng(&w, &r);
     let a = revived(&w);
-    assert_eq!((a.coord, a.level), (ORIGIN, 9));
+    assert_eq!((a.coord, a.level), (ORIGIN, 8));
     assert_eq!(
         a.movement, 12,
         "arriving fresh troll joins the allocation after its zero-credit pass"
@@ -671,7 +673,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
 #[test]
 fn actual_death_generated_and_wish_revival() {
     for mode in ["death", "generated", "wish"] {
-        let mut w = world(928);
+        let mut w = world(933);
         let mut rules = (*w.ruleset).clone();
         for d in &mut rules.monsters {
             d.frequency = 0;

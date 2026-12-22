@@ -101,7 +101,7 @@ impl SimulationWorld {
     /// C `choose_stairs(sx, sy, dir)`: the stairs a monster that heals goes
     /// to, those in the direction `dir` (up for true) that the dungeon
     /// builds, else a branch's, else those the other way.
-    // not modelled: ladders, which the engine's levels have none of (M6)
+    // not modelled: ladders, which the engine's levels have none of (M6b)
     // C: wizard.c choose_stairs
     pub(crate) fn choose_stairs(&self, dir: bool) -> Option<Coord> {
         let stdir = if builds_up(self.current_branch) {
@@ -124,7 +124,7 @@ impl SimulationWorld {
     // C: stairs.c stairway_find_type_dir
     fn stairway_find_type_dir(&self, up: bool) -> Option<Coord> {
         // not modelled: a ladder, `isladder` TRUE: the engine's levels have
-        // none (M6)
+        // none (M6b)
         let branch = self.branch_stairs().filter(|&(_, u)| u == up);
         branch.map(|(at, _)| at).or_else(|| {
             let at = match up {

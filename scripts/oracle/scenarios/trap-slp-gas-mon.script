@@ -1,0 +1,12 @@
+; trap-slp-gas-mon: a hill orc walks over a sleep gas trap to the hero
+@turns
+@want suddenly falls asleep!
+yn-default y
+setup
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+probe
+log on
+repeat 10 keys ms
+log off
+probe

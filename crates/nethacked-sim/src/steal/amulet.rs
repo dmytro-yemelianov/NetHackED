@@ -114,7 +114,7 @@ impl SimulationWorld {
 
     /// C `maybe_absorb_item(mon, obj, ochance, achance)`: a mimic poked with
     /// `obj` may keep it (`ochance`, `achance` percent for an artifact).
-    // not modelled: uball and uchain (M6); touch_artifact, an artifact the
+    // not modelled: uball and uchain (M7); touch_artifact, an artifact the
     // mimic cannot touch (M7); body_part(HAND) of a polymorphed hero (M7)
     // C: steal.c maybe_absorb_item
     pub fn maybe_absorb_item(

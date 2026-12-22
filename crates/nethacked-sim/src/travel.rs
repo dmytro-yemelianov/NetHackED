@@ -9,7 +9,7 @@ use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
 use crate::actions::impaired::DIRS_ORD;
 use crate::events::GameEvent;
-use crate::monmove::flags::nodiag;
+use crate::monmove::flags::{nodiag, passes_bars};
 use crate::monmove::isok;
 use crate::run::UDir;
 use crate::throw::{closed_door, zap_pos};
@@ -253,7 +253,9 @@ impl SimulationWorld {
             return true;
         }
         // C: the glyph of unexplored stone (`S_stone` and no `seenv`)
-        if !self.level.memory.contains_key(&at) && matches!(self.level.get_tile(at), Tile::Stone) {
+        if !self.level.memory.contains_key(&at)
+            && matches!(self.level.get_tile(at), Tile::Stone | Tile::SecretCorr)
+        {
             return false;
         }
         (self.hero_rooms.tx, self.hero_rooms.ty) = (at.x as i16, at.y as i16);
@@ -265,8 +267,7 @@ impl SimulationWorld {
     /// C `test_move(ux, uy, dx, dy, mode)` in the modes that only ask (`TEST_MOVE`,
     /// `TEST_TRAV`, `TEST_TRAP`): whether the hero at `from` may step by `(dx, dy)`.
     /// Travel (C `context.run` 8) avoids known traps and water; `TEST_TRAP` asks only that.
-    // not modelled: Underwater (M6); the engine's iron bars are walls (M6); the option
-    // `autodig`, off (M8)
+    // not modelled: the option `autodig`, off, whose dig is `use_pick_axe2` (M8)
     // C: hack.c test_move
     pub(crate) fn test_move(
         &mut self,
@@ -289,7 +290,10 @@ impl SimulationWorld {
         );
         if let Some(you) = you.as_ref().filter(|_| diagonal) {
             if self.bad_rock(you, c1) && self.bad_rock(you, c2) {
-                if self.hero_cant_squeeze_thru(you, self.passes_walls()) {
+                if self
+                    .hero_cant_squeeze_thru(you, self.passes_walls())
+                    .is_some()
+                {
                     return false;
                 }
             } else if self.worm_cross(from.x as i32, from.y as i32, to.x as i32, to.y as i32) {
@@ -327,15 +331,26 @@ impl SimulationWorld {
         let you = self.youmonst_data().cloned();
         let chews = you.as_ref().is_some_and(|d| tunnels(d) && !needspick(d));
         let passes = self.passes_walls();
-        if !zap_pos(&tile) {
-            // IS_OBSTRUCTED
-            return (passes && self.may_passwall(to)) || chews;
+        let bars = tile == Tile::IronBars;
+        if !zap_pos(&tile) || bars {
+            // IS_OBSTRUCTED, or iron bars
+            let through = match bars {
+                true => passes || you.as_ref().is_some_and(passes_bars),
+                false => chews,
+            };
+            return (passes && self.may_passwall(to)) || (!self.plight.uinwater && through);
         }
         if !matches!(tile, Tile::Door { .. }) {
             return true;
         }
         if closed_door(&tile) {
-            if passes || self.can_ooze(self.player_id) || chews {
+            if passes || self.can_ooze(self.player_id) {
+                return true;
+            }
+            if self.plight.uinwater {
+                return false;
+            }
+            if chews {
                 return true;
             }
             if mode != TEST_TRAV && mode != TEST_TRAP {
@@ -348,7 +363,6 @@ impl SimulationWorld {
 
     /// Travel's squares to keep off (C `context.run == 8`): a trap she has seen, water or
     /// lava she knows of and would fall in.
-    // not modelled: the walls of water and lava (M6)
     // C: hack.c test_move
     fn travel_avoids(&self, to: Coord) -> bool {
         if self.avoid_moving_on_trap(to, false) {
@@ -362,7 +376,9 @@ impl SimulationWorld {
         } else {
             self.known_lwalking() && hero_on_lava
         };
-        let falls = !(self.levitation() || self.flying() || walks);
+        // never enter a wall of liquid
+        let wall = tile.is_waterwall() || *tile == Tile::LavaWall;
+        let falls = wall || !(self.levitation() || self.flying() || walks);
         self.level.memory.contains_key(&to) && liquid && falls
     }
 

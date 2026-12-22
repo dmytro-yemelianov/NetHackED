@@ -1,10 +1,19 @@
 // The dialog of the engine's pending question on the developer page. It is
 // shown while session.pendingQuestionJson() gives one; every way out of it
-// (an answer, Escape, the cross, a close) answers. Decisions: question.js.
+// (an answer, Escape, the cross, a close) answers. A position is picked on a
+// map the dialog draws (the page's own map is behind the modal dialog). Decisions: question.js.
 import { renderQuestion } from './question-view.js';
+import { directionForKey } from '../pkg/nethacked_wasm.js';
 import { keyAnswer, rowOfKey, botAnswer, QUIT } from './question.js';
 
 const el = (id) => document.getElementById(id);
+
+// The map of a position question: the screen and the engine's start square.
+const mapOf = (session) => ({
+  rows: JSON.parse(session.screen_json()),
+  cursor: JSON.parse(session.cursorStartJson('question:answer')),
+  dirOf: (key) => JSON.parse(directionForKey(key)),
+});
 
 // `getSession()`: the live session; `run(act, arg)`: the page's doAction;
 // `getLocale()`: 'en' or 'uk'.
@@ -34,7 +43,7 @@ export function createQuestionDialog({ getSession, run, getLocale }) {
     const same = dialog.open && JSON.stringify(shown) === JSON.stringify(q);
     shown = q;
     if (same) return;
-    const focus = renderQuestion(q, getLocale(), answer);
+    const focus = renderQuestion(q, getLocale(), answer, () => mapOf(getSession()));
     if (!dialog.open) dialog.showModal();
     focus.focus();
   }

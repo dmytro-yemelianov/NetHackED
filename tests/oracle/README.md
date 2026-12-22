@@ -804,6 +804,9 @@ unsigned `STRAT_` word. The hero has 2000 hit points; `mongen` is off.
 - `level doors n=<doorindex> x,y x,y ...`: `svd.doors[0..doorindex-1]`, one
   `x,y` per door; written in the level block and again in a turn's diff when it
   changes.
+- `level dest updest=[lx,ly,hx,hy,nlx,nly,nhx,nhy] dndest=[..]` (Y2, M6a):
+  `svu.updest` and `svd.dndest`, in the level block of a level that has one. A
+  trace recorded before Y2 has no such line.
 - `sq`: ` doormask=N` (for `DOOR` and `SDOOR`), ` edge=1` and ` horizontal=1`,
   each only when nonzero.
 - `level room`: ` fdoor=N orig_rtype=N resident=<m_id>` after `nsubrooms`.
@@ -844,3 +847,27 @@ unsigned `STRAT_` word. The hero has 2000 hit points; `mongen` is off.
 Not recorded: a shop made by `mklev` (none in the plain path), and a vault
 guard of a vault `mklev` made (the vault is staged by Lua). The travel hotkey
 `<` finds nothing in `run-travel` (the stairs are unseen), which C reports.
+
+## Terrain (M6a, O1)
+
+Traces recorded by O1 carry these besides the lines above. Older traces lack them.
+
+- **`sq ... trap={...}`**: after `launch`, the union `vl` of `struct trap` (trap.h), by the trap's
+  type: `launch2:[x,y]` (rolling boulder), `conjoined` (pit and spiked pit, a mask of directions),
+  `tnote` (squeaky board), else `launch_otyp` when it is not 0. `tx,ty` are the square's.
+  `flags` of the square is written again when it changes, as every `sq` field.
+- **`level regions n=<n> list=[...]`**: `svn.n_regions` and `gr.regions`, in order. Each
+  `{box:[lx,ly,hx,hy], rects:[[lx,ly,hx,hy]...], attach_2_u, attach_2_m, ttl, expire_f, can_enter_f,
+  enter_f, can_leave_f, leave_f, inside_f, player_flags, visible, glyph, arg, monsters:[m_id...],
+  enter_msg?, leave_msg?}`. The function numbers are indexes into region.c `callbacks` (0
+  `inside_gas_cloud`, 1 `expire_gas_cloud`), -1 none. Written in the level block and again, whole,
+  when anything in it changes (a `ttl` changes every turn).
+- **`level timers n=<n> list=[...]`**: the chain `gt.timer_base` in its order. Each `{kind, func,
+  when}` (`timer_type`, `timeout_types` of timeout.h; `when` is the turn) with `x,y` for a level timer
+  (kind 1, a melting square) or `o_id` for an object's (kind 3). Written as the regions are.
+- **`hero ... utotype=<n> digging={effort, level:[dnum,dlevel], pos:[x,y], lastdigtime, down, chew,
+  warned, quiet}`**: `u.utotype` and `context.digging` (`utrap`, `utraptype` and `uinwater` were
+  written before).
+- **`level begin ... stash=1`**: the block of a level the hero is not on yet, written at `log on`
+  ahead of the current level's block (*Terrain scenes* in the kit's README). It has no `hero` and
+  `vitals` lines.

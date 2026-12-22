@@ -4,9 +4,8 @@
 //! `doname` observes it; what the hero sees as she walks, the top of each pile
 //! near her, the engine observes (`u_on_newpos`, `see_nearby_objects`).
 //!
-//! Gas clouds (`visible_region_at`) are not in the core, and the core keeps
-//! no "read" mark on engravings. A blind `:` passes no time here (C takes a
-//! move).
+//! The core keeps no "read" mark on engravings. A blind `:` passes no time
+//! here (C takes a move).
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::engraving::EngravingMedium;
@@ -122,10 +121,8 @@ fn look_here(
     lines.extend(feature.as_deref().map(|f| Messages::there_is_here(f, loc)));
     let engraving = read_engr_at(w, here);
     // C lists nothing in lava or in water the hero is not under.
-    let sunk = matches!(
-        w.level.get_tile(here),
-        Tile::Lava | Tile::Moat | Tile::Pool { frozen: false }
-    );
+    let tile = w.level.get_tile(here);
+    let sunk = tile.is_lava() || tile.is_pool();
     let count = w.arena.items_at_floor(here).len();
     if count == 0 || sunk {
         lines.extend(engraving);
@@ -229,12 +226,12 @@ fn feel_floor(
     lines: &mut Vec<String>,
 ) -> bool {
     let loc = w.locale;
-    let reach = w.can_reach_floor();
+    let reach = w.can_reach_floor_here();
     match w.level.get_tile(here) {
         // C: dfeature starts "altar "; a high altar's does not.
         Tile::Altar { .. } => lines.push(Messages::try_to_feel_here(loc).into()),
         // C `force_decor` names the ice first.
-        Tile::Pool { frozen: true } => {
+        Tile::Ice { .. } => {
             lines.extend(feature.take().map(|f| Messages::there_is_here(&f, loc)));
             lines.push(Messages::try_to_feel_on_it(loc).into());
         }
@@ -281,12 +278,7 @@ fn dfeature_at(w: &SimulationWorld, c: Coord) -> Option<String> {
         Tile::Altar { align } => Some(altar_to(w, c, *align, false)),
         Tile::HighAltar { align } => Some(altar_to(w, c, *align, true)),
         Tile::Stairs { up } | Tile::BranchStairs { up, .. } => Some(stairs_description(w, *up)),
-        // C `is_pool` names a moat "pool of water" too.
-        Tile::Moat => Some(t_explain("pool of water", w.locale)),
-        Tile::Door { .. } | Tile::Drawbridge { .. } | Tile::Pool { .. } | Tile::Lava => {
-            Some(w.terrain_lookat(c))
-        }
-        _ => None,
+        _ => w.dfeature_at(c),
     }
 }
 
@@ -323,12 +315,13 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
         EngravingMedium::Carved(_) => ("engrave", true),
         EngravingMedium::Burned => ("burn", true),
         EngravingMedium::Marked(_) => ("mark", false),
+        EngravingMedium::Headstone => ("engrave", true),
     };
     let blind = hero_blind(w);
-    if blind && !(felt && w.can_reach_floor()) {
+    if blind && !(felt && w.can_reach_floor(true)) {
         return Vec::new();
     }
-    let ice = matches!(w.level.get_tile(c), Tile::Pool { frozen: true });
+    let ice = matches!(w.level.get_tile(c), Tile::Ice { .. });
     let loc = w.locale;
     let words = match blind {
         true => Messages::you_feel_the_words(&e.text, loc),

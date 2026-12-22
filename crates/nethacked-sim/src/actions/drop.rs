@@ -13,8 +13,7 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// `d`: drops the object at `idx` of the pack, or `count` of it: getobj
-    /// splits that many off the stack first. A count of 0 cancels. Not
-    /// modelled: `reset_occupations` (M7).
+    /// splits that many off the stack first. A count of 0 cancels.
     // C: do.c dodrop
     pub(crate) fn dodrop(&mut self, idx: usize, count: Option<u32>) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -35,7 +34,9 @@ impl SimulationWorld {
     }
 
     /// `dodrop`'s frame round getobj and drop: in a shop the hero offers
-    /// what she drops for sale.
+    /// what she drops for sale. C's result is never `ECMD_OK`, so what she had
+    /// begun is over even when nothing is dropped (`ECMD_FAIL`).
+    // not modelled: doddrop's menu of several objects, whose OK keeps it (M8)
     // C: do.c dodrop
     fn dropping_to_sell(&mut self, drop: impl FnOnce(&mut Self) -> bool) -> bool {
         if self.hero_rooms.ushops[0] != 0 {
@@ -45,6 +46,7 @@ impl SimulationWorld {
         if self.hero_rooms.ushops[0] != 0 {
             self.sellobj_state(crate::shk::SELL_NORMAL);
         }
+        self.reset_occupations();
         result
     }
 
@@ -78,7 +80,7 @@ impl SimulationWorld {
         } else {
             // not modelled: dosinkring (M7) and finesse_ahriman, with the
             // `float_down` of the Heart of Ahriman's levitation (M7)
-            if !self.can_reach_floor() {
+            if !self.can_reach_floor(true) {
                 self.say_drop(obj, events);
                 self.freeinv(obj);
                 self.hitfloor(obj, true, events);
@@ -137,25 +139,40 @@ impl SimulationWorld {
     // C: do.c dropx
     pub(crate) fn dropx(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.freeinv(obj);
-        // not modelled: ship_object, a hole or trap door below (M6)
-        if self.on_altar() && !self.plight.uswallow {
-            self.doaltarobj(obj, events); // set bknown
+        if !self.plight.uswallow {
+            if self.ship_object(obj, self.hero_coord(), false, events) {
+                return;
+            }
+            if self.on_altar() {
+                self.doaltarobj(obj, events); // set bknown
+            }
         }
         self.dropy(obj, events);
     }
 
     /// Puts an object no one holds on the floor at the hero's feet, where it
     /// joins a stack, or into the engulfer she is inside.
-    // C: do.c dropy, dropz
+    // C: do.c dropy
     pub(crate) fn dropy(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.dropz(obj, false, events);
+    }
+
+    /// `dropy`, with what an impact does to a box's contents.
+    // C: do.c dropz
+    pub(crate) fn dropz(&mut self, obj: ItemId, with_impact: bool, events: &mut Vec<GameEvent>) {
         self.leave_slots(obj, events);
         if let Some(mon) = self.engulfer() {
             self.dropz_inside(mon, obj, events);
         } else {
-            // not modelled: flooreffects (M6), container_impact_dmg,
-            // impact_disturbs_zombies (M6)
             let here = self.hero_coord();
+            if self.flooreffects(obj, here, "drop", events) {
+                return;
+            }
             self.place_object_with(obj, here, events);
+            if with_impact {
+                self.container_impact_dmg(obj, here, events);
+            }
+            self.impact_disturbs_zombies(obj, with_impact);
             if self.level.flags.has_shop {
                 self.sellobj(obj, here, events);
             }

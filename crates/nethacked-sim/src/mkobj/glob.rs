@@ -177,7 +177,7 @@ impl SimulationWorld {
             if self.you_hear().is_some() {
                 say(
                     events,
-                    &Messages::faint_sloshing(self.unaware(), self.locale),
+                    &Messages::faint_sloshing(self.hearing(), self.locale),
                 );
             }
         } else if self.hallucination() {

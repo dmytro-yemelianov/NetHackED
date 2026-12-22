@@ -6,7 +6,7 @@ use nethacked_arena::ItemRecord;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{props::intrinsic::I_SPECIAL, ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, Buc, Tile};
+use nethacked_types::{Buc, Tile};
 
 use crate::attributes::Attr;
 use crate::end::Killer;
@@ -128,7 +128,10 @@ impl SimulationWorld {
                 self.incr_itimeout(Prop::Levitation, n);
             }
         }
-        // not modelled: spoteffects(FALSE) over a sink (M6)
+        if self.levitation() && matches!(self.level.get_tile(self.hero_coord()), Tile::Sink { .. })
+        {
+            self.spoteffects_here(false, events);
+        }
         self.float_vs_flight(); // levitating blocks flying
         quaffed
     }
@@ -143,8 +146,7 @@ impl SimulationWorld {
         if let Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. } = tile {
             return Some(self.doup_by_potion(&tile.clone(), seen, events));
         }
-        // C has_ceiling; not modelled: the Plane of Earth, which has one (M6)
-        if self.current_branch == BranchId::AstralPlane {
+        if !self.has_ceiling() {
             return None;
         }
         let sides = match self.worn_in(ArmorSlot::Helmet) {
@@ -168,6 +170,9 @@ impl SimulationWorld {
     fn doup_by_potion(&mut self, tile: &Tile, seen: bool, events: &mut Vec<GameEvent>) -> Quaffed {
         let energy = self.scheduler.hero_energy;
         let mut quaffed = Quaffed::Shown;
+        if self.u_rooted(events) {
+            return quaffed;
+        }
         if !self.on_first_level() {
             events.extend(self.handle_ascend());
         } else if !self.doup_too_heavy(tile, events) {

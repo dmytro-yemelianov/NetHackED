@@ -34,12 +34,12 @@ impl SimulationWorld {
     /// wakes one time in 40, and one not next to her lets her know.
     // not modelled: the magic portal it feels (wizard.c:74-86, `Tobjnam`'s
     // "%s hot!", "%s very warm.", "%s warm."): the engine's traps have none
-    // (M6)
+    // (M6b)
     // C: wizard.c amulet
     pub fn amulet(&mut self, events: &mut Vec<GameEvent>) {
         let yendor = |w: &Self, o: Option<ItemId>| w.otyp(o) == Some(K::AMULET_OF_YENDOR);
         if (yendor(self, self.uamul()) || yendor(self, self.uwep())) && self.rn2(15) == 0 {
-            // C: the walk of gf.ftrap for a MAGIC_PORTAL finds none (M6)
+            // C: the walk of gf.ftrap for a MAGIC_PORTAL finds none (M6b)
         }
         if self.attack.no_of_wizards == 0 {
             return;

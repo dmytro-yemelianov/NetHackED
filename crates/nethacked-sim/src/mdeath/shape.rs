@@ -3,7 +3,7 @@
 
 use nethacked_arena::{ActorId, ItemLocation, MApType};
 use nethacked_data::{mondata, ItemKindId as K, MonsterDef, MonsterSpeciesId as Pm, WornMask};
-use nethacked_i18n::{monnam, Messages};
+use nethacked_i18n::{monnam, Messages, MonSelfTouch};
 use nethacked_types::{AttackType, DamageType, BOLT_LIM};
 
 use crate::events::GameEvent;
@@ -37,6 +37,8 @@ struct Before {
     l_oldname: String,
     seenorsensed: bool,
     polyspot: bool,
+    /// C `context.mon_moving`.
+    mon_moving: bool,
 }
 
 impl SimulationWorld {
@@ -69,6 +71,7 @@ impl SimulationWorld {
             l_oldname: monnam::mon_nam(&self.monster_view(mon), self.locale),
             seenorsensed: self.canspotmon(&self.arena.actors[mon]),
             polyspot: flags & NC_VIA_WAND_OR_SPELL != 0,
+            mon_moving,
         };
         let mdat = match to {
             None => match self.newcham_form(mon) {
@@ -162,7 +165,7 @@ impl SimulationWorld {
     fn newcham_form(&mut self, mon: ActorId) -> Option<Mndx> {
         for _ in 0..20 {
             let mndx = self.select_newcham_form(mon);
-            // not modelled: the Rogue level's upper case (M6)
+            // not modelled: the Rogue level's upper case (M6b)
             if let Some(m) = self.accept_newcham_form(mon, mndx) {
                 return Some(m);
             }
@@ -277,7 +280,8 @@ impl SimulationWorld {
         self.mon_break_armor(mon, before.polyspot, events);
         let gloves = self.arena.actors[mon].mon.misc_worn_check & WornMask::W_ARMG.bits() != 0;
         if !gloves {
-            // not modelled: mselftouch, a cockatrice corpse in its hand (M6)
+            let arg = Some(MonSelfTouch::NoLongerResistant);
+            self.mselftouch(mon, arg, !before.mon_moving, events);
         }
         self.check_gear_next_turn(mon);
         // former giants can't continue carrying boulders
@@ -285,9 +289,11 @@ impl SimulationWorld {
             let at = self.arena.actors[mon].coord;
             for obj in self.minvent(mon) {
                 if self.otyp(obj) == Some(K::BOULDER) && self.arena.actors[mon].hp > 0 {
-                    // not modelled: bypass_obj and flooreffects (M6)
+                    // not modelled: bypass_obj of a polymorph zap (M7)
                     self.arena.set_location(obj, ItemLocation::Limbo);
-                    self.place_object_with(obj, at, events);
+                    if !self.flooreffects(obj, at, "", events) {
+                        self.place_object_with(obj, at, events);
+                    }
                 }
             }
         }

@@ -2,3 +2,4 @@
 #   <hero|mon> | <key> | <reason>  # <owner>
 # The comment is required. An entry that no longer matches fails the check, so a field that is compared
 # or skipped with an owner is deleted from here.
+mon | mburied | skipped, and the comment of its entry names no owner  # C: dig.c:2191 has bury_monst, the only place that sets it, under #if 0: always 0, no work left

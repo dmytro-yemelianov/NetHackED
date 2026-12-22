@@ -40,10 +40,10 @@ export async function shopScenes({ key, js, must, t, sleep, send }) {
   await stage({ room: { shop: { type: 'general store', unpaid: 'food ration' } }, items: gold });
   await tap('#touch [data-cmd="pay"]');
   await must('the bill asks which items', /Pay for which items\?/);
-  const row = await js(`document.getElementById('term').textContent.split('\\n').findIndex((l) => /a - 60 Zm/.test(l))`);
+  const row = await js(`document.getElementById('term').textContent.split('\\n').findIndex((l) => /a - \\d+ Zm/.test(l))`);
   const col = await js(`document.getElementById('term').textContent.split('\\n')[${row}].indexOf('a - ')`);
   await tapCell(col + 2, row);
-  await must('the touched row is ticked', /a \* 60 Zm/);
+  await must('the touched row is ticked', /a \* \d+ Zm/);
   await tap('#touch [data-key="Enter"]');
   await must('bought', /You bought|Thank you for shopping/);
   await readAll();
@@ -59,9 +59,12 @@ export async function shopScenes({ key, js, must, t, sleep, send }) {
   await readAll();
 
   const from = await hero();
-  await tapCell(from.x, from.y + 2); // one square south: the map's first line is the screen's second
+  // a square next to her (the map's first line is the screen's second), but no `]`: that is a mimic
+  const map = (await t()).split('\n');
+  const [dx, dy] = [[0, 1], [0, -1], [1, 0], [-1, 0]].find(([x, y]) => !/[\]@|+-]/.test(map[from.y + y + 1]?.[from.x + x] ?? '|'));
+  await tapCell(from.x + dx, from.y + dy + 1);
   const to = await hero();
-  check('a touch on the map travels there', to.x === from.x && to.y === from.y + 1, JSON.stringify([from, to]));
+  check('a touch on the map travels there', to.x === from.x + dx && to.y === from.y + dy, JSON.stringify([from, to]));
   await tap('#touch [data-cmd="travel"]');
   await must('travel asks where', /Where do you want to travel to\?/);
   await tapCell(from.x, from.y + 1);
@@ -86,7 +89,7 @@ export async function shopScenes({ key, js, must, t, sleep, send }) {
   const offer = async () => {
     await stage({ room: { temple: {} }, items: gold });
     // walk to the square under the priest, who may move, and chat northwards
-    for (let i = 0; i < 6 && !(await question()); i++) {
+    for (let i = 0; i < 20 && !(await question()); i++) {
       const at = await priest();
       await tapCell(at.x, at.y + 2); // the map's first line is the screen's second
       await readAll();

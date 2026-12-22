@@ -3,7 +3,7 @@
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_i18n::{ArmorDust, Messages};
+use nethacked_i18n::{ArmorDust, Messages, SelfTouch};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -24,8 +24,6 @@ impl SimulationWorld {
     /// shirt, helm, gloves, boots and shield that is `atmp` (any, when
     /// `None`) and does not resist turns to dust and is used up; a cloak or
     /// suit that resists keeps what is under it. Returns whether one did.
-    /// Not modelled: selftouch("You") after the gloves go, which no caller
-    /// of the engine reaches (the scroll of destroy armor, M7).
     // C: do_wear.c disintegrate_arm
     pub(crate) fn disintegrate_arm(
         &mut self,
@@ -57,6 +55,10 @@ impl SimulationWorld {
         let line = Messages::armor_turns_to_dust(dust, name, surface, self.locale);
         say(events, &line);
         self.wornarm_destroyed(otmp, events);
+        // glove loss means wielded weapon will be touched
+        if dust == ArmorDust::Gloves {
+            self.selftouch(SelfTouch::You, events);
+        }
         self.stop_occupation(events);
         true
     }
@@ -64,7 +66,7 @@ impl SimulationWorld {
     /// C `maybe_destroy_armor(armor, atmp, &resisted)`: the armor worn in
     /// `slot` when it is `atmp` (or any) and fails `obj_resists(armor, 0,
     /// 90)`, which sets `resisted`.
-    // not modelled: armor->in_use, the engine has no such bit (M6)
+    // not modelled: armor->in_use, the engine has no such bit (M7)
     // C: do_wear.c maybe_destroy_armor
     fn maybe_destroy_armor(
         &mut self,

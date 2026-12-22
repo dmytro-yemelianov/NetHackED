@@ -6,16 +6,20 @@ use std::sync::Arc;
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{amorphous, corpse_eater, hides_under, metallivorous, passes_walls};
+use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::MonsterSpeciesId as M;
-use nethacked_i18n::{Messages, Sense};
-use nethacked_types::{Coord, DoorState, Tile};
+use nethacked_i18n::{Hearing, Messages, Sense};
+use nethacked_types::{Coord, DamageType, DoorState, Tile};
 
 use crate::events::GameEvent;
 use crate::mgear::{EatResult, NC_SHOW_MSG, NO_NC_FLAGS};
 use crate::mkobj::species::Mndx;
 use crate::mon_types::{DoorTools, MMove, MTrap};
+use crate::monmove::gait::gait;
+use crate::monmove::resist::dmgtype;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::props::effects::dist2;
+use crate::throw::closed_door;
 use crate::world::{say, SimulationWorld};
 
 /// Bit 1 of C's `seenflgs` (monmove.c:1757): `canseemon` before the step.
@@ -121,8 +125,9 @@ impl SimulationWorld {
         {
             return Some(MMove::Died);
         }
-        // not modelled: iron bars, eaten through (MMOVE_DONE) or passed
-        // between; the engine's Tile has none (M6)
+        if *self.level.get_tile(at) == Tile::IronBars && self.meets_bars(mon, ptr, events) {
+            return Some(MMove::Done);
+        }
         if can.tunnel && self.may_dig(at) && self.mdig_tunnel(mon, events) {
             return Some(MMove::Died);
         }
@@ -137,6 +142,31 @@ impl SimulationWorld {
             self.shows_up(mon); // newsym
         }
         None
+    }
+
+    /// `postmov`'s monster on iron bars: it eats through them (true), or it
+    /// passes and the hero may see how.
+    // C: monmove.c postmov
+    fn meets_bars(&mut self, mon: ActorId, ptr: &MonsterDef, events: &mut Vec<GameEvent>) -> bool {
+        let at = self.arena.actors[mon].coord;
+        let seen = self.canseemon(&self.arena.actors[mon]);
+        let eats = dmgtype(ptr, DamageType::Rust)
+            || dmgtype(ptr, DamageType::Corrode)
+            || metallivorous(ptr);
+        if eats && !self.level.sq(at).nondiggable {
+            if seen {
+                let line = Messages::mon_eats_bars(&self.monster_view(mon), self.locale);
+                say(events, &line);
+            }
+            self.dissolve_bars(at, events);
+            return true;
+        }
+        if seen {
+            let (view, through) = (self.monster_view(mon), passes_walls(ptr));
+            let line = Messages::mon_passes_bars(&view, gait(ptr), through, self.locale);
+            self.norep(events, &line);
+        }
+        false
     }
 
     /// A vampire in another shape that stepped onto a closed door turns into
@@ -310,19 +340,25 @@ impl SimulationWorld {
 
     /// The opening of C `You_hear`, or `None` when the hero hears nothing:
     /// she is deaf and awake.
-    // not modelled: "You barely hear" under water (M6)
     // C: pline.c You_hear
     pub(crate) fn you_hear(&self) -> Option<&'static str> {
-        let unaware = self.unaware();
-        if self.deaf() && !unaware {
+        if self.deaf() && !self.unaware() {
             return None;
         }
-        Some(Messages::you_sense(
-            Sense::Hear,
-            unaware,
-            false,
-            self.locale,
-        ))
+        Some(Messages::you_hear(self.hearing(), self.locale))
+    }
+
+    /// How C `You_hear` words what she hears: barely under water, in a dream
+    /// while she is unconscious.
+    // C: pline.c You_hear
+    pub(crate) fn hearing(&self) -> Hearing {
+        if self.plight.uinwater {
+            Hearing::Barely
+        } else if self.unaware() {
+            Hearing::Dreaming
+        } else {
+            Hearing::Plainly
+        }
     }
 
     /// The opening of C `You_see`.
@@ -332,15 +368,42 @@ impl SimulationWorld {
     }
 
     /// C `m_postmove_effect(mon)` (monmove.c): what a step leaves behind on
-    /// the square it leaves.
-    // not modelled: the cloud of stench of a hezrou and the vapor of a steam
-    // vortex, create_gas_cloud (M6)
+    /// the square it leaves: a hezrou's stench, a steam vortex's vapor.
     // C: monmove.c m_postmove_effect
-    pub fn m_postmove_effect(&mut self, _mon: ActorId) {}
+    pub fn m_postmove_effect(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let is_u = mon == self.player_id;
+        let at = match is_u {
+            true => self.plight.u0(),
+            false => self.arena.actors[mon].coord,
+        };
+        // the stench does not cost a move; the vapor is harmless
+        let cancelled = !is_u && self.arena.actors[mon].is_cancelled;
+        match self.mon_or_you(mon) {
+            Some(M::HEZROU) => self.create_gas_cloud(at, 1, 8, events),
+            Some(M::STEAM_VORTEX) if !cancelled => self.create_gas_cloud(at, 1, 0, events),
+            _ => None,
+        };
+    }
 
     /// C `m_everyturn_effect(mon)` (monmove.c): what a living monster does
-    /// every turn wherever it is.
-    // not modelled: the vapor that a fog cloud leaves, create_gas_cloud (M6)
+    /// every turn wherever it is: a fog cloud leaves harmless vapor, but not
+    /// under a closed door or in a cloud that is there.
     // C: monmove.c m_everyturn_effect
-    pub fn m_everyturn_effect(&mut self, _mon: ActorId) {}
+    pub fn m_everyturn_effect(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if self.mon_or_you(mon) == Some(M::FOG_CLOUD) {
+            let at = self.arena.actors[mon].coord;
+            if !closed_door(self.level.get_tile(at)) && self.visible_region_at(at).is_none() {
+                self.create_gas_cloud(at, 1, 0, events);
+            }
+        }
+    }
+
+    /// The species of C's `mtmp->data`, also for `&gy.youmonst`.
+    fn mon_or_you(&self, mon: ActorId) -> Option<M> {
+        let mdat = match mon == self.player_id {
+            true => self.youmonst_data(),
+            false => self.mdat(mon),
+        };
+        mdat.and_then(|d| d.id)
+    }
 }

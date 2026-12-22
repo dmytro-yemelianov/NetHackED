@@ -1,7 +1,7 @@
 //! A pet's turn (P2; C dogmove.c `dog_move`, `finish_meating`).
 //!
 //! Not modelled: the leash and the steed (M7), a guardian angel and what
-//! conflict does to it (M6), regions (`m_in_out_region`, M6).
+//! conflict does to it (M6c).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;
@@ -61,7 +61,7 @@ impl SimulationWorld {
             return MMove::Nothing;
         };
         if self.conflict() && !self.resist_conflict(mon) && !has_edog {
-            // not modelled: lose_guardian_angel (M6); the angel stays
+            // not modelled: lose_guardian_angel (M6c); the angel stays
             return MMove::Nothing;
         }
         let allowflags = self.mon_allowflags(mon);
@@ -235,7 +235,7 @@ impl SimulationWorld {
     /// is in sight.
     pub(crate) fn trap_seen_at(&self, n: Coord) -> bool {
         match self.level.traps.get(&n) {
-            Some(t) => t.state == nethacked_types::TrapState::Revealed,
+            Some(t) => t.tseen,
             None => self.trap_at(n).is_some(),
         }
     }
@@ -314,6 +314,9 @@ impl SimulationWorld {
         if info & ALLOW_U != 0 {
             self.mattacku(mon, events);
             return MMove::Done;
+        }
+        if !self.m_in_out_region(mon, c.to, events) {
+            return MMove::Moved;
         }
         if self.m_digweapon_check(mon, c.to, events) {
             return MMove::Nothing;

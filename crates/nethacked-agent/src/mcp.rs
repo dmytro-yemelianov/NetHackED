@@ -1,4 +1,5 @@
-//! JSON-RPC 2.0 message parser and dispatcher for Model Context Protocol (MCP).
+//! JSON-RPC 2.0 message parser and dispatcher for Model Context Protocol (MCP):
+//! the stdio server here, the HTTP one in [`http`].
 
 use nethacked_sim::SimulationWorld;
 use serde_json::{json, Value};
@@ -9,6 +10,9 @@ use crate::rpc::{
     self, error_response, result_response, RpcRequest, INVALID_PARAMS, METHOD_NOT_FOUND,
 };
 use crate::session::AgentSession;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub mod http;
 
 /// Every action string `nethacked_step` accepts; also used as the schema enum.
 pub const STEP_ACTIONS: &[&str] = &[
@@ -84,6 +88,32 @@ pub const M4_STEP_ACTIONS: &[&str] = &[
     "adjust",
 ];
 
+/// M6A: the actions at the square underfoot, also in the schema enum.
+/// `quaff` without `index` drinks from the fountain or the sink; `dip` takes
+/// `text` "index:here" for the feature underfoot.
+pub const M6A_STEP_ACTIONS: &[&str] = &["sit", "force", "quaff", "dip", "teleport"];
+
+/// The protocol versions `initialize` agrees to, the latest first; the last
+/// one is served over stdio only.
+pub const PROTOCOL_VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+
+/// The versions of [`PROTOCOL_VERSIONS`] that the Streamable HTTP transport has.
+pub const HTTP_PROTOCOL_VERSIONS: &[&str] = PROTOCOL_VERSIONS.split_at(3).0;
+
+/// The version the client asks for when the server knows it, else the latest.
+fn initialize_result(params: &Value) -> Value {
+    let asked = params.get("protocolVersion").and_then(Value::as_str);
+    let version = PROTOCOL_VERSIONS
+        .iter()
+        .find(|v| Some(**v) == asked)
+        .unwrap_or(&PROTOCOL_VERSIONS[0]);
+    json!({
+        "protocolVersion": version,
+        "capabilities": { "tools": {} },
+        "serverInfo": { "name": "nethacked-mcp", "version": env!("CARGO_PKG_VERSION") }
+    })
+}
+
 pub fn handle_mcp_request(session: &mut AgentSession, line: &str) -> Option<Value> {
     handle_mcp_line(session, Ok(line))
 }
@@ -109,11 +139,7 @@ fn dispatch(
     params: &Value,
 ) -> Result<Value, (i64, String)> {
     match method {
-        "initialize" => Ok(json!({
-            "protocolVersion": "2024-11-05",
-            "capabilities": { "tools": {} },
-            "serverInfo": { "name": "nethacked-mcp", "version": env!("CARGO_PKG_VERSION") }
-        })),
+        "initialize" => Ok(initialize_result(params)),
         "notifications/initialized" => Ok(Value::Null),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(with_list_tools(tools_list())),
@@ -206,13 +232,13 @@ fn tools_list() -> Value {
 fn step_tool() -> Value {
     json!({
         "name": "nethacked_step",
-        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x and y together, the map square, else the hero's own), 'rename_discovery' (text 'row name': 'row' is the 'number' a row of nethacked_get_discoveries carries (the `\\` command's list), the type's place in C's disco[]: its class's base and the order in which you met it), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. When the observation carries a 'question' (text, kind YesNo|YesNoQuit|Text|Menu, rows, and heads: titles that stand before the row of their number, shown and never chosen; rows keep their order), nothing else is accepted: 'answer' takes 'text' (yesno: y or n, and q for YesNoQuit; text: the line; menu: row numbers from 0, each 'row' or 'row:count', empty for none) and 'answer_quit' leaves it (Escape). Dropping a thing in a shop asks the shopkeeper's offer (YesNoQuit): y sells it. The shop, travel and talk actions: 'chat' (direction), 'run' (direction), 'rush' (direction), 'runwest' and the other 'run<dir>' (shifted walk), 'travel' (x and y, the goal), 'retravel' (the last goal), 'inventorybill', and 'pay'. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x and y together, the map square, else the hero's own), 'rename_discovery' (text 'row name': 'row' is the 'number' a row of nethacked_get_discoveries carries (the `\\` command's list), the type's place in C's disco[]: its class's base and the order in which you met it), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. When the observation carries a 'question' (text, kind YesNo|YesNoQuit|Text|Menu|Position, rows, and heads: titles that stand before the row of their number, shown and never chosen; rows keep their order), nothing else is accepted: 'answer' takes 'text' (yesno: y or n, and q for YesNoQuit; text: the line; menu: row numbers from 0, each 'row' or 'row:count', empty for none; position: 'x,y') and 'answer_quit' leaves it (Escape). Dropping a thing in a shop asks the shopkeeper's offer (YesNoQuit): y sells it. The shop, travel and talk actions: 'chat' (direction), 'run' (direction), 'rush' (direction), 'runwest' and the other 'run<dir>' (shifted walk), 'travel' (x and y, the goal), 'retravel' (the last goal), 'inventorybill', and 'pay'. The terrain actions: 'sit', 'force' and 'teleport' take nothing; 'quaff' takes an optional 'index', and without it drinks from the fountain or sink underfoot; 'dip' takes 'index' (or 'text', an index with or without ':here', as in 'index:here') and dips that item into the feature underfoot. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(M6A_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
                 },
                 "index": { "type": "integer" },
                 "direction": { "type": "string" },

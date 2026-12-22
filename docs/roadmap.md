@@ -54,6 +54,7 @@ The initial counts above are historical. The checked-in parity summary has chang
 | v0.8.0 | M5a living monsters, part 1 ([PR #34](https://github.com/dmytro-yemelianov/NetHackED/pull/34)): the monsters' turn as C's (`movemon`, `dochug`, `m_move`); birth with groups, weapons and inventory; death, corpses, drops and `grow_up`; migration between levels; C's sight with the `I` of an unseen monster and mimics that give nothing away; the pet's `makedog`, `dog_move`, eating and apport, with a pet picker and `C` in both frontends; the turn replay of C's monster traces, 881 commands draw by draw. 6 of the 36 exit rows ✅, 30 🟡 moved on to M5b–M8 (owner, 2026-12-18) |
 | v0.9.0 | M5b monsters' attacks ([PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35)): every melee attack type of `mattacku` and `mattackm`; rays, breath and explosions; missiles, spit and knockback; theft and seduction; engulfing, gazes and passive counter-attacks; the items monsters use (`muse.c`); were creatures, monster spells, demons and minions; the Wizard of Yendor and long worms; C's whole call graph (clang) joined to the engine (`syn`), so every C function has a port or an owner and every observable call of a port is made or owned. 13 of the 60 exit rows ✅, 47 🟡 moved on to M5c–M8 (owner, 2026-12-20) |
 | v0.10.0 | M5c shops, temples and vaults ([PR #40](https://github.com/dmytro-yemelianov/NetHackED/pull/40)): C's ordinary level with its doors, corridors and vault; shops by type with their stock, keepers and names; the bill, prices, paying, selling, credit and usage fees; damage and its repair, theft and the Keystone Kops; temple priests, their donations and wrath; the vault's guard and his corridor; `#chat` and the level's sounds; running, travel and `lookaround`; every question of these in the terminal, the browser and the APIs. Parity 145 → 149 ✅ of 543: 6 of the 47 exit rows ✅, 41 🟡 with open items of M6 to M8; 18 of the 41 were planned ✅ and moved on (owner, 2026-12-22) |
+| v0.11.0 | M6a traps and terrain: C's traps of every type for the hero, monsters and objects; water, lava and ice; fountains, sinks, thrones and graves; digging; teleport, level teleport and falling; locks, `#force` and `#untrap`; gas clouds; MCP over HTTP |
 
 ## Milestones
 
@@ -172,10 +173,17 @@ Each part has its own specification, plan, branch review and pull request.
 
 **Goal.** The full NetHack dungeon.
 
-**Scope:**
-- C level generation: doors, secret doors and corridors; special rooms (zoos, barracks, beehives, throne rooms, temples with priests, typed shops); fountains, sinks and thrones;
-- all trap types in normal play, with their effects;
-- the full dungeon structure from `dungeon.lua`: Oracle, Big Room, the real Sokoban (4 levels, 8 maps), all Minetown and Mines' End variants, a separate quest per role, Fort Ludios, Medusa, Castle, Valley, the Gehennom lairs, the towers, and the Elemental and Astral Planes.
+M6 owns 25,806 lines of C that the engine does not have (2026-12-22), so it is
+three releases, as M5 was:
+
+| Release | Part | What it holds | C lines |
+|---|---|---|---:|
+| v0.11.0 | [M6a](superpowers/specs/2026-12-22-m6a-terrain-design.md) | traps and terrain on the levels the engine has: every trap type, water, lava and ice, fountains, sinks, thrones and graves, digging, teleport and falling, locks, `#force` and `#untrap`, gas regions | 14,548 |
+| v0.12.0 | M6b | C's level language (`dat/*.lua` read as they are) and the dungeon: special rooms (zoos, barracks, beehives, throne rooms), themed rooms, the real Sokoban, the Mines with every Minetown and Mines' End, the Oracle, the Big Room, a quest per role, Medusa | measured by its plan |
+| v0.13.0 | M6c | the drawbridge and the Castle, Fort Ludios, the Valley, the Gehennom mazes and lairs, the towers, the invocation, the Elemental and Astral Planes with the guardian angel | measured by its plan |
+
+M6a comes first: the levels of M6b and M6c are full of the traps, doors and
+furniture that it brings.
 
 **Exit criteria.** The level, trap and branch rows in [objects-dungeon.md](parity/objects-dungeon.md) are ✅. Level definitions come from the C `dat/*.lua` maps.
 

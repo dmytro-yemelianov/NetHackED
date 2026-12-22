@@ -1,0 +1,14 @@
+; tele-T-trap: the hero uses ^T standing on a teleport trap she knows
+@turns
+@timeout 6
+@retry 1
+@nowizard
+@want (?i)materialize|teleport
+yn-default y
+setup
+probe
+log on
+key ^T
+key s
+log off
+probe

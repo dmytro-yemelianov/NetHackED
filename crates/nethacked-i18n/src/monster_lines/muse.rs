@@ -5,7 +5,7 @@ use nethacked_types::Locale;
 
 mod offense;
 
-use super::turn::Sense;
+use super::turn::Hearing;
 use crate::grammar::{an, s_suffix};
 use crate::monnam::{a_monnam, mon_nam, monnam_cap, monverbself, pronoun_gender, MonsterView, Sex};
 use crate::Messages;
@@ -132,9 +132,9 @@ impl Messages {
     }
 
     /// C `You_hear` of an unseen monster's wand or horn (muse.c:146, 179,
-    /// 207): `near` within C's `range`. `dreams`: the hero is unconscious.
-    pub fn you_hear_muse(sound: MuseSound, near: bool, dreams: bool, locale: Locale) -> String {
-        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
+    /// 207): `near` within C's `range`. `how`: the form of `You_hear`.
+    pub fn you_hear_muse(sound: MuseSound, near: bool, how: Hearing, locale: Locale) -> String {
+        let you = Messages::you_hear(how, locale);
         let what = match (locale, sound, near) {
             (Locale::En, MuseSound::ZapExplosion, true) => "a zap and an explosion nearby",
             (Locale::En, MuseSound::ZapExplosion, false) => {
@@ -208,10 +208,10 @@ impl Messages {
         who: &str,
         scroll: &str,
         confused: bool,
-        dreams: bool,
+        how: Hearing,
         locale: Locale,
     ) -> String {
-        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
+        let you = Messages::you_hear(how, locale);
         match locale {
             Locale::En => {
                 let blindbuf = format!("reading {scroll}");
@@ -247,8 +247,8 @@ impl Messages {
     }
 
     /// C `mquaffmsg` (muse.c:300).
-    pub fn you_hear_chugging(dreams: bool, locale: Locale) -> String {
-        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
+    pub fn you_hear_chugging(how: Hearing, locale: Locale) -> String {
+        let you = Messages::you_hear(how, locale);
         format!(
             "{you} {}.",
             pick(locale, "a chugging sound", "звук жадібних ковтків")
@@ -330,8 +330,8 @@ impl Messages {
     }
 
     /// C `use_defensive` (muse.c:845).
-    pub fn you_hear_reveille(dreams: bool, locale: Locale) -> String {
-        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
+    pub fn you_hear_reveille(how: Hearing, locale: Locale) -> String {
+        let you = Messages::you_hear(how, locale);
         format!(
             "{you} {}!",
             pick(locale, "a bugle playing reveille", "як горн сурмить підйом")
@@ -436,8 +436,8 @@ impl Messages {
     }
 
     /// C `awaken_soldiers` (music.c:183), a `Norep`.
-    pub fn you_hear_battle_gear(dreams: bool, locale: Locale) -> String {
-        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
+    pub fn you_hear_battle_gear(how: Hearing, locale: Locale) -> String {
+        let you = Messages::you_hear(how, locale);
         let what = pick(
             locale,
             "the rattle of battle gear being readied",

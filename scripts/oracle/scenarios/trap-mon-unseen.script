@@ -1,0 +1,12 @@
+; trap-mon-unseen: a hill orc falls into a pit in an unlit corridor, out of the hero's sight
+@turns
+@want @trapeffect_pit
+yn-default y
+setup
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+probe
+log on
+repeat 10 keys ms
+log off
+probe

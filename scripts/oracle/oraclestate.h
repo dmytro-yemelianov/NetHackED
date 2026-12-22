@@ -194,6 +194,22 @@ orc_chain(OSB *b, struct obj *first, boolean here)
     osb_put(b, "]");
 }
 
+/* ---- the union of struct trap (O1, M6a; trap.h vlaunchinfo) ------------ */
+static void
+orc_trap_vl(OSB *b, struct trap *t)
+{
+    if (t->ttyp == ROLLING_BOULDER_TRAP)
+        osb_f(b, ",\"launch2\":[%d,%d]", (int) t->launch2.x,
+              (int) t->launch2.y);
+    else if (is_pit(t->ttyp))
+        osb_f(b, ",\"conjoined\":%d", (int) t->conjoined);
+    else if (t->ttyp == SQKY_BOARD)
+        osb_f(b, ",\"tnote\":%d", (int) t->tnote);
+    else if (t->launch_otyp)
+        osb_f(b, ",\"launch_otyp\":%d", (int) t->launch_otyp);
+    osb_put(b, "}");
+}
+
 /* ---- one square -------------------------------------------------------- */
 static void
 orc_sq_text(OSB *b, int x, int y)
@@ -216,10 +232,11 @@ orc_sq_text(OSB *b, int x, int y)
         osb_f(b, " horizontal=%d", (int) lev->horizontal);
     if ((t = t_at(x, y)) != 0) {
         osb_f(b, " trap={\"ttyp\":%d,\"seen\":%d,\"once\":%d,\"madeby_u\":%d,"
-                 "\"dnum\":%d,\"dlevel\":%d,\"launch\":[%d,%d]}",
+                 "\"dnum\":%d,\"dlevel\":%d,\"launch\":[%d,%d]",
               (int) t->ttyp, (int) t->tseen, (int) t->once,
               (int) t->madeby_u, (int) t->dst.dnum, (int) t->dst.dlevel,
               (int) t->launch.x, (int) t->launch.y);
+        orc_trap_vl(b, t);
     }
     for (e = head_engr; e; e = e->nxt_engr)
         if (e->engr_x == x && e->engr_y == y) {
@@ -421,6 +438,25 @@ orc_level_flags(OSB *b)
           (int) f->nfountains, (int) f->nsinks, (int) iflags.debug_mongen);
 }
 
+/* Y2 (M6a): svu.updest and svd.dndest, where a level change without stairs
+   lands; no line for a level that has neither */
+static void
+orc_dest_line(OSB *b)
+{
+    dest_area *up = &svu.updest, *dn = &svd.dndest;
+
+    if (!up->lx && !dn->lx)
+        return;
+    osb_clear(b);
+    osb_f(b, "level dest updest=[%d,%d,%d,%d,%d,%d,%d,%d]",
+          (int) up->lx, (int) up->ly, (int) up->hx, (int) up->hy,
+          (int) up->nlx, (int) up->nly, (int) up->nhx, (int) up->nhy);
+    osb_f(b, " dndest=[%d,%d,%d,%d,%d,%d,%d,%d]",
+          (int) dn->lx, (int) dn->ly, (int) dn->hx, (int) dn->hy,
+          (int) dn->nlx, (int) dn->nly, (int) dn->nhx, (int) dn->nhy);
+    orc_emit(b->p);
+}
+
 /* forget the squares and monsters of the level that was left */
 static void
 orc_reset_level(void)
@@ -457,6 +493,98 @@ orc_doors_line(OSB *b, int force)
     }
 }
 
+/* O1 (M6a): the level's regions (svn.n_regions, gr.regions) and timers
+   (gt.timer_base), each written in the level block and again when it
+   changes, as the doors are */
+static char *orc_regions_last, *orc_timers_last;
+
+static void
+orc_list_emit(OSB *b, char **last, int force)
+{
+    if (force || !*last || strcmp(*last, b->p)) {
+        free(*last);
+        *last = strdup(b->p);
+        orc_emit(b->p);
+    }
+}
+
+static void
+orc_region_text(OSB *b, NhRegion *r)
+{
+    int i;
+
+    osb_f(b, "{\"box\":[%d,%d,%d,%d],\"rects\":[", r->bounding_box.lx,
+          r->bounding_box.ly, r->bounding_box.hx, r->bounding_box.hy);
+    for (i = 0; i < r->nrects; i++)
+        osb_f(b, "%s[%d,%d,%d,%d]", i ? "," : "", r->rects[i].lx,
+              r->rects[i].ly, r->rects[i].hx, r->rects[i].hy);
+    osb_f(b, "],\"attach_2_u\":%d,\"attach_2_m\":%u,\"ttl\":%ld,"
+             "\"expire_f\":%d,\"can_enter_f\":%d,\"enter_f\":%d,"
+             "\"can_leave_f\":%d,\"leave_f\":%d,\"inside_f\":%d,"
+             "\"player_flags\":%u,\"visible\":%d,\"glyph\":%d,\"arg\":%d,"
+             "\"monsters\":[",
+          (int) r->attach_2_u, r->attach_2_m, r->ttl, (int) r->expire_f,
+          (int) r->can_enter_f, (int) r->enter_f, (int) r->can_leave_f,
+          (int) r->leave_f, (int) r->inside_f, r->player_flags,
+          (int) r->visible, r->glyph, r->arg.a_int);
+    for (i = 0; i < r->n_monst; i++)
+        osb_f(b, "%s%u", i ? "," : "", r->monsters[i]);
+    osb_put(b, "]");
+    if (r->enter_msg) {
+        osb_put(b, ",\"enter_msg\":");
+        osb_str(b, r->enter_msg);
+    }
+    if (r->leave_msg) {
+        osb_put(b, ",\"leave_msg\":");
+        osb_str(b, r->leave_msg);
+    }
+    osb_put(b, "}");
+}
+
+static void
+orc_timer_text(OSB *b, timer_element *t)
+{
+    osb_f(b, "{\"kind\":%d,\"func\":%d,\"when\":%ld", (int) t->kind,
+          (int) t->func_index, t->timeout);
+    if (t->kind == TIMER_LEVEL)
+        osb_f(b, ",\"x\":%ld,\"y\":%ld", t->arg.a_long >> 16,
+              t->arg.a_long & 0xffffL);
+    else if (t->kind == TIMER_OBJECT && !t->needs_fixup)
+        osb_f(b, ",\"o_id\":%u", t->arg.a_obj->o_id);
+    osb_put(b, "}");
+}
+
+static void
+orc_lists(OSB *b, int force)
+{
+    int i;
+    timer_element *t;
+
+    osb_clear(b);
+    osb_f(b, "level regions n=%d list=[", svn.n_regions);
+    for (i = 0; i < svn.n_regions; i++) {
+        if (i)
+            osb_put(b, ",");
+        orc_region_text(b, gr.regions[i]);
+    }
+    osb_put(b, "]");
+    orc_list_emit(b, &orc_regions_last, force);
+    for (i = 0, t = gt.timer_base; t; t = t->next)
+        i++;
+    osb_clear(b);
+    osb_f(b, "level timers n=%d list=[", i);
+    for (t = gt.timer_base; t; t = t->next) {
+        orc_timer_text(b, t);
+        if (t->next)
+            osb_put(b, ",");
+    }
+    osb_put(b, "]");
+    orc_list_emit(b, &orc_timers_last, force);
+}
+
+/* set while `stash` writes a level block for later (oracle_stash) */
+static int orc_stashing;
+
 static void
 orc_level_block(void)
 {
@@ -485,6 +613,8 @@ orc_level_block(void)
           Is_mineend_level(&u.uz), In_sokoban(&u.uz), In_endgame(&u.uz),
           Inhell, In_quest(&u.uz), In_mines(&u.uz), On_W_tower_level(&u.uz),
           In_V_tower(&u.uz), Invocation_lev(&u.uz));
+    if (orc_stashing)
+        osb_put(b, " stash=1");
     orc_emit(b->p);
     /* O6: the looks C shuffled at the start: each kind whose description is
        not its own, as otyp:descr_idx (o_init.c shuffle, randomize_gem_colors) */
@@ -518,6 +648,7 @@ orc_level_block(void)
         orc_emit(b->p);
     }
     orc_doors_line(b, 1);
+    orc_dest_line(b);
     for (st = gs.stairs; st; st = st->next) {
         osb_clear(b);
         osb_f(b, "level stair %d,%d up=%d ladder=%d to=%d,%d traversed=%d",
@@ -537,6 +668,7 @@ orc_level_block(void)
             osb_f(b, " %u", fo->o_id);
         orc_emit(b->p);
     }
+    orc_lists(b, 1);
     orc_dnum = u.uz.dnum;
     orc_dlevel = u.uz.dlevel;
 }
@@ -785,6 +917,17 @@ orc_hero_text(OSB *b)
         }
         osb_put(b, "]");
     }
+    /* O1 (M6a): the pending level change and the dig in progress */
+    osb_f(b, " utotype=%d digging={\"effort\":%d,\"level\":[%d,%d],"
+             "\"pos\":[%d,%d],\"lastdigtime\":%ld,\"down\":%d,"
+             "\"chew\":%d,\"warned\":%d,\"quiet\":%d}",
+          (int) u.utotype, svc.context.digging.effort,
+          (int) svc.context.digging.level.dnum,
+          (int) svc.context.digging.level.dlevel,
+          (int) svc.context.digging.pos.x, (int) svc.context.digging.pos.y,
+          svc.context.digging.lastdigtime, (int) svc.context.digging.down,
+          (int) svc.context.digging.chew, (int) svc.context.digging.warned,
+          (int) svc.context.digging.quiet);
     /* F2 (F171, F178): why the hero is helpless, as a text */
     osb_put(b, " multi_reason=");
     osb_str(b, gm.multi_reason ? gm.multi_reason : "");
@@ -879,8 +1022,10 @@ orc_diff(int all)
                 }
             }
         }
-    if (!all)
+    if (!all) {
         orc_doors_line(b, 0);
+        orc_lists(b, 0);
+    }
     for (i = 0; i < orc_nmons; i++)
         orc_mons[i].seen = 0;
     for (m = fmon; m; m = m->nmon) {
@@ -912,6 +1057,8 @@ orc_diff(int all)
         } else
             i++;
     }
+    if (orc_stashing)
+        return;
     orc_hero_text(b);
     {
         char *d = orc_delta(b->p, orc_hero);
@@ -969,14 +1116,22 @@ oracle_mklev_end(void)
    has no corridor. This variant sets roomno of each room as it is made, as
    the Lua path does (sp_lev.c build_room), so that the rest of makelevel runs
    as in a game: doors, corridors, niches, shops, temples. A deviation from C,
-   named so by the switch. */
+   named so by the switch. `fill` also sets needfill = FILL_NORMAL. */
 void
 oracle_room_made(void)
 {
     const char *v = getenv("NH_ORACLE_PLAINLEVEL");
 
-    if (v && !strcmp(v, "topologize") && svn.nroom > 0)
-        topologize(&svr.rooms[svn.nroom - 1]);
+    if (v && svn.nroom > 0
+        && (!strcmp(v, "topologize") || !strcmp(v, "fill"))) {
+        struct mkroom *r = &svr.rooms[svn.nroom - 1];
+
+        topologize(r);
+        /* `fill`: what sp_lev.c build_room sets after that, so that
+           fill_ordinary_room makes monsters, traps and furniture */
+        if (!strcmp(v, "fill"))
+            r->needfill = FILL_NORMAL;
+    }
 }
 
 /* ---- entry points ------------------------------------------------------ */
@@ -1017,13 +1172,95 @@ oracle_vision_refresh(void)
     }
 }
 
+/* O1 (M6a): `stash`, before `log on`, keeps the block of the level the hero
+   is on (a destination she visits first, so that C restores it) and writes it
+   at `log on` ahead of the current level's */
+static char *orc_stash;
+static size_t orc_stash_len;
+
+void
+oracle_stash(void)
+{
+    FILE *mem;
+    char *text = NULL;
+    size_t len = 0;
+
+    orc_init();
+    if (!orc_state_on || !program_state.in_moveloop
+        || !(mem = open_memstream(&text, &len)))
+        return;
+    orc_tab = mem;
+    orc_stashing = 1;
+    orc_diff(1);
+    orc_stashing = 0;
+    orc_tab = NULL;
+    fclose(mem);
+    orc_reset_level();
+    orc_dnum = orc_dlevel = -1;
+    orc_stash = (char *) realloc(orc_stash, orc_stash_len + len + 1);
+    memcpy(orc_stash + orc_stash_len, text, len + 1);
+    orc_stash_len += len;
+    free(text);
+}
+
+/* O1 (M6a): `@nowizard` clears flags.debug at `log on`, restores it at
+   `log off`: in wizard mode C asks about teleports and does not let lava
+   kill. A named deviation of the kit. */
+static int orc_saved_wizard = -1;
+
+void
+oracle_log_off(void)
+{
+    if (orc_saved_wizard >= 0)
+        flags.debug = orc_saved_wizard;
+    orc_saved_wizard = -1;
+}
+
 /* the log was switched on: the first block, unless a block was written */
 void
 oracle_log_on(void)
 {
     orc_init();
+    if (getenv("NH_ORACLE_NOWIZARD") && orc_saved_wizard < 0) {
+        orc_saved_wizard = flags.debug;
+        flags.debug = FALSE;
+    }
+    if (orc_stash) {
+        fputs(orc_stash, rnglog_out());
+        free(orc_stash);
+        orc_stash = NULL;
+        orc_stash_len = 0;
+    }
     if (orc_state_on && program_state.in_moveloop)
         oracle_full();
+}
+
+/* `trapset X Y once N`: a field of struct trap that no des.* call sets
+   (vault_tele wants a teleport trap with once=1, mklev.c makevtele) */
+int
+oracle_trapset(const char *args)
+{
+    int x, y, n;
+    struct trap *t;
+
+    if (sscanf(args, "%d %d once %d", &x, &y, &n) != 3
+        || !(t = t_at((coordxy) x, (coordxy) y)))
+        return 0;
+    t->once = n;
+    return 1;
+}
+
+/* `maketrap X Y TTYP`: maketrap (trap.c) at a square of the scene. des.trap
+   puts a vibrating square at the invocation square of its own choice
+   (sp_lev.c create_trap), not where the scene asks */
+int
+oracle_maketrap(const char *args)
+{
+    int x, y, typ;
+
+    if (sscanf(args, "%d %d %d", &x, &y, &typ) != 3)
+        return 0;
+    return maketrap((coordxy) x, (coordxy) y, typ) != 0;
 }
 
 /* a mark of newgame(): the whole state at makedog, changes at later ones */

@@ -8,6 +8,7 @@ use nethacked_dungeon::{ClearGrid, Squares};
 use nethacked_types::{Coord, DoorState, ItemClass, Tile, COLNO, ROWNO};
 
 use crate::actions::equipment::resolve_item_def;
+use crate::region::squares;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -27,38 +28,41 @@ impl SimulationWorld {
     /// The terrain part of `does_block`.
     // C: part of `does_block` (vision.c)
     pub(super) fn terrain_blocks(&self, c: Coord) -> bool {
-        // not modelled: clouds, walls of water and lava, the moat seen from
-        // underwater (M6)
         match self.viewed_tile(c) {
-            // IS_OBSTRUCTED
-            Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. } => true,
             Tile::Door { state, trapped } => {
                 *trapped || matches!(state, DoorState::Closed | DoorState::Locked)
             }
             // a raised bridge leaves the moat open to view (DRAWBRIDGE_UP is
             // not obstructed); its portcullis is a square of its own
-            _ => false,
+            tile => {
+                tile.is_obstructed()
+                    || matches!(tile, Tile::Cloud | Tile::LavaWall)
+                    || tile.is_waterwall()
+                    || (self.plight.uinwater && tile.is_moat())
+            }
         }
     }
 
-    /// A boulder or a mimic at `c` blocks the view.
+    /// A boulder, a mimic or a cloud of gas at `c` blocks the view.
     // C: part of `does_block` (vision.c)
     fn thing_blocks(&self, c: Coord) -> bool {
-        // not modelled: gas clouds (`visible_region_at`, M6)
         let mut items = self.arena.items.values();
         let mut monsters = self.arena.actors.values();
         items.any(|item| self.boulder_at(item) == Some(c))
             || monsters.any(|mon| mon.coord == c && self.is_blocking_mimic(mon))
+            || self.visible_region_at(c).is_some()
     }
 
-    /// The squares with a boulder or a mimic that blocks the view.
+    /// The squares with a boulder, a mimic or a cloud that blocks the view.
     pub(super) fn blocking_things(&self) -> Squares {
         let items = self.arena.items.values();
         let monsters = self.arena.actors.values();
         let mimics = monsters.filter(|mon| self.is_blocking_mimic(mon));
+        let clouds = self.level.regions.iter().filter(|r| r.visible);
         items
             .filter_map(|item| self.boulder_at(item))
             .chain(mimics.map(|mon| mon.coord))
+            .chain(clouds.flat_map(squares))
             .collect()
     }
 

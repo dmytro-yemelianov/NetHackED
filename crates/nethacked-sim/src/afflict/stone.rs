@@ -168,10 +168,11 @@ impl SimulationWorld {
         while let Some(obj) = self.minvent(mdef).first().copied() {
             self.extract_from_minvent(mdef, obj, true, true, events);
             if self.otyp(obj) == Some(K::BOULDER) || self.obj_resists(obj, 0, 0) {
-                // not modelled: flooreffects, a boulder that fills a pool (M6)
-                self.place_object_with(obj, at, events);
+                if !self.flooreffects(obj, at, "fall", events) {
+                    self.place_object_with(obj, at, events);
+                }
             } else {
-                // not modelled: end_burn of a lit object (light sources, M6)
+                // not modelled: end_burn of a lit object (light sources, M7)
                 oldminvent.push(obj);
             }
         }

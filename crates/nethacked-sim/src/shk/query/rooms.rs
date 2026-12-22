@@ -46,6 +46,12 @@ fn to_cstr(rooms: &[u8]) -> [u8; 5] {
 }
 
 impl SimulationWorld {
+    /// `u.urooms` of a hero whom the oracle's loader put on her square.
+    #[cfg(feature = "oracle")]
+    pub(crate) fn hero_stands_in_rooms(&mut self) {
+        self.hero_rooms.urooms = to_cstr(&self.in_rooms(self.hero_coord(), 0));
+    }
+
     /// C `svr.rooms[idx]`: a room of the level, or past `MAXNROFROOMS` one of
     /// `gs.subrooms` (C keeps them in the same array).
     pub(crate) fn svr_room(&self, idx: usize) -> Option<&Room> {

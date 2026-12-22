@@ -8,7 +8,7 @@ is compared when the engine's side has it: the hero's by compare_hero (the NUMS 
 crates/nethacked-sim/src/oracle/hero.rs, minus the fields its loop skips, the HELD keys of hero_state.rs,
 `track` and `pack`), the monster's by compare_mon (every key, but SKIPPED_MON_FIELDS of mon_fields.rs). A
 key that is not compared is fine only if the comment above its entry in a skip table names an owner (an F,
-GR or T row of docs/findings.md, a card of the newest plan, M5c to M8). Any other is a finding;
+GR or T row of docs/findings.md, a card of the newest plan, M6a to M8). Any other is a finding;
 scripts/oracle-fields-allowed.txt (`<hero|mon> | <key> | <reason>  # <owner>`) lists those that stay,
 with the comment required, and an entry that matches nothing fails. --check exits 1 on a finding.
 Standard library only.
@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-OWNER = re.compile(r"\b(?:F\d+|GR\d+(?:-\d+)?|T\d+|M5c|M[678])\b")
+OWNER = re.compile(r"\b(?:F\d+|GR\d+(?:-\d+)?|T\d+|M6[abc]?|M[78])\b")
 TASK = re.compile(r"^### Task ([A-Za-z0-9-]+):", re.M)
 ORACLE = "crates/nethacked-sim/src/oracle/"
 

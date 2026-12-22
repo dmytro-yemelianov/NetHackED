@@ -1,0 +1,18 @@
+; untrap-arrow-ok: the hero disarms an arrow trap
+@turns
+@timeout 6
+@retry 40
+@want You disarm the trap
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn l
+key s
+key s
+key s
+log off
+probe

@@ -5,8 +5,7 @@ use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
 use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_dungeon::trace_beam_path;
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, Coord, Direction, ItemClass};
-use rand::RngCore;
+use nethacked_types::{Buc, Direction, ItemClass};
 
 use super::equipment::resolve_item_def;
 use crate::end::Killer;
@@ -110,9 +109,9 @@ impl SimulationWorld {
                             text: "You quaff the potion. You feel much better!".into(),
                         });
                     } else if kind == Some(K::POT_POLYMORPH) {
-                        // Apply polymorph to self. Save the current (actor)
-                        // HP as the base form first: it is restored on
-                        // rehumanize (C polymon sets only u.mh, polyself.c:872).
+                        // C polymon sets only u.mh; keep the actor's HP as the base form.
+                        // not modelled: `egg_type_from_parent`, `selftouch`, `set_utrap`,
+                        // `reset_utrap`, `buried_ball_to_freedom` (M7)
                         if let Some(p) = self.arena.actors.get(self.player_id) {
                             if self.hero.polymorph.is_none() {
                                 Self::sync_hero_form_from_actor(&mut self.hero, p);
@@ -151,16 +150,16 @@ impl SimulationWorld {
         events
     }
 
-    /// The genocided monsters leave the current floor.
-    fn wipe_genocided_from_floor(&mut self) {
-        let mut to_remove = Vec::new();
+    /// The genocided monsters of the level die, as C's `mondead` has it: what
+    /// they carried falls, and a hero held by one is free.
+    // not modelled: the shape changers and the eggs of the species (M7)
+    // C: part of kill_genocided_monsters (mon.c)
+    fn wipe_genocided_from_floor(&mut self, events: &mut Vec<GameEvent>) {
         for aid in self.fmon() {
-            if self.actor_is_genocided(&self.arena.actors[aid].name) {
-                to_remove.push(aid);
+            let m = &self.arena.actors[aid];
+            if !m.is_dead && self.actor_is_genocided(&m.name) {
+                self.mondead(aid, events);
             }
-        }
-        for aid in to_remove {
-            self.remove_actor_dropping_items(aid);
         }
     }
 

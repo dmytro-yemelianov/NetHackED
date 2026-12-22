@@ -1,0 +1,12 @@
+; sokoban-pit: the hero fills a pit with a boulder in Sokoban
+@turns
+@nowizard
+@want pit
+yn-default y
+setup
+probe
+log on
+key l
+key l
+log off
+probe

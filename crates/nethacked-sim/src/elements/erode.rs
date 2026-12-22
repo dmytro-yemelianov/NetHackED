@@ -55,12 +55,12 @@ impl SimulationWorld {
         let victim = self.obj_carrier(otmp);
         let uvictim = victim == Some(self.player_id);
         let vismon = self.sees_holder(victim);
-        // not modelled: Underwater, the hero beside a pool she is in (M6)
         let visobj = victim.is_none()
-            && self
-                .attack
-                .bhitpos
-                .is_some_and(|c| self.cansee(c) && !self.is_pool(c));
+            && self.attack.bhitpos.is_some_and(|c| {
+                let beside = c.chebyshev_distance(self.hero_coord()) <= 1;
+                let under = beside && self.plight.uinwater; // C Underwater
+                self.cansee(c) && (!self.is_pool(c) || under)
+            });
         Seen {
             victim,
             uvictim,
@@ -224,7 +224,7 @@ impl SimulationWorld {
         seen: Seen,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: otmp->in_use, the engine has no such bit (M6)
+        // not modelled: otmp->in_use, the engine has no such bit (M7)
         if seen.any() {
             let line = |h: Holder| Messages::erodes_away(h, name, words, self.locale);
             self.say_holder(seen, line, events);

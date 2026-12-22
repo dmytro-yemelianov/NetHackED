@@ -1,0 +1,16 @@
+; throne-sit-2: the hero sits on a throne
+@turns
+@want puff of logic
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+key #
+ext sit
+key #
+ext sit
+log off
+probe

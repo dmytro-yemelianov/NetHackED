@@ -3,7 +3,7 @@
 use nethacked_arena::ItemLocation;
 use nethacked_data::{create_item_record, create_monster_record, ItemKindId, MonsterSpeciesId};
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
-use nethacked_types::{TrapRecord, TrapState, TrapType};
+use nethacked_types::{TrapRecord, TrapType};
 
 fn open_east(sim: &mut SimulationWorld) -> Coord {
     let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
@@ -17,17 +17,11 @@ fn open_east(sim: &mut SimulationWorld) -> Coord {
 
 #[test]
 fn arrow_trap_at_one_hp_kills_without_wrapping() {
-    let mut sim = SimulationWorld::new_with_seed(5);
+    let mut sim = SimulationWorld::new_with_seed(6);
     let east = open_east(&mut sim);
-    sim.level.traps.insert(
-        east,
-        TrapRecord {
-            id: 1,
-            trap_type: TrapType::Arrow,
-            state: TrapState::Hidden,
-            coord: east,
-        },
-    );
+    sim.level
+        .traps
+        .insert(east, TrapRecord::new(TrapType::Arrow, east));
     sim.arena.actors.get_mut(sim.player_id).unwrap().hp = 1;
     sim.step_player_action(ActionAst::Move(Direction::East));
     let p = sim.arena.actors.get(sim.player_id).unwrap();
@@ -47,15 +41,9 @@ fn arrow_and_dart_traps_kill_by_their_missile() {
             "убитий: маленький дротик",
         ),
     ] {
-        let mut sim = SimulationWorld::new_with_seed(5);
+        let mut sim = SimulationWorld::new_with_seed(6);
         let east = open_east(&mut sim);
-        let (id, state, coord) = (1, TrapState::Hidden, east);
-        let trap = TrapRecord {
-            id,
-            trap_type,
-            state,
-            coord,
-        };
+        let trap = TrapRecord::new(trap_type, east);
         sim.level.traps.insert(east, trap);
         sim.arena.actors.get_mut(sim.player_id).unwrap().hp = 1;
         sim.step_player_action(ActionAst::Move(Direction::East));
@@ -127,6 +115,23 @@ fn blessed_genocide_spares_non_lich_actors_and_drops_items() {
         sim.arena.items.get(loot).unwrap().location,
         ItemLocation::Floor(c1)
     );
+}
+
+// C: mon.c kill_genocided_monsters -> mondead -> m_detach -> unstuck
+#[test]
+fn a_hero_held_by_a_genocided_monster_is_free() {
+    let mut sim = SimulationWorld::new_with_seed(77);
+    let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
+    let lich = sim.arena.spawn_actor(create_monster_record(
+        MonsterSpeciesId::LICH,
+        Coord::new(p.x + 1, p.y).unwrap(),
+        &mut <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0),
+    ));
+    sim.set_ustuck(Some(lich));
+    let idx = genocide_scroll(&mut sim, Buc::Blessed);
+    sim.step_player_action(ActionAst::Read(idx));
+    assert!(!sim.arena.actors.contains_key(lich));
+    assert_eq!(sim.plight.ustuck, None);
 }
 
 #[test]

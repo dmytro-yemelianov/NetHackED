@@ -44,7 +44,7 @@ impl SimulationWorld {
         let pc = self.arena.actors[mon].coord;
         if hit
             && self.rn2(4) != 0
-            && self.arena.actors[mtmp2].mon.mlstmv != moves
+            && (self.arena.actors.get(mtmp2)).is_some_and(|m| m.mon.mlstmv != moves)
             && !self.onscary(pc, mtmp2)
             && self.monnear(mtmp2, pc)
         {

@@ -1,0 +1,19 @@
+; untrap-board-ok: the hero repairs a squeaky board
+@turns
+@timeout 6
+@retry 40
+@want You repair the squeaky board
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn l
+yn a
+key s
+key s
+key s
+log off
+probe

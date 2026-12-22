@@ -98,10 +98,7 @@ impl SimulationWorld {
     /// the gem colors, the shuffle of looks and the direction of a wand of
     /// nothing. A pack item without a C id takes no part.
     ///
-    /// C runs it before `mklev()` (`newgame`, allmain.c:783 and allmain.c:807);
-    /// the engine's first level is made before the world exists, so the call
-    /// sits just before the kit, the first point where the world can draw. M6
-    /// moves it. C's `bases[]` are `class_range`; its order checks are on
+    /// C's `bases[]` are `class_range`; its order checks are on
     /// generated data.
     // C: o_init.c init_objects
     pub fn init_objects(&mut self) {

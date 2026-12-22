@@ -1,0 +1,21 @@
+; lock-open: the hero opens a locked door and is asked to unlock it
+@turns
+@nowizard
+@want locked
+yn-default y
+setup
+probe
+log on
+key o
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key o
+yn l
+key s
+log off
+probe

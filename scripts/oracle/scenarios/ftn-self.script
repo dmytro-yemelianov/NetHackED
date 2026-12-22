@@ -1,0 +1,13 @@
+; ftn-self: drinking from a fountain: self-knowledge
+@turns
+@nowizard
+@want ^msg [^\n]*(self-knowledgeable)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

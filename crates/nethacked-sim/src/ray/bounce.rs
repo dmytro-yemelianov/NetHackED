@@ -30,7 +30,7 @@ pub(super) fn zapdir_to_glyph(dx: i32, dy: i32, beam_type: i32) -> u8 {
 impl SimulationWorld {
     /// C `dobuzz`'s `make_bounce` (zap.c:4999-5022): the ray turns at a
     /// wall, or a fireball stops before it.
-    // not modelled: Is_airlevel, where the ray vanishes into the aether (M6)
+    // not modelled: Is_airlevel, where the ray vanishes into the aether (M6c)
     // C: zap.c dobuzz
     pub(super) fn buzz_bounce(
         &mut self,

@@ -217,7 +217,8 @@ impl SimulationWorld {
         let lava = tile.is_lava() && !gpflags.contains(MmFlags::IGNORELAVA);
         if let Some(mdat) = mdat {
             let in_air = m_in_air(mdat);
-            if let Some(answer) = self.goodpos_for(mdat, &tile, (water, lava), gpflags, in_air) {
+            if let Some(answer) = self.goodpos_for(mdat, (c, &tile), (water, lava), gpflags, in_air)
+            {
                 return answer;
             }
             if gpflags.contains(MmFlags::GP_CHECKSCARY) && self.goodpos_onscary(c, mdat) {
@@ -259,7 +260,7 @@ impl SimulationWorld {
         let water = tile.is_pool() && !gpflags.contains(MmFlags::IGNOREWATER);
         let lava = tile.is_lava() && !gpflags.contains(MmFlags::IGNORELAVA);
         let in_air = self.m_in_air(mon);
-        if let Some(answer) = self.goodpos_for(mdat, &tile, (water, lava), gpflags, in_air) {
+        if let Some(answer) = self.goodpos_for(mdat, (c, &tile), (water, lava), gpflags, in_air) {
             return answer;
         }
         if gpflags.contains(MmFlags::GP_CHECKSCARY) && self.onscary(c, mon) {
@@ -282,7 +283,7 @@ impl SimulationWorld {
         if !accessible_at(tile) && !wet {
             return false;
         }
-        // not modelled: is_exclusion_zone(LR_MONGEN, x, y) (M6)
+        // not modelled: is_exclusion_zone(LR_MONGEN, x, y) (M6b)
         !self.sobj_at(K::BOULDER, c) || mdat.is_some_and(mondata::throws_rocks)
     }
 
@@ -293,15 +294,15 @@ impl SimulationWorld {
     fn goodpos_for(
         &mut self,
         mdat: &MonsterDef,
-        tile: &Tile,
+        (c, tile): (Coord, &Tile),
         (water, lava): (bool, bool),
         gpflags: MmFlags,
         in_air: bool,
     ) -> Option<bool> {
         if water {
-            // not modelled: the Plane of Water, walls of water, and the moat
-            // under a raised drawbridge (M6)
-            return Some(mondata::is_swimmer(mdat) || in_air);
+            // not modelled: the moat under a raised drawbridge (M6c)
+            let surface = !self.is_waterlevel() && !tile.is_waterwall();
+            return Some(mondata::is_swimmer(mdat) || (surface && in_air));
         }
         if mdat.glyph == ';' && self.rn2(13) != 0 && !gpflags.contains(MmFlags::IGNOREWATER) {
             return Some(false);
@@ -311,8 +312,8 @@ impl SimulationWorld {
             let eye = mdat.id == Some(M::FLOATING_EYE);
             return Some(!eye && (in_air || mondata::likes_lava(mdat)));
         }
-        // not modelled: may_passwall, the walls that nobody passes (M6)
-        let walls = mondata::passes_walls(mdat) || (mondata::amorphous(mdat) && closed_door(tile));
+        let walls = (mondata::passes_walls(mdat) && self.may_passwall(c))
+            || (mondata::amorphous(mdat) && closed_door(tile));
         walls.then_some(true)
     }
 

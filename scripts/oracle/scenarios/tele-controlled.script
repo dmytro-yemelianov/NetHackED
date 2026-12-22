@@ -1,0 +1,20 @@
+; tele-controlled: a hero with teleport control chooses where to teleport
+@turns
+@nowizard
+@want ^msg Where do you want to be teleported
+yn-default y
+setup
+probe
+log on
+key P
+yn b
+yn l
+key r
+yn a
+key l
+key l
+key j
+key .
+key s
+log off
+probe

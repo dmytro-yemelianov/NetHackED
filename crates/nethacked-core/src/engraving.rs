@@ -11,6 +11,8 @@ pub enum EngravingMedium {
     Carved(u32),
     Marked(u32),
     Dust(u32),
+    /// C `HEADSTONE` (engrave.h): a grave's text; nothing wipes it.
+    Headstone,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -30,7 +32,7 @@ impl Engraving {
     /// Degrades engraving through trampling/smudging.
     pub fn smudge(&self) -> Option<Self> {
         match self.medium {
-            EngravingMedium::Burned => Some(self.clone()),
+            EngravingMedium::Burned | EngravingMedium::Headstone => Some(self.clone()),
             EngravingMedium::Carved(d) => {
                 if d == 0 {
                     None

@@ -6,11 +6,13 @@ use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::level::Damage;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, DoorState, Tile, TrapState, TrapType};
+use nethacked_types::{Coord, DoorState, Tile, TrapType};
 
 use crate::events::GameEvent;
 use crate::memory::trapname;
 use crate::monmove::isok;
+use crate::props::effects::dist2;
+use crate::throw::flight::closed_door;
 use crate::throw::zap_pos;
 use crate::vault::typ::{is_room, is_wall, tile_of, typ_of, DOOR};
 use crate::world::{say, SimulationWorld};
@@ -108,38 +110,50 @@ impl SimulationWorld {
         }
     }
 
-    /// The trap at `at` is gone (C `repair_damage`'s `if (ttmp)`), with its engraving.
-    // not modelled: a land mine and a bear trap, which become objects in the shopkeeper's
-    // pack (`mksobj`, `ansimpleoname` in "%s untraps %s."), and a hole: the engine has none of
-    // them (M6)
+    /// The trap at `at` is gone (C `repair_damage`'s `if (ttmp)`), with its engraving. A land
+    /// mine or a bear trap goes into the shopkeeper's pack.
     // C: shk.c repair_damage
     fn repair_trap(
         &mut self,
+        shkp: ActorId,
         at: Coord,
         ttyp: TrapType,
         catchup: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // C ttmp->tseen; an open pit of the map is seen
+        // C ttmp->tseen
         let trap = self.level.traps.get(&at);
-        let tseen = trap.is_none_or(|t| t.state != TrapState::Hidden);
-        if !catchup && tseen && self.cansee(at) {
-            let pit = matches!(ttyp, TrapType::Pit | TrapType::SpikedPit);
+        let tseen = trap.is_none_or(|t| t.tseen);
+        let kept = match ttyp {
+            TrapType::Landmine => Some(K::LAND_MINE),
+            TrapType::BearTrap => Some(K::BEARTRAP),
+            _ => None,
+        };
+        let kept = kept.map(|otyp| {
+            let otmp = self.mksobj(otyp, true, false);
+            self.arena.items[otmp].quantity = 1;
+            otmp
+        });
+        let keeper = &self.arena.actors[shkp];
+        let near = self.canseemon(keeper) && dist2(at, keeper.coord) <= 2;
+        if let Some(otmp) = kept.filter(|_| !catchup && near) {
+            let what = self.ansimpleoname(otmp);
+            let line = Messages::shk_untraps(&self.shknam_cap(shkp), &what, self.locale);
+            say(events, &line);
+        } else if !catchup && tseen && self.cansee(at) {
+            let pit = matches!(ttyp, TrapType::Hole | TrapType::Pit | TrapType::SpikedPit);
             let line = Messages::shk_trap_mended(trapname(ttyp), pit, self.locale);
             say(events, &line);
         }
-        // deltrap(ttmp)
-        self.level.traps.remove(&at);
-        if matches!(self.level.get_tile(at), Tile::Pit { .. }) {
-            self.level.set_tile(at, Tile::Room);
+        if let Some(otmp) = kept {
+            self.mpickobj(shkp, otmp, events);
         }
+        self.deltrap(at, events);
         self.level.remove_engraving(at); // del_engr_at
     }
 
     /// C `repair_damage(shkp, tmp_dam, catchup)`: 0 the repair is postponed, 1 a silent
     /// repair, 2 a normal one, 3 a trap is gone.
-    // not modelled: picking_at, which stops (`stop_occupation`) the hero who picks the lock of
-    // the door that is repaired (M6)
     // C: shk.c repair_damage
     pub(super) fn repair_damage(
         &mut self,
@@ -155,7 +169,7 @@ impl SimulationWorld {
         let seeit = self.cansee(at);
         let mut disposition = 1;
         if let Some(ttyp) = self.trap_at(at) {
-            self.repair_trap(at, ttyp, catchup, events);
+            self.repair_trap(shkp, at, ttyp, catchup, events);
             if !catchup {
                 disposition = 3;
             }
@@ -167,6 +181,7 @@ impl SimulationWorld {
             // no terrain fix necessary (trap removal or manually repaired)
             return disposition;
         }
+        let stop_picking = closed_door(tile) && self.picking_at(at);
         // door or wall repair; restore original terrain type and move any items away
         let mended = if dam.typ == DOOR {
             Tile::Door {
@@ -186,6 +201,9 @@ impl SimulationWorld {
             return 1; // repair occurred while off level so no messages
         }
         self.repair_lines(shkp, dam.typ, seeit, events);
+        if stop_picking {
+            self.stop_occupation(events);
+        }
         disposition.max(2)
     }
 

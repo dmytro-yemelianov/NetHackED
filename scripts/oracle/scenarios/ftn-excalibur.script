@@ -1,0 +1,21 @@
+; ftn-excalibur: a neutral hero of level 14 dips a long sword: the freezing mist
+@turns
+@timeout 6
+@retry 1
+@seed 27
+@nowizard
+@want freezing mist
+yn-default y
+setup
+key #
+ext levelchange
+line 14
+probe
+log on
+key #
+ext dip
+yn a
+yn y
+key s
+log off
+probe

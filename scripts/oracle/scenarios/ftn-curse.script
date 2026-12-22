@@ -1,0 +1,16 @@
+; ftn-curse: drinking from a fountain: water that curses
+@turns
+@timeout 6
+@retry 1
+@seed 6
+@nowizard
+@want ^msg [^\n]*(no good)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

@@ -4,33 +4,23 @@
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::OROOM;
 use nethacked_dungeon::room::ROOMOFFSET;
-use nethacked_types::{BranchId, Coord, Direction, Tile, TrapRecord, TrapState, TrapType};
+use nethacked_types::{Coord, Direction, Tile, TrapType};
 
 use super::corridor::at;
 use super::make::DUST;
 use super::topology::is_furniture;
-use super::Scorr;
 use crate::events::GameEvent;
 use crate::makemon::ClassPick;
 use crate::mkobj::CorpstatFlags;
+use crate::trap::pits::is_hole;
 use crate::world::SimulationWorld;
 
-/// C's `trap_type` of a niche: none, or one of the four a niche can hold.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum NicheTrap {
-    None,
-    TrapDoor,
-    Teleport,
-    LevelTeleport,
-    Rock,
-}
-
 /// C `trap_engravings[]` (mklev.c:728): what is written in the dust before a niche's trap.
-fn trap_engraving(trap: NicheTrap) -> Option<&'static str> {
+fn trap_engraving(trap: TrapType) -> Option<&'static str> {
     match trap {
-        NicheTrap::TrapDoor => Some("Vlad was here"),
-        NicheTrap::Teleport | NicheTrap::LevelTeleport => Some("ad aerarium"),
-        NicheTrap::None | NicheTrap::Rock => None,
+        TrapType::TrapDoor => Some("Vlad was here"),
+        TrapType::Teleport | TrapType::LevelTeleport => Some("ad aerarium"),
+        _ => None,
     }
 }
 
@@ -38,7 +28,7 @@ impl SimulationWorld {
     /// C `make_niches()`: a few niches, deep down one with a level teleporter and one with a
     /// trap door.
     // C: mklev.c make_niches
-    pub(super) fn make_niches(&mut self, scorr: &mut Scorr, events: &mut Vec<GameEvent>) {
+    pub(super) fn make_niches(&mut self, events: &mut Vec<GameEvent>) {
         let nroom = self.level.rooms.len() as u32;
         let ct = self.rnd((nroom >> 1) + 1);
         let dep = self.cur_depth();
@@ -47,28 +37,28 @@ impl SimulationWorld {
         for _ in 0..ct {
             let trap = if ltptr && self.rn2(6) == 0 {
                 ltptr = false;
-                NicheTrap::LevelTeleport
+                Some(TrapType::LevelTeleport)
             } else if vamp && self.rn2(6) == 0 {
                 vamp = false;
-                NicheTrap::TrapDoor
+                Some(TrapType::TrapDoor)
             } else {
-                NicheTrap::None
+                None
             };
-            self.makeniche(trap, scorr, events);
+            self.makeniche(trap, events);
         }
     }
 
     /// C `makevtele()`: the niche whose teleporter leads into the vault.
     // C: mklev.c makevtele
-    pub(super) fn makevtele(&mut self, scorr: &mut Scorr, events: &mut Vec<GameEvent>) {
-        self.makeniche(NicheTrap::Teleport, scorr, events);
+    pub(super) fn makevtele(&mut self, events: &mut Vec<GameEvent>) {
+        self.makeniche(Some(TrapType::Teleport), events);
     }
 
     /// C `makeniche(trap_type)`: in eight tries, a niche above or below an ordinary room: a
     /// secret corridor square behind a secret door, with `trap` in it, or a corridor square
     /// behind a door, or now and then one shut off that holds a scroll of teleportation.
     // C: mklev.c makeniche
-    fn makeniche(&mut self, trap: NicheTrap, scorr: &mut Scorr, events: &mut Vec<GameEvent>) {
+    fn makeniche(&mut self, trap: Option<TrapType>, events: &mut Vec<GameEvent>) {
         for _ in 0..8 {
             let aroom = self.rn2(self.level.rooms.len() as u32) as usize;
             let room = self.level.rooms[aroom];
@@ -78,14 +68,14 @@ impl SimulationWorld {
             if room.doorct == 1 && self.rn2(5) != 0 {
                 continue;
             }
-            let Some((dy, xx, yy)) = self.place_niche(aroom, scorr) else {
+            let Some((dy, xx, yy)) = self.place_niche(aroom) else {
                 continue;
             };
             let niche = at(xx, yy + dy);
-            if trap != NicheTrap::None || self.rn2(4) == 0 {
-                scorr.insert(niche);
-                if trap != NicheTrap::None {
-                    self.niche_trap(trap, (xx, yy, dy), scorr, events);
+            if trap.is_some() || self.rn2(4) == 0 {
+                self.level.set_tile(niche, Tile::SecretCorr);
+                if let Some(trap) = trap {
+                    self.niche_trap(trap, (xx, yy, dy), events);
                 }
                 self.dosdoor(at(xx, yy), aroom, true, events);
             } else {
@@ -106,21 +96,22 @@ impl SimulationWorld {
     // C: mklev.c makeniche
     fn niche_trap(
         &mut self,
-        trap: NicheTrap,
+        trap: TrapType,
         (xx, yy, dy): (i32, i32, i32),
-        scorr: &mut Scorr,
         events: &mut Vec<GameEvent>,
     ) {
-        // C's is_hole(trap_type) && !Can_fall_thru(&u.uz)
-        // not modelled: hardfloor and the Wizard's tower in Can_fall_thru (M6)
-        let trap = match trap {
-            NicheTrap::TrapDoor if self.is_botlevel() => NicheTrap::Rock,
-            other => other,
+        let trap = match is_hole(trap) && !self.can_fall_thru() {
+            true => TrapType::RockFall,
+            false => trap,
         };
-        if !self.maketrap_niche(at(xx, yy + dy), trap, scorr) {
+        let niche = at(xx, yy + dy);
+
+        if !self.maketrap(niche, trap, events) {
             return;
         }
-        // not modelled: the trap's `once`, which sends the hero into the vault (M6)
+        if let Some(t) = self.level.traps.get_mut(&niche) {
+            t.once = trap != TrapType::RockFall;
+        }
         if let Some(text) = trap_engraving(trap) {
             let words = at(xx, yy - dy);
             self.make_engr_at(words, text, "", 0, DUST);
@@ -128,42 +119,12 @@ impl SimulationWorld {
         }
     }
 
-    /// C `maketrap(x, y, typ)` on the rock of a niche: a hidden trap; a trap door's square
-    /// becomes a corridor.
-    // not modelled: a trap door, which the engine has not (M6)
-    // C: trap.c maketrap
-    fn maketrap_niche(&mut self, c: Coord, trap: NicheTrap, scorr: &mut Scorr) -> bool {
-        let trap_type = match trap {
-            NicheTrap::Teleport => TrapType::Teleport,
-            NicheTrap::Rock => TrapType::RockFall,
-            // C: single_level_branch(&u.uz)
-            NicheTrap::LevelTeleport if self.current_branch == BranchId::FortLudios => {
-                return false;
-            }
-            NicheTrap::LevelTeleport => TrapType::LevelTeleport,
-            NicheTrap::TrapDoor => {
-                scorr.remove(&c);
-                self.level.set_tile(c, Tile::Corr);
-                return true;
-            }
-            NicheTrap::None => return false,
-        };
-        let record = TrapRecord {
-            id: c.x * 100 + c.y,
-            trap_type,
-            state: TrapState::Hidden,
-            coord: c,
-        };
-        self.level.traps.insert(c, record);
-        true
-    }
-
     /// `makeniche`'s niche with no door: now and then behind iron bars with a dead
     /// adventurer, and a scroll of teleportation where teleporting works.
     // C: mklev.c makeniche
     fn niche_loot(&mut self, wall: Coord, niche: Coord) {
         if self.rn2(5) == 0 && matches!(self.level.get_tile(wall), Tile::Wall { .. }) {
-            // not modelled: set_levltyp(IRONBARS), iron bars, which the engine has not (M6)
+            self.set_levltyp(wall, Tile::IronBars);
             if self.rn2(3) != 0 {
                 let ptr = self.mkclass('@', ClassPick::default());
                 let flags = CorpstatFlags { init: true, spe: 0 };
@@ -181,14 +142,13 @@ impl SimulationWorld {
     /// C `place_niche(aroom, &dy, &xx, &yy)`: a place for a door in the wall above or below
     /// room `aroom`, with rock beyond and the room's floor within.
     // C: mklev.c place_niche
-    fn place_niche(&mut self, aroom: usize, scorr: &Scorr) -> Option<(i32, i32, i32)> {
+    fn place_niche(&mut self, aroom: usize) -> Option<(i32, i32, i32)> {
         let (dy, dir) = match self.rn2(2) != 0 {
             true => (1, Direction::South),
             false => (-1, Direction::North),
         };
-        let (xx, yy) = self.finddpos(dir, aroom, scorr)?;
-        let beyond =
-            crate::monmove::isok(xx, yy + dy).is_some() && self.is_stone(xx, yy + dy, scorr);
+        let (xx, yy) = self.finddpos(dir, aroom)?;
+        let beyond = crate::monmove::isok(xx, yy + dy).is_some() && self.is_stone(xx, yy + dy);
         let within = crate::monmove::isok(xx, yy - dy)
             .is_some_and(|c| !self.is_pool(c) && !is_furniture(self.level.get_tile(c)));
         (beyond && within && self.cardinal_nextto_room(aroom, xx, yy)).then_some((dy, xx, yy))

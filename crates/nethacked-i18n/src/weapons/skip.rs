@@ -5,21 +5,21 @@ use nethacked_types::Locale;
 
 use crate::grammar::otense;
 use crate::objnam::{is_plural, yname, yname2, ObjView, Whose};
-use crate::{Messages, Sense};
+use crate::{Hearing, Messages};
 
 impl Messages {
     /// C `bhit` (zap.c:3950, 3953): "The rock skips.", "The rock skips
-    /// again."; blind, "You hear the rock skip." (`You_hear`, whose dream
-    /// form `dreams` is C `Unaware`)
+    /// again."; blind, "You hear the rock skip." (`You_hear`,
+    /// in the form `how`)
     pub fn rock_skips(
         o: &ObjView,
         whose: Whose,
         again: bool,
         blind: bool,
-        dreams: bool,
+        how: Hearing,
         locale: Locale,
     ) -> String {
-        let you = Messages::you_sense(Sense::Hear, dreams, false, locale);
+        let you = Messages::you_hear(how, locale);
         match (locale, blind) {
             (Locale::En, false) => {
                 let again = if again { " again" } else { "" };

@@ -1,0 +1,21 @@
+; dig-flood: the hero digs a pit beside a moat and the water comes in
+@turns
+@nowizard
+@want fills with water|water
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

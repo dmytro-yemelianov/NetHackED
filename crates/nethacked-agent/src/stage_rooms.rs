@@ -86,12 +86,13 @@ pub(crate) fn build_room(
 
 fn clear_level(w: &mut SimulationWorld) {
     let hero = w.player_id;
+    w.set_ustuck(None); // who held her is gone with the others
     w.arena.actors.retain(|id, _| id == hero);
     let floor: Vec<ItemId> = w
         .arena
         .items
         .iter()
-        .filter(|(_, i)| matches!(i.location, ItemLocation::Floor(_)))
+        .filter(|(_, i)| matches!(i.location, ItemLocation::Floor(_) | ItemLocation::Buried(_)))
         .map(|(id, _)| id)
         .collect();
     for id in floor {
