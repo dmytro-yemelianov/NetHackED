@@ -3,12 +3,13 @@
 // direction, an item's letter) and a tap on the map. Every control sends what
 // the page already takes (bar.js says which); no rule is kept here.
 import { state } from './state.js';
-import { menuTapKey, setLine, tapMap } from './prompt.js';
+import { menuLines, menuTapKey, setLine, tapMap } from './prompt.js';
 import { canvas, term, pixel } from './env.js';
 import { COLS, ROWS, STR } from './strings.js';
 import { cellBox } from './cells.js';
 import { barFor } from './bar.js';
 import { button } from './buttons.js';
+import { windowLeft } from './pick-list.js';
 import { panelSync } from './panel.js';
 import { fpShows } from './fp.js';
 import { hallBarData } from './hall.js';
@@ -56,8 +57,10 @@ function tap(e) {
   const at = e.button > 0 ? null : cellAt(e);
   if (!at || state.messages.length) return;
   const p = state.mode === 'prompt' && state.pending;
-  if (p && p.kind === 'Menu') {
-    const key = p.search === null ? menuTapKey(at.row - 1) : null; // line 0 is the message
+  if (p && !state.overlay && (p.kind === 'Menu' || p.kind === 'Item')) {
+    const lines = menuLines();
+    if (!lines || at.col < windowLeft(lines, COLS)) return; // the map beside the window
+    const key = p.kind === 'Item' || p.search === null ? menuTapKey(at.row - 1) : null; // line 0 is the message
     if (key === null) return;
     e.preventDefault();
     press(key);

@@ -6,6 +6,7 @@ import { menuLines, menuHeadings } from './prompt.js';
 import { saves } from './saves.js';
 import { panelDraw, touchSync } from './touch.js';
 import { fitTerm } from './fit-math.js';
+import { windowLeft } from './pick-list.js';
 import { helpWindow } from './help.js';
 import { fpSync } from './fp.js';
 import { splashDraw, splashOpen } from './splash.js';
@@ -71,10 +72,7 @@ let headings = new Map();
 
 // Lays a window over the screen's lines, right-aligned like NetHack's menus.
 function overlay(lines, win, heads) {
-  // A window that reaches the status lines takes the whole screen (C clears it).
-  const full = win.length > 21;
-  const width = full ? COLS : Math.min(COLS, Math.max(...win.map((l) => l.length)) + 2);
-  const left = COLS - width;
+  const left = windowLeft(win, COLS), width = COLS - left;
   heads.forEach((i) => headings.set(i + 1, left));
   win.slice(0, 22).forEach((l, i) => {
     const row = i + 1;

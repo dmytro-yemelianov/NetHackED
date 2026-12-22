@@ -5,7 +5,7 @@
 import { wasm, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
 import { COLS, STR, ROLES, PETS } from './strings.js';
-import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, askPending, promptKey, runNamed, extKey, startExt, prevMessage, helpPages } from './prompt.js';
+import { beginEnd, commandOf, itemList, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, askPending, promptKey, runNamed, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
@@ -192,7 +192,8 @@ function onKey(e) {
     return;
   }
   const key = byFacing ?? keyOf(e);
-  if (key === null || (key.length > 1 && !['Escape', 'Enter', 'Backspace'].includes(key))) return;
+  const named = ['Escape', 'Enter', 'Backspace', ...(itemList() ? ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'] : [])];
+  if (key === null || (key.length > 1 && !named.includes(key))) return;
   e.preventDefault();
   if (state.mode === 'pick') pickKey(key);
   else if (state.mode === 'prev' && key === '\x10') prevMessage();
