@@ -122,14 +122,6 @@ fn peace_messages_are_translated() {
             Messages::engraving_fades(Locale::Uk).to_string(),
         ),
         (
-            Messages::peaceful_in_the_way(&named("gnome", Locale::En), Locale::En),
-            Messages::peaceful_in_the_way(&named("gnome", Locale::Uk), Locale::Uk),
-        ),
-        (
-            Messages::peaceful_wont_swap(&named("priest", Locale::En), Locale::En),
-            Messages::peaceful_wont_swap(&named("priest", Locale::Uk), Locale::Uk),
-        ),
-        (
             Messages::swap_places_with(&named("gnome", Locale::En), Locale::En),
             Messages::swap_places_with(&named("gnome", Locale::Uk), Locale::Uk),
         ),

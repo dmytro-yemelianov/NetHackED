@@ -45,14 +45,6 @@ impl Messages {
         }
     }
 
-    /// C `throw_obj` (dothrow.c:129).
-    pub fn too_heavy(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "It's too heavy.",
-            Locale::Uk => "Це надто важке.",
-        }
-    }
-
     /// C `throw_obj` (dothrow.c:141): "You throw the cockatrice corpse
     /// with your bare hands."
     pub fn throw_corpse_bare_handed(species: &str, locale: Locale) -> String {

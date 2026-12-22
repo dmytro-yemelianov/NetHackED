@@ -651,17 +651,6 @@ impl SimulationWorld {
         }
     }
 
-    /// Set or clear the maximum capacity of the event log circular buffer.
-    pub fn set_max_event_log_len(&mut self, cap: Option<usize>) {
-        self.max_event_log_len = cap;
-        if let Some(cap) = cap {
-            if self.event_log.len() > cap {
-                let excess = self.event_log.len() - cap;
-                self.event_log.drain(0..excess);
-            }
-        }
-    }
-
     /// Find actor occupying a specific coordinate, or the long worm with a segment of its tail there.
     pub fn actor_at(&self, coord: Coord) -> Option<ActorId> {
         let mut actors = self.arena.actors.iter();

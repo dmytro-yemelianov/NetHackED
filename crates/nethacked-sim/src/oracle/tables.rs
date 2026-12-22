@@ -47,13 +47,6 @@ impl Table {
         l.end_group();
         l.world
     }
-
-    /// The same, and the fields left out by the group's own lines.
-    pub fn skipped_in(&self, group: &TableGroup) -> BTreeSet<String> {
-        let mut l = self.loader.clone();
-        group.lines.iter().for_each(|line| l.apply(line));
-        l.skipped
-    }
 }
 
 /// One `row` of a sight group: `couldsee`, `cansee`, `lit` and `templit`
