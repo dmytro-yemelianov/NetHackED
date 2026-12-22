@@ -624,6 +624,11 @@ pick_obj = { rust = "self.pick_obj({0}, events)", seen = "crates/nethacked-sim/s
 priestini = { rust = "self.priestini(..)", seen = "crates/nethacked-sim/src/priest/make.rs priestini" }
 shkinit = { rust = "self.shkinit(..)", seen = "crates/nethacked-sim/src/shknam/keeper.rs shkinit" }
 nameshk = { rust = "self.nameshk(..)", seen = "crates/nethacked-sim/src/shknam/names.rs nameshk" }
+# From the `map:` lines of report Q4map
+delayed_killer = { rust = "self.delayed_killer({0}, {1}, {2})", seen = "crates/nethacked-sim/src/end/delayed.rs delayed_killer" }
+find_delayed_killer = { rust = "self.find_delayed_killer({0})", seen = "crates/nethacked-sim/src/end/delayed.rs find_delayed_killer" }
+dealloc_killer = { rust = "self.dealloc_killer({0})", seen = "crates/nethacked-sim/src/end/delayed.rs dealloc_killer" }
+stairway_find_forwiz = { rust = "self.stairway_find_forwiz({1})", seen = "crates/nethacked-sim/src/mtravel/teleport.rs stairway_find_forwiz" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
