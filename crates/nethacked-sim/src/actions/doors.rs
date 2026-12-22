@@ -107,7 +107,7 @@ impl SimulationWorld {
     /// C `doclose` at an adjacent spot: an open door is pushed shut or
     /// resists; any other door or spot is named, without a turn unless the
     /// hero is confused or stunned.
-    // not modelled: stumble_on_door_mimic, obstructed (M6); a drawbridge (M6);
+    // not modelled: stumble_on_door_mimic, obstructed (L1);
     // a form without hands or too small, a steed, feel_location (M7)
     // C: lock.c doclose
     pub(crate) fn handle_close_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
