@@ -435,7 +435,7 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
         }
     }
     out.extend(
-        level_parts(got, &l.world, l.timers)
+        level_parts(got, &l.world, l.level_timers.is_some())
             .into_iter()
             .map(|name| diff(DiffKind::Square, format!("level {name}"))),
     );
