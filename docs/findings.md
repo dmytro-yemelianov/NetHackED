@@ -27,8 +27,8 @@ the same day (commits 5195a7895e, b08935e852, b79505b3f2, d0e22290b8), 1787 (F92
 on 2026-12-14 (64793a634c) and 1780 (F71) on 2026-12-18 (a3705256cc): all six are
 fixed upstream. A seventh, F198, needs a dungeon without themed rooms (an
 optional field of `dat/dungeon.lua`, or `themerms.lua` failing to load); it was
-sent on 2026-12-20 with the owner's consent. An eighth, F202, is reproduced and
-not sent. Every other
+sent on 2026-12-20 with the owner's consent. An eighth, F202, was
+sent on 2026-12-22 with the owner's consent. Every other
 C-side oddity found so far is marked by the DevTeam in the source or is a
 limitation of our oracle.
 
@@ -41,7 +41,7 @@ limitation of our oracle.
 | F73 | A wish for a "zombifying" corpse of a species with no zombie form (newt) starts a zombie timer; the corpse rots away after 10-14 turns instead of about 250. The word works outside wizard mode | objnam.c:5222, mon.c:386 | `f73-zombify-newt.trace`, control `f73-control-newt.trace`; human: `f73-zombify-human.trace`, `f73-control-human.trace`; sent 2026-12-13: [NetHack#1781](https://github.com/NetHack/NetHack/issues/1781) |
 | F92 | When a monster can take only part of a stack, "%s picks up %s." names the part left on the floor: a rock mole on 8 gems takes one and C prints "The rock mole picks up 7 gems." `distant_name(otmp)` runs after `splitobj`; it should name `otmp3` | mon.c:1904-1910 (`mpickstuff`) | `f92.trace`, control `f92-control.trace`; unchanged on `NetHack-5.0` at 2b331affeb06 (2026-12-13); sent 2026-12-13: [NetHack#1787](https://github.com/NetHack/NetHack/issues/1787) |
 | F198 | With no themed rooms (`themerooms` left out of `dat/dungeon.lua`, or `themerms.lua` failing to load), every ordinary level has rooms and no doors or corridors: no room has its `roomno` before `makecorridors`, so `good_rm_wall_doorpos` refuses every wall and `join` digs nothing | mklev.c:423 (`makerooms`), :94 (`good_rm_wall_doorpos`), :1561 (`level_finalize_topology`); sp_lev.c:2824 (`build_room` topologizes) | `level-plain-01..03` (0 doors), control `level-door-01..03` (19, 19, 26 doors with `topologize` after each `create_room`); unchanged on `NetHack-5.0` at 6f2edd957ae4 (2026-12-19); sent 2026-12-20: [NetHack#1813](https://github.com/NetHack/NetHack/issues/1813) |
-| F202 | The shopkeeper does not block the diagonal way out of a shop with unpaid goods, or in with a pick-axe, a steed or invisible, through a broken or empty doorway: `IS_SHOP` is given the room number with `ROOMOFFSET` still in it | shk.c:5796 (`block_door`), :5837 (`block_entry`); right at :368 and :573 | `shop-broken-door` (the hero walks out and robs the shop); the control, with the index put right, says "blocks your way!" (2026-12-22); the way in was read, not run; unchanged on `NetHack-5.0` at 6f2edd957ae4; not sent: a draft waits for the owner |
+| F202 | The shopkeeper does not block the diagonal way out of a shop with unpaid goods, or in with a pick-axe, a steed or invisible, through a broken or empty doorway: `IS_SHOP` is given the room number with `ROOMOFFSET` still in it | shk.c:5796 (`block_door`), :5837 (`block_entry`); right at :368 and :573 | `shop-broken-door` (the hero walks out and robs the shop); the control, with the index put right, says "blocks your way!" (2026-12-22); the way in was read, not run; unchanged on `NetHack-5.0` at 6f2edd957ae4; sent 2026-12-22: [NetHack#1841](https://github.com/NetHack/NetHack/issues/1841) |
 
 An entry moves here only when all of these hold:
 1. The behaviour is reproduced in C 5.0 with an oracle trace in `tests/oracle/traces/`.
