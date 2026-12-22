@@ -1,6 +1,6 @@
 # Status
 
-**M6a — Traps and terrain** (v0.11.0): the spec and the plan are written on `feat/m6a` (2026-12-22); reviewed the same day; wave 0 is merged and reviewed (gate 0, `ab05fa1a`), wave 1 runs.
+**M6a — Traps and terrain** (v0.11.0): the spec and the plan are written on `feat/m6a` (2026-12-22); reviewed the same day; wave 0 is merged and reviewed (gate 0, tag `m6a-gate-0` on `a7eb545b`), wave 1 runs.
 Latest release: [v0.10.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.10.0) (M5c, [PR #40](https://github.com/dmytro-yemelianov/NetHackED/pull/40), merge `8387d6fe`).
 The board of M5c is in the git history (`58394458`); its reports are in `~/.cache/nethacked-m5c/reports/`.
 
