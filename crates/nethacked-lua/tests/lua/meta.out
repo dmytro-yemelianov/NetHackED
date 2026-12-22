@@ -1,0 +1,9 @@
+3	sub	band	bor	bxor	bnot	unm
+false	true	true
+lt	1	2
+lt	2	1
+true	false	true	false
+1	cat	cat	11	V(2)	4
+true
+q?	z
+1	2	nil

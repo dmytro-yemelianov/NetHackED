@@ -12,6 +12,7 @@ members = [
     "crates/nethacked-py",
     "crates/nethacked-i18n",
     "crates/nethacked-pack",
+    "crates/nethacked-lua",
 ]
 resolver = "2"
 
@@ -29,3 +30,8 @@ debug = false
 inherits = "release"
 lto = "fat"
 codegen-units = 1
+
+# The walker recurses; unoptimised its frames are several kilobytes, too deep for
+# a test thread at the limit of nested calls.
+[profile.dev.package.nethacked-lua]
+opt-level = 1

@@ -9,7 +9,7 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | P | orchestrator | Opus | done | | 389 C functions, 11,590 lines on 11 port cards; `--owners` 37 reached, 0 without an owner; `--seams-check` 0 |
 | P review | orchestrator | Opus | running | | find-then-refute Workflow over the plan and the spec |
 | Owner | owner |  | waits | | the spec's call 1: the levels of Gehennom, the Castle and the planes are made in M6b, what happens on them stays M6c; the work does not wait |
-| LU1 | lua | Sonnet | done | 38ba0dbf | M6b ahead of its plan: the Lua interpreter, on `lane/lua`; merged after v0.11.0. The scripts that take the latest plan read its plan then: M6b's own plan has to be there first |
+| LU1 | lua | Sonnet | merged | 38ba0dbf | the Lua interpreter, `crates/nethacked-lua` |
 | A2 | agent | Sonnet | merged | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
 | S1 | sim | Sonnet | running | | after A2: a faster turn (the view cache halves the CPU time in a trial); added by the owner 2026-12-22 |
 | K0 | tools | Sonnet | waits | | wave 0 |

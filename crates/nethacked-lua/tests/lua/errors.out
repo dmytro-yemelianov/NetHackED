@@ -1,0 +1,42 @@
+false	errors.lua:2: attempt to index a nil value (local 't')
+false	errors.lua:3: attempt to index a nil value (global 'nothing')
+false	errors.lua:4: attempt to index a nil value (field 'b')
+false	errors.lua:5: attempt to index a nil value (field 'b')
+false	errors.lua:6: attempt to perform arithmetic on a nil value
+false	errors.lua:7: attempt to perform arithmetic on a nil value (local 'x')
+false	errors.lua:8: attempt to perform arithmetic on a nil value (field 'n')
+false	errors.lua:9: attempt to concatenate a table value
+false	errors.lua:10: attempt to concatenate a table value (local 'u')
+false	errors.lua:11: attempt to compare number with string
+false	errors.lua:12: attempt to compare two table values
+false	errors.lua:13: attempt to divide by zero
+false	errors.lua:14: attempt to perform 'n%0'
+false	errors.lua:15: number has no integer representation
+false	errors.lua:16: attempt to get length of a number value
+false	errors.lua:17: attempt to perform arithmetic on a table value
+false	errors.lua:18: attempt to call a nil value (global 'undefined_function')
+false	errors.lua:19: attempt to call a nil value (method 'missing')
+false	errors.lua:20: attempt to index a nil value (field 'b')
+false	errors.lua:21: table index is nil
+false	errors.lua:22: table index is NaN
+false	errors.lua:23: 'for' step is zero
+false	errors.lua:24: plain
+false	no position
+false	errors.lua:28: caller's line
+false	direct
+false	false
+false	42
+false	errors.lua:33: assertion failed!
+false	errors.lua:34: custom
+true	1	2	3
+false	errors.lua:36: attempt to call a nil value (method 'nope')
+false	errors.lua:37: bad argument #1 to 'floor' (number expected, got string)
+false	errors.lua:38: bad argument #2 to 'format' (number has no integer representation)
+false	errors.lua:39: bad argument #1 to 'insert' (table expected, got nil)
+false	errors.lua:40: bad argument #2 to 'insert' (position out of bounds)
+false	errors.lua:41: bad argument #1 to 'select' (index out of range)
+4
+false	table	7
+false	bad argument #1 to 'pcall' (value expected)
+false	inner
+false	errors.lua:46: outer

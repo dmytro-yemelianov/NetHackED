@@ -88,7 +88,7 @@ changes the roadmap.
    the world a plain value that can be cloned and saved. *A named difference:*
    C loses the state with the process, and after a restore it draws the order again;
    the engine keeps it.
-5. **The level files are shipped as they are**, in `data/nethack-5.0/dat/`,
+5. **The level files are shipped as they are**, in the new `data/nethack-5.0/dat/`,
    written by the extraction and compiled in. NetHack's licence is ours.
    `quest.lua` is left out until M8.
 6. **The invocation keeps the engine's ritual until M6c**, on C's level with C's

@@ -10,14 +10,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1391 | 509 | 17,613 | 49 | 442 |
-| M6a | 328 | 313 | 15 | 688 | 15 | 105 |
-| M6b | 338 | 68 | 270 | 8,772 | 34 | 30 |
+| done | 1900 | 1391 | 509 | 17,613 | 49 | 433 |
+| M6a | 328 | 313 | 15 | 688 | 15 | 100 |
+| M6b | 338 | 68 | 270 | 8,772 | 34 | 29 |
 | M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
-| M7 | 990 | 366 | 624 | 28,173 | 260 | 186 |
+| M7 | 990 | 366 | 624 | 28,173 | 260 | 184 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
-| ui | 1185 | 60 | 1125 | 32,611 | 9 | 48 |
-| **all** | 5075 | 2244 | 2831 | 100,121 | 397 | 860 |
+| ui | 1185 | 61 | 1124 | 32,607 | 9 | 47 |
+| **all** | 5075 | 2245 | 2830 | 100,117 | 397 | 842 |
 
 ## The plan's tree (M6b)
 
@@ -602,15 +602,14 @@ Silent calls are in italics.
 | dbridge.c `is_waterwall` | *`isok`* |
 | detect.c `cvt_sdoor_to_door` | *`on_level`* |
 | detect.c `dosearch` | `dosearch0` |
-| detect.c `dosearch0` | *`isok`*, *`t_at`* |
+| detect.c `dosearch0` | *`t_at`* |
 | detect.c `find_trap` | *`In_hell`*, *`on_level`* |
-| detect.c `warnreveal` | *`isok`* |
 | dig.c `adj_pit_checks` | *`On_stairs`*, *`isok`* |
 | dig.c `dig_check` | *`altarmask_at`*, *`is_pool_or_lava`*, *`on_level`*, *`stairway_at`* |
 | dig.c `dig_typ` | *`isok`* |
 | dig.c `dig_up_grave` | *`isok`* |
 | dig.c `digactualhole` | *`ledger_no`*, *`on_level`* |
-| dig.c `dighole` | *`find_drawbridge`*, *`is_pool_or_lava`*, *`isok`*, `destroy_drawbridge` |
+| dig.c `dighole` | *`find_drawbridge`*, *`is_pool_or_lava`*, `destroy_drawbridge` |
 | dig.c `furniture_handled` | *`find_drawbridge`*, `destroy_drawbridge` |
 | dig.c `liquid_flow` | *`is_pool_or_lava`* |
 | dig.c `mdig_tunnel` | *`closed_door`* |
@@ -621,7 +620,7 @@ Silent calls are in italics.
 | dig.c `use_pick_axe2` | *`is_pool_or_lava`* |
 | display.c `back_to_glyph` | *`In_hell`*, *`on_level`*, *`stairway_at`* |
 | display.c `display_monster` | *`In_hell`*, *`on_level`* |
-| display.c `feel_location` | *`In_hell`*, *`is_pool_or_lava`*, *`isok`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`visible_region_at`* |
+| display.c `feel_location` | *`In_hell`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`visible_region_at`* |
 | display.c `glyph_at` | *`In_hell`*, *`on_level`* |
 | display.c `is_safemon` | *`is_pool`*, *`worm_known`* |
 | display.c `map_location` | *`t_at`*, *`visible_region_at`* |
@@ -674,7 +673,7 @@ Silent calls are in italics.
 | dog.c `newedog` | *`newmextra`* |
 | dog.c `tamedog` | *`night`*, *`sticks`* |
 | dog.c `update_mlstmv` | *`iter_mons`* |
-| dogmove.c `can_reach_location` | *`isok`*, *`on_level`* |
+| dogmove.c `can_reach_location` | *`on_level`* |
 | dogmove.c `dog_invent` | `obj_extract_self` |
 | dogmove.c `dog_move` | *`place_monster`*, *`xytodir`* |
 | dogmove.c `quickmimic` | *`Mgender`* |
@@ -703,7 +702,7 @@ Silent calls are in italics.
 | dungeon.c `prev_level` | *`stairway_at`*, `done`, `goto_level` |
 | dungeon.c `print_mapseen` | *`builds_up`*, *`formatkiller`*, *`ledger_no`*, *`on_level`* |
 | dungeon.c `surface` | *`On_stairs`*, *`on_level`* |
-| dungeon.c `u_on_newpos` | *`isok`*, *`on_level`* |
+| dungeon.c `u_on_newpos` | *`on_level`* |
 | eat.c `consume_oeaten` | *`obj_nutrition`* |
 | eat.c `cpostfx` | *`attacktype`*, *`dmgtype`*, *`incr_itimeout`*, *`nomul`*, *`set_itimeout`*, *`set_ulycn`*, `adjattrib`, `attrcurse`, `corpse_intrinsic`, `gainstr`, `lesshungry`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `polyself`, `toggle_displacement` |
 | eat.c `do_reset_eat` | `newuhs`, `touchfood` |
@@ -738,10 +737,10 @@ Silent calls are in italics.
 | hack.c `avoid_moving_on_liquid` | *`is_pool_or_lava`* |
 | hack.c `avoid_trap_andor_region` | *`t_at`* |
 | hack.c `carrying_too_much` | *`on_level`* |
-| hack.c `check_special_room` | *`in_town`*, *`isok`* |
+| hack.c `check_special_room` | *`in_town`* |
 | hack.c `domove_attackmon_at` | *`bad_rock`* |
 | hack.c `domove_core` | *`place_monster`* |
-| hack.c `domove_fight_empty` | *`attacktype_fordmg`*, *`attacktype`*, *`isok`*, *`on_level`* |
+| hack.c `domove_fight_empty` | *`attacktype_fordmg`*, *`attacktype`*, *`on_level`* |
 | hack.c `domove_fight_web` | *`t_at`* |
 | hack.c `domove_swap_with_pet` | *`experience`*, *`more_experienced`*, *`place_monster`* |
 | hack.c `doorless_door` | *`on_level`* |
@@ -749,7 +748,7 @@ Silent calls are in italics.
 | hack.c `is_valid_travelpt` | *`isok`* |
 | hack.c `lookaround` | *`is_pool_or_lava`* |
 | hack.c `monster_nearby` | *`isok`* |
-| hack.c `move_out_of_bounds` | *`isok`*, `domove_fight_empty` |
+| hack.c `move_out_of_bounds` | `domove_fight_empty` |
 | hack.c `moverock_core` | *`on_level`* |
 | hack.c `pickup_checks` | *`dmgtype_fromattack`*, *`on_level`* |
 | hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`* |
@@ -778,7 +777,7 @@ Silent calls are in italics.
 | lock.c `doopen_indir` | *`recalc_block_point`* |
 | lock.c `doorlock` | *`block_point`*, *`on_level`*, *`t_at`*, *`unblock_point`* |
 | lock.c `pick_lock` | *`set_occupation`* |
-| makemon.c `clone_mon` | *`isok`*, *`place_monster`* |
+| makemon.c `clone_mon` | *`place_monster`* |
 | makemon.c `grow_up` | *`Mgender`*, *`little_to_big`* |
 | makemon.c `is_home_elemental` | *`on_level`* |
 | makemon.c `m_initinv` | *`findgold`*, *`on_level`* |
@@ -833,7 +832,6 @@ Silent calls are in italics.
 | mkobj.c `obj_extract_self` | *`container_weight`*, *`extract_nobj`*, `freeinv` |
 | mkobj.c `obj_nexto_xy` | *`nxtobj`*, *`sobj_at`* |
 | mkobj.c `peek_at_iced_corpse_age` | `doname` |
-| mkobj.c `place_object` | *`isok`* |
 | mkobj.c `remove_object` | *`extract_nobj`* |
 | mkobj.c `rndmonnum_adj` | *`In_hell`* |
 | mkobj.c `save_mtraits` | *`copy_mextra`*, *`newomonst`* |
@@ -855,7 +853,7 @@ Silent calls are in italics.
 | mon.c `meatbox` | *`isok`*, `obj_extract_self` |
 | mon.c `meatcorpse` | *`nxtobj`*, *`sobj_at`* |
 | mon.c `meatobj` | `obj_extract_self` |
-| mon.c `mfndpos` | *`In_hell`*, *`hastrack`*, *`isok`*, *`on_level`* |
+| mon.c `mfndpos` | *`In_hell`*, *`hastrack`*, *`on_level`* |
 | mon.c `minliquid_core` | *`on_level`* |
 | mon.c `mm_2way_aggression` | *`on_level`* |
 | mon.c `mnearto` | *`isok`* |
@@ -994,7 +992,6 @@ Silent calls are in italics.
 | shk.c `add_one_tobill` | *`newomid`* |
 | shk.c `alter_cost` | *`next_shkp`* |
 | shk.c `call_kops` | *`isok`* |
-| shk.c `clear_no_charge_obj` | *`isok`* |
 | shk.c `costly_adjacent` | *`isok`* |
 | shk.c `delete_contents` | `obj_extract_self` |
 | shk.c `finish_paybill` | *`isok`* |
@@ -1046,7 +1043,6 @@ Silent calls are in italics.
 | teleport.c `safe_teleds` | *`t_at`* |
 | teleport.c `scrolltele` | `make_blinded` |
 | teleport.c `tele_jump_ok` | *`isok`* |
-| teleport.c `tele_to_rnd_pet` | *`isok`* |
 | teleport.c `tele_trap` | *`isok`* |
 | teleport.c `teleds` | `hideunder`, `near_capacity` |
 | teleport.c `teleok` | *`t_at`* |
@@ -1073,14 +1069,13 @@ Silent calls are in italics.
 | trap.c `float_up` | *`on_level`*, `trapname` |
 | trap.c `lava_effects` | *`on_level`* |
 | trap.c `m_harmless_trap` | *`check_in_air`* |
-| trap.c `maketrap` | *`is_pool_or_lava`*, *`isok`*, *`spot_stop_timers`*, `obj_ice_effects` |
+| trap.c `maketrap` | *`is_pool_or_lava`*, *`spot_stop_timers`*, `obj_ice_effects` |
 | trap.c `mintrap` | *`isok`* |
 | trap.c `rescued_from_terrain` | *`on_level`* |
 | trap.c `trapeffect_fire_trap` | *`t_at`* |
 | trap.c `trapeffect_landmine` | *`sobj_at`* |
 | trap.c `trapeffect_pit` | *`on_level`* |
-| trap.c `untrap` | *`isok`*, *`t_at`* |
-| trap.c `water_damage` | *`isok`* |
+| trap.c `untrap` | *`t_at`* |
 | u_init.c `ini_inv` | *`dealloc_obj`* |
 | u_init.c `knows_class` | *`is_art`*, `knows_object` |
 | u_init.c `u_init_inventory_attrs` | *`hidden_gold`*, `useupall` |
@@ -1112,7 +1107,7 @@ Silent calls are in italics.
 | vault.c `newegd` | *`newmextra`* |
 | vault.c `wallify_vault` | *`t_at`*, `obj_extract_self` |
 | vision.c `do_clear_area` | *`on_level`* |
-| vision.c `vision_recalc` | *`isok`*, *`on_level`* |
+| vision.c `vision_recalc` | *`on_level`* |
 | vision.c `vision_reset` | *`does_block`* |
 | weapon.c `abon` | *`adj_lev`* |
 | weapon.c `dmgval` | *`artifact_light`*, *`mon_hates_silver`* |

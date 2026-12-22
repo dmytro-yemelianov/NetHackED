@@ -1,0 +1,49 @@
+args	a b c
+callee first	f x y
+method	obj p q
+arith	l r s
+lt	l r
+gt	l r
+ge	l r
+concat	a b c
+and false	a
+or true	a
+or chain	a b c
+unary pow	u v
+constructor	1 x k kv 2
+named between	n i m
+keyed loses	positional
+nested	p q r
+index assign	t k v
+multi assign	t1 t2 k2 v1 v2
+extra values	v1 v2 v3
+for	start stop step
+index	t k
+generic for	list body
+same local twice	1
+index read before values	2	v	nil
+same slot twice	5
+local plus call	12
+concat copies	11
+local compare	false	11
+arguments copy	1	1
+constructor copies	1
+upvalue first	2
+global first	2
+upvalue table first	20
+local table after key	20
+1	2	3
+1
+1	10
+10	1	2	3
+4
+2
+b	c
+c
+up computed key	nil	1
+up constant key	nil	2
+up number key	nil	3
+local computed key	nil	1
+local value	nil	3
+local key	nil	1
+assigned key	nil
