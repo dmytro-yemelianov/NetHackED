@@ -120,14 +120,12 @@ impl SimulationWorld {
     }
 
     /// `lookaround`'s terrain of the square `c` (C `levl[x][y].typ`).
-    // not modelled: the furniture (fountains, thrones, sinks, graves), iron bars, air and
-    // clouds, which the engine's map makes room or wall (M6)
     // C: hack.c lookaround
     fn look_at_terrain(&self, u: &UDir, c: Coord, tile: &Tile, mon: bool, infront: bool) -> Look {
         let hero = self.hero_coord();
         let (ux, uy, x, y) = (hero.x as i32, hero.y as i32, c.x as i32, c.y as i32);
         let (run, travel) = (self.move_ctx.run, self.move_ctx.travel);
-        if !zap_pos(tile) || matches!(tile, Tile::Room | Tile::Air) || tile.is_ice() {
+        if !zap_pos(tile) || matches!(tile, Tile::Room) || tile.is_air() || tile.is_ice() {
             Look::Pass
         } else if closed_door(tile) || self.m_at(c).is_some_and(|m| self.is_door_mappear(m)) {
             if x != ux && y != uy {

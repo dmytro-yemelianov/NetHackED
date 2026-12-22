@@ -154,9 +154,11 @@ impl SimulationWorld {
                 state: DoorState::NoDoor,
                 ..
             } => self.set_shop_door(at, DoorState::Open),
-            Tile::SecretDoor { locked } => self.cvt_sdoor_to_door(at, locked),
-            Tile::Door { trapped: true, .. } => self.set_shop_door(at, DoorState::Locked),
+            Tile::SecretDoor { .. } => self.cvt_sdoor_to_door(at),
             _ => {}
+        }
+        if let Tile::Door { trapped: true, .. } = self.level.get_tile(at) {
+            self.set_shop_door(at, DoorState::Locked);
         }
         let locked = Tile::Door {
             state: DoorState::Locked,

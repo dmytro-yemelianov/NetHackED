@@ -43,9 +43,8 @@ impl SimulationWorld {
         let sdoor = sdoor && matches!(self.level.get_tile(at), Tile::Wall { .. });
         let tile = if sdoor {
             let locked = shdoor || self.rn2(5) == 0;
-            // not modelled: a trapped secret door, which a secret door Tile cannot be (M6)
-            let _trapped = !shdoor && self.level_difficulty_here() >= 4 && self.rn2(20) == 0;
-            Tile::SecretDoor { locked }
+            let trapped = !shdoor && self.level_difficulty_here() >= 4 && self.rn2(20) == 0;
+            Tile::SecretDoor { locked, trapped }
         } else {
             self.door_tile(shdoor, at, events)
         };
@@ -221,5 +220,40 @@ fn room_index(i: usize, nroom: usize) -> usize {
         i
     } else {
         MAXNROFROOMS + 1 + (i - nroom)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::oracle::Draw;
+
+    // C: mklev.c:666-673 dosdoor: rn2(5) the lock, and from difficulty 4 on
+    // rn2(20) the trap
+    #[test]
+    fn a_secret_door_is_trapped_one_time_in_twenty_deeper_down() {
+        for (depth, draws, locked, trapped) in [
+            (5, &[(5, 1), (20, 0)][..], false, true),
+            (5, &[(5, 0), (20, 0)], true, true),
+            (5, &[(5, 0), (20, 1)], true, false),
+            (1, &[(5, 1)], false, false),
+        ] {
+            let mut w = SimulationWorld::new_with_seed(1);
+            w.depth = depth;
+            let room = w.level.rooms[0];
+            let at = Coord::new_unchecked(room.x1 + 1, room.y1);
+            w.level.set_tile(at, Tile::Wall { horizontal: true });
+            let draw = |&(arg, result): &(i64, i64)| Draw {
+                func: "rn2".into(),
+                args: vec![arg],
+                result,
+                site: "test mklev.c:666".into(),
+            };
+            w.attach_tape(draws.iter().map(draw).collect());
+            w.dosdoor(at, 0, true, &mut Vec::new());
+            assert_eq!(w.tape_left(), 0);
+            let sdoor = Tile::SecretDoor { locked, trapped };
+            assert_eq!(*w.level.get_tile(at), sdoor, "{depth}: {draws:?}");
+        }
     }
 }

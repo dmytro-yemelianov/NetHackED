@@ -7,7 +7,7 @@ use nethacked_data::mondata::passes_rocks;
 use nethacked_data::monsters::MonsterSize;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_i18n::objnam::Cxn;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Messages, MonSelfTouch, SelfTouch};
 use nethacked_types::{Coord, DamageType};
 
 use crate::attributes::Attr;
@@ -137,9 +137,9 @@ impl SimulationWorld {
     }
 
     /// C `selftouch(arg)`: the hero touches the cockatrice corpse she wields:
-    /// "`arg` touch the cockatrice corpse."
+    /// "Falling, you touch the cockatrice corpse."
     // C: trap.c selftouch
-    pub(crate) fn selftouch(&mut self, arg: &str, events: &mut Vec<GameEvent>) {
+    pub(crate) fn selftouch(&mut self, arg: SelfTouch, events: &mut Vec<GameEvent>) {
         if let Some(uwep) = self.uwep() {
             if self.selftouch_with(uwep, arg, events) {
                 self.uwepgone(events);
@@ -157,7 +157,7 @@ impl SimulationWorld {
     /// `selftouch` of one weapon; whether a hero whose life was saved must
     /// let go of it.
     // C: trap.c selftouch
-    fn selftouch_with(&mut self, obj: ItemId, arg: &str, events: &mut Vec<GameEvent>) -> bool {
+    fn selftouch_with(&mut self, obj: ItemId, arg: SelfTouch, events: &mut Vec<GameEvent>) -> bool {
         if self.petrifying_corpse(obj).is_none() || self.stone_resistance() {
             return false;
         }
@@ -176,7 +176,7 @@ impl SimulationWorld {
     pub(crate) fn mselftouch(
         &mut self,
         mon: ActorId,
-        arg: Option<&str>,
+        arg: Option<MonSelfTouch>,
         byplayer: bool,
         events: &mut Vec<GameEvent>,
     ) {

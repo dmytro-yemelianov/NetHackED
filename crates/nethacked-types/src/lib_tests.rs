@@ -31,7 +31,11 @@ fn has_intact_door_table() {
     assert!(door(DoorState::Locked).has_intact_door());
     assert!(!door(DoorState::Broken).has_intact_door());
     assert!(!door(DoorState::NoDoor).has_intact_door());
-    assert!(!Tile::SecretDoor { locked: false }.has_intact_door());
+    assert!(!Tile::SecretDoor {
+        locked: false,
+        trapped: false
+    }
+    .has_intact_door());
     assert!(!Tile::Room.has_intact_door());
     assert!(!Tile::Corr.has_intact_door());
     assert!(!Tile::Wall { horizontal: true }.has_intact_door());

@@ -166,6 +166,7 @@ fn store_level_above(w: &mut SimulationWorld) {
     let mut level = DungeonLevel::new_solid(Tile::Room);
     level.updest = Some(Rect::new(10, 5, 0, 0));
     let stored = StoredLevel {
+        tmstamp: 0,
         level,
         monsters: Vec::new(),
         items: Vec::new(),

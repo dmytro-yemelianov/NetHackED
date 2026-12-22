@@ -5,7 +5,7 @@ use crate::{Alignment, DoorState, Tile};
 /// C `ICED_POOL`, `ICED_MOAT` (rm.h).
 const ICED_POOL: u8 = 0x08;
 const ICED_MOAT: u8 = 0x10;
-/// C `D_TRAPPED` of a `doormask`; `SecretDoor`'s lock is `D_LOCKED`.
+/// C `D_TRAPPED` and `D_LOCKED` of a `doormask`, a `SecretDoor`'s too.
 const D_TRAPPED: u8 = 0x10;
 const D_LOCKED: u8 = 0x08;
 
@@ -26,7 +26,9 @@ impl Tile {
                 };
                 mask | if trapped { D_TRAPPED } else { 0 }
             }
-            Tile::SecretDoor { locked } => u8::from(locked) * D_LOCKED,
+            Tile::SecretDoor { locked, trapped } => {
+                (u8::from(locked) * D_LOCKED) | (u8::from(trapped) * D_TRAPPED)
+            }
             // AM_CHAOTIC, AM_NEUTRAL, AM_LAWFUL (align.h:30-32)
             Tile::Altar { align } | Tile::HighAltar { align } => match align {
                 Alignment::Chaotic => 1,

@@ -99,7 +99,10 @@ mod tests {
             Tile::Room,
             Tile::Corr,
             Tile::Stairs { up: true },
-            Tile::SecretDoor { locked: false },
+            Tile::SecretDoor {
+                locked: false,
+                trapped: false,
+            },
             Tile::Wall { horizontal: true },
         ] {
             assert_eq!(diagonal_door_block(&t, &Tile::Room, 1, 1), None);
@@ -148,7 +151,10 @@ mod tests {
 
     #[test]
     fn test_secret_door_revelation() {
-        let mut sdoor = Tile::SecretDoor { locked: true };
+        let mut sdoor = Tile::SecretDoor {
+            locked: true,
+            trapped: false,
+        };
         assert!(!sdoor.is_passable());
         sdoor.reveal_secret_door();
         assert_eq!(

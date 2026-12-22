@@ -87,7 +87,13 @@ fn a_pit_or_a_hole_changes_its_square() {
         (Tile::Stone, Tile::Corr),
         (Tile::SecretCorr, Tile::Corr),
         (Tile::Wall { horizontal: true }, doorway.clone()),
-        (Tile::SecretDoor { locked: true }, doorway.clone()),
+        (
+            Tile::SecretDoor {
+                locked: true,
+                trapped: false,
+            },
+            doorway.clone(),
+        ),
         (door, doorway),
         (Tile::Corr, Tile::Corr),
     ] {
@@ -248,6 +254,7 @@ fn a_corpse_and_ice_keep_their_timers_through_a_save_and_a_trip() {
     let level = w.level.clone();
     let (monsters, items) = (vec![], vec![]);
     let there = StoredLevel {
+        tmstamp: 0,
         level,
         monsters,
         items,

@@ -210,7 +210,13 @@ fn a_trapped_door_goes_off_under_the_wand() {
 #[test]
 fn a_secret_door_appears_and_breaks() {
     let (mut w, shk) = shut_out(Coord::new_unchecked(20, 7));
-    w.level.set_tile(DOOR, Tile::SecretDoor { locked: false });
+    w.level.set_tile(
+        DOOR,
+        Tile::SecretDoor {
+            locked: false,
+            trapped: false,
+        },
+    );
     w.vision_recalc();
     let lines = orc_strikes(&mut w, shk, &[LEARNS]);
     let two = ["A door appears in the wall!", "The door crashes open!"];

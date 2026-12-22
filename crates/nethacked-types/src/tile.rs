@@ -31,6 +31,7 @@ pub enum Tile {
     },
     SecretDoor {
         locked: bool,
+        trapped: bool,
     },
     Stairs {
         up: bool,
@@ -240,17 +241,16 @@ impl Tile {
         }
     }
 
+    /// C `cvt_sdoor_to_door` (detect.c) off the Rogue level: closed or locked,
+    /// and it might be trapped.
     pub fn reveal_secret_door(&mut self) {
-        if let Tile::SecretDoor { locked } = self {
-            let state = if *locked {
+        if let Tile::SecretDoor { locked, trapped } = *self {
+            let state = if locked {
                 DoorState::Locked
             } else {
                 DoorState::Closed
             };
-            *self = Tile::Door {
-                state,
-                trapped: false,
-            };
+            *self = Tile::Door { state, trapped };
         }
     }
 }

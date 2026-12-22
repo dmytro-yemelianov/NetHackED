@@ -25,8 +25,8 @@ impl SimulationWorld {
     pub(crate) fn mdig_tunnel(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         let pile = self.rnd(12);
         let at = self.arena.actors[mon].coord;
-        if let Tile::SecretDoor { locked } = *self.level.get_tile(at) {
-            self.cvt_sdoor_to_door(at, locked);
+        if let Tile::SecretDoor { .. } = self.level.get_tile(at) {
+            self.cvt_sdoor_to_door(at);
         }
         // Eats away door if present & closed or locked
         if let Tile::Door { state, trapped } = *self.level.get_tile(at) {
@@ -113,20 +113,16 @@ impl SimulationWorld {
         self.level.set_tile(at, tile);
     }
 
-    /// C `cvt_sdoor_to_door(lev)`: a secret door becomes a closed door, or a
-    /// doorway on the Rogue level.
+    /// C `cvt_sdoor_to_door(lev)`: a secret door becomes a closed or locked
+    /// door, which might be trapped, or a doorway on the Rogue level.
     // C: detect.c cvt_sdoor_to_door
-    pub(crate) fn cvt_sdoor_to_door(&mut self, at: Coord, locked: bool) {
-        let state = match (self.current_branch == BranchId::RogueLevel, locked) {
-            (true, _) => DoorState::NoDoor,
-            (false, true) => DoorState::Locked,
-            (false, false) => DoorState::Closed,
-        };
-        let door = Tile::Door {
-            state,
-            trapped: false,
-        };
-        self.level.set_tile(at, door);
+    pub(crate) fn cvt_sdoor_to_door(&mut self, at: Coord) {
+        if self.current_branch == BranchId::RogueLevel {
+            let (state, trapped) = (DoorState::NoDoor, false);
+            self.level.set_tile(at, Tile::Door { state, trapped });
+        } else {
+            self.level.get_tile_mut(at).reveal_secret_door();
+        }
     }
 
     /// C `draft_message(unexpected)` (dig.c): the hero feels the air move

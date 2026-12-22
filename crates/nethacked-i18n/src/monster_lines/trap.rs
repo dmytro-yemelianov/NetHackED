@@ -9,6 +9,34 @@ use crate::grammar::{an, cap_the, the};
 use crate::monnam::{mon_nam, monnam_cap, MonsterView};
 use crate::{t_item, Messages};
 
+/// Why the hero touches the corpse she wields: C's `arg` of `selftouch`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SelfTouch {
+    /// do_wear.c:3252: "You".
+    You,
+    /// eat.c, do.c, hack.c, music.c, trap.c: "Falling, you".
+    Falling,
+    /// music.c:333: "Falling down, you".
+    FallingDown,
+    /// music.c:332: "Shaken, you".
+    Shaken,
+    /// trap.c:4134: "As you fall, you".
+    AsYouFall,
+    /// artifact.c:2701: "After losing your gloves, you".
+    GlovesLost,
+    /// polyself.c:33: "No longer petrify-resistant, you".
+    NoLongerResistant,
+}
+
+/// Why a monster touches the corpse it wields: C's `arg` of `mselftouch`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MonSelfTouch {
+    /// music.c:274, trap.c:2000: "Falling, ".
+    Falling,
+    /// mon.c:5487: "No longer petrify-resistant, ".
+    NoLongerResistant,
+}
+
 impl Messages {
     /// C `reset_utrap` (trap.c:1053): `You("can fly.")`.
     pub fn you_can_fly(locale: Locale) -> &'static str {
@@ -89,27 +117,48 @@ impl Messages {
         }
     }
 
-    /// C `selftouch` (trap.c:3891): `arg` ("Falling, you") touch the corpse
-    /// of `pmname`.
-    pub fn touch_the_corpse(arg: &str, pmname: &str, locale: Locale) -> String {
+    /// C `selftouch` (trap.c:3891): `why` she touches the corpse of `pmname`.
+    pub fn touch_the_corpse(why: SelfTouch, pmname: &str, locale: Locale) -> String {
+        let (en, uk) = match why {
+            SelfTouch::You => ("You", "Ви"),
+            SelfTouch::Falling => ("Falling, you", "Падаючи, ви"),
+            SelfTouch::FallingDown => ("Falling down, you", "Упавши, ви"),
+            SelfTouch::Shaken => ("Shaken, you", "Від струсу ви"),
+            SelfTouch::AsYouFall => ("As you fall, you", "Під час падіння ви"),
+            SelfTouch::GlovesLost => ("After losing your gloves, you", "Втративши рукавиці, ви"),
+            SelfTouch::NoLongerResistant => (
+                "No longer petrify-resistant, you",
+                "Втративши стійкість до скам'яніння, ви",
+            ),
+        };
         match locale {
-            Locale::En => format!("{arg} touch the {pmname} corpse."),
+            Locale::En => format!("{en} touch the {pmname} corpse."),
             Locale::Uk => {
                 let corpse = t_item(&format!("{pmname} corpse"), locale);
-                format!("{arg} торкаєтеся того, що тримаєте: {corpse}.")
+                format!("{uk} торкаєтеся того, що тримаєте: {corpse}.")
             }
         }
     }
 
-    /// C `mselftouch` (trap.c:3923): a monster touches the corpse it wields.
+    /// C `mselftouch` (trap.c:3923): a monster touches the corpse it wields;
+    /// `why` is C's `arg`.
     pub fn mon_touches_corpse(
-        arg: Option<&str>,
+        why: Option<MonSelfTouch>,
         mon: &MonsterView,
         corpse: &str,
         locale: Locale,
     ) -> String {
-        let who = match arg {
-            Some(arg) => format!("{arg}{}", mon_nam(mon, locale)),
+        let lead = match (why, locale) {
+            (None, _) => "",
+            (Some(MonSelfTouch::Falling), Locale::En) => "Falling, ",
+            (Some(MonSelfTouch::Falling), Locale::Uk) => "Падаючи, ",
+            (Some(MonSelfTouch::NoLongerResistant), Locale::En) => "No longer petrify-resistant, ",
+            (Some(MonSelfTouch::NoLongerResistant), Locale::Uk) => {
+                "Втративши стійкість до скам'яніння, "
+            }
+        };
+        let who = match why {
+            Some(_) => format!("{lead}{}", mon_nam(mon, locale)),
             None => monnam_cap(mon, locale),
         };
         match locale {

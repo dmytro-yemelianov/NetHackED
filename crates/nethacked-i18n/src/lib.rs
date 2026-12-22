@@ -55,6 +55,7 @@ pub use monster_lines::{
 };
 pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
+pub use monster_lines::{MonSelfTouch, SelfTouch};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};
 pub use objnam::WornPhrase;

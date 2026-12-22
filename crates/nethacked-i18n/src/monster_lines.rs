@@ -53,4 +53,5 @@ pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
+pub use trap::{MonSelfTouch, SelfTouch};
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

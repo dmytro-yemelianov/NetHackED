@@ -107,10 +107,10 @@ impl SimulationWorld {
         (see_it, yourzap, zapverb): (bool, bool, &str),
         events: &mut Vec<GameEvent>,
     ) {
-        let Tile::SecretDoor { locked } = *self.level.get_tile(at) else {
+        if !matches!(self.level.get_tile(at), Tile::SecretDoor { .. }) {
             return;
-        };
-        self.cvt_sdoor_to_door(at, locked);
+        }
+        self.cvt_sdoor_to_door(at);
         if see_it {
             let line = Messages::ray_reveals_secret_door(yourzap, zapverb, self.locale);
             say(events, &line);

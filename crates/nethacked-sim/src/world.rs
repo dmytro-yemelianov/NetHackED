@@ -33,6 +33,9 @@ pub struct StoredLevel {
     pub level: DungeonLevel,
     pub monsters: Vec<(nethacked_arena::ActorId, nethacked_arena::ActorRecord)>,
     pub items: Vec<(ItemId, nethacked_arena::ItemRecord)>,
+    /// C `save_regions`' "region-tmstamp": `svm.moves` when the hero left,
+    /// from which `rest_regions` ages the level's regions.
+    pub tmstamp: u64,
 }
 
 pub use crate::exercise::StrExerciseOutcome;

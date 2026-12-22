@@ -348,9 +348,13 @@ fn terrain_operations_and_appended_blocking_cell_preserve_events() {
         Tile::Ice { was_moat: false }
     ));
     let (mut detection, wand, _) = fixture("wand of secret door detection", None);
-    detection
-        .level
-        .set_tile(TARGET, Tile::SecretDoor { locked: true });
+    detection.level.set_tile(
+        TARGET,
+        Tile::SecretDoor {
+            locked: true,
+            trapped: false,
+        },
+    );
     let events = detection.step_player_action(selected(wand));
     assert!(matches!(
         detection.level.get_tile(TARGET),

@@ -610,6 +610,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 11),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items: vec![],

@@ -116,6 +116,7 @@ fn artifact_history_survives_destruction_cache_legacy_and_renamed_saves() {
     world.stored_levels.push((
         (BranchId::DungeonsOfDoom, 1),
         nethacked_sim::world::StoredLevel {
+            tmstamp: 0,
             level: world.level.clone(),
             monsters: vec![],
             items: vec![(id, cached)],

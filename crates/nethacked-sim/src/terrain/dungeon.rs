@@ -1,5 +1,6 @@
 //! What C's dungeon.c knows of the level the hero is on, card H0.
 
+use nethacked_core::branch::builds_up;
 use nethacked_core::{branch_max_depth, is_sanctum_accessible};
 use nethacked_types::{BranchId, Coord, Tile};
 
@@ -69,8 +70,9 @@ impl SimulationWorld {
     }
 
     /// C `dng_bottom(lev)`: the lowest level of the branch `b` a hole may
-    /// lead to. When the
-    /// hero has not been past the quest's `qlocate_level` no hole leads past
+    /// lead to. The engine counts a branch from its entry, so the lowest level
+    /// of one that climbs is 1, which is C's last `dunlev`. When the hero has
+    /// not been past the quest's `qlocate_level` no hole leads past
     /// it; before the invocation none leads to the sanctum.
     // C: trap.c dng_bottom
     pub(crate) fn dng_bottom(&self, b: BranchId) -> usize {
@@ -86,6 +88,7 @@ impl SimulationWorld {
                     false => bottom,
                 }
             }
+            b if builds_up(b) => 1,
             BranchId::Gehennom if !is_sanctum_accessible(self.ritual_progress) => bottom - 1,
             _ => bottom,
         }
@@ -95,10 +98,14 @@ impl SimulationWorld {
     /// four that it is the next one: C's `dst.dnum` and `dst.dlevel`.
     // C: trap.c hole_destination
     pub(crate) fn hole_destination(&mut self) -> (i16, i16) {
-        let bottom = self.dng_bottom(self.current_branch);
-        let mut dlevel = self.dunlev();
-        while dlevel < bottom {
-            dlevel += 1;
+        let up = builds_up(self.current_branch);
+        let (bottom, mut dlevel) = (self.dng_bottom(self.current_branch), self.dunlev());
+        let below = match up {
+            true => dlevel.saturating_sub(bottom),
+            false => bottom.saturating_sub(dlevel),
+        };
+        for _ in 0..below {
+            dlevel = if up { dlevel - 1 } else { dlevel + 1 };
             if self.rn2(4) != 0 {
                 break;
             }
@@ -111,6 +118,10 @@ impl SimulationWorld {
     // C: trap.c clamp_hole_destination
     #[allow(dead_code)] // dodown's (W1) and the trap doors' (T1)
     pub(crate) fn clamp_hole_destination(&self, (branch, dlevel): (BranchId, usize)) -> usize {
-        dlevel.min(self.dng_bottom(branch))
+        let bottom = self.dng_bottom(branch);
+        match builds_up(branch) {
+            true => dlevel.max(bottom),
+            false => dlevel.min(bottom),
+        }
     }
 }

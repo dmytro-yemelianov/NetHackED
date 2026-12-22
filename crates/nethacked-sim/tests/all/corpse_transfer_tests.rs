@@ -273,6 +273,7 @@ fn enclosing_container_moves_preserve_descendant_timers_flags_rng_and_direct_age
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 2),
         StoredLevel {
+            tmstamp: 0,
             level: w.level.clone(),
             monsters: vec![],
             items: vec![],
@@ -649,6 +650,7 @@ fn actual_initialized_cancelled_troll_freeze_midcache_save_and_public_thaw() {
         w.stored_levels.push((
             (BranchId::DungeonsOfDoom, 2),
             StoredLevel {
+                tmstamp: 0,
                 level: w.level.clone(),
                 monsters: vec![],
                 items: vec![],
