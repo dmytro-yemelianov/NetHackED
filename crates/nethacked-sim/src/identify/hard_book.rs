@@ -106,7 +106,7 @@ impl SimulationWorld {
 
     /// The hero's gold is gone.
     // C: sit.c take_gold
-    fn take_gold(&mut self, events: &mut Vec<GameEvent>) {
+    pub(crate) fn take_gold(&mut self, events: &mut Vec<GameEvent>) {
         let mut lost_money = std::mem::take(&mut self.player_gold) > 0;
         for otmp in self.invent() {
             if self.oclass(otmp) == Some(ItemClass::Coin) {
@@ -131,8 +131,7 @@ impl SimulationWorld {
             (self.rn1(4, 3), self.rnd(10))
         };
         let killer = Killer::an("contact-poisoned spellbook");
-        events.extend(self.losestr(strloss, killer.clone()));
-        self.losehp(dmg as i32, killer, events);
+        self.poison_strdmg(strloss, dmg as i32, killer, events);
     }
 
     /// The sixth case of `cursed_book`, after which the book is gone.

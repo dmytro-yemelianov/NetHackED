@@ -21,7 +21,7 @@ mod walk;
 use walk::{at, drop_at, grant, room, set_trap, spawn, HERO};
 
 /// The traces that agree with C to the end.
-const WHOLE: [&str; 26] = [
+const WHOLE: [&str; 28] = [
     "trap-hole-hero",
     "trap-trapdoor-hero",
     "trap-pit-hero",
@@ -48,6 +48,8 @@ const WHOLE: [&str; 26] = [
     "rb-empty",
     "dig-flood",
     "trap-teleport-hero",
+    "sit-trap",
+    "sit-bear",
 ];
 
 /// C's makemon returns at once on a level whose `rndmongen` is off
@@ -55,12 +57,11 @@ const WHOLE: [&str; 26] = [
 /// makemon/place.rs where C drew `u_wipe_engr`'s (allmain.c:360).
 const NO_RNDMONGEN: &str = "a level without random monsters, rndmongen (M6c)";
 const UNTRAP: &str = "#untrap has no action in the replay: card T4";
-const SIT: &str = "#sit has no action in the replay: card F2";
 const D2: &str = "card D2's scatter, ship_object and hits_bars";
 
 /// The other traces: exactly the commands that agree, a word of what ends the
 /// replay there, and who owns it.
-const STOPS: [(&str, usize, &str, &str); 12] = [
+const STOPS: [(&str, usize, &str, &str); 10] = [
     ("trap-spiked-pit-mon", 9, "makemon", NO_RNDMONGEN),
     ("trap-statue-mon", 0, "makemon", NO_RNDMONGEN),
     ("walk-displace", 14, "makemon", NO_RNDMONGEN),
@@ -68,8 +69,6 @@ const STOPS: [(&str, usize, &str, &str); 12] = [
     ("untrap-pit-mon", 3, "untrap", UNTRAP),
     ("untrap-web", 3, "untrap", UNTRAP),
     ("dig-flow", 9, "untrap", UNTRAP),
-    ("sit-trap", 1, "no direction", SIT),
-    ("sit-bear", 1, "no direction", SIT),
     ("rb-bars", 0, "obj_resists", D2),
     ("rb-hole", 0, "ship_object", D2),
     ("rb-landmine", 0, "scatter", D2),

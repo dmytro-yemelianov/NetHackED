@@ -155,7 +155,7 @@ impl SimulationWorld {
         self.spoteffects_from(self.plight.u0(), pick, events);
     }
 
-    // not modelled: `dosinkfall` (F1); `inspoteffects`, which a hero who
+    // not modelled: `inspoteffects`, which a hero who
     // turns human again on the way needs (M7); `in_steed_dismounting` (M7);
     // `iflags.terrain_typ`, which classify_terrain of the option
     // `terrainstatus`, off by default, keeps (M8)
@@ -179,6 +179,9 @@ impl SimulationWorld {
             return;
         }
         events.extend(self.check_special_room(false, from, to));
+        if matches!(self.level.get_tile(to), Tile::Sink { .. }) && self.levitation() {
+            self.dosinkfall(events);
+        }
         let mut trap = self.level.traps.get(&to).map(|t| t.trap_type);
         // a levitation that runs out on this move: no trap twice
         if trap.is_some() && self.levitation_ends_now() {

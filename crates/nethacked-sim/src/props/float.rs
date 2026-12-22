@@ -268,13 +268,7 @@ impl SimulationWorld {
         } else {
             self.surface(here)
         };
-        // C: fountain.c floating_above
-        let stuck = matches!(self.plight.utraptype, UTrapType::InFloor | UTrapType::Lava);
-        let line = match self.plight.utrap != 0 && stuck {
-            true => Messages::trapped_in_the(self.surface(here), self.locale),
-            false => Messages::floating_above(what, self.locale),
-        };
-        say(events, &line);
+        self.floating_above(what, events);
         true
     }
 }

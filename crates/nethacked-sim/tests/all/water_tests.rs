@@ -16,6 +16,8 @@ use nethacked_sim::oracle::{self, replay_turns};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::{ActionAst, GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 use nethacked_types::{Coord, Direction, Tile, TrapType};
+use rand::SeedableRng;
+use rand_chacha::ChaCha8Rng;
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 
 /// The traces of the card that agree to their end.
@@ -435,11 +437,6 @@ fn under_water_and_in_the_wall_of_water() {
 // C: zap.c zap_over_floor; a ray of a monster's wand
 #[test]
 fn rays_freeze_melt_and_boil() {
-    let fountain = Tile::Fountain {
-        looted: false,
-        warned: false,
-        blessed: false,
-    };
     let (pool, moat) = (Tile::Ice { was_moat: false }, Tile::Ice { was_moat: true });
     let cases = [
         (ZT_COLD, Tile::Pool, pool, "The water freezes."),
@@ -464,12 +461,6 @@ fn rays_freeze_melt_and_boil() {
         (ZT_FIRE, moat, Tile::Moat, "The ice crackles and melts."),
         (ZT_FIRE, Tile::Pool, Tile::Room, "The water evaporates."),
         (ZT_FIRE, Tile::Moat, Tile::Moat, "Some water evaporates."),
-        (
-            ZT_FIRE,
-            fountain.clone(),
-            fountain,
-            "Steam billows from the fountain.",
-        ),
     ];
     for (ray, before, after, line) in cases {
         let boils = ray == ZT_FIRE && before == Tile::Pool;
@@ -485,6 +476,32 @@ fn rays_freeze_melt_and_boil() {
         let trap = w.level.traps.get(&east()).map(|t| t.trap_type);
         assert_eq!(trap, boils.then_some(TrapType::Pit));
     }
+}
+
+// C: zap.c zap_over_floor, fountain.c dryup: one time in three
+#[test]
+fn a_ray_of_fire_boils_a_fountain_and_may_dry_it_up() {
+    let fountain = Tile::Fountain {
+        looted: false,
+        warned: false,
+        blessed: false,
+    };
+    let base = beside(fountain.clone());
+    let mut dry = 0;
+    for seed in 0..90 {
+        let mut w = base.clone();
+        w.rng = ChaCha8Rng::seed_from_u64(seed);
+        let mut events = Vec::new();
+        let start = at(HERO.0 + 1, HERO.1 - 3);
+        w.buzz(-30 - ZT_FIRE, 6, start, 0, 1, &mut events);
+        let steam = "Steam billows from the fountain.";
+        assert!(lines(&events).iter().any(|l| l == steam));
+        match w.level.get_tile(east()) {
+            Tile::Room => dry += 1,
+            tile => assert_eq!(*tile, fountain),
+        }
+    }
+    assert!((15..=45).contains(&dry), "{dry} of 90");
 }
 
 // C: zap.c melt_ice_away, melt_ice; a world saved between keeps the timer

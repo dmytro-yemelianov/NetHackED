@@ -57,7 +57,7 @@ impl SimulationWorld {
 
     /// C `Is_waterlevel(&u.uz)`.
     // not modelled: the elemental planes (M6c)
-    pub(super) fn is_waterlevel(&self) -> bool {
+    pub(crate) fn is_waterlevel(&self) -> bool {
         false
     }
 

@@ -20,6 +20,9 @@ pub enum PositionPurpose {
     /// `dotele` of a drowning hero (trap.c `drown`): if she is still in the
     /// water after it, the rest of `drown` follows.
     TeleportDrowning,
+    /// `tele` of the throne at this place (sit.c `throne_sit_effect`): it may
+    /// vanish after the teleport.
+    TeleportFromThrone(Coord),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -62,10 +65,14 @@ impl SimulationWorld {
                 return events;
             }
         }
-        if q.purpose != PositionPurpose::Teleport && self.ending.game.is_none() {
+        let drowning = q.purpose == PositionPurpose::TeleportDrowning;
+        let at_will = drowning || q.purpose == PositionPurpose::TeleportAtWill;
+        if at_will && self.ending.game.is_none() {
             self.more_hungry(100, &mut events);
         }
-        let drowning = q.purpose == PositionPurpose::TeleportDrowning;
+        if let PositionPurpose::TeleportFromThrone(at) = q.purpose {
+            self.throne_may_vanish(at, &mut events);
+        }
         if drowning && self.ending.game.is_none() && self.is_pool(self.hero_coord()) {
             self.drown_after_teleport(&mut events);
         }

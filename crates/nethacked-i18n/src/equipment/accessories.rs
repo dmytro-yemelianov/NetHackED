@@ -109,7 +109,10 @@ impl Messages {
     pub fn floating_above(what: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You are floating high above the {what}."),
-            Locale::Uk => format!("Ви ширяєте високо над: {what}."),
+            Locale::Uk => format!(
+                "Під вами далеко внизу: {}.",
+                crate::monster_lines::below_uk(what)
+            ),
         }
     }
 

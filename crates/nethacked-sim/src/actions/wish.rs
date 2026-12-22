@@ -107,6 +107,8 @@ impl SimulationWorld {
                 wand_legacy::turn_to_dust(self, wand, events);
             }
             WishGiver::Lamp => self.makeknown(K::MAGIC_LAMP),
+            WishGiver::Throne(at) => self.throne_may_vanish(at, events),
+            WishGiver::VladsThrone(at) => self.throne_disintegrates(at, events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);
     }
