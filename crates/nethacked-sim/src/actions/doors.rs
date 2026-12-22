@@ -5,7 +5,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
-use nethacked_i18n::{Futile, Messages};
+use nethacked_i18n::{DoorLoss, Futile, Messages};
 use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::attributes::Attr;
@@ -13,6 +13,7 @@ use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
 use crate::mon_types::MMove;
 use crate::props::accessible_at;
+use crate::props::effects::dist2;
 use crate::uhitm::Shown;
 use crate::world::{say, SimulationWorld};
 
@@ -359,10 +360,95 @@ pub(crate) fn is_furniture(tile: &Tile) -> bool {
 }
 
 impl SimulationWorld {
-    /// A wand of locking or opening at a door of a shop: the damage the shopkeeper wants paid.
-    // not modelled: the door's state, the spell and the wand's other effects (M6)
+    /// C `doorlock(otmp, x, y)` for a wand of striking: the closed door at `at` is
+    /// broken, a secret one found first. True when it did something. Not a
+    /// door, or an open one: false.
+    // not modelled: the wands of opening and locking with their spells, force
+    // bolt; picking_at of a hero who picks the lock (M6)
     // C: lock.c doorlock
-    pub fn doorlock(&mut self, at: Coord) {
+    pub fn doorlock(&mut self, otmp: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+        if self.otyp(otmp) != Some(K::WAN_STRIKING) {
+            return false;
+        }
+        // C's sawit and seeit: the view does not change until vision_recalc
+        let seen = self.cansee(at);
+        if let Tile::SecretDoor { .. } = self.level.get_tile(at) {
+            let (state, trapped) = (DoorState::Closed, false);
+            self.level.set_tile(at, Tile::Door { state, trapped });
+            if seen {
+                say(events, Messages::door_appears_in_wall(self.locale));
+            }
+        }
+        let Tile::Door { state, trapped } = *self.level.get_tile(at) else {
+            return false;
+        };
+        if !matches!(state, DoorState::Closed | DoorState::Locked) {
+            return false;
+        }
+        let state = if trapped {
+            DoorState::NoDoor
+        } else {
+            DoorState::Broken
+        };
+        let mtmp = self.m_at(at);
+        let sawit = mtmp.map_or(seen, |m| self.canseemon(&self.arena.actors[m]));
+        self.level.set_tile(
+            at,
+            Tile::Door {
+                state,
+                trapped: false,
+            },
+        );
+        self.recalc_block_point(at);
+        let loudness = match (trapped, mtmp) {
+            (true, Some(m)) => {
+                // mb_trapped() does its own wake_nearto()
+                self.mb_trapped(m, sawit, events);
+                return true;
+            }
+            (true, None) => {
+                self.door_goes_off(at, seen, events);
+                40
+            }
+            (false, _) => {
+                self.door_crashes_open(seen, events);
+                20
+            }
+        };
+        self.wake_nearto(at, loudness, events);
         self.add_shop_damage(at, 0); // lock.c:1264
+        true
+    }
+
+    /// `doorlock`'s booby-trapped door with nobody in it (lock.c:1211-1224).
+    // C: lock.c doorlock
+    fn door_goes_off(&self, at: Coord, seen: bool, events: &mut Vec<GameEvent>) {
+        if seen && !self.unaware() {
+            say(events, Messages::door_explodes(self.locale));
+        } else if !self.deaf() {
+            let distant = dist2(at, self.hero_coord()) > 7 * 7;
+            if let Some(you) = self.you_hear() {
+                let line = Messages::door_explosion_heard(you, distant, self.locale);
+                say(events, &line);
+            }
+        }
+    }
+
+    /// `doorlock`'s broken door (lock.c:1234-1246).
+    // C: lock.c doorlock
+    fn door_crashes_open(&mut self, seen: bool, events: &mut Vec<GameEvent>) {
+        let loss = DoorLoss::CrashesOpen;
+        if seen && !self.unaware() {
+            say(events, Messages::door_seen_to_break(loss, self.locale));
+        } else if !self.deaf() {
+            if let Some(you) = self.you_hear() {
+                let line = Messages::door_heard_to_break(you, loss, self.locale);
+                say(events, &line);
+            }
+        }
+        // force vision recalc before printing more messages
+        if self.vision.full_recalc {
+            self.vision_recalc();
+        }
     }
 }

@@ -46,7 +46,8 @@ fn a_hurtling_hero_passes_right_over_a_trap_she_has_seen() {
 
 /// C zap.c:5397-5408 zap_over_floor: a secret door is converted into a
 /// regular door (detect.c cvt_sdoor_to_door) and, seen, "Your bolt reveals
-/// a secret door."; unseen off the Rogue level nothing is said.
+/// a secret door."; unseen off the Rogue level nothing is said. The fire then
+/// burns the door away (zap.c:5415).
 #[test]
 fn a_bolt_reveals_a_secret_door() {
     const ZT_FIRE: i32 = 1; // zap.c:46, AD_FIRE - 1: a wand's bolt of fire
@@ -67,7 +68,7 @@ fn a_bolt_reveals_a_secret_door() {
             Tile::Door { state, .. } => Some(state),
             _ => None,
         };
-        assert_eq!(state, Some(DoorState::Closed));
+        assert_eq!(state, Some(DoorState::NoDoor));
     }
 }
 

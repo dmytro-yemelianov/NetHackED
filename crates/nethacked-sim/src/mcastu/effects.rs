@@ -49,7 +49,8 @@ impl SimulationWorld {
         // hit items and/or terrain
         // (an unsupported type is C's impossible())
         if let Some(zt) = zt_typ(adtyp) {
-            self.zap_over_floor(at, -zt_spell(zt), true, None, events);
+            // C passes `&shopdummy`: a monster's spell is never on the hero's bill
+            self.zap_over_floor(at, -zt_spell(zt), &mut false, true, None, events);
         }
     }
 

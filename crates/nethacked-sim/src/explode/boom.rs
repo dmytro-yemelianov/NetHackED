@@ -52,6 +52,8 @@ pub(super) struct Boom {
     pub(super) expltype: i32,
     /// C `uhurt`: 0 unhurt, 1 items damaged, 2 she and her items damaged.
     pub(super) uhurt: u8,
+    /// The hero's blast broke the door of a shop.
+    pub(super) shopdamage: bool,
 }
 
 /// C `explode`'s `switch (abs(type) % 10)` (explode.c:316-347): the kind
@@ -107,8 +109,15 @@ impl SimulationWorld {
         if b.uhurt != 0 {
             self.boom_hero(&b, events);
         }
-        // not modelled: pay_for_damage of a shop's doors that the blast broke
-        // (M6)
+        if b.shopdamage && self.ending.game.is_none() {
+            let verb = match b.adtyp {
+                DamageType::Fire => "burn away",
+                DamageType::Cold => "shatter",
+                DamageType::Disintegrate => "disintegrate",
+                _ => "destroy",
+            };
+            self.pay_for_damage(verb, false, events);
+        }
         // explosions are noisy
         let mut noise = (dam * dam).max(50);
         if b.inside_engulfer {
@@ -175,6 +184,7 @@ impl SimulationWorld {
             mask,
             expltype,
             uhurt,
+            shopdamage: false,
         })
     }
 
@@ -314,7 +324,7 @@ impl SimulationWorld {
         // inside their engulfer.
         let hero_inside = self.plight.uswallow && !self.attack.mon_moving;
         if !hero_inside {
-            self.zap_over_floor(c, b.kind, false, b.wand_typ, events);
+            self.zap_over_floor(c, b.kind, &mut b.shopdamage, false, b.wand_typ, events);
         }
         // not modelled: u.usteed (M7)
         if let Some(mtmp) = self.m_at(c) {

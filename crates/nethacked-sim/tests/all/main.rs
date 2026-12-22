@@ -164,6 +164,7 @@ mod shk_bill_left_tests;
 mod shk_keeper_tests;
 mod shop_bill_tests;
 mod shop_damage_tests;
+mod shop_door_break_tests;
 mod sight_tests;
 mod simulation_tests;
 mod skills_tests;
