@@ -360,10 +360,8 @@ const THEMED: &str = "makerooms of the new level: the themed rooms of themerms.l
 /// report of F2 with C's call and the Rust one). Q5 owns "Q5"; a row of
 /// `docs/findings.md` is named by its id.
 const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
-    ("shape-burst", 47, DiffKind::Hero, "props[15]", "the raven blinds the hero: the engine keeps timed blindness in hero.afflictions, which props_of (oracle/hero_state.rs) does not read (M7)"),
     ("walk-mindflayer", 19, DiffKind::Draw, "mhitm_ad_drin", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (F188, later M8)"),
     ("walk-squeeze", 26, DiffKind::Message, "wields", "select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)"),
-    ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
     ("walk-traps-known", 14, DiffKind::Message, "oil lamp catches light", "ignite_items (trap.c:7161) is a stub: the fire vortex lights no lamp (M7)"),
     ("pet-crowd", 5, DiffKind::Draw, "nhl_rn2", THEMED),
@@ -383,14 +381,18 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-lamp", 0, DiffKind::Hero, "age", "`a` of a lamp: begin_burn's age of the lamp differs (M7, apply.c use_lamp: M7-22)"),
 ];
 
+/// The row of [`STOPS`] the difference of `name` is.
+fn stop_row(name: &str, d: &TurnDiff) -> Option<usize> {
+    STOPS.iter().position(|(n, c, k, word, _)| {
+        *n == name && *c == d.command && *k == d.kind && d.text.contains(word)
+    })
+}
+
 /// Who owns the first difference of a trace's turns: the card that ports
 /// C's side of it.
 pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
-    let stop = |(n, c, k, word, _): &&(&str, usize, DiffKind, &str, &str)| {
-        *n == name && *c == d.command && *k == d.kind && d.text.contains(word)
-    };
-    if let Some((.., why)) = STOPS.iter().find(stop) {
-        return Some(why);
+    if let Some(row) = stop_row(name, d) {
+        return Some(STOPS[row].4);
     }
     let text = d.text.as_str();
     match d.kind {
@@ -401,10 +403,6 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                "trapeffect_pit" => "the traps of monsters (M6)",
-                // gap of gate 2: minliquid (T2) does not call C's
-                // water_damage_chain on the pack of one that drowns
-                "water_damage" => "water_damage_chain of a drowned monster's pack (F194, M6)",
                 // C's makemon returns at once on a level without rndmongen
                 // (makemon.c:1168), before the regen_hp of the turn's end
                 "moveloop_core" | "regen_hp" if text.contains("makemon") => {
@@ -450,6 +448,7 @@ fn our_draws(t: &Trace, upto: Option<usize>) -> usize {
 #[test]
 fn the_turns_of_the_traces() {
     let (mut agreed, mut draws, mut bad) = (0, 0, Vec::new());
+    let mut used = [false; STOPS.len()];
     for name in turn_traces() {
         let t = nethacked_sim::oracle::load(&name);
         let r = replay_turns(&t);
@@ -465,6 +464,9 @@ fn the_turns_of_the_traces() {
             println!("{name}: {} commands agree", r.agreed);
             continue;
         };
+        if let Some(row) = stop_row(&name, d) {
+            used[row] = true;
+        }
         match owner(&name, d) {
             Some(why) => println!("{name}: {} agree, then {why}", r.agreed),
             None => bad.push(format!(
@@ -475,5 +477,11 @@ fn the_turns_of_the_traces() {
     }
     println!("{agreed} commands agree, with {draws} draws of dochug, distfleeck and mcalcmove");
     assert!(draws > 100);
+    for (row, _) in STOPS.iter().zip(used).filter(|(_, used)| !used) {
+        bad.push(format!(
+            "{}: a row of STOPS that no difference meets",
+            row.0
+        ));
+    }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
