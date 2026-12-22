@@ -28,8 +28,8 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | D2 | dig | Opus | done | b243d098 | wave 2 |
 | Y4 | sim | Opus | done | | gate 2's review, the engine: GR20 |
 | I2 | fix | Sonnet | done | | gate 2's shared tests |
-| Q1 | fix | Opus | waits | | wave 3: the markers left |
-| A1 | agent | Sonnet | waits | | wave 3 |
+| Q1 | fix | Opus | running | | wave 3: the markers left |
+| A1 | agent | Sonnet | running | | wave 3 |
 | N1 · B1 | terminal, browser | Sonnet | waits | | wave 3, after A1 |
 | Z1 | sim | Sonnet | waits | | wave 3, after Q1 |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |

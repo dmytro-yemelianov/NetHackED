@@ -548,3 +548,20 @@ At list prices, by `pipeline_metrics.py`, from the tag of gate 0 to the run of `
 - **`feeltrap` was missing at eight places and no card owned it**; `dosinkfall` had no owner either. Before a wave starts, each function its cards call needs a port or an owner.
 - **The `map:` lines of two reports were refused whole**: short paths, and local names for arguments. The tool wants the path from the root and `{0}`.
 - **One cause is still open** (GR19-26): what moved seeds 2 and 3 a second time in the merge. Four builds did not find it.
+
+## Gate 2 of M6a (2026-12-22)
+
+At list prices, by `pipeline_metrics.py`, from the tag of gate 1 to the start of wave 3.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Ports of wave 2: D2, F1 and F2, L1 and T4 (Opus) | 3 | 39.7 | 56 to 86 each | digging and falling, fountains and thrones, locks and traps undone |
+| Review of the gate | 8 | 10.6 | 1 to 5 each | 18 findings, 16 rows, one refuted, one double |
+| Repairs: Y4 (Opus), I2 (Sonnet) | 2 | 4.3 | 21 and 23 | 16 rows and the gate's shared tests |
+| Rows and pages (Haiku) | 1 | under 0.1 | 8 | 18 rows, 29 map lines |
+| The orchestrator | 1 | 10.5 | | |
+
+- **The worst defect was a reset that no card owned.** C's `reset_occupations` is called by the step, the drop and the engulfer; the card of the locks ported the lock and left the three callers. A context that lives over turns needs its callers named in the card.
+- **`call_tree.py --calls` and `--seams-check` found 40 differences after the merge, and none was a missing behaviour**: markers without the callee in backticks, and helpers without a tag of the C function they stand for.
+- **A test was enabled and committed without a run, and cost one full check.** An `#[ignore]` that comes off is a change of a test: run it before the commit.
+- **`trial_merge.sh` builds the workspace anew in a temporary folder** (6 GB). For conflicts alone, `git merge-tree --write-tree` answers in a second.
