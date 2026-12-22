@@ -267,8 +267,8 @@ impl SimulationWorld {
     /// C `test_move(ux, uy, dx, dy, mode)` in the modes that only ask (`TEST_MOVE`,
     /// `TEST_TRAV`, `TEST_TRAP`): whether the hero at `from` may step by `(dx, dy)`.
     /// Travel (C `context.run` 8) avoids known traps and water; `TEST_TRAP` asks only that.
-    // not modelled: Underwater (M6); the engine's iron bars are walls (M6); the option
-    // `autodig`, off (M8)
+    // not modelled: the option `autodig`, off, whose dig is `use_pick_axe2` (M8)
+    // not modelled: Underwater (M6); the engine's iron bars are walls (M6)
     // C: hack.c test_move
     pub(crate) fn test_move(
         &mut self,

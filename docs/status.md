@@ -19,7 +19,7 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | T2 → T3 | pit | Opus | running | | wave 1: the traps that hold and move, then boulders and statues |
 | W1 | water | Opus | running | | wave 1 |
 | E1 → R1 | tele | Opus | running | | wave 1: teleport, then gas regions |
-| D1 | dig | Opus | running | | wave 1 |
+| D1 | dig | Opus | done | b87f5535 | wave 1 |
 | I1 | fix | Sonnet | waits | | gate 1's shared tests |
 | L1 → T4 | lock | Opus | waits | | wave 2 |
 | F1 → F2 | feature | Opus | waits | | wave 2 |
