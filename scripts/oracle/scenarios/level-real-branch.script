@@ -1,0 +1,13 @@
+; level-real-branch: an ordinary level with a branch
+@levels
+@nodebug
+@state
+@lua -
+@want \A(?!.*^level mark enter)(?=.*^level mark end)(?=.*^level stair \S+ up=\d ladder=\d to=[1-9])
+@retry 100
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 3

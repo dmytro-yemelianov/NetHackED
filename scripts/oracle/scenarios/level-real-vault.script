@@ -1,0 +1,13 @@
+; level-real-vault: an ordinary level with a vault
+@levels
+@nodebug
+@state
+@lua -
+@want \A(?!.*^level mark enter)(?=.*^level mark end)(?=.*"has_vault":1)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 6
