@@ -4,21 +4,24 @@
 //! writes one.
 
 use nethacked_i18n::Messages;
-use nethacked_sim::question::{QuestionKind, QuestionView};
+use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionView};
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::Coord;
+use nethacked_types::{Coord, Direction};
 
 use crate::command::{Answer, MenuMode, Plan, Prompt, PromptKind, Reply as CommandReply};
 use crate::getobj::Answers;
 use crate::menus::{heading, line, MenuAsk, Row};
 use crate::session::AgentSession;
+use nethacked_data::commands::{DIRECTION_KEYS, SELF_DIRECTION_KEYS};
 
 /// Text actions that answer the pending question.
 pub const QUESTION_STEP_ACTIONS: &[&str] = &["answer", "answer_quit"];
 
-/// The prompt a question of a line comes to; `None` for a menu.
-fn prompt_of(q: &QuestionView) -> Option<Prompt> {
+/// The prompt a question comes to; `None` for a menu. `direction`: the line it
+/// waits for is the one key of C `getdir`.
+fn prompt_of(q: &QuestionView, direction: bool) -> Option<Prompt> {
     let kind = match q.kind {
+        _ if direction => PromptKind::Direction,
         QuestionKind::YesNo => PromptKind::YesNo {
             choices: "yn".into(),
         },
@@ -26,13 +29,23 @@ fn prompt_of(q: &QuestionView) -> Option<Prompt> {
             choices: "ynq".into(),
         },
         QuestionKind::Text => PromptKind::Text,
-        QuestionKind::Menu | QuestionKind::Position => return None,
+        QuestionKind::Position => PromptKind::Position,
+        QuestionKind::Menu => return None,
     };
     Some(Prompt {
         id: "question:answer".into(),
         text: q.text.clone(),
         kind,
     })
+}
+
+/// The key of `sdir`, or of self, that names `dir`: what a direction question
+/// reads.
+// C: cmd.c getdir
+fn direction_text(dir: Direction) -> Option<Answer> {
+    let keys = SELF_DIRECTION_KEYS.iter().chain(DIRECTION_KEYS);
+    let (key, _) = keys.into_iter().find(|(_, d)| *d == dir)?;
+    Some(Answer::Text(key.to_string()))
 }
 
 /// The rows of a menu question in the engine's order, each with its number in the
@@ -64,6 +77,7 @@ pub fn reply_of(kind: QuestionKind, answer: &Answer) -> Option<nethacked_core::R
         (QuestionKind::YesNo | QuestionKind::YesNoQuit, Answer::YesNo('n')) => Some(Reply::No),
         (QuestionKind::YesNoQuit, Answer::YesNo('q')) => Some(Reply::Quit),
         (QuestionKind::Text, Answer::Text(s)) => Some(Reply::Text(s.clone())),
+        (QuestionKind::Position, Answer::Position(c)) => Some(Reply::Position(*c)),
         _ => None,
     }
 }
@@ -138,7 +152,8 @@ impl AgentSession {
         let Some(q) = self.pending_question() else {
             return Err(crate::command::refuse(""));
         };
-        let Some(prompt) = prompt_of(&q) else {
+        let direction = matches!(self.world().pending, Some(PendingQuestion::Direction(_)));
+        let Some(prompt) = prompt_of(&q, direction) else {
             let menu = MenuAsk {
                 id: "question",
                 title: q.text.clone(),
@@ -150,10 +165,16 @@ impl AgentSession {
         };
         match answers.take() {
             None => Err(CommandReply::Ask(prompt)),
-            Some(a) => match reply_of(q.kind, a) {
-                Some(r) => Ok(Plan::Act(ActionAst::Answer(r))),
-                None => Err(crate::command::refuse("")),
-            },
+            Some(a) => {
+                let typed = match a {
+                    Answer::Direction(d) if direction => direction_text(*d),
+                    _ => None,
+                };
+                match reply_of(q.kind, typed.as_ref().unwrap_or(a)) {
+                    Some(r) => Ok(Plan::Act(ActionAst::Answer(r))),
+                    None => Err(crate::command::refuse("")),
+                }
+            }
         }
     }
 }

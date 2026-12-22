@@ -5,6 +5,7 @@ use nethacked_agent::{command_for_name, parse_action, ActionArgs, AgentSession};
 use nethacked_agent::{Answer, Command, Prompt, PromptKind, Reply};
 use nethacked_i18n::Messages;
 use nethacked_sim::ActionAst;
+use nethacked_types::Direction;
 use serde_json::json;
 
 fn staged(stage: serde_json::Value) -> AgentSession {
@@ -113,4 +114,32 @@ fn the_text_actions() {
         into_water: None,
     };
     assert_eq!(parse("dip", here), want);
+}
+
+// C: cmd.c getdir
+#[test]
+fn a_direction_question_is_asked_for_one_direction() {
+    let tool = json!({"name": "pick-axe"});
+    let mut s = staged(json!({"items": [tool]}));
+    let letter = s.inventory().last().unwrap().letter;
+    s.command(Command::Apply, &[Answer::Item(letter)]);
+    let p = asked(s.command(Command::Answer, &[]));
+    assert!(matches!(p.kind, PromptKind::Direction), "{p:?}");
+    let down = Answer::Direction(Direction::Down);
+    let r = s.command(Command::Answer, &[down]);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+}
+
+// C: teleport.c scrolltele, getpos.c getpos
+#[test]
+fn a_controlled_teleport_asks_for_a_position() {
+    let scroll = json!({"name": "scroll of teleportation", "buc": "uncursed", "type_known": true});
+    let mut s = staged(json!({"items": [scroll], "intrinsics": [{"prop": "TeleportControl"}]}));
+    let letter = s.inventory().last().unwrap().letter;
+    s.command(Command::Read, &[Answer::Item(letter)]);
+    let p = asked(s.command(Command::Answer, &[]));
+    assert!(matches!(p.kind, PromptKind::Position), "{p:?}");
+    let r = s.command(Command::Answer, &[Answer::Cancel]);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+    assert!(s.pending_question().is_none());
 }
