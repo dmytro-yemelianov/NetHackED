@@ -10,14 +10,14 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `egg_type_from_parent(mnum, force_ordinary)`: the species of the
-    /// egg that `mnum` lays. C's `BREEDER_EGG`, one draw of `!rn2(77)` where
-    /// `force_ordinary` is not given, is made by the caller: `lay_an_egg` is
-    /// the only one that does not force it.
+    /// egg that `mnum` lays. One egg in 77 keeps a breeder's own species
+    /// (`BREEDER_EGG`); `force_ordinary` asks for none, and draws nothing.
     // C: mon.c egg_type_from_parent
-    pub(crate) fn egg_type_from_parent(&self, mnum: i32, force_ordinary: bool) -> i32 {
+    pub(crate) fn egg_type_from_parent(&mut self, mnum: i32, force_ordinary: bool) -> i32 {
+        let ordinary = force_ordinary || self.rn2(77) != 0;
         let is = |id: M| usize::try_from(mnum).is_ok_and(|m| self.species_index(id) == Some(m));
         let index = |id: M| self.species_index(id).map_or(mnum, |m| m as i32);
-        match force_ordinary {
+        match ordinary {
             true if is(M::QUEEN_BEE) => index(M::KILLER_BEE),
             true if is(M::WINGED_GARGOYLE) => index(M::GARGOYLE),
             _ => mnum,
@@ -52,10 +52,8 @@ impl SimulationWorld {
         let o = &mut self.arena.items[uegg];
         (o.enchantment, o.quantity) = (1, 1);
         self.set_own_weight(uegg);
-        // C: BREEDER_EGG of egg_type_from_parent
-        let ordinary = self.rn2(77) != 0;
         let parent = form.and_then(|id| self.species_index(id));
-        let kind = parent.map(|m| self.egg_type_from_parent(m as i32, ordinary) as usize);
+        let kind = parent.map(|m| self.egg_type_from_parent(m as i32, false) as usize);
         // this sets hatch timers if appropriate
         let place = self.birthplace();
         self.set_corpsenm(uegg, kind, place);
