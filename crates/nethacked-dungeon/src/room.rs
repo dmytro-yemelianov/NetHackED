@@ -35,7 +35,7 @@ impl Rect {
     }
 
     /// C `within_bounded_area(x, y, lx, ly, hx, hy)`: the bounds are inside.
-    // C: hacklib.c within_bounded_area
+    // C: dungeon.h within_bounded_area
     pub fn within(&self, c: Coord) -> bool {
         (self.x1..=self.x2).contains(&c.x) && (self.y1..=self.y2).contains(&c.y)
     }

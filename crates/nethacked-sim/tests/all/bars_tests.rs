@@ -6,7 +6,6 @@
 #[allow(dead_code)]
 mod one_hero;
 #[path = "support/walk.rs"]
-#[allow(dead_code)]
 mod walk;
 
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
