@@ -28,9 +28,9 @@ fn corpse(w: &mut SimulationWorld, location: ItemLocation) -> ItemId {
     item.corpse_age = 7;
     w.arena.spawn_item(item)
 }
-fn expired(events: &[GameEvent]) -> Vec<ObjectTimer> {
+fn expired<'a>(events: impl IntoIterator<Item = &'a GameEvent>) -> Vec<ObjectTimer> {
     events
-        .iter()
+        .into_iter()
         .filter_map(|event| match event {
             GameEvent::ObjectTimerExpired { timer } => Some(*timer),
             _ => None,

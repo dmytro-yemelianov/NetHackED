@@ -55,7 +55,7 @@ impl SimulationWorld {
             role_id: Some(config.role),
             rng: ChaCha8Rng::seed_from_u64(seed),
             seed,
-            event_log: Vec::new(),
+            event_log: Default::default(),
             max_event_log_len: Some(DEFAULT_MAX_EVENT_LOG_LEN),
             genocide_registry: nethacked_types::GenocideRegistry::default(),
             conducts: nethacked_types::ConductTracker::default(),

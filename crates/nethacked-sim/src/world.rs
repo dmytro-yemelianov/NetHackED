@@ -1,3 +1,4 @@
+use std::collections::VecDeque;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId};
@@ -155,7 +156,9 @@ pub struct SimulationWorld {
     #[serde(default = "default_rng")]
     pub rng: ChaCha8Rng,
     pub seed: u64,
-    pub event_log: Vec<GameEvent>,
+    /// The newest events, `max_event_log_len` at most: the oldest leaves at
+    /// the front.
+    pub event_log: VecDeque<GameEvent>,
     #[serde(default)]
     pub max_event_log_len: Option<usize>,
     #[serde(default)]
