@@ -84,7 +84,6 @@ impl SimulationWorld {
 
     /// C `trapeffect_telep_trap`.
     // C: trap.c trapeffect_telep_trap
-    #[allow(dead_code)] // the callers are dotrap and mintrap (T1)
     pub(crate) fn trapeffect_telep_trap(
         &mut self,
         mon: ActorId,
@@ -123,7 +122,6 @@ impl SimulationWorld {
 
     /// C `trapeffect_statue_trap`: monsters do not trigger it.
     // C: trap.c trapeffect_statue_trap
-    #[allow(dead_code)] // the callers are dotrap and mintrap (T1)
     pub(crate) fn trapeffect_statue_trap(
         &mut self,
         mon: ActorId,
@@ -154,7 +152,6 @@ impl SimulationWorld {
 
     /// C `trapeffect_rolling_boulder_trap`.
     // C: trap.c trapeffect_rolling_boulder_trap
-    #[allow(dead_code)] // the callers are dotrap and mintrap (T1)
     pub(crate) fn trapeffect_rolling_boulder_trap(
         &mut self,
         mon: ActorId,
@@ -196,7 +193,6 @@ impl SimulationWorld {
 
     /// C `trapeffect_magic_portal`.
     // C: trap.c trapeffect_magic_portal
-    #[allow(dead_code)] // the callers are dotrap and mintrap (T1)
     pub(crate) fn trapeffect_magic_portal(
         &mut self,
         mon: ActorId,
@@ -215,7 +211,6 @@ impl SimulationWorld {
     /// C `trapeffect_vibrating_square`: the hero's lines are said elsewhere;
     /// the trap only marks the square.
     // C: trap.c trapeffect_vibrating_square
-    #[allow(dead_code)] // the callers are dotrap and mintrap (T1)
     pub(crate) fn trapeffect_vibrating_square(
         &mut self,
         mon: ActorId,

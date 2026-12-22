@@ -253,9 +253,8 @@ fn saved_turn(dir: &Path) -> u64 {
         .unwrap_or_else(|| panic!("no turn in the save"))
 }
 
-// a seed whose first turns are quiet: with seed 7 the pet of the start
-// fights a kobold, and its lines stand before the status line
-const BASE: [&str; 3] = ["--seed", "4", "--dev"];
+// a seed whose first turns are quiet: no pet's fight stands before the status line
+const BASE: [&str; 3] = ["--seed", "1", "--dev"];
 
 /// Play to `setup`, close the terminal, check that the client saved and
 /// ended, then start again: the save is restored at the same turn, and

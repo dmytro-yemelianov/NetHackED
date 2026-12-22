@@ -46,7 +46,6 @@ fn of_the_pits(ptr: &MonsterDef) -> bool {
 impl SimulationWorld {
     /// C `trapeffect_pit`.
     // C: trap.c trapeffect_pit
-    #[allow(dead_code)] // the callers are dotrap and mintrap (T1)
     pub(crate) fn trapeffect_pit(
         &mut self,
         mon: ActorId,

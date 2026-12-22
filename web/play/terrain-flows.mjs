@@ -109,6 +109,19 @@ export function runTerrainFlows(t, lang) {
     over();
   });
 
+  test(tag('#untrap asks the item that quiets a squeaky board (C trap.c disarm_squeaky_board)'), () => {
+    hero({ items: [{ name: 'can of grease', spe: 5 }], ...at('squeaky_board', 1, { seen: true }) });
+    keys('#', 'untrap', '<Enter>');
+    assert.equal(state.pending.kind, 'Direction');
+    keys('l');
+    through();
+    assert.equal(state.pending?.kind, 'Item', `an item, saw: ${seen()}`);
+    if (lang === 'en') assert.match(state.message, /^What do you want to untrap with\?/);
+    else assert.match(state.message, /\p{Script=Cyrillic}/u);
+    keys(staged());
+    over();
+  });
+
   // One key, as C getdir reads it; then lock.c pick_lock's own question.
   test(tag('a lock pick asks a direction, then whether to unlock the door'), () => {
     hero({ ...LOCK_PICK, ...at('locked_door', -1) });

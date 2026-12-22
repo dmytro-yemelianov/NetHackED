@@ -32,7 +32,7 @@ fn traces_calling(function: &str) -> Vec<String> {
 
 /// A difference that is a gap, with its owner: the gaps of the engulf
 /// replays (`engulf_tests::known_gap`), of a `hitmu` alone
-/// (`hitmu_alone_gap`), and the one the loader leaves.
+/// (`hitmu_alone_gap`), and the two of the traces' state.
 fn gap(name: &str, d: &CallDiff) -> Option<&'static str> {
     let each = |x: &nethacked_sim::oracle::Diff| {
         // C's find_ac of the next command (allmain.c:453) is already in the
@@ -43,10 +43,6 @@ fn gap(name: &str, d: &CallDiff) -> Option<&'static str> {
             || x.text.contains(" again!")
             // ignite_items lights the lamp a fiery gaze reaches (M7)
             || x.text.starts_with("hero pack[")
-            // the fog cloud's vapor on <9,4> (the trace's `sq region`) hides
-            // the pyrolisk from the hero; the loader skips `sq region`, so no
-            // cloud blocks her sight (oracle/level.rs `sq_line`, F182)
-            || (name == "engulf-mm" && x.text.contains("misses it."))
     };
     if d.diffs.iter().all(each) {
         return Some("a gap of the traces' state or of M7's ignite_items");

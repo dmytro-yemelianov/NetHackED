@@ -32,10 +32,10 @@ export async function setup(lang) {
 }
 
 function harness({ wasm, state, commandOf, runCommand, promptKey, extKey, startExt, nextPage, menuLines, askPending }, lang) {
-  // A new hero; `stage` JSON puts items and questions in place. Seed 9 (7 since M5c L2's mklev
-  // put the kitten beside the hero, where its pickup line takes the key of `,`).
+  // A new hero; `stage` JSON puts items and questions in place. Seed 12: nothing
+  // stands beside her, and her kit leaves the flows' letters free.
   function hero(stage = {}, role = 'valkyrie') {
-    const s = wasm.WasmGameSession.new_with_character(9n, role, 'human', 'Tester');
+    const s = wasm.WasmGameSession.new_with_character(12n, role, 'human', 'Tester');
     if (lang === 'uk') s.set_locale('uk');
     s.setDev(true);
     const out = JSON.parse(s.step('stage', JSON.stringify(stage)));

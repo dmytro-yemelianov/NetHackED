@@ -7,6 +7,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use nethacked_arena::ActorId;
 use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
+use nethacked_dungeon::region::NhRegion;
 use nethacked_types::{Alignment, Locale};
 use serde_json::Value;
 
@@ -45,6 +46,8 @@ pub struct Loader {
     pub(super) level_loaded: bool,
     /// The `list` of the last `level timers` line.
     pub(super) level_timers: Option<Value>,
+    /// The clouds of `sq` lines that no call has run since (see `sq_region`).
+    pub(super) new_clouds: Vec<NhRegion>,
 }
 
 fn role(word: &str) -> RoleId {
@@ -130,6 +133,7 @@ impl Loader {
             residents: Vec::new(),
             level_loaded: false,
             level_timers: None,
+            new_clouds: Vec::new(),
         }
     }
 
@@ -139,7 +143,8 @@ impl Loader {
     }
 
     /// Applies one state line. `level` `sq` `mon` `mongone` `hero` `vitals`
-    /// change the world; `call`, `poss` and `ret` are the caller's.
+    /// change the world; `call`, `poss` and `ret` are the caller's but for the clouds
+    /// that a `ret` brings in.
     ///
     /// # Panics
     ///
@@ -154,7 +159,8 @@ impl Loader {
             "mongone" => self.mongone(line),
             "hero" => self.hero_line(line),
             "vitals" => self.vitals_line(line),
-            "call" | "poss" | "ret" => {}
+            "call" | "poss" => {}
+            "ret" => self.world.level.regions.append(&mut self.new_clouds),
             other => panic!("not a state tag: {other}"),
         }
     }

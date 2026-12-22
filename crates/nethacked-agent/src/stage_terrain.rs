@@ -6,7 +6,7 @@
 //!
 //! `dx` and `dy` count from the hero (both 0: her own square). `kind` is
 //! `fountain`, `sink`, `throne`, `water` (C `POOL`), `lava`, `iron_bars`,
-//! `locked_door`, `hole` (a trap, unseen unless `seen`), `box` (a locked large
+//! `locked_door`, `hole` and `squeaky_board` (traps, unseen unless `seen`), `box` (a locked large
 //! box on the floor) or `buried_box` (one under the ground); `trapped` traps a
 //! door or a box.
 
@@ -42,20 +42,30 @@ enum Kind {
     IronBars,
     LockedDoor,
     Hole,
+    SqueakyBoard,
     Box,
     BuriedBox,
 }
 
-/// Every square is on the map, and a hole has a floor to be dug in.
+/// Every square is on the map, and a trap has a floor to be set in.
 pub(crate) fn check_terrain(w: &SimulationWorld, list: &[StageTerrain]) -> Result<(), String> {
     for t in list {
         let at = offset(w.hero_coord(), t.dx, t.dy).ok_or("terrain off the map")?;
         let floor = matches!(w.level.get_tile(at), Tile::Room | Tile::Corr);
-        if t.kind == Kind::Hole && (!floor || w.level.traps.contains_key(&at)) {
-            return Err(format!("no floor for a hole at ({}, {})", at.x, at.y));
+        if trap_of(t.kind).is_some() && (!floor || w.level.traps.contains_key(&at)) {
+            return Err(format!("no floor for a trap at ({}, {})", at.x, at.y));
         }
     }
     Ok(())
+}
+
+/// The trap a kind stages, if it is one.
+fn trap_of(kind: Kind) -> Option<TrapType> {
+    match kind {
+        Kind::Hole => Some(TrapType::Hole),
+        Kind::SqueakyBoard => Some(TrapType::SqueakyBoard),
+        _ => None,
+    }
 }
 
 /// Lays the staged terrain around the hero.
@@ -80,15 +90,16 @@ fn lay(
     at: Coord,
     events: &mut Vec<GameEvent>,
 ) -> Result<(), String> {
-    match t.kind {
-        Kind::Hole => {
-            if !w.maketrap(at, TrapType::Hole, events) {
-                return Err(format!("no hole at ({}, {})", at.x, at.y));
-            }
-            if let Some(trap) = w.level.traps.get_mut(&at) {
-                trap.tseen = t.seen;
-            }
+    if let Some(ttyp) = trap_of(t.kind) {
+        if !w.maketrap(at, ttyp, events) {
+            return Err(format!("no trap at ({}, {})", at.x, at.y));
         }
+        if let Some(trap) = w.level.traps.get_mut(&at) {
+            trap.tseen = t.seen;
+        }
+        return Ok(());
+    }
+    match t.kind {
         Kind::Box => add_box(w, ItemLocation::Floor(at), t.trapped)?,
         Kind::BuriedBox => add_box(w, ItemLocation::Buried(at), t.trapped)?,
         kind => set_square(w, kind, at, t.trapped),
@@ -116,7 +127,7 @@ fn set_square(w: &mut SimulationWorld, kind: Kind, at: Coord, trapped: bool) {
             state: DoorState::Locked,
             trapped,
         },
-        Kind::Hole | Kind::Box | Kind::BuriedBox => return,
+        Kind::Hole | Kind::SqueakyBoard | Kind::Box | Kind::BuriedBox => return,
     };
     w.level.set_tile(at, tile);
     let flags = &mut w.level.flags;
