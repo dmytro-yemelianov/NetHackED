@@ -6,14 +6,17 @@ use std::sync::Arc;
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{amorphous, corpse_eater, hides_under, metallivorous, passes_walls};
+use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::{Messages, Sense};
-use nethacked_types::{Coord, DoorState, Tile};
+use nethacked_types::{Coord, DamageType, DoorState, Tile};
 
 use crate::events::GameEvent;
 use crate::mgear::{EatResult, NC_SHOW_MSG, NO_NC_FLAGS};
 use crate::mkobj::species::Mndx;
 use crate::mon_types::{DoorTools, MMove, MTrap};
+use crate::monmove::gait::gait;
+use crate::monmove::resist::dmgtype;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::props::effects::dist2;
 use crate::throw::closed_door;
@@ -122,8 +125,9 @@ impl SimulationWorld {
         {
             return Some(MMove::Died);
         }
-        // not modelled: iron bars, eaten through (MMOVE_DONE) or passed
-        // between; the engine's Tile has none (M6)
+        if *self.level.get_tile(at) == Tile::IronBars && self.meets_bars(mon, ptr, events) {
+            return Some(MMove::Done);
+        }
         if can.tunnel && self.may_dig(at) && self.mdig_tunnel(mon, events) {
             return Some(MMove::Died);
         }
@@ -138,6 +142,31 @@ impl SimulationWorld {
             self.shows_up(mon); // newsym
         }
         None
+    }
+
+    /// `postmov`'s monster on iron bars: it eats through them (true), or it
+    /// passes and the hero may see how.
+    // C: monmove.c postmov
+    fn meets_bars(&mut self, mon: ActorId, ptr: &MonsterDef, events: &mut Vec<GameEvent>) -> bool {
+        let at = self.arena.actors[mon].coord;
+        let seen = self.canseemon(&self.arena.actors[mon]);
+        let eats = dmgtype(ptr, DamageType::Rust)
+            || dmgtype(ptr, DamageType::Corrode)
+            || metallivorous(ptr);
+        if eats && !self.level.sq(at).nondiggable {
+            if seen {
+                let line = Messages::mon_eats_bars(&self.monster_view(mon), self.locale);
+                say(events, &line);
+            }
+            self.dissolve_bars(at);
+            return true;
+        }
+        if seen {
+            let (view, through) = (self.monster_view(mon), passes_walls(ptr));
+            let line = Messages::mon_passes_bars(&view, gait(ptr), through, self.locale);
+            self.norep(events, &line);
+        }
+        false
     }
 
     /// A vampire in another shape that stepped onto a closed door turns into

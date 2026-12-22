@@ -211,7 +211,7 @@ impl Loader {
         // hero's (M6).
         for k in [
             "ledger",
-            "flags (nommap, sokoban_rules, is_maze_lev, rndmongen, deathdrops, noautosearch, fumaroles, stormy, debug_mongen)",
+            "flags (nommap, is_maze_lev, rndmongen, deathdrops, noautosearch, fumaroles, stormy, debug_mongen)",
             "special",
             "dnum",
             "dlevel",

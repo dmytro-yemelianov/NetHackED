@@ -72,6 +72,9 @@ pub struct LevelFlags {
     pub has_swamp: bool,
     /// `has_town` (rm.h:456): the level contains a town.
     pub has_town: bool,
+    /// `sokoban_rules` (rm.h:451), C's `Sokoban`: the puzzle is not solved.
+    #[serde(default)]
+    pub sokoban_rules: bool,
     #[serde(default)]
     pub hardfloor: bool,
     #[serde(default)]

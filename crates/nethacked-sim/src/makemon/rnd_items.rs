@@ -7,7 +7,6 @@ use std::sync::Arc;
 use nethacked_arena::{ActorId, ActorRecord, ActorSpecies};
 use nethacked_data::ItemKindId as K;
 use nethacked_data::{mondata, MonsterDef, MonsterSpeciesId as M, WornMask};
-use nethacked_types::BranchId;
 
 use super::outfit::uses_no_items;
 use crate::world::SimulationWorld;
@@ -88,7 +87,7 @@ impl SimulationWorld {
                 5 => K::POT_FULL_HEALING,
                 _ => {
                     // usually avoid digging in Sokoban
-                    if self.current_branch == BranchId::Sokoban && self.rn2(4) != 0 {
+                    if self.sokoban_rules() && self.rn2(4) != 0 {
                         continue;
                     }
                     // some creatures shouldn't dig down to another level when hurt

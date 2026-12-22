@@ -79,13 +79,15 @@ impl SimulationWorld {
             .count() as i32
     }
 
-    /// C `soko_allow_web(mon)`: no web that would spoil an unsolved Sokoban.
-    // not modelled: Sokoban's rule, a web only where the spinner sees the
-    // stairs up (sokoban_rules; M6)
+    /// C `soko_allow_web(mon)`: on a Sokoban level that is not solved, a web
+    /// only where the spinner sees the stairs up.
     // C: monmove.c soko_allow_web
-    fn soko_allow_web(&self, _mon: ActorId) -> bool {
-        let _ = self.stairway_find_dir(true);
-        true
+    fn soko_allow_web(&self, mon: ActorId) -> bool {
+        let up = || self.stairway_find_dir(true);
+        !self.sokoban_rules()
+            || up().is_some_and(|up| {
+                self.m_cansee(mon, Coord::new_unchecked(up.sx as usize, up.sy as usize))
+            })
     }
 
     /// C `count_traps(ttyp)`: the traps of a type on the level.

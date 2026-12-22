@@ -2,7 +2,7 @@
 //! (trap.c), card T3.
 
 use nethacked_data::ItemKindId as K;
-use nethacked_types::{Coord, TrapType, TrapVl};
+use nethacked_types::{Coord, TrapRecord, TrapType, TrapVl};
 
 use super::pits::{is_hole, DIRS};
 use crate::events::GameEvent;
@@ -119,10 +119,15 @@ impl SimulationWorld {
     }
 
     /// C `maybe_finish_sokoban()`: with its last pit or hole gone the level
-    /// is solved, and its rules hold no longer. The rules need no write:
-    /// [`Self::sokoban_rules`] looks for the same pits and holes.
+    /// is solved, and its rules hold no longer. The hero's own do not count.
     // not modelled: livelog_printf of the solved level (M8)
     // C: trap.c maybe_finish_sokoban
     #[allow(clippy::ptr_arg)] // C has a line to come here
-    pub(crate) fn maybe_finish_sokoban(&mut self, _events: &mut Vec<GameEvent>) {}
+    pub(crate) fn maybe_finish_sokoban(&mut self, _events: &mut Vec<GameEvent>) {
+        let left =
+            |t: &TrapRecord| !t.madeby_u && matches!(t.trap_type, TrapType::Pit | TrapType::Hole);
+        if self.sokoban_rules() && !self.in_mklev && !self.level.traps.values().any(left) {
+            self.level.flags.sokoban_rules = false;
+        }
+    }
 }

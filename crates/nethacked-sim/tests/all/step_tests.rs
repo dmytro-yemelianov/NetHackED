@@ -683,8 +683,7 @@ fn a_friend_keeps_from_behind_a_boulder_in_sokoban() {
     drop_at(&mut w, at(19, 10), K::BOULDER);
     assert!(!w.m_avoid_soko_push_loc(m, at(18, 10)), "not in Sokoban");
     w.current_branch = BranchId::Sokoban;
-    // the pit that is left keeps Sokoban's rules (trap.c maybe_finish_sokoban)
-    assert!(w.maketrap(at(5, 5), TrapType::Pit, &mut Vec::new()));
+    w.level.flags.sokoban_rules = true; // C: sp_lev.c lspo_level_flags
     assert!(w.m_avoid_soko_push_loc(m, at(18, 10)));
     assert!(!w.m_avoid_soko_push_loc(m, at(22, 10)), "no boulder there");
     assert!(!w.m_avoid_soko_push_loc(m, at(17, 10)));
@@ -995,8 +994,7 @@ fn what_each_one_likes() {
         assert_eq!(likes(&mut w, species, kind), takes, "{species:?} {kind:?}");
     }
     w.current_branch = BranchId::Sokoban;
-    // the pit that is left keeps Sokoban's rules (trap.c maybe_finish_sokoban)
-    assert!(w.maketrap(at(5, 5), TrapType::Pit, &mut Vec::new()));
+    w.level.flags.sokoban_rules = true; // C: sp_lev.c lspo_level_flags
     assert!(!likes(&mut w, M::HILL_GIANT, K::BOULDER));
 }
 

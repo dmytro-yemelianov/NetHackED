@@ -9,7 +9,7 @@ use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
 use crate::actions::impaired::DIRS_ORD;
 use crate::events::GameEvent;
-use crate::monmove::flags::nodiag;
+use crate::monmove::flags::{nodiag, passes_bars};
 use crate::monmove::isok;
 use crate::run::UDir;
 use crate::throw::{closed_door, zap_pos};
@@ -329,9 +329,14 @@ impl SimulationWorld {
         let you = self.youmonst_data().cloned();
         let chews = you.as_ref().is_some_and(|d| tunnels(d) && !needspick(d));
         let passes = self.passes_walls();
-        if !zap_pos(&tile) {
-            // IS_OBSTRUCTED
-            return (passes && self.may_passwall(to)) || chews;
+        let bars = tile == Tile::IronBars;
+        if !zap_pos(&tile) || bars {
+            // IS_OBSTRUCTED, or iron bars
+            let through = match bars {
+                true => passes || you.as_ref().is_some_and(passes_bars),
+                false => chews,
+            };
+            return (passes && self.may_passwall(to)) || (!self.plight.uinwater && through);
         }
         if !matches!(tile, Tile::Door { .. }) {
             return true;

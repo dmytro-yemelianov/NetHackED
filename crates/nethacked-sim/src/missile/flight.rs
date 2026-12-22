@@ -3,7 +3,7 @@
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::{mondata, ItemKindId as K};
 use nethacked_i18n::{objnam, Messages};
-use nethacked_types::{Buc, Coord, ItemClass, Locale, Skill};
+use nethacked_types::{Buc, Coord, ItemClass, Locale, Skill, Tile};
 
 use crate::end::delayed::KILLED_BY;
 use crate::events::GameEvent;
@@ -36,9 +36,9 @@ impl SimulationWorld {
         let Some((dx, dy)) = self.mthrow_misfire(mon, single, (dx, dy), events) else {
             return;
         };
-        if self.mt_flightcheck(from, dx, dy) {
-            self.drop_throw(single, false, from, events);
-            return;
+        let mut left = Some(single); // hits_bars may destroy it
+        if self.mt_flightcheck(&mut left, from, (dx, dy), 0, events) {
+            return self.mthrow_drops(left, from, events);
         }
         self.attack.mesg_given = 0;
         // not modelled: tmp_at, the missile on the map as it flies (display)
@@ -62,9 +62,9 @@ impl SimulationWorld {
                     break;
                 }
             }
-            let _forcehit = self.rn2(5) == 0; // for iron bars, which are not modelled (M6)
-            if range == 0 || self.mt_flightcheck(at, dx, dy) {
-                back = self.mthrow_ends(single, at, range, tethered, events);
+            let forcehit = i32::from(self.rn2(5) == 0);
+            if range == 0 || self.mt_flightcheck(&mut left, at, (dx, dy), forcehit, events) {
+                back = left.is_some() && self.mthrow_ends(single, at, range, tethered, events);
                 break;
             }
         }
@@ -95,16 +95,36 @@ impl SimulationWorld {
         }
     }
 
+    /// `m_throw`'s missile that is stopped before it flies, unless iron bars
+    /// broke it.
+    // C: mthrowu.c m_throw
+    fn mthrow_drops(&mut self, obj: Option<ItemId>, at: Coord, events: &mut Vec<GameEvent>) {
+        if let Some(obj) = obj {
+            self.drop_throw(obj, false, at, events);
+        }
+    }
+
     /// C `MT_FLIGHTCHECK(pre, forcehit)`: the square after `at` stops the
-    /// missile: off the map, a wall or a closed door.
-    // not modelled: iron bars (hits_bars) and sinks, no such terrain (M6)
-    fn mt_flightcheck(&self, at: Coord, dx: i32, dy: i32) -> bool {
+    /// missile `obj`: off the map, a wall, a closed door or iron bars.
+    /// `forcehit` is 0 before the flight.
+    // not modelled: sinks, onto which it drops (M6c)
+    // C: mthrowu.c m_throw
+    fn mt_flightcheck(
+        &mut self,
+        obj: &mut Option<ItemId>,
+        at: Coord,
+        (dx, dy): (i32, i32),
+        forcehit: i32,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let next = isok(at.x as isize + dx as isize, at.y as isize + dy as isize);
         let Some(next) = next else {
             return true;
         };
         let tile = self.level.get_tile(next);
-        !zap_pos(tile) || closed_door(tile)
+        !zap_pos(tile)
+            || closed_door(tile)
+            || (*tile == Tile::IronBars && self.hits_bars(obj, at, next, forcehit, 0, events))
     }
 
     /// `m_throw`'s launch: one missile leaves `mon`'s pack (or its hand) and

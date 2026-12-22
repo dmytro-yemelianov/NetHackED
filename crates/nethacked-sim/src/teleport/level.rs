@@ -45,7 +45,7 @@ impl SimulationWorld {
     // not modelled: wizard mode and its menu (interface, M8)
     // C: teleport.c level_tele
     pub(crate) fn level_tele(&mut self, after: TeleportAfter, events: &mut Vec<GameEvent>) -> bool {
-        if self.hero_has_amulet() || self.in_endgame() || self.sokoban_rules() {
+        if self.hero_has_amulet() || self.in_endgame() || self.current_branch == BranchId::Sokoban {
             say(events, Messages::very_disoriented(self.locale));
             return false;
         }

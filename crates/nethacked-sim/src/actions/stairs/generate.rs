@@ -66,6 +66,7 @@ impl SimulationWorld {
     fn gen_sokoban(&mut self, depth: usize, place: Birthplace, events: &mut Vec<GameEvent>) {
         let (soko_level, boulder_coords) = generate_sokoban_level(depth);
         self.level = soko_level;
+        self.level.flags.sokoban_rules = true; // C: sp_lev.c lspo_level_flags
 
         // Spawn puzzle boulders (C: soko1-1.lua:40)
         for bc in boulder_coords {

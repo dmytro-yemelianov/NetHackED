@@ -162,7 +162,7 @@ fn a_monster_falls_floats_or_dies_in_the_pit() {
     let (lines, _) = springs(&mut w, (pit, Some(raven), east, FORCETRAP), &[]);
     assert_eq!(lines, ["The raven doesn't fall into the pit."]);
     // Sokoban's pits pull down who flies
-    w.current_branch = BranchId::Sokoban;
+    w.level.flags.sokoban_rules = true;
     w.arena.actors[raven].hp = 50;
     let (lines, ret) = springs(
         &mut w,
