@@ -1,0 +1,14 @@
+; level-traps-grave: level 9 with a grave
+@want @mkgrave 
+@retry 60
+@log start
+@lua -
+@turns
+@plainlevel fill
+@timeout 60
+@keep newgame_end
+probe
+key ^V
+line 9
+log off
+probe

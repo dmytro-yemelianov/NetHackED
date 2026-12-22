@@ -226,6 +226,7 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@log start` | log from process start: the driver turns logging on before the first draw (`NH_RNGLOG_ON`), the `step` marks and the whole of `newgame()` are in the trace, and the first `probe` is the header's |
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
 | `@nowizard` | no debug mode in the recorded part (*Terrain scenes*) |
+| `@keep STEP ...` | keep the draws of these steps of `newgame()` too (`mklev`; `newgame_end` holds every draw after it, so a level made by `^V`) (`level-traps-*`) |
 | `@plainlevel [topologize\|fill]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, `topologize` or `fill` |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |
 | `@from N` | number the traces from N and do not delete the files of that name (a lane may pin them; a re-record rolls a new hero). With `@until`, keep `@min` traces (default 1): the first `@min`-1 that do not match, then the first that does |

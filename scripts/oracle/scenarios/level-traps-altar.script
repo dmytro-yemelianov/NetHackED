@@ -1,0 +1,14 @@
+; level-traps-altar: level 6 with a altar
+@want @mkaltar 
+@retry 60
+@log start
+@lua -
+@turns
+@plainlevel fill
+@timeout 60
+@keep newgame_end
+probe
+key ^V
+line 6
+log off
+probe

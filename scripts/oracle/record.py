@@ -45,7 +45,7 @@ META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
         "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
-        "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": ""}
+        "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": "", "keep": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
 # Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
 # Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
@@ -390,7 +390,7 @@ def read_probe(lines):
     return state
 
 
-def collapse_steps(body):
+def collapse_steps(body, extra=frozenset()):
     """Keep the draws of the steps in KEEP_STEPS; give each other `step`
     line one `draws <n>` line, then the step's non-draw lines."""
     out, slot, count = [], None, 0
@@ -399,7 +399,7 @@ def collapse_steps(body):
             if slot is not None:
                 out[slot] = f"draws {count}"
             out.append(ln)
-            keep = ln.split()[1] in KEEP_STEPS
+            keep = ln.split()[1] in KEEP_STEPS | extra
             slot, count = (None, 0) if keep else (len(out), 0)
             if slot is not None:
                 out.append("")
@@ -434,7 +434,7 @@ def build_trace(trace, name, meta, lines, seed=0):
     if ends:
         end = read_probe(ends[-1])
         header += [f"# end-{k}: {end[k]}" for k in STATE]
-    out = collapse_steps([body_line(ln) for ln in body])
+    out = collapse_steps([body_line(ln) for ln in body], set(meta["keep"].split()))
     return cap_trace(header, out, int(meta["cap"]) * 1024)
 
 
