@@ -83,6 +83,7 @@ mod m5b_gate2;
 mod m5b_globals;
 mod m5b_seams;
 mod m5c_gate1_tests;
+mod m5c_gate2_tests;
 mod m5c_query_tests;
 mod m5c_seams;
 mod makemon_tests;
