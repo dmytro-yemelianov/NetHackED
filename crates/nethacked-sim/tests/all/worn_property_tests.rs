@@ -187,7 +187,8 @@ fn attack(sim: &mut SimulationWorld, id: nethacked_arena::ActorId, breath: bool,
         if breath {
             if hp < 5000 {
                 assert!(!resisted);
-                assert!((6..=36).contains(&(5000 - hp)));
+                // 6d6, twice when the ray comes back from the wall (zap.c dobuzz)
+                assert!((6..=72).contains(&(5000 - hp)));
                 observed = true;
             }
             if events

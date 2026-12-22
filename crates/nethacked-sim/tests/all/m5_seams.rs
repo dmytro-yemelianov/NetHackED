@@ -207,7 +207,7 @@ fn a_new_game_by_default_has_its_pet() {
 }
 
 #[test]
-fn a_stub_records_its_name_and_changes_nothing() {
+fn no_trap_on_its_square_and_nothing_happens() {
     let mut sim = world();
     let id = spawn(
         &mut sim,
@@ -225,7 +225,8 @@ fn a_stub_records_its_name_and_changes_nothing() {
         nethacked_sim::mon_types::MTrap::NotCaught
     );
     assert!(!sim.find_misc(id));
-    assert_eq!(sim.take_entered_stubs(), ["mintrap"]);
+    // C trap.c:3736 mintrap: no trap on its square, `mtrapped = 0`
+    assert!(sim.take_entered_stubs().is_empty());
     assert!(events.is_empty());
 }
 

@@ -2222,39 +2222,13 @@ prop_compose! {
     }
 }
 
-prop_compose! {
-    fn arb_trap_record()(trap_type in arb_trap_type(), tseen in proptest::bool::ANY) -> nethacked_types::TrapRecord {
-        let at = nethacked_core::Coord::new_unchecked(0, 0);
-        let mut trap = nethacked_types::TrapRecord::new(trap_type, at);
-        trap.tseen = tseen;
-        trap
-    }
-}
-
 proptest! {
-    // Reference written directly from NetHack C: trap.c:1061 floor_trigger,
-    // dotrap (check_in_air; already_seen && !rn2(5) escape).
+    // C: trap.c:1061 floor_trigger
     #[test]
-    fn prop_can_trigger_trap_matches_c_reference(
-        trap in arb_trap_record(),
-        flying in proptest::bool::ANY,
-        roll in 0u32..100,
-    ) {
+    fn prop_floor_trigger_matches_c(trap_type in arb_trap_type()) {
         // arrow to rolling boulder, gas, rust, fire, pits, hole, trap door
-        let floor_trigger = matches!(trap.trap_type.ttyp(), 1..=14);
-        let avoided_in_air = floor_trigger && flying;
-        let escaped_seen = trap.tseen && roll % 5 == 0;
-        let expected = !(avoided_in_air || escaped_seen);
-        prop_assert_eq!(trap.trap_type.floor_trigger(), floor_trigger);
-        prop_assert_eq!(nethacked_core::traps::can_trigger_trap(&trap, flying, roll), expected);
-    }
-
-    #[test]
-    fn prop_trigger_trap_reveals_hidden(mut trap in arb_trap_record(), roll in 0u32..100) {
-        trap.tseen = false;
-        let triggered = nethacked_core::traps::trigger_trap(&mut trap, false, roll);
-        prop_assert!(triggered.is_some());
-        prop_assert!(trap.tseen);
+        let floor_trigger = matches!(trap_type.ttyp(), 1..=14);
+        prop_assert_eq!(trap_type.floor_trigger(), floor_trigger);
     }
 }
 

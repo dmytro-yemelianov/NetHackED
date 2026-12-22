@@ -226,6 +226,14 @@ impl Messages {
         }
     }
 
+    /// C `dosearch0` (detect.c:2061): `You("find a hidden passage.")`.
+    pub fn find_hidden_passage(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You find a hidden passage.",
+            Locale::Uk => "Ви знаходите прихований прохід.",
+        }
+    }
+
     /// C `find_trap` (detect.c:1956): `You("find %s.", an(trapname))`.
     pub fn find_trap(trap: &str, locale: Locale) -> String {
         match locale {

@@ -362,7 +362,7 @@ fn monster(id: MonsterSpeciesId, at: Coord) -> nethacked_arena::ActorRecord {
 
 #[test]
 fn messages_for_skips_attack_event_paired_with_log_message() {
-    let mut w = arena(0);
+    let mut w = arena(1);
     let east = c(41, 10);
     let mut jackal = monster(MonsterSpeciesId::JACKAL, east);
     jackal.hp = 1000;

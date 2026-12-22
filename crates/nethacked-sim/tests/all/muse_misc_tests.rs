@@ -313,7 +313,7 @@ fn a_monster_zaps_speed_on_itself() {
         // mzapwand's line (muse.c:182-185), or mquaffmsg's
         let used = match kind == K::POT_SPEED {
             true => drinks(&lines[0]),
-            false => lines[0].starts_with("The gnome zaps himself with a "),
+            false => lines[0].starts_with("The gnome zaps himself with a"), // or "an"
         };
         assert!(used, "{lines:?}");
         assert_eq!(lines[1..], ["The gnome is suddenly moving faster."]);
@@ -651,7 +651,20 @@ fn munslime_shuffles_the_squares_as_c_does() {
         let at = Coord::new_unchecked(12, 6);
         let trap = TrapRecord::new(TrapType::Fire, at);
         w.level.traps.insert(at, trap);
-        tape(&mut w, &draws);
+        let m = &mut w.arena.actors[lord];
+        (m.hp, m.max_hp) = (30, 30);
+        // then the fire trap of trap.c:1730: its damage, the most hit points
+        // lost, burnarmor's body and destroy_items
+        let draw = |func: &str, args: Vec<i64>, result| nethacked_sim::oracle::Draw {
+            func: func.into(),
+            args,
+            result,
+            site: String::new(),
+        };
+        let mut all: Vec<_> = draws.iter().map(|d| draw(d.0, vec![d.1], d.2)).collect();
+        all.push(draw("d", vec![2, 4], 2));
+        all.extend([(3, 0), (5, 1), (5, 4)].map(|(x, r)| draw("rn2", vec![x], r)));
+        w.attach_tape(all);
         let lines = said(&mut w, |w, ev| assert!(w.munslime(lord, false, ev)));
         assert_eq!(w.tape_left(), 0);
         assert_eq!(w.arena.actors[lord].coord, at);

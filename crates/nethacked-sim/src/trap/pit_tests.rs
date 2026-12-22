@@ -296,6 +296,7 @@ fn a_mine_below_a_hero_in_the_air() {
     let mine = SimulationWorld::trapeffect_landmine;
     let discover = "You discover a trigger in a pile of soil below you.";
     let there_is = "There is a trigger in a pile of soil below you.";
+    let over = "You float over a pit."; // the mine's pit, by dotrap
     for (tseen, draws, lines) in [
         (false, vec![("rnd", 16, 5), ("rn2", 3, 1)], vec![]),
         (true, vec![("rnd", 16, 5), ("rn2", 3, 2)], vec![there_is]),
@@ -305,12 +306,13 @@ fn a_mine_below_a_hero_in_the_air() {
             vec![
                 there_is,
                 "KAABLAMM!!!  The air currents set a land mine off!",
+                over,
             ],
         ),
         (
             false,
             vec![("rnd", 16, 5), ("rn2", 3, 0)],
-            vec![discover, "KAABLAMM!!!  The air currents set it off!"],
+            vec![discover, "KAABLAMM!!!  The air currents set it off!", over],
         ),
     ] {
         let (mut w, here) = on_trap(TrapType::Landmine);
@@ -318,7 +320,7 @@ fn a_mine_below_a_hero_in_the_air() {
         w.level.traps.get_mut(&here).unwrap().tseen = tseen;
         let (heard, _) = springs(&mut w, (mine, None, here, NO_TRAP_FLAGS), &draws);
         assert_eq!(heard, lines);
-        let blown = lines.len() == 2;
+        let blown = lines.len() == 3;
         assert_eq!(w.trap_at(here) == Some(TrapType::Pit), blown);
         assert_eq!(w.arena.actors[w.player_id].hp, if blown { 85 } else { 90 });
     }

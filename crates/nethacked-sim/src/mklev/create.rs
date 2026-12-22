@@ -5,7 +5,6 @@ use nethacked_dungeon::room::rtype::{OROOM, VAULT};
 use nethacked_types::{COLNO, ROWNO};
 
 use super::rect::{XLIM, YLIM};
-use super::Scorr;
 use crate::world::{NhRect, SimulationWorld};
 
 const COLS: i32 = COLNO as i32;
@@ -80,7 +79,7 @@ impl SimulationWorld {
     /// (made smaller, by chance, round what is not); `false` when it cannot be.
     // not modelled: in_mk_themerooms, which refuses any change (M6)
     // C: sp_lev.c check_room
-    pub(crate) fn check_room(&mut self, a: &mut RoomArea, vault: bool, scorr: &Scorr) -> bool {
+    pub(crate) fn check_room(&mut self, a: &mut RoomArea, vault: bool) -> bool {
         let (mut hix, mut hiy) = (a.lowx + a.ddx, a.lowy + a.ddy);
         let (xlim, ylim) = (XLIM + i32::from(vault), YLIM + i32::from(vault));
         a.lowx = a.lowx.max(3);
@@ -93,7 +92,7 @@ impl SimulationWorld {
             }
             let xs = a.lowx - xlim..=hix + xlim;
             let ys = (a.lowy - ylim).max(0)..=(hiy + ylim).min(ROWS - 1);
-            let Some((x, y)) = self.first_not_stone(xs, ys, scorr) else {
+            let Some((x, y)) = self.first_not_stone(xs, ys) else {
                 break;
             };
             if self.rn2(3) == 0 {
@@ -120,19 +119,15 @@ impl SimulationWorld {
         &self,
         xs: std::ops::RangeInclusive<i32>,
         ys: std::ops::RangeInclusive<i32>,
-        scorr: &Scorr,
     ) -> Option<(i32, i32)> {
-        xs.filter(|&x| x > 0 && x < COLS).find_map(|x| {
-            ys.clone()
-                .find(|&y| !self.is_stone(x, y, scorr))
-                .map(|y| (x, y))
-        })
+        xs.filter(|&x| x > 0 && x < COLS)
+            .find_map(|x| ys.clone().find(|&y| !self.is_stone(x, y)).map(|y| (x, y)))
     }
 
     /// C `create_room(x, y, w, h, xal, yal, rtype, rlit)`: a room in a free rectangle, at
     /// random or where `spec` says; a vault is only placed (`gv.vault_x`, `gv.vault_y`).
     // C: sp_lev.c create_room
-    pub(crate) fn create_room(&mut self, spec: RoomSpec, scorr: &Scorr) -> bool {
+    pub(crate) fn create_room(&mut self, spec: RoomSpec) -> bool {
         let rtype = if spec.rtype == -1 { OROOM } else { spec.rtype };
         let vault = rtype == VAULT;
         let lim = i32::from(vault);
@@ -142,9 +137,9 @@ impl SimulationWorld {
         let mut trycnt = 0;
         let p = loop {
             let got = if random || vault {
-                self.room_in_rnd_rect(vault, (xlim, ylim), scorr)
+                self.room_in_rnd_rect(vault, (xlim, ylim))
             } else {
-                self.room_where_told(spec, vault, scorr)
+                self.room_where_told(spec, vault)
             };
             trycnt += 1;
             match got {
@@ -169,7 +164,7 @@ impl SimulationWorld {
 
     /// `create_room`'s room at random: in a free rectangle by chance, of a size by chance.
     // C: sp_lev.c create_room
-    fn room_in_rnd_rect(&mut self, vault: bool, (xlim, ylim): (i32, i32), scorr: &Scorr) -> Try {
+    fn room_in_rnd_rect(&mut self, vault: bool, (xlim, ylim): (i32, i32)) -> Try {
         let Some(r1) = self.rnd_rect() else {
             return Try::NoRects;
         };
@@ -207,7 +202,7 @@ impl SimulationWorld {
             lowy: yabs,
             ddy: dy,
         };
-        if !self.check_room(&mut a, vault, scorr) {
+        if !self.check_room(&mut a, vault) {
             return Try::Miss;
         }
         let (wtmp, htmp) = (a.ddx + 1, a.ddy + 1);
@@ -239,7 +234,7 @@ impl SimulationWorld {
 
     /// `create_room`'s room where its caller says, in the fifth of the map it names.
     // C: sp_lev.c create_room
-    fn room_where_told(&mut self, spec: RoomSpec, vault: bool, scorr: &Scorr) -> Try {
+    fn room_where_told(&mut self, spec: RoomSpec, vault: bool) -> Try {
         let (mut xtmp, mut ytmp, mut wtmp, mut htmp) = (spec.x, spec.y, spec.w, spec.h);
         let mut rndpos = 0;
         if xtmp < 0 && ytmp < 0 {
@@ -286,7 +281,7 @@ impl SimulationWorld {
             lowy: yabs,
             ddy: htmp,
         };
-        if !self.check_room(&mut a, vault, scorr) {
+        if !self.check_room(&mut a, vault) {
             return Try::Miss;
         }
         // C keeps the size it was given, not the one check_room leaves

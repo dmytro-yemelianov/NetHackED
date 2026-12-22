@@ -254,7 +254,6 @@ fn doorway() -> Tile {
 /// C `trapnote(trap, noprefix)`: the note of the squeaky board `trap`, "an F
 /// sharp", in English.
 // C: trap.c trapnote
-#[allow(dead_code)] // the squeaky board's (T1)
 pub(crate) fn trapnote(trap: &TrapRecord, noprefix: bool) -> String {
     const TNNAMES: [&str; 12] = [
         "C note", "D flat", "D note", "E flat", "E note", "F note", "F sharp", "G note", "G sharp",

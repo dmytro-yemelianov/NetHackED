@@ -3,7 +3,7 @@
 //! and off `;`. The page is played by `scripts/web-smoke.sh`. Shops, temples
 //! and vaults (N1) are played through their keys in both languages.
 
-use crate::flow_tests::{play, play_question, session, Played};
+use crate::flow_tests::{play, play_question, session, session_of, Played};
 use crate::prompts::key_char;
 use crate::render::{screen_lines, style_for};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
@@ -133,7 +133,8 @@ fn said(p: &Played, part: &str) {
 
 /// The staged shop, then what the hero carries: a ration to sell and gold.
 fn shop(locale: Locale) -> AgentSession {
-    let mut s = session(locale, SHOP);
+    // a seed whose object numbers give the prices of SHOP_WORDS
+    let mut s = session_of(51, locale, SHOP);
     s.stage(r#"{"items":[{"name":"food ration"},{"name":"gold piece","qty":500}]}"#)
         .unwrap();
     s

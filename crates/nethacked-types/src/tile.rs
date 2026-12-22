@@ -136,6 +136,11 @@ impl Tile {
         (1..=12).contains(&self.typ())
     }
 
+    /// C `IS_STWALL(typ)`: stone or a wall.
+    pub fn is_stwall(&self) -> bool {
+        self.typ() <= 12
+    }
+
     /// C `IS_OBSTRUCTED(typ)`: absolutely nonaccessible.
     pub fn is_obstructed(&self) -> bool {
         self.typ() < 16

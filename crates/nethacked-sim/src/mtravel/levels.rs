@@ -24,7 +24,7 @@ pub(super) fn off_map() -> Coord {
 }
 
 /// C `helpless(mon)` (monst.h:251): asleep or unable to move.
-pub(super) fn helpless(m: &ActorRecord) -> bool {
+pub(crate) fn helpless(m: &ActorRecord) -> bool {
     m.mon.msleeping || !m.mon.mcanmove
 }
 

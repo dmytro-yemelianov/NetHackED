@@ -317,10 +317,9 @@ fn a_bitten_human_gets_up_as_a_zombie() {
 #[test]
 fn traps_come_and_go_only_through_maketrap_and_deltrap() {
     /// The files that may, each with its owner.
-    const MAY: [&str; 3] = [
+    const MAY: [&str; 2] = [
         "trap/make.rs",        // maketrap and deltrap
         "oracle/sq_things.rs", // the loader of a trace
-        "mklev/niche.rs",      // maketrap_niche, M1's
     ];
     fn walk(dir: &std::path::Path, found: &mut Vec<String>) {
         for entry in std::fs::read_dir(dir).unwrap() {

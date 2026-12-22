@@ -4,16 +4,23 @@ mod avoid;
 mod dotrap;
 mod effects;
 mod fall;
+mod field;
+mod fire;
+mod floor;
 mod held;
 mod hit;
 mod immune;
 mod landmine;
 mod launch;
+mod magic;
 mod make;
+pub(crate) mod parts;
 mod pit;
 pub(crate) mod pits;
 mod rescue;
 mod roll;
+mod rust;
+mod shoot;
 mod statue;
 mod web;
 mod web_fight;
@@ -22,6 +29,8 @@ pub(crate) use make::undestroyable_trap;
 
 #[cfg(all(test, feature = "oracle"))]
 mod caller_tests;
+#[cfg(all(test, feature = "oracle"))]
+mod effect_tests;
 #[cfg(all(test, feature = "oracle"))]
 mod pit_tests;
 #[cfg(all(test, feature = "oracle"))]

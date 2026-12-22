@@ -5,7 +5,6 @@ use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_dungeon::DungeonLevel;
 use nethacked_types::{BranchId, Coord, Tile};
 
-use super::Scorr;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::world::MklevGlobals;
@@ -75,16 +74,15 @@ impl SimulationWorld {
     // C: mklev.c makelevel
     fn make_ordinary_level(&mut self, events: &mut Vec<GameEvent>) {
         let u_depth = self.cur_depth();
-        let mut scorr = Scorr::new();
-        self.makerooms(&scorr);
+        self.makerooms();
         self.sort_rooms();
         self.generate_stairs();
         let branchp = self.Is_branchlev(self.u_uz());
         let mut room_threshold = if branchp.is_some() { 4 } else { 3 };
-        self.makecorridors(&mut scorr, events);
-        self.make_niches(&mut scorr, events);
+        self.makecorridors(events);
+        self.make_niches(events);
         self.mklev_sanity_check();
-        if self.make_vault(&mut scorr, events) {
+        if self.make_vault(events) {
             room_threshold += 1;
         }
         self.mk_special_room(u_depth, room_threshold, events);
@@ -114,10 +112,13 @@ impl SimulationWorld {
     }
 
     /// C `level_finalize_topology()`: the level made, its rooms numbered on the map.
-    // not modelled: bound_digging, mineralize and set_wall_state; a morgue's graveyard (M6)
+    // not modelled: set_wall_state, the look of the walls (M8)
     // C: mklev.c level_finalize_topology
     fn level_finalize_topology(&mut self) {
+        self.bound_digging();
+        self.mineralize(-1, -1, -1, -1, false);
         self.in_mklev = false;
+        self.level.flags.graveyard |= self.level.flags.has_morgue;
         for i in 0..self.level.rooms.len() {
             self.topologize(i);
         }

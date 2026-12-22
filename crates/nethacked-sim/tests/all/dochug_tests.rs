@@ -365,10 +365,10 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-squeeze", 26, DiffKind::Message, "wields", "select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)"),
     ("pet-away-long", 2, DiffKind::Draw, "maybe_generate_rnd_mon", "a trap door under a monster: the gnome falls through it in C (mlevel_tele_trap, teleport.c:2051), the engine has no such trap (M6)"),
     ("walk-leprechaun", 2, DiffKind::Draw, "obj_resists", "leppie_stash buries the gold, monmove.c:1169 bury_an_obj (dig.c:2007 obj_resists); the engine only drops it (M6, special.rs:274)"),
-    ("walk-traps-known", 3, DiffKind::Message, "spider web", "trapeffect_web of a monster: C says \"The rust monster is caught in a spider web.\" (trap.c:2235 trapeffect_web); the engine has no web for monsters (M6)"),
+    ("walk-traps-known", 14, DiffKind::Message, "oil lamp catches light", "ignite_items (trap.c:7161) is a stub: the fire vortex lights no lamp (M7)"),
     ("pet-crowd", 5, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-left", 2, DiffKind::Draw, "nhl_rn2", THEMED),
-    ("pet-nowhere", 0, DiffKind::Draw, "rn2(5)", "the hero plunges down a hole on purpose, TOOKPLUNGE without the rn2(5) of a seen trap: card T1's dotrap"),
+    ("pet-nowhere", 0, DiffKind::Draw, "nhl_rn2", THEMED),
     ("pet-stairs", 2, DiffKind::Draw, "nhl_rn2", THEMED),
     ("walk-aggress", 28, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, regurgitated by the purple worm (mon.c:3465 unstuck), the engine's game ends (F188, later M8)"),
     ("walk-pudding", 10, DiffKind::Draw, "C made", "the slimed hero turns into a green slime: slimed_to_death's polymon(PM_GREEN_SLIME) (timeout.c:493, M7), then the wizard mode's `Die?` answered no (F188, later M8)"),
@@ -381,7 +381,6 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-unseen", 0, DiffKind::Draw, "peffect_invisibility", "`q` of a potion of invisibility: peffect_invisibility's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
     ("walk-lamp", 0, DiffKind::Hero, "age", "`a` of a lamp: begin_burn's age of the lamp differs (M7, apply.c use_lamp: M7-22)"),
-    ("walk-angry", 13, DiffKind::Draw, "m_move", "the digging dwarf by the rock: C's mfndpos leaves out the three squares of row 9 that are W_NONDIGGABLE (the trace's flags 8; may_dig, dig.c), so m_move has 5 squares to try against its track (rn2(4 * (cnt - j)), monmove.c:1963), the engine's may_dig is always true and has 8 (monmove/reach.rs); W_NONDIGGABLE is a field of state (F181, M6)"),
 ];
 
 /// Who owns the first difference of a trace's turns: the card that ports

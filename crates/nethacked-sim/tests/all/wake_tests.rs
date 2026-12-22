@@ -37,8 +37,7 @@ fn peaceful(w: &mut SimulationWorld, species: M, c: Coord) -> ActorId {
 }
 
 /// Every recorded call of the traces of sleepers and hiders agrees, or
-/// waits in a stub of another lane (`postmov`, T1); `walk-angry`'s call 17
-/// is walls nobody digs (M6).
+/// waits in a stub of another lane (`postmov`, T1).
 #[test]
 fn the_traces_of_sleepers_and_hiders() {
     let traces = [
@@ -57,10 +56,11 @@ fn the_traces_of_sleepers_and_hiders() {
         for f in ["m_move", "postmov", "mfndpos", "set_apparxy", "onscary"] {
             let r = replay_calls(&t, f, stub_call(f));
             agreed += r.agreed;
-            let odd: Vec<_> = (r.differed.iter())
-                .filter(|d| !(name == "walk-angry" && f == "m_move" && d.call == 17))
-                .collect();
-            assert!(odd.is_empty(), "{name} {f}: {:?}", odd.first());
+            assert!(
+                r.differed.is_empty(),
+                "{name} {f}: {:?}",
+                r.differed.first()
+            );
             let mine = [
                 "wakeup",
                 "hideunder",

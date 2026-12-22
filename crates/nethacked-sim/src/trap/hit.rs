@@ -32,7 +32,6 @@ pub(crate) struct TrapHit {
 impl SimulationWorld {
     /// C `t_missile(otyp, trap)`: the one missile the trap at `trap` throws.
     // C: trap.c t_missile
-    #[allow(dead_code)] // the trap effects' (T1)
     pub(crate) fn t_missile(&mut self, otyp: K, _trap: Coord) -> ItemId {
         let otmp = self.mksobj(otyp, true, false);
         let item = &mut self.arena.items[otmp];
@@ -63,7 +62,7 @@ impl SimulationWorld {
         let seen = obj.filter(|_| self.cansee(at));
         if !strike {
             if let Some(obj) = seen {
-                let (who, what) = (self.monster_view(mon), self.doname(obj));
+                let (who, what) = (self.monster_view(mon), self.doname_observe(obj));
                 say(events, &Messages::almost_hit_by(&who, &what, self.locale));
             }
         } else {
@@ -74,7 +73,7 @@ impl SimulationWorld {
                     && self.mdat(mon).is_some_and(passes_rocks)
             });
             if let Some(obj) = seen {
-                let (who, what) = (self.monster_view(mon), self.doname(obj));
+                let (who, what) = (self.monster_view(mon), self.doname_observe(obj));
                 say(
                     events,
                     &Messages::hit_by(&who, &what, harmless, self.locale),
@@ -128,7 +127,6 @@ impl SimulationWorld {
 
     /// C `m_easy_escape_pit(mtmp)`: a pit fiend, or a huge monster.
     // C: trap.c m_easy_escape_pit
-    #[allow(dead_code)] // m_move's and mintrap's (T1)
     pub(crate) fn m_easy_escape_pit(&self, mtmp: ActorId) -> bool {
         self.mdat(mtmp)
             .is_some_and(|d| d.id == Some(M::PIT_FIEND) || d.size >= MonsterSize::Huge)

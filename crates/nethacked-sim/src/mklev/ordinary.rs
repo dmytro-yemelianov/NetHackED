@@ -68,9 +68,9 @@ impl SimulationWorld {
             return;
         }
         self.room_sleeper(&room, events);
-        self.room_traps_and_gold(&room);
+        self.room_traps_and_gold(croom, &room, events);
         if self.current_branch != BranchId::RogueLevel {
-            self.room_furniture(&room);
+            self.room_furniture(croom, &room);
             let supplied = bonus_items && self.bonus_item(&room);
             self.room_box_and_graffiti(&room, supplied);
         }
@@ -95,7 +95,7 @@ impl SimulationWorld {
 
     /// The traps and the gold (mklev.c:981-987).
     // C: mklev.c fill_ordinary_room
-    fn room_traps_and_gold(&mut self, room: &Room) {
+    fn room_traps_and_gold(&mut self, croom: usize, room: &Room, events: &mut Vec<GameEvent>) {
         let x = match 8 - self.level_difficulty_here() / 6 {
             x if x <= 1 => 2,
             x => x as u32,
@@ -103,7 +103,7 @@ impl SimulationWorld {
         let mut trycnt = 0;
         while self.rn2(x) == 0 && trycnt < 999 {
             trycnt += 1;
-            // not modelled: mktrap, a trap or a mimic of the room (M6)
+            self.mktrap(0, 0, Some(croom), None, events);
         }
         if self.rn2(3) == 0 {
             if let Some(pos) = self.somexyspace(room) {
@@ -114,12 +114,19 @@ impl SimulationWorld {
 
     /// The room's furniture and its statue (mklev.c:990-1006).
     // C: mklev.c fill_ordinary_room
-    fn room_furniture(&mut self, room: &Room) {
-        // not modelled: mkfount, mksink, mkaltar and mkgrave, with their own draws (M6)
-        let _fountain = self.rn2(10) == 0;
-        let _sink = self.rn2(60) == 0;
-        let _altar = self.rn2(60) == 0;
-        let _grave = self.rn2((80 - self.cur_depth() * 2).max(2) as u32) == 0;
+    fn room_furniture(&mut self, croom: usize, room: &Room) {
+        if self.rn2(10) == 0 {
+            self.mkfount(Some(croom));
+        }
+        if self.rn2(60) == 0 {
+            self.mksink(croom);
+        }
+        if self.rn2(60) == 0 {
+            self.mkaltar(croom);
+        }
+        if self.rn2((80 - self.cur_depth() * 2).max(2) as u32) == 0 {
+            self.mkgrave(Some(croom));
+        }
         if self.rn2(20) == 0 {
             if let Some(pos) = self.somexyspace(room) {
                 let init = CorpstatFlags { init: true, spe: 0 };

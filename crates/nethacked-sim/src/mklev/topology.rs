@@ -3,11 +3,10 @@
 
 use nethacked_types::{Coord, Tile};
 
-use super::Scorr;
 use crate::world::SimulationWorld;
 
-/// C `IS_OBSTRUCTED(typ)` (`typ < POOL`, rm.h:119): stone, walls and secret doors; a secret
-/// corridor is stone to the engine. The engine has no trees.
+/// C `IS_OBSTRUCTED(typ)` (`typ < POOL`, rm.h:119): stone, walls, trees, secret doors
+/// and secret corridors.
 // C: rm.h IS_OBSTRUCTED
 pub(super) fn is_obstructed(tile: &Tile) -> bool {
     tile.is_obstructed()
@@ -30,10 +29,10 @@ impl SimulationWorld {
         crate::monmove::isok(x, y).map(|c| self.level.get_tile(c))
     }
 
-    /// C `levl[x][y].typ == STONE` while the level is made: a secret corridor is not.
-    pub(super) fn is_stone(&self, x: i32, y: i32, scorr: &Scorr) -> bool {
+    /// C `levl[x][y].typ == STONE`: a secret corridor is not.
+    pub(super) fn is_stone(&self, x: i32, y: i32) -> bool {
         let at = Coord::new_unchecked(x as usize, y as usize);
-        matches!(self.level.get_tile(at), Tile::Stone) && !scorr.contains(&at)
+        matches!(self.level.get_tile(at), Tile::Stone)
     }
 
     /// C `occupied(x, y)`: a trap, furniture, lava or water is there.
