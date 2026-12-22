@@ -7,6 +7,7 @@ mod one_hero;
 mod walk;
 
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
+use nethacked_i18n::{Futile, Locale, Messages};
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Direction, DoorState, Tile};
 use rand::SeedableRng;
@@ -83,7 +84,7 @@ fn her_speech_is_unintelligible() {
 }
 
 /// hack.c:2258-2296: out of the water she tells nothing apart, not even a
-/// boulder; in it is only water.
+/// boulder; in it is only water. hack.c:2319: harmless is what is solid.
 #[test]
 fn she_attacks_nothing_out_of_the_water() {
     let mut w = submerged();
@@ -91,7 +92,36 @@ fn she_attacks_nothing_out_of_the_water() {
     w.level.set_tile(to, Tile::Room);
     drop_at(&mut w, to, nethacked_data::ItemKindId::BOULDER);
     let said = lines(&w.step_player_action(ActionAst::MeleeAttack(to)));
-    assert_eq!(said[0], "You harmlessly attack nothing.");
+    assert_eq!(said[0], "You attack nothing.");
+
+    let door = |state| Tile::Door {
+        state,
+        trapped: false,
+    };
+    let fountain = Tile::Fountain {
+        looted: false,
+        warned: false,
+        blessed: false,
+    };
+    for (tile, line) in [
+        (door(DoorState::Open), "You attack nothing."),
+        (door(DoorState::Closed), "You harmlessly attack nothing."),
+        (Tile::Stone, "You harmlessly attack nothing."),
+        (fountain, "You harmlessly attack nothing."),
+    ] {
+        let mut w = submerged();
+        w.level.set_tile(to, tile.clone());
+        let said = lines(&w.step_player_action(ActionAst::MeleeAttack(to)));
+        assert_eq!(said[0], line, "{tile:?}");
+    }
+}
+
+/// hack.c:2292, 2319: an air bubble is not solid.
+#[test]
+fn an_air_bubble_is_attacked_without_harmlessly() {
+    let line = |locale| Messages::attack_empty(Futile::AirBubble, locale);
+    assert_eq!(line(Locale::En), "You attack an air bubble.");
+    assert_eq!(line(Locale::Uk), "Ви атакуєте бульбашку повітря.");
 }
 
 /// hack.c:1083: a closed door is an obstacle.
