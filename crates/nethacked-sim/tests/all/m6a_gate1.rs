@@ -199,8 +199,8 @@ fn a_rolling_boulder_goes_into_water() {
     }
 }
 
-// C: trap.c:3437-3459 launch_obj: 7 times in 10 the mine goes off; `scatter`
-// after it is card D2's and nothing of it is asserted
+// C: trap.c:3437-3459 launch_obj: 7 times in 10 the mine goes off; nothing of
+// the `scatter` after it is asserted here
 #[test]
 fn a_rolling_boulder_sets_off_a_mine() {
     let line = "KAABLAMM!!!  The rolling boulder triggers a land mine.";
@@ -214,7 +214,7 @@ fn a_rolling_boulder_sets_off_a_mine() {
 }
 
 // C: zap.c:5054-5078 melt_ice, trap.c trap_ice_effects, mon.c minliquid. A bear
-// trap or a mine there is made an object by `cnv_trap_obj`, card T4's stub
+// trap or a mine there is made an object, which `m6a_gate2` tests
 #[test]
 fn ice_melting_takes_the_trap_and_drowns_who_it_held() {
     for typ in [TrapType::Pit, TrapType::SpikedPit, TrapType::Hole] {
