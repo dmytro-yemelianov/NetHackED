@@ -498,3 +498,19 @@ From `scripts/plan/pipeline_metrics.py --since 2026-12-21T23:20:30Z` over this s
 - **A thousand C lines cost a third of wave 1's 18.8 dollars.** Part of it is the wave: smaller cards on helpers that wave 1 had made. The rest was not measured; the model changed within wave 1, so the two waves are no clean comparison.
 - **11 rows against gate 1's 40.** Each brief of the wave said that a stub's call goes where C has it, under C's conditions, and no row of this review is of that kind.
 - **The review's finders overlapped twice** (the credit lines' currency, the sale of a bag): two of four read the same card from two sides.
+
+## Wave 3 and the final review of M5c (2026-12-22)
+
+From `scripts/plan/pipeline_metrics.py --since 2026-12-22T02:35:36Z` over this session, at list prices, just before the release's `check-all.sh`. A1 started before gate 2 closed and is not in the table. The whole is 30 dollars.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Q4 (Opus) | 1 | 6.3 | 79 | 44 active minutes |
+| N1, W1, Z1, Z2, Z3 (Sonnet) | 5 | 6.5 | 266 | 7 to 17 active minutes each |
+| Final review, three finders and two refuters | 5 | 6.2 | 144 | 16 findings, none refuted, none in the engine |
+| Final repairs: Y7 (Opus), Y8 (Sonnet) | 2 | 3.2 | 73 | 8 rows |
+| The orchestrator | 1 | 7.9 | 91 | 3 compactions |
+
+- **The engine had no finding; the clients and the records had all 16.** Four of them were one gap: the first-person scene read the live level where C shows the hero's memory.
+- **An edit by the orchestrator passed its tests and failed clippy** (`dogmove.rs`), and a card's agent found it on its own base. A hand edit of the engine needs `cargo clippy` before its commit, as a card's does.
+- **A `check-all.sh` started before the last two merges was stopped after 2 failures.** Both were real and cheap to find early; its remaining steps would have had to run again on the final tree.

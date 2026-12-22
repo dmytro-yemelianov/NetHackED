@@ -37,7 +37,6 @@ impl AgentSession {
         vec![Explained::of(symbol, false).render(None, self.world().locale)]
     }
 
-    // C: pager.c doquickwhatis
     /// Where the cursor of the `getpos` prompt `prompt_id` starts: for travel
     /// the goal still cached (C `iflags.travelcc`), else the hero.
     // C: cmd.c dotravel
@@ -52,6 +51,7 @@ impl AgentSession {
         }
     }
 
+    // C: pager.c doquickwhatis
     pub(crate) fn glance(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
         let text = Messages::pick_location(false, self.world().locale);
         let c = ask_position("glance", text, answers)?;
