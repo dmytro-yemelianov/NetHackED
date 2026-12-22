@@ -1,0 +1,14 @@
+; zoo-anthole: a anthole made by makelevel, rooms as `@plainlevel fill`
+@levels
+@nodebug
+@state
+@lua -
+@plainlevel fill
+@want \A(?!.*^level mark enter)(?=.*^level mark end)(?=.*^level room [^\n]*orig_rtype=13 )
+@retry 200
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 16
