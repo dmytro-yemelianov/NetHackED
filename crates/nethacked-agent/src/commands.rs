@@ -98,7 +98,7 @@ fn parse_dip(text: Option<&str>) -> Result<ActionAst, String> {
     };
     Ok(ActionAst::Dip {
         item_index,
-        into_water,
+        into_water: Some(into_water),
     })
 }
 
@@ -125,7 +125,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "wield" => Ok(ActionAst::Wield(idx)),
         "wear" => Ok(ActionAst::Wear(idx)),
         "remove" => Ok(ActionAst::Remove(idx)),
-        "quaff" => Ok(ActionAst::Quaff(idx)),
+        "quaff" => Ok(ActionAst::Quaff(Some(idx))),
         "read" => Ok(ActionAst::Read(idx)),
         "eat" => Ok(ActionAst::Eat(idx)),
         "sacrifice" => Ok(ActionAst::Sacrifice(idx)),
@@ -466,7 +466,10 @@ mod tests {
             parse_action("drop", &with_idx(3)).unwrap(),
             ActionAst::Drop(3)
         );
-        assert_eq!(parse_action("quaff", &a()).unwrap(), ActionAst::Quaff(0));
+        assert_eq!(
+            parse_action("quaff", &a()).unwrap(),
+            ActionAst::Quaff(Some(0))
+        );
         for (n, v) in [
             ("wield", ActionAst::Wield(2)),
             ("read", ActionAst::Read(2)),
@@ -624,7 +627,7 @@ mod tests {
             .unwrap(),
             ActionAst::Dip {
                 item_index: 2,
-                into_water: nethacked_types::WaterType::Unholy
+                into_water: Some(nethacked_types::WaterType::Unholy)
             }
         ));
     }

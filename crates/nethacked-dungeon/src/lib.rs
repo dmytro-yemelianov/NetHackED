@@ -11,6 +11,7 @@ pub mod mines;
 pub mod quest;
 pub mod raycast;
 pub mod reach;
+pub mod region;
 pub mod room;
 pub mod sokoban;
 pub mod vision;

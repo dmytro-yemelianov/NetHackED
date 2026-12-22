@@ -318,6 +318,7 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
         EngravingMedium::Carved(_) => ("engrave", true),
         EngravingMedium::Burned => ("burn", true),
         EngravingMedium::Marked(_) => ("mark", false),
+        EngravingMedium::Headstone => ("engrave", true),
     };
     let blind = hero_blind(w);
     if blind && !(felt && w.can_reach_floor()) {

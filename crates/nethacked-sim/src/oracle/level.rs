@@ -126,6 +126,7 @@ fn sq_room_of(model: &Fields) -> SqRoom {
         roomno: int(model, "roomno") as u8,
         edge: int(model, "edge") != 0,
         horizontal: int(model, "horizontal") != 0,
+        ..SqRoom::default()
     }
 }
 

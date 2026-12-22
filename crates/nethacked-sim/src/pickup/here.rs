@@ -79,6 +79,7 @@ impl SimulationWorld {
             EngravingMedium::Carved(_) => ("engrave", true),
             EngravingMedium::Burned => ("burn", true),
             EngravingMedium::Marked(_) => ("mark", false),
+            EngravingMedium::Headstone => ("engrave", true),
         };
         let blind = self.blind();
         if blind && !(felt && self.can_reach_floor()) {

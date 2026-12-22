@@ -1,6 +1,7 @@
 //! Untrapping (trap.c), card T4.
 #![allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
 
+mod others;
 use nethacked_types::Coord;
 
 use crate::events::GameEvent;

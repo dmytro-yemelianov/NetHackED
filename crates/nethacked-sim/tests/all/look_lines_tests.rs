@@ -35,7 +35,7 @@ fn dip(w: &mut SimulationWorld, id: ItemId, into_water: WaterType) -> Vec<String
         w,
         ActionAst::Dip {
             item_index,
-            into_water,
+            into_water: Some(into_water),
         },
     )
 }

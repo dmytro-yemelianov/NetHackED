@@ -64,7 +64,7 @@ fn answer(w: &mut SimulationWorld, reply: Reply) -> Vec<String> {
 
 fn quaff(w: &mut SimulationWorld, id: ItemId) -> Vec<String> {
     let item = index(w, id);
-    act(w, ActionAst::Quaff(item))
+    act(w, ActionAst::Quaff(Some(item)))
 }
 
 fn read(w: &mut SimulationWorld, id: ItemId) -> Vec<String> {

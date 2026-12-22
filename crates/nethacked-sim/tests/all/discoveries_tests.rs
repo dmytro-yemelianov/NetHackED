@@ -95,7 +95,7 @@ fn the_lists_of_discover_by_use_are_the_traces() {
     put_on(&mut w, amulet, RingHand::Left);
     for potion in [ability, restore, level] {
         let item = index(&w, potion);
-        act(&mut w, ActionAst::Quaff(item));
+        act(&mut w, ActionAst::Quaff(Some(item)));
         if w.pending.is_some() {
             let name = Reply::Text("fizz".into());
             act(&mut w, ActionAst::Answer(name));

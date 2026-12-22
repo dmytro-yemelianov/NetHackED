@@ -6,9 +6,16 @@ mod one_hero;
 #[path = "support/walk.rs"]
 mod walk;
 
+use nethacked_arena::ItemLocation;
+use nethacked_core::engraving::{Engraving, EngravingMedium};
+use nethacked_data::epitaphs::{EPITAPHS, FILECHUNKSIZE};
 use nethacked_data::symbols::{cmap::*, MAP_SYMS};
+use nethacked_data::{create_item_record, ItemKindId};
+use nethacked_dungeon::level::SqRoom;
+use nethacked_dungeon::region::{NhRect, NhRegion, REG_HERO_INSIDE, REG_NOT_HEROS};
+use nethacked_sim::carry_over::{migr, utotype, DigInfo, Goto, LaunchPlace, MigratingObj, Xlock};
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{Alignment, BranchId, DoorState, Tile, TrapRecord, TrapType, TrapVl};
+use nethacked_types::{Alignment, BranchId, Buc, DoorState, Tile, TrapRecord, TrapType, TrapVl};
 use walk::{at, room};
 
 /// rm.h `enum levl_typ_types`.
@@ -271,4 +278,114 @@ fn a_save_keeps_every_tile_and_the_traps_in_their_order() {
     }
     let order: Vec<TrapRecord> = back.level.traps.values().copied().collect();
     assert_eq!(order, [second, first]);
+}
+
+#[test]
+fn a_save_keeps_the_level_and_world_fields_of_the_milestone() {
+    let mut w = room();
+    let here = at(5, 5);
+    w.level.sq.insert(
+        here,
+        SqRoom {
+            nondiggable: true,
+            nonpasswall: true,
+            candig: true,
+            ..SqRoom::default()
+        },
+    );
+    let flags = &mut w.level.flags;
+    (flags.hardfloor, flags.is_cavernous_lev) = (true, true);
+    (flags.arboreal, flags.graveyard, flags.temperature) = (true, true, -1);
+    (flags.nfountains, flags.nsinks) = (2, 3);
+    w.level.regions.push(cloud());
+    let grave = Engraving::new("R.I.P.", EngravingMedium::Headstone);
+    w.level.set_engraving(here, grave.clone());
+    let dagger = || create_item_record(ItemKindId::DAGGER, ItemLocation::Limbo, Buc::Uncursed);
+    let item = w.arena.spawn_item(dagger());
+    let other = w.arena.spawn_item(dagger());
+    w.arena.set_location(item, ItemLocation::Buried(here));
+    w.arena.set_location(other, ItemLocation::Migrating);
+    w.carry.migrating_objs.push(MigratingObj {
+        item: other,
+        dst: (0, 3),
+        flags: migr::EXACT_XY | migr::NOBREAK,
+        place: Some(here),
+        species: Some(12),
+    });
+    w.carry.launchplace = Some(LaunchPlace { item, at: here });
+    w.carry.goto = Goto {
+        utotype: utotype::PORTAL | utotype::DEFERRED,
+        utolev: (1, 2),
+        pre_msg: Some("before".into()),
+        post_msg: Some("after".into()),
+    };
+    w.carry.digging = DigInfo {
+        effort: 40,
+        level: (0, 1),
+        pos: Some(here),
+        lastdigtime: 9,
+        down: true,
+        chew: true,
+        warned: true,
+        quiet: true,
+    };
+    w.carry.xlock = Xlock {
+        door: Some(here),
+        container: Some(item),
+        picktyp: 1,
+        chance: 70,
+        usedtime: 2,
+        magic_key: true,
+    };
+    w.plight.uinwater = true;
+
+    let json = w.to_save_json().expect("serialize");
+    let back: SimulationWorld = serde_json::from_str(&json).expect("deserialize");
+    assert_eq!(back.level.sq(here), w.level.sq(here));
+    assert_eq!(back.level.flags, w.level.flags);
+    assert_eq!(back.level.regions, [cloud()]);
+    assert_eq!(back.level.get_engraving(here), Some(&grave));
+    assert_eq!(back.arena.items[item].location, ItemLocation::Buried(here));
+    assert_eq!(back.arena.items[other].location, ItemLocation::Migrating);
+    assert_eq!(back.carry, w.carry);
+    assert!(back.plight.uinwater);
+}
+
+fn cloud() -> NhRegion {
+    let rect = NhRect {
+        lx: 2,
+        ly: 2,
+        hx: 4,
+        hy: 4,
+    };
+    NhRegion {
+        bounding_box: rect,
+        rects: vec![rect],
+        attach_2_u: true,
+        attach_2_m: 7,
+        enter_msg: Some("in".into()),
+        leave_msg: Some("out".into()),
+        ttl: -1,
+        expire_f: 1,
+        can_enter_f: 2,
+        enter_f: 3,
+        can_leave_f: 4,
+        leave_f: 5,
+        inside_f: 6,
+        player_flags: REG_HERO_INSIDE | REG_NOT_HEROS,
+        monsters: vec![7, 8],
+        visible: true,
+        glyph: 9,
+        arg: 8,
+    }
+}
+
+/// makedefs' layout (do_rnd_access_file): the default line first and every
+/// line at least `MD_PAD_RUMORS` bytes with its newline.
+#[test]
+fn the_epitaphs_keep_the_layout_c_draws_over() {
+    assert!(EPITAPHS[0].starts_with("No matter where I went, here I am."));
+    assert!(EPITAPHS.iter().all(|line| line.len() + 1 >= 60));
+    let size: usize = EPITAPHS.iter().map(|line| line.len() + 1).sum();
+    assert_eq!(size, FILECHUNKSIZE as usize);
 }

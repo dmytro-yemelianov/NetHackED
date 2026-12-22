@@ -243,6 +243,13 @@ pub struct SimulationWorld {
     /// The long worms of the levels the hero is not on, by level (as `stored_levels`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stored_worms: Vec<((nethacked_types::BranchId, usize), crate::worm::Worms)>,
+    /// What C keeps from one command to the next (`migrating_objs`,
+    /// `u.utotype`, `context.digging`, `xlock`).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::carry_over::CarryOver::is_default"
+    )]
+    pub carry: crate::carry_over::CarryOver,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]

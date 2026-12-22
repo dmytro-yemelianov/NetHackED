@@ -30,6 +30,10 @@ pub enum ItemLocation {
     InContainer(ItemId),
     CarriedBy(ActorId),
     Limbo,
+    /// C `OBJ_BURIED`: under the square, in the current level's `buriedobjlist`.
+    Buried(Coord),
+    /// C `OBJ_MIGRATING`: between levels; the world's `migrating_objs` says where to.
+    Migrating,
 }
 
 /// Stable species identity, independent of table order and display names.

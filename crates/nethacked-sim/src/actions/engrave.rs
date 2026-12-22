@@ -30,6 +30,7 @@ impl SimulationWorld {
             nethacked_core::engraving::EngravingMedium::Burned => "with searing fire",
             nethacked_core::engraving::EngravingMedium::Carved(_) => "into the stone",
             nethacked_core::engraving::EngravingMedium::Marked(_) => "with marking ink",
+            nethacked_core::engraving::EngravingMedium::Headstone => "into the stone",
         };
         events.push(GameEvent::LogMessage {
             text: format!("You write \"{text}\" {medium_desc} on the floor."),

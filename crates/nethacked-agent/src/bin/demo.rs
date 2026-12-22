@@ -455,7 +455,7 @@ fn main() {
     ));
     let carried = sim.invent();
     let poly_idx = carried.iter().position(|&id| id == poly_pot).unwrap();
-    let ev_poly = sim.step_player_action(ActionAst::Quaff(poly_idx));
+    let ev_poly = sim.step_player_action(ActionAst::Quaff(Some(poly_idx)));
     print_events(&ev_poly);
     println!("  Hero Form: {:?}", sim.hero.polymorph);
 

@@ -374,7 +374,7 @@ impl NetHackEDEnv {
                             .unwrap_or(false)
                     })
                     .unwrap_or(0);
-                ActionAst::Quaff(pot_idx)
+                ActionAst::Quaff(Some(pot_idx))
             }
             21 => {
                 // Read first scroll

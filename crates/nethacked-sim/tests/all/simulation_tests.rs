@@ -743,7 +743,7 @@ fn test_water_dipping() {
 
     let events = sim.step_player_action(ActionAst::Dip {
         item_index: idx,
-        into_water: WaterType::Holy,
+        into_water: Some(WaterType::Holy),
     });
     assert!(events.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text == "Your long sword glows with a light blue aura.")
@@ -766,7 +766,7 @@ fn test_quaff_healing() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == potion).unwrap();
 
-    let events = sim.step_player_action(ActionAst::Quaff(idx));
+    let events = sim.step_player_action(ActionAst::Quaff(Some(idx)));
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("much better"))));
@@ -2733,7 +2733,7 @@ fn test_potion_dilution_and_water_transformation() {
     // Dilute Extra Healing -> Healing
     let events1 = sim.step_player_action(ActionAst::Dip {
         item_index: idx,
-        into_water: WaterType::Plain,
+        into_water: Some(WaterType::Plain),
     });
     assert!(events1.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" potion dilutes."))
@@ -2746,7 +2746,7 @@ fn test_potion_dilution_and_water_transformation() {
     // Dilute Healing -> Water
     let events2 = sim.step_player_action(ActionAst::Dip {
         item_index: idx,
-        into_water: WaterType::Plain,
+        into_water: Some(WaterType::Plain),
     });
     assert!(events2
         .iter()
@@ -2756,7 +2756,7 @@ fn test_potion_dilution_and_water_transformation() {
     // Dip Water into Holy Water -> Holy Water (Blessed)
     let _events3 = sim.step_player_action(ActionAst::Dip {
         item_index: idx,
-        into_water: WaterType::Holy,
+        into_water: Some(WaterType::Holy),
     });
     // C's otyp stays POT_WATER
     assert_eq!(sim.arena.items.get(potion).unwrap().name, "potion of water");
@@ -3461,7 +3461,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == potion).unwrap();
 
-    sim.step_player_action(ActionAst::Quaff(idx));
+    sim.step_player_action(ActionAst::Quaff(Some(idx)));
     assert!(sim.hero.polymorph.is_some());
     assert_eq!(sim.hero.polymorph.as_ref().unwrap().hp, 20);
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, 20);

@@ -174,7 +174,7 @@ fn put_on(item: usize) -> ActionAst {
 fn dip(t: &mut Trial, into_water: WaterType) {
     t.on(|item_index| ActionAst::Dip {
         item_index,
-        into_water,
+        into_water: Some(into_water),
     });
 }
 
@@ -209,7 +209,7 @@ type Action = (&'static str, fn(&mut Trial));
 /// Where a blessing or a curse changes the lines.
 const USING: &[Action] = &[
     ("read", |t| t.on(ActionAst::Read)),
-    ("quaff", |t| t.on(ActionAst::Quaff)),
+    ("quaff", |t| t.on(|i| ActionAst::Quaff(Some(i)))),
     ("zap", |t| {
         t.target();
         t.on(zap);

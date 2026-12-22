@@ -46,6 +46,7 @@ impl Loader {
             2 => EngravingMedium::Carved(0),
             3 => EngravingMedium::Burned,
             4 => EngravingMedium::Marked(0),
+            6 => EngravingMedium::Headstone,
             _ => EngravingMedium::Dust(0),
         };
         self.world
@@ -75,6 +76,7 @@ pub(super) fn engr_json(w: &SimulationWorld, c: Coord) -> Value {
         EngravingMedium::Carved(_) => 2,
         EngravingMedium::Burned => 3,
         EngravingMedium::Marked(_) => 4,
+        EngravingMedium::Headstone => 6,
     };
     json!({"text": e.text, "type": ty})
 }

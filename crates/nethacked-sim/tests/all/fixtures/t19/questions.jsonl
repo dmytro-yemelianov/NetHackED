@@ -14,3 +14,4 @@
 {"Pay":{"shkp":{"idx":2,"version":1},"ibill":[{"obj":{"idx":10,"version":1},"cost":20,"quan":1,"bidx":0,"usedup":"FullyUsedUp","queuedpay":false}],"rows":[{"item":{"idx":10,"version":1},"letter":"a","text":"20 Zm, a scroll of identify"}],"heads":[[0,"Used up item:"]],"prompt":"Pay for which items?","paid":false,"spent":0}}
 {"Sell":{"sale":{"shkp":{"idx":2,"version":1},"obj":{"idx":10,"version":1},"offer":2,"credit":false,"deliberate":true,"saleitem":true,"some_inside":false},"prompt":"Wonotobo offers 2 gold pieces for your dagger.  Sell it?","spent":12}}
 {"Priest":{"priest":{"idx":2,"version":1},"ask":{"suggested":184,"quan":2,"prompt":"How much will you offer (suggested: 368 or 736)?"},"spent":12}}
+{"Position":{"prompt":"Where do you want to be teleported?","purpose":"Teleport","from":{"x":3,"y":4},"spent":0}}

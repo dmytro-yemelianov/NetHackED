@@ -9,7 +9,9 @@ impl SimulationWorld {
     /// The commands of magic and of the gods.
     pub(super) fn dispatch_magic(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
         match action {
-            ActionAst::Quaff(idx) => events.extend(self.handle_quaff(idx)),
+            ActionAst::Quaff(Some(idx)) => events.extend(self.handle_quaff(idx)),
+            // not modelled: drinking from a fountain or a sink (F1)
+            ActionAst::Quaff(None) => {}
             ActionAst::Read(idx) => self.doread(idx, events),
             ActionAst::Cast { spell_index, dir } => {
                 events.extend(self.handle_cast(spell_index, dir))
@@ -35,8 +37,12 @@ impl SimulationWorld {
             ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
             ActionAst::Dip {
                 item_index,
-                into_water,
-            } => events.extend(self.handle_dip(item_index, into_water)),
+                into_water: Some(water),
+            } => events.extend(self.handle_dip(item_index, water)),
+            // not modelled: C's question about the fountain, the sink or the pool (F1)
+            ActionAst::Dip {
+                into_water: None, ..
+            } => {}
             other => debug_assert!(false, "{other:?} is not a magic command"),
         }
     }

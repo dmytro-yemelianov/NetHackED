@@ -64,7 +64,7 @@ impl SimulationWorld {
         match reply {
             Reply::Text(line) => self.wish_for(&line, false),
             Reply::Quit => self.wish_for("", false),
-            Reply::Yes | Reply::No | Reply::Picks(_) => {
+            Reply::Yes | Reply::No | Reply::Picks(_) | Reply::Position(_) => {
                 let mut events = Vec::new();
                 if let Some(view) = self.pending_question() {
                     say(&mut events, &view.text);
