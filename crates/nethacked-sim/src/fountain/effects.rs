@@ -172,7 +172,7 @@ impl SimulationWorld {
             let gesture = Messages::angry_gesture(nolimbs, his, self.locale);
             say(events, &Messages::earnestly(&view, &gesture, self.locale));
         } else {
-            say(events, &Messages::mon_yells(Some(&view), None, self.locale));
+            say(events, &Messages::watchman_yells(&view, self.locale));
             let shout = Messages::stop_using_that_fountain(self.locale);
             say(events, &format!("\"{shout}\""));
         }

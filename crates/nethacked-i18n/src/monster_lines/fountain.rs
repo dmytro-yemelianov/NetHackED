@@ -283,6 +283,15 @@ impl Messages {
         }
     }
 
+    /// `watchman_warn_fountain` for a hero who is not deaf.
+    pub fn watchman_yells(watchman: &MonsterView, locale: Locale) -> String {
+        let who = a_monnam_cap(watchman, locale);
+        match locale {
+            Locale::En => format!("{who} yells:"),
+            Locale::Uk => format!("{who} кричить:"),
+        }
+    }
+
     /// `watchman_warn_fountain`: what he yells.
     pub fn stop_using_that_fountain(locale: Locale) -> &'static str {
         match locale {
