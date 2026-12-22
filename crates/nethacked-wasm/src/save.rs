@@ -30,7 +30,7 @@ impl WasmRestore {
 impl WasmRestore {
     fn take_session(&mut self) -> Result<WasmGameSession, String> {
         let session = self.session.take().ok_or("already taken")?;
-        Ok(WasmGameSession { session })
+        Ok(session.into())
     }
 }
 

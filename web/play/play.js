@@ -9,6 +9,7 @@ import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel
 import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
+import { fpKey, fpStart, fpToggle } from './fp.js';
 const { WasmGameSession, WasmPack } = wasm;
 
 async function newGame(roleIdx) {
@@ -159,7 +160,17 @@ function onKey(e) {
     e.preventDefault();
     return;
   }
-  const key = keyOf(e);
+  if (e.key === 'F6') {
+    e.preventDefault();
+    if (!e.repeat) fpToggle(draw);
+    return;
+  }
+  const byFacing = fpKey(e);
+  if (byFacing === '') {
+    e.preventDefault();
+    return;
+  }
+  const key = byFacing ?? keyOf(e);
   if (key === null || (key.length > 1 && !['Escape', 'Enter', 'Backspace'].includes(key))) return;
   e.preventDefault();
   if (state.mode === 'pick') pickKey(key);
@@ -189,4 +200,5 @@ try { state.showTime = localStorage.getItem('nethacked.time') !== '0'; state.sho
 const packParam = params.get('pack');
 if (packParam) state.packLabel = packParam;
 draw();
+fpStart(draw);
 term.focus();

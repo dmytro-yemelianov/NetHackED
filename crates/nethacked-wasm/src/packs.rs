@@ -232,15 +232,14 @@ impl WasmGameSession {
             .role(config.role)
             .map(|r| r.default_alignment)
             .unwrap_or_else(|| nethacked_data::roles::get_role(config.role).default_alignment);
-        Ok(Self {
-            session: AgentSession::new_with_ruleset(
-                seed,
-                config,
-                std::sync::Arc::clone(&pack.ruleset),
-                pack.rref.clone(),
-            )
-            .map_err(|e| JsValue::from_str(&e))?,
-        })
+        let session = AgentSession::new_with_ruleset(
+            seed,
+            config,
+            std::sync::Arc::clone(&pack.ruleset),
+            pack.rref.clone(),
+        )
+        .map_err(|e| JsValue::from_str(&e))?;
+        Ok(session.into())
     }
 }
 
