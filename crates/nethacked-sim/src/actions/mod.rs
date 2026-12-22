@@ -99,6 +99,9 @@ impl SimulationWorld {
             // the answer ran the rest of the monsters' loop, which C was in
             start.0 = self.scheduler.hero_energy;
         }
+        if self.pending.is_none() {
+            self.goto_if_scheduled(&mut events); // C allmain.c:539, after rhack
+        }
         self.end_hero_action(start, movement_action, &mut events);
         events
     }

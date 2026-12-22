@@ -201,4 +201,15 @@ const KILLERS: &[(&str, &str)] = &[
         "книга заклять, отруєна на дотик",
     ),
     ("exploding rune", "руна, що вибухає"),
+    ("committed suicide", "вчинив самогубство"),
+    ("went to heaven prematurely", "передчасно вирушив на небеса"),
+    ("falling down a mine shaft", "падіння в шахту"),
+    (
+        "teleported out of the dungeon and fell to his death",
+        "телепортувався з підземелля й розбився",
+    ),
+    (
+        "teleported out of the dungeon and fell to her death",
+        "телепортувалася з підземелля й розбилася",
+    ),
 ];

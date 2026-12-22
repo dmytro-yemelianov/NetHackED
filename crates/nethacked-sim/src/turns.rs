@@ -70,7 +70,7 @@ impl SimulationWorld {
             }
         }
         if !self.hero_gone() {
-            self.after_hero_turns(events);
+            self.after_hero_turns(moved, events);
         }
     }
 
@@ -84,13 +84,13 @@ impl SimulationWorld {
             return;
         }
         if self.scheduler.hero_can_act() {
-            self.after_hero_turns(events);
+            self.after_hero_turns(moved, events);
         } else {
             self.turn_loop(None, moved, events);
         }
     }
 
-    fn hero_gone(&self) -> bool {
+    pub(crate) fn hero_gone(&self) -> bool {
         self.ending.game.is_some()
             || self
                 .arena
@@ -131,7 +131,11 @@ impl SimulationWorld {
             return;
         }
         // C allmain.c:379-387: negative multi advances last, once per turn.
+        let helpless = self.hero_helpless();
         self.advance_multi(events);
+        if helpless && !self.hero_helpless() {
+            self.goto_if_scheduled(events); // C allmain.c:385, unmul
+        }
         self.tick_dressing(events);
     }
 

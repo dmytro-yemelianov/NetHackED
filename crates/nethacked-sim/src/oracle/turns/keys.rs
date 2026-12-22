@@ -2,9 +2,11 @@
 //! answers C was given, as the engine's action.
 
 use nethacked_core::{ActionAst, GoldUse, Reply, RunMode};
-use nethacked_types::{Coord, Direction};
+use nethacked_types::{Coord, Direction, RingHand};
 
-use crate::question::{MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow};
+use crate::question::{
+    MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage,
+};
 use crate::world::SimulationWorld;
 
 /// The step of the hero's key in C's direction letters.
@@ -78,10 +80,23 @@ pub(super) fn shop_reply<'a>(
             kind: QuestionKind::Text,
             ..
         }))
-        | Some(PendingQuestion::Priest(_)) => {
+        | Some(PendingQuestion::Priest(_))
+        | Some(PendingQuestion::Teleport(TeleportQuestion {
+            stage: TeleportStage::Level { .. },
+            ..
+        })) => {
             // C's getlin, after the direction of a #chat
             let typed = answers.find_map(|a| a.strip_prefix("line "));
             return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
+        }
+        Some(PendingQuestion::Teleport(_)) => {
+            let yes = answers.next().is_some_and(|a| a == "yn y");
+            return Some(if yes { Reply::Yes } else { Reply::No });
+        }
+        Some(PendingQuestion::Position(_)) => {
+            let at = answers.find_map(|a| a.strip_prefix("at ")?.split_once(' '));
+            let at = at.and_then(|(x, y)| Coord::new(x.parse().ok()?, y.parse().ok()?));
+            return Some(at.map_or(Reply::Quit, Reply::Position));
         }
         _ => return None,
     };
@@ -143,8 +158,11 @@ fn action_of(
         // C `doddrop`: her coins alone from its menu are `d` and `$`
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
+        "^T" => ActionAst::Teleport,
         "c" | "#" => at_direction(key, answers, hero)?,
-        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" => item_action(key, answers, world)?,
+        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" => {
+            item_action(key, answers, world)?
+        }
         other => return Err(format!("key {other:?} has no action in replay_turns")),
     };
     Ok((Command::Act(action), count))
@@ -171,8 +189,19 @@ const PICK_KEYS: [&str; 4] = ["key .", "key ,", "key ;", "key :"];
 /// A group of `_` (travel) whose cursor has not picked its square yet: the keys that move the
 /// cursor are the command's.
 pub(super) fn travel_picking(group: &[String]) -> bool {
-    group.first().is_some_and(|g| g == "key _")
-        && !group[1..].iter().any(|g| PICK_KEYS.contains(&g.as_str()))
+    group.first().is_some_and(|g| g == "key _") && !picked(&group[1..])
+}
+
+/// One of the cursor's keys in `group` picked its square.
+pub(super) fn picked(group: &[String]) -> bool {
+    group.iter().any(|g| PICK_KEYS.contains(&g.as_str()))
+}
+
+/// The square C's cursor picked to teleport to, as an answer: the hero's after the command (the
+/// cursor's keys are the frontend's).
+pub(super) fn cursor_reply(exp: &SimulationWorld) -> String {
+    let at = exp.hero_coord();
+    format!("at {} {}", at.x, at.y)
 }
 
 /// The action of a group of `_`: travel to the square C's cursor picked, the hero's `u.tx`,
@@ -201,6 +230,15 @@ pub(super) fn group_action(
         .map(String::as_str)
         .collect();
     action_of(&keys, &answers, world)
+}
+
+/// The answer to C's question which ring-finger a ring goes on.
+fn ring_hand(answer: char) -> Option<RingHand> {
+    match answer {
+        'l' => Some(RingHand::Left),
+        'r' => Some(RingHand::Right),
+        _ => None,
+    }
 }
 
 /// The item commands (`E`, `w`, `t`, `a`, `q`, `r`, `e`, `d`, `z`) with the answers C was given.
@@ -237,13 +275,15 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
                 .0,
             energy: nethacked_core::energy::NORMAL_SPEED,
         },
+        "P" => ActionAst::PutOn {
+            item: item(letter(answers.first()))?,
+            hand: letter(answers.get(1)).and_then(ring_hand),
+        },
         "t" => ActionAst::Throw {
             item: item(letter(answers.first()))?,
             count: None,
             shotlimit: None,
-            dir: answers
-                .get(1)
-                .and_then(|a| a.strip_prefix("yn "))
+            dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
                 .and_then(direction)
                 .map(|d| d.0),
         },

@@ -25,6 +25,7 @@ mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
+mod tele; // teleports and changes of level (M6a E1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
 mod trap; // traps and terrain, for every lane (M6a H0)
@@ -52,6 +53,7 @@ pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
+pub use tele::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use trap::{MonSelfTouch, SelfTouch};
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

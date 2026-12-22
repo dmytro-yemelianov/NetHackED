@@ -34,6 +34,7 @@ mod dochug_tests;
 mod dogmove_tests;
 mod door_diagonal_tests;
 mod drop_line_tests;
+mod e1_teleport_tests;
 mod elements_tests;
 mod encumbrance_tests;
 mod end_tests;

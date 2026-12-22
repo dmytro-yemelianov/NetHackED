@@ -1,21 +1,25 @@
 //! Teleportitis (C teleport.c `tele`, `scrolltele`, `safe_teleds`): the
-//! hero lands on a random good spot, or, with teleport control, is asked
-//! where and stays put (owner decision 3: the position question is M6's).
+//! hero lands on a random good spot, or, with teleport control, where she
+//! says.
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemRecord};
 use nethacked_data::mondata::{
     amorphous, amphibious, breathless, is_swimmer, likes_lava, passes_walls, throws_rocks,
 };
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, TrapType, COLNO, ROWNO};
+use nethacked_types::{Buc, Coord, TrapType, COLNO, ROWNO};
 
 use crate::events::GameEvent;
+use crate::mtravel::is_pit;
 use crate::placement::Collect;
 use crate::props::accessible_at;
+use crate::question::{PendingQuestion, PositionPurpose, PositionQuestion};
 use crate::shk::cstr;
+use crate::sight::UTrapType;
 use crate::throw::closed_door;
+use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
 
 /// C `isok(x, y)`: column 0 is never on the map.
@@ -24,53 +28,108 @@ fn isok(x: i64, y: i64) -> Option<Coord> {
 }
 
 impl SimulationWorld {
-    /// C `tele()`: teleportitis, `scrolltele` without a scroll.
+    /// C `tele()`: `scrolltele` without a scroll. Whether it asked for the
+    /// place.
     // C: teleport.c tele
-    pub(crate) fn tele(&mut self, events: &mut Vec<GameEvent>) {
-        self.scrolltele(events);
+    pub(crate) fn tele(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        self.scrolltele(None, PositionPurpose::Teleport, events)
     }
 
-    /// C `scrolltele((struct obj *) 0)`. Not wizard mode.
+    /// C `scrolltele(scroll)`, not in wizard mode. With teleport control or a
+    /// blessed scroll it asks for the place (true), and
+    /// [`Self::scrolltele_to`] goes on with the answer.
+    // not modelled: make_blinded(0L, FALSE) when !Blinded, which only
+    // redraws (interface)
+    // not modelled: On_W_tower_level, the Wizard's Tower (M6b)
+    // not modelled: " and %s" of the steed in the question (M7)
     // C: teleport.c scrolltele
-    fn scrolltele(&mut self, events: &mut Vec<GameEvent>) {
-        // C noteleport_level(&gy.youmonst): not modelled are the demon court
-        // in Gehennom (M7) and the wand of stasis (M7).
-        if self.level.no_teleport {
+    pub(crate) fn scrolltele(
+        &mut self,
+        scroll: Option<&ItemRecord>,
+        purpose: PositionPurpose,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if self.noteleport_level(self.player_id) {
             say(events, Messages::teleport_prevented(self.locale));
-            return;
+            if let Some(scroll) = scroll {
+                self.learnscroll(scroll); // this is obviously a teleport scroll
+            }
+            return false;
         }
-        // not modelled: make_blinded(0L, FALSE) when !Blinded, which only
-        // redraws (display)
-        // not modelled: On_W_tower_level (the Wizard's Tower, M6)
         if self.hero_has_amulet() && self.rn2(3) == 0 {
             say(events, Messages::disoriented_moment(self.locale));
-            return;
+            return false;
         }
         let stunned = self.hero.afflictions.transient.stunned > 0;
-        if self.teleport_control() && !stunned {
-            if self.unconscious() {
-                say(events, Messages::cannot_control_teleport(self.locale));
-            } else {
-                // not modelled: u.usteed's " and %s" (riding, M7)
-                say(events, Messages::where_teleported(self.locale));
-                // not modelled: getpos (M6, owner decision 3): the question
-                // is escaped, so C returns; teleok, teleds and "Sorry..."
-                return;
+        let blessed = scroll.is_some_and(|s| s.buc == Buc::Blessed);
+        if (self.teleport_control() || blessed) && !stunned {
+            if !self.unconscious() {
+                return self.scrolltele_asks(scroll, purpose, events);
             }
+            say(events, Messages::cannot_control_teleport(self.locale));
         }
-        self.safe_teleds(events);
+        if let Some(scroll) = scroll {
+            self.learnscroll(scroll);
+        }
+        self.safe_teleds(true, events);
+        false
     }
 
-    /// C `safe_teleds(TELEDS_TELEPORT)`: 40 random tries for a spot
+    /// `scrolltele`'s question for the place, from the hero's square or the
+    /// one she last travelled to. One asked while another question is open
+    /// is taken as escaped.
+    // C: teleport.c scrolltele
+    fn scrolltele_asks(
+        &mut self,
+        scroll: Option<&ItemRecord>,
+        purpose: PositionPurpose,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let prompt = Messages::where_teleported(self.locale);
+        say(events, prompt);
+        if let Some(scroll) = scroll {
+            self.learnscroll(scroll);
+        }
+        if self.pending.is_some() {
+            return false;
+        }
+        let (x, y) = self.move_ctx.travelcc;
+        let from = isok(i64::from(x), i64::from(y)).unwrap_or(self.hero_coord());
+        self.pending = Some(PendingQuestion::Position(PositionQuestion {
+            prompt: prompt.into(),
+            purpose,
+            from,
+            spent: 0,
+        }));
+        true
+    }
+
+    /// `scrolltele` with the place she chose: there, or anywhere if it is
+    /// not good.
+    // C: teleport.c scrolltele
+    pub(crate) fn scrolltele_to(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
+        if self.teleok(c, false, events) {
+            self.teleds(c, events);
+            let at = self.hero_coord();
+            if self.move_ctx.travelcc == (at.x as i16, at.y as i16) {
+                self.move_ctx.travelcc = (0, 0);
+            }
+            return;
+        }
+        say(events, Messages::tele_sorry(self.locale));
+        self.safe_teleds(true, events);
+    }
+
+    /// C `safe_teleds(teleds_flags)`, `is_teleport` for TELEDS_TELEPORT: 40 random tries for a spot
     /// `teleok` takes, then the spots around the hero in shuffled rings,
     /// then the first one with a trap. Returns whether she moved.
     // C: teleport.c safe_teleds
-    fn safe_teleds(&mut self, events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn safe_teleds(&mut self, is_teleport: bool, events: &mut Vec<GameEvent>) -> bool {
         for _ in 0..40 {
             let nux = self.rnd(COLNO as u32 - 1) as i64;
             let nuy = self.rn2(ROWNO as u32) as i64;
-            if let Some(c) = isok(nux, nuy).filter(|c| self.teleok(*c, false)) {
-                self.teleds(c, events);
+            if let Some(c) = isok(nux, nuy).filter(|c| self.teleok(*c, false, events)) {
+                self.teleds_by(c, is_teleport, events);
                 return true;
             }
         }
@@ -83,37 +142,39 @@ impl SimulationWorld {
         let candy = self.collect_coords(self.hero_coord(), 0, how);
         let mut backupspot = None;
         for c in candy {
-            if self.teleok(c, false) {
-                self.teleds(c, events);
+            if self.teleok(c, false, events) {
+                self.teleds_by(c, is_teleport, events);
                 return true;
             }
-            if backupspot.is_none() && self.level.traps.contains_key(&c) && self.teleok(c, true) {
+            if backupspot.is_none()
+                && self.level.traps.contains_key(&c)
+                && self.teleok(c, true, events)
+            {
                 backupspot = Some(c);
             }
         }
         if let Some(c) = backupspot {
-            self.teleds(c, events);
+            self.teleds_by(c, is_teleport, events);
             return true;
         }
         false
     }
 
-    /// C `teleok(x, y, trapok)`: no trap there unless `trapok` (a pit
-    /// while levitating or flying is fine), and `goodpos` for the hero.
+    /// C `teleok(x, y, trapok)`: no trap there unless `trapok` (the
+    /// vibrating square is fine, and a pit or a hole while levitating or
+    /// flying), `goodpos` for the hero, and no region that keeps her.
     // C: teleport.c teleok
-    fn teleok(&mut self, c: Coord, trapok: bool) -> bool {
-        if !trapok {
-            if let Some(trap) = self.level.traps.get(&c) {
-                // not modelled: holes and the vibrating square (M6)
-                let pit = matches!(trap.trap_type, TrapType::Pit | TrapType::SpikedPit);
-                if !(pit && (self.levitation() || self.flying())) {
-                    return false;
-                }
+    pub(crate) fn teleok(&mut self, c: Coord, trapok: bool, events: &mut Vec<GameEvent>) -> bool {
+        if let Some(t) = self.level.traps.get(&c).filter(|_| !trapok) {
+            let fall = is_pit(t.trap_type) || is_hole(t.trap_type);
+            let over = fall && (self.levitation() || self.flying());
+            if t.trap_type != TrapType::VibratingSquare && !over {
+                return false;
             }
         }
-        // not modelled: tele_jump_ok (level teleport regions, M6) and
-        // in_out_region (gas clouds, M6)
         self.goodpos_hero(c)
+            && self.tele_jump_ok(self.hero_coord(), c)
+            && self.in_out_region(c, events)
     }
 
     /// C `goodpos(x, y, &gy.youmonst, 0)`: on the map, no monster there,
@@ -153,32 +214,51 @@ impl SimulationWorld {
         is(throws_rocks) || !self.sobj_at(K::BOULDER, c)
     }
 
-    /// C `teleds(nux, nuy, TELEDS_TELEPORT)`: the hero lands at `c` and,
-    /// C's `flags.verbose` being on, "You materialize in a different
-    /// location!".
+    /// C `teleds(nux, nuy, TELEDS_TELEPORT)`.
     // C: teleport.c teleds
     pub fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
+        self.teleds_by(c, true, events);
+    }
+
+    /// C `teleds(nux, nuy, teleds_flags)`: the hero lands at `c`, with "You
+    /// materialize in a different location!" for a teleport (C's
+    /// `flags.verbose` being on).
+    // not modelled: the ball and chain, dragged or taken along (M7)
+    // not modelled: hideunder and a mimic's disguise of a polymorphed hero (M7)
+    // not modelled: invocation_message (M7)
+    // C: teleport.c teleds
+    fn teleds_by(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
         let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
         let vault_guard = if in_vault { self.findgd() } else { None };
-        // not modelled: the buried ball, the ball and chain (M7)
+        if self.plight.utraptype == UTrapType::BuriedBall {
+            self.buried_ball_to_punishment(events); // unearth it
+        }
         self.reset_utrap(false, events);
         self.set_ustuck(None); // clears uswallow
-                               // not modelled: hideunder and mimics (M7); docrt (display)
         let old = self.hero_coord();
         self.plight.set_u0(old);
         self.u_on_newpos(c);
         self.place_steed_with_hero();
-        // not modelled: fill_pit (M6); newsym, see_monsters and vision (the
-        // frontends draw every step)
+        self.fill_pit(old, events);
+        self.update_player_regions();
         self.nomul();
-        let same = c == old;
-        say(events, Messages::materialize(same, self.locale));
-        // not modelled: switch_terrain (M6)
+        self.vision_recalc(); // vision before effects
+        if is_teleport {
+            say(events, Messages::materialize(c == old, self.locale));
+        }
+        // if terrain type changes, levitation or flying might become blocked
+        // or unblocked
+        if self.level.get_tile(c).typ() != self.level.get_tile(old).typ() {
+            self.switch_terrain(events);
+        }
         if let Some(grd) = vault_guard {
             self.teleds_left_vault(grd, events);
         }
-        // not modelled: spoteffects (traps, pools and pickup where she
-        // lands, M6) and invocation_message (M7)
+        // the shop's greeting comes after the guard's shrill whistle
+        self.spoteffects(old, c, events);
+        if self.ending.game.is_none() {
+            self.notice_all_mons(true, events);
+        }
     }
 
     /// teleport.c:553-565: the guard's alarm, if any, comes before the

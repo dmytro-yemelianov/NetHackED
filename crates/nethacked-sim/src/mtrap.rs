@@ -15,4 +15,6 @@ pub mod mintrapflags {
     pub const RECURSIVETRAP: u32 = 0x08;
     /// C `TOOKPLUNGE`: used `>` to enter a pit below.
     pub const TOOKPLUNGE: u32 = 0x10;
+    /// C `VIASITTING`: `#sit` on the trap's square.
+    pub const VIASITTING: u32 = 0x20;
 }
