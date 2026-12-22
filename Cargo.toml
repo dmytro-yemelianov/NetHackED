@@ -22,3 +22,10 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Batches of bot games (nethacked-batch): 18 to 28% less CPU for a build of
+# three minutes, so not in `release`.
+[profile.batch]
+inherits = "release"
+lto = "fat"
+codegen-units = 1

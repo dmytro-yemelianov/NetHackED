@@ -6,16 +6,88 @@ use nethacked_core::Reply;
 use nethacked_data::WornMask;
 use nethacked_sim::question::QuestionKind;
 use nethacked_sim::{ActionAst, GameEvent, GoldUse, SimulationWorld};
+use serde::{Deserialize, Serialize};
 
 /// How many commands in a row may take no time before a bot waits a turn: a
 /// policy that sees the same world chooses the same refused command again.
 const FREE_COMMANDS: u32 = 10;
 
+/// One input the engine got; `menu` is C's `m` prefix.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct Input {
+    action: ActionAst,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    menu: bool,
+}
+
+impl Input {
+    pub(crate) fn apply(self, world: &mut SimulationWorld) -> Vec<GameEvent> {
+        if self.menu {
+            world.step_menu_requested(self.action)
+        } else {
+            world.step_player_action(self.action)
+        }
+    }
+}
+
+/// The one way from a bot to the world: it counts every input and, for a
+/// recording, keeps it. A recorded input is kept before the engine gets it, so
+/// that the one that panics is in the record.
+#[derive(Debug, Default)]
+pub(crate) struct Tape {
+    record: Option<Vec<Input>>,
+    pub(crate) sent: u64,
+    /// The engine has an input and has not come back.
+    pub(crate) in_engine: bool,
+}
+
+impl Tape {
+    pub(crate) fn recording() -> Self {
+        let record = Some(Vec::new());
+        Self {
+            record,
+            ..Self::default()
+        }
+    }
+
+    pub(crate) fn record(&self) -> &[Input] {
+        self.record.as_deref().unwrap_or_default()
+    }
+
+    fn send(
+        &mut self,
+        world: &mut SimulationWorld,
+        action: ActionAst,
+        menu: bool,
+    ) -> Vec<GameEvent> {
+        let input = Input { action, menu };
+        if let Some(record) = &mut self.record {
+            record.push(input.clone());
+        }
+        self.sent += 1;
+        self.in_engine = true;
+        let events = input.apply(world);
+        self.in_engine = false;
+        events
+    }
+}
+
 /// Counts the commands that took no time, and gets a bot out of them.
 #[derive(Debug, Default)]
-pub(crate) struct Stuck(u32);
+pub(crate) struct Stuck {
+    free: u32,
+    pub(crate) tape: Tape,
+}
 
 impl Stuck {
+    /// One whose inputs are kept for a recording.
+    pub(crate) fn recording() -> Self {
+        Self {
+            free: 0,
+            tape: Tape::recording(),
+        }
+    }
+
     /// [`step`], then what a refused bot does: it lightens a load that C's
     /// `check_capacity` refuses, or it waits once [`FREE_COMMANDS`] are free.
     pub(crate) fn step(
@@ -25,18 +97,19 @@ impl Stuck {
     ) -> Vec<GameEvent> {
         let clock = |w: &SimulationWorld| (w.scheduler.turn, w.scheduler.hero_energy);
         let before = clock(world);
-        let mut events = step(world, action);
+        let mut events = step(&mut self.tape, world, action);
         if clock(world) != before || world.game_end().is_some() {
-            self.0 = 0;
+            self.free = 0;
             return events;
         }
-        self.0 += 1;
-        if self.0 >= FREE_COMMANDS {
-            self.0 = 0;
+        self.free += 1;
+        if self.free >= FREE_COMMANDS {
+            self.free = 0;
             // `m .`: a rest next to a monster is forced (cmd_safety_prevention)
-            events.extend(world.step_menu_requested(ActionAst::Wait));
+            events.extend(self.tape.send(world, ActionAst::Wait, true));
         } else if world.loaded_too_much() {
-            events.extend(step(world, heaviest(world)));
+            let drop = heaviest(world);
+            events.extend(step(&mut self.tape, world, drop));
         }
         events
     }
@@ -60,9 +133,9 @@ fn heaviest(world: &SimulationWorld) -> ActionAst {
 /// Runs `action`. A bot says yes to the question it may lead to (C pickup.c
 /// `lift_object`, about a heavy load) and leaves any other one: it climbs out
 /// of the dungeon (C do.c `doup`) only by its own will.
-pub(crate) fn step(world: &mut SimulationWorld, action: ActionAst) -> Vec<GameEvent> {
+fn step(tape: &mut Tape, world: &mut SimulationWorld, action: ActionAst) -> Vec<GameEvent> {
     let climbs = action == ActionAst::Ascend;
-    let mut events = world.step_player_action(action);
+    let mut events = tape.send(world, action, false);
     if let Some(question) = world.pending_question() {
         let reply = match question.kind {
             QuestionKind::YesNoQuit => Reply::Yes,
@@ -70,7 +143,7 @@ pub(crate) fn step(world: &mut SimulationWorld, action: ActionAst) -> Vec<GameEv
             QuestionKind::YesNo => Reply::No,
             QuestionKind::Text | QuestionKind::Menu | QuestionKind::Position => Reply::Quit,
         };
-        events.extend(world.step_player_action(ActionAst::Answer(reply)));
+        events.extend(tape.send(world, ActionAst::Answer(reply), false));
     }
     events
 }
@@ -91,7 +164,7 @@ mod tests {
         let potion = create_item_record(K::POT_LEVITATION, at, Buc::Cursed);
         let potion = w.arena.spawn_item(potion);
         let i = w.invent().iter().position(|id| *id == potion).unwrap();
-        step(&mut w, ActionAst::Quaff(Some(i)));
+        step(&mut Tape::default(), &mut w, ActionAst::Quaff(Some(i)));
         assert!(w.pending_question().is_none() && w.game_end().is_none());
         assert!(!w.invent().contains(&potion));
     }
@@ -110,5 +183,24 @@ mod tests {
             stuck.step(&mut w, ActionAst::Read(usize::MAX));
         }
         assert!(w.scheduler.turn > turn);
+    }
+    /// A recording holds what the bot did not choose: the answer to the
+    /// question, and the rest that gets it out of commands that take no time.
+    #[test]
+    fn a_recording_holds_the_forced_rest_and_replays() {
+        let mut w = SimulationWorld::new_with_seed(42);
+        let mut stuck = Stuck::recording();
+        for _ in 0..FREE_COMMANDS {
+            stuck.step(&mut w, ActionAst::Read(usize::MAX));
+        }
+        let record = stuck.tape.record().to_vec();
+        assert_eq!(record.len() as u64, stuck.tape.sent);
+        let rest = record.last().unwrap();
+        assert!(rest.menu && rest.action == ActionAst::Wait);
+        let mut again = SimulationWorld::new_with_seed(42);
+        for input in record {
+            input.apply(&mut again);
+        }
+        assert_eq!(again.scheduler.turn, w.scheduler.turn);
     }
 }
