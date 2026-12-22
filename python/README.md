@@ -23,8 +23,8 @@ A standard [Gymnasium](https://gymnasium.farama.org/) interface for **NetHackED*
    python3 python/demo_rl.py 42
    ```
 
-## Action Space (Discrete 26)
-`nethacked_gym.ACTION_NAMES` lists all 26 actions: 0-7 compass moves, 8 WAIT, 9 DESCEND, 10 ASCEND, 11 PICKUP, 12 SEARCH, 13 UNTRAP, 14-17 FIRE (N/E/S/W), 18 QUIVER, 19 EAT, 20 QUAFF, 21 READ, 22 ZAP_WAND, 23 PRAY, 24 PAY, 25 ENGRAVE_ELBERETH.
+## Action Space (Discrete 30)
+`nethacked_gym.ACTION_NAMES` lists all 30 actions: 0-7 compass moves, 8 WAIT, 9 DESCEND, 10 ASCEND, 11 PICKUP, 12 SEARCH, 13 UNTRAP, 14-17 FIRE (N/E/S/W), 18 QUIVER, 19 EAT, 20 QUAFF, 21 READ, 22 ZAP_WAND, 23 PRAY, 24 PAY, 25 ENGRAVE_ELBERETH, 26 SIT, 27 FORCE, 28 QUAFF_HERE, 29 DIP_HERE.
 `env.action_masks()` returns the currently valid actions (including voluntary-conduct filtering).
 
 ## Observations

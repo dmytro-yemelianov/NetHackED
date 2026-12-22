@@ -84,6 +84,17 @@ export function runTerrainFlows(t, lang) {
     if (lang === 'uk') assert.match(lines, /\p{Script=Cyrillic}/u);
   });
 
+  test(tag('M-s is sit: on the up stairs it says what #sit says (C sit.c dosit)'), () => {
+    hero();
+    keys('#', 'sit', '<Enter>');
+    const byName = state.message;
+    hero();
+    keys(meta('s'));
+    assert.equal(state.message, byName);
+    if (lang === 'en') assert.match(state.message, /^You sit on the stairs\./);
+    else assert.match(state.message, /\p{Script=Cyrillic}/u);
+  });
+
   test(tag('#sit runs by its name, here on the up stairs'), () => {
     hero();
     keys('#', 'sit', '<Enter>');
