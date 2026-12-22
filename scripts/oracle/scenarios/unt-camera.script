@@ -1,0 +1,14 @@
+; unt-camera: the hero takes a picture, using a charge of the camera
+@turns
+@nowizard
+@want (?i)^ask
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn l
+key s
+log off
+probe
