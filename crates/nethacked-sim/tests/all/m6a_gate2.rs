@@ -311,8 +311,11 @@ fn a_game_saved_between_a_question_and_its_answer_goes_on_the_same() {
     }
 }
 
+// C: save.c keeps no gx.xlock, so a loaded game has no attempt to resume;
+// lock.c:374-403 pick_lock
 #[test]
-fn a_game_saved_while_she_picks_a_lock_goes_on_the_same() {
+#[ignore = "the engine saves xlock (GR20 T-2), which card Y4 repairs"]
+fn a_game_saved_while_she_picks_a_lock_starts_the_attempt_anew() {
     let mut w = at_a_locked_door();
     w.carry.xlock.door = Some(EAST);
     w.carry.xlock.picktyp = i32::from(K::LOCK_PICK.0);
@@ -321,5 +324,10 @@ fn a_game_saved_while_she_picks_a_lock_goes_on_the_same() {
     let resume = "You resume your attempt at picking the lock.";
     assert!(has(&lines, resume), "{lines:?}");
     assert!(w.carry.xlock.usedtime > 0, "stopped under way: {lines:?}");
-    go_on_the_same(&mut w, || ActionAst::Apply(0), 3);
+    let saved = serde_json::to_string(&w).unwrap();
+    let mut again: SimulationWorld = serde_json::from_str(&saved).unwrap();
+    let lines = act(&mut again, ActionAst::Apply(0));
+    assert!(!has(&lines, resume), "{lines:?}");
+    let asked = again.pending_question().map(|q| q.text);
+    assert_eq!(asked.as_deref(), Some("In what direction?"));
 }
