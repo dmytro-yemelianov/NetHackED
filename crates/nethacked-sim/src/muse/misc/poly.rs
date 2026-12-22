@@ -61,7 +61,7 @@ impl SimulationWorld {
 
     /// C `wearing_iron_shoes(mon)`: its boots are made of iron.
     // C: trap.c wearing_iron_shoes
-    fn wearing_iron_shoes(&self, mon: ActorId) -> bool {
+    pub(crate) fn wearing_iron_shoes(&self, mon: ActorId) -> bool {
         let armf = self.which_armor(mon, WornMask::W_ARMF);
         let material = armf.and_then(|o| self.otyp(o)).map(|k| self.oc_material(k));
         material == Some(Material::Iron)

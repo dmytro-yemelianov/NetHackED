@@ -303,7 +303,7 @@ impl SimulationWorld {
     /// C `sobj_at(otyp, x, y)` as the object: the first of type `otyp` on
     /// the floor at `c`.
     // C: invent.c sobj_at
-    pub(super) fn sobj_here(&self, otyp: K, c: Coord) -> Option<ItemId> {
+    pub(crate) fn sobj_here(&self, otyp: K, c: Coord) -> Option<ItemId> {
         let mut pile = self.arena.items_at_floor(c).into_iter();
         pile.find(|&id| self.otyp(id) == Some(otyp))
     }

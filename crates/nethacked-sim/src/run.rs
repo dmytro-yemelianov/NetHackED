@@ -7,7 +7,7 @@ mod squares;
 
 pub(crate) use cmd::{DOMOVE_RUSH, DOMOVE_WALK};
 
-use nethacked_types::Direction;
+use nethacked_types::{Coord, Direction};
 
 /// C's `u.dx`, `u.dy` and `u.last_str_turn` while the hero walks, runs or travels: the way
 /// of her next step and the turns `lookaround` has made since the run began. C keeps them in
@@ -32,6 +32,15 @@ impl UDir {
             dy: dy as i32,
             last_str_turn: 0,
             menu_requested: false,
+        }
+    }
+
+    /// The way from `from` to `to`, a square next to it.
+    pub(crate) fn between(from: Coord, to: Coord) -> Self {
+        Self {
+            dx: to.x as i32 - from.x as i32,
+            dy: to.y as i32 - from.y as i32,
+            ..Self::default()
         }
     }
 

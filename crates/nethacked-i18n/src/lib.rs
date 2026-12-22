@@ -42,6 +42,9 @@ pub use monster_lines::{
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
 pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd};
+pub use monster_lines::{
+    Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
+};
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};

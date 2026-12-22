@@ -38,6 +38,7 @@ mod pay_damage;
 mod position;
 mod priest;
 mod sell;
+mod trap;
 mod wish;
 
 pub use attack::AttackQuestion;
@@ -55,6 +56,7 @@ pub use position::{PositionPurpose, PositionQuestion};
 pub use priest::PriestQuestion;
 pub(crate) use sell::Sale;
 pub use sell::SellQuestion;
+pub use trap::{TrapQuestion, TrapStage};
 pub use wish::{WishGiver, WishQuestion};
 
 /// One offered object of a menu question.
@@ -99,6 +101,8 @@ pub enum PendingQuestion {
     Position(PositionQuestion),
     /// cmd.c `getdir` for dig.c `use_pick_axe`: a movement key.
     Direction(DirectionQuestion),
+    /// hack.c `avoid_trap_andor_region` before a known trap or a cloud.
+    Trap(TrapQuestion),
 }
 
 /// How a question is answered.
@@ -146,6 +150,7 @@ impl SimulationWorld {
             PendingQuestion::Priest(q) => q.view(),
             PendingQuestion::Position(q) => q.view(),
             PendingQuestion::Direction(q) => q.view(),
+            PendingQuestion::Trap(q) => q.view(),
         })
     }
 
@@ -212,6 +217,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Priest(_)) => self.answer_priest(reply),
             Some(PendingQuestion::Position(_)) => self.answer_position(reply),
             Some(PendingQuestion::Direction(_)) => self.answer_direction(reply),
+            Some(PendingQuestion::Trap(_)) => self.answer_trap(reply),
         }
     }
 }

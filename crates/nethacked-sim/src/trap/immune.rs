@@ -1,5 +1,4 @@
 //! Whom a trap does nothing to (C trap.c `immune_to_trap`), card H0.
-#![allow(dead_code)] // the callers are T1's and T2's
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{

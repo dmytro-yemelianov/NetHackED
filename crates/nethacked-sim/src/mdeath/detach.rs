@@ -35,7 +35,8 @@ impl SimulationWorld {
             if !matches!(ap, MApType::Nothing | MApType::Monster) {
                 self.seemimic(mon, events);
             }
-            // not modelled: fill_pit, a boulder that drops into its pit (M6)
+            // if mon is pinned by a boulder, removing mon lets boulder drop
+            self.fill_pit(at, events);
         }
         // not modelled: the polearm's remembered target (M7)
     }

@@ -13,6 +13,7 @@ use nethacked_types::Tile;
 
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
+use crate::pets::is_room;
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
@@ -21,15 +22,10 @@ impl SimulationWorld {
     // C: trap.c float_up
     pub(crate) fn float_up(&mut self, events: &mut Vec<GameEvent>) {
         // not modelled: disp.botl (the frontends draw each step)
-        // not modelled: u.utrap, the lava, floor, web and bear trap lines
-        // (T2), the buried ball's (M7); u.uinwater's spoteffects (W1); the
+        // not modelled: u.uinwater's spoteffects (W1); the
         // Plane of Air's "You gain control over your movements." (M6c)
-        let in_pit = self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Pit;
-        if in_pit {
-            self.reset_utrap(false, events);
-            say(events, Messages::float_out_of_the_pit(self.locale));
-            // vision limits change; not modelled: fill_pit (T2)
-            self.vision.full_recalc = true;
+        if self.plight.utrap != 0 {
+            self.float_up_held(events);
         } else if let Some(mon) = self.engulfer() {
             self.float_up_inside(mon, events);
         } else {
@@ -42,6 +38,33 @@ impl SimulationWorld {
         }
         self.float_vs_flight();
         self.encumber_msg(events);
+    }
+
+    /// `float_up` of a hero in a trap: she leaves a pit, any other holds her
+    /// (C's `float_vs_flight` blocks the levitation then). C compares
+    /// `utraptype` with the trap type `WEB`, not with `TT_WEB`: a web has the
+    /// line of the bear trap.
+    // not modelled: body_part(LEG) of a changed hero (M7)
+    // C: trap.c float_up
+    fn float_up_held(&mut self, events: &mut Vec<GameEvent>) {
+        let (here, locale) = (self.hero_coord(), self.locale);
+        match self.plight.utraptype {
+            UTrapType::Pit => {
+                self.reset_utrap(false, events);
+                say(events, Messages::float_out_of_the_pit(locale));
+                self.vision.full_recalc = true; // vision limits change
+                self.fill_pit(here, events);
+            }
+            UTrapType::Lava | UTrapType::InFloor => {
+                say(events, Messages::body_pulls_upward(locale));
+            }
+            UTrapType::BuriedBall => {
+                let cc = self.buried_ball(here).map_or(here, |(_, cc)| cc);
+                let floor = is_room(self.level.get_tile(cc));
+                say(events, Messages::lighter_but_chained(floor, locale));
+            }
+            _ => say(events, Messages::float_up_slightly(locale)),
+        }
     }
 
     /// C `float_down(hmask, emask)`: the levitation from those sources ends

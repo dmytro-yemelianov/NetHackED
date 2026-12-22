@@ -112,7 +112,7 @@ impl SimulationWorld {
         };
         let species = rules.monsters.iter().position(|d| std::ptr::eq(d, def))?;
         let mon = if item.saved_monster_traits.is_some() {
-            self.montraits(&item, species, at, events)?
+            self.montraits(&item, species, (at, false), events)?
         } else {
             let sex = match item.enchantment & CORPSTAT_GENDER {
                 CORPSTAT_FEMALE => MmFlags::FEMALE,
@@ -164,21 +164,27 @@ impl SimulationWorld {
         Some(at)
     }
 
-    /// C `montraits(obj, cc, FALSE)`: the very creature that died, healed and
-    /// whole, in the place of a new one of its species.
+    /// C `montraits(obj, cc, adjacentok)`: the very creature that died, healed
+    /// and whole, in the place of a new one of its species at `at`, or next to
+    /// it if `adjacentok`.
     // C: zap.c montraits
-    fn montraits(
+    pub(crate) fn montraits(
         &mut self,
         corpse: &ItemRecord,
         species: Mndx,
-        at: Coord,
+        (at, adjacentok): (Coord, bool),
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
         let mut old = corpse.saved_monster_traits.as_ref()?.actor.clone();
         if old.max_hp == 0 {
             return None;
         }
-        let new = self.makemon(Some(species), Some(at), REVIVED | MmFlags::NOTAIL, events)?;
+        let near = match adjacentok {
+            true => MmFlags::ADJACENTOK,
+            false => MmFlags::NONE,
+        };
+        let flags = REVIVED | MmFlags::NOTAIL | near;
+        let new = self.makemon(Some(species), Some(at), flags, events)?;
         let rules = Arc::clone(&self.ruleset);
         let def = &rules.monsters[species];
         // a drained one may get some of its levels back

@@ -424,6 +424,11 @@ impl SimulationWorld {
             self.paygd(silently, ev);
             self.clearpriests();
         }
+        // not modelled: can_make_bones (M8), without which C leaves the object
+        // on its way
+        if how < EndHow::Genocided && self.launch_in_progress() {
+            self.force_launch_placement(ev);
+        }
         let deepest = self.deepest_level();
         let gain = i64::from(self.player_gold) - i64::from(self.ending.umoney0);
         let score = final_score(self.progress.urexp, gain, how, deepest);

@@ -5,7 +5,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::*;
 use nethacked_data::{MonsterSize, MonsterSpeciesId as M, Prop};
-use nethacked_types::{BranchId, Coord, DamageType, TrapType};
+use nethacked_types::{BranchId, Coord, DamageType, TrapRecord, TrapType};
 
 use crate::mkobj::msize;
 use crate::props::effects::dist2;
@@ -90,11 +90,14 @@ impl SimulationWorld {
     }
 
     /// C `Sokoban`, the level's `sokoban_rules` (rm.h:538): a level of the
-    /// Sokoban branch.
-    // not modelled: sokoban_rules end when the level is solved (trap.c:7082, M6)
-    // C: rm.h Sokoban
+    /// Sokoban branch that is not solved. C clears the flag when
+    /// `maybe_finish_sokoban` finds no pit or hole but the hero's own; every
+    /// level of the branch has pits, so the engine looks for them instead.
+    // C: rm.h Sokoban; trap.c maybe_finish_sokoban
     pub(crate) fn sokoban_rules(&self) -> bool {
-        self.current_branch == BranchId::Sokoban
+        let unsolved =
+            |t: &TrapRecord| !t.madeby_u && matches!(t.trap_type, TrapType::Pit | TrapType::Hole);
+        self.current_branch == BranchId::Sokoban && self.level.traps.values().any(unsolved)
     }
 
     /// C `m_harmless_trap(mon, trap)`: a trap of this type does nothing to

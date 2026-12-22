@@ -16,7 +16,7 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | Y1 | sim | Opus | done | c6a9693d | gate 0's review, the engine: GR18-1..10 |
 | O2 | oracle | Sonnet | done | 73103dc0 | gate 0's review, the loader and the scenes: GR18-11..17 |
 | T1 → M1 | trap | Opus | running | | wave 1: the traps that hurt, then `mktrap` and the furniture |
-| T2 → T3 | pit | Opus | running | | wave 1: the traps that hold and move, then boulders and statues |
+| T2 → T3 | pit | Opus | done | a0a88ec3 | wave 1: the traps that hold and move, then boulders and statues |
 | W1 | water | Opus | running | | wave 1 |
 | E1 → R1 | tele | Opus | running | | wave 1: teleport, then gas regions |
 | D1 | dig | Opus | done | b87f5535 | wave 1 |

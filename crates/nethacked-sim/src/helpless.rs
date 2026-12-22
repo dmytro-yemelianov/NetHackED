@@ -40,6 +40,8 @@ pub enum NoMoveMsg {
     RegainComposure,
     /// dig.c use_pick_axe2: "You pull free."
     PullFree,
+    /// trap.c trapeffect_landmine: "The explosion awakens you!"
+    ExplosionAwakens,
 }
 
 impl NoMoveMsg {
@@ -53,6 +55,7 @@ impl NoMoveMsg {
             NoMoveMsg::Aggravated => Messages::aggravated_jolted(locale),
             NoMoveMsg::RegainComposure => Messages::regain_composure(locale),
             NoMoveMsg::PullFree => Messages::pull_free(locale),
+            NoMoveMsg::ExplosionAwakens => Messages::explosion_awakens(locale),
         }
     }
 }

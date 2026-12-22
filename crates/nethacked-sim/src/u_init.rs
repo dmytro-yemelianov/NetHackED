@@ -54,7 +54,7 @@ fn role_extras(role: RoleId) -> Vec<(u32, &'static [KitItem])> {
 }
 
 /// C `is_graystone`.
-fn is_graystone(otyp: Option<K>) -> bool {
+pub(crate) fn is_graystone(otyp: Option<K>) -> bool {
     matches!(
         otyp,
         Some(K::LUCKSTONE | K::LOADSTONE | K::FLINT | K::TOUCHSTONE)

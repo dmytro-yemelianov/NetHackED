@@ -43,7 +43,7 @@ pub(crate) fn is_wall(typ: i8) -> bool {
 }
 
 /// C `IS_STWALL(typ)` (rm.h:118): stone or a wall.
-pub(super) fn is_stwall(typ: i8) -> bool {
+pub(crate) fn is_stwall(typ: i8) -> bool {
     typ <= DBWALL
 }
 

@@ -239,7 +239,7 @@ impl SimulationWorld {
     }
 
     /// C `is_pool_or_lava(x, y)`.
-    fn is_pool_or_lava(&self, at: Coord) -> bool {
+    pub(crate) fn is_pool_or_lava(&self, at: Coord) -> bool {
         self.is_pool(at) || matches!(self.level.get_tile(at), Tile::Lava)
     }
 
