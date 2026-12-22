@@ -46,7 +46,7 @@ WORKFLOW = ".github/workflows/lean_action_ci.yml"
 ALL_FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rust-toolchain")
 ALL_PREFIXES = (".cargo/",)
 # Folders that no crate reads unless a crate's sources name a path inside them.
-NO_CRATE_TOP = {"docs", "scripts", "web", ".github", "deploy", nhv.DEFAULT_TREE, "tools", "schemas"}
+NO_CRATE_TOP = {"docs", "scripts", "web", ".github", "deploy", nhv.DEFAULT_TREE, "upstream", "tools", "schemas"}
 PAGE_TESTS = "node --test web/play/*.test.mjs web/js/*.test.mjs"
 PAGE_CRATE = "nethacked-wasm"   # the crate web/pkg is built from (scripts/build-web.sh)
 

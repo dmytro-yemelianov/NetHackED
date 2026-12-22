@@ -106,6 +106,7 @@ jobs:
             /sys/
             /dat/
           sparse-checkout-cone-mode: false
+      - run: python3 scripts/upstream.py check
       - run: python3 scripts/extract/c_tables.py --check
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_c_logic.py
       - run: python3 scripts/extract/c_logic.py --check
@@ -122,6 +123,7 @@ jobs:
       - run: python3 scripts/tests/test_update_goldens.py
       - run: python3 scripts/tests/test_call_clusters.py
       - run: python3 scripts/tests/test_upstream_diff.py
+      - run: python3 scripts/tests/test_upstream.py
       - run: python3 scripts/tests/test_lane_collisions.py
       - run: python3 scripts/tests/test_apply_rows.py
       - run: python3 scripts/tests/test_pipeline_metrics.py

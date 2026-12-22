@@ -1,0 +1,11 @@
+# The C NetHack this branch follows: `base` plus the patches of upstream/patches/, in order.
+# Written by scripts/upstream.py; docs/workflow.md, "Following upstream".
+repo = "https://github.com/NetHack/NetHack.git"
+branch = "NetHack-5.0"
+base = "NetHack-5.0.0_Released"
+base_sha = "16ff59115315917b93185d026aeefea06db9b0f4"
+# upstream commits up to this one were read; `upstream.py new` lists those after it
+triaged = "16ff59115315917b93185d026aeefea06db9b0f4"
+
+# upstream commits we leave until the version move, and why: "<sha>" = "<reason>"
+[skip]
