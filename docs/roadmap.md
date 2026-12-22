@@ -177,7 +177,7 @@ three releases, as M5 was:
 
 | Release | Part | What it holds | C lines |
 |---|---|---|---:|
-| v0.11.0 | [M6a](superpowers/specs/2026-12-22-m6a-terrain-design.md) | traps and terrain on the levels the engine has: every trap type, water, lava and ice, fountains, sinks, thrones and graves, digging, teleport and falling, locks, `#force` and `#untrap`, gas regions | 14,464 |
+| v0.11.0 | [M6a](superpowers/specs/2026-12-22-m6a-terrain-design.md) | traps and terrain on the levels the engine has: every trap type, water, lava and ice, fountains, sinks, thrones and graves, digging, teleport and falling, locks, `#force` and `#untrap`, gas regions | 14,548 |
 | v0.12.0 | M6b | C's level language (`dat/*.lua` read as they are) and the dungeon: special rooms (zoos, barracks, beehives, throne rooms), themed rooms, the real Sokoban, the Mines with every Minetown and Mines' End, the Oracle, the Big Room, a quest per role, Medusa | measured by its plan |
 | v0.13.0 | M6c | the drawbridge and the Castle, Fort Ludios, the Valley, the Gehennom mazes and lairs, the towers, the invocation, the Elemental and Astral Planes with the guardian angel | measured by its plan |
 
