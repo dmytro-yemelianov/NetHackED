@@ -30,7 +30,7 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | I2 | fix | Sonnet | done | | gate 2's shared tests |
 | Q1 | fix | Opus | running | | wave 3: the markers left |
 | A1 | agent | Sonnet | done | | wave 3 |
-| N1 · B1 | terminal, browser | Sonnet | running | | wave 3, after A1 |
+| N1 · B1 | terminal, browser | Sonnet | done | | wave 3, after A1 |
 | Z1 | sim | Sonnet | waits | | wave 3, after Q1 |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
 | A2 | agent | Sonnet | waits | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
