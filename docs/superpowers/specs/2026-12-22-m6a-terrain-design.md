@@ -237,6 +237,8 @@ Rows of [objects-dungeon.md](../../parity/objects-dungeon.md),
 | flow-ui "`^T` teleport" | ✅ | E1, A1, N1, B1 |
 | flow-ui "`#dip` (M-d)" | 🟡 (`potion_dip`: M7) | F1, A1, N1, B1 |
 
+At gate 3 (GR21-11) one of the ✅ rows held, "Trap type catalog" ("Fountain drying up / gems" was ✅ already). The other planned ✅ stay 🟡: each waits for a part of M6b, M7 or M8, which its row in the parity table names.
+
 ## Done when
 
 - Every card is done, and no marker in `crates/` names M6a.
