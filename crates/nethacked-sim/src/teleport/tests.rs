@@ -3,6 +3,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
+use nethacked_dungeon::{DestArea, Rect};
 use nethacked_types::{BranchId, Buc, Coord, Tile, TrapType};
 
 use crate::carry_over::utotype;
@@ -236,4 +237,42 @@ fn a_random_place_is_a_good_one() {
     w.arena.items[ring].buc = Buc::Uncursed;
     w.setworn(Some(ring), WornMask::W_RINGL);
     assert!(w.teleport_control());
+}
+
+// C: teleport.c:385 tele_jump_ok, 1586 rloc_pos_ok, 2116 rloco; mkmaze.c:369 place_lregion
+#[test]
+fn the_regions_of_a_level_say_who_lands_where() {
+    let mut w = world();
+    let rect = |x1, x2| Rect {
+        x1,
+        y1: 3,
+        x2,
+        y2: 5,
+    };
+    for x in 1..=30 {
+        for y in 3..=5 {
+            w.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
+        }
+    }
+    w.level.dndest = Some(DestArea {
+        area: rect(5, 20),
+        exclude: Some(rect(5, 18)),
+    });
+    let at = |x| Coord::new_unchecked(x, 4);
+    // neither out of the closed part nor into it
+    assert!(w.tele_jump_ok(at(6), at(7)) && w.tele_jump_ok(at(25), at(19)));
+    assert!(!w.tele_jump_ok(at(6), at(25)) && !w.tele_jump_ok(at(25), at(6)));
+    for _ in 0..20 {
+        w.u_on_rndspot(false, &mut Vec::new());
+        assert!((19..=20).contains(&w.hero_coord().x), "from above");
+        assert_eq!(w.plight.u0(), w.hero_coord(), "dungeon.c:1589");
+    }
+    // a migrating monster: C's flags are in its row, bit 0 for one that moves up
+    w.arena.actors[w.player_id].coord = at(24);
+    let (mon, _) = orc_on(&mut w, TrapType::Magic);
+    w.arena.actors[w.player_id].coord = at(28);
+    for (flags, x, ok) in [(0, 19, true), (0, 26, false), (0, 6, false), (1, 26, true)] {
+        w.arena.actors[mon].coord = Coord::new_unchecked(0, flags);
+        assert_eq!(w.rloc_pos_ok(at(x), mon), ok, "{flags} {x}");
+    }
 }

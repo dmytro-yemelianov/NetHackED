@@ -99,12 +99,23 @@ impl SimulationWorld {
 
     /// C `rloc_pos_ok(x, y, mtmp)`: whether `mon` may come to `c` by a
     /// teleport or a fall: `goodpos` with `onscary`.
-    // not modelled: the regions where a level is entered from above or below
-    // and the Wizard's Tower (M6b)
+    // not modelled: On_W_tower_level, inside or outside as before (M6b)
     // C: teleport.c rloc_pos_ok
     pub(crate) fn rloc_pos_ok(&mut self, c: Coord, mon: ActorId) -> bool {
         if !self.goodpos_mon(c, mon, MmFlags::GP_CHECKSCARY) {
             return false;
+        }
+        let from = self.arena.actors[mon].coord;
+        if from.x == 0 {
+            // no current location: a migrating monster arrives, with C's
+            // flags in the row, bit 0 for one that moves up
+            let up = from.y & 1 != 0;
+            let dest = if up {
+                self.level.updest
+            } else {
+                self.level.dndest
+            };
+            return dest.is_none_or(|d| d.takes(c));
         }
         // [try to] prevent a shopkeeper or temple priest from being sent out
         // of his room
@@ -119,9 +130,7 @@ impl SimulationWorld {
         if room.is_some_and(|r| i32::from(self.level.roomno(c)) != r as i32) {
             return false;
         }
-        let from = self.arena.actors[mon].coord;
-        // one that arrives comes from no square
-        from.x == 0 || self.tele_jump_ok(from, c)
+        self.tele_jump_ok(from, c)
     }
 
     /// C `rloc_to(mtmp, x, y)`: `mon` goes to `c` without a line.

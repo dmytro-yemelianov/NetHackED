@@ -8,7 +8,7 @@ use nethacked_arena::{CorpseSpecies, ItemLocation, ItemRecord};
 use nethacked_data::props::intrinsic::{FROMEXPER, FROMOUTSIDE};
 use nethacked_data::Prop;
 use nethacked_dungeon::level::DungeonLevel;
-use nethacked_dungeon::room::{Rect, Room, RoomType};
+use nethacked_dungeon::room::{DestArea, Rect, Room, RoomType};
 use nethacked_sim::oracle::{self, Draw, Trace};
 use nethacked_sim::StoredLevel;
 use nethacked_sim::{ActionAst, Buc, CharacterConfig, Coord, GameEvent, ItemClass};
@@ -164,7 +164,10 @@ fn quaff(name: &str, buc: Buc, depth: usize) {
 /// (10,5)-(10,5) for both directions (`des.teleport_region`).
 fn store_level_above(w: &mut SimulationWorld) {
     let mut level = DungeonLevel::new_solid(Tile::Room);
-    level.updest = Some(Rect::new(10, 5, 0, 0));
+    level.updest = Some(DestArea {
+        area: Rect::new(10, 5, 0, 0),
+        exclude: None,
+    });
     let stored = StoredLevel {
         tmstamp: 0,
         level,

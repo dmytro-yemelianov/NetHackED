@@ -7,6 +7,7 @@ use std::collections::HashSet;
 
 use nethacked_data::mondata::{digests, enfolds, is_animal};
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT};
+use nethacked_dungeon::Rect;
 use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
 
 use crate::events::GameEvent;
@@ -106,9 +107,9 @@ impl SimulationWorld {
     }
 
     /// C `u_on_rndspot(up)`: the hero lands in the level's destination
-    /// region for arrivals from below (`updest`; the engine keeps no
-    /// `dndest` yet, so from above it is anywhere), the whole level when
-    /// it has none. The Wizard's Tower case is not modelled.
+    /// region for arrivals from below (`updest`) or from above (`dndest`), the
+    /// whole level when it has none.
+    // not modelled: a hero who was inside the Wizard's Tower stays inside (M6b)
     // C: dungeon.c u_on_rndspot
     pub(crate) fn u_on_rndspot(&mut self, up: bool, events: &mut Vec<GameEvent>) {
         self.place_lregion_hero(up, events);
@@ -119,21 +120,26 @@ impl SimulationWorld {
     /// C `place_lregion(.., LR_UPTELE or LR_DOWNTELE, (d_level *) 0)`.
     // C: mkmaze.c place_lregion
     fn place_lregion_hero(&mut self, up: bool, events: &mut Vec<GameEvent>) {
-        let region = self.level.updest.filter(|_| up);
-        let (lx, ly, hx, hy) = region.map_or((1, 0, COLNO - 1, ROWNO - 1), |r| {
+        let dest = match up {
+            true => self.level.updest,
+            false => self.level.dndest,
+        };
+        let (lx, ly, hx, hy) = dest.map_or((1, 0, COLNO - 1, ROWNO - 1), |d| {
+            let r = d.area;
             (r.x1.max(1), r.y1, r.x2.min(COLNO - 1), r.y2.min(ROWNO - 1))
         });
+        let not = dest.and_then(|d| d.exclude);
         let oneshot = lx == hx && ly == hy;
         for _ in 0..200 {
             let x = self.rn1((hx - lx + 1) as u32, lx as i32) as usize;
             let y = self.rn1((hy - ly + 1) as u32, ly as i32) as usize;
-            if self.put_lregion_here(Coord::new_unchecked(x, y), oneshot, events) {
+            if self.put_lregion_here(Coord::new_unchecked(x, y), not, oneshot, events) {
                 return self.switch_terrain(events);
             }
         }
         for x in lx..=hx {
             for y in ly..=hy {
-                if self.put_lregion_here(Coord::new_unchecked(x, y), true, events) {
+                if self.put_lregion_here(Coord::new_unchecked(x, y), not, true, events) {
                     return self.switch_terrain(events);
                 }
             }
@@ -145,8 +151,14 @@ impl SimulationWorld {
     /// monster there makes C try again, or with no other choice is moved
     /// away (`rloc`).
     // C: mkmaze.c put_lregion_here
-    fn put_lregion_here(&mut self, c: Coord, oneshot: bool, events: &mut Vec<GameEvent>) -> bool {
-        if self.bad_location(c) {
+    fn put_lregion_here(
+        &mut self,
+        c: Coord,
+        not: Option<Rect>,
+        oneshot: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if self.bad_location(c, not) {
             if !oneshot {
                 return false;
             }
@@ -157,7 +169,7 @@ impl SimulationWorld {
                 }
                 self.deltrap(c, events);
             }
-            if self.bad_location(c) {
+            if self.bad_location(c, not) {
                 return false;
             }
         }
@@ -167,20 +179,18 @@ impl SimulationWorld {
             }
             self.rloc(mon, crate::mtravel::RLOC_NOMSG, &mut Vec::new());
         }
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.coord = c; // C u_on_newpos, from another level
-        }
-        self.place_steed_with_hero();
+        self.u_on_arrival(c); // C u_on_newpos, from another level
         true
     }
 
-    /// C `bad_location` with no exclusion area: `occupied` (a trap,
-    /// furniture, lava or water) or not plain floor (maze corridors and
-    /// air do not occur in the engine).
+    /// C `bad_location`: `occupied` (a trap, furniture, lava or water), in the
+    /// region `not` that takes nobody, or not plain floor.
+    // not modelled: the corridors of a maze level, is_exclusion_zone (M6b)
     // C: mkmaze.c bad_location, mklev.c occupied
-    fn bad_location(&self, c: Coord) -> bool {
+    fn bad_location(&self, c: Coord, not: Option<Rect>) -> bool {
         let _ = self.occupied(c);
         self.level.traps.contains_key(&c)
+            || not.is_some_and(|n| n.within(c))
             || !matches!(self.level.get_tile(c), Tile::Room | Tile::Air)
     }
 }

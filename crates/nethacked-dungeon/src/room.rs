@@ -33,6 +33,29 @@ impl Rect {
     pub fn contains_inner(&self, c: Coord) -> bool {
         c.x > self.x1 && c.x < self.x2 && c.y > self.y1 && c.y < self.y2
     }
+
+    /// C `within_bounded_area(x, y, lx, ly, hx, hy)`: the bounds are inside.
+    // C: hacklib.c within_bounded_area
+    pub fn within(&self, c: Coord) -> bool {
+        (self.x1..=self.x2).contains(&c.x) && (self.y1..=self.y2).contains(&c.y)
+    }
+}
+
+/// C `dest_area` (dungeon.h:46): where a level change that uses no stairs lands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DestArea {
+    /// `lx, ly, hx, hy`, inclusive.
+    pub area: Rect,
+    /// `nlx, nly, nhx, nhy`: the part that no teleport enters or leaves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exclude: Option<Rect>,
+}
+
+impl DestArea {
+    /// Whether `c` is in the area, and not in what it leaves out.
+    pub fn takes(&self, c: Coord) -> bool {
+        self.area.within(c) && !self.exclude.is_some_and(|n| n.within(c))
+    }
 }
 
 /// C's room types (mkroom.h:51-77), the values of `struct mkroom`'s `rtype`.

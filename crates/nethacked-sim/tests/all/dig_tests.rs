@@ -94,7 +94,8 @@ fn has(said: &[String], text: &str) -> bool {
 }
 
 /// The traces C and Rust agree on to the end.
-const TRACES: [&str; 10] = [
+const TRACES: [&str; 11] = [
+    "dig-down",
     "dig-rock",
     "dig-wall",
     "dig-door",

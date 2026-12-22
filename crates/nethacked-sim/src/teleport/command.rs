@@ -17,11 +17,14 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `tele_jump_ok(x1, y1, x2, y2)`: whether a teleport may go from
     /// `from` to `to`.
-    // not modelled: the no-teleport regions of a special level, svd.dndest
-    // and svu.updest's `nlx` (M6b)
     // C: teleport.c tele_jump_ok
-    pub(crate) fn tele_jump_ok(&self, _from: Coord, to: Coord) -> bool {
-        (1..nethacked_types::COLNO).contains(&to.x) && to.y < nethacked_types::ROWNO
+    pub(crate) fn tele_jump_ok(&self, from: Coord, to: Coord) -> bool {
+        // who is in a restricted region can't teleport outside, nor inside from outside
+        let dests = [self.level.dndest, self.level.updest];
+        let mut closed = dests.into_iter().filter_map(|d| d?.exclude);
+        (1..nethacked_types::COLNO).contains(&to.x)
+            && to.y < nethacked_types::ROWNO
+            && closed.all(|n| n.within(from) == n.within(to))
     }
 
     /// C `vault_tele()`: into the vault, or anywhere if there is none.
