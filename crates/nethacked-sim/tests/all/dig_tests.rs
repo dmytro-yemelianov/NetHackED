@@ -136,7 +136,7 @@ const CHEW: &str = "still_chewing of a hero in another form (M7)";
 const STOPS: [(&str, usize, &str, &str); 4] = [
     ("scatter-landmine", 0, "at exercise attrib.c:509", VAPORS),
     ("bars-chew", 0, "You start chewing on a bar.", CHEW),
-    ("bars-walk", 2, "key \"^D\" has no action", KICK),
+    ("bars-walk", 2, "at exercise attrib.c:509", KICK),
     ("bars-zap", 0, "at exercise attrib.c:509", ZAP),
 ];
 
