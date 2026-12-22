@@ -36,6 +36,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | M8 | 7 | 163 |
 | interface | 7 | 92 |
 
+### A0
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
 ### A1
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
