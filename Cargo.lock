@@ -950,6 +950,7 @@ dependencies = [
  "nethacked-data",
  "nethacked-dungeon",
  "nethacked-i18n",
+ "nethacked-scene",
  "nethacked-sim",
  "nethacked-types",
  "rand 0.8.8",
@@ -1046,6 +1047,14 @@ dependencies = [
  "pyo3",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "nethacked-scene"
+version = "0.9.0"
+source = "git+https://github.com/dmytro-yemelianov/nethacked-view.git?tag=scene-v3.2#c77a9d019f4945069b166c99d8ca19aedef429b2"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

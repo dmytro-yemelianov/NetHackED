@@ -6,6 +6,7 @@ import { menuLines, menuHeadings } from './prompt.js';
 import { saves } from './saves.js';
 import { touchSync } from './touch.js';
 import { fitTerm } from './fit-math.js';
+import { fpSync } from './fp.js';
 
 // C colour index (include/color.h CLR_*) to the CSS class .k<n>; remembered
 // cells are dimmed, the hero is bold, the getpos cursor is reversed.
@@ -104,6 +105,7 @@ export function draw() {
     .join('\n');
   touchSync(); // the bar's class first: fit() needs the room it leaves
   fit();
+  fpSync(lines[0]);
 }
 
 export function pickScreen() {
