@@ -68,7 +68,6 @@ impl SimulationWorld {
 
     /// C `trapeffect_web`.
     // C: trap.c trapeffect_web
-    #[allow(dead_code)] // the callers are dotrap and mintrap (T1)
     pub(crate) fn trapeffect_web(
         &mut self,
         mon: ActorId,

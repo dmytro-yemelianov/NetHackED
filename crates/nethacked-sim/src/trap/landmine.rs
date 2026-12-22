@@ -22,7 +22,6 @@ pub(crate) const MINE_TRIGGER_WT: u32 = 800 / 2;
 impl SimulationWorld {
     /// C `trapeffect_landmine`.
     // C: trap.c trapeffect_landmine
-    #[allow(dead_code)] // the callers are dotrap and mintrap (T1)
     pub(crate) fn trapeffect_landmine(
         &mut self,
         mon: ActorId,

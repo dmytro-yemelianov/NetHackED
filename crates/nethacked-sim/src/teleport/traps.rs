@@ -1,6 +1,5 @@
 //! The traps that teleport the hero (C teleport.c `tele_trap`,
 //! `level_tele_trap`, `domagicportal`).
-#![allow(dead_code)] // T2's trap effects call it
 
 use nethacked_i18n::Messages;
 use nethacked_types::Coord;

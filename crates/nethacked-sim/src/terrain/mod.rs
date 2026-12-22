@@ -11,5 +11,5 @@ mod lava;
 mod levltyp;
 
 pub(crate) use dungeon::dunlevs_in_dungeon;
-#[allow(unused_imports)] // the liquids (W1) set the light
+#[allow(unused_imports)] // set_levltyp_lit's callers are sp_lev.c's (M6b)
 pub(crate) use levltyp::SetLit;

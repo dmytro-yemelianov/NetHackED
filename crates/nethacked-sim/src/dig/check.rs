@@ -16,9 +16,7 @@ use crate::world::{say, SimulationWorld};
 pub(crate) enum DigBy {
     You,
     /// A wand that breaks, a land mine that blows up.
-    #[allow(dead_code)] // do_break_wand's (M7) and blow_up_landmine's (T2)
     Object,
-    #[allow(dead_code)] // mzapwand's pits and holes (T1)
     Monster(ActorId),
 }
 
