@@ -1,0 +1,16 @@
+; snk-stench: drinking from a sink: a stench
+@turns
+@timeout 6
+@retry 1
+@seed 45
+@nowizard
+@want ^msg [^\n]*(what a stench)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

@@ -1,0 +1,14 @@
+; snk-poly-ring: a ring of polymorph dropped down a sink
+@turns
+@nowizard
+@want drain
+yn-default y
+setup
+probe
+log on
+key d
+yn a
+line x
+key s
+log off
+probe

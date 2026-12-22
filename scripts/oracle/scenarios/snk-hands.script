@@ -1,0 +1,15 @@
+; snk-hands: slippery hands held under the tap
+@turns
+@nowizard
+@want tap
+yn-default y
+setup
+probe
+log on
+key #
+ext dip
+yn a
+yn y
+key s
+log off
+probe
