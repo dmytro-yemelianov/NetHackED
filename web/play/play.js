@@ -14,6 +14,7 @@ import { forgetSeed, makeSession, packBytes } from './start.js';
 import { fpHallKey, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
 import { splashKey, splashStart } from './splash.js';
 import { mapFrame } from './minimap.js';
+import { panelToggle } from './panel.js';
 import { helpKey, helpOpen, helpStart, helpToggle } from './help.js';
 
 async function newGame(roleIdx) {
@@ -175,9 +176,10 @@ function onKey(e) {
     e.preventDefault();
     return;
   }
-  if (e.key === 'F6' || e.key === 'F7') {
+  const window_ = { F6: fpToggle, F7: fpSmall, F10: panelToggle }[e.key];
+  if (window_) {
     e.preventDefault();
-    if (!e.repeat) (e.key === 'F6' ? fpToggle : fpSmall)(draw);
+    if (!e.repeat) window_(draw);
     return;
   }
   if (state.mode === 'pick' && !e.ctrlKey && !e.metaKey && !e.altKey && fpHallKey(latinKey(e), newGame, draw)) {
