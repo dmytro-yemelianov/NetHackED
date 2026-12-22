@@ -33,6 +33,7 @@ mod mattack;
 mod mcastu;
 pub mod mdeath;
 mod memory;
+pub use memory::CLR_GRAY;
 pub mod mgear;
 mod mhitm;
 pub mod mhitm_ad;

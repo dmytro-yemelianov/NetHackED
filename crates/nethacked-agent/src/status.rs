@@ -183,7 +183,7 @@ fn condition_text(w: &SimulationWorld, s: &Status) -> String {
 
 /// The conditions the core tracks, by C's word, in C's order: the fatal
 /// ones (shown before hunger and burden) and the others.
-fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'static str>) {
+pub(crate) fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'static str>) {
     let a = &w.hero.afflictions;
     let t = &a.transient;
     let (blind, lev) = (w.blind(), w.levitation());

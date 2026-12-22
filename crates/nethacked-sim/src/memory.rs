@@ -22,7 +22,7 @@ use crate::SimulationWorld;
 
 /// C `CLR_GRAY` (color.h), the colour of every generic object (objects.h
 /// `GENERIC`).
-const CLR_GRAY: u8 = 7;
+pub const CLR_GRAY: u8 = 7;
 
 /// Whether what lies at `at` is seen up close from `here`: a small square
 /// with rounded corners.
