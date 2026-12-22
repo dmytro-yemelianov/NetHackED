@@ -319,8 +319,9 @@ fn a_game_saved_while_she_picks_a_lock_starts_the_attempt_anew() {
     let resume = "You resume your attempt at picking the lock.";
     assert!(has(&lines, resume), "{lines:?}");
     assert!(w.carry.xlock.usedtime > 0, "stopped under way: {lines:?}");
-    let saved = serde_json::to_string(&w).unwrap();
-    let mut again: SimulationWorld = serde_json::from_str(&saved).unwrap();
+    let saved = w.to_save_json().expect("a save");
+    let loaded = SimulationWorld::from_save_json(&saved, w.ruleset.clone(), &w.ruleset_ref);
+    let mut again = loaded.expect("a load");
     let lines = act(&mut again, ActionAst::Apply(0));
     assert!(!has(&lines, resume), "{lines:?}");
     let asked = again.pending_question().map(|q| q.text);
