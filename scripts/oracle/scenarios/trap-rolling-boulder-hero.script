@@ -1,0 +1,15 @@
+; trap-rolling-boulder-hero: the hero walks onto a rolling boulder trap
+@turns
+@nowizard
+@want @trapeffect_rolling_boulder_trap|^msg Click|You trigger a rolling boulder trap
+yn-default y
+setup
+probe
+log on
+key l
+key s
+key s
+key h
+key s
+log off
+probe

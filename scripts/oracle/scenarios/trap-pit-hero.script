@@ -1,0 +1,17 @@
+; trap-pit-hero: the hero walks onto a pit trap
+@turns
+@nowizard
+@want ^msg You fall into a pit!
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key h
+key h
+key h
+key s
+key s
+log off
+probe

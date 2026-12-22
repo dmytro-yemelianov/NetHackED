@@ -1,0 +1,12 @@
+; trap-rust-mon: a hill orc walks over a rust trap to the hero
+@turns
+@want A gush of water hits the hill orc
+yn-default y
+setup
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+probe
+log on
+repeat 10 keys ms
+log off
+probe

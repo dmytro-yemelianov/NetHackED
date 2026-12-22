@@ -1,0 +1,12 @@
+; trap-level-teleport-mon: a hill orc walks over a level teleport trap to the hero
+@turns
+@want shudders for a moment
+yn-default y
+setup
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+probe
+log on
+repeat 10 keys ms
+log off
+probe

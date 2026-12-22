@@ -1,0 +1,12 @@
+; trap-bear-mon: a hill orc walks over a bear trap to the hero
+@turns
+@want is caught in a bear trap!
+yn-default y
+setup
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+probe
+log on
+repeat 10 keys ms
+log off
+probe

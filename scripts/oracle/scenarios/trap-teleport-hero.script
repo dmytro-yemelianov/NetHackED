@@ -1,0 +1,17 @@
+; trap-teleport-hero: the hero walks onto a teleport trap
+@turns
+@nowizard
+@want ^msg You materialize in a different location!
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key h
+key h
+key h
+key s
+key s
+log off
+probe

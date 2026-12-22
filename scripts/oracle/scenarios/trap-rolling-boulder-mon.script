@@ -1,0 +1,12 @@
+; trap-rolling-boulder-mon: a hill orc walks over a rolling boulder trap to the hero
+@turns
+@want triggers something
+yn-default y
+setup
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+probe
+log on
+repeat 10 keys ms
+log off
+probe

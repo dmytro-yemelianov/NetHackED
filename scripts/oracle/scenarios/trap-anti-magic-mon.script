@@ -1,0 +1,12 @@
+; trap-anti-magic-mon: a hill orc walks over a anti magic trap to the hero
+@turns
+@want seems lethargic
+yn-default y
+setup
+monset gnomish_wizard hpmax 200
+monset gnomish_wizard hp 200
+probe
+log on
+repeat 10 keys ms
+log off
+probe

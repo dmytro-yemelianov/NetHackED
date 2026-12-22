@@ -1,0 +1,17 @@
+; trap-arrow-hero: the hero walks onto a arrow trap
+@turns
+@nowizard
+@want ^msg An arrow shoots out at you!
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key h
+key h
+key h
+key s
+key s
+log off
+probe
