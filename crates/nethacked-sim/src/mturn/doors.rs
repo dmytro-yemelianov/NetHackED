@@ -147,14 +147,19 @@ impl SimulationWorld {
     // C: artifact.c has_magic_key
     pub(crate) fn has_magic_key(&self, mon: ActorId) -> bool {
         let rogue = self.mdat(mon).and_then(|d| d.id) == Some(M::ROGUE);
-        self.minvent(mon).into_iter().any(|id| {
-            let o = &self.arena.items[id];
-            o.artifact_id.as_deref() == Some(MASTER_KEY)
-                && if rogue {
-                    o.buc != nethacked_types::Buc::Cursed
-                } else {
-                    o.buc == nethacked_types::Buc::Blessed
-                }
-        })
+        let mut has = self.minvent(mon).into_iter();
+        has.any(|id| self.magic_key_for(rogue, id))
+    }
+
+    /// C `is_magic_key(mon, obj)` of a monster or hero who is a rogue or not.
+    // C: artifact.c is_magic_key
+    pub(crate) fn magic_key_for(&self, rogue: bool, id: nethacked_arena::ItemId) -> bool {
+        let o = &self.arena.items[id];
+        o.artifact_id.as_deref() == Some(MASTER_KEY)
+            && if rogue {
+                o.buc != nethacked_types::Buc::Cursed
+            } else {
+                o.buc == nethacked_types::Buc::Blessed
+            }
     }
 }

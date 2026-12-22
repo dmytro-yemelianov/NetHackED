@@ -7,6 +7,7 @@ use nethacked_types::{BranchId, Coord, Direction, DoorState, Tile};
 
 use crate::events::GameEvent;
 use crate::monmove::flags::passes_bars;
+use crate::question::PendingQuestion;
 use crate::run::UDir;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -390,9 +391,11 @@ impl SimulationWorld {
         let fumbling = fumble.intrinsic != 0 || fumble.extrinsic != 0;
         let mut events = Vec::new();
         if self.move_ctx.run == 0 && !confused && !stunned && !fumbling {
-            let energy = self.scheduler.hero_energy;
-            events = self.handle_open_door(to);
-            self.scheduler.hero_energy = energy;
+            _ = self.doopen_indir(to, &mut events);
+            // the answer about her key takes no time either
+            if let Some(PendingQuestion::Lock(q)) = &mut self.pending {
+                q.moving = true;
+            }
             let still = |s: &DoorState| matches!(s, DoorState::Closed | DoorState::Locked);
             if matches!(self.level.get_tile(to), Tile::Door { state, .. } if still(state)) {
                 self.nomul();

@@ -99,6 +99,9 @@ fn test_door_open_close_kick_lifecycle() {
             trapped: false,
         },
     );
+    for thing in sim.arena.items_at_floor(door_coord) {
+        sim.arena.items.remove(thing); // C obstructed: it would keep the door open
+    }
     sim.rng = rand::SeedableRng::seed_from_u64(10);
 
     // 2. Open door action

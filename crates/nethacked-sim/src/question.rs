@@ -32,6 +32,7 @@ mod climb;
 mod direction;
 mod identify;
 mod lift;
+mod lock;
 mod monster;
 mod pay;
 mod pay_damage;
@@ -45,10 +46,11 @@ mod wish;
 pub use attack::AttackQuestion;
 pub use call::CallQuestion;
 pub use climb::ClimbQuestion;
-pub use direction::DirectionQuestion;
+pub use direction::{Aim, DirectionQuestion};
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
+pub use lock::{LockQuestion, LockStage};
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use pay::PayQuestion;
 pub(crate) use pay::{BillStatus, SortBillItem};
@@ -101,12 +103,14 @@ pub enum PendingQuestion {
     Priest(PriestQuestion),
     /// getpos.c `getpos`: a square.
     Position(PositionQuestion),
-    /// cmd.c `getdir` for dig.c `use_pick_axe`: a movement key.
+    /// cmd.c `getdir` for dig.c `use_pick_axe` and lock.c `pick_lock`: a movement key.
     Direction(DirectionQuestion),
     /// hack.c `avoid_trap_andor_region` before a known trap or a cloud.
     Trap(TrapQuestion),
     /// teleport.c `dotele`, `level_tele` (E1).
     Teleport(TeleportQuestion),
+    /// lock.c `pick_lock`, `picklock`, `doforce` (L1).
+    Lock(LockQuestion),
 }
 
 /// How a question is answered.
@@ -156,6 +160,7 @@ impl SimulationWorld {
             PendingQuestion::Direction(q) => q.view(),
             PendingQuestion::Trap(q) => q.view(),
             PendingQuestion::Teleport(q) => q.view(),
+            PendingQuestion::Lock(q) => q.view(),
         })
     }
 
@@ -194,6 +199,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::Priest(PriestQuestion { spent, .. }))
         | Some(PendingQuestion::Position(PositionQuestion { spent, .. }))
         | Some(PendingQuestion::Teleport(TeleportQuestion { spent, .. }))
+        | Some(PendingQuestion::Lock(LockQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -225,6 +231,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Direction(_)) => self.answer_direction(reply),
             Some(PendingQuestion::Trap(_)) => self.answer_trap(reply),
             Some(PendingQuestion::Teleport(_)) => self.answer_teleport(reply),
+            Some(PendingQuestion::Lock(_)) => self.answer_lock(reply),
         }
     }
 }

@@ -4,7 +4,6 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
-use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_dungeon::Posed;
 use nethacked_i18n::{DoorLoss, Futile, Messages};
 use nethacked_types::{Coord, DoorState, Tile};
@@ -19,150 +18,6 @@ use crate::uhitm::Shown;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `doopen_indir` at an adjacent spot: a closed door is pulled open
-    /// or resists; any other door or spot is named, without a turn unless
-    /// the hero is confused or stunned.
-    // C: lock.c doopen_indir
-    pub(crate) fn handle_open_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id) else {
-            return events;
-        };
-        if !player.coord.is_adjacent(target_coord) {
-            return events;
-        }
-        let text = match self.level.get_tile(target_coord).clone() {
-            Tile::Door {
-                state: DoorState::Closed,
-                trapped,
-            } => {
-                self.pull_door(target_coord, trapped, &mut events);
-                return events;
-            }
-            Tile::Door { state, .. } => Messages::this_door(state, self.locale),
-            _ => Messages::no_door_there(self.blind(), self.locale),
-        };
-        let text = self.drawbridge_line(target_coord, true).unwrap_or(text);
-        events.push(GameEvent::LogMessage { text: text.into() });
-        // C: `if (Confusion || Stunned) res = ECMD_TIME`, returned here too.
-        let t = &self.hero.afflictions.transient;
-        if t.confused > 0 || t.stunned > 0 {
-            self.scheduler.hero_act(NORMAL_SPEED);
-        }
-        events
-    }
-
-    /// What `doopen_indir` and `doclose` (`opening` false) say of a
-    /// drawbridge's portcullis, or of the bridge at `at`.
-    // C: part of lock.c doopen_indir and doclose
-    fn drawbridge_line(&self, at: Coord, opening: bool) -> Option<&'static str> {
-        let tile = self.level.get_tile(at);
-        let raised = matches!(tile, Tile::Drawbridge { open: false }) || self.is_db_wall(at);
-        let lowered = matches!(tile, Tile::Drawbridge { open: true });
-        if !raised && !lowered && self.is_drawbridge_wall(at).is_none() {
-            return None;
-        }
-        Some(Messages::drawbridge_by_hand(opening, raised, self.locale))
-    }
-
-    /// The closed-door arm of `doopen_indir`: `rnl(20)` against the mean of
-    /// `ACURRSTR`, Dex and Con. The agent prints "The door opens." for the
-    /// `DoorToggled` event (lock.c:906).
-    // C: lock.c doopen_indir
-    fn pull_door(&mut self, at: Coord, trapped: bool, events: &mut Vec<GameEvent>) {
-        if (self.rnl(20) as i32) < self.door_pull_strength() {
-            events.push(GameEvent::DoorToggled {
-                coord: at,
-                new_state: DoorState::Open,
-            });
-            if trapped {
-                self.b_trapped("door", true, events);
-            }
-            let state = match trapped {
-                true => DoorState::NoDoor,
-                false => DoorState::Open,
-            };
-            let sprung = Tile::Door {
-                state,
-                trapped: false,
-            };
-            self.level.set_tile(at, sprung);
-            self.unblock_point(at);
-            if trapped && !self.in_rooms(at, SHOPBASE).is_empty() {
-                self.add_damage(at, crate::shk::SHOP_DOOR_COST);
-            }
-        } else {
-            self.exercise(Attr::Str, true, events);
-            let text = Messages::door_resists(self.locale).into();
-            events.push(GameEvent::LogMessage { text });
-        }
-        self.scheduler.hero_act(NORMAL_SPEED);
-    }
-
-    /// `(ACURRSTR + ACURR(A_DEX) + ACURR(A_CON)) / 3`.
-    fn door_pull_strength(&self) -> i32 {
-        (self.acurrstr() + self.acurr(Attr::Dex) + self.acurr(Attr::Con)) / 3
-    }
-
-    /// C `doclose` at an adjacent spot: an open door is pushed shut or
-    /// resists; any other door or spot is named, without a turn unless the
-    /// hero is confused or stunned.
-    // not modelled: stumble_on_door_mimic, obstructed (L1);
-    // a form without hands or too small, a steed (M7)
-    // C: lock.c doclose
-    pub(crate) fn handle_close_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id) else {
-            return events;
-        };
-        if !player.coord.is_adjacent(target_coord) {
-            return events;
-        }
-        let text = match self.level.get_tile(target_coord).clone() {
-            Tile::Door {
-                state: DoorState::Open,
-                trapped,
-            } => {
-                self.push_door(target_coord, trapped, &mut events);
-                return events;
-            }
-            Tile::Door {
-                state: DoorState::Closed | DoorState::Locked,
-                ..
-            } => Messages::door_already_closed(self.locale),
-            Tile::Door { state, .. } => Messages::this_door(state, self.locale),
-            _ => Messages::no_door_there(self.blind(), self.locale),
-        };
-        let learned = self.blind_feels_for_door(target_coord, &mut events);
-        let text = self.drawbridge_line(target_coord, false).unwrap_or(text);
-        say(&mut events, text);
-        let t = &self.hero.afflictions.transient;
-        if learned || t.confused > 0 || t.stunned > 0 {
-            self.scheduler.hero_act(NORMAL_SPEED);
-        }
-        events
-    }
-
-    /// The open-door arm of `doclose`: `rn2(25)` against the mean of
-    /// `ACURRSTR`, Dex and Con. The agent prints "The door closes." for the
-    /// `DoorToggled` event.
-    // C: lock.c doclose
-    fn push_door(&mut self, at: Coord, trapped: bool, events: &mut Vec<GameEvent>) {
-        if (self.rn2(25) as i32) < self.door_pull_strength() {
-            let state = DoorState::Closed;
-            self.level.set_tile(at, Tile::Door { state, trapped });
-            self.block_point(at);
-            events.push(GameEvent::DoorToggled {
-                coord: at,
-                new_state: state,
-            });
-        } else {
-            self.exercise(Attr::Str, true, events);
-            say(events, Messages::door_resists(self.locale));
-        }
-        self.scheduler.hero_act(NORMAL_SPEED);
-    }
-
     // not modelled: kick_monster and kickdmg (M7), so no kick
     // practises martial arts (the use_skill at the end of kickdmg)
     // not modelled: add_damage and pay_for_damage for a door the hero kicks in (M7)
@@ -389,7 +244,7 @@ impl SimulationWorld {
     /// broken, a secret one found first. True when it did something. Not a
     /// door, or an open one: false.
     // not modelled: the wands of opening and locking with their spells, force
-    // bolt; picking_at of a hero who picks the lock (M6)
+    // bolt (M7)
     // C: lock.c doorlock
     pub fn doorlock(&mut self, otmp: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         if self.otyp(otmp) != Some(K::WAN_STRIKING) {
@@ -429,6 +284,7 @@ impl SimulationWorld {
             (true, Some(m)) => {
                 // mb_trapped() does its own wake_nearto()
                 self.mb_trapped(m, sawit, events);
+                self.lock_was_picked(at, events);
                 return true;
             }
             (true, None) => {
@@ -442,7 +298,18 @@ impl SimulationWorld {
         };
         self.wake_nearto(at, loudness, events);
         self.add_shop_damage(at, 0); // lock.c:1264
+        self.lock_was_picked(at, events);
         true
+    }
+
+    /// The end of `doorlock`: maybe an unseen monster zaps the door she's
+    /// unlocking.
+    // C: lock.c doorlock
+    fn lock_was_picked(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        if self.picking_at(at) {
+            self.stop_occupation(events);
+            self.reset_pick();
+        }
     }
 
     /// `doorlock`'s booby-trapped door with nobody in it (lock.c:1211-1224).

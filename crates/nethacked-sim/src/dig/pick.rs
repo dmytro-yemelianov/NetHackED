@@ -12,7 +12,7 @@ use crate::monmove::isok;
 use crate::mtrap::mintrapflags::FORCEBUNGLE;
 use crate::mtravel::is_pit;
 use crate::occupation::Occupation;
-use crate::question::{DirectionQuestion, PendingQuestion};
+use crate::question::Aim;
 use crate::shk::SHOP_PIT_COST;
 use crate::sight::UTrapType;
 use crate::trap::pits::{dir_180, xytodir, DIRS};
@@ -43,10 +43,7 @@ impl SimulationWorld {
         }
         let dirs = self.dig_directions(obj);
         let prompt = Messages::dig_direction(chop, &dirs, self.locale);
-        self.pending = Some(PendingQuestion::Direction(DirectionQuestion {
-            prompt,
-            obj,
-        }));
+        self.ask_direction(prompt, obj, Aim::Dig);
         false
     }
 

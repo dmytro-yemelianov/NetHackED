@@ -18,6 +18,8 @@ mod grab; // thieves
 mod hit; // the helpers of the monsters' attacks
 mod left; // the lines the last card of the shops found missing (Q4)
 mod level; // the words a new level is made with (L3)
+mod lock; // locks and boxes: picking, forcing, doors (M6a L1)
+mod lock_doors; // doors held shut or blocked (M6a L1)
 mod meal; // what monsters pick up and eat
 mod minion; // demons and minions
 mod misc; // a monster's other items and its cures
@@ -53,6 +55,8 @@ pub(crate) use fix::named_killer_uk;
 pub use fix::{ArmorDust, Lapidify, RiderRise, SafeCmd};
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};
+pub use lock::{BoxVerb, Forcing, LockAct, LockWork, NoForce, NoLock, NoLonger};
+pub use lock_doors::DoorHands;
 pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
 pub use muse::{Escape, Healed, MuseSound};

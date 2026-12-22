@@ -48,6 +48,9 @@ pub use monster_lines::{
 pub use monster_lines::{BearMisses, Gush, Homesick, Lethargy}; // the traps (T1)
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use monster_lines::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
+pub use monster_lines::{
+    BoxVerb, DoorHands, Forcing, LockAct, LockWork, NoForce, NoLock, NoLonger,
+};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};

@@ -74,6 +74,7 @@ mod killer_names;
 mod kit_tests;
 mod level_persistence_tests;
 mod level_shop_tests;
+mod lock_tests;
 mod look_lines_tests;
 mod m4_gate1;
 mod m4_seams;
