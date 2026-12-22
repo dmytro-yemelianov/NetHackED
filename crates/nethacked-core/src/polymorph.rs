@@ -148,6 +148,7 @@ pub enum PolyDamageResult {
 ///
 /// `unchanging`: whether the hero has the Unchanging property. The Hero type
 /// does not track it yet, so the sim passes `false`.
+// not modelled: `selftouch` of a hero who holds a cockatrice corpse (M7)
 pub fn apply_poly_damage(hero: &mut Hero, damage: i32, unchanging: bool) -> PolyDamageResult {
     let damage = damage.max(0);
     if let Some(poly) = &mut hero.polymorph {

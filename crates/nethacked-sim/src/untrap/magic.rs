@@ -48,7 +48,7 @@ impl SimulationWorld {
     /// at `at` lets it go, or closes on it.
     // not modelled: the box or door that a mimic plays, release_hold outside
     // an engulfer, the saddle that falls off (M7)
-    // C: part of zap.c bhitm
+    // C: zap.c bhitm (opening, locking)
     pub(crate) fn zap_opens_or_locks_mon(
         &mut self,
         at: Coord,

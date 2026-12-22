@@ -109,9 +109,9 @@ impl SimulationWorld {
                             text: "You quaff the potion. You feel much better!".into(),
                         });
                     } else if kind == Some(K::POT_POLYMORPH) {
-                        // Apply polymorph to self. Save the current (actor)
-                        // HP as the base form first: it is restored on
-                        // rehumanize (C polymon sets only u.mh, polyself.c:872).
+                        // C polymon sets only u.mh; keep the actor's HP as the base form.
+                        // not modelled: `egg_type_from_parent`, `selftouch`, `set_utrap`,
+                        // `reset_utrap`, `buried_ball_to_freedom` (M7)
                         if let Some(p) = self.arena.actors.get(self.player_id) {
                             if self.hero.polymorph.is_none() {
                                 Self::sync_hero_form_from_actor(&mut self.hero, p);

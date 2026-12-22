@@ -145,7 +145,7 @@ impl SimulationWorld {
     /// `use_offensive`'s expensive camera (muse.c:1935-1953): the flash
     /// blinds a hero who sees it; 1, it cannot attack again.
     // C: muse.c use_offensive
-    pub(super) fn use_camera(
+    pub(super) fn flash_camera_at_hero(
         &mut self,
         mon: ActorId,
         otmp: ItemId,
