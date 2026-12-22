@@ -84,6 +84,11 @@ pub const M4_STEP_ACTIONS: &[&str] = &[
     "adjust",
 ];
 
+/// M6A: the actions at the square underfoot, also in the schema enum.
+/// `quaff` without `index` drinks from the fountain or the sink; `dip` takes
+/// `text` "index:here" for the feature underfoot.
+pub const M6A_STEP_ACTIONS: &[&str] = &["sit", "force", "quaff", "dip"];
+
 pub fn handle_mcp_request(session: &mut AgentSession, line: &str) -> Option<Value> {
     handle_mcp_line(session, Ok(line))
 }
@@ -212,7 +217,7 @@ fn step_tool() -> Value {
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(M6A_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
                 },
                 "index": { "type": "integer" },
                 "direction": { "type": "string" },

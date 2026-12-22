@@ -58,6 +58,10 @@ ACTION_NAMES = [
     "PRAY",
     "PAY",
     "ENGRAVE_ELBERETH",
+    "SIT",
+    "FORCE",
+    "QUAFF_HERE",
+    "DIP_HERE",
 ]
 
 
