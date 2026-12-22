@@ -198,12 +198,15 @@ static int ext_index(const char *name) {
     exit(3);
 }
 
-/* the last inventory letter in a getobj prompt such as "[a-cf or ?*]" */
+/* the last inventory letter in a getobj prompt such as "[a-cf or ?*]"; the gold
+   of "[$ or ?*]" where no letter is offered */
 static char last_offered(const char *q) {
     const char *b = q ? strrchr(q, '[') : NULL;
     char c = 0;
     for (; b && *b && *b != ']' && *b != ' '; b++)
-        if ((*b >= 'a' && *b <= 'z') || (*b >= 'A' && *b <= 'Z')) c = *b;
+        if ((*b >= 'a' && *b <= 'z') || (*b >= 'A' && *b <= 'Z')
+            || (!c && *b == '$'))
+            c = *b;
     if (!c) { note("!! no letter offered in", q); exit(3); }
     return c;
 }

@@ -250,9 +250,6 @@ fn a_bill_has_one_entry_then_none_then_one_and_the_keeper_stands_in_the_door() {
     entry(&w, gloves);
     let idx = w.invent().iter().position(|&i| i == gloves).unwrap();
     w.step_player_action(ActionAst::Drop(idx));
-    // the drop's `sellobj` is P2's stub: its step for an unpaid object,
-    // `sub_one_frombill`, is made here
-    w.subfrombill(gloves, shk, &mut Vec::new());
     assert!(bill(&w).is_empty() && !w.arena.items[gloves].obj.unpaid);
     w.step_player_action(ActionAst::PickUp);
     entry(&w, gloves);

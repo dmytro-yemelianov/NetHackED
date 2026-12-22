@@ -7,8 +7,10 @@ use super::super::shk::plur;
 use crate::{currency, Messages};
 
 mod purchase;
+mod sell;
 
 pub use purchase::{Deal, NotSold};
+pub use sell::{Offer, SoldInside, Takes};
 
 /// What `dopay` says before a debt or a bill is paid. `shk` is `shkname`, or `Shknam` where the
 /// line begins with it.

@@ -101,7 +101,7 @@ fn lines_of(block: &[String], prefix: &str) -> Vec<StateLine> {
 #[test]
 fn every_new_trace_loads() {
     let all = names();
-    assert_eq!(all.len(), 44, "{all:?}"); // and R1's run-fork, S1's shop-pay-leave
+    assert_eq!(all.len(), 45, "{all:?}"); // and R1's run-fork, S1's shop-pay-leave, P2's shop-credit
     for name in &all {
         let t = oracle::load(name);
         let mut l = Loader::new(&t);
@@ -139,17 +139,19 @@ fn every_new_trace_replays_without_a_panic() {
 
 /// The traces that agree with C to their end, and how many commands that is.
 #[rustfmt::skip]
-const WHOLE: [(&str, usize); 21] = [
+const WHOLE: [(&str, usize); 23] = [
     ("run-fork", 19),
     ("run-smallg", 8),
     ("run-travel", 22),
     ("shop-armor", 11),
     ("shop-book", 11),
     ("shop-candle", 11),
+    ("shop-credit", 13),
     ("shop-health", 11),
     ("shop-potion", 11),
     ("shop-ring", 11),
     ("shop-scroll", 11),
+    ("shop-sell", 13),
     ("shop-tool", 11),
     ("shop-useup-break", 10),
     ("shop-useup-read", 10),
@@ -166,7 +168,7 @@ const WHOLE: [(&str, usize); 21] = [
 /// Of each other trace: the commands that agree with C, what is at the first that does not (the
 /// stub it entered, or a part of the difference's text), and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 23] = [
+const STOPS: [(&str, usize, &str, &str); 22] = [
     ("level-door-01", 0, "\"^V\"", "card L1: the levels of the key ^V"),
     ("level-door-02", 0, "\"^V\"", "card L1: the levels of the key ^V"),
     ("level-door-03", 0, "\"^V\"", "card L1: the levels of the key ^V"),
@@ -182,7 +184,6 @@ const STOPS: [(&str, usize, &str, &str); 23] = [
     ("shop-leave", 7, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
     ("shop-pay-leave", 8, "exercise", "M7: the scroll of teleportation"),
     ("shop-pickaxe", 5, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
-    ("shop-sell", 8, "sellobj_state", "card P2: sellobj_state"),
     ("shop-striking", 7, "weffects", "M7: the wand of striking at a door"),
     ("shop-teleport", 8, "exercise", "M7: the scroll of teleportation"),
     ("shop-useup-eat", 0, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
@@ -192,7 +193,7 @@ const STOPS: [(&str, usize, &str, &str); 23] = [
     ("vault-fred", 39, "newsym", "M8: the impossible() of C for a square off the map"),
 ];
 
-/// Each of the 44 traces stops where the tables say, not before and not beyond: a card that moves
+/// Each of the 45 traces stops where the tables say, not before and not beyond: a card that moves
 /// a stop writes the new one here.
 #[test]
 fn every_new_trace_replay_stops_where_a_card_owns_the_stop() {

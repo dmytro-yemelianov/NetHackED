@@ -44,7 +44,7 @@ pub use monster_lines::{
 pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd};
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
-pub use monster_lines::{Deal, NoGold, NotSold, PayLine};
+pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};

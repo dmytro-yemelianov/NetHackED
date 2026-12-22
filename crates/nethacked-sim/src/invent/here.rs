@@ -122,15 +122,10 @@ impl SimulationWorld {
         (window, felt)
     }
 
-    /// `look_here`'s name of an object: C `doname_with_price`, `doname`'s
-    /// until card B1 ports it.
+    /// `look_here`'s name of an object: C `doname_with_price`, whose `xname` observes it.
     fn priced_name(&mut self, obj: ItemId) -> String {
-        let name = self.doname_with_price(obj);
-        if name.is_empty() {
-            self.doname_observe(obj)
-        } else {
-            name
-        }
+        self.observe_for_name(obj);
+        self.doname_with_price(obj)
     }
 
     /// `look_here` of a pile too big to name: how many, and the cockatrice

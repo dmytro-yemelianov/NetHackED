@@ -147,7 +147,7 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        let Some(m) = mon else {
+        let Some(m) = mon.filter(|_| shot.thrown.is_some()) else {
             return;
         };
         let inside = self.plight.uswallow && !shot.returning;
@@ -324,6 +324,7 @@ impl SimulationWorld {
             };
             shot.bhitpos = next;
             if let Some(m) = self.shkcatch_pick(obj, next, events) {
+                shot.thrown = None; // alert shk caught it
                 return Some(m);
             }
             let mon = self.actor_at(next).filter(|m| *m != self.player_id);

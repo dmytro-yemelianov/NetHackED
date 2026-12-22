@@ -65,8 +65,16 @@ pub(super) fn shop_reply<'a>(
     world: &SimulationWorld,
     answers: &mut impl Iterator<Item = &'a String>,
 ) -> Option<Reply> {
-    let Some(PendingQuestion::Pay(q)) = &world.pending else {
-        return None;
+    let q = match &world.pending {
+        Some(PendingQuestion::Pay(q)) => q,
+        Some(PendingQuestion::Sell(_)) => {
+            return Some(match answers.next().map(String::as_str) {
+                Some("yn y" | "yn a") => Reply::Yes,
+                Some("yn n") => Reply::No,
+                _ => Reply::Quit,
+            });
+        }
+        _ => return None,
     };
     let Some(letters) = answers.next().and_then(|a| a.strip_prefix("pick ")) else {
         return Some(Reply::Quit);
@@ -206,6 +214,9 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
         "q" => ActionAst::Quaff(item(letter(answers.first()))?),
         "r" => ActionAst::Read(item(letter(answers.first()))?),
         "e" => ActionAst::Eat(item(letter(answers.first()))?),
+        "d" if letter(answers.first()) == Some('$') => {
+            ActionAst::Gold(GoldUse::Drop { count: None })
+        }
         "d" => ActionAst::Drop(item(letter(answers.first()))?),
         // C `getdir`'s up and down have no action
         "z" => ActionAst::ZapSelectedWand {

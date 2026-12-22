@@ -829,6 +829,7 @@ unsigned `STRAT_` word. The hero has 2000 hit points; `mongen` is off.
 | `level-door-01..03` | the same with `topologize`: doors, corridors, vaults; seeds 2 and 3 have shops |
 | `shop-{general,armor,scroll,potion,weapon,food,ring,wand,tool,book,health,candle}` | one shop of each of C's 12 types: enter (the greeting), pick up, pay (`p`) |
 | `shop-sell` | selling: dagger and potion sold, scroll refused, a sack with contents |
+| `shop-credit` | gold dropped in a shop is credit: a sack with gold and an apple (credit, then an offer for the rest), her purse, then her gold and the shop's, which pays the debt off |
 | `shop-useup-{eat,quaff,read,zap,break}` | using up unpaid goods (usage fee) in shop-food, -potion, -scroll, -wand games, and breaking one |
 | `shop-pickaxe` | entering a shop with a pick-axe |
 | `shop-leave` | bumping the shopkeeper while owing (`dopay`); the hero does not leave |

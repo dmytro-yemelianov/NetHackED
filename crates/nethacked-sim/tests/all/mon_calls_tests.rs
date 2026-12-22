@@ -303,10 +303,11 @@ fn the_end_settles_the_bills_unless_it_panicked() {
             ..*Egd::newegd(g.mon.m_id)
         }));
         w.player_gold = 5;
-        w.take_entered_stubs();
+        w.hero_rooms.repo = Some((guard, w.hero_coord()));
         let _ = w.end_game(how, Killer::default());
-        let entered = w.take_entered_stubs();
-        assert_eq!(entered.contains(&"paybill"), settles, "{how:?} paybill");
+        // paybill forgets the last taker, unless she escaped him (shk.c:2508)
+        let forgets = how == EndHow::Quit;
+        assert_eq!(w.hero_rooms.repo.is_none(), forgets, "{how:?} paybill");
         // a peaceful guard has no "right" to the hero's gold: he goes
         assert_eq!(w.arena.actors[guard].hp == 0, settles, "{how:?} paygd");
         assert_eq!(
@@ -314,7 +315,8 @@ fn the_end_settles_the_bills_unless_it_panicked() {
             settles,
             "{how:?} clearpriests"
         );
-        assert!(!entered.contains(&"finish_paybill"), "{how:?}");
+        // `finish_paybill`, which waits for the bones, gives him what she has left
+        assert_eq!(w.player_gold, 5, "{how:?} finish_paybill");
     }
 }
 

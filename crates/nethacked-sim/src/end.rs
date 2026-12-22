@@ -387,8 +387,8 @@ impl SimulationWorld {
     /// score and the end record.
     // not modelled: bones (M8): the pets kept by `keepdogs` (end.c:1298),
     // the hero's grave and corpse of `mk_named_object` (end.c:1313) and
-    // `savebones` (end.c:1365), and `finish_paybill` of what `paybill` took
-    // (end.c:1302); the end pages (M8): the pets with their `mon_nam`
+    // `savebones` (end.c:1365), and the call of `finish_paybill` for what
+    // `paybill` took (end.c:1302, only before bones); the end pages (M8): the pets with their `mon_nam`
     // (end.c:1456) and the valuables, each a `mksobj` named with its
     // `currency` and freed by `obfree` (end.c:1501-1512)
     // C: end.c really_done

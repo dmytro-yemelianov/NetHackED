@@ -495,8 +495,8 @@ get_cost_of_shop_item = { rust = "self.get_cost_of_shop_item({0}, {1})", seen = 
 get_pricing_units = { rust = "self.get_pricing_units({0})", seen = "crates/nethacked-sim/src/shk/cost.rs get_pricing_units" }
 record_price_quote = { rust = "self.record_price_quote({0}, {1}, {2} != 0)", seen = "crates/nethacked-sim/src/shk/cost.rs record_price_quote" }
 donate_gold = { rust = "self.donate_gold({0}, {1}, {2} != 0, events)", seen = "crates/nethacked-sim/src/shk/sell.rs donate_gold" }
-finish_paybill = { rust = "self.finish_paybill(events)", seen = "crates/nethacked-sim/src/shk/sell.rs finish_paybill" }
-paybill = { rust = "self.paybill({0}, {1} != 0, events)", seen = "crates/nethacked-sim/src/shk/sell.rs paybill" }
+finish_paybill = { rust = "self.finish_paybill(events)", seen = "crates/nethacked-sim/src/shk/sell/death.rs finish_paybill" }
+paybill = { rust = "self.paybill({0}, {1} != 0, events)", seen = "crates/nethacked-sim/src/shk/sell/death.rs paybill" }
 sellobj = { rust = "self.sellobj({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/shk/sell.rs sellobj" }
 sellobj_state = { rust = "self.sellobj_state({0})", seen = "crates/nethacked-sim/src/shk/sell.rs sellobj_state" }
 shkcatch = { rust = "self.shkcatch({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/shk/sell.rs shkcatch" }
