@@ -1,0 +1,22 @@
+; buried-dig: the hero digs a pit and finds what is buried
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

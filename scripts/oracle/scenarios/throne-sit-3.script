@@ -1,0 +1,15 @@
+; throne-sit-3: the hero sits on a throne
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+key #
+ext sit
+key #
+ext sit
+log off
+probe

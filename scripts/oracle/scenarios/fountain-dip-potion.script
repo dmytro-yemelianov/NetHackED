@@ -1,0 +1,14 @@
+; fountain-dip-potion: the hero dips scrolls and a potion into a fountain
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext dip
+yn a
+yn y
+key s
+log off
+probe

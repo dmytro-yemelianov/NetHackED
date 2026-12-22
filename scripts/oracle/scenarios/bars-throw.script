@@ -1,0 +1,17 @@
+; bars-throw: the hero throws a dagger and a potion at iron bars
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key t
+yn a
+yn l
+key s
+key t
+yn b
+yn l
+key s
+log off
+probe

@@ -1,0 +1,12 @@
+; fountain-drink-5: the hero drinks from a fountain
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

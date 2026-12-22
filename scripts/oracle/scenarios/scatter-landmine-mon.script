@@ -1,0 +1,11 @@
+; scatter-landmine-mon: a hill orc sets off a land mine with things lying on it
+@turns
+yn-default y
+setup
+probe
+log on
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+repeat 6 keys ms
+log off
+probe

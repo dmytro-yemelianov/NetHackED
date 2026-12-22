@@ -1,0 +1,12 @@
+; mktrap-rnd-9: des.trap("random") eight times at depth 9
+@turns
+yn-default y
+key ^V
+line 9
+setup
+probe
+log on
+run mktrap-rnd-body
+key s
+log off
+probe

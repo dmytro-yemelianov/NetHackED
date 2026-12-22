@@ -1,0 +1,199 @@
+# scenario: fountain-drink-2
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 13
+# Co: 18
+# In: 9
+# Wi: 8
+# Ch: 9
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: fountain-drink-2.lua
+# debug_flags: mongen=off hunger=off
+# seed: 4184904013
+# now: 1797163200
+# end-St: 18
+# end-Dx: 13
+# end-Co: 18
+# end-In: 9
+# end-Wi: 8
+# end-Ch: 9
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 4
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":1} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:97 99:100 100:99 146:148 147:146 148:147 159:162 160:159 162:160 166:170 167:171 170:172 171:167 172:166 174:178 175:194 176:193 177:181 178:185 179:184 180:174 181:195 182:200 183:179 184:188 185:176 186:196 187:191 188:177 189:190 190:182 191:199 192:175 193:186 194:187 195:197 196:189 197:198 198:183 199:180 200:192 202:203 203:207 204:210 205:211 206:202 207:208 208:205 209:204 210:206 211:209 297:304 299:312 300:305 301:318 302:315 303:311 304:320 305:313 306:307 307:321 308:301 309:310 310:314 311:319 312:303 313:300 314:297 315:306 316:317 317:308 318:309 319:316 320:299 321:302 323:325 324:350 325:349 326:342 327:351 328:330 329:359 330:362 331:352 332:336 333:358 334:343 335:346 336:361 337:360 338:332 339:348 340:356 341:347 342:339 343:353 344:328 345:355 346:357 347:363 348:333 349:324 350:331 351:327 352:326 353:340 354:323 355:341 356:334 357:345 358:344 359:337 360:335 361:338 362:329 363:354 366:405 367:383 368:366 369:381 370:392 371:372 372:391 373:389 374:404 375:390 376:402 377:378 378:371 379:385 380:396 381:398 382:403 383:401 384:388 385:370 386:384 387:380 388:394 389:375 390:373 391:368 392:367 393:386 394:369 396:397 397:382 398:393 399:379 400:399 401:400 402:374 403:387 404:376 405:377 410:434 411:432 412:423 413:429 414:424 415:425 416:430 417:422 418:410 419:431 420:416 421:427 422:433 423:437 424:413 425:428 426:435 427:417 428:415 429:414 430:421 431:420 432:419 433:411 434:436 435:412 436:426 437:418 446:443 448:443 457:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{8}2S2P{68}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=40 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=31 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=1 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=8 dex=13 con=18 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":35,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":37,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":38,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":39,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 12 born=1 died=0 flags=0
+vitals 239 born=1 died=0 flags=16
+cmd key q
+ask Drink from the fountain?
+cmd yn y
+rng rnd(30)=30 @drinkfountain fountain.c:247
+rng rn2(6)=2 @gush fountain.c:140
+rng rn2(6)=1 @gush fountain.c:140
+rng rn2(6)=2 @gush fountain.c:140
+rng rn2(6)=1 @gush fountain.c:140
+rng rn2(6)=0 @gush fountain.c:140
+msg Water gushes forth from the overflowing fountain!
+rng rn2(6)=3 @gush fountain.c:140
+rng rn2(5)=1 @gush fountain.c:140
+rng rn2(5)=2 @gush fountain.c:140
+rng rn2(5)=2 @gush fountain.c:140
+rng rn2(5)=0 @gush fountain.c:140
+rng rn2(6)=2 @gush fountain.c:140
+rng rn2(7)=6 @gush fountain.c:140
+rng rn2(5)=3 @gush fountain.c:140
+rng rn2(4)=3 @gush fountain.c:140
+rng rn2(4)=2 @gush fountain.c:140
+rng rn2(4)=0 @gush fountain.c:140
+rng rn2(5)=4 @gush fountain.c:140
+rng rn2(7)=5 @gush fountain.c:140
+rng rn2(8)=1 @gush fountain.c:140
+rng rn2(6)=0 @gush fountain.c:140
+rng rn2(4)=2 @gush fountain.c:140
+rng rn2(3)=1 @gush fountain.c:140
+rng rn2(3)=2 @gush fountain.c:140
+rng rn2(4)=2 @gush fountain.c:140
+rng rn2(6)=1 @gush fountain.c:140
+rng rn2(8)=3 @gush fountain.c:140
+rng rn2(7)=0 @gush fountain.c:140
+rng rn2(5)=1 @gush fountain.c:140
+rng rn2(3)=0 @gush fountain.c:140
+rng rn2(2)=1 @gush fountain.c:140
+rng rn2(3)=0 @gush fountain.c:140
+rng rn2(5)=3 @gush fountain.c:140
+rng rn2(7)=1 @gush fountain.c:140
+rng rn2(8)=0 @gush fountain.c:140
+rng rn2(6)=3 @gush fountain.c:140
+rng rn2(4)=3 @gush fountain.c:140
+rng rn2(2)=0 @gush fountain.c:140
+rng rn2(2)=1 @gush fountain.c:140
+rng rn2(4)=2 @gush fountain.c:140
+rng rn2(6)=5 @gush fountain.c:140
+rng rn2(8)=2 @gush fountain.c:140
+rng rn2(7)=3 @gush fountain.c:140
+rng rn2(5)=2 @gush fountain.c:140
+rng rn2(3)=1 @gush fountain.c:140
+rng rn2(2)=0 @gush fountain.c:140
+rng rn2(3)=1 @gush fountain.c:140
+rng rn2(5)=2 @gush fountain.c:140
+rng rn2(7)=3 @gush fountain.c:140
+rng rn2(8)=6 @gush fountain.c:140
+rng rn2(6)=5 @gush fountain.c:140
+rng rn2(4)=2 @gush fountain.c:140
+rng rn2(3)=0 @gush fountain.c:140
+rng rn2(3)=0 @gush fountain.c:140
+rng rn2(4)=1 @gush fountain.c:140
+rng rn2(6)=5 @gush fountain.c:140
+rng rn2(8)=4 @gush fountain.c:140
+rng rn2(7)=0 @gush fountain.c:140
+rng rn2(5)=3 @gush fountain.c:140
+rng rn2(4)=3 @gush fountain.c:140
+rng rn2(4)=0 @gush fountain.c:140
+rng rn2(4)=1 @gush fountain.c:140
+rng rn2(5)=0 @gush fountain.c:140
+rng rn2(7)=1 @gush fountain.c:140
+rng rn2(6)=5 @gush fountain.c:140
+rng rn2(5)=4 @gush fountain.c:140
+rng rn2(5)=4 @gush fountain.c:140
+rng rn2(5)=0 @gush fountain.c:140
+rng rn2(5)=3 @gush fountain.c:140
+rng rn2(6)=0 @gush fountain.c:140
+rng rn2(6)=1 @gush fountain.c:140
+rng rn2(6)=2 @gush fountain.c:140
+rng rn2(6)=2 @gush fountain.c:140
+rng rn2(6)=0 @gush fountain.c:140
+rng rn2(6)=0 @gush fountain.c:140
+rng rn2(7)=0 @gush fountain.c:140
+rng rn2(7)=4 @gush fountain.c:140
+rng rn2(7)=2 @gush fountain.c:140
+rng rn2(7)=6 @gush fountain.c:140
+rng rn2(8)=3 @gush fountain.c:140
+rng rn2(8)=6 @gush fountain.c:140
+rng rn2(8)=6 @gush fountain.c:140
+rng rn2(3)=1 @dryup fountain.c:204
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=40 @moveloop_core allmain.c:360
+sq 14 0 typ=16
+sq 13 1 typ=16
+sq 12 2 typ=16
+sq 5 3 typ=16
+sq 4 4 typ=16
+sq 8 4 typ=16
+sq 12 4 typ=16
+sq 3 5 typ=16
+sq 9 5 typ=16
+sq 10 6 typ=16
+sq 9 7 typ=16
+sq 11 7 typ=16
+sq 4 8 typ=16
+sq 10 8 typ=16
+sq 14 8 typ=16
+sq 11 9 typ=16
+sq 15 9 typ=16
+sq 12 10 typ=16
+sq 14 10 typ=16
+sq 7 11 typ=16
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]}
+cmd key q
+ask Drink from the fountain?
+cmd yn y
+rng rnd(30)=28 @drinkfountain fountain.c:247
+msg A large bubble rises to the surface and pops.
+rng rn2(3)=0 @dryup fountain.c:204
+msg The fountain dries up!
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=21 @moveloop_core allmain.c:360
+sq 10 5 typ=25
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key s
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=12 @moveloop_core allmain.c:360
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
