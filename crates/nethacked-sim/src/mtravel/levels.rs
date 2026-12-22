@@ -270,14 +270,23 @@ impl SimulationWorld {
     /// C `discard_migrations()` (dog.c:938): on the way into the endgame, the
     /// monsters bound for the levels left behind are gone, with their packs;
     /// the Wizard and those bound for the endgame stay.
-    // not modelled: the objects on their way to another level (M6); C's
-    // `discard_minvent` and `obfree` of a pack, which goes with its record,
-    // and the light of one that emits it (`del_light_source`, M6)
+    // not modelled: C's `discard_minvent` and `obfree` of a pack, which goes
+    // with its record, and the light of one that emits it
+    // (`del_light_source`, M7)
     // C: dog.c discard_migrations
     pub fn discard_migrations(&mut self) {
         let endgame = |b: BranchId| b == BranchId::AstralPlane;
         self.migrating
             .retain(|m| m.actor.mon.iswiz || endgame(m.mux));
+        // objects get similar treatment, contents too
+        let away = std::mem::take(&mut self.carry.migrating_objs);
+        let (keep, gone): (Vec<_>, Vec<_>) = away
+            .into_iter()
+            .partition(|m| endgame(crate::teleport::goto::branch_of(m.dst.0)));
+        self.carry.migrating_objs = keep;
+        for entry in gone {
+            self.dealloc_obj(entry.item);
+        }
     }
 
     /// C `update_mlstmv()` (dog.c:295): before the level is stored, each of

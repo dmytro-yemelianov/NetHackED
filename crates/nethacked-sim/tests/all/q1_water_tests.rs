@@ -6,7 +6,7 @@ mod one_hero;
 #[path = "support/walk.rs"]
 mod walk;
 
-use nethacked_data::{MonsterSpeciesId as M, Prop};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Direction, DoorState, Tile};
 use rand::SeedableRng;
@@ -191,4 +191,26 @@ fn a_blind_hero_feels_the_door() {
     w.level.memory.remove(&to);
     w.step_player_action(ActionAst::Move(Direction::East));
     assert!(w.level.memory.contains_key(&to));
+}
+
+/// apply.c use_lamp, use_candelabrum: nothing is lit under water.
+#[test]
+fn nothing_burns_under_water() {
+    for (kind, line) in [
+        (K::OIL_LAMP, "This is not a diving lamp."),
+        (K::WAX_CANDLE, "Sorry, fire and water don't mix."),
+        (
+            K::CANDELABRUM_OF_INVOCATION,
+            "You cannot make fire under water.",
+        ),
+    ] {
+        let mut w = submerged();
+        let hero = w.player_id;
+        let lamp = walk::give(&mut w, hero, kind);
+        w.candelabrum_state.candle_count = u32::from(kind == K::CANDELABRUM_OF_INVOCATION) * 7;
+        let said = w.step_player_action(ActionAst::Apply(0));
+        let is_line = |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text == line);
+        assert!(said.iter().any(is_line), "{said:?}");
+        assert!(!w.arena.items[lamp].obj.lamplit);
+    }
 }

@@ -135,7 +135,16 @@ impl SimulationWorld {
         if let Some(obj) = self.o_on(id, &fobj) {
             return Some(obj);
         }
-        // not modelled: buried objects and migrating objects (M6)
+        let buried: Vec<ItemId> = self.buriedobjlist().into_iter().map(|(o, _)| o).collect();
+        if let Some(obj) = self.o_on(id, &buried) {
+            return Some(obj);
+        }
+        let away = self.carry.migrating_objs.iter().map(|m| m.item);
+        if let Some(obj) = self.o_on(id, &away.collect::<Vec<_>>()) {
+            return Some(obj);
+        }
+        // not modelled: the packs of the monsters on their way to another
+        // level (`migrating_mons`, `mydogs`), kept as records (M6b)
         for mon in self.fmon() {
             let minvent = self.arena.items_carried_by(mon);
             if let Some(obj) = self.o_on(id, &minvent) {

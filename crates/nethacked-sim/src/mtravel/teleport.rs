@@ -24,7 +24,7 @@ impl SimulationWorld {
     /// shuffled here, and last a square that only `goodpos` takes. False
     /// when there is none. A monster in column 0 is arriving from elsewhere.
     // not modelled: the steed, whose teleport takes the hero along (M7); the
-    // ladders of the Wizard's tower, which no level has (M6); the debug choice of
+    // ladders of the Wizard's tower, which no level has (M6c); the debug choice of
     // a place, `control_mon_tele`, which keeps C's `false`
     // C: teleport.c rloc
     pub fn rloc(&mut self, mon: ActorId, flags: u32, events: &mut Vec<GameEvent>) -> bool {
@@ -155,7 +155,6 @@ impl SimulationWorld {
     /// (none in column 0) and put on `c`; its track is cleared, it aims again,
     /// one who holds the hero lets go or takes her along, and the hero is
     /// told what she sees of it. A trapped one is tried by its new trap.
-    // not modelled: a monster's light region (M6)
     // C: teleport.c rloc_to_core
     pub(crate) fn rloc_to_core(
         &mut self,
@@ -210,7 +209,7 @@ impl SimulationWorld {
             let together = stuck && self.hero_coord() != self.plight.u0();
             self.rloc_line(mon, (from, c), (telemsg, appearmsg, together), events);
             // not modelled: gc.current_wand, a wand of teleportation that is
-            // then known: no zap of the engine teleports a monster (M6)
+            // then known: no zap of the engine teleports a monster (M7)
         }
         self.rloc_shop_goods(mon, resident_shk, (from, c), events);
         self.rloc_ends(mon, events);

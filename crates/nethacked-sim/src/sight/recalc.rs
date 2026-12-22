@@ -190,7 +190,8 @@ impl SimulationWorld {
             view_from(&grid, center, range, &mut |c| seen.push(c));
             return seen;
         }
-        // not modelled: detection through water and clouds (M6)
+        // not modelled: detection through water and clouds, on the planes of
+        // water and air (`detecting`, M6c)
         if self.vision.full_recalc {
             self.vision_recalc();
         }

@@ -112,8 +112,7 @@ impl SimulationWorld {
         let can_unlock = (can_open && self.monhaskey(mon, true)) || iswiz || is_rider(mdat);
         let pushes = throws_rocks(mdat) || self.m_can_break_boulder(mon);
         // a unicorn may not be able to avoid the hero on a noteleport level
-        // not modelled: noteleport_level's demon court (M6)
-        let shy = is_unicorn(mdat) && !self.level.no_teleport;
+        let shy = is_unicorn(mdat) && !self.noteleport_level(mon);
         let garlic = (is_undead(mdat) && mdat.glyph != ' ') || self.is_vampshifter(mon);
         // one that holds the hero cannot take her through iron bars
         // not modelled: a hero whose own form passes them (M7)

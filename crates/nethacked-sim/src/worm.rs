@@ -8,9 +8,8 @@
 //!
 //! Not modelled: the hero who hides under a worm's tail moves the worm
 //! (mhitu.c:586, M7); `worm_move` in `muse.c:1059, 1155, 2540, 3132` is the
-//! U lanes'; `count_wsegs > 5` in `dig.c:803` and `trap.c:1975, 2038, 2231`
-//! (M6); the flips called in `sp_lev.c:663-665` and `remove_worm` called in
-//! `mkmaze.c:1614` (M6); `mount_steed`'s long-worm tail (steed.c:260-268,
+//! U lanes'; the flips called in `sp_lev.c:663-665` and `remove_worm` called in
+//! `mkmaze.c:1614` (M6c); `mount_steed`'s long-worm tail (steed.c:260-268,
 //! riding, M7); `mstatusline`'s `wseg_at` (insight.c:3294-3303, M8);
 //! `detect_wsegs` (worm.c:503-519, the glyphs of monster detection, M7);
 //! `size_wseg` (worm.c:827-830, wizard-mode statistics, M8);

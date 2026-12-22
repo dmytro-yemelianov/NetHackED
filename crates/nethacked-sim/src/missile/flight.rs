@@ -62,8 +62,7 @@ impl SimulationWorld {
                     break;
                 }
             }
-            let forcehit = i32::from(self.rn2(5) == 0);
-            if range == 0 || self.mt_flightcheck(&mut left, at, (dx, dy), forcehit, events) {
+            if self.mthrow_stops(&mut left, at, (dx, dy), range, events) {
                 back = left.is_some() && self.mthrow_ends(single, at, range, tethered, events);
                 break;
             }
@@ -76,6 +75,23 @@ impl SimulationWorld {
             self.mthrow_blinds(blindinc, events);
         }
         self.attack.thrownobj = None;
+    }
+
+    /// Whether the missile of `m_throw` ends its flight at `at`.
+    // C: mthrowu.c m_throw
+    fn mthrow_stops(
+        &mut self,
+        left: &mut Option<ItemId>,
+        at: Coord,
+        delta: (i32, i32),
+        range: i32,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let forcehit = i32::from(self.rn2(5) == 0);
+        range == 0
+            || self.mt_flightcheck(left, at, delta, forcehit, events)
+            // thrown objects "sink"
+            || matches!(self.level.get_tile(at), Tile::Sink { .. })
     }
 
     /// The end of `m_throw`: the venom or the pie in the hero's eyes.

@@ -152,6 +152,7 @@ mod postmov_tests;
 mod prop_effects_tests;
 mod props_tests;
 mod purse_tests;
+mod q1_calls_tests;
 mod q1_water_tests;
 mod q2_dust_tests;
 mod q2_engulf_zap_tests;

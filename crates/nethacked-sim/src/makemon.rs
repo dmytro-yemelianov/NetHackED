@@ -188,12 +188,13 @@ impl SimulationWorld {
 
     /// The traps it knows from birth: those of Sokoban, where it is made,
     /// and all of them for a quest leader or nemesis.
-    // not modelled: holes, and the trap doors of the Castle (M6)
+    // not modelled: the trap doors of the Castle, `Is_stronghold` (M6c)
     // C: makemon.c makemon
     fn know_traps(&mut self, mon: ActorId, def: &MonsterDef) {
         use nethacked_data::MonsterSound as Ms;
         if self.current_branch == BranchId::Sokoban && !mondata::mindless(def) {
             self.mon_learns_traps(mon, TrapType::Pit);
+            self.mon_learns_traps(mon, TrapType::Hole);
         }
         if matches!(def.msound, Ms::Leader | Ms::Nemesis) {
             self.arena.actors[mon].mon.mtrapseen = !0; // C ALL_TRAPS

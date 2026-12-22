@@ -70,8 +70,8 @@ impl SimulationWorld {
     }
 
     /// C `credit_report(shkp, idx, silent)`: `after` false takes the credit, the debit and the
-    /// loan down, true tells which of them the event since then cost her. Its caller, explode.c
-    /// `scatter`, is M6's.
+    /// loan down, true tells which of them the event since then cost her. Its caller is explode.c
+    /// `scatter`.
     // C: shk.c credit_report
     pub fn credit_report(
         &mut self,

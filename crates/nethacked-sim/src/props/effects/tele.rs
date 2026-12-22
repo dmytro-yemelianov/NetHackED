@@ -202,8 +202,10 @@ impl SimulationWorld {
             return false; // S_EEL
         }
         if tile.is_lava() {
-            // not modelled: fire resistance with fireproof water walking boots (M6)
-            return self.levitation() || self.flying() || is(likes_lava);
+            let fireproof = |b| self.arena.items[b].proofed;
+            let boots = self.worn.uarmf.is_some_and(fireproof);
+            let walks = self.fire_resistance() && self.wwalking() && boots;
+            return self.levitation() || self.flying() || walks || is(likes_lava);
         }
         if (is(passes_walls) && self.may_passwall(c)) || (is(amorphous) && closed_door(&tile)) {
             return true;

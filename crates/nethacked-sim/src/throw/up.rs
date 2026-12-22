@@ -36,7 +36,7 @@ impl SimulationWorld {
     }
 
     /// An object thrown upward comes down on the hero's head. Not
-    /// modelled: a level with no ceiling (M6); a potion's `potionhit`, a cream pie's or
+    /// modelled: a potion's `potionhit`, a cream pie's or
     /// venom's blinding and "You've got it all over your face!" (M7); an
     /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
     /// missile through a xorn hero (M7).

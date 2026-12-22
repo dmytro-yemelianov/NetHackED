@@ -2,7 +2,7 @@
 //! between levels (C teleport.c, do.c `deferred_goto`), card E1.
 
 mod command;
-mod goto;
+pub(crate) mod goto;
 mod level;
 mod monster;
 mod object;

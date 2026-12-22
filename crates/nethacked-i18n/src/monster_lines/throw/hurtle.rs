@@ -10,6 +10,14 @@ use crate::monnam::{monnam_cap, some_mon_nam, some_monnam_cap, MonsterView};
 use crate::{capitalize_first, Messages, MonGender};
 
 impl Messages {
+    /// C `boomhit` (zap.c:4222): a boomerang falls on a sink.
+    pub fn boomerang_klonk(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Klonk!",
+            Locale::Uk => "Брязь!",
+        }
+    }
+
     /// C `m_throw` (mthrowu.c:806): the flight ends at a sink.
     pub fn missile_onto_sink(missile: &str, many: bool, hallu: bool, locale: Locale) -> String {
         match locale {

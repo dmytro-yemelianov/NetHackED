@@ -111,10 +111,11 @@ impl Messages {
 
     /// C `intemple` (priest.c:512): "A shiver runs down your %s." with the
     /// humanoid's `body_part(SPINE)`.
-    pub fn shiver_runs_down(locale: Locale) -> &'static str {
+    /// `spine` is `body_part(SPINE)`.
+    pub fn shiver_runs_down(spine: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "A shiver runs down your spine.",
-            Locale::Uk => "Дрож пробігає по вашому хребту.",
+            Locale::En => format!("A shiver runs down your {spine}."),
+            Locale::Uk => "Дрож пробігає по вашому хребту.".into(),
         }
     }
 

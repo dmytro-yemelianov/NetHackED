@@ -16,7 +16,7 @@ impl SimulationWorld {
     /// C `resurrect()`: a new Wizard when none is left, else one that waits
     /// on `migrating_mons` without the Amulet comes back to the hero; then
     /// the voice.
-    // not modelled: the call when the hero leaves a level (do.c:1889, M6)
+    // not modelled: the call when the hero leaves a level (do.c:1889, `goto_level` into the endgame, M6c)
     // C: wizard.c resurrect
     pub fn resurrect(&mut self, events: &mut Vec<GameEvent>) {
         let (verb, mtmp) = if self.attack.no_of_wizards == 0 {

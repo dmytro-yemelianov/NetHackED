@@ -97,6 +97,10 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let (blind, loc) = (self.blind(), self.locale);
+        if self.plight.uinwater && self.candelabrum_state.candle_count > 0 {
+            say(events, Messages::no_fire_under_water(loc));
+            return;
+        }
         let name = self.xname_observe(obj);
         if !self.candelabrum_state.light() {
             let spe = self.candelabrum_state.candle_count;
@@ -168,11 +172,15 @@ impl SimulationWorld {
     /// `use_lamp`: a lamp, a lantern or a candle goes on or off.
     // C: part of `use_lamp` (apply.c)
     pub(crate) fn use_lamp(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: fuel, a magic lamp without its djinni, water, and a
-        // cursed lamp that flickers (M6)
+        // not modelled: fuel (`begin_burn`), a magic lamp without its djinni,
+        // and a cursed lamp that flickers (M7)
         let (candle, loc) = (self.is_candle(obj), self.locale);
         let lantern = self.otyp(obj) == Some(K::BRASS_LANTERN);
         let on = !self.arena.items[obj].obj.lamplit;
+        if on && self.plight.uinwater {
+            say(events, Messages::no_lamp_under_water(candle, loc));
+            return;
+        }
         if on && !candle {
             self.check_unpaid(obj, events);
         } else if on && self.unburnt_unpaid_candle(obj) {

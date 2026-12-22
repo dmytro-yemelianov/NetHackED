@@ -12,9 +12,7 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// Wield `obj` to `verb` it ("wield" when `None`); whether it is
-    /// wielded after. The apply commands that call it are not ported yet
-    /// (M6). Not modelled: `flags.pushweapon` (off by default) and
-    /// `gu.unweapon` (see `dowield`).
+    /// wielded after. Not modelled: `gu.unweapon` (see `dowield`, M7).
     // not modelled: the option `pushweapon`, off, and its `setuswapwep` (M8)
     // C: wield.c wield_tool
     pub fn wield_tool(
