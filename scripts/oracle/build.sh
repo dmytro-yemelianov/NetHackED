@@ -39,7 +39,8 @@ fi
 mkdir -p "$ORACLE"
 
 # 1. copy the C tree and apply the patch; a changed patch starts over
-stamp=$(shasum -a 256 "$KIT/rnglog.patch" | cut -c1-16)
+# (so does a tree with other upstream fixes: scripts/nhversion.py names it in .nethacked-tree)
+stamp=$(shasum -a 256 "$KIT/rnglog.patch" | cut -c1-16)$(cat "$SRC/.nethacked-tree" 2> /dev/null || true)
 if [ ! -f "$NH/.oracle-patch" ] || [ "$(cat "$NH/.oracle-patch")" != "$stamp" ]; then
     lua_keep=
     if [ -d "$NH/lib/$LUA" ]; then

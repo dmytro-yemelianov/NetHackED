@@ -1,0 +1,39 @@
+# Watches NetHack's repository and keeps one issue with what is new for the port (docs/workflow.md,
+# "Following upstream"). It takes nothing: the owner decides, `scripts/upstream.py take` does it.
+name: Upstream
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream
+
+jobs:
+  watch:
+    name: upstream watch
+    if: github.repository == 'dmytro-yemelianov/NetHackED'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read upstream
+        run: |
+          python3 scripts/upstream.py sync
+          python3 scripts/upstream.py issue > body.md
+          cat body.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create upstream --description "NetHack's own repository" --color 5319e7 2>/dev/null || true
+          n=$(gh issue list --label upstream --state open --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue edit "$n" --body-file body.md
+          else
+            gh issue create --title "Upstream watch" --label upstream --body-file body.md
+          fi
