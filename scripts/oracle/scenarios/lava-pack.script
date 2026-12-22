@@ -1,0 +1,15 @@
+; lava-pack: a fire resistant hero steps into lava with scrolls, potions and a spellbook in her pack
+@turns
+@nowizard
+@want ^msg [^\n]*(burn|catch|boil|explode)
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+yn l
+key m
+key l
+repeat 3 key h
+log off

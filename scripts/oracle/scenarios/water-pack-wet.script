@@ -1,0 +1,15 @@
+; water-pack-wet: the hero steps into a moat with scrolls, potions and a book in her pack
+@turns
+@nowizard
+@want ^msg [^\n]*(get wet|gets wet|is diluted|dilut|fades)
+yn-default y
+setup
+probe
+log on
+key m
+key l
+key s
+key s
+key s
+log off
+probe

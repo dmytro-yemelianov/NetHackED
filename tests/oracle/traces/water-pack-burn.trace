@@ -1,0 +1,109 @@
+# scenario: water-pack-burn
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 17
+# Dx: 14
+# Co: 16
+# In: 7
+# Wi: 12
+# Ch: 9
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: water-pack-burn.lua
+# debug_flags: mongen=off hunger=off
+# seed: 544627900
+# now: 1797163200
+# end-St: 17
+# end-Dx: 14
+# end-Co: 16
+# end-In: 7
+# end-Wi: 12
+# end-Ch: 9
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":1} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:97 100:98 146:147 147:146 148:149 149:148 160:162 161:160 162:161 166:171 167:168 168:167 170:172 171:166 172:170 173:187 174:181 175:174 176:192 177:198 178:183 180:184 181:176 182:177 183:175 184:178 185:188 186:189 187:191 188:190 189:185 190:193 191:197 192:195 193:196 194:173 195:182 196:200 197:186 198:194 199:180 200:199 201:211 202:209 203:208 204:205 205:204 206:207 207:210 208:203 209:201 210:202 211:206 297:303 298:321 299:297 300:314 301:299 302:316 303:298 304:306 305:301 306:320 307:305 308:310 309:319 310:304 311:300 312:313 313:315 314:307 315:302 316:308 317:312 318:311 319:318 320:309 321:317 323:330 324:326 325:341 326:324 327:335 328:351 329:323 330:347 331:358 332:349 333:331 334:360 335:356 336:339 337:334 338:344 339:363 340:361 341:325 342:346 343:350 344:362 345:357 346:354 347:355 348:329 349:353 350:333 351:332 352:337 353:328 354:338 355:348 356:342 357:327 358:352 359:336 360:359 361:340 362:345 363:343 366:389 367:396 368:376 369:373 370:398 371:381 372:392 373:375 374:379 375:397 376:403 377:406 378:404 379:378 380:393 381:369 382:371 383:405 384:372 385:366 387:382 388:380 389:387 390:374 391:368 392:377 393:390 394:383 395:401 396:400 397:384 398:394 399:385 400:395 401:399 402:367 403:370 404:391 405:388 406:402 410:431 411:410 412:420 413:418 414:413 415:428 416:437 417:433 418:411 419:425 420:422 421:435 422:419 423:421 424:427 425:415 427:414 428:434 429:424 430:416 431:436 433:430 434:423 435:417 436:429 437:412 446:443 457:440
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{9}2H2H2P{66}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=40 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=70 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=1 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=12 dex=14 con=16 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":38,"otyp":430,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"age":1,"invlet":97}]
+vitals 116 born=1 died=0 flags=16
+vitals 158 born=1 died=0 flags=0
+vitals 322 born=1 died=0 flags=0
+cmd key z
+ask What do you want to zap? [a or ?*]
+cmd yn a
+ask In what direction?
+cmd yn l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(7)=2 @dobuzz zap.c:4824
+rng rnd(5)=3 @zap_over_floor zap.c:5187
+rng rn2(4)=1 @create_gas_cloud region.c:1255
+rng rn2(3)=1 @create_gas_cloud region.c:1255
+rng rn2(2)=0 @create_gas_cloud region.c:1255
+rng rn2(1)=0 @create_gas_cloud region.c:1255
+rng rn2(3)=2 @create_gas_cloud region.c:1303
+msg You are enveloped in a cloud of steam!
+rng rnd(5)=1 @zap_over_floor zap.c:5187
+rng rn2(3)=0 @create_gas_cloud region.c:1303
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=80 @moveloop_core allmain.c:360
+sq 11 4 region={"gas":0,"glyph":4024,"ttl":5}
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":5}
+sq 11 5 region={"gas":0,"glyph":4024,"ttl":5}
+sq 12 5 region={"gas":0,"glyph":4024,"ttl":3}
+level regions n=2 list=[{"box":[10,4,11,5],"rects":[[11,5,11,5],[10,5,10,5],[11,4,11,4]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":1,"visible":1,"glyph":4024,"arg":0,"monsters":[]},{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":3,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":0,"visible":1,"glyph":4024,"arg":0,"monsters":[]}]
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":38,"otyp":430,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"dknown":1,"age":1,"invlet":97}]
+cmd key s
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=24 @moveloop_core allmain.c:360
+sq 11 4 region={"gas":0,"glyph":4024,"ttl":4}
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":4}
+sq 11 5 region={"gas":0,"glyph":4024,"ttl":4}
+sq 12 5 region={"gas":0,"glyph":4024,"ttl":2}
+level regions n=2 list=[{"box":[10,4,11,5],"rects":[[11,5,11,5],[10,5,10,5],[11,4,11,4]],"attach_2_u":0,"attach_2_m":0,"ttl":4,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":1,"visible":1,"glyph":4024,"arg":0,"monsters":[]},{"box":[12,5,12,5],"rects":[[12,5,12,5]],"attach_2_u":0,"attach_2_m":0,"ttl":2,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":0,"visible":1,"glyph":4024,"arg":0,"monsters":[]}]
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}

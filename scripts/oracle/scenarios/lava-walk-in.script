@@ -1,0 +1,14 @@
+; lava-walk-in: the hero steps into lava and burns
+@turns
+@nowizard
+@want lava
+yn-default y
+setup
+probe
+log on
+key m
+key l
+key s
+key s
+key s
+log off

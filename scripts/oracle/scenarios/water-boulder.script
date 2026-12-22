@@ -1,0 +1,13 @@
+; water-boulder: the hero pushes a boulder into a pool
+@turns
+@nowizard
+@want (boulder|There is a large splash)
+yn-default y
+setup
+probe
+log on
+key l
+key l
+key l
+log off
+probe

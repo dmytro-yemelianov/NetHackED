@@ -1,0 +1,14 @@
+; water-pack-burn: the hero zaps fire at a moat
+@turns
+@nowizard
+@want ^msg [^\n]*(boil|steam|water)
+yn-default y
+setup
+probe
+log on
+key z
+yn a
+yn l
+key s
+log off
+probe
