@@ -64,7 +64,6 @@ impl SimulationWorld {
 
     /// C `On_ladder(x, y)`.
     // C: stairs.c On_ladder
-    #[allow(dead_code)] // the callers are D1's
     pub(crate) fn on_ladder(&self, at: Coord) -> bool {
         matches!(self.level.get_tile(at), Tile::Ladder { .. })
     }

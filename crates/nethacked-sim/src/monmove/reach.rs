@@ -98,10 +98,12 @@ impl SimulationWorld {
     }
 
     /// C `may_dig(x, y)`.
-    // not modelled: W_NONDIGGABLE, the walls nobody digs (M6)
     // C: hack.c may_dig
-    pub fn may_dig(&self, _c: Coord) -> bool {
-        true
+    pub fn may_dig(&self, c: Coord) -> bool {
+        let tile = self.level.get_tile(c);
+        // IS_STWALL or IS_TREE
+        let rock = tile.is_wall() || matches!(tile, Tile::Stone | Tile::Tree { .. });
+        !(rock && self.level.sq(c).nondiggable)
     }
 
     /// C `may_passwall(x, y)`.

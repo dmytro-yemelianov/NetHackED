@@ -36,6 +36,7 @@ pub use gait::Gait;
 pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,

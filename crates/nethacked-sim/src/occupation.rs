@@ -26,6 +26,9 @@ pub enum Occupation {
     /// C do_wear.c `take_off`, "disrobing" (or "disarming" when only
     /// weapons were listed).
     TakingOff { disarming: bool },
+    /// C `dig`, "digging" ("chopping" with an axe), and C `gd.did_dig_msg`:
+    /// she has said how hard she hits.
+    Digging { chopping: bool, did_dig_msg: bool },
 }
 
 impl Occupation {
@@ -37,6 +40,8 @@ impl Occupation {
             Occupation::Waiting => "waiting",
             Occupation::TakingOff { disarming: false } => "disrobing",
             Occupation::TakingOff { disarming: true } => "disarming",
+            Occupation::Digging { chopping, .. } if *chopping => "chopping",
+            Occupation::Digging { .. } => "digging",
         }
     }
 }
@@ -206,6 +211,7 @@ impl SimulationWorld {
             }
             Some(Occupation::Waiting) => self.timed_occupation(),
             Some(Occupation::TakingOff { .. }) => self.take_off_step(&mut events),
+            Some(Occupation::Digging { .. }) => self.dig(&mut events),
             None => false,
         };
         if !going {
@@ -241,6 +247,9 @@ impl SimulationWorld {
                     Occupation::Waiting => Messages::stop_searching(true, self.locale).into(),
                     Occupation::TakingOff { disarming } => {
                         Messages::taking_off_all("stop", *disarming, self.locale)
+                    }
+                    Occupation::Digging { chopping, .. } => {
+                        Messages::stop_digging(*chopping, self.locale).into()
                     }
                 };
                 say(events, &line);

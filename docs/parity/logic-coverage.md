@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 940 | 556 |
+| all | 5081 | 1664 | 946 | 562 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 144 | 94 |
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 67 | 37 |
-| items | 1303 | 541 | 323 | 186 |
+| items | 1303 | 541 | 324 | 186 |
 | levelgen | 572 | 125 | 36 | 9 |
 | monsters | 462 | 184 | 161 | 133 |
-| world | 648 | 322 | 179 | 77 |
+| world | 648 | 322 | 184 | 83 |
 
 ## By file
 
@@ -43,7 +43,7 @@ Referenced is not the same as ported exactly.
 | dbridge.c | world | 28 | 8 | 1 | 0 |
 | decl.c | interface | 3 | 0 | 0 | 0 |
 | detect.c | world | 42 | 22 | 5 | 2 |
-| dig.c | world | 34 | 19 | 13 | 5 |
+| dig.c | world | 34 | 19 | 18 | 10 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 18 | 12 |
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 6 | 0 |
 | getpos.c | interface | 22 | 3 | 1 | 1 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 30 | 17 |
+| hack.c | world | 95 | 45 | 30 | 18 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 4 | 0 |
@@ -84,7 +84,7 @@ Referenced is not the same as ported exactly.
 | mklev.c | levelgen | 57 | 22 | 17 | 5 |
 | mkmap.c | levelgen | 14 | 3 | 1 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 3 | 0 |
-| mkobj.c | items | 99 | 23 | 18 | 9 |
+| mkobj.c | items | 99 | 23 | 19 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 5 | 1 |
 | mon.c | monsters | 129 | 47 | 43 | 38 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |

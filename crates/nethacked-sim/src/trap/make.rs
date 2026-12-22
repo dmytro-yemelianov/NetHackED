@@ -172,7 +172,6 @@ impl SimulationWorld {
     /// C `delfloortrap(ttmp)`: a trap that emanates from the floor is
     /// destroyed, and lets go of who is in it. Whether it was one.
     // C: trap.c delfloortrap
-    #[allow(dead_code)] // zap_over_floor's (W1)
     pub(crate) fn delfloortrap(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         use TrapType::*;
         // some of these are arbitrary -dlc

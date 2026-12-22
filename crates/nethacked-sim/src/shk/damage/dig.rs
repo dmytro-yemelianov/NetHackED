@@ -14,7 +14,7 @@ use crate::peace::alignment_type;
 use crate::shk::cstr;
 use crate::sight::UTrapType;
 use crate::throw::closed_door;
-use crate::vault::typ::{is_obstructed, is_wall, typ_of, DOOR};
+use crate::vault::typ::{is_wall, typ_of, DOOR};
 use crate::world::{say, SimulationWorld};
 use crate::{RoleId, WornMask};
 
@@ -125,9 +125,7 @@ impl SimulationWorld {
 
     /// C `watch_dig(mtmp, x, y, zap)`: a watchman who sees the hero damage a door or a wall
     /// of the town at `at`; `None` looks for one. `zap`: with a wand or a spell of digging.
-    // not modelled: a fountain and a tree, which the engine's map has not (M6);
-    // context.digging.warned, the first warning after which he arrests her, and is_digging
-    // with its stop_occupation, as the hero's own dig is not modelled (M7); SetVoice (M8)
+    // not modelled: SetVoice (M8)
     // C: dig.c watch_dig
     pub fn watch_dig(
         &mut self,
@@ -139,20 +137,29 @@ impl SimulationWorld {
         let tile = self.level.get_tile(at);
         let (typ, _) = typ_of(tile);
         let sdoor = matches!(tile, Tile::SecretDoor { .. });
-        if !self.in_town(at) || !(closed_door(tile) || sdoor || is_wall(typ)) {
+        let tree = matches!(tile, Tile::Tree { .. });
+        let feature = tree || matches!(tile, Tile::Fountain { .. });
+        if !self.in_town(at) || !(closed_door(tile) || sdoor || is_wall(typ) || feature) {
             return;
         }
         let watchman = mtmp.or_else(|| self.get_iter_mons(Self::watchman_canseeu));
         if watchman.is_none() {
             return;
         }
-        if zap {
+        if zap || self.carry.digging.warned {
             say(events, Messages::watch_halt_vandal(self.locale));
             self.angry_guards(self.deaf(), events);
         } else {
-            debug_assert!(typ == DOOR || is_obstructed(typ));
-            let door = typ == DOOR;
-            say(events, Messages::watch_stop_damaging(door, self.locale));
+            let line = if feature {
+                Messages::watch_stop_damaging_feature(tree, self.locale)
+            } else {
+                Messages::watch_stop_damaging(typ == DOOR, self.locale)
+            };
+            say(events, line);
+            self.carry.digging.warned = true;
+        }
+        if self.is_digging() {
+            self.stop_occupation(events);
         }
     }
 

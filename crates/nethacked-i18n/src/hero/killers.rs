@@ -48,6 +48,9 @@ pub(super) fn composite_uk(name: &str) -> Option<String> {
     if let Some(uk) = crate::monster_lines::named_killer_uk(name) {
         return Some(uk);
     }
+    if let Some(uk) = crate::monster_lines::dig_killer_uk(name) {
+        return Some(uk);
+    }
     // C dothrow.c:146, wield.c:150, invent.c:4357
     for (verb, uk) in [
         ("throwing ", "кидання"),

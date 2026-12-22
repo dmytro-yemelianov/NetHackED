@@ -10,7 +10,7 @@ use crate::world::SimulationWorld;
 
 /// The light of [`SimulationWorld::set_levltyp_lit`]'s square.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[allow(dead_code)] // digactualhole's (D1) and the liquids' (W1)
+#[allow(dead_code)] // the liquids' (W1)
 pub(crate) enum SetLit {
     /// C `SET_LIT_NOCHANGE`.
     NoChange,
@@ -65,7 +65,7 @@ impl SimulationWorld {
 
     /// C `set_levltyp_lit(x, y, typ, lit)`: the type and the light.
     // C: mkmaze.c set_levltyp_lit
-    #[allow(dead_code)] // digactualhole's (D1) and the liquids' (W1)
+    #[allow(dead_code)] // the liquids' (W1)
     pub(crate) fn set_levltyp_lit(&mut self, at: Coord, new: Tile, lit: SetLit) -> bool {
         let lava = new.is_lava();
         let ret = self.set_levltyp(at, new);
@@ -127,7 +127,6 @@ impl SimulationWorld {
     /// C `spot_checks(x, y, old_typ)`: what depends on the ice that was at
     /// `at` when its square was `old`.
     // C: hack.c spot_checks
-    #[allow(dead_code)] // the callers are W1's and D1's
     pub(crate) fn spot_checks(&mut self, at: Coord, old: &Tile) {
         let raised = matches!(old, Tile::Drawbridge { open: false });
         // a raised bridge never spans ice here (db_under_typ)

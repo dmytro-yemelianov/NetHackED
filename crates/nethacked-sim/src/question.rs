@@ -29,6 +29,7 @@ use crate::world::SimulationWorld;
 mod attack;
 mod call;
 mod climb;
+mod direction;
 mod identify;
 mod lift;
 mod monster;
@@ -42,6 +43,7 @@ mod wish;
 pub use attack::AttackQuestion;
 pub use call::CallQuestion;
 pub use climb::ClimbQuestion;
+pub use direction::DirectionQuestion;
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
@@ -95,6 +97,8 @@ pub enum PendingQuestion {
     Priest(PriestQuestion),
     /// getpos.c `getpos`: a square.
     Position(PositionQuestion),
+    /// cmd.c `getdir` for dig.c `use_pick_axe`: a movement key.
+    Direction(DirectionQuestion),
 }
 
 /// How a question is answered.
@@ -141,6 +145,7 @@ impl SimulationWorld {
             PendingQuestion::Sell(q) => q.view(),
             PendingQuestion::Priest(q) => q.view(),
             PendingQuestion::Position(q) => q.view(),
+            PendingQuestion::Direction(q) => q.view(),
         })
     }
 
@@ -206,6 +211,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Sell(_)) => self.answer_sell(reply),
             Some(PendingQuestion::Priest(_)) => self.answer_priest(reply),
             Some(PendingQuestion::Position(_)) => self.answer_position(reply),
+            Some(PendingQuestion::Direction(_)) => self.answer_direction(reply),
         }
     }
 }

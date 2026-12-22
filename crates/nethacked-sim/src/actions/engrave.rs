@@ -63,6 +63,10 @@ impl SimulationWorld {
         let Some(medium) = self.level.engravings.get(&at).map(|e| e.medium) else {
             return Vec::new();
         };
+        // Headstones are indelible
+        if matches!(medium, EngravingMedium::Headstone) {
+            return Vec::new();
+        }
         let ice = matches!(self.level.get_tile(at), Tile::Ice { .. });
         let burned = matches!(medium, EngravingMedium::Burned);
         if burned && !ice && !(magical && self.rn2(2) == 0) {
