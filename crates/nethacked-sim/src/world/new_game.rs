@@ -107,8 +107,6 @@ impl SimulationWorld {
         self.arena.actors[player_id].coord = Coord::new_unchecked(0, 0);
         self.mklev(&mut Vec::new());
         self.levels = vec![self.level.clone()];
-        let ruleset = self.ruleset.clone();
-        starting::spawn_starting_floor_items(&ruleset, &self.level, &mut self.arena);
         self.u_on_upstairs();
         let mut events = self.check_special_room(false, self.hero_coord(), self.hero_coord());
         if let Some(mon) = self.mon_at(self.hero_coord()) {
