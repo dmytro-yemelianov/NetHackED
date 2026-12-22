@@ -5,6 +5,7 @@
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;
+use nethacked_dungeon::Posed;
 use nethacked_i18n::{objnam, Messages};
 use nethacked_types::{Buc, Coord};
 
@@ -336,9 +337,14 @@ impl SimulationWorld {
     // C: dogmove.c dog_move
     fn steps_reluctantly(&mut self, mon: ActorId, at: Coord, events: &mut Vec<GameEvent>) {
         let remembered = self.remembered_glyph(at);
-        let object_glyph = remembered.is_some()
-            && remembered != self.trap_glyph(at)
-            && remembered != Some(self.terrain_glyph(at));
+        let object_glyph = match self.level.posed.get(&at) {
+            Some(posed) => matches!(posed, Posed::Object { .. }),
+            None => {
+                remembered.is_some()
+                    && remembered != self.trap_glyph(at)
+                    && remembered != Some(self.terrain_glyph(at))
+            }
+        };
         let top = self.arena.items_at_floor(at).first().copied();
         let what = top
             .filter(|_| !self.hallucination() && object_glyph)
@@ -366,8 +372,7 @@ impl SimulationWorld {
         };
         m.mon.meating = 0;
         if m.mon.m_ap_type != MApType::Nothing && !mimic {
-            m.mon.m_ap_type = MApType::Nothing;
-            m.mon.mappearance = 0;
+            m.mon.pose(MApType::Nothing, 0);
         }
     }
 }

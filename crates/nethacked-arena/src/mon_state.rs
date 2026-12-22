@@ -114,6 +114,10 @@ pub struct MonState {
     pub mappearance: u32,
     /// C `m_ap_type` (without the flag bits).
     pub m_ap_type: MApType,
+    /// C `M_AP_F_DKNOWN` of `m_ap_type` (monst.h:70): the hero has seen the object it poses as
+    /// up close.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub m_ap_dknown: bool,
     /// C `mintrinsics`: resistances it has gained.
     pub mintrinsics: MResist,
     /// C `mextrinsics`: resistances its worn items give.
@@ -212,66 +216,70 @@ pub struct MonState {
     pub egd: Option<Box<Egd>>,
 }
 
+/// A monster of which nothing is set: it sees and it can move.
+const BLANK: MonState = MonState {
+    birth: 0,
+    m_id: 0,
+    cham: None,
+    mux: 0,
+    muy: 0,
+    mtrack: [MCoord { x: 0, y: 0 }; 4],
+    mappearance: 0,
+    m_ap_type: MApType::Nothing,
+    m_ap_dknown: false,
+    mintrinsics: MResist(0),
+    mextrinsics: MResist(0),
+    seen_resistance: 0,
+    minvis: false,
+    invis_blkd: false,
+    perminvis: false,
+    mundetected: false,
+    mcansee: true,
+    mblinded: 0,
+    mspeed: MSpeed::Normal,
+    permspeed: MSpeed::Normal,
+    mrevived: false,
+    mcloned: false,
+    mavenge: false,
+    mfleetim: 0,
+    msleeping: false,
+    mstun: false,
+    mfrozen: 0,
+    mcanmove: true,
+    mconf: false,
+    mtrapped: false,
+    isshk: false,
+    isminion: false,
+    isgd: false,
+    ispriest: false,
+    iswiz: false,
+    meverseen: false,
+    mspotted: false,
+    mwandexp: false,
+    mgenmklev: false,
+    mstrategy: 0,
+    mgoal: MCoord { x: 0, y: 0 },
+    mtrapseen: 0,
+    mlstmv: 0,
+    mstate: 0,
+    migflags: 0,
+    mw: None,
+    misc_worn_check: 0,
+    weapon_check: 0,
+    meating: 0,
+    mgivenname: None,
+    mcorpsenm: None,
+    edog: None,
+    wormno: 0,
+    emin: None,
+    eshk: None,
+    epri: None,
+    egd: None,
+};
+
 impl Default for MonState {
     fn default() -> Self {
-        Self {
-            birth: 0,
-            m_id: 0,
-            cham: None,
-            mux: 0,
-            muy: 0,
-            mtrack: [MCoord::default(); 4],
-            mappearance: 0,
-            m_ap_type: MApType::Nothing,
-            mintrinsics: MResist::default(),
-            mextrinsics: MResist::default(),
-            seen_resistance: 0,
-            minvis: false,
-            invis_blkd: false,
-            perminvis: false,
-            mundetected: false,
-            mcansee: true,
-            mblinded: 0,
-            mspeed: MSpeed::Normal,
-            permspeed: MSpeed::Normal,
-            mrevived: false,
-            mcloned: false,
-            mavenge: false,
-            mfleetim: 0,
-            msleeping: false,
-            mstun: false,
-            mfrozen: 0,
-            mcanmove: true,
-            mconf: false,
-            mtrapped: false,
-            isshk: false,
-            isminion: false,
-            isgd: false,
-            ispriest: false,
-            iswiz: false,
-            meverseen: false,
-            mspotted: false,
-            mwandexp: false,
-            mgenmklev: false,
-            mstrategy: 0,
-            mgoal: MCoord::default(),
-            mtrapseen: 0,
-            mlstmv: 0,
-            mstate: 0,
-            migflags: 0,
-            mw: None,
-            misc_worn_check: 0,
-            weapon_check: 0,
-            meating: 0,
-            mgivenname: None,
-            mcorpsenm: None,
-            edog: None,
-            wormno: 0,
-            emin: None,
-            eshk: None,
-            epri: None,
-            egd: None,
-        }
+        BLANK
     }
 }
 
@@ -279,6 +287,12 @@ impl MonState {
     // C: makemon.c newmextra (no extension is held: every `Option` is `None`)
     pub fn newmextra() -> Self {
         Self::default()
+    }
+
+    /// It poses as `look` of the kind `shape`; what C's assignment of `m_ap_type` does, the
+    /// flag `M_AP_F_DKNOWN` goes with the old pose.
+    pub fn pose(&mut self, shape: MApType, look: u32) {
+        (self.m_ap_type, self.mappearance, self.m_ap_dknown) = (shape, look, false);
     }
 
     // C: makemon.c init_mextra

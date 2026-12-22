@@ -93,6 +93,17 @@ pub struct Stairway {
     pub u_traversed: bool,
 }
 
+/// What a mimic in sight posed as, in the hero's memory of its square: the part of C's glyph
+/// that a symbol and a colour do not tell.
+// C: display.c display_monster
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Posed {
+    /// The map symbol (C `cmap::S_*`).
+    Furniture(u32),
+    /// The C `otyp`, and the species of a corpse or a statue.
+    Object { otyp: u32, corpsenm: Option<i32> },
+}
+
 /// Complete $80 \times 21$ Dungeon Level.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DungeonLevel {
@@ -117,6 +128,10 @@ pub struct DungeonLevel {
     /// (C `levl[x][y].glyph`). It travels with the level.
     #[serde(default, with = "coord_map")]
     pub memory: HashMap<Coord, (char, u8)>,
+    /// The squares of `memory` that remember what a mimic posed as; [`DungeonLevel::remember`]
+    /// writes both.
+    #[serde(default, with = "coord_map", skip_serializing_if = "HashMap::is_empty")]
+    pub posed: HashMap<Coord, Posed>,
     /// C `svu.updest`: where a hero arriving from below by other means than
     /// stairs lands (inclusive bounds); `None` (C `lx == 0`) is anywhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -190,6 +205,7 @@ impl DungeonLevel {
             no_teleport: false,
             shortsighted: false,
             memory: HashMap::new(),
+            posed: HashMap::new(),
             updest: None,
             utrack: Utrack::default(),
             lit: None,
@@ -203,6 +219,16 @@ impl DungeonLevel {
             billobjs: Vec::new(),
             stairs: Vec::new(),
         }
+    }
+
+    /// The hero remembers `glyph` at `at` (C `levl[x][y].glyph = glyph`), `posed` if a mimic
+    /// showed it: what she remembered there before is gone.
+    pub fn remember(&mut self, at: Coord, glyph: (char, u8), posed: Option<Posed>) {
+        self.memory.insert(at, glyph);
+        match posed {
+            Some(posed) => self.posed.insert(at, posed),
+            None => self.posed.remove(&at),
+        };
     }
 
     /// What C keeps about rooms at a square (`levl[x][y]`): the default where nothing is set.

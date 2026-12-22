@@ -116,14 +116,15 @@ fn rubbing_tells_nothing() {
         let mut w = hero();
         let id = carry(&mut w, kind, Buc::Uncursed);
         let item = index(&w, id);
-        if kind != K::RUBY {
-            // C wields what it rubs, a turn of its own
-            assert!(act(&mut w, ActionAst::Rub(item))[0].starts_with("You now wield "));
+        let (turn, stone) = (w.scheduler.turn, kind == K::RUBY);
+        let mut said = act(&mut w, ActionAst::Rub(item));
+        if !stone {
+            // C wields what it rubs, a turn of its own, and then rubs
+            assert!(said.remove(0).starts_with("You now wield "));
             assert_eq!(w.uwep(), Some(id));
         }
-        let turn = w.scheduler.turn;
-        assert_eq!(act(&mut w, ActionAst::Rub(item)), want);
-        assert_eq!(w.scheduler.turn, turn + u64::from(kind != K::RUBY));
+        assert_eq!(said, want);
+        assert_eq!(w.scheduler.turn, turn + if stone { 0 } else { 2 });
     }
 }
 

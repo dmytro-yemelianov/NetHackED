@@ -51,6 +51,10 @@ pub struct MoveLoop {
     /// when she was not, until `unmul`. A save of a flag reads as turn 1.
     #[serde(deserialize_with = "turn_or_flag")]
     pub usleep: u64,
+    /// C's `CQ_CANNED` queue, as far as `dorub` fills it: the object to rub once it is
+    /// wielded (C queues its letter). C clears the queue when it saves the game (save.c:1132).
+    #[serde(skip)]
+    pub canned_rub: Option<nethacked_arena::ItemId>,
     /// `handle_kick` set `kickedloc` during this command (never saved).
     #[serde(skip)]
     pub kicked_now: bool,

@@ -2,8 +2,9 @@
 //! trap, the terrain, the hero (C pager.c `lookat`, `trap_description`,
 //! `self_lookat`). `look_here` and the agent's look ask here.
 
-use nethacked_data::symbols::cmap::{S_ndoor, S_pool};
+use nethacked_data::symbols::cmap::{S_altar, S_ndoor, S_pool};
 use nethacked_data::symbols::MAP_SYMS;
+use nethacked_dungeon::Posed;
 use nethacked_i18n::{t_explain, Messages};
 use nethacked_types::{Alignment, Coord, DoorState, Tile};
 
@@ -20,6 +21,16 @@ impl SimulationWorld {
     /// C `lookat` for the map symbol of the terrain at `c`.
     // C: pager.c lookat
     pub fn terrain_lookat(&self, c: Coord) -> String {
+        if let Some(Posed::Furniture(sym)) = self.remembered_pose(c) {
+            // a mimic's altar that is not there has no god (altarmask_at)
+            let sym = sym as usize;
+            let en = if sym == S_altar {
+                altar(Alignment::Unaligned, false)
+            } else {
+                MAP_SYMS[sym].explain
+            };
+            return t_explain(en, self.locale);
+        }
         let sym = self.terrain_sym(c);
         let en = match self.level.get_tile(c) {
             Tile::Altar { align } => altar(*align, false),

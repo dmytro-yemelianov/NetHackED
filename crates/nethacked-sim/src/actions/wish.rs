@@ -5,7 +5,7 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::Reply;
+use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Direction, ItemClass, Tile};
@@ -151,6 +151,20 @@ impl SimulationWorld {
         events
     }
 
+    /// The rub that waits for the wield before it, once the hero can act: her next command.
+    // C: cmd.c rhack, cmdq_pop; invent.c getobj, the object from the queue
+    pub(super) fn run_canned(&mut self, events: &mut Vec<GameEvent>) {
+        if !self.hero_in_play() || self.hero_helpless() || self.pending.is_some() {
+            return;
+        }
+        let Some(obj) = self.moveloop.canned_rub.take() else {
+            return;
+        };
+        if let Some(idx) = self.invent().iter().position(|&id| id == obj) {
+            events.extend(self.step_player_action(ActionAst::Rub(idx)));
+        }
+    }
+
     /// `#rub` of the object at `item_index` of the pack.
     // C: apply.c dorub
     pub fn handle_rub(&mut self, item_index: usize) -> Vec<GameEvent> {
@@ -167,9 +181,8 @@ impl SimulationWorld {
             return events;
         }
         if self.uwep() != Some(obj) {
-            // not modelled: cmdq_add_ec(dorub), the rub that follows by itself: the
-            // engine keeps no command queue, the hero rubs again (the interface, M8)
             if self.wield_tool(obj, Some("rub"), &mut events) {
+                self.moveloop.canned_rub = Some(obj); // cmdq_add_ec
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             return events;

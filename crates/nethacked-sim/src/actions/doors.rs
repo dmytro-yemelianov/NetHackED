@@ -5,6 +5,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
+use nethacked_dungeon::Posed;
 use nethacked_i18n::{DoorLoss, Futile, Messages};
 use nethacked_types::{Coord, DoorState, Tile};
 
@@ -310,7 +311,12 @@ impl SimulationWorld {
         let solid = !accessible_at(&tile) || is_furniture(&tile);
         let statue = |id: &ItemId| self.otyp(*id) == Some(K::STATUE);
         let boulder = match glyph {
-            Shown::Object(Some(id)) if statue(&id) => {
+            Shown::Object(id) if statue(&id) => {
+                self.arena.items_at_floor(at).into_iter().find(statue)
+            }
+            Shown::Posed(Posed::Object { otyp, .. })
+                if otyp == u32::from(K::STATUE.obj_index().c_otyp()) =>
+            {
                 self.arena.items_at_floor(at).into_iter().find(statue)
             }
             Shown::Monster(_) if self.hallucination() => {
@@ -322,7 +328,7 @@ impl SimulationWorld {
         self.unmap_object(at);
         let label = boulder.map(|b| {
             let shown = self.map_glyph_of(b).0;
-            self.level.memory.insert(at, shown); // C map_object
+            self.level.remember(at, shown, None); // C map_object
             self.ansimpleoname(b)
         });
         let seen = self.level.memory.contains_key(&at);

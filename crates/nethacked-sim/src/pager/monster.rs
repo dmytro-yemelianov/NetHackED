@@ -4,6 +4,7 @@
 
 use nethacked_arena::{ActorId, MApType};
 use nethacked_data::mondata::{ceiling_hider, digests, hides_under, is_hider};
+use nethacked_dungeon::Posed;
 use nethacked_i18n::monnam::look::{Attitude, Held, Hidden, MonsterLook, SeenBy, Still};
 use nethacked_i18n::monnam::{distant_monnam, mon_nam, Article};
 use nethacked_i18n::{an, objnam, Messages};
@@ -40,13 +41,14 @@ impl SimulationWorld {
     pub fn disguise_shown(&self, mon: ActorId) -> Option<(MApType, u32)> {
         let m = &self.arena.actors[mon];
         let look = m.mon.mappearance;
-        let furniture = m.mon.m_ap_type == MApType::Furniture;
         match self.glyph_at(m.coord) {
-            // the mimic's symbol, not that of the terrain under it
-            Shown::Cmap(sym) if furniture && sym == look as usize => {
-                Some((MApType::Furniture, look))
-            }
-            Shown::Object(None) => Some((MApType::Object, look)),
+            // its own pose, not one that another mimic left there
+            Shown::Posed(Posed::Furniture(sym)) => (m.mon.m_ap_type == MApType::Furniture
+                && sym == look)
+                .then_some((MApType::Furniture, look)),
+            Shown::Posed(Posed::Object { otyp, .. }) => (m.mon.m_ap_type == MApType::Object
+                && otyp == look)
+                .then_some((MApType::Object, look)),
             Shown::Monster(Some(_)) => Some((MApType::Monster, look)),
             _ => None,
         }

@@ -45,10 +45,10 @@ impl SimulationWorld {
         let shape = self.mimic_shape(at);
         let body = self.mimicked_body(shape);
         let m = &mut self.arena.actors[mon].mon;
-        (m.m_ap_type, m.mappearance) = match shape {
-            Shape::Furniture(sym) => (MApType::Furniture, sym as u32),
-            Shape::Object(otyp) => (MApType::Object, otyp),
-        };
+        match shape {
+            Shape::Furniture(sym) => m.pose(MApType::Furniture, sym as u32),
+            Shape::Object(otyp) => m.pose(MApType::Object, otyp),
+        }
         m.mcorpsenm = body;
         if self.does_block(at) {
             self.block_point(at);

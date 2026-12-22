@@ -122,7 +122,7 @@ impl SimulationWorld {
         let blocker = is_lightblocker_mappear(&self.arena.actors[mon]);
         let m = &mut self.arena.actors[mon];
         m.mon.mcorpsenm = None;
-        (m.mon.m_ap_type, m.mon.mappearance) = (MApType::Nothing, 0);
+        m.mon.pose(MApType::Nothing, 0);
         let at = m.coord;
         if blocker && !self.does_block(at) {
             self.unblock_point(at);

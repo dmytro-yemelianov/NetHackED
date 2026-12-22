@@ -79,8 +79,6 @@ impl SimulationWorld {
     /// What the furniture or the object that `mon` looks like is called: "a
     /// door", "gold pieces". C makes such an object for its name alone, which
     /// draws its number.
-    // not modelled: that she has seen this shape up close, for a later look
-    // (`M_AP_F_DKNOWN`: F138, it waits for a field of `MonState`)
     // C: pager.c mhidden_description, object_from_map
     pub(crate) fn disguise(&mut self, mon: ActorId) -> String {
         self.disguise_plural(mon).0
@@ -128,6 +126,10 @@ impl SimulationWorld {
             self.put_corpsenm(obj, species);
         }
         if at.is_adjacent(self.hero_coord()) && self.observes() {
+            self.observe_object(obj);
+        }
+        if self.arena.items[obj].obj.dknown || self.arena.actors[mon].mon.m_ap_dknown {
+            self.arena.actors[mon].mon.m_ap_dknown = true;
             self.observe_object(obj);
         }
         let name = self.simpleonames(obj);

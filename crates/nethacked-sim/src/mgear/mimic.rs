@@ -34,7 +34,7 @@ impl SimulationWorld {
             }
         };
         let m = &mut self.arena.actors[mon].mon;
-        (m.m_ap_type, m.mappearance) = after;
+        m.pose(after.0, after.1);
         let m = &self.arena.actors[mon];
         if !(spotted || seeloc || self.canspotmon(m)) {
             return;
