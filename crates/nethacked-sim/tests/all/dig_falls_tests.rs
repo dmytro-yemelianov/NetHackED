@@ -355,10 +355,12 @@ fn an_orc_of_the_mines_gets_the_stolen_goods_and_a_name() {
     assert!(name.starts_with(char::is_uppercase), "{name}");
 }
 
-// C: dothrow.c throw_gold: what bhit left of the gold; mthrowu.c hits_bars
+// C: dothrow.c throw_gold: what bhit left of the gold; zap.c:3904-3912
+// hits_bars, one chance in five; mthrowu.c hit_bars, a coin says "Clink!"
 #[test]
 fn gold_flies_through_the_bars_or_rings() {
-    for seed in 0..12 {
+    let (mut rang, mut passed) = (0, 0);
+    for seed in 0..40 {
         let mut w = room();
         reseed(&mut w, seed);
         w.player_gold = 10;
@@ -367,13 +369,22 @@ fn gold_flies_through_the_bars_or_rings() {
             count: None,
             dir: Some(Direction::East),
         });
-        w.step_player_action(throw);
-        let lies = w
-            .arena
-            .items
-            .values()
-            .filter(|i| i.class == nethacked_types::ItemClass::Coin);
-        assert_eq!(lies.map(|i| i.quantity).sum::<u32>(), 10);
+        let said = lines(&w.step_player_action(throw));
+        let coins: Vec<_> = (w.arena.items.values())
+            .filter(|i| i.class == nethacked_types::ItemClass::Coin)
+            .collect();
+        assert_eq!(coins.iter().map(|i| i.quantity).sum::<u32>(), 10);
         assert_eq!(w.player_gold, 0);
+        let ItemLocation::Floor(lies) = coins[0].location else {
+            panic!("{:?}", coins[0].location);
+        };
+        if has(&said, "Clink!") {
+            assert_eq!(lies, there(1, 0), "seed {seed}: {said:?}");
+            rang += 1;
+        } else {
+            assert!(lies.x > there(2, 0).x, "seed {seed}: {lies:?} {said:?}");
+            passed += 1;
+        }
     }
+    assert!(rang > 0 && passed > 0, "{rang} rang, {passed} passed");
 }

@@ -37,7 +37,7 @@ const TRACES: [(&str, usize, &str, &str); 14] = [
     ("sit-altar", 0, "pray.c", "M7: altar_wrath"),
     ("sit-egg", 0, "polyself", "M7: polyself"),
     ("throne-kick", 0, "dokick.c:1053", "M7: kick_nondoor"),
-    ("throne-sit-1", 0, "", "M7: do_genocide"),
+    ("throne-sit-1", 0, "Wiped out all newts.", "M7: do_genocide"),
 ];
 
 #[test]
@@ -49,6 +49,7 @@ fn the_traces_of_thrones_and_sitting() {
         let good = match (owner, &end) {
             ("", None) => r.agreed == r.played,
             ("", _) | (_, None) => false,
+            _ if word.is_empty() => false,
             (_, Some(text)) => r.agreed == agreed && text.contains(word),
         };
         if !good {
