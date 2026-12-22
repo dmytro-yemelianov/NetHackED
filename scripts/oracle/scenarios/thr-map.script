@@ -1,0 +1,15 @@
+; thr-map: sitting on a throne: an image or see invisible
+@turns
+@timeout 6
+@retry 1
+@seed 39
+@nowizard
+@want (?i)^(msg|ask) [^\n]*(image forms|vision becomes clear)
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+log off
+probe

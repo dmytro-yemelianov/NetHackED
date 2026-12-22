@@ -1,0 +1,15 @@
+; thr-pretzel: sitting on a throne: confusion
+@turns
+@timeout 6
+@retry 1
+@seed 7
+@nowizard
+@want (?i)^(msg|ask) [^\n]*(pretzel)
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+log off
+probe
