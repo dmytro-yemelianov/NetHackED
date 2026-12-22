@@ -325,3 +325,54 @@ async fn graphql_knows_the_same_names() {
         assert!(r.errors.is_empty(), "{name}: {:?}", r.errors);
     }
 }
+
+// C: invent.c dotypeinv, shk.c doinvbill(1)
+#[test]
+fn the_used_up_goods_of_the_bill_are_shown_in_a_window() {
+    use nethacked_i18n::{Locale, Messages};
+    for locale in [Locale::En, Locale::Uk] {
+        let stage =
+            json!({"room": {"shop": {"type": "delicatessen", "unpaid": "potion of water"}}});
+        let mut s = staged(5, stage);
+        s.world_mut().locale = locale;
+        let potion = s.inventory().into_iter().next_back();
+        let letter = potion.expect("the potion").letter;
+        s.command(Command::Quaff, &[Answer::Item(letter)]);
+        let Reply::Ask(kinds) = s.command(Command::InventType, &[]) else {
+            panic!("which type");
+        };
+        let PromptKind::Menu { items, .. } = kinds.kind else {
+            panic!("a menu");
+        };
+        let x = items
+            .iter()
+            .position(|i| i.keys.contains('x'))
+            .expect("used up");
+        let Reply::Ask(window) = s.command(Command::InventType, &[Answer::Menu(vec![x])]) else {
+            panic!("the window");
+        };
+        let PromptKind::Page { lines } = window.kind else {
+            panic!("a page: {:?}", window.kind);
+        };
+        assert_eq!(lines[0], Messages::used_up_title(locale));
+        assert!(lines.iter().any(|l| l.starts_with("x - ")), "{lines:?}");
+        let closed = [Answer::Menu(vec![x]), Answer::Cancel];
+        assert!(matches!(
+            s.command(Command::InventType, &closed),
+            Reply::Done { .. }
+        ));
+    }
+}
+
+// C: mkobj.c mksobj, shk.c bp_to_obj: each staged object has a number of its own
+#[test]
+fn a_stage_with_items_and_an_unpaid_one_bills_that_one() {
+    let stage = json!({"room": {"shop": {"type": "delicatessen", "unpaid": "dagger"}},
+        "items": [{"name": "food ration"}, {"name": "gold piece", "qty": 500}]});
+    let mut s = staged(5, stage);
+    s.command(Command::Pay, &[]);
+    let q = s.pending_question().expect("the bill's menu");
+    let rows: Vec<&str> = q.rows.iter().map(|r| r.text.as_str()).collect();
+    assert_eq!(rows.len(), 1, "{rows:?}");
+    assert!(rows[0].contains("dagger"), "{rows:?}");
+}

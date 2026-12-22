@@ -18,7 +18,7 @@ use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile};
 
 use crate::command::Plan;
 use crate::ending::game_over;
-use crate::look::{floor_names, self_lookat, terrain_lookat, trap_lookat};
+use crate::look::{floor_names, self_lookat, trap_lookat};
 use crate::messages::step_messages;
 use crate::session::AgentSession;
 
@@ -284,7 +284,7 @@ fn dfeature_at(w: &SimulationWorld, c: Coord) -> Option<String> {
         // C `is_pool` names a moat "pool of water" too.
         Tile::Moat => Some(t_explain("pool of water", w.locale)),
         Tile::Door { .. } | Tile::Drawbridge { .. } | Tile::Pool { .. } | Tile::Lava => {
-            Some(terrain_lookat(w, c))
+            Some(w.terrain_lookat(c))
         }
         _ => None,
     }
@@ -296,7 +296,7 @@ fn altar_to(w: &SimulationWorld, c: Coord, align: Alignment, high: bool) -> Stri
         (Alignment::Unaligned, _) => "Moloch".to_string(),
         (_, Some(role)) => get_patron_deity(role, align).name,
         // A save that lost its role: the farlook name.
-        (_, None) => return terrain_lookat(w, c),
+        (_, None) => return w.terrain_lookat(c),
     };
     Messages::altar_to(&god, align, high, w.locale)
 }

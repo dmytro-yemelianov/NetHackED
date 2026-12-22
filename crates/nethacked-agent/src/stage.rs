@@ -346,6 +346,7 @@ fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<ItemId, String> {
     if let Some(spe) = it.spe {
         rec.enchantment = spe;
     }
+    rec.obj.o_id = w.next_ident(); // C: mkobj.c mksobj; a bill finds its object by it
     let flags = [
         (it.known, &mut rec.obj.known),
         (it.dknown, &mut rec.obj.dknown),
