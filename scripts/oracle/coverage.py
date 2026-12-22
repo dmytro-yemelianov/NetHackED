@@ -127,7 +127,10 @@ def main():
                 ex = [n for n in rc if f["line"] <= n <= f["end"]]
                 miss = [n for n in ex if rc[n] == 0]
                 rows.append(f"{card}\t{MILESTONE}\t{name}\t{f['file']}\t{len(ex)}\t{len(ex) - len(miss)}\t{ranges(miss)}")
-    Path(out).write_text("\n".join(rows) + "\n")
+    # the rows of the other milestones stay: upstream_diff.py asks them about a changed function
+    old = Path(out).read_text().splitlines()[1:] if Path(out).is_file() else []
+    kept = [r for r in old if r.split("\t")[1] != MILESTONE]
+    Path(out).write_text("\n".join(rows[:1] + kept + rows[1:]) + "\n")
     tot = [r.split("\t") for r in rows[1:]]
     print(f"{out}: {len(tot)} functions, {sum(int(r[4]) for r in tot)} lines, "
           f"{sum(int(r[5]) for r in tot)} reached")

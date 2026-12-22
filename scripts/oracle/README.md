@@ -331,7 +331,7 @@ cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `ll
   nobody merges). A scenario with no `log on` (`@log start`, tables) counts from the start of the process.
 - The counters are written when the driver exits (`exit(0)` at the end of a script, also when the hero
   dies); a driver killed by the watchdog (`_exit(4)`) writes none, and the tool says so.
-- `coverage.tsv`: card, milestone (`M6a`; M5 used the same card ids), function, file, executable lines, lines reached, the ranges not reached.
+- `coverage.tsv`: card, milestone (a run replaces the rows of its own, `M6a`, and keeps the others), function, file, executable lines, lines reached, the ranges not reached.
   The functions are those on the `**Ports**` lines of
   `docs/superpowers/plans/2026-12-22-m6a-terrain.md` (read with `scripts/plan/engine_map.py`), their
   ranges those of `data/nethack-5.0/logic-index.json`. The counters are of the patched copy;
