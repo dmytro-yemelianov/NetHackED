@@ -4,7 +4,7 @@
 use super::room_item_tests::{first, one_square, tape};
 use super::*;
 use nethacked_arena::ItemRecord;
-use nethacked_types::Buc;
+use nethacked_types::{Buc, Coord};
 
 const AT: Coord = Coord::new_unchecked(3, 4);
 

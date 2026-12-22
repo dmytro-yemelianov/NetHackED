@@ -34,6 +34,7 @@ impl SimulationWorld {
     // C: mklev.c mklev
     pub fn mklev(&mut self, events: &mut Vec<GameEvent>) {
         // C's getbones draws rn2(3), then finds no bones file
+        // not modelled: getlev's deltrap of a portal without its branch, on a bones level (M8)
         // not modelled: getbones, the bones of another game (M8)
         let _ = self.rn2(3);
         self.in_mklev = true;
@@ -99,9 +100,10 @@ impl SimulationWorld {
     /// C `clear_level_structures()`: a level of rock with no rooms, doors, stairs or flags.
     // C: mklev.c clear_level_structures
     pub fn clear_level_structures(&mut self) {
-        // not modelled: clear_regions, free_exclusions, reset_xystart_size and lev_message of
+        // not modelled: free_exclusions, reset_xystart_size and lev_message of
         // the special levels (M6)
         // not modelled: `In_hell`, the level's temperature (M6)
+        self.clear_regions();
         self.level = DungeonLevel::new_solid(Tile::Stone);
         self.mklev_globals = MklevGlobals::default();
         self.init_rect();

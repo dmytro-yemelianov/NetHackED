@@ -102,8 +102,8 @@ impl SimulationWorld {
 
     /// C `mkcorpstat(objtype, mtmp, ptr, x, y, corpstatflags)`: a corpse or a
     /// statue of species `ptr` (an index into the ruleset's monsters) or of
-    /// the monster `mtmp`, whose traits it keeps. Not modelled: `rloco`, the
-    /// random spot of `at` `None`, which leaves it at `Limbo` (M6).
+    /// the monster `mtmp`, whose traits it keeps. `at` `None` is C's <0,0>, a
+    /// random square; only level making asks for it, and nobody hears it.
     // C: mkobj.c mkcorpstat, save_mtraits
     pub fn mkcorpstat(
         &mut self,
@@ -115,7 +115,11 @@ impl SimulationWorld {
     ) -> ItemId {
         let id = match at {
             Some(at) => self.mksobj_at(objtype, at, flags.init, false),
-            None => self.mksobj(objtype, flags.init, false),
+            None => {
+                let id = self.mksobj(objtype, flags.init, false);
+                self.rloco(id, &mut Vec::new());
+                id
+            }
         };
         // the gender and the historic statue replace what mksobj drew
         self.arena.items[id].enchantment = flags.spe;

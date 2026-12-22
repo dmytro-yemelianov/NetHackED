@@ -6,7 +6,6 @@ use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_dungeon::trace_beam_path;
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Direction, ItemClass};
-use rand::RngCore;
 
 use super::equipment::resolve_item_def;
 use crate::end::Killer;

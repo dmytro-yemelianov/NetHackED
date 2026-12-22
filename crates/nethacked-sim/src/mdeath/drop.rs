@@ -97,9 +97,13 @@ impl SimulationWorld {
     pub fn mdrop_special_objs(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         for obj in self.minvent(mon) {
             if self.obj_resists(obj, 0, 0) || self.is_quest_artifact(obj) {
-                // not modelled: the `extract_from_minvent` and `rloco` of a
-                // migrating monster's, which is on no map (M6)
-                self.mdrop_obj(mon, obj, false, events);
+                if self.arena.actors[mon].coord.x != 0 {
+                    self.mdrop_obj(mon, obj, false, events);
+                } else {
+                    // migrating monster not on map
+                    self.extract_from_minvent(mon, obj, true, true, events);
+                    self.rloco(obj, events);
+                }
             }
         }
     }

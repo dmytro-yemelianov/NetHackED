@@ -1,7 +1,6 @@
 //! Monsters against monsters (P3; C mhitm.c `fightm`, `mdisplacem`).
 //!
-//! `mattackm` aims by C's `gb.bhitpos` and `gn.notonhead`. Not modelled:
-//! poison gas clouds (`update_monster_region`, M6).
+//! `mattackm` aims by C's `gb.bhitpos` and `gn.notonhead`.
 
 use nethacked_arena::{ActorId, MApType};
 use nethacked_core::energy::NORMAL_SPEED;
@@ -138,6 +137,9 @@ impl SimulationWorld {
         if worm {
             self.place_worm_tail_randomly(defender, fx); // now put down tail
         }
+        // either creature might move into or out of a poison gas cloud
+        self.update_monster_region(attacker);
+        self.update_monster_region(defender);
         if vis && !quietly {
             let rider = self.mdat(attacker).is_some_and(is_rider);
             let (magr, mdef) = (self.monster_view(attacker), self.monster_view(defender));

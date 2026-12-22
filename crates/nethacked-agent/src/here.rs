@@ -4,9 +4,8 @@
 //! `doname` observes it; what the hero sees as she walks, the top of each pile
 //! near her, the engine observes (`u_on_newpos`, `see_nearby_objects`).
 //!
-//! Gas clouds (`visible_region_at`) are not in the core, and the core keeps
-//! no "read" mark on engravings. A blind `:` passes no time here (C takes a
-//! move).
+//! The core keeps no "read" mark on engravings. A blind `:` passes no time
+//! here (C takes a move).
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::engraving::EngravingMedium;

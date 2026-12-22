@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 952 | 574 |
+| all | 5081 | 1664 | 960 | 592 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 144 | 95 |
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 67 | 37 |
-| items | 1303 | 541 | 325 | 187 |
+| items | 1303 | 541 | 326 | 188 |
 | levelgen | 572 | 125 | 36 | 9 |
 | monsters | 462 | 184 | 161 | 133 |
-| world | 648 | 322 | 189 | 93 |
+| world | 648 | 322 | 196 | 110 |
 
 ## By file
 
@@ -29,7 +29,7 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|---:|
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
-| apply.c | items | 76 | 43 | 6 | 4 |
+| apply.c | items | 76 | 43 | 7 | 5 |
 | artifact.c | items | 76 | 23 | 2 | 1 |
 | attrib.c | hero | 34 | 13 | 10 | 9 |
 | ball.c | world | 17 | 7 | 1 | 0 |
@@ -46,7 +46,7 @@ Referenced is not the same as ported exactly.
 | dig.c | world | 34 | 19 | 18 | 10 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
-| do.c | world | 44 | 33 | 18 | 12 |
+| do.c | world | 44 | 33 | 20 | 14 |
 | do_name.c | interface | 55 | 12 | 10 | 3 |
 | do_wear.c | items | 79 | 42 | 38 | 18 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
@@ -113,7 +113,7 @@ Referenced is not the same as ported exactly.
 | questpgr.c | hero | 21 | 3 | 2 | 1 |
 | read.c | items | 62 | 39 | 15 | 9 |
 | rect.c | levelgen | 10 | 1 | 1 | 0 |
-| region.c | world | 33 | 6 | 3 | 0 |
+| region.c | world | 33 | 6 | 6 | 5 |
 | report.c | interface | 10 | 1 | 0 | 0 |
 | restore.c | interface | 32 | 6 | 1 | 1 |
 | rip.c | interface | 2 | 0 | 0 | 0 |
@@ -136,8 +136,8 @@ Referenced is not the same as ported exactly.
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
-| teleport.c | world | 37 | 23 | 20 | 10 |
-| timeout.c | world | 54 | 19 | 13 | 4 |
+| teleport.c | world | 37 | 23 | 22 | 19 |
+| timeout.c | world | 54 | 19 | 13 | 5 |
 | topten.c | interface | 24 | 2 | 1 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 44 | 23 |

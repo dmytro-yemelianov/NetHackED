@@ -1,7 +1,7 @@
 //! A pet's turn (P2; C dogmove.c `dog_move`, `finish_meating`).
 //!
 //! Not modelled: the leash and the steed (M7), a guardian angel and what
-//! conflict does to it (M6), regions (`m_in_out_region`, M6).
+//! conflict does to it (M6).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;
@@ -314,6 +314,9 @@ impl SimulationWorld {
         if info & ALLOW_U != 0 {
             self.mattacku(mon, events);
             return MMove::Done;
+        }
+        if !self.m_in_out_region(mon, c.to, events) {
+            return MMove::Moved;
         }
         if self.m_digweapon_check(mon, c.to, events) {
             return MMove::Nothing;

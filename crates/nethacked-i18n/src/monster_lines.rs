@@ -12,6 +12,7 @@ mod dig; // digging (M6a D1)
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
+mod gas; // gas clouds (M6a R1)
 mod gear; // what monsters wear and wield
 mod grab; // thieves
 mod hit; // the helpers of the monsters' attacks
@@ -27,6 +28,7 @@ mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
+mod tele; // teleports and changes of level (M6a E1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
 mod trap; // traps and terrain, for every lane (M6a H0)
@@ -59,6 +61,7 @@ pub use pit::{
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
+pub use tele::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use trap::{MonSelfTouch, SelfTouch};
 pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

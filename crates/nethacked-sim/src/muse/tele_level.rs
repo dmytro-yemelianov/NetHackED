@@ -10,7 +10,7 @@ use crate::world::SimulationWorld;
 /// The depths of the shallowest and the deepest level of branch `b`: C's
 /// `depth_start` and `depth_start + dunlevs_in_dungeon - 1`, for a branch
 /// that goes down or up.
-fn depth_range(b: BranchId) -> (i32, i32) {
+pub(crate) fn depth_range(b: BranchId) -> (i32, i32) {
     let (first, last) = (level_depth(b, 1), level_depth(b, dunlevs_in_dungeon(b)));
     (first.min(last), first.max(last))
 }

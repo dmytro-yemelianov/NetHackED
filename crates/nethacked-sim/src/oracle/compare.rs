@@ -7,7 +7,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_types::Coord;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::calls::{
     CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Capture, Diff, DiffKind, Touched,
@@ -380,6 +380,12 @@ fn mon_diffs(got: &SimulationWorld, l: &Loader, m: u32) -> Vec<Diff> {
 /// The parts of the level that differ between two worlds: its rooms (as the `level room` lines
 /// write them), doors, stairs and teleport ban.
 pub fn level_diff(got: &SimulationWorld, exp: &SimulationWorld) -> Vec<&'static str> {
+    level_parts(got, exp, true)
+}
+
+/// As `level_diff`; without `clouds` the regions are left to the `sq` lines, as in a trace older
+/// than the `level regions` lines.
+fn level_parts(got: &SimulationWorld, exp: &SimulationWorld, clouds: bool) -> Vec<&'static str> {
     let (g, e) = (&got.level, &exp.level);
     [
         ("rooms", room_lines(got) == room_lines(exp)),
@@ -388,12 +394,24 @@ pub fn level_diff(got: &SimulationWorld, exp: &SimulationWorld) -> Vec<&'static 
         ("stairs_down", g.stairs_down == e.stairs_down),
         ("noteleport", g.no_teleport == e.no_teleport),
         ("flags", g.flags == e.flags),
-        ("regions", g.regions == e.regions),
+        ("regions", !clouds || g.regions == e.regions),
     ]
     .into_iter()
     .filter(|(_, same)| !same)
     .map(|(name, _)| name)
     .collect()
+}
+
+/// The cloud over a square, as the `region` of its `sq` line has it: `{}` when it is gone.
+fn region_diff(got: &SimulationWorld, c: Coord, model: &Fields) -> Option<Diff> {
+    let want = model.get("region")?;
+    let region = got.visible_region_at(c).map(|i| &got.level.regions[i]);
+    let has = region.map_or(
+        json!({}),
+        |r| json!({ "gas": i64::from(r.arg != 0), "glyph": r.glyph, "ttl": r.ttl }),
+    );
+    let text = format!("sq {},{} region: C {want}, Rust {has}", c.x, c.y);
+    (has != *want).then(|| diff(DiffKind::Square, text))
 }
 
 /// What differs between `got` and the world the lines of the trace made
@@ -406,6 +424,7 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
     }
     for (x, y) in &ch.sqs {
         let model = l.sq_model(*x, *y);
+        out.extend(region_diff(got, Coord::new_unchecked(*x, *y), &model));
         for n in sq_diff(got, Coord::new_unchecked(*x, *y), &model) {
             let kind = if n.contains('[') {
                 DiffKind::Object
@@ -416,7 +435,7 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
         }
     }
     out.extend(
-        level_diff(got, &l.world)
+        level_parts(got, &l.world, l.timers)
             .into_iter()
             .map(|name| diff(DiffKind::Square, format!("level {name}"))),
     );

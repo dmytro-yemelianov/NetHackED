@@ -267,6 +267,7 @@ fn question(q: &PendingQuestion) -> usize {
         PendingQuestion::Position(_) => 11,
         PendingQuestion::Direction(_) => 12,
         PendingQuestion::Trap(_) => 13,
+        PendingQuestion::Teleport(_) => 14,
     }
 }
 

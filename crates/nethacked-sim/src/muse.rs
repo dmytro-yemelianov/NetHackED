@@ -18,6 +18,7 @@ mod offense_use;
 mod precheck;
 mod scroll_earth;
 mod tele_level;
+pub(crate) use tele_level::depth_range;
 
 pub(crate) use escape::MIGR_RANDOM;
 pub(crate) use offense_use::bz_ofs_wan;

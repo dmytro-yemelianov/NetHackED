@@ -17,14 +17,7 @@ impl SimulationWorld {
                     let mut known = self.doread_scroll(item_id, &item, &mut events); // C gk.known
                     let kind = self.otyp_of(&item);
                     if kind == Some(K::SCR_TELEPORTATION) {
-                        if self.level.rooms.len() > 1 {
-                            self.learnscroll(&item);
-                            let room_idx = (self.rng.next_u32() as usize) % self.level.rooms.len();
-                            let new_c = self.level.rooms[room_idx].center();
-                            let old_c = self.hero_coord();
-                            self.u_on_newpos(new_c);
-                            self.materializes(old_c, new_c, &mut events);
-                        }
+                        known = self.seffect_teleportation(&item, &mut events);
                     } else if kind == Some(K::SCR_REMOVE_CURSE) {
                         self.seffect_remove_curse(&item, &mut events);
                     } else if kind == Some(K::SCR_ENCHANT_WEAPON) {
@@ -231,7 +224,10 @@ impl SimulationWorld {
                         }
                     }
                     // not modelled: the seffect_* of the other scrolls (M7)
-                    self.doread_learns(&item, known);
+                    if self.pending.is_none() {
+                        // or the answer to the question makes the type known
+                        self.doread_learns(&item, known);
+                    }
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
                     if self.otyp_of(&item) == Some(K::SPE_BOOK_OF_THE_DEAD) {

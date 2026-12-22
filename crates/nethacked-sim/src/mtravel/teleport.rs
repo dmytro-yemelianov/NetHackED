@@ -100,7 +100,7 @@ impl SimulationWorld {
     /// C `rloc_pos_ok(x, y, mtmp)`: whether `mon` may come to `c` by a
     /// teleport or a fall: `goodpos` with `onscary`.
     // not modelled: the regions where a level is entered from above or below
-    // and the Wizard's Tower, the no-teleport regions of `tele_jump_ok` (M6)
+    // and the Wizard's Tower (M6b)
     // C: teleport.c rloc_pos_ok
     pub(crate) fn rloc_pos_ok(&mut self, c: Coord, mon: ActorId) -> bool {
         if !self.goodpos_mon(c, mon, MmFlags::GP_CHECKSCARY) {
@@ -116,7 +116,12 @@ impl SimulationWorld {
         } else {
             None
         };
-        room.is_none_or(|r| i32::from(self.level.roomno(c)) == r as i32)
+        if room.is_some_and(|r| i32::from(self.level.roomno(c)) != r as i32) {
+            return false;
+        }
+        let from = self.arena.actors[mon].coord;
+        // one that arrives comes from no square
+        from.x == 0 || self.tele_jump_ok(from, c)
     }
 
     /// C `rloc_to(mtmp, x, y)`: `mon` goes to `c` without a line.
@@ -176,6 +181,7 @@ impl SimulationWorld {
         self.mon_track_clear(mon);
         self.arena.actors[mon].coord = c; // place_monster
         self.arena.actors[mon].mon.mstate = MON_FLOOR;
+        self.update_monster_region(mon);
         if worm {
             self.place_worm_tail_randomly(mon, c); // now put down tail
         }
@@ -300,13 +306,13 @@ impl SimulationWorld {
 
     /// C `tele_restrict(mon)`: whether the level keeps `mon` from teleporting,
     /// with the line when the hero sees it.
-    // not modelled: noteleport_level's demon court and stronghold (M6)
     // C: teleport.c tele_restrict
     pub fn tele_restrict(&self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        if self.level.no_teleport && self.canseemon(&self.arena.actors[mon]) {
+        let kept = self.noteleport_level(mon);
+        if kept && self.canseemon(&self.arena.actors[mon]) {
             let who = self.mon_nam(&self.arena.actors[mon]);
             say(events, &Messages::cannot_teleport_here(&who, self.locale));
         }
-        self.level.no_teleport
+        kept
     }
 }

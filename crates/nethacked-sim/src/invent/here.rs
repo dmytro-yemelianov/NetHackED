@@ -19,7 +19,6 @@ impl SimulationWorld {
     /// C `look_here(obj_cnt, flags)`: `obj_cnt` is 0 for `:`, else the
     /// objects the hero stepped onto. Its lines are messages in `events`; the
     /// lines of C's window (a pile, or the engulfer's stomach) are returned.
-    /// Not modelled: a gas cloud (`visible_region_at`, M6).
     // C: invent.c look_here
     // not modelled: `db_under_typ` under a lowered drawbridge (M6b)
     pub fn look_here(
@@ -34,7 +33,11 @@ impl SimulationWorld {
         let (here, loc, blind) = (self.hero_coord(), self.locale, self.blind());
         let skip_objects = obj_cnt >= PILE_LIMIT;
         let trap = self.trap_lookat(here);
-        if !skip_objects && !trap.is_empty() {
+        let cloud = self.visible_region_at(here).filter(|_| !skip_objects);
+        if let Some(reg) = cloud {
+            let poison = self.reg_damg(reg) != 0;
+            say(events, &Messages::cloud_is_here(poison, &trap, loc));
+        } else if !skip_objects && !trap.is_empty() {
             say(events, &Messages::there_is_here(&trap, loc));
         }
         let mut feature = self.dfeature_at(here);

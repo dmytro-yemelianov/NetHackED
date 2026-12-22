@@ -3,12 +3,13 @@
 //! `map_object` that observes): the top object of every near pile.
 
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
 
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
-use pack_hero::{act, call_nothing, carry_spe, hero, index, new_object};
+use pack_hero::{act, carry_spe, hero, index, new_object};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -194,7 +195,7 @@ fn the_map_shows_an_unseen_potion_as_some_potion() {
 #[test]
 fn a_teleport_shows_the_potions_there_and_a_step_the_rest() {
     let mut w = walker();
-    let scroll = carry_spe(&mut w, K::SCR_TELEPORTATION, Buc::Uncursed, 0);
+    let scroll = carry_spe(&mut w, K::SCR_TELEPORTATION, Buc::Blessed, 0);
     let from = w.hero_coord();
     w.level.rooms = SimulationWorld::new_with_seed(5).level.rooms;
     let rooms: Vec<Coord> = w.level.rooms.iter().map(|r| r.center()).collect();
@@ -216,6 +217,10 @@ fn a_teleport_shows_the_potions_there_and_a_step_the_rest() {
     }
     let item = index(&w, scroll);
     act(&mut w, ActionAst::Read(item));
+    // a blessed scroll asks for the place
+    let far = |c: &&Coord| c.chebyshev_distance(from) > 8;
+    let goal = *rooms.iter().find(far).expect("a far room");
+    act(&mut w, ActionAst::Answer(Reply::Position(goal)));
     let to = w.hero_coord();
     assert!(
         to.chebyshev_distance(from) > 8,
@@ -223,7 +228,6 @@ fn a_teleport_shows_the_potions_there_and_a_step_the_rest() {
     );
     let (_, ring, potion) = *laid.iter().find(|(c, ..)| *c == to).unwrap();
     assert_eq!((seen(&w, ring), seen(&w, potion)), (false, true));
-    call_nothing(&mut w);
     act(&mut w, ActionAst::Move(Direction::East));
     assert!(seen(&w, ring));
 }

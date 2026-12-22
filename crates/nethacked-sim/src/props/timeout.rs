@@ -56,7 +56,12 @@ impl SimulationWorld {
         if self.uprop(Prop::Levitation).intrinsic & TIMEOUT != 0 {
             self.levitation_dialogue(events);
         }
-        // not modelled: phaze_dialogue and region_dialogue (M6).
+        if self.uprop(Prop::PassesWalls).intrinsic & TIMEOUT != 0 {
+            self.phaze_dialogue(events);
+        }
+        if self.uprop(Prop::MagicalBreathing).intrinsic & TIMEOUT != 0 {
+            self.region_dialogue(events);
+        }
         if self.uprop(Prop::Sleepy).intrinsic & TIMEOUT != 0 {
             self.sleep_dialogue(events);
         }
@@ -148,9 +153,18 @@ impl SimulationWorld {
                 self.heal_legs(0, events);
                 self.stop_occupation(events);
             }
+            Prop::MagicalBreathing => {
+                if !self.breathless() && self.region_danger() {
+                    let line = match self.poison_resistance() {
+                        true => Messages::you_cough_a_little(self.locale),
+                        false => Messages::cough_and_spit_blood(self.locale),
+                    };
+                    say(events, line);
+                }
+            }
             // not modelled: VOMITING, DEAF,
             // INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
-            // WWALKING, DISPLACED, WARN_OF_MON, PASSES_WALLS, MAGICAL_BREATHING,
+            // WWALKING, DISPLACED, WARN_OF_MON, PASSES_WALLS,
             // DETECT_MONSTERS, GLIB and PROT_FROM_SHAPE_CHANGERS (M4-M7).
             _ => {}
         }

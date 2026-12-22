@@ -110,13 +110,11 @@ impl SimulationWorld {
         let _ = self.get_iter_mons(|_, _| false);
         let rules = Arc::clone(&self.ruleset);
         let ptr = rules.monster_for_actor(&self.arena.actors[mon]);
-        // C m_blocks_teleporting
-        let court = |d: &MonsterDef| mondata::is_dlord(d) || mondata::is_dprince(d);
-        if self.inhell() && !ptr.is_some_and(court) {
+        if self.inhell() && !self.m_blocks_teleporting(mon) {
             // C get_iter_mons: the living on the map
             let blocks = self.fmon().into_iter().any(|m| {
                 let r = &self.arena.actors[m];
-                r.hp > 0 && r.mon.mstate == 0 && rules.monster_for_actor(r).is_some_and(court)
+                r.hp > 0 && r.mon.mstate == 0 && self.m_blocks_teleporting(m)
             });
             if blocks {
                 return true;

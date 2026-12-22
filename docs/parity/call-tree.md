@@ -10,18 +10,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1340 | 560 | 19,920 | 48 | 457 |
-| M6a | 328 | 164 | 164 | 8,795 | 44 | 67 |
+| done | 1900 | 1345 | 555 | 19,843 | 50 | 460 |
+| M6a | 328 | 208 | 120 | 6,913 | 45 | 84 |
 | M6b | 338 | 66 | 272 | 8,810 | 32 | 29 |
-| M6c | 72 | 15 | 57 | 2,295 | 10 | 17 |
-| M7 | 990 | 351 | 639 | 28,759 | 251 | 198 |
-| M8 | 262 | 27 | 235 | 10,171 | 20 | 27 |
-| ui | 1185 | 55 | 1130 | 32,828 | 8 | 42 |
-| **all** | 5075 | 2018 | 3057 | 111,578 | 413 | 837 |
+| M6c | 72 | 16 | 56 | 2,240 | 11 | 18 |
+| M7 | 990 | 356 | 634 | 28,689 | 255 | 202 |
+| M8 | 262 | 27 | 235 | 10,171 | 19 | 28 |
+| ui | 1185 | 56 | 1129 | 32,795 | 10 | 42 |
+| **all** | 5075 | 2074 | 3001 | 109,461 | 422 | 863 |
 
 ## The plan's tree (M6a)
 
-311 functions on the cards' **Ports** lines, 102 ported; 77 calls their Rust does not make and no marker excuses (23 observable, the rest silent; silent ones in italics); 133 unported functions they reach (6,873 C lines), 0 of them without an owner.
+311 functions on the cards' **Ports** lines, 151 ported; 104 calls their Rust does not make and no marker excuses (29 observable, the rest silent; silent ones in italics); 131 unported functions they reach (6,850 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -33,13 +33,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | M6a card L1 | 1 | 7 |
 | M6a card M1 | 1 | 35 |
 | M6a card T1 | 1 | 55 |
-| M6a card T2 | 1 | 25 |
 | M6a card T4 | 1 | 4 |
 | M6a card W1 | 2 | 74 |
 | M6a card X1 | 1 | 16 |
 | M6b | 12 | 310 |
 | M6c | 3 | 54 |
-| M7 | 77 | 3,465 |
+| M7 | 76 | 3,467 |
 | M8 | 14 | 1,345 |
 | interface | 7 | 92 |
 
@@ -53,7 +52,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### D1
 
-22 ports, 22 ported, 31 missing calls, 123 unported functions reached.
+22 ports, 22 ported, 31 missing calls, 97 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -92,7 +91,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkobj.c `obj_ice_effects` | 1 | `liquid_flow` | 17 | M6a card W1 |
 | pray.c `altar_wrath` | 1 | `dig` | 22 | M7 |
 | pray.c `desecrate_altar` | 1 | `digactualhole` | 23 | M7 |
-| teleport.c `teleport_pet` | 1 | `digactualhole` | 25 | M6a card E1 |
 | topten.c `tt_oname` | 1 | `mk_tt_object` | 20 | M8 |
 | trap.c `cnv_trap_obj` | 1 | `dighole` | 31 | M6a card T4 |
 | trap.c `dotrap` | 1 | `dig` | 65 | M6a card T1 |
@@ -102,8 +100,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | trap.c `water_damage_chain` | 1 | `liquid_flow` | 34 | M6a card W1 |
 | zap.c `break_statue` | 1 | `dig` | 24 | M7 |
 | apply.c `catch_lit` | 2 | `fire_damage` | 48 | M6a card W1 |
-| apply.c `get_mleash` | 2 | `teleport_pet` | 9 | M7 |
-| apply.c `m_unleash` | 2 | `teleport_pet` | 17 | M7 |
 | dig.c `buried_ball` | 2 | `buried_ball_to_punishment` | 48 | M6a card D2 |
 | dig.c `bury_an_obj` | 2 | `cnv_trap_obj` | 64 | M6a card D2 |
 | do.c `flooreffects` | 2 | `fire_damage` | 198 | M6a card W1 |
@@ -136,7 +132,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkobj.c `add_to_buried` | 3 | `bury_an_obj` | 9 | M6a card D2 |
 | mkroom.c `nexttodoor` | 3 | `gush` | 15 | M6b |
 | read.c `unpunish` | 3 | `bury_an_obj` | 12 | M7 |
-| teleport.c `dotele` | 3 | `drown` | 129 | M6a card E1 |
 | timeout.c `cleanup_burn` | 3 | `stop_timer` (table) | 17 | M6a card H0 |
 | timeout.c `remove_timer` | 3 | `stop_timer` | 20 | M6a card H0 |
 | timeout.c `start_timer` | 3 | `bury_an_obj` | 46 | M6a card H0 |
@@ -163,10 +158,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | light.c `del_light_source` | 4 | `cleanup_burn` | 40 | M6c |
 | mkobj.c `add_to_migration` | 4 | `ship_object` | 20 | M6a card D2 |
 | mon.c `shieldeff_mon` | 4 | `trapeffect_poly_trap` | 7 | M8 |
-| spell.c `known_spell` | 4 | `dotele` | 13 | M7 |
-| spell.c `spelleffects` | 4 | `dotele` | 219 | M6a card E1 |
-| teleport.c `level_tele_trap` | 4 | `dotele` | 34 | M6a card E1 |
-| teleport.c `vault_tele` | 4 | `dotele` | 11 | M6a card E1 |
 | timeout.c `insert_timer` | 4 | `start_timer` | 14 | M6a card H0 |
 | trap.c `dofiretrap` | 4 | `trapeffect_fire_trap` | 82 | M6a card T1 |
 | trap.c `domagictrap` | 4 | `trapeffect_magic_trap` | 135 | M6a card T1 |
@@ -174,34 +165,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | weapon.c `finish_towel_change` | 4 | `wet_a_towel` | 15 | M7 |
 | zap.c `melt_ice` | 4 | `trapeffect_fire_trap` | 40 | M6a card W1 |
 | zap.c `poly_obj` | 4 | `trapeffect_poly_trap` | 288 | M7 |
-| apply.c `jump` | 5 | `spelleffects` | 177 | M7 |
-| detect.c `do_vicinity_map` | 5 | `spelleffects` | 138 | M7 |
-| dog.c `make_familiar` | 5 | `spelleffects` | 78 | M7 |
 | dungeon.c `In_quest` | 5 | `domagictrap` | 4 | M6c |
 | dungeon.c `at_dgn_entrance` | 5 | `domagictrap` | 7 | M6b |
 | lock.c `maybe_reset_pick` | 5 | `add_to_migration` | 17 | M6a card L1 |
-| potion.c `healup` | 5 | `spelleffects` | 31 | M7 |
 | potion.c `self_invis_message` | 5 | `domagictrap` | 8 | M7 |
-| spell.c `cast_chain_lightning` | 5 | `spelleffects` | 98 | M7 |
-| spell.c `cast_protection` | 5 | `spelleffects` | 74 | M7 |
-| spell.c `spell_idx` | 5 | `spelleffects` | 9 | M7 |
-| spell.c `spell_skilltype` | 5 | `spelleffects` | 4 | M7 |
-| spell.c `throwspell` | 5 | `spelleffects` | 48 | M7 |
-| teleport.c `level_tele` | 5 | `level_tele_trap` | 277 | M6a card E1 |
 | trap.c `trap_ice_effects` | 5 | `melt_ice` | 20 | M6a card W1 |
-| zap.c `spell_damage_bonus` | 5 | `spelleffects` | 23 | M7 |
-| zap.c `zapyourself` | 5 | `spelleffects` | 309 | M7 |
-| do.c `schedule_goto` | 6 | `level_tele` | 15 | M6a card E1 |
-| dungeon.c `In_mines` | 6 | `level_tele` | 4 | M6b |
-| dungeon.c `find_hell` | 6 | `level_tele` | 5 | M6b |
-| dungeon.c `lev_by_name` | 6 | `level_tele` | 73 | M6b |
-| dungeon.c `print_dungeon` | 6 | `level_tele` | 149 | M6b |
-| dungeon.c `single_level_branch` | 6 | `level_tele` | 8 | M6b |
 | lock.c `reset_pick` | 6 | `maybe_reset_pick` | 7 | M6a card L1 |
 
 ### D2
 
-33 ports, 0 ported, 0 missing calls, 41 unported functions reached.
+33 ports, 0 ported, 0 missing calls, 39 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -218,14 +191,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | read.c `punish` | 1 | `buried_ball_to_punishment` | 44 | M6a card D2 |
 | read.c `unpunish` | 1 | `bury_an_obj` | 12 | M7 |
 | stairs.c `stairway_find_from` | 1 | `obj_delivery` | 13 | M8 |
-| teleport.c `rloco` | 1 | `obj_delivery` | 86 | M6a card E1 |
 | timeout.c `start_timer` | 1 | `bury_an_obj` | 46 | M6a card H0 |
 | timeout.c `stop_timer` | 1 | `unearth_objs` | 20 | M6a card H0 |
 | zap.c `break_statue` | 1 | `scatter` | 24 | M7 |
 | artifact.c `undiscovered_artifact` | 2 | `flooreffects` | 13 | M7 |
 | ball.c `placebc` | 2 | `punish` | 17 | M7 |
 | ball.c `set_bc` | 2 | `punish` | 45 | M7 |
-| dungeon.c `On_W_tower_level` | 2 | `rloco` | 6 | M6b |
 | engrave.c `del_engr` | 2 | `del_engr_at` | 19 | M7 |
 | engrave.c `engr_at` | 2 | `del_engr_at` | 11 | M7 |
 | hack.c `classify_terrain` | 2 | `switch_terrain` | 83 | M6a card W1 |
@@ -249,7 +220,23 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-19 ports, 0 ported, 0 missing calls, 61 unported functions reached.
+19 ports, 19 ported, 18 missing calls, 61 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| do.c `deferred_goto` | *`on_level`*, *`t_at`* |
+| do.c `hellish_smoke_mesg` | *`olfaction`* |
+| do.c `temperature_change_msg` | *`In_hell`* |
+| teleport.c `domagicportal` | *`on_level`* |
+| teleport.c `dotele` | `exercise`, *`t_at`* |
+| teleport.c `level_tele` | *`on_level`* |
+| teleport.c `mlevel_tele_trap` | *`ledger_no`*, *`on_level`* |
+| teleport.c `mtele_trap` | `rloc_to_core`, *`isok`* |
+| teleport.c `rloco` | `obj_extract_self` |
+| teleport.c `tele_jump_ok` | *`isok`* |
+| teleport.c `tele_to_rnd_pet` | *`isok`* |
+| teleport.c `tele_trap` | *`isok`* |
+| teleport.c `teleport_pet` | `Monnam`, `yelp` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -317,7 +304,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### F1
 
-18 ports, 0 ported, 0 missing calls, 113 unported functions reached.
+18 ports, 0 ported, 0 missing calls, 101 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -338,7 +325,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | potion.c `mongrantswish` | 1 | `dowaterdemon` | 17 | M6a card F1 |
 | potion.c `potion_dip` | 1 | `dodip` | 351 | M6a card F1 |
 | potion.c `potionbreathe` | 1 | `dipsink` | 187 | M7 |
-| region.c `create_gas_cloud` | 1 | `drinksink` | 97 | M6a card R1 |
 | steed.c `rider_cant_reach` | 1 | `dodip` | 4 | M6a card T4 |
 | trap.c `mintrap` | 1 | `dowaterdemon` | 108 | M6a card T1 |
 | trap.c `water_damage` | 1 | `dipfountain` | 141 | M6a card W1 |
@@ -360,11 +346,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | potion.c `hold_potion` | 2 | `potion_dip` | 20 | M7 |
 | potion.c `poof` | 2 | `potion_dip` | 6 | M7 |
 | pray.c `altar_wrath` | 2 | `vomit` | 22 | M7 |
-| read.c `valid_cloud_pos` | 2 | `create_gas_cloud` | 6 | M7 |
-| region.c `add_rect_to_reg` | 2 | `create_gas_cloud` | 23 | M6a card R1 |
-| region.c `create_region` | 2 | `create_gas_cloud` | 49 | M6a card R1 |
-| region.c `is_hero_inside_gas_cloud` | 2 | `create_gas_cloud` | 10 | M6a card R1 |
-| region.c `make_gas_cloud` | 2 | `create_gas_cloud` | 24 | M6a card R1 |
 | trap.c `fire_damage` | 2 | `potion_dip` | 88 | M6a card W1 |
 | trap.c `pot_acid_damage` | 2 | `water_damage` | 51 | M6a card W1 |
 | trap.c `trapeffect_selector` | 2 | `mintrap` | 57 | M6a card T1 |
@@ -379,9 +360,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | dig.c `unearth_objs` | 3 | `melt_ice` | 27 | M6a card D2 |
 | do.c `boulder_hits_pool` | 3 | `melt_ice` | 106 | M6a card W1 |
 | do.c `flooreffects` | 3 | `fire_damage` | 198 | M6a card W1 |
-| dungeon.c `In_mines` | 3 | `make_gas_cloud` | 4 | M6b |
 | mkobj.c `obj_ice_effects` | 3 | `melt_ice` | 17 | M6a card W1 |
-| region.c `add_region` | 3 | `make_gas_cloud` | 55 | M6a card R1 |
 | trap.c `trap_ice_effects` | 3 | `melt_ice` | 20 | M6a card W1 |
 | trap.c `trapeffect_anti_magic` | 3 | `trapeffect_selector` | 128 | M6a card T1 |
 | trap.c `trapeffect_arrow_trap` | 3 | `trapeffect_selector` | 59 | M6a card T1 |
@@ -403,8 +382,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | hack.c `obj_to_any` | 4 | `unearth_objs` | 6 | interface |
 | mkobj.c `obj_timer_checks` | 4 | `obj_ice_effects` | 64 | M6a card W1 |
 | mon.c `shieldeff_mon` | 4 | `trapeffect_poly_trap` | 7 | M8 |
-| region.c `add_mon_to_reg` | 4 | `add_region` | 26 | M6a card R1 |
-| region.c `inside_region` | 4 | `add_region` | 11 | M6a card R1 |
 | timeout.c `stop_timer` | 4 | `unearth_objs` | 20 | M6a card H0 |
 | trap.c `cnv_trap_obj` | 4 | `trap_ice_effects` | 31 | M6a card T4 |
 | trap.c `dofiretrap` | 4 | `trapeffect_fire_trap` | 82 | M6a card T1 |
@@ -419,8 +396,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkobj.c `add_to_migration` | 5 | `ship_object` | 20 | M6a card D2 |
 | potion.c `self_invis_message` | 5 | `domagictrap` | 8 | M7 |
 | read.c `punish` | 5 | `buried_ball_to_punishment` | 44 | M6a card D2 |
-| region.c `inside_rect` | 5 | `inside_region` | 4 | M6a card R1 |
-| region.c `mon_in_region` | 5 | `add_mon_to_reg` | 9 | M6a card R1 |
 | steed.c `dismount_steed` | 5 | `steedintrap` | 247 | M7 |
 | timeout.c `cleanup_burn` | 5 | `stop_timer` (table) | 17 | M6a card H0 |
 | timeout.c `remove_timer` | 5 | `stop_timer` | 20 | M6a card H0 |
@@ -437,12 +412,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### F2
 
-6 ports, 0 ported, 0 missing calls, 75 unported functions reached.
+6 ports, 0 ported, 0 missing calls, 73 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | detect.c `do_mapping` | 1 | `throne_sit_effect` | 23 | M6a card F2 |
-| do.c `schedule_goto` | 1 | `special_throne_effect` | 15 | M6a card E1 |
 | dungeon.c `In_V_tower` | 1 | `throne_sit_effect` | 4 | M6b |
 | dungeon.c `find_hell` | 1 | `special_throne_effect` | 5 | M6b |
 | fountain.c `dryup` | 1 | `dosit` | 39 | M6a card F1 |
@@ -457,7 +431,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | detect.c `reconstrain_map` | 2 | `do_mapping` | 7 | M7 |
 | detect.c `show_map_spot` | 2 | `do_mapping` | 48 | M7 |
 | detect.c `unconstrain_map` | 2 | `do_mapping` | 12 | M7 |
-| dungeon.c `assign_level` | 2 | `schedule_goto` | 5 | M6b |
 | fountain.c `watchman_warn_fountain` | 2 | `dryup` (callback) | 20 | M6a card F1 |
 | trap.c `pot_acid_damage` | 2 | `water_damage` | 51 | M6a card W1 |
 | trap.c `trapeffect_selector` | 2 | `dotrap` | 57 | M6a card T1 |
@@ -599,7 +572,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L1
 
-18 ports, 0 ported, 0 missing calls, 103 unported functions reached.
+18 ports, 0 ported, 0 missing calls, 91 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -614,7 +587,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | trap.c `untrap` | 1 | `pick_lock` | 249 | M6a card T4 |
 | do_name.c `rndcolor` | 2 | `chest_trap` | 8 | M6a card T4 |
 | read.c `unpunish` | 2 | `chest_trap` | 12 | M7 |
-| region.c `create_gas_cloud` | 2 | `chest_trap` | 97 | M6a card R1 |
 | trap.c `disarm_box` | 2 | `untrap` | 24 | M6a card T4 |
 | trap.c `disarm_holdingtrap` | 2 | `untrap` | 39 | M6a card T4 |
 | trap.c `disarm_landmine` | 2 | `untrap` | 10 | M6a card T4 |
@@ -625,11 +597,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | trap.c `untrap_box` | 2 | `untrap` | 24 | M6a card T4 |
 | artifact.c `attacks` | 3 | `disarm_holdingtrap` | 8 | M7 |
 | invent.c `consume_obj_charge` | 3 | `disarm_squeaky_board` | 10 | M6a card T4 |
-| read.c `valid_cloud_pos` | 3 | `create_gas_cloud` | 6 | M7 |
-| region.c `add_rect_to_reg` | 3 | `create_gas_cloud` | 23 | M6a card R1 |
-| region.c `create_region` | 3 | `create_gas_cloud` | 49 | M6a card R1 |
-| region.c `is_hero_inside_gas_cloud` | 3 | `create_gas_cloud` | 10 | M6a card R1 |
-| region.c `make_gas_cloud` | 3 | `create_gas_cloud` | 24 | M6a card R1 |
 | trap.c `cnv_trap_obj` | 3 | `disarm_holdingtrap` | 31 | M6a card T4 |
 | trap.c `ignite_items` | 3 | `dofiretrap` | 12 | M6a card W1 |
 | trap.c `reward_untrap` | 3 | `disarm_holdingtrap` | 19 | M6a card T4 |
@@ -642,10 +609,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | dig.c `bury_an_obj` | 4 | `cnv_trap_obj` | 64 | M6a card D2 |
 | dig.c `unearth_objs` | 4 | `melt_ice` | 27 | M6a card D2 |
 | do.c `boulder_hits_pool` | 4 | `melt_ice` | 106 | M6a card W1 |
-| dungeon.c `In_mines` | 4 | `make_gas_cloud` | 4 | M6b |
 | invent.c `update_inventory` | 4 | `consume_obj_charge` | 29 | interface |
 | mkobj.c `obj_ice_effects` | 4 | `melt_ice` | 17 | M6a card W1 |
-| region.c `add_region` | 4 | `make_gas_cloud` | 55 | M6a card R1 |
 | steed.c `dismount_steed` | 4 | `try_disarm` | 247 | M7 |
 | steed.c `rider_cant_reach` | 4 | `try_disarm` | 4 | M6a card T4 |
 | trap.c `dotrap` | 4 | `try_disarm` | 65 | M6a card T1 |
@@ -662,8 +627,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | hack.c `obj_to_any` | 5 | `bury_an_obj` | 6 | interface |
 | mkobj.c `add_to_buried` | 5 | `bury_an_obj` | 9 | M6a card D2 |
 | mkobj.c `obj_timer_checks` | 5 | `obj_ice_effects` | 64 | M6a card W1 |
-| region.c `add_mon_to_reg` | 5 | `add_region` | 26 | M6a card R1 |
-| region.c `inside_region` | 5 | `add_region` | 11 | M6a card R1 |
 | timeout.c `start_timer` | 5 | `bury_an_obj` | 46 | M6a card H0 |
 | timeout.c `stop_timer` | 5 | `unearth_objs` | 20 | M6a card H0 |
 | trap.c `into_vs_onto` | 5 | `move_into_trap` | 15 | M6a card T4 |
@@ -671,8 +634,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | engrave.c `del_engr` | 6 | `del_engr_at` | 19 | M7 |
 | engrave.c `engr_at` | 6 | `del_engr_at` | 11 | M7 |
 | read.c `punish` | 6 | `buried_ball_to_punishment` | 44 | M6a card D2 |
-| region.c `inside_rect` | 6 | `inside_region` | 4 | M6a card R1 |
-| region.c `mon_in_region` | 6 | `add_mon_to_reg` | 9 | M6a card R1 |
 | timeout.c `cleanup_burn` | 6 | `stop_timer` (table) | 17 | M6a card H0 |
 | timeout.c `insert_timer` | 6 | `start_timer` | 14 | M6a card H0 |
 | timeout.c `remove_timer` | 6 | `stop_timer` | 20 | M6a card H0 |
@@ -709,7 +670,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### M1
 
-13 ports, 0 ported, 0 missing calls, 16 unported functions reached.
+13 ports, 0 ported, 0 missing calls, 12 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -725,10 +686,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mklev.c `traptype_roguelvl` | 1 | `mktrap` | 29 | M6b |
 | mkmaze.c `mazexy` | 1 | `mktrap` | 35 | M6a card M1 |
 | mkobj.c `add_to_buried` | 1 | `mineralize` | 9 | M6a card D2 |
-| region.c `show_region` | 1 | `feel_location` | 4 | M6a card R1 |
-| region.c `visible_region_at` | 1 | `feel_location` | 12 | M6a card R1 |
-| region.c `inside_region` | 2 | `visible_region_at` | 11 | M6a card R1 |
-| region.c `inside_rect` | 3 | `inside_region` | 4 | M6a card R1 |
 
 ### N1
 
@@ -748,13 +705,22 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-30 ports, 0 ported, 0 missing calls, 3 unported functions reached.
+30 ports, 30 ported, 9 missing calls, 2 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| region.c `add_mon_to_reg` | `m_monnam` |
+| region.c `add_region` | *`isok`* |
+| region.c `clear_regions` | *`free_region`* |
+| region.c `expire_gas_cloud` | *`does_block`*, *`unblock_point`* |
+| region.c `make_gas_cloud` | *`In_hell`*, *`on_level`* |
+| region.c `remove_region` | *`isok`* |
+| region.c `update_monster_region` | *`mon_in_region`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | dungeon.c `In_mines` | 1 | `make_gas_cloud` | 4 | M6b |
 | light.c `find_mid` | 1 | `run_regions` | 20 | M7 |
-| read.c `valid_cloud_pos` | 1 | `create_gas_cloud` | 6 | M7 |
 
 ### T1
 
@@ -810,7 +776,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T2
 
-18 ports, 18 ported, 22 missing calls, 103 unported functions reached.
+18 ports, 18 ported, 22 missing calls, 82 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -833,31 +799,22 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | apply.c `maybe_dunk_boulders` | 1 | `blow_up_landmine` | 9 | M7 |
 | apply.c `next_to_u` | 1 | `fall_through` | 10 | M7 |
 | artifact.c `attacks` | 1 | `domove_fight_web` | 8 | M7 |
-| ball.c `ballfall` | 1 | `trapeffect_pit` | 25 | M6a card T2 |
+| ball.c `ballfall` | 1 | `trapeffect_pit` | 25 | M7 |
 | ball.c `placebc` | 1 | `trapeffect_pit` | 17 | M7 |
 | ball.c `unplacebc` | 1 | `trapeffect_pit` | 8 | M7 |
 | dig.c `buried_ball` | 1 | `trapmove` | 48 | M6a card D2 |
 | dig.c `buried_ball_to_punishment` | 1 | `trapmove` | 21 | M6a card D2 |
 | do.c `flooreffects` | 1 | `fill_pit` | 198 | M6a card W1 |
-| do.c `schedule_goto` | 1 | `fall_through` | 15 | M6a card E1 |
 | dungeon.c `In_quest` | 1 | `trapeffect_pit` | 4 | M6c |
 | dungeon.c `assign_level` | 1 | `fall_through` | 5 | M6b |
 | dungeon.c `find_hell` | 1 | `fall_through` | 5 | M6b |
 | engrave.c `del_engr_at` | 1 | `blow_up_landmine` | 7 | M6a card H0 |
 | explode.c `scatter` | 1 | `blow_up_landmine` | 227 | M6a card D2 |
-| region.c `reg_damg` | 1 | `avoid_trap_andor_region` | 6 | M6a card R1 |
-| region.c `visible_region_at` | 1 | `avoid_trap_andor_region` | 12 | M6a card R1 |
-| teleport.c `domagicportal` | 1 | `trapeffect_magic_portal` | 46 | M6a card E1 |
-| teleport.c `level_tele_trap` | 1 | `trapeffect_level_telep` | 34 | M6a card E1 |
-| teleport.c `mlevel_tele_trap` | 1 | `trapeffect_level_telep` | 93 | M6a card E1 |
-| teleport.c `mtele_trap` | 1 | `trapeffect_telep_trap` | 41 | M6a card E1 |
-| teleport.c `tele_trap` | 1 | `trapeffect_telep_trap` | 44 | M6a card E1 |
 | trap.c `dotrap` | 1 | `trapeffect_landmine` | 65 | M6a card T1 |
 | trap.c `into_vs_onto` | 1 | `avoid_trap_andor_region` | 15 | M6a card T4 |
 | trap.c `mintrap` | 1 | `trapeffect_landmine` | 108 | M6a card T1 |
 | trap.c `steedintrap` | 1 | `trapeffect_landmine` | 67 | M6a card T1 |
 | artifact.c `undiscovered_artifact` | 2 | `flooreffects` | 13 | M7 |
-| ball.c `ballrelease` | 2 | `ballfall` | 17 | M7 |
 | dig.c `bury_objs` | 2 | `flooreffects` | 32 | M6a card D2 |
 | do.c `boulder_hits_pool` | 2 | `flooreffects` | 106 | M6a card W1 |
 | dokick.c `ship_object` | 2 | `flooreffects` | 128 | M6a card D2 |
@@ -866,29 +823,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | engrave.c `engr_at` | 2 | `del_engr_at` | 11 | M7 |
 | read.c `punish` | 2 | `buried_ball_to_punishment` | 44 | M6a card D2 |
 | read.c `unpunish` | 2 | `scatter` | 12 | M7 |
-| region.c `inside_region` | 2 | `visible_region_at` | 11 | M6a card R1 |
 | steed.c `dismount_steed` | 2 | `steedintrap` | 247 | M7 |
-| teleport.c `level_tele` | 2 | `level_tele_trap` | 277 | M6a card E1 |
-| teleport.c `mvault_tele` | 2 | `mtele_trap` | 11 | M6a card E1 |
-| teleport.c `teleport_pet` | 2 | `mlevel_tele_trap` | 25 | M6a card E1 |
-| teleport.c `vault_tele` | 2 | `tele_trap` | 11 | M6a card E1 |
 | trap.c `lava_damage` | 2 | `flooreffects` | 40 | M6a card W1 |
 | trap.c `trapeffect_selector` | 2 | `dotrap` | 57 | M6a card T1 |
 | trap.c `water_damage` | 2 | `flooreffects` | 141 | M6a card W1 |
 | zap.c `break_statue` | 2 | `scatter` | 24 | M7 |
-| apply.c `get_mleash` | 3 | `teleport_pet` | 9 | M7 |
-| apply.c `m_unleash` | 3 | `teleport_pet` | 17 | M7 |
 | apply.c `splash_lit` | 3 | `water_damage` | 55 | M6a card T1 |
 | ball.c `set_bc` | 3 | `punish` | 45 | M7 |
 | dig.c `bury_an_obj` | 3 | `bury_objs` | 64 | M6a card D2 |
 | dokick.c `otransit_msg` | 3 | `ship_object` | 31 | M6a card D2 |
-| dungeon.c `In_mines` | 3 | `level_tele` | 4 | M6b |
-| dungeon.c `lev_by_name` | 3 | `level_tele` | 73 | M6b |
-| dungeon.c `print_dungeon` | 3 | `level_tele` | 149 | M6b |
-| dungeon.c `single_level_branch` | 3 | `level_tele` | 8 | M6b |
 | invent.c `update_inventory` | 3 | `water_damage` | 29 | interface |
 | mkobj.c `add_to_migration` | 3 | `ship_object` | 20 | M6a card D2 |
-| region.c `inside_rect` | 3 | `inside_region` | 4 | M6a card R1 |
 | trap.c `fire_damage` | 3 | `lava_damage` | 88 | M6a card W1 |
 | trap.c `pot_acid_damage` | 3 | `water_damage` | 51 | M6a card W1 |
 | trap.c `trapeffect_anti_magic` | 3 | `trapeffect_selector` | 128 | M6a card T1 |
@@ -936,7 +881,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T3
 
-13 ports, 13 ported, 6 missing calls, 44 unported functions reached.
+13 ports, 13 ported, 6 missing calls, 42 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -956,13 +901,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mthrowu.c `hits_bars` | 1 | `launch_obj` | 61 | M6a card D2 |
 | questpgr.c `quest_info` | 1 | `animate_statue` | 16 | M8 |
 | rnd.c `rn2_on_display_rng` | 1 | `launch_obj` | 4 | M7 |
-| teleport.c `rloco` | 1 | `launch_obj` | 86 | M6a card E1 |
 | artifact.c `undiscovered_artifact` | 2 | `flooreffects` | 13 | M7 |
 | dig.c `bury_objs` | 2 | `flooreffects` | 32 | M6a card D2 |
 | do.c `boulder_hits_pool` | 2 | `flooreffects` | 106 | M6a card W1 |
 | dokick.c `otransit_msg` | 2 | `ship_object` | 31 | M6a card D2 |
 | dothrow.c `breaks` | 2 | `scatter` | 11 | M7 |
-| dungeon.c `On_W_tower_level` | 2 | `rloco` | 6 | M6b |
 | engrave.c `del_engr` | 2 | `del_engr_at` | 19 | M7 |
 | engrave.c `engr_at` | 2 | `del_engr_at` | 11 | M7 |
 | lock.c `maybe_reset_pick` | 2 | `add_to_migration` | 17 | M6a card L1 |
@@ -995,7 +938,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T4
 
-24 ports, 0 ported, 0 missing calls, 79 unported functions reached.
+24 ports, 0 ported, 0 missing calls, 67 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -1007,7 +950,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | invent.c `update_inventory` | 1 | `consume_obj_charge` | 29 | interface |
 | lock.c `stumble_on_door_mimic` | 1 | `untrap` | 11 | M6a card L1 |
 | read.c `unpunish` | 1 | `chest_trap` | 12 | M7 |
-| region.c `create_gas_cloud` | 1 | `chest_trap` | 97 | M6a card R1 |
 | steed.c `dismount_steed` | 1 | `try_disarm` | 247 | M7 |
 | steed.c `rider_cant_reach` | 1 | `try_disarm` | 4 | M6a card T4 |
 | trap.c `dofiretrap` | 1 | `chest_trap` | 82 | M6a card T1 |
@@ -1016,11 +958,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | apply.c `o_unleash` | 2 | `bury_an_obj` | 12 | M7 |
 | hack.c `obj_to_any` | 2 | `bury_an_obj` | 6 | interface |
 | mkobj.c `add_to_buried` | 2 | `bury_an_obj` | 9 | M6a card D2 |
-| read.c `valid_cloud_pos` | 2 | `create_gas_cloud` | 6 | M7 |
-| region.c `add_rect_to_reg` | 2 | `create_gas_cloud` | 23 | M6a card R1 |
-| region.c `create_region` | 2 | `create_gas_cloud` | 49 | M6a card R1 |
-| region.c `is_hero_inside_gas_cloud` | 2 | `create_gas_cloud` | 10 | M6a card R1 |
-| region.c `make_gas_cloud` | 2 | `create_gas_cloud` | 24 | M6a card R1 |
 | timeout.c `start_timer` | 2 | `bury_an_obj` | 46 | M6a card H0 |
 | trap.c `ignite_items` | 2 | `dofiretrap` | 12 | M6a card W1 |
 | trap.c `trapeffect_selector` | 2 | `dotrap` | 57 | M6a card T1 |
@@ -1028,9 +965,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | apply.c `catch_lit` | 3 | `ignite_items` | 48 | M6a card W1 |
 | dig.c `unearth_objs` | 3 | `melt_ice` | 27 | M6a card D2 |
 | do.c `boulder_hits_pool` | 3 | `melt_ice` | 106 | M6a card W1 |
-| dungeon.c `In_mines` | 3 | `make_gas_cloud` | 4 | M6b |
 | mkobj.c `obj_ice_effects` | 3 | `melt_ice` | 17 | M6a card W1 |
-| region.c `add_region` | 3 | `make_gas_cloud` | 55 | M6a card R1 |
 | timeout.c `insert_timer` | 3 | `start_timer` | 14 | M6a card H0 |
 | trap.c `trap_ice_effects` | 3 | `melt_ice` | 20 | M6a card W1 |
 | trap.c `trapeffect_anti_magic` | 3 | `trapeffect_selector` | 128 | M6a card T1 |
@@ -1052,8 +987,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | engrave.c `del_engr_at` | 4 | `unearth_objs` | 7 | M6a card H0 |
 | mkobj.c `obj_timer_checks` | 4 | `obj_ice_effects` | 64 | M6a card W1 |
 | mon.c `shieldeff_mon` | 4 | `trapeffect_poly_trap` | 7 | M8 |
-| region.c `add_mon_to_reg` | 4 | `add_region` | 26 | M6a card R1 |
-| region.c `inside_region` | 4 | `add_region` | 11 | M6a card R1 |
 | timeout.c `stop_timer` | 4 | `unearth_objs` | 20 | M6a card H0 |
 | trap.c `domagictrap` | 4 | `trapeffect_magic_trap` | 135 | M6a card T1 |
 | trap.c `steedintrap` | 4 | `trapeffect_arrow_trap` | 67 | M6a card T1 |
@@ -1066,8 +999,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | engrave.c `engr_at` | 5 | `del_engr_at` | 11 | M7 |
 | potion.c `self_invis_message` | 5 | `domagictrap` | 8 | M7 |
 | read.c `punish` | 5 | `buried_ball_to_punishment` | 44 | M6a card D2 |
-| region.c `inside_rect` | 5 | `inside_region` | 4 | M6a card R1 |
-| region.c `mon_in_region` | 5 | `add_mon_to_reg` | 9 | M6a card R1 |
 | timeout.c `cleanup_burn` | 5 | `stop_timer` (table) | 17 | M6a card H0 |
 | timeout.c `remove_timer` | 5 | `stop_timer` | 20 | M6a card H0 |
 | trap.c `pot_acid_damage` | 5 | `water_damage` | 51 | M6a card W1 |
@@ -1081,7 +1012,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### W1
 
-25 ports, 0 ported, 0 missing calls, 66 unported functions reached.
+25 ports, 0 ported, 0 missing calls, 40 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -1099,13 +1030,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | hack.c `obj_to_any` | 1 | `obj_timer_checks` | 6 | interface |
 | invent.c `update_inventory` | 1 | `pot_acid_damage` | 29 | interface |
 | steed.c `dismount_steed` | 1 | `pooleffects` | 247 | M7 |
-| teleport.c `dotele` | 1 | `drown` | 129 | M6a card E1 |
 | timeout.c `start_timer` | 1 | `obj_timer_checks` | 46 | M6a card H0 |
 | timeout.c `stop_timer` | 1 | `obj_timer_checks` | 20 | M6a card H0 |
 | trap.c `cnv_trap_obj` | 1 | `trap_ice_effects` | 31 | M6a card T4 |
 | weapon.c `wet_a_towel` | 1 | `water_damage` | 26 | M6a card W1 |
 | zap.c `blank_novel` | 1 | `water_damage` | 10 | M7 |
-| apply.c `next_to_u` | 2 | `dotele` | 10 | M7 |
 | apply.c `snuff_lit` | 2 | `splash_lit` | 18 | M7 |
 | dig.c `buried_ball` | 2 | `unearth_objs` | 48 | M6a card D2 |
 | dig.c `buried_ball_to_punishment` | 2 | `unearth_objs` | 21 | M6a card D2 |
@@ -1113,43 +1042,19 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | dokick.c `otransit_msg` | 2 | `ship_object` | 31 | M6a card D2 |
 | engrave.c `del_engr_at` | 2 | `bury_objs` | 7 | M6a card H0 |
 | mkobj.c `add_to_migration` | 2 | `ship_object` | 20 | M6a card D2 |
-| spell.c `known_spell` | 2 | `dotele` | 13 | M7 |
-| spell.c `spelleffects` | 2 | `dotele` | 219 | M6a card E1 |
-| teleport.c `level_tele_trap` | 2 | `dotele` | 34 | M6a card E1 |
-| teleport.c `vault_tele` | 2 | `dotele` | 11 | M6a card E1 |
 | timeout.c `cleanup_burn` | 2 | `stop_timer` (table) | 17 | M6a card H0 |
 | timeout.c `insert_timer` | 2 | `start_timer` | 14 | M6a card H0 |
 | timeout.c `remove_timer` | 2 | `stop_timer` | 20 | M6a card H0 |
 | weapon.c `finish_towel_change` | 2 | `wet_a_towel` | 15 | M7 |
-| apply.c `jump` | 3 | `spelleffects` | 177 | M7 |
 | apply.c `o_unleash` | 3 | `bury_an_obj` | 12 | M7 |
-| detect.c `do_vicinity_map` | 3 | `spelleffects` | 138 | M7 |
-| dog.c `make_familiar` | 3 | `spelleffects` | 78 | M7 |
 | engrave.c `del_engr` | 3 | `del_engr_at` | 19 | M7 |
 | engrave.c `engr_at` | 3 | `del_engr_at` | 11 | M7 |
 | light.c `del_light_source` | 3 | `cleanup_burn` | 40 | M6c |
 | lock.c `maybe_reset_pick` | 3 | `add_to_migration` | 17 | M6a card L1 |
 | mkobj.c `add_to_buried` | 3 | `bury_an_obj` | 9 | M6a card D2 |
-| potion.c `healup` | 3 | `spelleffects` | 31 | M7 |
 | read.c `punish` | 3 | `buried_ball_to_punishment` | 44 | M6a card D2 |
 | read.c `unpunish` | 3 | `bury_an_obj` | 12 | M7 |
-| spell.c `cast_chain_lightning` | 3 | `spelleffects` | 98 | M7 |
-| spell.c `cast_protection` | 3 | `spelleffects` | 74 | M7 |
-| spell.c `spell_idx` | 3 | `spelleffects` | 9 | M7 |
-| spell.c `spell_skilltype` | 3 | `spelleffects` | 4 | M7 |
-| spell.c `throwspell` | 3 | `spelleffects` | 48 | M7 |
-| teleport.c `level_tele` | 3 | `level_tele_trap` | 277 | M6a card E1 |
-| zap.c `spell_damage_bonus` | 3 | `spelleffects` | 23 | M7 |
-| zap.c `zapyourself` | 3 | `spelleffects` | 309 | M7 |
 | ball.c `set_bc` | 4 | `punish` | 45 | M7 |
-| do.c `schedule_goto` | 4 | `level_tele` | 15 | M6a card E1 |
-| dungeon.c `In_mines` | 4 | `level_tele` | 4 | M6b |
-| dungeon.c `In_quest` | 4 | `level_tele` | 4 | M6c |
-| dungeon.c `assign_level` | 4 | `level_tele` | 5 | M6b |
-| dungeon.c `find_hell` | 4 | `level_tele` | 5 | M6b |
-| dungeon.c `lev_by_name` | 4 | `level_tele` | 73 | M6b |
-| dungeon.c `print_dungeon` | 4 | `level_tele` | 149 | M6b |
-| dungeon.c `single_level_branch` | 4 | `level_tele` | 8 | M6b |
 | lock.c `reset_pick` | 4 | `maybe_reset_pick` | 7 | M6a card L1 |
 
 ### X1
@@ -1177,13 +1082,14 @@ Silent calls are in italics.
 | allmain.c `moveloop_core` | *`on_level`* |
 | allmain.c `moveloop_preamble` | *`change_luck`*, *`initrack`* |
 | allmain.c `regen_hp` | *`is_pool`*, *`on_level`* |
-| apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `flip_coin`, `unbless`, `use_camera`, `use_unicorn_horn` |
+| apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `flip_coin`, `unbless`, `use_camera`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup`, `wake_nearby` |
 | apply.c `use_candelabrum` | *`On_stairs`*, *`invocation_pos`*, `begin_burn`, `end_burn` |
 | apply.c `use_candle` | *`carrying`*, *`shop_keeper`*, *`weight`*, `end_burn`, `splitobj`, `useupall` |
 | apply.c `use_lamp` | *`shop_keeper`*, `begin_burn`, `end_burn` |
+| apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
 | apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |
 | artifact.c `artifact_light` | *`is_art`* |
 | artifact.c `has_magic_key` | *`nxtobj`* |
@@ -1214,7 +1120,7 @@ Silent calls are in italics.
 | dbridge.c `is_waterwall` | *`isok`* |
 | detect.c `cvt_sdoor_to_door` | *`on_level`* |
 | detect.c `dosearch` | `dosearch0` |
-| detect.c `dosearch0` | *`isok`*, *`recalc_block_point`*, *`t_at`*, `activate_statue_trap` |
+| detect.c `dosearch0` | *`isok`*, *`recalc_block_point`*, *`t_at`*, *`visible_region_at`*, `activate_statue_trap` |
 | detect.c `find_trap` | *`In_hell`*, *`on_level`* |
 | detect.c `warnreveal` | *`isok`* |
 | dig.c `adj_pit_checks` | *`On_ladder`*, *`On_stairs`*, *`isok`* |
@@ -1240,20 +1146,24 @@ Silent calls are in italics.
 | display.c `is_safemon` | *`is_pool`*, *`worm_known`* |
 | display.c `map_object` | `observe_object` |
 | display.c `map_trap` | *`In_hell`*, *`on_level`* |
-| display.c `newsym` | *`In_hell`*, *`is_ice`*, *`is_pool_or_lava`*, *`is_pool`*, *`isok`*, *`on_level`*, *`t_at`* |
+| display.c `mon_overrides_region` | *`is_pool`* |
+| display.c `newsym` | *`In_hell`*, *`is_ice`*, *`is_pool_or_lava`*, *`isok`*, *`on_level`*, *`t_at`*, `show_region` |
 | display.c `reset_glyphmap` | *`on_level`* |
 | display.c `see_nearby_objects` | *`isok`* |
 | display.c `sensemon` | *`is_pool`* |
 | display.c `unmap_invisible` | *`isok`* |
 | display.c `unmap_object` | *`In_hell`*, *`is_pool`*, *`on_level`*, *`t_at`* |
 | do.c `canletgo` | *`set_bknown`* |
+| do.c `deferred_goto` | *`on_level`*, *`t_at`* |
 | do.c `dodown` | *`Can_fall_thru`*, *`clamp_hole_destination`*, *`is_pool_or_lava`*, *`is_pool`*, *`on_level`*, *`stairway_at`*, *`t_at`*, *`uescaped_shaft`*, *`uteetering_at_seen_pit`*, `use_pick_axe2` |
 | do.c `doup` | *`stairway_at`* |
 | do.c `drop` | *`dmgtype_fromattack`* |
 | do.c `engulfer_digests_food` | *`dmgtype_fromattack`* |
-| do.c `goto_level` | *`In_hell`*, *`depth`*, *`dunlev`*, *`ledger_no`*, *`on_level`*, *`welded`*, `fill_pit` |
+| do.c `goto_level` | *`In_hell`*, *`dunlev`*, *`ledger_no`*, *`on_level`*, *`welded`*, `safe_teleds` |
+| do.c `hellish_smoke_mesg` | *`olfaction`* |
 | do.c `revive_corpse` | *`get_obj_location`*, *`t_at`* |
 | do.c `revive_mon` | *`get_obj_location`* |
+| do.c `temperature_change_msg` | *`In_hell`* |
 | do.c `u_stuck_cannot_go` | *`dmgtype_fromattack`*, *`sticks`* |
 | do_name.c `distant_monnam` | *`on_level`* |
 | do_name.c `do_mgivenname` | *`isok`* |
@@ -1263,7 +1173,7 @@ Silent calls are in italics.
 | do_name.c `new_mgivenname` | *`newmextra`* |
 | do_name.c `new_oname` | *`free_oname`*, *`newoextra`* |
 | do_name.c `oname` | *`new_oname`* |
-| do_wear.c `Amulet_off` | *`is_pool_or_lava`*, *`on_level`*, `spoteffects` |
+| do_wear.c `Amulet_off` | *`is_pool_or_lava`*, *`on_level`*, *`region_danger`*, `spoteffects` |
 | do_wear.c `Amulet_on` | *`poly_gender`*, `useup` |
 | do_wear.c `Armor_off` | *`artifact_light`*, `end_burn` |
 | do_wear.c `Armor_on` | *`artifact_light`*, `Yname2` |
@@ -1295,7 +1205,8 @@ Silent calls are in italics.
 | dokick.c `impact_drop` | `obj_extract_self` |
 | dothrow.c `dofire` | *`acurr`*, *`is_art`* |
 | dothrow.c `hitfloor` | *`t_at`* |
-| dothrow.c `hurtle_step` | *`is_lava`*, *`is_moat`*, *`is_pool`*, *`is_waterwall`*, *`on_level`*, *`sobj_at`* |
+| dothrow.c `hurtle_step` | *`is_lava`*, *`is_moat`*, *`is_pool`*, *`is_waterwall`*, *`on_level`*, *`sobj_at`*, `in_out_region` |
+| dothrow.c `mhurtle_step` | *`place_monster`* |
 | dothrow.c `swallowit` | *`throwit_return`* |
 | dothrow.c `thitmonst` | *`is_quest_artifact`* |
 | dothrow.c `throw_gold` | *`dmgtype_fromattack`*, *`on_level`* |
@@ -1407,6 +1318,7 @@ Silent calls are in italics.
 | minion.c `newemin` | *`newmextra`* |
 | mklev.c `makeniche` | `set_levltyp` |
 | mklev.c `mk_knox_portal` | *`depth`*, *`on_level`* |
+| mkmaze.c `place_lregion` | *`Is_branchlev`*, `place_branch` |
 | mkmaze.c `put_lregion_here` | *`Is_branchlev`*, `m_into_limbo`, `mkstairs`, `place_branch`, `u_on_newpos` |
 | mkmaze.c `set_levltyp` | *`isok`* |
 | mkmaze.c `set_levltyp_lit` | *`isok`* |
@@ -1455,6 +1367,7 @@ Silent calls are in italics.
 | mon.c `mon_leaving_level` | *`isok`* |
 | mon.c `mon_to_stone` | *`Mgender`* |
 | mon.c `mondead` | *`stairway_find_type_dir`* |
+| mon.c `movemon` | `deferred_goto` |
 | mon.c `mpickgold` | *`g_at`*, `obj_extract_self` |
 | mon.c `mpickstuff` | `obj_extract_self` |
 | mon.c `newcham` | *`on_level`*, *`place_monster`*, `obj_extract_self` |
@@ -1487,7 +1400,6 @@ Silent calls are in italics.
 | monmove.c `m_balks_at_approaching` | *`is_art`* |
 | monmove.c `m_break_boulder` | *`sobj_at`* |
 | monmove.c `m_digweapon_check` | *`on_level`* |
-| monmove.c `m_everyturn_effect` | *`closed_door`* |
 | monmove.c `m_move` | *`noteleport_level`*, *`on_level`*, *`place_monster`* |
 | monmove.c `monflee` | *`artifact_light`* |
 | monmove.c `onscary` | *`In_hell`* |
@@ -1519,9 +1431,9 @@ Silent calls are in italics.
 | options.c `initoptions_finish` | *`on_level`* |
 | pager.c `look_at_monster` | *`dmgtype_fromattack`*, *`sticks`* |
 | pager.c `lookat` | *`altarmask_at`*, *`on_level`*, `look_at_object`, `trap_description` |
-| pager.c `mhidden_description` | *`Mgender`*, *`dealloc_obj`* |
+| pager.c `mhidden_description` | *`Mgender`*, *`dealloc_obj`*, *`visible_region_at`* |
 | pager.c `object_from_map` | *`costly_spot`*, *`sobj_at`* |
-| pager.c `self_lookat` | `mhidden_description`, `y_monnam` |
+| pager.c `self_lookat` | `y_monnam` |
 | pager.c `trap_description` | `trapname` |
 | pickup.c `carry_count` | *`money_cnt`* |
 | pickup.c `do_boh_explosion` | `obj_extract_self` |
@@ -1569,10 +1481,19 @@ Silent calls are in italics.
 | read.c `seffect_genocide` | `do_class_genocide`, `do_genocide` |
 | read.c `seffect_identify` | `useup` |
 | read.c `seffect_remove_curse` | *`which_armor`* |
-| read.c `seffects` | `seffect_blank_paper`, `seffect_enchant_armor`, `seffect_enchant_weapon`, `seffect_genocide`, `seffect_remove_curse` |
+| read.c `seffects` | `seffect_blank_paper`, `seffect_enchant_armor`, `seffect_enchant_weapon`, `seffect_genocide`, `seffect_remove_curse`, `seffect_teleportation` |
+| read.c `valid_cloud_pos` | *`isok`* |
 | read.c `wand_explode` | `exercise`, `losehp`, `useup` |
+| region.c `add_mon_to_reg` | `m_monnam` |
+| region.c `add_region` | *`isok`* |
+| region.c `clear_regions` | *`free_region`* |
+| region.c `expire_gas_cloud` | *`does_block`*, *`unblock_point`* |
+| region.c `make_gas_cloud` | *`In_hell`*, *`on_level`* |
+| region.c `remove_region` | *`isok`* |
+| region.c `rest_regions` | *`clear_regions`* |
+| region.c `update_monster_region` | *`mon_in_region`* |
 | restore.c `dorecover` | *`init_oclass_probs`*, *`ledger_no`*, *`on_level`*, `check_special_room`, `setworn` |
-| restore.c `getlev` | *`Is_branchlev`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `deltrap`, `peace_minded`, `set_ustuck` |
+| restore.c `getlev` | *`Is_branchlev`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `deltrap`, `peace_minded`, `rest_regions`, `set_ustuck` |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | save.c `savemonchn` | *`dealloc_monst`* |
 | shk.c `add_one_tobill` | *`newomid`* |
@@ -1615,15 +1536,25 @@ Silent calls are in italics.
 | steal.c `stealarm` | *`shop_keeper`* |
 | steal.c `stealgold` | *`findgold`*, *`g_at`*, *`money_cnt`*, `obj_extract_self` |
 | steed.c `place_monster` | *`isok`* |
+| teleport.c `domagicportal` | *`on_level`* |
+| teleport.c `dotele` | *`t_at`*, `exercise` |
 | teleport.c `enexto_core` | *`set_mon_data`* |
 | teleport.c `goodpos` | *`on_level`* |
+| teleport.c `level_tele` | *`on_level`* |
+| teleport.c `mlevel_tele_trap` | *`ledger_no`*, *`on_level`* |
+| teleport.c `mtele_trap` | *`isok`*, `rloc_to_core` |
 | teleport.c `random_teleport_level` | *`In_hell`* |
 | teleport.c `rloc` | `tele` |
 | teleport.c `rloc_to_core` | *`place_monster`*, `discover_object` |
+| teleport.c `rloco` | `obj_extract_self` |
 | teleport.c `safe_teleds` | *`t_at`* |
-| teleport.c `scrolltele` | *`isok`*, `learnscroll`, `teleds`, `teleok` |
-| teleport.c `teleds` | `fill_pit`, `hideunder`, `near_capacity`, `notice_all_mons`, `vision_recalc` |
+| teleport.c `scrolltele` | `mon_nam` |
+| teleport.c `tele_jump_ok` | *`isok`* |
+| teleport.c `tele_to_rnd_pet` | *`isok`* |
+| teleport.c `tele_trap` | *`isok`* |
+| teleport.c `teleds` | `hideunder`, `near_capacity` |
 | teleport.c `teleok` | *`t_at`* |
+| teleport.c `teleport_pet` | `Monnam`, `yelp` |
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`artifact_light`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
@@ -1719,4 +1650,4 @@ Silent calls are in italics.
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
 | zap.c `revive` | *`cant_revive`*, *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, `Monnam`, `add_to_minv`, `mon_adjust_speed`, `mongone`, `newcham`, `obj_extract_self`, `seemimic`, `tamedog`, `wary_dog` |
 | zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`db_under_typ`*, *`find_drawbridge`*, *`is_db_wall`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `destroy_drawbridge`, `draft_message`, `force_decor`, `make_engr_at`, `trapname`, `wipe_engr_at` |
-| zap.c `zap_over_floor` | *`is_ice`*, *`is_lava`*, *`is_moat`*, *`is_pool`*, *`isok`*, *`on_level`*, *`set_utrap`*, *`spot_stop_timers`*, *`spot_time_left`*, *`t_at`*, `delfloortrap`, `reset_utrap`, `set_uinwater` |
+| zap.c `zap_over_floor` | *`is_ice`*, *`is_lava`*, *`is_moat`*, *`is_pool`*, *`isok`*, *`on_level`*, *`set_utrap`*, *`spot_stop_timers`*, *`spot_time_left`*, *`t_at`*, `create_gas_cloud`, `delfloortrap`, `reset_utrap`, `set_uinwater` |

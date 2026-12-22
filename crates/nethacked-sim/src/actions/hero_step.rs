@@ -126,12 +126,12 @@ impl SimulationWorld {
         move_cost: u32,
     ) -> Vec<GameEvent> {
         self.u_on_newpos(to);
-        self.m_postmove_effect(self.player_id);
         let mut events = vec![GameEvent::ActorMoved {
             actor: self.player_id,
             from,
             to,
         }];
+        self.m_postmove_effect(self.player_id, &mut events);
         self.run_stops_on(to);
         self.spoteffects(from, to, &mut events);
         self.scheduler.hero_act(move_cost);

@@ -424,8 +424,7 @@ impl SimulationWorld {
         let Some(at) = isok(x, y) else {
             return false;
         };
-        // not modelled: m_in_out_region, the regions of gas (M6)
-        if self.will_hurtle(mon, Some(at)) {
+        if self.will_hurtle(mon, Some(at)) && self.m_in_out_region(mon, at, events) {
             if !self.is_usteed(mon) {
                 self.arena.actors[mon].coord = at;
             } else {

@@ -1,5 +1,5 @@
 use super::*;
-use nethacked_types::Buc;
+use nethacked_types::{Buc, Coord};
 #[test]
 fn packing_registers_mutated_legacy_artifacts_and_restores_stable_identity() {
     let mut world = SimulationWorld::new_with_seed(7);

@@ -138,9 +138,9 @@ impl SimulationWorld {
             if self.step_asks() {
                 break; // the run goes on with the answer
             }
-            if !self.hero_in_play() || self.monster_asks() || self.hero_helpless() {
+            if !self.hero_in_play() || self.pending.is_some() || self.hero_helpless() {
                 // C: a helpless hero's `nomul(-n)` ends the run; the engine's run does not
-                // go on after a death or a monster's question either
+                // go on after a death or a question either
                 self.end_running(true);
                 break;
             }
@@ -161,6 +161,10 @@ impl SimulationWorld {
                     // the engine's guard: a step that neither moves her nor takes time
                     // ends the run, as each of C's such steps does with `nomul(0)`
                     self.nomul();
+                }
+                self.hold_time_while_asked(start.0);
+                if self.pending.is_none() {
+                    self.goto_if_scheduled(&mut turn);
                 }
             }
             self.end_hero_action(start, true, &mut turn);
