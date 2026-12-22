@@ -1,0 +1,16 @@
+; ftn-foul: drinking from a fountain: foul water
+@turns
+@timeout 6
+@retry 1
+@seed 58
+@nowizard
+@want ^msg [^\n]*(foul)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

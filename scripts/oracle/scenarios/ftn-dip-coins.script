@@ -1,0 +1,18 @@
+; ftn-dip-coins: dipping into a fountain: coins in the water
+@turns
+@timeout 6
+@retry 1
+@seed 88
+@nowizard
+@want ^msg [^\n]*(coins glistening)
+yn-default y
+setup
+probe
+log on
+key #
+ext dip
+yn a
+yn y
+key s
+log off
+probe
