@@ -221,6 +221,9 @@ pub const SKIPPED_HERO_FIELDS: [&str; 11] = [
 ];
 
 /// More of them: C's flags that are not the hero's.
+/// The keys the kit writes for M6a's terrain that the loader does not read yet
+/// (scripts/oracle-fields-allowed.txt, owner X2).
+const TERRAIN_HERO_FIELDS: [&str; 2] = ["utotype", "digging"];
 const SKIPPED_HERO_FLAGS: [&str; 3] = [
     // u.uevent.qexpelled, udemigod, invoked: the engine's QuestState and
     // RitualProgress are other shapes; mon_arrive dog.c:564 (P), M6 quest, M8
@@ -246,6 +249,7 @@ fn is_known(key: &str) -> bool {
         || SKIPPED_HERO_FLAGS.contains(&key)
         || super::shop_state::ROOM_LISTS.contains(&key)
         || super::hero_state::HELD.contains(&key)
+        || TERRAIN_HERO_FIELDS.contains(&key)
         || ["track", "pack"].contains(&key)
 }
 
@@ -267,7 +271,8 @@ impl Loader {
         }
         for key in line.fields.keys() {
             let flag = SKIPPED_HERO_FLAGS.contains(&key.as_str());
-            if flag || SKIPPED_HERO_FIELDS.contains(&key.as_str()) {
+            let terrain = TERRAIN_HERO_FIELDS.contains(&key.as_str());
+            if flag || terrain || SKIPPED_HERO_FIELDS.contains(&key.as_str()) {
                 self.skip("hero", key);
             }
         }

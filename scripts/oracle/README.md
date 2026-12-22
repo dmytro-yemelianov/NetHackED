@@ -160,6 +160,27 @@ shopkeeper blocks the door while the hero owes); the robbery is
 `shop-teleport`. In `vault-*` the guard's fake corridor is shown, and C itself
 prints a `newsym` impossible when the guard goes (finding of C, kept).
 
+## Terrain scenes (O1, M6a)
+
+Two switches and three script commands, all **named deviations from C** where they change the game:
+
+- `@plainlevel fill`: as `topologize` (above), and each room `makerooms` makes also gets what sp_lev.c
+  `build_room` gives a Lua room, `needfill = FILL_NORMAL`, so that `fill_ordinary_room` runs `mktrap`,
+  `mkfount`, `mksink`, `mkaltar` and `mkgrave` (`level-traps-*`). Without it a plain level has none.
+- `@nowizard`: `flags.debug` is cleared at `log on` and restored at `log off` (`oracle_log_on`,
+  `oracle_log_off`). In wizard mode C asks about every teleport, lets the hero out of a forbidden one,
+  asks two questions at a throne and does not let lava kill. A scene with `@nowizard` can use no
+  wizard command (`#wizloadlua`, `^V`, `^G`) in its recorded part.
+- `stash` (before `log on`): keep the whole level block of the level the hero is on. At `log on` it is
+  written ahead of the current level's block, its `level begin` marked `stash=1`. A scene that changes
+  level (`trap-hole-*`, `trap-trapdoor-*`, `trap-level-teleport-*`, `trap-magic-portal-hero`,
+  `tele-level`, `fall-*`) stages the destination (level 2), stashes it and goes back with `^V`, so that
+  C restores the destination from its level file and makes no level.
+- `trapset X Y once N`: sets `once` of the trap at X,Y (`struct trap`); no `des.*` call does, and
+  `vault_tele` needs it (`tele-vault-*`).
+- `maketrap X Y T`: C's `maketrap(x, y, T)`. `des.trap("vibrating square")` ignores its square
+  (sp_lev.c `create_trap` takes the invocation square).
+
 ## Adding a scenario
 
 A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
@@ -191,6 +212,7 @@ The script, one line each (`;` starts a comment):
 | `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
 | `makedog` | call `makedog()`: the pet of `@pet`, beside the hero |
 | `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `asleep` (`msleeping`), `peaceful`, `traps` (`mtrapseen` bits), `flee` (N turns, 0: until it stops itself). A species no monster has fails the recording. The change shows in the next state lines. `des.monster` has no hit points or tameness |
+| `stash`, `trapset X Y once N`, `maketrap X Y T` | see *Terrain scenes* |
 | `hungry N` | each pet's `hungrytime` becomes `moves + N` (N may be negative: a hungry pet) |
 | `table NAME ARGS` | write a table (see `@table`) |
 | `repeat N LINE` | LINE, N times |
@@ -203,7 +225,8 @@ A script may start with `@key value` lines. Besides the character keys:
 |---|---|
 | `@log start` | log from process start: the driver turns logging on before the first draw (`NH_RNGLOG_ON`), the `step` marks and the whole of `newgame()` are in the trace, and the first `probe` is the header's |
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
-| `@plainlevel [topologize]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, or to `topologize` |
+| `@nowizard` | no debug mode in the recorded part (*Terrain scenes*) |
+| `@plainlevel [topologize\|fill]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, `topologize` or `fill` |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |
 | `@from N` | number the traces from N and do not delete the files of that name (a lane may pin them; a re-record rolls a new hero). With `@until`, keep `@min` traces (default 1): the first `@min`-1 that do not match, then the first that does |
 | `@want REGEX` | the trace must match (the regex is searched with `re.M|re.S`): the scenario's **subject**, which C's chance may leave out. Every monster scenario has one (a trace can show what it is about: a message, a state line, a call), and `record.py --check` fails for a stored trace that lacks it (`scripts/tests/test_oracle_record.py` runs it over every stored trace). A run without it is tried again with the next seed |

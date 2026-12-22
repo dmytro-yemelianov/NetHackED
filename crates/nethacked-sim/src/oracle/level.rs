@@ -144,6 +144,8 @@ impl Loader {
             }
             // C: mklev.c add_door; svd.doors
             Some("doors") => self.world.level.doors = doors_of(&line.words),
+            // not modelled: the regions and timers of M6a's terrain traces (M6a)
+            Some(word @ ("regions" | "timers")) => self.skip("level", word),
             other => panic!("unknown level line {other:?}"),
         }
     }

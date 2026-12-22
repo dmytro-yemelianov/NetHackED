@@ -2,3 +2,5 @@
 #   <hero|mon> | <key> | <reason>  # <owner>
 # The comment is required. An entry that no longer matches fails the check, so a field that is compared
 # or skipped with an owner is deleted from here.
+hero | utotype | the pending level change of a fall or a portal; the loader of terrain traces compares it  # X2
+hero | digging | context.digging, the dig in progress; the loader of terrain traces compares it  # X2

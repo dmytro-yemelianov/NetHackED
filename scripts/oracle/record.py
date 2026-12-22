@@ -45,7 +45,7 @@ META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
         "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
-        "pet": "none", "seed": "", "now": "", "plainlevel": ""}
+        "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
 # Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
 # Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
@@ -88,7 +88,7 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon|makedog|hungry|monset)( .*)?"
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon|makedog|hungry|monset|trapset|maketrap)( .*)?"
     r"|probe .*|step \S+ ident=\d+|draws \d+"
     r"|(level|sq|mon|mongone|hero|vitals|call|poss|ret)( .*)?)$")
 
@@ -123,7 +123,7 @@ def expand(name, path):
             continue
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
-            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel") else "")
+            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -293,7 +293,10 @@ def run_driver(name, trace, meta, items, seed=None):
     if meta["turns"]:
         env["NH_ORACLE_TURNS"] = "1"
     if meta["plainlevel"]:  # O1: C's rooms without themed rooms (README)
-        env["NH_ORACLE_PLAINLEVEL"] = "topologize" if meta["plainlevel"] == "topologize" else "1"
+        env["NH_ORACLE_PLAINLEVEL"] = (meta["plainlevel"]
+                                       if meta["plainlevel"] in ("topologize", "fill") else "1")
+    if meta["nowizard"]:  # O1: no debug mode in the recorded part (README)
+        env["NH_ORACLE_NOWIZARD"] = "1"
     if meta["calls"]:
         env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     done = subprocess.run([str(DRIVER), str(script), "-u", "Oracle", "-D"],
